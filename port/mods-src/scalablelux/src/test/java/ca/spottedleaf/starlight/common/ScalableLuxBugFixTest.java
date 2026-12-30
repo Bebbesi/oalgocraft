@@ -699,4 +699,29 @@ class ScalableLuxBugFixTest {
             }
         }
     }
+
+    @Test
+    void concurrentLightQueueHasDirtyPositionsTracksAddRemoveAndClear() {
+        StarLightInterface.ConcurrentLightQueue queue = new StarLightInterface.ConcurrentLightQueue(null);
+        assertFalse(queue.hasDirtyPositions());
+
+        ChunkPos cp1 = new ChunkPos(1, 2);
+        ChunkPos cp2 = new ChunkPos(3, 4);
+        queue.queueBlockChange(cp1.getBlockAt(0, 64, 0));
+        assertTrue(queue.hasDirtyPositions());
+
+        queue.queueBlockChange(cp2.getBlockAt(0, 64, 0));
+        assertTrue(queue.hasDirtyPositions());
+
+        queue.removeChunk(cp1);
+        assertTrue(queue.hasDirtyPositions());
+
+        queue.removeChunk(cp2);
+        assertFalse(queue.hasDirtyPositions());
+
+        queue.queueBlockChange(cp1.getBlockAt(0, 64, 0));
+        assertTrue(queue.hasDirtyPositions());
+        queue.clearAll();
+        assertFalse(queue.hasDirtyPositions());
+    }
 }

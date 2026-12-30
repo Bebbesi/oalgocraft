@@ -26,12 +26,14 @@ import org.joml.Vector3fc;
  */
 public final class ModelDedupPools {
     // Hard ceilings prevent runaway growth if a mod invokes QuadCollection.Builder outside reload.
-    private static final int MAX_VECTOR_ENTRIES = 262_144;
+    // Transient only: released at the end of ModelManager.apply(...). Raised to avoid hitting caps
+    // observed on live client reloads (2.0M quads / 262k vectors / 262k collections).
+    private static final int MAX_VECTOR_ENTRIES = 524_288;
     private static final int MAX_MATERIAL_ENTRIES = 262_144;
     private static final int MAX_NORMAL_COLOR_ENTRIES = 65_536;
-    private static final int MAX_QUAD_ENTRIES = 2_000_000;
+    private static final int MAX_QUAD_ENTRIES = 4_000_000;
     private static final int MAX_QUAD_LIST_ENTRIES = 524_288;
-    private static final int MAX_COLLECTION_ENTRIES = 262_144;
+    private static final int MAX_COLLECTION_ENTRIES = 524_288;
     private static final int MAX_MULTIPART_LIST_ENTRIES = 131_072;
 
     // Sample ConcurrentHashMap.mappingCount() once every 256 misses per thread instead of every miss.
@@ -263,15 +265,19 @@ public final class ModelDedupPools {
         }
         PoolState s = getOrCreateState();
         s.collectionsSeen.increment();
-        QuadCollectionKey key = new QuadCollectionKey(
-                internQuadList(unculled),
-                internQuadList(north),
-                internQuadList(south),
-                internQuadList(east),
-                internQuadList(west),
-                internQuadList(up),
-                internQuadList(down));
-        QuadCollection existing = s.collections.get(key);
+        List<BakedQuad> iu = internQuadList(unculled);
+        List<BakedQuad> in = internQuadList(north);
+        List<BakedQuad> is = internQuadList(south);
+        List<BakedQuad> ie = internQuadList(east);
+        List<BakedQuad> iw = internQuadList(west);
+        List<BakedQuad> iup = internQuadList(up);
+        List<BakedQuad> id = internQuadList(down);
+
+        ThreadProbes probes = PROBES.get();
+        QuadCollectionKey probe = probes.collectionProbe;
+        probe.set(iu, in, is, ie, iw, iup, id);
+        QuadCollection existing = s.collections.get(probe);
+        probe.clear();
         if (existing != null) {
             s.collectionsDeduped.increment();
             return existing;
@@ -279,11 +285,12 @@ public final class ModelDedupPools {
         if (s.collectionsFull) {
             return collection;
         }
-        if ((PROBES.get().miscMisses++ & CAP_CHECK_MASK) == 0
+        if ((probes.miscMisses++ & CAP_CHECK_MASK) == 0
                 && s.collections.mappingCount() >= MAX_COLLECTION_ENTRIES) {
             s.collectionsFull = true;
             return collection;
         }
+        QuadCollectionKey key = new QuadCollectionKey(iu, in, is, ie, iw, iup, id);
         QuadCollection raced = s.collections.putIfAbsent(key, collection);
         if (raced != null) {
             s.collectionsDeduped.increment();
@@ -366,6 +373,19 @@ public final class ModelDedupPools {
                     cUnique,
                     mDedup,
                     mSeen);
+        }
+        clearFusionBakeCacheReflectively();
+    }
+
+    private static void clearFusionBakeCacheReflectively() {
+        try {
+            Class<?> fusionCache = Class.forName(
+                    "com.supermartijn642.fusion.model.OalgoFusionBakeCache",
+                    false,
+                    ModelDedupPools.class.getClassLoader());
+            fusionCache.getMethod("clear").invoke(null);
+        } catch (Throwable ignored) {
+            // Optional compatibility hook when Fusion is absent or unpatched.
         }
     }
 
@@ -509,6 +529,7 @@ public final class ModelDedupPools {
         final VectorKey vectorProbe = new VectorKey(0, 0, 0, 0);
         final QuadKey quadProbe = new QuadKey(null, 0);
         final MultiPartKey multiPartProbe = new MultiPartKey(null, 0);
+        final QuadCollectionKey collectionProbe = new QuadCollectionKey(null, null, null, null, null, null, null);
         int vectorMisses;
         int quadMisses;
         int multiPartMisses;
@@ -589,16 +610,27 @@ public final class ModelDedupPools {
     }
 
     private static final class QuadCollectionKey {
-        private final List<BakedQuad> unculled;
-        private final List<BakedQuad> north;
-        private final List<BakedQuad> south;
-        private final List<BakedQuad> east;
-        private final List<BakedQuad> west;
-        private final List<BakedQuad> up;
-        private final List<BakedQuad> down;
-        private final int hash;
+        private List<BakedQuad> unculled;
+        private List<BakedQuad> north;
+        private List<BakedQuad> south;
+        private List<BakedQuad> east;
+        private List<BakedQuad> west;
+        private List<BakedQuad> up;
+        private List<BakedQuad> down;
+        private int hash;
 
         QuadCollectionKey(
+                List<BakedQuad> unculled,
+                List<BakedQuad> north,
+                List<BakedQuad> south,
+                List<BakedQuad> east,
+                List<BakedQuad> west,
+                List<BakedQuad> up,
+                List<BakedQuad> down) {
+            set(unculled, north, south, east, west, up, down);
+        }
+
+        void set(
                 List<BakedQuad> unculled,
                 List<BakedQuad> north,
                 List<BakedQuad> south,
@@ -613,7 +645,25 @@ public final class ModelDedupPools {
             this.west = west;
             this.up = up;
             this.down = down;
-            this.hash = Objects.hash(unculled, north, south, east, west, up, down);
+            int h = Objects.hashCode(unculled);
+            h = 31 * h + Objects.hashCode(north);
+            h = 31 * h + Objects.hashCode(south);
+            h = 31 * h + Objects.hashCode(east);
+            h = 31 * h + Objects.hashCode(west);
+            h = 31 * h + Objects.hashCode(up);
+            h = 31 * h + Objects.hashCode(down);
+            this.hash = h;
+        }
+
+        void clear() {
+            this.unculled = null;
+            this.north = null;
+            this.south = null;
+            this.east = null;
+            this.west = null;
+            this.up = null;
+            this.down = null;
+            this.hash = 0;
         }
 
         @Override

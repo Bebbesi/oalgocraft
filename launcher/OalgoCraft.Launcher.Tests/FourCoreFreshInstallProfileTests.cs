@@ -45,10 +45,19 @@ public sealed class FourCoreFreshInstallProfileTests : IDisposable
         var dhText = File.ReadAllText(Path.Combine(_tempRoot, "config", "DistantHorizons.toml"));
         Assert.Contains("lodChunkRenderDistanceRadius = 96", dhText);
         Assert.Contains("horizontalQuality = \"MEDIUM\"", dhText);
+        Assert.Contains("verticalQuality = \"MEDIUM\"", dhText);
         Assert.Contains("maxHorizontalResolution = \"TWO_BLOCKS\"", dhText);
+        Assert.Contains("enableSsao = false", dhText);
+        Assert.Contains("enableAntiAliasing = false", dhText);
+        Assert.Contains("enableAutoUpdater = false", dhText);
+        Assert.Contains("enableSilentUpdates = false", dhText);
+        Assert.Contains("generatorPlan = \"CHUNKS_ONLY\"", dhText);
         Assert.Contains("numberOfThreads = 2", dhText);
         Assert.Contains("threadRunTimeRatio = \"0.35\"", dhText);
         Assert.Contains("chunkGeneratorMode = \"PRE_EXISTING_ONLY\"", dhText);
+        Assert.Contains("playerBandwidthLimit = 25000", dhText);
+        Assert.Contains("globalBandwidthLimit = 60000", dhText);
+        Assert.Contains("enableAdaptiveTransferSpeed = false", dhText);
 
         var optionsLines = File.ReadAllLines(Path.Combine(_tempRoot, "options.txt"));
         Assert.Contains("renderDistance:8", optionsLines);
@@ -113,6 +122,7 @@ public sealed class FourCoreFreshInstallProfileTests : IDisposable
                 [client.advanced.graphics.quality]
                 				lodChunkRenderDistanceRadius = 192
                 				horizontalQuality = "HIGH"
+                verticalQuality = "HIGH"
                 				maxHorizontalResolution = "BLOCK"
                 				enableSsao = false
                 [common.worldGenerator]
@@ -143,6 +153,7 @@ public sealed class FourCoreFreshInstallProfileTests : IDisposable
         var dhText = File.ReadAllText(Path.Combine(paths.GameDirectory, "config", "DistantHorizons.toml"));
         Assert.Contains("lodChunkRenderDistanceRadius = 96", dhText);
         Assert.Contains("horizontalQuality = \"MEDIUM\"", dhText);
+        Assert.Contains("verticalQuality = \"MEDIUM\"", dhText);
         Assert.Contains("maxHorizontalResolution = \"TWO_BLOCKS\"", dhText);
         Assert.Contains("numberOfThreads = 2", dhText);
         Assert.Contains("threadRunTimeRatio = \"0.35\"", dhText);

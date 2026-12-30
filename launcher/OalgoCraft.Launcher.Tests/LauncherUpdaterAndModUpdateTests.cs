@@ -335,6 +335,117 @@ public sealed class LauncherUpdaterAndModUpdateTests : IDisposable
         Assert.NotEqual(GitHubReleaseClient.DefaultCachePath, GitHubReleaseClient.DevelopmentCachePath);
     }
 
+    [Fact]
+    public void GitHubReleaseClient_ParseNewestRelease_Utf8BytesMatchesNewestWithModpack()
+    {
+        var json = """
+            [
+              {"tag_name":"no-pack","published_at":"2026-12-30T00:00:00Z","draft":false,
+               "assets":[{"id":1,"name":"OalgoCraft-Setup.exe","size":10,"digest":"sha256:aa","browser_download_url":"https://github.com/Bebbesi/oalgocraft/releases/download/no-pack/OalgoCraft-Setup.exe"}]},
+              {"tag_name":"v1.0.72","published_at":"2026-12-29T12:00:00Z","draft":false,
+               "assets":[{"id":2,"name":"modpack.zip","size":20,"digest":"sha256:bb","browser_download_url":"https://github.com/Bebbesi/oalgocraft/releases/download/v1.0.72/modpack.zip"}]}
+            ]
+            """;
+        var parsed = GitHubReleaseClient.ParseNewestRelease(Encoding.UTF8.GetBytes(json));
+        Assert.NotNull(parsed);
+        Assert.Equal("v1.0.72", parsed!.TagName);
+        Assert.Single(parsed.Assets);
+    }
+
+    [Fact]
+    public void LauncherUpdater_DataDirectoryIsIsolatedFromLocalAppDataInTests()
+    {
+        var liveDir = Path.GetFullPath(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "OalgoCraftLauncher"));
+        var testDir = Path.GetFullPath(LauncherUpdater.UpdaterDataDirectory);
+        Assert.NotEqual(liveDir, testDir, StringComparer.OrdinalIgnoreCase);
+
+        LauncherUpdater.Log("isolated-test-entry");
+        Assert.StartsWith(testDir, Path.GetFullPath(LauncherUpdater.UpdaterLogPath), StringComparison.OrdinalIgnoreCase);
+        Assert.True(File.Exists(LauncherUpdater.UpdaterLogPath));
+    }
+
+    [Fact]
+    public async Task ModUpdateService_ConcurrentCheckAndDispose_NeverThrowsObjectDisposedException()
+    {
+        var paths = new LauncherPaths(_tempRoot, developerCopy: false);
+        Directory.CreateDirectory(Path.Combine(paths.GameDirectory, "mods"));
+
+        for (var iteration = 0; iteration < 25; iteration++)
+        {
+            var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var client = new AsyncCallbackListingClient(async ct =>
+            {
+                entered.TrySetResult();
+                await Task.Delay(Timeout.Infinite, ct);
+                return new ModListingFetchResult([], null, NotModified: false);
+            });
+            var service = new ModUpdateService(paths, client, new ModUpdateStateStore(null));
+            var inFlight = service.CheckForUpdatesAsync(forceFetch: true, CancellationToken.None);
+            var waiter = service.CheckForUpdatesAsync(forceFetch: true, CancellationToken.None);
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            service.Dispose();
+            var afterDispose = service.CheckForUpdatesAsync(forceFetch: true, CancellationToken.None);
+
+            Assert.Null(await inFlight);
+            Assert.Null(await waiter);
+            Assert.Null(await afterDispose);
+        }
+    }
+
+    [Fact]
+    public async Task GitHubReleaseClient_ConcurrentFetchAndDispose_NeverThrowsObjectDisposedException()
+    {
+        for (var iteration = 0; iteration < 25; iteration++)
+        {
+            var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using var handler = new AsyncStubHandler(async (_, ct) =>
+            {
+                entered.TrySetResult();
+                await Task.Delay(Timeout.Infinite, ct);
+                return new HttpResponseMessage(HttpStatusCode.OK);
+            });
+            var client = new GitHubReleaseClient(handler, cachePath: null);
+            var inFlight = client.GetLatestReleaseAsync(forceRefresh: true, CancellationToken.None);
+            var waiter = client.GetLatestReleaseAsync(forceRefresh: true, CancellationToken.None);
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            client.Dispose();
+            var afterDispose = client.GetLatestReleaseAsync(forceRefresh: true, CancellationToken.None);
+
+            Assert.Null((await inFlight).Release);
+            Assert.Null((await waiter).Release);
+            Assert.Null((await afterDispose).Release);
+        }
+    }
+
+    [Fact]
+    public async Task ModUpdateService_RefreshLocalDiff_IgnoresStaleResetGeneration()
+    {
+        var paths = new LauncherPaths(_tempRoot, developerCopy: false);
+        Directory.CreateDirectory(Path.Combine(paths.GameDirectory, "mods"));
+        var client = new CallbackListingClient(() => new ModListingFetchResult(
+            [new RemoteMod("Dev.jar", 2, "e", new Uri("https://example.r2.cloudflarestorage.com/mod/Dev.jar"))],
+            "\"e1\"", NotModified: false));
+        using var service = new ModUpdateService(paths, client, new ModUpdateStateStore(null));
+        Assert.NotNull(await service.CheckForUpdatesAsync(forceFetch: true, CancellationToken.None));
+        service.ResetForChannelChange();
+        Assert.Null(service.RefreshLocalDiff());
+        Assert.Null(service.LatestDiff);
+    }
+
+    private sealed class AsyncStubHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> respond) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            respond(request, ct);
+    }
+
+    private sealed class AsyncCallbackListingClient(Func<CancellationToken, Task<ModListingFetchResult>> callback) : IModListingClient
+    {
+        public Task<ModListingFetchResult> GetModListingAsync(string? ifNoneMatch = null, CancellationToken ct = default) =>
+            callback(ct);
+    }
+
     private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>

@@ -48,13 +48,33 @@ public final class AgeLock {
     }
 
     public static boolean isLocked(Player player, ItemStack stack) {
-        int required = requiredAge(player, stack);
-        return required > playerAge(player);
+        if (stack == null || stack.isEmpty()) return false;
+        boolean clientSide = player.level().isClientSide();
+        ItemAges ages = RulesManager.forSide(clientSide);
+        AgeRules rules = ages.rules();
+        if (player.isCreative() && rules.exemptCreative()) return false;
+        int current = playerAge(player, clientSide);
+        if (current >= rules.maxAge()) return false;
+        return ages.age(stack) > current;
     }
 
     public static boolean isLocked(Player player, Item item) {
-        int required = requiredAge(player, item);
-        return required > playerAge(player);
+        if (item == null || item == Items.AIR) return false;
+        boolean clientSide = player.level().isClientSide();
+        ItemAges ages = RulesManager.forSide(clientSide);
+        AgeRules rules = ages.rules();
+        if (player.isCreative() && rules.exemptCreative()) return false;
+        int current = playerAge(player, clientSide);
+        if (current >= rules.maxAge()) return false;
+        return ages.age(item) > current;
+    }
+
+    private static int playerAge(Player player, boolean clientSide) {
+        if (clientSide) return ClientState.age();
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            return AgeState.getAge(serverPlayer);
+        }
+        return AgeState.MIN_AGE;
     }
 
     public static boolean isLocked(Player player, ItemStack stack, int age) {

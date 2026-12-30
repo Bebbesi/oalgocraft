@@ -103,7 +103,7 @@ public final class CarryOnSlownessGuard {
 
     private static void checkAndClear(ServerPlayer player) {
         MobEffectInstance slowness = player.getEffect(MobEffects.SLOWNESS);
-        if (slowness == null || !isEnabled()) {
+        if (slowness == null) {
             return;
         }
         boolean infiniteDuration = slowness.isInfiniteDuration();
@@ -112,6 +112,9 @@ public final class CarryOnSlownessGuard {
         boolean visible = slowness.isVisible();
         boolean showIcon = slowness.showIcon();
         if (!matchesCarryOnFingerprint(infiniteDuration, durationTicks, ambient, visible, showIcon)) {
+            return;
+        }
+        if (!isEnabled()) {
             return;
         }
         int carrying = CarryOnBridge.queryTriState(player);

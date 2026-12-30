@@ -344,7 +344,8 @@ internal static class DiskMaintenanceService
     {
         try
         {
-            using var stream = new FileStream(jarPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var stream = new FileStream(jarPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite,
+                bufferSize: 1 << 16, FileOptions.SequentialScan);
             using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false);
             CollectNestedJarHashes(archive, active, depth: 1);
             return true;

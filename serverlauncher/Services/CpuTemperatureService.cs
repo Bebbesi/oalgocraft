@@ -24,11 +24,15 @@ public sealed record CpuTemperatureReading(
 public sealed class CpuTemperatureService : IDisposable
 {
     private static readonly TimeSpan WmiNegativeBackoff = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan HwInfoNegativeBackoff = TimeSpan.FromSeconds(30);
+    private static readonly int AdlOutputStructSize = Marshal.SizeOf<AdlPmLogDataOutput>();
 
     private readonly object _gate = new();
+    private readonly byte[] _hwInfoLabelBuffer = new byte[128];
     private Computer? _lhmComputer;
     private bool _lhmAttempted;
     private bool _lhmHasTempSensor;
+    private DateTime _hwInfoRetryAfterUtc = DateTime.MinValue;
     private DateTime _lhmWmiRetryAfterUtc = DateTime.MinValue;
     private DateTime _acpiWmiRetryAfterUtc = DateTime.MinValue;
 
@@ -42,7 +46,7 @@ public sealed class CpuTemperatureService : IDisposable
     private Adl2MainControlDestroy? _adlDestroy;
     private AdlPmLogDataOutput _adlOutput = new()
     {
-        Size = Marshal.SizeOf<AdlPmLogDataOutput>(),
+        Size = AdlOutputStructSize,
         Sensors = new AdlSingleSensorData[256]
     };
 
@@ -160,8 +164,9 @@ public sealed class CpuTemperatureService : IDisposable
         return 10;
     }
 
-    private static CpuTemperatureReading? TryReadHwInfoSharedMemory()
+    private CpuTemperatureReading? TryReadHwInfoSharedMemory()
     {
+        if (DateTime.UtcNow < _hwInfoRetryAfterUtc) return null;
         try
         {
             using var mmf = MemoryMappedFile.OpenExisting(@"Global\HWiNFO_SENS_SM2", MemoryMappedFileRights.Read);
@@ -179,7 +184,7 @@ public sealed class CpuTemperatureService : IDisposable
 
             double? best = null;
             int bestRank = int.MaxValue;
-            var labelBytes = new byte[128];
+            var labelBytes = _hwInfoLabelBuffer;
 
             for (uint i = 0; i < numReading; i++)
             {
@@ -206,6 +211,7 @@ public sealed class CpuTemperatureService : IDisposable
                 return new CpuTemperatureReading(best.Value, $"{best.Value:F0}°C", "HWiNFO64", $"HWiNFO64 Shared Memory: {best.Value:F1}°C");
         }
         catch { }
+        _hwInfoRetryAfterUtc = DateTime.UtcNow.Add(HwInfoNegativeBackoff);
         return null;
     }
 
@@ -260,7 +266,7 @@ public sealed class CpuTemperatureService : IDisposable
             if (_adlContext == nint.Zero || _adlAdapterIndex < 0 || _adlQueryPmLog is null)
                 return null;
 
-            _adlOutput.Size = Marshal.SizeOf<AdlPmLogDataOutput>();
+            _adlOutput.Size = AdlOutputStructSize;
             Array.Clear(_adlOutput.Sensors);
             if (_adlQueryPmLog(_adlContext, _adlAdapterIndex, ref _adlOutput) != 0)
                 return null;
@@ -333,7 +339,7 @@ public sealed class CpuTemperatureService : IDisposable
         {
             var probe = new AdlPmLogDataOutput
             {
-                Size = Marshal.SizeOf<AdlPmLogDataOutput>(),
+                Size = AdlOutputStructSize,
                 Sensors = new AdlSingleSensorData[256]
             };
             if (_adlQueryPmLog(_adlContext, i, ref probe) == 0 &&

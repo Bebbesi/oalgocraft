@@ -86,5 +86,9 @@ final class PlayerSkinResolverTest {
         // Distinct instance tracks its own applied texture by reference identity.
         assertTrue(PlayerSkinResolver.claimFaceIconTexture(iconB, tex1));
         assertFalse(PlayerSkinResolver.claimFaceIconTexture(iconB, tex1Copy));
+
+        // clearSession() releases cached face-icon mappings cleanly on disconnect.
+        PlayerSkinResolver.clearSession();
+        assertTrue(PlayerSkinResolver.claimFaceIconTexture(iconA, tex2));
     }
 }

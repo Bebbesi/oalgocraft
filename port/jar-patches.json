@@ -17066,6 +17066,35 @@
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_kreno_compression_pipeline_26_4.py",
+      "jars": [
+        "kreno-neoforge-26.4-26.3.2.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/kreno-neoforge-26.4-26.3.2.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/kreno-neoforge-26.4-26.3.2.jar"
+      ]
+    },
+    {
+      "script": "patch_perf_jars_log_warns_26_4.py",
+      "jars": [
+        "papi-neoforge-26.4-1.4.2.jar",
+        "springlotus-neoforge-26.4-1.2.2.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [

@@ -3,7 +3,7 @@
 
 Checks:
   1. Live mods/ directory integrity:
-     - Exact expected .jar count (default: 139 for v1.0.53 client pool; override via --expected-count)
+     - Exact expected .jar count (default: 141 for v1.0.72 R2 client pool; override via --expected-count)
      - Every jar is a valid zip archive (CRC testzip == None, no duplicate entries)
      - 0 JAR signature files (META-INF/*.SF, *.RSA, *.DSA, *.EC)
      - Nested META-INF/jarjar/*.jar entries stored uncompressed (ZIP_STORED)
@@ -52,7 +52,8 @@ except ImportError:
 from jar_tools import is_signature_entry
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_EXPECTED_COUNT = 139
+DEFAULT_EXPECTED_COUNT = 141
+DEFAULT_IO_WORKERS = max(1, min(os.cpu_count() or 4, 4))
 DEFAULT_R2_ENDPOINT = os.environ.get("OALGO_R2_ENDPOINT", "")
 DEFAULT_R2_BUCKET = "mod"
 
@@ -89,6 +90,44 @@ def file_hashes(path: Path) -> tuple[str, str, int]:
     return h_sha256.hexdigest(), h_md5.hexdigest(), size
 
 
+def _inspect_one_jar(jp: Path) -> tuple[str, list[str], list[str]]:
+    errors: list[str] = []
+    mod_ids: list[str] = []
+    try:
+        with zipfile.ZipFile(jp, "r") as zf:
+            bad_entry = zf.testzip()
+            if bad_entry is not None:
+                errors.append(f"corrupt zip entry in {jp.name}: {bad_entry}")
+            infos = zf.infolist()
+            names = [info.filename for info in infos]
+            if len(names) != len(set(names)):
+                errors.append(f"duplicate ZIP entries found in {jp.name}")
+            sigs = [n for n in names if is_signature_entry(n)]
+            if sigs:
+                errors.append(f"JAR signature files found in {jp.name}: {sigs}")
+            compressed_jij = [
+                info.filename
+                for info in infos
+                if info.filename.startswith("META-INF/jarjar/")
+                and info.filename.endswith(".jar")
+                and info.compress_type != zipfile.ZIP_STORED
+            ]
+            if compressed_jij:
+                errors.append(f"compressed nested jarjar entries in {jp.name}: {compressed_jij}")
+            for meta in ("META-INF/neoforge.mods.toml", "META-INF/mods.toml"):
+                if meta in names:
+                    data = tomllib.loads(zf.read(meta).decode("utf-8", errors="ignore"))
+                    for mod in data.get("mods", []):
+                        mid = mod.get("modId")
+                        if mid:
+                            mod_ids.append(mid)
+    except zipfile.BadZipFile as exc:
+        errors.append(f"invalid zip archive {jp.name}: {exc}")
+    except Exception as exc:
+        errors.append(f"failed inspecting {jp.name}: {exc}")
+    return jp.name, mod_ids, errors
+
+
 def check_live_mods(mods_dir: Path, expected_count: int) -> tuple[bool, list[Path], list[str]]:
     errors: list[str] = []
     if not mods_dir.is_dir():
@@ -99,39 +138,12 @@ def check_live_mods(mods_dir: Path, expected_count: int) -> tuple[bool, list[Pat
         errors.append(f"jar count mismatch in {mods_dir}: got {len(jars)}, expected {expected_count}")
 
     mod_owners: dict[str, list[str]] = {}
-    for jp in jars:
-        try:
-            with zipfile.ZipFile(jp, "r") as zf:
-                bad_entry = zf.testzip()
-                if bad_entry is not None:
-                    errors.append(f"corrupt zip entry in {jp.name}: {bad_entry}")
-                infos = zf.infolist()
-                names = [info.filename for info in infos]
-                if len(names) != len(set(names)):
-                    errors.append(f"duplicate ZIP entries found in {jp.name}")
-                sigs = [n for n in names if is_signature_entry(n)]
-                if sigs:
-                    errors.append(f"JAR signature files found in {jp.name}: {sigs}")
-                compressed_jij = [
-                    info.filename
-                    for info in infos
-                    if info.filename.startswith("META-INF/jarjar/")
-                    and info.filename.endswith(".jar")
-                    and info.compress_type != zipfile.ZIP_STORED
-                ]
-                if compressed_jij:
-                    errors.append(f"compressed nested jarjar entries in {jp.name}: {compressed_jij}")
-                for meta in ("META-INF/neoforge.mods.toml", "META-INF/mods.toml"):
-                    if meta in names:
-                        data = tomllib.loads(zf.read(meta).decode("utf-8", errors="ignore"))
-                        for mod in data.get("mods", []):
-                            mid = mod.get("modId")
-                            if mid:
-                                mod_owners.setdefault(mid, []).append(jp.name)
-        except zipfile.BadZipFile as exc:
-            errors.append(f"invalid zip archive {jp.name}: {exc}")
-        except Exception as exc:
-            errors.append(f"failed inspecting {jp.name}: {exc}")
+    with ThreadPoolExecutor(max_workers=min(DEFAULT_IO_WORKERS, max(1, len(jars)))) as pool:
+        results = list(pool.map(_inspect_one_jar, jars))
+    for jar_name, mod_ids, jar_errors in results:
+        errors.extend(jar_errors)
+        for mid in mod_ids:
+            mod_owners.setdefault(mid, []).append(jar_name)
 
     dup_mods = {mid: owners for mid, owners in mod_owners.items() if len(set(owners)) > 1}
     for mid, owners in sorted(dup_mods.items()):
@@ -148,7 +160,12 @@ def check_audit_markdown(audit_file: Path, jars: list[Path], require_audit: bool
 
     text = audit_file.read_text(encoding="utf-8", errors="replace")
     missing = [jp.name for jp in jars if jp.name not in text]
-    extra_src = [name for name in ("oalgocraft-client", "techoptimizer") if name not in text]
+    extra_src = [
+        name for name in (
+            "oalgocraft-core", "oalgocraft-client", "create-control",
+            "create-low-heated", "latexcraft", "techoptimizer", "scalablelux", "oalgomind",
+        ) if name not in text
+    ]
     if missing:
         sample = ", ".join(missing[:10])
         return False, f"FAIL {audit_file.name}: {len(missing)}/{len(jars)} jars missing (e.g. {sample})"
@@ -219,13 +236,14 @@ def check_mirror_sync(
         errors.append(f"{len(obsolete)} obsolete jar(s) in mirror: {obsolete[:10]}")
 
     mismatches: list[str] = []
-    for name in sorted(live_names & mirror_names):
-        if len(seen[name]) != 1:
-            continue
-        m_sha, _, m_size = file_hashes(seen[name][0])
-        l_sha, _, l_size = live_sha[name]
-        if m_sha != l_sha or m_size != l_size:
-            mismatches.append(f"{name} (live={l_sha[:12]}:{l_size}, mirror={m_sha[:12]}:{m_size})")
+    common_unique = [name for name in sorted(live_names & mirror_names) if len(seen[name]) == 1]
+    if common_unique:
+        with ThreadPoolExecutor(max_workers=min(DEFAULT_IO_WORKERS, len(common_unique))) as pool:
+            mirror_hashes = list(pool.map(lambda n: (n, file_hashes(seen[n][0])), common_unique))
+        for name, (m_sha, _, m_size) in mirror_hashes:
+            l_sha, _, l_size = live_sha[name]
+            if m_sha != l_sha or m_size != l_size:
+                mismatches.append(f"{name} (live={l_sha[:12]}:{l_size}, mirror={m_sha[:12]}:{m_size})")
     if mismatches:
         errors.append(f"{len(mismatches)} SHA-256/size mismatch(es) in mirror: {mismatches[:10]}")
 
@@ -493,7 +511,8 @@ def main() -> int:
 
     # 4. Optional --check-sync
     if args.check_sync:
-        live_sha = {jp.name: file_hashes(jp) for jp in jars}
+        with ThreadPoolExecutor(max_workers=min(DEFAULT_IO_WORKERS, max(1, len(jars)))) as pool:
+            live_sha = dict(zip((jp.name for jp in jars), pool.map(file_hashes, jars)))
         mirror_dir = Path(args.mirror_dir) if args.mirror_dir else default_mirror_dir()
         m_ok, m_errs, m_sum = check_mirror_sync(mirror_dir, live_sha, args.expected_count)
         print(m_sum)

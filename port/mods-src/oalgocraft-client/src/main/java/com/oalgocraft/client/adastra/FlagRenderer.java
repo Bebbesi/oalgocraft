@@ -8,7 +8,9 @@ import com.mojang.math.Axis;
 import earth.terrarium.adastra.common.blockentities.flag.FlagBlockEntity;
 import earth.terrarium.adastra.common.blockentities.flag.content.FlagContent;
 import earth.terrarium.adastra.common.blockentities.flag.content.ImageContent;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.object.skull.SkullModelBase;
@@ -86,9 +88,12 @@ final class FlagRenderer implements BlockEntityRenderer<FlagBlockEntity, FlagRen
         if (id == null) return false;
         Boolean cached = IMAGES.get(id);
         if (cached != null) return cached;
+        if (IMAGES.size() >= MAX_CACHED_IMAGES) {
+            return false;
+        }
         byte[] data = image.data();
         if (data == null || data.length == 0) {
-            if (IMAGES.size() < MAX_CACHED_IMAGES) IMAGES.put(id, Boolean.FALSE);
+            IMAGES.put(id, Boolean.FALSE);
             return false;
         }
         boolean ok;
@@ -100,10 +105,34 @@ final class FlagRenderer implements BlockEntityRenderer<FlagBlockEntity, FlagRen
             LOGGER.warn("Cannot read the image of a flag: {}", e.toString());
             ok = false;
         }
-        if (IMAGES.size() < MAX_CACHED_IMAGES) {
-            IMAGES.put(id, ok);
-        }
+        IMAGES.put(id, ok);
         return ok;
+    }
+
+    /** Releases all external flag textures registered with {@link net.minecraft.client.renderer.texture.TextureManager} on world leave. */
+    static void releaseCachedTextures() {
+        cachedFacingProperty = null;
+        if (IMAGES.isEmpty()) {
+            return;
+        }
+        List<Identifier> toRelease = new ArrayList<>();
+        for (Map.Entry<Identifier, Boolean> entry : IMAGES.entrySet()) {
+            if (Boolean.TRUE.equals(entry.getValue()) && entry.getKey() != null) {
+                toRelease.add(entry.getKey());
+            }
+        }
+        IMAGES.clear();
+        if (toRelease.isEmpty()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.getTextureManager() == null) {
+            return;
+        }
+        var textures = mc.getTextureManager();
+        for (int i = 0, n = toRelease.size(); i < n; i++) {
+            textures.release(toRelease.get(i));
+        }
     }
 
     @Override

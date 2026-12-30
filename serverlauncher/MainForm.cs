@@ -141,6 +141,34 @@ public sealed class MainForm : Form
     private volatile string _latestWdDrakeState = "—";
     private volatile string _latestWdDrakeDetail = "";
     private volatile string _latestInfoPcSummary = "CPU: …\nGPU: …\nRAM: …\nMB: …";
+    private volatile bool _cachedEulaAccepted = true;
+    private volatile string _cachedWebServerDir = OalgoPackService.DefaultServerDirectory;
+    private volatile string _cachedWebJavaPath = "java";
+    private volatile int _cachedWebHeapGb = 12;
+    private volatile int _cachedWebScheduledRestartMin;
+    private volatile int _cachedWebDrakeRestartMin;
+    private readonly object _webDetailsCacheLock = new();
+    private string? _cachedWebDetailsDir;
+    private WebPanelDetailsSnapshot? _cachedWebDetails;
+    private DateTime _cachedWebDetailsExpiresUtc = DateTime.MinValue;
+    private string? _serverStateCacheDir;
+    private bool _serverStateCacheInstalled;
+    private bool _serverStateCacheSupported;
+    private bool _serverStateCacheEulaAccepted;
+    private bool _serverStateCacheEulaExists;
+    private string? _serverStateCachePackUpdated;
+    private DateTime _serverStateCacheExpiresUtc = DateTime.MinValue;
+    private DateTime _lastIntegrationReadUtc = DateTime.MinValue;
+    private string? _lastIntegrationReadDir;
+    private WorldgenIntegrationStatus? _cachedIntegration;
+    private DateTime _lastToolkitPollUtc = DateTime.MinValue;
+    private DateTime _lastCudaProbePollUtc = DateTime.MinValue;
+    private string? _lastPlayersRenderKey;
+    private bool _lastPlayersRenderBusy;
+    private bool _lastPlayersRenderAvailable;
+    private string? _lastPlayersRenderSource;
+    private int _lastPlayersRenderOnline = -1;
+    private int _lastPlayersRenderMax = -1;
     // Watchdog OalgoCraft UI fields
     private Label? _wdState;
     private Label? _wdUptime;
@@ -228,7 +256,7 @@ public sealed class MainForm : Form
     private TextBox? _sparkUrlBox;
     private Panel? _sparkViewerHost;
     private OalgoButton? _sparkTickMonitorBtn;
-    private LiveServerMetrics _latestMetrics = new(false, "none", DateTimeOffset.MinValue, 0, null, null, 0, 0, 0, 80, 0, Array.Empty<PlayerTelemetry>());
+    private volatile LiveServerMetrics _latestMetrics = new(false, "none", DateTimeOffset.MinValue, 0, null, null, 0, 0, 0, 80, 0, Array.Empty<PlayerTelemetry>());
     private string _lastCpuTempTooltip = "";
     private bool _pollInProgress;
     private bool _restartAfterExit;
@@ -1314,46 +1342,81 @@ public sealed class MainForm : Form
     private void RenderPlayersList(LiveServerMetrics metrics, bool? serverBusy = null)
     {
         if (_playersList is null || _playersList.IsDisposed) return;
-        var selectedName = (_playersList.SelectedItem as PlayerTelemetry)?.Name;
-        _playersList.BeginUpdate();
-        try
+        var busy = serverBusy ?? IsSelectedServerBusy;
+        var playersKey = BuildPlayersRenderKey(metrics.Players);
+        if (!string.Equals(playersKey, _lastPlayersRenderKey, StringComparison.Ordinal))
         {
-            _playersList.Items.Clear();
-            foreach (var p in metrics.Players) _playersList.Items.Add(p);
-            if (selectedName is not null)
+            _lastPlayersRenderKey = playersKey;
+            var selectedName = (_playersList.SelectedItem as PlayerTelemetry)?.Name;
+            _playersList.BeginUpdate();
+            try
             {
-                for (var i = 0; i < _playersList.Items.Count; i++)
+                _playersList.Items.Clear();
+                foreach (var p in metrics.Players) _playersList.Items.Add(p);
+                if (selectedName is not null)
                 {
-                    if (_playersList.Items[i] is PlayerTelemetry pt && pt.Name.Equals(selectedName, StringComparison.OrdinalIgnoreCase))
+                    for (var i = 0; i < _playersList.Items.Count; i++)
                     {
-                        _playersList.SelectedIndex = i;
-                        break;
+                        if (_playersList.Items[i] is PlayerTelemetry pt && pt.Name.Equals(selectedName, StringComparison.OrdinalIgnoreCase))
+                        {
+                            _playersList.SelectedIndex = i;
+                            break;
+                        }
                     }
                 }
             }
+            finally { _playersList.EndUpdate(); }
         }
-        finally { _playersList.EndUpdate(); }
 
-        if (_playersSummaryLabel is not null)
+        if (_playersSummaryLabel is not null &&
+            (busy != _lastPlayersRenderBusy ||
+             metrics.Available != _lastPlayersRenderAvailable ||
+             !string.Equals(metrics.Source, _lastPlayersRenderSource, StringComparison.Ordinal) ||
+             metrics.OnlinePlayers != _lastPlayersRenderOnline ||
+             metrics.MaxPlayers != _lastPlayersRenderMax))
         {
-            var busy = serverBusy ?? IsSelectedServerBusy;
+            _lastPlayersRenderBusy = busy;
+            _lastPlayersRenderAvailable = metrics.Available;
+            _lastPlayersRenderSource = metrics.Source;
+            _lastPlayersRenderOnline = metrics.OnlinePlayers;
+            _lastPlayersRenderMax = metrics.MaxPlayers;
             if (!busy)
             {
-                _playersSummaryLabel.Text = "Server offline — start the server to monitor players.";
-                _playersSummaryLabel.ForeColor = MutedText;
+                SetLabel(_playersSummaryLabel, "Server offline — start the server to monitor players.", MutedText);
             }
             else if (metrics.Available)
             {
                 var srcLabel = metrics.Source == "gpucraft-json" ? "GPUCraft Live" : "RCON Fallback";
-                _playersSummaryLabel.Text = $"{metrics.OnlinePlayers} / {metrics.MaxPlayers} online  ·  Source: {srcLabel}";
-                _playersSummaryLabel.ForeColor = metrics.OnlinePlayers > 0 ? Good : OalgoTheme.Ink2;
+                SetLabel(_playersSummaryLabel, $"{metrics.OnlinePlayers} / {metrics.MaxPlayers} online  ·  Source: {srcLabel}", metrics.OnlinePlayers > 0 ? Good : OalgoTheme.Ink2);
             }
             else
             {
-                _playersSummaryLabel.Text = "Waiting for live server metrics…";
-                _playersSummaryLabel.ForeColor = Warning;
+                SetLabel(_playersSummaryLabel, "Waiting for live server metrics…", Warning);
             }
         }
+    }
+
+    private static string BuildPlayersRenderKey(IReadOnlyList<PlayerTelemetry>? players)
+    {
+        if (players is null || players.Count == 0) return "";
+        var sb = new StringBuilder(players.Count * 48);
+        for (var i = 0; i < players.Count; i++)
+        {
+            var p = players[i];
+            sb.Append(p.Name).Append('|').Append(p.PingMs).Append('|').Append(p.Dimension)
+              .Append('|').Append(p.Gamemode).Append('|').Append(p.Health).Append('|').Append(p.MaxHealth)
+              .Append('|').Append(p.Food).Append('|').Append(p.XpLevel).Append('|').Append(p.IsOp ? '1' : '0').Append('\n');
+        }
+        return sb.ToString();
+    }
+
+    private static void SetLabel(Label? label, string text, Color? foreColor = null)
+    {
+        if (label is null || label.IsDisposed) return;
+        if (!string.Equals(label.Text, text, StringComparison.Ordinal))
+            label.Text = text;
+        if (foreColor is { } c && label.ForeColor != c)
+            label.ForeColor = c;
     }
 
     private static void DrawPlayerListItem(object? sender, DrawItemEventArgs e)
@@ -3224,21 +3287,39 @@ public sealed class MainForm : Form
         try
         {
             var serverDir = GetCurrentServerDirectory();
+            SyncWebStatusCache(serverDir);
             var managedRunning = _server.IsRunning;
+            var minimizedIdle = WindowState == FormWindowState.Minimized && !_webServer.IsRunning;
+            var nowUtc = DateTime.UtcNow;
 
-            var snapshotAndSpecTask = Task.Run(() =>
-            {
-                var snap = _hostMonitor.GetSnapshot();
-                var spec = DrakeHardwareInfo.Read(snap);
-                return (snap, spec);
-            });
-            var resourcesTask = Task.Run(() => _serverSampler.Sample(_server.ProcessId));
+            var snapshotAndSpecTask = minimizedIdle
+                ? null
+                : Task.Run(() =>
+                {
+                    var snap = _hostMonitor.GetSnapshot();
+                    var spec = DrakeHardwareInfo.Read(snap);
+                    return (snap, spec);
+                });
+            var resourcesTask = minimizedIdle
+                ? null
+                : Task.Run(() => _serverSampler.Sample(_server.ProcessId));
             var externalActiveTask = managedRunning
                 ? Task.FromResult(false)
                 : Task.Run(() => ServerFilesService.IsServerSessionActive(serverDir));
-            var integrationTask = _cudaServerStatus is null ? null : Task.Run(() => WorldgenIntegrationMonitor.Read(serverDir));
-            var toolkitTask = _cudaToolkitStatus is null ? null : Task.Run(() => NvidiaToolkitDetector.Detect());
-            var cudaInfoTask = _cudaStatus is null ? null : Task.Run(() => CudaDriverProbe.Inspect());
+            var shouldPollIntegration = !minimizedIdle && _cudaServerStatus is not null &&
+                (!string.Equals(_lastIntegrationReadDir, serverDir, StringComparison.OrdinalIgnoreCase) ||
+                 nowUtc - _lastIntegrationReadUtc >= TimeSpan.FromSeconds(5));
+            var integrationTask = shouldPollIntegration
+                ? Task.Run(() => WorldgenIntegrationMonitor.Read(serverDir))
+                : null;
+            var shouldPollToolkit = !minimizedIdle && _cudaToolkitStatus is not null &&
+                nowUtc - _lastToolkitPollUtc >= TimeSpan.FromSeconds(15);
+            if (shouldPollToolkit) _lastToolkitPollUtc = nowUtc;
+            var toolkitTask = shouldPollToolkit ? Task.Run(() => NvidiaToolkitDetector.Detect()) : null;
+            var shouldPollCuda = !minimizedIdle && _cudaStatus is not null &&
+                nowUtc - _lastCudaProbePollUtc >= TimeSpan.FromSeconds(15);
+            if (shouldPollCuda) _lastCudaProbePollUtc = nowUtc;
+            var cudaInfoTask = shouldPollCuda ? Task.Run(() => CudaDriverProbe.Inspect()) : null;
 
             var externalActive = await externalActiveTask;
             _cachedExternalActive = externalActive;
@@ -3248,11 +3329,17 @@ public sealed class MainForm : Form
             if (allowRcon) _lastRconMetricsQuery = DateTime.UtcNow;
             var metricsTask = busy ? ServerMetricsService.ReadAsync(serverDir, allowRcon) : null;
 
-            var (snapshot, drakeSpec) = await snapshotAndSpecTask;
-            var resources = await resourcesTask;
-            var cudaInfo = cudaInfoTask is not null ? await cudaInfoTask : (CudaDeviceInfo?)null;
-            if (IsDisposed) return;
-            UpdateHardware(snapshot, drakeSpec, resources, cudaInfo);
+            HostSnapshot? snapshot = null;
+            ServerResources resources = new(0, 0, false);
+            if (snapshotAndSpecTask is not null && resourcesTask is not null)
+            {
+                var (snapVal, drakeSpec) = await snapshotAndSpecTask;
+                snapshot = snapVal;
+                resources = await resourcesTask;
+                var cudaInfo = cudaInfoTask is not null ? await cudaInfoTask : (CudaDeviceInfo?)null;
+                if (IsDisposed) return;
+                UpdateHardware(snapVal, drakeSpec, resources, cudaInfo);
+            }
 
             LiveServerMetrics liveMetrics = metricsTask is not null
                 ? await metricsTask
@@ -3260,61 +3347,46 @@ public sealed class MainForm : Form
             if (IsDisposed) return;
             _latestMetrics = liveMetrics;
 
-            WorldgenIntegrationStatus? integration = null;
+            WorldgenIntegrationStatus? integration = _cachedIntegration;
             if (integrationTask is not null)
             {
                 integration = await integrationTask;
+                _cachedIntegration = integration;
+                _lastIntegrationReadDir = serverDir;
+                _lastIntegrationReadUtc = DateTime.UtcNow;
                 if (IsDisposed) return;
-                if (_cudaServerStatus is not null && !_cudaServerStatus.IsDisposed)
-                {
-                    _cudaServerStatus.Text = integration.Summary;
-                    _cudaServerStatus.ForeColor = integration.NativeDllBundled && integration.ParityPassed ? Good : integration.ModInstalled ? Warning : MutedText;
-                }
+                SetLabel(_cudaServerStatus, integration.Summary,
+                    integration.NativeDllBundled && integration.ParityPassed ? Good : integration.ModInstalled ? Warning : MutedText);
             }
 
             // Live TPS & MSPT (prefer live .oalgo-metrics.json / RCON, fall back to log regex)
             if (_dashTps is not null && !_dashTps.IsDisposed)
             {
-                if (!busy) { _dashTps.Text = "—"; _dashTps.ForeColor = PrimaryText; }
+                if (!busy) SetLabel(_dashTps, "—", PrimaryText);
                 else if (liveMetrics.Tps is { } tps)
-                {
-                    _dashTps.Text = $"{tps:F1}";
-                    _dashTps.ForeColor = tps >= 18.0 ? Good : tps >= 15.0 ? Warning : Danger;
-                }
+                    SetLabel(_dashTps, $"{tps:F1}", tps >= 18.0 ? Good : tps >= 15.0 ? Warning : Danger);
                 else
-                {
-                    _dashTps.Text = integration?.ObservedTps ?? "Starting…";
-                    _dashTps.ForeColor = OalgoTheme.Ink2;
-                }
+                    SetLabel(_dashTps, integration?.ObservedTps ?? "Starting…", OalgoTheme.Ink2);
             }
             if (_dashMspt is not null && !_dashMspt.IsDisposed)
             {
-                if (!busy) { _dashMspt.Text = "—"; _dashMspt.ForeColor = PrimaryText; }
+                if (!busy) SetLabel(_dashMspt, "—", PrimaryText);
                 else if (liveMetrics.Mspt is { } mspt)
-                {
-                    _dashMspt.Text = $"{mspt:F1} ms";
-                    _dashMspt.ForeColor = mspt < 35.0 ? Good : mspt < 50.0 ? Warning : Danger;
-                }
+                    SetLabel(_dashMspt, $"{mspt:F1} ms", mspt < 35.0 ? Good : mspt < 50.0 ? Warning : Danger);
                 else
-                {
-                    _dashMspt.Text = integration?.ObservedMspt ?? "Starting…";
-                    _dashMspt.ForeColor = OalgoTheme.Ink2;
-                }
+                    SetLabel(_dashMspt, integration?.ObservedMspt ?? "Starting…", OalgoTheme.Ink2);
             }
 
             if (toolkitTask is not null)
             {
                 var nvrtc = await toolkitTask;
                 if (IsDisposed) return;
-                if (_cudaToolkitStatus is not null && !_cudaToolkitStatus.IsDisposed)
-                {
-                    _cudaToolkitStatus.Text = !nvrtc.Available
-                        ? "CUDA Toolkit 12.x not found. Install CUDA 12.x (not 13.x) to compile gpucraft_cuda.dll for sm_61."
-                        : nvrtc.SupportedForGpuCraft
-                            ? $"CUDA Toolkit {nvrtc.Version} found: {nvrtc.DllPath} (ready for sm_61 native build)."
-                            : $"CUDA Toolkit {nvrtc.Version} found, but GPUCraft requires CUDA 12.x for sm_61 compatibility.";
-                    _cudaToolkitStatus.ForeColor = nvrtc.SupportedForGpuCraft ? Good : Warning;
-                }
+                var toolkitText = !nvrtc.Available
+                    ? "CUDA Toolkit 12.x not found. Install CUDA 12.x (not 13.x) to compile gpucraft_cuda.dll for sm_61."
+                    : nvrtc.SupportedForGpuCraft
+                        ? $"CUDA Toolkit {nvrtc.Version} found: {nvrtc.DllPath} (ready for sm_61 native build)."
+                        : $"CUDA Toolkit {nvrtc.Version} found, but GPUCraft requires CUDA 12.x for sm_61 compatibility.";
+                SetLabel(_cudaToolkitStatus, toolkitText, nvrtc.SupportedForGpuCraft ? Good : Warning);
             }
 
             UpdateServerState(knownExternalActive: externalActive);
@@ -3322,7 +3394,7 @@ public sealed class MainForm : Form
             var statusResponsive = liveMetrics.Available;
             if (busy && liveMetrics.Available && liveMetrics.MaxPlayers > 0)
             {
-                if (_dashPlayers is not null && !_dashPlayers.IsDisposed) _dashPlayers.Text = $"{liveMetrics.OnlinePlayers} / {liveMetrics.MaxPlayers}";
+                SetLabel(_dashPlayers, $"{liveMetrics.OnlinePlayers} / {liveMetrics.MaxPlayers}");
             }
             else if (busy && DateTime.UtcNow - _lastStatusQuery > TimeSpan.FromSeconds(4))
             {
@@ -3332,39 +3404,42 @@ public sealed class MainForm : Form
                     using var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(2500));
                     var status = await ServerStatusService.QueryLocalAsync(serverDir, timeout.Token);
                     statusResponsive = true;
-                    if (_dashPlayers is not null && !_dashPlayers.IsDisposed) _dashPlayers.Text = $"{status.OnlinePlayers} / {status.MaxPlayers}";
+                    SetLabel(_dashPlayers, $"{status.OnlinePlayers} / {status.MaxPlayers}");
                 }
-                catch { if (_dashPlayers is not null && !_dashPlayers.IsDisposed) _dashPlayers.Text = "Starting…"; }
+                catch { SetLabel(_dashPlayers, "Starting…"); }
             }
-            else if (!busy && _dashPlayers is not null && !_dashPlayers.IsDisposed)
+            else if (!busy)
             {
-                _dashPlayers.Text = "—";
+                SetLabel(_dashPlayers, "—");
             }
             _lastStatusResponsive = statusResponsive;
 
             if (IsDisposed) return;
 
-            // Update Giocatori tab list if visible
-            RenderPlayersList(liveMetrics, serverBusy: busy);
+            if (!minimizedIdle)
+            {
+                // Update Giocatori tab list if visible
+                RenderPlayersList(liveMetrics, serverBusy: busy);
 
-            // Update bottom-left sidebar SERVER METRICS card live
-            UpdateSidebarServerMetrics(busy, liveMetrics, resources, snapshot, integration);
+                // Update bottom-left sidebar SERVER METRICS card live
+                UpdateSidebarServerMetrics(busy, liveMetrics, resources, snapshot!, integration);
+            }
 
             // Guard against wedged JVM exit (e.g. non-daemon Distant Horizons worker threads stuck in DestroyJavaVM).
             // Defense-in-depth: strictly requires !statusResponsive (confirmed server is no longer ticking/responding)
             // in addition to anchored NeoForge logger markers, so a live healthy server can NEVER be force-killed.
             if (_server.IsRunning && !_hangForceKillTriggered && !statusResponsive && Volatile.Read(ref _inModalDialog) == 0)
             {
-                var nowUtc = DateTime.UtcNow;
+                var hangCheckNowUtc = DateTime.UtcNow;
                 var crashTicks = Interlocked.Read(ref _crashReportSeenUtcTicks);
                 var clearTicks = Interlocked.Read(ref _clearingModLoaderSeenUtcTicks);
                 var aotAssemblyTicks = Interlocked.Read(ref _aotAssemblySeenUtcTicks);
                 var cleanDeadlineSec = aotAssemblyTicks > 0 ? 60 : 25;
                 var crashHung = crashTicks > 0 &&
-                    ((clearTicks > 0 && (nowUtc - new DateTime(clearTicks, DateTimeKind.Utc)).TotalSeconds >= 15) ||
-                     (nowUtc - new DateTime(crashTicks, DateTimeKind.Utc)).TotalSeconds >= 45);
+                    ((clearTicks > 0 && (hangCheckNowUtc - new DateTime(clearTicks, DateTimeKind.Utc)).TotalSeconds >= 15) ||
+                     (hangCheckNowUtc - new DateTime(crashTicks, DateTimeKind.Utc)).TotalSeconds >= 45);
                 var cleanShutdownHung = crashTicks == 0 && clearTicks > 0 &&
-                    (nowUtc - new DateTime(clearTicks, DateTimeKind.Utc)).TotalSeconds >= cleanDeadlineSec;
+                    (hangCheckNowUtc - new DateTime(clearTicks, DateTimeKind.Utc)).TotalSeconds >= cleanDeadlineSec;
 
                 if (crashHung || cleanShutdownHung)
                 {
@@ -3469,29 +3544,16 @@ public sealed class MainForm : Form
     {
         _latestWdDrakeState = drake.StateText;
         _latestWdDrakeDetail = drake.Detail;
-        if (_wdDrakeState is not null)
-        {
-            _wdDrakeState.Text = drake.StateText;
-            _wdDrakeState.ForeColor = drake.IsWarning ? Warning : drake.StateText == "DISABLED" ? MutedText : Good;
-        }
-        if (_wdDrakeUptime is not null)
-            _wdDrakeUptime.Text = ServerWatchdogService.FormatDuration(drake.SystemUptime);
-        if (_wdDrakeLastCheck is not null)
-            _wdDrakeLastCheck.Text = drake.LastCheckUtc.ToLocalTime().ToString("HH:mm:ss");
-        if (_wdDrakeCountdown is not null)
-        {
-            _wdDrakeCountdown.Text = drake.NextScheduledRestartIn is { } rem
-                ? ServerWatchdogService.FormatDuration(rem)
-                : _settings.WatchdogDrakeEnabled && _settings.WatchdogDrakeRestartMinutes > 0
-                    ? $"{_settings.WatchdogDrakeRestartMinutes}m armed"
-                    : "Disabled";
-        }
-        if (_wdDrakeDetail is not null)
-        {
-            _wdDrakeDetail.Text = drake.Detail;
-            _wdDrakeDetail.ForeColor = drake.IsWarning ? Warning : MutedText;
-        }
-        if (_wdDrakeCancelRebootBtn is not null)
+        SetLabel(_wdDrakeState, drake.StateText, drake.IsWarning ? Warning : drake.StateText == "DISABLED" ? MutedText : Good);
+        SetLabel(_wdDrakeUptime, ServerWatchdogService.FormatDuration(drake.SystemUptime));
+        SetLabel(_wdDrakeLastCheck, drake.LastCheckUtc.ToLocalTime().ToString("HH:mm:ss"));
+        SetLabel(_wdDrakeCountdown, drake.NextScheduledRestartIn is { } rem
+            ? ServerWatchdogService.FormatDuration(rem)
+            : _settings.WatchdogDrakeEnabled && _settings.WatchdogDrakeRestartMinutes > 0
+                ? $"{_settings.WatchdogDrakeRestartMinutes}m armed"
+                : "Disabled");
+        SetLabel(_wdDrakeDetail, drake.Detail, drake.IsWarning ? Warning : MutedText);
+        if (_wdDrakeCancelRebootBtn is not null && _wdDrakeCancelRebootBtn.Enabled != drake.IsRebootActive)
             _wdDrakeCancelRebootBtn.Enabled = drake.IsRebootActive;
     }
 
@@ -3499,54 +3561,43 @@ public sealed class MainForm : Form
     {
         _latestWdOalgoState = wd.StateText;
         _latestWdOalgoDetail = wd.Detail;
-        if (_wdState is not null)
-        {
-            _wdState.Text = wd.StateText;
-            _wdState.ForeColor = wd.IsWarning ? Danger : wd.IsHealthy ? Good : Warning;
-        }
-        if (_wdUptime is not null)
-            _wdUptime.Text = wd.Uptime is { } up ? ServerWatchdogService.FormatDuration(up) : "—";
-        if (_wdLastCheck is not null)
-            _wdLastCheck.Text = wd.LastHealthyCheckUtc is { } last ? last.ToLocalTime().ToString("HH:mm:ss") : "—";
-        if (_wdCountdown is not null)
-        {
-            _wdCountdown.Text = wd.NextScheduledRestartIn is { } rem
-                ? ServerWatchdogService.FormatDuration(rem)
-                : _settings.WatchdogScheduledRestartMinutes > 0
-                    ? $"{_settings.WatchdogScheduledRestartMinutes}m armed"
-                    : "Disabled";
-        }
-        if (_wdDetail is not null)
-        {
-            _wdDetail.Text = wd.Detail;
-            _wdDetail.ForeColor = wd.IsWarning ? Warning : MutedText;
-        }
+        SetLabel(_wdState, wd.StateText, wd.IsWarning ? Danger : wd.IsHealthy ? Good : Warning);
+        SetLabel(_wdUptime, wd.Uptime is { } up ? ServerWatchdogService.FormatDuration(up) : "—");
+        SetLabel(_wdLastCheck, wd.LastHealthyCheckUtc is { } last ? last.ToLocalTime().ToString("HH:mm:ss") : "—");
+        SetLabel(_wdCountdown, wd.NextScheduledRestartIn is { } rem
+            ? ServerWatchdogService.FormatDuration(rem)
+            : _settings.WatchdogScheduledRestartMinutes > 0
+                ? $"{_settings.WatchdogScheduledRestartMinutes}m armed"
+                : "Disabled");
+        SetLabel(_wdDetail, wd.Detail, wd.IsWarning ? Warning : MutedText);
     }
 
     private void UpdateHardware(HostSnapshot host, DrakeHardwareSpec drakeSpec, ServerResources server, CudaDeviceInfo? cuda = null)
     {
-        if (_dashCpu is not null) _dashCpu.Text = $"{host.CpuPercent:F0}%";
+        var cpuText = $"{host.CpuPercent:F0}%";
+        var ramText = $"{host.MemoryUsedGb:F1} / {host.MemoryTotalGb:F1} GB";
+        SetLabel(_dashCpu, cpuText);
         _dashCpuTile?.SetProgress(host.CpuPercent, host.CpuPercent >= 85 ? Warning : Accent);
-        if (_dashRam is not null) _dashRam.Text = $"{host.MemoryUsedGb:F1} / {host.MemoryTotalGb:F1} GB";
+        SetLabel(_dashRam, ramText);
         if (host.MemoryTotalGb > 0)
         {
             var ramPct = host.MemoryUsedGb / host.MemoryTotalGb * 100.0;
             _dashRamTile?.SetProgress(ramPct, ramPct >= 85 ? Warning : Good);
         }
-        if (_dashServerCpu is not null) _dashServerCpu.Text = server.Available ? $"{server.CpuPercent:F1}%" : "Offline";
+        SetLabel(_dashServerCpu, server.Available ? $"{server.CpuPercent:F1}%" : "Offline");
         _dashServerCpuTile?.SetProgress(server.Available ? server.CpuPercent : null, server.CpuPercent >= 85 ? Warning : Good);
-        if (_dashServerRam is not null) _dashServerRam.Text = server.Available ? $"{server.MemoryGb:F2} GB" : "Offline";
-        if (_dashGpu is not null) _dashGpu.Text = host.GpuUtilization;
+        SetLabel(_dashServerRam, server.Available ? $"{server.MemoryGb:F2} GB" : "Offline");
+        SetLabel(_dashGpu, host.GpuUtilization);
         _dashGpuTile?.SetProgress(TryParsePercent(host.GpuUtilization), Good);
-        if (_dashGpuTemp is not null) _dashGpuTemp.Text = host.GpuTemperature;
-        if (_dashGpuClock is not null) _dashGpuClock.Text = host.GpuClock;
-        if (_dashGpuMemory is not null) _dashGpuMemory.Text = host.GpuMemory;
-        if (_dashGpuPower is not null) _dashGpuPower.Text = host.GpuPower;
-        if (_dashGpuDriver is not null) _dashGpuDriver.Text = host.DriverVersion;
-        if (_dashComputeCapability is not null) _dashComputeCapability.Text = host.ComputeCapability;
+        SetLabel(_dashGpuTemp, host.GpuTemperature);
+        SetLabel(_dashGpuClock, host.GpuClock);
+        SetLabel(_dashGpuMemory, host.GpuMemory);
+        SetLabel(_dashGpuPower, host.GpuPower);
+        SetLabel(_dashGpuDriver, host.DriverVersion);
+        SetLabel(_dashComputeCapability, host.ComputeCapability);
         if (_dashCpuTemp is not null)
         {
-            _dashCpuTemp.Text = host.CpuTemperature;
+            SetLabel(_dashCpuTemp, host.CpuTemperature);
             if (!string.Equals(_lastCpuTempTooltip, host.CpuTemperatureDetail, StringComparison.Ordinal))
             {
                 _lastCpuTempTooltip = host.CpuTemperatureDetail;
@@ -3554,37 +3605,30 @@ public sealed class MainForm : Form
                 _toolTip.SetToolTip(_dashCpuTemp, host.CpuTemperatureDetail);
             }
         }
-        _latestCpuSummary = $"{host.CpuPercent:F0}%";
+        var hwSummary = $"CPU: {host.CpuName}  ·  {host.PhysicalCores} cores / {host.LogicalProcessors} logical processors  ·  GPU: {host.GpuName}";
+        _latestCpuSummary = cpuText;
         _latestCpuTemp = host.CpuTemperature;
-        _latestRamSummary = $"{host.MemoryUsedGb:F1} / {host.MemoryTotalGb:F1} GB";
+        _latestRamSummary = ramText;
         _latestGpuSummary = host.GpuUtilization;
         _latestGpuTemp = host.GpuTemperature;
         _latestGpuMemory = host.GpuMemory;
-        _latestHardwareSummary = $"CPU: {host.CpuName}  ·  {host.PhysicalCores} cores / {host.LogicalProcessors} logical processors  ·  GPU: {host.GpuName}";
+        _latestHardwareSummary = hwSummary;
         if (cuda is not null)
         {
-            _latestCudaSummary = cuda.Available
+            var cudaText = cuda.Available
                 ? $"NVIDIA CUDA GPU detected: {cuda.Name}  ·  Compute capability {cuda.ComputeCapability}  ·  Driver API {cuda.DriverVersion}."
                 : $"NVIDIA CUDA driver API unavailable: {cuda.Error}.";
+            _latestCudaSummary = cudaText;
+            SetLabel(_cudaStatus, cudaText, cuda.Available ? Good : Warning);
         }
         var infoPcText = DrakeHardwareInfo.FormatInfoDrakeText(drakeSpec);
         _latestInfoPcSummary = infoPcText;
-        if (_hardwareSummary is not null) _hardwareSummary.Text = $"CPU: {host.CpuName}  ·  {host.PhysicalCores} cores / {host.LogicalProcessors} logical processors  ·  GPU: {host.GpuName}";
-        if (_sidebarInfoDrake is not null && !_sidebarInfoDrake.IsDisposed)
+        SetLabel(_hardwareSummary, hwSummary);
+        if (_sidebarInfoDrake is not null && !_sidebarInfoDrake.IsDisposed && _sidebarInfoDrake.Text != infoPcText)
         {
-            if (_sidebarInfoDrake.Text != infoPcText)
-            {
-                _sidebarInfoDrake.Text = infoPcText;
-                _sidebarInfoDrake.ForeColor = PrimaryText;
-                _toolTip.SetToolTip(_sidebarInfoDrake, infoPcText);
-            }
-        }
-        if (_cudaStatus is not null && cuda is not null)
-        {
-            _cudaStatus.Text = cuda.Available
-                ? $"NVIDIA CUDA GPU detected: {cuda.Name}  ·  Compute capability {cuda.ComputeCapability}  ·  Driver API {cuda.DriverVersion}."
-                : $"NVIDIA CUDA driver API unavailable: {cuda.Error}.";
-            _cudaStatus.ForeColor = cuda.Available ? Good : Warning;
+            _sidebarInfoDrake.Text = infoPcText;
+            _sidebarInfoDrake.ForeColor = PrimaryText;
+            _toolTip.SetToolTip(_sidebarInfoDrake, infoPcText);
         }
     }
 
@@ -3645,7 +3689,7 @@ public sealed class MainForm : Form
         finally
         {
             _packOperationInProgress = false;
-            UpdateServerState();
+            UpdateServerState(forceRefresh: true);
         }
     }
 
@@ -3657,7 +3701,8 @@ public sealed class MainForm : Form
             _serverPathBox.Text = dialog.SelectedPath;
             _settings.ServerDirectory = dialog.SelectedPath;
             SettingsStore.Save(_settings);
-            UpdateServerState();
+            InvalidateWebDetailsCache();
+            UpdateServerState(forceRefresh: true);
         }
     }
 
@@ -3671,7 +3716,7 @@ public sealed class MainForm : Form
             ServerFilesService.AcceptEula(_settings.ServerDirectory);
             _eulaStatus.Text = "EULA accepted by server owner.";
             _eulaStatus.ForeColor = Good;
-            UpdateServerState();
+            UpdateServerState(forceRefresh: true);
         }
         catch (Exception ex) { ShowError(ex.Message); }
     }
@@ -3685,7 +3730,7 @@ public sealed class MainForm : Form
             if (!ServerFilesService.IsInstalled(directory)) throw new InvalidOperationException("Install NeoForge server files first.");
             if (!ServerFilesService.IsTargetNeoForge(directory)) throw new InvalidOperationException($"The selected server folder is not a {PackPlatform.Label} installation.");
             ServerFilesService.PrepareEulaFile(directory);
-            UpdateServerState();
+            UpdateServerState(forceRefresh: true);
             _eulaStatus.Text = "eula.txt is prepared with eula=false. Review the EULA before accepting.";
             _eulaStatus.ForeColor = Warning;
         }
@@ -3924,31 +3969,59 @@ public sealed class MainForm : Form
         }));
     }
 
-    private void UpdateServerState(bool? knownExternalActive = null)
+    private void UpdateServerState(bool? knownExternalActive = null, bool forceRefresh = false)
     {
         var directory = _serverPathBox?.Text.Trim();
         if (string.IsNullOrWhiteSpace(directory)) directory = _settings.ServerDirectory;
         var externalActive = knownExternalActive ?? (!_server.IsRunning && _cachedExternalActive);
         var serverBusy = _server.IsRunning || externalActive;
-        var installed = ServerFilesService.IsInstalled(directory);
-        var supportedServer = installed && ServerFilesService.IsTargetNeoForge(directory);
-        var accepted = ServerFilesService.IsEulaAccepted(directory);
+        var nowUtc = DateTime.UtcNow;
+        bool installed, supportedServer, accepted, eulaExists;
+        string? packUpdated;
+        if (!forceRefresh &&
+            string.Equals(_serverStateCacheDir, directory, StringComparison.OrdinalIgnoreCase) &&
+            nowUtc < _serverStateCacheExpiresUtc)
+        {
+            installed = _serverStateCacheInstalled;
+            supportedServer = _serverStateCacheSupported;
+            accepted = _serverStateCacheEulaAccepted;
+            eulaExists = _serverStateCacheEulaExists;
+            packUpdated = _serverStateCachePackUpdated;
+        }
+        else
+        {
+            installed = ServerFilesService.IsInstalled(directory);
+            supportedServer = installed && ServerFilesService.IsTargetNeoForge(directory);
+            accepted = ServerFilesService.IsEulaAccepted(directory);
+            eulaExists = File.Exists(Path.Combine(directory, "eula.txt"));
+            packUpdated = supportedServer ? OalgoPackService.LastUpdate(directory) : null;
+            _serverStateCacheDir = directory;
+            _serverStateCacheInstalled = installed;
+            _serverStateCacheSupported = supportedServer;
+            _serverStateCacheEulaAccepted = accepted;
+            _serverStateCacheEulaExists = eulaExists;
+            _serverStateCachePackUpdated = packUpdated;
+            _serverStateCacheExpiresUtc = nowUtc.AddSeconds(10);
+        }
+        _cachedEulaAccepted = accepted;
+        SyncWebStatusCache(directory);
         if (_installStatus is not null && !_packOperationInProgress)
         {
-            var packUpdated = OalgoPackService.LastUpdate(directory);
-            _installStatus.Text = supportedServer && packUpdated is not null ? $"OalgoCraft server found (pack last installed/updated {packUpdated})."
+            SetLabel(_installStatus,
+                supportedServer && packUpdated is not null ? $"OalgoCraft server found (pack last installed/updated {packUpdated})."
                 : supportedServer ? $"A NeoForge {PackPlatform.NeoForgePrefix}x server is here, but OalgoCraft was not installed by this app: use Install / update OalgoCraft."
                 : installed ? $"run.bat found, but this folder is not a recognized {PackPlatform.Label} install."
-                : "OalgoCraft is not installed in this folder yet. Use Install / update OalgoCraft.";
-            _installStatus.ForeColor = supportedServer && packUpdated is not null ? Good : installed ? Warning : MutedText;
+                : "OalgoCraft is not installed in this folder yet. Use Install / update OalgoCraft.",
+                supportedServer && packUpdated is not null ? Good : installed ? Warning : MutedText);
         }
         if (_eulaStatus is not null)
         {
-            _eulaStatus.Text = accepted ? "EULA accepted by server owner." : File.Exists(Path.Combine(directory, "eula.txt")) ? "EULA not accepted." : "Prepare eula.txt, then review and accept.";
-            _eulaStatus.ForeColor = accepted ? Good : Warning;
+            SetLabel(_eulaStatus,
+                accepted ? "EULA accepted by server owner." : eulaExists ? "EULA not accepted." : "Prepare eula.txt, then review and accept.",
+                accepted ? Good : Warning);
         }
-        if (_acceptEulaButton is not null) _acceptEulaButton.Enabled = !serverBusy && !accepted && File.Exists(Path.Combine(directory, "eula.txt"));
-        if (_prepareEulaButton is not null) _prepareEulaButton.Enabled = !serverBusy && supportedServer && !accepted && !File.Exists(Path.Combine(directory, "eula.txt"));
+        if (_acceptEulaButton is not null) _acceptEulaButton.Enabled = !serverBusy && !accepted && eulaExists;
+        if (_prepareEulaButton is not null) _prepareEulaButton.Enabled = !serverBusy && supportedServer && !accepted && !eulaExists;
         if (_installButton is not null) _installButton.Enabled = !serverBusy && !_packOperationInProgress;
         if (_dashStartButton is not null) _dashStartButton.Enabled = !serverBusy && supportedServer && accepted && !_packOperationInProgress;
         if (_dashStopButton is not null) _dashStopButton.Enabled = _server.IsRunning;
@@ -3964,8 +4037,26 @@ public sealed class MainForm : Form
                 _headerState.Left = Math.Max(300, header.ClientSize.Width - _headerState.Width - 28);
             }
         }
-        if (_dashState is not null) _dashState.Text = _server.IsRunning ? "Running" : externalActive ? "Active outside manager" : supportedServer ? "Installed · offline" : installed ? "Wrong version" : "Not installed";
+        SetLabel(_dashState, _server.IsRunning ? "Running" : externalActive ? "Active outside manager" : supportedServer ? "Installed · offline" : installed ? "Wrong version" : "Not installed");
         UpdateWorldgenControls(knownBusy: serverBusy);
+    }
+
+    private void SyncWebStatusCache(string? serverDir = null)
+    {
+        _cachedWebServerDir = string.IsNullOrWhiteSpace(serverDir) ? _settings.ServerDirectory : serverDir;
+        _cachedWebJavaPath = _settings.JavaPath;
+        _cachedWebHeapGb = _settings.HeapGigabytes;
+        _cachedWebScheduledRestartMin = _settings.WatchdogScheduledRestartMinutes;
+        _cachedWebDrakeRestartMin = _settings.WatchdogDrakeRestartMinutes;
+    }
+
+    private void InvalidateWebDetailsCache()
+    {
+        lock (_webDetailsCacheLock)
+        {
+            _cachedWebDetails = null;
+            _cachedWebDetailsExpiresUtc = DateTime.MinValue;
+        }
     }
 
     private async Task CheckJavaAsync()
@@ -4048,11 +4139,11 @@ public sealed class MainForm : Form
         {
             var installedPath = WorldgenIntegrationMonitor.InstallGpuCraftMod(directory);
             var status = WorldgenIntegrationMonitor.Read(directory);
-            if (_cudaServerStatus is not null)
-            {
-                _cudaServerStatus.Text = status.Summary;
-                _cudaServerStatus.ForeColor = status.NativeDllBundled ? Good : Warning;
-            }
+            _cachedIntegration = status;
+            _lastIntegrationReadDir = directory;
+            _lastIntegrationReadUtc = DateTime.UtcNow;
+            InvalidateWebDetailsCache();
+            SetLabel(_cudaServerStatus, status.Summary, status.NativeDllBundled ? Good : Warning);
             AppendLog($"Installed custom GPUCraft mod: {installedPath}");
             MessageBox.Show(this, $"Installed:\n{installedPath}\n\n{status.Summary}", "GPUCraft mod installed", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -4061,6 +4152,7 @@ public sealed class MainForm : Form
 
     private void RefreshMods()
     {
+        InvalidateWebDetailsCache();
         if (_modsList is null) return;
         _allMods = ServerFilesService.ListMods(GetCurrentServerDirectory());
         ApplyModsFilter();
@@ -4797,11 +4889,14 @@ public sealed class MainForm : Form
         if (_sidebarMetrics is null || _sidebarMetrics.IsDisposed) return;
 
         var text = DrakeHardwareInfo.FormatSidebarMetricsText(busy, liveMetrics, server, host, integration);
-        _sidebarMetrics.Text = text;
         if (!busy)
         {
-            _sidebarMetrics.ForeColor = MutedText;
-            if (_sidebarMetricsCard is not null) _sidebarMetricsCard.AccentBarColor = MutedText;
+            SetLabel(_sidebarMetrics, text, MutedText);
+            if (_sidebarMetricsCard is not null && _sidebarMetricsCard.AccentBarColor != MutedText)
+            {
+                _sidebarMetricsCard.AccentBarColor = MutedText;
+                _sidebarMetricsCard.Invalidate();
+            }
             return;
         }
 
@@ -4811,8 +4906,12 @@ public sealed class MainForm : Form
         else if (integration?.ObservedTps is null)
             accent = Warning;
 
-        _sidebarMetrics.ForeColor = PrimaryText;
-        if (_sidebarMetricsCard is not null) _sidebarMetricsCard.AccentBarColor = accent;
+        SetLabel(_sidebarMetrics, text, PrimaryText);
+        if (_sidebarMetricsCard is not null && _sidebarMetricsCard.AccentBarColor != accent)
+        {
+            _sidebarMetricsCard.AccentBarColor = accent;
+            _sidebarMetricsCard.Invalidate();
+        }
     }
 
     private void ApplyRecommendedServerProperties()
@@ -4979,19 +5078,20 @@ public sealed class MainForm : Form
 
     private void ConfigureWebControlServer()
     {
+        SyncWebStatusCache();
         _webServer.StatusProvider = () =>
         {
             var metrics = _latestMetrics;
             var running = _server.IsRunning;
             var ext = _cachedExternalActive;
             var state = running ? "Online" : (ext ? "Attivo (esterno)" : "Offline");
-            var players = metrics.Players?.Select(p => p.Name).ToArray() ?? Array.Empty<string>();
+            var players = metrics.Players?.Count > 0 ? metrics.Players.Select(p => p.Name).ToArray() : Array.Empty<string>();
             return new WebPanelStatusSnapshot(
                 running,
                 ext,
                 state,
-                _settings.ServerDirectory,
-                _settings.HeapGigabytes,
+                _cachedWebServerDir,
+                _cachedWebHeapGb,
                 metrics.OnlinePlayers,
                 metrics.MaxPlayers,
                 metrics.Tps,
@@ -5007,16 +5107,16 @@ public sealed class MainForm : Form
                 HardwareSummary: _latestHardwareSummary,
                 WatchdogOalgoState: _latestWdOalgoState,
                 WatchdogOalgoDetail: _latestWdOalgoDetail,
-                ScheduledRestartMinutes: _settings.WatchdogScheduledRestartMinutes,
+                ScheduledRestartMinutes: _cachedWebScheduledRestartMin,
                 WatchdogDrakeState: _latestWdDrakeState,
                 WatchdogDrakeDetail: _latestWdDrakeDetail,
-                WatchdogDrakeMinutes: _settings.WatchdogDrakeRestartMinutes,
+                WatchdogDrakeMinutes: _cachedWebDrakeRestartMin,
                 CudaSummary: _latestCudaSummary,
-                JavaPath: _settings.JavaPath,
-                EulaAccepted: ServerFilesService.IsEulaAccepted(_settings.ServerDirectory));
+                JavaPath: _cachedWebJavaPath,
+                EulaAccepted: _cachedEulaAccepted);
         };
 
-        _webServer.DetailsProvider = () => BuildWebDetailsSnapshot(_settings.ServerDirectory);
+        _webServer.DetailsProvider = () => GetCachedWebDetailsSnapshot(_cachedWebServerDir);
 
         _webServer.ActionHandler = action =>
         {
@@ -5094,6 +5194,28 @@ public sealed class MainForm : Form
         }
     }
 
+    private WebPanelDetailsSnapshot GetCachedWebDetailsSnapshot(string serverDir)
+    {
+        var now = DateTime.UtcNow;
+        lock (_webDetailsCacheLock)
+        {
+            if (_cachedWebDetails is not null &&
+                string.Equals(_cachedWebDetailsDir, serverDir, StringComparison.OrdinalIgnoreCase) &&
+                now < _cachedWebDetailsExpiresUtc)
+            {
+                return _cachedWebDetails;
+            }
+        }
+        var fresh = BuildWebDetailsSnapshot(serverDir);
+        lock (_webDetailsCacheLock)
+        {
+            _cachedWebDetailsDir = serverDir;
+            _cachedWebDetails = fresh;
+            _cachedWebDetailsExpiresUtc = DateTime.UtcNow.AddSeconds(3);
+        }
+        return fresh;
+    }
+
     private static WebPanelDetailsSnapshot BuildWebDetailsSnapshot(string serverDir)
     {
         var props = ServerFilesService.ReadProperties(serverDir);
@@ -5109,7 +5231,8 @@ public sealed class MainForm : Form
             try
             {
                 if (!File.Exists(path)) return Array.Empty<string>();
-                using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+                using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var doc = System.Text.Json.JsonDocument.Parse(fs);
                 if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array) return Array.Empty<string>();
                 var list = new List<string>();
                 foreach (var el in doc.RootElement.EnumerateArray())
@@ -5192,7 +5315,7 @@ public sealed class MainForm : Form
             UpdateWebStatusLabel();
             if (_webServer.IsRunning)
             {
-                var urls = _webServer.GetReachableUrls();
+                var urls = _webServer.GetCachedReachableUrls();
                 AppendLog($"[Web Panel] Attivo su {_webServer.ActiveBoundIpDisplay}:{_webServer.ActivePort} ({string.Join(" · ", urls)})");
             }
             else if (fromUiControls)
@@ -5222,33 +5345,28 @@ public sealed class MainForm : Form
             var mode = _webServer.IsReadOnly ? "Sola lettura" : "Controllo completo";
             var pw = _webServer.RequirePassword && !string.IsNullOrWhiteSpace(_settings.WebPanelAccessToken) ? "Password attiva" : "Senza password";
             var bindNote = _webServer.ActiveBindAddress == AppSettings.WebPanelBindTailscale ? " (Solo Tailscale)" : "";
-            var ts = WebControlServerService.DetectTailscaleInfo();
+            var ts = WebControlServerService.GetCachedTailscaleInfo();
             var tsNote = ts.IsConnected && !string.IsNullOrWhiteSpace(ts.Ipv4) && _webServer.ActiveBindAddress == AppSettings.WebPanelBindLan
                 ? " · Tailscale attivo"
                 : "";
-            _webStatusLabel.Text = $"ATTIVO su {_webServer.ActiveBoundIpDisplay}:{_webServer.ActivePort}{bindNote} · {mode} · {pw}{tsNote}";
-            _webStatusLabel.ForeColor = Good;
+            SetLabel(_webStatusLabel, $"ATTIVO su {_webServer.ActiveBoundIpDisplay}:{_webServer.ActivePort}{bindNote} · {mode} · {pw}{tsNote}", Good);
             if (_webUrlsLabel is not null && !_webUrlsLabel.IsDisposed)
             {
-                var urls = _webServer.GetReachableUrls();
-                _webUrlsLabel.Text = urls.Count > 0
-                    ? "URL raggiungibili: " + string.Join("  ·  ", urls)
-                    : "";
-                _webUrlsLabel.ForeColor = MutedText;
+                var urls = _webServer.GetCachedReachableUrls();
+                SetLabel(_webUrlsLabel, urls.Count > 0 ? "URL raggiungibili: " + string.Join("  ·  ", urls) : "", MutedText);
             }
+            WebControlServerService.TryScheduleTailscaleRefresh(_ => SafeBeginInvoke(() => UpdateWebStatusLabel()));
         }
         else
         {
-            var ts = WebControlServerService.DetectTailscaleInfo();
-            _webStatusLabel.Text = "SPENTO — spunta 'Abilita server web integrato' e clicca 'Salva & Applica'.";
-            _webStatusLabel.ForeColor = MutedText;
-            if (_webUrlsLabel is not null && !_webUrlsLabel.IsDisposed)
-            {
-                _webUrlsLabel.Text = ts.IsConnected && !string.IsNullOrWhiteSpace(ts.Ipv4)
+            var ts = WebControlServerService.GetCachedTailscaleInfo();
+            SetLabel(_webStatusLabel, "SPENTO — spunta 'Abilita server web integrato' e clicca 'Salva & Applica'.", MutedText);
+            SetLabel(_webUrlsLabel,
+                ts.IsConnected && !string.IsNullOrWhiteSpace(ts.Ipv4)
                     ? $"Tailscale rilevato: {ts.Ipv4}" + (string.IsNullOrWhiteSpace(ts.MagicDnsName) ? "" : $" ({ts.MagicDnsName})")
-                    : "Tailscale non rilevato o disconnesso.";
-                _webUrlsLabel.ForeColor = MutedText;
-            }
+                    : "Tailscale non rilevato o disconnesso.",
+                MutedText);
+            WebControlServerService.TryScheduleTailscaleRefresh(_ => SafeBeginInvoke(() => UpdateWebStatusLabel()));
         }
     }
 

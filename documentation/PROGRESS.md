@@ -1,6 +1,21 @@
 # OalgoCraft build status
 
-## Current release — v1.0.39 (2026-12-27)
+## Current release — v1.0.73 (2026-12-30)
+
+- **Platform:** Minecraft **26.4** / **NeoForge 26.4.0.32-beta** / **Java 25 LTS** — native Vulkan rendering (`Iris 1.12.5` + `OalgoCraft-Bliss-Vulkan`, toggled via `F8`).
+- **Live distribution:** **`159` client JARs** in Cloudflare R2 (`664` top-level / `757+` total mod IDs) and **`142` live dedicated server JARs** (`621` top-level mod IDs, incl. `FastWorkbench`, `create-aeronautics-bundled-26.4-1.3.2.jar`, `sable-neoforge-26.4-2.0.7.jar`, `latexcraft-1.0.0.jar`, `nuclearcraftneohaul-26.4.jar`, `celestech-26.4.jar`, `xenoflux`, `create-low-heated`, `create-control`, `fbxskins-1.3.0.jar`, `12` dual performance JARs, and server-only `gpucraft-2.0.6.jar`; all `18` client-only JAR prefixes stripped).
+- **Source & patching:** `10` active MC 26.4 / Java 25 source modules in `port/mods-src/` and **`996` active bytecode/JSON patch entries** in `port/jar-patches.json`.
+- **Progression & content:** **16 Ages**, **1,446** exact item rules, **394** patterns, **150** tags, **567** namespaces, **47** Age-mapped dimensions (6 custom `oalgocraft:age*` realms + `latexcraft:latex_dimension` + `nuclearcraftneohaul:nuclear_wasteland` + 39 vanilla/modded), and **10** structures in `config/oalgocraft/ages.json`.
+- **Quests, GuideME books & classes:** **16** FTB Quests Age chapters (**672** main quests in `quests/content/`) + Codex + **16** bilingual (EN/IT) chaptered GuideME Age books (`age_01`–`age_16`) + 6 Pufferfish's Skills classes (`K`, 2 points per Age).
+- **Recent releases (`v1.0.58`–`v1.0.73`, 2026-12-30):**
+  - **`v1.0.73` (PR `#1361`):** 14-mod MC 26.4 / Java 25 performance bundle (`18` JARs: `ModernFix-mVUS`, `Does It Tick?` + `Chunk Activity Tracker`, `Gnetum`, `Cerulean`, `Ixeris`, `RRLS` ported to `26.4.0.32-beta`, `Fast Item Frames` ported to `puzzleslib 26.4.1`, `Fast Paintings`, `RSLS`, `Sodium Leaf Culling` + `Sodium Options API`, `Async Logger`, `Put a Plug In It`, `Neruina` + `Configurable` ported to `26.4`, `Krypton Reno` + `SpringLotus` ported to `26.4` with native Windows x86_64 `RecastXZ 3`). Verified A/B on RTX 5090 (**+93.8%** Normal FPS, **+47.9%** Bliss Vulkan FPS, **-37.1%** MSPT, **-691 MiB** Heap) and live ZGC dedicated server (`Done (8.700s)!`, `20.0 TPS`, `0` errors).
+  - **`v1.0.72` (PR `#1356`):** Fixed Create mechanical drills breaking bedrock/unbreakable blocks (`KotlinAddons-Suite` Primity negative-hardness guard + `Create-Suite` `isBreakable` guard + `kubejs/data/create/tags/block/non_breakable.json`).
+  - **`v1.0.71` (PR `#1355`):** LatexCraft full plant/grate/door/LabPBR/structure hardening (`240/240` NBT structures passing `--strict`), AntiqueAtlas `xenoflux:vio_caldera` mapping, and `WATCHDOG PC` UI polish.
+  - **`v1.0.70` (PR `#1354` + wave):** 1:1 desktop-mirrored Web Server panel (LAN/Tailscale) in `OalgoCraft.Server.exe`, **XenoFlux**, **Create Low-Heated**, and collaborator PR wave (`#1325`–`#1345`).
+  - **`v1.0.59`–`v1.0.69`:** Full **LatexCraft** multi-biome dimension overhaul (10 biomes, vaulted caves, 10 bosses, 240 structures, LabPBR 1.3, Bliss Vulkan `world0_Latex_Dimension/` shaders, custom audio), launcher **Main/Development** channels (`v1.0.68`), **NuclearCraft: Neohaul**, and **Celestech** 26.4 ports.
+  - **`v1.0.40`–`v1.0.58`:** Potato Mode (`OPT-11`), NameTag 6-Theme HUD, `/back`, `/unstuck`, `/control_create`, unified `fbxskins-1.3.0.jar`, WebView2 `OalgoCraft.Server.exe` migration, and DH/Bliss/Create stability waves.
+
+## Historical release — v1.0.39 (2026-12-27)
 
 - **Platform:** Minecraft **26.4** / **NeoForge 26.4.0.32-beta** / **Java 25 LTS** — port complete and live ([PORT_26_4.md](PORT_26_4.md)).
 - **Live distribution:** **`124` live server JARs** (incl. `create-aeronautics-bundled-26.4-1.3.2.jar`, `sable-neoforge-26.4-2.0.7.jar`, `FastWorkbench-NeoForge-26.4.jar`, and server-only `gpucraft-2.0.6.jar`; the `v1.0.22` catalog snapshot in [MODLIST_26_4.md](MODLIST_26_4.md) records the underlying 30-suite fusion layout).
@@ -37,7 +52,7 @@
   - Startup & tick optimizations across Moonlight, Balm, Ars Nouveau (`#359`), DH/SeedGen (`#360`, `#371`), G1GC Remark/IHOP & thread pools (`#361`), Fusion lock-free `OalgoFusionBakeCache` & ETF/EMF (`#362`, `#382`), Create (`#363`, `#379`), `crimson_curse` tick storm (`#364`), and JEI (`#367`, `#377`, `#380`).
 - **Worldgen, Leak & UI Fixes:** IE blockstate loot worldgen deadlock (`#341`), 5 mods leaking old `ClientLevel` references (`#345`), releasing stopped integrated server (`#347`), eliminating 4x Creative tab rebuild on world entry (`#375`), and Mekanism unloaded-config guard (`#372`).
 - **Zero-Warn Blitz (`#380`–`#389`):** Synced 23 drifted `config/*.toml` schemas (`#384`) and resolved startup/runtime warnings across JEI (`#380`), Supplementaries/Hexerei (`#381`), Fusion (`#382`), DH/SeedGen (`#383`, `#389`), Track 3 `pack.mcmeta`/Easy Mob Farm/dead refmaps (`#385`), Track 5 Create/Quark/Draconic/GlitchCore (`#386`), Track 8 Macabre/AE2/Sophisticated/builtin (`#387`), and Track 2 Blueprint & legacy structure `.nbt` (`#388`).
-- **4-Rig NVIDIA NOCA QA & Live Dedicated Server:** Verified end-to-end across **`kay`** (RTX 5090), **`asus-rog`**, **`flyinguwu`** (GTX 1060 6 GB), **`nerv`** (RTX 3070), and **`drake`** dedicated server (**20.000 TPS**, **1.886 ms/t** Overworld, `Done 9.876s`, **36** loaded dimensions). See [PERFORMANCE.md](PERFORMANCE.md).
+- **4-Rig NVIDIA NOCA QA & Live Dedicated Server:** Verified end-to-end across RTX 5090, RTX 5080, RTX 3070 8 GB, and GTX 1060 6 GB client rigs plus the LAN dedicated server (**20.000 TPS**, **1.886 ms/t** Overworld, `Done 9.876s`, **36** loaded dimensions). See [PERFORMANCE.md](PERFORMANCE.md).
 
 ## Historical Runtime Verification (2026-12-12 Passes 1–5)
 

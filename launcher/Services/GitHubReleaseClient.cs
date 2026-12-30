@@ -37,6 +37,9 @@ public sealed class GitHubReleaseClient : IDisposable
     private readonly TimeSpan _memoryTtl;
     private readonly bool _includePrereleases;
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly CancellationTokenSource _disposeCts = new();
+    private int _aliveRefCount = 1;
+    private int _disposed;
 
     private bool _diskLoaded;
     private string? _etag;
@@ -45,7 +48,13 @@ public sealed class GitHubReleaseClient : IDisposable
 
     public GitHubReleaseClient(bool includePrereleases = false)
         : this(
-            CreateDefaultHttpClient(new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(10) }),
+            CreateDefaultHttpClient(new SocketsHttpHandler
+            {
+                ConnectTimeout = TimeSpan.FromSeconds(10),
+                PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+                EnableMultipleHttp2Connections = true,
+                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate | DecompressionMethods.Brotli
+            }),
             ownsHttp: true,
             cachePath: includePrereleases ? DevelopmentCachePath : DefaultCachePath,
             memoryTtl: TimeSpan.FromSeconds(10),
@@ -91,66 +100,124 @@ public sealed class GitHubReleaseClient : IDisposable
         return client;
     }
 
+    private bool TryEnterCall()
+    {
+        while (true)
+        {
+            var current = Volatile.Read(ref _aliveRefCount);
+            if (current <= 0 || Volatile.Read(ref _disposed) != 0)
+                return false;
+            if (Interlocked.CompareExchange(ref _aliveRefCount, current + 1, current) == current)
+                return true;
+        }
+    }
+
+    private void ExitCall()
+    {
+        if (Interlocked.Decrement(ref _aliveRefCount) == 0)
+        {
+            _disposeCts.Dispose();
+            if (_ownsHttp)
+                _http.Dispose();
+        }
+    }
+
     public async Task<GitHubReleaseFetchResult> GetLatestReleaseAsync(bool forceRefresh, CancellationToken ct)
     {
-        await _gate.WaitAsync(ct);
+        if (!TryEnterCall())
+            return new GitHubReleaseFetchResult(null, StatusCode: null, FromCache: false, NotModified: false, NetworkError: "Client disposed.");
+
         try
         {
-            EnsureDiskCacheLoaded();
-
-            var now = DateTimeOffset.UtcNow;
-            if (!forceRefresh && _cached is not null && (now - _lastValidatedUtc) < _memoryTtl)
+            using var outerCts = CancellationTokenSource.CreateLinkedTokenSource(ct, _disposeCts.Token);
+            var acquired = false;
+            try
             {
-                return new GitHubReleaseFetchResult(_cached, StatusCode: null, FromCache: true, NotModified: false, NetworkError: null);
+                await _gate.WaitAsync(outerCts.Token);
+                acquired = true;
             }
-
-            using var request = new HttpRequestMessage(HttpMethod.Get,
-                _includePrereleases ? AllReleasesUri : LatestReleaseUri);
-            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
-            request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
-            if (!forceRefresh && !string.IsNullOrWhiteSpace(_etag) && _cached is not null)
-                request.Headers.TryAddWithoutValidation("If-None-Match", _etag);
+            catch (ObjectDisposedException)
+            {
+                return new GitHubReleaseFetchResult(null, StatusCode: null, FromCache: false, NotModified: false, NetworkError: "Client disposed.");
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested && Volatile.Read(ref _disposed) != 0)
+            {
+                return new GitHubReleaseFetchResult(null, StatusCode: null, FromCache: false, NotModified: false, NetworkError: "Client disposed.");
+            }
 
             try
             {
-                using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                cts.CancelAfter(TimeSpan.FromSeconds(20));
-                using var response = await _http.SendAsync(request, cts.Token);
+                if (Volatile.Read(ref _disposed) != 0)
+                    return new GitHubReleaseFetchResult(null, StatusCode: null, FromCache: false, NotModified: false, NetworkError: "Client disposed.");
 
-                if (response.StatusCode == HttpStatusCode.NotModified && _cached is not null)
+                EnsureDiskCacheLoaded();
+
+                var now = DateTimeOffset.UtcNow;
+                if (!forceRefresh && _cached is not null && (now - _lastValidatedUtc) < _memoryTtl)
                 {
+                    return new GitHubReleaseFetchResult(_cached, StatusCode: null, FromCache: true, NotModified: false, NetworkError: null);
+                }
+
+                using var request = new HttpRequestMessage(HttpMethod.Get,
+                    _includePrereleases ? AllReleasesUri : LatestReleaseUri);
+                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+                request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
+                if (!forceRefresh && !string.IsNullOrWhiteSpace(_etag) && _cached is not null)
+                    request.Headers.TryAddWithoutValidation("If-None-Match", _etag);
+
+                try
+                {
+                    using var cts = CancellationTokenSource.CreateLinkedTokenSource(outerCts.Token);
+                    cts.CancelAfter(TimeSpan.FromSeconds(20));
+                    using var response = await _http.SendAsync(request, cts.Token);
+
+                    if (response.StatusCode == HttpStatusCode.NotModified && _cached is not null)
+                    {
+                        _lastValidatedUtc = DateTimeOffset.UtcNow;
+                        return new GitHubReleaseFetchResult(_cached, HttpStatusCode.NotModified, FromCache: true, NotModified: true, NetworkError: null);
+                    }
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        return new GitHubReleaseFetchResult(null, response.StatusCode, FromCache: false, NotModified: false, NetworkError: null);
+                    }
+
+                    var bodyBytes = await response.Content.ReadAsByteArrayAsync(cts.Token);
+                    var parsed = _includePrereleases ? ParseNewestRelease(bodyBytes) : ParseReleaseJson(bodyBytes);
+                    if (parsed is null) // the list has no release with a modpack.zip
+                        return new GitHubReleaseFetchResult(null, HttpStatusCode.NotFound, FromCache: false, NotModified: false, NetworkError: null);
+                    var etag = response.Headers.ETag?.ToString();
+                    if (string.IsNullOrWhiteSpace(etag) && response.Headers.TryGetValues("ETag", out var values))
+                        etag = values.FirstOrDefault();
+
+                    _cached = parsed;
+                    _etag = string.IsNullOrWhiteSpace(etag) ? null : etag;
                     _lastValidatedUtc = DateTimeOffset.UtcNow;
-                    return new GitHubReleaseFetchResult(_cached, HttpStatusCode.NotModified, FromCache: true, NotModified: true, NetworkError: null);
+                    SaveDiskCache();
+                    return new GitHubReleaseFetchResult(parsed, response.StatusCode, FromCache: false, NotModified: false, NetworkError: null);
                 }
-
-                if (!response.IsSuccessStatusCode)
+                catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException
+                                                      or KeyNotFoundException or InvalidOperationException or ObjectDisposedException && !ct.IsCancellationRequested)
                 {
-                    return new GitHubReleaseFetchResult(null, response.StatusCode, FromCache: false, NotModified: false, NetworkError: null);
+                    return new GitHubReleaseFetchResult(null, StatusCode: null, FromCache: false, NotModified: false, NetworkError: exception.Message);
                 }
-
-                var body = await response.Content.ReadAsStringAsync(cts.Token);
-                var parsed = _includePrereleases ? ParseNewestRelease(body) : ParseReleaseJson(body);
-                if (parsed is null) // the list has no release with a modpack.zip
-                    return new GitHubReleaseFetchResult(null, HttpStatusCode.NotFound, FromCache: false, NotModified: false, NetworkError: null);
-                var etag = response.Headers.ETag?.ToString();
-                if (string.IsNullOrWhiteSpace(etag) && response.Headers.TryGetValues("ETag", out var values))
-                    etag = values.FirstOrDefault();
-
-                _cached = parsed;
-                _etag = string.IsNullOrWhiteSpace(etag) ? null : etag;
-                _lastValidatedUtc = DateTimeOffset.UtcNow;
-                SaveDiskCache();
-                return new GitHubReleaseFetchResult(parsed, response.StatusCode, FromCache: false, NotModified: false, NetworkError: null);
             }
-            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException
-                                                  or KeyNotFoundException or InvalidOperationException && !ct.IsCancellationRequested)
+            finally
             {
-                return new GitHubReleaseFetchResult(null, StatusCode: null, FromCache: false, NotModified: false, NetworkError: exception.Message);
+                if (acquired)
+                {
+                    try { _gate.Release(); }
+                    catch (ObjectDisposedException) { }
+                }
             }
+        }
+        catch (ObjectDisposedException)
+        {
+            return new GitHubReleaseFetchResult(null, StatusCode: null, FromCache: false, NotModified: false, NetworkError: "Client disposed.");
         }
         finally
         {
-            _gate.Release();
+            ExitCall();
         }
     }
 
@@ -160,26 +227,59 @@ public sealed class GitHubReleaseClient : IDisposable
         return ParseRelease(document.RootElement);
     }
 
+    internal static GitHubReleaseInfo ParseReleaseJson(ReadOnlyMemory<byte> utf8Json)
+    {
+        using var document = JsonDocument.Parse(utf8Json);
+        return ParseRelease(document.RootElement);
+    }
+
     /// <summary>The last published release or pre-release with a modpack.zip in GitHub's release list, or null.</summary>
     internal static GitHubReleaseInfo? ParseNewestRelease(string json)
     {
         using var document = JsonDocument.Parse(json);
+        return ParseNewestRelease(document.RootElement);
+    }
+
+    internal static GitHubReleaseInfo? ParseNewestRelease(ReadOnlyMemory<byte> utf8Json)
+    {
+        using var document = JsonDocument.Parse(utf8Json);
+        return ParseNewestRelease(document.RootElement);
+    }
+
+    private static GitHubReleaseInfo? ParseNewestRelease(JsonElement rootArray)
+    {
         GitHubReleaseInfo? newest = null;
         var newestDate = DateTimeOffset.MinValue;
-        foreach (var element in document.RootElement.EnumerateArray())
+        foreach (var element in rootArray.EnumerateArray())
         {
             if (element.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True)
                 continue;
             if (!element.TryGetProperty("published_at", out var date) || date.ValueKind != JsonValueKind.String ||
                 !date.TryGetDateTimeOffset(out var published) || published <= newestDate)
                 continue;
-            var release = ParseRelease(element);
-            if (!release.Assets.Any(a => a.Name.Equals(PackSyncService.AssetName, StringComparison.OrdinalIgnoreCase)))
+            // Fast-skip releases without modpack.zip before allocating asset lists.
+            if (!HasAssetNamed(element, PackSyncService.AssetName))
                 continue;
-            newest = release;
+            newest = ParseRelease(element);
             newestDate = published;
         }
         return newest;
+    }
+
+    private static bool HasAssetNamed(JsonElement release, string expectedName)
+    {
+        if (!release.TryGetProperty("assets", out var assetsElement) || assetsElement.ValueKind != JsonValueKind.Array)
+            return false;
+        foreach (var asset in assetsElement.EnumerateArray())
+        {
+            if (asset.TryGetProperty("name", out var nameEl) && nameEl.ValueKind == JsonValueKind.String &&
+                nameEl.ValueEquals(expectedName))
+                return true;
+            if (asset.TryGetProperty("name", out var fallbackEl) && fallbackEl.ValueKind == JsonValueKind.String &&
+                string.Equals(fallbackEl.GetString(), expectedName, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
     }
 
     private static GitHubReleaseInfo ParseRelease(JsonElement root)
@@ -262,8 +362,10 @@ public sealed class GitHubReleaseClient : IDisposable
 
     public void Dispose()
     {
-        _gate.Dispose();
-        if (_ownsHttp)
-            _http.Dispose();
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            return;
+        try { _disposeCts.Cancel(); }
+        catch (ObjectDisposedException) { }
+        ExitCall();
     }
 }

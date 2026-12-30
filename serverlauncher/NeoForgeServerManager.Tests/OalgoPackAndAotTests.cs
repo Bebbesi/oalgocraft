@@ -132,11 +132,18 @@ public sealed class OalgoPackAndAotTests : IDisposable
             Assert.Equal("-XX:+UseZGC", AotCacheService.ReadActiveJvmArgs(jvmArgs)[0]);
             Assert.False(AotCacheService.HasConflictingJvmFlags(new[] { "-XX:AOTMode=off" }, ignoreExplicitOff: true));
             Assert.True(AotCacheService.HasConflictingJvmFlags(new[] { "-XX:AOTCache=foo.aot" }, ignoreExplicitOff: true));
+            Assert.True(AotCacheService.HasConflictingJvmFlags(new[] { "-XX:+AOTRecordTraining" }, ignoreExplicitOff: true));
+            Assert.True(AotCacheService.HasConflictingJvmFlags(new[] { "-XX:+AutoCreateSharedArchive" }, ignoreExplicitOff: true));
             Assert.True(AotCacheService.HasConflictingJvmFlags(new[] { "-XX:AOTMode=off" }, ignoreExplicitOff: false));
 
             var plan = AotCacheService.Prepare(_tempDir, "java", argsFile, knownJavaMajor: 25);
             Assert.Equal(ServerAotAction.TrainCache, plan.Action);
             Assert.Contains(plan.JvmArgs, a => a.StartsWith("-XX:AOTCacheOutput=", StringComparison.Ordinal));
+
+            // Even if Prepare encounters an invalid-path ArgumentException, Java 25+ falls back to explicit -XX:AOTMode=off.
+            var errorFallback = AotCacheService.Prepare("bad\0dir", "java", argsFile, knownJavaMajor: 25);
+            Assert.Equal(ServerAotAction.Disabled, errorFallback.Action);
+            Assert.Equal(new[] { "-XX:AOTMode=off" }, errorFallback.JvmArgs);
         }
         finally
         {

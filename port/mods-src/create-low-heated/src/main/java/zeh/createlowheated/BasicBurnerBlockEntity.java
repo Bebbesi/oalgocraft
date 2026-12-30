@@ -51,7 +51,7 @@ public class BasicBurnerBlockEntity extends BlockEntity implements IHaveGoggleIn
 
         @Override
         public boolean isValid(int index, ItemResource resource) {
-            return CreateLowHeated.isFuel(resource.toStack());
+            return CreateLowHeated.isFuel(resource);
         }
 
         @Override
@@ -89,13 +89,17 @@ public class BasicBurnerBlockEntity extends BlockEntity implements IHaveGoggleIn
             level.setBlockAndUpdate(pos, BasicBurnerBlock.withFire(state, false));
             level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 1.0F);
             burner.sync();
-        } else if (level.getGameTime() % 100 == 0) {
-            burner.sync();
+        } else if (level.getGameTime() % 200 == 0) {
+            // Mark chunk dirty periodically for BurnTimeRemaining persistence without broadcasting redundant BE packets.
+            burner.setChanged();
         }
     }
 
     private void burnNextPiece(ServerLevel level) {
         ItemStack fuel = fuel();
+        if (fuel.isEmpty()) {
+            return;
+        }
         int ticks = burnTime(level, fuel);
         if (ticks <= 0) {
             return;

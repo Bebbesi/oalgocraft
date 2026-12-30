@@ -756,10 +756,10 @@ public final class SurvivalReflexEngine {
         if (torchCooldownRemaining > 0) torchCooldownRemaining--;
         if (shieldHoldTicks > 0) shieldHoldTicks--;
 
-        // Reset per-tick movement override; active reflexes re-assert it below
+        // Reset per-tick movement override; active reflexes re-assert it below (lazy list avoids idle-tick alloc).
         clearMovementOverride();
-        List<String> active = new ArrayList<>(4);
-
+        List<String> active = new ArrayList<>(0);
+        // Wrap with helper so List.copyOf returns List.of() cleanly without per-tick backing array alloc.
         try {
             // Reset MLG latch once landed / in water
             if (player.onGround() || player.isInWater()) {
@@ -825,7 +825,13 @@ public final class SurvivalReflexEngine {
             releaseAllControls(mc);
         }
 
-        activeReflexNames = List.copyOf(active);
+        if (active.isEmpty()) {
+            if (!activeReflexNames.isEmpty()) {
+                activeReflexNames = List.of();
+            }
+        } else {
+            activeReflexNames = List.copyOf(active);
+        }
     }
 
     private void onMovementInputUpdate(MovementInputUpdateEvent event) {

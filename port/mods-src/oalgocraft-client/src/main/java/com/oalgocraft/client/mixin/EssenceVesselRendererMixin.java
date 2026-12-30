@@ -4,6 +4,7 @@ import com.blakebr0.mysticalagriculture.client.tesr.state.EssenceVesselRenderSta
 import com.blakebr0.mysticalagriculture.crafting.EssenceVesselColorManager;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.oalgocraft.client.render.AtlasSpriteCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -34,6 +35,10 @@ public abstract class EssenceVesselRendererMixin {
             Identifier.fromNamespaceAndPath("mysticalagriculture", "block/essence_vessel_contents");
 
     @Unique
+    private static final AtlasSpriteCache OALGOCRAFT$CONTENTS_SPRITE =
+            new AtlasSpriteCache(OALGOCRAFT$CONTENTS);
+
+    @Unique
     private static final float OALGOCRAFT$MIN = 0.2F;
 
     @Unique
@@ -61,10 +66,8 @@ public abstract class EssenceVesselRendererMixin {
         if (state == null || state.itemResource == null || state.itemResource.isEmpty() || state.fillPercentage <= 0.0F) {
             return;
         }
-        TextureAtlasSprite sprite = Minecraft.getInstance()
-                .getAtlasManager()
-                .getAtlasOrThrow(AtlasIds.BLOCKS)
-                .getSprite(OALGOCRAFT$CONTENTS);
+        TextureAtlasSprite sprite = OALGOCRAFT$CONTENTS_SPRITE.get(
+                Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS));
         int color = ARGB.opaque(EssenceVesselColorManager.INSTANCE.getColor(state.itemResource));
         int light = state.lightCoords;
         float fill = Math.min(state.fillPercentage, 1.0F);

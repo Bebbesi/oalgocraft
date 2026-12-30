@@ -70,6 +70,9 @@ public sealed class AccessService : IModListingClient, IDisposable
         var handler = new SocketsHttpHandler
         {
             ConnectTimeout = TimeSpan.FromSeconds(8),
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+            EnableMultipleHttp2Connections = true,
+            AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate | DecompressionMethods.Brotli,
             SslOptions = new SslClientAuthenticationOptions { RemoteCertificateValidationCallback = CheckCertificate },
             UseProxy = false,
             AllowAutoRedirect = false
@@ -144,7 +147,7 @@ public sealed class AccessService : IModListingClient, IDisposable
             request.Headers.TryAddWithoutValidation("If-None-Match", ifNoneMatch);
 
         HttpResponseMessage response;
-        string? text = null;
+        byte[]? bodyBytes = null;
         string? etag = null;
         HttpStatusCode statusCode;
         bool isSuccess;
@@ -163,7 +166,7 @@ public sealed class AccessService : IModListingClient, IDisposable
                 if (statusCode == HttpStatusCode.NotModified)
                     return new ModListingFetchResult(null, string.IsNullOrWhiteSpace(etag) ? ifNoneMatch : etag, NotModified: true);
 
-                text = await response.Content.ReadAsStringAsync(ct);
+                bodyBytes = await response.Content.ReadAsByteArrayAsync(ct);
             }
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or TaskCanceledException && !ct.IsCancellationRequested)
@@ -181,7 +184,7 @@ public sealed class AccessService : IModListingClient, IDisposable
         JsonDocument? document = null;
         try
         {
-            document = JsonDocument.Parse(text);
+            document = JsonDocument.Parse(bodyBytes);
         }
         catch (JsonException)
         {
@@ -295,7 +298,7 @@ public sealed class AccessService : IModListingClient, IDisposable
     /// <summary>The JSON answer, or null for 401. Other refusals throw AccessDeniedException with the server's words.</summary>
     private async Task<JsonDocument?> SendAsync(HttpRequestMessage request, CancellationToken ct, bool nullOnUnauthorized = false)
     {
-        string text;
+        byte[] bodyBytes;
         HttpStatusCode statusCode;
         bool isSuccess;
         try
@@ -304,7 +307,7 @@ public sealed class AccessService : IModListingClient, IDisposable
             using var response = await _http.SendAsync(request, ct);
             statusCode = response.StatusCode;
             isSuccess = response.IsSuccessStatusCode;
-            text = await response.Content.ReadAsStringAsync(ct);
+            bodyBytes = await response.Content.ReadAsByteArrayAsync(ct);
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or TaskCanceledException && !ct.IsCancellationRequested)
         {
@@ -321,7 +324,7 @@ public sealed class AccessService : IModListingClient, IDisposable
         JsonDocument? document = null;
         try
         {
-            document = JsonDocument.Parse(text);
+            document = JsonDocument.Parse(bodyBytes);
         }
         catch (JsonException)
         {

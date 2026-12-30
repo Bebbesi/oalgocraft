@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import earth.terrarium.adastra.common.blockentities.GlobeBlockEntity;
 import earth.terrarium.adastra.common.blockentities.machines.GravityNormalizerBlockEntity;
 import earth.terrarium.adastra.common.blockentities.machines.OxygenDistributorBlockEntity;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -63,13 +65,17 @@ abstract class MachineTopRenderer<T extends BlockEntity> implements BlockEntityR
     }
 
     static final class Globe extends MachineTopRenderer<GlobeBlockEntity> {
+        private static final ConcurrentHashMap<Block, String> CUBE_PART_NAMES = new ConcurrentHashMap<>();
+
         @Override
         public void extractRenderState(GlobeBlockEntity globe, PartsState state, float partialTick, Vec3 camera,
                                        ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
             super.extractRenderState(globe, state, partialTick, camera, breaking);
             state.movement = Mth.lerp(partialTick, globe.lastYRot(), globe.yRot());
-            state.parts = AdAstraModels.parts(
-                    BuiltInRegistries.BLOCK.getKey(state.block.getBlock()).getPath() + "_cube");
+            String cubeName = CUBE_PART_NAMES.computeIfAbsent(
+                    state.block.getBlock(),
+                    block -> BuiltInRegistries.BLOCK.getKey(block).getPath() + "_cube");
+            state.parts = AdAstraModels.parts(cubeName);
         }
 
         @Override
@@ -103,6 +109,8 @@ abstract class MachineTopRenderer<T extends BlockEntity> implements BlockEntityR
     static final class GravityNormalizer extends MachineTopRenderer<GravityNormalizerBlockEntity> {
         private static final Quaternionf TILT = new Quaternionf().setAngleAxis(Mth.PI / 3, Mth.SQRT_OF_TWO / 2, 0,
                 Mth.SQRT_OF_TWO / 2);
+        private static final float SPIN_RAD_PER_DEG = Mth.DEG_TO_RAD / 1.2F;
+        private static final ThreadLocal<Quaternionf> SPIN = ThreadLocal.withInitial(Quaternionf::new);
 
         @Override
         public void extractRenderState(GravityNormalizerBlockEntity machine, PartsState state, float partialTick,
@@ -123,7 +131,7 @@ abstract class MachineTopRenderer<T extends BlockEntity> implements BlockEntityR
             pose.rotateDegrees(Axis.XP, state.movement);
             pose.rotateDegrees(Axis.YP, state.movement);
             pose.rotateDegrees(Axis.ZP, state.movement);
-            Quaternionf spin = Axis.YP.rotationDegrees(state.movement / 1.2F);
+            Quaternionf spin = SPIN.get().rotationY(state.movement * SPIN_RAD_PER_DEG);
             pose.rotate(spin);
             pose.rotate(TILT);
             pose.rotate(TILT);

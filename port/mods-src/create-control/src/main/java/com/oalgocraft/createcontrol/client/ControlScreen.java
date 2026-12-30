@@ -11,6 +11,7 @@ import com.oalgocraft.createcontrol.net.QueryPayload;
 import com.simibubi.create.foundation.block.IBE;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -27,6 +28,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -77,10 +79,16 @@ final class ControlScreen extends Screen {
     private int listTop;
     private int listBottom;
     private List<Column> columns = List.of();
+    private final Map<Identifier, ItemStack> iconCache = new HashMap<>();
+    private Language cachedLanguage;
+    private List<LocalizedBlock> localizedBlocks = List.of();
     private Button deleteButton;
     private Button teleportButton;
 
     private record Column(MachineSort sort, Component title, int x, int width) {
+    }
+
+    private record LocalizedBlock(Identifier id, String lowerName) {
     }
 
     ControlScreen(MachinePagePayload page) {
@@ -212,21 +220,39 @@ final class ControlScreen extends Screen {
     }
 
     private void sendQuery() {
-        ClientPacketDistributor.sendToServer(new QueryPayload(new MachineQuery(this.search, localNameMatches(this.search), this.category, this.sort,
+        ClientPacketDistributor.sendToServer(new QueryPayload(new MachineQuery(this.search, this.localNameMatches(this.search), this.category, this.sort,
                 this.descending, this.offset, this.visibleRows())));
     }
 
     /** The server only knows English names. Finds the blocks whose translated name matches, so "pressa" works in Italian. */
-    private static List<Identifier> localNameMatches(String search) {
+    private List<Identifier> localNameMatches(String search) {
         String wanted = search.strip().toLowerCase(Locale.ROOT);
         if (wanted.isEmpty()) {
             return List.of();
         }
-        return BuiltInRegistries.BLOCK.stream()
-                .filter(block -> block instanceof IBE<?> && block.getName().getString().toLowerCase(Locale.ROOT).contains(wanted))
-                .limit(MachineQuery.MAX_NAME_MATCHES)
-                .map(BuiltInRegistries.BLOCK::getKey)
-                .toList();
+        Language lang = Language.getInstance();
+        if (lang != this.cachedLanguage) {
+            List<LocalizedBlock> rebuilt = new ArrayList<>();
+            for (Block block : BuiltInRegistries.BLOCK) {
+                if (block instanceof IBE<?>) {
+                    rebuilt.add(new LocalizedBlock(BuiltInRegistries.BLOCK.getKey(block),
+                            block.getName().getString().toLowerCase(Locale.ROOT)));
+                }
+            }
+            this.localizedBlocks = rebuilt;
+            this.cachedLanguage = lang;
+        }
+        List<Identifier> matches = new ArrayList<>();
+        for (int i = 0, n = this.localizedBlocks.size(); i < n; i++) {
+            LocalizedBlock entry = this.localizedBlocks.get(i);
+            if (entry.lowerName().contains(wanted)) {
+                matches.add(entry.id());
+                if (matches.size() >= MachineQuery.MAX_NAME_MATCHES) {
+                    break;
+                }
+            }
+        }
+        return matches;
     }
 
     private void scrollTo(int target) {
@@ -290,6 +316,9 @@ final class ControlScreen extends Screen {
         super.removed();
         if (!this.confirming && ControlClient.current == this) {
             ControlClient.current = null;
+            this.iconCache.clear();
+            this.localizedBlocks = List.of();
+            this.cachedLanguage = null;
             if (this.minecraft.getConnection() != null) {
                 ClientPacketDistributor.sendToServer(new ActionPayload(ActionPayload.Action.CLOSE, List.of(), false));
             }
@@ -473,7 +502,7 @@ final class ControlScreen extends Screen {
         } else if (((this.page.offset() + index) & 1) == 0) {
             graphics.fill(start, y, end, y + ROW, STRIPE);
         }
-        graphics.fakeItem(icon(row), start + 1, y + 2);
+        graphics.fakeItem(this.icon(row), start + 1, y + 2);
         for (Column column : this.columns) {
             Component text;
             int color = TEXT;
@@ -561,9 +590,11 @@ final class ControlScreen extends Screen {
         return Component.literal(cut + "...").withStyle(text.getStyle()).getVisualOrderText();
     }
 
-    private static ItemStack icon(MachineEntry row) {
-        Block block = BuiltInRegistries.BLOCK.getValue(row.block());
-        return new ItemStack(block.asItem() == Items.AIR ? Items.IRON_BLOCK : block.asItem());
+    private ItemStack icon(MachineEntry row) {
+        return this.iconCache.computeIfAbsent(row.block(), id -> {
+            Block block = BuiltInRegistries.BLOCK.getValue(id);
+            return new ItemStack(block.asItem() == Items.AIR ? Items.IRON_BLOCK : block.asItem());
+        });
     }
 
     private static Component ownerName(MachineEntry row) {

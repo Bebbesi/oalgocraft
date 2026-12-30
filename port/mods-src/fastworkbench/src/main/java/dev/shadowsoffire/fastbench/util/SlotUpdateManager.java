@@ -37,6 +37,7 @@ public class SlotUpdateManager {
      * Map of scheduled updates. Updates are only executed on the server, as the client need not process recipe matches.
      */
     private static final Map<CraftingInventoryExt, Runnable> UPDATES = new IdentityHashMap<>();
+    private static volatile boolean hasPending = false;
 
     /**
      * Reusable drain buffer (swapped out during flush for zero steady-state allocations and safe re-entrancy).
@@ -92,6 +93,7 @@ public class SlotUpdateManager {
                     pruneStaleLocked();
                 }
                 UPDATES.put(inv, new PendingUpdate(sl, player, inv, result));
+                hasPending = true;
             }
         }
     }
@@ -100,12 +102,13 @@ public class SlotUpdateManager {
      * Removes any pending deferred update for the given grid (e.g. after a synchronous resync or menu close).
      */
     static void cancelPending(@Nullable CraftingInventoryExt inv) {
-        if (inv == null) {
+        if (inv == null || !hasPending) {
             return;
         }
         synchronized (LOCK) {
             if (!UPDATES.isEmpty()) {
                 UPDATES.remove(inv);
+                hasPending = !UPDATES.isEmpty();
             }
         }
     }
@@ -115,18 +118,20 @@ public class SlotUpdateManager {
      * references are not retained until the next flush interval.
      */
     static void removePlayer(@Nullable UUID playerId) {
-        if (playerId == null) {
+        if (playerId == null || !hasPending) {
             return;
         }
         synchronized (LOCK) {
             if (!UPDATES.isEmpty()) {
                 UPDATES.values().removeIf(r -> r instanceof PendingUpdate pu && playerId.equals(pu.playerId));
+                hasPending = !UPDATES.isEmpty();
             }
         }
     }
 
     private static void pruneStaleLocked() {
         UPDATES.values().removeIf(r -> r instanceof PendingUpdate pu && pu.isStale());
+        hasPending = !UPDATES.isEmpty();
     }
 
     static int pendingCount() {
@@ -146,13 +151,18 @@ public class SlotUpdateManager {
     static void enqueueRaw(CraftingInventoryExt inv, Runnable task) {
         synchronized (LOCK) {
             UPDATES.putIfAbsent(inv, task);
+            hasPending = !UPDATES.isEmpty();
         }
     }
 
     static void flushPending() {
+        if (!hasPending) {
+            return;
+        }
         ArrayList<Runnable> pending;
         synchronized (LOCK) {
             if (UPDATES.isEmpty()) {
+                hasPending = false;
                 return;
             }
             pending = drainBuffer;
@@ -164,6 +174,7 @@ public class SlotUpdateManager {
             }
             pending.addAll(UPDATES.values());
             UPDATES.clear();
+            hasPending = false;
         }
 
         try {
@@ -214,6 +225,7 @@ public class SlotUpdateManager {
     public static void stop(ServerStoppedEvent e) {
         synchronized (LOCK) {
             UPDATES.clear();
+            hasPending = false;
             if (drainBuffer != null) {
                 drainBuffer.clear();
             }

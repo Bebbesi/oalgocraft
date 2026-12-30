@@ -656,30 +656,37 @@ def self_test(suites: list[str], jars: dict[str, Path], cp: str) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--suite", choices=["all", *DEFAULT_JARS.keys()], default="all")
+    ap.add_argument("--mods-dir", type=Path, default=None,
+                    help="Override target mods directory containing the suite JARs")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--check", action="store_true")
     g.add_argument("--apply", action="store_true")
     g.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
 
-    suites = list(DEFAULT_JARS.keys()) if args.suite == "all" else [args.suite]
+    jars = (
+        {k: args.mods_dir / p.name for k, p in DEFAULT_JARS.items()}
+        if args.mods_dir is not None
+        else DEFAULT_JARS
+    )
+    suites = list(jars.keys()) if args.suite == "all" else [args.suite]
     asm_jars = find_asm_jars()
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         cp = compile_helper(tmp, asm_jars)
         if args.self_test:
-            self_test(suites, DEFAULT_JARS, cp)
+            self_test(suites, jars, cp)
             return 0
         if args.check:
             all_ok = True
             for s in suites:
-                ok = check_suite(s, DEFAULT_JARS[s], cp, tmp)
-                print(f"CHECK[{s}]={'PATCHED' if ok else 'UNPATCHED'} jar={DEFAULT_JARS[s]}")
+                ok = check_suite(s, jars[s], cp, tmp)
+                print(f"CHECK[{s}]={'PATCHED' if ok else 'UNPATCHED'} jar={jars[s]}")
                 all_ok = all_ok and ok
             return 0 if all_ok else 1
         for s in suites:
-            changed = apply_suite(s, DEFAULT_JARS[s], cp, tmp)
-            print(f"APPLY[{s}] changed={changed} sha256={sha256_file(DEFAULT_JARS[s])}")
+            changed = apply_suite(s, jars[s], cp, tmp)
+            print(f"APPLY[{s}] changed={changed} sha256={sha256_file(jars[s])}")
         return 0
 
 

@@ -134,4 +134,29 @@ class OalgoMixinPluginTest {
         }
         assertTrue(checked, "Must inspect getClassNode call in targetClassExists");
     }
+
+    @Test
+    void gatesUtilIoPoolCapMixinOnlyWhenKrenoUtilVtIsActive() {
+        String utilTarget = "net.minecraft.util.Util";
+        String mixin = OalgoMixinPlugin.UTIL_IO_POOL_CAP_MIXIN;
+        String kreno = OalgoMixinPlugin.KRENO_BOOTSTRAP_CLASS;
+
+        assertFalse(OalgoMixinPlugin.shouldApplyMixin(utilTarget, mixin, kreno::equals, () -> true));
+        assertTrue(OalgoMixinPlugin.shouldApplyMixin(utilTarget, mixin, kreno::equals, () -> false));
+        assertTrue(OalgoMixinPlugin.shouldApplyMixin(utilTarget, mixin, ignored -> false, () -> true));
+        assertTrue(OalgoMixinPlugin.shouldApplyMixin(utilTarget, mixin, ignored -> false, () -> false));
+    }
+
+    @Test
+    void parsesKrenoUtilVtFlagSafely() {
+        assertTrue(OalgoMixinPlugin.parseKrenoUtilVt(null));
+        assertTrue(OalgoMixinPlugin.parseKrenoUtilVt(""));
+        assertTrue(OalgoMixinPlugin.parseKrenoUtilVt("mixin:\n  textFilterVT: true\n"));
+        assertTrue(OalgoMixinPlugin.parseKrenoUtilVt("mixin:\r\n  utilVT: true # comment\r\n"));
+        assertTrue(OalgoMixinPlugin.parseKrenoUtilVt("other:\n  utilVT: false\nmixin:\n  textFilterVT: true\n"));
+        assertFalse(OalgoMixinPlugin.parseKrenoUtilVt("mixin:\n  utilVT: false\n"));
+        assertFalse(OalgoMixinPlugin.parseKrenoUtilVt("mixin:\r\n  utilVT: \"false\" # disabled\r\n"));
+        assertFalse(OalgoMixinPlugin.parseKrenoUtilVt("mixin:\n  utilVT: 'FALSE'\n"));
+        assertTrue(OalgoMixinPlugin.parseKrenoUtilVt("mixin:\n  utilVT: invalid\n"));
+    }
 }

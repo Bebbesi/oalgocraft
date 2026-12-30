@@ -326,19 +326,21 @@ public class VulcanizedJuggernautEntity extends Monster {
                 0.56F);
 
         // Inner seismic blast + dual expanding radial shockwave rings
-        serverLevel.sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY() + 0.3, this.getZ(), 2, 0.6, 0.2, 0.6, 0.0);
-        int ringCount = 28;
-        for (int i = 0; i < ringCount; i++) {
-            double angle = (Math.PI * 2.0 * i) / ringCount;
-            double rxInner = this.getX() + Math.cos(angle) * (SLAM_RADIUS * 0.45);
-            double rzInner = this.getZ() + Math.sin(angle) * (SLAM_RADIUS * 0.45);
-            double rxOuter = this.getX() + Math.cos(angle) * (SLAM_RADIUS * 0.85);
-            double rzOuter = this.getZ() + Math.sin(angle) * (SLAM_RADIUS * 0.85);
-            serverLevel.sendParticles(BLACK_LATEX_DUST, rxOuter, this.getY() + 0.35, rzOuter, 3, 0.24, 0.2, 0.24, 0.09);
-            serverLevel.sendParticles(VIOLET_PRESSURE_DUST, rxInner, this.getY() + 0.6, rzInner, 2, 0.2, 0.22, 0.2, 0.07);
-            if ((i & 1) == 0) {
-                serverLevel.sendParticles(EMBER_VENT_DUST, rxOuter, this.getY() + 0.25, rzOuter, 1, 0.12, 0.15, 0.12, 0.05);
-                serverLevel.sendParticles(ParticleTypes.CRIT, rxInner, this.getY() + 0.45, rzInner, 2, 0.15, 0.25, 0.15, 0.16);
+        if (serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
+            serverLevel.sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY() + 0.3, this.getZ(), 2, 0.6, 0.2, 0.6, 0.0);
+            int ringCount = 28;
+            for (int i = 0; i < ringCount; i++) {
+                double angle = (Math.PI * 2.0 * i) / ringCount;
+                double rxInner = this.getX() + Math.cos(angle) * (SLAM_RADIUS * 0.45);
+                double rzInner = this.getZ() + Math.sin(angle) * (SLAM_RADIUS * 0.45);
+                double rxOuter = this.getX() + Math.cos(angle) * (SLAM_RADIUS * 0.85);
+                double rzOuter = this.getZ() + Math.sin(angle) * (SLAM_RADIUS * 0.85);
+                serverLevel.sendParticles(BLACK_LATEX_DUST, rxOuter, this.getY() + 0.35, rzOuter, 3, 0.24, 0.2, 0.24, 0.09);
+                serverLevel.sendParticles(VIOLET_PRESSURE_DUST, rxInner, this.getY() + 0.6, rzInner, 2, 0.2, 0.22, 0.2, 0.07);
+                if ((i & 1) == 0) {
+                    serverLevel.sendParticles(EMBER_VENT_DUST, rxOuter, this.getY() + 0.25, rzOuter, 1, 0.12, 0.15, 0.12, 0.05);
+                    serverLevel.sendParticles(ParticleTypes.CRIT, rxInner, this.getY() + 0.45, rzInner, 2, 0.15, 0.25, 0.15, 0.16);
+                }
             }
         }
 

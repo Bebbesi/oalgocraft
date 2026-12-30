@@ -3,17 +3,14 @@ package com.latexcraft.v2.tank;
 import com.latexcraft.fluid.FluidMath;
 import com.latexcraft.fluid.FluidRegistry;
 import com.latexcraft.v2.LatexV2Contracts.TankLiquidType;
-import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.fluid.ModFluidsV2;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -52,13 +49,6 @@ public class LatexTankBlockEntity extends BlockEntity {
     private static final int MAX_LEGACY_STACK_SEARCH = 8;
     private static final Direction[] DIRECTIONS = Direction.values();
 
-    private static final Identifier BLACK_FLUID_ID = ModIdsV2.id(ModIdsV2.BLACK_LIQUID_LATEX);
-    private static final Identifier BLACK_FLOWING_ID = ModIdsV2.id(ModIdsV2.BLACK_LIQUID_LATEX_FLOWING);
-    private static final Identifier WHITE_FLUID_ID = ModIdsV2.id(ModIdsV2.WHITE_LIQUID_LATEX);
-    private static final Identifier WHITE_FLOWING_ID = ModIdsV2.id(ModIdsV2.WHITE_LIQUID_LATEX_FLOWING);
-    private static final Identifier GOO_FLUID_ID = ModIdsV2.id(ModIdsV2.LIQUID_GOO);
-    private static final Identifier GOO_FLOWING_ID = ModIdsV2.id(ModIdsV2.LIQUID_GOO_FLOWING);
-
     private TankLiquidType liquidType = TankLiquidType.EMPTY;
     private int fillAmountMb = 0;
 
@@ -70,11 +60,11 @@ public class LatexTankBlockEntity extends BlockEntity {
     private int localY = 0;
     private int localZ = 0;
 
-    // Transient runtime caches (zero per-frame AABB / per-tick BlockPos allocations)
-    private @Nullable BlockPos cachedMasterPos = null;
-    private @Nullable AABB cachedRenderBounds = null;
-    private boolean cachedRenderBoundsAssembled = false;
-    private boolean cachedRenderBoundsController = false;
+    private record CachedBounds(AABB bounds, boolean assembled, boolean controller) {}
+
+    // Transient runtime caches (zero per-frame AABB / per-tick BlockPos allocations; single volatile record prevents torn reads)
+    private volatile @Nullable BlockPos cachedMasterPos = null;
+    private volatile @Nullable CachedBounds cachedRenderBounds = null;
 
     private long lastSplashGameTime = Long.MIN_VALUE;
     private long lastDiveSplashGameTime = Long.MIN_VALUE;
@@ -166,20 +156,18 @@ public class LatexTankBlockEntity extends BlockEntity {
 
     /** Returns the cached BER frustum bounding box if still valid for the current multiblock state. */
     public @Nullable AABB getCachedRenderBounds(boolean isAssembledNow, boolean isControllerNow) {
-        AABB cached = this.cachedRenderBounds;
+        CachedBounds cached = this.cachedRenderBounds;
         if (cached != null
-                && this.cachedRenderBoundsAssembled == isAssembledNow
-                && this.cachedRenderBoundsController == isControllerNow) {
-            return cached;
+                && cached.assembled() == isAssembledNow
+                && cached.controller() == isControllerNow) {
+            return cached.bounds();
         }
         return null;
     }
 
-    /** Stores the computed BER frustum bounding box for zero-allocation per-frame reuse. */
+    /** Stores the computed BER frustum bounding box atomically for zero-allocation per-frame reuse. */
     public void cacheRenderBounds(AABB bounds, boolean isAssembledNow, boolean isControllerNow) {
-        this.cachedRenderBounds = bounds;
-        this.cachedRenderBoundsAssembled = isAssembledNow;
-        this.cachedRenderBoundsController = isControllerNow;
+        this.cachedRenderBounds = new CachedBounds(bounds, isAssembledNow, isControllerNow);
     }
 
     private BlockPos getOrComputeAssembledMasterPos() {
@@ -694,15 +682,10 @@ public class LatexTankBlockEntity extends BlockEntity {
             return TankLiquidType.EMPTY;
         }
         Fluid fluid = resource.getFluid();
-        Identifier id = BuiltInRegistries.FLUID.getKey(fluid);
-        if (BLACK_FLUID_ID.equals(id) || BLACK_FLOWING_ID.equals(id)) {
-            return TankLiquidType.BLACK_LATEX;
-        }
-        if (WHITE_FLUID_ID.equals(id) || WHITE_FLOWING_ID.equals(id)) {
-            return TankLiquidType.WHITE_LATEX;
-        }
-        if (GOO_FLUID_ID.equals(id) || GOO_FLOWING_ID.equals(id)) {
-            return TankLiquidType.GOO;
+        // Fast direct Fluid reference identity (zero registry key lookup or string compares per op)
+        TankLiquidType direct = ModFluidsV2.toTankLiquidType(fluid);
+        if (direct.isFilled()) {
+            return direct;
         }
         if (FluidRegistry.isLatexFluid(fluid)) {
             return TankLiquidType.WHITE_LATEX;

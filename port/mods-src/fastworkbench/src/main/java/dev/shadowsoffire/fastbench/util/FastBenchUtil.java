@@ -379,7 +379,6 @@ public class FastBenchUtil {
                 int iterations = 0;
                 CraftingInventoryExt.GridSnapshot beforeSnap = null;
                 CraftingInventoryExt.GridSnapshot afterSnap = null;
-                int beforeGrid = 0;
                 boolean hasPrevState = false;
                 while (recipe != null) {
                     CraftingInput.Positioned pos = craftMatrix.asPositionedCraftInput();
@@ -408,7 +407,6 @@ public class FastBenchUtil {
                             afterSnap = new CraftingInventoryExt.GridSnapshot();
                         }
                         beforeSnap.capture(craftMatrix);
-                        beforeGrid = gridStateFingerprint(craftMatrix);
                     }
                     if (resultSlot instanceof ResultSlot rs) {
                         rs.removeCount += outputCopy.getCount();
@@ -424,16 +422,13 @@ public class FastBenchUtil {
                         break;
                     }
                     afterSnap.capture(craftMatrix);
-                    int afterGrid = gridStateFingerprint(craftMatrix);
-                    boolean changed = afterGrid != beforeGrid || !afterSnap.equalsSnapshot(beforeSnap);
-                    int beforeArg = changed ? (beforeGrid != afterGrid ? beforeGrid : afterGrid ^ 1) : afterGrid;
-                    if (!shouldContinueShiftCraft(beforeArg, afterGrid, ++iterations)) {
+                    boolean changed = !afterSnap.equalsSnapshot(beforeSnap);
+                    if (!shouldContinueShiftCraft(changed ? 1 : 0, 0, ++iterations)) {
                         break;
                     }
                     CraftingInventoryExt.GridSnapshot tmp = beforeSnap;
                     beforeSnap = afterSnap;
                     afterSnap = tmp;
-                    beforeGrid = afterGrid;
                     hasPrevState = true;
                 }
             } finally {

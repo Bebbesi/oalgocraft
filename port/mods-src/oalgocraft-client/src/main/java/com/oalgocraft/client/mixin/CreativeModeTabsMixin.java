@@ -217,10 +217,32 @@ public abstract class CreativeModeTabsMixin {
             Map<CreativeModeTab, List<ItemStack>> displaySnapshots,
             Map<CreativeModeTab, List<ItemStack>> searchSnapshots) {
         CreativeModeTabAccessor accessor = (CreativeModeTabAccessor) tab;
-        List<ItemStack> fieldDisplay = oalgocraft$copyNonEmptyList(accessor.oalgocraft$getDisplayItems());
-        List<ItemStack> fieldSearch = oalgocraft$copyNonEmptyList(accessor.oalgocraft$getDisplayItemsSearchTab());
+        Collection<ItemStack> rawDisplay = accessor.oalgocraft$getDisplayItems();
+        Collection<ItemStack> rawSearch = accessor.oalgocraft$getDisplayItemsSearchTab();
+        List<ItemStack> fieldDisplay = oalgocraft$copyNonEmptyDeduplicated(rawDisplay);
+        List<ItemStack> fieldSearch = oalgocraft$copyNonEmptyDeduplicated(rawSearch);
 
         if (tab.getClass() == CreativeModeTab.class) {
+            displaySnapshots.put(tab, fieldDisplay);
+            searchSnapshots.put(tab, fieldSearch);
+            return;
+        }
+
+        Collection<ItemStack> virtualDisplay;
+        try {
+            virtualDisplay = tab.getDisplayItems();
+        } catch (Throwable ignored) {
+            virtualDisplay = rawDisplay;
+        }
+        Collection<ItemStack> virtualSearch;
+        try {
+            virtualSearch = tab.getSearchTabDisplayItems();
+        } catch (Throwable ignored) {
+            virtualSearch = rawSearch;
+        }
+
+        boolean igGroup = tab.getClass().getName().endsWith(".IGItemGroup");
+        if (!igGroup && virtualDisplay == rawDisplay && virtualSearch == rawSearch) {
             displaySnapshots.put(tab, fieldDisplay);
             searchSnapshots.put(tab, fieldSearch);
             return;
@@ -231,21 +253,16 @@ public abstract class CreativeModeTabsMixin {
         oalgocraft$addAllNonEmpty(combinedDisplay, fieldDisplay);
         oalgocraft$addAllNonEmpty(combinedSearch, fieldSearch);
 
-        try {
-            oalgocraft$addAllNonEmpty(combinedDisplay, tab.getDisplayItems());
-        } catch (Throwable ignored) {
-            // Keep field snapshot if custom getter fails early.
+        if (virtualDisplay != rawDisplay) {
+            oalgocraft$addAllNonEmpty(combinedDisplay, virtualDisplay);
         }
-        try {
-            Collection<ItemStack> virtualSearch = tab.getSearchTabDisplayItems();
+        if (virtualSearch != rawSearch) {
             oalgocraft$addAllNonEmpty(combinedSearch, virtualSearch);
-            // IGItemGroup exposes all 5 subgroups via getSearchTabDisplayItems()
-            // while getDisplayItems() only exposes the single selected subgroup.
-            if (tab.getClass().getName().endsWith(".IGItemGroup")) {
-                oalgocraft$addAllNonEmpty(combinedDisplay, virtualSearch);
-            }
-        } catch (Throwable ignored) {
-            // Keep field snapshot if custom getter fails early.
+        }
+        // IGItemGroup exposes all 5 subgroups via getSearchTabDisplayItems()
+        // while getDisplayItems() only exposes the single selected subgroup.
+        if (igGroup) {
+            oalgocraft$addAllNonEmpty(combinedDisplay, virtualSearch);
         }
 
         displaySnapshots.put(tab, combinedDisplay.isEmpty() ? List.of() : List.copyOf(combinedDisplay));
@@ -314,8 +331,8 @@ public abstract class CreativeModeTabsMixin {
         oalgocraft$addAllNonEmpty(mergedSearch, searchSnapshots.get(canonicalTab));
 
         List<CreateUnifiedTabRegistry.FoldedTabInput> foldedInputs = new ArrayList<>(matchedTabs.size() - 1);
-        List<List<ItemStack>> deferredDisplay = new ArrayList<>();
-        List<List<ItemStack>> deferredSearch = new ArrayList<>();
+        List<List<ItemStack>> deferredDisplay = null;
+        List<List<ItemStack>> deferredSearch = null;
         Identifier appendLastTabId = spec.appendLastTabId();
         int mergedTabCount = 0;
 
@@ -329,6 +346,10 @@ public abstract class CreativeModeTabsMixin {
             List<ItemStack> addonSearch = searchSnapshots.getOrDefault(addonTab, List.of());
             boolean hadItems = !addonDisplay.isEmpty() || !addonSearch.isEmpty();
             if (appendLastTabId != null && appendLastTabId.equals(addonId)) {
+                if (deferredDisplay == null) {
+                    deferredDisplay = new ArrayList<>(1);
+                    deferredSearch = new ArrayList<>(1);
+                }
                 deferredDisplay.add(addonDisplay);
                 deferredSearch.add(addonSearch);
             } else {
@@ -342,18 +363,20 @@ public abstract class CreativeModeTabsMixin {
             }
         }
 
-        for (List<ItemStack> stacks : deferredDisplay) {
-            oalgocraft$addAllNonEmpty(mergedDisplay, stacks);
-        }
-        for (List<ItemStack> stacks : deferredSearch) {
-            oalgocraft$addAllNonEmpty(mergedSearch, stacks);
+        if (deferredDisplay != null) {
+            for (List<ItemStack> stacks : deferredDisplay) {
+                oalgocraft$addAllNonEmpty(mergedDisplay, stacks);
+            }
+            for (List<ItemStack> stacks : deferredSearch) {
+                oalgocraft$addAllNonEmpty(mergedSearch, stacks);
+            }
         }
 
         CreativeModeTabAccessor canonicalAccessor = (CreativeModeTabAccessor) canonicalTab;
         canonicalAccessor.oalgocraft$setDisplayItems(mergedDisplay);
         canonicalAccessor.oalgocraft$setDisplayItemsSearchTab(mergedSearch);
 
-        CreateUnifiedTabRegistry.TabGroup active = CreateUnifiedTabRegistry.updateGroupInPlace(
+        CreateUnifiedTabRegistry.TabGroup active = CreateUnifiedTabRegistry.updateGroupInPlacePreDedup(
                 spec.group(),
                 canonicalId,
                 canonicalTab,
@@ -378,15 +401,15 @@ public abstract class CreativeModeTabsMixin {
 
     @Unique
     private static List<CreativeModeTab> oalgocraft$collectOrderedTabs() {
-        List<CreativeModeTab> ordered = new ArrayList<>();
-        IdentityHashMap<CreativeModeTab, Boolean> seen = new IdentityHashMap<>();
+        List<CreativeModeTab> ordered = new ArrayList<>(BuiltInRegistries.CREATIVE_MODE_TAB.size() + 8);
+        Set<CreativeModeTab> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         for (CreativeModeTab tab : CreativeModeTabRegistry.getSortedCreativeModeTabs()) {
-            if (tab != null && seen.put(tab, Boolean.TRUE) == null) {
+            if (tab != null && seen.add(tab)) {
                 ordered.add(tab);
             }
         }
         for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
-            if (tab != null && seen.put(tab, Boolean.TRUE) == null) {
+            if (tab != null && seen.add(tab)) {
                 ordered.add(tab);
             }
         }
@@ -394,17 +417,26 @@ public abstract class CreativeModeTabsMixin {
     }
 
     @Unique
-    private static List<ItemStack> oalgocraft$copyNonEmptyList(Collection<ItemStack> source) {
+    private static List<ItemStack> oalgocraft$copyNonEmptyDeduplicated(Collection<ItemStack> source) {
         if (source == null || source.isEmpty()) {
             return List.of();
         }
-        List<ItemStack> out = new ArrayList<>(source.size());
+        if (source instanceof Set<?>) {
+            List<ItemStack> out = new ArrayList<>(source.size());
+            for (ItemStack stack : source) {
+                if (stack != null && !stack.isEmpty()) {
+                    out.add(stack);
+                }
+            }
+            return out.isEmpty() ? List.of() : List.copyOf(out);
+        }
+        Set<ItemStack> dedup = ItemStackLinkedSet.createTypeAndComponentsSet();
         for (ItemStack stack : source) {
             if (stack != null && !stack.isEmpty()) {
-                out.add(stack);
+                dedup.add(stack);
             }
         }
-        return out.isEmpty() ? List.of() : List.copyOf(out);
+        return dedup.isEmpty() ? List.of() : List.copyOf(dedup);
     }
 
     @Unique
