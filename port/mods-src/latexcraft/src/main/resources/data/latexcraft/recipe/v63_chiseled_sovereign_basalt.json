@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BGB",
+    "GAG",
+    "BGB"
+  ],
+  "key": {
+    "B": "latexcraft:vulcanized_basalt",
+    "G": "minecraft:gold_nugget",
+    "A": "latexcraft:amethyst_latex_geode_core"
+  },
+  "result": {
+    "id": "latexcraft:chiseled_sovereign_basalt",
+    "count": 4
+  }
+}

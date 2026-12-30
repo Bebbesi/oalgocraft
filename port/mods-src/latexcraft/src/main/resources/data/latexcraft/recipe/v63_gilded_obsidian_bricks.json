@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "OBO",
+    "BGB",
+    "OBO"
+  ],
+  "key": {
+    "O": "latexcraft:polished_vulcanized_basalt",
+    "B": "latexcraft:vulcanized_basalt_bricks",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "latexcraft:gilded_obsidian_bricks",
+    "count": 4
+  }
+}

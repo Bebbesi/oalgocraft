@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/sculpted_rose_urn"
+      },
+      {
+        "model": "latexcraft:block/sculpted_rose_urn",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/sculpted_rose_urn",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/sculpted_rose_urn",
+        "y": 270
+      }
+    ]
+  }
+}

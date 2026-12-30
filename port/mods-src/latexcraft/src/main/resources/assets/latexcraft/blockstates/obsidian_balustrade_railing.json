@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/obsidian_balustrade_railing"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/obsidian_balustrade_railing",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/obsidian_balustrade_railing",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/obsidian_balustrade_railing",
+      "y": 270
+    }
+  }
+}
