@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -22,7 +21,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
@@ -37,15 +35,15 @@ import org.jetbrains.annotations.Nullable;
  * LatexCelestialFxV9.register();
  * }</pre>
  *
- * <p>Provides three distinct atmospheric layers strictly capped inside a hard
+ * <p>Provides two non-overlapping atmospheric layers strictly capped inside a hard
  * {@value #MAX_PARTICLES_PER_TICK} particles/tick budget with <b>zero heap-allocation opcodes</b>
  * ({@code NEW}, {@code NEWARRAY}, {@code ANEWARRAY}, {@code MULTIANEWARRAY}, {@code INVOKEDYNAMIC})
- * anywhere in its tick execution path:
+ * anywhere in its tick execution path (nocturnal falling goo-orb rain and ground-impact splash
+ * rings are consolidated into the sky-gated {@link com.latexcraft.v2.client.fx.NightGooRainFx} to
+ * eliminate duplicate nocturnal rain layers):
  * <ol>
  *   <li><b>Celestial Rose-Violet Shooting Stars (Night):</b> Periodic luminous shooting-star comet
  *       trails streaking high across the starry aurora sky with soft distant chime SFX.</li>
- *   <li><b>Nocturnal Glowing Goo-Rain Splash Rings (Night):</b> Falling glowing droplets bursting
- *       into expanding 3-stage radial splash rings with soft droplet SFX upon surface impact.</li>
  *   <li><b>Deep-Cavern Biome Motes ({@code Y < 50}):</b> Floating amethyst/rose spore motes in
  *       {@code latexcraft:bioluminescent_geode_caverns} and warm rising volcanic embers in
  *       {@code latexcraft:obsidian_magma_abyss}.</li>
@@ -97,12 +95,6 @@ public final class LatexCelestialFxV9 {
     public static final ResourceKey<Biome> CRIMSON_RESIN_GROTTOS_KEY =
             ResourceKey.create(Registries.BIOME, CRIMSON_RESIN_GROTTOS_ID);
 
-    /** Wave v1.0.67 optional studio SFX IDs (auto-resolved once with safe v2 fallbacks). */
-    public static final Identifier V9_SHOOTING_STAR_CHIME_ID =
-            Identifier.fromNamespaceAndPath(ModIdsV2.MOD_ID, "v9_shooting_star_chime");
-    public static final Identifier V9_GOO_RAIN_SPLASH_ID =
-            Identifier.fromNamespaceAndPath(ModIdsV2.MOD_ID, "v9_goo_rain_splash");
-
     /** Deep-cavern biome atmosphere categories. */
     public static final int CAVERN_KIND_NONE = 0;
     public static final int CAVERN_KIND_GEODE_PRIMARY = 1;
@@ -126,17 +118,6 @@ public final class LatexCelestialFxV9 {
     private static final DustParticleOptions STAR_HEAD_ROSE = new DustParticleOptions(STAR_ROSE_HEAD_RGB, 1.38f);
     private static final DustParticleOptions STAR_TAIL_VIOLET = new DustParticleOptions(STAR_VIOLET_TAIL_RGB, 0.92f);
     private static final DustParticleOptions STAR_TAIL_CYAN = new DustParticleOptions(STAR_CYAN_TAIL_RGB, 0.84f);
-
-    private static final DustParticleOptions[] DROP_CORE_DUST = {
-            new DustParticleOptions(GOO_DROP_ROSE_RGB, 1.15f),
-            new DustParticleOptions(GOO_DROP_VIOLET_RGB, 1.12f),
-            new DustParticleOptions(GOO_DROP_CYAN_RGB, 1.08f)
-    };
-    private static final DustParticleOptions[] DROP_RING_DUST = {
-            new DustParticleOptions(GOO_DROP_ROSE_RGB, 0.78f),
-            new DustParticleOptions(GOO_DROP_VIOLET_RGB, 0.76f),
-            new DustParticleOptions(GOO_DROP_CYAN_RGB, 0.74f)
-    };
 
     private static final DustParticleOptions GEODE_AMETHYST_MOTE =
             new DustParticleOptions(GEODE_AMETHYST_SPORE_RGB, 0.76f);
@@ -162,52 +143,19 @@ public final class LatexCelestialFxV9 {
     private static final byte[] STAR_PALETTE = new byte[MAX_ACTIVE_STARS];
     private static final boolean[] STAR_ACTIVE = new boolean[MAX_ACTIVE_STARS];
 
-    // Flat SoA primitive ring buffer: Falling Nocturnal Glowing Goo Droplets
-    private static final double[] DROP_X = new double[MAX_ACTIVE_DROPLETS];
-    private static final double[] DROP_Y = new double[MAX_ACTIVE_DROPLETS];
-    private static final double[] DROP_Z = new double[MAX_ACTIVE_DROPLETS];
-    private static final double[] DROP_VX = new double[MAX_ACTIVE_DROPLETS];
-    private static final double[] DROP_VY = new double[MAX_ACTIVE_DROPLETS];
-    private static final double[] DROP_VZ = new double[MAX_ACTIVE_DROPLETS];
-    private static final byte[] DROP_COLOR = new byte[MAX_ACTIVE_DROPLETS];
-    private static final short[] DROP_AGE = new short[MAX_ACTIVE_DROPLETS];
-    private static final boolean[] DROP_ACTIVE = new boolean[MAX_ACTIVE_DROPLETS];
-
-    // Flat SoA primitive ring buffer: Expanding Surface-Impact Splash Rings
-    private static final double[] RING_X = new double[MAX_SPLASH_RINGS];
-    private static final double[] RING_Y = new double[MAX_SPLASH_RINGS];
-    private static final double[] RING_Z = new double[MAX_SPLASH_RINGS];
-    private static final float[] RING_PHASE = new float[MAX_SPLASH_RINGS];
-    private static final byte[] RING_COLOR = new byte[MAX_SPLASH_RINGS];
-    private static final byte[] RING_STAGE = new byte[MAX_SPLASH_RINGS];
-    private static final boolean[] RING_ACTIVE = new boolean[MAX_SPLASH_RINGS];
-
-    private static final double DROP_GRAVITY = 0.022;
-    private static final double DROP_TERMINAL_VY = -0.44;
-    private static final int MAX_DROP_LIFETIME_TICKS = 96;
-    private static final double DROP_DESPAWN_DIST_SQ = 34.0 * 34.0;
     private static final int MIN_STAR_CHIME_INTERVAL = 120;
-    private static final int MIN_SPLASH_SFX_INTERVAL = 8;
 
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
 
-    // Cached resolved SoundEvents (resolved lazily once, zero allocations in hot tick!)
-    private static boolean starChimeResolved;
+    // Cached resolved SoundEvent from ModSoundsV2 (resolved lazily once, zero allocations in hot tick!)
     private static @Nullable SoundEvent cachedStarChime;
-    private static boolean gooSplashResolved;
-    private static @Nullable SoundEvent cachedGooSplash;
 
     private static int nextStarSlot;
     private static int activeStarCount;
-    private static int nextDropSlot;
-    private static int activeDropCount;
-    private static int nextRingSlot;
-    private static int activeRingCount;
 
     private static int lastLevelIdentity;
     private static long nextStarSpawnTick = Long.MIN_VALUE;
     private static long lastStarChimeTick = Long.MIN_VALUE;
-    private static long lastSplashSfxTick = Long.MIN_VALUE;
 
     private LatexCelestialFxV9() {}
 
@@ -252,41 +200,36 @@ public final class LatexCelestialFxV9 {
             STAR_AGE[i] = 0;
             STAR_LIFE[i] = 0;
         }
-        for (int i = 0; i < MAX_ACTIVE_DROPLETS; i++) {
-            DROP_ACTIVE[i] = false;
-            DROP_AGE[i] = 0;
-        }
-        for (int i = 0; i < MAX_SPLASH_RINGS; i++) {
-            RING_ACTIVE[i] = false;
-            RING_STAGE[i] = 0;
-        }
         nextStarSlot = 0;
         activeStarCount = 0;
-        nextDropSlot = 0;
-        activeDropCount = 0;
-        nextRingSlot = 0;
-        activeRingCount = 0;
         lastLevelIdentity = 0;
         nextStarSpawnTick = Long.MIN_VALUE;
         lastStarChimeTick = Long.MIN_VALUE;
-        lastSplashSfxTick = Long.MIN_VALUE;
     }
 
     public static int activeStarCount() {
         return activeStarCount;
     }
 
+    /**
+     * Retained API compatibility accessor; always {@code 0} because nocturnal falling goo-rain
+     * droplets are consolidated into the sky-gated {@link com.latexcraft.v2.client.fx.NightGooRainFx}.
+     */
     public static int activeDropletCount() {
-        return activeDropCount;
-    }
-
-    public static int activeSplashRingCount() {
-        return activeRingCount;
+        return 0;
     }
 
     /**
-     * Advances Celestial Shooting Stars, Nocturnal Goo-Rain Splash Rings, and Deep-Cavern Spore /
-     * Ember FX by one client tick inside the strict {@value #MAX_PARTICLES_PER_TICK} particle cap.
+     * Retained API compatibility accessor; always {@code 0} because nocturnal goo-rain splash
+     * rings are consolidated into the sky-gated {@link com.latexcraft.v2.client.fx.NightGooRainFx}.
+     */
+    public static int activeSplashRingCount() {
+        return 0;
+    }
+
+    /**
+     * Advances Celestial Shooting Stars and Deep-Cavern Spore / Ember FX by one client tick inside
+     * the strict {@value #MAX_PARTICLES_PER_TICK} particle cap.
      *
      * <p>Guaranteed zero heap-allocation opcodes in bytecode.
      */
@@ -307,7 +250,7 @@ public final class LatexCelestialFxV9 {
         }
 
         if (!level.dimension().equals(LATEX_DIMENSION_KEY)) {
-            if (activeStarCount > 0 || activeDropCount > 0 || activeRingCount > 0) {
+            if (activeStarCount > 0) {
                 reset();
             }
             return;
@@ -325,18 +268,13 @@ public final class LatexCelestialFxV9 {
         double py = player.getY();
         double pz = player.getZ();
 
-        // Advance any active splash rings and in-flight droplets/stars first
-        if (activeRingCount > 0 && remainingBudget > 0) {
-            remainingBudget -= stepSplashRings(level, remainingBudget);
-        }
+        // Advance any active in-flight shooting stars first
         if (activeStarCount > 0 && remainingBudget > 0) {
             remainingBudget -= stepShootingStars(level, remainingBudget);
         }
-        if (activeDropCount > 0 && remainingBudget > 0) {
-            remainingBudget -= stepNocturnalDroplets(level, rand, px, py, pz, gameTime, remainingBudget);
-        }
 
-        // Layer 1 & 2: Nighttime Shooting Stars & Nocturnal Glowing Goo-Rain Droplets (surface/open sky)
+        // Layer 1: Nighttime Celestial Shooting Stars (surface/open sky; nocturnal goo rain is
+        // consolidated into sky-gated NightGooRainFx)
         float nightIntensity = computeNightSkyIntensity(level.getDefaultClockTime());
         if (nightIntensity > 0.05f && py >= MIN_SURFACE_SKY_Y) {
             int pbx = Mth.floor(px);
@@ -349,7 +287,6 @@ public final class LatexCelestialFxV9 {
 
             if (skyLight >= 8) {
                 maybeSpawnShootingStar(level, rand, px, py, pz, gameTime, nightIntensity, effectiveStatus);
-                maybeSpawnNocturnalDroplet(level, rand, px, py, pz, nightIntensity, effectiveStatus);
             }
         }
 
@@ -553,206 +490,6 @@ public final class LatexCelestialFxV9 {
     }
 
     // -------------------------------------------------------------------------
-    // Layer 2: Nocturnal Glowing Goo-Droplets & Expanding Splash Rings (Zero-Alloc SoA)
-    // -------------------------------------------------------------------------
-
-    private static void maybeSpawnNocturnalDroplet(
-            ClientLevel level,
-            RandomSource rand,
-            double px,
-            double py,
-            double pz,
-            float nightIntensity,
-            ParticleStatus status
-    ) {
-        if (activeDropCount >= MAX_ACTIVE_DROPLETS) {
-            return;
-        }
-        float chance = (status == ParticleStatus.ALL)
-                ? (0.28f + 0.42f * nightIntensity)
-                : (status == ParticleStatus.DECREASED ? 0.24f * nightIntensity : 0.10f * nightIntensity);
-        if (rand.nextFloat() > chance) {
-            return;
-        }
-
-        int slot = findFreeDropletSlot();
-        if (slot < 0) {
-            return;
-        }
-
-        double ang = rand.nextDouble() * (Math.PI * 2.0);
-        double rad = 2.5 + rand.nextDouble() * 16.5;
-        double dx = px + Math.cos(ang) * rad;
-        double dz = pz + Math.sin(ang) * rad;
-        double dy = Math.min(level.getMaxY() - 2.0, py + 11.0 + rand.nextDouble() * 9.0);
-
-        SCRATCH_POS.set(Mth.floor(dx), Mth.floor(dy), Mth.floor(dz));
-        if (level.isOutsideBuildHeight(SCRATCH_POS) || !level.isLoaded(SCRATCH_POS)) {
-            return;
-        }
-        if (!level.getBlockState(SCRATCH_POS).isAir()) {
-            return;
-        }
-
-        DROP_X[slot] = dx;
-        DROP_Y[slot] = dy;
-        DROP_Z[slot] = dz;
-        DROP_VX[slot] = (rand.nextDouble() - 0.5) * 0.03;
-        DROP_VY[slot] = -0.18 - rand.nextDouble() * 0.12;
-        DROP_VZ[slot] = (rand.nextDouble() - 0.5) * 0.03;
-        DROP_COLOR[slot] = (byte) rand.nextInt(DROP_CORE_DUST.length);
-        DROP_AGE[slot] = 0;
-        DROP_ACTIVE[slot] = true;
-        activeDropCount++;
-    }
-
-    private static int stepNocturnalDroplets(
-            ClientLevel level,
-            RandomSource rand,
-            double px,
-            double py,
-            double pz,
-            long gameTime,
-            int budget
-    ) {
-        int emitted = 0;
-        for (int i = 0; i < MAX_ACTIVE_DROPLETS; i++) {
-            if (!DROP_ACTIVE[i]) {
-                continue;
-            }
-            double x = DROP_X[i];
-            double y = DROP_Y[i];
-            double z = DROP_Z[i];
-            double vy = Math.max(DROP_TERMINAL_VY, DROP_VY[i] - DROP_GRAVITY);
-            double nx = x + DROP_VX[i];
-            double ny = y + vy;
-            double nz = z + DROP_VZ[i];
-
-            double ddx = nx - px;
-            double ddy = ny - py;
-            double ddz = nz - pz;
-            int age = DROP_AGE[i] + 1;
-            if (age >= MAX_DROP_LIFETIME_TICKS || (ddx * ddx + ddy * ddy + ddz * ddz) > DROP_DESPAWN_DIST_SQ) {
-                DROP_ACTIVE[i] = false;
-                activeDropCount = Math.max(0, activeDropCount - 1);
-                continue;
-            }
-
-            int bx = Mth.floor(nx);
-            int by = Mth.floor(ny);
-            int bz = Mth.floor(nz);
-            SCRATCH_POS.set(bx, by, bz);
-            if (level.isOutsideBuildHeight(SCRATCH_POS) || !level.isLoaded(SCRATCH_POS)) {
-                DROP_ACTIVE[i] = false;
-                activeDropCount = Math.max(0, activeDropCount - 1);
-                continue;
-            }
-
-            BlockState hitState = level.getBlockState(SCRATCH_POS);
-            if (!hitState.isAir() || !hitState.getFluidState().isEmpty()) {
-                // Impact! Spawn expanding radial splash ring + soft droplet splash SFX
-                double impactY = by + 1.04;
-                spawnSplashRing(nx, impactY, nz, DROP_COLOR[i], rand.nextFloat() * 6.2831855f);
-                maybePlayGooSplashSound(level, rand, nx, impactY, nz, gameTime);
-                DROP_ACTIVE[i] = false;
-                activeDropCount = Math.max(0, activeDropCount - 1);
-                continue;
-            }
-
-            DROP_X[i] = nx;
-            DROP_Y[i] = ny;
-            DROP_Z[i] = nz;
-            DROP_VY[i] = vy;
-            DROP_AGE[i] = (short) age;
-
-            if (emitted < budget && (age & 1) == 0) {
-                int col = DROP_COLOR[i];
-                DustParticleOptions dust = (col >= 0 && col < DROP_CORE_DUST.length)
-                        ? DROP_CORE_DUST[col]
-                        : DROP_CORE_DUST[0];
-                level.addParticle(dust, nx, ny, nz, 0.0, vy * 0.2, 0.0);
-                emitted++;
-            }
-        }
-        return emitted;
-    }
-
-    private static void spawnSplashRing(double x, double y, double z, byte colorIdx, float phase) {
-        int slot = findFreeRingSlot();
-        if (slot < 0) {
-            return;
-        }
-        RING_X[slot] = x;
-        RING_Y[slot] = y;
-        RING_Z[slot] = z;
-        RING_COLOR[slot] = colorIdx;
-        RING_PHASE[slot] = phase;
-        RING_STAGE[slot] = 0;
-        RING_ACTIVE[slot] = true;
-        activeRingCount++;
-    }
-
-    private static int stepSplashRings(ClientLevel level, int budget) {
-        int emitted = 0;
-        for (int i = 0; i < MAX_SPLASH_RINGS; i++) {
-            if (!RING_ACTIVE[i]) {
-                continue;
-            }
-            int stage = RING_STAGE[i];
-            double radius = 0.28 + stage * 0.30;
-            int points = 4;
-            int col = RING_COLOR[i];
-            DustParticleOptions ringDust = (col >= 0 && col < DROP_RING_DUST.length)
-                    ? DROP_RING_DUST[col]
-                    : DROP_RING_DUST[0];
-
-            double cx = RING_X[i];
-            double cy = RING_Y[i];
-            double cz = RING_Z[i];
-            float phase = RING_PHASE[i] + stage * 0.45f;
-
-            for (int p = 0; p < points && emitted < budget; p++) {
-                double ang = phase + (p * (Math.PI * 2.0)) / points;
-                double ox = cx + Math.cos(ang) * radius;
-                double oz = cz + Math.sin(ang) * radius;
-                level.addParticle(ringDust, ox, cy, oz, Math.cos(ang) * 0.025, 0.018, Math.sin(ang) * 0.025);
-                emitted++;
-            }
-
-            stage++;
-            if (stage >= SPLASH_RING_STAGES) {
-                RING_ACTIVE[i] = false;
-                activeRingCount = Math.max(0, activeRingCount - 1);
-            } else {
-                RING_STAGE[i] = (byte) stage;
-            }
-        }
-        return emitted;
-    }
-
-    private static void maybePlayGooSplashSound(
-            ClientLevel level,
-            RandomSource rand,
-            double x,
-            double y,
-            double z,
-            long gameTime
-    ) {
-        if (lastSplashSfxTick != Long.MIN_VALUE
-                && gameTime >= lastSplashSfxTick
-                && (gameTime - lastSplashSfxTick) < MIN_SPLASH_SFX_INTERVAL) {
-            return;
-        }
-        SoundEvent splash = resolveGooRainSplash();
-        if (splash != null) {
-            lastSplashSfxTick = gameTime;
-            float vol = 0.12f + rand.nextFloat() * 0.09f;
-            float pitch = 0.92f + rand.nextFloat() * 0.28f;
-            level.playLocalSound(x, y, z, splash, SoundSource.AMBIENT, vol, pitch, false);
-        }
-    }
-
-    // -------------------------------------------------------------------------
     // Layer 3: Deep-Cavern Subterranean Geode Spores & Volcanic Magma Embers (Y < 50)
     // -------------------------------------------------------------------------
 
@@ -831,33 +568,24 @@ public final class LatexCelestialFxV9 {
     }
 
     // -------------------------------------------------------------------------
-    // Cached Zero-Alloc Sound Resolvers & Ring-Buffer Slot Allocators
+    // Direct Zero-Alloc ModSoundsV2 Resolver & Ring-Buffer Slot Allocator
     // -------------------------------------------------------------------------
 
-    private static @Nullable SoundEvent resolveShootingStarChime() {
-        if (!starChimeResolved) {
-            SoundEvent v9 = BuiltInRegistries.SOUND_EVENT.getValue(V9_SHOOTING_STAR_CHIME_ID);
-            if (v9 != null) {
-                cachedStarChime = v9;
-            } else if (ModSoundsV2.DIM_CRYSTAL_CHIME.isBound()) {
-                cachedStarChime = ModSoundsV2.DIM_CRYSTAL_CHIME.get();
-            }
-            starChimeResolved = true;
+    /**
+     * Resolves the shooting-star celestial chime directly from {@link ModSoundsV2} holders
+     * ({@link ModSoundsV2#V9_SHOOTING_STAR_CHIME} with {@link ModSoundsV2#DIM_CRYSTAL_CHIME}
+     * fallback) without probing string IDs in {@code BuiltInRegistries}.
+     */
+    public static @Nullable SoundEvent resolveShootingStarChime() {
+        if (cachedStarChime != null) {
+            return cachedStarChime;
+        }
+        if (ModSoundsV2.V9_SHOOTING_STAR_CHIME.isBound()) {
+            cachedStarChime = ModSoundsV2.V9_SHOOTING_STAR_CHIME.get();
+        } else if (ModSoundsV2.DIM_CRYSTAL_CHIME.isBound()) {
+            cachedStarChime = ModSoundsV2.DIM_CRYSTAL_CHIME.get();
         }
         return cachedStarChime;
-    }
-
-    private static @Nullable SoundEvent resolveGooRainSplash() {
-        if (!gooSplashResolved) {
-            SoundEvent v9 = BuiltInRegistries.SOUND_EVENT.getValue(V9_GOO_RAIN_SPLASH_ID);
-            if (v9 != null) {
-                cachedGooSplash = v9;
-            } else if (ModSoundsV2.GOO_RAIN_SPLASH.isBound()) {
-                cachedGooSplash = ModSoundsV2.GOO_RAIN_SPLASH.get();
-            }
-            gooSplashResolved = true;
-        }
-        return cachedGooSplash;
     }
 
     private static int findFreeStarSlot() {
@@ -869,33 +597,5 @@ public final class LatexCelestialFxV9 {
             }
         }
         return -1;
-    }
-
-    private static int findFreeDropletSlot() {
-        for (int offset = 0; offset < MAX_ACTIVE_DROPLETS; offset++) {
-            int idx = (nextDropSlot + offset) % MAX_ACTIVE_DROPLETS;
-            if (!DROP_ACTIVE[idx]) {
-                nextDropSlot = (idx + 1) % MAX_ACTIVE_DROPLETS;
-                return idx;
-            }
-        }
-        return -1;
-    }
-
-    private static int findFreeRingSlot() {
-        for (int offset = 0; offset < MAX_SPLASH_RINGS; offset++) {
-            int idx = (nextRingSlot + offset) % MAX_SPLASH_RINGS;
-            if (!RING_ACTIVE[idx]) {
-                nextRingSlot = (idx + 1) % MAX_SPLASH_RINGS;
-                return idx;
-            }
-        }
-        int overwrite = nextRingSlot;
-        nextRingSlot = (nextRingSlot + 1) % MAX_SPLASH_RINGS;
-        if (RING_ACTIVE[overwrite]) {
-            activeRingCount = Math.max(0, activeRingCount - 1);
-            RING_ACTIVE[overwrite] = false;
-        }
-        return overwrite;
     }
 }
