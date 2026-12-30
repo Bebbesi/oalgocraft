@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -213,6 +214,24 @@ public class VacbedSeatEntity extends Entity {
         if (VacbedLogic.shouldSpawnParticlesThisTick(ticksSealed)) {
             spawnCalmVacuumParticles(serverLevel);
         }
+
+        if (VacbedLogic.shouldEmitGaugePulseThisTick(ticksSealed)) {
+            spawnVacuumGaugePulse(serverLevel);
+        }
+
+        if (VacbedLogic.shouldPlayPumpHumThisTick(ticksSealed)) {
+            float pitch = 0.97f + ((ticksSealed / VacbedLogic.PUMP_SOUND_INTERVAL_TICKS) % 3) * 0.03f;
+            serverLevel.playSound(
+                    null,
+                    this.getX(),
+                    this.getY(),
+                    this.getZ(),
+                    ModSoundsV2.VACBED_PUMP.get(),
+                    SoundSource.BLOCKS,
+                    0.32f,
+                    pitch
+            );
+        }
     }
 
     @Override
@@ -355,6 +374,24 @@ public class VacbedSeatEntity extends Entity {
                 1,
                 0.22, 0.03, 0.22,
                 0.003
+        );
+    }
+
+    private void spawnVacuumGaugePulse(ServerLevel serverLevel) {
+        BlockPos head = getHeadPos();
+        BlockPos foot = getFootPos();
+        boolean headEnd = ((ticksSealed / VacbedLogic.GAUGE_PULSE_INTERVAL_TICKS) & 1) == 0;
+        double[] gPos = VacbedLogic.gaugeParticlePosition(
+                head.getX(), head.getY(), head.getZ(),
+                foot.getX(), foot.getY(), foot.getZ(),
+                headEnd
+        );
+        serverLevel.sendParticles(
+                new DustParticleOptions(VacbedLogic.GAUGE_PULSE_COLOR_RGB, 0.55f),
+                gPos[0], gPos[1], gPos[2],
+                1,
+                0.03, 0.02, 0.03,
+                0.004
         );
     }
 }

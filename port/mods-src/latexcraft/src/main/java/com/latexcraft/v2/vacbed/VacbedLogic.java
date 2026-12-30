@@ -53,6 +53,18 @@ public final class VacbedLogic {
     /** Calm vacuum mist & glossy sheen particle interval in ticks while sealed. */
     public static final int PARTICLE_INTERVAL_TICKS = 8;
 
+    /** Rhythmic ambient vacuum pump hum interval in ticks while sealed (4.0 s). */
+    public static final int PUMP_SOUND_INTERVAL_TICKS = 80;
+
+    /** Subtle emerald-teal pressure gauge LED pulse particle interval in ticks while sealed (0.8 s). */
+    public static final int GAUGE_PULSE_INTERVAL_TICKS = 16;
+
+    /** Active emerald-teal RGB color for the sealed vacuum pressure gauge pulse. */
+    public static final int GAUGE_PULSE_COLOR_RGB = 0x3EF5A8;
+
+    /** Standby cyan RGB color for the unsealed pressure gauge readout. */
+    public static final int GAUGE_STANDBY_COLOR_RGB = 0x38D6F2;
+
     private VacbedLogic() {}
 
     /**
@@ -167,5 +179,40 @@ public final class VacbedLogic {
     /** Returns {@code true} on ticks where calm vacuum mist particles should spawn. */
     public static boolean shouldSpawnParticlesThisTick(int ticksSealed) {
         return ticksSealed > 0 && (ticksSealed % PARTICLE_INTERVAL_TICKS) == 0;
+    }
+
+    /** Returns {@code true} on ticks where the rhythmic ambient vacuum pump hum should play. */
+    public static boolean shouldPlayPumpHumThisTick(int ticksSealed) {
+        return ticksSealed > 0 && (ticksSealed % PUMP_SOUND_INTERVAL_TICKS) == 0;
+    }
+
+    /** Returns {@code true} on ticks where the subtle sealed vacuum pressure gauge pulse should emit. */
+    public static boolean shouldEmitGaugePulseThisTick(int ticksSealed) {
+        return ticksSealed > 0 && (ticksSealed % GAUGE_PULSE_INTERVAL_TICKS) == 0;
+    }
+
+    /**
+     * Computes world-space coordinates {@code [gx, gy, gz]} directly above the headboard respirator
+     * pressure gauge ({@code headEnd == true}) or footboard vacuum pump gauge ({@code headEnd == false}).
+     */
+    public static double[] gaugeParticlePosition(
+            int headX, int headY, int headZ,
+            int footX, int footY, int footZ,
+            boolean headEnd
+    ) {
+        int dirX = headX - footX;
+        int dirZ = headZ - footZ;
+        if (headEnd) {
+            return new double[]{
+                    headX + 0.5 + dirX * 0.44,
+                    headY + 9.4 / 16.0,
+                    headZ + 0.5 + dirZ * 0.44
+            };
+        }
+        return new double[]{
+                footX + 0.5 - dirX * 0.42,
+                footY + 4.4 / 16.0,
+                footZ + 0.5 - dirZ * 0.42
+        };
     }
 }

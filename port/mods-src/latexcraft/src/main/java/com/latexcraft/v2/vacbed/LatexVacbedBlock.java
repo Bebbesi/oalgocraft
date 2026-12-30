@@ -4,6 +4,7 @@ import com.latexcraft.v2.ModSoundsV2;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -271,7 +272,39 @@ public class LatexVacbedBlock extends Block {
                 0.9f,
                 1.0f
         );
+        serverLevel.playSound(
+                null,
+                seat.getX(),
+                seat.getY(),
+                seat.getZ(),
+                ModSoundsV2.VACBED_PUMP.get(),
+                SoundSource.BLOCKS,
+                0.42f,
+                1.0f
+        );
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(SEALED) || random.nextInt(3) != 0) {
+            return;
+        }
+        Direction facing = state.getValue(FACING);
+        boolean isHead = state.getValue(PART) == BedPart.HEAD;
+        double offsetScale = isHead ? 0.44 : -0.42;
+        double gy = isHead ? (9.4 / 16.0) : (4.4 / 16.0);
+        double gx = pos.getX() + 0.5 + facing.getStepX() * offsetScale + (random.nextDouble() - 0.5) * 0.08;
+        double gz = pos.getZ() + 0.5 + facing.getStepZ() * offsetScale + (random.nextDouble() - 0.5) * 0.08;
+        level.addParticle(
+                new DustParticleOptions(VacbedLogic.GAUGE_PULSE_COLOR_RGB, 0.5f),
+                gx,
+                pos.getY() + gy,
+                gz,
+                0.0,
+                0.012,
+                0.0
+        );
     }
 
     @Override
