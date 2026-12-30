@@ -3,14 +3,14 @@
   "placement": [
     {
       "type": "minecraft:rarity_filter",
-      "chance": 10
+      "chance": 5
     },
     {
       "type": "minecraft:in_square"
     },
     {
       "type": "minecraft:heightmap",
-      "heightmap": "MOTION_BLOCKING"
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
     },
     {
       "type": "minecraft:biome"
@@ -27,10 +27,14 @@
           {
             "type": "minecraft:matching_blocks",
             "blocks": [
-              "latexcraft:citadel_slate_block",
-              "latexcraft:vulcanized_cobble",
+              "latexcraft:dim_rubber_grass",
+              "latexcraft:glossy_obsidian_turf",
+              "latexcraft:latex_basin_mud",
               "latexcraft:rubber_waste_rock",
-              "latexcraft:dim_rubber_grass"
+              "latexcraft:crimson_resin_stone",
+              "latexcraft:vulcanized_basalt",
+              "latexcraft:metallic_rubber_shale",
+              "latexcraft:citadel_slate_block"
             ],
             "offset": [
               0,

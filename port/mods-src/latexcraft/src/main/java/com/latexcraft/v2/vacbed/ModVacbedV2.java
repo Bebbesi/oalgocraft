@@ -18,8 +18,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Registry module for the LatexCraft v2.0 Latex Vacbed ({@code latex_vacbed} block, BlockItem,
  * and lightweight invisible seat entity {@code vacbed_seat}).
  *
- * <p>Hooked into the mod event bus by {@code w5-int-registries} via {@link #register(IEventBus)}.
- * On {@code Dist.CLIENT}, {@code VACBED_SEAT} binds cleanly to vanilla
+ * <p>Registered on the mod event bus via {@link #register(IEventBus)}. On {@code Dist.CLIENT}, {@code VACBED_SEAT} binds cleanly to vanilla
  * {@code net.minecraft.client.renderer.entity.NoopRenderer::new}.
  */
 public final class ModVacbedV2 {
@@ -60,8 +59,9 @@ public final class ModVacbedV2 {
                             .noSummon()
                             .noSave()
                             .noLootTable()
-                            .clientTrackingRange(8)
-                            .updateInterval(10)
+                            .fireImmune()
+                            .clientTrackingRange(32)
+                            .updateInterval(2)
             );
 
     private ModVacbedV2() {}

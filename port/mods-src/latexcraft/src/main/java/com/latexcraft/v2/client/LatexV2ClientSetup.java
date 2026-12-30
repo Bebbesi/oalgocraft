@@ -17,6 +17,12 @@ import com.latexcraft.v2.entity.drone.client.ModMobDroneV2Client;
 import com.latexcraft.v2.entity.goo.GooSlimeStalkerEntity;
 import com.latexcraft.v2.entity.goo.ModMobGooV2;
 import com.latexcraft.v2.entity.goo.client.GooSlimeStalkerRenderer;
+import com.latexcraft.v2.entity.hound.client.ModMobHoundV2Client;
+import com.latexcraft.v2.entity.juggernaut.client.ModMobJuggernautV2Client;
+import com.latexcraft.v2.entity.prowler.client.ModMobProwlerV2Client;
+import com.latexcraft.v2.entity.sentinel.client.ModMobSentinelV2Client;
+import com.latexcraft.v2.entity.swooper.client.ModMobSwooperV2Client;
+import com.latexcraft.v2.entity.weaver.client.ModMobWeaverV2Client;
 import com.latexcraft.v2.fluid.client.ModFluidsV2Client;
 import com.latexcraft.v2.tank.LatexTankBlockEntity;
 import com.latexcraft.v2.tank.ModTanksV2;
@@ -132,9 +138,15 @@ public final class LatexV2ClientSetup {
         // 2. Mob & Boss ModelLayerLocation definitions (LatexDroneModel registered in ModMobDroneV2Client)
         modEventBus.addListener(LatexV2ClientSetup::onRegisterLayerDefinitions);
 
-        // 3. Dedicated v2 client sub-modules
+        // 3. Dedicated v2 / v1.0.56 client sub-modules
         ModFluidsV2Client.registerClientEvents(modEventBus);
         ModMobDroneV2Client.register(modEventBus);
+        ModMobProwlerV2Client.register(modEventBus);
+        ModMobWeaverV2Client.register(modEventBus);
+        ModMobSwooperV2Client.register(modEventBus);
+        ModMobJuggernautV2Client.register(modEventBus);
+        ModMobSentinelV2Client.register(modEventBus);
+        ModMobHoundV2Client.register(modEventBus);
         CrossPoseClientHandler.initClient(modEventBus);
         LatexV2ClientFx.registerClientHooks(modEventBus);
 

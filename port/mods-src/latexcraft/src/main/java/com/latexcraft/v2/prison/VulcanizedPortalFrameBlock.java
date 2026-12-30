@@ -2,6 +2,8 @@ package com.latexcraft.v2.prison;
 
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v2.dimension.PortalFrameMath;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,13 +23,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Rune-grooved vulcanized rubber-steel frame block used to construct and ignite the Latex Dimension
  * portal ({@code latexcraft:latex_portal}).
  *
- * <p>Supports an optional {@link PortalIgnitionHandler} registered by {@code w5-java-dimension}, plus
+ * <p>Supports an optional {@link PortalIgnitionHandler} registered by the dimension module, plus
  * a built-in rectangular portal frame scanner fallback so ignition always works cleanly.
  */
 public class VulcanizedPortalFrameBlock extends Block {
@@ -51,13 +55,23 @@ public class VulcanizedPortalFrameBlock extends Block {
         super(properties);
     }
 
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
+    }
+
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
     /** Registers a custom portal ignition handler from the dimension module. */
     public static void setPortalIgnitionHandler(@Nullable PortalIgnitionHandler handler) {
         ignitionHandler = handler;
     }
 
-    public static boolean isValidIgniter(ItemStack stack) {
-        if (stack.isEmpty()) {
+    public static boolean isValidIgniter(@Nullable ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
             return false;
         }
         if (stack.is(Items.FLINT_AND_STEEL) || stack.is(Items.FIRE_CHARGE)) {
@@ -123,10 +137,13 @@ public class VulcanizedPortalFrameBlock extends Block {
     }
 
     /**
-     * Built-in rectangular portal scanner fallback (checks X and Z axes for a valid frame of
-     * {@code vulcanized_portal_frame} enclosing {@code 2x3 .. 21x21} air blocks).
+     * Built-in rectangular portal scanner fallback delegating to {@link PortalFrameMath} with
+     * loaded-chunk and world-height guards so ignition never force-loads chunks or overflows.
      */
-    public static boolean tryIgniteDefault(ServerLevel level, BlockPos interiorSeed) {
+    public static boolean tryIgniteDefault(@Nullable ServerLevel level, @Nullable BlockPos interiorSeed) {
+        if (level == null || interiorSeed == null || !level.isLoaded(interiorSeed)) {
+            return false;
+        }
         if (!level.getBlockState(interiorSeed).isAir()) {
             return false;
         }
@@ -134,89 +151,40 @@ public class VulcanizedPortalFrameBlock extends Block {
         if (portalBlock == null || portalBlock == Blocks.AIR) {
             return false;
         }
-        return tryFillAxis(level, interiorSeed, Direction.Axis.X, portalBlock)
-                || tryFillAxis(level, interiorSeed, Direction.Axis.Z, portalBlock);
-    }
-
-    private static boolean tryFillAxis(
-            ServerLevel level,
-            BlockPos seed,
-            Direction.Axis axis,
-            Block portalBlock
-    ) {
-        Direction right = axis == Direction.Axis.X ? Direction.EAST : Direction.SOUTH;
-        Direction left = right.getOpposite();
-
-        // Find bottom-most air in this column
-        BlockPos bottom = seed;
-        int steps = 0;
-        while (steps < MAX_INTERIOR_SIZE && level.getBlockState(bottom.below()).isAir()) {
-            bottom = bottom.below();
-            steps++;
-        }
-        if (!isFrame(level, bottom.below())) {
-            return false;
-        }
-
-        // Find left-most interior air at bottom row
-        BlockPos bottomLeft = bottom;
-        steps = 0;
-        while (steps < MAX_INTERIOR_SIZE && level.getBlockState(bottomLeft.relative(left)).isAir()) {
-            bottomLeft = bottomLeft.relative(left);
-            steps++;
-        }
-        if (!isFrame(level, bottomLeft.relative(left))) {
-            return false;
-        }
-
-        // Measure interior width
-        int width = 0;
-        while (width < MAX_INTERIOR_SIZE && level.getBlockState(bottomLeft.relative(right, width)).isAir()) {
-            if (!isFrame(level, bottomLeft.relative(right, width).below())) {
-                return false;
-            }
-            width++;
-        }
-        if (width < MIN_INTERIOR_WIDTH || !isFrame(level, bottomLeft.relative(right, width))) {
-            return false;
-        }
-
-        // Measure interior height and verify left/right walls + interior air
-        int height = 0;
-        while (height < MAX_INTERIOR_SIZE) {
-            BlockPos rowStart = bottomLeft.above(height);
-            if (isFrame(level, rowStart)) {
-                break;
-            }
-            if (!isFrame(level, rowStart.relative(left)) || !isFrame(level, rowStart.relative(right, width))) {
-                return false;
-            }
-            for (int w = 0; w < width; w++) {
-                if (!level.getBlockState(rowStart.relative(right, w)).isAir()) {
-                    return false;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        Optional<PortalFrameMath.DetectedFrame> detected = PortalFrameMath.detectAnyAxisInBounds(
+                interiorSeed.getX(),
+                interiorSeed.getY(),
+                interiorSeed.getZ(),
+                level.getMinY(),
+                level.getMaxY(),
+                (x, y, z) -> {
+                    cursor.set(x, y, z);
+                    return level.isLoaded(cursor) && isFrame(level, cursor);
+                },
+                (x, y, z) -> {
+                    cursor.set(x, y, z);
+                    if (!level.isLoaded(cursor)) {
+                        return false;
+                    }
+                    BlockState state = level.getBlockState(cursor);
+                    return state.isAir() || state.is(portalBlock);
                 }
-            }
-            height++;
-        }
-        if (height < MIN_INTERIOR_HEIGHT) {
+        );
+        if (detected.isEmpty()) {
             return false;
         }
-
-        // Verify top border
-        for (int w = 0; w < width; w++) {
-            if (!isFrame(level, bottomLeft.above(height).relative(right, w))) {
-                return false;
-            }
-        }
-
-        // Fill interior with latex_portal
+        PortalFrameMath.DetectedFrame frame = detected.get();
+        Direction.Axis axis = frame.axis() == PortalFrameMath.PortalAxis.Z ? Direction.Axis.Z : Direction.Axis.X;
         BlockState portalState = portalBlock.defaultBlockState();
         if (portalState.hasProperty(BlockStateProperties.HORIZONTAL_AXIS)) {
             portalState = portalState.setValue(BlockStateProperties.HORIZONTAL_AXIS, axis);
         }
-        for (int y = 0; y < height; y++) {
-            for (int w = 0; w < width; w++) {
-                level.setBlock(bottomLeft.above(y).relative(right, w), portalState, Block.UPDATE_ALL);
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        for (PortalFrameMath.IntPos cell : frame.interiorCells()) {
+            cursor.set(cell.x(), cell.y(), cell.z());
+            if (level.isLoaded(cursor)) {
+                level.setBlock(cursor.immutable(), portalState, flags);
             }
         }
         return true;

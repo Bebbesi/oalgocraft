@@ -1,11 +1,16 @@
 {
   "attributes": {
     "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "latexcraft:dim_crystal_chime",
+        "tick_chance": 0.0018
+      },
+      "loop": "latexcraft:dim_ambient_wind",
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
-        "sound": "minecraft:ambient.basalt_deltas.mood",
-        "tick_delay": 4500
+        "sound": "latexcraft:dim_ambient_drip",
+        "tick_delay": 4800
       }
     },
     "minecraft:gameplay/natural_mob_spawns": {
@@ -14,7 +19,16 @@
         "spawns_by_category": {
           "monster": [
             {
-              "type": "latexcraft:goo_slime_stalker",
+              "type": "latexcraft:goo_swooper",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 3,
+                "min_inclusive": 1
+              },
+              "weight": 55
+            },
+            {
+              "type": "latexcraft:vulcanized_juggernaut",
               "count": {
                 "type": "minecraft:uniform",
                 "max_inclusive": 2,
@@ -23,13 +37,22 @@
               "weight": 45
             },
             {
+              "type": "latexcraft:abyssal_goo_hound",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 3,
+                "min_inclusive": 1
+              },
+              "weight": 40
+            },
+            {
               "type": "latexcraft:latex_drone",
               "count": {
                 "type": "minecraft:uniform",
                 "max_inclusive": 2,
                 "min_inclusive": 1
               },
-              "weight": 35
+              "weight": 30
             },
             {
               "type": "latexcraft:latex_cultist",
@@ -39,6 +62,15 @@
                 "min_inclusive": 1
               },
               "weight": 25
+            },
+            {
+              "type": "latexcraft:goo_slime_stalker",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 20
             }
           ]
         }
@@ -51,20 +83,20 @@
           "particle": {
             "type": "minecraft:ash"
           },
-          "probability": 0.03
+          "probability": 0.011
         }
       ],
       "modifier": "append"
     },
-    "minecraft:visual/fog_color": "#16101e",
-    "minecraft:visual/sky_color": "#0d0916"
+    "minecraft:visual/fog_color": "#dc818a",
+    "minecraft:visual/sky_color": "#f49ea3"
   },
   "carvers": [],
   "downfall": 0.2,
   "effects": {
-    "foliage_color": "#1d1924",
-    "grass_color": "#25202e",
-    "water_color": "#1a1426"
+    "foliage_color": "#3a2b3a",
+    "grass_color": "#453345",
+    "water_color": "#24192e"
   },
   "features": [
     [],
@@ -79,13 +111,17 @@
       "latexcraft:white_latex_spring"
     ],
     [
-      "latexcraft:rubber_fern_patch",
-      "latexcraft:black_latex_mushroom_patch",
+      "latexcraft:latex_tree_wild",
+      "latexcraft:rubber_boulder_patch",
+      "latexcraft:containment_spire_cluster",
       "latexcraft:obsidian_crystal_cluster",
-      "latexcraft:containment_spire_cluster"
+      "latexcraft:rose_crystal_spire_patch",
+      "latexcraft:rubber_bush_patch",
+      "latexcraft:rubber_fern_patch",
+      "latexcraft:black_latex_mushroom_patch"
     ],
     []
   ],
   "has_precipitation": false,
-  "temperature": 0.7
+  "temperature": 0.75
 }

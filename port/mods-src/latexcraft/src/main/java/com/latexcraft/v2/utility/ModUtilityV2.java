@@ -6,6 +6,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -16,11 +17,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Registry definitions for LatexCraft v2.0 utility fixtures: {@code latex_shower} and
  * {@code pet_bowl}, their {@link BlockItem}s, and their {@link BlockEntityType}s.
  *
- * <p>Hook summary for {@code w5-int-registries}:
- * <ul>
- *   <li>Common init (inside {@code ModRegistries.registerAll(modEventBus)} before registering
- *       {@code ALL_REGISTERS}): {@code com.latexcraft.v2.utility.ModUtilityV2.init();}</li>
- * </ul>
+ * <p>Common init registers all utility blocks, items, and block entities via {@link #register(IEventBus)}.
  */
 public final class ModUtilityV2 {
 
@@ -40,6 +37,9 @@ public final class ModUtilityV2 {
                             .strength(2.5f, 6.0f)
                             .sound(BlockSoundSets.METAL)
                             .noOcclusion()
+                            .pushReaction(PushReaction.IMMOVEABLE)
+                            .isSuffocating((state, level, pos) -> false)
+                            .isViewBlocking((state, level, pos, aabb) -> false)
             );
 
     public static final DeferredItem<BlockItem> LATEX_SHOWER_ITEM =
@@ -54,6 +54,9 @@ public final class ModUtilityV2 {
                             .strength(1.2f, 3.0f)
                             .sound(BlockSoundSets.METAL)
                             .noOcclusion()
+                            .pushReaction(PushReaction.IMMOVEABLE)
+                            .isSuffocating((state, level, pos) -> false)
+                            .isViewBlocking((state, level, pos, aabb) -> false)
             );
 
     public static final DeferredItem<BlockItem> PET_BOWL_ITEM =

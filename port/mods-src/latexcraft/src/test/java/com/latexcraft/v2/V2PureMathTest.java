@@ -56,15 +56,15 @@ class V2PureMathTest {
 
     @Test
     void modIdsV2CountsUniquenessAndDisjointFromV1() {
-        assertEquals(45, ModIdsV2.BLOCK_IDS.size(), "Expected 45 v2 block IDs");
-        assertEquals(41, ModIdsV2.PLACEABLE_BLOCK_ITEM_IDS.size(), "Expected 41 v2 placeable block-item IDs");
+        assertEquals(63, ModIdsV2.BLOCK_IDS.size(), "Expected 63 v2/v1.0.56 block IDs");
+        assertEquals(59, ModIdsV2.PLACEABLE_BLOCK_ITEM_IDS.size(), "Expected 59 v2/v1.0.56 placeable block-item IDs");
         assertEquals(6, ModIdsV2.FLUID_IDS.size(), "Expected 6 v2 fluid IDs");
-        assertEquals(13, ModIdsV2.STANDALONE_ITEM_IDS.size(), "Expected 13 v2 standalone item IDs");
-        assertEquals(8, ModIdsV2.ENTITY_IDS.size(), "Expected 8 v2 entity IDs");
+        assertEquals(19, ModIdsV2.STANDALONE_ITEM_IDS.size(), "Expected 19 v2/v1.0.56 standalone item IDs");
+        assertEquals(14, ModIdsV2.ENTITY_IDS.size(), "Expected 14 v2/v1.0.56 entity IDs");
         assertEquals(5, ModIdsV2.MOB_EFFECT_IDS.size(), "Expected 5 v2 MobEffect IDs");
-        assertEquals(7, ModIdsV2.WORLDGEN_IDS.size(), "Expected 7 v2 worldgen IDs");
-        assertEquals(18, ModIdsV2.SOUND_IDS.size(), "Expected 18 v2 sound IDs");
-        assertEquals(54, ModIdsV2.ALL_V2_ITEM_IDS.size(), "Expected 54 total v2 item IDs");
+        assertEquals(15, ModIdsV2.WORLDGEN_IDS.size(), "Expected 15 v2/v1.0.56 worldgen IDs");
+        assertEquals(51, ModIdsV2.SOUND_IDS.size(), "Expected 51 v2/v1.0.56 sound IDs");
+        assertEquals(78, ModIdsV2.ALL_V2_ITEM_IDS.size(), "Expected 78 total v2/v1.0.56 item IDs");
 
         Set<String> v1Ids = Set.copyOf(ModIds.ALL_CANONICAL_IDS);
         Set<String> seen = new HashSet<>();

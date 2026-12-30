@@ -1,12 +1,21 @@
 package com.latexcraft.v2.prison;
 
 import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.ModSoundsV2;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -14,9 +23,14 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -28,9 +42,16 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Frame, Leviathan Altar, and Restraint Structural blocks (plus matching {@link BlockItem}s and the
  * {@link LeviathanAltarBlockEntity} type).
  *
- * <p>Hooked into mod initialization by {@code w5-int-registries} via {@link #init()}.
+ * <p>Registered into mod initialization via {@link #init()} and {@link #register(IEventBus)}.
  */
 public final class ModPrisonBlocksV2 {
+    /** Clamped ergonomic bounds for {@link ModSoundsV2#GRATE_CLANK} playback. */
+    public static final float GRATE_MIN_VOLUME = 0.05F;
+    public static final float GRATE_MAX_VOLUME = 0.72F;
+    public static final float GRATE_MIN_PITCH = 0.65F;
+    public static final float GRATE_MAX_PITCH = 1.35F;
+    public static final float GRATE_STEP_VOLUME = 0.24F;
+    public static final int GRATE_STEP_INTERVAL_TICKS = 9;
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(ModIdsV2.MOD_ID);
     public static final DeferredRegister.Items ITEMS =
@@ -120,7 +141,7 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<DoorBlock> PADDED_CELL_DOOR = registerBlock(
             ModIdsV2.PADDED_CELL_DOOR,
-            props -> new DoorBlock(PADDED_CELL_BLOCK_SET, props),
+            props -> nonOccludingDoor(PADDED_CELL_BLOCK_SET, props),
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.QUARTZ)
                     .strength(4.0F, 18.0F)
@@ -146,7 +167,7 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<IronBarsBlock> RUBBER_PRISON_BARS = registerBlock(
             ModIdsV2.RUBBER_PRISON_BARS,
-            IronBarsBlock::new,
+            props -> nonOccludingBars(props, 0.88F),
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GRAY)
                     .strength(5.5F, 12.0F)
@@ -157,7 +178,7 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<IronBarsBlock> STEEL_PRISON_BARS = registerBlock(
             ModIdsV2.STEEL_PRISON_BARS,
-            IronBarsBlock::new,
+            props -> nonOccludingBars(props, 1.06F),
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(10.0F, 24.0F)
@@ -182,7 +203,7 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<DoorBlock> REINFORCED_PRISON_DOOR = registerBlock(
             ModIdsV2.REINFORCED_PRISON_DOOR,
-            props -> new DoorBlock(REINFORCED_PRISON_BLOCK_SET, props),
+            props -> nonOccludingDoor(REINFORCED_PRISON_BLOCK_SET, props),
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(12.0F, 50.0F)
@@ -209,11 +230,12 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<RotatedPillarBlock> INDUSTRIAL_STEEL_PILLAR = registerBlock(
             ModIdsV2.INDUSTRIAL_STEEL_PILLAR,
-            RotatedPillarBlock::new,
+            ModPrisonBlocksV2::nonOccludingPillar,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(10.0F, 32.0F)
                     .requiresCorrectToolForDrops()
+                    .noOcclusion()
                     .sound(BlockSoundSets.NETHERITE_BLOCK)
     );
 
@@ -234,11 +256,12 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<Block> CAUTION_TRIM_BLOCK = registerBlock(
             ModIdsV2.CAUTION_TRIM_BLOCK,
-            Block::new,
+            ModPrisonBlocksV2::nonOccludingBlock,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_YELLOW)
                     .strength(6.0F, 18.0F)
                     .requiresCorrectToolForDrops()
+                    .noOcclusion()
                     .sound(BlockSoundSets.STONE)
     );
 
@@ -279,6 +302,8 @@ public final class ModPrisonBlocksV2 {
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(20.0F, 1200.0F)
                     .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .pushReaction(PushReaction.IMMOVEABLE)
                     .lightLevel(state -> VulcanizedPortalFrameBlock.SUBTLE_LIGHT_LEVEL)
                     .sound(BlockSoundSets.NETHERITE_BLOCK)
     );
@@ -291,6 +316,7 @@ public final class ModPrisonBlocksV2 {
                     .strength(15.0F, 1200.0F)
                     .requiresCorrectToolForDrops()
                     .noOcclusion()
+                    .pushReaction(PushReaction.IMMOVEABLE)
                     .lightLevel(state -> state.getValue(LeviathanAltarBlock.ACTIVATED)
                             ? LeviathanAltarBlock.ACTIVATED_LIGHT_LEVEL
                             : LeviathanAltarBlock.IDLE_LIGHT_LEVEL)
@@ -303,7 +329,6 @@ public final class ModPrisonBlocksV2 {
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(6.0F, 16.0F)
-                    .requiresCorrectToolForDrops()
                     .noOcclusion()
                     .sound(BlockSoundSets.NETHERITE_BLOCK)
                     .isValidSpawn((state, level, pos, entityType) -> false)
@@ -318,7 +343,6 @@ public final class ModPrisonBlocksV2 {
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(4.0F, 10.0F)
-                    .requiresCorrectToolForDrops()
                     .noOcclusion()
                     .sound(BlockSoundSets.METAL)
                     .isRedstoneConductor((state, level, pos) -> false)
@@ -371,6 +395,142 @@ public final class ModPrisonBlocksV2 {
 
     private static DeferredItem<BlockItem> registerItem(DeferredBlock<? extends Block> block) {
         return ITEMS.registerSimpleBlockItem(block);
+    }
+
+    private static Block nonOccludingBlock(BlockBehaviour.Properties properties) {
+        return new Block(properties) {
+            @Override
+            protected VoxelShape getOcclusionShape(BlockState state) {
+                return Shapes.empty();
+            }
+
+            @Override
+            protected boolean useShapeForLightOcclusion(BlockState state) {
+                return false;
+            }
+        };
+    }
+
+    private static RotatedPillarBlock nonOccludingPillar(BlockBehaviour.Properties properties) {
+        return new RotatedPillarBlock(properties) {
+            @Override
+            protected VoxelShape getOcclusionShape(BlockState state) {
+                return Shapes.empty();
+            }
+
+            @Override
+            protected boolean useShapeForLightOcclusion(BlockState state) {
+                return false;
+            }
+        };
+    }
+
+    private static DoorBlock nonOccludingDoor(BlockSetType blockSet, BlockBehaviour.Properties properties) {
+        return new DoorBlock(blockSet, properties) {
+            @Override
+            protected VoxelShape getOcclusionShape(BlockState state) {
+                return Shapes.empty();
+            }
+
+            @Override
+            protected boolean useShapeForLightOcclusion(BlockState state) {
+                return false;
+            }
+        };
+    }
+
+    private static IronBarsBlock nonOccludingBars(BlockBehaviour.Properties properties, float basePitch) {
+        return new IronBarsBlock(properties) {
+            @Override
+            protected VoxelShape getOcclusionShape(BlockState state) {
+                return Shapes.empty();
+            }
+
+            @Override
+            protected boolean useShapeForLightOcclusion(BlockState state) {
+                return false;
+            }
+
+            @Override
+            public void setPlacedBy(
+                    Level level,
+                    BlockPos pos,
+                    BlockState state,
+                    @Nullable LivingEntity placer,
+                    ItemStack stack
+            ) {
+                super.setPlacedBy(level, pos, state, placer, stack);
+                playGrateClank(level, pos, 0.52F, basePitch);
+            }
+
+            @Override
+            protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
+                super.attack(state, level, pos, player);
+                playGrateClank(level, pos, 0.36F, basePitch);
+            }
+
+            @Override
+            protected InteractionResult useWithoutItem(
+                    BlockState state,
+                    Level level,
+                    BlockPos pos,
+                    Player player,
+                    BlockHitResult hitResult
+            ) {
+                if (!player.isSecondaryUseActive()) {
+                    playGrateClank(level, pos, 0.30F, basePitch);
+                    return InteractionResult.SUCCESS;
+                }
+                return super.useWithoutItem(state, level, pos, player, hitResult);
+            }
+
+            @Override
+            public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+                super.stepOn(level, pos, state, entity);
+                playGrateStepClank(level, pos, entity, basePitch);
+            }
+        };
+    }
+
+    /** Clamps grate clank volume into a crisp, non-harsh ergonomic range. */
+    public static float clampGrateVolume(float volume) {
+        return Math.max(GRATE_MIN_VOLUME, Math.min(GRATE_MAX_VOLUME, volume));
+    }
+
+    /** Clamps grate clank pitch into a crisp, natural metallic range. */
+    public static float clampGratePitch(float pitch) {
+        return Math.max(GRATE_MIN_PITCH, Math.min(GRATE_MAX_PITCH, pitch));
+    }
+
+    /** Plays the studio {@link ModSoundsV2#GRATE_CLANK} SFX with subtle pitch variation on server. */
+    public static void playGrateClank(Level level, BlockPos pos, float volume, float basePitch) {
+        if (level.isClientSide()) {
+            return;
+        }
+        float safeVolume = clampGrateVolume(volume);
+        float safePitch = clampGratePitch(basePitch + (level.getRandom().nextFloat() - 0.5F) * 0.10F);
+        level.playSound(null, pos, ModSoundsV2.GRATE_CLANK.get(), SoundSource.BLOCKS, safeVolume, safePitch);
+    }
+
+    /** Throttled metallic grate/catwalk footstep clank for moving living entities. */
+    public static void playGrateStepClank(Level level, BlockPos pos, Entity entity, float basePitch) {
+        if (level.isClientSide() || !(entity instanceof LivingEntity) || entity.isSpectator()
+                || entity.isSteppingCarefully()) {
+            return;
+        }
+        if ((entity.tickCount % GRATE_STEP_INTERVAL_TICKS) == 0
+                && entity.getDeltaMovement().horizontalDistanceSqr() > 0.0025) {
+            playGrateClank(level, pos, GRATE_STEP_VOLUME, basePitch);
+        }
+    }
+
+    /** Metallic impact clank when an entity lands on steel grating or catwalks. */
+    public static void playGrateFallClank(Level level, BlockPos pos, double fallDistance, float basePitch) {
+        if (level.isClientSide() || fallDistance < 1.25) {
+            return;
+        }
+        float volume = clampGrateVolume(0.28F + (float) fallDistance * 0.07F);
+        playGrateClank(level, pos, volume, basePitch * 0.94F);
     }
 
     /** Ensures all 18 blocks, BlockItems, and the Leviathan Altar BlockEntityType are registered. */

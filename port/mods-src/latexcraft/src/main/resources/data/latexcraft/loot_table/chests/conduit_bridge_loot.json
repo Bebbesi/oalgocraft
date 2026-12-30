@@ -1,0 +1,194 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "latexcraft:chests/conduit_bridge_loot",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:rubber_steel_ingot",
+          "weight": 12,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:rubber_steel_nugget",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 6,
+              "max": 14
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:steel_ring",
+          "weight": 9,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:latex_strap",
+          "weight": 9,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:filter_cartridge",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:steel_prison_bars",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 10
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:metallic_rubber_shale",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 10
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:vulcanized_basalt",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 10
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:pressure_goo_mine",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:chain_bolas",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:rubber_rope_launcher",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:rubber_steel_baton",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:rubber_steel_blade",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:rubber_steel_helmet",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:rubber_steel_boots",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:reinforced_collar",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:latex_leash",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:tactical_gas_mask",
+          "weight": 4
+        }
+      ]
+    }
+  ]
+}

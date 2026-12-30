@@ -8,11 +8,14 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -20,19 +23,17 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Lightweight invisible seat entity ({@code latexcraft:cross_seat}) that anchors a mounted player
  * cleanly against a {@link StAndrewsCrossBlock} in any of the 4 {@link CrossPose} presets and
  * guarantees collision-free dismount in front of the cross.
+ *
+ * <p>Non-persistent ({@link #shouldBeSaved()} returns {@code false}) so disconnects, deaths, chunk
+ * unloads, or block breaks NEVER soft-lock a player or leave orphan seats.
  */
 public class CrossSeatEntity extends Entity {
-    private static final String TAG_CROSS_X = "CrossX";
-    private static final String TAG_CROSS_Y = "CrossY";
-    private static final String TAG_CROSS_Z = "CrossZ";
-    private static final String TAG_POSE = "CrossPose";
-    private static final String TAG_FACING = "CrossFacing";
-
     private static final EntityDataAccessor<BlockPos> DATA_CROSS_POS =
             SynchedEntityData.defineId(CrossSeatEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Integer> DATA_POSE_ORDINAL =
@@ -41,11 +42,8 @@ public class CrossSeatEntity extends Entity {
             SynchedEntityData.defineId(CrossSeatEntity.class, EntityDataSerializers.INT);
 
     private int emptyTicks;
-    private Vec3 cachedWorldPos = Vec3.ZERO;
-    private float cachedBodyYaw;
-    private BlockPos cachedPosKey;
-    private int cachedPoseOrd = -1;
-    private int cachedFacingOrd = -1;
+    private boolean hadPassenger;
+    private boolean released;
 
     public CrossSeatEntity(EntityType<? extends CrossSeatEntity> entityType, Level level) {
         super(entityType, level);
@@ -78,11 +76,6 @@ public class CrossSeatEntity extends Entity {
 
         CrossPoseMath.PoseTransform transform = CrossPoseMath.computePoseTransform(safePose, safeFacing);
         Vec3 worldPos = transform.toWorldPos(safePos);
-        this.cachedPosKey = safePos;
-        this.cachedPoseOrd = safePose.ordinal();
-        this.cachedFacingOrd = safeFacing.get2DDataValue();
-        this.cachedWorldPos = worldPos;
-        this.cachedBodyYaw = transform.bodyYawDeg();
         this.setPos(worldPos.x, worldPos.y, worldPos.z);
         this.setYRot(transform.bodyYawDeg());
         this.setXRot(0.0F);
@@ -109,23 +102,38 @@ public class CrossSeatEntity extends Entity {
         return CrossPoseMath.normalizeHorizontal(Direction.from2DDataValue(this.entityData.get(DATA_FACING_2D)));
     }
 
+    /** Returns {@code true} only if {@code entity} is a live, connected, non-spectator player. */
+    public static boolean isValidActivePassenger(@Nullable Entity entity) {
+        if (!(entity instanceof Player player)) {
+            return false;
+        }
+        boolean disconnected = player instanceof ServerPlayer sp && sp.hasDisconnected();
+        return CrossPoseMath.isCrossPassengerValid(
+                true,
+                player.isAlive(),
+                player.isRemoved(),
+                player.isSpectator(),
+                disconnected
+        );
+    }
+
     @Override
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
             return;
         }
-
-        BlockPos lowerPos = getCrossPos();
-        BlockState state = this.level().getBlockState(lowerPos);
-        boolean validCross = state.getBlock() instanceof StAndrewsCrossBlock
-                && state.getValue(StAndrewsCrossBlock.PART) == DoubleBlockHalf.LOWER;
-
-        if (!validCross) {
-            this.ejectPassengers();
-            this.discard();
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
+
+        if (!isCrossIntact(serverLevel)) {
+            releaseAndDiscard(serverLevel, true);
+            return;
+        }
+
+        BlockPos lowerPos = getCrossPos();
+        BlockState state = serverLevel.getBlockState(lowerPos);
 
         // Keep seat pose and facing synchronized with the cross blockstate.
         CrossPose blockPose = state.getValue(StAndrewsCrossBlock.POSE);
@@ -134,15 +142,38 @@ public class CrossSeatEntity extends Entity {
             updatePose(blockPose, blockFacing);
         }
 
-        if (this.getPassengers().isEmpty()) {
-            emptyTicks++;
-            if (emptyTicks > 2) {
-                StAndrewsCrossBlock.setOccupiedState(this.level(), lowerPos, false);
-                this.discard();
+        Entity passenger = this.getFirstPassenger();
+        boolean passengerPresent = passenger != null;
+        boolean passengerValid = isValidActivePassenger(passenger);
+        if (!passengerValid) {
+            if (!passengerPresent) {
+                emptyTicks++;
             }
-        } else {
-            emptyTicks = 0;
+            if (CrossPoseMath.shouldReleaseCrossSeat(
+                    true,
+                    passengerPresent,
+                    false,
+                    hadPassenger,
+                    emptyTicks,
+                    CrossPoseMath.SEAT_EMPTY_GRACE_TICKS
+            )) {
+                releaseAndDiscard(serverLevel, passengerPresent);
+            }
+            return;
         }
+
+        Player player = (Player) passenger;
+        hadPassenger = true;
+        emptyTicks = 0;
+        if (player.getForcedPose() != null) {
+            player.setForcedPose(null);
+        }
+        player.resetFallDistance();
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
+        return Vec3.ZERO;
     }
 
     @Override
@@ -150,25 +181,13 @@ public class CrossSeatEntity extends Entity {
         if (!this.hasPassenger(passenger)) {
             return;
         }
-        BlockPos pos = getCrossPos();
-        int poseOrd = this.entityData.get(DATA_POSE_ORDINAL);
-        int facingOrd = this.entityData.get(DATA_FACING_2D);
-        if (cachedPosKey == null || !cachedPosKey.equals(pos) || cachedPoseOrd != poseOrd || cachedFacingOrd != facingOrd) {
-            CrossPoseMath.PoseTransform transform = CrossPoseMath.computePoseTransform(
-                    CrossPose.byOrdinal(poseOrd),
-                    CrossPoseMath.normalizeHorizontal(Direction.from2DDataValue(facingOrd))
-            );
-            this.cachedPosKey = pos.immutable();
-            this.cachedPoseOrd = poseOrd;
-            this.cachedFacingOrd = facingOrd;
-            this.cachedWorldPos = transform.toWorldPos(this.cachedPosKey);
-            this.cachedBodyYaw = transform.bodyYawDeg();
-        }
-        callback.accept(passenger, cachedWorldPos.x, cachedWorldPos.y, cachedWorldPos.z);
+        CrossPoseMath.PoseTransform transform = CrossPoseMath.computePoseTransform(getCrossPose(), getCrossFacing());
+        Vec3 worldPos = transform.toWorldPos(getCrossPos());
+        callback.accept(passenger, worldPos.x, worldPos.y, worldPos.z);
 
         // Keep passenger body oriented outward from the cross while still permitting head look.
         if (passenger instanceof LivingEntity living) {
-            living.setYBodyRot(cachedBodyYaw);
+            living.setYBodyRot(transform.bodyYawDeg());
         }
     }
 
@@ -178,37 +197,147 @@ public class CrossSeatEntity extends Entity {
         Direction facing = getCrossFacing();
         List<CrossPoseMath.DismountOffset> candidates = CrossPoseMath.computeDismountCandidates(facing);
 
+        // Pass 1: prefer a collision-free, non-suffocating spot with solid floor support.
         for (CrossPoseMath.DismountOffset candidate : candidates) {
             Vec3 target = candidate.toWorldPos(lowerPos);
-            AABB passengerBox = passenger.getDimensions(passenger.getPose()).makeBoundingBox(target);
-            if (this.level().noCollision(passenger, passengerBox)) {
+            if (isSafeCrossDismountSpot(target, passenger, true)) {
                 return target;
             }
         }
-        return CrossPoseMath.primaryDismountOffset(facing).toWorldPos(lowerPos);
+        // Pass 2: if mounted near a ledge/balcony, accept any collision-free, non-suffocating spot.
+        for (CrossPoseMath.DismountOffset candidate : candidates) {
+            Vec3 target = candidate.toWorldPos(lowerPos);
+            if (isSafeCrossDismountSpot(target, passenger, false)) {
+                return target;
+            }
+        }
+        // Guaranteed wall-free overhead fallback (never teleports inside an adjacent wall).
+        return CrossPoseMath.overheadFallbackOffset().toWorldPos(lowerPos);
+    }
+
+    private boolean isSafeCrossDismountSpot(Vec3 target, LivingEntity passenger, boolean requireSolidFloor) {
+        BlockPos feetPos = BlockPos.containing(target);
+        Level level = this.level();
+        if (level.isOutsideBuildHeight(feetPos)
+                || !level.getWorldBorder().isWithinBounds(feetPos)
+                || !level.isLoaded(feetPos)) {
+            return false;
+        }
+        BlockPos headPos = feetPos.above();
+        BlockState feetState = level.getBlockState(feetPos);
+        BlockState headState = level.getBlockState(headPos);
+        if (feetState.isSuffocating(level, feetPos) || headState.isSuffocating(level, headPos)) {
+            return false;
+        }
+        if (requireSolidFloor) {
+            BlockPos floorPos = feetPos.below();
+            if (level.getBlockState(floorPos).getCollisionShape(level, floorPos).isEmpty()) {
+                return false;
+            }
+        }
+        AABB passengerBox = passenger.getDimensions(passenger.getPose()).makeBoundingBox(target);
+        return level.noCollision(passenger, passengerBox);
     }
 
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
-        if (!this.level().isClientSide()) {
-            BlockPos lowerPos = getCrossPos();
-            StAndrewsCrossBlock.setOccupiedState(this.level(), lowerPos, false);
-            this.level().playSound(
-                    null,
-                    lowerPos,
-                    ModSoundsV2.CROSS_LATCH.get(),
-                    SoundSource.BLOCKS,
-                    0.75F,
-                    0.85F
-            );
-            this.discard();
+        if (passenger instanceof Player player) {
+            if (player.getForcedPose() != null) {
+                player.setForcedPose(null);
+            }
+            player.resetFallDistance();
+        }
+        if (this.level() instanceof ServerLevel serverLevel) {
+            releaseAndDiscard(serverLevel, false);
         }
     }
 
     @Override
+    public void onRemoval(Entity.RemovalReason reason) {
+        super.onRemoval(reason);
+        if (!released && this.level() instanceof ServerLevel serverLevel) {
+            released = true;
+            for (Entity p : this.getPassengers()) {
+                if (p instanceof Player player) {
+                    if (player.getForcedPose() != null) {
+                        player.setForcedPose(null);
+                    }
+                    player.resetFallDistance();
+                }
+            }
+            // Only updates loaded chunks (StAndrewsCrossBlock.setOccupiedState guards isLoaded),
+            // so chunk unload never force-reloads while disconnect / /kill resets OCCUPIED cleanly.
+            StAndrewsCrossBlock.setOccupiedState(serverLevel, getCrossPos(), false);
+        }
+    }
+
+    /** Cleanly ejects any seated player, clears {@code OCCUPIED} on both halves, plays latch SFX, and discards. */
+    public void releaseAndDiscard(@Nullable ServerLevel serverLevel, boolean ejectPassengers) {
+        if (released) {
+            if (!this.isRemoved()) {
+                this.discard();
+            }
+            return;
+        }
+        released = true;
+
+        for (Entity p : this.getPassengers()) {
+            if (p instanceof Player player) {
+                if (player.getForcedPose() != null) {
+                    player.setForcedPose(null);
+                }
+                player.resetFallDistance();
+            }
+        }
+        if (ejectPassengers && !this.getPassengers().isEmpty()) {
+            this.ejectPassengers();
+        }
+
+        if (serverLevel != null) {
+            BlockPos lowerPos = getCrossPos();
+            StAndrewsCrossBlock.setOccupiedState(serverLevel, lowerPos, false);
+            if (serverLevel.isLoaded(lowerPos)) {
+                serverLevel.playSound(
+                        null,
+                        lowerPos,
+                        ModSoundsV2.CROSS_LATCH.get(),
+                        SoundSource.BLOCKS,
+                        0.65F,
+                        0.88F
+                );
+            }
+        }
+        if (!this.isRemoved()) {
+            this.discard();
+        }
+    }
+
+    private boolean isCrossIntact(ServerLevel level) {
+        BlockPos lowerPos = getCrossPos();
+        if (lowerPos.equals(BlockPos.ZERO)) {
+            return false;
+        }
+        BlockPos upperPos = lowerPos.above();
+        if (!level.isLoaded(lowerPos) || !level.isLoaded(upperPos)) {
+            return false;
+        }
+        BlockState lowerState = level.getBlockState(lowerPos);
+        BlockState upperState = level.getBlockState(upperPos);
+        return lowerState.getBlock() instanceof StAndrewsCrossBlock
+                && lowerState.getValue(StAndrewsCrossBlock.PART) == DoubleBlockHalf.LOWER
+                && upperState.getBlock() instanceof StAndrewsCrossBlock
+                && upperState.getValue(StAndrewsCrossBlock.PART) == DoubleBlockHalf.UPPER;
+    }
+
+    @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return this.getPassengers().isEmpty();
+        return this.getPassengers().isEmpty() && isValidActivePassenger(passenger);
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
     }
 
     @Override
@@ -228,25 +357,11 @@ public class CrossSeatEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
-        int x = input.getInt(TAG_CROSS_X).orElse(this.blockPosition().getX());
-        int y = input.getInt(TAG_CROSS_Y).orElse(this.blockPosition().getY());
-        int z = input.getInt(TAG_CROSS_Z).orElse(this.blockPosition().getZ());
-        int poseOrd = input.getInt(TAG_POSE).orElse(CrossPose.X_SPREAD.ordinal());
-        int facing2d = input.getInt(TAG_FACING).orElse(Direction.NORTH.get2DDataValue());
-        setCrossOrigin(
-                new BlockPos(x, y, z),
-                Direction.from2DDataValue(facing2d),
-                CrossPose.byOrdinal(poseOrd)
-        );
+        // Non-persistent seat entity; auto-clears on reload so players can never get soft-locked.
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
-        BlockPos crossPos = getCrossPos();
-        output.putInt(TAG_CROSS_X, crossPos.getX());
-        output.putInt(TAG_CROSS_Y, crossPos.getY());
-        output.putInt(TAG_CROSS_Z, crossPos.getZ());
-        output.putInt(TAG_POSE, getCrossPose().ordinal());
-        output.putInt(TAG_FACING, getCrossFacing().get2DDataValue());
+        // Non-persistent seat entity; never serialized to chunk NBT.
     }
 }

@@ -1,0 +1,54 @@
+{
+  "parent": "latexcraft:v2_vacbed_seal",
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_vacbed"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.vacuum_sealed.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.vacuum_sealed.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "placed_vacbed": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:latex_vacbed"
+        }
+      }
+    },
+    "coated_black": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "latexcraft:goo_coated_black": {}
+        }
+      }
+    },
+    "coated_white": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "latexcraft:goo_coated_white": {}
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed_vacbed"
+    ],
+    [
+      "coated_black",
+      "coated_white"
+    ]
+  ],
+  "rewards": {
+    "experience": 75
+  }
+}

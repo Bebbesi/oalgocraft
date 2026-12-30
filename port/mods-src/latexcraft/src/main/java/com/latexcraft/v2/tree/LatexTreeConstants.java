@@ -1,10 +1,7 @@
 package com.latexcraft.v2.tree;
 
 import com.latexcraft.v2.LatexV2Contracts;
-import com.latexcraft.v2.ModIdsV2;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.tags.BlockTags;
+import com.latexcraft.v2.flora.LatexFloraSoils;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -58,9 +55,6 @@ public final class LatexTreeConstants {
     public static final float ORB_FOOD_SATURATION = 0.5f;
     public static final float ORB_CONSUME_HEAL = 2.0f;
 
-    private static final Identifier DIM_RUBBER_GRASS_ID = ModIdsV2.id(ModIdsV2.DIM_RUBBER_GRASS);
-    private static final Identifier LATEX_BASIN_MUD_ID = ModIdsV2.id(ModIdsV2.LATEX_BASIN_MUD);
-
     private LatexTreeConstants() {}
 
     /**
@@ -80,17 +74,9 @@ public final class LatexTreeConstants {
 
     /**
      * Returns {@code true} if {@code soilState} can host a planted {@code latex_tree_sapling}
-     * (vanilla dirt/grass via {@code #minecraft:dirt}, or Latex Dimension {@code dim_rubber_grass}
-     * / {@code latex_basin_mud}).
+     * (vanilla dirt/grass via {@code #minecraft:dirt}, or any of the 8 Latex Dimension soils).
      */
     public static boolean isValidPlantingSoil(BlockState soilState) {
-        if (soilState == null || soilState.isAir()) {
-            return false;
-        }
-        if (soilState.is(BlockTags.DIRT)) {
-            return true;
-        }
-        Identifier blockId = BuiltInRegistries.BLOCK.getKey(soilState.getBlock());
-        return DIM_RUBBER_GRASS_ID.equals(blockId) || LATEX_BASIN_MUD_ID.equals(blockId);
+        return LatexFloraSoils.isValidPlantingSoil(soilState);
     }
 }

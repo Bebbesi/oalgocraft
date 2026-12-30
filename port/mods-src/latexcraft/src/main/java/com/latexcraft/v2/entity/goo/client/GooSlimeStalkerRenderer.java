@@ -14,7 +14,7 @@ import net.minecraft.resources.Identifier;
  * <p>Uses {@link GooSlimeStalkerModel} baked from {@link GooSlimeStalkerModel#LAYER_LOCATION} and
  * applies melee/pounce lunge kinematics from {@link GooSlimeStalkerRenderState}.
  */
-public class GooSlimeStalkerRenderer
+public final class GooSlimeStalkerRenderer
         extends MobRenderer<GooSlimeStalkerEntity, GooSlimeStalkerRenderState, GooSlimeStalkerModel> {
 
     public static final Identifier TEXTURE =
@@ -22,6 +22,7 @@ public class GooSlimeStalkerRenderer
 
     public GooSlimeStalkerRenderer(EntityRendererProvider.Context context) {
         super(context, createAnimatedModel(context), 0.55F);
+        this.addLayer(new GooSlimeStalkerEyesLayer(this));
     }
 
     private static GooSlimeStalkerModel createAnimatedModel(EntityRendererProvider.Context context) {
@@ -47,6 +48,7 @@ public class GooSlimeStalkerRenderer
             GooSlimeStalkerEntity entity, GooSlimeStalkerRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.attackLungeProgress = entity.getAttackLungeProgress(partialTick);
+        state.pounceWindupProgress = entity.getPounceWindupProgress();
         state.isLeaping = !entity.onGround() && entity.getDeltaMovement().y > 0.05;
     }
 

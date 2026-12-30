@@ -40,13 +40,14 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Glossy interactive pet bowl ({@code latexcraft:pet_bowl}) with front {@code "PET"} nameplate.
  *
- * <p>Blockstate properties (coordinated with {@code w5-bb-pet-bowl}):
+ * <p>Blockstate properties:
  * <ul>
  *   <li>{@code facing}: {@code north|south|east|west} (nameplate faces placing player)</li>
  *   <li>{@code fill}: {@code empty|water|milk|black_latex|white_latex|kibble}</li>
@@ -57,7 +58,7 @@ public class PetBowlBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<BowlFill> FILL = EnumProperty.create("fill", BowlFill.class);
 
-    // Exact bounds from w5-bb-pet-bowl (#2058): X=[2..14], Y=[0..6], Z=[2..14]
+    // Bowl footprint bounds: X=[2..14], Y=[0..6], Z=[2..14]
     private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 6.0, 14.0);
 
     public enum BowlFill implements StringRepresentable {
@@ -120,6 +121,16 @@ public class PetBowlBlock extends Block implements EntityBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
+    }
+
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
     }
 
     @Override

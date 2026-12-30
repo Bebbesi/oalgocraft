@@ -13,7 +13,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 /**
  * Client-only renderer &amp; model layer registration for {@code latexcraft:latex_drone} (MC 26.4).
  *
- * <p>Wired on {@code Dist.CLIENT} by {@code w5-int-registries} via {@link #register(IEventBus)}.
+ * <p>Registered on {@code Dist.CLIENT} during client setup via {@link #register(IEventBus)}.
  */
 public final class ModMobDroneV2Client {
 

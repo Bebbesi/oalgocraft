@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -86,7 +85,11 @@ public class LatexLeviathanEntity extends Monster {
     private int snareCooldown = 80;
     private int shockwaveCooldown = 90;
     private int gooRainCooldown = 40;
+    private int pendingSlamTelegraphTicks = 0;
+    private int specialRecoveryTicks = 0;
     private boolean guaranteedLootDropped = false;
+    private float lastSyncedBossProgress = -1.0F;
+    private BossEvent.BossBarOverlay lastSyncedOverlay = BossEvent.BossBarOverlay.NOTCHED_6;
 
     public LatexLeviathanEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -134,12 +137,70 @@ public class LatexLeviathanEntity extends Monster {
 
     /** Called by {@link ModBossLeviathanV2#summonBoss} right after altar awakening. */
     public void onSummonedByAltar(ServerLevel level, @Nullable Player triggerPlayer) {
-        this.entityData.set(DATA_ROAR_TIMER, ROAR_ANIM_DURATION_TICKS);
+        setSyncedInt(DATA_ROAR_TIMER, ROAR_ANIM_DURATION_TICKS);
         if (triggerPlayer != null && !triggerPlayer.isCreative() && !triggerPlayer.isSpectator()) {
             this.setTarget(triggerPlayer);
         }
         level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.2F, 0.88F);
         spawnRoarParticles(level);
+    }
+
+    /** Change-guarded {@link SynchedEntityData} write to eliminate redundant network packets. */
+    private void setSyncedInt(EntityDataAccessor<Integer> key, int value) {
+        if (this.entityData.get(key) != value) {
+            this.entityData.set(key, value);
+        }
+    }
+
+    /** Syncs boss bar progress only when HP fraction changes meaningfully. */
+    private void syncBossBarProgress(float hpFrac) {
+        if (this.lastSyncedBossProgress < 0.0F || Math.abs(hpFrac - this.lastSyncedBossProgress) > 0.002F) {
+            this.lastSyncedBossProgress = hpFrac;
+            this.bossEvent.setProgress(hpFrac);
+        }
+    }
+
+    private void syncBossBarOverlayForPhase(BossPhase phase) {
+        BossEvent.BossBarOverlay overlay = switch (phase) {
+            case PHASE_1_AWAKENED -> BossEvent.BossBarOverlay.NOTCHED_6;
+            case PHASE_2_SURGE -> BossEvent.BossBarOverlay.NOTCHED_10;
+            case PHASE_3_ABYSSAL_APEX -> BossEvent.BossBarOverlay.NOTCHED_12;
+        };
+        if (this.lastSyncedOverlay != overlay) {
+            this.lastSyncedOverlay = overlay;
+            this.bossEvent.setOverlay(overlay);
+        }
+    }
+
+    /** Prunes any removed, cross-dimension, or out-of-range players from the boss bar. */
+    private void pruneStaleBossBarPlayers(ServerLevel level) {
+        if (this.bossEvent.getPlayers().isEmpty()) {
+            return;
+        }
+        List<ServerPlayer> stale = null;
+        for (ServerPlayer player : this.bossEvent.getPlayers()) {
+            if (player.isRemoved()
+                    || player.level() != level
+                    || player.distanceToSqr(this) > 192.0 * 192.0) {
+                if (stale == null) {
+                    stale = new java.util.ArrayList<>(2);
+                }
+                stale.add(player);
+            }
+        }
+        if (stale != null) {
+            for (ServerPlayer player : stale) {
+                this.bossEvent.removePlayer(player);
+            }
+        }
+    }
+
+    /** Immediately clears and hides the boss bar so no ghost bar can ever linger. */
+    private void clearBossBar() {
+        this.lastSyncedBossProgress = 0.0F;
+        this.bossEvent.setProgress(0.0F);
+        this.bossEvent.setVisible(false);
+        this.bossEvent.removeAllPlayers();
     }
 
     // -------------------------------------------------------------------------
@@ -187,19 +248,27 @@ public class LatexLeviathanEntity extends Monster {
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
 
-        // Decrement synced animation timers
+        // Decrement synced animation timers (change-guarded)
         int atk = this.entityData.get(DATA_ATTACK_TIMER);
         if (atk > 0) {
-            this.entityData.set(DATA_ATTACK_TIMER, atk - 1);
+            setSyncedInt(DATA_ATTACK_TIMER, atk - 1);
         }
         int roar = this.entityData.get(DATA_ROAR_TIMER);
         if (roar > 0) {
-            this.entityData.set(DATA_ROAR_TIMER, roar - 1);
+            setSyncedInt(DATA_ROAR_TIMER, roar - 1);
+            if ((roar % 4) == 0 && level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
+                spawnRoarTelegraphWave(level, roar);
+            }
         }
 
-        // Update boss bar progress & check phase escalation
+        // Periodically prune stale/cross-dimension boss bar trackers
+        if ((this.tickCount % 20) == 0) {
+            pruneStaleBossBarPlayers(level);
+        }
+
+        // Update boss bar progress only when HP fraction changes & check phase escalation
         float hpFrac = LeviathanPhaseMath.computeHealthFraction(this.getHealth(), this.getMaxHealth());
-        this.bossEvent.setProgress(hpFrac);
+        syncBossBarProgress(hpFrac);
 
         BossPhase targetPhase = LeviathanPhaseMath.phaseForHealth(this.getHealth(), this.getMaxHealth());
         if (LeviathanPhaseMath.didPhaseEscalate(this.currentPhase, targetPhase)) {
@@ -208,27 +277,50 @@ public class LatexLeviathanEntity extends Monster {
 
         LivingEntity target = this.getTarget();
         if (target == null || !target.isAlive()) {
+            this.pendingSlamTelegraphTicks = 0;
+            return;
+        }
+
+        if (this.specialRecoveryTicks > 0) {
+            this.specialRecoveryTicks--;
+        }
+
+        // Active roar telegraph counting down into AoE sweeping tentacle slam
+        if (this.pendingSlamTelegraphTicks > 0) {
+            this.pendingSlamTelegraphTicks--;
+            if ((this.pendingSlamTelegraphTicks % 3) == 0) {
+                spawnSlamWarningRing(level, this.pendingSlamTelegraphTicks);
+            }
+            if (this.pendingSlamTelegraphTicks == 0) {
+                performTentacleSlam(level);
+                this.slamCooldown = LeviathanPhaseMath.slamCooldownTicks(this.currentPhase);
+                this.specialRecoveryTicks = LeviathanPhaseMath.GLOBAL_SPECIAL_RECOVERY_TICKS;
+            }
             return;
         }
 
         double distSq = this.distanceToSqr(target);
 
-        // Phase 1+ : Sweeping Tentacle Slam
+        // Phase 1+ : Telegraphed Roar -> Sweeping Tentacle Slam
         if (this.slamCooldown > 0) {
             this.slamCooldown--;
-        } else if (distSq <= sq(LeviathanPhaseMath.slamRadius(this.currentPhase) + 2.5)) {
-            performTentacleSlam(level);
-            this.slamCooldown = LeviathanPhaseMath.slamCooldownTicks(this.currentPhase);
+        } else if (this.specialRecoveryTicks <= 0
+                && distSq <= sq(LeviathanPhaseMath.slamRadius(this.currentPhase) + 2.5)) {
+            beginTentacleSlamTelegraph(level);
+            return;
         }
 
-        // Phase 2+ : Rubber-Bound Snare Burst + Add Summons
+        // Phase 2+ : Rubber-Bound Snare Burst + Add Summons (spaced by anti-stunlock recovery)
         int snareCdBase = LeviathanPhaseMath.snareBurstCooldownTicks(this.currentPhase);
         if (snareCdBase > 0) {
             if (this.snareCooldown > 0) {
                 this.snareCooldown--;
-            } else if (distSq <= sq(LeviathanPhaseMath.snareBurstRadius(this.currentPhase) + 4.0)) {
+            } else if (this.specialRecoveryTicks <= 0
+                    && distSq <= sq(LeviathanPhaseMath.snareBurstRadius(this.currentPhase) + 4.0)) {
                 performSnareBurstAndSummon(level);
                 this.snareCooldown = snareCdBase;
+                this.specialRecoveryTicks = LeviathanPhaseMath.POST_SNARE_RECOVERY_TICKS;
+                return;
             }
         }
 
@@ -243,25 +335,54 @@ public class LatexLeviathanEntity extends Monster {
 
             if (this.shockwaveCooldown > 0) {
                 this.shockwaveCooldown--;
-            } else if (distSq <= sq(LeviathanPhaseMath.shockwaveRadius(this.currentPhase) + 2.0)) {
+            } else if (this.specialRecoveryTicks <= 0
+                    && distSq <= sq(LeviathanPhaseMath.shockwaveRadius(this.currentPhase) + 2.0)) {
                 performSteelShockwave(level);
                 this.shockwaveCooldown = LeviathanPhaseMath.shockwaveCooldownTicks(this.currentPhase);
+                this.specialRecoveryTicks = LeviathanPhaseMath.POST_SHOCKWAVE_RECOVERY_TICKS;
             }
+        }
+    }
+
+    /** Telegraphs an incoming AoE tentacle slam with a cobra roar & ground warning ring. */
+    private void beginTentacleSlamTelegraph(ServerLevel level) {
+        this.pendingSlamTelegraphTicks = LeviathanPhaseMath.SLAM_TELEGRAPH_TICKS;
+        setSyncedInt(DATA_ROAR_TIMER, LeviathanPhaseMath.SLAM_TELEGRAPH_TICKS);
+        this.getNavigation().stop();
+        level.playSound(
+                null,
+                this.blockPosition(),
+                ModSoundsV2.LEVIATHAN_ROAR.get(),
+                SoundSource.HOSTILE,
+                1.85F,
+                1.12F);
+        spawnSlamWarningRing(level, this.pendingSlamTelegraphTicks);
+    }
+
+    private void spawnSlamWarningRing(ServerLevel level, int remainingTicks) {
+        double radius = LeviathanPhaseMath.slamRadius(this.currentPhase);
+        float progress = 1.0F - Math.clamp(
+                (float) remainingTicks / (float) LeviathanPhaseMath.SLAM_TELEGRAPH_TICKS, 0.0F, 1.0F);
+        double ringR = radius * (0.45 + 0.55 * progress);
+        for (int i = 0; i < 20; i++) {
+            double angle = (Math.PI * 2.0 * i) / 20.0 + progress;
+            double rx = this.getX() + Math.cos(angle) * ringR;
+            double rz = this.getZ() + Math.sin(angle) * ringR;
+            level.sendParticles(
+                    (i & 1) == 0 ? VIOLET_GOO_DUST : CYAN_CORE_DUST,
+                    rx, this.getY() + 0.2, rz, 1, 0.1, 0.08, 0.1, 0.02);
         }
     }
 
     private void onPhaseEscalate(ServerLevel level, BossPhase nextPhase) {
         this.currentPhase = nextPhase;
-        this.entityData.set(DATA_PHASE, nextPhase.index() - 1);
-        this.entityData.set(DATA_ROAR_TIMER, ROAR_ANIM_DURATION_TICKS);
+        this.pendingSlamTelegraphTicks = 0;
+        this.specialRecoveryTicks = LeviathanPhaseMath.POST_PHASE_SHIFT_RECOVERY_TICKS;
+        setSyncedInt(DATA_PHASE, nextPhase.index() - 1);
+        setSyncedInt(DATA_ROAR_TIMER, ROAR_ANIM_DURATION_TICKS);
 
         // Step up notched overlay on the purple/obsidian boss bar
-        BossEvent.BossBarOverlay overlay = switch (nextPhase) {
-            case PHASE_1_AWAKENED -> BossEvent.BossBarOverlay.NOTCHED_6;
-            case PHASE_2_SURGE -> BossEvent.BossBarOverlay.NOTCHED_10;
-            case PHASE_3_ABYSSAL_APEX -> BossEvent.BossBarOverlay.NOTCHED_12;
-        };
-        this.bossEvent.setOverlay(overlay);
+        syncBossBarOverlayForPhase(nextPhase);
 
         level.playSound(
                 null,
@@ -286,7 +407,7 @@ public class LatexLeviathanEntity extends Monster {
 
     /** Phase 1/2/3 sweeping tentacle slam with radial goo splash & knockback. */
     private void performTentacleSlam(ServerLevel level) {
-        this.entityData.set(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
+        setSyncedInt(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
         level.playSound(
                 null,
                 this.blockPosition(),
@@ -331,7 +452,7 @@ public class LatexLeviathanEntity extends Monster {
 
     /** Phase 2/3 rubber-bound snare burst + add reinforcements (stalkers/cultists). */
     private void performSnareBurstAndSummon(ServerLevel level) {
-        this.entityData.set(DATA_ROAR_TIMER, 22);
+        setSyncedInt(DATA_ROAR_TIMER, 22);
         level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.0F, 1.02F);
 
         double radius = LeviathanPhaseMath.snareBurstRadius(this.currentPhase);
@@ -378,6 +499,9 @@ public class LatexLeviathanEntity extends Monster {
             double sx = this.getX() + Math.cos(angle) * LeviathanPhaseMath.ADD_SPAWN_RING_RADIUS;
             double sz = this.getZ() + Math.sin(angle) * LeviathanPhaseMath.ADD_SPAWN_RING_RADIUS;
             double sy = this.getY() + 0.5;
+            if (!level.isLoaded(BlockPos.containing(sx, sy, sz))) {
+                continue;
+            }
 
             boolean spawnCultist = (i % 2 == 1) && cultistType != null;
             EntityType<?> chosenType = spawnCultist ? cultistType : stalkerType;
@@ -438,14 +562,14 @@ public class LatexLeviathanEntity extends Monster {
 
     /** Phase 3 steel shockwave pulse radiating from the boss's containment hoops. */
     private void performSteelShockwave(ServerLevel level) {
-        this.entityData.set(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
+        setSyncedInt(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
         level.playSound(
                 null,
                 this.blockPosition(),
-                SoundEvents.ANVIL_LAND,
+                ModSoundsV2.GRATE_CLANK.get(),
                 SoundSource.HOSTILE,
-                1.6F,
-                0.55F
+                1.65F,
+                0.48F
         );
         level.playSound(
                 null,
@@ -498,7 +622,7 @@ public class LatexLeviathanEntity extends Monster {
 
     @Override
     public boolean doHurtTarget(ServerLevel serverLevel, Entity target) {
-        this.entityData.set(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
+        setSyncedInt(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
         boolean hurt = super.doHurtTarget(serverLevel, target);
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyBlackGooCoating(living, 160, 0);
@@ -521,8 +645,9 @@ public class LatexLeviathanEntity extends Monster {
     @Override
     public void die(DamageSource damageSource) {
         super.die(damageSource);
+        this.pendingSlamTelegraphTicks = 0;
         if (this.level() instanceof ServerLevel serverLevel) {
-            this.bossEvent.setProgress(0.0F);
+            clearBossBar();
             serverLevel.playSound(
                     null,
                     this.blockPosition(),
@@ -533,6 +658,12 @@ public class LatexLeviathanEntity extends Monster {
             );
             spawnDeathExplosionParticles(serverLevel);
         }
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        clearBossBar();
+        super.remove(reason);
     }
 
     @Override
@@ -557,7 +688,10 @@ public class LatexLeviathanEntity extends Monster {
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        this.bossEvent.addPlayer(player);
+        if (this.isAlive() && !this.isRemoved()) {
+            this.bossEvent.setVisible(true);
+            this.bossEvent.addPlayer(player);
+        }
     }
 
     @Override
@@ -576,6 +710,11 @@ public class LatexLeviathanEntity extends Monster {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("BossPhaseIndex", this.currentPhase.index());
+        output.putInt("BossSlamCooldown", Math.max(0, this.slamCooldown));
+        output.putInt("BossSnareCooldown", Math.max(0, this.snareCooldown));
+        output.putInt("BossShockwaveCooldown", Math.max(0, this.shockwaveCooldown));
+        output.putInt("BossSpecialRecovery", Math.max(0, this.specialRecoveryTicks));
+        output.putInt("BossGuaranteedLootDropped", this.guaranteedLootDropped ? 1 : 0);
     }
 
     @Override
@@ -587,7 +726,17 @@ public class LatexLeviathanEntity extends Monster {
             case 3 -> BossPhase.PHASE_3_ABYSSAL_APEX;
             default -> BossPhase.PHASE_1_AWAKENED;
         };
-        this.entityData.set(DATA_PHASE, this.currentPhase.index() - 1);
+        this.slamCooldown = Math.clamp(input.getIntOr("BossSlamCooldown", 45), 0, 200);
+        this.snareCooldown = Math.clamp(input.getIntOr("BossSnareCooldown", 80), 0, 240);
+        this.shockwaveCooldown = Math.clamp(input.getIntOr("BossShockwaveCooldown", 90), 0, 240);
+        this.specialRecoveryTicks = Math.clamp(input.getIntOr("BossSpecialRecovery", 0), 0, 100);
+        this.guaranteedLootDropped = input.getIntOr("BossGuaranteedLootDropped", 0) != 0;
+        this.pendingSlamTelegraphTicks = 0;
+
+        setSyncedInt(DATA_PHASE, this.currentPhase.index() - 1);
+        syncBossBarOverlayForPhase(this.currentPhase);
+        this.lastSyncedBossProgress = -1.0F;
+        syncBossBarProgress(LeviathanPhaseMath.computeHealthFraction(this.getHealth(), this.getMaxHealth()));
         if (this.hasCustomName()) {
             this.bossEvent.setName(this.getDisplayName());
         }
@@ -648,6 +797,19 @@ public class LatexLeviathanEntity extends Monster {
         level.sendParticles(ParticleTypes.PORTAL, cx, cy, cz, 72, 2.4, 2.0, 2.4, 0.45);
     }
 
+    private void spawnRoarTelegraphWave(ServerLevel level, int remainingTicks) {
+        float frac = Math.clamp(1.0F - ((float) remainingTicks / (float) ROAR_ANIM_DURATION_TICKS), 0.0F, 1.0F);
+        double radius = 1.6 + frac * 4.5;
+        for (int i = 0; i < 16; i++) {
+            double angle = (Math.PI * 2.0 * i) / 16.0;
+            double rx = this.getX() + Math.cos(angle) * radius;
+            double rz = this.getZ() + Math.sin(angle) * radius;
+            level.sendParticles(
+                    (i & 1) == 0 ? VIOLET_GOO_DUST : CYAN_CORE_DUST,
+                    rx, this.getY() + 2.4, rz, 1, 0.12, 0.12, 0.12, 0.04);
+        }
+    }
+
     @Override
     protected SoundEvent getAmbientSound() {
         return ModSoundsV2.LEVIATHAN_ROAR.get();
@@ -655,7 +817,7 @@ public class LatexLeviathanEntity extends Monster {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return ModSoundsV2.JUGGERNAUT_HURT.get();
     }
 
     @Override

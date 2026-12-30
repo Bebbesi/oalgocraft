@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": [
+    "latexcraft:rubber_wastes",
+    "latexcraft:latex_basin",
+    "latexcraft:metallic_canopy_glades",
+    "latexcraft:containment_citadel_grounds"
+  ],
+  "max_distance_from_center": 64,
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "size": 1,
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "latexcraft:vulcanized_juggernaut",
+          "count": 1,
+          "weight": 5
+        },
+        {
+          "type": "latexcraft:latex_drone",
+          "count": 2,
+          "weight": 6
+        },
+        {
+          "type": "latexcraft:spire_sentinel",
+          "count": 1,
+          "weight": 4
+        }
+      ]
+    }
+  },
+  "start_height": {
+    "absolute": -4
+  },
+  "start_pool": "latexcraft:extraction_refinery_tower",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "use_expansion_hack": false
+}

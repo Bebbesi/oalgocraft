@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * Pure-Java content catalog for The Latex Codex ({@code latexcraft:latex_codex}):
- * 8 chapters, 16 double-page spreads (32 pages), and 14 real crafting grids matching the mod's
+ * 8 chapters, 20 double-page spreads (40 pages), and 16 real crafting grids matching the mod's
  * JSON recipes verbatim.
  *
  * <p>Zero Minecraft client references — safe for dedicated servers and headless JUnit tests.
@@ -78,10 +78,10 @@ public final class LatexCodexData {
             new Chapter("apparatus",  "latexcraft:latex_vacbed",           0xFFB84D, "codex.latexcraft.ch.apparatus.title",  "codex.latexcraft.ch.apparatus.sub",  8),
             new Chapter("prison",     "latexcraft:padded_cell_wall",       0x5EE69C, "codex.latexcraft.ch.prison.title",     "codex.latexcraft.ch.prison.sub",     11),
             new Chapter("dimension",  "latexcraft:vulcanized_portal_frame",0xE882FF, "codex.latexcraft.ch.dimension.title",  "codex.latexcraft.ch.dimension.sub",  12),
-            new Chapter("boss",       "latexcraft:processed_latex_orb",    0xFFE27A, "codex.latexcraft.ch.boss.title",       "codex.latexcraft.ch.boss.sub",       14)
+            new Chapter("boss",       "latexcraft:processed_latex_orb",    0xFFE27A, "codex.latexcraft.ch.boss.title",       "codex.latexcraft.ch.boss.sub",       18)
     );
 
-    // 14 exact recipes matching src/main/resources/data/latexcraft/recipe/*.json
+    // 16 exact recipes matching src/main/resources/data/latexcraft/recipe/*.json
     private static final RecipeGrid REC_LATEX_TAP = new RecipeGrid(
             List.of(
                     EMPTY,                   "minecraft:iron_ingot",  "minecraft:iron_ingot",
@@ -93,9 +93,9 @@ public final class LatexCodexData {
 
     private static final RecipeGrid REC_LATEX_VAT = new RecipeGrid(
             List.of(
-                    "minecraft:iron_ingot", EMPTY,                  "minecraft:iron_ingot",
-                    "minecraft:iron_ingot", EMPTY,                  "minecraft:iron_ingot",
-                    "minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:iron_ingot"
+                    "minecraft:iron_ingot", EMPTY,                    "minecraft:iron_ingot",
+                    "minecraft:iron_ingot", EMPTY,                    "minecraft:iron_ingot",
+                    "minecraft:iron_ingot", "minecraft:copper_ingot", "minecraft:iron_ingot"
             ),
             "latexcraft:latex_vat", 1, "codex.latexcraft.rec.latex_vat"
     );
@@ -206,6 +206,24 @@ public final class LatexCodexData {
                     "minecraft:obsidian",           "latexcraft:vulcanized_rubber",  "minecraft:obsidian"
             ),
             "latexcraft:vulcanized_portal_frame", 4, "codex.latexcraft.rec.portal_frame"
+    );
+
+    private static final RecipeGrid REC_ROSE_CRYSTAL_SPIRE = new RecipeGrid(
+            List.of(
+                    EMPTY,                            "minecraft:glowstone_dust",         EMPTY,
+                    "latexcraft:crimson_resin_stone", "latexcraft:obsidian_latex_crystal","latexcraft:crimson_resin_stone",
+                    EMPTY,                            "latexcraft:crimson_resin_stone",   EMPTY
+            ),
+            "latexcraft:rose_crystal_spire", 2, "codex.latexcraft.rec.rose_crystal_spire"
+    );
+
+    private static final RecipeGrid REC_ROSE_LIGHT_STRIP = new RecipeGrid(
+            List.of(
+                    "latexcraft:rubber_steel_ingot", "latexcraft:rose_crystal_spire", "latexcraft:rubber_steel_ingot",
+                    "latexcraft:containment_glass",  "latexcraft:rose_crystal_spire", "latexcraft:containment_glass",
+                    "latexcraft:rubber_steel_ingot", "latexcraft:vulcanized_rubber",  "latexcraft:rubber_steel_ingot"
+            ),
+            "latexcraft:cell_light_strip", 6, "codex.latexcraft.rec.rose_light_strip"
     );
 
     private static final List<Spread> SPREADS = List.of(
@@ -380,7 +398,7 @@ public final class LatexCodexData {
                             false
                     )
             ),
-            // Spread 9 — Ch. V: Small Tank + 4 Tank Tiers
+            // Spread 9 — Ch. V: Multi-Block Small Tank + All 4 Multi-Block Cylindrical Tiers
             new Spread(9, "apparatus",
                     new PageSpec(
                             "codex.latexcraft.s9.l.title",
@@ -437,7 +455,7 @@ public final class LatexCodexData {
                             false
                     )
             ),
-            // Spread 12 — Ch. VII: Portal Frame + Entering Dimension
+            // Spread 12 — Ch. VII: Portal Frame + Rosy Sunset Sky & Night Goo-Orb Rain
             new Spread(12, "dimension",
                     new PageSpec(
                             "codex.latexcraft.s12.l.title",
@@ -451,18 +469,18 @@ public final class LatexCodexData {
                             "codex.latexcraft.s12.r.title",
                             "codex.latexcraft.s12.r.body",
                             null,
-                            List.of("latexcraft:vulcanized_portal_frame", "latexcraft:tactical_gas_mask", "latexcraft:rubber_steel_chestplate", "latexcraft:rubber_rope_launcher", "latexcraft:chain_bolas"),
+                            List.of("latexcraft:vulcanized_portal_frame", "latexcraft:tactical_gas_mask", "latexcraft:rubber_steel_chestplate", "latexcraft:liquid_goo_bucket", "latexcraft:rose_crystal_spire"),
                             "codex.latexcraft.s12.r.tip",
                             false
                     )
             ),
-            // Spread 13 — Ch. VII: Biomes/Flora + 3 Structures
+            // Spread 13 — Ch. VII: The 6 Surreal Biomes (Part I & Part II)
             new Spread(13, "dimension",
                     new PageSpec(
                             "codex.latexcraft.s13.l.title",
                             "codex.latexcraft.s13.l.body",
                             null,
-                            List.of("latexcraft:dim_rubber_grass", "latexcraft:latex_basin_mud", "latexcraft:goo_reed", "latexcraft:latex_bulb_plant", "latexcraft:rubber_fern", "latexcraft:black_latex_mushroom"),
+                            List.of("latexcraft:glossy_obsidian_turf", "latexcraft:dim_rubber_grass", "latexcraft:latex_basin_mud", "latexcraft:vulcanized_basalt", "latexcraft:rubber_waste_rock", "latexcraft:rubber_boulder"),
                             "codex.latexcraft.s13.l.tip",
                             false
                     ),
@@ -470,18 +488,18 @@ public final class LatexCodexData {
                             "codex.latexcraft.s13.r.title",
                             "codex.latexcraft.s13.r.body",
                             null,
-                            List.of("latexcraft:citadel_slate_block", "latexcraft:obsidian_latex_crystal", "latexcraft:goo_slime_stalker_spawn_egg", "latexcraft:latex_drone_spawn_egg", "latexcraft:latex_cultist_spawn_egg"),
+                            List.of("latexcraft:crimson_resin_stone", "latexcraft:metallic_rubber_shale", "latexcraft:citadel_slate_block", "latexcraft:obsidian_latex_crystal", "latexcraft:rose_crystal_spire", "latexcraft:containment_spire_cap"),
                             "codex.latexcraft.s13.r.tip",
                             false
                     )
             ),
-            // Spread 14 — Ch. VIII: Leviathan Altar/Boss + Victory Drops
-            new Spread(14, "boss",
+            // Spread 14 — Ch. VII: 4 Giant & Surreal Trees + Flora & Rose Crystals
+            new Spread(14, "dimension",
                     new PageSpec(
                             "codex.latexcraft.s14.l.title",
                             "codex.latexcraft.s14.l.body",
                             null,
-                            List.of("latexcraft:leviathan_altar", "latexcraft:latex_leviathan_spawn_egg", "latexcraft:citadel_slate_block", "latexcraft:solid_goo_block"),
+                            List.of("latexcraft:chrome_latex_log", "latexcraft:chrome_latex_leaves", "latexcraft:crimson_resin_log", "latexcraft:crimson_resin_leaves", "latexcraft:hanging_goo_tendril", "latexcraft:latex_tree_log"),
                             "codex.latexcraft.s14.l.tip",
                             false
                     ),
@@ -489,18 +507,18 @@ public final class LatexCodexData {
                             "codex.latexcraft.s14.r.title",
                             "codex.latexcraft.s14.r.body",
                             null,
-                            List.of("latexcraft:latex_tree_seeds", "latexcraft:goo_slime_stalker_spawn_egg", "latexcraft:latex_drone_spawn_egg", "latexcraft:latex_cultist_spawn_egg"),
+                            List.of("latexcraft:rose_crystal_spire", "latexcraft:resin_lotus", "latexcraft:glowing_resin_bush", "latexcraft:giant_latex_mushroom_cap", "latexcraft:metallic_fern", "latexcraft:rubber_bush"),
                             "codex.latexcraft.s14.r.tip",
                             false
                     )
             ),
-            // Spread 15 — Ch. VIII: Latex Tree + Effects/Audio
-            new Spread(15, "boss",
+            // Spread 15 — Ch. VII: Predators Pack A + Predators Pack B
+            new Spread(15, "dimension",
                     new PageSpec(
                             "codex.latexcraft.s15.l.title",
                             "codex.latexcraft.s15.l.body",
                             null,
-                            List.of("latexcraft:latex_tree_seeds", "latexcraft:latex_tree_sapling", "latexcraft:latex_tree_log", "latexcraft:latex_tree_leaves", "latexcraft:processed_latex_orb"),
+                            List.of("latexcraft:latex_prowler_spawn_egg", "latexcraft:rubber_weaver_spawn_egg", "latexcraft:goo_swooper_spawn_egg", "latexcraft:goo_slime_stalker_spawn_egg", "latexcraft:latex_drone_spawn_egg"),
                             "codex.latexcraft.s15.l.tip",
                             false
                     ),
@@ -508,8 +526,84 @@ public final class LatexCodexData {
                             "codex.latexcraft.s15.r.title",
                             "codex.latexcraft.s15.r.body",
                             null,
-                            List.of("latexcraft:black_liquid_latex_bucket", "latexcraft:white_liquid_latex_bucket", "latexcraft:latex_shower", "latexcraft:rubber_cage", "latexcraft:rubber_stake"),
+                            List.of("latexcraft:vulcanized_juggernaut_spawn_egg", "latexcraft:spire_sentinel_spawn_egg", "latexcraft:abyssal_goo_hound_spawn_egg", "latexcraft:latex_cultist_spawn_egg", "latexcraft:cult_goo_glaive"),
                             "codex.latexcraft.s15.r.tip",
+                            false
+                    )
+            ),
+            // Spread 16 — Ch. VII: 3 Monumental Fortresses + 5 New Dimension Landmarks
+            new Spread(16, "dimension",
+                    new PageSpec(
+                            "codex.latexcraft.s16.l.title",
+                            "codex.latexcraft.s16.l.body",
+                            null,
+                            List.of("latexcraft:reinforced_prison_wall", "latexcraft:steel_prison_bars", "latexcraft:leviathan_altar", "latexcraft:citadel_slate_block", "latexcraft:drain_grate"),
+                            "codex.latexcraft.s16.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s16.r.title",
+                            "codex.latexcraft.s16.r.body",
+                            null,
+                            List.of("latexcraft:industrial_catwalk", "latexcraft:containment_glass", "latexcraft:crimson_resin_stone", "latexcraft:resin_lotus", "latexcraft:cell_light_strip"),
+                            "codex.latexcraft.s16.r.tip",
+                            false
+                    )
+            ),
+            // Spread 17 — Ch. VII: Biome Material Crafting + Rose Crystal Lighting
+            new Spread(17, "dimension",
+                    new PageSpec(
+                            "codex.latexcraft.s17.l.title",
+                            "codex.latexcraft.s17.l.body",
+                            REC_ROSE_CRYSTAL_SPIRE,
+                            List.of(),
+                            "codex.latexcraft.s17.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s17.r.title",
+                            "codex.latexcraft.s17.r.body",
+                            REC_ROSE_LIGHT_STRIP,
+                            List.of(),
+                            "codex.latexcraft.s17.r.tip",
+                            false
+                    )
+            ),
+            // Spread 18 — Ch. VIII: Leviathan Altar & Boss + Victory Drops & Guardians
+            new Spread(18, "boss",
+                    new PageSpec(
+                            "codex.latexcraft.s18.l.title",
+                            "codex.latexcraft.s18.l.body",
+                            null,
+                            List.of("latexcraft:leviathan_altar", "latexcraft:latex_leviathan_spawn_egg", "latexcraft:citadel_slate_block", "latexcraft:solid_goo_block"),
+                            "codex.latexcraft.s18.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s18.r.title",
+                            "codex.latexcraft.s18.r.body",
+                            null,
+                            List.of("latexcraft:latex_tree_seeds", "latexcraft:processed_latex_orb", "latexcraft:goo_slime_stalker_spawn_egg", "latexcraft:latex_drone_spawn_egg", "latexcraft:latex_cultist_spawn_egg"),
+                            "codex.latexcraft.s18.r.tip",
+                            false
+                    )
+            ),
+            // Spread 19 — Ch. VIII: The Latex Tree (30× Sap) + Status Effects & 51 Studio Audio SFX
+            new Spread(19, "boss",
+                    new PageSpec(
+                            "codex.latexcraft.s19.l.title",
+                            "codex.latexcraft.s19.l.body",
+                            null,
+                            List.of("latexcraft:latex_tree_seeds", "latexcraft:latex_tree_sapling", "latexcraft:latex_tree_log", "latexcraft:latex_tree_leaves", "latexcraft:processed_latex_orb"),
+                            "codex.latexcraft.s19.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s19.r.title",
+                            "codex.latexcraft.s19.r.body",
+                            null,
+                            List.of("latexcraft:black_liquid_latex_bucket", "latexcraft:white_liquid_latex_bucket", "latexcraft:latex_shower", "latexcraft:rubber_cage", "latexcraft:rubber_stake"),
+                            "codex.latexcraft.s19.r.tip",
                             false
                     )
             )

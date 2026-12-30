@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:chrome_latex_log",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "latexcraft:latex_sheet",
+    "count": 4
+  }
+}

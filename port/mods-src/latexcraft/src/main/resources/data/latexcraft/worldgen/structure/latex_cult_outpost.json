@@ -3,6 +3,7 @@
   "biomes": [
     "latexcraft:latex_basin",
     "latexcraft:rubber_wastes",
+    "latexcraft:crimson_resin_grottos",
     "latexcraft:containment_citadel_grounds"
   ],
   "max_distance_from_center": 64,
@@ -21,15 +22,20 @@
           "type": "latexcraft:goo_slime_stalker",
           "count": 1,
           "weight": 3
+        },
+        {
+          "type": "latexcraft:abyssal_goo_hound",
+          "count": 1,
+          "weight": 4
         }
       ]
     }
   },
   "start_height": {
-    "absolute": 0
+    "absolute": -3
   },
   "start_pool": "latexcraft:latex_cult_outpost",
   "step": "surface_structures",
-  "terrain_adaptation": "beard_thin",
+  "terrain_adaptation": "beard_box",
   "use_expansion_hack": false
 }

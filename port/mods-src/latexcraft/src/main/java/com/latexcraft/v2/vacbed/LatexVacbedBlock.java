@@ -4,12 +4,12 @@ import com.latexcraft.v2.ModSoundsV2;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -31,13 +31,14 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * 2-block horizontal Latex Vacbed ({@code head} &amp; {@code foot}).
  *
- * <p>Blockstate properties coordinated with {@code w5-bb-vacbed} and {@code w5-int-lang-assets}:
+ * <p>Blockstate properties:
  * <ul>
  *   <li>{@code facing}: {@code north|south|east|west} (foot -&gt; head, matching vanilla BedBlock)</li>
  *   <li>{@code part}: {@code head|foot}</li>
@@ -51,8 +52,11 @@ public class LatexVacbedBlock extends Block {
     public static final BooleanProperty OCCUPIED = BlockStateProperties.OCCUPIED;
     public static final BooleanProperty SEALED = BooleanProperty.create("sealed");
 
-    private static final VoxelShape SHAPE_UNSEALED = Block.box(0.0, 0.0, 0.0, 16.0, VacbedLogic.UNSEALED_HEIGHT_PX, 16.0);
-    private static final VoxelShape SHAPE_SEALED = Block.box(0.0, 0.0, 0.0, 16.0, VacbedLogic.SEALED_HEIGHT_PX, 16.0);
+    // Inset non-full shapes so adjacent/floor faces underneath are never culled.
+    private static final VoxelShape SHAPE_UNSEALED = Block.box(1.0, 0.0, 1.0, 15.0, VacbedLogic.UNSEALED_HEIGHT_PX, 15.0);
+    private static final VoxelShape SHAPE_SEALED = Block.box(1.0, 0.0, 1.0, 15.0, VacbedLogic.SEALED_HEIGHT_PX, 15.0);
+    // Slightly recessed collision while sealed so a mounted player at MOUNT_Y_OFFSET never clips into the frame.
+    private static final VoxelShape COLLISION_SEALED = Block.box(1.0, 0.0, 1.0, 15.0, 6.5, 15.0);
 
     public LatexVacbedBlock(Properties properties) {
         super(properties);
@@ -75,7 +79,17 @@ public class LatexVacbedBlock extends Block {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(SEALED) ? SHAPE_SEALED : SHAPE_UNSEALED;
+        return state.getValue(SEALED) ? COLLISION_SEALED : SHAPE_UNSEALED;
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
+    }
+
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
     }
 
     @Override
@@ -130,9 +144,9 @@ public class LatexVacbedBlock extends Block {
         Direction partnerDir = getPartnerDirection(state.getValue(PART), state.getValue(FACING));
         if (direction == partnerDir) {
             if (neighborState.is(this) && neighborState.getValue(PART) != state.getValue(PART)) {
-                return state
-                        .setValue(OCCUPIED, neighborState.getValue(OCCUPIED))
-                        .setValue(SEALED, neighborState.getValue(SEALED));
+                // Keep state untouched here; setVacbedOccupiedState updates both halves atomically
+                // with UPDATE_KNOWN_SHAPE so there is zero updateShape neighbor feedback loop.
+                return state;
             }
             return Blocks.AIR.defaultBlockState();
         }
@@ -142,14 +156,14 @@ public class LatexVacbedBlock extends Block {
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (level instanceof ServerLevel serverLevel) {
-            releaseSeatsForPos(serverLevel, pos);
+            BlockPos partnerPos = pos.relative(getPartnerDirection(state.getValue(PART), state.getValue(FACING)));
+            releaseSeatsForBed(serverLevel, pos, partnerPos);
             BedPart part = state.getValue(PART);
-            if (part == BedPart.FOOT && player.preventsBlockDrops()) {
-                BlockPos headPos = pos.relative(getPartnerDirection(part, state.getValue(FACING)));
-                BlockState headState = level.getBlockState(headPos);
+            if (part == BedPart.FOOT && player.preventsBlockDrops() && serverLevel.isLoaded(partnerPos)) {
+                BlockState headState = serverLevel.getBlockState(partnerPos);
                 if (headState.is(this) && headState.getValue(PART) == BedPart.HEAD) {
-                    level.setBlock(headPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
-                    level.levelEvent(player, 2001, headPos, Block.getId(headState));
+                    serverLevel.setBlock(partnerPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                    serverLevel.levelEvent(player, 2001, partnerPos, Block.getId(headState));
                 }
             }
         }
@@ -158,7 +172,8 @@ public class LatexVacbedBlock extends Block {
 
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        releaseSeatsForPos(level, pos);
+        BlockPos partnerPos = pos.relative(getPartnerDirection(state.getValue(PART), state.getValue(FACING)));
+        releaseSeatsForBed(level, pos, partnerPos);
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
@@ -170,6 +185,9 @@ public class LatexVacbedBlock extends Block {
             Player player,
             BlockHitResult hitResult
     ) {
+        if (player == null || player.isSpectator() || !player.isAlive() || player.isRemoved()) {
+            return InteractionResult.PASS;
+        }
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
@@ -184,24 +202,42 @@ public class LatexVacbedBlock extends Block {
         BlockPos headPos = new BlockPos(headCoords[0], headCoords[1], headCoords[2]);
         BlockPos footPos = new BlockPos(footCoords[0], footCoords[1], footCoords[2]);
 
+        if (!serverLevel.isLoaded(headPos) || !serverLevel.isLoaded(footPos)) {
+            return InteractionResult.PASS;
+        }
+
         BlockState headState = serverLevel.getBlockState(headPos);
         BlockState footState = serverLevel.getBlockState(footPos);
         if (!headState.is(this) || !footState.is(this)) {
             return InteractionResult.PASS;
         }
 
-        // Check existing seat entity; auto-recover stale occupied flag so player is never locked out.
-        VacbedSeatEntity existingSeat = findSeatForBed(serverLevel, headPos, footPos);
-        if (existingSeat != null) {
+        // If the clicking player is already mounted on this vacbed, second right-click releases cleanly.
+        if (player.getVehicle() instanceof VacbedSeatEntity ridingSeat
+                && (ridingSeat.ownsBlockPos(headPos) || ridingSeat.ownsBlockPos(footPos))) {
+            ridingSeat.releaseAndDiscard(serverLevel, true);
+            return InteractionResult.CONSUME;
+        }
+
+        // Sweep all existing seat entities for this bed; auto-recover stale/orphan seats & occupied flags.
+        List<VacbedSeatEntity> existingSeats = findSeatsForBed(serverLevel, headPos, footPos);
+        boolean occupiedByOther = false;
+        for (VacbedSeatEntity existingSeat : existingSeats) {
             if (existingSeat.getFirstPassenger() == player) {
                 existingSeat.releaseAndDiscard(serverLevel, true);
                 return InteractionResult.CONSUME;
             }
-            if (existingSeat.getFirstPassenger() != null && existingSeat.getFirstPassenger().isAlive()) {
-                return InteractionResult.CONSUME;
+            if (VacbedSeatEntity.isValidActivePassenger(existingSeat.getFirstPassenger())) {
+                occupiedByOther = true;
+            } else {
+                existingSeat.releaseAndDiscard(serverLevel, !existingSeat.getPassengers().isEmpty());
             }
-            existingSeat.releaseAndDiscard(serverLevel, true);
-        } else if (headState.getValue(OCCUPIED) || headState.getValue(SEALED)) {
+        }
+        if (occupiedByOther) {
+            return InteractionResult.CONSUME;
+        }
+        if (headState.getValue(OCCUPIED) || headState.getValue(SEALED)
+                || footState.getValue(OCCUPIED) || footState.getValue(SEALED)) {
             setVacbedOccupiedState(serverLevel, headPos, footPos, false, false);
         }
 
@@ -212,18 +248,22 @@ public class LatexVacbedBlock extends Block {
 
         VacbedSeatEntity seat = new VacbedSeatEntity(ModVacbedV2.VACBED_SEAT.get(), serverLevel);
         seat.configureVacbed(headPos, footPos, facing);
-        serverLevel.addFreshEntity(seat);
+        if (!serverLevel.addFreshEntity(seat)) {
+            return InteractionResult.CONSUME;
+        }
 
-        setVacbedOccupiedState(serverLevel, headPos, footPos, true, true);
         boolean mounted = player.startRiding(seat, true, true);
         if (!mounted) {
             seat.releaseAndDiscard(serverLevel, false);
             return InteractionResult.CONSUME;
         }
 
-        player.setForcedPose(Pose.SWIMMING);
-        player.setYRot(seat.getYRot());
-        player.setYHeadRot(seat.getYRot());
+        // Seal both halves in a single state transition (zero updateShape loop, zero forced-pose fight).
+        setVacbedOccupiedState(serverLevel, headPos, footPos, true, true);
+        float yaw = seat.getYRot();
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+        player.setYBodyRot(yaw);
         player.resetFallDistance();
 
         serverLevel.playSound(
@@ -233,7 +273,7 @@ public class LatexVacbedBlock extends Block {
                 seat.getZ(),
                 ModSoundsV2.VACBED_HISS.get(),
                 SoundSource.BLOCKS,
-                0.85f,
+                0.55f,
                 1.0f
         );
         serverLevel.playSound(
@@ -243,10 +283,42 @@ public class LatexVacbedBlock extends Block {
                 seat.getZ(),
                 ModSoundsV2.VACBED_SEAL.get(),
                 SoundSource.BLOCKS,
-                0.9f,
+                0.78f,
+                1.0f
+        );
+        serverLevel.playSound(
+                null,
+                seat.getX(),
+                seat.getY(),
+                seat.getZ(),
+                ModSoundsV2.VACBED_PUMP.get(),
+                SoundSource.BLOCKS,
+                0.36f,
                 1.0f
         );
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(SEALED) || random.nextInt(3) != 0) {
+            return;
+        }
+        Direction facing = state.getValue(FACING);
+        boolean isHead = state.getValue(PART) == BedPart.HEAD;
+        double offsetScale = isHead ? 0.44 : -0.42;
+        double gy = isHead ? (9.4 / 16.0) : (4.4 / 16.0);
+        double gx = pos.getX() + 0.5 + facing.getStepX() * offsetScale + (random.nextDouble() - 0.5) * 0.08;
+        double gz = pos.getZ() + 0.5 + facing.getStepZ() * offsetScale + (random.nextDouble() - 0.5) * 0.08;
+        level.addParticle(
+                new DustParticleOptions(VacbedLogic.GAUGE_PULSE_COLOR_RGB, 0.5f),
+                gx,
+                pos.getY() + gy,
+                gz,
+                0.0,
+                0.012,
+                0.0
+        );
     }
 
     @Override
@@ -282,20 +354,22 @@ public class LatexVacbedBlock extends Block {
     }
 
     private static void updateHalfState(ServerLevel level, BlockPos pos, boolean occupied, boolean sealed) {
+        if (level == null || pos == null || !level.isLoaded(pos)) {
+            return;
+        }
         BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof LatexVacbedBlock) {
+        if (VacbedLogic.shouldClearOccupiedOnRemoval(true, state.getBlock() instanceof LatexVacbedBlock)) {
             if (state.getValue(OCCUPIED) != occupied || state.getValue(SEALED) != sealed) {
                 level.setBlock(
                         pos,
                         state.setValue(OCCUPIED, occupied).setValue(SEALED, sealed),
-                        Block.UPDATE_ALL
+                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE
                 );
             }
         }
     }
 
-    @Nullable
-    private static VacbedSeatEntity findSeatForBed(ServerLevel level, BlockPos headPos, BlockPos footPos) {
+    private static List<VacbedSeatEntity> findSeatsForBed(ServerLevel level, BlockPos headPos, BlockPos footPos) {
         AABB box = new AABB(
                 Math.min(headPos.getX(), footPos.getX()) - 0.5,
                 Math.min(headPos.getY(), footPos.getY()) - 0.5,
@@ -304,22 +378,15 @@ public class LatexVacbedBlock extends Block {
                 Math.max(headPos.getY(), footPos.getY()) + 1.5,
                 Math.max(headPos.getZ(), footPos.getZ()) + 1.5
         );
-        List<VacbedSeatEntity> seats = level.getEntitiesOfClass(
+        return level.getEntitiesOfClass(
                 VacbedSeatEntity.class,
                 box,
                 seat -> seat.ownsBlockPos(headPos) || seat.ownsBlockPos(footPos)
         );
-        return seats.isEmpty() ? null : seats.getFirst();
     }
 
-    private static void releaseSeatsForPos(ServerLevel level, BlockPos pos) {
-        AABB box = new AABB(pos).inflate(1.5);
-        List<VacbedSeatEntity> seats = level.getEntitiesOfClass(
-                VacbedSeatEntity.class,
-                box,
-                seat -> seat.ownsBlockPos(pos)
-        );
-        for (VacbedSeatEntity seat : seats) {
+    private static void releaseSeatsForBed(ServerLevel level, BlockPos pos, BlockPos partnerPos) {
+        for (VacbedSeatEntity seat : findSeatsForBed(level, pos, partnerPos)) {
             seat.releaseAndDiscard(level, true);
         }
     }

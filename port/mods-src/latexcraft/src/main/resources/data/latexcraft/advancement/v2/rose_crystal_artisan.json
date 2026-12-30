@@ -1,0 +1,32 @@
+{
+  "parent": "latexcraft:v2/discover_resin_shrine",
+  "display": {
+    "icon": {
+      "id": "latexcraft:rose_crystal_spire"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.rose_crystal_artisan.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.rose_crystal_artisan.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "has_rose_crystal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:rose_crystal_spire"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_rose_crystal"
+    ]
+  ]
+}

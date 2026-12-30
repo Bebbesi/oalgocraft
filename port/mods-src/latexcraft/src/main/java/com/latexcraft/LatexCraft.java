@@ -44,8 +44,10 @@ public final class LatexCraft {
         modEventBus.addListener(LeashRegistry::registerPayloads);
         CuriosCompat.registerCurios(modEventBus);
 
-        // Wave-5 / v2.0 entity attributes (ModMobDroneV2 registers its own listener inside ModMobDroneV2.register)
+        // Wave-5 / v2.0 entity attributes & spawn placements
+        // (ModMobDroneV2 + Pack A/B predators register their own listeners inside their respective register() calls)
         modEventBus.addListener(ModMobGooV2::registerAttributes);
+        modEventBus.addListener(ModMobGooV2::registerSpawnPlacements);
         modEventBus.addListener(ModMobCultistV2::registerAttributes);
         modEventBus.addListener(ModBossLeviathanV2::registerAttributes);
 

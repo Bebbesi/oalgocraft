@@ -2,11 +2,13 @@ package com.latexcraft.v2.tank.client;
 
 import com.latexcraft.client.render.ProceduralLatexTextures;
 import com.latexcraft.v2.LatexV2Contracts.TankLiquidType;
+import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.tank.LatexTankBlock;
 import com.latexcraft.v2.tank.LatexTankBlockEntity;
 import com.latexcraft.v2.tank.LatexTankTier;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -15,42 +17,121 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * MC 26.4 {@link BlockEntityRenderer} rendering a smooth glossy animated cylindrical liquid column
- * inside {@link LatexTankBlockEntity} glass tanks (Small / Medium / Large / Giant).
+ * MC 26.4 {@link BlockEntityRenderer} rendering a single, seamless, true multi-block 24-segment
+ * cylindrical industrial steel-and-containment-glass vat spanning the full {@code W x H x W}
+ * footprint ({@code 1x1x2}, {@code 2x2x2}, {@code 2x2x3}, {@code 3x3x4}) from the canonical
+ * {@code (0,0,0)} controller block entity.
  *
- * <p>Uses the MC 26.4 two-parameter {@code BlockEntityRenderer<T, S>} + {@link SubmitNodeCollector}
- * pipeline. Registered on {@code Dist.CLIENT} by {@code w5-int-registries} via
- * {@code DependentDeferredRegister.createBlockEntityRenderers(ModIds.MOD_ID)}.
+ * <p>Layered painter's order (Iris/Bliss Vulkan &amp; vanilla safe):
+ * <ol>
+ *   <li>Opaque brushed-steel plinth, interior steel floor, structural ribs, horizontal hoops,
+ *       open-top rolled rim, catwalk flange ({@code LARGE}/{@code GIANT}), exterior steel access
+ *       ladder, and graduated front sight-gauge housing.</li>
+ *   <li>Industrial caution trim collars on {@code LARGE} &amp; {@code GIANT}.</li>
+ *   <li>Glossy animated cylindrical liquid column spanning the full interior radius
+ *       ({@code W * 0.42}) and height ({@code H}) with dual-harmonic meniscus ripples and
+ *       two-ring concentric surface waves.</li>
+ *   <li>Crystal-clear double-sided containment glass cylinder with zero interior seams.</li>
+ * </ol>
  */
 public class LatexTankBlockEntityRenderer
         implements BlockEntityRenderer<LatexTankBlockEntity, LatexTankBlockEntityRenderer.TankRenderState> {
 
-    private static final int CYLINDER_SEGMENTS = 12;
-    private static final float[] RING_COS = new float[CYLINDER_SEGMENTS + 1];
-    private static final float[] RING_SIN = new float[CYLINDER_SEGMENTS + 1];
-    private static final float[] TOP_Y_SCRATCH = new float[CYLINDER_SEGMENTS + 1];
-    private static final Vector3f NORMAL_SCRATCH = new Vector3f();
+    private static final int SEGMENTS = 24;
+    private static final float[] RING_COS = new float[SEGMENTS + 1];
+    private static final float[] RING_SIN = new float[SEGMENTS + 1];
+    private static final float[][] STANCHION_COS = new float[LatexTankTier.values().length][];
+    private static final float[][] STANCHION_SIN = new float[LatexTankTier.values().length][];
+    /** Pre-cached sight-gauge outward direction indexed by {@code [facing.get2DDataValue()][hasLadder ? 1 : 0]}. */
+    private static final float[][] GAUGE_DIR_X = new float[4][2];
+    private static final float[][] GAUGE_DIR_Z = new float[4][2];
+
+    private static final Identifier TEX_SMALL_STEEL = ModIdsV2.id("textures/block/latex_tank_small_steel.png");
+    private static final Identifier TEX_MEDIUM_STEEL = ModIdsV2.id("textures/block/latex_tank_medium_steel.png");
+    private static final Identifier TEX_LARGE_STEEL = ModIdsV2.id("textures/block/latex_tank_large_trim.png");
+    private static final Identifier TEX_GIANT_STEEL = ModIdsV2.id("textures/block/latex_tank_giant_trim.png");
+    private static final Identifier TEX_GLASS = ModIdsV2.id("textures/block/tank_glass_v2.png");
+    private static final Identifier TEX_CAUTION = ModIdsV2.id("textures/block/tank_caution_trim_v2.png");
+
+    /** Reusable render-thread scratch coordinate avoiding per-frame {@link BlockPos} allocations. */
+    private final BlockPos.MutableBlockPos scratchLightPos = new BlockPos.MutableBlockPos();
 
     static {
-        for (int i = 0; i <= CYLINDER_SEGMENTS; i++) {
-            double angle = (2.0 * Math.PI * i) / CYLINDER_SEGMENTS;
+        for (int i = 0; i <= SEGMENTS; i++) {
+            double angle = (2.0 * Math.PI * i) / SEGMENTS;
             RING_COS[i] = (float) Math.cos(angle);
             RING_SIN[i] = (float) Math.sin(angle);
+        }
+        for (LatexTankTier tier : LatexTankTier.values()) {
+            int ribs = tier.stanchionCount();
+            float[] cosArr = new float[ribs];
+            float[] sinArr = new float[ribs];
+            for (int i = 0; i < ribs; i++) {
+                double theta = (2.0 * Math.PI * i) / ribs + (Math.PI / ribs);
+                cosArr[i] = (float) Math.cos(theta);
+                sinArr[i] = (float) Math.sin(theta);
+            }
+            STANCHION_COS[tier.ordinal()] = cosArr;
+            STANCHION_SIN[tier.ordinal()] = sinArr;
+        }
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            int idx = dir.get2DDataValue();
+            double baseAngle = Math.atan2(dir.getStepZ(), dir.getStepX());
+            GAUGE_DIR_X[idx][0] = (float) Math.cos(baseAngle);
+            GAUGE_DIR_Z[idx][0] = (float) Math.sin(baseAngle);
+            GAUGE_DIR_X[idx][1] = (float) Math.cos(baseAngle + 0.42);
+            GAUGE_DIR_Z[idx][1] = (float) Math.sin(baseAngle + 0.42);
         }
     }
 
     public LatexTankBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
         // Context retained for standard BlockEntityRendererProvider::new signature.
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen() {
+        return true;
+    }
+
+    @Override
+    public int getViewDistance() {
+        return 128;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(LatexTankBlockEntity blockEntity) {
+        BlockPos pos = blockEntity.getBlockPos();
+        if (!blockEntity.isController()) {
+            return new AABB(pos);
+        }
+        LatexTankTier tier = blockEntity.getTier();
+        if (blockEntity.isAssembled()) {
+            int ox = pos.getX();
+            int oy = pos.getY();
+            int oz = pos.getZ();
+            return new AABB(
+                    tier.renderMinX(ox), tier.renderMinY(oy), tier.renderMinZ(oz),
+                    tier.renderMaxX(ox), tier.renderMaxY(oy), tier.renderMaxZ(oz)
+            );
+        }
+        return new AABB(
+                pos.getX() - 0.5, pos.getY() - 0.1, pos.getZ() - 0.5,
+                pos.getX() + 1.5, pos.getY() + 1.5, pos.getZ() + 1.5
+        );
     }
 
     @Override
@@ -67,20 +148,51 @@ public class LatexTankBlockEntityRenderer
             ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTick, cameraPos, breakProgress);
-        LatexTankBlockEntity controller = blockEntity.getController();
+        BlockState blockState = blockEntity.getBlockState();
+        boolean isCtrl = blockEntity.isController()
+                && (!blockState.hasProperty(LatexTankBlock.CONTROLLER)
+                || blockState.getValue(LatexTankBlock.CONTROLLER));
+        state.shouldRender = isCtrl;
+        if (!isCtrl) {
+            return;
+        }
+
         state.tier = blockEntity.getTier();
-        state.liquidType = controller.getDirectLiquidType();
-        state.fillRatio = state.tier.fillRatio(controller.getDirectFillAmount());
+        state.assembled = blockEntity.isAssembled();
+        state.widthBlocks = state.assembled ? state.tier.widthBlocks() : 1;
+        state.heightBlocks = state.assembled ? state.tier.heightBlocks() : 1;
+        state.facing = blockState.hasProperty(LatexTankBlock.FACING)
+                ? blockState.getValue(LatexTankBlock.FACING)
+                : Direction.NORTH;
+
+        state.liquidType = blockEntity.getDirectLiquidType();
+        state.fillRatio = state.tier.multiblockFillRatio(blockEntity.getDirectFillAmount());
         state.colorArgb = state.liquidType.argbColor();
 
         Level level = blockEntity.getLevel();
         state.animTime = (level != null ? level.getGameTime() : 0L) + partialTick;
         if (level != null) {
-            state.part = blockEntity.getBlockState().hasProperty(LatexTankBlock.PART)
-                    ? blockEntity.getBlockState().getValue(LatexTankBlock.PART)
-                    : LatexTankBlock.TankPart.SINGLE;
+            // Sample max light across controller origin & top-center using reusable scratch pos (zero alloc).
+            BlockPos origin = blockEntity.getBlockPos();
+            scratchLightPos.set(
+                    origin.getX() + (state.widthBlocks >> 1),
+                    origin.getY() + state.heightBlocks,
+                    origin.getZ() + (state.widthBlocks >> 1)
+            );
+            int bLight = Math.max(
+                    level.getBrightness(LightLayer.BLOCK, origin),
+                    level.getBrightness(LightLayer.BLOCK, scratchLightPos)
+            );
+            int sLight = Math.max(
+                    level.getBrightness(LightLayer.SKY, origin),
+                    level.getBrightness(LightLayer.SKY, scratchLightPos)
+            );
+            if (state.liquidType == TankLiquidType.GOO && state.fillRatio > 0.01f) {
+                bLight = Math.max(bLight, 9);
+            }
+            state.packedLight = LightCoordsUtil.pack(bLight, sLight);
         } else {
-            state.part = LatexTankBlock.TankPart.SINGLE;
+            state.packedLight = state.lightCoords;
         }
     }
 
@@ -91,70 +203,254 @@ public class LatexTankBlockEntityRenderer
             SubmitNodeCollector collector,
             CameraRenderState cameraRenderState
     ) {
-        if (state.fillRatio <= 0.001f || state.liquidType == null || !state.liquidType.isFilled()) {
+        if (!state.shouldRender) {
             return;
         }
         ProceduralLatexTextures.ensureRegistered();
 
-        float minY = (state.part == LatexTankBlock.TankPart.SINGLE || state.part == LatexTankBlock.TankPart.BOTTOM)
-                ? state.tier.minLiquidY()
-                : 0.0f;
-        float maxY = (state.part == LatexTankBlock.TankPart.SINGLE || state.part == LatexTankBlock.TankPart.TOP)
-                ? state.tier.maxLiquidY()
-                : 1.0f;
-        float topY = Mth.lerp(state.fillRatio, minY, maxY);
-        if (topY <= minY + 0.005f) {
-            return;
-        }
+        final LatexTankTier tier = state.tier;
+        final float w = state.widthBlocks;
+        final float h = state.heightBlocks;
+        final float cx = w * 0.5f;
+        final float cz = w * 0.5f;
+        final float outerR = w * LatexTankTier.MULTIBLOCK_OUTER_RADIUS_RATIO;
+        final float innerR = w * LatexTankTier.MULTIBLOCK_INNER_RADIUS_RATIO;
+        final float glassR = outerR - 0.016f;
+        final int light = state.packedLight;
+        final Direction facing = state.facing;
+        final Identifier steelTex = steelTextureFor(tier);
+        final float fillRatio = state.fillRatio;
+        final TankLiquidType liquidType = state.liquidType;
+        final int liquidArgb = state.colorArgb;
+        final float animTime = state.animTime;
+        final boolean hasLadder = tier.hasAccessLadder() && state.assembled;
 
-        float radius = state.tier.innerRadiusBlocks();
-        int packedLight = state.lightCoords;
-        int baseArgb = state.colorArgb;
-        float animTime = state.animTime;
-        boolean drawTopCap = (state.part == LatexTankBlock.TankPart.SINGLE || state.part == LatexTankBlock.TankPart.TOP
-                || state.fillRatio < 0.99f);
-
+        // 1. Opaque industrial brushed-steel cylindrical frame, plinth, ribs, hoops, open rim, ladder & gauge
         collector.submitCustomGeometry(
                 poseStack,
-                RenderTypes.entityTranslucent(ProceduralLatexTextures.CORD_BASE),
-                (pose, consumer) -> emitGlossyLiquidColumn(
-                        pose, consumer, radius, minY, topY, baseArgb, packedLight, animTime, drawTopCap
+                RenderTypes.entitySolid(steelTex),
+                (pose, consumer) -> emitSteelStructure(
+                        pose, consumer, tier, cx, cz, outerR, innerR, h, facing, hasLadder, light
+                )
+        );
+
+        // 2. Industrial caution trim collars on Large (2x2x3) and Giant (3x3x4)
+        if (tier.hasCatwalkCollar() && state.assembled) {
+            collector.submitCustomGeometry(
+                    poseStack,
+                    RenderTypes.entitySolid(TEX_CAUTION),
+                    (pose, consumer) -> emitCautionCollars(pose, consumer, cx, cz, outerR, h, light)
+            );
+        }
+
+        // 3. Sight-gauge indicator strip + Glossy animated multi-block liquid column (BEFORE glass!)
+        if (fillRatio > 0.001f && liquidType != null && liquidType.isFilled()) {
+            float minY = LatexTankTier.MULTIBLOCK_BASE_FLOOR_Y;
+            float maxY = Math.max(minY + 0.1f, h - LatexTankTier.MULTIBLOCK_TOP_RIM_MARGIN_Y);
+            float topY = Mth.lerp(fillRatio, minY, maxY);
+            int liquidLight = (liquidType == TankLiquidType.GOO) ? LightCoordsUtil.FULL_BRIGHT : light;
+
+            collector.submitCustomGeometry(
+                    poseStack,
+                    RenderTypes.entityTranslucent(ProceduralLatexTextures.CORD_BASE),
+                    (pose, consumer) -> {
+                        emitGlossyLiquidColumn(
+                                pose, consumer, cx, cz, innerR, minY, topY, maxY,
+                                liquidArgb, liquidLight, animTime
+                        );
+                        emitSightGaugeFill(
+                                pose, consumer, cx, cz, outerR, h, fillRatio, facing, hasLadder, liquidArgb, liquidLight
+                        );
+                    }
+            );
+        }
+
+        // 4. Crystal-clear containment glass cylinder (outer + subtle inner face, zero interior seams!)
+        collector.submitCustomGeometry(
+                poseStack,
+                RenderTypes.entityTranslucent(TEX_GLASS),
+                (pose, consumer) -> emitGlassShell(
+                        pose, consumer, cx, cz, glassR, 0.135f, h - 0.115f, light
                 )
         );
     }
 
+    private static Identifier steelTextureFor(LatexTankTier tier) {
+        return switch (tier) {
+            case SMALL -> TEX_SMALL_STEEL;
+            case MEDIUM -> TEX_MEDIUM_STEEL;
+            case LARGE -> TEX_LARGE_STEEL;
+            case GIANT -> TEX_GIANT_STEEL;
+        };
+    }
+
+    // -------------------------------------------------------------------------
+    // Pass 1: Cylindrical Steel Plinth, Hoops, Stanchions, Catwalk, Ladder & Gauge
+    // -------------------------------------------------------------------------
+
+    private static void emitSteelStructure(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            LatexTankTier tier,
+            float cx,
+            float cz,
+            float outerR,
+            float innerR,
+            float h,
+            Direction facing,
+            boolean hasLadder,
+            int light
+    ) {
+        Matrix4f mat = pose.pose();
+        int plinthColor = 0xFFD8DEE6;
+        int rimColor = 0xFFE6ECF2;
+        int ribColor = 0xFFC5CDD6;
+        int ladderColor = 0xFFD2DAE3;
+
+        // 1a. Heavy cylindrical base plinth (y = 0.00 .. 0.135) + interior steel floor disk
+        float baseR = outerR + 0.015f;
+        emitCylinderBand(pose, mat, consumer, cx, cz, baseR, 0.0f, 0.135f, plinthColor, light, false);
+        emitFilledDisk(pose, mat, consumer, cx, cz, baseR, 0.125f, 1.0f, plinthColor, light);
+        emitFilledDisk(pose, mat, consumer, cx, cz, baseR, 0.002f, -1.0f, 0xFF9AA3AD, light);
+
+        // 1b. Open-top rolled steel upper rim collar (hollow annulus from innerR to outerR + 0.03)
+        float rimOuter = outerR + (tier.hasCatwalkCollar() ? 0.065f : 0.025f);
+        float rimInner = Math.max(0.15f, innerR + 0.005f);
+        float rimBot = h - 0.12f;
+        float rimTop = h;
+        emitCylinderBand(pose, mat, consumer, cx, cz, rimOuter, rimBot, rimTop, rimColor, light, false);
+        emitCylinderBand(pose, mat, consumer, cx, cz, rimInner, rimBot, rimTop, plinthColor, light, true);
+        emitAnnulusDisk(pose, mat, consumer, cx, cz, rimInner, rimOuter, rimTop, 1.0f, rimColor, light);
+        emitAnnulusDisk(pose, mat, consumer, cx, cz, rimInner, rimOuter, rimBot, -1.0f, ribColor, light);
+
+        // 1c. Intermediate horizontal structural steel hoops every whole block height
+        int wholeStories = (int) Math.floor(h);
+        for (int story = 1; story < wholeStories; story++) {
+            float hy0 = story - 0.045f;
+            float hy1 = story + 0.045f;
+            float hoopR = outerR + 0.012f;
+            emitCylinderBand(pose, mat, consumer, cx, cz, hoopR, hy0, hy1, ribColor, light, false);
+            emitAnnulusDisk(pose, mat, consumer, cx, cz, outerR - 0.02f, hoopR, hy1, 1.0f, rimColor, light);
+            emitAnnulusDisk(pose, mat, consumer, cx, cz, outerR - 0.02f, hoopR, hy0, -1.0f, plinthColor, light);
+        }
+
+        // 1d. Vertical structural steel stanchions (pre-cached trig tables, zero per-frame Math.cos/sin)
+        float[] ribCos = STANCHION_COS[tier.ordinal()];
+        float[] ribSin = STANCHION_SIN[tier.ordinal()];
+        float ribHalfW = (tier == LatexTankTier.SMALL) ? 0.032f : 0.048f;
+        float ribDepth = (tier == LatexTankTier.SMALL) ? 0.034f : 0.052f;
+        for (int i = 0; i < ribCos.length; i++) {
+            float cos = ribCos[i];
+            float sin = ribSin[i];
+            emitOrientedBox(
+                    pose, mat, consumer,
+                    cx + cos * (outerR + ribDepth * 0.25f),
+                    0.12f,
+                    cz + sin * (outerR + ribDepth * 0.25f),
+                    cos, sin,
+                    ribDepth * 0.5f, ribHalfW, h - 0.22f,
+                    ribColor, light
+            );
+        }
+
+        // 1e. Exterior steel access ladder on FACING side (Medium/Large/Giant)
+        float fx = facing.getStepX();
+        float fz = facing.getStepZ();
+        float tx = -fz; // right tangent along front face
+        float tz = fx;
+
+        if (hasLadder && h >= 1.8f) {
+            float ladderDist = outerR + (tier.hasCatwalkCollar() ? 0.075f : 0.055f);
+            float railSpread = 0.22f;
+            float railThick = 0.024f;
+            float ladderTop = h + 0.08f;
+
+            // Left & right vertical ladder rails
+            emitOrientedBox(
+                    pose, mat, consumer,
+                    cx + fx * ladderDist - tx * railSpread, 0.10f, cz + fz * ladderDist - tz * railSpread,
+                    fx, fz, railThick, railThick, ladderTop - 0.10f,
+                    ladderColor, light
+            );
+            emitOrientedBox(
+                    pose, mat, consumer,
+                    cx + fx * ladderDist + tx * railSpread, 0.10f, cz + fz * ladderDist + tz * railSpread,
+                    fx, fz, railThick, railThick, ladderTop - 0.10f,
+                    ladderColor, light
+            );
+
+            // Horizontal steel rungs every 0.30 blocks
+            for (float ry = 0.26f; ry <= h - 0.08f; ry += 0.30f) {
+                emitOrientedBox(
+                        pose, mat, consumer,
+                        cx + fx * ladderDist, ry, cz + fz * ladderDist,
+                        fx, fz, 0.018f, railSpread, 0.032f,
+                        rimColor, light
+                );
+            }
+        }
+
+        // 1f. Sight-level gauge steel backing frame (pre-cached direction lookup, zero trig per frame)
+        int dirIdx = facing.get2DDataValue();
+        int ladderSlot = hasLadder ? 1 : 0;
+        float gx = GAUGE_DIR_X[dirIdx][ladderSlot];
+        float gz = GAUGE_DIR_Z[dirIdx][ladderSlot];
+        float gaugeR = outerR + 0.022f;
+        emitOrientedBox(
+                pose, mat, consumer,
+                cx + gx * gaugeR, 0.18f, cz + gz * gaugeR,
+                gx, gz, 0.020f, 0.055f, Math.max(0.4f, h - 0.36f),
+                0xFF282E36, light
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Pass 2: Caution Hazard Collars (Large & Giant)
+    // -------------------------------------------------------------------------
+
+    private static void emitCautionCollars(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            float cx,
+            float cz,
+            float outerR,
+            float h,
+            int light
+    ) {
+        Matrix4f mat = pose.pose();
+        emitCylinderBand(pose, mat, consumer, cx, cz, outerR + 0.019f, 0.025f, 0.11f, 0xFFFFFFFF, light, false);
+        emitCylinderBand(pose, mat, consumer, cx, cz, outerR + 0.069f, h - 0.105f, h - 0.035f, 0xFFFFFFFF, light, false);
+    }
+
+    // -------------------------------------------------------------------------
+    // Pass 3: Glossy Animated Multi-Block Liquid Column & Sight Gauge Bar
+    // -------------------------------------------------------------------------
+
     private static void emitGlossyLiquidColumn(
             PoseStack.Pose pose,
             VertexConsumer consumer,
+            float cx,
+            float cz,
             float radius,
             float minY,
             float topY,
+            float maxY,
             int argb,
             int packedLight,
-            float animTime,
-            boolean drawTopCap
+            float animTime
     ) {
         Matrix4f mat = pose.pose();
-        Matrix3f normMat = pose.normal();
-        int baseA = Math.max(215, ARGB.alpha(argb));
+        int baseA = Math.max(222, ARGB.alpha(argb));
         int baseR = ARGB.red(argb);
         int baseG = ARGB.green(argb);
         int baseB = ARGB.blue(argb);
 
-        float cx = 0.5f;
-        float cz = 0.5f;
-        float vScroll = (animTime * 0.015f) % 1.0f;
-        float vTop = vScroll + (topY - minY);
-        float ripplePhase = animTime * 0.10f;
-        float glintPhase = animTime * 0.04f;
+        float vScroll = (animTime * 0.014f) % 1.0f;
+        float heightSpan = Math.max(0.05f, topY - minY);
+        float maxSurfaceY = maxY + 0.04f;
 
-        // Precompute meniscus wave height once per vertex (13 trig calls instead of 48).
-        for (int i = 0; i <= CYLINDER_SEGMENTS; i++) {
-            TOP_Y_SCRATCH[i] = Math.min(0.98f, topY + Mth.sin(ripplePhase + i * 0.75f) * 0.008f);
-        }
-
-        // 1. Cylindrical side wall with animated glossy specular highlight band
-        for (int i = 0; i < CYLINDER_SEGMENTS; i++) {
+        // 3a. Cylindrical glossy side wall with rotating specular highlights & dual-harmonic meniscus
+        for (int i = 0; i < SEGMENTS; i++) {
             int j = i + 1;
             float c0 = RING_COS[i];
             float s0 = RING_SIN[i];
@@ -166,105 +462,418 @@ public class LatexTankBlockEntityRenderer
             float x1 = cx + c1 * radius;
             float z1 = cz + s1 * radius;
 
-            float ty0 = TOP_Y_SCRATCH[i];
-            float ty1 = TOP_Y_SCRATCH[j];
+            float ty0 = Math.min(maxSurfaceY, topY + meniscusWave(animTime, i));
+            float ty1 = Math.min(maxSurfaceY, topY + meniscusWave(animTime, j));
 
-            // Subtle directional specular glint rotating gently around the glossy latex surface
-            float glint = 0.5f + 0.5f * Mth.sin(glintPhase + i * 0.52f);
-            float boost = 0.06f + glint * 0.16f;
+            float glint = 0.5f + 0.5f * Mth.sin(animTime * 0.045f + i * 0.48f);
+            float boost = 0.07f + glint * 0.20f;
             int r = Math.min(255, (int) (baseR + (255 - baseR) * boost));
             int g = Math.min(255, (int) (baseG + (255 - baseG) * boost));
             int b = Math.min(255, (int) (baseB + (255 - baseB) * boost));
 
-            normMat.transform((c0 + c1) * 0.5f, 0.0f, (s0 + s1) * 0.5f, NORMAL_SCRATCH);
-            float tnx = NORMAL_SCRATCH.x;
-            float tny = NORMAL_SCRATCH.y;
-            float tnz = NORMAL_SCRATCH.z;
-            float u0 = i / (float) CYLINDER_SEGMENTS;
-            float u1 = j / (float) CYLINDER_SEGMENTS;
+            float nx = (c0 + c1) * 0.5f;
+            float nz = (s0 + s1) * 0.5f;
+            float u0 = (i / (float) SEGMENTS) * 2.0f;
+            float u1 = (j / (float) SEGMENTS) * 2.0f;
 
-            consumer.addVertex(mat, x0, minY, z0)
-                    .setColor(r, g, b, baseA)
-                    .setUv(u0, vScroll)
-                    .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(packedLight)
-                    .setNormal(tnx, tny, tnz);
-            consumer.addVertex(mat, x1, minY, z1)
-                    .setColor(r, g, b, baseA)
-                    .setUv(u1, vScroll)
-                    .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(packedLight)
-                    .setNormal(tnx, tny, tnz);
-            consumer.addVertex(mat, x1, ty1, z1)
-                    .setColor(r, g, b, baseA)
-                    .setUv(u1, vTop)
-                    .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(packedLight)
-                    .setNormal(tnx, tny, tnz);
-            consumer.addVertex(mat, x0, ty0, z0)
-                    .setColor(r, g, b, baseA)
-                    .setUv(u0, vTop)
-                    .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(packedLight)
-                    .setNormal(tnx, tny, tnz);
+            // Outer liquid cylinder face (CCW outward)
+            emitQuad(
+                    pose, mat, consumer,
+                    x1, minY, z1, u1, vScroll,
+                    x0, minY, z0, u0, vScroll,
+                    x0, ty0, z0, u0, vScroll + heightSpan,
+                    x1, ty1, z1, u1, vScroll + heightSpan,
+                    r, g, b, baseA, packedLight, nx, 0.0f, nz
+            );
+            // Inner liquid cylinder face (visible when player swims submerged inside giant tank)
+            emitQuad(
+                    pose, mat, consumer,
+                    x0, minY, z0, u0, vScroll,
+                    x1, minY, z1, u1, vScroll,
+                    x1, ty1, z1, u1, vScroll + heightSpan,
+                    x0, ty0, z0, u0, vScroll + heightSpan,
+                    r, g, b, baseA, packedLight, -nx, 0.0f, -nz
+            );
         }
 
-        // 2. Glossy top surface disk packed as 6 two-segment quads (50% fewer vertices than 12 degenerate quads)
-        if (drawTopCap) {
-            int topR = Math.min(255, (int) (baseR + (255 - baseR) * 0.22f));
-            int topG = Math.min(255, (int) (baseG + (255 - baseG) * 0.22f));
-            int topB = Math.min(255, (int) (baseB + (255 - baseB) * 0.22f));
-            float centerY = Math.min(0.98f, topY + Mth.sin(animTime * 0.12f) * 0.006f);
-            normMat.transform(0.0f, 1.0f, 0.0f, NORMAL_SCRATCH);
-            float tnx = NORMAL_SCRATCH.x;
-            float tny = NORMAL_SCRATCH.y;
-            float tnz = NORMAL_SCRATCH.z;
+        // 3b. Two-ring concentric animated liquid surface disk (smooth glossy waves on 2x2 & 3x3 vats)
+        int topR = Math.min(255, (int) (baseR + (255 - baseR) * 0.24f));
+        int topG = Math.min(255, (int) (baseG + (255 - baseG) * 0.24f));
+        int topB = Math.min(255, (int) (baseB + (255 - baseB) * 0.24f));
+        int midR = Math.min(255, (int) (baseR + (255 - baseR) * 0.16f));
+        int midG = Math.min(255, (int) (baseG + (255 - baseG) * 0.16f));
+        int midB = Math.min(255, (int) (baseB + (255 - baseB) * 0.16f));
 
-            for (int i = 0; i < CYLINDER_SEGMENTS; i += 2) {
-                int mid = i + 1;
-                int j = i + 2;
-                float x0 = cx + RING_COS[i] * radius;
-                float z0 = cz + RING_SIN[i] * radius;
-                float x1 = cx + RING_COS[mid] * radius;
-                float z1 = cz + RING_SIN[mid] * radius;
-                float x2 = cx + RING_COS[j] * radius;
-                float z2 = cz + RING_SIN[j] * radius;
+        float midRadius = radius * 0.55f;
+        float centerY = Math.min(maxSurfaceY, topY + Mth.sin(animTime * 0.13f) * 0.012f);
 
-                consumer.addVertex(mat, cx, centerY, cz)
-                        .setColor(topR, topG, topB, baseA)
-                        .setUv(0.5f, 0.5f)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(packedLight)
-                        .setNormal(tnx, tny, tnz);
-                consumer.addVertex(mat, x0, TOP_Y_SCRATCH[i], z0)
-                        .setColor(topR, topG, topB, baseA)
-                        .setUv(0.5f + RING_COS[i] * 0.5f, 0.5f + RING_SIN[i] * 0.5f)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(packedLight)
-                        .setNormal(tnx, tny, tnz);
-                consumer.addVertex(mat, x1, TOP_Y_SCRATCH[mid], z1)
-                        .setColor(topR, topG, topB, baseA)
-                        .setUv(0.5f + RING_COS[mid] * 0.5f, 0.5f + RING_SIN[mid] * 0.5f)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(packedLight)
-                        .setNormal(tnx, tny, tnz);
-                consumer.addVertex(mat, x2, TOP_Y_SCRATCH[j], z2)
-                        .setColor(topR, topG, topB, baseA)
-                        .setUv(0.5f + RING_COS[j] * 0.5f, 0.5f + RING_SIN[j] * 0.5f)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(packedLight)
-                        .setNormal(tnx, tny, tnz);
+        for (int i = 0; i < SEGMENTS; i++) {
+            int j = i + 1;
+            float c0 = RING_COS[i];
+            float s0 = RING_SIN[i];
+            float c1 = RING_COS[j];
+            float s1 = RING_SIN[j];
+
+            float mx0 = cx + c0 * midRadius;
+            float mz0 = cz + s0 * midRadius;
+            float mx1 = cx + c1 * midRadius;
+            float mz1 = cz + s1 * midRadius;
+            float my0 = Math.min(maxSurfaceY, topY + Mth.sin(animTime * 0.11f - i * 0.52f) * 0.014f);
+            float my1 = Math.min(maxSurfaceY, topY + Mth.sin(animTime * 0.11f - j * 0.52f) * 0.014f);
+
+            float ox0 = cx + c0 * radius;
+            float oz0 = cz + s0 * radius;
+            float ox1 = cx + c1 * radius;
+            float oz1 = cz + s1 * radius;
+            float oy0 = Math.min(maxSurfaceY, topY + meniscusWave(animTime, i));
+            float oy1 = Math.min(maxSurfaceY, topY + meniscusWave(animTime, j));
+
+            // Inner ring (center -> midRadius), top (+Y CCW) & underside (-Y CCW)
+            emitQuad(
+                    pose, mat, consumer,
+                    cx, centerY, cz, 0.5f, 0.5f,
+                    mx1, my1, mz1, 0.5f + c1 * 0.275f, 0.5f + s1 * 0.275f,
+                    mx0, my0, mz0, 0.5f + c0 * 0.275f, 0.5f + s0 * 0.275f,
+                    cx, centerY, cz, 0.5f, 0.5f,
+                    topR, topG, topB, baseA, packedLight, 0.0f, 1.0f, 0.0f
+            );
+            emitQuad(
+                    pose, mat, consumer,
+                    cx, centerY, cz, 0.5f, 0.5f,
+                    mx0, my0, mz0, 0.5f + c0 * 0.275f, 0.5f + s0 * 0.275f,
+                    mx1, my1, mz1, 0.5f + c1 * 0.275f, 0.5f + s1 * 0.275f,
+                    cx, centerY, cz, 0.5f, 0.5f,
+                    midR, midG, midB, baseA, packedLight, 0.0f, -1.0f, 0.0f
+            );
+
+            // Outer ring (midRadius -> radius), top (+Y CCW) & underside (-Y CCW)
+            emitQuad(
+                    pose, mat, consumer,
+                    mx0, my0, mz0, 0.5f + c0 * 0.275f, 0.5f + s0 * 0.275f,
+                    mx1, my1, mz1, 0.5f + c1 * 0.275f, 0.5f + s1 * 0.275f,
+                    ox1, oy1, oz1, 0.5f + c1 * 0.5f, 0.5f + s1 * 0.5f,
+                    ox0, oy0, oz0, 0.5f + c0 * 0.5f, 0.5f + s0 * 0.5f,
+                    midR, midG, midB, baseA, packedLight, 0.0f, 1.0f, 0.0f
+            );
+            emitQuad(
+                    pose, mat, consumer,
+                    mx0, my0, mz0, 0.5f + c0 * 0.275f, 0.5f + s0 * 0.275f,
+                    ox0, oy0, oz0, 0.5f + c0 * 0.5f, 0.5f + s0 * 0.5f,
+                    ox1, oy1, oz1, 0.5f + c1 * 0.5f, 0.5f + s1 * 0.5f,
+                    mx1, my1, mz1, 0.5f + c1 * 0.275f, 0.5f + s1 * 0.275f,
+                    midR, midG, midB, baseA, packedLight, 0.0f, -1.0f, 0.0f
+            );
+        }
+    }
+
+    private static float meniscusWave(float animTime, int segIndex) {
+        return Mth.sin(animTime * 0.10f + segIndex * 0.52f) * 0.011f
+                + Mth.sin(animTime * 0.17f - segIndex * 1.04f) * 0.006f;
+    }
+
+    private static void emitSightGaugeFill(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            float cx,
+            float cz,
+            float outerR,
+            float h,
+            float fillRatio,
+            Direction facing,
+            boolean hasLadder,
+            int argb,
+            int packedLight
+    ) {
+        int dirIdx = facing.get2DDataValue();
+        int ladderSlot = hasLadder ? 1 : 0;
+        float gx = GAUGE_DIR_X[dirIdx][ladderSlot];
+        float gz = GAUGE_DIR_Z[dirIdx][ladderSlot];
+        float barHeight = Math.max(0.05f, (h - 0.42f) * fillRatio);
+        int r = Math.min(255, ARGB.red(argb) + 32);
+        int g = Math.min(255, ARGB.green(argb) + 32);
+        int b = Math.min(255, ARGB.blue(argb) + 32);
+        int color = ARGB.color(245, r, g, b);
+        emitOrientedBox(
+                pose, pose.pose(), consumer,
+                cx + gx * (outerR + 0.035f), 0.21f, cz + gz * (outerR + 0.035f),
+                gx, gz, 0.014f, 0.030f, barHeight,
+                color, packedLight
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Pass 4: Seamless Double-Sided Containment Glass Cylinder
+    // -------------------------------------------------------------------------
+
+    private static void emitGlassShell(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            float cx,
+            float cz,
+            float radius,
+            float y0,
+            float y1,
+            int light
+    ) {
+        Matrix4f mat = pose.pose();
+        // Crisp laboratory containment glass (outer + slightly inset inner wall for interior viewing)
+        int outerGlass = ARGB.color(115, 224, 240, 250);
+        int innerGlass = ARGB.color(72, 210, 232, 245);
+        emitCylinderBand(pose, mat, consumer, cx, cz, radius, y0, y1, outerGlass, light, false);
+        emitCylinderBand(pose, mat, consumer, cx, cz, radius - 0.012f, y0, y1, innerGlass, light, true);
+    }
+
+    // -------------------------------------------------------------------------
+    // Low-Level Cylindrical & Oriented-Box Geometry Primitives
+    // -------------------------------------------------------------------------
+
+    private static void emitCylinderBand(
+            PoseStack.Pose pose,
+            Matrix4f mat,
+            VertexConsumer consumer,
+            float cx,
+            float cz,
+            float radius,
+            float y0,
+            float y1,
+            int argb,
+            int light,
+            boolean inwardFacing
+    ) {
+        int a = ARGB.alpha(argb);
+        int r = ARGB.red(argb);
+        int g = ARGB.green(argb);
+        int b = ARGB.blue(argb);
+        float vSpan = Math.max(0.125f, y1 - y0);
+
+        for (int i = 0; i < SEGMENTS; i++) {
+            int j = i + 1;
+            float c0 = RING_COS[i];
+            float s0 = RING_SIN[i];
+            float c1 = RING_COS[j];
+            float s1 = RING_SIN[j];
+
+            float x0 = cx + c0 * radius;
+            float z0 = cz + s0 * radius;
+            float x1 = cx + c1 * radius;
+            float z1 = cz + s1 * radius;
+
+            float nx = (c0 + c1) * 0.5f;
+            float nz = (s0 + s1) * 0.5f;
+            float u0 = (i / (float) SEGMENTS) * 4.0f;
+            float u1 = (j / (float) SEGMENTS) * 4.0f;
+
+            if (!inwardFacing) {
+                emitQuad(
+                        pose, mat, consumer,
+                        x1, y0, z1, u1, 0.0f,
+                        x0, y0, z0, u0, 0.0f,
+                        x0, y1, z0, u0, vSpan,
+                        x1, y1, z1, u1, vSpan,
+                        r, g, b, a, light, nx, 0.0f, nz
+                );
+            } else {
+                emitQuad(
+                        pose, mat, consumer,
+                        x0, y0, z0, u0, 0.0f,
+                        x1, y0, z1, u1, 0.0f,
+                        x1, y1, z1, u1, vSpan,
+                        x0, y1, z0, u0, vSpan,
+                        r, g, b, a, light, -nx, 0.0f, -nz
+                );
             }
         }
     }
 
+    private static void emitFilledDisk(
+            PoseStack.Pose pose,
+            Matrix4f mat,
+            VertexConsumer consumer,
+            float cx,
+            float cz,
+            float radius,
+            float y,
+            float normalY,
+            int argb,
+            int light
+    ) {
+        int a = ARGB.alpha(argb);
+        int r = ARGB.red(argb);
+        int g = ARGB.green(argb);
+        int b = ARGB.blue(argb);
+        for (int i = 0; i < SEGMENTS; i++) {
+            int j = i + 1;
+            float x0 = cx + RING_COS[i] * radius;
+            float z0 = cz + RING_SIN[i] * radius;
+            float x1 = cx + RING_COS[j] * radius;
+            float z1 = cz + RING_SIN[j] * radius;
+            float u0 = 0.5f + RING_COS[i] * 0.5f;
+            float v0 = 0.5f + RING_SIN[i] * 0.5f;
+            float u1 = 0.5f + RING_COS[j] * 0.5f;
+            float v1 = 0.5f + RING_SIN[j] * 0.5f;
+            if (normalY > 0.0f) {
+                emitQuad(
+                        pose, mat, consumer,
+                        cx, y, cz, 0.5f, 0.5f,
+                        x1, y, z1, u1, v1,
+                        x0, y, z0, u0, v0,
+                        cx, y, cz, 0.5f, 0.5f,
+                        r, g, b, a, light, 0.0f, 1.0f, 0.0f
+                );
+            } else {
+                emitQuad(
+                        pose, mat, consumer,
+                        cx, y, cz, 0.5f, 0.5f,
+                        x0, y, z0, u0, v0,
+                        x1, y, z1, u1, v1,
+                        cx, y, cz, 0.5f, 0.5f,
+                        r, g, b, a, light, 0.0f, -1.0f, 0.0f
+                );
+            }
+        }
+    }
+
+    private static void emitAnnulusDisk(
+            PoseStack.Pose pose,
+            Matrix4f mat,
+            VertexConsumer consumer,
+            float cx,
+            float cz,
+            float rIn,
+            float rOut,
+            float y,
+            float normalY,
+            int argb,
+            int light
+    ) {
+        int a = ARGB.alpha(argb);
+        int r = ARGB.red(argb);
+        int g = ARGB.green(argb);
+        int b = ARGB.blue(argb);
+        for (int i = 0; i < SEGMENTS; i++) {
+            int j = i + 1;
+            float c0 = RING_COS[i];
+            float s0 = RING_SIN[i];
+            float c1 = RING_COS[j];
+            float s1 = RING_SIN[j];
+
+            float ix0 = cx + c0 * rIn;
+            float iz0 = cz + s0 * rIn;
+            float ix1 = cx + c1 * rIn;
+            float iz1 = cz + s1 * rIn;
+            float ox0 = cx + c0 * rOut;
+            float oz0 = cz + s0 * rOut;
+            float ox1 = cx + c1 * rOut;
+            float oz1 = cz + s1 * rOut;
+
+            if (normalY > 0.0f) {
+                emitQuad(
+                        pose, mat, consumer,
+                        ix0, y, iz0, 0.0f, 0.0f,
+                        ix1, y, iz1, 0.0f, 1.0f,
+                        ox1, y, oz1, 1.0f, 1.0f,
+                        ox0, y, oz0, 1.0f, 0.0f,
+                        r, g, b, a, light, 0.0f, 1.0f, 0.0f
+                );
+            } else {
+                emitQuad(
+                        pose, mat, consumer,
+                        ix0, y, iz0, 0.0f, 0.0f,
+                        ox0, y, oz0, 1.0f, 0.0f,
+                        ox1, y, oz1, 1.0f, 1.0f,
+                        ix1, y, iz1, 0.0f, 1.0f,
+                        r, g, b, a, light, 0.0f, -1.0f, 0.0f
+                );
+            }
+        }
+    }
+
+    /**
+     * Emits a 6-faced oriented box centered horizontally at {@code (px, pz)} from {@code y0} to
+     * {@code y0 + height}, aligned with unit outward direction {@code (dirX, dirZ)}.
+     */
+    private static void emitOrientedBox(
+            PoseStack.Pose pose,
+            Matrix4f mat,
+            VertexConsumer consumer,
+            float px,
+            float y0,
+            float pz,
+            float dirX,
+            float dirZ,
+            float halfDepth,
+            float halfWidth,
+            float height,
+            int argb,
+            int light
+    ) {
+        float tx = -dirZ;
+        float tz = dirX;
+        float y1 = y0 + height;
+
+        // 4 horizontal corners: front-left, front-right, back-right, back-left
+        float flx = px + dirX * halfDepth - tx * halfWidth;
+        float flz = pz + dirZ * halfDepth - tz * halfWidth;
+        float frx = px + dirX * halfDepth + tx * halfWidth;
+        float frz = pz + dirZ * halfDepth + tz * halfWidth;
+        float brx = px - dirX * halfDepth + tx * halfWidth;
+        float brz = pz - dirZ * halfDepth + tz * halfWidth;
+        float blx = px - dirX * halfDepth - tx * halfWidth;
+        float blz = pz - dirZ * halfDepth - tz * halfWidth;
+
+        int a = ARGB.alpha(argb);
+        int r = ARGB.red(argb);
+        int g = ARGB.green(argb);
+        int b = ARGB.blue(argb);
+
+        // Front (+dir, CCW outward)
+        emitQuad(pose, mat, consumer, frx, y0, frz, 0, 0, flx, y0, flz, 1, 0, flx, y1, flz, 1, 1, frx, y1, frz, 0, 1, r, g, b, a, light, dirX, 0, dirZ);
+        // Back (-dir, CCW outward)
+        emitQuad(pose, mat, consumer, blx, y0, blz, 0, 0, brx, y0, brz, 1, 0, brx, y1, brz, 1, 1, blx, y1, blz, 0, 1, r, g, b, a, light, -dirX, 0, -dirZ);
+        // Right (+t, CCW outward)
+        emitQuad(pose, mat, consumer, brx, y0, brz, 0, 0, frx, y0, frz, 1, 0, frx, y1, frz, 1, 1, brx, y1, brz, 0, 1, r, g, b, a, light, tx, 0, tz);
+        // Left (-t, CCW outward)
+        emitQuad(pose, mat, consumer, flx, y0, flz, 0, 0, blx, y0, blz, 1, 0, blx, y1, blz, 1, 1, flx, y1, flz, 0, 1, r, g, b, a, light, -tx, 0, -tz);
+        // Top (+Y, CCW outward)
+        emitQuad(pose, mat, consumer, flx, y1, flz, 0, 0, blx, y1, blz, 1, 0, brx, y1, brz, 1, 1, frx, y1, frz, 0, 1, r, g, b, a, light, 0, 1, 0);
+        // Bottom (-Y, CCW outward)
+        emitQuad(pose, mat, consumer, flx, y0, flz, 0, 0, frx, y0, frz, 1, 0, brx, y0, brz, 1, 1, blx, y0, blz, 0, 1, r, g, b, a, light, 0, -1, 0);
+    }
+
+    private static void emitQuad(
+            PoseStack.Pose pose,
+            Matrix4f mat,
+            VertexConsumer consumer,
+            float x0, float y0, float z0, float u0, float v0,
+            float x1, float y1, float z1, float u1, float v1,
+            float x2, float y2, float z2, float u2, float v2,
+            float x3, float y3, float z3, float u3, float v3,
+            int r, int g, int b, int a,
+            int light,
+            float nx, float ny, float nz
+    ) {
+        consumer.addVertex(mat, x0, y0, z0).setColor(r, g, b, a).setUv(u0, v0)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+        consumer.addVertex(mat, x1, y1, z1).setColor(r, g, b, a).setUv(u1, v1)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+        consumer.addVertex(mat, x2, y2, z2).setColor(r, g, b, a).setUv(u2, v2)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+        consumer.addVertex(mat, x3, y3, z3).setColor(r, g, b, a).setUv(u3, v3)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+    }
+
     /** Extracted per-frame render state for {@link LatexTankBlockEntityRenderer}. */
     public static final class TankRenderState extends BlockEntityRenderState {
+        public boolean shouldRender = false;
+        public boolean assembled = false;
         public LatexTankTier tier = LatexTankTier.SMALL;
+        public int widthBlocks = 1;
+        public int heightBlocks = 1;
+        public Direction facing = Direction.NORTH;
         public TankLiquidType liquidType = TankLiquidType.EMPTY;
         public float fillRatio = 0.0f;
         public int colorArgb = 0;
         public float animTime = 0.0f;
-        public LatexTankBlock.TankPart part = LatexTankBlock.TankPart.SINGLE;
+        public int packedLight = LightCoordsUtil.FULL_BRIGHT;
     }
 }

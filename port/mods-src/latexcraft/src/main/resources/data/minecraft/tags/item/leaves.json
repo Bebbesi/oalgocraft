@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "latexcraft:latex_tree_leaves"
+    "latexcraft:latex_tree_leaves",
+    "latexcraft:chrome_latex_leaves",
+    "latexcraft:crimson_resin_leaves"
   ]
 }

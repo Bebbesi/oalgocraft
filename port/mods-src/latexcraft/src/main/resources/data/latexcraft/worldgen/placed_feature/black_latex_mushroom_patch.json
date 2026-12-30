@@ -2,41 +2,41 @@
   "feature": "latexcraft:black_latex_mushroom_patch",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 3
+      "type": "minecraft:count",
+      "count": 3
     },
     {
       "type": "minecraft:in_square"
     },
     {
       "type": "minecraft:heightmap",
-      "heightmap": "MOTION_BLOCKING"
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
     },
     {
       "type": "minecraft:biome"
     },
     {
       "type": "minecraft:count",
-      "count": 16
+      "count": 22
     },
     {
       "type": "minecraft:offset",
       "x": {
         "type": "minecraft:trapezoid",
-        "max": 6,
         "min": -6,
+        "max": 6,
         "plateau": 0
       },
       "y": {
         "type": "minecraft:trapezoid",
-        "max": 2,
         "min": -2,
+        "max": 2,
         "plateau": 0
       },
       "z": {
         "type": "minecraft:trapezoid",
-        "max": 6,
         "min": -6,
+        "max": 6,
         "plateau": 0
       }
     },
@@ -52,9 +52,14 @@
           {
             "type": "minecraft:matching_blocks",
             "blocks": [
-              "latexcraft:latex_basin_mud",
               "latexcraft:dim_rubber_grass",
-              "latexcraft:rubber_waste_rock"
+              "latexcraft:glossy_obsidian_turf",
+              "latexcraft:latex_basin_mud",
+              "latexcraft:rubber_waste_rock",
+              "latexcraft:crimson_resin_stone",
+              "latexcraft:vulcanized_basalt",
+              "latexcraft:metallic_rubber_shale",
+              "latexcraft:citadel_slate_block"
             ],
             "offset": [
               0,

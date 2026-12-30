@@ -8,16 +8,16 @@ import java.util.stream.Stream;
 import net.minecraft.resources.Identifier;
 
 /**
- * Canonical registry paths and grouped collections for LatexCraft v2.0.
+ * Canonical registry paths and grouped collections for LatexCraft v2.0 + v1.0.56.
  *
  * <p>Kept strictly separate from v1 {@link ModIds} (62 canonical IDs) and free of static Minecraft
- * registry initialization so pure-Java JUnit tests can validate all v2 paths directly.
+ * registry initialization so pure-Java JUnit tests can validate all v2/v1.0.56 paths directly.
  */
 public final class ModIdsV2 {
     public static final String MOD_ID = ModIds.MOD_ID;
 
     // -------------------------------------------------------------------------
-    // Blocks (45)
+    // Blocks (63)
     // -------------------------------------------------------------------------
 
     // Interactive apparatus & fixtures (8)
@@ -53,7 +53,7 @@ public final class ModIdsV2 {
     public static final String RUBBER_CAGE = "rubber_cage";
     public static final String RUBBER_STAKE = "rubber_stake";
 
-    // Latex Tree & Dimension terrain / flora (15)
+    // Latex Tree & Dimension terrain / flora (15 v2.0 + 4 v1.0.56 terrain + 14 v1.0.56 flora = 33)
     public static final String LATEX_TREE_LOG = "latex_tree_log";
     public static final String LATEX_TREE_LEAVES = "latex_tree_leaves";
     public static final String LATEX_TREE_SAPLING = "latex_tree_sapling";
@@ -63,12 +63,30 @@ public final class ModIdsV2 {
     public static final String VULCANIZED_COBBLE = "vulcanized_cobble";
     public static final String RUBBER_WASTE_ROCK = "rubber_waste_rock";
     public static final String CITADEL_SLATE_BLOCK = "citadel_slate_block";
+    public static final String GLOSSY_OBSIDIAN_TURF = "glossy_obsidian_turf";
+    public static final String CRIMSON_RESIN_STONE = "crimson_resin_stone";
+    public static final String VULCANIZED_BASALT = "vulcanized_basalt";
+    public static final String METALLIC_RUBBER_SHALE = "metallic_rubber_shale";
     public static final String GOO_REED = "goo_reed";
     public static final String LATEX_BULB_PLANT = "latex_bulb_plant";
     public static final String RUBBER_FERN = "rubber_fern";
     public static final String BLACK_LATEX_MUSHROOM = "black_latex_mushroom";
     public static final String OBSIDIAN_LATEX_CRYSTAL = "obsidian_latex_crystal";
     public static final String CONTAINMENT_SPIRE_CAP = "containment_spire_cap";
+    public static final String CHROME_LATEX_LOG = "chrome_latex_log";
+    public static final String CHROME_LATEX_LEAVES = "chrome_latex_leaves";
+    public static final String CRIMSON_RESIN_LOG = "crimson_resin_log";
+    public static final String CRIMSON_RESIN_LEAVES = "crimson_resin_leaves";
+    public static final String RUBBER_BUSH = "rubber_bush";
+    public static final String GLOWING_RESIN_BUSH = "glowing_resin_bush";
+    public static final String GIANT_LATEX_MUSHROOM_STEM = "giant_latex_mushroom_stem";
+    public static final String GIANT_LATEX_MUSHROOM_CAP = "giant_latex_mushroom_cap";
+    public static final String HANGING_GOO_TENDRIL = "hanging_goo_tendril";
+    public static final String METALLIC_FERN = "metallic_fern";
+    public static final String GLOSSY_TALL_GRASS = "glossy_tall_grass";
+    public static final String RESIN_LOTUS = "resin_lotus";
+    public static final String ROSE_CRYSTAL_SPIRE = "rose_crystal_spire";
+    public static final String RUBBER_BOULDER = "rubber_boulder";
 
     // Fluid source blocks (3)
     public static final String BLACK_LIQUID_LATEX_BLOCK = "black_liquid_latex_block";
@@ -86,7 +104,7 @@ public final class ModIdsV2 {
     public static final String LIQUID_GOO_FLOWING = "liquid_goo_flowing";
 
     // -------------------------------------------------------------------------
-    // Standalone Items (13)
+    // Standalone Items (19: 13 v2.0 + 6 v1.0.56 spawn eggs)
     // -------------------------------------------------------------------------
     public static final String LATEX_CODEX = "latex_codex";
     public static final String RUBBER_ROPE_LAUNCHER = "rubber_rope_launcher";
@@ -101,9 +119,15 @@ public final class ModIdsV2 {
     public static final String LATEX_DRONE_SPAWN_EGG = "latex_drone_spawn_egg";
     public static final String LATEX_CULTIST_SPAWN_EGG = "latex_cultist_spawn_egg";
     public static final String LATEX_LEVIATHAN_SPAWN_EGG = "latex_leviathan_spawn_egg";
+    public static final String LATEX_PROWLER_SPAWN_EGG = "latex_prowler_spawn_egg";
+    public static final String RUBBER_WEAVER_SPAWN_EGG = "rubber_weaver_spawn_egg";
+    public static final String GOO_SWOOPER_SPAWN_EGG = "goo_swooper_spawn_egg";
+    public static final String VULCANIZED_JUGGERNAUT_SPAWN_EGG = "vulcanized_juggernaut_spawn_egg";
+    public static final String SPIRE_SENTINEL_SPAWN_EGG = "spire_sentinel_spawn_egg";
+    public static final String ABYSSAL_GOO_HOUND_SPAWN_EGG = "abyssal_goo_hound_spawn_egg";
 
     // -------------------------------------------------------------------------
-    // Entities (8)
+    // Entities (14: 8 v2.0 + 6 v1.0.56 predators)
     // -------------------------------------------------------------------------
     public static final String RUBBER_ROPE_PROJECTILE = "rubber_rope_projectile";
     public static final String CHAIN_BOLAS_PROJECTILE = "chain_bolas_projectile";
@@ -113,6 +137,12 @@ public final class ModIdsV2 {
     public static final String LATEX_DRONE = "latex_drone";
     public static final String LATEX_CULTIST = "latex_cultist";
     public static final String LATEX_LEVIATHAN = "latex_leviathan";
+    public static final String LATEX_PROWLER = "latex_prowler";
+    public static final String RUBBER_WEAVER = "rubber_weaver";
+    public static final String GOO_SWOOPER = "goo_swooper";
+    public static final String VULCANIZED_JUGGERNAUT = "vulcanized_juggernaut";
+    public static final String SPIRE_SENTINEL = "spire_sentinel";
+    public static final String ABYSSAL_GOO_HOUND = "abyssal_goo_hound";
 
     // -------------------------------------------------------------------------
     // MobEffects (5)
@@ -124,18 +154,26 @@ public final class ModIdsV2 {
     public static final String RUBBER_CAGED = "rubber_caged";
 
     // -------------------------------------------------------------------------
-    // Dimension, Biomes & Structures (7)
+    // Dimension, Biomes & Structures (15: 1 dim + 6 biomes + 8 structures)
     // -------------------------------------------------------------------------
     public static final String LATEX_DIMENSION = "latex_dimension";
+    public static final String VELVET_RUBBER_FOREST = "velvet_rubber_forest";
     public static final String LATEX_BASIN = "latex_basin";
     public static final String RUBBER_WASTES = "rubber_wastes";
+    public static final String CRIMSON_RESIN_GROTTOS = "crimson_resin_grottos";
+    public static final String METALLIC_CANOPY_GLADES = "metallic_canopy_glades";
     public static final String CONTAINMENT_CITADEL_GROUNDS = "containment_citadel_grounds";
     public static final String LATEX_PRISON_FORTRESS = "latex_prison_fortress";
     public static final String LATEX_CULT_OUTPOST = "latex_cult_outpost";
     public static final String LEVIATHAN_CITADEL = "leviathan_citadel";
+    public static final String EXTRACTION_REFINERY_TOWER = "extraction_refinery_tower";
+    public static final String RUINED_CONTAINMENT_LAB = "ruined_containment_lab";
+    public static final String RESIN_SANCTUARY_SHRINE = "resin_sanctuary_shrine";
+    public static final String BIO_DOME_CONSERVATORY = "bio_dome_conservatory";
+    public static final String CONDUIT_BRIDGE_OUTPOST = "conduit_bridge_outpost";
 
     // -------------------------------------------------------------------------
-    // Sounds (18)
+    // Sounds (51: 18 upgraded v2.0 + 33 brand-new v1.0.56 Studio DSP SFX)
     // -------------------------------------------------------------------------
     public static final String VACBED_HISS = "vacbed_hiss";
     public static final String VACBED_SEAL = "vacbed_seal";
@@ -155,6 +193,44 @@ public final class ModIdsV2 {
     public static final String LEVIATHAN_TENTACLE_SLAM = "leviathan_tentacle_slam";
     public static final String LATEX_TREE_FRUIT_POP = "latex_tree_fruit_pop";
     public static final String GOO_HEAL_PULSE = "goo_heal_pulse";
+    // Night Goo-Orb Rain FX (2)
+    public static final String GOO_RAIN_WHISTLE = "goo_rain_whistle";
+    public static final String GOO_RAIN_SPLASH = "goo_rain_splash";
+    // Dimension Ambience (3)
+    public static final String DIM_AMBIENT_WIND = "dim_ambient_wind";
+    public static final String DIM_AMBIENT_DRIP = "dim_ambient_drip";
+    public static final String DIM_CRYSTAL_CHIME = "dim_crystal_chime";
+    // Predators Pack A (12)
+    public static final String PROWLER_IDLE = "prowler_idle";
+    public static final String PROWLER_POUNCE = "prowler_pounce";
+    public static final String PROWLER_HURT = "prowler_hurt";
+    public static final String PROWLER_DEATH = "prowler_death";
+    public static final String WEAVER_IDLE = "weaver_idle";
+    public static final String WEAVER_SPIT = "weaver_spit";
+    public static final String WEAVER_HURT = "weaver_hurt";
+    public static final String WEAVER_DEATH = "weaver_death";
+    public static final String SWOOPER_IDLE = "swooper_idle";
+    public static final String SWOOPER_SWOOP = "swooper_swoop";
+    public static final String SWOOPER_HURT = "swooper_hurt";
+    public static final String SWOOPER_DEATH = "swooper_death";
+    // Predators Pack B (12)
+    public static final String JUGGERNAUT_IDLE = "juggernaut_idle";
+    public static final String JUGGERNAUT_SLAM = "juggernaut_slam";
+    public static final String JUGGERNAUT_HURT = "juggernaut_hurt";
+    public static final String JUGGERNAUT_DEATH = "juggernaut_death";
+    public static final String SENTINEL_IDLE = "sentinel_idle";
+    public static final String SENTINEL_BEAM = "sentinel_beam";
+    public static final String SENTINEL_HURT = "sentinel_hurt";
+    public static final String SENTINEL_DEATH = "sentinel_death";
+    public static final String HOUND_IDLE = "hound_idle";
+    public static final String HOUND_BARK = "hound_bark";
+    public static final String HOUND_HURT = "hound_hurt";
+    public static final String HOUND_DEATH = "hound_death";
+    // Upgraded Apparatus & Architecture (4)
+    public static final String VACBED_PUMP = "vacbed_pump";
+    public static final String TANK_DIVE_SPLASH = "tank_dive_splash";
+    public static final String TANK_HUM = "tank_hum";
+    public static final String GRATE_CLANK = "grate_clank";
 
     // -------------------------------------------------------------------------
     // Auxiliary v2 IDs (Creative Tab, BlockEntities)
@@ -208,18 +284,36 @@ public final class ModIdsV2 {
             VULCANIZED_COBBLE,
             RUBBER_WASTE_ROCK,
             CITADEL_SLATE_BLOCK,
+            GLOSSY_OBSIDIAN_TURF,
+            CRIMSON_RESIN_STONE,
+            VULCANIZED_BASALT,
+            METALLIC_RUBBER_SHALE,
             GOO_REED,
             LATEX_BULB_PLANT,
             RUBBER_FERN,
             BLACK_LATEX_MUSHROOM,
             OBSIDIAN_LATEX_CRYSTAL,
             CONTAINMENT_SPIRE_CAP,
+            CHROME_LATEX_LOG,
+            CHROME_LATEX_LEAVES,
+            CRIMSON_RESIN_LOG,
+            CRIMSON_RESIN_LEAVES,
+            RUBBER_BUSH,
+            GLOWING_RESIN_BUSH,
+            GIANT_LATEX_MUSHROOM_STEM,
+            GIANT_LATEX_MUSHROOM_CAP,
+            HANGING_GOO_TENDRIL,
+            METALLIC_FERN,
+            GLOSSY_TALL_GRASS,
+            RESIN_LOTUS,
+            ROSE_CRYSTAL_SPIRE,
+            RUBBER_BOULDER,
             BLACK_LIQUID_LATEX_BLOCK,
             WHITE_LIQUID_LATEX_BLOCK,
             LIQUID_GOO_BLOCK
     );
 
-    /** Non-fluid, non-portal blocks that carry a placeable BlockItem in the v2 creative tab. */
+    /** Non-fluid, non-portal blocks that carry a placeable BlockItem in the unified Creative tab. */
     public static final List<String> PLACEABLE_BLOCK_ITEM_IDS = BLOCK_IDS.stream()
             .filter(id -> !id.equals(LATEX_PORTAL)
                     && !id.equals(BLACK_LIQUID_LATEX_BLOCK)
@@ -249,7 +343,13 @@ public final class ModIdsV2 {
             GOO_SLIME_STALKER_SPAWN_EGG,
             LATEX_DRONE_SPAWN_EGG,
             LATEX_CULTIST_SPAWN_EGG,
-            LATEX_LEVIATHAN_SPAWN_EGG
+            LATEX_LEVIATHAN_SPAWN_EGG,
+            LATEX_PROWLER_SPAWN_EGG,
+            RUBBER_WEAVER_SPAWN_EGG,
+            GOO_SWOOPER_SPAWN_EGG,
+            VULCANIZED_JUGGERNAUT_SPAWN_EGG,
+            SPIRE_SENTINEL_SPAWN_EGG,
+            ABYSSAL_GOO_HOUND_SPAWN_EGG
     );
 
     public static final List<String> ENTITY_IDS = List.of(
@@ -260,7 +360,13 @@ public final class ModIdsV2 {
             GOO_SLIME_STALKER,
             LATEX_DRONE,
             LATEX_CULTIST,
-            LATEX_LEVIATHAN
+            LATEX_LEVIATHAN,
+            LATEX_PROWLER,
+            RUBBER_WEAVER,
+            GOO_SWOOPER,
+            VULCANIZED_JUGGERNAUT,
+            SPIRE_SENTINEL,
+            ABYSSAL_GOO_HOUND
     );
 
     public static final List<String> MOB_EFFECT_IDS = List.of(
@@ -271,14 +377,42 @@ public final class ModIdsV2 {
             RUBBER_CAGED
     );
 
-    public static final List<String> WORLDGEN_IDS = List.of(
-            LATEX_DIMENSION,
+    public static final List<String> BIOME_IDS = List.of(
+            VELVET_RUBBER_FOREST,
             LATEX_BASIN,
             RUBBER_WASTES,
+            CRIMSON_RESIN_GROTTOS,
+            METALLIC_CANOPY_GLADES,
+            CONTAINMENT_CITADEL_GROUNDS
+    );
+
+    public static final List<String> STRUCTURE_IDS = List.of(
+            LATEX_PRISON_FORTRESS,
+            LATEX_CULT_OUTPOST,
+            LEVIATHAN_CITADEL,
+            EXTRACTION_REFINERY_TOWER,
+            RUINED_CONTAINMENT_LAB,
+            RESIN_SANCTUARY_SHRINE,
+            BIO_DOME_CONSERVATORY,
+            CONDUIT_BRIDGE_OUTPOST
+    );
+
+    public static final List<String> WORLDGEN_IDS = List.of(
+            LATEX_DIMENSION,
+            VELVET_RUBBER_FOREST,
+            LATEX_BASIN,
+            RUBBER_WASTES,
+            CRIMSON_RESIN_GROTTOS,
+            METALLIC_CANOPY_GLADES,
             CONTAINMENT_CITADEL_GROUNDS,
             LATEX_PRISON_FORTRESS,
             LATEX_CULT_OUTPOST,
-            LEVIATHAN_CITADEL
+            LEVIATHAN_CITADEL,
+            EXTRACTION_REFINERY_TOWER,
+            RUINED_CONTAINMENT_LAB,
+            RESIN_SANCTUARY_SHRINE,
+            BIO_DOME_CONSERVATORY,
+            CONDUIT_BRIDGE_OUTPOST
     );
 
     public static final List<String> SOUND_IDS = List.of(
@@ -299,7 +433,40 @@ public final class ModIdsV2 {
             LEVIATHAN_ROAR,
             LEVIATHAN_TENTACLE_SLAM,
             LATEX_TREE_FRUIT_POP,
-            GOO_HEAL_PULSE
+            GOO_HEAL_PULSE,
+            GOO_RAIN_WHISTLE,
+            GOO_RAIN_SPLASH,
+            DIM_AMBIENT_WIND,
+            DIM_AMBIENT_DRIP,
+            DIM_CRYSTAL_CHIME,
+            PROWLER_IDLE,
+            PROWLER_POUNCE,
+            PROWLER_HURT,
+            PROWLER_DEATH,
+            WEAVER_IDLE,
+            WEAVER_SPIT,
+            WEAVER_HURT,
+            WEAVER_DEATH,
+            SWOOPER_IDLE,
+            SWOOPER_SWOOP,
+            SWOOPER_HURT,
+            SWOOPER_DEATH,
+            JUGGERNAUT_IDLE,
+            JUGGERNAUT_SLAM,
+            JUGGERNAUT_HURT,
+            JUGGERNAUT_DEATH,
+            SENTINEL_IDLE,
+            SENTINEL_BEAM,
+            SENTINEL_HURT,
+            SENTINEL_DEATH,
+            HOUND_IDLE,
+            HOUND_BARK,
+            HOUND_HURT,
+            HOUND_DEATH,
+            VACBED_PUMP,
+            TANK_DIVE_SPLASH,
+            TANK_HUM,
+            GRATE_CLANK
     );
 
     public static final List<String> ALL_V2_ITEM_IDS = Stream.concat(

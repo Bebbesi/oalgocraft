@@ -9,6 +9,9 @@ public class GooSlimeStalkerRenderState extends LivingEntityRenderState {
     /** Normalized attack/pounce lunge progress in {@code [0..1]}. */
     public float attackLungeProgress;
 
+    /** Normalized crouched slam-claw leap telegraph wind-up in {@code [0..1]}. */
+    public float pounceWindupProgress;
+
     /** True while the stalker is airborne during a forward leap-pounce. */
     public boolean isLeaping;
 }

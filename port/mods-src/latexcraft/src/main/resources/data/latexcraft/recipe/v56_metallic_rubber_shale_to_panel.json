@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:metallic_rubber_shale",
+  "result": {
+    "id": "latexcraft:latex_panel",
+    "count": 2
+  }
+}

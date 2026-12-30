@@ -8,12 +8,11 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 /**
  * MC 26.4 {@link MobRenderer} for {@link LatexDroneEntity} using {@link LatexDroneModel}.
  */
-public class LatexDroneRenderer
+public final class LatexDroneRenderer
         extends MobRenderer<LatexDroneEntity, LatexDroneRenderState, LatexDroneModel<LatexDroneRenderState>> {
 
     public static final Identifier TEXTURE =
@@ -21,6 +20,7 @@ public class LatexDroneRenderer
 
     public LatexDroneRenderer(EntityRendererProvider.Context context) {
         super(context, new AnimatedDroneModel(context.bakeLayer(LatexDroneModel.LAYER_LOCATION)), 0.55f);
+        this.addLayer(new LatexDroneEmissiveLayer(this));
     }
 
     @Override
@@ -34,7 +34,7 @@ public class LatexDroneRenderer
         state.attackProgress = entity.getAttackAnimProgress(partialTick);
         state.scannerAlert = entity.isScannerAlert();
         state.spitCharging = entity.isSpitCharging();
-        state.scannerPulse = 0.5f + 0.5f * Mth.sin((entity.tickCount + partialTick) * 0.25f);
+        state.spitChargeProgress = entity.getSpitChargeProgress();
     }
 
     @Override

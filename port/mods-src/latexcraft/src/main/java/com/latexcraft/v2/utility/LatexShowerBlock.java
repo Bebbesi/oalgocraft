@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
@@ -38,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * from any nearby v2 {@code LatexTankBlockEntity} or v1 {@code LatexVatBlockEntity} (up to 4
  * blocks orthogonal/vertical).
  *
- * <p>Blockstate properties (coordinated with {@code w5-bb-shower}):
+ * <p>Blockstate properties:
  * <ul>
  *   <li>{@code facing}: {@code north|south|east|west} (default {@code north}, backplate on south wall)</li>
  *   <li>{@code active}: {@code true|false}</li>
@@ -51,7 +52,7 @@ public class LatexShowerBlock extends Block implements EntityBlock {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     public static final EnumProperty<ShowerLiquid> LIQUID = EnumProperty.create("liquid", ShowerLiquid.class);
 
-    // Bounds from w5-bb-shower: facing=north -> X=[1..12.2], Y=[1..16], Z=[2..16]
+    // Oriented wall-mount bounds: facing=north -> X=[1..12.2], Y=[1..16], Z=[2..16]
     private static final VoxelShape SHAPE_NORTH = Block.box(1.0, 1.0, 2.0, 12.2, 16.0, 16.0);
     private static final VoxelShape SHAPE_SOUTH = Block.box(3.8, 1.0, 0.0, 15.0, 16.0, 14.0);
     private static final VoxelShape SHAPE_EAST = Block.box(0.0, 1.0, 1.0, 14.0, 16.0, 12.2);
@@ -124,6 +125,16 @@ public class LatexShowerBlock extends Block implements EntityBlock {
             case WEST -> SHAPE_WEST;
             default -> SHAPE_NORTH;
         };
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
+    }
+
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
     }
 
     @Override

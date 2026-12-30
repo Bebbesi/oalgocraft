@@ -1,0 +1,36 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:industrial_catwalk"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.discover_refinery_tower.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.discover_refinery_tower.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "in_refinery_tower": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:extraction_refinery_tower"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "in_refinery_tower"
+    ]
+  ]
+}

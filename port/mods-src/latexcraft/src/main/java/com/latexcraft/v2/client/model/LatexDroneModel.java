@@ -1,6 +1,7 @@
 package com.latexcraft.v2.client.model;
 
 import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.entity.drone.client.LatexDroneRenderState;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -14,14 +15,14 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 
 /**
- * MC 26.4 EntityModel for {@code latexcraft:latex_drone} (industrial containment drone).
- * Exported directly from {@code blockbench_models/w5/latex_drone.bbmodel} (64x64 Box UV).
+ * Upgraded MC 26.4 EntityModel for {@code latexcraft:latex_drone} (industrial containment drone,
+ * 128x128 non-overlapping Box UV with twin comm-antennae, pressurized dorsal latex tank, armored
+ * pauldrons, and dual patrol-cyan / alert-crimson emissive visor &amp; tank layer support).
  */
 public class LatexDroneModel<S extends LivingEntityRenderState> extends EntityModel<S> {
     public static final ModelLayerLocation LAYER_LOCATION =
             new ModelLayerLocation(ModIdsV2.id(ModIdsV2.LATEX_DRONE), "main");
 
-    private final ModelPart rootPart;
     private final ModelPart pelvis;
     private final ModelPart torso;
     private final ModelPart head;
@@ -45,8 +46,8 @@ public class LatexDroneModel<S extends LivingEntityRenderState> extends EntityMo
 
     public LatexDroneModel(ModelPart root) {
         super(root);
-        this.rootPart = root.getChild("root");
-        this.pelvis = this.rootPart.getChild("pelvis");
+        ModelPart rootPart = root.getChild("root");
+        this.pelvis = rootPart.getChild("pelvis");
         this.torso = this.pelvis.getChild("torso");
         this.head = this.torso.getChild("head");
         this.coreTank = this.torso.getChild("core_tank");
@@ -72,167 +73,131 @@ public class LatexDroneModel<S extends LivingEntityRenderState> extends EntityMo
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition part_root = partdefinition.addOrReplaceChild("root",
+        PartDefinition partRoot = partdefinition.addOrReplaceChild("root",
                 CubeListBuilder.create(),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
 
-        PartDefinition part_pelvis = part_root.addOrReplaceChild("pelvis",
+        PartDefinition partPelvis = partRoot.addOrReplaceChild("pelvis",
                 CubeListBuilder.create()
-                .texOffs(0, 30)
-                .addBox(-3.0F, -2.0F, -2.0F, 6.0F, 3.0F, 4.0F, CubeDeformation.NONE)
-                .texOffs(0, 37)
-                .addBox(-2.0F, -1.5F, -2.75F, 4.0F, 3.0F, 1.0F, CubeDeformation.NONE),
+                        .texOffs(0, 0).addBox(-3.0F, -2.0F, -2.0F, 6.0F, 3.0F, 4.0F, CubeDeformation.NONE)
+                        .texOffs(22, 0).addBox(-2.0F, -1.5F, -2.8F, 4.0F, 3.0F, 1.0F, CubeDeformation.NONE),
                 PartPose.offset(0.0F, -13.0F, 0.0F));
 
-        PartDefinition part_torso = part_pelvis.addOrReplaceChild("torso",
+        PartDefinition partTorso = partPelvis.addOrReplaceChild("torso",
                 CubeListBuilder.create()
-                .texOffs(0, 0)
-                .addBox(-4.0F, -9.0F, -2.5F, 8.0F, 9.0F, 5.0F, CubeDeformation.NONE)
-                .texOffs(36, 34)
-                .addBox(-3.0F, -8.5F, -3.5F, 6.0F, 6.0F, 1.0F, CubeDeformation.NONE)
-                .texOffs(0, 22)
-                .addBox(-5.0F, -10.0F, -3.0F, 10.0F, 2.0F, 6.0F, CubeDeformation.NONE),
+                        .texOffs(34, 0).addBox(-4.0F, -9.0F, -2.5F, 8.0F, 9.0F, 5.0F, CubeDeformation.NONE)
+                        .texOffs(62, 0).addBox(-3.0F, -8.5F, -3.6F, 6.0F, 6.0F, 1.0F, CubeDeformation.NONE)
+                        .texOffs(78, 0).addBox(-5.0F, -10.0F, -3.0F, 10.0F, 2.0F, 6.0F, CubeDeformation.NONE),
                 PartPose.offset(0.0F, -2.0F, 0.0F));
 
-        PartDefinition part_right_vent = part_torso.addOrReplaceChild("right_vent",
+        partTorso.addOrReplaceChild("right_vent",
                 CubeListBuilder.create()
-                .texOffs(0, 14)
-                .addBox(-1.5F, -3.0F, -2.0F, 3.0F, 4.0F, 4.0F, CubeDeformation.NONE),
+                        .texOffs(0, 16).addBox(-1.5F, -3.0F, -2.0F, 3.0F, 4.0F, 4.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(-5.5F, -9.5F, 0.0F, 0.0F, 0.0F, 0.2094F));
 
-        PartDefinition part_left_vent = part_torso.addOrReplaceChild("left_vent",
+        partTorso.addOrReplaceChild("left_vent",
                 CubeListBuilder.create()
-                .texOffs(0, 14).mirror()
-                .addBox(-1.5F, -3.0F, -2.0F, 3.0F, 4.0F, 4.0F, CubeDeformation.NONE).mirror(false),
+                        .texOffs(16, 16).addBox(-1.5F, -3.0F, -2.0F, 3.0F, 4.0F, 4.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(5.5F, -9.5F, 0.0F, 0.0F, 0.0F, -0.2094F));
 
-        PartDefinition part_core_tank = part_torso.addOrReplaceChild("core_tank",
+        partTorso.addOrReplaceChild("core_tank",
                 CubeListBuilder.create()
-                .texOffs(26, 11)
-                .addBox(-3.0F, -3.5F, 0.0F, 6.0F, 7.0F, 4.0F, CubeDeformation.NONE)
-                .texOffs(0, 41)
-                .addBox(-3.0F, -4.2F, -0.3F, 6.0F, 1.0F, 5.0F, new CubeDeformation(0.2F))
-                .texOffs(0, 41)
-                .addBox(-3.0F, 3.2F, -0.3F, 6.0F, 1.0F, 5.0F, new CubeDeformation(0.2F))
-                .texOffs(50, 39)
-                .addBox(-3.5F, -4.0F, -1.0F, 1.0F, 4.0F, 2.0F, CubeDeformation.NONE)
-                .texOffs(50, 39).mirror()
-                .addBox(2.5F, -4.0F, -1.0F, 1.0F, 4.0F, 2.0F, CubeDeformation.NONE).mirror(false),
+                        .texOffs(34, 16).addBox(-3.0F, -3.5F, 0.0F, 6.0F, 7.0F, 4.0F, CubeDeformation.NONE)
+                        .texOffs(56, 16).addBox(-3.0F, -4.2F, -0.3F, 6.0F, 1.0F, 5.0F, new CubeDeformation(0.2F))
+                        .texOffs(80, 16).addBox(-3.0F, 3.2F, -0.3F, 6.0F, 1.0F, 5.0F, new CubeDeformation(0.2F))
+                        .texOffs(104, 16).addBox(-3.6F, -4.0F, -1.0F, 1.0F, 4.0F, 2.0F, CubeDeformation.NONE)
+                        .texOffs(112, 16).addBox(2.6F, -4.0F, -1.0F, 1.0F, 4.0F, 2.0F, CubeDeformation.NONE),
                 PartPose.offset(0.0F, -5.0F, 2.5F));
 
-        PartDefinition part_head = part_torso.addOrReplaceChild("head",
+        partTorso.addOrReplaceChild("head",
                 CubeListBuilder.create()
-                .texOffs(22, 41)
-                .addBox(-2.0F, -1.5F, -2.0F, 4.0F, 2.0F, 4.0F, CubeDeformation.NONE)
-                .texOffs(26, 0)
-                .addBox(-3.0F, -5.0F, -3.0F, 6.0F, 5.0F, 6.0F, CubeDeformation.NONE)
-                .texOffs(32, 27)
-                .addBox(-2.0F, -5.5F, -3.25F, 4.0F, 1.0F, 6.0F, CubeDeformation.NONE)
-                .texOffs(32, 22)
-                .addBox(-3.0F, -4.0F, -3.65F, 6.0F, 3.0F, 1.0F, new CubeDeformation(0.1F))
-                .texOffs(52, 33)
-                .addBox(-3.8F, -4.0F, -1.5F, 1.0F, 3.0F, 3.0F, CubeDeformation.NONE)
-                .texOffs(52, 33).mirror()
-                .addBox(2.8F, -4.0F, -1.5F, 1.0F, 3.0F, 3.0F, CubeDeformation.NONE).mirror(false),
+                        .texOffs(0, 30).addBox(-2.0F, -1.5F, -2.0F, 4.0F, 2.0F, 4.0F, CubeDeformation.NONE)
+                        .texOffs(18, 30).addBox(-3.0F, -5.0F, -3.0F, 6.0F, 5.0F, 6.0F, CubeDeformation.NONE)
+                        .texOffs(44, 30).addBox(-2.0F, -5.6F, -3.25F, 4.0F, 1.0F, 6.0F, CubeDeformation.NONE)
+                        .texOffs(66, 30).addBox(-3.0F, -4.0F, -3.7F, 6.0F, 3.0F, 1.0F, new CubeDeformation(0.1F))
+                        .texOffs(82, 30).addBox(-3.8F, -4.0F, -1.5F, 1.0F, 3.0F, 3.0F, CubeDeformation.NONE)
+                        .texOffs(92, 30).addBox(2.8F, -4.0F, -1.5F, 1.0F, 3.0F, 3.0F, CubeDeformation.NONE)
+                        .texOffs(102, 30).addBox(-3.6F, -7.8F, 0.2F, 1.0F, 4.0F, 1.0F, CubeDeformation.NONE)
+                        .texOffs(108, 30).addBox(2.6F, -7.8F, 0.2F, 1.0F, 4.0F, 1.0F, CubeDeformation.NONE),
                 PartPose.offset(0.0F, -10.0F, 0.0F));
 
-        PartDefinition part_right_arm = part_torso.addOrReplaceChild("right_arm",
+        PartDefinition partRightArm = partTorso.addOrReplaceChild("right_arm",
                 CubeListBuilder.create()
-                .texOffs(52, 27)
-                .addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.25F))
-                .texOffs(46, 19)
-                .addBox(-1.5F, 1.0F, -1.5F, 3.0F, 5.0F, 3.0F, CubeDeformation.NONE),
+                        .texOffs(0, 44).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.25F))
+                        .texOffs(14, 44).addBox(-1.5F, 1.0F, -1.5F, 3.0F, 5.0F, 3.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(-5.5F, -8.0F, 0.0F, -0.1396F, 0.0F, 0.1047F));
 
-        PartDefinition part_right_forearm = part_right_arm.addOrReplaceChild("right_forearm",
+        PartDefinition partRightForearm = partRightArm.addOrReplaceChild("right_forearm",
                 CubeListBuilder.create()
-                .texOffs(14, 14)
-                .addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F, CubeDeformation.NONE)
-                .texOffs(20, 30)
-                .addBox(-1.5F, 4.5F, -1.5F, 3.0F, 1.0F, 3.0F, new CubeDeformation(0.25F)),
+                        .texOffs(28, 44).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F, CubeDeformation.NONE)
+                        .texOffs(42, 44).addBox(-1.5F, 4.5F, -1.5F, 3.0F, 1.0F, 3.0F, new CubeDeformation(0.25F)),
                 PartPose.offsetAndRotation(0.0F, 6.0F, 0.0F, -0.384F, 0.0F, 0.0F));
 
-        PartDefinition part_right_claw_outer = part_right_forearm.addOrReplaceChild("right_claw_outer",
+        partRightForearm.addOrReplaceChild("right_claw_outer",
                 CubeListBuilder.create()
-                .texOffs(58, 19)
-                .addBox(-0.6F, 0.0F, -1.0F, 1.0F, 4.0F, 2.0F, CubeDeformation.NONE),
+                        .texOffs(56, 44).addBox(-0.6F, 0.0F, -1.0F, 1.0F, 4.0F, 2.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(-0.9F, 5.0F, 0.0F, 0.0F, 0.0F, -0.2094F));
 
-        PartDefinition part_right_claw_inner = part_right_forearm.addOrReplaceChild("right_claw_inner",
+        partRightForearm.addOrReplaceChild("right_claw_inner",
                 CubeListBuilder.create()
-                .texOffs(58, 19).mirror()
-                .addBox(-0.4F, 0.0F, -1.0F, 1.0F, 4.0F, 2.0F, CubeDeformation.NONE).mirror(false),
+                        .texOffs(64, 44).addBox(-0.4F, 0.0F, -1.0F, 1.0F, 4.0F, 2.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(0.9F, 5.0F, 0.0F, 0.0F, 0.0F, 0.2094F));
 
-        PartDefinition part_left_arm = part_torso.addOrReplaceChild("left_arm",
+        PartDefinition partLeftArm = partTorso.addOrReplaceChild("left_arm",
                 CubeListBuilder.create()
-                .texOffs(52, 27).mirror()
-                .addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.25F)).mirror(false)
-                .texOffs(46, 19).mirror()
-                .addBox(-1.5F, 1.0F, -1.5F, 3.0F, 5.0F, 3.0F, CubeDeformation.NONE).mirror(false),
+                        .texOffs(0, 56).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.25F))
+                        .texOffs(14, 56).addBox(-1.5F, 1.0F, -1.5F, 3.0F, 5.0F, 3.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(5.5F, -8.0F, 0.0F, -0.1396F, 0.0F, -0.1047F));
 
-        PartDefinition part_left_forearm = part_left_arm.addOrReplaceChild("left_forearm",
+        PartDefinition partLeftForearm = partLeftArm.addOrReplaceChild("left_forearm",
                 CubeListBuilder.create()
-                .texOffs(14, 14).mirror()
-                .addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F, CubeDeformation.NONE).mirror(false)
-                .texOffs(20, 30).mirror()
-                .addBox(-1.5F, 4.5F, -1.5F, 3.0F, 1.0F, 3.0F, new CubeDeformation(0.25F)).mirror(false),
+                        .texOffs(28, 56).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F, CubeDeformation.NONE)
+                        .texOffs(42, 56).addBox(-1.5F, 4.5F, -1.5F, 3.0F, 1.0F, 3.0F, new CubeDeformation(0.25F)),
                 PartPose.offsetAndRotation(0.0F, 6.0F, 0.0F, -0.384F, 0.0F, 0.0F));
 
-        PartDefinition part_left_claw_outer = part_left_forearm.addOrReplaceChild("left_claw_outer",
+        partLeftForearm.addOrReplaceChild("left_claw_outer",
                 CubeListBuilder.create()
-                .texOffs(58, 19).mirror()
-                .addBox(-0.4F, 0.0F, -1.0F, 1.0F, 4.0F, 2.0F, CubeDeformation.NONE).mirror(false),
+                        .texOffs(56, 56).addBox(-0.4F, 0.0F, -1.0F, 1.0F, 4.0F, 2.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(0.9F, 5.0F, 0.0F, 0.0F, 0.0F, 0.2094F));
 
-        PartDefinition part_left_claw_inner = part_left_forearm.addOrReplaceChild("left_claw_inner",
+        partLeftForearm.addOrReplaceChild("left_claw_inner",
                 CubeListBuilder.create()
-                .texOffs(58, 19)
-                .addBox(-0.6F, 0.0F, -1.0F, 1.0F, 4.0F, 2.0F, CubeDeformation.NONE),
+                        .texOffs(64, 56).addBox(-0.6F, 0.0F, -1.0F, 1.0F, 4.0F, 2.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(-0.9F, 5.0F, 0.0F, 0.0F, 0.0F, -0.2094F));
 
-        PartDefinition part_right_leg = part_pelvis.addOrReplaceChild("right_leg",
+        PartDefinition partRightLeg = partPelvis.addOrReplaceChild("right_leg",
                 CubeListBuilder.create()
-                .texOffs(50, 0)
-                .addBox(-1.5F, 0.0F, -2.0F, 3.0F, 6.0F, 4.0F, CubeDeformation.NONE),
+                        .texOffs(0, 68).addBox(-1.5F, 0.0F, -2.0F, 3.0F, 6.0F, 4.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(-2.5F, 0.0F, 0.0F, -0.2793F, 0.0F, 0.0F));
 
-        PartDefinition part_right_shin = part_right_leg.addOrReplaceChild("right_shin",
+        PartDefinition partRightShin = partRightLeg.addOrReplaceChild("right_shin",
                 CubeListBuilder.create()
-                .texOffs(50, 10)
-                .addBox(-1.0F, 0.0F, -1.5F, 2.0F, 6.0F, 3.0F, CubeDeformation.NONE),
+                        .texOffs(16, 68).addBox(-1.0F, 0.0F, -1.5F, 2.0F, 6.0F, 3.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(0.0F, 6.0F, 0.0F, 0.5934F, 0.0F, 0.0F));
 
-        PartDefinition part_right_foot = part_right_shin.addOrReplaceChild("right_foot",
+        partRightShin.addOrReplaceChild("right_foot",
                 CubeListBuilder.create()
-                .texOffs(20, 34)
-                .addBox(-1.5F, -0.5F, -2.5F, 3.0F, 2.0F, 5.0F, CubeDeformation.NONE)
-                .texOffs(10, 37)
-                .addBox(-1.5F, 0.5F, -4.0F, 3.0F, 1.0F, 2.0F, CubeDeformation.NONE),
+                        .texOffs(28, 68).addBox(-1.5F, -0.5F, -2.5F, 3.0F, 2.0F, 5.0F, CubeDeformation.NONE)
+                        .texOffs(46, 68).addBox(-1.5F, 0.5F, -4.0F, 3.0F, 1.0F, 2.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(0.0F, 5.5F, 0.0F, -0.3142F, 0.0F, 0.0F));
 
-        PartDefinition part_left_leg = part_pelvis.addOrReplaceChild("left_leg",
+        PartDefinition partLeftLeg = partPelvis.addOrReplaceChild("left_leg",
                 CubeListBuilder.create()
-                .texOffs(50, 0).mirror()
-                .addBox(-1.5F, 0.0F, -2.0F, 3.0F, 6.0F, 4.0F, CubeDeformation.NONE).mirror(false),
+                        .texOffs(60, 68).addBox(-1.5F, 0.0F, -2.0F, 3.0F, 6.0F, 4.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(2.5F, 0.0F, 0.0F, -0.2793F, 0.0F, 0.0F));
 
-        PartDefinition part_left_shin = part_left_leg.addOrReplaceChild("left_shin",
+        PartDefinition partLeftShin = partLeftLeg.addOrReplaceChild("left_shin",
                 CubeListBuilder.create()
-                .texOffs(50, 10).mirror()
-                .addBox(-1.0F, 0.0F, -1.5F, 2.0F, 6.0F, 3.0F, CubeDeformation.NONE).mirror(false),
+                        .texOffs(76, 68).addBox(-1.0F, 0.0F, -1.5F, 2.0F, 6.0F, 3.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(0.0F, 6.0F, 0.0F, 0.5934F, 0.0F, 0.0F));
 
-        PartDefinition part_left_foot = part_left_shin.addOrReplaceChild("left_foot",
+        partLeftShin.addOrReplaceChild("left_foot",
                 CubeListBuilder.create()
-                .texOffs(20, 34).mirror()
-                .addBox(-1.5F, -0.5F, -2.5F, 3.0F, 2.0F, 5.0F, CubeDeformation.NONE).mirror(false)
-                .texOffs(10, 37).mirror()
-                .addBox(-1.5F, 0.5F, -4.0F, 3.0F, 1.0F, 2.0F, CubeDeformation.NONE).mirror(false),
+                        .texOffs(88, 68).addBox(-1.5F, -0.5F, -2.5F, 3.0F, 2.0F, 5.0F, CubeDeformation.NONE)
+                        .texOffs(106, 68).addBox(-1.5F, 0.5F, -4.0F, 3.0F, 1.0F, 2.0F, CubeDeformation.NONE),
                 PartPose.offsetAndRotation(0.0F, 5.5F, 0.0F, -0.3142F, 0.0F, 0.0F));
 
-        return LayerDefinition.create(meshdefinition, 64, 64);
+        return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
     @Override
@@ -240,27 +205,44 @@ public class LatexDroneModel<S extends LivingEntityRenderState> extends EntityMo
         super.setupAnim(state);
         this.resetPose();
 
-        float age = state.ageInTicks;
-        float walkPos = state.walkAnimationPos;
-        float walkSpeed = Math.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
+        float age = Float.isFinite(state.ageInTicks) ? state.ageInTicks : 0.0F;
+        float walkPos = Float.isFinite(state.walkAnimationPos) ? state.walkAnimationPos : 0.0F;
+        float walkSpeed = Float.isFinite(state.walkAnimationSpeed)
+                ? Math.clamp(state.walkAnimationSpeed, 0.0F, 1.0F)
+                : 0.0F;
+        float deathFactor = state.deathTime > 0.0F
+                ? Math.clamp(state.deathTime / 18.0F, 0.0F, 1.0F)
+                : 0.0F;
+        float aliveScale = 1.0F - deathFactor;
 
-        // 1. Head tracking + subtle mechanical scanner sweep
-        float headYaw = Math.clamp(state.yRot, -55.0F, 55.0F) * Mth.DEG_TO_RAD;
-        float headPitch = Math.clamp(state.xRot, -35.0F, 35.0F) * Mth.DEG_TO_RAD;
-        this.head.yRot = headYaw + Mth.sin(age * 0.06F) * 0.05F * (1.0F - walkSpeed);
-        this.head.xRot = headPitch;
+        boolean alert = state instanceof LatexDroneRenderState droneState && droneState.scannerAlert;
+        boolean charging = state instanceof LatexDroneRenderState droneState && droneState.spitCharging;
+        float chargeProg = state instanceof LatexDroneRenderState droneState
+                && Float.isFinite(droneState.spitChargeProgress)
+                ? Math.clamp(droneState.spitChargeProgress, 0.0F, 1.0F) * aliveScale
+                : 0.0F;
+        if (charging && chargeProg < 0.2F) {
+            chargeProg = 0.25F * aliveScale;
+        }
 
-        // 2. Idle hydraulic hum, chassis breathing & vent tremor
-        float idlePulse = Mth.sin(age * 0.12F);
-        this.pelvis.y += idlePulse * 0.35F + Math.abs(Mth.sin(walkPos * 0.6662F)) * 0.75F * walkSpeed;
-        this.torso.xRot += 0.04F * idlePulse + 0.12F * walkSpeed;
-        this.torso.zRot += Mth.sin(walkPos * 0.6662F) * 0.04F * walkSpeed;
-        this.rightVent.zRot += idlePulse * 0.03F;
-        this.leftVent.zRot -= idlePulse * 0.03F;
-        this.coreTank.xRot += idlePulse * 0.02F;
+        // 1. Head tracking + crisp optical visor scanner sweep (locks rigid during combat alert)
+        float headYaw = Float.isFinite(state.yRot) ? Math.clamp(state.yRot, -55.0F, 55.0F) * Mth.DEG_TO_RAD : 0.0F;
+        float headPitch = Float.isFinite(state.xRot) ? Math.clamp(state.xRot, -35.0F, 35.0F) * Mth.DEG_TO_RAD : 0.0F;
+        float sweep = alert ? 0.0F : Mth.sin(age * 0.075F) * 0.14F * (1.0F - walkSpeed);
+        this.head.yRot = (headYaw + sweep) * aliveScale;
+        this.head.xRot = headPitch * aliveScale;
+
+        // 2. Idle hydraulic hum, combat forward-lean & vent vibration
+        float idlePulse = Mth.sin(age * (alert ? 0.22F : 0.12F)) * aliveScale;
+        this.pelvis.y += idlePulse * 0.35F + Math.abs(Mth.sin(walkPos * 0.6662F)) * 0.75F * walkSpeed * aliveScale;
+        this.torso.xRot += 0.04F * idlePulse + (0.12F * walkSpeed + (alert ? 0.08F : 0.0F)) * aliveScale;
+        this.torso.zRot += Mth.sin(walkPos * 0.6662F) * 0.04F * walkSpeed * aliveScale;
+        this.rightVent.zRot += idlePulse * (alert ? 0.06F : 0.03F);
+        this.leftVent.zRot -= idlePulse * (alert ? 0.06F : 0.03F);
+        this.coreTank.xRot += idlePulse * 0.025F;
 
         // 3. Digitigrade armored leg stride
-        float legSwing = Mth.cos(walkPos * 0.6662F) * 0.75F * walkSpeed;
+        float legSwing = Mth.cos(walkPos * 0.6662F) * 0.78F * walkSpeed * aliveScale;
         this.rightLeg.xRot += legSwing;
         this.leftLeg.xRot -= legSwing;
         this.rightShin.xRot -= Math.max(0.0F, -legSwing) * 0.65F;
@@ -268,23 +250,46 @@ public class LatexDroneModel<S extends LivingEntityRenderState> extends EntityMo
         this.rightFoot.xRot -= legSwing * 0.35F;
         this.leftFoot.xRot += legSwing * 0.35F;
 
-        // 4. Articulated hydraulic arm swing + pincer clamp oscillation
-        float armSwing = Mth.cos(walkPos * 0.6662F + Mth.PI) * 0.65F * walkSpeed;
-        this.rightArm.xRot += armSwing + idlePulse * 0.05F;
-        this.leftArm.xRot -= armSwing - idlePulse * 0.05F;
-        this.rightForearm.xRot -= 0.12F * walkSpeed + 0.04F * idlePulse;
-        this.leftForearm.xRot -= 0.12F * walkSpeed - 0.04F * idlePulse;
+        // 4. Articulated hydraulic arm swing + alert defensive guard + spit-charge brace telegraph
+        float armSwing = Mth.cos(walkPos * 0.6662F + Mth.PI) * 0.65F * walkSpeed * aliveScale;
+        float guardLift = alert ? -0.26F * aliveScale : 0.0F;
+        this.rightArm.xRot += armSwing + idlePulse * 0.05F + guardLift - chargeProg * 0.72F;
+        this.leftArm.xRot -= armSwing - idlePulse * 0.05F - guardLift + chargeProg * 0.72F;
+        this.rightForearm.xRot -= (0.12F * walkSpeed + 0.04F * idlePulse) * aliveScale + chargeProg * 0.25F;
+        this.leftForearm.xRot -= (0.12F * walkSpeed - 0.04F * idlePulse) * aliveScale + chargeProg * 0.25F;
 
-        float pincerGrip = (0.08F + 0.06F * Mth.sin(age * 0.18F)) + 0.12F * walkSpeed;
-        this.rightClawOuter.zRot -= pincerGrip;
-        this.rightClawInner.zRot += pincerGrip;
-        this.leftClawOuter.zRot += pincerGrip;
-        this.leftClawInner.zRot -= pincerGrip;
+        float pincerGrip = ((0.08F + 0.06F * Mth.sin(age * 0.18F)) + 0.12F * walkSpeed) * aliveScale;
+        float chargeFlare = chargeProg * 0.38F;
+        this.rightClawOuter.zRot += chargeFlare - pincerGrip;
+        this.rightClawInner.zRot -= chargeFlare - pincerGrip;
+        this.leftClawOuter.zRot -= chargeFlare - pincerGrip;
+        this.leftClawInner.zRot += chargeFlare - pincerGrip;
+
+        if (chargeProg > 0.02F) {
+            this.torso.xRot -= 0.10F * chargeProg;
+            this.coreTank.xRot += 0.08F * chargeProg + Mth.sin(age * 0.9F) * 0.03F * chargeProg;
+        }
 
         // 5. Kinetic strike / containment lunge recoil when active
-        if (state.ticksSinceKineticHitFeedback > 0.0F) {
+        if (state.ticksSinceKineticHitFeedback > 0.0F && aliveScale > 0.05F) {
             float strike = Math.clamp(state.ticksSinceKineticHitFeedback / 10.0F, 0.0F, 1.0F);
-            applyAttackProgress(1.0F - strike);
+            applyAttackProgress((1.0F - strike) * aliveScale);
+        }
+
+        // 6. Mechanical power-down death collapse
+        if (deathFactor > 0.001F) {
+            float ease = deathFactor * deathFactor * (3.0F - 2.0F * deathFactor);
+            this.pelvis.y += 6.0F * ease;
+            this.torso.xRot += 0.58F * ease;
+            this.head.xRot += 0.62F * ease;
+            this.rightArm.xRot -= 0.45F * ease;
+            this.leftArm.xRot -= 0.45F * ease;
+            this.rightArm.zRot += 0.42F * ease;
+            this.leftArm.zRot -= 0.42F * ease;
+            this.rightClawOuter.zRot += 0.42F * ease;
+            this.rightClawInner.zRot -= 0.42F * ease;
+            this.leftClawOuter.zRot -= 0.42F * ease;
+            this.leftClawInner.zRot += 0.42F * ease;
         }
     }
 

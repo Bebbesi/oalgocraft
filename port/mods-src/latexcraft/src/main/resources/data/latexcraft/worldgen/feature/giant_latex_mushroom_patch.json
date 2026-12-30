@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:huge_brown_mushroom",
+  "can_place_on": {
+    "type": "minecraft:matching_blocks",
+    "blocks": [
+      "latexcraft:dim_rubber_grass",
+      "latexcraft:glossy_obsidian_turf",
+      "latexcraft:latex_basin_mud",
+      "latexcraft:rubber_waste_rock",
+      "latexcraft:crimson_resin_stone",
+      "latexcraft:vulcanized_basalt",
+      "latexcraft:metallic_rubber_shale",
+      "latexcraft:citadel_slate_block"
+    ]
+  },
+  "cap_provider": {
+    "id": "latexcraft:giant_latex_mushroom_cap"
+  },
+  "foliage_radius": 3,
+  "stem_provider": {
+    "id": "latexcraft:giant_latex_mushroom_stem",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

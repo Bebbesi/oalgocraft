@@ -1,14 +1,26 @@
 {
   "placement": {
     "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
     "salt": 842917315,
-    "separation": 6,
-    "spacing": 14
+    "separation": 7,
+    "spacing": 17
   },
   "structures": [
     {
-      "structure": "latexcraft:latex_prison_fortress",
-      "weight": 2
+      "structure": "latexcraft:extraction_refinery_tower",
+      "weight": 5
+    },
+    {
+      "structure": "latexcraft:ruined_containment_lab",
+      "weight": 4
+    },
+    {
+      "structure": "latexcraft:conduit_bridge_outpost",
+      "weight": 3
     },
     {
       "structure": "latexcraft:latex_cult_outpost",

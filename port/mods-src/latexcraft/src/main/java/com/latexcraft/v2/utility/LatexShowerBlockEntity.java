@@ -249,6 +249,9 @@ public class LatexShowerBlockEntity extends BlockEntity {
     }
 
     private static ShowerBowlLogic.ShowerLiquidType peekSupplyAt(Level level, BlockPos check) {
+        if (!level.isLoaded(check)) {
+            return ShowerBowlLogic.ShowerLiquidType.EMPTY;
+        }
         BlockEntity be = level.getBlockEntity(check);
         if (be instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
             return ShowerBowlLogic.ShowerLiquidType.fromTankLiquid(tank.getLiquidType());
@@ -295,6 +298,9 @@ public class LatexShowerBlockEntity extends BlockEntity {
     }
 
     private static ShowerBowlLogic.ShowerLiquidType tryDrainSupplyAt(Level level, BlockPos check, int amountMb) {
+        if (!level.isLoaded(check)) {
+            return ShowerBowlLogic.ShowerLiquidType.EMPTY;
+        }
         BlockEntity be = level.getBlockEntity(check);
         if (be instanceof LatexTankBlockEntity tank) {
             LatexTankBlockEntity ctrl = tank.getController();

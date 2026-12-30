@@ -66,7 +66,7 @@ public final class CrossPoseClientHandler {
     private CrossPoseClientHandler() {}
 
     /**
-     * Idempotent client initialization hook invoked by {@code w5-int-registries} on {@code Dist.CLIENT}.
+     * Idempotent client initialization hook invoked on {@code Dist.CLIENT}.
      */
     public static void initClient(IEventBus modEventBus) {
         if (modEventBus == null || !INITIALIZED.compareAndSet(false, true)) {

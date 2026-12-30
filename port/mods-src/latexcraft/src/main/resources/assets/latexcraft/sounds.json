@@ -50,109 +50,547 @@
   "vacbed_hiss": {
     "subtitle": "subtitles.latexcraft.vacbed_hiss",
     "sounds": [
-      "latexcraft:v2/vacbed_hiss"
+      {
+        "name": "latexcraft:v2/vacbed_hiss",
+        "volume": 0.78,
+        "attenuation_distance": 14
+      }
     ]
   },
   "vacbed_seal": {
     "subtitle": "subtitles.latexcraft.vacbed_seal",
     "sounds": [
-      "latexcraft:v2/vacbed_seal"
+      {
+        "name": "latexcraft:v2/vacbed_seal",
+        "volume": 0.82,
+        "attenuation_distance": 14
+      }
     ]
   },
   "tank_splash_black": {
     "subtitle": "subtitles.latexcraft.tank_splash_black",
     "sounds": [
-      "latexcraft:v2/tank_splash_black"
+      {
+        "name": "latexcraft:v2/tank_splash_black",
+        "volume": 0.84,
+        "attenuation_distance": 16
+      }
     ]
   },
   "tank_splash_white": {
     "subtitle": "subtitles.latexcraft.tank_splash_white",
     "sounds": [
-      "latexcraft:v2/tank_splash_white"
+      {
+        "name": "latexcraft:v2/tank_splash_white",
+        "volume": 0.84,
+        "attenuation_distance": 16
+      }
     ]
   },
   "rope_launch": {
     "subtitle": "subtitles.latexcraft.rope_launch",
     "sounds": [
-      "latexcraft:v2/rope_launch"
+      {
+        "name": "latexcraft:v2/rope_launch",
+        "volume": 0.88,
+        "attenuation_distance": 18
+      }
     ]
   },
   "rope_stake_plant": {
     "subtitle": "subtitles.latexcraft.rope_stake_plant",
     "sounds": [
-      "latexcraft:v2/rope_stake_plant"
+      {
+        "name": "latexcraft:v2/rope_stake_plant",
+        "volume": 0.88,
+        "attenuation_distance": 18
+      }
     ]
   },
   "rope_snap": {
     "subtitle": "subtitles.latexcraft.rope_snap",
     "sounds": [
-      "latexcraft:v2/rope_snap"
+      {
+        "name": "latexcraft:v2/rope_snap",
+        "volume": 0.88,
+        "attenuation_distance": 18
+      }
     ]
   },
   "bolas_throw": {
     "subtitle": "subtitles.latexcraft.bolas_throw",
     "sounds": [
-      "latexcraft:v2/bolas_throw"
+      {
+        "name": "latexcraft:v2/bolas_throw",
+        "volume": 0.86,
+        "attenuation_distance": 18
+      }
     ]
   },
   "bolas_cage_slam": {
     "subtitle": "subtitles.latexcraft.bolas_cage_slam",
     "sounds": [
-      "latexcraft:v2/bolas_cage_slam"
+      {
+        "name": "latexcraft:v2/bolas_cage_slam",
+        "volume": 0.94,
+        "attenuation_distance": 22
+      }
     ]
   },
   "cross_latch": {
     "subtitle": "subtitles.latexcraft.cross_latch",
     "sounds": [
-      "latexcraft:v2/cross_latch"
+      {
+        "name": "latexcraft:v2/cross_latch",
+        "volume": 0.84,
+        "attenuation_distance": 14
+      }
     ]
   },
   "shower_spray": {
     "subtitle": "subtitles.latexcraft.shower_spray",
     "sounds": [
-      "latexcraft:v2/shower_spray"
+      {
+        "name": "latexcraft:v2/shower_spray",
+        "volume": 0.64,
+        "attenuation_distance": 12
+      }
     ]
   },
   "pet_bowl_lap": {
     "subtitle": "subtitles.latexcraft.pet_bowl_lap",
     "sounds": [
-      "latexcraft:v2/pet_bowl_lap"
+      {
+        "name": "latexcraft:v2/pet_bowl_lap",
+        "volume": 0.72,
+        "attenuation_distance": 10
+      }
     ]
   },
   "portal_hum": {
     "subtitle": "subtitles.latexcraft.portal_hum",
     "sounds": [
-      "latexcraft:v2/portal_hum"
+      {
+        "name": "latexcraft:v2/portal_hum",
+        "volume": 0.55,
+        "attenuation_distance": 14
+      }
     ]
   },
   "cultist_chant": {
     "subtitle": "subtitles.latexcraft.cultist_chant",
     "sounds": [
-      "latexcraft:v2/cultist_chant"
+      {
+        "name": "latexcraft:v2/cultist_chant",
+        "volume": 0.8,
+        "attenuation_distance": 20
+      }
     ]
   },
   "leviathan_roar": {
     "subtitle": "subtitles.latexcraft.leviathan_roar",
     "sounds": [
-      "latexcraft:v2/leviathan_roar"
+      {
+        "name": "latexcraft:v2/leviathan_roar",
+        "volume": 1.0,
+        "attenuation_distance": 32
+      }
     ]
   },
   "leviathan_tentacle_slam": {
     "subtitle": "subtitles.latexcraft.leviathan_tentacle_slam",
     "sounds": [
-      "latexcraft:v2/leviathan_tentacle_slam"
+      {
+        "name": "latexcraft:v2/leviathan_tentacle_slam",
+        "volume": 0.96,
+        "attenuation_distance": 28
+      }
     ]
   },
   "latex_tree_fruit_pop": {
     "subtitle": "subtitles.latexcraft.latex_tree_fruit_pop",
     "sounds": [
-      "latexcraft:v2/latex_tree_fruit_pop"
+      {
+        "name": "latexcraft:v2/latex_tree_fruit_pop",
+        "volume": 0.78,
+        "attenuation_distance": 12
+      }
     ]
   },
   "goo_heal_pulse": {
     "subtitle": "subtitles.latexcraft.goo_heal_pulse",
     "sounds": [
-      "latexcraft:v2/goo_heal_pulse"
+      {
+        "name": "latexcraft:v2/goo_heal_pulse",
+        "volume": 0.72,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "goo_rain_whistle": {
+    "subtitle": "subtitles.latexcraft.goo_rain_whistle",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/goo_rain_whistle_1",
+        "volume": 0.52,
+        "attenuation_distance": 18
+      },
+      {
+        "name": "latexcraft:v2/goo_rain_whistle_2",
+        "volume": 0.52,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "goo_rain_splash": {
+    "subtitle": "subtitles.latexcraft.goo_rain_splash",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/goo_rain_splash_1",
+        "volume": 0.68,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "latexcraft:v2/goo_rain_splash_2",
+        "volume": 0.68,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "latexcraft:v2/goo_rain_splash_3",
+        "volume": 0.68,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "dim_ambient_wind": {
+    "subtitle": "subtitles.latexcraft.dim_ambient_wind",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/dim_ambient_wind",
+        "volume": 0.48,
+        "attenuation_distance": 20,
+        "stream": true
+      }
+    ]
+  },
+  "dim_ambient_drip": {
+    "subtitle": "subtitles.latexcraft.dim_ambient_drip",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/dim_ambient_drip_1",
+        "volume": 0.56,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "latexcraft:v2/dim_ambient_drip_2",
+        "volume": 0.56,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "latexcraft:v2/dim_ambient_drip_3",
+        "volume": 0.56,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "dim_crystal_chime": {
+    "subtitle": "subtitles.latexcraft.dim_crystal_chime",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/dim_crystal_chime_1",
+        "volume": 0.58,
+        "attenuation_distance": 18
+      },
+      {
+        "name": "latexcraft:v2/dim_crystal_chime_2",
+        "volume": 0.58,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "prowler_idle": {
+    "subtitle": "subtitles.latexcraft.prowler_idle",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/prowler_idle",
+        "volume": 0.62,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "prowler_pounce": {
+    "subtitle": "subtitles.latexcraft.prowler_pounce",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/prowler_pounce",
+        "volume": 0.92,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "prowler_hurt": {
+    "subtitle": "subtitles.latexcraft.prowler_hurt",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/prowler_hurt",
+        "volume": 0.85,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "prowler_death": {
+    "subtitle": "subtitles.latexcraft.prowler_death",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/prowler_death",
+        "volume": 0.9,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "weaver_idle": {
+    "subtitle": "subtitles.latexcraft.weaver_idle",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/weaver_idle",
+        "volume": 0.6,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "weaver_spit": {
+    "subtitle": "subtitles.latexcraft.weaver_spit",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/weaver_spit",
+        "volume": 0.86,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "weaver_hurt": {
+    "subtitle": "subtitles.latexcraft.weaver_hurt",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/weaver_hurt",
+        "volume": 0.84,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "weaver_death": {
+    "subtitle": "subtitles.latexcraft.weaver_death",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/weaver_death",
+        "volume": 0.88,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "swooper_idle": {
+    "subtitle": "subtitles.latexcraft.swooper_idle",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/swooper_idle",
+        "volume": 0.66,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "swooper_swoop": {
+    "subtitle": "subtitles.latexcraft.swooper_swoop",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/swooper_swoop",
+        "volume": 0.94,
+        "attenuation_distance": 26
+      }
+    ]
+  },
+  "swooper_hurt": {
+    "subtitle": "subtitles.latexcraft.swooper_hurt",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/swooper_hurt",
+        "volume": 0.85,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "swooper_death": {
+    "subtitle": "subtitles.latexcraft.swooper_death",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/swooper_death",
+        "volume": 0.9,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "juggernaut_idle": {
+    "subtitle": "subtitles.latexcraft.juggernaut_idle",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/juggernaut_idle",
+        "volume": 0.64,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "juggernaut_slam": {
+    "subtitle": "subtitles.latexcraft.juggernaut_slam",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/juggernaut_slam",
+        "volume": 0.98,
+        "attenuation_distance": 26
+      }
+    ]
+  },
+  "juggernaut_hurt": {
+    "subtitle": "subtitles.latexcraft.juggernaut_hurt",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/juggernaut_hurt",
+        "volume": 0.88,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "juggernaut_death": {
+    "subtitle": "subtitles.latexcraft.juggernaut_death",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/juggernaut_death",
+        "volume": 0.95,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "sentinel_idle": {
+    "subtitle": "subtitles.latexcraft.sentinel_idle",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/sentinel_idle",
+        "volume": 0.56,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "sentinel_beam": {
+    "subtitle": "subtitles.latexcraft.sentinel_beam",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/sentinel_beam",
+        "volume": 0.94,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "sentinel_hurt": {
+    "subtitle": "subtitles.latexcraft.sentinel_hurt",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/sentinel_hurt",
+        "volume": 0.86,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "sentinel_death": {
+    "subtitle": "subtitles.latexcraft.sentinel_death",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/sentinel_death",
+        "volume": 0.92,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "hound_idle": {
+    "subtitle": "subtitles.latexcraft.hound_idle",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/hound_idle",
+        "volume": 0.64,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "hound_bark": {
+    "subtitle": "subtitles.latexcraft.hound_bark",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/hound_bark",
+        "volume": 0.92,
+        "attenuation_distance": 22
+      }
+    ]
+  },
+  "hound_hurt": {
+    "subtitle": "subtitles.latexcraft.hound_hurt",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/hound_hurt",
+        "volume": 0.84,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "hound_death": {
+    "subtitle": "subtitles.latexcraft.hound_death",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/hound_death",
+        "volume": 0.88,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "vacbed_pump": {
+    "subtitle": "subtitles.latexcraft.vacbed_pump",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/vacbed_pump",
+        "volume": 0.5,
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "tank_dive_splash": {
+    "subtitle": "subtitles.latexcraft.tank_dive_splash",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/tank_dive_splash",
+        "volume": 0.9,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "tank_hum": {
+    "subtitle": "subtitles.latexcraft.tank_hum",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/tank_hum",
+        "volume": 0.46,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "grate_clank": {
+    "subtitle": "subtitles.latexcraft.grate_clank",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/grate_clank_1",
+        "volume": 0.7,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "latexcraft:v2/grate_clank_2",
+        "volume": 0.7,
+        "attenuation_distance": 14
+      }
     ]
   }
 }

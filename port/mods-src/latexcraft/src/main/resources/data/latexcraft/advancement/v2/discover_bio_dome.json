@@ -1,0 +1,36 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:resin_lotus"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.discover_bio_dome.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.discover_bio_dome.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "in_bio_dome": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:bio_dome_conservatory"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "in_bio_dome"
+    ]
+  ]
+}

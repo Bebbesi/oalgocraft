@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "latexcraft:block/hanging_goo_tendril"
+    },
+    "tip=true": {
+      "model": "latexcraft:block/hanging_goo_tendril_tip"
+    }
+  }
+}

@@ -7,19 +7,46 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 /**
  * Lightweight server-ticking BlockEntity for {@link LeviathanAltarBlock} that automatically awakens
  * {@code latex_leviathan} when a player enters the {@code leviathan_citadel} boss arena inside the
- * Latex Dimension.
+ * Latex Dimension, persisting summon cooldown state cleanly across chunk reloads.
  */
 public class LeviathanAltarBlockEntity extends BlockEntity {
     private static final int CHECK_INTERVAL_TICKS = 20;
+    private static final String KEY_LAST_SUMMON_TICK = "LastSummonTick";
     private int tickCounter = 0;
+    private long lastSummonGameTime = -1L;
 
     public LeviathanAltarBlockEntity(BlockPos pos, BlockState state) {
         super(ModPrisonBlocksV2.LEVIATHAN_ALTAR_BE.get(), pos, state);
+    }
+
+    public long getLastSummonGameTime() {
+        return lastSummonGameTime;
+    }
+
+    public void recordSummon(long gameTime) {
+        this.lastSummonGameTime = Math.max(0L, gameTime);
+        this.setChanged();
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        if (lastSummonGameTime >= 0L) {
+            output.putLong(KEY_LAST_SUMMON_TICK, lastSummonGameTime);
+        }
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.lastSummonGameTime = Math.max(-1L, input.getLongOr(KEY_LAST_SUMMON_TICK, -1L));
     }
 
     public static void serverTick(
@@ -28,10 +55,10 @@ public class LeviathanAltarBlockEntity extends BlockEntity {
             BlockState state,
             LeviathanAltarBlockEntity blockEntity
     ) {
-        if (!(level instanceof ServerLevel serverLevel)) {
+        if (!(level instanceof ServerLevel serverLevel) || !serverLevel.isLoaded(pos)) {
             return;
         }
-        if (state.getValue(LeviathanAltarBlock.ACTIVATED)) {
+        if (!state.hasProperty(LeviathanAltarBlock.ACTIVATED) || state.getValue(LeviathanAltarBlock.ACTIVATED)) {
             return;
         }
         blockEntity.tickCounter++;
@@ -52,9 +79,6 @@ public class LeviathanAltarBlockEntity extends BlockEntity {
                 p -> p.isAlive() && !p.isSpectator() && !p.isCreative()
         );
         if (players.isEmpty()) {
-            return;
-        }
-        if (LeviathanAltarBlock.hasNearbyLeviathan(serverLevel, pos)) {
             return;
         }
         LeviathanAltarBlock.awakenLeviathan(serverLevel, pos, state, players.getFirst());

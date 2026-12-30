@@ -80,6 +80,9 @@ public class LatexGooTrapBlock extends Block {
         if (level.isOutsideBuildHeight(pos)) {
             return false;
         }
+        if (level instanceof Level lvl && !lvl.isLoaded(pos)) {
+            return false;
+        }
         BlockState existing = level.getBlockState(pos);
         if (!existing.isAir() && !existing.canBeReplaced()) {
             return false;
@@ -140,6 +143,16 @@ public class LatexGooTrapBlock extends Block {
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return Shapes.empty();
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
+    }
+
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
     }
 
     @Override

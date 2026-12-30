@@ -125,11 +125,20 @@ public final class ModRegistries {
         com.latexcraft.v2.weapon.rope.ModRopeWeaponV2.register(modEventBus);
         com.latexcraft.v2.weapon.bolas.ModBolasWeaponV2.register(modEventBus);
         com.latexcraft.v2.tree.ModLatexTreeV2.register(modEventBus);
+        com.latexcraft.v2.flora.ModFloraV2.register(modEventBus);
         com.latexcraft.v2.entity.goo.ModMobGooV2.register(modEventBus);
         com.latexcraft.v2.entity.drone.ModMobDroneV2.register(modEventBus);
         com.latexcraft.v2.entity.cultist.ModMobCultistV2.register(modEventBus);
         com.latexcraft.v2.entity.boss.ModBossLeviathanV2.register(modEventBus);
+        // v1.0.56 Predators Pack A & Pack B (each register() attaches ENTITIES, ITEMS, attributes & spawn placements)
+        com.latexcraft.v2.entity.prowler.ModMobProwlerV2.register(modEventBus);
+        com.latexcraft.v2.entity.weaver.ModMobWeaverV2.register(modEventBus);
+        com.latexcraft.v2.entity.swooper.ModMobSwooperV2.register(modEventBus);
+        com.latexcraft.v2.entity.juggernaut.ModMobJuggernautV2.register(modEventBus);
+        com.latexcraft.v2.entity.sentinel.ModMobSentinelV2.register(modEventBus);
+        com.latexcraft.v2.entity.hound.ModMobHoundV2.register(modEventBus);
         com.latexcraft.book.ModBookV2.register(modEventBus);
-        com.latexcraft.v2.ModCreativeTabV2.register(modEventBus);
+        // ModCreativeTabV2 is intentionally not registered: all 78 v2.0/v1.0.56 items/blocks are unified
+        // into ModCreativeTab.MAIN_TAB ("LatexCraft"), avoiding an empty Expansion tab WARN in JEI.
     }
 }

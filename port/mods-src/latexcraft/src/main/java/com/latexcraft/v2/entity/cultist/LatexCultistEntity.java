@@ -19,7 +19,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -73,6 +72,8 @@ public class LatexCultistEntity extends Monster {
 
     /** Radius (in blocks) within which attacked cultists alert and rally nearby cultists. */
     public static final double ALLY_ALERT_RADIUS = 16.0;
+    public static final int MAX_ALLIES_PER_RALLY = 8;
+    public static final int ALLY_ALERT_COOLDOWN_TICKS = 60;
 
     public static final int MELEE_COATING_TICKS = 120;
     public static final int MELEE_SLOWNESS_TICKS = 40;
@@ -224,13 +225,14 @@ public class LatexCultistEntity extends Monster {
      * blocks to converge on {@code attacker}, triggering a synchronized cultist chant.
      */
     public void alertNearbyCultists(ServerLevel serverLevel, LivingEntity attacker) {
-        if (!attacker.isAlive()) {
+        if (this.alertCooldownTicks > 0 || attacker == null || !attacker.isAlive()) {
             return;
         }
         if (attacker instanceof Player player && (player.isCreative() || player.isSpectator())) {
             return;
         }
 
+        this.alertCooldownTicks = ALLY_ALERT_COOLDOWN_TICKS;
         AABB rallyBox = this.getBoundingBox().inflate(ALLY_ALERT_RADIUS, 8.0, ALLY_ALERT_RADIUS);
         List<LatexCultistEntity> allies = serverLevel.getEntitiesOfClass(
                 LatexCultistEntity.class,
@@ -239,17 +241,20 @@ public class LatexCultistEntity extends Monster {
 
         int ralliedCount = 0;
         for (LatexCultistEntity ally : allies) {
+            if (ralliedCount >= MAX_ALLIES_PER_RALLY) {
+                break;
+            }
             if (ally.distanceToSqr(this) <= ALLY_ALERT_RADIUS * ALLY_ALERT_RADIUS) {
                 if (ally.getTarget() == null || !ally.getTarget().isAlive()) {
                     ally.setTarget(attacker);
                 }
+                ally.alertCooldownTicks = Math.max(ally.alertCooldownTicks, ALLY_ALERT_COOLDOWN_TICKS);
                 ally.triggerRallyChant(28);
                 ralliedCount++;
             }
         }
 
-        if (ralliedCount > 0 && this.alertCooldownTicks <= 0) {
-            this.alertCooldownTicks = 60;
+        if (ralliedCount > 0) {
             this.triggerRallyChant(24);
             serverLevel.playSound(
                     null,
@@ -336,7 +341,9 @@ public class LatexCultistEntity extends Monster {
     }
 
     public void setChanting(boolean chanting) {
-        this.entityData.set(DATA_CHANTING, chanting);
+        if (this.entityData.get(DATA_CHANTING) != chanting) {
+            this.entityData.set(DATA_CHANTING, chanting);
+        }
     }
 
     public boolean isArmRaised() {
@@ -344,7 +351,9 @@ public class LatexCultistEntity extends Monster {
     }
 
     public void setArmRaised(boolean raised) {
-        this.entityData.set(DATA_ARM_RAISED, raised);
+        if (this.entityData.get(DATA_ARM_RAISED) != raised) {
+            this.entityData.set(DATA_ARM_RAISED, raised);
+        }
     }
 
     /** Normalized glaive attack swing progress in {@code [0, 1]} for {@code LatexCultistModel}. */
@@ -446,17 +455,23 @@ public class LatexCultistEntity extends Monster {
     private void spawnAmbientRitualParticles() {
         boolean channeling = this.isChanting() || this.isArmRaised();
         if (channeling) {
+            // Orbiting arcane levitation sigil ring around feet & levitating ritual staff
+            double angle = (this.tickCount * 0.35) + this.random.nextDouble() * Math.PI * 2.0;
+            double radius = 0.68;
+            double ox = this.getX() + Math.cos(angle) * radius;
+            double oz = this.getZ() + Math.sin(angle) * radius;
+            this.level().addParticle(CYAN_SIGIL_DUST, ox, this.getY() + 0.18, oz, 0.0, 0.045, 0.0);
             if (this.random.nextInt(2) == 0) {
                 double px = this.getX() + (this.random.nextDouble() - 0.5) * 0.9;
-                double py = this.getY() + 1.15 + this.random.nextDouble() * 0.7;
+                double py = this.getY() + 1.15 + this.random.nextDouble() * 0.75;
                 double pz = this.getZ() + (this.random.nextDouble() - 0.5) * 0.9;
-                this.level().addParticle(VIOLET_GOO_DUST, px, py, pz, 0.0, 0.025, 0.0);
+                this.level().addParticle(VIOLET_GOO_DUST, px, py, pz, 0.0, 0.03, 0.0);
             }
-            if (this.random.nextInt(4) == 0) {
-                double px = this.getX() + (this.random.nextDouble() - 0.5) * 0.7;
-                double py = this.getY() + 1.3 + this.random.nextDouble() * 0.5;
-                double pz = this.getZ() + (this.random.nextDouble() - 0.5) * 0.7;
-                this.level().addParticle(CYAN_SIGIL_DUST, px, py, pz, 0.0, 0.02, 0.0);
+            if (this.random.nextInt(3) == 0) {
+                double px = this.getX() + (this.random.nextDouble() - 0.5) * 0.65;
+                double py = this.getY() + 1.45 + this.random.nextDouble() * 0.55;
+                double pz = this.getZ() + (this.random.nextDouble() - 0.5) * 0.65;
+                this.level().addParticle(ParticleTypes.ENCHANT, px, py, pz, 0.0, 0.08, 0.0);
             }
         } else if (this.random.nextInt(14) == 0) {
             double px = this.getX() + (this.random.nextDouble() - 0.5) * 0.65;
@@ -478,17 +493,17 @@ public class LatexCultistEntity extends Monster {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.PILLAGER_HURT;
+        return ModSoundsV2.VACBED_HISS.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PILLAGER_DEATH;
+        return ModSoundsV2.CULTIST_CHANT.get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.25F, 0.65F + this.random.nextFloat() * 0.14F);
+        this.playSound(ModSoundsV2.GOO_RAIN_SPLASH.get(), 0.22F, 0.78F + this.random.nextFloat() * 0.14F);
     }
 
     /**

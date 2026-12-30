@@ -1,11 +1,16 @@
 {
-  "ambient_light": 0.18,
+  "ambient_light": 0.28,
   "attributes": {
     "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "latexcraft:dim_crystal_chime",
+        "tick_chance": 0.0028
+      },
+      "loop": "latexcraft:dim_ambient_wind",
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
-        "sound": "minecraft:ambient.cave",
+        "sound": "latexcraft:dim_ambient_drip",
         "tick_delay": 4500
       }
     },
@@ -13,7 +18,7 @@
       "default": {
         "max_delay": 24000,
         "min_delay": 10000,
-        "sound": "minecraft:music.nether.basalt_deltas"
+        "sound": "minecraft:music.overworld.cherry_grove"
       }
     },
     "minecraft:gameplay/bed_rule": {
@@ -27,19 +32,20 @@
       "can_sleep": "never",
       "destroy_on_use": true
     },
-    "minecraft:visual/ambient_light_color": "#1a1428",
-    "minecraft:visual/cloud_color": "#66221c38",
-    "minecraft:visual/cloud_height": 168.0,
-    "minecraft:visual/fog_color": "#120c1f",
+    "minecraft:visual/ambient_light_color": "#5c2c42",
+    "minecraft:visual/cloud_color": "#ccffd2c2",
+    "minecraft:visual/cloud_height": 176.0,
+    "minecraft:visual/fog_color": "#e07a9a",
     "minecraft:visual/has_sky_occluder": true,
-    "minecraft:visual/sky_color": "#0b0818",
-    "minecraft:visual/sky_light_color": "#5a4a8a",
-    "minecraft:visual/sky_light_factor": 0.35
+    "minecraft:visual/sky_color": "#f497b6",
+    "minecraft:visual/sky_light_color": "#ffc6ad",
+    "minecraft:visual/sky_light_factor": 1.0
   },
   "coordinate_scale": 1.0,
+  "default_clock": "minecraft:overworld",
   "has_ceiling": false,
   "has_ender_dragon_fight": false,
-  "has_fixed_time": true,
+  "has_fixed_time": false,
   "has_skylight": true,
   "height": 256,
   "infiniburn": "#minecraft:infiniburn_overworld",
@@ -51,5 +57,5 @@
     "max_inclusive": 7,
     "min_inclusive": 0
   },
-  "timelines": []
+  "timelines": "#minecraft:in_overworld"
 }

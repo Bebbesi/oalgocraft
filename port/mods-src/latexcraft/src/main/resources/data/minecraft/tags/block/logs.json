@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "latexcraft:latex_tree_log"
+    "latexcraft:latex_tree_log",
+    "latexcraft:chrome_latex_log",
+    "latexcraft:crimson_resin_log"
   ]
 }
