@@ -6,7 +6,7 @@ Profiles (pick with --profile or OALGO_JVM_PROFILE):
   zgc     JDK 25+ Generational ZGC (default dedicated-server profile; JDK 21-23 adds -XX:+ZGenerational):
           sub-millisecond STW pauses (<0.5 ms vs 372.84 ms G1 Remark pauses on 600-mod NeoForge 26.4),
           -Xms8G -Xmx12G (SoftMaxHeapSize=Xmx-2G on >=16G heaps), -XX:ZAllocationSpikeTolerance=5,
-          -XX:+AlwaysPreTouch, 30s ZUncommit, compact object headers on Java 25+, string deduplication,
+          -XX:+AlwaysPreTouch, 300s ZUncommit, compact object headers on Java 25+, string deduplication,
           768m CodeCache (16m NonNMethodCodeHeap) & MetaspaceSize, Netty arena caps + noNative, AOT OFF.
   g1      Tuned server G1GC for JDK 25 (no G1PeriodicGCInterval or Remark heap-shrinking trap, IHOP 25 + Adaptive IHOP,
           MaxTenuringThreshold=1, 30-40% young gen, 16M regions, 15% reserve, SurvivorRatio=32, AlwaysPreTouch,

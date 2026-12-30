@@ -246,8 +246,27 @@ class JvmFlagsTests(unittest.TestCase):
         if not java:
             self.skipTest("Java 25 executable not available in test environment")
         with tempfile.TemporaryDirectory() as tmp:
-            for profile, xms, xmx in (("zgc", 8, 12), ("g1fixed", 10, 10)):
-                flags = [f for f in jvm_flags.server_args(profile, xms, xmx, major=25) if not f.startswith("-Xlog:")]
+            cases = [
+                ("server_zgc_12g", [f for f in jvm_flags.server_args("zgc", 8, 12, major=25) if not f.startswith("-Xlog:")]),
+                ("server_zgc_16g", [f for f in jvm_flags.server_args("zgc", 12, 16, major=25) if not f.startswith("-Xlog:")]),
+                ("server_g1fixed_10g", [f for f in jvm_flags.server_args("g1fixed", 10, 10, major=25) if not f.startswith("-Xlog:")]),
+                ("client_g1", ["-Xms2G", "-Xmx10G", *jvm_flags.client_args(major=25)]),
+                (
+                    "client_zgc_16g",
+                    [
+                        "-Xms2G",
+                        "-Xmx16G",
+                        "-XX:+UseZGC",
+                        "-XX:ZAllocationSpikeTolerance=6",
+                        "-XX:+UseStringDeduplication",
+                        "-XX:ZUncommitDelay=30",
+                        "-XX:SoftMaxHeapSize=14G",
+                        "-XX:+UseCompactObjectHeaders",
+                        "-XX:AOTMode=off",
+                    ],
+                ),
+            ]
+            for label, flags in cases:
                 proc = subprocess.run(
                     [java, *flags, "-version"],
                     cwd=tmp,
@@ -258,10 +277,10 @@ class JvmFlagsTests(unittest.TestCase):
                     timeout=30,
                 )
                 combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
-                self.assertEqual(proc.returncode, 0, f"{profile} failed: {combined}")
-                self.assertNotIn("warning", combined.lower(), f"{profile} emitted warning: {combined}")
-                self.assertNotIn("deprecated", combined.lower(), f"{profile} emitted deprecated: {combined}")
-                self.assertNotIn("unrecognized", combined.lower(), f"{profile} emitted unrecognized: {combined}")
+                self.assertEqual(proc.returncode, 0, f"{label} failed: {combined}")
+                self.assertNotIn("warning", combined.lower(), f"{label} emitted warning: {combined}")
+                self.assertNotIn("deprecated", combined.lower(), f"{label} emitted deprecated: {combined}")
+                self.assertNotIn("unrecognized", combined.lower(), f"{label} emitted unrecognized: {combined}")
 
 
 if __name__ == "__main__":
