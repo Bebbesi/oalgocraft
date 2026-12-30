@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:rubber_lily_cluster",
+    "latexcraft:resin_lotus",
+    "latexcraft:cyan_neon_tube"
+  ],
+  "result": {
+    "id": "latexcraft:bioluminescent_lily_pad",
+    "count": 4
+  }
+}

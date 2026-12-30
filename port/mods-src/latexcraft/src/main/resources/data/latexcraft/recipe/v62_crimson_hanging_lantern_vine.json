@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "V",
+    "G",
+    "C"
+  ],
+  "key": {
+    "V": "latexcraft:spiral_latex_vine",
+    "G": "latexcraft:luminous_goo_bell",
+    "C": "latexcraft:crimson_spore_cap"
+  },
+  "result": {
+    "id": "latexcraft:crimson_hanging_lantern_vine",
+    "count": 4
+  }
+}

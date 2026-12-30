@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine"
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine",
+        "y": 270
+      }
+    ]
+  }
+}

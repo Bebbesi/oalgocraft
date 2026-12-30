@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "VBV"
+  ],
+  "key": {
+    "V": "latexcraft:velvet_rubber_blossom",
+    "B": "latexcraft:rubber_clover_carpet"
+  },
+  "result": {
+    "id": "latexcraft:velvet_moss_carpet",
+    "count": 6
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "decoration_step": "vegetal_decoration",
+  "canonical_step_order": [
+    "latexcraft:v62_velvet_moss_carpets",
+    "latexcraft:v62_crimson_lantern_vines",
+    "latexcraft:v62_crystal_geode_buds"
+  ],
+  "biomes": {
+    "latexcraft:velvet_rubber_forest": [
+      "latexcraft:v62_velvet_moss_carpets",
+      "latexcraft:v62_crimson_lantern_vines"
+    ],
+    "latexcraft:metallic_canopy_glades": [
+      "latexcraft:v62_velvet_moss_carpets"
+    ],
+    "latexcraft:pearlescent_latex_marsh": [
+      "latexcraft:v62_velvet_moss_carpets"
+    ],
+    "latexcraft:crimson_resin_grottos": [
+      "latexcraft:v62_crimson_lantern_vines",
+      "latexcraft:v62_crystal_geode_buds"
+    ],
+    "latexcraft:bioluminescent_abyss_canyon": [
+      "latexcraft:v62_crimson_lantern_vines",
+      "latexcraft:v62_crystal_geode_buds"
+    ],
+    "latexcraft:amethyst_crystal_savanna": [
+      "latexcraft:v62_crystal_geode_buds"
+    ],
+    "latexcraft:obsidian_spire_highlands": [
+      "latexcraft:v62_crystal_geode_buds"
+    ],
+    "latexcraft:rubber_wastes": [
+      "latexcraft:v62_crystal_geode_buds"
+    ]
+  }
+}

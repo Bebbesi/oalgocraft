@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PMP"
+  ],
+  "key": {
+    "P": "latexcraft:glossy_pebble_cluster",
+    "M": "latexcraft:cracked_rose_quartz_basalt"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_crystal_step_stone",
+    "count": 6
+  }
+}
