@@ -1832,7 +1832,7 @@ def lossless_optimize_png(raw: bytes) -> bytes | None:
     return out
 
 
-def check_jar(jar_path: Path) -> tuple[bool, list[str]]:
+def check_jar(jar_path: Path, skip_png: bool = False) -> tuple[bool, list[str]]:
     issues: list[str] = []
     with zipfile.ZipFile(jar_path, "r") as zf:
         names = set(zf.namelist())
@@ -1848,7 +1848,7 @@ def check_jar(jar_path: Path) -> tuple[bool, list[str]]:
             fn = info.filename
             if should_strip(fn, ref_icons):
                 strip_cnt += 1
-            elif Image is not None and fn.endswith(".png") and fn in ref_icons:
+            elif not skip_png and Image is not None and fn.endswith(".png") and fn in ref_icons:
                 raw = zf.read(fn)
                 w, h = png_dimensions(raw)
                 if max(w, h) > ICON_MAX_DIM and downscale_icon_png(raw) is not None:
@@ -1860,8 +1860,8 @@ def check_jar(jar_path: Path) -> tuple[bool, list[str]]:
     return (len(issues) == 0, issues)
 
 
-def apply_jar(jar_path: Path, asm_dir: str | None) -> int:
-    ok, before_issues = check_jar(jar_path)
+def apply_jar(jar_path: Path, asm_dir: str | None, skip_png: bool = False) -> int:
+    ok, before_issues = check_jar(jar_path, skip_png=skip_png)
     if ok:
         print(f"ALREADY_APPLIED: {jar_path.name}")
         return 0
@@ -1921,14 +1921,14 @@ def apply_jar(jar_path: Path, asm_dir: str | None) -> int:
                         strip_set.add(fn)
                         stripped_cnt += 1
                         stripped_bytes += info.compress_size
-                    elif fn.endswith(".png") and fn in ref_icons:
+                    elif not skip_png and fn.endswith(".png") and fn in ref_icons:
                         raw = zin.read(fn)
                         new_raw = downscale_icon_png(raw)
                         if new_raw is not None:
                             replacements[fn] = new_raw
                             icon_saved += len(raw) - len(new_raw)
                             icon_cnt += 1
-                    elif is_organ_png(fn):
+                    elif not skip_png and is_organ_png(fn):
                         raw = zin.read(fn)
                         new_raw = lossless_optimize_png(raw)
                         if new_raw is not None:
@@ -1979,6 +1979,7 @@ def main() -> int:
     parser.add_argument("--check", nargs="*", default=None, help="Verify patch status (exit 0=applied, 1=pending)")
     parser.add_argument("--apply", nargs="*", default=None, help="Apply patch idempotently")
     parser.add_argument("--asm-dir", default=None, help="Optional OW2 ASM 9.x directory")
+    parser.add_argument("--skip-png", action="store_true", help="Skip PNG downscale/lossless re-encode (defer PNGs to texture suite patcher)")
     args = parser.parse_args()
 
     do_check = args.check is not None
@@ -1998,7 +1999,7 @@ def main() -> int:
         return 2
 
     if do_check:
-        ok, issues = check_jar(jar)
+        ok, issues = check_jar(jar, skip_png=args.skip_png)
         if ok:
             print(f"CHECK OK: {jar.name}")
             return 0
@@ -2008,7 +2009,7 @@ def main() -> int:
         return 1
 
     try:
-        return apply_jar(jar, args.asm_dir)
+        return apply_jar(jar, args.asm_dir, skip_png=args.skip_png)
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2

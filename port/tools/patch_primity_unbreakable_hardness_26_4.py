@@ -184,6 +184,28 @@ public class PatchPrimityUnbreakableHardness {
             throw new IllegalStateException("Could not find setReturnValue(block.defaultDestroyTime() * mult) pattern");
         }
 
+        // Find existing exit FrameNode after setReturnValue (originally F_APPEND [Block, float])
+        // so moving that append to the new post-guard label keeps the StackMapTable JVM-valid.
+        FrameNode exitFrame = null;
+        for (AbstractInsnNode n = insertBefore; n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode mi
+                    && mi.getOpcode() == Opcodes.INVOKEVIRTUAL
+                    && CIR_OWNER.equals(mi.owner)
+                    && "setReturnValue".equals(mi.name)) {
+                AbstractInsnNode cur = mi.getNext();
+                while (cur != null && (cur instanceof LabelNode || cur instanceof LineNumberNode)) {
+                    cur = cur.getNext();
+                }
+                if (cur instanceof FrameNode fn) {
+                    exitFrame = fn;
+                }
+                break;
+            }
+        }
+        if (exitFrame == null) {
+            throw new IllegalStateException("Missing FrameNode after setReturnValue in " + TARGET_METHOD);
+        }
+
         LabelNode continueLabel = new LabelNode();
         InsnList guard = new InsnList();
         guard.add(new VarInsnNode(Opcodes.ALOAD, blockVar));
@@ -193,9 +215,10 @@ public class PatchPrimityUnbreakableHardness {
         guard.add(new JumpInsnNode(Opcodes.IFGE, continueLabel));
         guard.add(new InsnNode(Opcodes.RETURN));
         guard.add(continueLabel);
-        guard.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        guard.add(new FrameNode(Opcodes.F_APPEND, 2, new Object[] { BLOCK_OWNER, Opcodes.FLOAT }, 0, null));
 
         target.instructions.insertBefore(insertBefore, guard);
+        target.instructions.set(exitFrame, new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
 
         ClassWriter cw = new ClassWriter(cr, ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);

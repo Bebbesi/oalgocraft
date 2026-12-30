@@ -99,4 +99,24 @@ The controlled isolated-server A/B benchmark below established the architectural
    - **Fuse:** Same-author suites, parent+companion addons, and clean same-loader families with 0 split packages and matching client/server side.
    - **Do NOT fuse:** Unrelated mods with high crash-blame ambiguity, mods with split packages, mixed `javafml` + `kotlinforforge` loaders, or client-only mods into shared server suites.
 
+---
+
+## 5. `s70` Groups A–J Fusion & Nested JiJ Deduplication (`v1.0.72` Baseline)
+
+- **Tool:** [port/tools/fuse_s70_suites_26_4.py](tools/fuse_s70_suites_26_4.py) (`--check` / `--apply --input-dir <dir> --output-dir <dir> --plan port/s70-fusion-suites.json`)
+- **Suite Definitions:** [port/s70-fusion-suites.json](s70-fusion-suites.json) (portable plan schema `s70-fusion-plan-v1`, 14 fusion groups + 8 nested JiJ dedup rules)
+- **Pool Reduction (measured on immutable `v1.0.72` 141-JAR baseline):**
+  - Client/R2 JARs: **`141 -> 105`** (**`-36` JARs**, `-25.5%`; `50` inputs -> `14` fused suites + `16` standalone + `75` untouched suites)
+  - Dedicated Server JARs: **`130 -> 95`** (incl. server-only `gpucraft`, `0` client-only leaks)
+  - Unique `[[mods]]` parity: **`646 / 646`** exact `modId` + resolved version parity (`0` duplicates, `0` silent drops)
+  - Nested JiJ deduplication: **`8 / 8` duplicate coordinates**, **`13` redundant entries dropped**, **`1,981,815 B` (`1.89 MiB`)** raw JiJ reclaimed (keeps `Create-Suite`'s patched `Registrate`, shared `conditional-mixin-neoforge:0.6.4`, shared non-Potato `antlr4-runtime:4.13.1`, `mixinextras-neoforge:0.5.5`, `commonmark:0.33.0`, `sable-companion:1.6.0`, `jankson:1.2.3`, `json5-java:3.0.0`; leaves `kotlinforforge` and `CrashAssistant` untouched)
+- **Key Edge Cases Handled Deterministically:**
+  - Per-JAR `${file.jarVersion}` resolution (`Jade` -> `26.4.1+neoforge`, `eidolon_repraised` -> `0.5.0.9`, `mts` -> `0.0NONE` matching NeoForge runtime).
+  - Per-`modId` `META-INF/enumextensions.json` splitting in `Magic-Suite` (`goety` / `eidolon_repraised`) and `TechPower-Suite` (`nuclearcraftneohaul` / `avaritia`).
+  - Protobuf `META-INF/org.anti_ad.mc_neoforge-26.4.kotlin_module` merging in client-only `InventoryProfilesNext-Suite` (`20 + 30 = 50` unique `PackageParts`).
+  - Union-merging `kubejs.classfilter.txt` (`FTB-Suite`), `kubejs.plugins.txt` (`TechPower-Suite`), tags, atlases, `data_maps`, `META-INF/services/*`, and `META-INF/accesstransformer.cfg`.
+  - Automatic `@EventBusSubscriber` `modid=` scoping (`16` bare classes across Groups B2, F, G, H, I1).
+  - `Multi-Release: true` + `META-INF/forgix/` preservation in `DistantHorizons-Suite` (keeps `DistantHorizons` Potato Mode prefix); `InventoryProfilesNext-Suite` keeps both `CLIENT_ONLY_PREFIXES` and `ExcludedModPrefixes` matches.
+  - Strict size guards (`<=150 MiB` default; `Create-Suite-26.4.jar` parent `>150 MiB` capped `<=180 MiB`, `161.81 MiB` pre-VRAM-cap).
+
 For full `v1.0.22` performance data, see [documentation/PERFORMANCE.md](../documentation/PERFORMANCE.md).
