@@ -592,5 +592,97 @@
         "attenuation_distance": 14
       }
     ]
+  },
+  "valve_wheel_turn": {
+    "subtitle": "subtitles.latexcraft.valve_wheel_turn",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/valve_wheel_turn_1",
+        "volume": 0.78,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "latexcraft:v2/valve_wheel_turn_2",
+        "volume": 0.78,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "monitor_terminal_hum": {
+    "subtitle": "subtitles.latexcraft.monitor_terminal_hum",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/monitor_terminal_hum",
+        "volume": 0.5,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "specimen_jar_pulse": {
+    "subtitle": "subtitles.latexcraft.specimen_jar_pulse",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/specimen_jar_pulse_1",
+        "volume": 0.58,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "latexcraft:v2/specimen_jar_pulse_2",
+        "volume": 0.58,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "goo_vent_hiss": {
+    "subtitle": "subtitles.latexcraft.goo_vent_hiss",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/goo_vent_hiss_1",
+        "volume": 0.68,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "latexcraft:v2/goo_vent_hiss_2",
+        "volume": 0.68,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "cave_deep_resonance": {
+    "subtitle": "subtitles.latexcraft.cave_deep_resonance",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/cave_deep_resonance_1",
+        "volume": 0.56,
+        "attenuation_distance": 22,
+        "stream": true
+      },
+      {
+        "name": "latexcraft:v2/cave_deep_resonance_2",
+        "volume": 0.56,
+        "attenuation_distance": 22,
+        "stream": true
+      }
+    ]
+  },
+  "crystal_cluster_chime": {
+    "subtitle": "subtitles.latexcraft.crystal_cluster_chime",
+    "sounds": [
+      {
+        "name": "latexcraft:v2/crystal_cluster_chime_1",
+        "volume": 0.58,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "latexcraft:v2/crystal_cluster_chime_2",
+        "volume": 0.58,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "latexcraft:v2/crystal_cluster_chime_3",
+        "volume": 0.58,
+        "attenuation_distance": 16
+      }
+    ]
   }
 }
