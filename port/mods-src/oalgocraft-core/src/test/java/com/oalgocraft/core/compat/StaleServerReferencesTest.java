@@ -2,6 +2,7 @@ package com.oalgocraft.core.compat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.oalgocraft.core.compat.StaleServerReferences.Cleanup;
@@ -14,6 +15,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import net.neoforged.bus.api.BusBuilder;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -96,6 +101,22 @@ final class StaleServerReferencesTest {
         assertNull(((ManagerBase) LeakyMod.INSTANCE).server);
         assertTrue(LeakyMod.INSTANCE.categories.undone);
         assertEquals(Optional.empty(), LeakyMod.INSTANCE.categories.value);
+    }
+
+    public static final class ModMainClass {
+        private Object chunky = "old server";
+
+        @SubscribeEvent
+        public void onServerStopped(ServerStoppedEvent event) { }
+    }
+
+    @Test
+    void findsTheMainClassOfAModOnTheEventBus() throws Exception {
+        IEventBus bus = BusBuilder.builder().build();
+        ModMainClass mod = new ModMainClass();
+        assertNull(StaleServerReferences.listener(bus, ModMainClass.class));
+        bus.register(mod);
+        assertSame(mod, StaleServerReferences.listener(bus, ModMainClass.class));
     }
 
     @Test

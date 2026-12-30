@@ -11,6 +11,7 @@ import java.util.function.Predicate;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.network.EventLoopGroupHolder;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Releases the static references that other mods keep to a server after it has stopped.
@@ -37,8 +38,20 @@ public final class StaleServerReferences {
         RESET_CHANGE_LISTENER
     }
 
-    /** The field is static, or a path from a static field: {@code instance.server} is the field server of instance. */
-    record Target(String className, String fieldName, Cleanup cleanup) {
+    /** Where the path to the field starts. */
+    enum Root {
+        /** At a static field of the class. */
+        STATIC,
+        /** At a field of the object of this class that listens on NeoForge's event bus: a mod's main class. */
+        EVENT_LISTENER
+    }
+
+    /** The field is a name, or a path: {@code instance.server} is the field server of the object in instance. */
+    record Target(Root root, String className, String fieldName, Cleanup cleanup) {
+        Target(String className, String fieldName, Cleanup cleanup) {
+            this(Root.STATIC, className, fieldName, cleanup);
+        }
+
         @Override
         public String toString() {
             return className + "." + fieldName;
@@ -73,6 +86,18 @@ public final class StaleServerReferences {
             new Target("com.seibel.distanthorizons.core.api.internal.SharedApi$DelayedAccessors", "CHUNKY.boundChunkyApiObj",
                     Cleanup.SET_NULL),
             new Target("net.puffish.skillsmod.SkillsMod", "instance.categories", Cleanup.RESET_CHANGE_LISTENER),
+            new Target("net.conczin.immersive_optimization.TickScheduler", "INSTANCE.knownLevels", Cleanup.CLEAR_MAP),
+            // Entities of Immersive Vehicles that follow each player of the stopped server.
+            new Target("mcinterface261.WrapperWorld", "playerFollowers", Cleanup.CLEAR_MAP),
+            new Target("com.hrznstudio.titanium.block_network.NetworkManager", "OALGO$CACHE", Cleanup.REMOVE_STOPPED_LEVELS),
+            new Target("earth.terrarium.adastra.compat264.OalgoSavedDataBridge", "CACHE", Cleanup.CLEAR_MAP),
+            new Target("flaxbeard.immersivepetroleum.common.datastorage.reservoir.ReservoirRegionDataStorage",
+                    "active_instance", Cleanup.SET_NULL),
+            new Target("hunternif.mc.impl.atlas.AntiqueAtlas", "globalMarkersData.data", Cleanup.SET_NULL),
+            new Target(Root.EVENT_LISTENER, "org.popcraft.chunky.ChunkyNeoForge", "chunky", Cleanup.SET_NULL),
+            // Simple Voice Chat sets these again when its server starts.
+            voiceChannel("updateStateChannel"), voiceChannel("requestSecretChannel"), voiceChannel("joinGroupChannel"),
+            voiceChannel("createGroupChannel"), voiceChannel("leaveGroupChannel"),
             // Compact Machines replaces all of them when a server starts.
             new Target("dev.compactmods.machines.api.CompactMachines", "ROOM_REGISTRAR", Cleanup.SET_NULL),
             new Target("dev.compactmods.machines.api.CompactMachines", "ROOM_DATA_ACCESSOR", Cleanup.SET_NULL),
@@ -81,6 +106,11 @@ public final class StaleServerReferences {
             new Target("dev.compactmods.machines.api.CompactMachines", "ROOM_UPGRADE_DATA_ACCESSOR", Cleanup.SET_NULL));
 
     private StaleServerReferences() {
+    }
+
+    private static Target voiceChannel(String name) {
+        return new Target("de.maxhenkel.voicechat.intercompatibility.CommonCompatibilityManager",
+                "INSTANCE.netManager." + name + ".serverListener", Cleanup.SET_NULL);
     }
 
     public static void release(MinecraftServer stopped) {
@@ -109,7 +139,11 @@ public final class StaleServerReferences {
         Class<?> owner = Class.forName(target.className(), false, StaleServerReferences.class.getClassLoader());
         String[] path = target.fieldName().split("\\.");
         Field field = field(owner, path[0]);
-        Object holder = null; // The field of a static field is read from its object, a static field from nothing.
+        Object holder = null; // A static field belongs to no object.
+        if (target.root() == Root.EVENT_LISTENER) {
+            holder = listener(NeoForge.EVENT_BUS, owner);
+            if (holder == null) return;
+        }
         for (int i = 1; i < path.length; i++) {
             holder = field.get(holder);
             if (holder == null) return;
@@ -149,6 +183,14 @@ public final class StaleServerReferences {
                 }
             }
         }
+    }
+
+    /** The object of this class that is registered on the bus, or null. */
+    static Object listener(Object bus, Class<?> owner) throws ReflectiveOperationException {
+        for (Object listener : ((Map<?, ?>) field(bus.getClass(), "listeners").get(bus)).keySet()) {
+            if (listener.getClass() == owner) return listener;
+        }
+        return null;
     }
 
     private static Field field(Class<?> owner, String name) throws NoSuchFieldException {

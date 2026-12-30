@@ -3,8 +3,8 @@
   "block": "core",
   "priority": 2,
   "status": "done",
-  "title": "Let go of the old world in seven more mods",
-  "description": "After leaving a singleplayer world, static fields of Modonomicon, Ad Astra, Compact Machines, Alex's Caves (our patch), Copycats+, Distant Horizons (its Chunky link) and Pufferfish's Skills kept the stopped server in memory with all its levels and recipes. StaleServerReferences now releases them too.",
+  "title": "Let go of the old world in fourteen more mods",
+  "description": "After leaving a singleplayer world, Modonomicon, Ad Astra, Compact Machines, Alex's Caves, Copycats+, Distant Horizons, Pufferfish's Skills, Immersive Optimization, Immersive Vehicles, Titanium, Immersive Petroleum, Antique Atlas, Chunky and Simple Voice Chat kept the stopped server in memory with all its levels and recipes. StaleServerReferences now releases these references too.",
   "depends_on": [],
   "touches": [],
   "notes": ""
