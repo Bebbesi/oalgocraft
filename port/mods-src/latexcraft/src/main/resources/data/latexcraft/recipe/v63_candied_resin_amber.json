@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "RAR",
+    " S "
+  ],
+  "key": {
+    "S": "minecraft:sugar",
+    "R": "latexcraft:glowing_resin_bush",
+    "A": "latexcraft:luminous_amber_stalagmite"
+  },
+  "result": {
+    "id": "latexcraft:candied_resin_amber",
+    "count": 4
+  }
+}

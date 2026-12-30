@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:raw_latex_bottle",
+    "latexcraft:glowing_latex_coral_fan",
+    "latexcraft:abyssal_kelp_frond",
+    "latexcraft:luminous_goo_bell"
+  ],
+  "result": {
+    "id": "latexcraft:elixir_abyssal_depths",
+    "count": 1
+  }
+}

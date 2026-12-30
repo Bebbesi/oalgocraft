@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:raw_latex_bottle",
+    "latexcraft:floating_lotus_lantern",
+    "latexcraft:resin_lotus",
+    "latexcraft:chrome_orchid"
+  ],
+  "result": {
+    "id": "latexcraft:luminous_lotus_tea",
+    "count": 1
+  }
+}
