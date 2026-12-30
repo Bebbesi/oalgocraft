@@ -105,12 +105,13 @@ def load_lines(name: str) -> list[str]:
     return []
 
 
-def load_registry() -> tuple[set[str], set[str], set[str], set[str], dict[str, set[str]]]:
-    """Return (items, blocks, recipes, tags, item_tags) from _build/registry or ci/registry + contract KubeJS items."""
+def _load_registry_with_recipes() -> tuple[set[str], set[str], set[str], set[str], dict[str, set[str]], list[str]]:
+    """Return (items, blocks, recipes, tags, item_tags, recipe_lines) from _build/registry or ci/registry."""
     items = {l.strip() for l in load_lines("items.txt") if l.strip()}
     blocks = {l.strip() for l in load_lines("blocks.txt") if l.strip()}
+    recipe_lines = load_lines("recipes.tsv")
     recipes: set[str] = set()
-    for i, line in enumerate(load_lines("recipes.tsv")):
+    for i, line in enumerate(recipe_lines):
         if i == 0 or not line.strip():
             continue
         recipes.add(line.split("\t", 1)[0].strip())
@@ -143,7 +144,24 @@ def load_registry() -> tuple[set[str], set[str], set[str], set[str], dict[str, s
     items.add("oalgocraft:singularity_catalyst")
     # Tag aliases confirmed in pack jars via oalgocraft_gear_recipes.js.
     tags.update({"c:ingots/copper", "c:ingots/bronze", "c:ingots/steel", "c:ingots/lead", "c:ingots/uranium"})
+    return items, blocks, recipes, tags, item_tags, recipe_lines
+
+
+def load_registry() -> tuple[set[str], set[str], set[str], set[str], dict[str, set[str]]]:
+    """Return (items, blocks, recipes, tags, item_tags) from _build/registry or ci/registry + contract KubeJS items."""
+    items, blocks, recipes, tags, item_tags, _recipe_lines = _load_registry_with_recipes()
     return items, blocks, recipes, tags, item_tags
+
+
+def _has_glob_meta(text: str) -> bool:
+    return "*" in text or "?" in text or "[" in text
+
+
+JS_COMMENT_OR_STRING_RE = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|//[^\n]*|/\*.*?\*/", re.S)
+
+
+def _strip_js_comments(src: str) -> str:
+    return JS_COMMENT_OR_STRING_RE.sub(lambda m: m.group(0) if m.group(0)[0] in ("'", '"') else " ", src)
 
 
 def load_age_resolver(
@@ -152,6 +170,8 @@ def load_age_resolver(
     """Build live config/oalgocraft/ages.json resolver matching oalgocraft-core AgeRules.
 
     Resolution order: exempt_items -> items -> patterns -> tags -> namespaces -> fallback_age.
+    Uses precompiled regexes, literal-namespace pattern bucketing (preserving exact first-match
+    priority order), indexed tag lookup, and per-item memoization.
     """
     if not ages_json.is_file():
         errors.append(f"missing live age config: {ages_json}")
@@ -163,37 +183,82 @@ def load_age_resolver(
         return None
 
     exempt = cfg.get("exempt_items", [])
-    exempt_ids = {e for e in exempt if "*" not in e and "?" not in e} | {"minecraft:air"}
-    exempt_globs = [e for e in exempt if "*" in e or "?" in e]
+    exempt_ids = {e for e in exempt if not _has_glob_meta(e)} | {"minecraft:air"}
+    exempt_globs = [(re.compile(fnmatch.translate(e)), e) for e in exempt if _has_glob_meta(e)]
     items_cfg = {k: int(v) for k, v in (cfg.get("items", {}) or {}).items()}
     raw_patterns = cfg.get("patterns", [])
     if isinstance(raw_patterns, dict):
         patterns = [(k, int(v)) for k, v in raw_patterns.items()]
     else:
         patterns = [(p["pattern"], int(p["age"])) for p in raw_patterns if "pattern" in p and "age" in p]
-    tags_cfg = [(t.lstrip("#"), int(a)) for t, a in (cfg.get("tags", {}) or {}).items()]
+    pat_by_ns: dict[str, list[tuple[int, re.Pattern[str], int, str]]] = {}
+    pat_global: list[tuple[int, re.Pattern[str], int, str]] = []
+    for idx, (pat, age) in enumerate(patterns):
+        entry = (idx, re.compile(fnmatch.translate(pat)), age, f"pattern {pat}")
+        colon = pat.find(":")
+        if colon > 0 and not _has_glob_meta(pat[:colon]):
+            pat_by_ns.setdefault(pat[:colon], []).append(entry)
+        else:
+            pat_global.append(entry)
+    tag_rank: dict[str, tuple[int, int, str]] = {}
+    for idx, (t, a) in enumerate((cfg.get("tags", {}) or {}).items()):
+        t_clean = t.lstrip("#")
+        if t_clean not in tag_rank:
+            tag_rank[t_clean] = (idx, int(a), f"tag #{t_clean}")
     ns_cfg = {k: int(v) for k, v in (cfg.get("namespaces", {}) or {}).items()}
     fallback = int(cfg.get("fallback_age", 16))
+    cache: dict[str, tuple[int, str]] = {}
 
     def resolve(item_id: str) -> tuple[int, str]:
+        cached = cache.get(item_id)
+        if cached is not None:
+            return cached
         if item_id in exempt_ids:
-            return (0, f"exempt_items ({item_id})")
-        for g in exempt_globs:
-            if fnmatch.fnmatchcase(item_id, g):
-                return (0, f"exempt_items ({g})")
-        if item_id in items_cfg:
-            return (items_cfg[item_id], "items")
-        for pat, age in patterns:
-            if fnmatch.fnmatchcase(item_id, pat):
-                return (age, f"pattern {pat}")
-        it = item_tags.get(item_id, ())
-        for t, age in tags_cfg:
-            if t in it:
-                return (age, f"tag #{t}")
-        ns = item_id.split(":", 1)[0]
-        if ns in ns_cfg:
-            return (ns_cfg[ns], f"namespace {ns}")
-        return (fallback, "fallback_age")
+            res = (0, f"exempt_items ({item_id})")
+        else:
+            res = None
+            for rx, g in exempt_globs:
+                if rx.match(item_id):
+                    res = (0, f"exempt_items ({g})")
+                    break
+            if res is None:
+                exact_age = items_cfg.get(item_id)
+                if exact_age is not None:
+                    res = (exact_age, "items")
+            if res is None:
+                ns = item_id.split(":", 1)[0]
+                best_idx = len(patterns)
+                best_res: tuple[int, str] | None = None
+                for idx, rx, age, label in pat_by_ns.get(ns, ()):
+                    if rx.match(item_id):
+                        best_idx = idx
+                        best_res = (age, label)
+                        break
+                for idx, rx, age, label in pat_global:
+                    if idx >= best_idx:
+                        break
+                    if rx.match(item_id):
+                        best_res = (age, label)
+                        break
+                if best_res is not None:
+                    res = best_res
+                else:
+                    it = item_tags.get(item_id, ())
+                    best_tag: tuple[int, int, str] | None = None
+                    for t in it:
+                        cand = tag_rank.get(t)
+                        if cand is not None and (best_tag is None or cand[0] < best_tag[0]):
+                            best_tag = cand
+                    if best_tag is not None:
+                        res = (best_tag[1], best_tag[2])
+                    else:
+                        ns_age = ns_cfg.get(ns)
+                        if ns_age is not None:
+                            res = (ns_age, f"namespace {ns}")
+                        else:
+                            res = (fallback, "fallback_age")
+        cache[item_id] = res
+        return res
 
     return resolve
 
@@ -365,19 +430,27 @@ def check_descriptor(nn: str, en_lang: dict[str, str], it_lang: dict[str, str], 
         if not mfile.is_file():
             errors.append(f"{rel}: referenced model missing: {mfile.relative_to(ROOT).as_posix()}")
         else:
-            mdata = json.loads(mfile.read_text(encoding="utf-8"))
-            layer0 = (mdata.get("textures") or {}).get("layer0")
-            if not layer0 or ":" not in layer0:
-                errors.append(f"{mfile.relative_to(ROOT).as_posix()}: missing textures.layer0")
+            try:
+                mdata = json.loads(mfile.read_text(encoding="utf-8"))
+            except ValueError as exc:
+                errors.append(f"{mfile.relative_to(ROOT).as_posix()}: invalid JSON: {exc}")
+                mdata = None
+            if not isinstance(mdata, dict):
+                if mdata is not None:
+                    errors.append(f"{mfile.relative_to(ROOT).as_posix()}: root must be an object")
             else:
-                tns, tpath = layer0.split(":", 1)
-                png = ROOT / "kubejs" / "assets" / tns / "textures" / f"{tpath}.png"
-                if not png.is_file():
-                    errors.append(f"{rel}: missing icon texture {png.relative_to(ROOT).as_posix()}")
+                layer0 = (mdata.get("textures") or {}).get("layer0")
+                if not layer0 or ":" not in layer0:
+                    errors.append(f"{mfile.relative_to(ROOT).as_posix()}: missing textures.layer0")
                 else:
-                    sz = png_size(png)
-                    if sz != (16, 16):
-                        errors.append(f"{png.relative_to(ROOT).as_posix()}: size {sz}, expected (16, 16)")
+                    tns, tpath = layer0.split(":", 1)
+                    png = ROOT / "kubejs" / "assets" / tns / "textures" / f"{tpath}.png"
+                    if not png.is_file():
+                        errors.append(f"{rel}: missing icon texture {png.relative_to(ROOT).as_posix()}")
+                    else:
+                        sz = png_size(png)
+                        if sz != (16, 16):
+                            errors.append(f"{png.relative_to(ROOT).as_posix()}: size {sz}, expected (16, 16)")
 
     item_def = ASSETS_DIR / "items" / f"age_book_{nn}.json"
     if not item_def.is_file():
@@ -400,12 +473,16 @@ def check_descriptor(nn: str, en_lang: dict[str, str], it_lang: dict[str, str], 
 
 
 def check_recovery_recipes(
-    ages: list[int], items: set[str], tags: set[str], errors: list[str]
+    ages: list[int],
+    items: set[str],
+    tags: set[str],
+    errors: list[str],
+    recipe_lines: list[str] | None = None,
 ) -> dict[int, str]:
     if not RECIPES_JS.is_file():
         errors.append(f"missing recovery script: {RECIPES_JS.relative_to(ROOT).as_posix()}")
         return {}
-    src = RECIPES_JS.read_text(encoding="utf-8")
+    src = _strip_js_comments(RECIPES_JS.read_text(encoding="utf-8"))
     matches = re.findall(r"\{\s*age\s*:\s*(\d+)\s*,\s*item\s*:\s*['\"]([^'\"]+)['\"]\s*\}", src)
     found: dict[int, str] = {}
     seen_ing: dict[str, int] = {}
@@ -441,21 +518,29 @@ def check_recovery_recipes(
             # oalgocraft:age_guide is only an output in gear recipes, never a shapeless input there.
             if re.search(r"event\.shapeless\([^)]*\[[^\]]*'oalgocraft:age_guide'", gear_src):
                 errors.append("oalgocraft_age_books.js: collides with oalgocraft_gear_recipes.js shapeless input")
-    for i, line in enumerate(load_lines("recipes.tsv")):
-        if i == 0 or not line.strip():
-            continue
-        parts = line.split("\t")
-        if len(parts) < 5:
-            continue
-        ings = sorted(x.strip() for x in parts[4].split(",") if x.strip())
-        if "oalgocraft:age_guide" in ings and len(ings) == 2:
-            other = [x for x in ings if x != "oalgocraft:age_guide"]
-            if other and other[0] in seen_ing:
-                age_match = seen_ing[other[0]]
-                if parts[0].strip() != f"oalgocraft:age_book_{age_match:02d}_recovery":
-                    errors.append(
-                        f"oalgocraft_age_books.js: Age {age_match:02d} collides with existing recipe {parts[0]}"
-                    )
+    if recipe_lines is None:
+        recipe_lines = load_lines("recipes.tsv")
+    if recipe_lines:
+        header = [h.strip() for h in recipe_lines[0].split("\t")]
+        id_col = header.index("recipe") if "recipe" in header else 0
+        ing_col = header.index("ingredients") if "ingredients" in header else 4
+        min_cols = max(id_col, ing_col) + 1
+        for line in recipe_lines[1:]:
+            if not line.strip():
+                continue
+            parts = line.split("\t")
+            if len(parts) < min_cols:
+                continue
+            ings = sorted(x.strip() for x in parts[ing_col].split(",") if x.strip())
+            if "oalgocraft:age_guide" in ings and len(ings) == 2:
+                other = [x for x in ings if x != "oalgocraft:age_guide"]
+                if other and other[0] in seen_ing:
+                    age_match = seen_ing[other[0]]
+                    rec_id = parts[id_col].strip()
+                    if rec_id != f"oalgocraft:age_book_{age_match:02d}_recovery":
+                        errors.append(
+                            f"oalgocraft_age_books.js: Age {age_match:02d} collides with existing recipe {rec_id}"
+                        )
     return found
 
 
@@ -531,7 +616,7 @@ def check_page_file(
     qkeys = sorted(set(QUEST_KEY_RE.findall(body_no_targets)))
     if qkeys:
         errors.append(f"{rel_repo}: raw internal quest key(s) in prose: {qkeys[:6]}")
-    jargon = sorted(set(m.group(0) for m in DEV_JARGON_RE.finditer(body_no_targets)))
+    jargon = sorted(set(DEV_JARGON_RE.findall(body_no_targets)))
     if jargon:
         errors.append(f"{rel_repo}: developer jargon/path(s) in prose: {jargon[:6]}")
     prose_visible = TAG_SPAN_RE.sub(" ", body_no_targets)
@@ -551,6 +636,7 @@ def check_page_file(
     tag_stack: list[str] = []
 
     # Check XML/MDX tags, balanced JSX structure, and item/block/recipe IDs.
+    assets_root = ASSETS_DIR.resolve()
     for m in TAG_RE.finditer(cleaned):
         closing, tag, attr_str, self_close = m.groups()
         if tag not in GUIDEME_TAGS:
@@ -575,46 +661,59 @@ def check_page_file(
                 f"{rel_repo}: <{tag} {battr}=\"{bval}\"> must use JSX boolean expression {{{bval}}}"
             )
         attrs = {am.group(1): (am.group(2) if am.group(2) is not None else am.group(3)) for am in ATTR_RE.finditer(attr_str)}
-        if tag in ITEM_ID_TAGS and "id" in attrs:
-            iid = attrs["id"]
-            if not ID_RE.match(iid):
-                errors.append(f"{rel_repo}: <{tag} id={iid!r}> is not a valid Identifier")
-            elif iid not in items:
-                errors.append(f"{rel_repo}: <{tag} id={iid!r}> not found in pack registry")
+        if tag in ITEM_ID_TAGS:
+            if "id" not in attrs:
+                errors.append(f"{rel_repo}: <{tag}> is missing required 'id' attribute")
             else:
-                check_age_gate(f"<{tag}>", iid)
-                ref_tags.add((tag, iid))
-                if tag in COVERAGE_ITEM_TAGS:
-                    coverage_items.add(iid.lower())
-        elif tag == "BlockImage" and "id" in attrs:
-            bid = attrs["id"]
-            if not ID_RE.match(bid):
-                errors.append(f"{rel_repo}: <BlockImage id={bid!r}> is not a valid Identifier")
-            elif blocks and bid not in blocks:
-                errors.append(f"{rel_repo}: <BlockImage id={bid!r}> not found in blocks registry")
+                iid = attrs["id"]
+                if not ID_RE.match(iid):
+                    errors.append(f"{rel_repo}: <{tag} id={iid!r}> is not a valid Identifier")
+                elif iid not in items:
+                    errors.append(f"{rel_repo}: <{tag} id={iid!r}> not found in pack registry")
+                else:
+                    check_age_gate(f"<{tag}>", iid)
+                    ref_tags.add((tag, iid))
+                    if tag in COVERAGE_ITEM_TAGS:
+                        coverage_items.add(iid.lower())
+        elif tag == "BlockImage":
+            if "id" not in attrs:
+                errors.append(f"{rel_repo}: <BlockImage> is missing required 'id' attribute")
             else:
-                ref_tags.add((tag, bid))
-                if bid in items:
-                    check_age_gate("<BlockImage>", bid)
-        elif tag == "Recipe" and "id" in attrs:
-            rid = attrs["id"]
-            if not ID_RE.match(rid):
-                errors.append(f"{rel_repo}: <Recipe id={rid!r}> is not a valid Identifier")
-            elif recipes and rid not in recipes:
-                errors.append(f"{rel_repo}: <Recipe id={rid!r}> not found in recipes registry")
+                bid = attrs["id"]
+                if not ID_RE.match(bid):
+                    errors.append(f"{rel_repo}: <BlockImage id={bid!r}> is not a valid Identifier")
+                elif blocks and bid not in blocks:
+                    errors.append(f"{rel_repo}: <BlockImage id={bid!r}> not found in blocks registry")
+                else:
+                    ref_tags.add((tag, bid))
+                    if bid in items:
+                        check_age_gate("<BlockImage>", bid)
+        elif tag == "Recipe":
+            if "id" not in attrs:
+                errors.append(f"{rel_repo}: <Recipe> is missing required 'id' attribute")
             else:
-                ref_tags.add((tag, rid))
+                rid = attrs["id"]
+                if not ID_RE.match(rid):
+                    errors.append(f"{rel_repo}: <Recipe id={rid!r}> is not a valid Identifier")
+                elif recipes and rid not in recipes:
+                    errors.append(f"{rel_repo}: <Recipe id={rid!r}> not found in recipes registry")
+                else:
+                    ref_tags.add((tag, rid))
         elif tag == "FloatingImage" and "src" in attrs:
             src = attrs["src"].split("#", 1)[0]
             if not re.match(r"^[a-z]+:", src):
                 target = (path.parent / src).resolve()
-                if not target.is_file():
+                if not target.is_relative_to(assets_root):
+                    errors.append(f"{rel_repo}: <FloatingImage src={src!r}> escapes assets directory")
+                elif not target.is_file():
                     errors.append(f"{rel_repo}: <FloatingImage src={src!r}> missing file")
         elif tag == "a" and "href" in attrs:
             href = attrs["href"].split("#", 1)[0]
             if href and not re.match(r"^[a-z][a-z0-9+.-]*:", href, re.I):
                 target = (path.parent / href).resolve()
-                if not target.is_file():
+                if not target.is_relative_to(assets_root):
+                    errors.append(f"{rel_repo}: <a href={href!r}> escapes assets directory")
+                elif not target.is_file():
                     errors.append(f"{rel_repo}: broken <a href={href!r}>")
 
     # Check Markdown links & images.
@@ -623,7 +722,9 @@ def check_page_file(
         if not href or re.match(r"^[a-z][a-z0-9+.-]*:", href, re.I):
             continue
         target = (path.parent / href).resolve()
-        if not target.is_file():
+        if not target.is_relative_to(assets_root):
+            errors.append(f"{rel_repo}: relative link {m.group(1)!r} escapes assets directory")
+        elif not target.is_file():
             errors.append(f"{rel_repo}: broken relative link {m.group(1)!r}")
 
     if tag_stack:
@@ -660,11 +761,13 @@ def check_recovery_section(
     expected_ing: str | None,
     item_tags: dict[str, set[str]],
     errors: list[str],
+    raw_text: str | None = None,
 ) -> None:
     if not expected_ing:
         return
     rel_repo = path.relative_to(ROOT).as_posix()
-    _fm, body, _err = parse_frontmatter(path.read_text(encoding="utf-8"))
+    text = path.read_text(encoding="utf-8") if raw_text is None else raw_text
+    _fm, body, _err = parse_frontmatter(text)
     m = RECOVERY_HEADING_RE.search(body)
     if not m:
         errors.append(f"{rel_repo}: missing '## Recovering This Book' / '## Recuperare questo Libro' section")
@@ -796,6 +899,9 @@ def check_guide(
     seen_item_ids_en: dict[str, str] = {}
     seen_item_ids_it: dict[str, str] = {}
 
+    en_index_raw: str | None = None
+    it_index_raw: str | None = None
+
     for rel, path in sorted(en_files.items()):
         fm, raw, cov, refs = check_page_file(
             path, rel, age, en_page_set, items, blocks, recipes, resolve_age, seen_item_ids_en, errors
@@ -803,6 +909,8 @@ def check_guide(
         en_fms[rel] = fm
         en_refs[rel] = refs
         en_texts.append(raw)
+        if rel == "index.md":
+            en_index_raw = raw
         en_xml_items.update(cov)
         if fm and fm.get("navigation"):
             p = fm["navigation"].get("parent")
@@ -817,6 +925,8 @@ def check_guide(
         it_fms[rel] = fm
         it_refs[rel] = refs
         it_texts.append(raw)
+        if rel == "index.md":
+            it_index_raw = raw
         it_xml_items.update(cov)
         if fm and fm.get("navigation"):
             p = fm["navigation"].get("parent")
@@ -851,9 +961,9 @@ def check_guide(
 
     expected_ing = recovery_map.get(age)
     if "index.md" in en_files:
-        check_recovery_section(en_files["index.md"], age, expected_ing, item_tags, errors)
+        check_recovery_section(en_files["index.md"], age, expected_ing, item_tags, errors, raw_text=en_index_raw)
     if "index.md" in it_files:
-        check_recovery_section(it_files["index.md"], age, expected_ing, item_tags, errors)
+        check_recovery_section(it_files["index.md"], age, expected_ing, item_tags, errors, raw_text=it_index_raw)
 
     check_nav_tree(nn, en_parents, errors)
     check_nav_tree(nn, it_parents, errors)
@@ -873,22 +983,32 @@ def main() -> int:
     args = ap.parse_args()
 
     ages: list[int] = []
-    for part in args.ages.split(","):
-        part = part.strip()
-        if "-" in part:
-            lo, hi = part.split("-", 1)
-            ages.extend(range(int(lo), int(hi) + 1))
-        elif part:
-            ages.append(int(part))
+    try:
+        for part in args.ages.split(","):
+            part = part.strip()
+            if "-" in part:
+                lo, hi = part.split("-", 1)
+                ages.extend(range(int(lo), int(hi) + 1))
+            elif part:
+                ages.append(int(part))
+    except ValueError:
+        print(f"Invalid --ages value: {args.ages}", file=sys.stderr)
+        return 2
     ages = sorted(set(ages))
     if not ages or any(not 1 <= a <= 16 for a in ages):
         print(f"Invalid --ages value: {args.ages}", file=sys.stderr)
         return 2
 
     errors: list[str] = []
-    items, blocks, recipes, tags, item_tags = load_registry()
+    items, blocks, recipes, tags, item_tags, recipe_lines = _load_registry_with_recipes()
     if not items:
         errors.append("pack registry not found (expected ci/registry/items.txt.xz or _build/registry/items.txt)")
+    if not blocks:
+        errors.append("blocks registry not found (expected ci/registry/blocks.txt.xz or _build/registry/blocks.txt)")
+    if not recipes:
+        errors.append("recipes registry not found (expected ci/registry/recipes.tsv.xz or _build/registry/recipes.tsv)")
+    if not item_tags:
+        errors.append("item_tags registry not found (expected ci/registry/item_tags.tsv.xz or _build/registry/item_tags.tsv)")
     resolve_age = load_age_resolver(item_tags, errors, args.ages_json)
 
     en_lang = json.loads(LANG_EN.read_text(encoding="utf-8")) if LANG_EN.is_file() else {}
@@ -896,7 +1016,7 @@ def main() -> int:
 
     for age in ages:
         check_descriptor(f"{age:02d}", en_lang, it_lang, errors)
-    recovery_map = check_recovery_recipes(ages, items, tags, errors)
+    recovery_map = check_recovery_recipes(ages, items, tags, errors, recipe_lines=recipe_lines)
     for age in ages:
         check_guide(age, items, blocks, recipes, item_tags, recovery_map, resolve_age, args.quest_dir, args.allow_missing_pages, errors)
 
