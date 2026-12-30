@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:gilded_obsidian_fence_gate"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "latexcraft:blocks/gilded_obsidian_fence_gate"
+}
