@@ -40,6 +40,7 @@ import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
@@ -71,6 +72,7 @@ public final class WearableEvents {
         gameEventBus.addListener(WearableEvents::onCriticalHit);
         gameEventBus.addListener(WearableEvents::onAnvilUpdate);
         gameEventBus.addListener(WearableEvents::onEntityLeaveLevel);
+        gameEventBus.addListener(WearableEvents::onServerStopped);
     }
 
     /**
@@ -79,6 +81,10 @@ public final class WearableEvents {
     public static void clearState() {
         ENTITY_STATE.clear();
         ENTITIES_WITH_MODIFIERS.clear();
+    }
+
+    private static void onServerStopped(ServerStoppedEvent event) {
+        clearState();
     }
 
     private static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {

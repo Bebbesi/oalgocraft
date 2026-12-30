@@ -18,7 +18,7 @@ import org.spongepowered.asm.service.MixinService;
  */
 public final class LatexCraftMixinPlugin implements IMixinConfigPlugin {
     private static final Logger LOGGER = LoggerFactory.getLogger("latexcraft");
-    private static boolean logged;
+    private static volatile boolean logged;
 
     @Override
     public void onLoad(String mixinPackage) {}
