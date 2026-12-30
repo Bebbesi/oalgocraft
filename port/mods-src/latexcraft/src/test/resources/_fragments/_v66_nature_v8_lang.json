@@ -1,0 +1,22 @@
+{
+  "en_us": {
+    "block.latexcraft.velvet_mossy_obsidian": "Velvet Mossy Obsidian",
+    "block.latexcraft.rose_quartz_veined_slate": "Rose Quartz Veined Slate",
+    "block.latexcraft.amethyst_geode_bricks": "Amethyst Geode Bricks",
+    "block.latexcraft.glowing_spore_blossom_hanging": "Hanging Glowing Spore Blossom",
+    "block.latexcraft.abyssal_sea_fan_tall": "Tall Abyssal Sea Fan",
+    "block.latexcraft.crystal_reed_stalk": "Crystal Reed Stalk",
+    "block.latexcraft.obsidian_crystal_cluster_tall": "Tall Obsidian Crystal Cluster",
+    "block.latexcraft.crimson_velvet_cap_fungus": "Crimson Velvet-Cap Fungus"
+  },
+  "it_it": {
+    "block.latexcraft.velvet_mossy_obsidian": "Ossidiana Muschiosa Vellutata",
+    "block.latexcraft.rose_quartz_veined_slate": "Ardesia Venata al Quarzo Rosa",
+    "block.latexcraft.amethyst_geode_bricks": "Mattoni di Geode d'Ametista",
+    "block.latexcraft.glowing_spore_blossom_hanging": "Fiore di Spore Luminose Pendente",
+    "block.latexcraft.abyssal_sea_fan_tall": "Ventaglio Marino Abissale Alto",
+    "block.latexcraft.crystal_reed_stalk": "Gambo di Canna Cristallina",
+    "block.latexcraft.obsidian_crystal_cluster_tall": "Gruppo Alto di Cristalli d'Ossidiana",
+    "block.latexcraft.crimson_velvet_cap_fungus": "Fungo a Cappello di Velluto Cremisi"
+  }
+}

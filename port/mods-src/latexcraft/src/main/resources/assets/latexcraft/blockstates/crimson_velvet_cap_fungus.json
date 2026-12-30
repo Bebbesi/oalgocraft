@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/crimson_velvet_cap_fungus"
+      },
+      {
+        "model": "latexcraft:block/crimson_velvet_cap_fungus",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crimson_velvet_cap_fungus",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crimson_velvet_cap_fungus",
+        "y": 270
+      }
+    ]
+  }
+}
