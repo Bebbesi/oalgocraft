@@ -1,0 +1,25 @@
+# OalgoCraft tuned Cerulean advancement optimization config
+
+# Enables debug logs
+debug_mode: false
+
+# Makes advancement checks run less often
+enable_skip_ticks: true
+
+# Cancels advancement check when stack becomes empty
+ignore_triggers_for_emptied_stacks: true
+
+# Cancels advancement check when stack size decreases
+ignore_triggers_for_decreased_stacks: true
+
+# Optimizes advancement check for advancements that require multiple items
+optimize_multiple_predicate_trigger: true
+
+# Disables advancement check when opening any container
+initialize_inventory_last_slots: true
+
+# Skips advancement check when stack size increase does not pass any threshold
+optimize_triggers_for_increased_stacks: true
+
+# Check count requirement before item predicate match
+check_count_before_item_predicate_match: true
