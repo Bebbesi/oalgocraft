@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:rubber_boulder",
+  "result": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 2
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "latexcraft:chrome_latex_log",
+  "result": {
+    "id": "latexcraft:rubber_steel_nugget"
+  },
+  "experience": 0.25,
+  "cookingtime": 200
+}

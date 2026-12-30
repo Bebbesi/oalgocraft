@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "latexcraft:resin_lotus",
+    "latexcraft:resin_lotus",
+    "latexcraft:vulcanized_rubber"
+  ],
+  "result": {
+    "id": "latexcraft:pink_latex_block",
+    "count": 2
+  }
+}

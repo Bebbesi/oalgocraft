@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:crimson_resin_log"
+  ],
+  "result": {
+    "id": "latexcraft:latex_goo_ball",
+    "count": 3
+  }
+}
