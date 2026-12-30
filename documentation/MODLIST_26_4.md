@@ -3,6 +3,9 @@
 > **Authoritative Live Delta (`v1.0.39`, Minecraft `26.4`, NeoForge `26.4.0.32-beta`, Java `25 LTS`):**
 > Live dedicated server currently runs **`124` JARs**, including **`create-aeronautics-bundled-26.4-1.3.2.jar`** (`aeronautics_bundled`, JiJ `aeronautics`/`offroad`/`simulated`), **`sable-neoforge-26.4-2.0.7.jar`** (`sable`, JiJ `veil`), **`FastWorkbench-NeoForge-26.4.jar`**, and server-only **`gpucraft-2.0.6.jar`**, alongside updated `oalgocraft-core-1.0.0-mc26.4.jar`, `oalgocraft-client-1.0.0-mc26.4.jar`, `Quark-Suite-26.4.jar`, and `Supplementaries-Suite-26.4.jar`.
 >
+> **Pending `s70` Consolidation (`v1.0.72` Baseline -> `105` Client / `95` Server JARs):**
+> Unified fusion & nested JiJ deduplication tool [`port/tools/fuse_s70_suites_26_4.py`](../port/tools/fuse_s70_suites_26_4.py) (`--plan port/s70-fusion-suites.json`) consolidates the `141`-JAR `v1.0.72` baseline (`646` `modId`s) into **`105` client/R2 JARs** (`94` shared + `11` client-only, incl. client-only `InventoryProfilesNext-Suite-26.4.jar` and Potato-excluded shared `DistantHorizons-Suite-26.4.jar`) and **`95` server JARs** (incl. server-only `gpucraft-2.0.6.jar`), deduplicating `8/8` duplicate nested JiJ coordinates (`13` entries, `-1.89 MiB` raw) with `646/646` `modId`+version parity. See [`port/JAR_MERGE_BENCHMARK.md`](../port/JAR_MERGE_BENCHMARK.md#5-s70-groups-aj-fusion--nested-jij-deduplication-v1072-baseline).
+>
 > *(Prior `v1.0.26` baseline distributed `132` client JARs in Cloudflare R2, `122` server JARs, `133` unique JARs, and `546` mod IDs.)*
 >
 > The detailed per-JAR and per-`modId` tables below record the **`v1.0.22` v5 fusion snapshot** (`131` unique JARs: `130` client / `120` server, `542` `[[mods]]` `modId`s + `kotlinforforge`).
