@@ -1,0 +1,165 @@
+{
+  "type": "minecraft:overlay",
+  "features": [
+    {
+      "feature": {
+        "type": "minecraft:disk",
+        "state_provider": {
+          "type": "minecraft:weighted",
+          "entries": [
+            {
+              "data": "latexcraft:mossy_rubber_slate",
+              "weight": 5
+            },
+            {
+              "data": "latexcraft:iridescent_obsidian_pillar_rock",
+              "weight": 2
+            }
+          ]
+        },
+        "target": {
+          "type": "minecraft:matching_blocks",
+          "blocks": [
+            "latexcraft:dim_rubber_grass",
+            "latexcraft:glossy_obsidian_turf",
+            "latexcraft:latex_basin_mud",
+            "latexcraft:vulcanized_cobble",
+            "latexcraft:rubber_waste_rock",
+            "latexcraft:citadel_slate_block",
+            "latexcraft:crimson_resin_stone",
+            "latexcraft:vulcanized_basalt",
+            "latexcraft:metallic_rubber_shale",
+            "latexcraft:striated_rubber_strata",
+            "latexcraft:mossy_vulcanized_cobble",
+            "latexcraft:resin_veined_slate",
+            "latexcraft:pearlescent_latex_shale",
+            "latexcraft:goo_infused_basalt"
+          ]
+        },
+        "radius": {
+          "type": "minecraft:uniform",
+          "min_inclusive": 2,
+          "max_inclusive": 3
+        },
+        "half_height": 1
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 0,
+          "y": -1,
+          "z": 0
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_blob",
+        "state": "latexcraft:mossy_rubber_slate",
+        "can_place_on": {
+          "type": "minecraft:matching_blocks",
+          "blocks": [
+            "latexcraft:mossy_rubber_slate",
+            "latexcraft:dim_rubber_grass",
+            "latexcraft:glossy_obsidian_turf",
+            "latexcraft:latex_basin_mud",
+            "latexcraft:vulcanized_cobble",
+            "latexcraft:rubber_waste_rock",
+            "latexcraft:citadel_slate_block",
+            "latexcraft:crimson_resin_stone",
+            "latexcraft:vulcanized_basalt",
+            "latexcraft:metallic_rubber_shale",
+            "latexcraft:striated_rubber_strata",
+            "latexcraft:mossy_vulcanized_cobble",
+            "latexcraft:resin_veined_slate",
+            "latexcraft:pearlescent_latex_shale",
+            "latexcraft:goo_infused_basalt"
+          ]
+        }
+      },
+      "placement": []
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "type": "minecraft:weighted",
+          "entries": [
+            {
+              "data": "latexcraft:pearlescent_river_pebbles",
+              "weight": 4
+            },
+            {
+              "data": "latexcraft:crimson_resin_sapling_cluster",
+              "weight": 3
+            }
+          ]
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:count",
+          "count": 6
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "type": "minecraft:trapezoid",
+            "min": -3,
+            "max": 3,
+            "plateau": 0
+          },
+          "y": {
+            "type": "minecraft:trapezoid",
+            "min": -1,
+            "max": 2,
+            "plateau": 0
+          },
+          "z": {
+            "type": "minecraft:trapezoid",
+            "min": -3,
+            "max": 3,
+            "plateau": 0
+          }
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_block_tag",
+                "tag": "minecraft:air"
+              },
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": [
+                  "latexcraft:mossy_rubber_slate",
+                  "latexcraft:dim_rubber_grass",
+                  "latexcraft:glossy_obsidian_turf",
+                  "latexcraft:latex_basin_mud",
+                  "latexcraft:vulcanized_cobble",
+                  "latexcraft:rubber_waste_rock",
+                  "latexcraft:citadel_slate_block",
+                  "latexcraft:crimson_resin_stone",
+                  "latexcraft:vulcanized_basalt",
+                  "latexcraft:metallic_rubber_shale",
+                  "latexcraft:striated_rubber_strata",
+                  "latexcraft:mossy_vulcanized_cobble",
+                  "latexcraft:resin_veined_slate",
+                  "latexcraft:pearlescent_latex_shale",
+                  "latexcraft:goo_infused_basalt"
+                ],
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

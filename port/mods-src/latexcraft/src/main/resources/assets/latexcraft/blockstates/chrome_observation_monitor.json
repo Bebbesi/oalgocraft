@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "facing=north,mode=0": {
+      "model": "latexcraft:block/chrome_observation_monitor_bio"
+    },
+    "facing=north,mode=1": {
+      "model": "latexcraft:block/chrome_observation_monitor_flux"
+    },
+    "facing=north,mode=2": {
+      "model": "latexcraft:block/chrome_observation_monitor_grid"
+    },
+    "facing=north,mode=3": {
+      "model": "latexcraft:block/chrome_observation_monitor_standby"
+    },
+    "facing=north,mode=4": {
+      "model": "latexcraft:block/chrome_observation_monitor_bio"
+    },
+    "facing=east,mode=0": {
+      "model": "latexcraft:block/chrome_observation_monitor_bio",
+      "y": 90
+    },
+    "facing=east,mode=1": {
+      "model": "latexcraft:block/chrome_observation_monitor_flux",
+      "y": 90
+    },
+    "facing=east,mode=2": {
+      "model": "latexcraft:block/chrome_observation_monitor_grid",
+      "y": 90
+    },
+    "facing=east,mode=3": {
+      "model": "latexcraft:block/chrome_observation_monitor_standby",
+      "y": 90
+    },
+    "facing=east,mode=4": {
+      "model": "latexcraft:block/chrome_observation_monitor_bio",
+      "y": 90
+    },
+    "facing=south,mode=0": {
+      "model": "latexcraft:block/chrome_observation_monitor_bio",
+      "y": 180
+    },
+    "facing=south,mode=1": {
+      "model": "latexcraft:block/chrome_observation_monitor_flux",
+      "y": 180
+    },
+    "facing=south,mode=2": {
+      "model": "latexcraft:block/chrome_observation_monitor_grid",
+      "y": 180
+    },
+    "facing=south,mode=3": {
+      "model": "latexcraft:block/chrome_observation_monitor_standby",
+      "y": 180
+    },
+    "facing=south,mode=4": {
+      "model": "latexcraft:block/chrome_observation_monitor_bio",
+      "y": 180
+    },
+    "facing=west,mode=0": {
+      "model": "latexcraft:block/chrome_observation_monitor_bio",
+      "y": 270
+    },
+    "facing=west,mode=1": {
+      "model": "latexcraft:block/chrome_observation_monitor_flux",
+      "y": 270
+    },
+    "facing=west,mode=2": {
+      "model": "latexcraft:block/chrome_observation_monitor_grid",
+      "y": 270
+    },
+    "facing=west,mode=3": {
+      "model": "latexcraft:block/chrome_observation_monitor_standby",
+      "y": 270
+    },
+    "facing=west,mode=4": {
+      "model": "latexcraft:block/chrome_observation_monitor_bio",
+      "y": 270
+    }
+  }
+}

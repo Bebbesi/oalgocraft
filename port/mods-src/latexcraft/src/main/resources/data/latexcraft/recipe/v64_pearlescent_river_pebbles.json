@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:glossy_pebble_cluster",
+    "latexcraft:pearlescent_latex_shale"
+  ],
+  "result": {
+    "id": "latexcraft:pearlescent_river_pebbles",
+    "count": 4
+  }
+}

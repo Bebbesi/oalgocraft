@@ -75,6 +75,14 @@
           "latexcraft:amethyst_mimic_sentinel": {
             "energy_budget": 0.5,
             "charge": 0.35
+          },
+          "latexcraft:abyssal_seahorse_drake": {
+            "energy_budget": 0.55,
+            "charge": 0.35
+          },
+          "latexcraft:obsidian_cave_centipede": {
+            "energy_budget": 0.5,
+            "charge": 0.35
           }
         },
         "spawns_by_category": {
@@ -197,6 +205,15 @@
               "type": "latexcraft:amethyst_mimic_sentinel",
               "weight": 16,
               "count": 1
+            },
+            {
+              "type": "latexcraft:obsidian_cave_centipede",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
             }
           ],
           "water_creature": [
@@ -243,6 +260,15 @@
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,
                 "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:abyssal_seahorse_drake",
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
               }
             }
           ],
@@ -359,7 +385,10 @@
       "latexcraft:v61_abyssal_kelp_vent_grove",
       "latexcraft:v61_weeping_crystal_curtain_hang",
       "latexcraft:v62_crimson_lantern_vines",
-      "latexcraft:v62_crystal_geode_buds"
+      "latexcraft:v62_crystal_geode_buds",
+      "latexcraft:v64_bioluminescent_mushroom_grove",
+      "latexcraft:v64_weeping_rose_vine_curtain",
+      "latexcraft:v64_underwater_tube_worm_reef"
     ],
     []
   ],

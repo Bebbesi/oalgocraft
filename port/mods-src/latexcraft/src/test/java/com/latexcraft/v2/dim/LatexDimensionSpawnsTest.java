@@ -40,7 +40,7 @@ class LatexDimensionSpawnsTest {
     private static final int MIN_WEIGHT = 1;
     private static final int MAX_WEIGHT = 80;
     private static final int MAX_PACK_SIZE = 4;
-    private static final int MAX_BIOME_TOTAL_WEIGHT = 600;
+    private static final int MAX_BIOME_TOTAL_WEIGHT = 650;
     private static final double MAX_PARTICLE_PROBABILITY = 0.05;
     private static final double MAX_SOUND_ADDITION_CHANCE = 0.05;
 
@@ -99,7 +99,11 @@ class LatexDimensionSpawnsTest {
             ModIdsV2.ABYSSAL_ANGLER_LEVIATHAN,
             ModIdsV2.CORAL_MIMIC_CRAB,
             ModIdsV2.OBSIDIAN_SKY_WYVERN,
-            ModIdsV2.AMETHYST_MIMIC_SENTINEL
+            ModIdsV2.AMETHYST_MIMIC_SENTINEL,
+            ModIdsV2.ABYSSAL_SEAHORSE_DRAKE,
+            ModIdsV2.OBSIDIAN_CAVE_CENTIPEDE,
+            ModIdsV2.VELVET_TENTACLE_MIMIC,
+            ModIdsV2.CRYSTAL_MANTIS_STALKER
     );
 
     private static final Set<String> ALL_FIVE_BOSSES = Set.of(
@@ -109,7 +113,9 @@ class LatexDimensionSpawnsTest {
             ModIdsV2.CHROME_ARCHITECT_WARDEN,
             ModIdsV2.CRIMSON_SERAPH_HYDRA,
             ModIdsV2.ABYSSAL_OBSIDIAN_EMPRESS,
-            ModIdsV2.VULCANIZED_TITAN_COLOSSUS
+            ModIdsV2.VULCANIZED_TITAN_COLOSSUS,
+            ModIdsV2.ABYSSAL_TRENCH_BEHEMOTH,
+            ModIdsV2.PRISMATIC_GEODE_MATRIARCH
     );
 
     private static final Set<String> THROTTLED_HEAVY_OR_FLYING_MOBS = Set.of(

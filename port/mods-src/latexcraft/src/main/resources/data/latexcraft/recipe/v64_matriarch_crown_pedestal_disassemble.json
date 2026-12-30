@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:matriarch_crown_pedestal"
+  ],
+  "result": {
+    "id": "latexcraft:matriarch_prismatic_crown",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGT",
+    "SCS",
+    " O "
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "G": "latexcraft:tinted_containment_glass",
+    "T": "latexcraft:cyan_neon_tube",
+    "C": "latexcraft:containment_monitor_terminal",
+    "O": "latexcraft:industrial_steel_pillar"
+  },
+  "result": {
+    "id": "latexcraft:chrome_observation_monitor",
+    "count": 1
+  }
+}

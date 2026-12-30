@@ -39,6 +39,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -119,10 +120,12 @@ public class AmethystMimicSentinelEntity extends Monster {
             EntitySpawnReason spawnReason,
             BlockPos pos,
             RandomSource random) {
-        if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (level == null || pos == null || level.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
         }
-        if (pos.getY() >= MAX_CAVE_SPAWN_Y) {
+        if (pos.getY() >= MAX_CAVE_SPAWN_Y
+                || level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)) {
             return false;
         }
         int cx = SectionPos.blockToSectionCoord(pos.getX());
@@ -132,6 +135,9 @@ public class AmethystMimicSentinelEntity extends Monster {
         }
         BlockPos.MutableBlockPos cursor = SPAWN_CHECK_POS.get();
         cursor.set(pos.getX(), pos.getY() + 1, pos.getZ());
+        if (level.isOutsideBuildHeight(cursor)) {
+            return false;
+        }
         return level.getBlockState(cursor).isAir()
                 && checkMobSpawnRules(entityType, level, spawnReason, pos, random);
     }
@@ -264,14 +270,16 @@ public class AmethystMimicSentinelEntity extends Monster {
     }
 
     private double sampleGroundHeightBelow() {
-        this.groundProbePos.set(this.getBlockX(), this.getBlockY(), this.getBlockZ());
-        if (!this.level().isLoaded(this.groundProbePos)) {
+        Level lvl = this.level();
+        int clampedY = Math.clamp(this.getBlockY(), lvl.getMinY(), lvl.getMaxY() - 1);
+        this.groundProbePos.set(this.getBlockX(), clampedY, this.getBlockZ());
+        if (lvl.isOutsideBuildHeight(this.groundProbePos) || !lvl.isLoaded(this.groundProbePos)) {
             return this.getY() - 2.0;
         }
-        int minY = Math.max(this.level().getMinY(), this.groundProbePos.getY() - 12);
+        int minY = Math.max(lvl.getMinY(), this.groundProbePos.getY() - 12);
         while (this.groundProbePos.getY() > minY
-                && this.level().isLoaded(this.groundProbePos)
-                && this.level().getBlockState(this.groundProbePos).isAir()) {
+                && lvl.isLoaded(this.groundProbePos)
+                && lvl.getBlockState(this.groundProbePos).isAir()) {
             this.groundProbePos.move(0, -1, 0);
         }
         return this.groundProbePos.getY() + 1.0;
@@ -491,9 +499,19 @@ public class AmethystMimicSentinelEntity extends Monster {
                 double groundY = Double.isNaN(this.sentinel.cachedGroundY)
                         ? this.sentinel.sampleGroundHeightBelow()
                         : this.sentinel.cachedGroundY;
-                this.wpX = this.sentinel.getX() + (rnd.nextDouble() - 0.5) * 10.0;
-                this.wpZ = this.sentinel.getZ() + (rnd.nextDouble() - 0.5) * 10.0;
-                this.wpY = Math.min(MAX_CAVE_SPAWN_Y - 2.0, groundY + 1.8 + rnd.nextDouble() * 1.6);
+                WorldBorder border = this.sentinel.level().getWorldBorder();
+                double minBx = border.getMinX() + 3.0;
+                double maxBx = border.getMaxX() - 3.0;
+                double minBz = border.getMinZ() + 3.0;
+                double maxBz = border.getMaxZ() - 3.0;
+                double rawX = this.sentinel.getX() + (rnd.nextDouble() - 0.5) * 10.0;
+                double rawZ = this.sentinel.getZ() + (rnd.nextDouble() - 0.5) * 10.0;
+                this.wpX = minBx <= maxBx ? Math.clamp(rawX, minBx, maxBx) : border.getCenterX();
+                this.wpZ = minBz <= maxBz ? Math.clamp(rawZ, minBz, maxBz) : border.getCenterZ();
+                double minBy = this.sentinel.level().getMinY() + 4.0;
+                double maxBy = MAX_CAVE_SPAWN_Y - 2.0;
+                double rawY = groundY + 1.8 + rnd.nextDouble() * 1.6;
+                this.wpY = minBy <= maxBy ? Math.clamp(rawY, minBy, maxBy) : maxBy;
                 this.hasWaypoint = true;
                 this.retargetTicks = 70 + rnd.nextInt(50);
                 dx = this.wpX - this.sentinel.getX();

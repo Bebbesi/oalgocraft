@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -516,18 +515,24 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
     }
 
     private boolean isSafeBlinkColumn(ServerLevel level, int bx, int by, int bz) {
-        if (level.isOutsideBuildHeight(by) || level.isOutsideBuildHeight(by + 3)) {
-            return false;
-        }
-        if (!level.hasChunk(SectionPos.blockToSectionCoord(bx), SectionPos.blockToSectionCoord(bz))) {
+        if (level.isOutsideBuildHeight(by - 1)
+                || level.isOutsideBuildHeight(by)
+                || level.isOutsideBuildHeight(by + 3)) {
             return false;
         }
         this.scratchBlinkPos.set(bx, by - 1, bz);
-        BlockState floor = level.getBlockState(this.scratchBlinkPos);
-        if (floor.isAir() || !floor.getFluidState().isEmpty()) {
+        if (!level.getWorldBorder().isWithinBounds(this.scratchBlinkPos)
+                || !level.isLoaded(this.scratchBlinkPos)) {
             return false;
         }
-        for (int dy = 0; dy < 3; dy++) {
+        BlockState floor = level.getBlockState(this.scratchBlinkPos);
+        if (floor.isAir()
+                || !floor.getFluidState().isEmpty()
+                || floor.getCollisionShape(level, this.scratchBlinkPos).isEmpty()) {
+            return false;
+        }
+        // Empress hitbox is 3.30F tall: verify all 4 vertical blocks [by .. by+3] are collision-free
+        for (int dy = 0; dy < 4; dy++) {
             this.scratchBlinkPos.set(bx, by + dy, bz);
             if (!level.getBlockState(this.scratchBlinkPos).getCollisionShape(level, this.scratchBlinkPos).isEmpty()) {
                 return false;
@@ -709,7 +714,10 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
         }
         this.stalePlayersScratch.clear();
         for (ServerPlayer player : this.bossEvent.getPlayers()) {
-            if (player.isRemoved() || player.level() != level || player.distanceToSqr(this) > 192.0 * 192.0) {
+            if (player.isRemoved()
+                    || player.hasDisconnected()
+                    || player.level() != level
+                    || player.distanceToSqr(this) > 192.0 * 192.0) {
                 this.stalePlayersScratch.add(player);
             }
         }
@@ -762,7 +770,8 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
             clearBossBar();
             serverLevel.playSound(
                     null, this.blockPosition(), ModSoundsV2.V3_BOSS_DEFEAT_FANFARE.get(), SoundSource.HOSTILE, 2.2F, 1.05F);
-            if (canEmitServerBurst()) {
+            if (canEmitServerBurst()
+                    && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
                 serverLevel.sendParticles(EMPRESS_VIOLET_DUST, this.getX(), this.getY() + 1.8, this.getZ(), 6, 1.3, 1.2, 1.3, 0.09);
                 serverLevel.sendParticles(ParticleTypes.WITCH, this.getX(), this.getY() + 2.0, this.getZ(), 6, 1.2, 1.0, 1.2, 0.08);
             }

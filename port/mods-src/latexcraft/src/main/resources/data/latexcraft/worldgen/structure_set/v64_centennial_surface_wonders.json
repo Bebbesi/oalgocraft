@@ -1,0 +1,34 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 944829173,
+    "separation": 11,
+    "spacing": 24
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:velvet_royal_conservatory",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:obsidian_lighthouse_beacon",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:chrome_airship_dockyard",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:crimson_resin_aqueduct",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:amethyst_crystal_amphitheater",
+      "weight": 3
+    }
+  ]
+}

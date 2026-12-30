@@ -153,7 +153,14 @@ class WorldgenMathAndSchemaTest {
             // Wave v1.0.62 Track L: 3 living-world moss, lantern vine & crystal geode features
             "v62_velvet_moss_carpets",
             "v62_crimson_lantern_vines",
-            "v62_crystal_geode_buds"
+            "v62_crystal_geode_buds",
+            // Wave v1.0.64 Centennial Nature & Flora: 6 inline MC 26.4 worldgen features
+            "v64_bioluminescent_mushroom_grove",
+            "v64_amethyst_crystal_arch",
+            "v64_weeping_rose_vine_curtain",
+            "v64_underwater_tube_worm_reef",
+            "v64_mossy_obsidian_boulder_outcrop",
+            "v64_velvet_orchid_meadow"
     );
 
     private static Path assetsRoot;

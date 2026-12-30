@@ -1960,6 +1960,99 @@
       "shape": "gear"
     },
     {
+      "key": "a09_latex_alchemy",
+      "title": "Brew Latex Dimension Elixirs",
+      "title_it": "Prepara gli Elisir del Lattice",
+      "subtitle": "LatexCraft Alchemy · Electrical Age",
+      "subtitle_it": "Alchimia LatexCraft · Età Elettrica",
+      "description": [
+        "Distill four signature dimension elixirs and two restorative treats before tackling deep caverns and sovereign raids.",
+        "Brew Elixir of Velvet Swiftness, Elixir of Abyssal Depths, Elixir of Obsidian Aegis, and Elixir of Seraph Levitation alongside Candied Resin Amber and Luminous Lotus Tea.",
+        "Keep Luminous Lotus Tea on your hotbar to heal 6 HP and purge Black Goo, Slowness, and Poison mid-battle."
+      ],
+      "description_it": [
+        "Distilla quattro elisir dimensionali e due specialità rigeneranti prima di affrontare le caverne profonde e i boss sovrani.",
+        "Prepara Elisir di Rapidità Vellutata, Elisir degli Abissi Profondi, Elisir dell'Egida d'Ossidiana ed Elisir di Levitazione Serafica insieme ad Ambra di Resina Candita e Tè di Loto Luminoso.",
+        "Tieni il Tè di Loto Luminoso nella barra rapida per curare 6 PS e rimuovere Melma Nera, Lentezza e Veleno in combattimento."
+      ],
+      "category": "Survival",
+      "mandatory": true,
+      "depends_on": [
+        "a09_latex_portal_prep"
+      ],
+      "icon": "minecraft:brewing_stand",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Review the 6 Latex Dimension Elixirs and Treats",
+          "title_it": "Esamina i 6 Elisir e Specialità della Dimensione del Lattice"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:honey_bottle",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "minecraft:blaze_powder",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
+    },
+    {
+      "key": "a09_latex_boss_altars",
+      "title": "Awaken Replayable Boss Altars",
+      "title_it": "Risveglia gli Altari dei Sovrani",
+      "subtitle": "Optional Bosses · LatexCraft Replayable",
+      "subtitle_it": "Boss Facoltativi · Altari Ripetibili",
+      "description": [
+        "Craft the gilded Sovereign Summoning Altar to refight any sovereign boss on demand inside The Latex Dimension (60-second recharge and 64-block arena guard).",
+        "Forge dedicated Boss Catalysts—Abyssal Sovereign Idol, Broodmother Egg Catalyst, Architect Override Key, Seraph Crimson Chalice, Empress Obsidian Seal, Colossus Vulcan Core, Behemoth Trench Conch, and Matriarch Prism Core.",
+        "Right-click the Altar with any catalyst to rally teammates for extra Epic Boss Trophies, Signature Weapons, and Boss Relic Charms."
+      ],
+      "description_it": [
+        "Costruisci l'Altare di Evocazione Sovrano dorato per riaffrontare qualsiasi boss sovrano a richiesta nella Dimensione del Lattice (ricarica di 60 secondi e raggio di sicurezza di 64 blocchi).",
+        "Forgia i Catalizzatori Boss dedicati: Idolo del Sovrano Abissale, Uovo della Covata, Chiave dell'Architetto, Calice Cremisi, Sigillo dell'Imperatrice, Nucleo Vulcanico, Conchiglia Abissale e Nucleo Prismatico.",
+        "Fai clic destro sull'Altare con un catalizzatore per ripetere gli scontri in gruppo e ottenere altri Trofei Epici, Armi e Amuleti Reliquia."
+      ],
+      "category": "Bosses",
+      "mandatory": false,
+      "depends_on": [
+        "a09_latex_sovereigns"
+      ],
+      "icon": "minecraft:respawn_anchor",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Learn Sovereign Summoning Altar and Catalyst Rites",
+          "title_it": "Apprendi i Riti dell'Altare di Evocazione e dei Catalizzatori"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:gilded_blackstone",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "minecraft:ghast_tear",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 200
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a09_complete",
       "title": "Complete the Electrical Age",
       "title_it": "Completa l'Età Elettrica",
@@ -1998,7 +2091,8 @@
         "a09_energy_node",
         "a09_age_boss",
         "a09_latex_codex_briefing",
-        "a09_latex_portal_prep"
+        "a09_latex_portal_prep",
+        "a09_latex_alchemy"
       ],
       "icon": "oalgocraft:relic_electrical",
       "tasks": [

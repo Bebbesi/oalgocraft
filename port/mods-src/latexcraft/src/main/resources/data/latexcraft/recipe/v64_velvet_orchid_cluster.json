@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:velvet_rubber_blossom",
+    "latexcraft:chrome_orchid"
+  ],
+  "result": {
+    "id": "latexcraft:velvet_orchid_cluster",
+    "count": 2
+  }
+}

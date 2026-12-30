@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "RCR",
+    "OGO"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "R": "latexcraft:rose_crystal_spire",
+    "C": "latexcraft:amethyst_latex_geode_core",
+    "O": "latexcraft:polished_vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:crystal_prism_lamp",
+    "count": 2
+  }
+}

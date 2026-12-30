@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "facing=north,mode=0": {
+      "model": "latexcraft:block/crystal_prism_lamp_rose"
+    },
+    "facing=north,mode=1": {
+      "model": "latexcraft:block/crystal_prism_lamp_cyan"
+    },
+    "facing=north,mode=2": {
+      "model": "latexcraft:block/crystal_prism_lamp_amethyst"
+    },
+    "facing=north,mode=3": {
+      "model": "latexcraft:block/crystal_prism_lamp_gold"
+    },
+    "facing=north,mode=4": {
+      "model": "latexcraft:block/crystal_prism_lamp_rose"
+    },
+    "facing=east,mode=0": {
+      "model": "latexcraft:block/crystal_prism_lamp_rose",
+      "y": 90
+    },
+    "facing=east,mode=1": {
+      "model": "latexcraft:block/crystal_prism_lamp_cyan",
+      "y": 90
+    },
+    "facing=east,mode=2": {
+      "model": "latexcraft:block/crystal_prism_lamp_amethyst",
+      "y": 90
+    },
+    "facing=east,mode=3": {
+      "model": "latexcraft:block/crystal_prism_lamp_gold",
+      "y": 90
+    },
+    "facing=east,mode=4": {
+      "model": "latexcraft:block/crystal_prism_lamp_rose",
+      "y": 90
+    },
+    "facing=south,mode=0": {
+      "model": "latexcraft:block/crystal_prism_lamp_rose",
+      "y": 180
+    },
+    "facing=south,mode=1": {
+      "model": "latexcraft:block/crystal_prism_lamp_cyan",
+      "y": 180
+    },
+    "facing=south,mode=2": {
+      "model": "latexcraft:block/crystal_prism_lamp_amethyst",
+      "y": 180
+    },
+    "facing=south,mode=3": {
+      "model": "latexcraft:block/crystal_prism_lamp_gold",
+      "y": 180
+    },
+    "facing=south,mode=4": {
+      "model": "latexcraft:block/crystal_prism_lamp_rose",
+      "y": 180
+    },
+    "facing=west,mode=0": {
+      "model": "latexcraft:block/crystal_prism_lamp_rose",
+      "y": 270
+    },
+    "facing=west,mode=1": {
+      "model": "latexcraft:block/crystal_prism_lamp_cyan",
+      "y": 270
+    },
+    "facing=west,mode=2": {
+      "model": "latexcraft:block/crystal_prism_lamp_amethyst",
+      "y": 270
+    },
+    "facing=west,mode=3": {
+      "model": "latexcraft:block/crystal_prism_lamp_gold",
+      "y": 270
+    },
+    "facing=west,mode=4": {
+      "model": "latexcraft:block/crystal_prism_lamp_rose",
+      "y": 270
+    }
+  }
+}

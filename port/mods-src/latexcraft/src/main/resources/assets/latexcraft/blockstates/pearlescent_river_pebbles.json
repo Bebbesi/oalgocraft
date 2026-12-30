@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/pearlescent_river_pebbles"
+      },
+      {
+        "model": "latexcraft:block/pearlescent_river_pebbles",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_river_pebbles",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_river_pebbles",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "CMC"
+  ],
+  "key": {
+    "R": "latexcraft:crimson_resin_sapling",
+    "C": "latexcraft:crimson_resin_stone",
+    "M": "latexcraft:velvet_moss_carpet"
+  },
+  "result": {
+    "id": "latexcraft:crimson_resin_sapling_cluster",
+    "count": 3
+  }
+}

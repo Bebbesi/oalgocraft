@@ -59,7 +59,7 @@ class BossAltarsV5Test {
     void standaloneRegistrationContractWiresAltarAndAllSixCatalysts() {
         assertEquals(6, ModBossAltarsV5.CATALYST_IDS.size());
         assertEquals(6, ModBossAltarsV5.CATALYST_TO_BOSS_ID.size());
-        assertEquals(6, BossSummonTarget.values().length);
+        assertEquals(8, BossSummonTarget.values().length);
         assertEquals(13, SovereignSummonAltarBlock.LIGHT_LEVEL);
         assertEquals(1_200L, SovereignSummonAltarBlock.ALTAR_COOLDOWN_TICKS);
         assertEquals(64.0, SovereignSummonAltarBlock.ACTIVE_BOSS_EXCLUSION_RADIUS, 1.0E-6);
@@ -74,8 +74,12 @@ class BossAltarsV5Test {
         assertEquals(7, bundle.allItems().size());
 
         for (BossSummonTarget target : BossSummonTarget.values()) {
+            String expectedBoss = ModBossAltarsV5.CATALYST_TO_BOSS_ID.getOrDefault(
+                    target.catalystItemId(),
+                    ModBossTrophiesV6.CATALYST_TO_BOSS_V6_ID.get(target.catalystItemId())
+            );
             assertEquals(
-                    ModBossAltarsV5.CATALYST_TO_BOSS_ID.get(target.catalystItemId()),
+                    expectedBoss,
                     target.bossEntityPath(),
                     "Catalyst->Boss mismatch for " + target
             );
@@ -206,11 +210,13 @@ class BossAltarsV5Test {
         assertEquals(31, en.size(), "Expected 31 EN/IT altar/catalyst/message keys");
 
         assertTrue(en.has("block.latexcraft.sovereign_summon_altar"));
+        JsonObject sharedEn = parseJsonNoBom(assetsRoot.resolve("lang/en_us.json"));
+        JsonObject sharedIt = parseJsonNoBom(assetsRoot.resolve("lang/it_it.json"));
         for (BossSummonTarget t : BossSummonTarget.values()) {
-            assertTrue(en.has("item.latexcraft." + t.catalystItemId()));
-            assertTrue(en.has("tooltip.latexcraft." + t.catalystItemId() + ".lore"));
-            assertTrue(en.has("tooltip.latexcraft." + t.catalystItemId() + ".usage"));
-            assertTrue(en.has(t.summonMessageKey()));
+            assertTrue(sharedEn.has("item.latexcraft." + t.catalystItemId()) && sharedIt.has("item.latexcraft." + t.catalystItemId()));
+            assertTrue(sharedEn.has("tooltip.latexcraft." + t.catalystItemId() + ".lore") && sharedIt.has("tooltip.latexcraft." + t.catalystItemId() + ".lore"));
+            assertTrue(sharedEn.has("tooltip.latexcraft." + t.catalystItemId() + ".usage") && sharedIt.has("tooltip.latexcraft." + t.catalystItemId() + ".usage"));
+            assertTrue(sharedEn.has(t.summonMessageKey()) && sharedIt.has(t.summonMessageKey()));
         }
 
         // Verify zero client imports & BuiltInRegistries.ENTITY_TYPE.getOptional(...) wiring

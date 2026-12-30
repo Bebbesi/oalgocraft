@@ -1,0 +1,30 @@
+{
+  "en_us": {
+    "block.latexcraft.iridescent_obsidian_pillar_rock": "Iridescent Obsidian Pillar Rock",
+    "block.latexcraft.cracked_amethyst_basalt": "Cracked Amethyst Basalt",
+    "block.latexcraft.mossy_rubber_slate": "Mossy Rubber Slate",
+    "block.latexcraft.glowing_mycelium_turf": "Glowing Mycelium Turf",
+    "block.latexcraft.pearlescent_river_pebbles": "Pearlescent River Pebbles",
+    "block.latexcraft.weeping_rose_willow_vines": "Weeping Rose Willow Vines",
+    "block.latexcraft.velvet_orchid_cluster": "Velvet Orchid Cluster",
+    "block.latexcraft.giant_crystal_anemone": "Giant Crystal Anemone",
+    "block.latexcraft.bioluminescent_tall_fern": "Bioluminescent Tall Fern",
+    "block.latexcraft.crimson_resin_sapling_cluster": "Crimson Resin Sapling Cluster",
+    "block.latexcraft.abyssal_tube_worm_colony": "Abyssal Tube Worm Colony",
+    "block.latexcraft.luminous_jelly_cap_mushroom": "Luminous Jelly-Cap Mushroom"
+  },
+  "it_it": {
+    "block.latexcraft.iridescent_obsidian_pillar_rock": "Roccia a Pilastro di Ossidiana Iridescente",
+    "block.latexcraft.cracked_amethyst_basalt": "Basalto all'Ametista Crepato",
+    "block.latexcraft.mossy_rubber_slate": "Ardesia di Gomma Muschiosa",
+    "block.latexcraft.glowing_mycelium_turf": "Zolla di Micelio Luminoso",
+    "block.latexcraft.pearlescent_river_pebbles": "Ciottoli Fluviali Perlacei",
+    "block.latexcraft.weeping_rose_willow_vines": "Liane di Salice Rosa Piangente",
+    "block.latexcraft.velvet_orchid_cluster": "Cespo di Orchidee Vellutate",
+    "block.latexcraft.giant_crystal_anemone": "Anemone di Cristallo Gigante",
+    "block.latexcraft.bioluminescent_tall_fern": "Felce Alta Bioluminescente",
+    "block.latexcraft.crimson_resin_sapling_cluster": "Gruppo di Germogli di Resina Cremisi",
+    "block.latexcraft.abyssal_tube_worm_colony": "Colonia di Vermi Tubicoli Abissali",
+    "block.latexcraft.luminous_jelly_cap_mushroom": "Fungo a Cappello Gelatinoso Luminoso"
+  }
+}

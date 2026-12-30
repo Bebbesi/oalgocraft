@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "ACA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "C": "latexcraft:bioluminescent_sea_anemone"
+  },
+  "result": {
+    "id": "latexcraft:giant_crystal_anemone",
+    "count": 2
+  }
+}

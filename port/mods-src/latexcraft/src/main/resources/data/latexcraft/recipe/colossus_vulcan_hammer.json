@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BHB",
+    "AMA",
+    " I "
+  ],
+  "key": {
+    "H": "latexcraft:colossus_vulcan_heart",
+    "M": "latexcraft:rubber_steel_maul",
+    "A": "latexcraft:cured_resin_amber_block",
+    "B": "latexcraft:vulcanized_basalt",
+    "I": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:colossus_vulcan_hammer",
+    "count": 1
+  }
+}

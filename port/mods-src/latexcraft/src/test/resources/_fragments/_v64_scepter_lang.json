@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "item.latexcraft.empress_obsidian_scepter": "Sovereign's Obsidian Scepter",
+    "tooltip.latexcraft.empress_obsidian_scepter.ability": "Right-click — Abyssal Crown Nova (4.5s CD): Unleashes a 5-tendril crown burst and forward violet shard wave, inflicting Slowness II, Weakness & Black Goo.",
+    "tooltip.latexcraft.empress_obsidian_scepter.lore": "Forged from the Obsidian Diadem of the Abyssal Obsidian Empress.",
+    "tooltip.latexcraft.empress_obsidian_scepter.passive": "Extended royal reach (+1.0); melee strikes coat foes in Black Liquid Latex and shatter violet crystal."
+  },
+  "it_it": {
+    "item.latexcraft.empress_obsidian_scepter": "Scettro d'Ossidiana della Sovrana",
+    "tooltip.latexcraft.empress_obsidian_scepter.ability": "Tasto destro — Nova della Corona Abissale (ricarica 4,5s): Scatena un'esplosione a 5 tentacoli e un'onda frontale di schegge viola con Lentezza II, Debolezza e Melma Nera.",
+    "tooltip.latexcraft.empress_obsidian_scepter.lore": "Forgiato dal Diadema d'Ossidiana dell'Imperatrice d'Ossidiana Abissale.",
+    "tooltip.latexcraft.empress_obsidian_scepter.passive": "Portata regale estesa (+1,0); i colpi in mischia ricoprono i nemici di Lattice Nero e frantumano cristalli viola."
+  }
+}

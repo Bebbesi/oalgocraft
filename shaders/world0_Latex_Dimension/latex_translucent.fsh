@@ -647,7 +647,10 @@ void main() {
 		#endif
 
 		vec3 FinalColor = (Indirect_lighting + Direct_lighting) * Albedo;
-		#if EMISSIVE_TYPE == 2 || EMISSIVE_TYPE == 3
+		#if EMISSIVE_TYPE >= 1
+			// Preserve per-pixel LabPBR 1.3 emissive bloom on glowing Latex Dimension translucents
+			// (portal, goo glass tank, specimen tube, holo projector, stained glass windows);
+			// non-emissive glass/liquids have SpecularTex.b == 0.0 or 1.0 and remain unchanged.
 			Emission(FinalColor, Albedo, SpecularTex.b);
 		#endif
 

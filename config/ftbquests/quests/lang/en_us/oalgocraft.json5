@@ -2614,6 +2614,22 @@
     "Display your Trophies on sculpted pedestals or forge them into Boss Relic Charms for passive aquatic, cavern, kinetic, and radiant buffs."
   ],
   "task.6E8DA5DD57F745DD.title": "Confront the Latex Leviathan and Four Sovereigns",
+  "quest.069AA288DDB59B77.title": "Brew Latex Dimension Elixirs",
+  "quest.069AA288DDB59B77.subtitle": "LatexCraft Alchemy · Electrical Age",
+  "quest.069AA288DDB59B77.quest_desc": [
+    "Distill four signature dimension elixirs and two restorative treats before tackling deep caverns and sovereign raids.",
+    "Brew Elixir of Velvet Swiftness, Elixir of Abyssal Depths, Elixir of Obsidian Aegis, and Elixir of Seraph Levitation alongside Candied Resin Amber and Luminous Lotus Tea.",
+    "Keep Luminous Lotus Tea on your hotbar to heal 6 HP and purge Black Goo, Slowness, and Poison mid-battle."
+  ],
+  "task.4E3D0958E2927CDB.title": "Review the 6 Latex Dimension Elixirs and Treats",
+  "quest.5FF86B02A2EFDC50.title": "Awaken Replayable Boss Altars",
+  "quest.5FF86B02A2EFDC50.subtitle": "Optional Bosses · LatexCraft Replayable",
+  "quest.5FF86B02A2EFDC50.quest_desc": [
+    "Craft the gilded Sovereign Summoning Altar to refight any sovereign boss on demand inside The Latex Dimension (60-second recharge and 64-block arena guard).",
+    "Forge dedicated Boss Catalysts—Abyssal Sovereign Idol, Broodmother Egg Catalyst, Architect Override Key, Seraph Crimson Chalice, Empress Obsidian Seal, Colossus Vulcan Core, Behemoth Trench Conch, and Matriarch Prism Core.",
+    "Right-click the Altar with any catalyst to rally teammates for extra Epic Boss Trophies, Signature Weapons, and Boss Relic Charms."
+  ],
+  "task.4F91B3DD6A6BAE11.title": "Learn Sovereign Summoning Altar and Catalyst Rites",
   "quest.1A605C0C5308B4EF.title": "Complete the Electrical Age",
   "quest.1A605C0C5308B4EF.subtitle": "Mandatory Age milestone",
   "quest.1A605C0C5308B4EF.quest_desc": [
@@ -2967,6 +2983,22 @@
     "Watch your Geiger Counter closely, dose Rad-X beforehand, and bring RadAway to survive the ambient fallout."
   ],
   "task.34F0733F6B48F790.title": "Travel to the Nuclear Wasteland",
+  "quest.4DC64F928D5C60EE.title": "Forge Sovereign Armor and Tools",
+  "quest.4DC64F928D5C60EE.subtitle": "LatexCraft Endgame · Atomic Age",
+  "quest.4DC64F928D5C60EE.quest_desc": [
+    "Craft the fireproof Netherite-plus Sovereign Abyssal Armor set (Helmet, Chestplate, Leggings, and Boots) for permanent Resistance I, Speed I, and total immunity to Black Goo and Rubber Bound.",
+    "Complete your loadout with the 5-piece Sovereign Abyssal Toolset (Pickaxe, Axe, Shovel, Hoe, and Sovereign Crystal Bow) plus all 6 Signature Boss Weapons.",
+    "Pair them with all 6 passive Boss Relic Charms (Tide Amulet, Chitin Sigil, Kinetic Capacitor, Radiant Signet, Velvet Veil Charm, and Magma Core Charm) in your Curios or inventory."
+  ],
+  "task.5C157EF30BD5FECD.title": "Review Sovereign Armor, Tools, Boss Weapons, and Charms",
+  "quest.536DC3DFC270E970.title": "Conquer the Apex Sovereigns",
+  "quest.536DC3DFC270E970.subtitle": "Optional Bosses · LatexCraft V–VI",
+  "quest.536DC3DFC270E970.quest_desc": [
+    "Venture into Mega-Dungeon #7 (Obsidian Empress Palace) to defeat Boss 5, the 420-HP Abyssal Obsidian Empress, and claim her Empress Obsidian Diadem to forge Sovereign's Obsidian Scepter and Empress Velvet Veil Charm.",
+    "Storm Mega-Dungeon #8 (Vulcanized Titan Foundry) to topple Boss 6, the 460-HP Vulcanized Titan Colossus, claiming its Colossus Vulcan Heart for the Vulcanized Siege Greatmaul and Colossus Magma Core Charm.",
+    "Use the Empress Obsidian Seal and Colossus Vulcan Core at your Sovereign Summoning Altar whenever you want a rematch."
+  ],
+  "task.0AB10EAF6208726D.title": "Confront the Obsidian Empress and Vulcanized Titan Colossus",
   "quest.5A0E6BE7C8AC59FC.title": "Complete the Atomic Age",
   "quest.5A0E6BE7C8AC59FC.subtitle": "Mandatory Age milestone",
   "quest.5A0E6BE7C8AC59FC.quest_desc": [
@@ -3287,6 +3319,22 @@
   ],
   "task.4D89B143656A0A69.title": "Craft a Quantum Computer Controller",
   "task.500144C807336D30.title": "Craft 4x Quantum Computer Qubit",
+  "quest.7BC35D9264E66D13.title": "Slay the Primordial Sovereigns",
+  "quest.7BC35D9264E66D13.subtitle": "LatexCraft Pantheon · Bosses VII–VIII",
+  "quest.7BC35D9264E66D13.quest_desc": [
+    "Dive into Mega-Dungeon #9 (Abyssal Trench Cathedral) to face Boss 7, the 480-HP Abyssal Trench Behemoth, surviving its whirlpool pull, ink-pulse wave, and sonar shockwave to claim the Behemoth Abyssal Fang.",
+    "Descend into Mega-Dungeon #10 (Prismatic Geode Nexus) beneath the crystal caves to conquer Boss 8, the 450-HP Prismatic Geode Matriarch, dodging orbiting prism shards and crystal eruptions for the Matriarch Prismatic Crown.",
+    "Enshrine all 8 Sovereign Boss Trophies upon their sculpted 3D pedestals to complete the Pantheon Conqueror trial."
+  ],
+  "task.15392DFF03898412.title": "Confront the Abyssal Trench Behemoth and Prismatic Geode Matriarch",
+  "quest.7142EB264AB0AA79.title": "Master the 100 Monuments",
+  "quest.7142EB264AB0AA79.subtitle": "Optional Centennial · 100/100 Atlas",
+  "quest.7142EB264AB0AA79.quest_desc": [
+    "Explore the full Centennial Atlas of 100 handcrafted Latex Dimension structures spanning 10 colossal Mega-Dungeons and 90 surface, coastal, highland, and subterranean wonders.",
+    "Discover late-frontier highlights including the Velvet Royal Conservatory, Chrome Airship Dockyard, Amethyst Crystal Amphitheater, Subterranean Fungus Village, Abyssal Coral Shipwreck Titan, and Citadel Grand Observatory Dome.",
+    "Curate your own Royal Gallery with all 8 Latex Dimension Paintings, the Chrome Jukebox Console, Crystal Prism Lamp, Obsidian Fireplace Hearth, and Velvet Canopy Bed."
+  ],
+  "task.41A3FBF51DE466B0.title": "Celebrate the 100 Latex Dimension Monuments and Royal Gallery",
   "quest.2652B47108916206.title": "Complete the Futuristic Age",
   "quest.2652B47108916206.subtitle": "Mandatory Age milestone",
   "quest.2652B47108916206.quest_desc": [

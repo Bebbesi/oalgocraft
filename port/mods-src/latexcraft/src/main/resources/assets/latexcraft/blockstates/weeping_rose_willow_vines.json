@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines"
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines",
+        "y": 270
+      }
+    ]
+  }
+}

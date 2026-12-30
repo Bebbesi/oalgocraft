@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "latexcraft:item/sovereign_abyssal_shovel"
+  }
+}

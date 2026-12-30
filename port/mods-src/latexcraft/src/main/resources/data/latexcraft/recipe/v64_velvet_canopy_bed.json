@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GVG",
+    "PRP",
+    "OLO"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "V": "latexcraft:velvet_rubber_blossom",
+    "P": "latexcraft:amethyst_latex_panel",
+    "R": "latexcraft:rose_crystal_spire",
+    "O": "latexcraft:gilded_obsidian_pillar",
+    "L": "latexcraft:quilted_obsidian_latex"
+  },
+  "result": {
+    "id": "latexcraft:velvet_canopy_bed",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SJS",
+    "CNC",
+    "SOS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "J": "minecraft:jukebox",
+    "C": "latexcraft:chrome_latex_planks",
+    "N": "latexcraft:cyan_neon_tube",
+    "O": "latexcraft:polished_citadel_slate"
+  },
+  "result": {
+    "id": "latexcraft:chrome_jukebox_console",
+    "count": 1
+  }
+}

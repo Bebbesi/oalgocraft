@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "V",
+    "P",
+    "V"
+  ],
+  "key": {
+    "V": "latexcraft:vulcanized_basalt",
+    "P": "latexcraft:iridescent_obsidian_pillar"
+  },
+  "result": {
+    "id": "latexcraft:iridescent_obsidian_pillar_rock",
+    "count": 4
+  }
+}

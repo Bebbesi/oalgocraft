@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:black_latex_mushroom",
+    "latexcraft:luminous_goo_bell",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "latexcraft:luminous_jelly_cap_mushroom",
+    "count": 3
+  }
+}

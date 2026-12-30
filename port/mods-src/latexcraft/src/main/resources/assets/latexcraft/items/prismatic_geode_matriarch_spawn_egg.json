@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/prismatic_geode_matriarch_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -13364652
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -1545985
+      }
+    ]
+  }
+}

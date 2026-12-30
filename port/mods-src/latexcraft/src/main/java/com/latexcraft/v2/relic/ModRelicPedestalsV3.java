@@ -178,6 +178,20 @@ public final class ModRelicPedestalsV3 {
                 return trophiesV5.colossusHeartPedestal().get();
             }
         }
+        // Wave v1.0.64 Centennial Boss Trophies (#7 Behemoth Abyssal Fang & #8 Matriarch Prismatic Crown)
+        ModBossTrophiesV6.RegisteredTrophiesV6 trophiesV6 = ModBossTrophiesV6.getRegistered();
+        if (trophiesV6 != null) {
+            if (trophiesV6.behemothAbyssalFang().isBound()
+                    && heldItem == trophiesV6.behemothAbyssalFang().get()
+                    && trophiesV6.behemothFangPedestal().isBound()) {
+                return trophiesV6.behemothFangPedestal().get();
+            }
+            if (trophiesV6.matriarchPrismaticCrown().isBound()
+                    && heldItem == trophiesV6.matriarchPrismaticCrown().get()
+                    && trophiesV6.matriarchCrownPedestal().isBound()) {
+                return trophiesV6.matriarchCrownPedestal().get();
+            }
+        }
         return null;
     }
 
