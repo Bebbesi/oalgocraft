@@ -56,15 +56,15 @@ class LatexCodexTest {
 
     @Test
     void navigationMathAndChaptersAreConsistent() {
-        assertEquals(10, LatexCodexData.chapters().size());
-        assertEquals(27, LatexCodexData.spreadCount());
+        assertEquals(13, LatexCodexData.chapters().size());
+        assertEquals(34, LatexCodexData.spreadCount());
 
         assertEquals(0, LatexCodexData.clampSpread(-5));
-        assertEquals(26, LatexCodexData.clampSpread(999));
+        assertEquals(33, LatexCodexData.clampSpread(999));
         assertEquals(0, LatexCodexData.prevSpread(0));
         assertEquals(1, LatexCodexData.nextSpread(0));
-        assertEquals(26, LatexCodexData.nextSpread(26));
-        assertEquals(25, LatexCodexData.prevSpread(26));
+        assertEquals(33, LatexCodexData.nextSpread(33));
+        assertEquals(32, LatexCodexData.prevSpread(33));
 
         Set<String> seenChapters = new HashSet<>();
         int prevStart = -1;
@@ -90,9 +90,9 @@ class LatexCodexTest {
         validLatexItems.addAll(ModIdsV2.ALL_V2_CANONICAL_IDS);
 
         Set<String> referenced = LatexCodexData.allReferencedItemIds();
-        assertTrue(referenced.size() >= 100, "Expected rich v1+v2+Phase-2 item coverage across Codex, got " + referenced.size());
+        assertTrue(referenced.size() >= 120, "Expected rich v1+v2+v3 Track-E item coverage across Codex, got " + referenced.size());
 
-        // Verify key v1.0.56 + Phase-2 architectural/lab/neon showcase & recipe items are explicitly featured in Codex
+        // Verify key v1.0.56 + Phase-2 + Track-E v3 showcase & recipe items are explicitly featured in Codex
         for (String featuredId : List.of(
                 "latexcraft:glossy_obsidian_turf",
                 "latexcraft:crimson_resin_stone",
@@ -122,7 +122,26 @@ class LatexCodexTest {
                 "latexcraft:pressurized_latex_pipe",
                 "latexcraft:latex_valve_wheel",
                 "latexcraft:industrial_steel_railing",
-                "latexcraft:hazard_striped_concrete"
+                "latexcraft:hazard_striped_concrete",
+                "latexcraft:latex_manta_ray_spawn_egg",
+                "latexcraft:goo_jellyfish_spawn_egg",
+                "latexcraft:obsidian_eel_serpent_spawn_egg",
+                "latexcraft:pearlescent_nautilus_spawn_egg",
+                "latexcraft:stalactite_lurker_spawn_egg",
+                "latexcraft:crystal_golem_crawler_spawn_egg",
+                "latexcraft:cavern_spore_stalker_spawn_egg",
+                "latexcraft:basalt_burrower_spawn_egg",
+                "latexcraft:latex_tendril_horror_spawn_egg",
+                "latexcraft:velvet_lasher_polyp_spawn_egg",
+                "latexcraft:abyssal_kraken_spawn_spawn_egg",
+                "latexcraft:abyssal_tentacle_sovereign_spawn_egg",
+                "latexcraft:cavern_brood_mother_spawn_egg",
+                "latexcraft:chrome_architect_warden_spawn_egg",
+                "latexcraft:crimson_seraph_hydra_spawn_egg",
+                "latexcraft:sovereign_abyssal_crown",
+                "latexcraft:broodmother_crystal_heart",
+                "latexcraft:architect_prime_core",
+                "latexcraft:crimson_seraph_halo"
         )) {
             assertTrue(referenced.contains(featuredId), "Codex missing showcase/recipe item: " + featuredId);
         }
@@ -145,14 +164,19 @@ class LatexCodexTest {
         String raw = Files.readString(langDir.resolve(locale + ".json"), StandardCharsets.UTF_8);
         assertFalse(raw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in " + locale + ".json");
         JsonObject base = JsonParser.parseString(raw).getAsJsonObject();
-        Path overlay = langDir.resolve("_p5_codex_adv_en_it.json");
-        if (Files.isRegularFile(overlay)) {
-            String overlayRaw = Files.readString(overlay, StandardCharsets.UTF_8);
-            assertFalse(overlayRaw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in _p5_codex_adv_en_it.json");
-            JsonObject overlayRoot = JsonParser.parseString(overlayRaw).getAsJsonObject();
-            if (overlayRoot.has(locale)) {
-                for (var entry : overlayRoot.getAsJsonObject(locale).entrySet()) {
-                    base.add(entry.getKey(), entry.getValue());
+        List<Path> overlays = List.of(
+                langDir.resolve("_p5_codex_adv_en_it.json"),
+                findProjectRoot().resolve("src/test/resources/_fragments/_mc_codex_v3_lang.json")
+        );
+        for (Path overlay : overlays) {
+            if (Files.isRegularFile(overlay)) {
+                String overlayRaw = Files.readString(overlay, StandardCharsets.UTF_8);
+                assertFalse(overlayRaw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in " + overlay.getFileName());
+                JsonObject overlayRoot = JsonParser.parseString(overlayRaw).getAsJsonObject();
+                if (overlayRoot.has(locale)) {
+                    for (var entry : overlayRoot.getAsJsonObject(locale).entrySet()) {
+                        base.add(entry.getKey(), entry.getValue());
+                    }
                 }
             }
         }
@@ -187,7 +211,7 @@ class LatexCodexTest {
             assertTrue(itIt.has(key) && !itIt.get(key).getAsString().isBlank(), "Missing it_it key: " + key);
         }
 
-        // Verify Codex tooltip advertises the exact 54-page (27-spread) length in both EN & IT
+        // Verify Codex tooltip advertises the exact 68-page (34-spread) length in both EN & IT
         String pageCountStr = String.valueOf(LatexCodexData.spreadCount() * 2);
         assertTrue(enUs.get("tooltip.latexcraft.latex_codex.hint").getAsString().contains(pageCountStr),
                 "EN codex tooltip hint must advertise " + pageCountStr + " pages");

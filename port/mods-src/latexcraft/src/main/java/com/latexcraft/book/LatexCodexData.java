@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * Pure-Java content catalog for The Latex Codex ({@code latexcraft:latex_codex}):
- * 10 chapters, 27 double-page spreads (54 pages), and 20 real crafting grids matching the mod's
+ * 13 chapters, 34 double-page spreads (68 pages), and 20 real crafting grids matching the mod's
  * JSON recipes verbatim.
  *
  * <p>Zero Minecraft client references — safe for dedicated servers and headless JUnit tests.
@@ -79,8 +79,11 @@ public final class LatexCodexData {
             new Chapter("prison",       "latexcraft:padded_cell_wall",             0x5EE69C, "codex.latexcraft.ch.prison.title",       "codex.latexcraft.ch.prison.sub",       11),
             new Chapter("dimension",    "latexcraft:vulcanized_portal_frame",      0xE882FF, "codex.latexcraft.ch.dimension.title",    "codex.latexcraft.ch.dimension.sub",    12),
             new Chapter("boss",         "latexcraft:processed_latex_orb",          0xFFE27A, "codex.latexcraft.ch.boss.title",         "codex.latexcraft.ch.boss.sub",         18),
-            new Chapter("architecture", "latexcraft:rose_neon_tube",               0xFF52B8, "codex.latexcraft.ch.architecture.title", "codex.latexcraft.ch.architecture.sub", 20),
-            new Chapter("caverns",      "latexcraft:containment_monitor_terminal", 0x46E6C8, "codex.latexcraft.ch.caverns.title",      "codex.latexcraft.ch.caverns.sub",      23)
+            new Chapter("architecture",  "latexcraft:rose_neon_tube",               0xFF52B8, "codex.latexcraft.ch.architecture.title",  "codex.latexcraft.ch.architecture.sub",  20),
+            new Chapter("caverns",       "latexcraft:containment_monitor_terminal", 0x46E6C8, "codex.latexcraft.ch.caverns.title",       "codex.latexcraft.ch.caverns.sub",       23),
+            new Chapter("abyssal_fauna", "latexcraft:latex_manta_ray_spawn_egg",    0x36D9F5, "codex.latexcraft.ch.abyssal_fauna.title", "codex.latexcraft.ch.abyssal_fauna.sub", 27),
+            new Chapter("sovereigns",    "latexcraft:sovereign_abyssal_crown",      0xF5B841, "codex.latexcraft.ch.sovereigns.title",    "codex.latexcraft.ch.sovereigns.sub",    29),
+            new Chapter("megadungeons",  "latexcraft:architect_prime_core",         0xE056FD, "codex.latexcraft.ch.megadungeons.title",  "codex.latexcraft.ch.megadungeons.sub",  32)
     );
 
     // 20 exact recipes matching src/main/resources/data/latexcraft/recipe/*.json
@@ -845,6 +848,223 @@ public final class LatexCodexData {
                                     "latexcraft:latex_codex"
                             ),
                             "codex.latexcraft.s26.r.tip",
+                            false
+                    )
+            ),
+            // Spread 27 — Ch. XI: 4 Aquatic Latex Species + 4 Deep Cave Horrors (Y < 56)
+            new Spread(27, "abyssal_fauna",
+                    new PageSpec(
+                            "codex.latexcraft.s27.l.title",
+                            "codex.latexcraft.s27.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:latex_manta_ray_spawn_egg",
+                                    "latexcraft:goo_jellyfish_spawn_egg",
+                                    "latexcraft:obsidian_eel_serpent_spawn_egg",
+                                    "latexcraft:pearlescent_nautilus_spawn_egg"
+                            ),
+                            "codex.latexcraft.s27.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s27.r.title",
+                            "codex.latexcraft.s27.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:stalactite_lurker_spawn_egg",
+                                    "latexcraft:crystal_golem_crawler_spawn_egg",
+                                    "latexcraft:cavern_spore_stalker_spawn_egg",
+                                    "latexcraft:basalt_burrower_spawn_egg"
+                            ),
+                            "codex.latexcraft.s27.r.tip",
+                            false
+                    )
+            ),
+            // Spread 28 — Ch. XI: 3 Tentacle Horrors + 10-Biome Habitats & Rare Drops
+            new Spread(28, "abyssal_fauna",
+                    new PageSpec(
+                            "codex.latexcraft.s28.l.title",
+                            "codex.latexcraft.s28.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:latex_tendril_horror_spawn_egg",
+                                    "latexcraft:velvet_lasher_polyp_spawn_egg",
+                                    "latexcraft:abyssal_kraken_spawn_spawn_egg",
+                                    "latexcraft:hanging_goo_tendril",
+                                    "latexcraft:rose_crystal_spire",
+                                    "latexcraft:obsidian_latex_crystal"
+                            ),
+                            "codex.latexcraft.s28.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s28.r.title",
+                            "codex.latexcraft.s28.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:amethyst_latex_geode_core",
+                                    "latexcraft:crimson_crystal_cluster",
+                                    "latexcraft:dripping_latex_stalactite",
+                                    "latexcraft:bioluminescent_shelf_fungus",
+                                    "latexcraft:resin_lotus",
+                                    "latexcraft:processed_latex_orb"
+                            ),
+                            "codex.latexcraft.s28.r.tip",
+                            false
+                    )
+            ),
+            // Spread 29 — Ch. XII: Abyssal Tentacle Sovereign + Cavern Brood Mother
+            new Spread(29, "sovereigns",
+                    new PageSpec(
+                            "codex.latexcraft.s29.l.title",
+                            "codex.latexcraft.s29.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:abyssal_tentacle_sovereign_spawn_egg",
+                                    "latexcraft:sovereign_abyssal_crown",
+                                    "latexcraft:rose_crystal_spire",
+                                    "latexcraft:processed_latex_orb"
+                            ),
+                            "codex.latexcraft.s29.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s29.r.title",
+                            "codex.latexcraft.s29.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:cavern_brood_mother_spawn_egg",
+                                    "latexcraft:broodmother_crystal_heart",
+                                    "latexcraft:amethyst_latex_geode_core",
+                                    "latexcraft:crimson_crystal_cluster"
+                            ),
+                            "codex.latexcraft.s29.r.tip",
+                            false
+                    )
+            ),
+            // Spread 30 — Ch. XII: Chrome Architect Warden + Crimson Seraph Hydra
+            new Spread(30, "sovereigns",
+                    new PageSpec(
+                            "codex.latexcraft.s30.l.title",
+                            "codex.latexcraft.s30.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:chrome_architect_warden_spawn_egg",
+                                    "latexcraft:architect_prime_core",
+                                    "latexcraft:cyan_neon_tube",
+                                    "latexcraft:rubber_steel_ingot"
+                            ),
+                            "codex.latexcraft.s30.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s30.r.title",
+                            "codex.latexcraft.s30.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:crimson_seraph_hydra_spawn_egg",
+                                    "latexcraft:crimson_seraph_halo",
+                                    "latexcraft:crimson_resin_stone",
+                                    "latexcraft:obsidian_latex_crystal"
+                            ),
+                            "codex.latexcraft.s30.r.tip",
+                            false
+                    )
+            ),
+            // Spread 31 — Ch. XII: 4 Epic Foil Boss Trophies + Heroic Fanfare Buffs & Tactics
+            new Spread(31, "sovereigns",
+                    new PageSpec(
+                            "codex.latexcraft.s31.l.title",
+                            "codex.latexcraft.s31.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:sovereign_abyssal_crown",
+                                    "latexcraft:broodmother_crystal_heart",
+                                    "latexcraft:architect_prime_core",
+                                    "latexcraft:crimson_seraph_halo"
+                            ),
+                            "codex.latexcraft.s31.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s31.r.title",
+                            "codex.latexcraft.s31.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:architect_prime_core",
+                                    "latexcraft:crimson_seraph_halo",
+                                    "latexcraft:tactical_gas_mask",
+                                    "latexcraft:rubber_steel_chestplate",
+                                    "latexcraft:cult_goo_glaive",
+                                    "latexcraft:latex_shower"
+                            ),
+                            "codex.latexcraft.s31.r.tip",
+                            false
+                    )
+            ),
+            // Spread 32 — Ch. XIII: 4 Sovereign Boss Mega-Dungeons + 2 Colossal Vault Complexes
+            new Spread(32, "megadungeons",
+                    new PageSpec(
+                            "codex.latexcraft.s32.l.title",
+                            "codex.latexcraft.s32.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:sovereign_abyssal_crown",
+                                    "latexcraft:broodmother_crystal_heart",
+                                    "latexcraft:architect_prime_core",
+                                    "latexcraft:crimson_seraph_halo",
+                                    "latexcraft:vulcanized_basalt_bricks",
+                                    "latexcraft:crimson_latex_panel"
+                            ),
+                            "codex.latexcraft.s32.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s32.r.title",
+                            "codex.latexcraft.s32.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:pressurized_latex_pipe",
+                                    "latexcraft:latex_valve_wheel",
+                                    "latexcraft:latex_tank_giant",
+                                    "latexcraft:hazard_striped_concrete",
+                                    "latexcraft:containment_monitor_terminal",
+                                    "latexcraft:cyan_neon_tube"
+                            ),
+                            "codex.latexcraft.s32.r.tip",
+                            false
+                    )
+            ),
+            // Spread 33 — Ch. XIII: 26 Random Variety Landmarks (Surface + 5 Deep Cavern Sites)
+            new Spread(33, "megadungeons",
+                    new PageSpec(
+                            "codex.latexcraft.s33.l.title",
+                            "codex.latexcraft.s33.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:chrome_latex_planks",
+                                    "latexcraft:tinted_containment_glass",
+                                    "latexcraft:amethyst_latex_panel",
+                                    "latexcraft:rose_neon_tube",
+                                    "latexcraft:latex_specimen_jar",
+                                    "latexcraft:industrial_steel_railing"
+                            ),
+                            "codex.latexcraft.s33.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s33.r.title",
+                            "codex.latexcraft.s33.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:amethyst_latex_geode_core",
+                                    "latexcraft:dripping_latex_stalactite",
+                                    "latexcraft:cracked_goo_vent",
+                                    "latexcraft:cured_resin_amber_block",
+                                    "latexcraft:violet_neon_tube",
+                                    "latexcraft:vulcanized_basalt_pillar"
+                            ),
+                            "codex.latexcraft.s33.r.tip",
                             false
                     )
             )
