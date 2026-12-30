@@ -1,0 +1,13 @@
+{
+  "asset_id": "latexcraft:chrome_warden_schematic",
+  "author": {
+    "color": "gray",
+    "translate": "painting.latexcraft.chrome_warden_schematic.author"
+  },
+  "height": 1,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.latexcraft.chrome_warden_schematic.title"
+  },
+  "width": 2
+}

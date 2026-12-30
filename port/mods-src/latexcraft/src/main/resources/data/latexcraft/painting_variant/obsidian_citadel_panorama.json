@@ -1,0 +1,13 @@
+{
+  "asset_id": "latexcraft:obsidian_citadel_panorama",
+  "author": {
+    "color": "gray",
+    "translate": "painting.latexcraft.obsidian_citadel_panorama.author"
+  },
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.latexcraft.obsidian_citadel_panorama.title"
+  },
+  "width": 4
+}

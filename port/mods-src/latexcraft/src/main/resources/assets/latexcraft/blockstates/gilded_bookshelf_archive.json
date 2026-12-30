@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/gilded_bookshelf_archive"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/gilded_bookshelf_archive",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/gilded_bookshelf_archive",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/gilded_bookshelf_archive",
+      "y": 270
+    }
+  }
+}

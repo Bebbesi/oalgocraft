@@ -1,0 +1,13 @@
+{
+  "asset_id": "latexcraft:velvet_twilight_forest",
+  "author": {
+    "color": "gray",
+    "translate": "painting.latexcraft.velvet_twilight_forest.author"
+  },
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.latexcraft.velvet_twilight_forest.title"
+  },
+  "width": 3
+}

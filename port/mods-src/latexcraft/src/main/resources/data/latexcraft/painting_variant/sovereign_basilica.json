@@ -1,0 +1,13 @@
+{
+  "asset_id": "latexcraft:sovereign_basilica",
+  "author": {
+    "color": "gray",
+    "translate": "painting.latexcraft.sovereign_basilica.author"
+  },
+  "height": 3,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.latexcraft.sovereign_basilica.title"
+  },
+  "width": 4
+}

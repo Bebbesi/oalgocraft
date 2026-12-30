@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BGB",
+    "BFB",
+    "OSO"
+  ],
+  "key": {
+    "B": "latexcraft:gilded_obsidian_bricks",
+    "G": "minecraft:gold_ingot",
+    "F": "minecraft:campfire",
+    "O": "latexcraft:vulcanized_basalt",
+    "S": "latexcraft:crimson_resin_stone"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_fireplace_hearth",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "asset_id": "latexcraft:rose_lotus_emblem",
+  "author": {
+    "color": "gray",
+    "translate": "painting.latexcraft.rose_lotus_emblem.author"
+  },
+  "height": 1,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.latexcraft.rose_lotus_emblem.title"
+  },
+  "width": 1
+}

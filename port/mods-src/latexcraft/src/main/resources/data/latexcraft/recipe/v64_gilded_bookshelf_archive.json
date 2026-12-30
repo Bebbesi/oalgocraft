@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GPG",
+    "BBB",
+    "GPG"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "latexcraft:crimson_resin_planks",
+    "B": "minecraft:bookshelf"
+  },
+  "result": {
+    "id": "latexcraft:gilded_bookshelf_archive",
+    "count": 1
+  }
+}

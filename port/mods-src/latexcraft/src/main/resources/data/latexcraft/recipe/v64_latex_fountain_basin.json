@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " R ",
+    "BLB",
+    "OGO"
+  ],
+  "key": {
+    "R": "latexcraft:rose_crystal_spire",
+    "B": "latexcraft:gilded_obsidian_bricks",
+    "L": "latexcraft:liquid_goo_bucket",
+    "O": "latexcraft:polished_vulcanized_basalt",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "latexcraft:latex_fountain_basin",
+    "count": 1
+  }
+}
