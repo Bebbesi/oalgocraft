@@ -17659,6 +17659,21 @@
       ]
     },
     {
+      "script": "patch_s70_server_split_helpers_26_4.py",
+      "jars": [
+        "EnderIO-Suite-26.4.jar",
+        "GeckoLib-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
       "script": "patch_s70_ogg_streaming_26_4.py",
       "jars": [
         "AdAstra-Suite-26.4.jar",
