@@ -20,9 +20,9 @@ features:
   # Note that just like in vanilla, experience orbs will still need to be of the same size to actually merge.
   xp-merge-fraction: 10
   # The radius in blocks that experience orbs will merge at.
-  xp-merge-radius: 0.5
+  xp-merge-radius: 1.0
   # The radius in blocks that items will merge at.
-  item-merge-radius: 1.5
+  item-merge-radius: 2.0
   lobotomize-villagers:
     # Makes villagers tick less often if they are stuck in a 1x1 space.
     enabled: true
@@ -132,7 +132,7 @@ mob-spawning:
   categories:
     - category: 'MONSTER'
       mobcap: 70
-      spawn-interval: 1
+      spawn-interval: 2
       despawn-distance: 128
 
     - category: 'CREATURE'
@@ -142,47 +142,47 @@ mob-spawning:
 
     - category: 'AMBIENT'
       mobcap: 15
-      spawn-interval: 1
-      despawn-distance: 128
+      spawn-interval: 20
+      despawn-distance: 64
 
     - category: 'AXOLOTLS'
       mobcap: 5
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 128
 
     - category: 'UNDERGROUND_WATER_CREATURE'
       mobcap: 5
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 128
 
     - category: 'WATER_CREATURE'
       mobcap: 5
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 128
 
     - category: 'WATER_AMBIENT'
       mobcap: 20
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 64
 
     - category: 'AETHER_AETHER_AERWHALE'
       mobcap: 1
-      spawn-interval: 1
+      spawn-interval: 40
       despawn-distance: 128
 
     - category: 'AETHER_AETHER_DARKNESS_MONSTER'
       mobcap: 5
-      spawn-interval: 1
+      spawn-interval: 10
       despawn-distance: 128
 
     - category: 'AETHER_AETHER_SKY_MONSTER'
       mobcap: 4
-      spawn-interval: 1
+      spawn-interval: 10
       despawn-distance: 128
 
     - category: 'AETHER_AETHER_SURFACE_MONSTER'
       mobcap: 15
-      spawn-interval: 1
+      spawn-interval: 10
       despawn-distance: 128
 
     - category: 'ALEXSCAVES_CAVE_CREATURE'
@@ -192,17 +192,17 @@ mob-spawning:
 
     - category: 'ALEXSCAVES_DEEP_SEA_CREATURE'
       mobcap: 20
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 128
 
     - category: 'FRIENDSANDFOES_GLARES'
       mobcap: 15
-      spawn-interval: 1
+      spawn-interval: 40
       despawn-distance: 128
 
     - category: 'FRIENDSANDFOES_RASCALS'
       mobcap: 1
-      spawn-interval: 1
+      spawn-interval: 40
       despawn-distance: 128
 
     - category: 'UNDERGARDEN_STUPID_MOB_CATEGORY'
@@ -239,7 +239,7 @@ activation-range:
   tick-new-entities: true
   # Enables vertical range checks. By default, activation ranges only work horizontally.
   # This can greatly improve performance on taller worlds, but might break a few very specific ai-based mobfarms.
-  use-vertical-range: false
+  use-vertical-range: true
   # Allows villagers to tick regardless of the activation range when panicking.
   villager-tick-panic: true
   # The time in seconds that a villager needs to be inactive for before obtaining work immunity (if it has work tasks).
