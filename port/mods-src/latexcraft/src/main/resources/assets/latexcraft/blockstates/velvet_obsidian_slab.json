@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/velvet_obsidian_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/velvet_obsidian_slab_double"
+    },
+    "type=top": {
+      "model": "latexcraft:block/velvet_obsidian_slab_top"
+    }
+  }
+}

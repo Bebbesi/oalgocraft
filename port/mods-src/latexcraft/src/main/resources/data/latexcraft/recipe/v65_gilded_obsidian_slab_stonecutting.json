@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:gilded_obsidian_bricks",
+  "result": {
+    "id": "latexcraft:gilded_obsidian_slab",
+    "count": 2
+  }
+}

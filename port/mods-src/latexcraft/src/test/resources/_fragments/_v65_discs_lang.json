@@ -1,0 +1,30 @@
+{
+  "en_us": {
+    "item.latexcraft.music_disc_abyssal_depths": "Music Disc — Abyssal Depths",
+    "item.latexcraft.music_disc_boss_sovereigns": "Music Disc — Sovereigns of the Abyss",
+    "item.latexcraft.music_disc_obsidian_citadel": "Music Disc — Obsidian Citadel",
+    "item.latexcraft.music_disc_velvet_twilight": "Music Disc — Velvet Twilight",
+    "jukebox_song.latexcraft.abyssal_depths": "LatexCraft OST — Abyssal Depths",
+    "jukebox_song.latexcraft.boss_sovereigns": "LatexCraft OST — Sovereigns of the Abyss",
+    "jukebox_song.latexcraft.obsidian_citadel": "LatexCraft OST — Obsidian Citadel",
+    "jukebox_song.latexcraft.velvet_twilight": "LatexCraft OST — Velvet Twilight",
+    "tooltip.latexcraft.music_disc_abyssal_depths.lore": "Aquatic crystal resonance pressed into dark abyssal vinyl.",
+    "tooltip.latexcraft.music_disc_boss_sovereigns.lore": "Rhythmic sovereign anthem etched onto gilded obsidian.",
+    "tooltip.latexcraft.music_disc_obsidian_citadel.lore": "Gothic-industrial echoes from the containment spires.",
+    "tooltip.latexcraft.music_disc_velvet_twilight.lore": "Warm rose-gold twilight harmonies of the Velvet Forest."
+  },
+  "it_it": {
+    "item.latexcraft.music_disc_abyssal_depths": "Disco Musicale — Profondità Abissali",
+    "item.latexcraft.music_disc_boss_sovereigns": "Disco Musicale — Sovrani dell'Abisso",
+    "item.latexcraft.music_disc_obsidian_citadel": "Disco Musicale — Cittadella d'Ossidiana",
+    "item.latexcraft.music_disc_velvet_twilight": "Disco Musicale — Crepuscolo di Velluto",
+    "jukebox_song.latexcraft.abyssal_depths": "LatexCraft OST — Profondità Abissali",
+    "jukebox_song.latexcraft.boss_sovereigns": "LatexCraft OST — Sovrani dell'Abisso",
+    "jukebox_song.latexcraft.obsidian_citadel": "LatexCraft OST — Cittadella d'Ossidiana",
+    "jukebox_song.latexcraft.velvet_twilight": "LatexCraft OST — Crepuscolo di Velluto",
+    "tooltip.latexcraft.music_disc_abyssal_depths.lore": "Risonanza cristallina acquatica incisa su vinile abissale.",
+    "tooltip.latexcraft.music_disc_boss_sovereigns.lore": "Inno ritmico dei sovrani inciso su ossidiana dorata.",
+    "tooltip.latexcraft.music_disc_obsidian_citadel.lore": "Echi gotico-industriali dalle guglie di contenimento.",
+    "tooltip.latexcraft.music_disc_velvet_twilight.lore": "Calde armonie crepuscolari rosa-oro della Foresta di Velluto."
+  }
+}

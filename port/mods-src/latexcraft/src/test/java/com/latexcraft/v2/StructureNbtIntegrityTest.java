@@ -186,7 +186,7 @@ class StructureNbtIntegrityTest {
         }
 
         List<String> milestoneAStructures = ModIdsV2.STRUCTURE_IDS.subList(0, 20);
-        assertEquals(100, ModIdsV2.STRUCTURE_IDS.size(), "Expected 100 canonical LatexCraft structures (88 v1.0.63 + 12 v1.0.64)");
+        assertEquals(112, ModIdsV2.STRUCTURE_IDS.size(), "Expected 112 canonical LatexCraft structures (100 v1.0.64 + 12 v1.0.65)");
         structures = new LinkedHashMap<>();
         for (String id : milestoneAStructures) {
             Path nbtPath = dataRoot.resolve("structure/" + id + ".nbt");
@@ -624,13 +624,14 @@ class StructureNbtIntegrityTest {
                 "mega_boss_dungeons.json",
                 "mega_complexes.json",
                 "v63_apex_boss_palaces.json",
-                "v64_primordial_mega_dungeons.json"
+                "v64_primordial_mega_dungeons.json",
+                "v65_imperial_grand_palace.json"
         );
         Set<String> allValidStructures = Set.copyOf(ModIdsV2.STRUCTURE_IDS);
         Path setDir = dataRoot.resolve("worldgen/structure_set");
         try (Stream<Path> walk = Files.list(setDir)) {
             List<Path> sets = walk.filter(p -> p.toString().endsWith(".json")).toList();
-            assertEquals(26, sets.size(), "Expected 26 calibrated structure_set JSONs");
+            assertEquals(29, sets.size(), "Expected 29 calibrated structure_set JSONs");
             for (Path ss : sets) {
                 String fn = ss.getFileName().toString();
                 JsonObject obj = parseJsonNoBom(ss);

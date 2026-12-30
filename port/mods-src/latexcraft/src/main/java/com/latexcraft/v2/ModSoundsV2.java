@@ -355,6 +355,27 @@ public final class ModSoundsV2 {
     public static final DeferredHolder<SoundEvent, SoundEvent> V6_MANTIS_SLASH =
             registerSound(ModIdsV2.V6_MANTIS_SLASH);
 
+    // -------------------------------------------------------------------------
+    // Wave v1.0.65 Primordial Pantheon V7 Creatures & Functional Machine SFX (8)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_RIBBON_CALL =
+            registerSound(ModIdsV2.V7_RIBBON_CALL);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_BEETLE_RUMBLE =
+            registerSound(ModIdsV2.V7_BEETLE_RUMBLE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_AXOLOTL_CHIRP =
+            registerSound(ModIdsV2.V7_AXOLOTL_CHIRP);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_WEAVER_SNARE =
+            registerSound(ModIdsV2.V7_WEAVER_SNARE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_MANTA_GLIDE =
+            registerSound(ModIdsV2.V7_MANTA_GLIDE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_WRAITH_CHIME =
+            registerSound(ModIdsV2.V7_WRAITH_CHIME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_BEACON_HUM =
+            registerSound(ModIdsV2.V7_BEACON_HUM);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_CAULDRON_BREW =
+            registerSound(ModIdsV2.V7_CAULDRON_BREW);
+
     /** Canonical list of all 33 new v1.0.56 sound event paths for Wave-1B consolidation. */
     public static final List<String> V56_NEW_SOUND_IDS = List.of(
             "goo_rain_whistle",

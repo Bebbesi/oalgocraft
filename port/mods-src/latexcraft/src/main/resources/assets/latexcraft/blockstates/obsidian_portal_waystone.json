@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/obsidian_portal_waystone"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/obsidian_portal_waystone",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/obsidian_portal_waystone",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/obsidian_portal_waystone",
+      "y": 270
+    }
+  }
+}

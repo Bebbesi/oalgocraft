@@ -67,6 +67,18 @@
           "latexcraft:obsidian_cave_centipede": {
             "energy_budget": 0.45,
             "charge": 0.35
+          },
+          "latexcraft:abyssal_ribbon_leviathan": {
+            "energy_budget": 0.5,
+            "charge": 0.35
+          },
+          "latexcraft:bioluminescent_cave_axolotl": {
+            "energy_budget": 0.45,
+            "charge": 0.25
+          },
+          "latexcraft:cavern_obsidian_beetle_titan": {
+            "energy_budget": 0.45,
+            "charge": 0.35
           }
         },
         "spawns_by_category": {
@@ -162,6 +174,11 @@
               "type": "latexcraft:obsidian_cave_centipede",
               "weight": 12,
               "count": 1
+            },
+            {
+              "type": "latexcraft:cavern_obsidian_beetle_titan",
+              "weight": 10,
+              "count": 1
             }
           ],
           "water_creature": [
@@ -213,6 +230,24 @@
             {
               "type": "latexcraft:abyssal_seahorse_drake",
               "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:abyssal_ribbon_leviathan",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 14,
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,
@@ -334,7 +369,9 @@
       "latexcraft:v61_floating_lotus_lantern_patch",
       "latexcraft:v61_abyssal_kelp_vent_grove",
       "latexcraft:v64_underwater_tube_worm_reef",
-      "latexcraft:v64_mossy_obsidian_boulder_outcrop"
+      "latexcraft:v64_mossy_obsidian_boulder_outcrop",
+      "latexcraft:v65_cavern_liquid_goo_waterfall",
+      "latexcraft:v65_abyssal_hydrothermal_chimney_reef"
     ],
     []
   ],

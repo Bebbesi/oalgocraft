@@ -1,0 +1,50 @@
+{
+  "parent": "latexcraft:v4/master_architect_decor",
+  "display": {
+    "icon": {
+      "id": "latexcraft:amethyst_crystal_anvil"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.repair_amethyst_anvil.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.repair_amethyst_anvil.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "placed_amethyst_anvil": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:amethyst_crystal_anvil"
+        }
+      }
+    },
+    "has_repair_material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "latexcraft:rubber_steel_ingot",
+              "latexcraft:obsidian_latex_crystal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed_amethyst_anvil"
+    ],
+    [
+      "has_repair_material"
+    ]
+  ],
+  "rewards": {
+    "experience": 200
+  }
+}

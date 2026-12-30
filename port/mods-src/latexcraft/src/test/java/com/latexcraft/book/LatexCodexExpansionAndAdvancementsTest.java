@@ -173,7 +173,7 @@ class LatexCodexExpansionAndAdvancementsTest {
         Path root = findProjectRoot();
         for (Path overlay : List.of(
                 root.resolve("src/main/resources/assets/latexcraft/lang/_p5_codex_adv_en_it.json"),
-                root.resolve("src/test/resources/_fragments/_v64_codex_lang.json")
+                root.resolve("src/test/resources/_fragments/_v65_codex_lang.json")
         )) {
             if (!Files.isRegularFile(overlay)) {
                 continue; // Already merged into en_us.json / it_it.json by integrator

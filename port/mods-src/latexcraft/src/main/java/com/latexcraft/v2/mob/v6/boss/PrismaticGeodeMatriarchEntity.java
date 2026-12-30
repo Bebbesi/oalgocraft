@@ -419,7 +419,9 @@ public final class PrismaticGeodeMatriarchEntity extends Monster {
                 : PrismaticGeodeMatriarchMath.SPIKE_DAMAGE_P1;
 
         this.scratchProbePos.set(Mth.floor(this.spikeLockX), Mth.floor(this.spikeLockY), Mth.floor(this.spikeLockZ));
-        if (!level.isLoaded(this.scratchProbePos)) {
+        if (level.isOutsideBuildHeight(this.scratchProbePos)
+                || !level.getWorldBorder().isWithinBounds(this.scratchProbePos)
+                || !level.isLoaded(this.scratchProbePos)) {
             return;
         }
 
@@ -718,7 +720,10 @@ public final class PrismaticGeodeMatriarchEntity extends Monster {
         }
         this.stalePlayersScratch.clear();
         for (ServerPlayer player : this.bossEvent.getPlayers()) {
-            if (player.isRemoved() || player.level() != level || player.distanceToSqr(this) > 192.0 * 192.0) {
+            if (player.isRemoved()
+                    || player.hasDisconnected()
+                    || player.level() != level
+                    || player.distanceToSqr(this) > 192.0 * 192.0) {
                 this.stalePlayersScratch.add(player);
             }
         }

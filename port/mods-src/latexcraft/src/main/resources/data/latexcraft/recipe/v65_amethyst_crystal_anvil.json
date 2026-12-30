@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    " R ",
+    "BRB"
+  ],
+  "key": {
+    "A": "latexcraft:amethyst_latex_geode_core",
+    "R": "latexcraft:rubber_steel_ingot",
+    "B": "latexcraft:polished_vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:amethyst_crystal_anvil",
+    "count": 1
+  }
+}

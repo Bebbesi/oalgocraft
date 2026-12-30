@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "latexcraft:block/hydrothermal_vent_chimney"
+    }
+  }
+}

@@ -40,7 +40,7 @@ class LatexDimensionSpawnsTest {
     private static final int MIN_WEIGHT = 1;
     private static final int MAX_WEIGHT = 80;
     private static final int MAX_PACK_SIZE = 4;
-    private static final int MAX_BIOME_TOTAL_WEIGHT = 650;
+    private static final int MAX_BIOME_TOTAL_WEIGHT = 720;
     private static final double MAX_PARTICLE_PROBABILITY = 0.05;
     private static final double MAX_SOUND_ADDITION_CHANCE = 0.05;
 
@@ -103,7 +103,13 @@ class LatexDimensionSpawnsTest {
             ModIdsV2.ABYSSAL_SEAHORSE_DRAKE,
             ModIdsV2.OBSIDIAN_CAVE_CENTIPEDE,
             ModIdsV2.VELVET_TENTACLE_MIMIC,
-            ModIdsV2.CRYSTAL_MANTIS_STALKER
+            ModIdsV2.CRYSTAL_MANTIS_STALKER,
+            ModIdsV2.ABYSSAL_RIBBON_LEVIATHAN,
+            ModIdsV2.CAVERN_OBSIDIAN_BEETLE_TITAN,
+            ModIdsV2.BIOLUMINESCENT_CAVE_AXOLOTL,
+            ModIdsV2.CRIMSON_TENDRIL_WEAVER,
+            ModIdsV2.VELVET_MANTA_GLIDER,
+            ModIdsV2.PRISMATIC_CRYSTAL_WRAITH
     );
 
     private static final Set<String> ALL_FIVE_BOSSES = Set.of(

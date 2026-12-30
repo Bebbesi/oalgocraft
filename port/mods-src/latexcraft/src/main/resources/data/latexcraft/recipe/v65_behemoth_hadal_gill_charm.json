@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CSC",
+    "RFR",
+    " O "
+  ],
+  "key": {
+    "C": "latexcraft:giant_crystal_anemone",
+    "S": "latexcraft:pearlescent_shell_cluster",
+    "R": "latexcraft:rubber_steel_ingot",
+    "F": "latexcraft:behemoth_abyssal_fang",
+    "O": "latexcraft:processed_latex_orb"
+  },
+  "result": {
+    "id": "latexcraft:behemoth_hadal_gill_charm",
+    "count": 1
+  }
+}

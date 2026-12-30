@@ -109,7 +109,10 @@ public final class ObsidianCaveCentipedeEntity extends Monster {
         if (level == null || pos == null || level.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
         }
-        if (pos.getY() > MAX_SPAWN_Y || pos.getY() < MIN_SPAWN_Y || level.isOutsideBuildHeight(pos)) {
+        if (pos.getY() > MAX_SPAWN_Y
+                || pos.getY() < MIN_SPAWN_Y
+                || level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)) {
             return false;
         }
         if (!level.hasChunk(
@@ -122,7 +125,8 @@ public final class ObsidianCaveCentipedeEntity extends Monster {
         }
         BlockPos.MutableBlockPos checkPos = SPAWN_CHECK_POS.get();
         checkPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
-        if (!level.getBlockState(checkPos).isFaceSturdy(level, checkPos, Direction.UP)) {
+        if (level.isOutsideBuildHeight(checkPos)
+                || !level.getBlockState(checkPos).isFaceSturdy(level, checkPos, Direction.UP)) {
             return false;
         }
         return checkMobSpawnRules(entityType, level, spawnReason, pos, random);

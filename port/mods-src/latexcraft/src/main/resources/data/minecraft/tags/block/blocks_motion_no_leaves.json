@@ -169,6 +169,24 @@
     "latexcraft:latex_fountain_basin",
     "latexcraft:gilded_bookshelf_archive",
     "latexcraft:chrome_observation_monitor",
-    "latexcraft:hanging_velvet_drape_arch"
+    "latexcraft:hanging_velvet_drape_arch",
+    "latexcraft:gilded_obsidian_stairs",
+    "latexcraft:gilded_obsidian_slab",
+    "latexcraft:gilded_obsidian_wall",
+    "latexcraft:gilded_obsidian_door",
+    "latexcraft:gilded_obsidian_trapdoor",
+    "latexcraft:velvet_obsidian_stairs",
+    "latexcraft:velvet_obsidian_slab",
+    "latexcraft:amethyst_crystal_stairs",
+    "latexcraft:amethyst_crystal_slab",
+    "latexcraft:amethyst_crystal_wall",
+    "latexcraft:chrome_airlock_door",
+    "latexcraft:bioluminescent_hanging_lantern",
+    "latexcraft:latex_resonance_beacon",
+    "latexcraft:amethyst_crystal_anvil",
+    "latexcraft:obsidian_portal_waystone",
+    "latexcraft:velvet_alchemy_cauldron",
+    "latexcraft:amethyst_bark_log",
+    "latexcraft:hydrothermal_vent_chimney"
   ]
 }

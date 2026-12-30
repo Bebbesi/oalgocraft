@@ -67,6 +67,8 @@ public final class ModCreativeTabV2 {
             ModIdsV2.SERAPH_CRIMSON_GLAIVE,
             ModIdsV2.EMPRESS_OBSIDIAN_SCEPTER,
             ModIdsV2.COLOSSUS_VULCAN_HAMMER,
+            ModIdsV2.BEHEMOTH_ABYSSAL_TRIDENT,
+            ModIdsV2.MATRIARCH_PRISMATIC_STAFF,
             ModIdsV2.OBSIDIAN_RELIC_PEDESTAL,
             ModIdsV2.SOVEREIGN_CROWN_PEDESTAL,
             ModIdsV2.BROODMOTHER_HEART_PEDESTAL,
@@ -102,16 +104,27 @@ public final class ModCreativeTabV2 {
             ModIdsV2.ELIXIR_SERAPH_LEVITATION,
             ModIdsV2.CANDIED_RESIN_AMBER,
             ModIdsV2.LUMINOUS_LOTUS_TEA,
-            // Boss Relic Charms (6) & Exploration Tools (3)
+            // Boss Relic Charms (8), Playable Music Discs (4) & Exploration Tools (3)
             ModIdsV2.ABYSSAL_TIDE_AMULET,
             ModIdsV2.BROODMOTHER_CHITIN_SIGIL,
             ModIdsV2.ARCHITECT_KINETIC_CAPACITOR,
             ModIdsV2.SERAPH_RADIANT_SIGNET,
             ModIdsV2.EMPRESS_VELVET_VEIL_CHARM,
             ModIdsV2.COLOSSUS_MAGMA_CORE_CHARM,
+            ModIdsV2.BEHEMOTH_HADAL_GILL_CHARM,
+            ModIdsV2.MATRIARCH_PRISM_FOCUS_CHARM,
+            ModIdsV2.MUSIC_DISC_VELVET_TWILIGHT,
+            ModIdsV2.MUSIC_DISC_ABYSSAL_DEPTHS,
+            ModIdsV2.MUSIC_DISC_OBSIDIAN_CITADEL,
+            ModIdsV2.MUSIC_DISC_BOSS_SOVEREIGNS,
             ModIdsV2.ABYSSAL_STRUCTURE_COMPASS,
             ModIdsV2.OBSIDIAN_RESONANCE_OBELISK,
             ModIdsV2.RESONANCE_RETURN_SHARD,
+            // Wave v1.0.65 Functional Dimension Machines (4)
+            ModIdsV2.LATEX_RESONANCE_BEACON,
+            ModIdsV2.AMETHYST_CRYSTAL_ANVIL,
+            ModIdsV2.OBSIDIAN_PORTAL_WAYSTONE,
+            ModIdsV2.VELVET_ALCHEMY_CAULDRON,
 
             // Row 3: Containment & Prison Architecture
             ModIdsV2.PADDED_CELL_WALL,
@@ -229,6 +242,19 @@ public final class ModCreativeTabV2 {
             ModIdsV2.GILDED_BOOKSHELF_ARCHIVE,
             ModIdsV2.CHROME_OBSERVATION_MONITOR,
             ModIdsV2.HANGING_VELVET_DRAPE_ARCH,
+            // Wave v1.0.65 Matching Architectural Family Pieces (12)
+            ModIdsV2.GILDED_OBSIDIAN_STAIRS,
+            ModIdsV2.GILDED_OBSIDIAN_SLAB,
+            ModIdsV2.GILDED_OBSIDIAN_WALL,
+            ModIdsV2.GILDED_OBSIDIAN_DOOR,
+            ModIdsV2.GILDED_OBSIDIAN_TRAPDOOR,
+            ModIdsV2.VELVET_OBSIDIAN_STAIRS,
+            ModIdsV2.VELVET_OBSIDIAN_SLAB,
+            ModIdsV2.AMETHYST_CRYSTAL_STAIRS,
+            ModIdsV2.AMETHYST_CRYSTAL_SLAB,
+            ModIdsV2.AMETHYST_CRYSTAL_WALL,
+            ModIdsV2.CHROME_AIRLOCK_DOOR,
+            ModIdsV2.BIOLUMINESCENT_HANGING_LANTERN,
 
             // Row 9: Latex Tree, Giant Trees & Dimension Terrain
             ModIdsV2.LATEX_TREE_LOG,
@@ -326,8 +352,13 @@ public final class ModCreativeTabV2 {
             ModIdsV2.CRIMSON_RESIN_SAPLING_CLUSTER,
             ModIdsV2.ABYSSAL_TUBE_WORM_COLONY,
             ModIdsV2.LUMINOUS_JELLY_CAP_MUSHROOM,
+            // Wave v1.0.65 Exotic Tree & Reef Blocks (4)
+            ModIdsV2.AMETHYST_BARK_LOG,
+            ModIdsV2.AMETHYST_CRYSTAL_LEAVES,
+            ModIdsV2.GLOWING_BANYAN_ROOTS,
+            ModIdsV2.HYDROTHERMAL_VENT_CHIMNEY,
 
-            // Row 13: Spawn Eggs (43 Dimension Mobs & Bosses — grouped cleanly at bottom)
+            // Row 13: Spawn Eggs (49 Dimension Mobs & Bosses — grouped cleanly at bottom)
             ModIdsV2.GOO_SLIME_STALKER_SPAWN_EGG,
             ModIdsV2.LATEX_DRONE_SPAWN_EGG,
             ModIdsV2.LATEX_CULTIST_SPAWN_EGG,
@@ -370,7 +401,13 @@ public final class ModCreativeTabV2 {
             ModIdsV2.ABYSSAL_SEAHORSE_DRAKE_SPAWN_EGG,
             ModIdsV2.OBSIDIAN_CAVE_CENTIPEDE_SPAWN_EGG,
             ModIdsV2.VELVET_TENTACLE_MIMIC_SPAWN_EGG,
-            ModIdsV2.CRYSTAL_MANTIS_STALKER_SPAWN_EGG
+            ModIdsV2.CRYSTAL_MANTIS_STALKER_SPAWN_EGG,
+            ModIdsV2.ABYSSAL_RIBBON_LEVIATHAN_SPAWN_EGG,
+            ModIdsV2.CAVERN_OBSIDIAN_BEETLE_TITAN_SPAWN_EGG,
+            ModIdsV2.BIOLUMINESCENT_CAVE_AXOLOTL_SPAWN_EGG,
+            ModIdsV2.CRIMSON_TENDRIL_WEAVER_SPAWN_EGG,
+            ModIdsV2.VELVET_MANTA_GLIDER_SPAWN_EGG,
+            ModIdsV2.PRISMATIC_CRYSTAL_WRAITH_SPAWN_EGG
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXPANSION_TAB =

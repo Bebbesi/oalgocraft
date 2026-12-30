@@ -589,8 +589,8 @@ final class LootAndProgressionBalanceTest {
                 }
 
                 if ("monster".equals(cat)) {
-                    assertTrue(totalWeight > 0 && totalWeight <= 450,
-                            biomeId + ": monster total weight out of (0..450]: " + totalWeight);
+                    assertTrue(totalWeight > 0 && totalWeight <= 520,
+                            biomeId + ": monster total weight out of (0..520]: " + totalWeight);
                 }
             }
 

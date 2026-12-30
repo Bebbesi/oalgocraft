@@ -797,10 +797,12 @@ void main() {
 
 	MinimumLightColor = MinimumLightColor + 0.7 * MinimumLightColor * dot(slopednormal, feetPlayerPos_normalized);
 	#ifdef OVERWORLD_SHADER
-		// Velvety obsidian-violet subterranean cavern ambient depth (zero surface change; preserves Night Vision)
+		// Velvety obsidian-violet subterranean cavern ambient with directional bounce (zero surface change; preserves Night Vision)
 		if (caveAmbientMask > 1e-4) {
 			float nvGuard = 1.0 - clamp(nightVision, 0.0, 1.0);
-			MinimumLightColor *= mix(vec3(1.0), vec3(0.62, 0.30, 1.16), caveAmbientMask * nvGuard);
+			float cavernUpBounce = clamp(slopednormal.y * 0.5 + 0.5, 0.0, 1.0);
+			vec3 cavernBounceTint = mix(vec3(0.58, 0.28, 1.24), vec3(0.74, 0.34, 1.14), cavernUpBounce);
+			MinimumLightColor *= mix(vec3(1.0), cavernBounceTint, caveAmbientMask * nvGuard);
 		}
 	#endif
 
@@ -1267,9 +1269,10 @@ void main() {
 				// Iridescent rose-violet upper-dome aurora shimmer (replaces default overworld aurora pass)
 				Background += drawLatexAurora(feetPlayerPos_normalized, noise, latexDayMix, latexNightMix) * max(AURORA_BRIGHTNESS, 0.65);
 
-				// Subtle warm magenta horizon glow at night
+				// Harmonized twilight Belt-of-Venus & nocturnal rose-magenta horizon glow
+				float latexTwilight = clamp(4.0 * latexDayMix * latexNightMix, 0.0, 1.0);
 				float horizonRing = exp(-14.0 * max(feetPlayerPos_normalized.y, 0.0)) * smoothstep(-0.06, 0.04, feetPlayerPos_normalized.y);
-				Background += vec3(0.11, 0.025, 0.075) * horizonRing * latexNightMix;
+				Background += (vec3(0.11, 0.026, 0.082) * latexNightMix + vec3(0.15, 0.058, 0.105) * latexTwilight) * horizonRing;
 			}
 
 			#if RAINBOW == 1 || RAINBOW == 2

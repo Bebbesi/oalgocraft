@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "latexcraft:block/amethyst_crystal_masonry",
+    "top": "latexcraft:block/amethyst_crystal_masonry",
+    "side": "latexcraft:block/amethyst_crystal_masonry"
+  }
+}
