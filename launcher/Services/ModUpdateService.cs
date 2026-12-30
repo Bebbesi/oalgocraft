@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
@@ -253,7 +254,9 @@ public sealed class ModUpdateService : IDisposable
     private readonly IModListingClient _listingClient;
     private readonly Func<DateTimeOffset> _utcNow;
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly CancellationTokenSource _disposeCts = new();
     private readonly object _stateLock = new();
+    private int _disposed;
     private long _syncGeneration;
 
     private bool _hasAttemptedCheck;
@@ -332,7 +335,36 @@ public sealed class ModUpdateService : IDisposable
     /// </summary>
     public async Task<ModUpdateDiff?> CheckForUpdatesAsync(bool forceFetch, CancellationToken ct)
     {
-        await _gate.WaitAsync(ct);
+        if (Volatile.Read(ref _disposed) != 0)
+            return null;
+
+        CancellationTokenSource? linkedCts;
+        try
+        {
+            linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, _disposeCts.Token);
+        }
+        catch (ObjectDisposedException)
+        {
+            return null;
+        }
+
+        using var _ = linkedCts;
+        var linkedCt = linkedCts.Token;
+        var acquired = false;
+        try
+        {
+            await _gate.WaitAsync(linkedCt);
+            acquired = true;
+        }
+        catch (ObjectDisposedException)
+        {
+            return null;
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested && Volatile.Read(ref _disposed) != 0)
+        {
+            return null;
+        }
+
         try
         {
             IReadOnlyList<RemoteMod>? cachedListing;
@@ -347,10 +379,11 @@ public sealed class ModUpdateService : IDisposable
                 generation = _syncGeneration;
             }
 
+            var potatoMode = LauncherSettings.PotatoMode;
             var now = _utcNow();
             if (!forceFetch && cachedListing is not null && (now - lastCheckUtc) < FocusRecheckInterval)
             {
-                var diff = ComputeDiff(_paths.GameDirectory, cachedListing);
+                var diff = await Task.Run(() => ComputeDiff(_paths.GameDirectory, cachedListing, potatoMode), linkedCt);
                 lock (_stateLock)
                 {
                     if (generation != _syncGeneration)
@@ -363,12 +396,14 @@ public sealed class ModUpdateService : IDisposable
             ModListingFetchResult result;
             try
             {
-                result = await _listingClient.GetModListingAsync(cachedETag, ct);
+                result = await _listingClient.GetModListingAsync(cachedETag, linkedCt);
             }
             catch (Exception exception) when (exception is AccessUnavailableException or AccessDeniedException
                                                   or HttpRequestException or TaskCanceledException
                                                   or IOException or JsonException && !ct.IsCancellationRequested)
             {
+                if (Volatile.Read(ref _disposed) != 0)
+                    return null;
                 var failedAt = _utcNow();
                 lock (_stateLock)
                 {
@@ -402,7 +437,7 @@ public sealed class ModUpdateService : IDisposable
             }
 
             var checkedAt = _utcNow();
-            var computed = ComputeDiff(_paths.GameDirectory, listing);
+            var computed = await Task.Run(() => ComputeDiff(_paths.GameDirectory, listing, potatoMode), linkedCt);
             lock (_stateLock)
             {
                 if (generation != _syncGeneration)
@@ -419,9 +454,17 @@ public sealed class ModUpdateService : IDisposable
                 $"removed={computed.Removed.Count}, notModified={result.NotModified}, fp={computed.RemoteFingerprint[..12]}.");
             return computed;
         }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested && Volatile.Read(ref _disposed) != 0)
+        {
+            return null;
+        }
         finally
         {
-            _gate.Release();
+            if (acquired && Volatile.Read(ref _disposed) == 0)
+            {
+                try { _gate.Release(); }
+                catch (ObjectDisposedException) { }
+            }
         }
     }
 
@@ -461,11 +504,14 @@ public sealed class ModUpdateService : IDisposable
     /// - Missing local jar -> Added; existing jar with changed/untracked ETag or Size -> Updated.
     /// - Manifest-tracked jar absent from R2 and still present on disk -> Removed.
     /// </summary>
-    internal static ModUpdateDiff ComputeDiff(string gameDirectory, IReadOnlyList<RemoteMod> remoteMods)
+    internal static ModUpdateDiff ComputeDiff(string gameDirectory, IReadOnlyList<RemoteMod> remoteMods) =>
+        ComputeDiff(gameDirectory, remoteMods, LauncherSettings.PotatoMode);
+
+    internal static ModUpdateDiff ComputeDiff(string gameDirectory, IReadOnlyList<RemoteMod> remoteMods, bool potatoMode)
     {
         var manifestMods = PackSyncService.LoadInstalledMods(gameDirectory);
         var modsDir = Path.Combine(gameDirectory, "mods");
-        return ComputeDiff(modsDir, manifestMods, remoteMods, LauncherSettings.PotatoMode);
+        return ComputeDiff(modsDir, manifestMods, remoteMods, potatoMode);
     }
 
     internal static ModUpdateDiff ComputeDiff(
@@ -474,7 +520,26 @@ public sealed class ModUpdateService : IDisposable
         IReadOnlyList<RemoteMod> remoteMods,
         bool potatoMode = false)
     {
-        var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(modsDirectory);
+        // Single directory enumeration gathers both local jar sizes and Radiante presence, avoiding
+        // hundreds of individual File.Exists/FileInfo syscalls per check.
+        var localJarSizes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        var radianteInstalled = false;
+        if (!string.IsNullOrWhiteSpace(modsDirectory) && Directory.Exists(modsDirectory))
+        {
+            try
+            {
+                foreach (var info in new DirectoryInfo(modsDirectory).EnumerateFiles("*.jar", SearchOption.TopDirectoryOnly))
+                {
+                    localJarSizes[info.Name] = info.Length;
+                    if (!radianteInstalled && ShaderConflictGuard.IsRadianteJar(info.Name))
+                        radianteInstalled = true;
+                }
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+
         var allPlainByName = new Dictionary<string, RemoteMod>(StringComparer.OrdinalIgnoreCase);
         var wantedByName = new Dictionary<string, RemoteMod>(StringComparer.OrdinalIgnoreCase);
         foreach (var mod in remoteMods)
@@ -499,21 +564,10 @@ public sealed class ModUpdateService : IDisposable
 
         foreach (var mod in wanted)
         {
-            var localPath = Path.Combine(modsDirectory, mod.Name);
-            if (!File.Exists(localPath))
+            if (!localJarSizes.TryGetValue(mod.Name, out var localSize))
             {
                 added.Add(mod);
                 continue;
-            }
-
-            long localSize;
-            try
-            {
-                localSize = new FileInfo(localPath).Length;
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-            {
-                localSize = -1;
             }
 
             var tracked = manifestMods.TryGetValue(mod.Name, out var localEtag);
@@ -529,28 +583,77 @@ public sealed class ModUpdateService : IDisposable
                 ShaderConflictGuard.ShouldExcludeRemoteMod(trackedName, radianteInstalled) ||
                 PotatoModeService.ShouldExcludeRemoteMod(trackedName, potatoMode))
                 continue;
-            if (File.Exists(Path.Combine(modsDirectory, trackedName)))
+            if (localJarSizes.ContainsKey(trackedName))
                 removed.Add(trackedName);
         }
 
-        var fingerprint = ComputeRemoteFingerprint(wanted);
+        var fingerprint = ComputeRemoteFingerprintSorted(wanted);
         return new ModUpdateDiff(added, updated, removed, fingerprint, wanted, allPlain);
     }
 
-    internal static string ComputeRemoteFingerprint(IReadOnlyList<RemoteMod> plainSortedRemoteMods)
+    internal static string ComputeRemoteFingerprint(IReadOnlyList<RemoteMod> plainSortedRemoteMods) =>
+        ComputeRemoteFingerprintSorted(plainSortedRemoteMods
+            .OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray());
+
+    private static string ComputeRemoteFingerprintSorted(IReadOnlyList<RemoteMod> sortedMods)
     {
-        var sb = new StringBuilder();
-        foreach (var mod in plainSortedRemoteMods.OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase))
+        using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var byteBuf = ArrayPool<byte>.Shared.Rent(256);
+        var charBuf = ArrayPool<char>.Shared.Rent(256);
+        try
         {
-            sb.Append(mod.Name.ToLowerInvariant())
-              .Append('|')
-              .Append(mod.ETag)
-              .Append('|')
-              .Append(mod.Size)
-              .Append('\n');
+            Span<char> sizeChars = stackalloc char[32];
+            for (var i = 0; i < sortedMods.Count; i++)
+            {
+                var mod = sortedMods[i];
+                var name = mod.Name;
+                var etag = mod.ETag ?? "";
+                if (name.Length > charBuf.Length)
+                {
+                    ArrayPool<char>.Shared.Return(charBuf);
+                    charBuf = ArrayPool<char>.Shared.Rent(name.Length);
+                }
+                for (var c = 0; c < name.Length; c++)
+                    charBuf[c] = char.ToLowerInvariant(name[c]);
+                AppendUtf8(sha, charBuf.AsSpan(0, name.Length), ref byteBuf);
+                sha.AppendData("|"u8);
+                AppendUtf8(sha, etag.AsSpan(), ref byteBuf);
+                sha.AppendData("|"u8);
+                mod.Size.TryFormat(sizeChars, out var sizeLen, provider: CultureInfo.InvariantCulture);
+                AppendUtf8(sha, sizeChars[..sizeLen], ref byteBuf);
+                sha.AppendData("\n"u8);
+            }
+            return Convert.ToHexString(sha.GetHashAndReset());
         }
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
+        finally
+        {
+            ArrayPool<char>.Shared.Return(charBuf);
+            ArrayPool<byte>.Shared.Return(byteBuf);
+        }
     }
 
-    public void Dispose() => _gate.Dispose();
+    private static void AppendUtf8(IncrementalHash sha, ReadOnlySpan<char> chars, ref byte[] byteBuf)
+    {
+        if (chars.IsEmpty)
+            return;
+        var maxBytes = Encoding.UTF8.GetMaxByteCount(chars.Length);
+        if (maxBytes > byteBuf.Length)
+        {
+            ArrayPool<byte>.Shared.Return(byteBuf);
+            byteBuf = ArrayPool<byte>.Shared.Rent(maxBytes);
+        }
+        var written = Encoding.UTF8.GetBytes(chars, byteBuf);
+        sha.AppendData(byteBuf, 0, written);
+    }
+
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            return;
+        try { _disposeCts.Cancel(); }
+        catch (ObjectDisposedException) { }
+        _disposeCts.Dispose();
+        _gate.Dispose();
+    }
 }

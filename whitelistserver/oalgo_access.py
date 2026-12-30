@@ -14,13 +14,16 @@ See README.md in this folder.
 
 import argparse
 import base64
+import contextlib
 import hashlib
 import hmac
 import html
+import io
 import json
 import os
 import re
 import secrets
+import signal
 import socket
 import ssl
 import subprocess
@@ -28,7 +31,7 @@ import sys
 import threading
 import time
 import zipfile
-from collections import deque
+from collections import OrderedDict, deque
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 from urllib.parse import parse_qs
@@ -49,8 +52,26 @@ MAX_WHITELIST = 5000
 MAX_BODY = 8 * 1024
 MAX_CONCURRENT = 16                  # handler threads at once; extra connections are closed at once
 MAX_PER_IP = 4                       # open connections from one address at once
+PBKDF2_CONCURRENCY = 4               # cap concurrent 600k-round hashes so /api/me & /api/mods stay responsive
+PBKDF2_SLOTS = threading.BoundedSemaphore(PBKDF2_CONCURRENCY)
+UPLOAD_MAX_SECONDS = 900             # hard total deadline for one multipart upload holding upload_lock
+MODS_CACHE_TTL = 10.0                # short-TTL cache for R2 ListObjectsV2 in /api/mods
 SOCKET_TIMEOUT = 10
 LAST_SEEN_STEP = 3600                # write "last seen" to disk at most once an hour per player
+
+_SSL_CTX = None
+_SSL_CTX_LOCK = threading.Lock()
+
+
+def _get_ssl_context():
+    global _SSL_CTX
+    ctx = _SSL_CTX
+    if ctx is not None:
+        return ctx
+    with _SSL_CTX_LOCK:
+        if _SSL_CTX is None:
+            _SSL_CTX = ssl.create_default_context()
+        return _SSL_CTX
 
 
 def now():
@@ -156,10 +177,12 @@ class Store:
     def new_session(self, user_key):
         token = secrets.token_urlsafe(32)
         sessions = self.data["sessions"]
-        mine = sorted((s["created"], k) for k, s in sessions.items() if s["user"] == user_key)
-        for _, k in mine[: max(0, len(mine) - (SESSIONS_PER_USER - 1))]:
+        # Break same-second ties by dict insertion order (oldest first) rather than SHA-256 key order.
+        mine = sorted((s["created"], idx, k) for idx, (k, s) in enumerate(sessions.items()) if s["user"] == user_key)
+        for _, _, k in mine[: max(0, len(mine) - (SESSIONS_PER_USER - 1))]:
             del sessions[k]
-        sessions[token_key(token)] = {"user": user_key, "created": now(), "exp": now() + LAUNCHER_SESSION_DAYS * 86400}
+        t = now()
+        sessions[token_key(token)] = {"user": user_key, "created": t, "exp": t + LAUNCHER_SESSION_DAYS * 86400}
         return token
 
     def session_user(self, token):
@@ -190,11 +213,12 @@ class Store:
 # --------------------------------------------------------------------------------------------- rate limits
 
 class RateLimiter:
-    """Counts events per key in a sliding window. Bounded: old keys are dropped once it holds too many."""
+    """Counts events per key in a sliding window. Bounded with LRU eviction and in-flight reservations."""
 
     def __init__(self, limit, window, max_keys=20000):
         self.limit, self.window, self.max_keys = limit, window, max_keys
-        self.events = {}
+        self.events = OrderedDict()
+        self.in_flight = {}
         self.lock = threading.Lock()
 
     def _trim(self, key, t):
@@ -208,22 +232,61 @@ class RateLimiter:
             return None
         return q
 
+    def _evict_if_full(self, t):
+        if len(self.events) < self.max_keys:
+            return
+        for k in [k for k, q in self.events.items() if not q or q[-1] <= t - self.window]:
+            del self.events[k]
+        if len(self.events) >= self.max_keys:
+            for _ in range(max(1, self.max_keys // 4)):
+                if not self.events:
+                    break
+                self.events.popitem(last=False)
+
     def blocked(self, key):
         with self.lock:
             q = self._trim(key, time.monotonic())
-            return q is not None and len(q) >= self.limit
+            used = (len(q) if q is not None else 0) + self.in_flight.get(key, 0)
+            return used >= self.limit
+
+    def reserve(self, key):
+        """Atomically reserves one rate-limit slot before expensive work (e.g. PBKDF2)."""
+        with self.lock:
+            q = self._trim(key, time.monotonic())
+            used = (len(q) if q is not None else 0) + self.in_flight.get(key, 0)
+            if used >= self.limit:
+                return False
+            self.in_flight[key] = self.in_flight.get(key, 0) + 1
+            return True
+
+    def release(self, key, record_hit=False):
+        """Releases a prior reserve() slot, optionally committing it as a real rate-limit event."""
+        with self.lock:
+            left = self.in_flight.get(key, 0) - 1
+            if left <= 0:
+                self.in_flight.pop(key, None)
+            else:
+                self.in_flight[key] = left
+            if record_hit:
+                t = time.monotonic()
+                self._evict_if_full(t)
+                q = self._trim(key, t)
+                if q is None:
+                    q = deque()
+                    self.events[key] = q
+                q.append(t)
+                self.events.move_to_end(key)
 
     def hit(self, key):
         with self.lock:
             t = time.monotonic()
-            if len(self.events) >= self.max_keys:
-                for k in [k for k, q in self.events.items() if not q or q[-1] <= t - self.window]:
-                    del self.events[k]
-            if len(self.events) >= self.max_keys:
-                for k in list(self.events)[: self.max_keys // 4]:
-                    del self.events[k]
-            q = self._trim(key, t) or self.events.setdefault(key, deque())
+            self._evict_if_full(t)
+            q = self._trim(key, t)
+            if q is None:
+                q = deque()
+                self.events[key] = q
             q.append(t)
+            self.events.move_to_end(key)
 
     def clear(self, key):
         with self.lock:
@@ -305,6 +368,25 @@ class R2:
     def __init__(self, endpoint, bucket, access_key, secret_key):
         self.host = endpoint.split("://", 1)[1]
         self.bucket, self.access_key, self.secret_key = bucket, access_key, secret_key
+        self._local = threading.local()
+
+    @contextlib.contextmanager
+    def session(self):
+        """Reuses one TLS keep-alive HTTPSConnection on the current thread across a batch of R2 calls."""
+        depth = getattr(self._local, "depth", 0)
+        self._local.depth = depth + 1
+        try:
+            yield self
+        finally:
+            self._local.depth = depth
+            if depth == 0:
+                conn = getattr(self._local, "conn", None)
+                self._local.conn = None
+                if conn is not None:
+                    try:
+                        conn.close()
+                    except OSError:
+                        pass
 
     def path(self, key=""):
         from urllib.parse import quote
@@ -318,30 +400,68 @@ class R2:
         signed = sigv4_headers(method, self.host, path, query, headers or {}, payload_hash,
                                self.access_key, self.secret_key)
         target = path + ("?" + _canonical_query(query) if query else "")
-        conn = http.client.HTTPSConnection(self.host, timeout=60, context=ssl.create_default_context())
-        try:
-            conn.putrequest(method, target, skip_accept_encoding=True)
-            for k, v in signed.items():
-                conn.putheader(k, v)
-            conn.putheader("Content-Length", str(length))
-            conn.endheaders()
-            if body is not None:
-                sent = 0
-                while True:
-                    chunk = body.read(256 * 1024)
-                    if not chunk:
-                        break
-                    conn.send(chunk)
-                    sent += len(chunk)
-                if sent != length:
-                    raise R2Error("Upload size changed while sending to Cloudflare R2.")
-            reply = conn.getresponse()
-            data = reply.read(max_reply) if method != "HEAD" else b""
-            return reply.status, data
-        except (OSError, http.client.HTTPException) as e:
-            raise R2Error("Could not reach Cloudflare R2 (%s)." % e.__class__.__name__)
-        finally:
-            conn.close()
+        in_session = getattr(self._local, "depth", 0) > 0
+        retryable = (body is None) or (hasattr(body, "seek") and body.seekable())
+        for attempt in range(2):
+            reused = False
+            conn = getattr(self._local, "conn", None) if in_session else None
+            if conn is not None:
+                reused = True
+            else:
+                conn = http.client.HTTPSConnection(self.host, timeout=60, context=_get_ssl_context())
+            keep_conn = False
+            try:
+                if body is not None and attempt > 0:
+                    body.seek(0)
+                conn.putrequest(method, target, skip_accept_encoding=True)
+                for k, v in signed.items():
+                    conn.putheader(k, v)
+                conn.putheader("Content-Length", str(length))
+                if in_session:
+                    conn.putheader("Connection", "keep-alive")
+                conn.endheaders()
+                if body is not None:
+                    sent = 0
+                    while True:
+                        chunk = body.read(256 * 1024)
+                        if not chunk:
+                            break
+                        conn.send(chunk)
+                        sent += len(chunk)
+                    if sent != length:
+                        raise R2Error("Upload size changed while sending to Cloudflare R2.")
+                reply = conn.getresponse()
+                if method == "HEAD":
+                    data = b""
+                    reply.read()
+                else:
+                    data = reply.read(max_reply)
+                    # Only reuse if the response body was completely drained.
+                    keep_conn = in_session and not reply.will_close and len(data) < max_reply
+                if method == "HEAD" and in_session and not reply.will_close:
+                    keep_conn = True
+                return reply.status, data
+            except (http.client.RemoteDisconnected, http.client.BadStatusLine, ConnectionResetError, BrokenPipeError) as e:
+                if reused and retryable and attempt == 0:
+                    try:
+                        conn.close()
+                    except OSError:
+                        pass
+                    self._local.conn = None
+                    continue
+                raise R2Error("Could not reach Cloudflare R2 (%s)." % e.__class__.__name__)
+            except (OSError, http.client.HTTPException) as e:
+                raise R2Error("Could not reach Cloudflare R2 (%s)." % e.__class__.__name__)
+            finally:
+                if keep_conn:
+                    self._local.conn = conn
+                else:
+                    if in_session and getattr(self._local, "conn", None) is conn:
+                        self._local.conn = None
+                    try:
+                        conn.close()
+                    except OSError:
+                        pass
 
     def presign_get(self, key, expires=900):
         return presign_url("GET", self.host, self.path(key), self.access_key, self.secret_key, expires)
@@ -363,33 +483,54 @@ class R2:
         """[(key, size, last_modified, etag)] for every object, up to MAX_LIST. Raises R2Error."""
         import xml.etree.ElementTree as ET
         items, token, seen_tokens = [], None, set()
-        while len(items) < MAX_LIST:
-            query = {"list-type": "2", "max-keys": "1000"}
-            if token:
-                query["continuation-token"] = token
-            status, data = self.request("GET", query=query)
-            if status != 200:
-                raise R2Error(self.error_text(status, data))
-            try:
-                root = ET.fromstring(data)
-            except ET.ParseError:
-                raise R2Error("R2 sent a reply the panel could not read.")
-            ns = root.tag[: root.tag.index("}") + 1] if root.tag.startswith("{") else ""
-            for c in root.findall(ns + "Contents"):
+        with self.session():
+            while len(items) < MAX_LIST:
+                query = {"list-type": "2", "max-keys": "1000"}
+                if token:
+                    query["continuation-token"] = token
+                status, data = self.request("GET", query=query)
+                if status != 200:
+                    raise R2Error(self.error_text(status, data))
+                next_token = None
+                is_truncated = False
+                in_contents = False
+                cur = {}
                 try:
-                    size = int(c.findtext(ns + "Size", "0") or 0)
-                except ValueError:
+                    for event, elem in ET.iterparse(io.BytesIO(data), events=("start", "end")):
+                        tag = elem.tag
+                        local = tag[tag.rindex("}") + 1:] if "}" in tag else tag
+                        if event == "start":
+                            if local == "Contents":
+                                in_contents = True
+                                cur = {"Key": "", "Size": "0", "LastModified": "", "ETag": ""}
+                        else:
+                            if in_contents and local in cur:
+                                cur[local] = elem.text or ""
+                            elif local == "Contents":
+                                try:
+                                    size = int(cur["Size"] or 0)
+                                except ValueError:
+                                    raise R2Error("R2 sent a reply the panel could not read.")
+                                if size < 0:
+                                    raise R2Error("R2 sent a reply the panel could not read.")
+                                items.append((cur["Key"], size, cur["LastModified"], cur["ETag"].strip('"')))
+                                in_contents = False
+                                cur = {}
+                                elem.clear()
+                            elif local == "NextContinuationToken":
+                                next_token = elem.text
+                                elem.clear()
+                            elif local == "IsTruncated":
+                                is_truncated = (elem.text == "true")
+                                elem.clear()
+                except ET.ParseError:
                     raise R2Error("R2 sent a reply the panel could not read.")
-                if size < 0:
-                    raise R2Error("R2 sent a reply the panel could not read.")
-                items.append((c.findtext(ns + "Key", ""), size,
-                              c.findtext(ns + "LastModified", ""), c.findtext(ns + "ETag", "").strip('"')))
-            token = root.findtext(ns + "NextContinuationToken")
-            if root.findtext(ns + "IsTruncated") != "true" or not token:
-                break
-            if token in seen_tokens:
-                raise R2Error("R2 sent a repeating page token.")
-            seen_tokens.add(token)
+                token = next_token
+                if not is_truncated or not token:
+                    break
+                if token in seen_tokens:
+                    raise R2Error("R2 sent a repeating page token.")
+                seen_tokens.add(token)
         return items[:MAX_LIST]
 
     def exists(self, key):
@@ -461,7 +602,7 @@ class UploadRejected(Exception):
     pass
 
 
-def read_multipart(rfile, length, boundary, on_field, on_file):
+def read_multipart(rfile, length, boundary, on_field, on_file, deadline=None, on_timeout_update=None):
     """Streams a multipart/form-data body of `length` bytes, holding at most ~64 KB in memory.
     on_field(name, value_bytes) for plain fields; on_file(name, filename) returns an object with
     write(bytes) for file fields. Either may raise UploadRejected to stop."""
@@ -472,6 +613,12 @@ def read_multipart(rfile, length, boundary, on_field, on_file):
 
     def fill():
         nonlocal buf, remaining
+        if deadline is not None:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise UploadRejected("The upload took too long.")
+            if on_timeout_update is not None:
+                on_timeout_update(min(60.0, max(1.0, left)))
         if remaining <= 0:
             raise UploadRejected("The upload was cut off.")
         chunk = rfile.read(min(65536, remaining))
@@ -724,6 +871,36 @@ class Handler(BaseHTTPRequestHandler):
     r2config: "R2Config" = None
     upload_dir = None
     upload_lock = threading.Lock()  # one upload at a time keeps disk and memory use predictable
+    _mods_cache = {}
+    _mods_cache_lock = threading.Lock()
+
+    @classmethod
+    def invalidate_mods_cache(cls):
+        with cls._mods_cache_lock:
+            cls._mods_cache.clear()
+
+    @classmethod
+    def _mods_cache_key(cls, client):
+        if hasattr(client, "host") and hasattr(client, "bucket") and hasattr(client, "access_key"):
+            return (client.host, client.bucket, client.access_key)
+        return ("obj", id(client))
+
+    @classmethod
+    def _list_mods_cached(cls, client):
+        if MODS_CACHE_TTL <= 0:
+            return client.list()
+        cache_key = cls._mods_cache_key(client)
+        now_m = time.monotonic()
+        with cls._mods_cache_lock:
+            entry = cls._mods_cache.get(cache_key)
+            if entry is not None and (now_m - entry[0]) < MODS_CACHE_TTL:
+                return entry[1]
+        items = client.list()
+        with cls._mods_cache_lock:
+            if len(cls._mods_cache) > 8:
+                cls._mods_cache.clear()
+            cls._mods_cache[cache_key] = (time.monotonic(), items)
+        return items
 
     # -- plumbing
 
@@ -744,7 +921,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Content-Security-Policy",
                          "default-src 'none'; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
-        if content_type and content_type.startswith("text/css"):
+        if self.secure_cookie:
+            self.send_header("Strict-Transport-Security", "max-age=31536000")
+        if content_type and content_type.startswith(("text/css", "text/javascript")):
             self.send_header("Cache-Control", "public, max-age=86400")
         else:
             self.send_header("Cache-Control", "no-store")
@@ -884,18 +1063,33 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(409, {"error": "That username is taken. Pick another, or log in."})
             if len(users) >= MAX_ACCOUNTS:
                 return self.json(503, {"error": "Registration is closed right now."})
-        record = hash_password(password)  # slow part outside the lock
-        with self.store.lock:
-            users = self.store.data["users"]
-            if key in users:
-                return self.json(409, {"error": "That username is taken. Pick another, or log in."})
-            if len(users) >= MAX_ACCOUNTS:
-                return self.json(503, {"error": "Registration is closed right now."})
-            REGISTER_IP.hit(self.ip())
-            users[key] = {"name": name, "created": now(), "seen": now(), **record}
-            token = self.store.new_session(key)
-            self.store.save()
-            reply = self.access_reply(key, token)
+        ip = self.ip()
+        if not REGISTER_IP.reserve(ip):
+            return self.json(429, {"error": "Too many new accounts from your connection. Try again in an hour."})
+        committed = False
+        try:
+            if not PBKDF2_SLOTS.acquire(blocking=False):
+                return self.json(429, {"error": "Server is busy. Try again in a moment."})
+            try:
+                record = hash_password(password)  # slow part outside the lock
+            finally:
+                PBKDF2_SLOTS.release()
+            with self.store.lock:
+                users = self.store.data["users"]
+                if key in users:
+                    return self.json(409, {"error": "That username is taken. Pick another, or log in."})
+                if len(users) >= MAX_ACCOUNTS:
+                    return self.json(503, {"error": "Registration is closed right now."})
+                REGISTER_IP.release(ip, record_hit=True)
+                committed = True
+                self.store.prune_sessions()
+                users[key] = {"name": name, "created": now(), "seen": now(), **record}
+                token = self.store.new_session(key)
+                self.store.save()
+                reply = self.access_reply(key, token)
+        finally:
+            if not committed:
+                REGISTER_IP.release(ip, record_hit=False)
         self.log_message("registered %s", name)
         self.json(200, reply)
 
@@ -908,26 +1102,40 @@ class Handler(BaseHTTPRequestHandler):
                 or not name.strip() or not password
                 or len(password) > PASSWORD_MAX or len(name) > 32):
             return self.json(400, {"error": "Enter your username and password."})
+        ip = self.ip()
         key = name.lower()
-        if LOGIN_FAIL_IP.blocked(self.ip()) or LOGIN_FAIL_USER.blocked(key):
+        if not LOGIN_FAIL_IP.reserve(ip):
             return self.json(429, {"error": "Too many wrong passwords. Wait 15 minutes and try again."})
-        with self.store.lock:
-            user = self.store.data["users"].get(key)
-            record = dict(user) if user else None
-        password_ok = check_password(password, record or _DUMMY)  # same cost whether or not the name exists
-        if record is None or not password_ok:
-            LOGIN_FAIL_IP.hit(self.ip())
-            LOGIN_FAIL_USER.hit(key)
-            return self.json(401, {"error": "Wrong username or password."})
-        LOGIN_FAIL_USER.clear(key)
-        with self.store.lock:
-            if key not in self.store.data["users"]:
+        if not LOGIN_FAIL_USER.reserve(key):
+            LOGIN_FAIL_IP.release(ip, record_hit=False)
+            return self.json(429, {"error": "Too many wrong passwords. Wait 15 minutes and try again."})
+        failed = False
+        try:
+            with self.store.lock:
+                user = self.store.data["users"].get(key)
+                record = dict(user) if user else None
+            if not PBKDF2_SLOTS.acquire(blocking=False):
+                return self.json(429, {"error": "Server is busy. Try again in a moment."})
+            try:
+                password_ok = check_password(password, record or _DUMMY)  # same cost whether or not the name exists
+            finally:
+                PBKDF2_SLOTS.release()
+            if record is None or not password_ok:
+                failed = True
                 return self.json(401, {"error": "Wrong username or password."})
-            self.store.prune_sessions()
-            token = self.store.new_session(key)
-            self.store.data["users"][key]["seen"] = now()
-            self.store.save()
-            reply = self.access_reply(key, token)
+            with self.store.lock:
+                if key not in self.store.data["users"]:
+                    failed = True
+                    return self.json(401, {"error": "Wrong username or password."})
+                self.store.prune_sessions()
+                token = self.store.new_session(key)
+                self.store.data["users"][key]["seen"] = now()
+                self.store.save()
+                reply = self.access_reply(key, token)
+        finally:
+            LOGIN_FAIL_IP.release(ip, record_hit=failed)
+            LOGIN_FAIL_USER.release(key, record_hit=failed)
+        LOGIN_FAIL_USER.clear(key)
         self.json(200, reply)
 
     def api_me(self):
@@ -956,7 +1164,7 @@ class Handler(BaseHTTPRequestHandler):
         if client is None:
             return self.json(503, {"error": "The mod storage is not set up on the server yet."})
         try:
-            items = client.list()
+            items = self._list_mods_cached(client)
         except R2Error as e:
             self.log_message("api/mods: %s", e)
             return self.json(503, {"error": "The mod storage did not answer. Try again in a minute."})
@@ -975,6 +1183,8 @@ class Handler(BaseHTTPRequestHandler):
         listing_etag = f'"{listing_hash}"'
         if self._etag_matches(self.headers.get("If-None-Match", ""), listing_etag):
             return self.send(304, b"", None, {"ETag": listing_etag})
+        if self.command == "HEAD":
+            return self.send(200, b"", "application/json; charset=utf-8", {"ETag": listing_etag})
         files = [{"name": name, "size": size, "etag": etag, "url": client.presign_get(name)}
                  for name, size, etag in filtered]
         self.json(200, {"files": files}, {"ETag": listing_etag})
@@ -1087,23 +1297,37 @@ class Handler(BaseHTTPRequestHandler):
 <button type="submit">Sign in</button></form></div>"""), status)
 
     def admin_login(self):
-        if ADMIN_FAIL_IP.blocked(self.ip()):
-            return self.admin_login_page("Too many wrong attempts. Wait 15 minutes.", 429)
+        ip = self.ip()
         if self.bad_origin():
             return self.form_expired()
         form = self.form_body()
         if form is None:
             return self.admin_login_page("Bad request.", 400)
         name, password = form.get("username", ""), form.get("password", "")
-        with self.store.lock:
-            admin = dict(self.store.data["admin"])
-        ok = len(password) <= PASSWORD_MAX and check_password(password, admin)
-        ok = ok and hmac.compare_digest(name.encode(), admin["name"].encode())
-        if not ok:
-            ADMIN_FAIL_IP.hit(self.ip())
-            self.log_message("admin login failed")
-            return self.admin_login_page("Wrong username or password.", 401)
-        ADMIN_FAIL_IP.clear(self.ip())
+        if not ADMIN_FAIL_IP.reserve(ip):
+            return self.admin_login_page("Too many wrong attempts. Wait 15 minutes.", 429)
+        failed = False
+        try:
+            if not name.strip() or not password or len(password) > PASSWORD_MAX:
+                failed = True
+                self.log_message("admin login failed")
+                return self.admin_login_page("Wrong username or password.", 401)
+            with self.store.lock:
+                admin = dict(self.store.data["admin"])
+            if not PBKDF2_SLOTS.acquire(blocking=False):
+                return self.admin_login_page("Server is busy. Try again in a moment.", 429)
+            try:
+                ok = check_password(password, admin)
+            finally:
+                PBKDF2_SLOTS.release()
+            ok = ok and hmac.compare_digest(name.encode(), admin["name"].encode())
+            if not ok:
+                failed = True
+                self.log_message("admin login failed")
+                return self.admin_login_page("Wrong username or password.", 401)
+        finally:
+            ADMIN_FAIL_IP.release(ip, record_hit=failed)
+        ADMIN_FAIL_IP.clear(ip)
         token = secrets.token_urlsafe(32)
         with self.admin_lock:
             t = time.monotonic()
@@ -1154,12 +1378,30 @@ class Handler(BaseHTTPRequestHandler):
         form = self.admin_form(s)
         if form is None:
             return
-        with self.store.lock:
-            admin = dict(self.store.data["admin"])
+        ip = self.ip()
         name, password = form.get("username", "").strip(), form.get("password", "")
         current = form.get("current", "")
-        if len(current) > PASSWORD_MAX or not check_password(current, admin):
-            return self.admin_credentials_page("The current password is wrong.", 400)
+        if not ADMIN_FAIL_IP.reserve(ip):
+            return self.admin_credentials_page("Too many wrong attempts. Wait 15 minutes.", 429)
+        failed = False
+        try:
+            with self.store.lock:
+                admin = dict(self.store.data["admin"])
+            if not current or len(current) > PASSWORD_MAX:
+                failed = True
+                return self.admin_credentials_page("The current password is wrong.", 400)
+            if not PBKDF2_SLOTS.acquire(blocking=False):
+                return self.admin_credentials_page("Server is busy. Try again in a moment.", 429)
+            try:
+                current_ok = check_password(current, admin)
+            finally:
+                PBKDF2_SLOTS.release()
+            if not current_ok:
+                failed = True
+                return self.admin_credentials_page("The current password is wrong.", 400)
+        finally:
+            ADMIN_FAIL_IP.release(ip, record_hit=failed)
+        ADMIN_FAIL_IP.clear(ip)
         if not USERNAME_RE.match(name):
             return self.admin_credentials_page("Use 3 to 16 letters, numbers or underscores for the username.", 400)
         if admin.get("must_change") and name.lower() == "admin":
@@ -1168,9 +1410,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.admin_credentials_page(f"The password needs {ADMIN_PASSWORD_MIN} to {PASSWORD_MAX} characters.", 400)
         if password != form.get("password2"):
             return self.admin_credentials_page("The two new passwords are different.", 400)
-        if check_password(password, admin):
+        # current was already verified against admin above, avoiding a redundant 3rd PBKDF2 hash.
+        if hmac.compare_digest(password.encode("utf-8"), current.encode("utf-8")):
             return self.admin_credentials_page("Choose a new password, not the current one.", 400)
-        record = hash_password(password)
+        if not PBKDF2_SLOTS.acquire(blocking=False):
+            return self.admin_credentials_page("Server is busy. Try again in a moment.", 429)
+        try:
+            record = hash_password(password)
+        finally:
+            PBKDF2_SLOTS.release()
         with self.store.lock:
             self.store.data["admin"] = {"name": name, "must_change": False, **record}
             self.store.save()
@@ -1416,6 +1664,7 @@ Create API token, permission <b>Object Read &amp; Write</b>, limited to this buc
             self.flash(s, False, problem)
             return self.redirect("/admin/files")
         self.r2config.save({"endpoint": endpoint, "bucket": bucket, "access_key": access_key, "secret_key": secret_key})
+        self.invalidate_mods_cache()
         self.log_message("r2 settings saved")
         try:
             test_client = R2(endpoint, bucket, access_key, secret_key)
@@ -1472,9 +1721,13 @@ Create API token, permission <b>Object Read &amp; Write</b>, limited to this buc
             return spool
 
         try:
-            self.connection.settimeout(60)    # a slow home connection can pause longer than the normal timeout
+            deadline = time.monotonic() + UPLOAD_MAX_SECONDS
+            self.connection.settimeout(min(60.0, float(UPLOAD_MAX_SECONDS)))    # bounded per-read + total deadline
             try:
-                read_multipart(self.rfile, length, boundary, on_field, on_file)
+                read_multipart(
+                    self.rfile, length, boundary, on_field, on_file,
+                    deadline=deadline, on_timeout_update=self.connection.settimeout,
+                )
             except UploadRejected as e:
                 if str(e) == "csrf":
                     return self.form_expired()
@@ -1491,23 +1744,27 @@ Create API token, permission <b>Object Read &amp; Write</b>, limited to this buc
                 self.flash(s, False, "Choose at least one .jar file.")
                 return self.redirect("/admin/files")
             done, failed, seen_names = [], [], set()
-            for sp in chosen:
-                if sp.error:
-                    failed.append(f"{sp.original}: {sp.error}")
-                    continue
-                low_name = sp.name.lower()
-                if low_name in seen_names:
-                    failed.append(f"{sp.original}: duplicate file name in this upload ({sp.name})")
-                    continue
-                seen_names.add(low_name)
-                try:
-                    replaced = client.exists(sp.name)
-                    client.put_file(sp.name, sp.path, sp.sha.hexdigest(), sp.size)
-                except R2Error as e:
-                    failed.append(f"{sp.name}: {e}")
-                    continue
-                done.append(f"{sp.name} ({fmt_size(sp.size)}){' — replaced the old one' if replaced else ''}")
-                self.log_message("uploaded %s (%d bytes)", sp.name, sp.size)
+            session_ctx = client.session() if hasattr(client, "session") else contextlib.nullcontext()
+            with session_ctx:
+                for sp in chosen:
+                    if sp.error:
+                        failed.append(f"{sp.original}: {sp.error}")
+                        continue
+                    low_name = sp.name.lower()
+                    if low_name in seen_names:
+                        failed.append(f"{sp.original}: duplicate file name in this upload ({sp.name})")
+                        continue
+                    seen_names.add(low_name)
+                    try:
+                        replaced = client.exists(sp.name)
+                        client.put_file(sp.name, sp.path, sp.sha.hexdigest(), sp.size)
+                    except R2Error as e:
+                        failed.append(f"{sp.name}: {e}")
+                        continue
+                    done.append(f"{sp.name} ({fmt_size(sp.size)}){' — replaced the old one' if replaced else ''}")
+                    self.log_message("uploaded %s (%d bytes)", sp.name, sp.size)
+            if done:
+                self.invalidate_mods_cache()
             if failed:
                 details = [f"Failed: {x}" for x in failed] + [f"Uploaded: {x}" for x in done]
                 self.flash(s, False, f"Uploaded {len(done)} of {len(chosen)}.", details)
@@ -1550,6 +1807,7 @@ Create API token, permission <b>Object Read &amp; Write</b>, limited to this buc
             return self.redirect("/admin/files")
         try:
             client.delete(key)
+            self.invalidate_mods_cache()
             self.flash(s, True, f"Deleted {key}.")
             self.log_message("deleted file %s", key)
         except R2Error as e:
@@ -1675,8 +1933,8 @@ def ensure_certificate(cert, key):
     try:
         subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
                         "-nodes", "-keyout", key, "-out", cert, "-days", "3650", "-subj", "/CN=oalgocraft-access"],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-    except (OSError, subprocess.CalledProcessError) as e:
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=60)
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
         sys.exit("Could not make a certificate: openssl is missing or failed (%s).\n"
                  "Install openssl, or pass --cert and --key for a certificate you have." % e)
     try:
@@ -1756,6 +2014,11 @@ def main():
     Handler.secure_cookie = cert is not None
     threading.stack_size(512 * 1024)
     server = Server((args.host, args.port), Handler, cert, key)
+    prev_sigterm = None
+    if hasattr(signal, "SIGTERM") and threading.current_thread() is threading.main_thread():
+        def _handle_sigterm(_signum, _frame):
+            threading.Thread(target=server.shutdown, daemon=True).start()
+        prev_sigterm = signal.signal(signal.SIGTERM, _handle_sigterm)
     scheme = "https" if cert else "http"
     print("OalgoCraft access server %s on %s://%s:%d  (admin panel: /admin)" % (VERSION, scheme, args.host, args.port))
     sys.stdout.flush()
@@ -1764,6 +2027,8 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        if prev_sigterm is not None:
+            signal.signal(signal.SIGTERM, prev_sigterm)
         server.server_close()
 
 
