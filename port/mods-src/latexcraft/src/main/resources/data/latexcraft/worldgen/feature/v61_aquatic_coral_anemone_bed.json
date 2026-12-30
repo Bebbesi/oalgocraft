@@ -5,39 +5,105 @@
       "weight": 3,
       "data": {
         "feature": {
-          "type": "minecraft:simple_block",
-          "to_place": {
-            "type": "minecraft:weighted",
-            "entries": [
-              {
-                "data": {
-                  "id": "latexcraft:glowing_latex_coral_fan",
-                  "properties": {
-                    "waterlogged": "true"
-                  }
-                },
-                "weight": 4
+          "type": "minecraft:overlay",
+          "features": [
+            {
+              "feature": {
+                "type": "minecraft:simple_block",
+                "to_place": {
+                  "type": "minecraft:weighted",
+                  "entries": [
+                    {
+                      "data": {
+                        "id": "latexcraft:glowing_latex_coral_fan",
+                        "properties": {
+                          "waterlogged": "true"
+                        }
+                      },
+                      "weight": 4
+                    },
+                    {
+                      "data": {
+                        "id": "latexcraft:bioluminescent_sea_anemone",
+                        "properties": {
+                          "waterlogged": "true"
+                        }
+                      },
+                      "weight": 4
+                    },
+                    {
+                      "data": {
+                        "id": "latexcraft:pearlescent_shell_cluster",
+                        "properties": {
+                          "waterlogged": "true"
+                        }
+                      },
+                      "weight": 3
+                    }
+                  ]
+                }
               },
-              {
-                "data": {
-                  "id": "latexcraft:bioluminescent_sea_anemone",
-                  "properties": {
-                    "waterlogged": "true"
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": "minecraft:water"
                   }
-                },
-                "weight": 4
+                }
+              ]
+            },
+            {
+              "feature": {
+                "type": "minecraft:simple_block",
+                "to_place": {
+                  "type": "minecraft:weighted",
+                  "entries": [
+                    {
+                      "data": {
+                        "id": "latexcraft:glowing_latex_coral_fan",
+                        "properties": {
+                          "waterlogged": "false"
+                        }
+                      },
+                      "weight": 4
+                    },
+                    {
+                      "data": {
+                        "id": "latexcraft:bioluminescent_sea_anemone",
+                        "properties": {
+                          "waterlogged": "false"
+                        }
+                      },
+                      "weight": 4
+                    },
+                    {
+                      "data": {
+                        "id": "latexcraft:pearlescent_shell_cluster",
+                        "properties": {
+                          "waterlogged": "false"
+                        }
+                      },
+                      "weight": 3
+                    }
+                  ]
+                }
               },
-              {
-                "data": {
-                  "id": "latexcraft:pearlescent_shell_cluster",
-                  "properties": {
-                    "waterlogged": "true"
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": [
+                      "latexcraft:black_liquid_latex_block",
+                      "latexcraft:white_liquid_latex_block",
+                      "latexcraft:liquid_goo_block"
+                    ]
                   }
-                },
-                "weight": 3
-              }
-            ]
-          }
+                }
+              ]
+            }
+          ]
         },
         "placement": [
           {
@@ -76,7 +142,12 @@
               "predicates": [
                 {
                   "type": "minecraft:matching_blocks",
-                  "blocks": "minecraft:water"
+                  "blocks": [
+                    "latexcraft:black_liquid_latex_block",
+                    "latexcraft:white_liquid_latex_block",
+                    "latexcraft:liquid_goo_block",
+                    "minecraft:water"
+                  ]
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -104,6 +175,9 @@
                 }
               ]
             }
+          },
+          {
+            "type": "minecraft:biome"
           }
         ]
       }
@@ -211,6 +285,9 @@
                 }
               ]
             }
+          },
+          {
+            "type": "minecraft:biome"
           }
         ]
       }

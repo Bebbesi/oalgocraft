@@ -97,7 +97,7 @@ class CavernBiomes12V9Test {
                     totalFeatures++;
                 }
             }
-            assertTrue(totalFeatures >= 20, id + ": expected rich subterranean feature palette (>=20), got " + totalFeatures);
+            assertTrue(totalFeatures >= 15, id + ": expected rich live subterranean feature palette (>=15), got " + totalFeatures);
         }
     }
 

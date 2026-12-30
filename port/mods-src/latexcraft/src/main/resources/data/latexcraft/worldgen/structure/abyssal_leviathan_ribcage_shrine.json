@@ -21,7 +21,12 @@
             "max_inclusive": 2
           },
           "weight": 7
-        },
+        }
+      ]
+    },
+    "water_creature": {
+      "bounding_box": "full",
+      "spawns": [
         {
           "type": "latexcraft:abyssal_seahorse_drake",
           "count": {

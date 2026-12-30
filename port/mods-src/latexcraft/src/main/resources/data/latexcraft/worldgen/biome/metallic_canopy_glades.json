@@ -255,6 +255,13 @@
           ],
           "water_creature": [
             {
+              "type": "latexcraft:abyssal_manta_mount",
+              "weight": 8,
+              "count": 1
+            }
+          ],
+          "underground_water_creature": [
+            {
               "type": "latexcraft:bioluminescent_cave_axolotl",
               "weight": 10,
               "count": {
@@ -262,11 +269,6 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
-            },
-            {
-              "type": "latexcraft:abyssal_manta_mount",
-              "weight": 8,
-              "count": 1
             }
           ]
         }
@@ -323,7 +325,6 @@
       "latexcraft:striated_strata_veins"
     ],
     [
-      "latexcraft:cave_basalt_rib_pillars",
       "latexcraft:cave_dripping_stalactites",
       "latexcraft:cave_stalagmite_spires",
       "latexcraft:cave_crystal_ceiling_clusters",
@@ -350,7 +351,6 @@
       "latexcraft:metallic_fern_patch",
       "latexcraft:glossy_tall_grass_patch",
       "latexcraft:hanging_goo_tendril_patch",
-      "latexcraft:cave_giant_rose_mushroom",
       "latexcraft:cave_luminous_mushroom_groves",
       "latexcraft:cave_bioluminescent_floor_oasis",
       "latexcraft:v62_velvet_moss_carpets",
@@ -358,7 +358,6 @@
       "latexcraft:v64_velvet_orchid_meadow",
       "latexcraft:v65_imperial_obsidian_banyan_tree",
       "latexcraft:v65_crystalline_prism_sequoia",
-      "latexcraft:v65_cavern_bioluminescent_bridge",
       "latexcraft:v66_giant_amethyst_lantern_tree",
       "latexcraft:v66_cavern_glowing_spore_canopy"
     ],
