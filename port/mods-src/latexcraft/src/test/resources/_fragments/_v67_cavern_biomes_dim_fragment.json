@@ -1,0 +1,30 @@
+{
+  "target": "data/latexcraft/dimension/latex_dimension.json",
+  "append_to": "generator.biome_source.biomes",
+  "biomes": [
+    {
+      "biome": "latexcraft:bioluminescent_geode_caverns",
+      "parameters": {
+        "continentalness": [-1.0, 1.0],
+        "depth": [0.25, 1.0],
+        "erosion": [-1.0, 1.0],
+        "humidity": [0.0, 1.0],
+        "offset": 0.0,
+        "temperature": [-1.0, 1.0],
+        "weirdness": [-1.0, 1.0]
+      }
+    },
+    {
+      "biome": "latexcraft:obsidian_magma_abyss",
+      "parameters": {
+        "continentalness": [-1.0, 1.0],
+        "depth": [0.25, 1.0],
+        "erosion": [-1.0, 1.0],
+        "humidity": [-1.0, 0.0],
+        "offset": 0.0,
+        "temperature": [-1.0, 1.0],
+        "weirdness": [-1.0, 1.0]
+      }
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "target": "data/latexcraft/worldgen/material_rule/latex_dimension.json",
+  "insert_after": "minecraft:bedrock_floor",
+  "rules": [
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:biome",
+        "biome_is": "latexcraft:bioluminescent_geode_caverns"
+      },
+      "then_run": {
+        "type": "minecraft:sequence",
+        "sequence": [
+          {
+            "type": "minecraft:condition",
+            "if_true": "minecraft:on_ceiling",
+            "then_run": {
+              "type": "minecraft:sequence",
+              "sequence": [
+                {
+                  "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:noise_threshold",
+                    "is_3d": true,
+                    "max_threshold": 0.16,
+                    "min_threshold": -0.16,
+                    "noise": "minecraft:calcite"
+                  },
+                  "then_run": {
+                    "type": "minecraft:block",
+                    "result_state": "latexcraft:amethyst_geode_bricks"
+                  }
+                },
+                {
+                  "type": "minecraft:block",
+                  "result_state": "latexcraft:velvet_mossy_obsidian"
+                }
+              ]
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": "minecraft:on_floor",
+            "then_run": {
+              "type": "minecraft:sequence",
+              "sequence": [
+                {
+                  "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:noise_threshold",
+                    "max_threshold": 1.0,
+                    "min_threshold": 0.22,
+                    "noise": "minecraft:surface"
+                  },
+                  "then_run": {
+                    "type": "minecraft:block",
+                    "result_state": "latexcraft:velvet_mossy_obsidian"
+                  }
+                },
+                {
+                  "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:noise_threshold",
+                    "max_threshold": 0.22,
+                    "min_threshold": -0.2,
+                    "noise": "minecraft:surface_secondary"
+                  },
+                  "then_run": {
+                    "type": "minecraft:block",
+                    "result_state": "latexcraft:pearlescent_latex_shale"
+                  }
+                },
+                {
+                  "type": "minecraft:block",
+                  "result_state": "latexcraft:glossy_obsidian_turf"
+                }
+              ]
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": "minecraft:under_floor",
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "latexcraft:pearlescent_latex_shale"
+            }
+          },
+          {
+            "type": "minecraft:block",
+            "result_state": "latexcraft:velvet_mossy_obsidian"
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:biome",
+        "biome_is": "latexcraft:obsidian_magma_abyss"
+      },
+      "then_run": {
+        "type": "minecraft:sequence",
+        "sequence": [
+          {
+            "type": "minecraft:condition",
+            "if_true": "minecraft:on_ceiling",
+            "then_run": {
+              "type": "minecraft:sequence",
+              "sequence": [
+                {
+                  "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:noise_threshold",
+                    "is_3d": true,
+                    "max_threshold": 0.14,
+                    "min_threshold": -0.14,
+                    "noise": "minecraft:calcite"
+                  },
+                  "then_run": {
+                    "type": "minecraft:block",
+                    "result_state": "latexcraft:crimson_resin_stone"
+                  }
+                },
+                {
+                  "type": "minecraft:block",
+                  "result_state": "latexcraft:vulcanized_basalt"
+                }
+              ]
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": "minecraft:on_floor",
+            "then_run": {
+              "type": "minecraft:sequence",
+              "sequence": [
+                {
+                  "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:noise_threshold",
+                    "max_threshold": 1.0,
+                    "min_threshold": 0.18,
+                    "noise": "minecraft:patch"
+                  },
+                  "then_run": {
+                    "type": "minecraft:block",
+                    "result_state": "latexcraft:goo_infused_basalt"
+                  }
+                },
+                {
+                  "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:noise_threshold",
+                    "max_threshold": 0.18,
+                    "min_threshold": -0.22,
+                    "noise": "minecraft:surface_secondary"
+                  },
+                  "then_run": {
+                    "type": "minecraft:block",
+                    "result_state": "latexcraft:rose_quartz_veined_slate"
+                  }
+                },
+                {
+                  "type": "minecraft:block",
+                  "result_state": "latexcraft:vulcanized_basalt"
+                }
+              ]
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": "minecraft:under_floor",
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "latexcraft:resin_veined_slate"
+            }
+          },
+          {
+            "type": "minecraft:block",
+            "result_state": "latexcraft:vulcanized_basalt"
+          }
+        ]
+      }
+    }
+  ]
+}
