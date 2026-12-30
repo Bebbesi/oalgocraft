@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 924618259,
+    "separation": 12,
+    "spacing": 26
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:rubber_hydro_dam_spillway",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:obsidian_rail_depot_station",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:citadel_research_observatory",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:latex_filtration_tower",
+      "weight": 3
+    }
+  ]
+}

@@ -1772,6 +1772,194 @@
       ]
     },
     {
+      "key": "a09_latex_codex_briefing",
+      "title": "Study the Latex Codex",
+      "title_it": "Studia il Latex Codex",
+      "subtitle": "LatexCraft 1/4 · Electrical Age",
+      "subtitle_it": "LatexCraft 1/4 · Età Elettrica",
+      "description": [
+        "Age 9 unlocks the full LatexCraft industrial line and its sprawling parallel realm, The Latex Dimension.",
+        "Craft a Latex Codex anytime from a Book, Black Dye, and an Iron Nugget for illustrated recipes, wearable guides, and boss dossiers.",
+        "Assemble a Vulcanizer from Iron, Copper, Redstone, a Bucket, and a Furnace to cure Vulcanized Rubber and Rubber Steel."
+      ],
+      "description_it": [
+        "L'Età 9 sblocca la linea industriale LatexCraft e il suo vasto reame parallelo, la Dimensione del Lattice.",
+        "Crea il Latex Codex in qualsiasi momento con un Libro, Tintura Nera e una Pepita di Ferro per ricette illustrate, guide e dossier sui boss.",
+        "Costruisci un Vulcanizzatore con Ferro, Rame, Pietrarossa, un Secchio e una Fornace per produrre Gomma Vulcanizzata e Acciaio Gommato."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a09_step_redstone_block"
+      ],
+      "icon": "minecraft:writable_book",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Review the Latex Codex and Vulcanizer briefing",
+          "title_it": "Leggi il briefing su Latex Codex e Vulcanizzatore"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:black_dye",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "minecraft:book",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "key": "a09_latex_portal_prep",
+      "title": "Prepare a Vulcanized Portal",
+      "title_it": "Prepara un Portale Vulcanizzato",
+      "subtitle": "LatexCraft 2/4 · Electrical Age",
+      "subtitle_it": "LatexCraft 2/4 · Età Elettrica",
+      "description": [
+        "Combine 4 Obsidian, 4 Vulcanized Rubber, and 1 Rubber Steel Block to forge Vulcanized Portal Frames for your gateway to The Latex Dimension.",
+        "Build a rectangular frame and ignite it with Flint and Steel, a Fire Charge, a Processed Latex Orb, or a Black Liquid Latex Bucket.",
+        "Step through to explore 10 handcrafted biomes, glowing vaulted caverns, and towering architectural landmarks."
+      ],
+      "description_it": [
+        "Combina 4 Ossidiana, 4 Gomma Vulcanizzata e 1 Blocco di Acciaio Gommato per forgiare i Telai del Portale Vulcanizzato verso la Dimensione del Lattice.",
+        "Costruisci una cornice rettangolare e accendila con Acciarino, Carica di Fuoco, Sfera di Lattice Lavorato o un Secchio di Lattice Nero.",
+        "Attraversa il portale per esplorare 10 biomi curati a mano, caverne luminose e grandi monumenti."
+      ],
+      "category": "Dimensions",
+      "mandatory": true,
+      "depends_on": [
+        "a09_latex_codex_briefing"
+      ],
+      "icon": "minecraft:obsidian",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Gather 12 Obsidian for Portal Frames",
+          "title_it": "Raccogli 12 Ossidiana per i Telai del Portale",
+          "item": "minecraft:obsidian",
+          "count": 12
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "minecraft:amethyst_shard",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a09_latex_megadungeons",
+      "title": "Chart the Latex Mega-Dungeons",
+      "title_it": "Esplora i Mega-Dungeon del Lattice",
+      "subtitle": "Optional Exploration · LatexCraft 3/4",
+      "subtitle_it": "Esplorazione Facoltativa · LatexCraft 3/4",
+      "description": [
+        "Across all 10 biomes—from Velvet Rubber Forests and Pearlescent Marshes to Obsidian Spire Highlands and Bioluminescent Abyss Canyons—stand dozens of landmarks and 6 colossal Mega-Dungeons.",
+        "Raid the Sunken Sovereign Basilica, Abyssal Brood Hive, Prime Containment Nexus, Crimson Seraph Sanctuary, Grand Latex Refinery Complex, and Abyssal Labyrinth Vault.",
+        "Bring ranged firepower, Golden Carrots, and an Explorer's Compass or Abyssal Structure Compass to chart both surface monuments and vaulted deep caverns."
+      ],
+      "description_it": [
+        "Tra i 10 biomi—dalle Foreste di Gomma Vellutata e Paludi Perlacee agli Altopiani d'Ossidiana e Canyon Abissali—sorgono decine di luoghi e 6 colossali Mega-Dungeon.",
+        "Assalta la Basilica del Sovrano Sommerso, l'Alveare della Progenitrice, il Nexus di Contenimento, il Santuario del Serafino Cremisi, la Grande Raffineria e il Caveau del Labirinto.",
+        "Porta armi a distanza, Carote d'Oro e una Bussola dell'Esploratore o la Bussola Abissale per localizzare monumenti di superficie e caverne profonde."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a09_latex_portal_prep"
+      ],
+      "icon": "explorerscompass:explorerscompass",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Survey the 10 Biomes and 6 Mega-Dungeons",
+          "title_it": "Esplora i 10 Biomi e i 6 Mega-Dungeon"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:spyglass",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "minecraft:glow_ink_sac",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 180
+        }
+      ]
+    },
+    {
+      "key": "a09_latex_sovereigns",
+      "title": "Challenge the Latex Sovereigns",
+      "title_it": "Sfida i Sovrani del Lattice",
+      "subtitle": "Optional Bosses · LatexCraft 4/4",
+      "subtitle_it": "Boss Facoltativi · LatexCraft 4/4",
+      "description": [
+        "Five apex bosses guard the secrets of The Latex Dimension: the Latex Leviathan summoned at its Altar, plus the Four Multi-Phase Sovereigns inside their Mega-Dungeons.",
+        "Overcome the Abyssal Tentacle Sovereign, Cavern Brood Mother, Chrome Architect Warden, and Crimson Seraph Hydra to claim Epic Boss Trophies and Signature Boss Weapons.",
+        "Display your Trophies on sculpted pedestals or forge them into Boss Relic Charms for passive aquatic, cavern, kinetic, and radiant buffs."
+      ],
+      "description_it": [
+        "Cinque boss supremi custodiscono i segreti della Dimensione del Lattice: il Leviatano del Lattice evocato al suo Altare, più i Quattro Sovrani multi-fase nei loro Mega-Dungeon.",
+        "Sconfiggi il Sovrano Abissale, la Progenitrice delle Caverne, il Custode Architetto Cromato e l'Idra Serafino Cremisi per ottenere Trofei Epici e Armi dei Boss.",
+        "Esponi i Trofei sui piedistalli scolpiti o forgiali in Amuleti Reliquia dei Boss per bonus passivi acquatici, sotterranei, cinetici e radiosi."
+      ],
+      "category": "Bosses",
+      "mandatory": false,
+      "depends_on": [
+        "a09_latex_megadungeons"
+      ],
+      "icon": "minecraft:amethyst_cluster",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Confront the Latex Leviathan and Four Sovereigns",
+          "title_it": "Affronta il Leviatano del Lattice e i Quattro Sovrani"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:crying_obsidian",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:amethyst_block",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 220
+        }
+      ],
+      "shape": "gear"
+    },
+    {
       "key": "a09_complete",
       "title": "Complete the Electrical Age",
       "title_it": "Completa l'Età Elettrica",
@@ -1808,7 +1996,9 @@
         "a09_boots",
         "a09_storage",
         "a09_energy_node",
-        "a09_age_boss"
+        "a09_age_boss",
+        "a09_latex_codex_briefing",
+        "a09_latex_portal_prep"
       ],
       "icon": "oalgocraft:relic_electrical",
       "tasks": [

@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/luminous_koi_swimmer_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -727844
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -27546
+      }
+    ]
+  }
+}

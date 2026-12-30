@@ -1,0 +1,42 @@
+{
+  "en_us": {
+    "entity.latexcraft.decor_seat": "Furniture Seat",
+    "block.latexcraft.velvet_banner_pillar": "Velvet Banner Pillar",
+    "block.latexcraft.chrome_eagle_banner": "Chrome Eagle Banner",
+    "block.latexcraft.abyssal_tentacle_fountain": "Abyssal Tentacle Fountain",
+    "block.latexcraft.crystal_resonance_bell": "Crystal Resonance Bell",
+    "block.latexcraft.decor_seat.occupied": "This seat is already occupied",
+    "block.latexcraft.velvet_lounge_sofa.seated": "Lounging on the Velvet Sofa (Press Sneak to stand)",
+    "block.latexcraft.obsidian_sovereign_throne.seated": "Seated upon the Obsidian Sovereign Throne",
+    "block.latexcraft.latex_holo_projector.mode_changed": "Hologram Projection: %s",
+    "block.latexcraft.latex_holo_projector.boss.sovereign": "Abyssal Tentacle Sovereign",
+    "block.latexcraft.latex_holo_projector.boss.broodmother": "Cavern Brood Mother",
+    "block.latexcraft.latex_holo_projector.boss.warden": "Chrome Architect Warden",
+    "block.latexcraft.latex_holo_projector.boss.hydra": "Crimson Seraph Hydra",
+    "block.latexcraft.bubbling_specimen_tube.intensity_changed": "Specimen Bubbling: %s",
+    "block.latexcraft.bubbling_specimen_tube.intensity.calm": "Calm",
+    "block.latexcraft.bubbling_specimen_tube.intensity.active": "Active",
+    "block.latexcraft.bubbling_specimen_tube.intensity.overdrive": "Overdrive",
+    "block.latexcraft.crystal_resonance_bell.rung": "The Crystal Resonance Bell chimes harmoniously"
+  },
+  "it_it": {
+    "entity.latexcraft.decor_seat": "Seduta d'Arredo",
+    "block.latexcraft.velvet_banner_pillar": "Pilastro con Stendardo di Velluto",
+    "block.latexcraft.chrome_eagle_banner": "Stendardo dell'Aquila Cromata",
+    "block.latexcraft.abyssal_tentacle_fountain": "Fontana di Tentacoli Abissali",
+    "block.latexcraft.crystal_resonance_bell": "Campana di Risonanza Cristallina",
+    "block.latexcraft.decor_seat.occupied": "Questa seduta \u00e8 gi\u00e0 occupata",
+    "block.latexcraft.velvet_lounge_sofa.seated": "Accomodato sul Divano di Velluto (Premi Accovacciati per alzarti)",
+    "block.latexcraft.obsidian_sovereign_throne.seated": "Seduto sul Trono Sovrano d'Ossidiana",
+    "block.latexcraft.latex_holo_projector.mode_changed": "Proiezione Olografica: %s",
+    "block.latexcraft.latex_holo_projector.boss.sovereign": "Sovrano Tentacolare Abissale",
+    "block.latexcraft.latex_holo_projector.boss.broodmother": "Madre della Covata Cavernosa",
+    "block.latexcraft.latex_holo_projector.boss.warden": "Custode Architetto Cromato",
+    "block.latexcraft.latex_holo_projector.boss.hydra": "Idra Serafino Cremisi",
+    "block.latexcraft.bubbling_specimen_tube.intensity_changed": "Effervescenza Campione: %s",
+    "block.latexcraft.bubbling_specimen_tube.intensity.calm": "Calma",
+    "block.latexcraft.bubbling_specimen_tube.intensity.active": "Attiva",
+    "block.latexcraft.bubbling_specimen_tube.intensity.overdrive": "Sovraccarico",
+    "block.latexcraft.crystal_resonance_bell.rung": "La Campana di Risonanza Cristallina risuona armoniosamente"
+  }
+}

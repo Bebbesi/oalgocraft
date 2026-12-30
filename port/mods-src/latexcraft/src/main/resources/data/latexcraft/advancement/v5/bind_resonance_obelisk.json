@@ -1,0 +1,47 @@
+{
+  "parent": "latexcraft:v5/craft_abyssal_compass",
+  "display": {
+    "icon": {
+      "id": "latexcraft:obsidian_resonance_obelisk"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.bind_resonance_obelisk.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.bind_resonance_obelisk.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "placed_resonance_obelisk": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:obsidian_resonance_obelisk"
+        }
+      }
+    },
+    "has_resonance_return_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:resonance_return_shard"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed_resonance_obelisk"
+    ],
+    [
+      "has_resonance_return_shard"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

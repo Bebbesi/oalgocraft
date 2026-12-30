@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 921543781,
+    "separation": 14,
+    "spacing": 28
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:velvet_moonlight_pagoda",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:chrome_clockwork_belltower",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:crimson_rose_basilica_ruin",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:amethyst_astral_orrery",
+      "weight": 3
+    }
+  ]
+}

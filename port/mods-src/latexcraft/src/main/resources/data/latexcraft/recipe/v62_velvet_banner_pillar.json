@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " R ",
+    "SVS",
+    "BPB"
+  ],
+  "key": {
+    "R": "latexcraft:rose_crystal_spire",
+    "S": "latexcraft:rubber_steel_ingot",
+    "V": "latexcraft:amethyst_latex_panel",
+    "B": "latexcraft:polished_vulcanized_basalt",
+    "P": "latexcraft:vulcanized_basalt_pillar"
+  },
+  "result": {
+    "id": "latexcraft:velvet_banner_pillar",
+    "count": 1
+  }
+}

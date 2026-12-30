@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/obsidian_resonance_obelisk"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/obsidian_resonance_obelisk",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/obsidian_resonance_obelisk",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/obsidian_resonance_obelisk",
+      "y": 270
+    }
+  }
+}

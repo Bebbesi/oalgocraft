@@ -43,6 +43,22 @@
           "latexcraft:crystal_golem_crawler": {
             "energy_budget": 0.9,
             "charge": 0.45
+          },
+          "latexcraft:latex_cultist": {
+            "charge": 0.55,
+            "energy_budget": 0.16
+          },
+          "latexcraft:amethyst_crystal_beetle": {
+            "energy_budget": 0.45,
+            "charge": 0.3
+          },
+          "latexcraft:rubber_slime_pup": {
+            "energy_budget": 0.4,
+            "charge": 0.3
+          },
+          "latexcraft:cavern_crystal_wisp": {
+            "energy_budget": 0.35,
+            "charge": 0.25
           }
         },
         "spawns_by_category": {
@@ -147,6 +163,33 @@
               "weight": 14,
               "count": 1
             }
+          ],
+          "ambient": [
+            {
+              "type": "latexcraft:cavern_crystal_wisp",
+              "weight": 12,
+              "count": 1
+            }
+          ],
+          "creature": [
+            {
+              "type": "latexcraft:amethyst_crystal_beetle",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:rubber_slime_pup",
+              "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
           ]
         }
       },
@@ -170,7 +213,14 @@
       "modifier": "append"
     },
     "minecraft:visual/fog_color": "#dc818a",
-    "minecraft:visual/sky_color": "#f49ea3"
+    "minecraft:visual/sky_color": "#f49ea3",
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "latexcraft:music_obsidian_citadel",
+        "min_delay": 2400,
+        "max_delay": 7200
+      }
+    }
   },
   "carvers": [],
   "downfall": 0.2,
@@ -222,7 +272,8 @@
       "latexcraft:black_latex_mushroom_patch",
       "latexcraft:cave_giant_rose_mushroom",
       "latexcraft:cave_luminous_mushroom_groves",
-      "latexcraft:cave_bioluminescent_floor_oasis"
+      "latexcraft:cave_bioluminescent_floor_oasis",
+      "latexcraft:v62_crystal_geode_buds"
     ],
     []
   ],

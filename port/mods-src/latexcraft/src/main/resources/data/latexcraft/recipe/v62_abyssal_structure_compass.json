@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "RMR",
+    " O "
+  ],
+  "key": {
+    "C": "latexcraft:obsidian_latex_crystal",
+    "R": "latexcraft:rubber_steel_ingot",
+    "M": "minecraft:compass",
+    "O": "latexcraft:processed_latex_orb"
+  },
+  "result": {
+    "id": "latexcraft:abyssal_structure_compass",
+    "count": 1
+  }
+}

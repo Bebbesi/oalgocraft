@@ -1,0 +1,22 @@
+{
+  "en_us": {
+    "subtitles.latexcraft.music_velvet_twilight": "Velvet twilight music plays",
+    "subtitles.latexcraft.music_abyssal_depths": "Abyssal crystal music resonates",
+    "subtitles.latexcraft.music_obsidian_citadel": "Obsidian citadel music echoes",
+    "subtitles.latexcraft.music_boss_sovereigns": "Sovereign battle anthem swells",
+    "music.latexcraft.music_velvet_twilight": "Velvet Twilight",
+    "music.latexcraft.music_abyssal_depths": "Abyssal Depths",
+    "music.latexcraft.music_obsidian_citadel": "Obsidian Citadel",
+    "music.latexcraft.music_boss_sovereigns": "Anthem of the Sovereigns"
+  },
+  "it_it": {
+    "subtitles.latexcraft.music_velvet_twilight": "Musica del crepuscolo di velluto",
+    "subtitles.latexcraft.music_abyssal_depths": "Musica cristallina abissale risuona",
+    "subtitles.latexcraft.music_obsidian_citadel": "Musica della cittadella d'ossidiana echeggia",
+    "subtitles.latexcraft.music_boss_sovereigns": "Inno di battaglia dei Sovrani",
+    "music.latexcraft.music_velvet_twilight": "Crepuscolo di Velluto",
+    "music.latexcraft.music_abyssal_depths": "Profondità Abissali",
+    "music.latexcraft.music_obsidian_citadel": "Cittadella d'Ossidiana",
+    "music.latexcraft.music_boss_sovereigns": "Inno dei Sovrani"
+  }
+}

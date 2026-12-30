@@ -284,6 +284,31 @@ public final class ModSoundsV2 {
     public static final DeferredHolder<SoundEvent, SoundEvent> V3_CORAL_CHIME =
             registerSound(ModIdsV2.V3_CORAL_CHIME);
 
+    // -------------------------------------------------------------------------
+    // Wave v1.0.62 Track K/L Living Wildlife SFX (6) & Dimension Music Tracks (4)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> V4_MOTH_FLUTTER =
+            registerSound(ModIdsV2.V4_MOTH_FLUTTER);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V4_HUMMINGBIRD_CHIRP =
+            registerSound(ModIdsV2.V4_HUMMINGBIRD_CHIRP);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V4_PUP_SQUEAK =
+            registerSound(ModIdsV2.V4_PUP_SQUEAK);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V4_BEETLE_CHITTER =
+            registerSound(ModIdsV2.V4_BEETLE_CHITTER);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V4_KOI_SPLASH =
+            registerSound(ModIdsV2.V4_KOI_SPLASH);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V4_WISP_CHIME =
+            registerSound(ModIdsV2.V4_WISP_CHIME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_VELVET_TWILIGHT =
+            registerSound(ModIdsV2.MUSIC_VELVET_TWILIGHT);
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_ABYSSAL_DEPTHS =
+            registerSound(ModIdsV2.MUSIC_ABYSSAL_DEPTHS);
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_OBSIDIAN_CITADEL =
+            registerSound(ModIdsV2.MUSIC_OBSIDIAN_CITADEL);
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_BOSS_SOVEREIGNS =
+            registerSound(ModIdsV2.MUSIC_BOSS_SOVEREIGNS);
+
     /** Canonical list of all 33 new v1.0.56 sound event paths for Wave-1B consolidation. */
     public static final List<String> V56_NEW_SOUND_IDS = List.of(
             "goo_rain_whistle",

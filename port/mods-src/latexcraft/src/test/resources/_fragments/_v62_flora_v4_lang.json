@@ -1,0 +1,22 @@
+{
+  "en_us": {
+    "block.latexcraft.iridescent_obsidian_pillar": "Iridescent Obsidian Pillar",
+    "block.latexcraft.cracked_rose_quartz_basalt": "Cracked Rose Quartz Basalt",
+    "block.latexcraft.luminous_crystal_lantern_post": "Luminous Crystal Lantern Post",
+    "block.latexcraft.velvet_moss_carpet": "Velvet Moss Carpet",
+    "block.latexcraft.crimson_hanging_lantern_vine": "Crimson Hanging Lantern Vine",
+    "block.latexcraft.bioluminescent_lily_pad": "Bioluminescent Lily Pad",
+    "block.latexcraft.glowing_resin_geode_bud": "Glowing Resin Geode Bud",
+    "block.latexcraft.obsidian_crystal_step_stone": "Obsidian Crystal Step Stone"
+  },
+  "it_it": {
+    "block.latexcraft.iridescent_obsidian_pillar": "Pilastro di Ossidiana Iridescente",
+    "block.latexcraft.cracked_rose_quartz_basalt": "Basalto al Quarzo Rosa Crepato",
+    "block.latexcraft.luminous_crystal_lantern_post": "Lampione a Cristallo Luminoso",
+    "block.latexcraft.velvet_moss_carpet": "Tappeto di Muschio Vellutato",
+    "block.latexcraft.crimson_hanging_lantern_vine": "Liana Lanterna Cremisi Pendente",
+    "block.latexcraft.bioluminescent_lily_pad": "Ninfea Bioluminescente",
+    "block.latexcraft.glowing_resin_geode_bud": "Gemma di Geode di Resina Luminosa",
+    "block.latexcraft.obsidian_crystal_step_stone": "Lastra da Passo in Ossidiana Cristallina"
+  }
+}

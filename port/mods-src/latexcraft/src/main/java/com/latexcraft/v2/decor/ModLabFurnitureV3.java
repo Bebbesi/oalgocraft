@@ -2,6 +2,7 @@ package com.latexcraft.v2.decor;
 
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.decor.LabFurnitureBlock.BoxBounds;
+import com.latexcraft.v2.decor.LabFurnitureBlock.InteractionMode;
 import com.latexcraft.v2.decor.LabFurnitureBlock.ParticleProfile;
 import java.util.List;
 import java.util.Map;
@@ -146,6 +147,7 @@ public final class ModLabFurnitureV3 {
                 BUBBLING_SPECIMEN_TUBE_LIGHT,
                 false,
                 ParticleProfile.BUBBLING_SPECIMEN,
+                InteractionMode.SPECIMEN_BUBBLE_TOGGLE,
                 BUBBLING_SPECIMEN_TUBE_BOXES
         ),
         LATEX_HOLO_PROJECTOR(
@@ -153,6 +155,7 @@ public final class ModLabFurnitureV3 {
                 LATEX_HOLO_PROJECTOR_LIGHT,
                 false,
                 ParticleProfile.HOLO_PROJECTOR,
+                InteractionMode.HOLO_BOSS_CYCLE,
                 LATEX_HOLO_PROJECTOR_BOXES
         ),
         INDUSTRIAL_PRESSURE_GAUGE(
@@ -160,6 +163,7 @@ public final class ModLabFurnitureV3 {
                 INDUSTRIAL_PRESSURE_GAUGE_LIGHT,
                 true,
                 ParticleProfile.NONE,
+                InteractionMode.NONE,
                 INDUSTRIAL_PRESSURE_GAUGE_BOXES
         ),
         NEON_CONTAINMENT_SIGN(
@@ -167,6 +171,7 @@ public final class ModLabFurnitureV3 {
                 NEON_CONTAINMENT_SIGN_LIGHT,
                 true,
                 ParticleProfile.NONE,
+                InteractionMode.NONE,
                 NEON_CONTAINMENT_SIGN_BOXES
         ),
         VELVET_LOUNGE_SOFA(
@@ -174,6 +179,7 @@ public final class ModLabFurnitureV3 {
                 VELVET_LOUNGE_SOFA_LIGHT,
                 false,
                 ParticleProfile.NONE,
+                InteractionMode.SITTABLE_SOFA,
                 VELVET_LOUNGE_SOFA_BOXES
         ),
         OBSIDIAN_SOVEREIGN_THRONE(
@@ -181,6 +187,7 @@ public final class ModLabFurnitureV3 {
                 OBSIDIAN_SOVEREIGN_THRONE_LIGHT,
                 false,
                 ParticleProfile.NONE,
+                InteractionMode.SITTABLE_THRONE,
                 OBSIDIAN_SOVEREIGN_THRONE_BOXES
         ),
         CHROME_LAB_DESK(
@@ -188,6 +195,7 @@ public final class ModLabFurnitureV3 {
                 CHROME_LAB_DESK_LIGHT,
                 false,
                 ParticleProfile.NONE,
+                InteractionMode.NONE,
                 CHROME_LAB_DESK_BOXES
         ),
         GLOSSY_DISPLAY_PLINTH(
@@ -195,6 +203,7 @@ public final class ModLabFurnitureV3 {
                 GLOSSY_DISPLAY_PLINTH_LIGHT,
                 false,
                 ParticleProfile.NONE,
+                InteractionMode.NONE,
                 GLOSSY_DISPLAY_PLINTH_BOXES
         );
 
@@ -202,6 +211,7 @@ public final class ModLabFurnitureV3 {
         private final int lightLevel;
         private final boolean preferWallFacing;
         private final ParticleProfile particleProfile;
+        private final InteractionMode interactionMode;
         private final List<BoxBounds> northBoxes;
 
         FurnitureType(
@@ -209,12 +219,14 @@ public final class ModLabFurnitureV3 {
                 int lightLevel,
                 boolean preferWallFacing,
                 ParticleProfile particleProfile,
+                InteractionMode interactionMode,
                 List<BoxBounds> northBoxes
         ) {
             this.blockId = blockId;
             this.lightLevel = lightLevel;
             this.preferWallFacing = preferWallFacing;
             this.particleProfile = particleProfile;
+            this.interactionMode = interactionMode;
             this.northBoxes = northBoxes;
         }
 
@@ -232,6 +244,10 @@ public final class ModLabFurnitureV3 {
 
         public ParticleProfile particleProfile() {
             return particleProfile;
+        }
+
+        public InteractionMode interactionMode() {
+            return interactionMode;
         }
 
         public List<BoxBounds> northBoxes() {
@@ -388,7 +404,8 @@ public final class ModLabFurnitureV3 {
                         props,
                         type.northBoxes(),
                         type.preferWallFacing(),
-                        type.particleProfile()
+                        type.particleProfile(),
+                        type.interactionMode()
                 ),
                 propsSupplier
         );

@@ -43,6 +43,26 @@
           "latexcraft:crystal_golem_crawler": {
             "energy_budget": 0.9,
             "charge": 0.45
+          },
+          "latexcraft:basalt_burrower": {
+            "charge": 0.4,
+            "energy_budget": 0.8
+          },
+          "latexcraft:velvet_lasher_polyp": {
+            "charge": 0.4,
+            "energy_budget": 0.85
+          },
+          "latexcraft:luminous_koi_swimmer": {
+            "energy_budget": 0.5,
+            "charge": 0.25
+          },
+          "latexcraft:velvet_glow_moth": {
+            "energy_budget": 0.45,
+            "charge": 0.25
+          },
+          "latexcraft:cavern_crystal_wisp": {
+            "energy_budget": 0.4,
+            "charge": 0.25
           }
         },
         "spawns_by_category": {
@@ -190,6 +210,33 @@
                 "max_inclusive": 2
               }
             }
+          ],
+          "water_ambient": [
+            {
+              "type": "latexcraft:luminous_koi_swimmer",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              }
+            }
+          ],
+          "ambient": [
+            {
+              "type": "latexcraft:velvet_glow_moth",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_crystal_wisp",
+              "weight": 16,
+              "count": 1
+            }
           ]
         }
       },
@@ -213,7 +260,14 @@
       "modifier": "append"
     },
     "minecraft:visual/fog_color": "#d26e9e",
-    "minecraft:visual/sky_color": "#e882b2"
+    "minecraft:visual/sky_color": "#e882b2",
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "latexcraft:music_abyssal_depths",
+        "min_delay": 2400,
+        "max_delay": 7200
+      }
+    }
   },
   "carvers": [],
   "downfall": 0.85,
@@ -268,7 +322,9 @@
       "latexcraft:cave_bioluminescent_floor_oasis",
       "latexcraft:v61_aquatic_coral_anemone_bed",
       "latexcraft:v61_abyssal_kelp_vent_grove",
-      "latexcraft:v61_weeping_crystal_curtain_hang"
+      "latexcraft:v61_weeping_crystal_curtain_hang",
+      "latexcraft:v62_crimson_lantern_vines",
+      "latexcraft:v62_crystal_geode_buds"
     ],
     []
   ],

@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * Pure-Java content catalog for The Latex Codex ({@code latexcraft:latex_codex}):
- * 14 chapters, 37 double-page spreads (74 pages), and 20 real crafting grids matching the mod's
+ * 15 chapters, 40 double-page spreads (80 pages), and 20 real crafting grids matching the mod's
  * JSON recipes verbatim.
  *
  * <p>Zero Minecraft client references — safe for dedicated servers and headless JUnit tests.
@@ -83,8 +83,9 @@ public final class LatexCodexData {
             new Chapter("caverns",       "latexcraft:containment_monitor_terminal", 0x46E6C8, "codex.latexcraft.ch.caverns.title",       "codex.latexcraft.ch.caverns.sub",       23),
             new Chapter("abyssal_fauna", "latexcraft:latex_manta_ray_spawn_egg",    0x36D9F5, "codex.latexcraft.ch.abyssal_fauna.title", "codex.latexcraft.ch.abyssal_fauna.sub", 27),
             new Chapter("sovereigns",    "latexcraft:sovereign_abyssal_crown",      0xF5B841, "codex.latexcraft.ch.sovereigns.title",    "codex.latexcraft.ch.sovereigns.sub",    29),
-            new Chapter("megadungeons",     "latexcraft:architect_prime_core",      0xE056FD, "codex.latexcraft.ch.megadungeons.title",     "codex.latexcraft.ch.megadungeons.sub",     32),
-            new Chapter("relics_and_decor", "latexcraft:crimson_seraph_halo",       0xFF477E, "codex.latexcraft.ch.relics_and_decor.title", "codex.latexcraft.ch.relics_and_decor.sub", 34)
+            new Chapter("megadungeons",            "latexcraft:architect_prime_core",      0xE056FD, "codex.latexcraft.ch.megadungeons.title",            "codex.latexcraft.ch.megadungeons.sub",            32),
+            new Chapter("relics_and_decor",        "latexcraft:crimson_seraph_halo",       0xFF477E, "codex.latexcraft.ch.relics_and_decor.title",        "codex.latexcraft.ch.relics_and_decor.sub",        34),
+            new Chapter("living_world_and_relics", "latexcraft:obsidian_sovereign_throne", 0x52F2A8, "codex.latexcraft.ch.living_world_and_relics.title", "codex.latexcraft.ch.living_world_and_relics.sub", 37)
     );
 
     // 20 exact recipes matching src/main/resources/data/latexcraft/recipe/*.json
@@ -1076,10 +1077,10 @@ public final class LatexCodexData {
                             "codex.latexcraft.s34.l.body",
                             null,
                             List.of(
-                                    "latexcraft:sovereign_abyssal_crown",
-                                    "latexcraft:broodmother_crystal_heart",
-                                    "latexcraft:architect_prime_core",
-                                    "latexcraft:crimson_seraph_halo",
+                                    "latexcraft:sovereign_abyssal_whip",
+                                    "latexcraft:broodmother_crystal_fang",
+                                    "latexcraft:architect_arc_lance",
+                                    "latexcraft:seraph_crimson_glaive",
                                     "latexcraft:cult_goo_glaive",
                                     "latexcraft:latex_whip"
                             ),
@@ -1091,11 +1092,11 @@ public final class LatexCodexData {
                             "codex.latexcraft.s34.r.body",
                             null,
                             List.of(
-                                    "latexcraft:polished_vulcanized_basalt",
-                                    "latexcraft:sovereign_abyssal_crown",
-                                    "latexcraft:broodmother_crystal_heart",
-                                    "latexcraft:architect_prime_core",
-                                    "latexcraft:crimson_seraph_halo",
+                                    "latexcraft:obsidian_relic_pedestal",
+                                    "latexcraft:sovereign_crown_pedestal",
+                                    "latexcraft:broodmother_heart_pedestal",
+                                    "latexcraft:architect_core_pedestal",
+                                    "latexcraft:seraph_halo_pedestal",
                                     "latexcraft:rose_neon_tube"
                             ),
                             "codex.latexcraft.s34.r.tip",
@@ -1109,12 +1110,12 @@ public final class LatexCodexData {
                             "codex.latexcraft.s35.l.body",
                             null,
                             List.of(
-                                    "latexcraft:tinted_containment_glass",
-                                    "latexcraft:latex_specimen_jar",
-                                    "latexcraft:containment_monitor_terminal",
-                                    "latexcraft:chiseled_vulcanized_basalt",
-                                    "latexcraft:violet_neon_tube",
-                                    "latexcraft:cyan_neon_tube"
+                                    "latexcraft:rose_stained_glass_window",
+                                    "latexcraft:obsidian_gargoyle_statue",
+                                    "latexcraft:latex_crystal_chandelier",
+                                    "latexcraft:bubbling_specimen_tube",
+                                    "latexcraft:latex_holo_projector",
+                                    "latexcraft:obsidian_sovereign_throne"
                             ),
                             "codex.latexcraft.s35.l.tip",
                             false
@@ -1124,12 +1125,12 @@ public final class LatexCodexData {
                             "codex.latexcraft.s35.r.body",
                             null,
                             List.of(
-                                    "latexcraft:resin_lotus",
+                                    "latexcraft:glowing_latex_coral_fan",
+                                    "latexcraft:bioluminescent_sea_anemone",
+                                    "latexcraft:floating_lotus_lantern",
+                                    "latexcraft:luminous_amber_stalagmite",
                                     "latexcraft:crimson_crystal_cluster",
-                                    "latexcraft:chrome_mineral_cluster",
-                                    "latexcraft:dripping_latex_stalactite",
-                                    "latexcraft:cured_resin_amber_block",
-                                    "latexcraft:amethyst_latex_geode_core"
+                                    "latexcraft:dripping_latex_stalactite"
                             ),
                             "codex.latexcraft.s35.r.tip",
                             false
@@ -1165,6 +1166,105 @@ public final class LatexCodexData {
                                     "latexcraft:latex_codex"
                             ),
                             "codex.latexcraft.s36.r.tip",
+                            false
+                    )
+            ),
+            // Spread 37 — Ch. XV: 6 Living Ambient Wildlife Species + 4 Passive Boss Relic Charms
+            new Spread(37, "living_world_and_relics",
+                    new PageSpec(
+                            "codex.latexcraft.s37.l.title",
+                            "codex.latexcraft.s37.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:latex_goo_ball",
+                                    "latexcraft:glowing_latex_coral_fan",
+                                    "latexcraft:floating_lotus_lantern",
+                                    "latexcraft:amethyst_latex_geode_core",
+                                    "latexcraft:bioluminescent_sea_anemone",
+                                    "latexcraft:latex_manta_ray_spawn_egg"
+                            ),
+                            "codex.latexcraft.s37.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s37.r.title",
+                            "codex.latexcraft.s37.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:sovereign_abyssal_crown",
+                                    "latexcraft:broodmother_crystal_heart",
+                                    "latexcraft:architect_prime_core",
+                                    "latexcraft:crimson_seraph_halo",
+                                    "latexcraft:sovereign_abyssal_whip",
+                                    "latexcraft:seraph_crimson_glaive"
+                            ),
+                            "codex.latexcraft.s37.r.tip",
+                            false
+                    )
+            ),
+            // Spread 38 — Ch. XV: Structure Compass, Resonance Obelisk & Music + Interactive Furniture & Statues
+            new Spread(38, "living_world_and_relics",
+                    new PageSpec(
+                            "codex.latexcraft.s38.l.title",
+                            "codex.latexcraft.s38.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:obsidian_relic_pedestal",
+                                    "latexcraft:sovereign_crown_pedestal",
+                                    "latexcraft:broodmother_heart_pedestal",
+                                    "latexcraft:architect_core_pedestal",
+                                    "latexcraft:seraph_halo_pedestal",
+                                    "latexcraft:vulcanized_portal_frame"
+                            ),
+                            "codex.latexcraft.s38.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s38.r.title",
+                            "codex.latexcraft.s38.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:obsidian_sovereign_throne",
+                                    "latexcraft:velvet_lounge_sofa",
+                                    "latexcraft:latex_holo_projector",
+                                    "latexcraft:bubbling_specimen_tube",
+                                    "latexcraft:latex_crystal_chandelier",
+                                    "latexcraft:obsidian_gargoyle_statue"
+                            ),
+                            "codex.latexcraft.s38.r.tip",
+                            false
+                    )
+            ),
+            // Spread 39 — Ch. XV: 8 Sanctuaries & Industrial Complexes + 4 Aquatic/Cave Wonders (76/76 Atlas)
+            new Spread(39, "living_world_and_relics",
+                    new PageSpec(
+                            "codex.latexcraft.s39.l.title",
+                            "codex.latexcraft.s39.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:rose_stained_glass_window",
+                                    "latexcraft:vulcanized_basalt_bricks",
+                                    "latexcraft:chrome_latex_planks",
+                                    "latexcraft:pressurized_latex_pipe",
+                                    "latexcraft:containment_monitor_terminal",
+                                    "latexcraft:cyan_neon_tube"
+                            ),
+                            "codex.latexcraft.s39.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s39.r.title",
+                            "codex.latexcraft.s39.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:glowing_latex_coral_fan",
+                                    "latexcraft:bioluminescent_sea_anemone",
+                                    "latexcraft:floating_lotus_lantern",
+                                    "latexcraft:luminous_amber_stalagmite",
+                                    "latexcraft:broodmother_crystal_fang",
+                                    "latexcraft:architect_arc_lance"
+                            ),
+                            "codex.latexcraft.s39.r.tip",
                             false
                     )
             )

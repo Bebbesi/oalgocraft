@@ -59,15 +59,16 @@ class V2PureMathTest {
         assertEquals(45, ModIdsV2.ARCH_EXPANSION_BLOCK_IDS.size(), "Expected 45 Phase-2 architectural expansion block IDs");
         assertEquals(26, ModIdsV2.NATURE_EXPANSION_BLOCK_IDS.size(), "Expected 26 Phase-3 natural expansion block IDs");
         assertEquals(29, ModIdsV2.V61_EXPANSION_BLOCK_IDS.size(), "Expected 29 Wave v1.0.61 block IDs");
-        assertEquals(163, ModIdsV2.BLOCK_IDS.size(), "Expected 163 v2/v3 block IDs");
-        assertEquals(159, ModIdsV2.PLACEABLE_BLOCK_ITEM_IDS.size(), "Expected 159 placeable v2/v3 block-item IDs");
+        assertEquals(13, ModIdsV2.V62_EXPANSION_BLOCK_IDS.size(), "Expected 13 Wave v1.0.62 block IDs");
+        assertEquals(176, ModIdsV2.BLOCK_IDS.size(), "Expected 176 v2/v3/v4 block IDs");
+        assertEquals(172, ModIdsV2.PLACEABLE_BLOCK_ITEM_IDS.size(), "Expected 172 placeable v2/v3/v4 block-item IDs");
         assertEquals(6, ModIdsV2.FLUID_IDS.size(), "Expected 6 v2 fluid IDs");
-        assertEquals(42, ModIdsV2.STANDALONE_ITEM_IDS.size(), "Expected 42 v2/v3 standalone item IDs");
-        assertEquals(29, ModIdsV2.ENTITY_IDS.size(), "Expected 29 v2/v3 entity IDs");
+        assertEquals(54, ModIdsV2.STANDALONE_ITEM_IDS.size(), "Expected 54 v2/v3/v4 standalone item IDs");
+        assertEquals(36, ModIdsV2.ENTITY_IDS.size(), "Expected 36 v2/v3/v4 entity IDs");
         assertEquals(5, ModIdsV2.MOB_EFFECT_IDS.size(), "Expected 5 v2 MobEffect IDs");
-        assertEquals(75, ModIdsV2.WORLDGEN_IDS.size(), "Expected 75 v2/v3 worldgen IDs (1 dim + 10 biomes + 64 structures)");
-        assertEquals(77, ModIdsV2.SOUND_IDS.size(), "Expected 77 v2/v3 sound IDs");
-        assertEquals(201, ModIdsV2.ALL_V2_ITEM_IDS.size(), "Expected 201 total v2/v3 item IDs");
+        assertEquals(87, ModIdsV2.WORLDGEN_IDS.size(), "Expected 87 v2/v3/v4 worldgen IDs (1 dim + 10 biomes + 76 structures)");
+        assertEquals(87, ModIdsV2.SOUND_IDS.size(), "Expected 87 v2/v3/v4 sound IDs");
+        assertEquals(226, ModIdsV2.ALL_V2_ITEM_IDS.size(), "Expected 226 total v2/v3/v4 item IDs");
 
         Set<String> v1Ids = Set.copyOf(ModIds.ALL_CANONICAL_IDS);
         Set<String> seen = new HashSet<>();

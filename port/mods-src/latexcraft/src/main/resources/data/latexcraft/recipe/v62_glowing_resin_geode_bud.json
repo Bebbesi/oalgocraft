@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "RBR"
+  ],
+  "key": {
+    "A": "latexcraft:cured_resin_amber_block",
+    "R": "latexcraft:crimson_crystal_cluster",
+    "B": "latexcraft:vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:glowing_resin_geode_bud",
+    "count": 4
+  }
+}

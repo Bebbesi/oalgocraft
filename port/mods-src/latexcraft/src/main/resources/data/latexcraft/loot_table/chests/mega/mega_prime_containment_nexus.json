@@ -237,12 +237,16 @@
       ]
     },
     {
-      "rolls": 1,
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
       "entries": [
         {
           "type": "minecraft:item",
           "name": "latexcraft:containment_monitor_terminal",
-          "weight": 8,
+          "weight": 7,
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
@@ -255,7 +259,7 @@
         {
           "type": "minecraft:item",
           "name": "latexcraft:latex_specimen_jar",
-          "weight": 8,
+          "weight": 6,
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
@@ -268,7 +272,7 @@
         {
           "type": "minecraft:item",
           "name": "latexcraft:latex_tank_small",
-          "weight": 6
+          "weight": 5
         },
         {
           "type": "minecraft:item",
@@ -278,20 +282,56 @@
         {
           "type": "minecraft:item",
           "name": "latexcraft:liquid_goo_bucket",
-          "weight": 7
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:obsidian_relic_pedestal",
+          "weight": 3
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:diamond",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
           "weight": 6,
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
               "type": "minecraft:uniform",
               "min": 1,
-              "max": 3
+              "max": 2
             }
           }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_scrap",
+          "weight": 2,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:enchanted_golden_apple",
+          "weight": 1
         }
       ]
     }

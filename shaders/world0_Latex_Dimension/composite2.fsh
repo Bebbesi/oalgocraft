@@ -821,37 +821,53 @@ void main() {
 		float Vdiff = distance(feetPlayerPos, playerPos0);
 		float estimatedDepth = Vdiff * abs(feetPlayerPos_normalized.y);// assuming water plane
 
+		// Crystal-clear Latex Dimension aquatic absorption (preserves vivid coral, kelp, anemones, manta & jellyfish)
+		vec3 latexWaterEpsilon = vec3(Water_Absorb_R * 0.26, Water_Absorb_G * 0.48, Water_Absorb_B * 0.62);
+
 		// force the absorbance to start way closer to the water surface in low light areas, so the water is visible in caves and such.
 		#if MINIMUM_WATER_ABSORBANCE > -1
 			float minimumAbsorbance = MINIMUM_WATER_ABSORBANCE*0.1;
 		#else
-			float minimumAbsorbance	= (1.0 - lightLeakFix);
+			float minimumAbsorbance	= (1.0 - lightLeakFix) * 0.65;
 		#endif
-		Absorbtion = exp(-totEpsilon * max(Vdiff, minimumAbsorbance));
+		Absorbtion = exp(-latexWaterEpsilon * max(Vdiff, minimumAbsorbance));
 
-		// things to note about sunlight in water
-		// sunlight gets absorbed by water on the way down to the floor, and on the way back up to your eye. im gonna ingore the latter part lol
-		// based on the angle of the sun, sunlight will travel through more/less water to reach the same spot. scale absorbtion depth accordingly
-		vec3 sunlightAbsorbtion = exp(-totEpsilon * (estimatedDepth/max(abs(WsunVec.y), 0.01)));
+		// Snell-refracted downwelling path length inside water (prevents sunset/sunrise underwater blackout)
+		float refractedSunY = max(abs(WsunVec.y), 0.35);
+		float waterDepthEst = estimatedDepth;
+		vec3 sunlightAbsorbtion = exp(-latexWaterEpsilon * 0.72 * (estimatedDepth / refractedSunY));
 
 		if (isEyeInWater == 1){
 			estimatedDepth = 1.0;
 
 			// viewerWaterDepth = max(0.9-lightmap.y,0.0)*3.0;
 	  		float distanceFromWaterSurface = max(-(feetPlayerPos.y + (cameraPosition.y - waterEnteredAltitude)),0.0) ;
+			waterDepthEst = distanceFromWaterSurface;
 
-			Absorbtion = exp(-totEpsilon * distanceFromWaterSurface);
+			Absorbtion = exp(-latexWaterEpsilon * distanceFromWaterSurface);
 			
-			sunlightAbsorbtion = exp(-totEpsilon * (distanceFromWaterSurface/max(abs(WsunVec.y), 0.01)));
+			sunlightAbsorbtion = exp(-latexWaterEpsilon * 0.72 * (distanceFromWaterSurface / refractedSunY));
 		}
 
 		DirectLightColor *= sunlightAbsorbtion;
 
 		// brighten up the fully absorbed parts of water when night vision activates.
-		if(nightVision > 0.0) Absorbtion += exp(-totEpsilon * 25.0) * nightVision;
+		if(nightVision > 0.0) Absorbtion += exp(-latexWaterEpsilon * 25.0) * nightVision;
 
-		// apply caustics to the lighting, and make sure they dont look weird
-		DirectLightColor *= pow(max(mix(1.0, waterCaustics(feetPlayerPos + cameraPosition, WsunVec) * WATER_CAUSTICS_BRIGHTNESS, clamp(estimatedDepth,0.0,1.0)), 1e-5), WATER_CAUSTICS_STRENGTH);
+		// Subtle crisp underwater caustics shimmer & aqua ambient bounce (gated by sky light so closed caves stay dark)
+		float uwSkyMask = smoothstep(0.05, 0.35, lightmap.y);
+		float causticDepthMask = smoothstep(0.0, 1.25, waterDepthEst) * exp(-waterDepthEst * 0.022);
+		float rawCaustic = max(waterCaustics(feetPlayerPos + cameraPosition, WsunVec) * WATER_CAUSTICS_BRIGHTNESS, 1e-5);
+		float causticPeak = smoothstep(0.95, 2.55, rawCaustic) * uwSkyMask * causticDepthMask;
+		float boostedCaustic = clamp(rawCaustic * (1.0 + 0.34 * causticPeak), 1e-5, 3.8);
+		float causticBlend = clamp(estimatedDepth, 0.0, 1.0) * uwSkyMask;
+		vec3 causticTint = mix(vec3(1.0), mix(vec3(0.94, 1.02, 1.08), vec3(1.14, 1.24, 1.26), causticPeak), causticBlend);
+		DirectLightColor *= pow(max(mix(1.0, boostedCaustic, causticBlend), 1e-5), WATER_CAUSTICS_STRENGTH) * causticTint;
+
+		// Crisp crystalline aqua bounce on shaded coral/kelp/anemones/manta undersides when illuminated by open sky
+		float upFacing = clamp(slopednormal.y * 0.5 + 0.5, 0.0, 1.0);
+		vec3 uwAquaBounce = vec3(0.88, 1.12, 1.22) * (1.0 + 0.24 * causticPeak * upFacing);
+		AmbientLightColor *= mix(vec3(1.0), uwAquaBounce, uwSkyMask * clamp(estimatedDepth, 0.0, 1.0));
 	}
 
 	if (swappedDepth < 1.0) {

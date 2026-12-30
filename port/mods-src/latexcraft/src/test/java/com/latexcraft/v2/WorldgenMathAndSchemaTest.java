@@ -149,7 +149,11 @@ class WorldgenMathAndSchemaTest {
             "v61_aquatic_coral_anemone_bed",
             "v61_floating_lotus_lantern_patch",
             "v61_abyssal_kelp_vent_grove",
-            "v61_weeping_crystal_curtain_hang"
+            "v61_weeping_crystal_curtain_hang",
+            // Wave v1.0.62 Track L: 3 living-world moss, lantern vine & crystal geode features
+            "v62_velvet_moss_carpets",
+            "v62_crimson_lantern_vines",
+            "v62_crystal_geode_buds"
     );
 
     private static Path assetsRoot;

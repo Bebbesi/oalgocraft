@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    "RNR",
+    "BPB"
+  ],
+  "key": {
+    "C": "latexcraft:amethyst_latex_geode_core",
+    "R": "latexcraft:rubber_steel_ingot",
+    "N": "latexcraft:violet_neon_tube",
+    "B": "latexcraft:vulcanized_basalt_pillar",
+    "P": "latexcraft:polished_vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_resonance_obelisk",
+    "count": 1
+  }
+}

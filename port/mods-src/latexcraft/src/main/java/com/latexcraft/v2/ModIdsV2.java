@@ -213,6 +213,21 @@ public final class ModIdsV2 {
     public static final String VOLCANIC_OBSIDIAN_VENT_CAP = "volcanic_obsidian_vent_cap";
     public static final String LUMINOUS_AMBER_STALAGMITE = "luminous_amber_stalagmite";
 
+    // Wave v1.0.62 Track L Exploration Obelisk (1), Interactive Statues/Banners (4) & Flora/Geology (8) = 13
+    public static final String OBSIDIAN_RESONANCE_OBELISK = "obsidian_resonance_obelisk";
+    public static final String VELVET_BANNER_PILLAR = "velvet_banner_pillar";
+    public static final String CHROME_EAGLE_BANNER = "chrome_eagle_banner";
+    public static final String ABYSSAL_TENTACLE_FOUNTAIN = "abyssal_tentacle_fountain";
+    public static final String CRYSTAL_RESONANCE_BELL = "crystal_resonance_bell";
+    public static final String IRIDESCENT_OBSIDIAN_PILLAR = "iridescent_obsidian_pillar";
+    public static final String CRACKED_ROSE_QUARTZ_BASALT = "cracked_rose_quartz_basalt";
+    public static final String LUMINOUS_CRYSTAL_LANTERN_POST = "luminous_crystal_lantern_post";
+    public static final String VELVET_MOSS_CARPET = "velvet_moss_carpet";
+    public static final String CRIMSON_HANGING_LANTERN_VINE = "crimson_hanging_lantern_vine";
+    public static final String BIOLUMINESCENT_LILY_PAD = "bioluminescent_lily_pad";
+    public static final String GLOWING_RESIN_GEODE_BUD = "glowing_resin_geode_bud";
+    public static final String OBSIDIAN_CRYSTAL_STEP_STONE = "obsidian_crystal_step_stone";
+
     // -------------------------------------------------------------------------
     // Fluids (6 fluid entries: 3 still + 3 flowing)
     // -------------------------------------------------------------------------
@@ -255,6 +270,13 @@ public final class ModIdsV2 {
     public static final String BROODMOTHER_CRYSTAL_FANG = "broodmother_crystal_fang";
     public static final String ARCHITECT_ARC_LANCE = "architect_arc_lance";
     public static final String SERAPH_CRIMSON_GLAIVE = "seraph_crimson_glaive";
+    // Wave v1.0.62 Track L: 4 Boss Relic Charms + 2 Exploration Tools
+    public static final String ABYSSAL_TIDE_AMULET = "abyssal_tide_amulet";
+    public static final String BROODMOTHER_CHITIN_SIGIL = "broodmother_chitin_sigil";
+    public static final String ARCHITECT_KINETIC_CAPACITOR = "architect_kinetic_capacitor";
+    public static final String SERAPH_RADIANT_SIGNET = "seraph_radiant_signet";
+    public static final String ABYSSAL_STRUCTURE_COMPASS = "abyssal_structure_compass";
+    public static final String RESONANCE_RETURN_SHARD = "resonance_return_shard";
     public static final String LATEX_MANTA_RAY_SPAWN_EGG = "latex_manta_ray_spawn_egg";
     public static final String GOO_JELLYFISH_SPAWN_EGG = "goo_jellyfish_spawn_egg";
     public static final String OBSIDIAN_EEL_SERPENT_SPAWN_EGG = "obsidian_eel_serpent_spawn_egg";
@@ -270,6 +292,13 @@ public final class ModIdsV2 {
     public static final String CAVERN_BROOD_MOTHER_SPAWN_EGG = "cavern_brood_mother_spawn_egg";
     public static final String CHROME_ARCHITECT_WARDEN_SPAWN_EGG = "chrome_architect_warden_spawn_egg";
     public static final String CRIMSON_SERAPH_HYDRA_SPAWN_EGG = "crimson_seraph_hydra_spawn_egg";
+    // Wave v1.0.62 Track K: 6 Living Wildlife Spawn Eggs
+    public static final String VELVET_GLOW_MOTH_SPAWN_EGG = "velvet_glow_moth_spawn_egg";
+    public static final String CHROME_HUMMINGBIRD_SPAWN_EGG = "chrome_hummingbird_spawn_egg";
+    public static final String RUBBER_SLIME_PUP_SPAWN_EGG = "rubber_slime_pup_spawn_egg";
+    public static final String AMETHYST_CRYSTAL_BEETLE_SPAWN_EGG = "amethyst_crystal_beetle_spawn_egg";
+    public static final String LUMINOUS_KOI_SWIMMER_SPAWN_EGG = "luminous_koi_swimmer_spawn_egg";
+    public static final String CAVERN_CRYSTAL_WISP_SPAWN_EGG = "cavern_crystal_wisp_spawn_egg";
 
     // -------------------------------------------------------------------------
     // Entities (29: 8 v2.0 + 6 v1.0.56 predators + 15 Track-E species/bosses)
@@ -303,6 +332,14 @@ public final class ModIdsV2 {
     public static final String CAVERN_BROOD_MOTHER = "cavern_brood_mother";
     public static final String CHROME_ARCHITECT_WARDEN = "chrome_architect_warden";
     public static final String CRIMSON_SERAPH_HYDRA = "crimson_seraph_hydra";
+    // Wave v1.0.62 Track K & L: 6 Living Wildlife + 1 Interactive Furniture Seat Entity
+    public static final String VELVET_GLOW_MOTH = "velvet_glow_moth";
+    public static final String CHROME_HUMMINGBIRD = "chrome_hummingbird";
+    public static final String RUBBER_SLIME_PUP = "rubber_slime_pup";
+    public static final String AMETHYST_CRYSTAL_BEETLE = "amethyst_crystal_beetle";
+    public static final String LUMINOUS_KOI_SWIMMER = "luminous_koi_swimmer";
+    public static final String CAVERN_CRYSTAL_WISP = "cavern_crystal_wisp";
+    public static final String DECOR_SEAT = "decor_seat";
 
     // -------------------------------------------------------------------------
     // MobEffects (5)
@@ -393,6 +430,19 @@ public final class ModIdsV2 {
     public static final String CAVE_BIOLUMINESCENT_ARBORETUM = "cave_bioluminescent_arboretum";
     public static final String CAVE_ANCIENT_RELIC_FORGE = "cave_ancient_relic_forge";
     public static final String CAVE_CRYSTALLINE_CATACOMB_HALL = "cave_crystalline_catacomb_hall";
+    // Wave v1.0.62 Track M: +12 Native MC 26.4 Structures (4 Sanctuaries + 4 Industrial + 4 Aquatic/Deep-Cave -> 76 total)
+    public static final String VELVET_MOONLIGHT_PAGODA = "velvet_moonlight_pagoda";
+    public static final String CHROME_CLOCKWORK_BELLTOWER = "chrome_clockwork_belltower";
+    public static final String CRIMSON_ROSE_BASILICA_RUIN = "crimson_rose_basilica_ruin";
+    public static final String AMETHYST_ASTRAL_ORRERY = "amethyst_astral_orrery";
+    public static final String RUBBER_HYDRO_DAM_SPILLWAY = "rubber_hydro_dam_spillway";
+    public static final String OBSIDIAN_RAIL_DEPOT_STATION = "obsidian_rail_depot_station";
+    public static final String CITADEL_RESEARCH_OBSERVATORY = "citadel_research_observatory";
+    public static final String LATEX_FILTRATION_TOWER = "latex_filtration_tower";
+    public static final String SUNKEN_CORAL_ATLANTIS_ARCH = "sunken_coral_atlantis_arch";
+    public static final String ABYSSAL_TRENCH_LISTENING_POST = "abyssal_trench_listening_post";
+    public static final String CAVE_GLOWING_MUSHROOM_GROTTO = "cave_glowing_mushroom_grotto";
+    public static final String CAVE_SUBTERRANEAN_OBSIDIAN_PALACE = "cave_subterranean_obsidian_palace";
 
     // -------------------------------------------------------------------------
     // Sounds (51: 18 upgraded v2.0 + 33 brand-new v1.0.56 Studio DSP SFX)
@@ -482,6 +532,17 @@ public final class ModIdsV2 {
     public static final String V3_THRONE_CHIME = "v3_throne_chime";
     public static final String V3_HOLO_HUM = "v3_holo_hum";
     public static final String V3_CORAL_CHIME = "v3_coral_chime";
+    // Wave v1.0.62 Track K/L: 6 Living Wildlife SFX + 4 Looping Dimension Music Tracks
+    public static final String V4_MOTH_FLUTTER = "v4_moth_flutter";
+    public static final String V4_HUMMINGBIRD_CHIRP = "v4_hummingbird_chirp";
+    public static final String V4_PUP_SQUEAK = "v4_pup_squeak";
+    public static final String V4_BEETLE_CHITTER = "v4_beetle_chitter";
+    public static final String V4_KOI_SPLASH = "v4_koi_splash";
+    public static final String V4_WISP_CHIME = "v4_wisp_chime";
+    public static final String MUSIC_VELVET_TWILIGHT = "music_velvet_twilight";
+    public static final String MUSIC_ABYSSAL_DEPTHS = "music_abyssal_depths";
+    public static final String MUSIC_OBSIDIAN_CITADEL = "music_obsidian_citadel";
+    public static final String MUSIC_BOSS_SOVEREIGNS = "music_boss_sovereigns";
 
     // -------------------------------------------------------------------------
     // Auxiliary v2 IDs (Creative Tab, BlockEntities)
@@ -610,6 +671,23 @@ public final class ModIdsV2 {
             LUMINOUS_AMBER_STALAGMITE
     );
 
+    /** All 13 Wave v1.0.62 Track L Exploration Obelisk, Interactive Statues/Banners & Flora/Geology blocks. */
+    public static final List<String> V62_EXPANSION_BLOCK_IDS = List.of(
+            OBSIDIAN_RESONANCE_OBELISK,
+            VELVET_BANNER_PILLAR,
+            CHROME_EAGLE_BANNER,
+            ABYSSAL_TENTACLE_FOUNTAIN,
+            CRYSTAL_RESONANCE_BELL,
+            IRIDESCENT_OBSIDIAN_PILLAR,
+            CRACKED_ROSE_QUARTZ_BASALT,
+            LUMINOUS_CRYSTAL_LANTERN_POST,
+            VELVET_MOSS_CARPET,
+            CRIMSON_HANGING_LANTERN_VINE,
+            BIOLUMINESCENT_LILY_PAD,
+            GLOWING_RESIN_GEODE_BUD,
+            OBSIDIAN_CRYSTAL_STEP_STONE
+    );
+
     public static final List<String> BLOCK_IDS = Stream.of(
             List.of(
                     LATEX_VACBED,
@@ -678,7 +756,8 @@ public final class ModIdsV2 {
             ),
             ARCH_EXPANSION_BLOCK_IDS,
             NATURE_EXPANSION_BLOCK_IDS,
-            V61_EXPANSION_BLOCK_IDS
+            V61_EXPANSION_BLOCK_IDS,
+            V62_EXPANSION_BLOCK_IDS
     ).flatMap(List::stream).toList();
 
     /** Non-fluid, non-portal blocks that carry a placeable BlockItem in the unified Creative tab. */
@@ -716,6 +795,12 @@ public final class ModIdsV2 {
             BROODMOTHER_CRYSTAL_FANG,
             ARCHITECT_ARC_LANCE,
             SERAPH_CRIMSON_GLAIVE,
+            ABYSSAL_TIDE_AMULET,
+            BROODMOTHER_CHITIN_SIGIL,
+            ARCHITECT_KINETIC_CAPACITOR,
+            SERAPH_RADIANT_SIGNET,
+            ABYSSAL_STRUCTURE_COMPASS,
+            RESONANCE_RETURN_SHARD,
             GOO_SLIME_STALKER_SPAWN_EGG,
             LATEX_DRONE_SPAWN_EGG,
             LATEX_CULTIST_SPAWN_EGG,
@@ -740,7 +825,13 @@ public final class ModIdsV2 {
             ABYSSAL_TENTACLE_SOVEREIGN_SPAWN_EGG,
             CAVERN_BROOD_MOTHER_SPAWN_EGG,
             CHROME_ARCHITECT_WARDEN_SPAWN_EGG,
-            CRIMSON_SERAPH_HYDRA_SPAWN_EGG
+            CRIMSON_SERAPH_HYDRA_SPAWN_EGG,
+            VELVET_GLOW_MOTH_SPAWN_EGG,
+            CHROME_HUMMINGBIRD_SPAWN_EGG,
+            RUBBER_SLIME_PUP_SPAWN_EGG,
+            AMETHYST_CRYSTAL_BEETLE_SPAWN_EGG,
+            LUMINOUS_KOI_SWIMMER_SPAWN_EGG,
+            CAVERN_CRYSTAL_WISP_SPAWN_EGG
     );
 
     public static final List<String> ENTITY_IDS = List.of(
@@ -772,7 +863,14 @@ public final class ModIdsV2 {
             ABYSSAL_TENTACLE_SOVEREIGN,
             CAVERN_BROOD_MOTHER,
             CHROME_ARCHITECT_WARDEN,
-            CRIMSON_SERAPH_HYDRA
+            CRIMSON_SERAPH_HYDRA,
+            VELVET_GLOW_MOTH,
+            CHROME_HUMMINGBIRD,
+            RUBBER_SLIME_PUP,
+            AMETHYST_CRYSTAL_BEETLE,
+            LUMINOUS_KOI_SWIMMER,
+            CAVERN_CRYSTAL_WISP,
+            DECOR_SEAT
     );
 
     public static final List<String> MOB_EFFECT_IDS = List.of(
@@ -860,7 +958,19 @@ public final class ModIdsV2 {
             CAVE_SUNKEN_AQUEDUCT_CHAMBER,
             CAVE_BIOLUMINESCENT_ARBORETUM,
             CAVE_ANCIENT_RELIC_FORGE,
-            CAVE_CRYSTALLINE_CATACOMB_HALL
+            CAVE_CRYSTALLINE_CATACOMB_HALL,
+            VELVET_MOONLIGHT_PAGODA,
+            CHROME_CLOCKWORK_BELLTOWER,
+            CRIMSON_ROSE_BASILICA_RUIN,
+            AMETHYST_ASTRAL_ORRERY,
+            RUBBER_HYDRO_DAM_SPILLWAY,
+            OBSIDIAN_RAIL_DEPOT_STATION,
+            CITADEL_RESEARCH_OBSERVATORY,
+            LATEX_FILTRATION_TOWER,
+            SUNKEN_CORAL_ATLANTIS_ARCH,
+            ABYSSAL_TRENCH_LISTENING_POST,
+            CAVE_GLOWING_MUSHROOM_GROTTO,
+            CAVE_SUBTERRANEAN_OBSIDIAN_PALACE
     );
 
     public static final List<String> WORLDGEN_IDS = Stream.of(
@@ -946,7 +1056,17 @@ public final class ModIdsV2 {
             V3_PEDESTAL_PLACE,
             V3_THRONE_CHIME,
             V3_HOLO_HUM,
-            V3_CORAL_CHIME
+            V3_CORAL_CHIME,
+            V4_MOTH_FLUTTER,
+            V4_HUMMINGBIRD_CHIRP,
+            V4_PUP_SQUEAK,
+            V4_BEETLE_CHITTER,
+            V4_KOI_SPLASH,
+            V4_WISP_CHIME,
+            MUSIC_VELVET_TWILIGHT,
+            MUSIC_ABYSSAL_DEPTHS,
+            MUSIC_OBSIDIAN_CITADEL,
+            MUSIC_BOSS_SOVEREIGNS
     );
 
     public static final List<String> ALL_V2_ITEM_IDS = Stream.concat(

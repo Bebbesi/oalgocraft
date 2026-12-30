@@ -204,7 +204,8 @@ void main() {
 
 		if (isEyeInWater == 1) {
 			float distanceFromWaterSurface = max(-(feetPlayerPos.y + (cameraPosition.y - waterEnteredAltitude)), 0.0);
-			directLightColor *= exp(-vec3(Water_Absorb_R, Water_Absorb_G, Water_Absorb_B) * distanceFromWaterSurface);
+			vec3 latexWaterEpsilon = vec3(Water_Absorb_R * 0.26, Water_Absorb_G * 0.48, Water_Absorb_B * 0.62);
+			directLightColor *= exp(-latexWaterEpsilon * 0.72 * distanceFromWaterSurface);
 		}
 		Direct_lighting = directLightColor * Shadows;
 
