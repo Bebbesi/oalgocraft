@@ -1,0 +1,22 @@
+{
+  "en_us": {
+    "item.latexcraft.empress_velvet_veil_charm": "Empress's Velvet Veil Charm",
+    "tooltip.latexcraft.empress_velvet_veil_charm.lore": "Woven from the Abyssal Obsidian Empress's diadem and nocturnal amethyst filigree.",
+    "tooltip.latexcraft.empress_velvet_veil_charm.passive": "Passive: Nocturnal Night Vision, full Fall Damage Negation & Amethyst Aura.",
+    "tooltip.latexcraft.empress_velvet_veil_charm.slot": "Active in Curios Charm slot, offhand, or inventory.",
+    "item.latexcraft.colossus_magma_core_charm": "Colossus's Magma Core Charm",
+    "tooltip.latexcraft.colossus_magma_core_charm.lore": "Pressurized volcanic furnace medallion forged from the Vulcanized Titan Colossus's heart.",
+    "tooltip.latexcraft.colossus_magma_core_charm.passive": "Passive: Fire & Lava Immunity, 80%% Knockback Resistance & Burning Melee Retaliation.",
+    "tooltip.latexcraft.colossus_magma_core_charm.slot": "Active in Curios Charm slot, offhand, or inventory."
+  },
+  "it_it": {
+    "item.latexcraft.empress_velvet_veil_charm": "Amuleto Velo di Velluto dell'Imperatrice",
+    "tooltip.latexcraft.empress_velvet_veil_charm.lore": "Intessuto dal diadema dell'Imperatrice d'Ossidiana Abissale e filigrana di ametista notturna.",
+    "tooltip.latexcraft.empress_velvet_veil_charm.passive": "Passivo: Visione Notturna al buio, immunità totale ai danni da caduta e Aura di Ametista.",
+    "tooltip.latexcraft.empress_velvet_veil_charm.slot": "Attivo nello slot Amuleto di Curios, mano secondaria o inventario.",
+    "item.latexcraft.colossus_magma_core_charm": "Amuleto Nucleo Magmatico del Colosso",
+    "tooltip.latexcraft.colossus_magma_core_charm.lore": "Medaglione fornace vulcanico pressurizzato forgiato dal cuore del Colosso Titano Vulcanizzato.",
+    "tooltip.latexcraft.colossus_magma_core_charm.passive": "Passivo: Immunità a fuoco e lava, 80%% resistenza al contraccolpo e contrattacco infuocato in mischia.",
+    "tooltip.latexcraft.colossus_magma_core_charm.slot": "Attivo nello slot Amuleto di Curios, mano secondaria o inventario."
+  }
+}
