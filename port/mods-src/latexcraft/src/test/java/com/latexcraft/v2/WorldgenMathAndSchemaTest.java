@@ -84,7 +84,7 @@ class WorldgenMathAndSchemaTest {
             ModIdsV2.ABYSSAL_GOO_HOUND
     );
 
-    private static final List<String> CANONICAL_21_PLACED_FEATURES = List.of(
+    private static final List<String> CANONICAL_39_PLACED_FEATURES = List.of(
             "giant_latex_sequoia",
             "weeping_goo_willow",
             "crimson_resin_tree",
@@ -105,7 +105,26 @@ class WorldgenMathAndSchemaTest {
             "obsidian_crystal_cluster",
             "containment_spire_cluster",
             "liquid_goo_pool",
-            "white_latex_spring"
+            "white_latex_spring",
+            // Phase 3: 18 new surface geology, flora & mega-tree features
+            "chrome_cathedral_tree",
+            "crimson_coral_bonsai",
+            "giant_rose_mushroom",
+            "hexagonal_basalt_columns",
+            "latex_crystal_geode",
+            "glossy_pebble_patch",
+            "cracked_goo_vent_field",
+            "striated_strata_veins",
+            "amber_resin_deposits",
+            "crystal_outcrop_patch",
+            "velvet_rubber_blossom_patch",
+            "chrome_orchid_patch",
+            "luminous_goo_bell_patch",
+            "rubber_clover_carpet_patch",
+            "metallic_bramble_patch",
+            "crimson_spore_cap_patch",
+            "latex_pitcher_plant_patch",
+            "rubber_lily_cluster_patch"
     );
 
     private static Path assetsRoot;
@@ -668,12 +687,12 @@ class WorldgenMathAndSchemaTest {
             }
         }
 
-        // All 21 canonical worldgen placed features must be wired across the 6 biomes
-        for (String expected : CANONICAL_21_PLACED_FEATURES) {
+        // All 39 canonical worldgen placed features must be wired across the 6 biomes
+        for (String expected : CANONICAL_39_PLACED_FEATURES) {
             assertTrue(allPlacedFeaturesUsed.contains(expected),
                     "Canonical placed_feature not wired into any of the 6 biomes: " + expected);
         }
-        assertEquals(Set.copyOf(CANONICAL_21_PLACED_FEATURES), allPlacedFeaturesUsed,
+        assertEquals(Set.copyOf(CANONICAL_39_PLACED_FEATURES), allPlacedFeaturesUsed,
                 "Unexpected or missing placed features across the 6 biomes");
     }
 
