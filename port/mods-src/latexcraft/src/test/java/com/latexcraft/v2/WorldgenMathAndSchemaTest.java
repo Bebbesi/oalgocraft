@@ -183,7 +183,16 @@ class WorldgenMathAndSchemaTest {
             "v66_cavern_amethyst_geode_chasm",
             "v66_abyssal_sea_fan_garden",
             "v66_marsh_crystal_reed_banks",
-            "v66_highland_eclipse_standing_stones"
+            "v66_highland_eclipse_standing_stones",
+            // Underground mineable vanilla deepslate ores across latex_dimension
+            "ore_coal",
+            "ore_iron",
+            "ore_copper",
+            "ore_gold",
+            "ore_redstone",
+            "ore_lapis",
+            "ore_diamond",
+            "ore_emerald"
     );
 
     private static Path assetsRoot;

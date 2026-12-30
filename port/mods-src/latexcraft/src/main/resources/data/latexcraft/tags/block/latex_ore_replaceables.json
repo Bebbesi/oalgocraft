@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:rubber_waste_rock",
+    "latexcraft:vulcanized_cobble",
+    "latexcraft:vulcanized_basalt",
+    "latexcraft:citadel_slate_block",
+    "latexcraft:crimson_resin_stone",
+    "latexcraft:metallic_rubber_shale",
+    "latexcraft:pearlescent_latex_shale",
+    "latexcraft:goo_infused_basalt",
+    "latexcraft:velvet_mossy_obsidian",
+    "latexcraft:mossy_vulcanized_cobble",
+    "latexcraft:striated_rubber_strata",
+    "latexcraft:resin_veined_slate",
+    "latexcraft:rose_quartz_veined_slate",
+    "latexcraft:latex_basin_mud",
+    "minecraft:stone",
+    "minecraft:deepslate",
+    "minecraft:blackstone"
+  ]
+}

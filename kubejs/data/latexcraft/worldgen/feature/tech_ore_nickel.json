@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 7,
+  "targets": [
+    {
+      "state": "immersiveengineering:deepslate_ore_nickel",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "latexcraft:latex_ore_replaceables"
+      }
+    }
+  ]
+}

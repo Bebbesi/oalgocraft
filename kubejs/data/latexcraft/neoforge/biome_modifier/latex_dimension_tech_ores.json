@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_latex_dimension",
+  "features": [
+    "latexcraft:tech_ore_zinc",
+    "latexcraft:tech_ore_aluminum",
+    "latexcraft:tech_ore_nickel",
+    "latexcraft:tech_ore_silver",
+    "latexcraft:tech_ore_platinum"
+  ],
+  "step": "underground_ores"
+}

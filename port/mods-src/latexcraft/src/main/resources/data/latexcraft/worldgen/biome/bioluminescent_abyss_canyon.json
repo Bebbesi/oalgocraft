@@ -441,7 +441,15 @@
     [],
     [
       "latexcraft:striated_strata_veins",
-      "latexcraft:cracked_goo_vent_field"
+      "latexcraft:cracked_goo_vent_field",
+      "latexcraft:ore_coal",
+      "latexcraft:ore_iron",
+      "latexcraft:ore_copper",
+      "latexcraft:ore_gold",
+      "latexcraft:ore_redstone",
+      "latexcraft:ore_lapis",
+      "latexcraft:ore_diamond",
+      "latexcraft:ore_emerald"
     ],
     [
       "latexcraft:cave_dripping_stalactites",
