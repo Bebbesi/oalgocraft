@@ -1,6 +1,7 @@
 package com.latexcraft.v2.client.fx;
 
 import com.latexcraft.v2.LatexV2Contracts;
+import com.latexcraft.v2.client.sky.LatexDimensionSkyRenderer;
 import com.latexcraft.v2.effect.EffectMathV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import net.minecraft.client.Minecraft;
@@ -79,24 +80,30 @@ public final class LatexV2ClientFx {
                 EntityRenderersEvent.AddLayers.class,
                 GooCoatingRenderLayer::onAddLayers);
         modEventBus.addListener(RubberscreenHudOverlay::onRegisterHudLayers);
+        LatexDimensionSkyRenderer.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(LatexV2ClientFx::onClientTick);
     }
 
     /**
      * Game-bus {@link ClientTickEvent.Post} listener spawning subtle dripping black/white latex
-     * droplets and rubberscreen shimmer sparkles around nearby coated entities.
+     * droplets, rubberscreen shimmer sparkles, and nighttime falling goo-orb rain FX in the Latex
+     * Dimension.
      */
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.isPaused()) {
             return;
         }
-        if (mc.options != null && mc.options.particles().get() == ParticleStatus.MINIMAL) {
-            return;
-        }
         ClientLevel level = mc.level;
         LivingEntity cameraEntity = mc.player;
         if (level == null || cameraEntity == null) {
+            NightGooRainFx.reset();
+            return;
+        }
+
+        NightGooRainFx.tick(level, cameraEntity, mc.options);
+
+        if (mc.options != null && mc.options.particles().get() == ParticleStatus.MINIMAL) {
             return;
         }
 
