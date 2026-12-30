@@ -44,3 +44,8 @@
   - `GenericNixieDisplayBoardRenderer.renderUsingNormalFont` calls `fontRenderer.prepareText(...)` without visiting a `Font.GlyphVisitor` (special nixie sub-atlas glyphs render normally; vanilla fallback font glyphs won't emit vertices in world until wired through `SubmitNodeCollector.submitText`).
   - `ClientEvents.registerPresetEditors` was removed (MC/NF 26.4 dropped `RegisterPresetEditorsEvent`).
   - `DragInteractionScreen` no longer warps the cursor to screen center (SDL3/zero-GLFW port tracks raw screen Y deltas while right mouse button is held).
+
+## Chain Pulley and Headlamp Fix (2026-12-30)
+- `ChainPulleyRenderer`: creates the `PulleyRenderState` that its `extractSafe` expects and draws it in `submitSafe`. Before, the client crashed with a `ClassCastException`.
+- `HeadlampBlockEntity`: uses `FallbackComputerBehaviour`, because `ComputerCraftProxy.behaviour` throws for blocks that are not Create's own when CC:Tweaked is installed.
+- Applied to `Create-Suite-26.4.jar` by `port/tools/patch_bnb_chain_pulley_headlamp_26_4.py`.
