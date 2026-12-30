@@ -16,7 +16,12 @@
             "max_inclusive": 2
           },
           "weight": 8
-        },
+        }
+      ]
+    },
+    "water_creature": {
+      "bounding_box": "full",
+      "spawns": [
         {
           "type": "latexcraft:abyssal_angler_leviathan",
           "count": 1,

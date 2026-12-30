@@ -76,7 +76,7 @@ public class BioluminescentLilyPadBlock extends Block implements SimpleWaterlogg
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        boolean waterlogged = level.getFluidState(pos).getType() == Fluids.WATER;
+        boolean waterlogged = level.getFluidState(pos).isSourceOfType(Fluids.WATER);
         BlockState candidate = this.defaultBlockState().setValue(WATERLOGGED, waterlogged);
         return candidate.canSurvive(level, pos) ? candidate : null;
     }

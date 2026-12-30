@@ -90,7 +90,7 @@ TINT_TARGETS = [
     ("malum-26.4-1.8.2.jar", "com/sammy/malum/registry/client/MalumClientRegistries$9.class"),
     ("modular-routers-26.4.0.1.jar", "me/desht/modularrouters/client/item/ModuleTintSource.class"),
     ("pneumaticcraft-repressurized-8.2.25+mc26.4.jar", "me/desht/pneumaticcraft/client/ColorHandlers$TintableItemTint.class"),
-    ("productivebees-26.4-13.13.0.jar", "cy/jdkdigital/productivebees/client/render/item/ClientItemProperties$ProductiveBeesItemTint.class"),
+    ("ProductiveBees-Suite-26.4.jar", "cy/jdkdigital/productivebees/client/render/item/ClientItemProperties$ProductiveBeesItemTint.class"),
     ("supplementaries-26.1.2-4.0.3-neoforge.jar", "net/mehvahdjukaar/supplementaries/client/renderers/color/TippedSpikesColor.class"),
 ]
 

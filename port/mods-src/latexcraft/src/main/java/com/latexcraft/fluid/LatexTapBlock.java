@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -211,6 +212,14 @@ public class LatexTapBlock extends HorizontalDirectionalBlock implements EntityB
         double tipY = pos.getY() + 0.24;
         double tipZ = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.025;
         level.addParticle(DRIP_PARTICLE, tipX, tipY, tipZ, 0.0, -0.08, 0.0);
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(
+            BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston
+    ) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        level.updateNeighbourForOutputSignal(pos, state.getBlock());
     }
 
     @Override

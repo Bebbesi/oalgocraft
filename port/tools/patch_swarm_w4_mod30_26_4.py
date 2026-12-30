@@ -23,7 +23,7 @@ Fixes:
        replace NonNullList.clear() with Collections.fill(getItems(), ItemStack.EMPTY)
        (prevents UnsupportedOperationException on fixed-size NonNullList.withSize
        in DryingRackBlockEntity and StarfireBirdNestBlockEntity).
-  3. productivebees-26.4-13.13.0.jar:
+  3. ProductiveBees-Suite-26.4.jar:
      - cy/jdkdigital/productivebees/container/BottlerContainer$1#set(II)V:
        insert RETURN after PUTFIELD fluidId:I so case 0 does not fall through
        into case 1 and overwrite client fluid amount/contents with fluidId.
@@ -62,7 +62,7 @@ from jar_tools import (
 
 JAR_CC = "CC-Suite-26.4.jar"
 JAR_ES = "eternalstarlight-26.4.jar"
-JAR_PB = "productivebees-26.4-13.13.0.jar"
+JAR_PB = "ProductiveBees-Suite-26.4.jar"
 JAR_MM = "mowziesmobs-26.4-1.8.2.jar"
 
 JSON_REPLACEMENTS: dict[str, dict[str, list[tuple[str, str]]]] = {

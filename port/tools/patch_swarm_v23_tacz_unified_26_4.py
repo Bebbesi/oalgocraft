@@ -2,7 +2,7 @@
 """Deterministic, idempotent OW2 ASM 9.x unified patcher for TaCZ MC 26.4 (Track 5).
 
 Target canonical JAR:
-  C:\\oalgocraft\\_build\\merged-suites-v4\\tacz-neoforge-26.4-1.2.0-hotfix2.jar
+  C:\\oalgocraft\\_build\\merged-suites-v4\\TaCZ-Suite-26.4.jar
 
 Fixes applied (26 classes + 1 scope geo JSON + 2 lang JSONs; built on top of PR #638 Reverse-Z Depth-Portal):
   1. TaczRenderTypes:
@@ -86,7 +86,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\tacz-neoforge-26.4-1.2.0-hotfix2.jar")
+DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\TaCZ-Suite-26.4.jar")
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 AUG_GEO_ENTRY = "assets/tacz/custom/tacz_default_gun/assets/tacz/geo_models/attachment/scope_aug_default_geo.json"
 LANG_ENTRIES = [

@@ -1,0 +1,11 @@
+{
+  "id": "port-26-creatingspace-packets",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Make the Rocket Engineer Table and rocket assembly work",
+  "description": "Three packets of Creating Space did not implement SelfHandlingPayload, so the server threw a ClassCastException: the Rocket Engineer Table forgot its settings, made no blueprint, and rockets were not assembled. The Air Liquefier and the Oxygen Sealer threw a NullPointerException when a mod asked for their tank without a side. patch_creatingspace_packets_fluid_26_4.py fixes both. The server only accepts an engine blueprint from the table's screen.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched Create-Suite-26.4.jar still has to be published."
+}

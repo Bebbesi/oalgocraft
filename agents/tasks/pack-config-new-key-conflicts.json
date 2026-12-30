@@ -1,0 +1,11 @@
+{
+  "id": "pack-config-new-key-conflicts",
+  "block": "pack-config",
+  "priority": 2,
+  "status": "done",
+  "title": "Take five new keys off everyday keys",
+  "description": "CelesTech and LatexCraft joined after the key layout was made. Five of their keys were on B (backpack), V (voice chat), X (spell), Z (zoom) and K (skills). They have their own places now, and keybinds.py knows all 15 new keys, so its check covers them.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}

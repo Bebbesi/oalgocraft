@@ -27,7 +27,7 @@ Section 2 — `getUpdatePacket()` + `saveAdditional` without `getUpdateTag` (add
 - `AE2-Suite-26.4.jar` (1): `ExperienceConverterEntity`
 - `AlexsCaves-Suite-26.4.jar` (1): `ConfectionOvenBlockEntity`
 - `Supplementaries-Suite-26.4.jar` (1): `KeyLockableTile`
-- `productivebees-26.4-13.13.0.jar` (1): `AdvancedBeehiveBlockEntityAbstract`
+- `ProductiveBees-Suite-26.4.jar` (1): `AdvancedBeehiveBlockEntityAbstract`
 - `dramaticdoors-26.4.jar` (1): `TallNetheriteDoorBlockEntity`
 
 Uses ClassReader.accept(cn, 0) + ClassWriter.COMPUTE_MAXS only (no frame recomputation).
@@ -123,7 +123,7 @@ JAR_SPECS: dict[str, tuple[str, list[tuple[str, str, str]]]] = {
         ],
     ),
     "productive_bees": (
-        "merged-suites-v4/productivebees-26.4-13.13.0.jar",
+        "merged-suites-v4/ProductiveBees-Suite-26.4.jar",
         [
             (
                 "ADD_SAVE_CUSTOM",

@@ -3,6 +3,7 @@ package com.latexcraft.v2.arch;
 import com.latexcraft.v2.ModSoundsV2;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -88,6 +89,14 @@ public class LatexValveWheelBlock extends Block {
         level.playSound(null, pos, ModSoundsV2.CROSS_LATCH.get(), SoundSource.BLOCKS, 0.62F, pitch);
         level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.35F, nextOpen ? 1.25F : 0.92F);
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(
+            BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston
+    ) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        level.updateNeighbourForOutputSignal(pos, state.getBlock());
     }
 
     @Override

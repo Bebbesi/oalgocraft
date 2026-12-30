@@ -22,8 +22,12 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -299,11 +303,7 @@ public class SeraphCrimsonGlaiveItem extends Item {
         List<LivingEntity> victims = level.getEntitiesOfClass(
                 LivingEntity.class,
                 gustBox,
-                entity -> entity != player
-                        && entity.isAlive()
-                        && !entity.isSpectator()
-                        && !(entity instanceof Player other && (other.isCreative() || other.isSpectator()))
-                        && !entity.isAlliedTo(player)
+                entity -> isValidGaleTarget(player, entity)
         );
 
         for (LivingEntity victim : victims) {
@@ -362,6 +362,30 @@ public class SeraphCrimsonGlaiveItem extends Item {
         stack.hurtAndBreak(2, player, slotForHand(hand));
         player.awardStat(Stats.ITEM_USED.get(this));
         player.getCooldowns().addCooldown(stack, GALE_DASH_COOLDOWN_TICKS);
+    }
+
+    private static boolean isValidGaleTarget(Player wielder, LivingEntity candidate) {
+        if (candidate == null
+                || candidate == wielder
+                || !candidate.isAlive()
+                || candidate.isSpectator()
+                || candidate.isAlliedTo(wielder)) {
+            return false;
+        }
+        if (candidate instanceof Player otherPlayer) {
+            return !otherPlayer.isCreative() && wielder.canHarmPlayer(otherPlayer);
+        }
+        if (candidate instanceof TamableAnimal pet && pet.isOwnedBy(wielder)) {
+            return false;
+        }
+        if (candidate instanceof Enemy || candidate.getType().getCategory() == MobCategory.MONSTER) {
+            return true;
+        }
+        if (candidate instanceof Mob mob
+                && (mob.getTarget() == wielder || mob.getLastHurtByMob() == wielder)) {
+            return true;
+        }
+        return candidate == wielder.getLastHurtByMob();
     }
 
     private static void spawnWingGustParticles(ServerLevel level, Vec3 origin, MotionVector dash) {

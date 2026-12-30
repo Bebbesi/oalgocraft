@@ -141,7 +141,7 @@ class SoundscapeIntegrityTest {
                 diskOggs.add(rel.substring(0, rel.length() - ".ogg".length()));
             });
         }
-        assertEquals(146, diskOggs.size(), "Expected 146 studio .ogg files on disk (134 v1.0.65 + 12 v1.0.66 V8)");
+        assertEquals(152, diskOggs.size(), "Expected 152 studio .ogg files on disk (146 v1.0.66 + 6 v1.0.67 V9)");
         assertEquals(referencedOggs, diskOggs,
                 "Every .ogg file under assets/latexcraft/sounds/ must be referenced by sounds.json (zero orphans)");
     }
@@ -155,10 +155,10 @@ class SoundscapeIntegrityTest {
             registeredV2.add(holder.getId().getPath());
         }
 
-        // All 113 v1.0.65 + 12 v1.0.66 V8 = 125 total ModSoundsV2 registrations
+        // All 125 v1.0.66 + 6 v1.0.67 V9 = 131 total ModSoundsV2 registrations
         Set<String> expectedV2 = new HashSet<>(ModIdsV2.SOUND_IDS);
         expectedV2.addAll(ModSoundsV2.PHASE5_STUDIO_SOUND_IDS);
-        assertEquals(125, expectedV2.size(), "Expected 125 total ModSoundsV2 events");
+        assertEquals(131, expectedV2.size(), "Expected 131 total ModSoundsV2 events");
         assertEquals(expectedV2, registeredV2,
                 "ModSoundsV2 DeferredRegister entries must match v2/v1.0.56 + Phase 5 sound IDs 1:1");
 

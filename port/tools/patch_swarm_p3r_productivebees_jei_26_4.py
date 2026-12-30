@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """p3r: Fix blank Productive Bees JEI icons in MC 26.4 (GuiGraphicsExtractor.entity pose).
 
-Root cause (verified via javap on MC 26.4 + productivebees-26.4-13.13.0.jar):
+Root cause (verified via javap on MC 26.4 + ProductiveBees-Suite-26.4.jar):
   ``BeeIngredientRenderer.render(GuiGraphicsExtractor, BeeIngredient)`` calls
   ``BeeRenderer.render(gfx, 0, 0, ingredient, mc)``, which calls
   ``gfx.entity(state, scale, translation, rotation, cameraAngle, x, y, x + 16, y + 16)``
@@ -12,7 +12,7 @@ Root cause (verified via javap on MC 26.4 + productivebees-26.4-13.13.0.jar):
   every bee in JEI was drawn off-slot at screen ``(0, 0, 16, 16)`` instead of inside
   its slot!
 
-Fix (single surgical ASM patch on ``BeeRenderer.class`` in ``productivebees-26.4-13.13.0.jar``):
+Fix (single surgical ASM patch on ``BeeRenderer.class`` in ``ProductiveBees-Suite-26.4.jar``):
   Route ``GuiGraphicsExtractor.entity(...)`` inside ``BeeRenderer.render(...)`` through
   ``oalgo$entityWithPose(...)``, which transforms ``(x0, y0)`` and ``(x1, y1)`` through
   ``gfx.pose().transformPosition(...)`` and scales ``scale`` proportionally if ``pose``
@@ -46,7 +46,7 @@ DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)
 SIG_RE = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.IGNORECASE)
 
-TARGET_JAR = "productivebees-26.4-13.13.0.jar"
+TARGET_JAR = "ProductiveBees-Suite-26.4.jar"
 TARGET_CLS = "cy/jdkdigital/productivebees/client/render/ingredient/BeeRenderer.class"
 
 DEFAULT_ASM_DIRS = [

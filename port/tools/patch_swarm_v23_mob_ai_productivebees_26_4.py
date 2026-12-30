@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic, idempotent OW2 ASM 9.x Mob AI & Hive tick patcher for Productive Bees (MC 26.4).
 
-Fixes verified in `productivebees-26.4-13.13.0.jar` bytecode:
+Fixes verified in `ProductiveBees-Suite-26.4.jar` bytecode:
 1. AdvancedBeehiveBlockEntity.tick: `tickCounter` is always reset to 0 by
    `AdvancedBeehiveBlockEntityAbstract.tick()` and never incremented, so `tickCounter % 23 == 0`
    executed bottling, bee-cage deserialization, and `stored.removeIf(...)` every single tick (20x/s).
@@ -52,7 +52,7 @@ from jar_tools import (
     verify_zip_integrity,
 )
 
-DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\productivebees-26.4-13.13.0.jar")
+DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\ProductiveBees-Suite-26.4.jar")
 
 TARGETS = [
     "cy/jdkdigital/productivebees/common/block/entity/AdvancedBeehiveBlockEntity.class",

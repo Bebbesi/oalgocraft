@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:obsidian_rose_chandelier_grand"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "latexcraft:blocks/obsidian_rose_chandelier_grand"
+}

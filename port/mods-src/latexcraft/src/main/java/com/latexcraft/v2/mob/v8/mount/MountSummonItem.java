@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v8.mount;
 
 import com.latexcraft.v2.ModSoundsV2;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -11,6 +12,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -251,16 +253,31 @@ public final class MountSummonItem extends Item {
                 this.mountKind.entityFallbackEn()
         ).withStyle(this.mountKind.accentColor(), ChatFormatting.BOLD);
 
-        UUID boundUuid = getBoundMountUuid(stack);
-        Entity existing = boundUuid != null ? serverLevel.getEntity(boundUuid) : null;
+        SummonedMountRegistryV8SavedData registry = SummonedMountRegistryV8SavedData.get(serverLevel);
+        UUID stackUuid = getBoundMountUuid(stack);
+        UUID registryUuid = registry != null ? registry.getActiveMount(player.getUUID(), this.mountKind) : null;
+        UUID lookupUuid = registryUuid != null ? registryUuid : stackUuid;
+
+        Entity existing = findMountAcrossLevels(serverLevel, lookupUuid);
+        if (existing == null && stackUuid != null && !stackUuid.equals(lookupUuid)) {
+            existing = findMountAcrossLevels(serverLevel, stackUuid);
+        }
         boolean validExisting = existing != null && existing.isAlive() && this.mountKind.matchesEntity(existing);
 
-        // Sneak + Right-Click: cleanly dismiss active bonded mount
+        // Sneak + Right-Click: cleanly dismiss active bonded mount across ALL dimensions (and mark unloaded ones dismissed!)
         if (player.isShiftKeyDown()) {
+            boolean hadTrackedMount = validExisting || registryUuid != null || stackUuid != null;
             if (validExisting) {
                 existing.ejectPassengers();
-                spawnSummonBurst(serverLevel, existing.getX(), existing.getY() + 0.8, existing.getZ());
+                if (existing.level() instanceof ServerLevel existingLevel) {
+                    spawnSummonBurst(existingLevel, existing.getX(), existing.getY() + 0.8, existing.getZ());
+                }
                 existing.discard();
+            }
+            if (hadTrackedMount) {
+                if (registry != null) {
+                    registry.markDismissed(player.getUUID(), this.mountKind);
+                }
                 setBoundMountUuid(stack, null);
                 serverLevel.playSound(
                         null, player.getX(), player.getY(), player.getZ(),
@@ -288,8 +305,12 @@ public final class MountSummonItem extends Item {
         double spawnX = player.getX() + MountPhysicsV8Math.computeSummonOffsetX(player.getYRot(), SUMMON_DISTANCE);
         double spawnZ = player.getZ() + MountPhysicsV8Math.computeSummonOffsetZ(player.getYRot(), SUMMON_DISTANCE);
         WorldBorder border = serverLevel.getWorldBorder();
-        spawnX = Math.clamp(spawnX, border.getMinX() + 2.0, border.getMaxX() - 2.0);
-        spawnZ = Math.clamp(spawnZ, border.getMinZ() + 2.0, border.getMaxZ() - 2.0);
+        double minBorderX = border.getMinX() + 2.0;
+        double maxBorderX = border.getMaxX() - 2.0;
+        double minBorderZ = border.getMinZ() + 2.0;
+        double maxBorderZ = border.getMaxZ() - 2.0;
+        spawnX = minBorderX <= maxBorderX ? Math.clamp(spawnX, minBorderX, maxBorderX) : border.getCenterX();
+        spawnZ = minBorderZ <= maxBorderZ ? Math.clamp(spawnZ, minBorderZ, maxBorderZ) : border.getCenterZ();
         double spawnY = resolveSafeSummonY(serverLevel, spawnX, player.getY(), spawnZ);
         if (!Double.isFinite(spawnY)) {
             spawnX = player.getX();
@@ -299,30 +320,58 @@ public final class MountSummonItem extends Item {
 
         float facingYaw = player.getYRot();
 
-        // Recall existing bonded mount if alive in the same level
+        // Recall existing bonded mount if alive in the current or any other loaded dimension
         if (validExisting && existing instanceof Mob existingMob) {
             existingMob.ejectPassengers();
-            existingMob.snapTo(spawnX, spawnY, spawnZ, facingYaw, 0.0F);
-            existingMob.setDeltaMovement(0.0, 0.0, 0.0);
-            existingMob.resetFallDistance();
-            existingMob.heal(RECALL_HEAL_AMOUNT);
-            spawnSummonBurst(serverLevel, spawnX, spawnY + 0.85, spawnZ);
-            serverLevel.playSound(
-                    null, spawnX, spawnY, spawnZ,
-                    ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.PLAYERS,
-                    0.78F, this.mountKind.chimePitch()
-            );
-            player.sendOverlayMessage(Component.translatableWithFallback(
-                    "message.latexcraft.mount.recalled",
-                    "%s answers your call — right-click to mount!",
-                    mountName
-            ).withStyle(this.mountKind.accentColor()));
-            player.getCooldowns().addCooldown(stack, SUMMON_COOLDOWN_TICKS);
-            player.awardStat(Stats.ITEM_USED.get(this));
-            return InteractionResult.SUCCESS;
+            boolean recalled = true;
+            if (existingMob.level() == serverLevel) {
+                existingMob.snapTo(spawnX, spawnY, spawnZ, facingYaw, 0.0F);
+                existingMob.setDeltaMovement(0.0, 0.0, 0.0);
+                existingMob.resetFallDistance();
+                existingMob.heal(RECALL_HEAL_AMOUNT);
+                if (registry != null) {
+                    registry.setActiveMount(player.getUUID(), this.mountKind, existingMob.getUUID());
+                }
+                setBoundMountUuid(stack, existingMob.getUUID());
+            } else {
+                boolean moved = existingMob.teleportTo(
+                        serverLevel, spawnX, spawnY, spawnZ, Set.of(), facingYaw, 0.0F, false);
+                if (moved) {
+                    Entity movedEntity = serverLevel.getEntity(existingMob.getUUID());
+                    if (movedEntity instanceof Mob movedMob) {
+                        movedMob.setDeltaMovement(0.0, 0.0, 0.0);
+                        movedMob.resetFallDistance();
+                        movedMob.heal(RECALL_HEAL_AMOUNT);
+                    }
+                    if (registry != null) {
+                        registry.setActiveMount(player.getUUID(), this.mountKind, existingMob.getUUID());
+                    }
+                    setBoundMountUuid(stack, existingMob.getUUID());
+                } else {
+                    // Discard old cross-dimension instance cleanly and fall through to summon fresh
+                    existingMob.discard();
+                    recalled = false;
+                }
+            }
+            if (recalled) {
+                spawnSummonBurst(serverLevel, spawnX, spawnY + 0.85, spawnZ);
+                serverLevel.playSound(
+                        null, spawnX, spawnY, spawnZ,
+                        ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.PLAYERS,
+                        0.78F, this.mountKind.chimePitch()
+                );
+                player.sendOverlayMessage(Component.translatableWithFallback(
+                        "message.latexcraft.mount.recalled",
+                        "%s answers your call — right-click to mount!",
+                        mountName
+                ).withStyle(this.mountKind.accentColor()));
+                player.getCooldowns().addCooldown(stack, SUMMON_COOLDOWN_TICKS);
+                player.awardStat(Stats.ITEM_USED.get(this));
+                return InteractionResult.SUCCESS;
+            }
         }
 
-        // Summon a fresh bonded mount
+        // Summon a fresh bonded mount (registering in SavedData so any older unloaded copy discards on reload)
         EntityType<? extends Mob> entityType = ModMountsV8.resolveEntityType(this.mountKind);
         if (entityType == null) {
             player.sendOverlayMessage(Component.translatableWithFallback(
@@ -347,6 +396,9 @@ public final class MountSummonItem extends Item {
         if (!serverLevel.addFreshEntity(freshMount)) {
             return InteractionResult.FAIL;
         }
+        if (registry != null) {
+            registry.setActiveMount(player.getUUID(), this.mountKind, freshMount.getUUID());
+        }
         setBoundMountUuid(stack, freshMount.getUUID());
         spawnSummonBurst(serverLevel, spawnX, spawnY + 0.85, spawnZ);
         serverLevel.playSound(
@@ -364,6 +416,31 @@ public final class MountSummonItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
+    /** Searches all loaded server dimensions for the live mount matching {@code uuid}. */
+    private @Nullable Entity findMountAcrossLevels(ServerLevel currentLevel, @Nullable UUID uuid) {
+        if (uuid == null) {
+            return null;
+        }
+        Entity local = currentLevel.getEntity(uuid);
+        if (local != null && local.isAlive() && this.mountKind.matchesEntity(local)) {
+            return local;
+        }
+        MinecraftServer server = currentLevel.getServer();
+        if (server == null) {
+            return null;
+        }
+        for (ServerLevel lvl : server.getAllLevels()) {
+            if (lvl == currentLevel) {
+                continue;
+            }
+            Entity found = lvl.getEntity(uuid);
+            if (found != null && found.isAlive() && this.mountKind.matchesEntity(found)) {
+                return found;
+            }
+        }
+        return null;
+    }
+
     private double resolveSafeSummonY(ServerLevel level, double x, double refY, double z) {
         int bx = Mth.floor(x);
         int bz = Mth.floor(z);
@@ -375,12 +452,13 @@ public final class MountSummonItem extends Item {
         for (int dy = 0; dy <= 2; dy++) {
             int testY = baseY + dy;
             probe.set(bx, testY, bz);
-            if (level.isOutsideBuildHeight(probe)) {
+            if (level.isOutsideBuildHeight(probe) || !level.isLoaded(probe)) {
                 continue;
             }
             boolean feetOpen = !level.getBlockState(probe).isSuffocating(level, probe);
             probe.set(bx, testY + 1, bz);
             boolean headOpen = !level.isOutsideBuildHeight(probe)
+                    && level.isLoaded(probe)
                     && !level.getBlockState(probe).isSuffocating(level, probe);
             if (feetOpen && headOpen) {
                 return testY + 0.05;

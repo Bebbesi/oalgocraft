@@ -5,7 +5,7 @@ Deterministic, idempotent --apply / --check patcher using OW2 ASM 9.11
 (EXPAND_FRAMES + COMPUTE_MAXS + explicit F_NEW frames) covering ONLY these 5
 jars (6 classes; BrandonsCore is intentionally untouched):
 
-  1. productivebees-26.4-13.13.0.jar
+  1. ProductiveBees-Suite-26.4.jar
      - cy/jdkdigital/productivebees/common/item/GeneBottle::appendHoverText:
        When hovering an uninitialized/empty gene_bottle without
        ModDataComponents.BEE_NAME, stack.get(BEE_NAME) returns null and
@@ -119,7 +119,7 @@ DEFAULT_JAVAC = Path(
     )
 )
 
-PB_JAR = "productivebees-26.4-13.13.0.jar"
+PB_JAR = "ProductiveBees-Suite-26.4.jar"
 AE2_JAR = "AE2-Suite-26.4.jar"
 CURIOS_JAR = "curios-neoforge-18.0.0-beta.2+26.4.jar"
 EIO_JAR = "enderio-1.0.0.0-port-26.4+51b5c4ad37.jar"

@@ -18,7 +18,7 @@ Deterministic, idempotent --apply / --check patcher covering ONLY these 3 jars:
      existing `instanceof LiquidBlock` check (`false` for `null`), skipping the fluid
      just like `Blocks.AIR`.
 
-2. productivebees-26.4-13.13.0.jar:
+2. ProductiveBees-Suite-26.4.jar:
    - cy/jdkdigital/productivebees/client/helper/RecipeHelper
      :: getRecipes(Map<String, BeeIngredient>)List<RecipeHolder<IncubationRecipe>> (line 154):
      For bees without a registered spawn egg, `BeeCreator.getSpawnEgg(id)` returns
@@ -72,7 +72,7 @@ DEFAULT_JAVAC = Path(
 )
 
 PNC_JAR = "pneumaticcraft-repressurized-8.2.25+mc26.4.jar"
-PB_JAR = "productivebees-26.4-13.13.0.jar"
+PB_JAR = "ProductiveBees-Suite-26.4.jar"
 ISS_JAR = "irons_spellbooks-26.4-3.16.4.jar"
 
 OWNED_JARS = frozenset({PNC_JAR, PB_JAR, ISS_JAR})

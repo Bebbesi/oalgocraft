@@ -57,14 +57,14 @@ class LatexCodexTest {
     @Test
     void navigationMathAndChaptersAreConsistent() {
         assertEquals(18, LatexCodexData.chapters().size());
-        assertEquals(56, LatexCodexData.spreadCount());
+        assertEquals(60, LatexCodexData.spreadCount());
 
         assertEquals(0, LatexCodexData.clampSpread(-5));
-        assertEquals(55, LatexCodexData.clampSpread(999));
+        assertEquals(59, LatexCodexData.clampSpread(999));
         assertEquals(0, LatexCodexData.prevSpread(0));
         assertEquals(1, LatexCodexData.nextSpread(0));
-        assertEquals(55, LatexCodexData.nextSpread(55));
-        assertEquals(54, LatexCodexData.prevSpread(55));
+        assertEquals(59, LatexCodexData.nextSpread(59));
+        assertEquals(58, LatexCodexData.prevSpread(59));
 
         Set<String> seenChapters = new HashSet<>();
         Set<String> seenIcons = new HashSet<>();
@@ -79,7 +79,7 @@ class LatexCodexTest {
         assertEquals("primordial_sovereigns_and_monuments", LatexCodexData.chapters().get(16).id());
         assertEquals(43, LatexCodexData.chapters().get(16).firstSpreadIndex());
         assertEquals("centennial_arsenal_and_gallery", LatexCodexData.chapters().getLast().id());
-        assertEquals(50, LatexCodexData.chapters().getLast().firstSpreadIndex());
+        assertEquals(52, LatexCodexData.chapters().getLast().firstSpreadIndex());
         for (int i = 0; i < LatexCodexData.spreadCount(); i++) {
             LatexCodexData.Spread sp = LatexCodexData.spreads().get(i);
             assertEquals(i, sp.index(), "Spread index must match list position");
@@ -223,7 +223,23 @@ class LatexCodexTest {
                 "latexcraft:bioluminescent_hanging_lantern",
                 "latexcraft:amethyst_bark_log",
                 "latexcraft:glowing_banyan_roots",
-                "latexcraft:hydrothermal_vent_chimney"
+                "latexcraft:hydrothermal_vent_chimney",
+                "latexcraft:obsidian_eclipse_archon_spawn_egg",
+                "latexcraft:velvet_abyss_hydra_queen_spawn_egg",
+                "latexcraft:archon_eclipse_scythe",
+                "latexcraft:hydra_velvet_glaive",
+                "latexcraft:archon_eclipse_charm",
+                "latexcraft:hydra_regeneration_charm",
+                "latexcraft:archon_eclipse_halo",
+                "latexcraft:hydra_velvet_crown",
+                "latexcraft:velvet_bridle_whistle",
+                "latexcraft:abyssal_manta_lure",
+                "latexcraft:music_disc_crystal_caverns",
+                "latexcraft:music_disc_eclipse_pantheon",
+                "latexcraft:obsidian_pipe_organ",
+                "latexcraft:amethyst_crystal_globe",
+                "latexcraft:velvet_mossy_obsidian",
+                "latexcraft:glowing_spore_blossom_hanging"
         )) {
             assertTrue(referenced.contains(featuredId), "Codex missing showcase/recipe item: " + featuredId);
         }
@@ -248,7 +264,7 @@ class LatexCodexTest {
         JsonObject base = JsonParser.parseString(raw).getAsJsonObject();
         List<Path> overlays = List.of(
                 langDir.resolve("_p5_codex_adv_en_it.json"),
-                findProjectRoot().resolve("src/test/resources/_fragments/_v66_codex_lang.json")
+                findProjectRoot().resolve("src/test/resources/_fragments/_v67_codex_lang.json")
         );
         for (Path overlay : overlays) {
             if (Files.isRegularFile(overlay)) {
@@ -293,7 +309,7 @@ class LatexCodexTest {
             assertTrue(itIt.has(key) && !itIt.get(key).getAsString().isBlank(), "Missing it_it key: " + key);
         }
 
-        // Verify Codex tooltip advertises the exact 112-page (56-spread) Grand Apotheosis length in both EN & IT
+        // Verify Codex tooltip advertises the exact 120-page (60-spread) Definitive Masterwork length in both EN & IT
         String pageCountStr = String.valueOf(LatexCodexData.spreadCount() * 2);
         assertTrue(enUs.get("tooltip.latexcraft.latex_codex.hint").getAsString().contains(pageCountStr),
                 "EN codex tooltip hint must advertise " + pageCountStr + " pages");
@@ -445,8 +461,8 @@ class LatexCodexTest {
                 com.latexcraft.ModCreativeTab.CURATED_ITEM_ORDER,
                 ModIdsV2.ALL_V2_ITEM_IDS
         );
-        assertEquals(428, unified.size(), "Main LatexCraft tab must unify all 50 v1 + 378 v2..v8 items");
-        assertEquals(428, new java.util.HashSet<>(unified).size(), "Unified tab must have zero duplicates");
+        assertEquals(442, unified.size(), "Main LatexCraft tab must unify all 50 v1 + 392 v2..v9 items");
+        assertEquals(442, new java.util.HashSet<>(unified).size(), "Unified tab must have zero duplicates");
         for (String expected : List.of(
                 ModIdsV2.LATEX_CODEX,
                 ModIdsV2.LATEX_VACBED,

@@ -27,7 +27,7 @@ Bytecode fixes (OW2 ASM 9.x, COMPUTE_MAXS, explicit FrameNodes, CheckClassAdapte
        AnimalOwnerProvider; matches BlockOwnerProvider -> Goety.location("block_owner")).
 
 Resource, JSON & JiJ fixes:
-  5. tacz-neoforge-26.4-1.2.0-hotfix2.jar:
+  5. TaCZ-Suite-26.4.jar:
      - Inside JiJ META-INF/jarjar/com.github.mcmodderanchor.simplebedrockmodel-2.6.4-neoforge-mc26.4.jar:
        remove dead "refmap": "simplebedrockmodel.refmap.json" from simplebedrockmodel.mixins.json
        (verified refmap absent and 0 SRG/Intermediary tokens; preserves outer compress_type,
@@ -82,7 +82,7 @@ TARGET_JARS = (
     "catnip-neoforge-1.0.99999+mc26.4.jar",
     "malum-26.4-1.8.2.jar",
     "modelfix-neoforge-26.4-26.4-1.12.jar",
-    "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+    "TaCZ-Suite-26.4.jar",
     "goety-3.2.3.jar",
     "Quark-26.4-4.1-490.jar",
     "occultism-26.4-neoforge-1.272.1.jar",
@@ -696,7 +696,7 @@ def patch_resources(jars: list[Path]) -> int:
     for jp in jars:
         fname = jp.name
         if fname not in {
-            "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+            "TaCZ-Suite-26.4.jar",
             "goety-3.2.3.jar",
             "Quark-26.4-4.1-490.jar",
             "occultism-26.4-neoforge-1.272.1.jar",
@@ -712,7 +712,7 @@ def patch_resources(jars: list[Path]) -> int:
                         name = info.filename
                         data = zin.read(name)
 
-                        if fname == "tacz-neoforge-26.4-1.2.0-hotfix2.jar" and name == TACZ_SBM_JIJ:
+                        if fname == "TaCZ-Suite-26.4.jar" and name == TACZ_SBM_JIJ:
                             new_raw, sub_changed = patch_sbm_nested_jar(data)
                             if sub_changed:
                                 data = new_raw
@@ -807,7 +807,7 @@ def check_resources(jars: list[Path]) -> int:
                 issues += 1
                 continue
             names = set(zf.namelist())
-            if fname == "tacz-neoforge-26.4-1.2.0-hotfix2.jar":
+            if fname == "TaCZ-Suite-26.4.jar":
                 with zipfile.ZipFile(io.BytesIO(zf.read(TACZ_SBM_JIJ)), "r") as nz:
                     if nz.testzip() is not None:
                         print(f"CORRUPT_JIJ: {fname} :: {TACZ_SBM_JIJ}")

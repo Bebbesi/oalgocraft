@@ -3,7 +3,7 @@
 
 Deterministic, idempotent --apply / --check script covering ONLY:
 
-1. tacz-neoforge-26.4-1.2.0-hotfix2.jar -> JiJ
+1. TaCZ-Suite-26.4.jar -> JiJ
    META-INF/jarjar/com.github.mcmodderanchor.simplebedrockmodel-2.6.4-neoforge-mc26.4.jar [N2]:
    - com/github/mcmodderanchor/simplebedrockmodel/v1/particle/debug/ParticleDebugCommand:
      In MC 26.4, ClientCommandHandler.mergeServerCommands calls
@@ -69,7 +69,7 @@ from pathlib import Path
 
 from jar_tools import find_asm_paths as find_asm_jars, is_signature_entry
 
-TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+TACZ_JAR = "TaCZ-Suite-26.4.jar"
 QUARK_JAR = "Quark-26.4-4.1-490.jar"
 SBM_NESTED = "META-INF/jarjar/com.github.mcmodderanchor.simplebedrockmodel-2.6.4-neoforge-mc26.4.jar"
 
@@ -119,7 +119,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class SwarmRun4LoginPatcher {
-    private static final String TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar";
+    private static final String TACZ_JAR = "TaCZ-Suite-26.4.jar";
     private static final String QUARK_JAR = "Quark-26.4-4.1-490.jar";
     private static final String SBM_NESTED =
         "META-INF/jarjar/com.github.mcmodderanchor.simplebedrockmodel-2.6.4-neoforge-mc26.4.jar";

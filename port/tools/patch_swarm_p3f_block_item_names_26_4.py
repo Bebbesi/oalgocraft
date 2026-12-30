@@ -76,7 +76,7 @@ TARGETS: dict[str, dict[str, dict[str, str]]] = {
     "letsdo-vinery-neoforge-26.4-1.5.6.jar": {},
     "neapolitan-26.4-6.1.0.jar": {},
     "pneumaticcraft-repressurized-8.2.25+mc26.4.jar": {},
-    "tacz-neoforge-26.4-1.2.0-hotfix2.jar": {},
+    "TaCZ-Suite-26.4.jar": {},
     "upgrade_aquatic-26.4-7.0.4.jar": {},
     "letsdo-herbalbrews-neoforge-26.4-1.1.4.jar": {"herbalbrews": {
         "coffee": "coffee_block", "milk_coffee": "milk_coffee_block", "black_tea": "black_tea_block",

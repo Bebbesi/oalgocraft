@@ -1,0 +1,11 @@
+{
+  "id": "core-join-freeze",
+  "block": "core",
+  "priority": 2,
+  "status": "done",
+  "title": "Shorten the freeze when a player joins",
+  "description": "Two things stopped the server thread when a player joined. Each of the 524 recipes that a new player gets in the first tick was compared with over 34,000 waiting recipe advancements: RecipeUnlockIndex looks them up by recipe instead. JDT Expansion analysed the same ore features again for every biome: patch_jdte_mineral_survey_cache_26_4.py keeps the result for each feature.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched JustDireThings-Suite-26.4.jar still has to be published."
+}

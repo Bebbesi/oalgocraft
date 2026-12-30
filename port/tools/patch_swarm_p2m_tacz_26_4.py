@@ -4,7 +4,7 @@
 Deterministic, idempotent --apply / --check script for MC 26.4 / NeoForge 26.4.0.32-beta.
 
 Target jar:
-  tacz-neoforge-26.4-1.2.0-hotfix2.jar
+  TaCZ-Suite-26.4.jar
 
 Fixes applied (6 patched classes, 1 new package-private helper class, 28 migrated data JSONs):
 
@@ -127,7 +127,7 @@ from pathlib import Path
 
 from jar_tools import find_asm_paths as find_asm_jars
 
-TARGET_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+TARGET_JAR = "TaCZ-Suite-26.4.jar"
 
 _LOCAL_APP_DATA = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
 

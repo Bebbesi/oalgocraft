@@ -3,7 +3,7 @@
 (Guns & Combat: TaCZ, JEG, NTGL, PointBlank, BetterCombat-Suite, Epic Knights,
 Armor of the Ages).
 
-Strictly skips `GunRefitScreen` in `tacz-neoforge-26.4-1.2.0-hotfix2.jar` to
+Strictly skips `GunRefitScreen` in `TaCZ-Suite-26.4.jar` to
 preserve external Mixin targets. Uses `ClassWriter(cr, ClassWriter.COMPUTE_MAXS)`
 ONLY (never `COMPUTE_FRAMES` or `EXPAND_FRAMES`), explicit `F_FULL` `FrameNode`s,
 `CheckClassAdapter`, `BasicVerifier`, duplicate `(name, desc)` verification,
@@ -12,7 +12,7 @@ atomic JAR replacement.
 
 Patches applied across all 7 slice JARs:
 
-  1. `tacz-neoforge-26.4-1.2.0-hotfix2.jar` (SKIP GunRefitScreen!):
+  1. `TaCZ-Suite-26.4.jar` (SKIP GunRefitScreen!):
      - `tacz.mixins.json` & nested JiJ `simplebedrockmodel.mixins.json`: upgrade
        `compatibilityLevel` (`JAVA_21`/`JAVA_8`) -> `JAVA_25`.
      - `TooltipEvent#onTooltip`: guard `RenderConfig.ENABLE_TACZ_ID_IN_TOOLTIP.get()`
@@ -142,7 +142,7 @@ from jar_tools import (
 )
 
 SLICE_JARS = (
-    "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+    "TaCZ-Suite-26.4.jar",
     "jegn-1.8.5+neoforge26.4.jar",
     "ntgl-26.4-3.1.8.jar",
     "pointblank-neoforge-26.4-2.2.0.jar",
@@ -152,7 +152,7 @@ SLICE_JARS = (
 )
 
 MIXIN_COMPAT_TARGETS: dict[str, tuple[str, ...]] = {
-    "tacz-neoforge-26.4-1.2.0-hotfix2.jar": (
+    "TaCZ-Suite-26.4.jar": (
         "tacz.mixins.json",
     ),
     "pointblank-neoforge-26.4-2.2.0.jar": (
@@ -168,7 +168,7 @@ MIXIN_COMPAT_TARGETS: dict[str, tuple[str, ...]] = {
 }
 
 JIJ_MIXIN_COMPAT_TARGETS: dict[str, tuple[tuple[str, str], ...]] = {
-    "tacz-neoforge-26.4-1.2.0-hotfix2.jar": (
+    "TaCZ-Suite-26.4.jar": (
         (
             "META-INF/jarjar/com.github.mcmodderanchor.simplebedrockmodel-2.6.4-neoforge-mc26.4.jar",
             "simplebedrockmodel.mixins.json",
@@ -281,14 +281,14 @@ LANG_ADDITIONS: dict[str, tuple[tuple[str, dict[str, str]], ...]] = {
 
 CLASS_TARGETS: tuple[tuple[str, str, str], ...] = (
     # 1. TaCZ (NEVER touch GunRefitScreen!)
-    ("tacz-neoforge-26.4-1.2.0-hotfix2.jar", "com/tacz/guns/client/event/TooltipEvent.class", "tacz_tooltip"),
-    ("tacz-neoforge-26.4-1.2.0-hotfix2.jar", "com/tacz/guns/util/HitboxHelper.class", "tacz_hitbox"),
-    ("tacz-neoforge-26.4-1.2.0-hotfix2.jar", "com/tacz/guns/client/renderer/TaczRenderTypes.class", "tacz_rendertypes"),
-    ("tacz-neoforge-26.4-1.2.0-hotfix2.jar", "com/tacz/guns/entity/sync/core/DataHolder.class", "tacz_dataholder"),
-    ("tacz-neoforge-26.4-1.2.0-hotfix2.jar", "com/tacz/guns/client/model/BedrockGunModel.class", "tacz_bedrockgun"),
-    ("tacz-neoforge-26.4-1.2.0-hotfix2.jar", "com/tacz/guns/item/ModernKineticGunItem.class", "tacz_kineticgun"),
-    ("tacz-neoforge-26.4-1.2.0-hotfix2.jar", "com/tacz/guns/sound/SoundManager.class", "tacz_soundmgr"),
-    ("tacz-neoforge-26.4-1.2.0-hotfix2.jar", "com/tacz/guns/client/sound/SoundPlayManager.class", "tacz_soundplay"),
+    ("TaCZ-Suite-26.4.jar", "com/tacz/guns/client/event/TooltipEvent.class", "tacz_tooltip"),
+    ("TaCZ-Suite-26.4.jar", "com/tacz/guns/util/HitboxHelper.class", "tacz_hitbox"),
+    ("TaCZ-Suite-26.4.jar", "com/tacz/guns/client/renderer/TaczRenderTypes.class", "tacz_rendertypes"),
+    ("TaCZ-Suite-26.4.jar", "com/tacz/guns/entity/sync/core/DataHolder.class", "tacz_dataholder"),
+    ("TaCZ-Suite-26.4.jar", "com/tacz/guns/client/model/BedrockGunModel.class", "tacz_bedrockgun"),
+    ("TaCZ-Suite-26.4.jar", "com/tacz/guns/item/ModernKineticGunItem.class", "tacz_kineticgun"),
+    ("TaCZ-Suite-26.4.jar", "com/tacz/guns/sound/SoundManager.class", "tacz_soundmgr"),
+    ("TaCZ-Suite-26.4.jar", "com/tacz/guns/client/sound/SoundPlayManager.class", "tacz_soundplay"),
     # 2. JEG
     ("jegn-1.8.5+neoforge26.4.jar", "ttv/migami/jeg/item/AnimatedGunItem.class", "jeg_animgun"),
     ("jegn-1.8.5+neoforge26.4.jar", "ttv/migami/jeg/item/GunItem.class", "jeg_gunitem"),

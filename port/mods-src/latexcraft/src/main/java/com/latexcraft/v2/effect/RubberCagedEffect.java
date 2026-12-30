@@ -62,7 +62,7 @@ public class RubberCagedEffect extends MobEffect {
                 || currentVel.y > 1.0e-4) {
             double lockedY = Double.isFinite(currentVel.y) ? Math.min(0.0, currentVel.y) : 0.0;
             entity.setDeltaMovement(0.0, lockedY, 0.0);
-            entity.needsSync = true;
+            entity.syncVelocity = true;
         }
         if (entity.isSprinting()) {
             entity.setSprinting(false);

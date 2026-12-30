@@ -5,8 +5,11 @@ import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.List;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,6 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * Thrown spinning Chain Bolas projectile ({@code latexcraft:chain_bolas_projectile}).
@@ -110,22 +114,33 @@ public class ChainBolasProjectileEntity extends ThrowableItemProjectile {
             return;
         }
 
-        target.hurtServer(
+        boolean hurt = target.hurtServer(
                 serverLevel,
                 serverLevel.damageSources().thrown(this, owner),
                 BolasCageMath.BOLAS_IMPACT_DAMAGE
         );
+        if (!hurt) {
+            return;
+        }
 
         if (target instanceof LivingEntity living && living.isAlive()) {
-            int durationTicks = BolasCageMath.DEFAULT_CAGE_DURATION_TICKS;
-            ModEffectsV2.applyRubberCaged(living, durationTicks, 0);
+            if (BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(living.getType()).is(Tags.EntityTypes.BOSSES)) {
+                // Bosses (#c:bosses) resist full cage lockdown, receiving brief diminished Slowness instead
+                living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), owner);
+            } else {
+                if (living.isPassenger()) {
+                    living.stopRiding();
+                }
+                int durationTicks = BolasCageMath.DEFAULT_CAGE_DURATION_TICKS;
+                ModEffectsV2.applyRubberCaged(living, durationTicks, 0);
 
-            // Halt horizontal/upward momentum immediately on slam
-            Vec3 vel = living.getDeltaMovement();
-            living.setDeltaMovement(0.0, Math.min(0.0, vel.y), 0.0);
-            living.needsSync = true;
+                // Halt horizontal/upward momentum immediately on slam
+                Vec3 vel = living.getDeltaMovement();
+                living.setDeltaMovement(0.0, Math.min(0.0, vel.y), 0.0);
+                living.needsSync = true;
 
-            spawnOrRefreshRubberCage(serverLevel, living, durationTicks);
+                spawnOrRefreshRubberCage(serverLevel, living, durationTicks);
+            }
 
             serverLevel.playSound(
                     null,

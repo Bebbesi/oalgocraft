@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic, idempotent OW2 ASM 9.x patcher for oritech-2.0.0-exp18.jar (Slice 7).
+"""Deterministic, idempotent OW2 ASM 9.x patcher for Oritech-Suite-26.4.jar (Slice 7).
 
 Fixes real MC 26.4 SDL3 UI, railgun, thread-safety, pipe reflection, and tick/render hotspots:
 1. P0 MC 26.4 SDL3 mouse buttons (`1=Left, 2=Middle, 3=Right` -> legacy GLFW `0/2/1`):
@@ -56,7 +56,7 @@ from pathlib import Path
 
 from jar_tools import find_asm_classpath, find_java_tools, is_signature_entry, sha256_file
 
-DEFAULT_JAR = Path(r"C:\oalgocraft\_build\missing-mods-staged\oritech-2.0.0-exp18.jar")
+DEFAULT_JAR = Path(r"C:\oalgocraft\_build\missing-mods-staged\Oritech-Suite-26.4.jar")
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
 TARGET_CLASSES = [

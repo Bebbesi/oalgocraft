@@ -75,7 +75,7 @@ BATCH_5_JARS = [
     "modular-routers-26.4.0.1.jar",
     "MoreMekanismProcessing-26.4-6.8.jar",
     "ntgl-26.4-3.1.8.jar",
-    "oritech-2.0.0-exp18.jar",
+    "Oritech-Suite-26.4.jar",
     "pipez-neoforge-1.2.33+26.4.jar",
     "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
     "pointblank-neoforge-26.4-2.2.0.jar",
@@ -87,7 +87,7 @@ BATCH_5_JARS = [
     "sliceanddice-4.3.4+26.4.jar",
     "StorageDrawers-neoforge-26.4.0.2.jar",
     "Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
-    "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+    "TaCZ-Suite-26.4.jar",
     "toms_storage-26.4-2.13.0.jar",
     "trashcans-1.1.2-neoforge-mc26.4.jar",
 ]
@@ -120,7 +120,7 @@ public class Batch5TechPatcher {
                 "com/refinedmods/refinedstorage/neoforge/ClientModInitializer.class",
                 Batch5TechPatcher::patchRefinedStorage);
 
-        patchJar(modsDir.resolve("oritech-2.0.0-exp18.jar"),
+        patchJar(modsDir.resolve("Oritech-Suite-26.4.jar"),
                 "rearth/oritech/OritechClient.class",
                 Batch5TechPatcher::patchOritech);
 
@@ -1818,7 +1818,7 @@ def build_generic_fixes(jar_name: str, existing_names: Set[str], zread: Callable
                 "textures": {"type": "appmek:part/p2p_tunnel_chemical"},
             })
 
-    elif jar_name == "oritech-2.0.0-exp18.jar":
+    elif jar_name == "Oritech-Suite-26.4.jar":
         p_ext = "assets/oritech/blockstates/power_bank_addon_extender.json"
         if p_ext in existing_names:
             obj = json.loads(get_bytes(p_ext).decode("utf-8"))
@@ -2208,7 +2208,7 @@ def build_generic_fixes(jar_name: str, existing_names: Set[str], zread: Callable
             if bad in existing_names:
                 rep[bad] = None
 
-    elif jar_name == "tacz-neoforge-26.4-1.2.0-hotfix2.jar":
+    elif jar_name == "TaCZ-Suite-26.4.jar":
         for bad in ("assets/tacz/custom/tacz_default_gun/README.txt",):
             if bad in existing_names:
                 rep[bad] = None

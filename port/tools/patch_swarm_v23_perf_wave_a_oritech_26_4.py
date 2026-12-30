@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic, idempotent MC 26.4 Wave A performance patcher for oritech-2.0.0-exp18.jar (#3121):
+Deterministic, idempotent MC 26.4 Wave A performance patcher for Oritech-Suite-26.4.jar (#3121):
 - Replaces per-packet Field reflection (Field.get / Field.set / isAssignableFrom / getAutoCodec)
   in rearth/oritech/api/networking/NetworkManager#encodeFields & #decodeFields with a per-class,
   per-SyncType cached VarHandle plan (OalgoNetworkFieldCache):
@@ -795,7 +795,7 @@ def _apply_jar(jar_path: Path) -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Wave A performance patcher for oritech-2.0.0-exp18.jar")
+    ap = argparse.ArgumentParser(description="Wave A performance patcher for Oritech-Suite-26.4.jar")
     grp = ap.add_mutually_exclusive_group(required=True)
     grp.add_argument("--check", action="store_true")
     grp.add_argument("--apply", action="store_true")
@@ -816,7 +816,7 @@ def main() -> int:
         is_target, already = _is_patched(zf)
 
     if not is_target:
-        print(f"ERROR: Not oritech-2.0.0-exp18.jar: {jar_path}", file=sys.stderr)
+        print(f"ERROR: Not Oritech-Suite-26.4.jar: {jar_path}", file=sys.stderr)
         return 2
 
     if args.check:

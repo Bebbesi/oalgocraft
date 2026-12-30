@@ -12,7 +12,7 @@ Audited clean (no patch applied):
 
 Patches applied (all 20 Hz / hot-loop server CPU, dirty-chunk, and alloc fixes):
 
-1. `productivebees-26.4-13.13.0.jar`:
+1. `ProductiveBees-Suite-26.4.jar`:
    - `BottlerBlockEntity.tickFluidTank`: fixes inverted empty-tank check (`iflt` -> `ifle` on
      `fluid.getAmount()`) that caused every empty Bottler with an item in slot 0 to allocate
      `new ArrayList<>()`, scan all `BOTTLER_TYPE` recipes, and probe `Capabilities.Fluid.ITEM`
@@ -71,7 +71,7 @@ from jar_tools import (
 DEFAULT_MODS_DIR = Path(r"C:\oalgocraft\_build\merged-suites-v5")
 
 JAR_TARGETS: dict[str, tuple[str, ...]] = {
-    "productivebees-26.4-13.13.0.jar": (
+    "ProductiveBees-Suite-26.4.jar": (
         "cy/jdkdigital/productivebees/common/block/entity/BottlerBlockEntity.class",
         "cy/jdkdigital/productivebees/common/entity/bee/ProductiveBee.class",
     ),
