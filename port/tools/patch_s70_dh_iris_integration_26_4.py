@@ -25,7 +25,12 @@ Targets (v1.0.72 / MC 26.4 / Java 25, Vulkan-first, zero cross-JAR hard deps):
          DH depth/opaqueDepth textures via oalgo$releaseDepth() and ensure the incoming
          dimension's DH depth textures are allocated via setup().
 
-  2. DistantHorizons-3.4.1-26.4-fabric-neoforge.jar (13 classes):
+  2. DistantHorizons-3.4.1-26.4-fabric-neoforge.jar (14 classes):
+     - common/render/blaze/wrappers/texture/BlazeBlockTextureAtlas.class:
+       * Fix upstream DH 3.4.1 mip-chain IOOB (Q3 / QA1-P1-1): checkout 2 ping-pong
+         buffers (checkoutByteBuffers(2)) in writeToTexture() and pass (mipLevel & 1)
+         into generateNextMipLevel(ByteBuffer, int, PhantomArrayListCheckout, int) so
+         mip N never overwrites/shrinks the buffer mip N+1 reads from.
      - common/render/blaze/wrappers/texture/BlazeTextureWrapper.class:
        * Add oalgo$release() (closes textureView, texture, textureSampler safely;
          resets refs to null and dims to -1 for lazy recreation on shaders-OFF toggle).
@@ -94,6 +99,7 @@ IRIS_CLASSES: tuple[str, ...] = (
 )
 
 DH_CLASSES: tuple[str, ...] = (
+    "com/seibel/distanthorizons/common/render/blaze/wrappers/texture/BlazeBlockTextureAtlas.class",
     "com/seibel/distanthorizons/common/render/blaze/wrappers/texture/BlazeTextureWrapper.class",
     "com/seibel/distanthorizons/common/render/blaze/wrappers/RenderPipelineBuilderWrapper.class",
     "com/seibel/distanthorizons/common/render/blaze/wrappers/RenderPassWrapper.class",
@@ -182,6 +188,9 @@ public final class S70DhIrisPatcher implements Opcodes {
     private static final String DH_EVT_BUF = "com/seibel/distanthorizons/api/methods/events/abstractEvents/DhApiBeforeBufferRenderEvent";
     private static final String DH_API_INJ = "com/seibel/distanthorizons/coreapi/DependencyInjection/ApiEventInjector";
 
+    private static final String BBTA = "com/seibel/distanthorizons/common/render/blaze/wrappers/texture/BlazeBlockTextureAtlas";
+    private static final String PALL_CHK = "com/seibel/distanthorizons/core/util/objects/pooling/PhantomArrayList/PhantomArrayListCheckout";
+    private static final String PALL_POOL = "com/seibel/distanthorizons/core/util/objects/pooling/PhantomArrayList/PhantomArrayListPool";
     private static final String BTW = "com/seibel/distanthorizons/common/render/blaze/wrappers/texture/BlazeTextureWrapper";
     private static final String BTW_DESC = "L" + BTW + ";";
     private static final String IDH_BT = "com/seibel/distanthorizons/common/render/blaze/wrappers/texture/IDhBlazeTexture";
@@ -222,6 +231,7 @@ public final class S70DhIrisPatcher implements Opcodes {
             pending += patchLodRendererEvents(dir, apply);
             pending += patchPipelineManager(dir, apply);
         } else if ("dh".equals(suite)) {
+            pending += patchBlazeBlockTextureAtlas(dir, apply);
             pending += patchBlazeTextureWrapper(dir, apply);
             pending += patchRenderPipelineBuilderWrapper(dir, apply);
             pending += patchRenderPassWrapper(dir, apply);
@@ -1220,6 +1230,224 @@ public final class S70DhIrisPatcher implements Opcodes {
             il.add(new InsnNode(POP));
             il.add(new VarInsnNode(ALOAD, 0));
             il.add(new FieldInsnNode(GETFIELD, PM, "pipeline", "L" + WRP + ";"));
+            il.add(new InsnNode(ARETURN));
+        }
+
+        addMarker(cn);
+        verifyAndWrite(p, cn);
+        return 1;
+    }
+
+    // =========================================================================
+    // DH 0: BlazeBlockTextureAtlas (fix ping-pong mip-buffer IOOB, Q3 / QA1-P1-1)
+    // =========================================================================
+    private static int patchBlazeBlockTextureAtlas(Path dir, boolean apply) throws Exception {
+        Path p = dir.resolve(BBTA + ".class");
+        ClassNode cn = readClass(p);
+        if (hasField(cn, MARKER, "Z")) return 0;
+        if (!apply) return 1;
+
+        String oldDesc = "(Ljava/nio/ByteBuffer;IL" + PALL_CHK + ";)Ljava/nio/ByteBuffer;";
+        String newDesc = "(Ljava/nio/ByteBuffer;IL" + PALL_CHK + ";I)Ljava/nio/ByteBuffer;";
+
+        MethodNode wt = findMethod(cn, "writeToTexture", "(Ljava/nio/ByteBuffer;IIII)V");
+        boolean patchedCheckout = false;
+        boolean patchedCall = false;
+        for (AbstractInsnNode insn = wt.instructions.getFirst(); insn != null; ) {
+            AbstractInsnNode next = insn.getNext();
+            if (insn instanceof MethodInsnNode mi && mi.getOpcode() == INVOKEVIRTUAL
+                && mi.owner.equals(PALL_POOL) && mi.name.equals("checkoutByteBuffers")
+                && mi.desc.equals("(I)L" + PALL_CHK + ";")) {
+                AbstractInsnNode prev = mi.getPrevious();
+                if (prev == null || prev.getOpcode() != ICONST_1) {
+                    throw new IllegalStateException("Expected ICONST_1 before checkoutByteBuffers in writeToTexture");
+                }
+                wt.instructions.set(prev, new InsnNode(ICONST_2));
+                patchedCheckout = true;
+            } else if (insn instanceof MethodInsnNode mi && mi.getOpcode() == INVOKEVIRTUAL
+                && mi.owner.equals(BBTA) && mi.name.equals("generateNextMipLevel")
+                && mi.desc.equals(oldDesc)) {
+                // Pass mipLevel & 1 (local slot 7) as the ping-pong buffer index
+                InsnList arg = new InsnList();
+                arg.add(new VarInsnNode(ILOAD, 7));
+                arg.add(new InsnNode(ICONST_1));
+                arg.add(new InsnNode(IAND));
+                wt.instructions.insertBefore(mi, arg);
+                mi.desc = newDesc;
+                patchedCall = true;
+            }
+            insn = next;
+        }
+        if (!patchedCheckout || !patchedCall) {
+            throw new IllegalStateException(
+                "BlazeBlockTextureAtlas.writeToTexture hook failed: checkout=" + patchedCheckout + " call=" + patchedCall);
+        }
+
+        // Rewrite private generateNextMipLevel(ByteBuffer src, int size, PhantomArrayListCheckout checkout, int bufIdx)
+        // with explicit F_FULL frames (locals >= 4 shifted by +1; bufIdx in slot 4 replaces constant 0).
+        MethodNode gnml = findMethod(cn, "generateNextMipLevel", oldDesc);
+        gnml.desc = newDesc;
+        clearMethod(gnml);
+        {
+            InsnList il = gnml.instructions;
+            LabelNode lOuter = new LabelNode();
+            LabelNode lInner = new LabelNode();
+            LabelNode lChan = new LabelNode();
+            LabelNode lChanDone = new LabelNode();
+            LabelNode lInnerDone = new LabelNode();
+            LabelNode lOuterDone = new LabelNode();
+
+            // int nextSize = size / 2; (slot 5)
+            il.add(new VarInsnNode(ILOAD, 2));
+            il.add(new InsnNode(ICONST_2));
+            il.add(new InsnNode(IDIV));
+            il.add(new VarInsnNode(ISTORE, 5));
+            // ByteBuffer dst = checkout.getByteBuffer(bufIdx, nextSize * nextSize * 4); (slot 6)
+            il.add(new VarInsnNode(ALOAD, 3));
+            il.add(new VarInsnNode(ILOAD, 4));
+            il.add(new VarInsnNode(ILOAD, 5));
+            il.add(new VarInsnNode(ILOAD, 5));
+            il.add(new InsnNode(IMUL));
+            il.add(new InsnNode(ICONST_4));
+            il.add(new InsnNode(IMUL));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, PALL_CHK, "getByteBuffer", "(II)Ljava/nio/ByteBuffer;", false));
+            il.add(new VarInsnNode(ASTORE, 6));
+
+            // for (int y = 0; y < nextSize; y++) (slot 7)
+            il.add(new InsnNode(ICONST_0));
+            il.add(new VarInsnNode(ISTORE, 7));
+            il.add(lOuter);
+            il.add(new FrameNode(F_FULL, 8, new Object[]{
+                BBTA, "java/nio/ByteBuffer", INTEGER, PALL_CHK, INTEGER, INTEGER, "java/nio/ByteBuffer", INTEGER
+            }, 0, new Object[]{}));
+            il.add(new VarInsnNode(ILOAD, 7));
+            il.add(new VarInsnNode(ILOAD, 5));
+            il.add(new JumpInsnNode(IF_ICMPGE, lOuterDone));
+
+            // for (int x = 0; x < nextSize; x++) (slot 8)
+            il.add(new InsnNode(ICONST_0));
+            il.add(new VarInsnNode(ISTORE, 8));
+            il.add(lInner);
+            il.add(new FrameNode(F_FULL, 9, new Object[]{
+                BBTA, "java/nio/ByteBuffer", INTEGER, PALL_CHK, INTEGER, INTEGER, "java/nio/ByteBuffer", INTEGER, INTEGER
+            }, 0, new Object[]{}));
+            il.add(new VarInsnNode(ILOAD, 8));
+            il.add(new VarInsnNode(ILOAD, 5));
+            il.add(new JumpInsnNode(IF_ICMPGE, lInnerDone));
+
+            // srcX = x * 2 (slot 9), srcY = y * 2 (slot 10)
+            il.add(new VarInsnNode(ILOAD, 8));
+            il.add(new InsnNode(ICONST_2));
+            il.add(new InsnNode(IMUL));
+            il.add(new VarInsnNode(ISTORE, 9));
+            il.add(new VarInsnNode(ILOAD, 7));
+            il.add(new InsnNode(ICONST_2));
+            il.add(new InsnNode(IMUL));
+            il.add(new VarInsnNode(ISTORE, 10));
+
+            // i00 (slot 11), i10 (slot 12), i01 (slot 13), i11 (slot 14)
+            il.add(new VarInsnNode(ILOAD, 10));
+            il.add(new VarInsnNode(ILOAD, 2));
+            il.add(new InsnNode(IMUL));
+            il.add(new VarInsnNode(ILOAD, 9));
+            il.add(new InsnNode(IADD));
+            il.add(new InsnNode(ICONST_4));
+            il.add(new InsnNode(IMUL));
+            il.add(new VarInsnNode(ISTORE, 11));
+
+            il.add(new VarInsnNode(ILOAD, 10));
+            il.add(new VarInsnNode(ILOAD, 2));
+            il.add(new InsnNode(IMUL));
+            il.add(new VarInsnNode(ILOAD, 9));
+            il.add(new InsnNode(ICONST_1));
+            il.add(new InsnNode(IADD));
+            il.add(new InsnNode(IADD));
+            il.add(new InsnNode(ICONST_4));
+            il.add(new InsnNode(IMUL));
+            il.add(new VarInsnNode(ISTORE, 12));
+
+            il.add(new VarInsnNode(ILOAD, 10));
+            il.add(new InsnNode(ICONST_1));
+            il.add(new InsnNode(IADD));
+            il.add(new VarInsnNode(ILOAD, 2));
+            il.add(new InsnNode(IMUL));
+            il.add(new VarInsnNode(ILOAD, 9));
+            il.add(new InsnNode(IADD));
+            il.add(new InsnNode(ICONST_4));
+            il.add(new InsnNode(IMUL));
+            il.add(new VarInsnNode(ISTORE, 13));
+
+            il.add(new VarInsnNode(ILOAD, 10));
+            il.add(new InsnNode(ICONST_1));
+            il.add(new InsnNode(IADD));
+            il.add(new VarInsnNode(ILOAD, 2));
+            il.add(new InsnNode(IMUL));
+            il.add(new VarInsnNode(ILOAD, 9));
+            il.add(new InsnNode(ICONST_1));
+            il.add(new InsnNode(IADD));
+            il.add(new InsnNode(IADD));
+            il.add(new InsnNode(ICONST_4));
+            il.add(new InsnNode(IMUL));
+            il.add(new VarInsnNode(ISTORE, 14));
+
+            // for (int c = 0; c < 4; c++) (slot 15)
+            il.add(new InsnNode(ICONST_0));
+            il.add(new VarInsnNode(ISTORE, 15));
+            il.add(lChan);
+            il.add(new FrameNode(F_FULL, 16, new Object[]{
+                BBTA, "java/nio/ByteBuffer", INTEGER, PALL_CHK, INTEGER, INTEGER, "java/nio/ByteBuffer",
+                INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER
+            }, 0, new Object[]{}));
+            il.add(new VarInsnNode(ILOAD, 15));
+            il.add(new InsnNode(ICONST_4));
+            il.add(new JumpInsnNode(IF_ICMPGE, lChanDone));
+
+            // sum = (u8(src[i00+c]) + u8(src[i10+c]) + u8(src[i01+c]) + u8(src[i11+c])) / 4 (slot 16)
+            for (int k = 0; k < 4; k++) {
+                il.add(new VarInsnNode(ALOAD, 1));
+                il.add(new VarInsnNode(ILOAD, 11 + k));
+                il.add(new VarInsnNode(ILOAD, 15));
+                il.add(new InsnNode(IADD));
+                il.add(new MethodInsnNode(INVOKEVIRTUAL, "java/nio/ByteBuffer", "get", "(I)B", false));
+                il.add(new IntInsnNode(SIPUSH, 255));
+                il.add(new InsnNode(IAND));
+                if (k > 0) il.add(new InsnNode(IADD));
+            }
+            il.add(new VarInsnNode(ISTORE, 16));
+            il.add(new VarInsnNode(ALOAD, 6));
+            il.add(new VarInsnNode(ILOAD, 16));
+            il.add(new InsnNode(ICONST_4));
+            il.add(new InsnNode(IDIV));
+            il.add(new InsnNode(I2B));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, "java/nio/ByteBuffer", "put", "(B)Ljava/nio/ByteBuffer;", false));
+            il.add(new InsnNode(POP));
+
+            il.add(new org.objectweb.asm.tree.IincInsnNode(15, 1));
+            il.add(new JumpInsnNode(GOTO, lChan));
+
+            il.add(lChanDone);
+            il.add(new FrameNode(F_FULL, 16, new Object[]{
+                BBTA, "java/nio/ByteBuffer", INTEGER, PALL_CHK, INTEGER, INTEGER, "java/nio/ByteBuffer",
+                INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER
+            }, 0, new Object[]{}));
+            il.add(new org.objectweb.asm.tree.IincInsnNode(8, 1));
+            il.add(new JumpInsnNode(GOTO, lInner));
+
+            il.add(lInnerDone);
+            il.add(new FrameNode(F_FULL, 9, new Object[]{
+                BBTA, "java/nio/ByteBuffer", INTEGER, PALL_CHK, INTEGER, INTEGER, "java/nio/ByteBuffer", INTEGER, INTEGER
+            }, 0, new Object[]{}));
+            il.add(new org.objectweb.asm.tree.IincInsnNode(7, 1));
+            il.add(new JumpInsnNode(GOTO, lOuter));
+
+            il.add(lOuterDone);
+            il.add(new FrameNode(F_FULL, 8, new Object[]{
+                BBTA, "java/nio/ByteBuffer", INTEGER, PALL_CHK, INTEGER, INTEGER, "java/nio/ByteBuffer", INTEGER
+            }, 0, new Object[]{}));
+            il.add(new VarInsnNode(ALOAD, 6));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, "java/nio/ByteBuffer", "flip", "()Ljava/nio/ByteBuffer;", false));
+            il.add(new InsnNode(POP));
+            il.add(new VarInsnNode(ALOAD, 6));
             il.add(new InsnNode(ARETURN));
         }
 

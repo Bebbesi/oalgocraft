@@ -79,14 +79,14 @@
     "baseline_client_only_jars": 12,
     "baseline_server_jars_with_gpucraft": 130,
     "fused_groups_count": 14,
-    "input_jars_consumed_by_groups": 50,
-    "net_jar_reduction": 36,
-    "untouched_excluded_standalone_jars": 16,
+    "input_jars_consumed_by_groups": 49,
+    "net_jar_reduction": 35,
+    "untouched_excluded_standalone_jars": 17,
     "untouched_existing_suites_jars": 75,
-    "target_client_r2_jars": 105,
-    "target_shared_jars": 94,
+    "target_client_r2_jars": 106,
+    "target_shared_jars": 95,
     "target_client_only_jars": 11,
-    "target_server_jars_with_gpucraft": 95,
+    "target_server_jars_with_gpucraft": 96,
     "target_unique_modids": 646,
     "modid_version_parity_verified": true,
     "jij_dedup_coords": 8,
@@ -675,40 +675,39 @@
       "mod_loader": "javafml",
       "parent": "QoL-Bundle-26.4.jar",
       "children": [
-        "Jade-mc26.4-NeoForge-26.4.1.jar",
         "lootr-neoforge-26.4-1.26.43.126.jar",
         "open-parties-and-claims-neoforge-26.4-0.34.1.jar",
         "better_lib-neoforge-26.4-2.1.3.jar"
       ],
       "size_limit_mb": 150.0,
-      "size_limit_note": "Combined 20.79 MB (<150 MB).",
+      "size_limit_note": "Combined 19.73 MB (<150 MB).",
       "collision_notes": [
         "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
         "Union-merge assets/minecraft/atlases/blocks.json (sources list) and tags: data/minecraft/tags/block/{guarded_by_piglins,mineable/axe,mineable/pickaxe}.json.",
-        "Rename colliding root icon.png per source mod and update [[mods]].logoFile/iconFile; disambiguate colliding LICENSE.",
+        "Disambiguate colliding LICENSE (OPAC -> LICENSE_openpartiesandclaims).",
         "Preserve all 10 lootr, 2 opac, and 2 better_lib META-INF/services/* files verbatim.",
-        "Strict side preservation: NO client-only JARs added (Jade has lock_srv=optional/cli=optional and runs on dedicated server too).",
-        "Mekanism-Suite declares jade(required,BOTH); modId='jade' parity satisfies NeoForge resolver."
+        "Strict side preservation: NO client-only JARs added.",
+        "Jade-mc26.4-NeoForge-26.4.1.jar kept standalone (CommonProxy.loadEntrypoints() stamps @WailaPlugin classes with mods[0], causing Jade.loadPlugins() to reject built-in snownee.jade.addon.* plugins unless mods[0] == 'jade')."
       ],
       "jij_notes": [
         "Preserve QoL-Bundle's spectrelib-neoforge-0.22.0+26.2.jar and any other non-duplicate JiJ with ZIP_STORED."
       ],
       "special_checks": [
         "Verify lootr, opac, better_lib META-INF/services/* counts match baseline.",
-        "Verify Jade's 1 mixin + AT and lootr's 3 mixins + 2 ATs are all registered in neoforge.mods.toml."
+        "Verify lootr's 3 mixins + 2 ATs are registered cleanly in neoforge.mods.toml.",
+        "Verify Jade stays standalone so mods[0] == 'jade' and built-in plugins load cleanly."
       ],
       "inputs": [
         "QoL-Bundle-26.4.jar",
-        "Jade-mc26.4-NeoForge-26.4.1.jar",
         "lootr-neoforge-26.4-1.26.43.126.jar",
         "open-parties-and-claims-neoforge-26.4-0.34.1.jar",
         "better_lib-neoforge-26.4-2.1.3.jar"
       ],
-      "input_count": 5,
-      "net_jar_delta": -4,
-      "combined_bytes": 21798150,
-      "combined_mb": 20.79,
-      "expected_mod_count": 35,
+      "input_count": 4,
+      "net_jar_delta": -3,
+      "combined_bytes": 20685892,
+      "combined_mb": 19.73,
+      "expected_mod_count": 34,
       "expected_mods": [
         {
           "modId": "appleskin",
@@ -864,11 +863,6 @@
           "modId": "elevatorid",
           "version": "26.4-1.16.8",
           "source_jar": "QoL-Bundle-26.4.jar"
-        },
-        {
-          "modId": "jade",
-          "version": "26.4.1+neoforge",
-          "source_jar": "Jade-mc26.4-NeoForge-26.4.1.jar"
         },
         {
           "modId": "lootr",
@@ -1975,6 +1969,19 @@
       "category": "CLIENT_ONLY_POTATO_EXCLUDED",
       "reason": "Client-only + PotatoMode-excluded; Sodium-Suite declares incompatible range check and iris is toggled separately from Sodium in Potato Mode.",
       "jij_dedup_drops": true
+    },
+    {
+      "filename": "Jade-mc26.4-NeoForge-26.4.1.jar",
+      "size_bytes": 1112258,
+      "size_mb": 1.06,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "STANDALONE_PLUGIN_MODS0_REQUIREMENT",
+      "reason": "Jade CommonProxy.loadEntrypoints() stamps @WailaPlugin classes in a multi-mod JAR with mods[0], and Jade.loadPlugins() rejects built-in snownee.jade.addon.* plugins unless modId.equals('jade'). Must stay standalone so mods[0] == 'jade'.",
+      "jij_dedup_drops": false
     },
     {
       "filename": "journeymap-neoforge-26.4-6.0.12.jar",

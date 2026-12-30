@@ -106,8 +106,8 @@ The controlled isolated-server A/B benchmark below established the architectural
 - **Tool:** [port/tools/fuse_s70_suites_26_4.py](tools/fuse_s70_suites_26_4.py) (`--check` / `--apply --input-dir <dir> --output-dir <dir> --plan port/s70-fusion-suites.json`)
 - **Suite Definitions:** [port/s70-fusion-suites.json](s70-fusion-suites.json) (portable plan schema `s70-fusion-plan-v1`, 14 fusion groups + 8 nested JiJ dedup rules)
 - **Pool Reduction (measured on immutable `v1.0.72` 141-JAR baseline):**
-  - Client/R2 JARs: **`141 -> 105`** (**`-36` JARs**, `-25.5%`; `50` inputs -> `14` fused suites + `16` standalone + `75` untouched suites)
-  - Dedicated Server JARs: **`130 -> 95`** (incl. server-only `gpucraft`, `0` client-only leaks)
+  - Client/R2 JARs: **`141 -> 106`** (**`-35` JARs**, `-24.8%`; `49` inputs -> `14` fused suites + `17` standalone [incl. `Jade` so `mods[0] == "jade"`] + `75` untouched suites)
+  - Dedicated Server JARs: **`130 -> 96`** (incl. server-only `gpucraft`, `0` client-only leaks)
   - Unique `[[mods]]` parity: **`646 / 646`** exact `modId` + resolved version parity (`0` duplicates, `0` silent drops)
   - Nested JiJ deduplication: **`8 / 8` duplicate coordinates**, **`13` redundant entries dropped**, **`1,981,815 B` (`1.89 MiB`)** raw JiJ reclaimed (keeps `Create-Suite`'s patched `Registrate`, shared `conditional-mixin-neoforge:0.6.4`, shared non-Potato `antlr4-runtime:4.13.1`, `mixinextras-neoforge:0.5.5`, `commonmark:0.33.0`, `sable-companion:1.6.0`, `jankson:1.2.3`, `json5-java:3.0.0`; leaves `kotlinforforge` and `CrashAssistant` untouched)
 - **Key Edge Cases Handled Deterministically:**
