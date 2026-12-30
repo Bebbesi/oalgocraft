@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "latexcraft:blocks/rose_quartz_pedestal_table",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:rose_quartz_pedestal_table"
+        }
+      ]
+    }
+  ]
+}

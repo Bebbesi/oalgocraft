@@ -1921,6 +1921,53 @@
       "shape": "diamond"
     },
     {
+      "key": "a11_latex_rideable_mounts",
+      "title": "Summon Rideable Dimension Mounts",
+      "title_it": "Evoca le Cavalcature Dimensionali",
+      "subtitle": "LatexCraft Mobility · Steed and Manta Mounts",
+      "subtitle_it": "Mobilità LatexCraft · Destriero e Manta Cavalcabili",
+      "description": [
+        "Craft the Velvet Bridle Whistle to summon the 44-HP Obsidian Velvet Steed—a rapid obsidian-and-gold spirit mount with boosted leaps and complete immunity to liquid-latex drag.",
+        "Forge the Abyssal Manta Lure to ride the 40-HP Abyssal Manta Mount, effortlessly swimming through water or V2 latex fluids and gliding smoothly off high canyon cliffs.",
+        "Connect your AE2 Inscribers in press mode to autocraft Vulcanized Rubber, Rubber-Steel Ingots, Obsidian Latex Crystals, and Processed Latex Orbs on demand."
+      ],
+      "description_it": [
+        "Forgia il Fischietto Briglia di Velluto per evocare il Destriero di Velluto d'Ossidiana da 44 PS, cavalcatura rapida e resistente al rallentamento dei fluidi di lattice con salti potenziati.",
+        "Crea l'Esca Manta Abissale per cavalcare la Manta Abissale da 40 PS, capace di nuotare nei fluidi d'acqua e lattice e planare con fluidità dalle scogliere dei canyon.",
+        "Collega gli Incisori AE2 in modalità pressa per automatizzare su richiesta Gomma Vulcanizzata, Acciaio Gommato, Cristalli d'Ossidiana al Lattice e Sfere di Lattice Lavorato."
+      ],
+      "category": "Exploration",
+      "mandatory": true,
+      "depends_on": [
+        "a11_latex_primordial_sovereigns"
+      ],
+      "icon": "minecraft:saddle",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Summon the Obsidian Velvet Steed and Abyssal Manta Mount",
+          "title_it": "Evoca il Destriero di Velluto d'Ossidiana e la Manta Abissale"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:saddle",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:phantom_membrane",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 260
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a11_complete",
       "title": "Complete the Futuristic Age",
       "title_it": "Completa l'Età Futuristica",
@@ -1958,7 +2005,8 @@
         "a11_age_boss",
         "a11_storage",
         "a11_frontier",
-        "a11_latex_primordial_sovereigns"
+        "a11_latex_primordial_sovereigns",
+        "a11_latex_rideable_mounts"
       ],
       "icon": "oalgocraft:relic_futuristic",
       "tasks": [

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.latexcraft.client.fbx.polish.FbxMaterialPolisher;
+import com.latexcraft.client.fbx.polish.FbxPolishHooks;
 import com.latexcraft.client.render.LatexArmorLayer;
 import com.latexcraft.config.LatexClientConfig;
 import java.awt.image.BufferedImage;
@@ -166,6 +167,87 @@ class FbxWearableLayerVisibilityTest {
                     piece + "_n.png G-channel mean drifted from neutral 127.5: " + String.format("%.2f", meanG));
             assertTrue(minAlpha >= 1,
                     piece + "_n.png LabPBR height alpha must stay >= 1 (found " + minAlpha + ")");
+        }
+    }
+
+    @Test
+    void v66FbxPolishHotPathAndWearableTransparentRgbLeakHygienePass() throws IOException {
+        // 1. All 13 FBX normal maps maintain calibrated Bliss AO (B >= 175) & POM (A >= 125) floors
+        for (FbxWearableSlot slot : FbxWearableSlot.values()) {
+            String piece = slot.pieceName();
+            BufferedImage norm = ImageIO.read(assetsRoot.resolve("textures/fbx/" + piece + "_n.png").toFile());
+            assertNotNull(norm);
+            int[] pixels = norm.getRGB(0, 0, norm.getWidth(), norm.getHeight(), null, 0, norm.getWidth());
+            int minB = 255;
+            int minA = 255;
+            for (int argb : pixels) {
+                int a = (argb >>> 24) & 0xFF;
+                int b = argb & 0xFF;
+                if (b < minB) {
+                    minB = b;
+                }
+                if (a < minA) {
+                    minA = a;
+                }
+            }
+            assertTrue(minB >= 175, piece + "_n.png AO B-channel dipped below 175: " + minB);
+            assertTrue(minA >= 125, piece + "_n.png POM A-channel dipped below 125: " + minA);
+        }
+
+        // 2. FbxPolishHooks.polishColor(..., false) trusts passed shadowPass flag (zero redundant probes)
+        //    and FbxMaterialPolisher.computeEffectiveGloss guards NaN/Inf cleanly (always finite in [0, 2]).
+        float nanGloss = FbxMaterialPolisher.computeEffectiveGloss(Float.NaN, 1.5f, false);
+        float nanBoost = FbxMaterialPolisher.computeEffectiveGloss(0.9f, Float.NaN, false);
+        assertTrue(Float.isFinite(nanGloss) && nanGloss >= 0.0f && nanGloss <= 2.0f);
+        assertTrue(Float.isFinite(nanBoost) && nanBoost >= 0.0f && nanBoost <= 2.0f);
+        try {
+            FbxMaterialPolisher.setOverridesForTesting(Boolean.TRUE, Boolean.FALSE);
+            int directShadowOff = FbxPolishHooks.polishColor(FbxWearableSlot.CATSUIT, 0xFFCC1144, 0.95f, false);
+            int directShadowOn = FbxPolishHooks.polishColor(FbxWearableSlot.CATSUIT, 0xFFCC1144, 0.95f, true);
+            assertEquals(0xFFCC1144, directShadowOn, "shadowPass=true must skip specular lift");
+            assertTrue(directShadowOff != directShadowOn,
+                    "4-arg polishColor(..., false) must honor passed shadowPass=false without re-probing");
+        } finally {
+            FbxMaterialPolisher.setOverridesForTesting(null, null);
+        }
+
+        // 3. Zero transparent RGB leaks across wearable outfit icons, overlays, armor sheets & gas mask HUD
+        List<String> zeroLeakPaths = List.of(
+                "textures/misc/gas_mask_overlay.png",
+                "textures/entity/equipment/humanoid/latex.png",
+                "textures/entity/equipment/humanoid/gas_mask.png",
+                "textures/entity/equipment/humanoid/tactical_gas_mask.png",
+                "textures/entity/equipment/humanoid_leggings/latex.png",
+                "textures/entity/equipment/humanoid_leggings/gas_mask.png",
+                "textures/entity/equipment/humanoid_leggings/tactical_gas_mask.png",
+                "textures/models/armor/latex_layer_1.png",
+                "textures/models/armor/latex_layer_2.png",
+                "textures/models/armor/rubber_steel_layer_1.png",
+                "textures/models/armor/rubber_steel_layer_2.png",
+                "textures/item/latex_catsuit_chest.png",
+                "textures/item/latex_catsuit_leggings.png",
+                "textures/item/latex_harness.png",
+                "textures/item/latex_boots.png",
+                "textures/item/latex_heels.png",
+                "textures/item/latex_gloves.png",
+                "textures/item/latex_collar.png",
+                "textures/item/reinforced_collar.png",
+                "textures/item/gas_mask.png",
+                "textures/item/tactical_gas_mask.png",
+                "textures/item/rubber_steel_helmet.png",
+                "textures/item/rubber_steel_chestplate.png",
+                "textures/item/rubber_steel_leggings.png",
+                "textures/item/rubber_steel_boots.png"
+        );
+        for (String rel : zeroLeakPaths) {
+            BufferedImage img = ImageIO.read(assetsRoot.resolve(rel).toFile());
+            assertNotNull(img, "Missing texture: " + rel);
+            int[] px = img.getRGB(0, 0, img.getWidth(), img.getHeight(), null, 0, img.getWidth());
+            for (int argb : px) {
+                if (((argb >>> 24) & 0xFF) == 0) {
+                    assertEquals(0, argb & 0x00FFFFFF, "Transparent RGB leak in " + rel);
+                }
+            }
         }
     }
 

@@ -1,0 +1,152 @@
+{
+  "parent": "latexcraft:v65/eight_boss_charms",
+  "display": {
+    "icon": {
+      "id": "latexcraft:archon_eclipse_charm"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.ten_boss_charms.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.ten_boss_charms.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "abyssal_tide_amulet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:abyssal_tide_amulet"
+          }
+        ]
+      }
+    },
+    "broodmother_chitin_sigil": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:broodmother_chitin_sigil"
+          }
+        ]
+      }
+    },
+    "architect_kinetic_capacitor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:architect_kinetic_capacitor"
+          }
+        ]
+      }
+    },
+    "seraph_radiant_signet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:seraph_radiant_signet"
+          }
+        ]
+      }
+    },
+    "empress_velvet_veil_charm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:empress_velvet_veil_charm"
+          }
+        ]
+      }
+    },
+    "colossus_magma_core_charm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:colossus_magma_core_charm"
+          }
+        ]
+      }
+    },
+    "behemoth_hadal_gill_charm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:behemoth_hadal_gill_charm"
+          }
+        ]
+      }
+    },
+    "matriarch_prism_focus_charm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:matriarch_prism_focus_charm"
+          }
+        ]
+      }
+    },
+    "archon_eclipse_charm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:archon_eclipse_charm"
+          }
+        ]
+      }
+    },
+    "hydra_regeneration_charm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:hydra_regeneration_charm"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "abyssal_tide_amulet"
+    ],
+    [
+      "broodmother_chitin_sigil"
+    ],
+    [
+      "architect_kinetic_capacitor"
+    ],
+    [
+      "seraph_radiant_signet"
+    ],
+    [
+      "empress_velvet_veil_charm"
+    ],
+    [
+      "colossus_magma_core_charm"
+    ],
+    [
+      "behemoth_hadal_gill_charm"
+    ],
+    [
+      "matriarch_prism_focus_charm"
+    ],
+    [
+      "archon_eclipse_charm"
+    ],
+    [
+      "hydra_regeneration_charm"
+    ]
+  ],
+  "rewards": {
+    "experience": 3500
+  }
+}

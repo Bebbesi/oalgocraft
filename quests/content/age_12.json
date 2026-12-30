@@ -2116,6 +2116,100 @@
       ]
     },
     {
+      "key": "a12_latex_supreme_pantheon",
+      "title": "Conquer the 10/10 Supreme Pantheon",
+      "title_it": "Conquista il Pantheon Supremo 10/10",
+      "subtitle": "LatexCraft Apotheosis · Bosses IX–X",
+      "subtitle_it": "Apoteosi LatexCraft · Boss IX–X",
+      "description": [
+        "Ascend into Mega-Dungeon #12 (Obsidian Eclipse Citadel) to defeat Boss 9, the 500-HP Obsidian Eclipse Archon, claiming the Archon's Eclipse Halo to forge Archon's Eclipse Scythe and the Archon Eclipse Charm.",
+        "Plunge into Mega-Dungeon #13 (Velvet Abyss Sanctum) to conquer Boss 10, the 540-HP Velvet Abyss Hydra Queen, claiming the Hydra Velvet Crown for Hydra's Velvet Glaive and the Hydra Regeneration Charm.",
+        "Enshrine all 10 Epic Boss Trophies on their 3D pedestals, wield all 10 Signature Boss Weapons, and equip all 10 Boss Relic Charms to complete the Grand Sovereign Apotheosis."
+      ],
+      "description_it": [
+        "Scala il Mega-Dungeon #12 (Cittadella dell'Eclissi d'Ossidiana) per sconfiggere il Boss 9, l'Arconte dell'Eclissi d'Ossidiana da 500 PS, conquistando l'Aureola dell'Eclissi per la Falce dell'Eclissi e l'Amuleto dell'Arconte.",
+        "Scendi nel Mega-Dungeon #13 (Santuario dell'Abisso di Velluto) per abbattere il Boss 10, la Regina Idra dell'Abisso di Velluto da 540 PS, ottenendo la Corona di Velluto per l'Alabarda dell'Idra e l'Amuleto Rigenerante.",
+        "Esponi tutti i 10 Trofei Boss sui piedistalli 3D, impugna le 10 Armi dei Boss e raduna i 10 Amuleti Reliquia per completare la Grande Apoteosi Sovrana."
+      ],
+      "category": "Bosses",
+      "mandatory": true,
+      "depends_on": [
+        "a12_start"
+      ],
+      "icon": "minecraft:nether_star",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Conquer Bosses 9 and 10 to Complete the 10/10 Supreme Pantheon",
+          "title_it": "Sconfiggi i Boss 9 e 10 per Completare il Pantheon Supremo 10/10"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 360
+        }
+      ],
+      "shape": "gear"
+    },
+    {
+      "key": "a12_latex_apotheosis_monuments",
+      "title": "Chart the 125 Apotheosis Monuments",
+      "title_it": "Esplora i 125 Monumenti dell'Apoteosi",
+      "subtitle": "Optional Apotheosis · 125/125 Atlas and 55 Species",
+      "subtitle_it": "Apoteosi Facoltativa · Atlante 125/125 e 55 Specie",
+      "description": [
+        "Survey all 125 handcrafted Latex Dimension monuments across 32 structure sets—crowning 13 colossal Mega-Dungeons including the Velvet Imperial Palace (#11), Obsidian Eclipse Citadel (#12), and Velvet Abyss Sanctum (#13).",
+        "Encounter all 55 Living Species including the Amethyst Crystal Fox, Obsidian Lantern Owl, Crimson Cavern Serpent, and Pearlescent Jelly Leviathan alongside both rideable mounts.",
+        "Collect all 6 playable Latex Music Discs, hang all 12 original Latex Dimension Paintings, and perform a gothic chord on the sculpted Obsidian Pipe Organ in your Royal Cathedral Gallery."
+      ],
+      "description_it": [
+        "Esplora tutti i 125 monumenti curati a mano della Dimensione del Lattice distribuiti in 32 set di strutture, coronati da 13 colossali Mega-Dungeon tra cui il Palazzo Imperiale di Velluto (#11), la Cittadella dell'Eclissi (#12) e il Santuario dell'Abisso (#13).",
+        "Incontra tutte le 55 Specie Viventi tra cui la Volpe di Cristallo d'Ametista, il Gufo Lanterna d'Ossidiana, il Serpente delle Caverne Cremisi e la Medusa Leviatano Perlacea insieme alle due cavalcature.",
+        "Colleziona tutti i 6 Dischi Musicali riproducibili, esponi tutti i 12 Dipinti originali e suona un accordo gotico sull'Organo a Canne d'Ossidiana nella tua Galleria Reale."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a12_latex_supreme_pantheon"
+      ],
+      "icon": "minecraft:lodestone",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Chart All 125 Monuments, 55 Species, 6 Music Discs, and 12 Paintings",
+          "title_it": "Esplora Tutti i 125 Monumenti, 55 Specie, 6 Dischi Musicali e 12 Dipinti"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:lodestone",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:glowstone",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 400
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a12_complete",
       "title": "Complete the Cosmic Age",
       "title_it": "Completa l'Età Cosmica",
@@ -2154,7 +2248,8 @@
         "a12_research",
         "a12_frontier_extra_ad_astra_glacio",
         "a12_step_starlit",
-        "a12_gatekeeper_trial"
+        "a12_gatekeeper_trial",
+        "a12_latex_supreme_pantheon"
       ],
       "icon": "oalgocraft:relic_cosmic",
       "tasks": [

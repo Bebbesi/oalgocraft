@@ -191,6 +191,12 @@ public final class ModRegistries {
         com.latexcraft.v2.decor.ModArchFamilyV7.register(V3_BLOCKS, V3_ITEMS);
         com.latexcraft.v2.decor.ModMachinesV7.register(V3_BLOCKS, V3_ITEMS);
         com.latexcraft.v2.nature.ModTreesV7.register(V3_BLOCKS, V3_ITEMS);
+        // Wave v1.0.66 The Grand Sovereign Apotheosis: Boss 9 & 10, 2 Mounts + Summon Tools, 4 V8 Creatures, Pantheon V8 Arsenal (10/10), 2 Music Discs (6/6), 10 Decor Blocks & 8 Nature/Flora Blocks
+        com.latexcraft.v2.mob.v8.ModEntitiesV8.register(modEventBus);
+        com.latexcraft.v2.relic.ModRelicPantheonV8.register(V3_BLOCKS, V3_ITEMS);
+        com.latexcraft.v2.relic.ModMusicDiscsV8.register(V3_ITEMS);
+        com.latexcraft.v2.decor.ModDecorV8.register(V3_BLOCKS, V3_ITEMS);
+        com.latexcraft.v2.nature.ModNatureV8.register(V3_BLOCKS, V3_ITEMS);
         V3_BLOCKS.register(modEventBus);
         V3_ITEMS.register(modEventBus);
         V3_ENTITIES.register(modEventBus);

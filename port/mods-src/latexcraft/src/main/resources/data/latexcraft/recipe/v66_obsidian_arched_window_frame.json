@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "OGO",
+    "SAS",
+    "OBO"
+  ],
+  "key": {
+    "O": "latexcraft:obsidian_latex_crystal",
+    "G": "minecraft:gold_ingot",
+    "S": "minecraft:purple_stained_glass",
+    "A": "minecraft:amethyst_shard",
+    "B": "latexcraft:vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_arched_window_frame",
+    "count": 2
+  }
+}

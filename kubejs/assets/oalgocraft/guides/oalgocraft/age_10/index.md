@@ -48,7 +48,7 @@ Major nuclear, automation, and processing mods open at Age 10:
 - **End Kitchen (1/3–3/3):** **Brew Chorus Fruit Milk Tea**, **Host a Grilled Shulker Feast**, and **Simmer Chorus Stew**.
 - **Nuclear Safety & Alt Reactors:** **Assemble a Geiger Counter**, **Build a Basic Reactor Controller**, and **Cast Create Nuclear Casings**.
 - **Mekanism Gear & Industry:** **Build a Mekanism Crusher**, **Forge an Atomic Disassembler**, **Craft a Mekanism Jetpack**, and **Frame Industrial Foregoing**.
-- **Latex Dimension Endgame:** **Forge Sovereign Armor and Tools** (Sovereign Abyssal Armor, 5 Sovereign Tools, 6 Boss Weapons & 6 Boss Relic Charms) and **Conquer the Apex Sovereigns** (Bosses 5 & 6 — Abyssal Obsidian Empress & Vulcanized Titan Colossus inside Mega-Dungeons #7 & #8; full dossier in the Age 9 Latex Dimension chapter).
+- **Latex Dimension Endgame:** **Forge Sovereign Armor and Tools** (Sovereign Abyssal Armor, 5 Sovereign Tools, 10/10 Boss Weapons & 10/10 Boss Relic Charms), **Conquer the Apex Sovereigns** (Bosses 5 & 6 — Abyssal Obsidian Empress & Vulcanized Titan Colossus inside Mega-Dungeons #7 & #8), and **Build Latex Dimension Machines** (4 interactive Functional Dimension Machines plus Create & Mekanism automation; full dossier in the Age 9 Latex Dimension chapter).
 
 ## Chapter Overview
 

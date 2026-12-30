@@ -91,6 +91,14 @@
           "latexcraft:crimson_tendril_weaver": {
             "energy_budget": 0.55,
             "charge": 0.35
+          },
+          "latexcraft:obsidian_lantern_owl": {
+            "energy_budget": 0.4,
+            "charge": 0.25
+          },
+          "latexcraft:crimson_cavern_serpent": {
+            "energy_budget": 0.6,
+            "charge": 0.35
           }
         },
         "spawns_by_category": {
@@ -241,6 +249,15 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
+            },
+            {
+              "type": "latexcraft:crimson_cavern_serpent",
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
             }
           ],
           "ambient": [
@@ -263,6 +280,15 @@
             {
               "type": "latexcraft:amethyst_crystal_beetle",
               "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_lantern_owl",
+              "weight": 8,
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,
@@ -372,7 +398,10 @@
       "latexcraft:v65_crimson_bonsai_arch_grove",
       "latexcraft:v65_cavern_bioluminescent_bridge",
       "latexcraft:v65_cavern_liquid_goo_waterfall",
-      "latexcraft:v65_cavern_giant_crystal_cluster_arch"
+      "latexcraft:v65_cavern_giant_crystal_cluster_arch",
+      "latexcraft:v66_velvet_willow_archway_grove",
+      "latexcraft:v66_cavern_glowing_spore_canopy",
+      "latexcraft:v66_cavern_amethyst_geode_chasm"
     ],
     []
   ],

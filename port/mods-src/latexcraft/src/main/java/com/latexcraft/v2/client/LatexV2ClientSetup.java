@@ -32,6 +32,7 @@ import com.latexcraft.v2.mob.v4.client.ModEntityRenderersV4;
 import com.latexcraft.v2.mob.v5.client.ModEntityRenderersV5;
 import com.latexcraft.v2.mob.v6.client.ModEntityRenderersV6;
 import com.latexcraft.v2.mob.v7.client.ModEntityRenderersV7;
+import com.latexcraft.v2.mob.v8.client.ModEntityRenderersV8;
 import com.latexcraft.v2.tank.LatexTankBlockEntity;
 import com.latexcraft.v2.tank.ModTanksV2;
 import com.latexcraft.v2.tank.client.LatexTankBlockEntityRenderer;
@@ -171,6 +172,7 @@ public final class LatexV2ClientSetup {
         ModEntityRenderersV5.register(modEventBus);
         ModEntityRenderersV6.register(modEventBus);
         ModEntityRenderersV7.register(modEventBus);
+        ModEntityRenderersV8.register(modEventBus);
         CrossPoseClientHandler.initClient(modEventBus);
         LatexV2ClientFx.registerClientHooks(modEventBus);
         LatexCavernAmbienceFx.register();

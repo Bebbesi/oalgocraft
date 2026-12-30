@@ -542,14 +542,30 @@ void main() {
 
 				float uwSkyMask = smoothstep(0.05, 0.35, lightmap.y);
 				float causticDepthMask = smoothstep(0.0, 1.25, waterdepth) * exp(-waterdepth * 0.022);
-				float rawCaustic = max(waterCaustics(feetPlayerPos + cameraPosition, WsunVec) * WATER_CAUSTICS_BRIGHTNESS, 1e-5);
-				float causticPeak = smoothstep(0.95, 2.55, rawCaustic) * uwSkyMask * causticDepthMask;
-				float boostedCaustic = clamp(rawCaustic * (1.0 + 0.34 * causticPeak), 1e-5, 3.8);
-				vec3 causticTint = mix(vec3(1.0), mix(vec3(0.94, 1.02, 1.08), vec3(1.14, 1.24, 1.26), causticPeak), uwSkyMask);
-				DirectLightColor *= pow(max(mix(1.0, boostedCaustic, uwSkyMask), 1e-5), WATER_CAUSTICS_STRENGTH) * causticTint;
+				float causticPeak = 0.0;
+				if (uwSkyMask > 1e-4) {
+					vec3 causticWorldPos = feetPlayerPos + cameraPosition;
+					float cBase = max(waterCaustics(causticWorldPos, WsunVec) * WATER_CAUSTICS_BRIGHTNESS, 1e-5);
+					float dispAmount = smoothstep(16.0, 2.0, waterdepth) * causticDepthMask;
+					float cDisp = dispAmount > 0.05
+						? max(waterCaustics(causticWorldPos + vec3(0.09, 0.0, -0.06), WsunVec) * WATER_CAUSTICS_BRIGHTNESS, 1e-5)
+						: cBase;
+					causticPeak = smoothstep(0.95, 2.55, max(cBase, cDisp)) * uwSkyMask * causticDepthMask;
+					float cR = clamp(mix(cBase, cDisp, 0.12) * (1.0 + 0.32 * causticPeak), 1e-5, 3.8);
+					float cG = clamp(mix(cBase, cDisp, 0.48) * (1.0 + 0.36 * causticPeak), 1e-5, 3.8);
+					float cB = clamp(mix(cBase, cDisp, 0.85) * (1.0 + 0.40 * causticPeak), 1e-5, 3.8);
+					vec3 causticRgb = vec3(
+						pow(max(mix(1.0, cR, uwSkyMask), 1e-5), WATER_CAUSTICS_STRENGTH),
+						pow(max(mix(1.0, cG, uwSkyMask), 1e-5), WATER_CAUSTICS_STRENGTH),
+						pow(max(mix(1.0, cB, uwSkyMask), 1e-5), WATER_CAUSTICS_STRENGTH)
+					);
+					vec3 causticTint = mix(vec3(1.0), mix(vec3(0.95, 1.02, 1.08), vec3(1.14, 1.24, 1.28), causticPeak), uwSkyMask);
+					DirectLightColor *= causticRgb * causticTint;
+				}
 
 				float upFacing = clamp(worldSpaceNormal.y * 0.5 + 0.5, 0.0, 1.0);
-				AmbientLightColor *= mix(vec3(1.0), vec3(0.88, 1.12, 1.22) * (1.0 + 0.24 * causticPeak * upFacing), uwSkyMask);
+				float sunFacingBounce = 0.55 + 0.45 * clamp(dot(worldSpaceNormal, WsunVec), 0.0, 1.0);
+				AmbientLightColor *= mix(vec3(1.0), vec3(0.88, 1.12, 1.22) * (1.0 + 0.26 * causticPeak * upFacing * sunFacingBounce), uwSkyMask);
 			}
 
 			float NdotL = clamp((-15 + dot(normal, safeNormalize(WsunVec*mat3(gbufferModelViewInverse)))*255.0) / 240.0  ,0.0,1.0);
@@ -717,18 +733,32 @@ void main() {
 				if(isGlass) colorFactor = 0.5;
 				if(isSlime) {
 					colorFactor = 0.78;
-					// Subtle grazing Schlick Fresnel rosy/twilight sky sheen on liquid latex & goo pools
+					// Glossy liquid-latex grazing Schlick Fresnel sky/cavern sheen & ripple micro-glint
 					vec3 viewDirW = safeNormalize(feetPlayerPos);
 					float ndotv = clamp(dot(worldSpaceNormal, -viewDirW), 0.0, 1.0);
 					float f1 = 1.0 - ndotv;
 					float f2 = f1 * f1;
-					float grazing = f2 * f2;
-					if (grazing > 0.004) {
+					float grazing = f2 * f2 * f1;
+					if (grazing > 0.002) {
 						vec3 skyRim = skyFromTex(reflect(viewDirW, worldSpaceNormal), colortex4) / 1200.0;
-						if (!any(isnan(skyRim)) && !any(isinf(skyRim))) {
-							specularReflections += max(skyRim, vec3(0.0)) * grazing * (0.22 * clamp(lightmap.y, 0.15, 1.0));
-						}
+						if (any(isnan(skyRim)) || any(isinf(skyRim))) skyRim = vec3(0.0);
+						vec3 latexPoolRim = max(skyRim, vec3(0.0)) * (0.26 * clamp(lightmap.y, 0.12, 1.0))
+							+ max(Indirect_lighting, vec3(0.0)) * 0.26;
+						specularReflections += latexPoolRim * grazing;
 					}
+					#ifdef OVERWORLD_SHADER
+						if (Shadows > 1e-4 && dot(worldSpaceNormal, WsunVec) > 0.0) {
+							vec3 halfSlime = safeNormalize(WsunVec - viewDirW);
+							float ndh = clamp(dot(worldSpaceNormal, halfSlime), 0.0, 1.0);
+							float s2 = ndh * ndh;
+							float s4 = s2 * s2;
+							float s8 = s4 * s4;
+							float s16 = s8 * s8;
+							float s32 = s16 * s16;
+							float s64 = s32 * s32;
+							specularReflections += DirectLightColor * Shadows * (s64 * 0.42);
+						}
+					#endif
 				}
 				#ifdef ENTITIES
 					colorFactor = 1.0;

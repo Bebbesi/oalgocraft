@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    " R ",
+    " G "
+  ],
+  "key": {
+    "V": "latexcraft:weeping_rose_willow_vines",
+    "R": "latexcraft:velvet_orchid_cluster",
+    "G": "latexcraft:luminous_goo_bell"
+  },
+  "result": {
+    "id": "latexcraft:glowing_spore_blossom_hanging",
+    "count": 3
+  }
+}
