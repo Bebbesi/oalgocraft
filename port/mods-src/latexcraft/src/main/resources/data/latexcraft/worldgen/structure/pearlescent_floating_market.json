@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#latexcraft:has_structure/pearlescent_floating_market",
+  "liquid_settings": "ignore_waterlogging",
+  "max_distance_from_center": 48,
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "size": 1,
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": [
+        {
+          "type": "latexcraft:coral_mimic_crab",
+          "count": 1,
+          "weight": 8
+        },
+        {
+          "type": "latexcraft:abyssal_goo_hound",
+          "count": 1,
+          "weight": 6
+        },
+        {
+          "type": "latexcraft:goo_slime_stalker",
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          },
+          "weight": 7
+        }
+      ]
+    }
+  },
+  "start_height": {
+    "absolute": -5
+  },
+  "start_pool": "latexcraft:pearlescent_floating_market",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "use_expansion_hack": false
+}
