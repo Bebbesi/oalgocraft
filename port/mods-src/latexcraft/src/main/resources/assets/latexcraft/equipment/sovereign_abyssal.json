@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "latexcraft:sovereign_abyssal"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "latexcraft:sovereign_abyssal"
+      }
+    ]
+  }
+}
