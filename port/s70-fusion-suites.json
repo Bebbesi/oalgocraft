@@ -1,0 +1,3221 @@
+{
+  "schema_version": "s70-fusion-plan-v1",
+  "origin_main": "44ad3fda91c2303a231a29beb548c5588e8f2da5",
+  "baseline_jar_count": 159,
+  "baseline_unique_modids": 664,
+  "hard_rules": {
+    "max_suite_mb_default": 150.0,
+    "max_suite_mb_if_parent_over_150": 180.0,
+    "never_mix_kotlinforforge_into_javafml": true,
+    "never_fuse": [
+      "celestech-26.4.jar",
+      "oalgocraft-core-1.0.0-mc26.4.jar",
+      "oalgocraft-client-1.0.0-mc26.4.jar",
+      "gpucraft-2.0.6.jar"
+    ],
+    "preserve_client_only_prefixes": [
+      "oalgocraft-client",
+      "oalgoneuraltex",
+      "_oalgomind",
+      "iris-neoforge",
+      "sodium-suite",
+      "sodium-neoforge",
+      "sodium-extra",
+      "reeses-sodium-options",
+      "reeses_sodium_options",
+      "moreculling",
+      "tr7zw-suite",
+      "entityculling",
+      "notenoughanimations",
+      "skinlayers3d",
+      "etf-emf-suite",
+      "entity_texture_features",
+      "entity_model_features",
+      "fancymenu-suite",
+      "fancymenu",
+      "ambientsounds-suite",
+      "ambientsounds_",
+      "clientqol-suite",
+      "beb-",
+      "createjeicompat",
+      "inventoryprofilesnext",
+      "libipn",
+      "crashassistant",
+      "gnetum",
+      "ixeris",
+      "rsls",
+      "rrls",
+      "sodium_leaf_culling",
+      "sodium_options_api"
+    ],
+    "preserve_potato_excluded_prefixes": [
+      "AmbientSounds-Suite",
+      "FancyMenu-Suite",
+      "iris",
+      "radiante",
+      "ETF-EMF-Suite",
+      "CrashAssistant",
+      "DistantHorizons",
+      "spark",
+      "servercore",
+      "journeymap",
+      "CustomPlayerModels",
+      "fbxskins",
+      "InventoryProfilesNext",
+      "libIPN",
+      "Iceberg-Suite",
+      "Almanac-Suite"
+    ],
+    "packaging_invariants": [
+      "ZIP_STORED on all META-INF/jarjar/*.jar entries",
+      "Strip JAR signatures (.SF, .RSA, .DSA, .EC)",
+      "Merge META-INF/neoforge.mods.toml preserving all [[mods]], [[mixins]], [[accessTransformers]], [[dependencies.*]], [modproperties.*]; normalize implicit modLoader=None -> 'javafml' and resolve '${file.jarVersion}'",
+      "Split colliding META-INF/enumextensions.json per modId (enumextensions_<modId>.json) and set [[mods]].enumExtensions",
+      "Union-merge META-INF/accesstransformer.cfg + preserve non-default AT files",
+      "Union-merge META-INF/services/*, tags, atlases, data_maps, kubejs.plugins.txt, kubejs.classfilter.txt",
+      "Merge pack.mcmeta bounds/overlays/filter/fusion cleanly",
+      "Strip Automatic-Module-Name and MixinConfigs (promote manifest-only MixinConfigs into [[mixins]])",
+      "Stamp explicit modid='...' onto unscoped @EventBusSubscriber classes",
+      "Verify every fused JAR with verify_patched_jar.py (max_major<=69, dup_e==0, dup_members==0, sigs==0, bad_jij==0)"
+    ]
+  },
+  "target_counts": {
+    "baseline_client_r2_jars": 159,
+    "baseline_shared_jars": 141,
+    "baseline_client_only_jars": 18,
+    "baseline_server_jars_with_gpucraft": 142,
+    "fused_groups_count": 14,
+    "input_jars_consumed_by_groups": 49,
+    "net_jar_reduction": 35,
+    "untouched_excluded_standalone_jars": 35,
+    "untouched_existing_suites_jars": 75,
+    "target_client_r2_jars": 124,
+    "target_shared_jars": 107,
+    "target_client_only_jars": 17,
+    "target_server_jars_with_gpucraft": 108,
+    "target_unique_modids": 664,
+    "modid_version_parity_verified": true,
+    "jij_dedup_coords": 8,
+    "jij_dedup_max_dropped_entries": 13,
+    "jij_dedup_max_savings_bytes": 1981815,
+    "jij_dedup_max_savings_mb": 1.89,
+    "jij_dedup_note": "Covers the 8 verified v1.0.72 duplicate coordinates (13 drops, 1,981,815 B / 1.89 MiB raw). The 3 new v1.0.73 JiJ version overlaps (org.quiltmc.parsers:gson 0.2.1 vs 0.3.1, org.quiltmc.parsers:json 0.2.1 vs 0.3.1, org.yaml:snakeyaml 2.5 vs 2.7) are intentionally left untouched until ABI-verified."
+  },
+  "groups": [
+    {
+      "group": "A",
+      "id": "A",
+      "worker": "s70-fuse-2",
+      "output_jar": "Create-Suite-26.4.jar",
+      "is_new_suite": false,
+      "side": "shared",
+      "potato_excluded_prefix": null,
+      "mod_loader": "javafml",
+      "parent": "Create-Suite-26.4.jar",
+      "children": [
+        "create-low-heated-4.0.0-mc26.4.jar",
+        "create-control-1.0.0-mc26.4.jar"
+      ],
+      "size_limit_mb": 180.0,
+      "size_limit_note": "Parent Create-Suite-26.4.jar already 161.70 MB (>150 MB); combined 161.81 MB stays well <=180 MB (and s70-vram-4 reduces Create-Suite textures further). Verify NeoForge/ZIP64 cleanliness.",
+      "collision_notes": [
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "Union-merge JSON tags: data/create/tags/block/fan_transparent.json, data/minecraft/tags/block/mineable/pickaxe.json.",
+        "Note: create-control-1.0.0-mc26.4.jar is first-party (port/mods-src/create-control/, not excluded by Hard Rule 3). fuse_s70_suites_26_4.py fuses from the final patched pool so any s70 edits to create-control or Create-Suite (#1356) stay intact.",
+        "Verify v1.0.72 #1356 Create-Suite patches intact AND keep Create-Suite's patched Registrate-MC26.4-1.6.0+nknown.jar (183,592 B, sha256 prefix 2c80ec2f8246, patched FluidEntry.class 5,056 B)."
+      ],
+      "jij_notes": [
+        "Create-Suite is canonical keeper for Registrate-MC26.4-1.6.0+nknown.jar (patched), sable-companion-common-1.21.1-1.6.0.jar, and conditional-mixin-neoforge-0.6.4.jar.",
+        "Preserve all 7 META-INF/jars/jetty-*.jar entries referenced by META-INF/jarjar/metadata.json.",
+        "s70-fuse-12 drops stale mixinextras-neoforge-0.4.1.jar once compat with Moogs-Suite 0.5.5 is verified."
+      ],
+      "special_checks": [
+        "Confirm #1356 fixes preserved in Create-Suite-26.4.jar.",
+        "Confirm create-control optional dep on sable resolves cleanly when sable remains standalone.",
+        "Stamp @EventBusSubscriber modid where unscoped (create_low_heated / create_control)."
+      ],
+      "inputs": [
+        "Create-Suite-26.4.jar",
+        "create-low-heated-4.0.0-mc26.4.jar",
+        "create-control-1.0.0-mc26.4.jar"
+      ],
+      "input_count": 3,
+      "net_jar_delta": -2,
+      "combined_bytes": 169675177,
+      "combined_mb": 161.81,
+      "expected_mod_count": 91,
+      "expected_mods": [
+        {
+          "modId": "create",
+          "version": "6.0.11",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "bellsandwhistles",
+          "version": "0.4.7-1.21.1",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "copycats",
+          "version": "3.0.11+mc.26.4-neoforge",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createcasing",
+          "version": "1.10.1-fix1",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_bb",
+          "version": "1.0.8",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_connected",
+          "version": "1.3.4-mc1.21.1",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_power_loader",
+          "version": "2.0.5-mc1.21.1",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_access_denied",
+          "version": "0.0.4+c6.0.10.mc26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createaddition",
+          "version": "1.7.3",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createdeco",
+          "version": "2.1.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createdieselgenerators",
+          "version": "1.21.1-1.3.16",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_dragons_plus",
+          "version": "1.11.9",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_enchantment_industry",
+          "version": "2.5.4b",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_new_age",
+          "version": "1.2.1+mc26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createoreexcavation",
+          "version": "1.6.8",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createthreadedtrains",
+          "version": "1.0.0-26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "direct_chute",
+          "version": "1.1.2-26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "garnished",
+          "version": "2.1.9.2",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "railways",
+          "version": "0.3.0-beta.2+neoforge-mc26.4-local",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "smart_bounds",
+          "version": "1.1.0-26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "catnip",
+          "version": "1.0.99999+mc26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "ponder",
+          "version": "1.0.99999+mc26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "cccbridge",
+          "version": "1.7.3",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "extra_gauges",
+          "version": "2.4.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "interiors",
+          "version": "0.6.1+mc26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "pretty_in_pink",
+          "version": "1.2.1+mc26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createshufflefilter",
+          "version": "2.0.5+mc26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createlazytick",
+          "version": "2.7.36-26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "numismatics",
+          "version": "1.1.0+26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "extendedwrenches",
+          "version": "1.2.4+mc26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_hypertube",
+          "version": "0.6.1",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "mechanicals",
+          "version": "1.0.6+26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createrailwaysnavigator",
+          "version": "0.10.1-beta+mc26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createnuclear",
+          "version": "2.0.2",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createbionics",
+          "version": "2.5.3",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createsifter",
+          "version": "2.2.0+26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_mechanical_extruder",
+          "version": "1.7.0+26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_train_parts",
+          "version": "0.7.1",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "dndesires",
+          "version": "2.3a-BETA",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "trading_floor",
+          "version": "3.0.16",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_central_kitchen",
+          "version": "2.6.2b+26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createfood",
+          "version": "3.2.0+26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createutilities",
+          "version": "0.3.7",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "dragonlib",
+          "version": "3.0.29",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "flywheel",
+          "version": "1.0.7",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "ritchiesprojectilelib",
+          "version": "2.1.2+mc26.4-neoforge",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "aeronautics",
+          "version": "1.3.3",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "offroad",
+          "version": "1.3.3",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "simulated",
+          "version": "1.3.3",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "aeronautics_joystick",
+          "version": "3.0.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "aeroworks",
+          "version": "1.5.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "azimuth",
+          "version": "1.4.10",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "bits_n_bobs",
+          "version": "2.3.5",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "camw",
+          "version": "1.0.1",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "cms",
+          "version": "1.2.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "cr_aero_structures",
+          "version": "1.1.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_ae2recipes",
+          "version": "0.2.1+26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "copycat_wing",
+          "version": "1.0.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_chocolate",
+          "version": "3.6.0-26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_chocolate_fountain",
+          "version": "1.1.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_easy_structures",
+          "version": "0.2a",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "industrial_motor_meter",
+          "version": "0.1.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_ice_creams",
+          "version": "0.11",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_new_age_accumulators",
+          "version": "1.7.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createnewbeg",
+          "version": "0.1.1",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createoplenty",
+          "version": "3.0.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createoritechcompat",
+          "version": "1.0.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_otbwg_compat",
+          "version": "1.0.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_pillagers_arise",
+          "version": "132.36",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createpolymer",
+          "version": "1.0.3",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_quarry",
+          "version": "1.1.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_real_water_wheel",
+          "version": "1.3.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_rustic_structures",
+          "version": "1.0.1",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_sophback_compat",
+          "version": "1.0.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_structures_arise",
+          "version": "176.49.49",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_structures_overhaul",
+          "version": "1.4.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_simulated_thrusters",
+          "version": "1.1.1",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createatomic",
+          "version": "1.3.2",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createmechanicalcompanion",
+          "version": "1.10-neoforge-26.4",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "creatingspace",
+          "version": "1.7.23",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "electroenergetics",
+          "version": "26.4-1.1.5",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "fluidic_tanks",
+          "version": "1.1.1",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "analogleverdrag",
+          "version": "1.8.9",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "linearbearing",
+          "version": "1.3.5",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "linktablet",
+          "version": "1.14.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "morepropulsion",
+          "version": "1.8.3",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "shield_generators",
+          "version": "1.4.0",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "struts",
+          "version": "1.3.1",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "create_mekanism_compat",
+          "version": "0.1.21",
+          "source_jar": "Create-Suite-26.4.jar"
+        },
+        {
+          "modId": "createlowheated",
+          "version": "4.0.0-mc26.4",
+          "source_jar": "create-low-heated-4.0.0-mc26.4.jar"
+        },
+        {
+          "modId": "create_control",
+          "version": "1.0.0-mc26.4",
+          "source_jar": "create-control-1.0.0-mc26.4.jar"
+        }
+      ]
+    },
+    {
+      "group": "B",
+      "id": "B1",
+      "worker": "s70-fuse-3",
+      "output_jar": "FTB-Suite-26.4.jar",
+      "is_new_suite": false,
+      "side": "shared",
+      "potato_excluded_prefix": null,
+      "mod_loader": "javafml",
+      "parent": "FTB-Suite-26.4.jar",
+      "children": [
+        "ftb-ultimine-neoforge-26.4.0.6.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 3.76 MB (<150 MB).",
+      "collision_notes": [
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "Union-merge line-based resource: kubejs.classfilter.txt (deduplicate lines, preserve order).",
+        "ftb-ultimine requires ftblibrary (already inside FTB-Suite); EnderIO-Suite optional dep on ftbultimine resolves via [[mods]] modId parity."
+      ],
+      "jij_notes": [
+        "s70-fuse-12 drops duplicate json5-java-3.0.0.jar (kept canonically in Mekanism-Suite-26.4.jar)."
+      ],
+      "special_checks": [
+        "Verify kubejs.classfilter.txt contains entries from both FTB-Suite and ftb-ultimine."
+      ],
+      "inputs": [
+        "FTB-Suite-26.4.jar",
+        "ftb-ultimine-neoforge-26.4.0.6.jar"
+      ],
+      "input_count": 2,
+      "net_jar_delta": -1,
+      "combined_bytes": 3940432,
+      "combined_mb": 3.76,
+      "expected_mod_count": 6,
+      "expected_mods": [
+        {
+          "modId": "ftblibrary",
+          "version": "26.4.0.1",
+          "source_jar": "FTB-Suite-26.4.jar"
+        },
+        {
+          "modId": "ftbteams",
+          "version": "26.4.0.5",
+          "source_jar": "FTB-Suite-26.4.jar"
+        },
+        {
+          "modId": "ftbquests",
+          "version": "2604.0.10",
+          "source_jar": "FTB-Suite-26.4.jar"
+        },
+        {
+          "modId": "ftbxmodcompat",
+          "version": "26.4.0",
+          "source_jar": "FTB-Suite-26.4.jar"
+        },
+        {
+          "modId": "ftbjeiextras",
+          "version": "26.4.0",
+          "source_jar": "FTB-Suite-26.4.jar"
+        },
+        {
+          "modId": "ftbultimine",
+          "version": "26.4.0.6",
+          "source_jar": "ftb-ultimine-neoforge-26.4.0.6.jar"
+        }
+      ]
+    },
+    {
+      "group": "B",
+      "id": "B2",
+      "worker": "s70-fuse-3",
+      "output_jar": "QoL-Bundle-26.4.jar",
+      "is_new_suite": false,
+      "side": "shared",
+      "potato_excluded_prefix": null,
+      "mod_loader": "javafml",
+      "parent": "QoL-Bundle-26.4.jar",
+      "children": [
+        "lootr-neoforge-26.4-1.26.43.126.jar",
+        "open-parties-and-claims-neoforge-26.4-0.34.1.jar",
+        "better_lib-neoforge-26.4-2.1.3.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 19.73 MB (<150 MB).",
+      "collision_notes": [
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "Union-merge assets/minecraft/atlases/blocks.json (sources list) and tags: data/minecraft/tags/block/{guarded_by_piglins,mineable/axe,mineable/pickaxe}.json.",
+        "Disambiguate colliding LICENSE (OPAC -> LICENSE_openpartiesandclaims).",
+        "Preserve all 10 lootr, 2 opac, and 2 better_lib META-INF/services/* files verbatim.",
+        "Strict side preservation: NO client-only JARs added.",
+        "Jade-mc26.4-NeoForge-26.4.1.jar kept standalone (CommonProxy.loadEntrypoints() stamps @WailaPlugin classes with mods[0], causing Jade.loadPlugins() to reject built-in snownee.jade.addon.* plugins unless mods[0] == 'jade')."
+      ],
+      "jij_notes": [
+        "Preserve QoL-Bundle's spectrelib-neoforge-0.22.0+26.2.jar and any other non-duplicate JiJ with ZIP_STORED."
+      ],
+      "special_checks": [
+        "Verify lootr, opac, better_lib META-INF/services/* counts match baseline.",
+        "Verify lootr's 3 mixins + 2 ATs are registered cleanly in neoforge.mods.toml.",
+        "Verify Jade stays standalone so mods[0] == 'jade' and built-in plugins load cleanly."
+      ],
+      "inputs": [
+        "QoL-Bundle-26.4.jar",
+        "lootr-neoforge-26.4-1.26.43.126.jar",
+        "open-parties-and-claims-neoforge-26.4-0.34.1.jar",
+        "better_lib-neoforge-26.4-2.1.3.jar"
+      ],
+      "input_count": 4,
+      "net_jar_delta": -3,
+      "combined_bytes": 20685892,
+      "combined_mb": 19.73,
+      "expected_mod_count": 34,
+      "expected_mods": [
+        {
+          "modId": "appleskin",
+          "version": "3.0.10+mc26.4",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "charmofundying",
+          "version": "9.1.0+26.4",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "clumps",
+          "version": "26.4.1",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "constructionstick",
+          "version": "3.0.10+mc26.4",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "doubledoors",
+          "version": "7.5",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "fallingtree",
+          "version": "25",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "getittogetherdrops",
+          "version": "3.0.10+mc26.4",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "kleeslabs",
+          "version": "26.4.0.1",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "netherportalfix",
+          "version": "26.4.0.1",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "rightclickharvest",
+          "version": "4.7.2+26.4.x",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "torchmaster",
+          "version": "26.4.0-port",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "trashslot",
+          "version": "26.4.0.1",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "collective",
+          "version": "8.98",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "jamlib",
+          "version": "2.3.3+26.4.x",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "carryon",
+          "version": "2.12.2",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "comforts",
+          "version": "16.0.0+26.4",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "gravestone",
+          "version": "1.0.42+26.4",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "guardvillagers",
+          "version": "5.0.2",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "notreepunchingremastered",
+          "version": "1.2",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "nyfsspiders",
+          "version": "3.0.1",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "polymorph",
+          "version": "1.2.0+26.4",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "simple_flint_tools",
+          "version": "1.1.0+26.4",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "spearsmod",
+          "version": "1.7.1+26.4",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "advancednetherite",
+          "version": "2.4.5",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "easy_villagers",
+          "version": "1.1.49+26.4",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "easy_mob_farm",
+          "version": "3.0.10+mc26.4",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "ironfurnaces",
+          "version": "4.4.2+26.4",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "wands",
+          "version": "3.3.5",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "buildinggadgets2",
+          "version": "26.4.0.1",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "effortlessbuilding",
+          "version": "4.3",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "elevatorid",
+          "version": "26.4-1.16.8",
+          "source_jar": "QoL-Bundle-26.4.jar"
+        },
+        {
+          "modId": "lootr",
+          "version": "1.26.43.126",
+          "source_jar": "lootr-neoforge-26.4-1.26.43.126.jar"
+        },
+        {
+          "modId": "openpartiesandclaims",
+          "version": "0.34.1",
+          "source_jar": "open-parties-and-claims-neoforge-26.4-0.34.1.jar"
+        },
+        {
+          "modId": "better_lib",
+          "version": "2.1.3",
+          "source_jar": "better_lib-neoforge-26.4-2.1.3.jar"
+        }
+      ]
+    },
+    {
+      "group": "C",
+      "id": "C",
+      "worker": "s70-fuse-4",
+      "output_jar": "DistantHorizons-Suite-26.4.jar",
+      "is_new_suite": true,
+      "side": "shared",
+      "potato_excluded_prefix": "DistantHorizons",
+      "mod_loader": "javafml",
+      "parent": "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+      "children": [
+        "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 14.30 MB (<150 MB).",
+      "collision_notes": [
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "Disambiguate colliding LICENSE.txt (e.g., LICENSE_seedrenderer.txt).",
+        "CRITICAL: Preserve DistantHorizons MANIFEST.MF Multi-Release: true (note: 0 META-INF/versions/ entries exist in baseline, keep attr harmlessly for parity) and keep META-INF/forgix/ mappings intact.",
+        "Preserve PotatoModeService.ExcludedModPrefixes match: output filename MUST begin with 'DistantHorizons'!",
+        "Fuse AFTER s70-dh-1..4 patchers (or fuse_s70_suites_26_4.py runs on patched pool containing DH + SeedGen patches)."
+      ],
+      "jij_notes": [
+        "Neither input contains META-INF/jarjar/*.jar entries."
+      ],
+      "special_checks": [
+        "Verify filename starts with 'DistantHorizons' (PotatoModeService.ExcludedModPrefixes).",
+        "Verify DH's 4 mixin configs (registering the 1 declared in TOML; check if remaining 3 are Fabric/unused) and SeedGen's 1 mixin config + both AT files are preserved cleanly.",
+        "Verify DistantHorizons META-INF/services/ entry preserved."
+      ],
+      "inputs": [
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"
+      ],
+      "input_count": 2,
+      "net_jar_delta": -1,
+      "combined_bytes": 14994604,
+      "combined_mb": 14.3,
+      "expected_mod_count": 2,
+      "expected_mods": [
+        {
+          "modId": "distanthorizons",
+          "version": "3.4.1",
+          "source_jar": "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
+        },
+        {
+          "modId": "seedrenderer",
+          "version": "0.9.1",
+          "source_jar": "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"
+        }
+      ]
+    },
+    {
+      "group": "D",
+      "id": "D",
+      "worker": "s70-fuse-5",
+      "output_jar": "InventoryProfilesNext-Suite-26.4.jar",
+      "is_new_suite": true,
+      "side": "client",
+      "potato_excluded_prefix": "InventoryProfilesNext",
+      "mod_loader": "javafml",
+      "parent": "InventoryProfilesNext-neoforge-26.4-2.3.9.jar",
+      "children": [
+        "libIPN-neoforge-26.4-6.10.0.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 2.11 MB (<150 MB).",
+      "collision_notes": [
+        "STRICT CLIENT-ONLY SUITE: NEVER deploy to dedicated server! Filename prefix 'InventoryProfilesNext' already matches BOTH scripts/package.py CLIENT_ONLY_PREFIXES ('inventoryprofilesnext') AND PotatoModeService.ExcludedModPrefixes ('InventoryProfilesNext').",
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "COLLISION: Both JARs contain different META-INF/org.anti_ad.mc_neoforge-26.4.kotlin_module (IPN 1,398 B vs libIPN 1,945 B, both compiled Kotlin package-part descriptors sharing module name). Merge protobuf PackageParts entries cleanly (same 20-byte header + concatenated repeated PackageParts payload) OR preserve IPN's + keep libIPN copy renamed; verify zero runtime issues (both use modLoader='javafml', 0 kotlinforforge dep).",
+        "TOML quirk: Both JARs use legacy mandatory=true and loaderVersion='${FML_VERSION}'; normalize safely in merged neoforge.mods.toml (preserve mandatory/type semantics and loaderVersion='[4,)' or verify '${FML_VERSION}' resolves cleanly in FML 13).",
+        "AE2-Suite optional CLIENT dep on inventoryprofilesnext resolves cleanly via [[mods]] modId parity."
+      ],
+      "jij_notes": [
+        "Neither input contains META-INF/jarjar/*.jar entries."
+      ],
+      "special_checks": [
+        "Verify is_client_only_jar('InventoryProfilesNext-Suite-26.4.jar') == True.",
+        "Verify PotatoModeService.ExcludedModPrefixes matches 'InventoryProfilesNext-Suite-26.4.jar'.",
+        "Verify both AT files (META-INF/accesstransformer.cfg) are union-merged and mixins.ipnext.json is preserved."
+      ],
+      "inputs": [
+        "InventoryProfilesNext-neoforge-26.4-2.3.9.jar",
+        "libIPN-neoforge-26.4-6.10.0.jar"
+      ],
+      "input_count": 2,
+      "net_jar_delta": -1,
+      "combined_bytes": 2214451,
+      "combined_mb": 2.11,
+      "expected_mod_count": 2,
+      "expected_mods": [
+        {
+          "modId": "inventoryprofilesnext",
+          "version": "2.3.9",
+          "source_jar": "InventoryProfilesNext-neoforge-26.4-2.3.9.jar"
+        },
+        {
+          "modId": "libipn",
+          "version": "6.10.0",
+          "source_jar": "libIPN-neoforge-26.4-6.10.0.jar"
+        }
+      ]
+    },
+    {
+      "group": "E",
+      "id": "E",
+      "worker": "s70-fuse-6",
+      "output_jar": "Placebo-Suite-26.4.jar",
+      "is_new_suite": false,
+      "side": "shared",
+      "potato_excluded_prefix": null,
+      "mod_loader": "javafml",
+      "parent": "Placebo-Suite-26.4.jar",
+      "children": [
+        "FastWorkbench-NeoForge-26.4.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 1.02 MB (<150 MB).",
+      "collision_notes": [
+        "0 .class collisions, 0 resource collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions!",
+        "Cleanest fusion in the entire plan (FastWorkbench requires placebo, already in Placebo-Suite).",
+        "Note: FastWorkbench is built from port/mods-src/fastworkbench/; fuse_s70_suites_26_4.py picks up the latest patched JAR."
+      ],
+      "jij_notes": [
+        "Neither input contains META-INF/jarjar/*.jar entries."
+      ],
+      "special_checks": [
+        "Merge FastWorkbench META-INF/accesstransformer.cfg into Placebo-Suite's AT and add FastWorkbench's 1 mixin config to [[mixins]]."
+      ],
+      "inputs": [
+        "Placebo-Suite-26.4.jar",
+        "FastWorkbench-NeoForge-26.4.jar"
+      ],
+      "input_count": 2,
+      "net_jar_delta": -1,
+      "combined_bytes": 1070389,
+      "combined_mb": 1.02,
+      "expected_mod_count": 6,
+      "expected_mods": [
+        {
+          "modId": "placebo",
+          "version": "10.0.3",
+          "source_jar": "Placebo-Suite-26.4.jar"
+        },
+        {
+          "modId": "fastfurnace",
+          "version": "10.0.0+26.4",
+          "source_jar": "Placebo-Suite-26.4.jar"
+        },
+        {
+          "modId": "fastsuite",
+          "version": "7.0.0+26.4",
+          "source_jar": "Placebo-Suite-26.4.jar"
+        },
+        {
+          "modId": "hostilenetworks",
+          "version": "7.1.0",
+          "source_jar": "Placebo-Suite-26.4.jar"
+        },
+        {
+          "modId": "apothic_spawners",
+          "version": "2.0.1+26.4",
+          "source_jar": "Placebo-Suite-26.4.jar"
+        },
+        {
+          "modId": "fastbench",
+          "version": "10.0.0+neoforge26.4",
+          "source_jar": "FastWorkbench-NeoForge-26.4.jar"
+        }
+      ]
+    },
+    {
+      "group": "F",
+      "id": "F",
+      "worker": "s70-fuse-7",
+      "output_jar": "Firearms-Suite-26.4.jar",
+      "is_new_suite": true,
+      "side": "shared",
+      "potato_excluded_prefix": null,
+      "mod_loader": "javafml",
+      "parent": "pointblank-neoforge-26.4-2.2.0.jar",
+      "children": [
+        "jegn-1.8.5+neoforge26.4.jar",
+        "ntgl-26.4-3.1.8.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 40.55 MB (<150 MB). Kept separate from TaCZ-Suite-26.4.jar (76.15 MB) to preserve clean modular separation from TaCZ's LuaJ/bcel/commonmark stack.",
+      "collision_notes": [
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "Union-merge data/minecraft/tags/damage_type/is_projectile.json.",
+        "Normalize jegn-1.8.5+neoforge26.4.jar implicit modLoader=None -> 'javafml' (loaderVersion='[4,)').",
+        "All 3 mods require geckolib (resolved from GeckoLib-Suite-26.4.jar).",
+        "Preserve pointblank's 2 META-INF/services/* files, 3 mixin configs, and AT + jegn/ntgl ATs & mixin configs."
+      ],
+      "jij_notes": [
+        "ntgl bundles sable-companion-common-1.21.1-1.6.0.jar (identical to Create-Suite's copy); s70-fuse-12 drops it from Firearms-Suite since Create-Suite is canonical keeper."
+      ],
+      "special_checks": [
+        "Verify jegn's modLoader is normalized to 'javafml' and all 3 mods' ATs are union-merged.",
+        "Verify TaCZ-Suite-26.4.jar remains completely untouched by Group F."
+      ],
+      "inputs": [
+        "pointblank-neoforge-26.4-2.2.0.jar",
+        "jegn-1.8.5+neoforge26.4.jar",
+        "ntgl-26.4-3.1.8.jar"
+      ],
+      "input_count": 3,
+      "net_jar_delta": -2,
+      "combined_bytes": 42516851,
+      "combined_mb": 40.55,
+      "expected_mod_count": 3,
+      "expected_mods": [
+        {
+          "modId": "pointblank",
+          "version": "2.2.0",
+          "source_jar": "pointblank-neoforge-26.4-2.2.0.jar"
+        },
+        {
+          "modId": "jeg",
+          "version": "1.8.5",
+          "source_jar": "jegn-1.8.5+neoforge26.4.jar"
+        },
+        {
+          "modId": "ntgl",
+          "version": "3.1.8",
+          "source_jar": "ntgl-26.4-3.1.8.jar"
+        }
+      ]
+    },
+    {
+      "group": "G",
+      "id": "G",
+      "worker": "s70-fuse-8",
+      "output_jar": "Magic-Suite-26.4.jar",
+      "is_new_suite": true,
+      "side": "shared",
+      "potato_excluded_prefix": null,
+      "mod_loader": "javafml",
+      "parent": "goety-3.2.3.jar",
+      "children": [
+        "hexerei-26.4.jar",
+        "eidolon_repraised-26.4.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 107.72 MB (<150 MB; even smaller after s70-vram-4 optimizes goety textures and s70-ram-4 optimizes goety OGG streaming).",
+      "collision_notes": [
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "CRITICAL: Both goety and eidolon_repraised contain META-INF/enumextensions.json (prefixes GOETY_ vs EIDOLON_REPRAISED_). Split per modId following fuse_k30_tech_suites_26_4.py convention: keep goety in META-INF/enumextensions.json and move eidolon_repraised to META-INF/enumextensions_eidolon_repraised.json, referencing each via enumExtensions inside its [[mods]] table!",
+        "Union-merge assets/minecraft/atlases/blocks.json and ~77 colliding JSON tags (curios, c, minecraft, identity).",
+        "goety and eidolon_repraised require curios (resolved from Curios-Suite-26.4.jar)."
+      ],
+      "jij_notes": [
+        "None of the 3 inputs contain META-INF/jarjar/*.jar entries."
+      ],
+      "special_checks": [
+        "Verify both enumextensions JSON files parse cleanly and satisfy NeoForge modId prefix validation.",
+        "Verify all 5 mixin configs (3 goety + 1 hexerei + 1 eidolon_repraised) and all 3 AT files are merged."
+      ],
+      "inputs": [
+        "goety-3.2.3.jar",
+        "hexerei-26.4.jar",
+        "eidolon_repraised-26.4.jar"
+      ],
+      "input_count": 3,
+      "net_jar_delta": -2,
+      "combined_bytes": 112953506,
+      "combined_mb": 107.72,
+      "expected_mod_count": 3,
+      "expected_mods": [
+        {
+          "modId": "goety",
+          "version": "3.2.3",
+          "source_jar": "goety-3.2.3.jar"
+        },
+        {
+          "modId": "hexerei",
+          "version": "0.5.0.1",
+          "source_jar": "hexerei-26.4.jar"
+        },
+        {
+          "modId": "eidolon_repraised",
+          "version": "0.5.0.9",
+          "source_jar": "eidolon_repraised-26.4.jar"
+        }
+      ]
+    },
+    {
+      "group": "H",
+      "id": "H",
+      "worker": "s70-fuse-9",
+      "output_jar": "TechPower-Suite-26.4.jar",
+      "is_new_suite": true,
+      "side": "shared",
+      "potato_excluded_prefix": null,
+      "mod_loader": "javafml",
+      "parent": "nuclearcraftneohaul-26.4.jar",
+      "children": [
+        "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
+        "xenoflux-1.0.0.jar",
+        "Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
+        "Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
+        "Powah-26.4.0-alpha.jar",
+        "compactmachines-neoforge-7.0.89.jar",
+        "FluxNetworks-26.4-8.1.0-SNAPSHOT.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 47.17 MB (<150 MB). SecurityCraft-26.4.jar intentionally kept standalone per ARCHITECTURE.md.",
+      "collision_notes": [
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "CRITICAL: Both nuclearcraftneohaul and Re-Avaritia contain META-INF/enumextensions.json (prefixes NUCLEARCRAFTNEOHAUL_ vs AVARITIA_). Split per modId: keep nuclearcraftneohaul in META-INF/enumextensions.json and move Re-Avaritia to META-INF/enumextensions_avaritia.json with enumExtensions set in [[mods]]!",
+        "Union-merge kubejs.plugins.txt (nuclearcraftneohaul + Re-Avaritia), assets/minecraft/atlases/blocks.json (pneumaticcraft + Re-Avaritia), and ~30 colliding JSON tags (c, curios, minecraft).",
+        "Disambiguate colliding logo.png and update [[mods]].logoFile/iconFile.",
+        "Preserve all 7 compactmachines META-INF/services/* files verbatim.",
+        "ZERO kotlinforforge JARs; ZERO server-only/client-only JARs."
+      ],
+      "jij_notes": [
+        "SFM bundles org.antlr:antlr4-runtime 4.13.1 (326,305 B): TechPower-Suite MUST be the canonical keeper (NOT client-only/Potato-excluded iris!) so dedicated server and Potato Mode keep antlr4-runtime.",
+        "Preserve all 8 compactmachines JiJ entries with ZIP_STORED and valid metadata.json."
+      ],
+      "special_checks": [
+        "Verify antlr4-runtime-4.13.1.jar and all 8 compactmachines JiJ entries are ZIP_STORED and listed in merged META-INF/jarjar/metadata.json.",
+        "Verify nuclearcraftneohaul required deps (terrablender, zerocore) and Powah required deps (cloth_config, guideme) remain intact in neoforge.mods.toml.",
+        "Verify both enumextensions files satisfy NeoForge prefix rules."
+      ],
+      "inputs": [
+        "nuclearcraftneohaul-26.4.jar",
+        "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
+        "xenoflux-1.0.0.jar",
+        "Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
+        "Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
+        "Powah-26.4.0-alpha.jar",
+        "compactmachines-neoforge-7.0.89.jar",
+        "FluxNetworks-26.4-8.1.0-SNAPSHOT.jar"
+      ],
+      "input_count": 8,
+      "net_jar_delta": -7,
+      "combined_bytes": 49464182,
+      "combined_mb": 47.17,
+      "expected_mod_count": 8,
+      "expected_mods": [
+        {
+          "modId": "nuclearcraftneohaul",
+          "version": "0.10.10-mc26.4",
+          "source_jar": "nuclearcraftneohaul-26.4.jar"
+        },
+        {
+          "modId": "pneumaticcraft",
+          "version": "8.2.25",
+          "source_jar": "pneumaticcraft-repressurized-8.2.25+mc26.4.jar"
+        },
+        {
+          "modId": "xenoflux",
+          "version": "1.0.0",
+          "source_jar": "xenoflux-1.0.0.jar"
+        },
+        {
+          "modId": "avaritia",
+          "version": "1.4.4",
+          "source_jar": "Re-Avaritia-neoforge-26.4-1.4.4-release.jar"
+        },
+        {
+          "modId": "sfm",
+          "version": "4.34.0",
+          "source_jar": "Super Factory Manager (SFM)-MC26.4-4.34.0.jar"
+        },
+        {
+          "modId": "powah",
+          "version": "26.4.0-alpha",
+          "source_jar": "Powah-26.4.0-alpha.jar"
+        },
+        {
+          "modId": "compactmachines",
+          "version": "7.0.89",
+          "source_jar": "compactmachines-neoforge-7.0.89.jar"
+        },
+        {
+          "modId": "fluxnetworks",
+          "version": "8.1.0-SNAPSHOT",
+          "source_jar": "FluxNetworks-26.4-8.1.0-SNAPSHOT.jar"
+        }
+      ]
+    },
+    {
+      "group": "I",
+      "id": "I1",
+      "worker": "s70-fuse-10",
+      "output_jar": "AlexsMobs-Suite-26.4.jar",
+      "is_new_suite": false,
+      "side": "shared",
+      "potato_excluded_prefix": null,
+      "mod_loader": "javafml",
+      "parent": "AlexsMobs-Suite-26.4.jar",
+      "children": [
+        "mowziesmobs-26.4-1.8.2.jar",
+        "naturalist-neoforge-26.4-2.0.7.jar",
+        "friendsandfoes-neoforge-5.0.7+mc26.4.jar",
+        "Ecologics-NeoFab-26.4-2.8.1.jar",
+        "Aquaculture-26.4-2.10.2.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 78.89 MB (<150 MB). Theme: Wildlife, Mobs & Aquatic.",
+      "collision_notes": [
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "Union-merge ~69 colliding JSON tags (alexsmobs entity tags, c, minecraft).",
+        "Preserve all 4 naturalist and 7 friendsandfoes META-INF/services/* files verbatim.",
+        "mowziesmobs requires geckolib (GeckoLib-Suite-26.4.jar)."
+      ],
+      "jij_notes": [
+        "None of these 6 inputs contain META-INF/jarjar/*.jar entries."
+      ],
+      "special_checks": [
+        "Verify naturalist (4) and friendsandfoes (7) META-INF/services/* files preserved verbatim.",
+        "Verify all mixin configs and ATs merged across all 6 JARs."
+      ],
+      "inputs": [
+        "AlexsMobs-Suite-26.4.jar",
+        "mowziesmobs-26.4-1.8.2.jar",
+        "naturalist-neoforge-26.4-2.0.7.jar",
+        "friendsandfoes-neoforge-5.0.7+mc26.4.jar",
+        "Ecologics-NeoFab-26.4-2.8.1.jar",
+        "Aquaculture-26.4-2.10.2.jar"
+      ],
+      "input_count": 6,
+      "net_jar_delta": -5,
+      "combined_bytes": 82722238,
+      "combined_mb": 78.89,
+      "expected_mod_count": 7,
+      "expected_mods": [
+        {
+          "modId": "codxlib",
+          "version": "1.6.1",
+          "source_jar": "AlexsMobs-Suite-26.4.jar"
+        },
+        {
+          "modId": "alexsmobs",
+          "version": "2.2.3",
+          "source_jar": "AlexsMobs-Suite-26.4.jar"
+        },
+        {
+          "modId": "mowziesmobs",
+          "version": "1.8.2",
+          "source_jar": "mowziesmobs-26.4-1.8.2.jar"
+        },
+        {
+          "modId": "naturalist",
+          "version": "2.0.7",
+          "source_jar": "naturalist-neoforge-26.4-2.0.7.jar"
+        },
+        {
+          "modId": "friendsandfoes",
+          "version": "5.0.7",
+          "source_jar": "friendsandfoes-neoforge-5.0.7+mc26.4.jar"
+        },
+        {
+          "modId": "ecologics",
+          "version": "2.8.1",
+          "source_jar": "Ecologics-NeoFab-26.4-2.8.1.jar"
+        },
+        {
+          "modId": "aquaculture",
+          "version": "2.10.2",
+          "source_jar": "Aquaculture-26.4-2.10.2.jar"
+        }
+      ]
+    },
+    {
+      "group": "I",
+      "id": "I2",
+      "worker": "s70-fuse-10",
+      "output_jar": "Macaws-Suite-26.4.jar",
+      "is_new_suite": false,
+      "side": "shared",
+      "potato_excluded_prefix": null,
+      "mod_loader": "javafml",
+      "parent": "Macaws-Suite-26.4.jar",
+      "children": [
+        "dramaticdoors-26.4.jar",
+        "FramedBlocks-12.0.0.jar",
+        "cluttered-26.4.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 33.94 MB (<150 MB). Theme: Decor & Building Blocks.",
+      "collision_notes": [
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "Union-merge ~32 colliding JSON tags (minecraft block/item/painting tags).",
+        "Rename colliding root icon.png and update [[mods]].iconFile/logoFile.",
+        "Normalize FramedBlocks-12.0.0.jar implicit modLoader=None -> 'javafml' (loaderVersion='[4,)').",
+        "Preserve all 8 FramedBlocks META-INF/services/* files verbatim."
+      ],
+      "jij_notes": [
+        "None of these 4 inputs contain META-INF/jarjar/*.jar entries."
+      ],
+      "special_checks": [
+        "Verify FramedBlocks modLoader normalized to 'javafml' and 8 META-INF/services/* preserved.",
+        "Verify dramaticdoors & FramedBlocks ATs and mixin configs merged cleanly."
+      ],
+      "inputs": [
+        "Macaws-Suite-26.4.jar",
+        "dramaticdoors-26.4.jar",
+        "FramedBlocks-12.0.0.jar",
+        "cluttered-26.4.jar"
+      ],
+      "input_count": 4,
+      "net_jar_delta": -3,
+      "combined_bytes": 35586204,
+      "combined_mb": 33.94,
+      "expected_mod_count": 14,
+      "expected_mods": [
+        {
+          "modId": "mcwbridges",
+          "version": "3.1.2",
+          "source_jar": "Macaws-Suite-26.4.jar"
+        },
+        {
+          "modId": "mcwdoors",
+          "version": "1.1.5",
+          "source_jar": "Macaws-Suite-26.4.jar"
+        },
+        {
+          "modId": "mcwfences",
+          "version": "1.2.1",
+          "source_jar": "Macaws-Suite-26.4.jar"
+        },
+        {
+          "modId": "mcwfurnitures",
+          "version": "3.4.2",
+          "source_jar": "Macaws-Suite-26.4.jar"
+        },
+        {
+          "modId": "mcwlights",
+          "version": "1.1.5",
+          "source_jar": "Macaws-Suite-26.4.jar"
+        },
+        {
+          "modId": "mcwpaintings",
+          "version": "1.1.0",
+          "source_jar": "Macaws-Suite-26.4.jar"
+        },
+        {
+          "modId": "mcwpaths",
+          "version": "1.1.1",
+          "source_jar": "Macaws-Suite-26.4.jar"
+        },
+        {
+          "modId": "mcwroofs",
+          "version": "2.3.2",
+          "source_jar": "Macaws-Suite-26.4.jar"
+        },
+        {
+          "modId": "mcwstairs",
+          "version": "1.0.2",
+          "source_jar": "Macaws-Suite-26.4.jar"
+        },
+        {
+          "modId": "mcwtrpdoors",
+          "version": "1.1.5",
+          "source_jar": "Macaws-Suite-26.4.jar"
+        },
+        {
+          "modId": "mcwwindows",
+          "version": "2.4.3",
+          "source_jar": "Macaws-Suite-26.4.jar"
+        },
+        {
+          "modId": "dramaticdoors",
+          "version": "26.4-3.3.2",
+          "source_jar": "dramaticdoors-26.4.jar"
+        },
+        {
+          "modId": "framedblocks",
+          "version": "12.0.0",
+          "source_jar": "FramedBlocks-12.0.0.jar"
+        },
+        {
+          "modId": "cluttered",
+          "version": "3.0.3+26.4",
+          "source_jar": "cluttered-26.4.jar"
+        }
+      ]
+    },
+    {
+      "group": "I",
+      "id": "I3",
+      "worker": "s70-fuse-10",
+      "output_jar": "Immersive-Suite-26.4.jar",
+      "is_new_suite": false,
+      "side": "shared",
+      "potato_excluded_prefix": null,
+      "mod_loader": "javafml",
+      "parent": "Immersive-Suite-26.4.jar",
+      "children": [
+        "Immersive-Vehicles-26.4-24.0.0.jar",
+        "epic-knights-26.4.jar",
+        "armoroftheages-neoforge-26.4-1.8.0.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 14.12 MB (<150 MB). Theme: Immersive Vehicles & Medieval Armor/Equipment.",
+      "collision_notes": [
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "Union-merge 4 JSON tags: data/minecraft/tags/item/{chest_armor,foot_armor,head_armor,leg_armor}.json.",
+        "CRITICAL: Resolve Immersive-Vehicles-26.4-24.0.0.jar version='${file.jarVersion}' to concrete Implementation-Version from its own META-INF/MANIFEST.MF (do NOT leave '${file.jarVersion}' after merging into Immersive-Suite's manifest!).",
+        "Preserve epic-knights required deps (architectury, cloth_config) and armoroftheages required CLIENT dep (yet_another_config_lib_v3)."
+      ],
+      "jij_notes": [
+        "Preserve Immersive-Suite's existing 1 JiJ entry with ZIP_STORED."
+      ],
+      "special_checks": [
+        "Verify mts version is concrete (not literal '${file.jarVersion}') matching baseline!"
+      ],
+      "inputs": [
+        "Immersive-Suite-26.4.jar",
+        "Immersive-Vehicles-26.4-24.0.0.jar",
+        "epic-knights-26.4.jar",
+        "armoroftheages-neoforge-26.4-1.8.0.jar"
+      ],
+      "input_count": 4,
+      "net_jar_delta": -3,
+      "combined_bytes": 14805372,
+      "combined_mb": 14.12,
+      "expected_mod_count": 8,
+      "expected_mods": [
+        {
+          "modId": "immersive_aircraft",
+          "version": "26.4-SNAPSHOT",
+          "source_jar": "Immersive-Suite-26.4.jar"
+        },
+        {
+          "modId": "immersive_armors",
+          "version": "1.8.3+26.3",
+          "source_jar": "Immersive-Suite-26.4.jar"
+        },
+        {
+          "modId": "immersive_machinery",
+          "version": "26.4-SNAPSHOT",
+          "source_jar": "Immersive-Suite-26.4.jar"
+        },
+        {
+          "modId": "immersive_optimization",
+          "version": "0.0.0-SNAPSHOT",
+          "source_jar": "Immersive-Suite-26.4.jar"
+        },
+        {
+          "modId": "man_of_many_planes",
+          "version": "0.2.3+26.2",
+          "source_jar": "Immersive-Suite-26.4.jar"
+        },
+        {
+          "modId": "mts",
+          "version": "${file.jarVersion}",
+          "source_jar": "Immersive-Vehicles-26.4-24.0.0.jar"
+        },
+        {
+          "modId": "magistuarmory",
+          "version": "10.19",
+          "source_jar": "epic-knights-26.4.jar"
+        },
+        {
+          "modId": "armoroftheages",
+          "version": "1.8.0",
+          "source_jar": "armoroftheages-neoforge-26.4-1.8.0.jar"
+        }
+      ]
+    },
+    {
+      "group": "J",
+      "id": "J1",
+      "worker": "s70-fuse-11",
+      "output_jar": "Dimensions-Suite-26.4.jar",
+      "is_new_suite": true,
+      "side": "shared",
+      "potato_excluded_prefix": null,
+      "mod_loader": "javafml",
+      "parent": "the_bumblezone-26.4.jar",
+      "children": [
+        "The_Undergarden-26.4-0.9.9.jar",
+        "deeperdarker-neoforge-26.4-1.4.1.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 126.91 MB (<150 MB; split from Eldritch-Suite so combined size never breaches 150 MB).",
+      "collision_notes": [
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "Union-merge ~124 colliding JSON tags (c and minecraft block/item/entity/damage_type tags).",
+        "Normalize deeperdarker-neoforge-26.4-1.4.1.jar implicit modLoader=None -> 'javafml' (loaderVersion='[4,)').",
+        "Preserve all 3 the_bumblezone META-INF/services/* files verbatim and required dep on resourcefullib (AdAstra-Suite-26.4.jar)."
+      ],
+      "jij_notes": [
+        "None of these 3 inputs contain META-INF/jarjar/*.jar entries."
+      ],
+      "special_checks": [
+        "Verify fused JAR size <150 MB and deeperdarker modLoader='javafml'.",
+        "Verify all 4 mixin configs (2 bumblezone + 1 undergarden + 1 deeperdarker) and all 3 ATs merged."
+      ],
+      "inputs": [
+        "the_bumblezone-26.4.jar",
+        "The_Undergarden-26.4-0.9.9.jar",
+        "deeperdarker-neoforge-26.4-1.4.1.jar"
+      ],
+      "input_count": 3,
+      "net_jar_delta": -2,
+      "combined_bytes": 133072025,
+      "combined_mb": 126.91,
+      "expected_mod_count": 3,
+      "expected_mods": [
+        {
+          "modId": "the_bumblezone",
+          "version": "7.19.9+26.4-neoforge",
+          "source_jar": "the_bumblezone-26.4.jar"
+        },
+        {
+          "modId": "undergarden",
+          "version": "0.9.9",
+          "source_jar": "The_Undergarden-26.4-0.9.9.jar"
+        },
+        {
+          "modId": "deeperdarker",
+          "version": "1.4.1",
+          "source_jar": "deeperdarker-neoforge-26.4-1.4.1.jar"
+        }
+      ]
+    },
+    {
+      "group": "J",
+      "id": "J2",
+      "worker": "s70-fuse-11",
+      "output_jar": "Eldritch-Suite-26.4.jar",
+      "is_new_suite": true,
+      "side": "shared",
+      "potato_excluded_prefix": null,
+      "mod_loader": "javafml",
+      "parent": "eternalstarlight-26.4.jar",
+      "children": [
+        "macabre-26.4.jar",
+        "arphex-26.4.jar"
+      ],
+      "size_limit_mb": 150.0,
+      "size_limit_note": "Combined 117.45 MB (<150 MB; split from Dimensions-Suite so neither exceeds 150 MB).",
+      "collision_notes": [
+        "0 .class collisions, 0 mixin collisions, 0 AT collisions, 0 META-INF/services collisions, 0 JiJ collisions.",
+        "Union-merge ~36 colliding JSON tags (minecraft/neoforge).",
+        "Strip Automatic-Module-Name ('eternal_starlight') from merged MANIFEST.MF per fuse_v5_suites_26_4.py (no module-info.class references it).",
+        "Preserve both eternalstarlight META-INF/services/* files verbatim (ESClientPlatform, ESPlatform).",
+        "Verify arphex's 9 TOML-declared mixin configs (+ check 10th mixin JSON) + eternalstarlight's 2 + macabre's 1 are all preserved."
+      ],
+      "jij_notes": [
+        "None of these 3 inputs contain META-INF/jarjar/*.jar entries."
+      ],
+      "special_checks": [
+        "Verify fused JAR size <150 MB and ESClientPlatform/ESPlatform services preserved.",
+        "Verify zero Automatic-Module-Name left in merged MANIFEST.MF."
+      ],
+      "inputs": [
+        "eternalstarlight-26.4.jar",
+        "macabre-26.4.jar",
+        "arphex-26.4.jar"
+      ],
+      "input_count": 3,
+      "net_jar_delta": -2,
+      "combined_bytes": 123151628,
+      "combined_mb": 117.45,
+      "expected_mod_count": 3,
+      "expected_mods": [
+        {
+          "modId": "eternal_starlight",
+          "version": "0.9.2",
+          "source_jar": "eternalstarlight-26.4.jar"
+        },
+        {
+          "modId": "macabre",
+          "version": "0.9.2-26.4",
+          "source_jar": "macabre-26.4.jar"
+        },
+        {
+          "modId": "arphex",
+          "version": "6.0.5e",
+          "source_jar": "arphex-26.4.jar"
+        }
+      ]
+    }
+  ],
+  "jij_dedup": {
+    "owner_worker": "s70-fuse-12",
+    "untouched_upstream_jij": [
+      {
+        "jar": "kotlinforforge-6.6.0-all.jar",
+        "note": "Contains 10 deflated META-INF/jarjar/*.jar entries (upstream library JAR); DO NOT recompress or modify per Hard Rule 2."
+      },
+      {
+        "jar": "CrashAssistant-neoforge-26.4-1.11.15.jar",
+        "note": "Contains 2 unlisted META-INF/jarjar/*.jar entries (app.jar, crash_assistant-neoforge.jar) intentionally absent from metadata.json; DO NOT prune."
+      },
+      {
+        "jars": [
+          "Create-Suite-26.4.jar (7 jetty)",
+          "AdAstra-Suite-26.4.jar (4)",
+          "BetterCombat-Suite-26.4.jar (6)",
+          "servercore-neoforge-1.6.0+26.4.jar (3)"
+        ],
+        "note": "Valid non-duplicate META-INF/jars/* entries referenced by metadata.json (0 stale paths across all 141 JARs); preserve verbatim."
+      }
+    ],
+    "duplicates": [
+      {
+        "coord": "com.tterrag.registrate:Registrate",
+        "action": "dedup_keep_patched",
+        "keep_in_jar": "Create-Suite-26.4.jar",
+        "keep_side": "shared",
+        "keep_path": "META-INF/jarjar/Registrate-MC26.4-1.6.0+nknown.jar",
+        "keep_version": "MC26.4-1.6.0+nknown",
+        "keep_size_bytes": 183592,
+        "keep_sha256_prefix": "2c80ec2f8246",
+        "drop_from": [
+          {
+            "jar": "FarmersDelight-Suite-26.4.jar",
+            "path": "META-INF/jarjar/Registrate-MC26.4-1.6.0+nknown.jar",
+            "version": "MC26.4-1.6.0+nknown",
+            "size_bytes": 183563,
+            "sha256_prefix": "000da0087912"
+          }
+        ],
+        "verify_api_compat": false,
+        "notes": "CRITICAL: Create-Suite copy differs in com/tterrag/registrate/util/entry/FluidEntry.class (5,056 B sha e66458939ee7 vs FarmersDelight 4,961 B sha e0fae3743bb5). MUST keep Create-Suite's patched copy! Always drop from FarmersDelight-Suite (remove entry + metadata.json row) only when Create-Suite is guaranteed present (true in both client & server).",
+        "savings_bytes": 183563
+      },
+      {
+        "coord": "blue.endless:jankson",
+        "action": "dedup_identical",
+        "keep_in_jar": "Worldgen-Suite-26.4.jar",
+        "keep_side": "shared",
+        "keep_path": "META-INF/jarjar/jankson-1.2.3.jar",
+        "keep_version": "1.2.3",
+        "keep_size_bytes": 74750,
+        "keep_sha256_prefix": "7a71dd9c4ac2",
+        "drop_from": [
+          {
+            "jar": "Fzzy-Effects-Suite-26.4.jar",
+            "path": "META-INF/jarjar/jankson-1.2.3.jar",
+            "version": "1.2.3",
+            "size_bytes": 74750,
+            "sha256_prefix": "7a71dd9c4ac2"
+          }
+        ],
+        "verify_api_compat": false,
+        "notes": "Byte-identical across both shared suites.",
+        "savings_bytes": 74750
+      },
+      {
+        "coord": "de.marhali:json5-java",
+        "action": "dedup_identical",
+        "keep_in_jar": "Mekanism-Suite-26.4.jar",
+        "keep_side": "shared",
+        "keep_path": "META-INF/jarjar/json5-java-3.0.0.jar",
+        "keep_version": "3.0.0",
+        "keep_size_bytes": 56460,
+        "keep_sha256_prefix": "2e0f73784e6b",
+        "drop_from": [
+          {
+            "jar": "FTB-Suite-26.4.jar",
+            "path": "META-INF/jarjar/json5-java-3.0.0.jar",
+            "version": "3.0.0",
+            "size_bytes": 56460,
+            "sha256_prefix": "2e0f73784e6b"
+          },
+          {
+            "jar": "JustHammers-Suite-26.4.jar",
+            "path": "META-INF/jarjar/json5-java-3.0.0.jar",
+            "version": "3.0.0",
+            "size_bytes": 56460,
+            "sha256_prefix": "2e0f73784e6b"
+          },
+          {
+            "jar": "Worldgen-Suite-26.4.jar",
+            "path": "META-INF/jarjar/json5-java-3.0.0.jar",
+            "version": "3.0.0",
+            "size_bytes": 56460,
+            "sha256_prefix": "2e0f73784e6b"
+          }
+        ],
+        "verify_api_compat": false,
+        "notes": "Byte-identical across 4 shared suites; Mekanism-Suite declares tightest compatible range [3.0.0,4.0.0).",
+        "savings_bytes": 169380
+      },
+      {
+        "coord": "dev.ryanhcode.sable-companion:sable-companion-common-1.21.1",
+        "action": "dedup_identical",
+        "keep_in_jar": "Create-Suite-26.4.jar",
+        "keep_side": "shared",
+        "keep_path": "META-INF/jarjar/sable-companion-common-1.21.1-1.6.0.jar",
+        "keep_version": "1.6.0",
+        "keep_size_bytes": 35444,
+        "keep_sha256_prefix": "873633e35046",
+        "drop_from": [
+          {
+            "jar": "Firearms-Suite-26.4.jar",
+            "baseline_jar": "ntgl-26.4-3.1.8.jar",
+            "path": "META-INF/jarjar/sable-companion-common-1.21.1-1.6.0.jar",
+            "version": "1.6.0",
+            "size_bytes": 35444,
+            "sha256_prefix": "873633e35046"
+          },
+          {
+            "jar": "Supplementaries-Suite-26.4.jar",
+            "path": "META-INF/jarjar/sable-companion-common-1.21.1-1.6.0.jar",
+            "version": "1.6.0",
+            "size_bytes": 35444,
+            "sha256_prefix": "873633e35046"
+          }
+        ],
+        "verify_api_compat": false,
+        "notes": "Byte-identical nested mod (inner modId='sablecompanion', javafml). Note ntgl is fused into Firearms-Suite-26.4.jar in Group F.",
+        "savings_bytes": 70888
+      },
+      {
+        "coord": "io.github.llamalad7:mixinextras-neoforge",
+        "action": "dedup_keep_highest_after_verify",
+        "keep_in_jar": "Moogs-Suite-26.4.jar",
+        "keep_side": "shared",
+        "keep_path": "META-INF/jarjar/mixinextras-neoforge-0.5.5.jar",
+        "keep_version": "0.5.5",
+        "keep_size_bytes": 745855,
+        "keep_sha256_prefix": "18a5d6aab8d2",
+        "drop_from": [
+          {
+            "jar": "Create-Suite-26.4.jar",
+            "path": "META-INF/jarjar/mixinextras-neoforge-0.4.1.jar",
+            "version": "0.4.1",
+            "size_bytes": 201656,
+            "sha256_prefix": "9f9b6b2b1a2f"
+          },
+          {
+            "jar": "KotlinAddons-Suite-26.4.jar",
+            "path": "META-INF/jarjar/mixinextras-neoforge-0.5.4.jar",
+            "version": "0.5.4",
+            "size_bytes": 727424,
+            "sha256_prefix": "6a464b1c603b"
+          }
+        ],
+        "verify_api_compat": true,
+        "notes": "Verify MixinExtras 0.5.5 backwards-compat with 0.4.1 (Create-Suite) and 0.5.4 (KotlinAddons-Suite) AND confirm NeoForge 26.4 service loading discovers it cleanly from Moogs-Suite. (Shared suite, NOT Potato-excluded.)",
+        "savings_bytes": 929080
+      },
+      {
+        "coord": "me.fallenbreath:conditional-mixin-neoforge",
+        "action": "dedup_keep_highest_shared",
+        "keep_in_jar": "Create-Suite-26.4.jar",
+        "keep_side": "shared",
+        "keep_path": "META-INF/jarjar/conditional-mixin-neoforge-0.6.4.jar",
+        "keep_version": "0.6.4",
+        "keep_size_bytes": 28550,
+        "keep_sha256_prefix": "0ae7b346d878",
+        "drop_from": [
+          {
+            "jar": "ClientQoL-Suite-26.4.jar",
+            "path": "META-INF/jarjar/conditional-mixin-neoforge-0.6.4.jar",
+            "version": "0.6.4",
+            "size_bytes": 28550,
+            "sha256_prefix": "0ae7b346d878"
+          },
+          {
+            "jar": "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
+            "path": "META-INF/jarjar/conditional-mixin-neoforge-0.6.3.jar",
+            "version": "0.6.3",
+            "size_bytes": 28549,
+            "sha256_prefix": "a990b68c4016"
+          }
+        ],
+        "verify_api_compat": true,
+        "notes": "Inner modId='conditional_mixin' (javafml). CRITICAL: Keeper MUST be shared Create-Suite (NOT client-only ClientQoL-Suite) so dedicated server keeps conditional_mixin! Verify moreculling works with 0.6.4.",
+        "savings_bytes": 57099
+      },
+      {
+        "coord": "org.antlr:antlr4-runtime",
+        "action": "dedup_keep_shared",
+        "keep_in_jar": "TechPower-Suite-26.4.jar",
+        "keep_side": "shared",
+        "baseline_keeper": "Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
+        "keep_path": "META-INF/jarjar/antlr4-runtime-4.13.1.jar",
+        "keep_version": "4.13.1",
+        "keep_size_bytes": 326305,
+        "keep_sha256_prefix": "54665d2838cc",
+        "drop_from": [
+          {
+            "jar": "iris-neoforge-1.12.5+mc26.4.1.jar",
+            "path": "META-INF/jarjar/antlr4-runtime-4.13.1.jar",
+            "version": "4.13.1",
+            "size_bytes": 326305,
+            "sha256_prefix": "54665d2838cc"
+          }
+        ],
+        "verify_api_compat": false,
+        "notes": "Byte-identical 4.13.1. CRITICAL: Keeper MUST be shared TechPower-Suite (SFM) — NOT iris (client-only + Potato-excluded) — so server and Potato Mode always have antlr4-runtime!",
+        "savings_bytes": 326305
+      },
+      {
+        "coord": "org.commonmark:commonmark",
+        "action": "dedup_keep_highest_if_compat",
+        "keep_in_jar": "Occultism-Suite-26.4.jar",
+        "keep_side": "shared",
+        "keep_path": "META-INF/jarjar/commonmark-0.33.0.jar",
+        "keep_version": "0.33.0",
+        "keep_size_bytes": 225533,
+        "keep_sha256_prefix": "ca14d07a057f",
+        "drop_from": [
+          {
+            "jar": "TaCZ-Suite-26.4.jar",
+            "path": "META-INF/jarjar/commonmark-0.21.0.jar",
+            "version": "0.21.0",
+            "size_bytes": 170750,
+            "sha256_prefix": "81084a703504"
+          }
+        ],
+        "verify_api_compat": true,
+        "notes": "CAUTION: 0.21.0 -> 0.33.0 is a 12-minor jump on a 0.x library! Occultism-Suite also bundles commonmark-ext-gfm-strikethrough-0.33.0 and commonmark-ext-ins-0.33.0. s70-fuse-12 MUST bytecode-verify every org/commonmark/* reference in TaCZ-Suite against 0.33.0 before dropping 0.21.0; if incompatible, KEEP BOTH.",
+        "savings_bytes": 170750
+      }
+    ]
+  },
+  "excluded_standalone": [
+    {
+      "filename": "asynclogger-2.2.3+26.3-neoforge.jar",
+      "size_bytes": 584341,
+      "size_mb": 0.56,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared async logging perf mod (nested me.decce.asynclogger JiJ) kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "celestech-26.4.jar",
+      "size_bytes": 48203061,
+      "size_mb": 45.97,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "HARD_RULE_3_ARR",
+      "reason": "All Rights Reserved (ARR) local mod — NEVER fuse or commit assets/source to git.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "cerulean-2.0.0+26.4-neoforge.jar",
+      "size_bytes": 54511,
+      "size_mb": 0.05,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared perf mod kept standalone for bisection and mixin compat verification.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "chunkactivitytracker-2.0.0+26.4-neoforge.jar",
+      "size_bytes": 54828,
+      "size_mb": 0.05,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared chunk tracking perf mod kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "configurable-3.5.4+26.4.1-neoforge.jar",
+      "size_bytes": 164602,
+      "size_mb": 0.16,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared config library (bundles auto-service + quiltmc gson/json 0.3.1 JiJs) kept standalone.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "CrashAssistant-neoforge-26.4-1.11.15.jar",
+      "size_bytes": 3639998,
+      "size_mb": 3.47,
+      "side": "client",
+      "potato_excluded_prefixes": [
+        "CrashAssistant"
+      ],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "CLIENT_ONLY_POTATO_UNLISTED_JIJ",
+      "reason": "Client-only + PotatoMode-excluded + 2 unlisted META-INF/jarjar entries (app.jar, crash_assistant-neoforge.jar).",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "does_it_tick-2.0.0+26.4-neoforge.jar",
+      "size_bytes": 79405,
+      "size_mb": 0.08,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared entity ticking perf mod kept standalone for bisection and whitelist tuning.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "fastitemframes-v26.4.0-mc26.4-oalgo.jar",
+      "size_bytes": 103715,
+      "size_mb": 0.1,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared item-frame perf mod kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "fastpaintings-26.4-1.4.1-neoforge.jar",
+      "size_bytes": 192163,
+      "size_mb": 0.18,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared painting perf mod kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "fbxskins-1.3.0.jar",
+      "size_bytes": 4496570,
+      "size_mb": 4.29,
+      "side": "shared",
+      "potato_excluded_prefixes": [
+        "fbxskins"
+      ],
+      "mod_loader": "javafml",
+      "raw_mod_loader": null,
+      "mod_count": 1,
+      "category": "POTATO_EXCLUDED_CANONICAL_PIN",
+      "reason": "PotatoMode-excluded + canonical AA25A5B6 BFX parity pin with native runtime libs (implicit modLoader=javafml).",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "ferritecore-9.0.0-neoforge.jar",
+      "size_bytes": 70334,
+      "size_mb": 0.07,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "CORE_RAM_BISECTION",
+      "reason": "Core RAM optimization mixin mod (kept enabled in Potato Mode; kept standalone for clean debugging/bisection).",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Gnetum-4.8.0+26.4.1-neoforge.jar",
+      "size_bytes": 120623,
+      "size_mb": 0.12,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_CLIENT_ONLY_PERF_STANDALONE",
+      "reason": "v1.0.73 client-only HUD caching perf mod kept standalone for bisection and compat verification.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "iris-neoforge-1.12.5+mc26.4.1.jar",
+      "size_bytes": 3354496,
+      "size_mb": 3.2,
+      "side": "client",
+      "potato_excluded_prefixes": [
+        "iris"
+      ],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "CLIENT_ONLY_POTATO_EXCLUDED",
+      "reason": "Client-only + PotatoMode-excluded; Sodium-Suite declares incompatible range check and iris is toggled separately from Sodium in Potato Mode.",
+      "jij_dedup_drops": true
+    },
+    {
+      "filename": "Ixeris-4.7.1+26.4-neoforge.jar",
+      "size_bytes": 694742,
+      "size_mb": 0.66,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_CLIENT_ONLY_PERF_STANDALONE",
+      "reason": "v1.0.73 client-only input/event-loop perf mod (dummy outer JAR wrapping nested me.decce.ixeris JiJ) kept standalone.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Jade-mc26.4-NeoForge-26.4.1.jar",
+      "size_bytes": 1112258,
+      "size_mb": 1.06,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "STANDALONE_PLUGIN_MODS0_REQUIREMENT",
+      "reason": "Jade CommonProxy.loadEntrypoints() stamps @WailaPlugin classes in a multi-mod JAR with mods[0], and Jade.loadPlugins() rejects built-in snownee.jade.addon.* plugins unless modId.equals('jade'). Must stay standalone so mods[0] == 'jade'.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "journeymap-neoforge-26.4-6.0.12.jar",
+      "size_bytes": 4398026,
+      "size_mb": 4.19,
+      "side": "shared",
+      "potato_excluded_prefixes": [
+        "journeymap"
+      ],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "POTATO_EXCLUDED",
+      "reason": "PotatoMode-excluded (heavy map tile cache/threads) + 3 JiJ entries incl. commonnetworking.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "kotlinforforge-6.6.0-all.jar",
+      "size_bytes": 7312823,
+      "size_mb": 6.97,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "LIBRARY",
+      "raw_mod_loader": null,
+      "mod_count": 0,
+      "category": "HARD_RULE_2_KFF_LIBRARY",
+      "reason": "FMLModType=LIBRARY for Kotlin for Forge (0 [[mods]], 10 upstream deflated JiJ entries) — NEVER mix into javafml or repackage.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "kreno-neoforge-26.4-26.3.2.jar",
+      "size_bytes": 719070,
+      "size_mb": 0.69,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared IO/network perf mod (bundles velocity-native JiJ; overwrites Util.makeIoExecutor) kept standalone.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "latexcraft-1.0.0.jar",
+      "size_bytes": 33504063,
+      "size_mb": 31.95,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "ACTIVE_FIRST_PARTY_MOD",
+      "reason": "Actively developed first-party mod (port/mods-src/latexcraft/, updated v1.0.72 #1355).",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "lithium-neoforge-0.27.0+mc26.4.jar",
+      "size_bytes": 892986,
+      "size_mb": 0.85,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "CORE_PERF_BISECTION",
+      "reason": "Core simulation optimization mixin mod (kept enabled in Potato Mode; kept standalone for clean debugging/bisection and 4 platform services).",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "modernfix-neoforge-5.29.1+mc26.4.1.jar",
+      "size_bytes": 509277,
+      "size_mb": 0.49,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared core perf mixin mod kept standalone for clean debugging, config tuning, and bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
+      "size_bytes": 288373,
+      "size_mb": 0.28,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "CLIENT_ONLY_KEPT_IN_POTATO",
+      "reason": "Client-only performance mod kept ENABLED in Potato Mode (unlike iris/ETF/FancyMenu/AmbientSounds); Sodium-Suite declares incompatible range check.",
+      "jij_dedup_drops": true
+    },
+    {
+      "filename": "neruina-3.3.5+26.4-neoforge.jar",
+      "size_bytes": 1963219,
+      "size_mb": 1.87,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared ticking-entity crash guard (bundles github-api/httpclient/httpcore JiJs) kept standalone.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "oalgocraft-client-1.0.0-mc26.4.jar",
+      "size_bytes": 911971,
+      "size_mb": 0.87,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "HARD_RULE_3_FIRST_PARTY_CLIENT",
+      "reason": "First-party client-only mod — NEVER fuse.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "oalgocraft-core-1.0.0-mc26.4.jar",
+      "size_bytes": 1992700,
+      "size_mb": 1.9,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "HARD_RULE_3_FIRST_PARTY",
+      "reason": "First-party core mod — NEVER fuse.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "papi-neoforge-26.4-1.4.2.jar",
+      "size_bytes": 180177,
+      "size_mb": 0.17,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared perf library kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "rrls-5.3.0+mc26.4-oalgo.jar",
+      "size_bytes": 115035,
+      "size_mb": 0.11,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_CLIENT_ONLY_PERF_STANDALONE",
+      "reason": "v1.0.73 client-only resource-reload perf mod kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "rsls-neoforge-1.5.0.jar",
+      "size_bytes": 54761,
+      "size_mb": 0.05,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_CLIENT_ONLY_PERF_STANDALONE",
+      "reason": "v1.0.73 client-only async sound loading perf mod kept standalone for bisection and thread-safety checks.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "sable-neoforge-26.4-2.0.7.jar",
+      "size_bytes": 13241680,
+      "size_mb": 12.63,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "PHYSICS_CORE_COMPAT_SENSITIVE",
+      "reason": "Core physics engine bundling veil-neoforge-26.4-4.4.1.jar (3.5 MB) with active patches and incompatible declarations for sodium/sablecompanion/scalablelux.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "SecurityCraft-26.4.jar",
+      "size_bytes": 5618364,
+      "size_mb": 5.36,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "STANDALONE_BY_DESIGN",
+      "reason": "Explicitly kept standalone by design per ARCHITECTURE.md.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "servercore-neoforge-1.6.0+26.4.jar",
+      "size_bytes": 1490905,
+      "size_mb": 1.42,
+      "side": "shared",
+      "potato_excluded_prefixes": [
+        "servercore"
+      ],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "POTATO_EXCLUDED",
+      "reason": "PotatoMode-excluded (verified server-optional) + 3 META-INF/jars/ entries.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "sodium_leaf_culling-2.0.0+26.4-neoforge.jar",
+      "size_bytes": 229584,
+      "size_mb": 0.22,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_CLIENT_ONLY_PERF_STANDALONE",
+      "reason": "v1.0.73 client-only Sodium leaf-culling addon kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "sodium_options_api-2.0.0+26.4-neoforge.jar",
+      "size_bytes": 404831,
+      "size_mb": 0.39,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_CLIENT_ONLY_PERF_STANDALONE",
+      "reason": "v1.0.73 client-only Sodium options API addon kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "spark-1.10.201-neoforge.jar",
+      "size_bytes": 4992118,
+      "size_mb": 4.76,
+      "side": "shared",
+      "potato_excluded_prefixes": [
+        "spark"
+      ],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "POTATO_EXCLUDED",
+      "reason": "PotatoMode-excluded profiler (standalone for easy diagnostics on client/server).",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "springlotus-neoforge-26.4-1.2.2.jar",
+      "size_bytes": 914220,
+      "size_mb": 0.87,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared perf mod (bundles sewlia-config/snakeyaml 2.5/tiny-utils JiJs) kept standalone for bisection.",
+      "jij_dedup_drops": false
+    }
+  ],
+  "external_excluded_not_in_r2": [
+    {
+      "filename": "gpucraft-2.0.6.jar",
+      "in_r2_baseline": false,
+      "category": "HARD_RULE_3_SERVER_ONLY",
+      "reason": "Server-only CUDA noise/telemetry mod — NEVER ship to clients or fuse."
+    }
+  ],
+  "untouched_existing_suites": [
+    {
+      "filename": "Abnormals-Suite-26.4.jar",
+      "size_bytes": 29554892,
+      "size_mb": 28.19,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 7,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "AdAstra-Suite-26.4.jar",
+      "size_bytes": 8903413,
+      "size_mb": 8.49,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 5,
+      "jij_count": 2,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "AE2-Suite-26.4.jar",
+      "size_bytes": 53593602,
+      "size_mb": 51.11,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 48,
+      "jij_count": 2,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Aether-Suite-26.4.jar",
+      "size_bytes": 85347048,
+      "size_mb": 81.39,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 4,
+      "jij_count": 3,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "AlexsCaves-Suite-26.4.jar",
+      "size_bytes": 78304637,
+      "size_mb": 74.68,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Almanac-Suite-26.4.jar",
+      "size_bytes": 1411520,
+      "size_mb": 1.35,
+      "side": "shared",
+      "potato_excluded_prefixes": [
+        "Almanac-Suite"
+      ],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 1,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "AlmostReliable-Suite-26.4.jar",
+      "size_bytes": 616690,
+      "size_mb": 0.59,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "AmbientSounds-Suite-26.4.jar",
+      "size_bytes": 86202522,
+      "size_mb": 82.21,
+      "side": "client",
+      "potato_excluded_prefixes": [
+        "AmbientSounds-Suite"
+      ],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "AntiqueAtlas-Suite-26.4.jar",
+      "size_bytes": 1516720,
+      "size_mb": 1.45,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "ArsNouveau-Suite-26.4.jar",
+      "size_bytes": 21516732,
+      "size_mb": 20.52,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 3,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Balm-Suite-26.4.jar",
+      "size_bytes": 5722569,
+      "size_mb": 5.46,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 7,
+      "jij_count": 2,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "BetterCombat-Suite-26.4.jar",
+      "size_bytes": 2473880,
+      "size_mb": 2.36,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 1,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "BOMD-Suite-26.4.jar",
+      "size_bytes": 1882925,
+      "size_mb": 1.8,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Bronze-Suite-26.4.jar",
+      "size_bytes": 407317,
+      "size_mb": 0.39,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Cataclysm-Suite-26.4.jar",
+      "size_bytes": 73717147,
+      "size_mb": 70.3,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "CC-Suite-26.4.jar",
+      "size_bytes": 4124430,
+      "size_mb": 3.93,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 4,
+      "jij_count": 3,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "ClientQoL-Suite-26.4.jar",
+      "size_bytes": 3758199,
+      "size_mb": 3.58,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 18,
+      "jij_count": 3,
+      "jij_dedup_drops": true
+    },
+    {
+      "filename": "Compass-Suite-26.4.jar",
+      "size_bytes": 400565,
+      "size_mb": 0.38,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Cucumber-Suite-26.4.jar",
+      "size_bytes": 1149934,
+      "size_mb": 1.1,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Curios-Suite-26.4.jar",
+      "size_bytes": 1562275,
+      "size_mb": 1.49,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 1,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Darkhax-Suite-26.4.jar",
+      "size_bytes": 3853727,
+      "size_mb": 3.68,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 9,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Draconic-Suite-26.4.jar",
+      "size_bytes": 8508781,
+      "size_mb": 8.11,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 1,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "DungeonsAndTaverns-Suite-26.4.jar",
+      "size_bytes": 26190282,
+      "size_mb": 24.98,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "EnderIO-Suite-26.4.jar",
+      "size_bytes": 6614473,
+      "size_mb": 6.31,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "ETF-EMF-Suite-26.4.jar",
+      "size_bytes": 1506216,
+      "size_mb": 1.44,
+      "side": "client",
+      "potato_excluded_prefixes": [
+        "ETF-EMF-Suite"
+      ],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "ExtremeReactors-Suite-26.4.jar",
+      "size_bytes": 3897686,
+      "size_mb": 3.72,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "FancyMenu-Suite-26.4.jar",
+      "size_bytes": 38958492,
+      "size_mb": 37.15,
+      "side": "client",
+      "potato_excluded_prefixes": [
+        "FancyMenu-Suite"
+      ],
+      "mod_loader": "javafml",
+      "mod_count": 4,
+      "jij_count": 1,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "FarmersDelight-Suite-26.4.jar",
+      "size_bytes": 21029484,
+      "size_mb": 20.06,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 24,
+      "jij_count": 5,
+      "jij_dedup_drops": true
+    },
+    {
+      "filename": "ForbiddenArcanus-Suite-26.4.jar",
+      "size_bytes": 3792455,
+      "size_mb": 3.62,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Fuzs-Suite-26.4.jar",
+      "size_bytes": 2478610,
+      "size_mb": 2.36,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 6,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Fzzy-Effects-Suite-26.4.jar",
+      "size_bytes": 5896036,
+      "size_mb": 5.62,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 3,
+      "jij_dedup_drops": true
+    },
+    {
+      "filename": "GeckoLib-Suite-26.4.jar",
+      "size_bytes": 1561244,
+      "size_mb": 1.49,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "GlitchCore-Suite-26.4.jar",
+      "size_bytes": 23335451,
+      "size_mb": 22.25,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 4,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "IceAndFire-Suite-26.4.jar",
+      "size_bytes": 22420933,
+      "size_mb": 21.38,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Iceberg-Suite-26.4.jar",
+      "size_bytes": 474060,
+      "size_mb": 0.45,
+      "side": "shared",
+      "potato_excluded_prefixes": [
+        "Iceberg-Suite"
+      ],
+      "mod_loader": "javafml",
+      "mod_count": 6,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "ImmersiveEngineering-Suite-26.4.jar",
+      "size_bytes": 31335879,
+      "size_mb": 29.88,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 17,
+      "jij_count": 2,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "IronsSpellbooks-Suite-26.4.jar",
+      "size_bytes": 44319503,
+      "size_mb": 42.27,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 7,
+      "jij_count": 1,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "JEI-Suite-26.4.jar",
+      "size_bytes": 8505202,
+      "size_mb": 8.11,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 5,
+      "jij_count": 1,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "JustDireThings-Suite-26.4.jar",
+      "size_bytes": 6645696,
+      "size_mb": 6.34,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "JustHammers-Suite-26.4.jar",
+      "size_bytes": 230509,
+      "size_mb": 0.22,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 1,
+      "jij_dedup_drops": true
+    },
+    {
+      "filename": "KotlinAddons-Suite-26.4.jar",
+      "size_bytes": 6490145,
+      "size_mb": 6.19,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "kotlinforforge",
+      "mod_count": 6,
+      "jij_count": 3,
+      "jij_dedup_drops": true
+    },
+    {
+      "filename": "KubeJS-Suite-26.4.jar",
+      "size_bytes": 3514936,
+      "size_mb": 3.35,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 4,
+      "jij_count": 2,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "LetsDo-Suite-26.4.jar",
+      "size_bytes": 23153819,
+      "size_mb": 22.08,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 8,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Malum-Suite-26.4.jar",
+      "size_bytes": 34341165,
+      "size_mb": 32.75,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "McJty-Suite-26.4.jar",
+      "size_bytes": 4683790,
+      "size_mb": 4.47,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 6,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Mekanism-Suite-26.4.jar",
+      "size_bytes": 26911959,
+      "size_mb": 25.67,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 24,
+      "jij_count": 1,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Moogs-Suite-26.4.jar",
+      "size_bytes": 12409019,
+      "size_mb": 11.83,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 4,
+      "jij_count": 1,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Mystical-Suite-26.4.jar",
+      "size_bytes": 2960373,
+      "size_mb": 2.82,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "NaturesAura-Suite-26.4.jar",
+      "size_bytes": 2285099,
+      "size_mb": 2.18,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Nourished-Suite-26.4.jar",
+      "size_bytes": 4941007,
+      "size_mb": 4.71,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Occultism-Suite-26.4.jar",
+      "size_bytes": 13960352,
+      "size_mb": 13.31,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 5,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Oritech-Suite-26.4.jar",
+      "size_bytes": 11940454,
+      "size_mb": 11.39,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "PerfUtils-Suite-26.4.jar",
+      "size_bytes": 3294211,
+      "size_mb": 3.14,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 11,
+      "jij_count": 2,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "ProductiveBees-Suite-26.4.jar",
+      "size_bytes": 5583192,
+      "size_mb": 5.32,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 1,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Puffish-Suite-26.4.jar",
+      "size_bytes": 677028,
+      "size_mb": 0.65,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Quark-Suite-26.4.jar",
+      "size_bytes": 14879555,
+      "size_mb": 14.19,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Redirected-Suite-26.4.jar",
+      "size_bytes": 772409,
+      "size_mb": 0.74,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "RefinedStorage-Suite-26.4.jar",
+      "size_bytes": 4606200,
+      "size_mb": 4.39,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "SharedLibs-Suite-26.4.jar",
+      "size_bytes": 4359183,
+      "size_mb": 4.16,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 8,
+      "jij_count": 8,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "SkyAesthetics-Suite-26.4.jar",
+      "size_bytes": 276720,
+      "size_mb": 0.26,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Sodium-Suite-26.4.jar",
+      "size_bytes": 2052022,
+      "size_mb": 1.96,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 2,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Sophisticated-Suite-26.4.jar",
+      "size_bytes": 5623366,
+      "size_mb": 5.36,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 4,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Storage-Addons-Suite-26.4.jar",
+      "size_bytes": 5583613,
+      "size_mb": 5.32,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 7,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "StorageNetwork-Suite-26.4.jar",
+      "size_bytes": 920425,
+      "size_mb": 0.88,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "SuperMartijn642-Suite-26.4.jar",
+      "size_bytes": 16767276,
+      "size_mb": 15.99,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 11,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Supplementaries-Suite-26.4.jar",
+      "size_bytes": 20115997,
+      "size_mb": 19.18,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 6,
+      "jij_count": 2,
+      "jij_dedup_drops": true
+    },
+    {
+      "filename": "TaCZ-Suite-26.4.jar",
+      "size_bytes": 79849033,
+      "size_mb": 76.15,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 5,
+      "jij_count": 6,
+      "jij_dedup_drops": true
+    },
+    {
+      "filename": "Tinkers-Suite-26.4.jar",
+      "size_bytes": 26789901,
+      "size_mb": 25.55,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Titanium-Suite-26.4.jar",
+      "size_bytes": 6227383,
+      "size_mb": 5.94,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 5,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "TR7ZW-Suite-26.4.jar",
+      "size_bytes": 2615680,
+      "size_mb": 2.49,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 2,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "TwilightForest-Suite-26.4.jar",
+      "size_bytes": 26534523,
+      "size_mb": 25.31,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "jij_count": 1,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "VisualsQoL-Shared-Suite-26.4.jar",
+      "size_bytes": 1641956,
+      "size_mb": 1.57,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 6,
+      "jij_count": 1,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "VoiceChat-Suite-26.4.jar",
+      "size_bytes": 5141054,
+      "size_mb": 4.9,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "Worldgen-Suite-26.4.jar",
+      "size_bytes": 86474309,
+      "size_mb": 82.47,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 40,
+      "jij_count": 2,
+      "jij_dedup_drops": true
+    },
+    {
+      "filename": "Yungs-Suite-26.4.jar",
+      "size_bytes": 4778153,
+      "size_mb": 4.56,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "mod_count": 12,
+      "jij_count": 0,
+      "jij_dedup_drops": false
+    }
+  ]
+}

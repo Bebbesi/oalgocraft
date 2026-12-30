@@ -9658,11 +9658,15 @@
       "check": [
         "--suite",
         "all",
+        "--mods-dir",
+        "{mods}",
         "--check"
       ],
       "apply": [
         "--suite",
         "all",
+        "--mods-dir",
+        "{mods}",
         "--apply"
       ]
     },
@@ -16318,6 +16322,21 @@
       ]
     },
     {
+      "script": "patch_s70_materialbaker_26_4.py",
+      "jars": [
+        "ImmersiveEngineering-Suite-26.4.jar",
+        "TaCZ-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
       "script": "patch_opt_sable_26_4.py",
       "jars": [
         "sable-neoforge-26.4-2.0.7.jar"
@@ -16507,11 +16526,13 @@
       "check": [
         "--mods",
         "{mods}",
+        "--skip-png",
         "--check"
       ],
       "apply": [
         "--mods",
         "{mods}",
+        "--skip-png",
         "--apply"
       ]
     },
@@ -17065,6 +17086,642 @@
       "apply": [
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_xenoflux_vio_caldera_26_4.py",
+      "jars": [
+        "AntiqueAtlas-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AntiqueAtlas-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AntiqueAtlas-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_xenoflux_quadcapture_vbw_26_4.py",
+      "jars": [
+        "xenoflux-1.0.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/xenoflux-1.0.0.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/xenoflux-1.0.0.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_occultism_book_links_26_4.py",
+      "jars": [
+        "Occultism-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Occultism-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Occultism-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_irons_patreon_guard_26_4.py",
+      "jars": [
+        "IronsSpellbooks-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/IronsSpellbooks-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/IronsSpellbooks-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_sable_udp_26_4.py",
+      "jars": [
+        "sable-neoforge-26.4-2.0.7.jar"
+      ],
+      "check": [
+        "--mods",
+        "{mods}",
+        "--check"
+      ],
+      "apply": [
+        "--mods",
+        "{mods}",
+        "--apply"
+      ]
+    },
+    {
+      "script": "patch_s70_primity_frame_26_4.py",
+      "jars": [
+        "KotlinAddons-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/KotlinAddons-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/KotlinAddons-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_fbxskins_ram_26_4.py",
+      "jars": [
+        "fbxskins-1.3.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/fbxskins-1.3.0.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/fbxskins-1.3.0.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_ram3_suites_26_4.py",
+      "jars": [
+        "KubeJS-Suite-26.4.jar",
+        "JEI-Suite-26.4.jar",
+        "FTB-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/KubeJS-Suite-26.4.jar",
+        "{mods}/JEI-Suite-26.4.jar",
+        "{mods}/FTB-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/KubeJS-Suite-26.4.jar",
+        "{mods}/JEI-Suite-26.4.jar",
+        "{mods}/FTB-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_fusion_bakecache_leak_26_4.py",
+      "jars": [
+        "SuperMartijn642-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/SuperMartijn642-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/SuperMartijn642-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_opt3_magic_farm_mobs_26_4.py",
+      "jars": [
+        "IceAndFire-Suite-26.4.jar",
+        "Cataclysm-Suite-26.4.jar",
+        "mowziesmobs-26.4-1.8.2.jar",
+        "IronsSpellbooks-Suite-26.4.jar",
+        "ArsNouveau-Suite-26.4.jar",
+        "hexerei-26.4.jar",
+        "ForbiddenArcanus-Suite-26.4.jar",
+        "friendsandfoes-neoforge-5.0.7+mc26.4.jar",
+        "Nourished-Suite-26.4.jar"
+      ],
+      "check": [
+        "--mods",
+        "{mods}",
+        "--check"
+      ],
+      "apply": [
+        "--mods",
+        "{mods}",
+        "--apply"
+      ]
+    },
+    {
+      "script": "patch_s70_iris_vram_26_4.py",
+      "jars": [
+        "iris-neoforge-1.12.5+mc26.4.1.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_vulkan_buffers_26_4.py",
+      "jars": [
+        "Sodium-Suite-26.4.jar",
+        "SuperMartijn642-Suite-26.4.jar",
+        "iris-neoforge-1.12.5+mc26.4.1.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_s70_textures_standalone_26_4.py",
+      "jars": [
+        "macabre-26.4.jar",
+        "pointblank-neoforge-26.4-2.2.0.jar",
+        "latexcraft-1.0.0.jar",
+        "xenoflux-1.0.0.jar",
+        "AE2-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/macabre-26.4.jar",
+        "{mods}/pointblank-neoforge-26.4-2.2.0.jar",
+        "{mods}/latexcraft-1.0.0.jar",
+        "{mods}/xenoflux-1.0.0.jar",
+        "{mods}/AE2-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/macabre-26.4.jar",
+        "{mods}/pointblank-neoforge-26.4-2.2.0.jar",
+        "{mods}/latexcraft-1.0.0.jar",
+        "{mods}/xenoflux-1.0.0.jar",
+        "{mods}/AE2-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_textures_suites_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar",
+        "TaCZ-Suite-26.4.jar",
+        "IceAndFire-Suite-26.4.jar",
+        "jegn-1.8.5+neoforge26.4.jar",
+        "ntgl-26.4-3.1.8.jar",
+        "Immersive-Vehicles-26.4-24.0.0.jar",
+        "goety-3.2.3.jar",
+        "oalgocraft-client-1.0.0-mc26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_s70_dh_lifecycle_26_4.py",
+      "jars": [
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_dh_memory_26_4.py",
+      "jars": [
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_seedgen_vulkan_26_4.py",
+      "jars": [
+        "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_dh_iris_integration_26_4.py",
+      "jars": [
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "iris-neoforge-1.12.5+mc26.4.1.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_s70_assets_fixes_26_4.py",
+      "jars": [
+        "TaCZ-Suite-26.4.jar",
+        "Draconic-Suite-26.4.jar",
+        "Worldgen-Suite-26.4.jar",
+        "jegn-1.8.5+neoforge26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_s70_opt1_tech_suites_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar",
+        "CC-Suite-26.4.jar",
+        "EnderIO-Suite-26.4.jar",
+        "ExtremeReactors-Suite-26.4.jar",
+        "ImmersiveEngineering-Suite-26.4.jar",
+        "JustDireThings-Suite-26.4.jar",
+        "Mekanism-Suite-26.4.jar",
+        "Oritech-Suite-26.4.jar",
+        "RefinedStorage-Suite-26.4.jar",
+        "Titanium-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "--mods",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "--mods",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_s70_opt4_ftbultimine_26_4.py",
+      "jars": [
+        "ftb-ultimine-neoforge-26.4.0.6.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/ftb-ultimine-neoforge-26.4.0.6.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/ftb-ultimine-neoforge-26.4.0.6.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_opt4_j25_26_4.py",
+      "jars": [
+        "Jade-mc26.4-NeoForge-26.4.1.jar",
+        "KotlinAddons-Suite-26.4.jar",
+        "Placebo-Suite-26.4.jar",
+        "QoL-Bundle-26.4.jar",
+        "SecurityCraft-26.4.jar",
+        "Storage-Addons-Suite-26.4.jar",
+        "SuperMartijn642-Suite-26.4.jar",
+        "fbxskins-1.3.0.jar",
+        "Balm-Suite-26.4.jar"
+      ],
+      "check": [
+        "--mods",
+        "{mods}",
+        "--check"
+      ],
+      "apply": [
+        "--mods",
+        "{mods}",
+        "--apply"
+      ]
+    },
+    {
+      "script": "patch_s70_worldgen_dims_opt_26_4.py",
+      "jars": [
+        "Worldgen-Suite-26.4.jar",
+        "Abnormals-Suite-26.4.jar",
+        "AdAstra-Suite-26.4.jar",
+        "Aether-Suite-26.4.jar",
+        "AlexsCaves-Suite-26.4.jar",
+        "AlexsMobs-Suite-26.4.jar",
+        "arphex-26.4.jar",
+        "deeperdarker-neoforge-26.4-1.4.1.jar",
+        "DungeonsAndTaverns-Suite-26.4.jar",
+        "Ecologics-NeoFab-26.4-2.8.1.jar",
+        "eternalstarlight-26.4.jar",
+        "GlitchCore-Suite-26.4.jar",
+        "macabre-26.4.jar",
+        "Moogs-Suite-26.4.jar",
+        "the_bumblezone-26.4.jar",
+        "The_Undergarden-26.4-0.9.9.jar",
+        "TwilightForest-Suite-26.4.jar",
+        "Yungs-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "--mods",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "--mods",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_s70_nc_opt_26_4.py",
+      "jars": [
+        "nuclearcraftneohaul-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/nuclearcraftneohaul-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/nuclearcraftneohaul-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_xenoflux_opt_26_4.py",
+      "jars": [
+        "xenoflux-1.0.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/xenoflux-1.0.0.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/xenoflux-1.0.0.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_sable_opt_26_4.py",
+      "jars": [
+        "sable-neoforge-26.4-2.0.7.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_create_opt_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_ftbultimine_default_shape_26_4.py",
+      "jars": [
+        "ftb-ultimine-neoforge-26.4.0.6.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/ftb-ultimine-neoforge-26.4.0.6.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/ftb-ultimine-neoforge-26.4.0.6.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_dh_teleport_26_4.py",
+      "jars": [
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "compactmachines-neoforge-7.0.89.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_s70_framedblocks_codec_26_4.py",
+      "jars": [
+        "FramedBlocks-12.0.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/FramedBlocks-12.0.0.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/FramedBlocks-12.0.0.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_dh_iris_toggle_26_4.py",
+      "jars": [
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "iris-neoforge-1.12.5+mc26.4.1.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_s70_server_dist_safety_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar",
+        "AE2-Suite-26.4.jar",
+        "GlitchCore-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_s70_fusion_ownership_26_4.py",
+      "jars": [
+        "Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
+        "Cucumber-Suite-26.4.jar",
+        "Mystical-Suite-26.4.jar",
+        "open-parties-and-claims-neoforge-26.4-0.34.1.jar",
+        "pointblank-neoforge-26.4-2.2.0.jar",
+        "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_s70_veil_directbuf_26_4.py",
+      "jars": [
+        "sable-neoforge-26.4-2.0.7.jar"
+      ],
+      "check": [
+        "--mods",
+        "{mods}",
+        "--check"
+      ],
+      "apply": [
+        "--mods",
+        "{mods}",
+        "--apply"
+      ]
+    },
+    {
+      "script": "patch_s70_server_split_helpers_26_4.py",
+      "jars": [
+        "EnderIO-Suite-26.4.jar",
+        "GeckoLib-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_s70_ogg_streaming_26_4.py",
+      "jars": [
+        "AdAstra-Suite-26.4.jar",
+        "Aether-Suite-26.4.jar",
+        "AlexsCaves-Suite-26.4.jar",
+        "AmbientSounds-Suite-26.4.jar",
+        "arphex-26.4.jar",
+        "ArsNouveau-Suite-26.4.jar",
+        "Cataclysm-Suite-26.4.jar",
+        "CC-Suite-26.4.jar",
+        "Create-Suite-26.4.jar",
+        "deeperdarker-neoforge-26.4-1.4.1.jar",
+        "Draconic-Suite-26.4.jar",
+        "Ecologics-NeoFab-26.4-2.8.1.jar",
+        "eidolon_repraised-26.4.jar",
+        "EnderIO-Suite-26.4.jar",
+        "friendsandfoes-neoforge-5.0.7+mc26.4.jar",
+        "Fzzy-Effects-Suite-26.4.jar",
+        "goety-3.2.3.jar",
+        "IceAndFire-Suite-26.4.jar",
+        "ImmersiveEngineering-Suite-26.4.jar",
+        "IronsSpellbooks-Suite-26.4.jar",
+        "jegn-1.8.5+neoforge26.4.jar",
+        "JustDireThings-Suite-26.4.jar",
+        "LetsDo-Suite-26.4.jar",
+        "macabre-26.4.jar",
+        "Malum-Suite-26.4.jar",
+        "McJty-Suite-26.4.jar",
+        "Mekanism-Suite-26.4.jar",
+        "mowziesmobs-26.4-1.8.2.jar",
+        "naturalist-neoforge-26.4-2.0.7.jar",
+        "ntgl-26.4-3.1.8.jar",
+        "nuclearcraftneohaul-26.4.jar",
+        "Oritech-Suite-26.4.jar",
+        "Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
+        "Storage-Addons-Suite-26.4.jar",
+        "TaCZ-Suite-26.4.jar",
+        "The_Undergarden-26.4-0.9.9.jar",
+        "Titanium-Suite-26.4.jar",
+        "TwilightForest-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
       ]
     },
     {
