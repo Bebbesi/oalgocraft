@@ -1,0 +1,8 @@
+{
+  "comparator_output": 12,
+  "description": {
+    "translate": "jukebox_song.latexcraft.velvet_twilight"
+  },
+  "length_in_seconds": 51.2,
+  "sound_event": "latexcraft:music_velvet_twilight"
+}
