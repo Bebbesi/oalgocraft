@@ -11,7 +11,7 @@ Targets (7 models across 3 tech JARs):
     * `assets/appliedtacz/models/item/ammo_workbench.json` -> `minecraft:block/iron_block`
     * `assets/appliedtacz/models/item/attachment_workbench.json` -> `minecraft:block/iron_block`
     * `assets/appliedtacz/models/item/gun_smith_table.json` -> `minecraft:block/iron_block`
-  - `--target productivebees` (`productivebees-26.4-13.13.0.jar`, preserving #414):
+  - `--target productivebees` (`ProductiveBees-Suite-26.4.jar`, preserving #414):
     * `assets/productivebees/models/item/stone_chip.json` -> `minecraft:block/stone`
     * `assets/productivebees/models/item/wood_chip.json` -> `minecraft:block/oak_planks`
     * `assets/productivebees/models/item/jar_oak.json` -> `minecraft:block/glass`

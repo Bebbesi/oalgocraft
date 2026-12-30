@@ -551,7 +551,9 @@ public final class ObsidianEclipseArchonEntity extends Monster {
             return;
         }
         this.scratchMeteorPos.set(bx, by, bz);
-        if (!serverLevel.isInWorldBounds(this.scratchMeteorPos)) {
+        if (!serverLevel.isInWorldBounds(this.scratchMeteorPos)
+                || !serverLevel.getWorldBorder().isWithinBounds(this.scratchMeteorPos)
+                || !serverLevel.isLoaded(this.scratchMeteorPos)) {
             return;
         }
 

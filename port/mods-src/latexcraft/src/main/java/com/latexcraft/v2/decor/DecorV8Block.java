@@ -355,7 +355,7 @@ public final class DecorV8Block extends Block implements SimpleWaterloggedBlock 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
-        boolean waterlogged = fluid.getType() == Fluids.WATER;
+        boolean waterlogged = fluid.isSourceOfType(Fluids.WATER);
         int initialMode = kind.defaultMode();
         if (kind == DecorKind.GILDED_WALL_SCONCE && waterlogged) {
             initialMode = 0;
@@ -477,6 +477,7 @@ public final class DecorV8Block extends Block implements SimpleWaterloggedBlock 
             DecorSeatEntity.releaseSeatsAt(level, pos);
         }
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        level.updateNeighbourForOutputSignal(pos, state.getBlock());
     }
 
     @Override

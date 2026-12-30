@@ -398,6 +398,7 @@ public final class LatexTankBlock extends BaseEntityBlock {
                                     Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS
                             );
                             level.invalidateCapabilities(cursor);
+                            level.updateNeighbourForOutputSignal(cursor, expectedBlock);
                         }
                     }
                 }
@@ -775,6 +776,14 @@ public final class LatexTankBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected void affectNeighborsAfterRemoval(
+            BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston
+    ) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        level.updateNeighbourForOutputSignal(pos, state.getBlock());
+    }
+
+    @Override
     protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
@@ -793,10 +802,10 @@ public final class LatexTankBlock extends BaseEntityBlock {
             return TankLiquidType.EMPTY;
         }
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if (BLACK_BUCKET_ID.equals(key) || V1_LATEX_BUCKET_ID.equals(key)) {
+        if (BLACK_BUCKET_ID.equals(key)) {
             return TankLiquidType.BLACK_LATEX;
         }
-        if (WHITE_BUCKET_ID.equals(key)) {
+        if (WHITE_BUCKET_ID.equals(key) || V1_LATEX_BUCKET_ID.equals(key)) {
             return TankLiquidType.WHITE_LATEX;
         }
         if (GOO_BUCKET_ID.equals(key)) {
@@ -820,7 +829,7 @@ public final class LatexTankBlock extends BaseEntityBlock {
         if (holder.isPresent()) {
             return holder.get().value();
         }
-        if (liquid == TankLiquidType.BLACK_LATEX) {
+        if (liquid == TankLiquidType.WHITE_LATEX) {
             return BuiltInRegistries.ITEM.get(V1_LATEX_BUCKET_ID).map(Holder.Reference::value).orElse(null);
         }
         return null;
@@ -832,12 +841,12 @@ public final class LatexTankBlock extends BaseEntityBlock {
             return TankLiquidType.EMPTY;
         }
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return RAW_LATEX_BOTTLE_ID.equals(key) ? TankLiquidType.BLACK_LATEX : TankLiquidType.EMPTY;
+        return RAW_LATEX_BOTTLE_ID.equals(key) ? TankLiquidType.WHITE_LATEX : TankLiquidType.EMPTY;
     }
 
     /** Resolves the registered bottle {@link Item} for a bottlable {@link TankLiquidType}. */
     public static @Nullable Item resolveBottleItemForLiquid(TankLiquidType liquid) {
-        if (liquid != TankLiquidType.BLACK_LATEX) {
+        if (liquid != TankLiquidType.WHITE_LATEX) {
             return null;
         }
         return BuiltInRegistries.ITEM.get(RAW_LATEX_BOTTLE_ID).map(Holder.Reference::value).orElse(null);

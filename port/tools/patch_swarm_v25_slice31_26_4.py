@@ -26,7 +26,7 @@ Targets:
   3. CC-Suite-26.4.jar:
      - AdvancedPeripherals FluidUtil.getHandlerFromDirection: query neighbor with dir.getOpposite().
      - AdvancedPeripherals ChemicalUtil.getHandlerFromDirection: query neighbor with dir.getOpposite().
-  4. productivebees-26.4-13.13.0.jar:
+  4. ProductiveBees-Suite-26.4.jar:
      - BottlerBlockEntity.tickFluidTank: use mutable ItemAccess.forHandlerIndex(VanillaContainerWrapper.ofUncached(...))
        so empty buckets can swap to filled buckets, wrap ResourceHandlerUtil.moveFirst in Transaction.openRoot(),
        and commit only when container is full AND slot 11 accepts the filled item (prevents fluid/item loss).
@@ -53,7 +53,7 @@ import zipfile
 JAR_TITANIUM = "Titanium-Suite-26.4.jar"
 JAR_ENDERIO = "EnderIO-Suite-26.4.jar"
 JAR_CC = "CC-Suite-26.4.jar"
-JAR_PB = "productivebees-26.4-13.13.0.jar"
+JAR_PB = "ProductiveBees-Suite-26.4.jar"
 
 ALL_JARS = (JAR_TITANIUM, JAR_ENDERIO, JAR_CC, JAR_PB)
 

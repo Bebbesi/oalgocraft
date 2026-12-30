@@ -12,9 +12,10 @@ namespace OalgoCraft.Launcher.Services;
 
 /// <summary>
 /// What the access server says about the signed-in launcher account, and whether the admin has Play switched on
-/// (when off, PlayMessage is the admin's notice for players).
+/// (when off, PlayMessage is the admin's notice for players). IsDeveloper: the admin made the account a developer.
 /// </summary>
-public sealed record AccessState(string User, bool HasAccess, bool PlayEnabled = true, string? PlayMessage = null);
+public sealed record AccessState(string User, bool HasAccess, bool PlayEnabled = true, string? PlayMessage = null,
+    bool IsDeveloper = false);
 
 /// <summary>One mod jar in the pack's R2 bucket, with a download link the server signed for a few minutes.</summary>
 public sealed record RemoteMod(string Name, long Size, string ETag, Uri Url);
@@ -93,6 +94,9 @@ public sealed class AccessService : IModListingClient, IDisposable
 
     public bool HasSavedLogin => LoadLogin() is not null;
 
+    /// <summary>The bucket the mods come from. The server refuses Development to accounts that are not developers.</summary>
+    public PackChannel Channel { get; set; } = PackChannel.Main;
+
     // ------------------------------------------------------------------ requests
 
     public Task<AccessState> RegisterAsync(string username, string password, CancellationToken ct = default) =>
@@ -133,7 +137,8 @@ public sealed class AccessService : IModListingClient, IDisposable
     public async Task<ModListingFetchResult> GetModListingAsync(string? ifNoneMatch = null, CancellationToken ct = default)
     {
         var login = LoadLogin() ?? throw new AccessDeniedException("Log in to continue.", loginExpired: true);
-        using var request = new HttpRequestMessage(HttpMethod.Get, "api/mods");
+        var channel = Channel;
+        using var request = new HttpRequestMessage(HttpMethod.Get, ModListingPath(channel));
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", login.Token);
         if (!string.IsNullOrWhiteSpace(ifNoneMatch))
             request.Headers.TryAddWithoutValidation("If-None-Match", ifNoneMatch);
@@ -186,6 +191,7 @@ public sealed class AccessService : IModListingClient, IDisposable
         {
             using (document)
             {
+                CheckListingChannel(document.RootElement, channel);
                 return new ModListingFetchResult(ParseModFiles(document.RootElement),
                     string.IsNullOrWhiteSpace(etag) ? null : etag, NotModified: false);
             }
@@ -206,6 +212,19 @@ public sealed class AccessService : IModListingClient, IDisposable
             throw new AccessUnavailableException(message ??
                 $"The OalgoCraft server had a problem ({(int)statusCode}). Try again in a minute.");
         throw new AccessDeniedException(message);
+    }
+
+    internal static string ModListingPath(PackChannel channel) =>
+        channel == PackChannel.Development ? "api/mods?channel=development" : "api/mods";
+
+    /// <summary>A server without channels ignores the question and lists the main bucket: never take that for Development.</summary>
+    internal static void CheckListingChannel(JsonElement root, PackChannel channel)
+    {
+        if (channel != PackChannel.Development)
+            return;
+        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("channel", out var c) ||
+            c.ValueKind != JsonValueKind.String || c.GetString() != "development")
+            throw new AccessUnavailableException("The OalgoCraft server does not have the Development channel yet.");
     }
 
     internal static IReadOnlyList<RemoteMod> ParseModFiles(JsonElement root)
@@ -344,8 +363,10 @@ public sealed class AccessService : IModListingClient, IDisposable
             if (play.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String)
                 playMessage = m.GetString();
         }
+        var developer = root.TryGetProperty("developer", out var d) && d.ValueKind == JsonValueKind.True;
         return new AccessState(user, access, playEnabled,
-            string.IsNullOrWhiteSpace(playMessage) ? "Play is not available right now. Please come back later." : playMessage.Trim());
+            string.IsNullOrWhiteSpace(playMessage) ? "Play is not available right now. Please come back later." : playMessage.Trim(),
+            developer);
     }
 
     // ------------------------------------------------------------------ certificate pin

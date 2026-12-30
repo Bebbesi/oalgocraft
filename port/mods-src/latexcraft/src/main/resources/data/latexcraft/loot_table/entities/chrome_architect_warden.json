@@ -1,5 +1,6 @@
 {
   "type": "minecraft:entity",
+  "random_sequence": "latexcraft:entities/chrome_architect_warden",
   "pools": [
     {
       "rolls": 1,

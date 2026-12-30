@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -113,6 +114,7 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
     private int wingHopCooldownTicks;
     private @Nullable UUID ownerUuid;
     private boolean summonedMount;
+    private boolean registryVerified;
 
     public AbyssalMantaMountEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
@@ -134,12 +136,12 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
                 .add(Attributes.FOLLOW_RANGE, FOLLOW_RANGE);
     }
 
-    /** Returns {@code true} for water and all V2 latex/goo fluids (never lava). */
+    /** Returns {@code true} for vanilla water and all V2 latex/goo fluids (never lava or foreign modded fluids). */
     public static boolean isSwimmableFluid(@Nullable FluidState fs) {
-        if (fs == null || fs.isEmpty() || fs.is(Tags.Fluids.LAVA)) {
+        if (fs == null || fs.isEmpty() || fs.is(Tags.Fluids.LAVA) || fs.is(FluidTags.LAVA)) {
             return false;
         }
-        return ModFluidsV2.isAnyV2Fluid(fs.getType()) || !fs.isEmpty();
+        return ModFluidsV2.isAnyV2Fluid(fs.getType()) || fs.is(FluidTags.WATER);
     }
 
     /** Zero-GC aquatic/lagoon spawn check supporting water, black/white liquid latex, and liquid goo. */
@@ -360,6 +362,21 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
         boolean gliding = !inLiquid && !this.onGround();
 
         if (!this.level().isClientSide()) {
+            if (this.summonedMount
+                    && this.ownerUuid != null
+                    && (!this.registryVerified || (this.tickCount % 100) == 0)
+                    && this.level() instanceof ServerLevel serverLevel) {
+                SummonedMountRegistryV8SavedData registry = SummonedMountRegistryV8SavedData.get(serverLevel);
+                this.registryVerified = true;
+                if (registry != null && registry.reconcileOnLoad(
+                        this.ownerUuid,
+                        MountSummonItem.MountKind.ABYSSAL_MANTA_MOUNT,
+                        this.getUUID())) {
+                    this.ejectPassengers();
+                    this.discard();
+                    return;
+                }
+            }
             if (this.hasEffect(MobEffects.SLOWNESS)) {
                 this.removeEffect(MobEffects.SLOWNESS);
             }
@@ -376,7 +393,7 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
                 double rx = (this.random.nextDouble() - 0.5) * 1.65;
                 double rz = (this.random.nextDouble() - 0.5) * 1.35;
                 this.level().addParticle(
-                        (this.tickCount & 1) == 0 ? ABYSSAL_CYAN_DUST : ABYSSAL_VIOLET_DUST,
+                        ((this.tickCount / interval) & 1) == 0 ? ABYSSAL_CYAN_DUST : ABYSSAL_VIOLET_DUST,
                         this.getX() + rx,
                         this.getY() + 0.25,
                         this.getZ() + rz,
@@ -388,8 +405,23 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
         }
     }
 
+    /** Returns {@code true} if this manta mount is unowned or bonded to {@code playerUuid}. */
+    public boolean isOwnedByOrUnowned(@Nullable UUID playerUuid) {
+        return this.ownerUuid == null || (playerUuid != null && this.ownerUuid.equals(playerUuid));
+    }
+
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!this.isOwnedByOrUnowned(player.getUUID())) {
+            if (!this.level().isClientSide()) {
+                player.sendOverlayMessage(Component.translatableWithFallback(
+                        "message.latexcraft.mount.not_owner",
+                        "This %s is bonded to another rider.",
+                        this.getDisplayName()
+                ).withStyle(ChatFormatting.RED));
+            }
+            return InteractionResult.FAIL;
+        }
         ItemStack held = player.getItemInHand(hand);
         if (player.isSecondaryUseActive() && isHealingTreat(held) && this.getHealth() < this.getMaxHealth()) {
             if (this.level() instanceof ServerLevel serverLevel) {
@@ -608,7 +640,9 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
         int bz = Mth.floor(this.getZ());
         for (int[] off : MountPhysicsV8Math.DISMOUNT_OFFSETS) {
             this.dismountPos.set(bx + off[0], by, bz + off[1]);
-            if (lvl.isOutsideBuildHeight(this.dismountPos) || !lvl.isLoaded(this.dismountPos)) {
+            if (lvl.isOutsideBuildHeight(this.dismountPos)
+                    || !lvl.getWorldBorder().isWithinBounds(this.dismountPos)
+                    || !lvl.isLoaded(this.dismountPos)) {
                 continue;
             }
             Vec3 candidate = DismountHelper.findSafeDismountLocation(
@@ -626,13 +660,17 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
         Level lvl = this.level();
         int minY = lvl.getMinY();
         int maxY = lvl.getMaxY() - 1;
-        if (!lvl.hasChunk(SectionPos.blockToSectionCoord(bx), SectionPos.blockToSectionCoord(bz))) {
+        if (minY + 1 > maxY
+                || !lvl.hasChunk(SectionPos.blockToSectionCoord(bx), SectionPos.blockToSectionCoord(bz))) {
             return Double.isFinite(this.cachedSurfaceY) ? this.cachedSurfaceY : this.getY();
         }
         int startY = Math.clamp(Mth.floor(this.getY()) + 6, minY + 1, maxY);
         int stopY = Math.max(minY, startY - 18);
         for (int y = startY; y >= stopY; y--) {
             this.probePos.set(bx, y, bz);
+            if (lvl.isOutsideBuildHeight(this.probePos) || !lvl.isLoaded(this.probePos)) {
+                break;
+            }
             if (isSwimmableFluid(lvl.getFluidState(this.probePos)) || !lvl.getBlockState(this.probePos).isAir()) {
                 this.cachedSurfaceY = y + 1.0;
                 return this.cachedSurfaceY;
@@ -640,6 +678,25 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
         }
         this.cachedSurfaceY = this.getY();
         return this.cachedSurfaceY;
+    }
+
+    private static double clampToBorderX(Level level, double x) {
+        WorldBorder border = level.getWorldBorder();
+        double minX = border.getMinX() + 4.0;
+        double maxX = border.getMaxX() - 4.0;
+        return minX <= maxX ? Math.clamp(x, minX, maxX) : border.getCenterX();
+    }
+
+    private static double clampToBorderZ(Level level, double z) {
+        WorldBorder border = level.getWorldBorder();
+        double minZ = border.getMinZ() + 4.0;
+        double maxZ = border.getMaxZ() - 4.0;
+        return minZ <= maxZ ? Math.clamp(z, minZ, maxZ) : border.getCenterZ();
+    }
+
+    @Override
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return !this.summonedMount && super.shouldDropLoot(level);
     }
 
     @Override
@@ -738,12 +795,9 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
                 if (this.manta.random.nextInt(6) == 0) {
                     this.orbitDir = -this.orbitDir;
                 }
-                double targetX = this.anchorX + Mth.cos(this.orbitAngle) * this.orbitRadius;
-                double targetZ = this.anchorZ + Mth.sin(this.orbitAngle) * this.orbitRadius;
                 Level lvl = this.manta.level();
-                WorldBorder border = lvl.getWorldBorder();
-                targetX = Math.clamp(targetX, border.getMinX() + 4.0, border.getMaxX() - 4.0);
-                targetZ = Math.clamp(targetZ, border.getMinZ() + 4.0, border.getMaxZ() - 4.0);
+                double targetX = clampToBorderX(lvl, this.anchorX + Mth.cos(this.orbitAngle) * this.orbitRadius);
+                double targetZ = clampToBorderZ(lvl, this.anchorZ + Mth.sin(this.orbitAngle) * this.orbitRadius);
 
                 double surfaceY = this.manta.probeSurfaceY(targetX, targetZ);
                 double desiredY = surfaceY + Mth.sin(this.orbitAngle * 2.0F) * 1.4;

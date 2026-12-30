@@ -1,0 +1,11 @@
+{
+  "id": "port-26-kinetic-pattern-provider-kick",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Open the Kinetic Pattern Provider without a disconnect",
+  "description": "Create Package and JDT Time Accelerators both added synced fields with the ids 40 to 42 to the same AE2 menu. AE2 refuses such a menu, and the player was kicked on opening a Kinetic or Extended Kinetic Pattern Provider. patch_createpackage_sync_ids_26_4.py gives Create Package the ids 2640 to 2642. No other AE2 menu of the pack has two fields with one id.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched AE2-Suite-26.4.jar still has to be published. The server and the clients need the same jar."
+}

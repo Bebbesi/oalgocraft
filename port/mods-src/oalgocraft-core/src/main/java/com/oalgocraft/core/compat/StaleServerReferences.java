@@ -4,12 +4,15 @@ import com.oalgocraft.core.OalgoCraft;
 import io.netty.util.concurrent.EventExecutor;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.network.EventLoopGroupHolder;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Releases the static references that other mods keep to a server after it has stopped.
@@ -31,10 +34,27 @@ public final class StaleServerReferences {
         /** A cached object that the mod fills in again when it needs it. */
         SET_NULL,
         /** A thread local that is set on the network threads and never removed. */
-        REMOVE_FROM_NETWORK_THREADS
+        REMOVE_FROM_NETWORK_THREADS,
+        /** Pufferfish's ChangeListener: set it to nothing, as the mod does when it has no config. */
+        RESET_CHANGE_LISTENER,
+        /** Distant Horizons' task queue: drop the tasks that load detail levels for drawing the closed world. */
+        REMOVE_RENDER_TASKS
     }
 
-    record Target(String className, String fieldName, Cleanup cleanup) {
+    /** Where the path to the field starts. */
+    enum Root {
+        /** At a static field of the class. */
+        STATIC,
+        /** At a field of the object of this class that listens on NeoForge's event bus: a mod's main class. */
+        EVENT_LISTENER
+    }
+
+    /** The field is a name, or a path: {@code instance.server} is the field server of the object in instance. */
+    record Target(Root root, String className, String fieldName, Cleanup cleanup) {
+        Target(String className, String fieldName, Cleanup cleanup) {
+            this(Root.STATIC, className, fieldName, cleanup);
+        }
+
         @Override
         public String toString() {
             return className + "." + fieldName;
@@ -61,9 +81,41 @@ public final class StaleServerReferences {
             // the next world keeps the old one in place.
             new Target("snownee.jade.impl.ObjectDataCenter", "lastObject", Cleanup.SET_NULL),
             new Target("com.moakiee.ae2lt.celestweave.PhaseFlightMovementGuard", "MOVEMENT_PACKET_PLAYER",
-                    Cleanup.REMOVE_FROM_NETWORK_THREADS));
+                    Cleanup.REMOVE_FROM_NETWORK_THREADS),
+            new Target("com.klikli_dev.modonomicon.data.BookDataManager", "instance.server", Cleanup.SET_NULL),
+            new Target("earth.terrarium.adastra.AdAstra", "registryAccessSupplier", Cleanup.SET_NULL),
+            new Target("com.github.alexmodguy.alexscaves.OalgoOpt7Fast", "citadelCache", Cleanup.SET_NULL),
+            new Target("com.copycatsplus.copycats.utility.LogicalSidedProvider", "server", Cleanup.SET_NULL),
+            new Target("com.seibel.distanthorizons.core.api.internal.SharedApi$DelayedAccessors", "CHUNKY.boundChunkyApiObj",
+                    Cleanup.SET_NULL),
+            new Target("com.seibel.distanthorizons.core.util.threading.ThreadPoolUtil", "fileHandlerThreadPool.taskQueue",
+                    Cleanup.REMOVE_RENDER_TASKS),
+            new Target("net.puffish.skillsmod.SkillsMod", "instance.categories", Cleanup.RESET_CHANGE_LISTENER),
+            new Target("net.conczin.immersive_optimization.TickScheduler", "INSTANCE.knownLevels", Cleanup.CLEAR_MAP),
+            // Entities of Immersive Vehicles that follow each player of the stopped server.
+            new Target("mcinterface261.WrapperWorld", "playerFollowers", Cleanup.CLEAR_MAP),
+            new Target("com.hrznstudio.titanium.block_network.NetworkManager", "OALGO$CACHE", Cleanup.REMOVE_STOPPED_LEVELS),
+            new Target("earth.terrarium.adastra.compat264.OalgoSavedDataBridge", "CACHE", Cleanup.CLEAR_MAP),
+            new Target("flaxbeard.immersivepetroleum.common.datastorage.reservoir.ReservoirRegionDataStorage",
+                    "active_instance", Cleanup.SET_NULL),
+            new Target("hunternif.mc.impl.atlas.AntiqueAtlas", "globalMarkersData.data", Cleanup.SET_NULL),
+            new Target(Root.EVENT_LISTENER, "org.popcraft.chunky.ChunkyNeoForge", "chunky", Cleanup.SET_NULL),
+            // Simple Voice Chat sets these again when its server starts.
+            voiceChannel("updateStateChannel"), voiceChannel("requestSecretChannel"), voiceChannel("joinGroupChannel"),
+            voiceChannel("createGroupChannel"), voiceChannel("leaveGroupChannel"),
+            // Compact Machines replaces all of them when a server starts.
+            new Target("dev.compactmods.machines.api.CompactMachines", "ROOM_REGISTRAR", Cleanup.SET_NULL),
+            new Target("dev.compactmods.machines.api.CompactMachines", "ROOM_DATA_ACCESSOR", Cleanup.SET_NULL),
+            new Target("dev.compactmods.machines.api.CompactMachines", "PLAYER_HISTORY_API", Cleanup.SET_NULL),
+            new Target("dev.compactmods.machines.api.CompactMachines", "SPAWN_MANAGERS", Cleanup.SET_NULL),
+            new Target("dev.compactmods.machines.api.CompactMachines", "ROOM_UPGRADE_DATA_ACCESSOR", Cleanup.SET_NULL));
 
     private StaleServerReferences() {
+    }
+
+    private static Target voiceChannel(String name) {
+        return new Target("de.maxhenkel.voicechat.intercompatibility.CommonCompatibilityManager",
+                "INSTANCE.netManager." + name + ".serverListener", Cleanup.SET_NULL);
     }
 
     public static void release(MinecraftServer stopped) {
@@ -90,25 +142,46 @@ public final class StaleServerReferences {
     private static void release(Target target, Predicate<Object> isStoppedLevel, Iterable<EventExecutor> networkThreads)
             throws ReflectiveOperationException {
         Class<?> owner = Class.forName(target.className(), false, StaleServerReferences.class.getClassLoader());
-        Field field = owner.getDeclaredField(target.fieldName());
-        field.setAccessible(true);
+        String[] path = target.fieldName().split("\\.");
+        Field field = field(owner, path[0]);
+        Object holder = null; // A static field belongs to no object.
+        if (target.root() == Root.EVENT_LISTENER) {
+            holder = listener(NeoForge.EVENT_BUS, owner);
+            if (holder == null) return;
+        }
+        for (int i = 1; i < path.length; i++) {
+            holder = field.get(holder);
+            if (holder == null) return;
+            field = field(holder.getClass(), path[i]);
+        }
         switch (target.cleanup()) {
             case REMOVE_STOPPED_LEVELS -> {
-                Object raw = field.get(null);
+                Object raw = field.get(holder);
                 if (raw != null) {
                     ((Map<?, ?>) raw).keySet().removeIf(isStoppedLevel);
                 }
             }
             case CLEAR_MAP -> {
-                Object raw = field.get(null);
+                Object raw = field.get(holder);
                 if (raw != null) {
                     ((Map<?, ?>) raw).clear();
                 }
             }
-            case SET_NULL -> field.set(null, null);
+            case SET_NULL -> field.set(holder, null);
+            case REMOVE_RENDER_TASKS -> {
+                Object raw = field.get(holder);
+                if (raw != null) ((Collection<?>) raw).removeIf(StaleServerReferences::isRenderTask);
+            }
+            case RESET_CHANGE_LISTENER -> {
+                Object listener = field.get(holder);
+                if (listener != null) {
+                    listener.getClass().getMethod("set", Object.class, Runnable.class)
+                            .invoke(listener, Optional.empty(), (Runnable) () -> { });
+                }
+            }
             case REMOVE_FROM_NETWORK_THREADS -> {
                 // Only the thread itself can remove its value.
-                Object raw = field.get(null);
+                Object raw = field.get(holder);
                 if (raw != null) {
                     ThreadLocal<?> value = (ThreadLocal<?>) raw;
                     for (EventExecutor thread : networkThreads) {
@@ -119,5 +192,35 @@ public final class StaleServerReferences {
                 }
             }
         }
+    }
+
+    /** Tasks that save data must stay: only what the renderer asked for is dropped. */
+    private static boolean isRenderTask(Object task) {
+        try {
+            Object command = field(task.getClass(), "command").get(task);
+            return command != null && command.getClass().getName().contains(".core.render.");
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** The object of this class that is registered on the bus, or null. */
+    static Object listener(Object bus, Class<?> owner) throws ReflectiveOperationException {
+        for (Object listener : ((Map<?, ?>) field(bus.getClass(), "listeners").get(bus)).keySet()) {
+            if (listener.getClass() == owner) return listener;
+        }
+        return null;
+    }
+
+    private static Field field(Class<?> owner, String name) throws NoSuchFieldException {
+        for (Class<?> type = owner; type != null; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (field.getName().equals(name)) {
+                    field.setAccessible(true);
+                    return field;
+                }
+            }
+        }
+        throw new NoSuchFieldException(owner.getName() + "." + name);
     }
 }

@@ -21,7 +21,12 @@
           "type": "latexcraft:crystal_mantis_stalker",
           "count": 1,
           "weight": 7
-        },
+        }
+      ]
+    },
+    "ambient": {
+      "bounding_box": "full",
+      "spawns": [
         {
           "type": "latexcraft:velvet_manta_glider",
           "count": 1,

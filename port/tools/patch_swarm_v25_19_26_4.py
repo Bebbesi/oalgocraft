@@ -26,7 +26,7 @@ Covers all 4 canonical JARs in Slice 19:
    Each Screen passes normalized `oalgo$sdlToGlfwButton(event.button())` (`1->0, 3->1, 2->2`)
    to `SFMConsoleWidget` / `SFMScreenPanel` (which all compare against legacy `0`),
    leaving the original `MouseButtonEvent` untouched for `super.*`.
-3. `oritech-2.0.0-exp18.jar` (1 bytecode logic bug):
+3. `Oritech-Suite-26.4.jar` (1 bytecode logic bug):
    - `ItemFilterBlockEntity$DelegatingFilterInventory.canInsert(ItemResource, int)`:
      fixes `useComponents` mismatch jump from `goto <loop_end>` (`break;`) to
      `goto <loop_head>` (`continue;`) so multiple items of the same type with
@@ -56,7 +56,7 @@ from jar_tools import find_asm_classpath, find_java_tools, is_signature_entry, s
 DEFAULT_JARS = {
     "pnc": Path(r"C:\oalgocraft\_release_staging\v1.0.15\mods\pneumaticcraft-repressurized-8.2.25+mc26.4.jar"),
     "sfm": Path(r"C:\oalgocraft\_build\missing-mods-staged\Super Factory Manager (SFM)-MC26.4-4.34.0.jar"),
-    "oritech": Path(r"C:\oalgocraft\_build\missing-mods-staged\oritech-2.0.0-exp18.jar"),
+    "oritech": Path(r"C:\oalgocraft\_build\missing-mods-staged\Oritech-Suite-26.4.jar"),
     "cm": Path(r"C:\oalgocraft\_build\missing-mods-staged\compactmachines-neoforge-7.0.89.jar"),
 }
 

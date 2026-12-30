@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "BRB",
+    " O "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "B": "latexcraft:gilded_obsidian_bricks",
+    "R": "latexcraft:velvet_rubber_blossom",
+    "O": "latexcraft:processed_latex_orb"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_incense_censer",
+    "count": 1
+  }
+}

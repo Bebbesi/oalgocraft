@@ -131,11 +131,11 @@ public final class CombatSynergyMath {
             normalized = normalized.substring(colon + 1);
         }
         return switch (normalized) {
-            case "gas_mask", "tactical_gas_mask", "rubber_steel_helmet" -> SLOT_BIT_HEAD;
-            case "latex_catsuit_chest", "rubber_steel_chestplate" -> SLOT_BIT_CHEST;
+            case "gas_mask", "tactical_gas_mask", "rubber_steel_helmet", "sovereign_abyssal_helmet" -> SLOT_BIT_HEAD;
+            case "latex_catsuit_chest", "rubber_steel_chestplate", "sovereign_abyssal_chestplate" -> SLOT_BIT_CHEST;
             case "latex_harness" -> SLOT_BIT_HARNESS;
-            case "latex_catsuit_leggings", "rubber_steel_leggings" -> SLOT_BIT_LEGS;
-            case "latex_boots", "latex_heels", "rubber_steel_boots" -> SLOT_BIT_FEET;
+            case "latex_catsuit_leggings", "rubber_steel_leggings", "sovereign_abyssal_leggings" -> SLOT_BIT_LEGS;
+            case "latex_boots", "latex_heels", "rubber_steel_boots", "sovereign_abyssal_boots" -> SLOT_BIT_FEET;
             case "latex_gloves" -> SLOT_BIT_HANDS;
             case "latex_collar", "reinforced_collar" -> SLOT_BIT_COLLAR;
             default -> 0;

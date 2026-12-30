@@ -3,6 +3,7 @@ package com.latexcraft.v2.relic;
 import com.latexcraft.item.weapon.RubberSteelMaterial;
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -25,6 +26,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
@@ -175,18 +178,20 @@ public final class ArchonEclipseScytheItem extends Item {
             fwdZ /= horizLen;
         }
 
-        // 1. Safe border/chunk/collision-checked forward shadow-step (zero wall clipping)
+        // 1. Safe border/chunk/AABB-collision-checked forward shadow-step (blocked while caged or mounted)
         double stepX = player.getX();
         double stepY = player.getY();
         double stepZ = player.getZ();
-        double bestDist = findSafeShadowStepDistance(level, stepX, stepY, stepZ, fwdX, fwdZ);
-        if (bestDist >= 0.75) {
-            double destX = stepX + fwdX * bestDist;
-            double destZ = stepZ + fwdZ * bestDist;
-            player.teleportTo(destX, stepY, destZ);
-            player.resetFallDistance();
-            stepX = destX;
-            stepZ = destZ;
+        if (!ModEffectsV2.isRubberCaged(player) && !player.isPassenger()) {
+            double bestDist = findSafeShadowStepDistance(level, player, stepX, stepY, stepZ, fwdX, fwdZ);
+            if (bestDist >= 0.75) {
+                double destX = stepX + fwdX * bestDist;
+                double destZ = stepZ + fwdZ * bestDist;
+                player.teleportTo(destX, stepY, destZ);
+                player.resetFallDistance();
+                stepX = destX;
+                stepZ = destZ;
+            }
         }
 
         // 2. Sweep 110-degree, 7.5-block Twilight Rift Crescent from post-step anchor
@@ -213,11 +218,16 @@ public final class ArchonEclipseScytheItem extends Item {
                     stepX, slashY, stepZ, fwdX, fwdZ, tx, ty, tz)) {
                 continue;
             }
-            target.hurtServer(
+            if (!player.hasLineOfSight(target)) {
+                continue;
+            }
+            if (!target.hurtServer(
                     level,
                     level.damageSources().indirectMagic(player, player),
                     PantheonV8Math.SCYTHE_RIFT_DAMAGE
-            );
+            )) {
+                continue;
+            }
             target.addEffect(
                     new MobEffectInstance(MobEffects.WEAKNESS, PantheonV8Math.SCYTHE_RIFT_WEAKNESS_TICKS, 0),
                     player
@@ -300,6 +310,7 @@ public final class ArchonEclipseScytheItem extends Item {
 
     private static double findSafeShadowStepDistance(
             ServerLevel level,
+            Player player,
             double ox,
             double oy,
             double oz,
@@ -330,25 +341,36 @@ public final class ArchonEclipseScytheItem extends Item {
                     || !level.getBlockState(cursor).getCollisionShape(level, cursor).isEmpty()) {
                 break;
             }
+            AABB movedBox = player.getBoundingBox().move(fwdX * d, 0.0, fwdZ * d);
+            if (!level.noCollision(player, movedBox)) {
+                break;
+            }
             safeDist = d;
         }
         return safeDist;
     }
 
     private static boolean isValidRiftTarget(LivingEntity target, Player attacker) {
-        if (target == attacker || !target.isAlive() || target.isSpectator()) {
+        if (target == null
+                || target == attacker
+                || !target.isAlive()
+                || target.isSpectator()
+                || target.isAlliedTo(attacker)) {
             return false;
         }
-        if (target instanceof Player other && !attacker.canHarmPlayer(other)) {
+        if (target instanceof Player other) {
+            return !other.isCreative() && attacker.canHarmPlayer(other);
+        }
+        if (target instanceof TamableAnimal pet && pet.isOwnedBy(attacker)) {
             return false;
         }
-        if (target instanceof Enemy) {
+        if (target instanceof Enemy || target.getType().getCategory() == MobCategory.MONSTER) {
             return true;
         }
         if (target instanceof Mob mob) {
             return mob.getTarget() == attacker || mob.getLastHurtByMob() == attacker;
         }
-        return target instanceof Player;
+        return target == attacker.getLastHurtByMob();
     }
 
     @Override

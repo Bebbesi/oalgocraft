@@ -32,21 +32,21 @@
         "AE2-Suite-26.4.jar",
         "goety-3.2.3.jar",
         "journeymap-neoforge-26.4-6.0.12.jar",
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "{mods}/AE2-Suite-26.4.jar",
         "{mods}/goety-3.2.3.jar",
         "{mods}/journeymap-neoforge-26.4-6.0.12.jar",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
         "{mods}/AE2-Suite-26.4.jar",
         "{mods}/goety-3.2.3.jar",
         "{mods}/journeymap-neoforge-26.4-6.0.12.jar",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ]
     },
     {
@@ -73,17 +73,17 @@
       "script": "patch_swarm_configs_26_4.py",
       "jars": [
         "goety-3.2.3.jar",
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "{mods}/goety-3.2.3.jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
         "{mods}/goety-3.2.3.jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ]
     },
     {
@@ -201,15 +201,15 @@
     {
       "script": "patch_swarm_run4_login_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ]
     },
     {
@@ -244,17 +244,17 @@
       "script": "patch_swarm_run8_jei_26_4.py",
       "jars": [
         "AE2-Suite-26.4.jar",
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "{mods}/AE2-Suite-26.4.jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
         "{mods}/AE2-Suite-26.4.jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ]
     },
     {
@@ -351,21 +351,21 @@
         "Darkhax-Suite-26.4.jar",
         "Immersive-Vehicles-26.4-24.0.0.jar",
         "journeymap-neoforge-26.4-6.0.12.jar",
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "{mods}/Darkhax-Suite-26.4.jar",
         "{mods}/Immersive-Vehicles-26.4-24.0.0.jar",
         "{mods}/journeymap-neoforge-26.4-6.0.12.jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
         "{mods}/Darkhax-Suite-26.4.jar",
         "{mods}/Immersive-Vehicles-26.4-24.0.0.jar",
         "{mods}/journeymap-neoforge-26.4-6.0.12.jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ]
     },
     {
@@ -528,9 +528,9 @@
         "Yungs-Suite-26.4.jar",
         "goety-3.2.3.jar",
         "naturalist-neoforge-26.4-2.0.7.jar",
-        "oritech-2.0.0-exp18.jar",
+        "Oritech-Suite-26.4.jar",
         "pointblank-neoforge-26.4-2.2.0.jar",
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -557,9 +557,9 @@
         "{mods}/Yungs-Suite-26.4.jar",
         "{mods}/goety-3.2.3.jar",
         "{mods}/naturalist-neoforge-26.4-2.0.7.jar",
-        "{mods}/oritech-2.0.0-exp18.jar",
+        "{mods}/Oritech-Suite-26.4.jar",
         "{mods}/pointblank-neoforge-26.4-2.2.0.jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
@@ -586,9 +586,9 @@
         "{mods}/Yungs-Suite-26.4.jar",
         "{mods}/goety-3.2.3.jar",
         "{mods}/naturalist-neoforge-26.4-2.0.7.jar",
-        "{mods}/oritech-2.0.0-exp18.jar",
+        "{mods}/Oritech-Suite-26.4.jar",
         "{mods}/pointblank-neoforge-26.4-2.2.0.jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ]
     },
     {
@@ -639,7 +639,7 @@
       "jars": [
         "RefinedStorage-Suite-26.4.jar",
         "Titanium-Suite-26.4.jar",
-        "oritech-2.0.0-exp18.jar"
+        "Oritech-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -902,7 +902,7 @@
     {
       "script": "patch_swarm_p2m_tacz_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -1003,7 +1003,7 @@
     {
       "script": "patch_swarm_p2s_tacz_sprint_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -1019,7 +1019,7 @@
       "jars": [
         "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
         "TR7ZW-Suite-26.4.jar",
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -1047,7 +1047,7 @@
     {
       "script": "patch_swarm_p2w_tacz_fov_loop_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -1145,7 +1145,7 @@
     {
       "script": "patch_swarm_p3b_productivebees_jei_npe_26_4.py",
       "jars": [
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -1243,7 +1243,7 @@
     {
       "script": "patch_swarm_p3f_tacz_gui_icons_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -1281,7 +1281,7 @@
         "Titanium-Suite-26.4.jar",
         "compactmachines-neoforge-7.0.89.jar",
         "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -1824,18 +1824,18 @@
     {
       "script": "patch_swarm_p3k_loot_params_batch1_26_4.py",
       "jars": [
-        "oritech-2.0.0-exp18.jar",
-        "productivebees-26.4-13.13.0.jar"
+        "Oritech-Suite-26.4.jar",
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
-        "{mods}/oritech-2.0.0-exp18.jar",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/Oritech-Suite-26.4.jar",
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
-        "{mods}/oritech-2.0.0-exp18.jar",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/Oritech-Suite-26.4.jar",
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ]
     },
     {
@@ -2102,7 +2102,7 @@
     {
       "script": "patch_swarm_p3r_productivebees_jei_26_4.py",
       "jars": [
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -2130,15 +2130,15 @@
     {
       "script": "patch_swarm_p3r_tacz_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ]
     },
     {
@@ -2275,7 +2275,7 @@
     {
       "script": "patch_swarm_p3t_tacz_first_person_arm_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -2834,7 +2834,7 @@
         "eternalstarlight-26.4.jar",
         "goety-3.2.3.jar",
         "jegn-1.8.5+neoforge26.4.jar",
-        "oritech-2.0.0-exp18.jar"
+        "Oritech-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -3299,18 +3299,18 @@
     {
       "script": "patch_swarm_v21_shaders_vram_boot_26_4.py",
       "jars": [
-        "oritech-2.0.0-exp18.jar"
+        "Oritech-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "--target",
         "oritech",
-        "{mods}/oritech-2.0.0-exp18.jar"
+        "{mods}/Oritech-Suite-26.4.jar"
       ],
       "apply": [
         "--target",
         "oritech",
-        "{mods}/oritech-2.0.0-exp18.jar"
+        "{mods}/Oritech-Suite-26.4.jar"
       ]
     },
     {
@@ -3499,18 +3499,18 @@
     {
       "script": "patch_swarm_v21_creative_sidebars_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "--target",
         "tacz",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ],
       "apply": [
         "--target",
         "tacz",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ]
     },
     {
@@ -3554,15 +3554,15 @@
     {
       "script": "patch_swarm_v21_productivebees_reload_26_4.py",
       "jars": [
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ]
     },
     {
@@ -4217,18 +4217,18 @@
     {
       "script": "patch_swarm_v21_be_updatetag_batch1_26_4.py",
       "jars": [
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "--target",
         "productive_bees",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ],
       "apply": [
         "--target",
         "productive_bees",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ]
     },
     {
@@ -4443,18 +4443,18 @@
     {
       "script": "patch_swarm_v21_wave1c_zero_bugs_26_4.py",
       "jars": [
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "--target",
         "productive_bees",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ],
       "apply": [
         "--target",
         "productive_bees",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ]
     },
     {
@@ -4545,19 +4545,19 @@
     {
       "script": "patch_swarm_v21_vs2_entities_anim_ram_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "--target",
         "tacz",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
         "--target",
         "tacz",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ]
     },
     {
@@ -5640,7 +5640,7 @@
       "jars": [
         "Powah-26.4.0-alpha.jar",
         "Titanium-Suite-26.4.jar",
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -5754,19 +5754,19 @@
     {
       "script": "patch_swarm_v23_builtin_entity_particles_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "--target",
         "tacz",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
         "--target",
         "tacz",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ]
     },
     {
@@ -5812,21 +5812,21 @@
     {
       "script": "patch_swarm_v23_tech_builtin_entity_particles_26_4.py",
       "jars": [
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "--target",
         "productivebees",
         "--jar",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
         "--target",
         "productivebees",
         "--jar",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ]
     },
     {
@@ -6936,15 +6936,15 @@
     {
       "script": "patch_swarm_v23_perf_wave_a_oritech_26_4.py",
       "jars": [
-        "oritech-2.0.0-exp18.jar"
+        "Oritech-Suite-26.4.jar"
       ],
       "check": [
         "--check",
-        "{mods}/oritech-2.0.0-exp18.jar"
+        "{mods}/Oritech-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
-        "{mods}/oritech-2.0.0-exp18.jar"
+        "{mods}/Oritech-Suite-26.4.jar"
       ]
     },
     {
@@ -7471,7 +7471,7 @@
         "journeymap-neoforge-26.4-6.0.12.jar",
         "macabre-26.4.jar",
         "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "TaCZ-Suite-26.4.jar",
         "the_bumblezone-26.4.jar"
       ],
       "check": [
@@ -7602,11 +7602,11 @@
         "naturalist-neoforge-26.4-2.0.7.jar",
         "pointblank-neoforge-26.4-2.2.0.jar",
         "Powah-26.4.0-alpha.jar",
-        "productivebees-26.4-13.13.0.jar",
+        "ProductiveBees-Suite-26.4.jar",
         "Quark-Suite-26.4.jar",
         "Sophisticated-Suite-26.4.jar",
         "Supplementaries-Suite-26.4.jar",
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "TaCZ-Suite-26.4.jar",
         "The_Undergarden-26.4-0.9.9.jar",
         "Tinkers-Suite-26.4.jar",
         "Titanium-Suite-26.4.jar",
@@ -7679,7 +7679,7 @@
         "--jar",
         "{mods}/Powah-26.4.0-alpha.jar",
         "--jar",
-        "{mods}/productivebees-26.4-13.13.0.jar",
+        "{mods}/ProductiveBees-Suite-26.4.jar",
         "--jar",
         "{mods}/Quark-Suite-26.4.jar",
         "--jar",
@@ -7687,7 +7687,7 @@
         "--jar",
         "{mods}/Supplementaries-Suite-26.4.jar",
         "--jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "{mods}/TaCZ-Suite-26.4.jar",
         "--jar",
         "{mods}/The_Undergarden-26.4-0.9.9.jar",
         "--jar",
@@ -7763,7 +7763,7 @@
         "--jar",
         "{mods}/Powah-26.4.0-alpha.jar",
         "--jar",
-        "{mods}/productivebees-26.4-13.13.0.jar",
+        "{mods}/ProductiveBees-Suite-26.4.jar",
         "--jar",
         "{mods}/Quark-Suite-26.4.jar",
         "--jar",
@@ -7771,7 +7771,7 @@
         "--jar",
         "{mods}/Supplementaries-Suite-26.4.jar",
         "--jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "{mods}/TaCZ-Suite-26.4.jar",
         "--jar",
         "{mods}/The_Undergarden-26.4-0.9.9.jar",
         "--jar",
@@ -8559,17 +8559,17 @@
     {
       "script": "patch_swarm_v23_mob_ai_productivebees_26_4.py",
       "jars": [
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "--jar",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
         "--jar",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ]
     },
     {
@@ -8691,7 +8691,7 @@
         "TwilightForest-Suite-26.4.jar",
         "Yungs-Suite-26.4.jar",
         "macabre-26.4.jar",
-        "productivebees-26.4-13.13.0.jar",
+        "ProductiveBees-Suite-26.4.jar",
         "the_bumblezone-26.4.jar"
       ],
       "check": [
@@ -8713,7 +8713,7 @@
         "--jar",
         "{mods}/macabre-26.4.jar",
         "--jar",
-        "{mods}/productivebees-26.4-13.13.0.jar",
+        "{mods}/ProductiveBees-Suite-26.4.jar",
         "--jar",
         "{mods}/the_bumblezone-26.4.jar"
       ],
@@ -8735,7 +8735,7 @@
         "--jar",
         "{mods}/macabre-26.4.jar",
         "--jar",
-        "{mods}/productivebees-26.4-13.13.0.jar",
+        "{mods}/ProductiveBees-Suite-26.4.jar",
         "--jar",
         "{mods}/the_bumblezone-26.4.jar"
       ]
@@ -8836,17 +8836,17 @@
     {
       "script": "patch_swarm_v23_productivebees_cachekey_26_4.py",
       "jars": [
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "--jar",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
         "--jar",
-        "{mods}/productivebees-26.4-13.13.0.jar"
+        "{mods}/ProductiveBees-Suite-26.4.jar"
       ]
     },
     {
@@ -9390,31 +9390,31 @@
     {
       "script": "patch_swarm_v23_tacz_scopes_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "--jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
         "--jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ]
     },
     {
       "script": "patch_swarm_v23_tacz_unified_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ]
     },
     {
@@ -9483,17 +9483,17 @@
     {
       "script": "patch_swarm_v23_tech_audit_oritech_26_4.py",
       "jars": [
-        "oritech-2.0.0-exp18.jar"
+        "Oritech-Suite-26.4.jar"
       ],
       "check": [
         "--check",
         "--jar",
-        "{mods}/oritech-2.0.0-exp18.jar"
+        "{mods}/Oritech-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
         "--jar",
-        "{mods}/oritech-2.0.0-exp18.jar"
+        "{mods}/Oritech-Suite-26.4.jar"
       ]
     },
     {
@@ -9652,7 +9652,7 @@
         "AE2-Suite-26.4.jar",
         "CC-Suite-26.4.jar",
         "McJty-Suite-26.4.jar",
-        "oritech-2.0.0-exp18.jar",
+        "Oritech-Suite-26.4.jar",
         "Titanium-Suite-26.4.jar"
       ],
       "check": [
@@ -9954,7 +9954,7 @@
       "jars": [
         "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
         "Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
-        "oritech-2.0.0-exp18.jar",
+        "Oritech-Suite-26.4.jar",
         "compactmachines-neoforge-7.0.89.jar"
       ],
       "check": [
@@ -9964,7 +9964,7 @@
         "--jar",
         "{mods}/Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
         "--jar",
-        "{mods}/oritech-2.0.0-exp18.jar",
+        "{mods}/Oritech-Suite-26.4.jar",
         "--jar",
         "{mods}/compactmachines-neoforge-7.0.89.jar"
       ],
@@ -9975,7 +9975,7 @@
         "--jar",
         "{mods}/Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
         "--jar",
-        "{mods}/oritech-2.0.0-exp18.jar",
+        "{mods}/Oritech-Suite-26.4.jar",
         "--jar",
         "{mods}/compactmachines-neoforge-7.0.89.jar"
       ]
@@ -11117,7 +11117,7 @@
         "Titanium-Suite-26.4.jar",
         "EnderIO-Suite-26.4.jar",
         "CC-Suite-26.4.jar",
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -11221,7 +11221,7 @@
     {
       "script": "patch_swarm_v25_slice34_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "TaCZ-Suite-26.4.jar",
         "pointblank-neoforge-26.4-2.2.0.jar",
         "ntgl-26.4-3.1.8.jar",
         "jegn-1.8.5+neoforge26.4.jar",
@@ -11230,7 +11230,7 @@
       "check": [
         "--check",
         "--jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "{mods}/TaCZ-Suite-26.4.jar",
         "--jar",
         "{mods}/pointblank-neoforge-26.4-2.2.0.jar",
         "--jar",
@@ -11243,7 +11243,7 @@
       "apply": [
         "--apply",
         "--jar",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "{mods}/TaCZ-Suite-26.4.jar",
         "--jar",
         "{mods}/pointblank-neoforge-26.4-2.2.0.jar",
         "--jar",
@@ -11821,7 +11821,7 @@
       "script": "patch_swarm_w4_mod19_26_4.py",
       "jars": [
         "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
-        "oritech-2.0.0-exp18.jar",
+        "Oritech-Suite-26.4.jar",
         "Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
         "compactmachines-neoforge-7.0.89.jar"
       ],
@@ -11830,7 +11830,7 @@
         "--jar",
         "{mods}/pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
         "--jar",
-        "{mods}/oritech-2.0.0-exp18.jar",
+        "{mods}/Oritech-Suite-26.4.jar",
         "--jar",
         "{mods}/Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
         "--jar",
@@ -11841,7 +11841,7 @@
         "--jar",
         "{mods}/pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
         "--jar",
-        "{mods}/oritech-2.0.0-exp18.jar",
+        "{mods}/Oritech-Suite-26.4.jar",
         "--jar",
         "{mods}/Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
         "--jar",
@@ -11915,7 +11915,7 @@
       "jars": [
         "CC-Suite-26.4.jar",
         "eternalstarlight-26.4.jar",
-        "productivebees-26.4-13.13.0.jar",
+        "ProductiveBees-Suite-26.4.jar",
         "mowziesmobs-26.4-1.8.2.jar"
       ],
       "check": [
@@ -11925,7 +11925,7 @@
         "--es-jar",
         "{mods}/eternalstarlight-26.4.jar",
         "--pb-jar",
-        "{mods}/productivebees-26.4-13.13.0.jar",
+        "{mods}/ProductiveBees-Suite-26.4.jar",
         "--mm-jar",
         "{mods}/mowziesmobs-26.4-1.8.2.jar"
       ],
@@ -11936,7 +11936,7 @@
         "--es-jar",
         "{mods}/eternalstarlight-26.4.jar",
         "--pb-jar",
-        "{mods}/productivebees-26.4-13.13.0.jar",
+        "{mods}/ProductiveBees-Suite-26.4.jar",
         "--mm-jar",
         "{mods}/mowziesmobs-26.4-1.8.2.jar"
       ]
@@ -13076,7 +13076,7 @@
       "script": "patch_w6_tech_heavy_26_4.py",
       "jars": [
         "EnderIO-Suite-26.4.jar",
-        "oritech-2.0.0-exp18.jar",
+        "Oritech-Suite-26.4.jar",
         "ImmersiveEngineering-Suite-26.4.jar",
         "pneumaticcraft-repressurized-8.2.25+mc26.4.jar"
       ],
@@ -13820,15 +13820,15 @@
     {
       "script": "patch_tacz_painting_name_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
-        "{mods}/tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "{mods}/TaCZ-Suite-26.4.jar"
       ]
     },
     {
@@ -14079,7 +14079,7 @@
         "ImmersiveEngineering-Suite-26.4.jar",
         "EnderIO-Suite-26.4.jar",
         "Powah-26.4.0-alpha.jar",
-        "oritech-2.0.0-exp18.jar",
+        "Oritech-Suite-26.4.jar",
         "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
         "Storage-Addons-Suite-26.4.jar",
         "StorageNetwork-Suite-26.4.jar",
@@ -14096,7 +14096,7 @@
         "{mods}/ImmersiveEngineering-Suite-26.4.jar",
         "{mods}/EnderIO-Suite-26.4.jar",
         "{mods}/Powah-26.4.0-alpha.jar",
-        "{mods}/oritech-2.0.0-exp18.jar",
+        "{mods}/Oritech-Suite-26.4.jar",
         "{mods}/pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
         "{mods}/Storage-Addons-Suite-26.4.jar",
         "{mods}/StorageNetwork-Suite-26.4.jar",
@@ -14113,7 +14113,7 @@
         "{mods}/ImmersiveEngineering-Suite-26.4.jar",
         "{mods}/EnderIO-Suite-26.4.jar",
         "{mods}/Powah-26.4.0-alpha.jar",
-        "{mods}/oritech-2.0.0-exp18.jar",
+        "{mods}/Oritech-Suite-26.4.jar",
         "{mods}/pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
         "{mods}/Storage-Addons-Suite-26.4.jar",
         "{mods}/StorageNetwork-Suite-26.4.jar",
@@ -14533,7 +14533,7 @@
         "Mekanism-Suite-26.4.jar",
         "Powah-26.4.0-alpha.jar",
         "RefinedStorage-Suite-26.4.jar",
-        "oritech-2.0.0-exp18.jar",
+        "Oritech-Suite-26.4.jar",
         "pneumaticcraft-repressurized-8.2.25+mc26.4.jar"
       ],
       "check": [
@@ -14664,7 +14664,7 @@
       "jars": [
         "FarmersDelight-Suite-26.4.jar",
         "LetsDo-Suite-26.4.jar",
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -14685,7 +14685,7 @@
         "Immersive-Vehicles-26.4-24.0.0.jar",
         "jegn-1.8.5+neoforge26.4.jar",
         "pointblank-neoforge-26.4-2.2.0.jar",
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+        "TaCZ-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -15150,10 +15150,10 @@
         "McJty-Suite-26.4.jar",
         "Mekanism-Suite-26.4.jar",
         "Mystical-Suite-26.4.jar",
-        "oritech-2.0.0-exp18.jar",
+        "Oritech-Suite-26.4.jar",
         "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
         "Powah-26.4.0-alpha.jar",
-        "productivebees-26.4-13.13.0.jar",
+        "ProductiveBees-Suite-26.4.jar",
         "Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
         "SuperMartijn642-Suite-26.4.jar",
         "Titanium-Suite-26.4.jar"
@@ -15235,7 +15235,7 @@
     {
       "script": "patch_mega_combat_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "TaCZ-Suite-26.4.jar",
         "jegn-1.8.5+neoforge26.4.jar",
         "ntgl-26.4-3.1.8.jar",
         "pointblank-neoforge-26.4-2.2.0.jar",
@@ -15401,7 +15401,7 @@
       "jars": [
         "EnderIO-Suite-26.4.jar",
         "ImmersiveEngineering-Suite-26.4.jar",
-        "oritech-2.0.0-exp18.jar",
+        "Oritech-Suite-26.4.jar",
         "pneumaticcraft-repressurized-8.2.25+mc26.4.jar"
       ],
       "check": [
@@ -15438,7 +15438,7 @@
         "Cucumber-Suite-26.4.jar",
         "Mystical-Suite-26.4.jar",
         "Titanium-Suite-26.4.jar",
-        "productivebees-26.4-13.13.0.jar"
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -15604,7 +15604,7 @@
     {
       "script": "patch_s50_jar_16_26_4.py",
       "jars": [
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "TaCZ-Suite-26.4.jar",
         "jegn-1.8.5+neoforge26.4.jar",
         "ntgl-26.4-3.1.8.jar",
         "pointblank-neoforge-26.4-2.2.0.jar",
@@ -16049,10 +16049,10 @@
         "ntgl-26.4-3.1.8.jar",
         "Occultism-Suite-26.4.jar",
         "open-parties-and-claims-neoforge-26.4-0.34.1.jar",
-        "oritech-2.0.0-exp18.jar",
+        "Oritech-Suite-26.4.jar",
         "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
         "pointblank-neoforge-26.4-2.2.0.jar",
-        "productivebees-26.4-13.13.0.jar",
+        "ProductiveBees-Suite-26.4.jar",
         "QoL-Bundle-26.4.jar",
         "Quark-Suite-26.4.jar",
         "RefinedStorage-Suite-26.4.jar",
@@ -16060,7 +16060,7 @@
         "Storage-Addons-Suite-26.4.jar",
         "Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
         "Supplementaries-Suite-26.4.jar",
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "TaCZ-Suite-26.4.jar",
         "the_bumblezone-26.4.jar",
         "Tinkers-Suite-26.4.jar",
         "Titanium-Suite-26.4.jar",
@@ -16125,8 +16125,8 @@
         "jegn-1.8.5+neoforge26.4.jar",
         "journeymap-neoforge-26.4-6.0.12.jar",
         "lootr-neoforge-26.4-1.26.43.126.jar",
-        "oritech-2.0.0-exp18.jar",
-        "productivebees-26.4-13.13.0.jar"
+        "Oritech-Suite-26.4.jar",
+        "ProductiveBees-Suite-26.4.jar"
       ],
       "check": [
         "--check",
@@ -16911,6 +16911,90 @@
       "apply": [
         "--apply",
         "{mods}"
+      ]
+    },
+    {
+      "script": "patch_createpackage_sync_ids_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AE2-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AE2-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_mekanism_recipe_book_null_type_26_4.py",
+      "jars": [
+        "Mekanism-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Mekanism-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Mekanism-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_create_addon_render_state_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_bnb_chain_pulley_headlamp_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_createatomic_reactor_tank_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_jdte_mineral_survey_cache_26_4.py",
+      "jars": [
+        "JustDireThings-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JustDireThings-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JustDireThings-Suite-26.4.jar"
       ]
     },
     {

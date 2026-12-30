@@ -29,6 +29,12 @@ public final class ProceduralLatexTextures {
     public static final Identifier HARDWARE_STEEL = ModIds.id("textures/procedural/latex_hardware_steel.png");
     public static final Identifier VISOR_TINT = ModIds.id("textures/procedural/latex_visor_tint.png");
 
+    /** Square pixel resolution for {@link #HARDWARE_STEEL} (accommodates wide beveled steel armor cubes up to 32px UV width). */
+    public static final int HARDWARE_STEEL_SIZE = 32;
+
+    /** Square pixel resolution for {@link #VISOR_TINT} (accommodates panoramic curved visors without diagonal glint wrap seams). */
+    public static final int VISOR_TINT_SIZE = 32;
+
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
 
     private ProceduralLatexTextures() {}
@@ -172,14 +178,17 @@ public final class ProceduralLatexTextures {
     }
 
     /**
-     * 16x16 brushed rubber-steel texture for gas mask bezels/canisters, collar D-rings, and buckles.
+     * 32x32 brushed rubber-steel texture for gas mask bezels/canisters, collar D-rings, buckles,
+     * and beveled rubber-steel armor plates (32x32 eliminates UV wrap clipping on wide plates).
      */
-    private static NativeImage buildSteelImage() {
-        NativeImage img = new NativeImage(16, 16, false);
-        for (int y = 0; y < 16; y++) {
-            float band = (y % 4 == 1) ? 1.0f : (y % 4 == 2 ? 0.84f : 0.72f);
-            for (int x = 0; x < 16; x++) {
-                float brush = 0.90f + 0.10f * (float) Math.sin((x + y * 0.5) * 0.9);
+    static NativeImage buildSteelImage() {
+        int size = HARDWARE_STEEL_SIZE;
+        NativeImage img = new NativeImage(size, size, false);
+        for (int y = 0; y < size; y++) {
+            int bandIdx = (y / 2) % 4;
+            float band = (bandIdx == 1) ? 1.0f : (bandIdx == 2 ? 0.84f : 0.72f);
+            for (int x = 0; x < size; x++) {
+                float brush = 0.90f + 0.10f * (float) Math.sin(((x * 0.5) + y * 0.25) * 0.9);
                 float lum = Math.min(1.0f, band * brush);
                 int r = clampByte(Math.round(lum * 212.0f));
                 int g = clampByte(Math.round(lum * 220.0f));
@@ -191,14 +200,16 @@ public final class ProceduralLatexTextures {
     }
 
     /**
-     * 16x16 dark tinted glossy visor glass texture for vanilla gas masks.
+     * 32x32 dark tinted glossy visor glass texture for vanilla gas masks and rubber-steel helmets
+     * (32x32 fits panoramic visor UVs cleanly without wrapping the diagonal glint).
      */
-    private static NativeImage buildVisorImage() {
-        NativeImage img = new NativeImage(16, 16, false);
-        for (int y = 0; y < 16; y++) {
-            float v = (y + 0.5f) / 16.0f;
-            for (int x = 0; x < 16; x++) {
-                float u = (x + 0.5f) / 16.0f;
+    static NativeImage buildVisorImage() {
+        int size = VISOR_TINT_SIZE;
+        NativeImage img = new NativeImage(size, size, false);
+        for (int y = 0; y < size; y++) {
+            float v = (y + 0.5f) / size;
+            for (int x = 0; x < size; x++) {
+                float u = (x + 0.5f) / size;
                 float glint = (float) Math.exp(-Math.pow((u + v - 0.62f) / 0.16f, 2.0));
                 int r = clampByte(Math.round(22 + 165 * glint));
                 int g = clampByte(Math.round(36 + 185 * glint));

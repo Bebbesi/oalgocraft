@@ -5,7 +5,7 @@ Deterministic, idempotent --apply / --check script for MC 26.4 / NeoForge 26.4.0
 Preserves ZipEntry STORED + CRC32 + size on nested .jar entries and cleans up temp files.
 
 Target jars (2):
-1. oritech-2.0.0-exp18.jar (N1 — FATAL client tick crash `Missing registry: oritech:augments`):
+1. Oritech-Suite-26.4.jar (N1 — FATAL client tick crash `Missing registry: oritech:augments`):
    - `rearth/oritech/Oritech`:
      Adds `private static void oalgo$onNewDatapackRegistry(NewDatapackRegistryEvent)` calling
      `event.worldRegistry(AugmentContent.AUGMENT_REGISTRY_KEY, AugmentData.CODEC, AugmentData.CODEC)`
@@ -39,7 +39,7 @@ from pathlib import Path
 
 from jar_tools import find_asm_jars as _find_asm_jars
 
-ORITECH_JAR = "oritech-2.0.0-exp18.jar"
+ORITECH_JAR = "Oritech-Suite-26.4.jar"
 COE_JAR = "createoreexcavation-26.4-1.6.8.jar"
 
 DEFAULT_JAVA_CANDIDATES: tuple[str, ...] = (

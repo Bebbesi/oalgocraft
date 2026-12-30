@@ -41,7 +41,7 @@ Deterministic, idempotent --apply / --check script covering ONLY the 13 Wave 2 j
  10. GlitchCore-neoforge-26.4-26.3.0.0.6.jar
      - GCPayloadFactory$PayloadHandler$1.getPlayer: catch UnsupportedOperationException on
        IPayloadContext.player() and return null so existing fallback returns Optional.empty().
- 11. tacz-neoforge-26.4-1.2.0-hotfix2.jar
+ 11. TaCZ-Suite-26.4.jar
      - TaczRenderTypes.stencilTest: return null when the active main render target depth
        texture lacks a stencil aspect (GpuFormat.hasStencilAspect()), safely disabling stencil
        across all 5 pipelines while stencil is unavailable and auto-enabling once restored.
@@ -84,7 +84,7 @@ IV_JAR = "Immersive-Vehicles-26.4-24.0.0.jar"
 JM_JAR = "journeymap-neoforge-26.4-6.0.12.jar"
 DARKHAX_JAR = "Darkhax-Suite-26.4.jar"
 GLITCH_JAR = "GlitchCore-neoforge-26.4-26.3.0.0.6.jar"
-TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+TACZ_JAR = "TaCZ-Suite-26.4.jar"
 ER2_JAR = "ExtremeReactors2-26.4-2.4.28.jar"
 COMFORTS_JAR = "comforts-neoforge-16.0.0+26.4.jar"
 
@@ -176,7 +176,7 @@ public final class SwarmW2AbiCompatPatcher {
     private static final String JM_JAR = "journeymap-neoforge-26.4-6.0.12.jar";
     private static final String DARKHAX_JAR = "Darkhax-Suite-26.4.jar";
     private static final String GLITCH_JAR = "GlitchCore-neoforge-26.4-26.3.0.0.6.jar";
-    private static final String TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar";
+    private static final String TACZ_JAR = "TaCZ-Suite-26.4.jar";
     private static final String ER2_JAR = "ExtremeReactors2-26.4-2.4.28.jar";
     private static final String COMFORTS_JAR = "comforts-neoforge-16.0.0+26.4.jar";
 

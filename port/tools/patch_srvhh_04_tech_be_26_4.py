@@ -8,7 +8,7 @@ Deterministic, idempotent --check / --apply OW2 ASM 9.x patcher covering 8 JARs:
   - RefinedStorage-Suite-26.4.jar
   - ImmersiveEngineering-Suite-26.4.jar
   - EnderIO-Suite-26.4.jar
-  - oritech-2.0.0-exp18.jar
+  - Oritech-Suite-26.4.jar
   - Powah-26.4.0-alpha.jar
   - pneumaticcraft-repressurized-8.2.25+mc26.4.jar
 
@@ -68,7 +68,7 @@ TARGET_JARS = (
     "RefinedStorage-Suite-26.4.jar",
     "ImmersiveEngineering-Suite-26.4.jar",
     "EnderIO-Suite-26.4.jar",
-    "oritech-2.0.0-exp18.jar",
+    "Oritech-Suite-26.4.jar",
     "Powah-26.4.0-alpha.jar",
     "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
 )

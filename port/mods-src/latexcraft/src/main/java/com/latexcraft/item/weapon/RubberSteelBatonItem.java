@@ -16,8 +16,12 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -127,15 +131,20 @@ public class RubberSteelBatonItem extends Item {
         List<LivingEntity> targets = level.getEntitiesOfClass(
                 LivingEntity.class,
                 area,
-                entity -> entity != player
-                        && entity.isAlive()
-                        && !entity.isSpectator()
-                        && !entity.isAlliedTo(player)
+                entity -> isValidShockwaveTarget(player, entity)
         );
 
         for (LivingEntity target : targets) {
             double distance = target.position().distanceTo(origin);
             if (distance > radius) {
+                continue;
+            }
+
+            if (!target.hurtServer(
+                    level,
+                    level.damageSources().playerAttack(player),
+                    WeaponMechanics.BATON_SHOCKWAVE_DAMAGE
+            )) {
                 continue;
             }
 
@@ -145,7 +154,6 @@ public class RubberSteelBatonItem extends Item {
             WeaponMechanics.Vec3d impulse =
                     WeaponMechanics.computeBatonShockwaveVector(dx, dz, distance, kbRes);
 
-            target.hurtServer(level, level.damageSources().playerAttack(player), WeaponMechanics.BATON_SHOCKWAVE_DAMAGE);
             Vec3 current = target.getDeltaMovement();
             target.setDeltaMovement(
                     current.x * 0.3 + impulse.x(),
@@ -189,6 +197,30 @@ public class RubberSteelBatonItem extends Item {
         spawnShockwaveRing(level, player);
         stack.hurtAndBreak(WeaponMechanics.BATON_SHOCKWAVE_DURABILITY_COST, player, slotForHand(hand));
         player.getCooldowns().addCooldown(stack, WeaponMechanics.BATON_COOLDOWN_TICKS);
+    }
+
+    private static boolean isValidShockwaveTarget(Player player, LivingEntity candidate) {
+        if (candidate == null
+                || candidate == player
+                || !candidate.isAlive()
+                || candidate.isSpectator()
+                || candidate.isAlliedTo(player)) {
+            return false;
+        }
+        if (candidate instanceof Player other) {
+            return !other.isCreative() && player.canHarmPlayer(other);
+        }
+        if (candidate instanceof TamableAnimal pet && pet.isOwnedBy(player)) {
+            return false;
+        }
+        if (candidate instanceof Enemy || candidate.getType().getCategory() == MobCategory.MONSTER) {
+            return true;
+        }
+        if (candidate instanceof Mob mob
+                && (mob.getTarget() == player || mob.getLastHurtByMob() == player)) {
+            return true;
+        }
+        return candidate == player.getLastHurtByMob();
     }
 
     private static void spawnShockwaveRing(ServerLevel level, Player player) {

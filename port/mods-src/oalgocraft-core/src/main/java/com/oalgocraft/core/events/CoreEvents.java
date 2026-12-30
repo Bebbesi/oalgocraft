@@ -135,6 +135,7 @@ public final class CoreEvents {
     public static void onServerStopped(ServerStoppedEvent event) {
         clearAllLockNoticeState();
         AgeState.clearCache();
+        com.oalgocraft.core.perf.RecipeUnlockIndex.clear();
         StaleServerReferences.release(event.getServer());
     }
 

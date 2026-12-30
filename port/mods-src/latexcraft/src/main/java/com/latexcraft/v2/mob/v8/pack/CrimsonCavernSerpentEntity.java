@@ -106,6 +106,7 @@ public final class CrimsonCavernSerpentEntity extends Monster {
             return false;
         }
         if (level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)
                 || !level.hasChunk(
                         SectionPos.blockToSectionCoord(pos.getX()),
                         SectionPos.blockToSectionCoord(pos.getZ()))) {
@@ -116,6 +117,9 @@ public final class CrimsonCavernSerpentEntity extends Monster {
         }
         BlockPos.MutableBlockPos below = SPAWN_CHECK_POS.get();
         below.set(pos.getX(), y - 1, pos.getZ());
+        if (level.isOutsideBuildHeight(below)) {
+            return false;
+        }
         BlockState floor = level.getBlockState(below);
         return !floor.isAir() && floor.getFluidState().isEmpty();
     }

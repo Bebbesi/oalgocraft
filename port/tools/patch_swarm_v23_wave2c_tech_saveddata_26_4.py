@@ -7,7 +7,7 @@ Targets (all tech suites owned by tech-fixer-1, zero overlap with other workers)
      Caches `NetworkManager` per `ServerLevel` in `Collections.synchronizedMap(new WeakHashMap<>())`,
      eliminating per-call `new SavedDataType<>(..., CompoundTag.CODEC.xmap(...))` + `SavedDataType.equals()`
      churn on every block/network tick.
-2. `oritech-2.0.0-exp18.jar`:
+2. `Oritech-Suite-26.4.jar`:
    - `rearth/oritech/block/entity/pipes/GenericPipeInterfaceEntity$PipeNetworkData.createType(String)`:
      Caches `SavedDataType` per pipe network name in `ConcurrentHashMap<String, SavedDataType>`,
      giving O(1) reference-equality hits in `SavedDataStorage` and zero per-call allocation.
@@ -47,7 +47,7 @@ from pathlib import Path
 
 DEFAULT_JARS = {
     "titanium": Path(r"C:\oalgocraft\_build\merged-suites-v4\Titanium-Suite-26.4.jar"),
-    "oritech": Path(r"C:\oalgocraft\_build\missing-mods-staged\oritech-2.0.0-exp18.jar"),
+    "oritech": Path(r"C:\oalgocraft\_build\missing-mods-staged\Oritech-Suite-26.4.jar"),
     "ae2": Path(r"C:\oalgocraft\_build\merged-suites-v5\AE2-Suite-26.4.jar"),
     "mcjty": Path(r"C:\oalgocraft\_build\merged-suites-v4\McJty-Suite-26.4.jar"),
     "adastra": Path(r"C:\oalgocraft\_build\merged-suites-v5\AdAstra-Suite-26.4.jar"),

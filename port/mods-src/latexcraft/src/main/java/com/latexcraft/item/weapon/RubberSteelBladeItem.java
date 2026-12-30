@@ -35,6 +35,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  */
 public class RubberSteelBladeItem extends Item {
     public static final Identifier SWEEPING_MODIFIER_ID = ModIds.id("blade_sweeping_ratio");
+    private static final ThreadLocal<Boolean> PARRY_IN_PROGRESS =
+            ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     public RubberSteelBladeItem(Item.Properties properties) {
         super(properties);
@@ -116,6 +118,9 @@ public class RubberSteelBladeItem extends Item {
      * parry mitigation and attacker rebound while holding the blade's guard stance.
      */
     public static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
+        if (Boolean.TRUE.equals(PARRY_IN_PROGRESS.get())) {
+            return;
+        }
         LivingEntity defender = event.getEntity();
         if (defender.level().isClientSide() || !defender.isUsingItem()) {
             return;
@@ -129,7 +134,11 @@ public class RubberSteelBladeItem extends Item {
         DamageSource source = event.getSource();
         if (event.getAmount() <= 0.0f
                 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                || source.is(DamageTypeTags.IS_FALL)) {
+                || source.is(DamageTypeTags.BYPASSES_SHIELD)
+                || source.is(DamageTypeTags.IS_FALL)
+                || source.is(DamageTypeTags.IS_FIRE)
+                || source.is(DamageTypeTags.IS_DROWNING)
+                || source.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
             return;
         }
 
@@ -138,28 +147,58 @@ public class RubberSteelBladeItem extends Item {
         float reducedDamage = WeaponMechanics.computeBladeParryDamage(event.getAmount(), perfectParry);
         event.setAmount(reducedDamage);
 
+        // Consume guard stance, durability, and cooldown BEFORE counter-attacking to prevent re-entrancy loops
+        InteractionHand usedHand = defender.getUsedItemHand();
+        activeStack.hurtAndBreak(
+                1,
+                defender,
+                usedHand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND
+        );
+        defender.stopUsingItem();
+
+        if (defender instanceof Player player) {
+            int cooldown = perfectParry
+                    ? WeaponMechanics.BLADE_PERFECT_PARRY_COOLDOWN_TICKS
+                    : WeaponMechanics.BLADE_PARRY_COOLDOWN_TICKS;
+            player.getCooldowns().addCooldown(activeStack, cooldown);
+        }
+
         if (defender.level() instanceof ServerLevel serverLevel) {
-            if (source.getEntity() instanceof LivingEntity attacker && attacker != defender) {
-                double dx = attacker.getX() - defender.getX();
-                double dz = attacker.getZ() - defender.getZ();
-                WeaponMechanics.Vec3d rebound =
-                        WeaponMechanics.computeBladeReboundVector(dx, dz, perfectParry);
-                Vec3 current = attacker.getDeltaMovement();
-                attacker.setDeltaMovement(
-                        current.x * 0.2 + rebound.x(),
-                        Math.max(current.y, rebound.y()),
-                        current.z * 0.2 + rebound.z()
-                );
-                attacker.needsSync = true;
-                if (attacker instanceof ServerPlayer serverPlayer) {
-                    serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+            if (source.getEntity() instanceof LivingEntity attacker
+                    && attacker != defender
+                    && source.getDirectEntity() == attacker
+                    && !source.is(DamageTypeTags.IS_PROJECTILE)) {
+                if (!(attacker instanceof Player attackerPlayer && attackerPlayer.isCreative())) {
+                    double dx = attacker.getX() - defender.getX();
+                    double dz = attacker.getZ() - defender.getZ();
+                    WeaponMechanics.Vec3d rebound =
+                            WeaponMechanics.computeBladeReboundVector(dx, dz, perfectParry);
+                    Vec3 current = attacker.getDeltaMovement();
+                    attacker.setDeltaMovement(
+                            current.x * 0.2 + rebound.x(),
+                            Math.max(current.y, rebound.y()),
+                            current.z * 0.2 + rebound.z()
+                    );
+                    attacker.needsSync = true;
+                    if (attacker instanceof ServerPlayer serverPlayer) {
+                        serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+                    }
                 }
 
                 if (perfectParry) {
                     DamageSource counterSource = defender instanceof Player player
                             ? serverLevel.damageSources().playerAttack(player)
                             : serverLevel.damageSources().mobAttack(defender);
-                    attacker.hurtServer(serverLevel, counterSource, WeaponMechanics.BLADE_PERFECT_PARRY_COUNTER_DAMAGE);
+                    PARRY_IN_PROGRESS.set(Boolean.TRUE);
+                    try {
+                        attacker.hurtServer(
+                                serverLevel,
+                                counterSource,
+                                WeaponMechanics.BLADE_PERFECT_PARRY_COUNTER_DAMAGE
+                        );
+                    } finally {
+                        PARRY_IN_PROGRESS.set(Boolean.FALSE);
+                    }
                 }
             }
 
@@ -196,21 +235,6 @@ public class RubberSteelBladeItem extends Item {
                     0.45,
                     0.08
             );
-        }
-
-        InteractionHand usedHand = defender.getUsedItemHand();
-        activeStack.hurtAndBreak(
-                1,
-                defender,
-                usedHand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND
-        );
-        defender.stopUsingItem();
-
-        if (defender instanceof Player player) {
-            int cooldown = perfectParry
-                    ? WeaponMechanics.BLADE_PERFECT_PARRY_COOLDOWN_TICKS
-                    : WeaponMechanics.BLADE_PARRY_COOLDOWN_TICKS;
-            player.getCooldowns().addCooldown(activeStack, cooldown);
         }
     }
 }

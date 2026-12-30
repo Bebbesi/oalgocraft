@@ -3,6 +3,7 @@ package com.latexcraft.leash;
 import com.latexcraft.ModIds;
 import com.latexcraft.ModRegistries;
 import com.latexcraft.block.TetherPostBlock;
+import com.latexcraft.item.armor.ModArmorMaterials;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.bus.api.IEventBus;
@@ -30,6 +31,8 @@ public final class LeashRegistry {
                     props -> props
                             .stacksTo(1)
                             .durability(LatexCollarItem.STANDARD_DURABILITY)
+                            .enchantable(ModArmorMaterials.LATEX_ENCHANTABILITY)
+                            .repairable(ModArmorMaterials.REPAIRS_LATEX_ARMOR)
                             .equippable(EquipmentSlot.HEAD)
             );
 
@@ -40,6 +43,8 @@ public final class LeashRegistry {
                     props -> props
                             .stacksTo(1)
                             .durability(LatexCollarItem.REINFORCED_DURABILITY)
+                            .enchantable(ModArmorMaterials.RUBBER_STEEL_ENCHANTABILITY)
+                            .repairable(ModArmorMaterials.REPAIRS_RUBBER_STEEL_ARMOR)
                             .equippable(EquipmentSlot.HEAD)
             );
 

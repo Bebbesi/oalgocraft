@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""p3f fix for tacz-neoforge-26.4-1.2.0-hotfix2.jar (all guns/ammo/attachments share one GUI icon).
+"""p3f fix for TaCZ-Suite-26.4.jar (all guns/ammo/attachments share one GUI icon).
 
 Root cause:
   MC 26.4 draws GUI items through an item atlas cache:
@@ -46,7 +46,7 @@ from pathlib import Path
 
 from jar_tools import atomic_replace, find_asm_classpath as find_asm_cp
 
-TARGET_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+TARGET_JAR = "TaCZ-Suite-26.4.jar"
 TARGET_CLASS = "com/tacz/guns/mixin/client/ItemModelResolverMixin.class"
 DEFLATE_LEVEL = 6
 ENTRY_TIME = (2026, 4, 1, 0, 0, 0)

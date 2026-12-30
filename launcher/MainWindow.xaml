@@ -37,6 +37,15 @@
 
     <!-- Window buttons. The rest of the top strip drags the window. -->
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+      <!-- Developers only: where the pack comes from. The items are in the order of the PackChannel enum. -->
+      <ComboBox x:Name="ChannelBox" Style="{StaticResource ChromeComboBox}" Width="130" Margin="0,4,8,0"
+                WindowChrome.IsHitTestVisibleInChrome="True" Visibility="Collapsed"
+                AutomationProperties.Name="Pack channel"
+                ToolTip="Main: the mods and release for players. Development: the test mods and the newest release, pre-releases included."
+                SelectionChanged="ChannelBox_SelectionChanged">
+        <ComboBoxItem Content="Main" />
+        <ComboBoxItem Content="Development" />
+      </ComboBox>
       <Button Style="{StaticResource ChromeButton}" WindowChrome.IsHitTestVisibleInChrome="True"
               ToolTip="Minimise" Click="MinimizeButton_Click">
         <Rectangle Width="10" Height="2" Fill="{StaticResource Ink}" Margin="0,6,0,0" />
@@ -206,6 +215,9 @@
       <StackPanel x:Name="LauncherAccountLine" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,0,0"
                   Visibility="Collapsed">
         <TextBlock x:Name="LauncherAccountText" Foreground="{StaticResource Ink2}" FontFamily="{StaticResource Mono}"
+                   FontSize="12" VerticalAlignment="Center" Effect="{StaticResource DeepShadow}" />
+        <TextBlock x:Name="DeveloperText" Text="Developer" Margin="8,0,0,0" Visibility="Collapsed"
+                   Foreground="{StaticResource Tag}" FontFamily="{StaticResource Mono}" FontWeight="Bold"
                    FontSize="12" VerticalAlignment="Center" Effect="{StaticResource DeepShadow}" />
         <TextBlock Text="  ·  " Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" />
         <Button x:Name="LauncherLogoutButton" Style="{StaticResource LinkButton}" FontSize="12" Content="Log out"

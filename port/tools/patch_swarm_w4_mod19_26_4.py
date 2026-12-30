@@ -16,7 +16,7 @@ Covers all 4 canonical JARs in Slice 19 (zero overlap with patch_swarm_v25_19_26
      of overshooting to positive air.
    - `PressureChamberValveBlockEntity.tickClient()`:
      null-guard `ClientUtils.getClientPlayer()` before calling `.distanceToSqr(...)`.
-2. `oritech-2.0.0-exp18.jar` (5 runtime bugs, 5 classes):
+2. `Oritech-Suite-26.4.jar` (5 runtime bugs, 5 classes):
    - `CyberneticAugmentationCenterScreenHandler.<init>(int, Inventory, BlockEntity)` &
      `broadcastChanges()`:
      null-guard `blockEntity.getLevel()` in constructor and `this.blockEntity` in
