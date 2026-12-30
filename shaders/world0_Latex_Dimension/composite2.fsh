@@ -202,7 +202,7 @@ vec2 CleanSample(
 	
 	// for every sample, the sample position must change its distance from the origin.
 	// otherwise, you will just have a circle.
-	float spiralShape = sqrt(variedSamples / (totalSamples + variance));
+	float spiralShape = sqrt(max(variedSamples / max(totalSamples + variance, 1e-6), 0.0));
 
 	float shape = 2.26; // this is very important. 2.26 is very specific
 	float theta = variedSamples * (PI * shape);
@@ -244,13 +244,14 @@ vec2 SSRT_Shadows(vec3 viewPos, bool depthCheck, vec3 lightDir, float noise, boo
 
 	vec3 clipPosition = toClipSpace3_DH(viewPos, depthCheck);
 	//prevents the ray from going behind the camera
+	float safeLightZ = abs(lightDir.z) > 1e-5 ? lightDir.z : (lightDir.z < 0.0 ? -1e-5 : 1e-5);
 	float rayLength = ((viewPos.z + lightDir.z * _far*sqrt(3.0)) > -_near)
-					? (-_near -viewPos.z) / lightDir.z
+					? (-_near -viewPos.z) / safeLightZ
 					: _far*sqrt(3.0);
 
 	vec3 direction = toClipSpace3_DH(viewPos + lightDir*rayLength, depthCheck) - clipPosition;  //convert to clip space
 
-	direction.xyz = direction.xyz / max(abs(direction.x)/0.0005, abs(direction.y)/0.0005);	//fixed step size
+	direction.xyz = direction.xyz / max(max(abs(direction.x)/0.0005, abs(direction.y)/0.0005), 1e-6);	//fixed step size
 
 	// float Stepmult = depthCheck ? (isSSS ? 1.0 : 3.0) : (isSSS ? 1.0 : 3.0);
 	float Stepmult = isSSS ? 4.8 : 9.6;
@@ -308,13 +309,14 @@ float SSRT_FlashLight_Shadows(vec3 viewPos, bool depthCheck, vec3 lightDir, floa
 
 	vec3 clipPosition = toClipSpace3_DH(viewPos, depthCheck);
 	//prevents the ray from going behind the camera
+	float safeFlashZ = abs(lightDir.z) > 1e-5 ? lightDir.z : (lightDir.z < 0.0 ? -1e-5 : 1e-5);
 	float rayLength = ((viewPos.z + lightDir.z * _far*sqrt(3.0)) > -_near)
-					? (-_near -viewPos.z) / lightDir.z
+					? (-_near -viewPos.z) / safeFlashZ
 					: _far*sqrt(3.0);
 
 	vec3 direction = toClipSpace3_DH(viewPos + lightDir*rayLength, depthCheck) - clipPosition; //convert to clip space
 
-	direction.xyz = direction.xyz / max(abs(direction.x)/0.0005, abs(direction.y)/0.0005); //fixed step size
+	direction.xyz = direction.xyz / max(max(abs(direction.x)/0.0005, abs(direction.y)/0.0005), 1e-6); //fixed step size
 
 	float Stepmult = 6.0;
 
@@ -347,7 +349,7 @@ void Emission(
 	vec3 Albedo,
 	float Emission
 ){
-	if( Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, pow(Emission, Emissive_Curve));
+	if( Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, Emission > 1e-5 ? pow(max(Emission, 1e-5), Emissive_Curve) : 0.0);
 }
 
 #include "/lib/PhotonGTAO.glsl"
@@ -382,7 +384,7 @@ void BilateralUpscale_REUSE_Z(sampler2D tex1, sampler2D tex2, sampler2D depth, v
 			ivec2 radius = getRadius[i];
 
 			#ifdef DISTANT_HORIZONS
-				float offsetDepth = sqrt(texelFetch(depth, posDepth + radius * scaling + pos * scaling,0).a/65000.0);
+				float offsetDepth = sqrt(max(texelFetch(depth, posDepth + radius * scaling + pos * scaling,0).a, 0.0)/65000.0);
 			#else
 				float offsetDepth = ld(texelFetch(depth, posDepth + radius * scaling + pos * scaling, 0).r);
 			#endif
@@ -508,8 +510,9 @@ vec4 BilateralUpscale_VLFOG(sampler2D tex, sampler2D depth, vec2 coord, float re
 				float opaqueShadowT = shadow2D(shadowtex1, samplePos).x;
 				vec4 translucentShadow = texture2D(shadowcolor0, samplePos.xy);
 
-				float shadowAlpha = pow(translucentShadow.a * (2.0 - translucentShadow.a), 5.0);
-				translucentShadow.rgb = normalize(translucentShadow.rgb * translucentShadow.rgb + 0.0001) * (1.0 - shadowAlpha);
+				float clampedAlpha = clamp(translucentShadow.a, 0.0, 1.0);
+				float shadowAlpha = pow(max(clampedAlpha * (2.0 - clampedAlpha), 0.0), 5.0);
+				translucentShadow.rgb = safeNormalize(translucentShadow.rgb * translucentShadow.rgb + 0.0001) * (1.0 - shadowAlpha);
 
 				shadowColor += directLightColor * mix(translucentShadow.rgb * opaqueShadowT, vec3(1.0), opaqueShadow);
 				translucentTint += mix(translucentShadow.rgb, vec3(1.0), max(opaqueShadow, backface * step(1.0, shadowAlpha)));
@@ -532,8 +535,8 @@ vec4 BilateralUpscale_VLFOG(sampler2D tex, sampler2D depth, vec2 coord, float re
 
 float CustomPhase(float LightPos){
 
-	float PhaseCurve = 1.0 - LightPos;
-	float Final = exp2(sqrt(PhaseCurve) * -25.0);
+	float PhaseCurve = max(1.0 - LightPos, 0.0);
+	float Final = exp2(sqrt(max(PhaseCurve, 0.0)) * -25.0);
 	Final += exp(PhaseCurve * -10.0)*0.5;
 
 	return Final;
@@ -601,7 +604,7 @@ void applyPuddles(
 	#ifdef GROUND_RIPPLES
 		if (rainStrength > 1e-4) {
 			vec3 rippleNormal = drawRipples(worldPos.xz * 10.0, frameTimeCounter * 1.5) * 0.25 * clamp(1.0 - length(worldPos - cameraPosition) / 32.0, 0.0, 1.0) * rainStrength;
-			flatNormals = normalize(flatNormals + rippleNormal);
+			flatNormals = safeNormalize(flatNormals + rippleNormal);
 		}
 	#endif
 
@@ -653,7 +656,7 @@ void main() {
 	bool isDHrange = z >= 1.0;
 
 	#ifdef DISTANT_HORIZONS
-		float DH_mixedLinearZ = sqrt(texture2D(colortex12,texcoord).a/65000.0);
+		float DH_mixedLinearZ = sqrt(max(texture2D(colortex12,texcoord).a, 0.0)/65000.0);
 		float DH_depth0 = texture2D(dhDepthTex,texcoord).x;
 		float DH_depth1 = texture2D(dhDepthTex1,texcoord).x;
 
@@ -710,7 +713,8 @@ void main() {
 		LabSSS = clamp((-65.0 + SpecularTex.z * 255.0) / 190.0 ,0.0,1.0);
 
 		vec4 normalAndAO = texture2D(colortex15,texcoord);
-		FlatNormals = normalize(normalAndAO.rgb * 2.0 - 1.0);
+		vec3 rawFlatNormal = normalAndAO.rgb * 2.0 - 1.0;
+		FlatNormals = dot(rawFlatNormal, rawFlatNormal) > 1e-8 ? safeNormalize(rawFlatNormal) : normal;
 		slopednormal = normal;
 		vanilla_AO = z < 1.0 ? clamp(normalAndAO.a,0.0,1.0) : 0.0;
 
@@ -743,7 +747,7 @@ void main() {
 	#endif
 		
 	vec3 feetPlayerPos = mat3(gbufferModelViewInverse) * viewPos;
-	vec3 feetPlayerPos_normalized = normalize(feetPlayerPos);
+	vec3 feetPlayerPos_normalized = safeNormalize(feetPlayerPos);
 
 	////// --------------- COLORS --------------- //////
 
@@ -770,7 +774,12 @@ void main() {
 	vec3 filteredShadow = vec3(Min_Shadow_Filter_Radius,1.0,0.0);
 
 	float NdotL = 1.0;
-	float lightLeakFix = clamp(pow(eyeBrightnessSmooth.y/240. + lightmap.y,2.0) ,0.0,1.0);
+	float eyeSkyFactor = smoothstep(0.04, 0.34, clamp(eyeBrightnessSmooth.y / 240.0, 0.0, 1.0));
+	float fragCaveMask = 1.0 - smoothstep(0.02, 0.28, lightmap.y);
+	float caveUnderground = (1.0 - eyeSkyFactor) * fragCaveMask;
+	float caveAmbientMask = clamp(mix(fragCaveMask * 0.55, fragCaveMask, 1.0 - eyeSkyFactor), 0.0, 1.0);
+	float llfRaw = clamp(eyeBrightnessSmooth.y / 240.0 + lightmap.y, 0.0, 1.0);
+	float lightLeakFix = llfRaw * llfRaw;
 
 	#ifdef OVERWORLD_SHADER
 		DirectLightColor = lightCol.rgb / 2400.0;
@@ -787,6 +796,13 @@ void main() {
 	#endif
 
 	MinimumLightColor = MinimumLightColor + 0.7 * MinimumLightColor * dot(slopednormal, feetPlayerPos_normalized);
+	#ifdef OVERWORLD_SHADER
+		// Velvety obsidian-violet subterranean cavern ambient depth (zero surface change; preserves Night Vision)
+		if (caveAmbientMask > 1e-4) {
+			float nvGuard = 1.0 - clamp(nightVision, 0.0, 1.0);
+			MinimumLightColor *= mix(vec3(1.0), vec3(0.62, 0.30, 1.16), caveAmbientMask * nvGuard);
+		}
+	#endif
 
 	////////////////////////////////////////////////////////////////////////////////////////////
 	////////////////////////////////	UNDER WATER SHADING		////////////////////////////////
@@ -911,6 +927,9 @@ void main() {
 
 			#ifdef OLD_LIGHTLEAK_FIX
 				if(isEyeInWater != 1) shadowColor *= lightLeakFix; // light leak fix
+			#else
+				// Guard deep subterranean caverns against stray sunlight shadow leakage
+				if(isEyeInWater != 1 && caveUnderground > 1e-4) shadowColor *= mix(1.0, lightLeakFix, caveUnderground);
 			#endif
 		
 	////////////////////////////////	SUN SSS		////////////////////////////////
@@ -929,7 +948,7 @@ void main() {
 
 				#ifdef SCREENSPACE_CONTACT_SHADOWS
 					if (!hand && ((NdotL > 0.0 && max3(shadowColor) > 1e-5) || sunSSS_density > 1e-5)) {
-						vec2 SS_directLight = SSRT_Shadows(toScreenSpace_DH(texcoord/RENDER_SCALE, z, DH_depth1), isDHrange, normalize(WsunVec*mat3(gbufferModelViewInverse)), interleaved_gradientNoise_temporal(), sunSSS_density > 0.0 && shadowMapFalloff2 < 1.0, hand);
+						vec2 SS_directLight = SSRT_Shadows(toScreenSpace_DH(texcoord/RENDER_SCALE, z, DH_depth1), isDHrange, safeNormalize(WsunVec*mat3(gbufferModelViewInverse)), interleaved_gradientNoise_temporal(), sunSSS_density > 0.0 && shadowMapFalloff2 < 1.0, hand);
 
 						// combine shadowmap with a minumum shadow determined by the screenspace shadows.
 						shadowColor *= SS_directLight.r;
@@ -968,7 +987,7 @@ void main() {
 			float lightningflash = texelFetch(colortex4,ivec2(1,1),0).x/150.0;
 			vec3 lightColors = LightSourceColors(vortexBounds, lightningflash);
 
-			float end_NdotL = clamp(dot(slopednormal, normalize(-lightPos))*0.5+0.5,0.0,1.0);
+			float end_NdotL = clamp(dot(slopednormal, safeNormalize(-lightPos))*0.5+0.5,0.0,1.0);
 			end_NdotL *= end_NdotL;
 
 			float fogShadow = GetEndFogShadow(feetPlayerPos+cameraPosition, lightPos);
@@ -1004,7 +1023,7 @@ void main() {
 		#endif
 
 		#ifdef NETHER_SHADER
-			Indirect_lighting = volumetricsFromTex(normalize(normal), colortex4, 6).rgb / 1200.0;
+			Indirect_lighting = volumetricsFromTex(safeNormalize(normal), colortex4, 6).rgb / 1200.0;
 			vec3 up = volumetricsFromTex(vec3(0.0,1.0,0.0), colortex4, 6).rgb / 1200.0;
 			
 			#if indirect_effect == 1
@@ -1174,15 +1193,17 @@ void main() {
 			FINAL_COLOR = specularReflections(viewPos, feetPlayerPos_normalized, WsunVec, specularNoises, specularNormal, SpecularTex.r, SpecularTex.g, albedo, FINAL_COLOR, shadowColor, lightmap.y, hand, flashLightSpecularData);
 		#endif
 
-		gl_FragData[0].rgb = FINAL_COLOR;
+		if (any(isnan(FINAL_COLOR)) || any(isinf(FINAL_COLOR))) FINAL_COLOR = vec3(0.0);
+		gl_FragData[0].rgb = clamp(FINAL_COLOR, 0.0, 65000.0);
 	}else{
 		vec3 Background = vec3(0.0);
 
 		#ifdef OVERWORLD_SHADER
-			float atmosphereGround = 1.0 - exp2(-50.0 * pow(clamp(feetPlayerPos_normalized.y+0.025,0.0,1.0),2.0)); // darken the ground in the sky.
+			float agY = clamp(feetPlayerPos_normalized.y + 0.025, 0.0, 1.0);
+			float atmosphereGround = 1.0 - exp2(-50.0 * (agY * agY)); // darken the ground in the sky.
 
 			#if RESOURCEPACK_SKY == 0 || RESOURCEPACK_SKY == 1 || RESOURCEPACK_SKY == 3
-				vec3 orbitstar = normalize(mat3(gbufferModelViewInverse) * toScreenSpace(vec3(texcoord/RENDER_SCALE,1.0)));
+				vec3 orbitstar = safeNormalize(mat3(gbufferModelViewInverse) * toScreenSpace(vec3(texcoord/RENDER_SCALE,1.0)));
 				float radiance = 2.39996 - worldTime/24000.0 * STAR_MOVEMENT_MULT;
 				mat2 rotationMatrix  = mat2(vec2(cos(radiance), -sin(radiance)), vec2(sin(radiance), cos(radiance)));
 				orbitstar.xy *= rotationMatrix;
@@ -1270,6 +1291,13 @@ void main() {
 		gl_FragData[0].rgb *= Absorbtion;
 
 		vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, depthtex1, gl_FragCoord.xy - 1.5, ld(z));
+		#ifdef OVERWORLD_SHADER
+			if (swappedDepth < 1.0 && eyeSkyFactor < 0.999) {
+				float vlCavernAtten = 1.0 - eyeSkyFactor;
+				vlBehingTranslucents.rgb *= mix(1.0, 0.10, vlCavernAtten);
+				vlBehingTranslucents.a = mix(vlBehingTranslucents.a, 1.0, vlCavernAtten);
+			}
+		#endif
 
 		gl_FragData[0].rgb = gl_FragData[0].rgb * vlBehingTranslucents.a + vlBehingTranslucents.rgb;
 	}

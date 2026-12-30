@@ -194,6 +194,13 @@ void main() {
 		float Shadows = ComputeShadowMap(directLightColor, shadowPlayerPos, shadowMapFalloff);
 		Shadows *= mix(LM_shadowMapFallback, 1.0, shadowMapFalloff2);
 		Shadows *= clamp(GetCloudShadow(worldPos, WsunVec), 0.0, 1.0);
+		float eyeSkyFactor = smoothstep(0.04, 0.34, clamp(eyeBrightnessSmooth.y / 240.0, 0.0, 1.0));
+		float fragCaveMask = 1.0 - smoothstep(0.02, 0.28, lightmap.y);
+		float caveUnderground = (1.0 - eyeSkyFactor) * fragCaveMask;
+		if (isEyeInWater != 1 && caveUnderground > 1e-4) {
+			float llfRawP = clamp(eyeBrightnessSmooth.y / 240.0 + lightmap.y, 0.0, 1.0);
+			Shadows *= mix(1.0, llfRawP * llfRawP, caveUnderground);
+		}
 
 		if (isEyeInWater == 1) {
 			float distanceFromWaterSurface = max(-(feetPlayerPos.y + (cameraPosition.y - waterEnteredAltitude)), 0.0);
@@ -218,10 +225,12 @@ void main() {
 
 	Indirect_lighting += doBlockLightLighting(Torch_Color, lightmap.x, feetPlayerPos, lpvPos, mat3(gbufferModelViewInverse) * vec3(0.0, 1.0, 0.0));
 
-	// Gentle luminous twilight sheen floor so rose/pearl nighttime goo-orb rain & splashes gleam cleanly
+	// Gentle luminous twilight & subterranean cavern sheen floor so goo-orb rain, crystal sparkles & drips gleam cleanly
 	float nightBoost = 1.0 - smoothstep(-0.06, 0.18, sunElevation);
+	float cavernBoost = (1.0 - smoothstep(0.04, 0.34, clamp(eyeBrightnessSmooth.y / 240.0, 0.0, 1.0))) * (1.0 - smoothstep(0.02, 0.28, lightmap.y));
+	float glowBoost = max(nightBoost, cavernBoost * 0.65);
 	float chroma = max(Albedo.r, max(Albedo.g, Albedo.b)) - min(Albedo.r, min(Albedo.g, Albedo.b));
-	vec3 twilightSheen = Albedo * (0.08 + 0.34 * nightBoost * clamp(chroma * 1.4 + luma(Albedo) * 0.5, 0.0, 1.0));
+	vec3 twilightSheen = Albedo * (0.08 + 0.34 * glowBoost * clamp(chroma * 1.4 + luma(Albedo) * 0.5, 0.0, 1.0));
 
 	vec3 litColor = (Indirect_lighting + Direct_lighting) * Albedo + twilightSheen;
 

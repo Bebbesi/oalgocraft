@@ -114,7 +114,7 @@ vec3 rodSample(vec2 Xi){
 	float r = sqrt(max(1.0 - Xi.x * Xi.y, 0.0));
 	float phi = 2.0 * 3.14159265359 * Xi.y;
 
-	return normalize(vec3(cos(phi) * r, sin(phi) * r, Xi.x)).xzy;
+	return safeNormalize(vec3(cos(phi) * r, sin(phi) * r, Xi.x)).xzy;
 }
 
 uniform float dayChangeSmooth;
@@ -199,7 +199,7 @@ void main() {
 				vec3 decodeAlbedo = vec3(decodeVec2(data.x).x,decodeVec2(data.y).x, decodeVec2(data.z).x);
 				vec3 albedo = toLinear(decodeAlbedo);
 
-				albedo = normalize(albedo + 1e-7) * (dot(albedo,vec3(0.21, 0.72, 0.07))*0.5+0.5);
+				albedo = safeNormalize(albedo + 1e-7) * (dot(albedo,vec3(0.21, 0.72, 0.07))*0.5+0.5);
 
 				gl_FragData[0] = vec4(albedo,1.0);
 			}
@@ -236,8 +236,8 @@ void main() {
 				float spDelta = (sunElevation - 0.08) * 7.5;
 				float latexSunsetPeak = exp(-(spDelta * spDelta));
 				float h = clamp(viewVector.y, 0.0, 1.0);
-				vec3 safeViewVec = dot(viewVector, viewVector) > 1e-10 ? normalize(viewVector) : vec3(0.0, 1.0, 0.0);
-				vec3 safeSunVec = dot(WsunVec, WsunVec) > 1e-10 ? normalize(WsunVec) : vec3(0.0, 1.0, 0.0);
+				vec3 safeViewVec = dot(viewVector, viewVector) > 1e-10 ? safeNormalize(viewVector) : vec3(0.0, 1.0, 0.0);
+				vec3 safeSunVec = dot(WsunVec, WsunVec) > 1e-10 ? safeNormalize(WsunVec) : vec3(0.0, 1.0, 0.0);
 				float sunAlign = max(dot(safeViewVec, safeSunVec), 0.0);
 				float sunA2 = sunAlign * sunAlign;
 				float sunA4 = sunA2 * sunA2;
@@ -247,14 +247,15 @@ void main() {
 				float horizonBand = exp(-6.8 * h);
 				float baseLuma = max(luma(max(sky, vec3(0.0))), 1.0);
 
-				// Warm golden-rose horizon scattering blending into rose-pink mid-sky & velvet-lavender zenith
-				vec3 dayHorizon = mix(vec3(1.48, 0.66, 0.68), vec3(1.62, 0.82, 0.56), sunA2 * (0.55 + 0.35 * latexSunsetPeak));
-				vec3 dayMid     = mix(vec3(1.14, 0.54, 0.78), vec3(1.26, 0.56, 0.74), latexSunsetPeak * 0.40);
-				vec3 dayZenith  = vec3(0.72, 0.38, 0.76);
+				// Warm luminous rose-gold sunset horizon blending into coral-rose mid-sky & velvet-lavender zenith
+				float horizonWarmth = clamp(sunA2 * (0.58 + 0.35 * latexSunsetPeak) + horizonBand * (0.18 + 0.28 * latexSunsetPeak), 0.0, 1.0);
+				vec3 dayHorizon = mix(vec3(1.68, 0.84, 0.62), vec3(1.88, 1.02, 0.56), horizonWarmth);
+				vec3 dayMid     = mix(vec3(1.32, 0.64, 0.78), vec3(1.46, 0.70, 0.72), clamp(0.25 * horizonBand + latexSunsetPeak * 0.45, 0.0, 1.0));
+				vec3 dayZenith  = vec3(0.76, 0.42, 0.82);
 				vec3 dayGrad    = mix(dayHorizon, dayMid, smoothstep(0.0, 0.30, h));
 				dayGrad         = mix(dayGrad, dayZenith, smoothstep(0.26, 0.94, h));
-				vec3 sunBloom   = vec3(1.56, 0.94, 0.64) * (sunA4 * (0.58 + 0.25 * horizonBand) + sunA20 * 1.15);
-				vec3 daySky     = (dayGrad + sunBloom) * max(baseLuma, 3150.0);
+				vec3 sunBloom   = vec3(1.74, 1.08, 0.64) * (sunA4 * (0.62 + 0.28 * horizonBand) + sunA20 * 1.20);
+				vec3 daySky     = (dayGrad + sunBloom) * max(baseLuma, 3400.0);
 
 				// High-contrast velvety rose-plum twilight night sky so celestials & aurora pop vividly
 				vec3 nightHorizon = vec3(0.62, 0.14, 0.38);
@@ -267,7 +268,7 @@ void main() {
 				vec3 latexSky = mix(nightSky, daySky, latexDayMix);
 				if (viewVector.y < 0.0) {
 					float below = clamp(-viewVector.y * 4.0, 0.0, 1.0);
-					vec3 groundTint = mix(vec3(0.11, 0.035, 0.13) * 240.0, vec3(0.64, 0.27, 0.40) * max(baseLuma * 0.55, 1450.0), latexDayMix);
+					vec3 groundTint = mix(vec3(0.11, 0.035, 0.13) * 240.0, vec3(0.72, 0.34, 0.42) * max(baseLuma * 0.55, 1450.0), latexDayMix);
 					latexSky = mix(latexSky, groundTint, below);
 				}
 				sky = max(mix(sky, latexSky, 0.88), vec3(0.0));
@@ -291,22 +292,26 @@ void main() {
 			vec3 viewPos = mat3(gbufferModelView)*viewVector*1024.0;
 			float noise = fract(52.9829189*fract(0.06711056*gl_FragCoord.x + 0.00583715*gl_FragCoord.y));
 
-			WsunVec = normalize(toWorldSpace(sunPosition));// * (float(sunElevation > 1e-5)*2.0-1.0);
-			vec3 WmoonVec = normalize(toWorldSpace(moonPosition));
+			vec3 rawSunW = toWorldSpace(sunPosition);
+			WsunVec = dot(rawSunW, rawSunW) > 1e-10 ? safeNormalize(rawSunW) : vec3(0.0, 1.0, 0.0);
+			vec3 rawMoonW = toWorldSpace(moonPosition);
+			vec3 WmoonVec = dot(rawMoonW, rawMoonW) > 1e-10 ? safeNormalize(rawMoonW) : vec3(0.0, -1.0, 0.0);
 
 			if(dot(-WmoonVec, WsunVec) < 0.9999) WmoonVec = -WmoonVec;
 
 			WsunVec = mix(WmoonVec, WsunVec, clamp(float(sunElevation > 1e-5)*2.0-1.0 ,0.0,1.0));
 
-			vec3 sky = texelFetch(colortex4,ivec2(gl_FragCoord.xy)-ivec2(257,0),0).rgb/150.0;	
-			sky = mix(averageSkyCol_Clouds * AmbientLightTint * 0.25, sky,  pow(clamp(viewVector.y+1.0,0.0,1.0),5.0));
+			vec3 sky = texelFetch(colortex4,ivec2(gl_FragCoord.xy)-ivec2(257,0),0).rgb/150.0;
+			float skyVy = clamp(viewVector.y + 1.0, 0.0, 1.0);
+			float skyVy2 = skyVy * skyVy;
+			sky = mix(averageSkyCol_Clouds * AmbientLightTint * 0.25, sky, skyVy2 * skyVy2 * skyVy);
 	
 			vec3 suncol = lightSourceColor;
 			{
 				float latexDayMix = smoothstep(-0.08, 0.22, sunElevation);
 				float spDelta = (sunElevation - 0.08) * 7.5;
 				float latexSunsetPeak = exp(-(spDelta * spDelta));
-				vec3 dayScatter = mix(vec3(1.24, 0.86, 0.74), vec3(1.38, 0.76, 0.64), latexSunsetPeak * 0.50);
+				vec3 dayScatter = mix(vec3(1.40, 0.94, 0.70), vec3(1.54, 0.84, 0.60), latexSunsetPeak * 0.50);
 				vec3 nightScatter = vec3(1.20, 0.58, 1.14);
 				suncol *= mix(nightScatter, dayScatter, latexDayMix);
 			}
@@ -363,7 +368,9 @@ void main() {
 		if(Timer <= 0.0){
 			flash = 1.0;
 
-			Timer = pow(hash11(float(frameCounter)), 5.0) * maxWaitTime;
+			float hEnd = clamp(hash11(float(frameCounter)), 0.0, 1.0);
+			float hEnd2 = hEnd * hEnd;
+			Timer = (hEnd2 * hEnd2 * hEnd) * maxWaitTime;
 		}
 
 		vec2 pixelPos0 = vec2(3,1);

@@ -37,7 +37,7 @@ void main() {
 		#endif
 		vec3 rawSun = mat3(gbufferModelViewInverse) * sunPosition;
 		float rawSunLen2 = dot(rawSun, rawSun);
-		WsunVec = rawSunLen2 > 1e-10 ? rawSun * inversesqrt(rawSunLen2) : vec3(0.0, 1.0, 0.0);
+		WsunVec = rawSunLen2 > 1e-10 ? rawSun * inversesqrt(max(rawSunLen2, 1e-10)) : vec3(0.0, 1.0, 0.0);
 	#endif
 
 	#ifdef TAA

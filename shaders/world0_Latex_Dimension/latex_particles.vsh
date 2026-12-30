@@ -73,7 +73,7 @@ void main() {
 		// Guard against zero-length sunPosition during dimension entry or midnight transition
 		vec3 rawSun = mat3(gbufferModelViewInverse) * sunPosition;
 		float rawSunLen2 = dot(rawSun, rawSun);
-		vec3 safeSun = rawSunLen2 > 1e-10 ? rawSun * inversesqrt(rawSunLen2) : vec3(0.0, 1.0, 0.0);
+		vec3 safeSun = rawSunLen2 > 1e-10 ? rawSun * inversesqrt(max(rawSunLen2, 1e-10)) : vec3(0.0, 1.0, 0.0);
 		WsunVec = lightCol.a * safeSun;
 
 		#ifdef Daily_Weather
