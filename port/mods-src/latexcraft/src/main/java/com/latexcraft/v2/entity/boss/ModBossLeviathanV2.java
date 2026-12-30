@@ -22,15 +22,8 @@ import org.jetbrains.annotations.Nullable;
  * Deferred registrations and altar summon helpers for the dimensional boss
  * {@code latexcraft:latex_leviathan} and its spawn egg.
  *
- * <p>Wired by {@code w5-int-registries}:
- * <ul>
- *   <li>Common mod bus: {@link #register(IEventBus)} (also binds {@link LeviathanAltarBlock#setSummonHandler})</li>
- *   <li>Attributes event: {@code modEventBus.addListener(ModBossLeviathanV2::registerAttributes)}</li>
- *   <li>Client renderer ({@code Dist.CLIENT}): bind {@link #LATEX_LEVIATHAN} to
- *       {@code LatexLeviathanRenderer::new} and register
- *       {@code LatexLeviathanModel.LAYER_LOCATION} with
- *       {@code LatexLeviathanModel::createBodyLayer}.</li>
- * </ul>
+ * <p>Wired via {@code ModRegistries}, {@code LatexCraft}, and {@code LatexV2ClientSetup}
+ * (also binds {@link LeviathanAltarBlock#setSummonHandler}).
  */
 public final class ModBossLeviathanV2 {
     public static final DeferredRegister.Entities ENTITIES =

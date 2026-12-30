@@ -14,15 +14,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Deferred registrations for {@code latexcraft:latex_cultist} and its spawn egg.
  *
- * <p>Wired by {@code w5-int-registries}:
- * <ul>
- *   <li>Common mod bus: {@link #register(IEventBus)}</li>
- *   <li>Attributes event: {@code modEventBus.addListener(ModMobCultistV2::registerAttributes)}</li>
- *   <li>Client layer definition ({@code EntityRenderersEvent.RegisterLayerDefinitions}):
- *       {@code event.registerLayerDefinition(LatexCultistModel.LAYER_LOCATION, LatexCultistModel::createBodyLayer)}</li>
- *   <li>Client renderer ({@code DependentDeferredRegister.EntityRenderers} on {@code Dist.CLIENT}):
- *       {@code ENTITY_RENDERERS.registerRenderer(ModMobCultistV2.LATEX_CULTIST, LatexCultistRenderer::new)}</li>
- * </ul>
+ * <p>Wired via {@code ModRegistries}, {@code LatexCraft}, and {@code LatexV2ClientSetup}.
  */
 public final class ModMobCultistV2 {
     public static final DeferredRegister.Entities ENTITIES =

@@ -68,11 +68,6 @@ public class VulcanizedJuggernautEntity extends Monster {
     public static final double SLAM_RADIUS = 4.8;
     public static final float SLAM_BASE_DAMAGE = 11.0F;
 
-    public static final String SOUND_IDLE_ID = "juggernaut_idle";
-    public static final String SOUND_SLAM_ID = "juggernaut_slam";
-    public static final String SOUND_HURT_ID = "juggernaut_hurt";
-    public static final String SOUND_DEATH_ID = "juggernaut_death";
-
     private static final EntityDataAccessor<Integer> DATA_SLAM_TIMER =
             SynchedEntityData.defineId(VulcanizedJuggernautEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_SWING_TIMER =

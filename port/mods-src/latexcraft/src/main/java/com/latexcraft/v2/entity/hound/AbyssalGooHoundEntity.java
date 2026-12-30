@@ -64,11 +64,6 @@ public class AbyssalGooHoundEntity extends Monster {
     public static final int BITE_ANIM_TICKS = 10;
     public static final int HOWL_ANIM_TICKS = 20;
 
-    public static final String SOUND_IDLE_ID = "hound_idle";
-    public static final String SOUND_BARK_ID = "hound_bark";
-    public static final String SOUND_HURT_ID = "hound_hurt";
-    public static final String SOUND_DEATH_ID = "hound_death";
-
     private static final EntityDataAccessor<Integer> DATA_BITE_TIMER =
             SynchedEntityData.defineId(AbyssalGooHoundEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_HOWL_TIMER =
