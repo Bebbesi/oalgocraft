@@ -16912,6 +16912,20 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_mekanism_recipe_book_null_type_26_4.py",
+      "jars": [
+        "Mekanism-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Mekanism-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Mekanism-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
