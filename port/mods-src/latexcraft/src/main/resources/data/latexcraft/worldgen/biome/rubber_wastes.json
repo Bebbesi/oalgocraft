@@ -63,6 +63,14 @@
           "latexcraft:amethyst_mimic_sentinel": {
             "energy_budget": 0.5,
             "charge": 0.35
+          },
+          "latexcraft:crystal_mantis_stalker": {
+            "energy_budget": 0.45,
+            "charge": 0.35
+          },
+          "latexcraft:obsidian_cave_centipede": {
+            "energy_budget": 0.5,
+            "charge": 0.35
           }
         },
         "spawns_by_category": {
@@ -169,6 +177,16 @@
             },
             {
               "type": "latexcraft:amethyst_mimic_sentinel",
+              "weight": 14,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:crystal_mantis_stalker",
+              "weight": 12,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:obsidian_cave_centipede",
               "weight": 14,
               "count": 1
             }
@@ -282,7 +300,8 @@
       "latexcraft:cave_giant_rose_mushroom",
       "latexcraft:cave_luminous_mushroom_groves",
       "latexcraft:cave_bioluminescent_floor_oasis",
-      "latexcraft:v62_crystal_geode_buds"
+      "latexcraft:v62_crystal_geode_buds",
+      "latexcraft:v64_mossy_obsidian_boulder_outcrop"
     ],
     []
   ],

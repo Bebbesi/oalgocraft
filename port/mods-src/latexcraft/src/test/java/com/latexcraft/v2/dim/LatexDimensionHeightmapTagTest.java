@@ -169,7 +169,16 @@ class LatexDimensionHeightmapTagTest {
             ModIdsV2.CRIMSON_HANGING_LANTERN_VINE,
             ModIdsV2.BIOLUMINESCENT_LILY_PAD,
             ModIdsV2.GLOWING_RESIN_GEODE_BUD,
-            ModIdsV2.OBSIDIAN_CRYSTAL_STEP_STONE
+            ModIdsV2.OBSIDIAN_CRYSTAL_STEP_STONE,
+            // Wave v1.0.64 non-solid waterlogged flora, vines, ferns, orchids, anemones & mushrooms
+            ModIdsV2.PEARLESCENT_RIVER_PEBBLES,
+            ModIdsV2.WEEPING_ROSE_WILLOW_VINES,
+            ModIdsV2.VELVET_ORCHID_CLUSTER,
+            ModIdsV2.GIANT_CRYSTAL_ANEMONE,
+            ModIdsV2.BIOLUMINESCENT_TALL_FERN,
+            ModIdsV2.CRIMSON_RESIN_SAPLING_CLUSTER,
+            ModIdsV2.ABYSSAL_TUBE_WORM_COLONY,
+            ModIdsV2.LUMINOUS_JELLY_CAP_MUSHROOM
     );
 
     private static final List<String> CANOPY_AND_SPIRE_PLACED_FEATURES = List.of(

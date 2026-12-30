@@ -173,6 +173,15 @@ public final class ModRegistries {
         com.latexcraft.v2.relic.ModSovereignArmorV5.register(V3_ITEMS);
         com.latexcraft.v2.alchemy.ModLatexAlchemyV5.register(V3_ITEMS);
         com.latexcraft.v2.decor.ModGrandArchV5.register(V3_BLOCKS, V3_ITEMS);
+        // Wave v1.0.64 The Centennial Sovereign: Boss 7 & 8 + 4 V6 Creatures, 2 Boss Weapons, 2 Boss Charms, 5 Sovereign Tools, 2 Trophies/Pedestals/Catalysts, 12 Nature & 8 Interactive Decor
+        com.latexcraft.v2.mob.v6.ModEntitiesV6.register(modEventBus);
+        com.latexcraft.v2.relic.ModRelicScepterV6.register(V3_ITEMS);
+        com.latexcraft.v2.relic.ModRelicHammerV6.register(V3_ITEMS);
+        com.latexcraft.v2.relic.ModBossCharmsV6.register(V3_ITEMS);
+        com.latexcraft.v2.relic.ModSovereignToolsV6.register(V3_ITEMS);
+        com.latexcraft.v2.relic.ModBossTrophiesV6.register(V3_BLOCKS, V3_ITEMS);
+        com.latexcraft.v2.nature.ModNatureV6.register(V3_BLOCKS, V3_ITEMS);
+        com.latexcraft.v2.decor.ModInteractiveDecorV6.register(V3_BLOCKS, V3_ITEMS);
         V3_BLOCKS.register(modEventBus);
         V3_ITEMS.register(modEventBus);
         V3_ENTITIES.register(modEventBus);

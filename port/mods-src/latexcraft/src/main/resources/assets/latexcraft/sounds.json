@@ -1068,5 +1068,105 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "v6_behemoth_roar": {
+    "subtitle": "subtitles.latexcraft.v6_behemoth_roar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v6/v6_behemoth_roar",
+        "volume": 0.98,
+        "attenuation_distance": 44
+      }
+    ]
+  },
+  "v6_behemoth_sonar": {
+    "subtitle": "subtitles.latexcraft.v6_behemoth_sonar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v6/v6_behemoth_sonar",
+        "volume": 0.95,
+        "attenuation_distance": 42
+      }
+    ]
+  },
+  "v6_behemoth_whirlpool": {
+    "subtitle": "subtitles.latexcraft.v6_behemoth_whirlpool",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v6/v6_behemoth_whirlpool",
+        "volume": 0.92,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "v6_matriarch_roar": {
+    "subtitle": "subtitles.latexcraft.v6_matriarch_roar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v6/v6_matriarch_roar",
+        "volume": 0.98,
+        "attenuation_distance": 44
+      }
+    ]
+  },
+  "v6_matriarch_beam": {
+    "subtitle": "subtitles.latexcraft.v6_matriarch_beam",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v6/v6_matriarch_beam",
+        "volume": 0.96,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "v6_matriarch_spikes": {
+    "subtitle": "subtitles.latexcraft.v6_matriarch_spikes",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v6/v6_matriarch_spikes",
+        "volume": 0.92,
+        "attenuation_distance": 34
+      }
+    ]
+  },
+  "v6_seahorse_chime": {
+    "subtitle": "subtitles.latexcraft.v6_seahorse_chime",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v6/v6_seahorse_chime",
+        "volume": 0.76,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "v6_centipede_skitter": {
+    "subtitle": "subtitles.latexcraft.v6_centipede_skitter",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v6/v6_centipede_skitter",
+        "volume": 0.82,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "v6_mimic_ambush": {
+    "subtitle": "subtitles.latexcraft.v6_mimic_ambush",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v6/v6_mimic_ambush",
+        "volume": 0.88,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "v6_mantis_slash": {
+    "subtitle": "subtitles.latexcraft.v6_mantis_slash",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v6/v6_mantis_slash",
+        "volume": 0.88,
+        "attenuation_distance": 24
+      }
+    ]
   }
 }

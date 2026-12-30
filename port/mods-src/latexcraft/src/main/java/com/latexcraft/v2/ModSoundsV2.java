@@ -330,6 +330,31 @@ public final class ModSoundsV2 {
     public static final DeferredHolder<SoundEvent, SoundEvent> V5_ELIXIR_DRINK =
             registerSound(ModIdsV2.V5_ELIXIR_DRINK);
 
+    // -------------------------------------------------------------------------
+    // Wave v1.0.64 Centennial Boss 7/8 & V6 Dimension Creatures Studio SFX (10)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> V6_BEHEMOTH_ROAR =
+            registerSound(ModIdsV2.V6_BEHEMOTH_ROAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V6_BEHEMOTH_SONAR =
+            registerSound(ModIdsV2.V6_BEHEMOTH_SONAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V6_BEHEMOTH_WHIRLPOOL =
+            registerSound(ModIdsV2.V6_BEHEMOTH_WHIRLPOOL);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V6_MATRIARCH_ROAR =
+            registerSound(ModIdsV2.V6_MATRIARCH_ROAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V6_MATRIARCH_BEAM =
+            registerSound(ModIdsV2.V6_MATRIARCH_BEAM);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V6_MATRIARCH_SPIKES =
+            registerSound(ModIdsV2.V6_MATRIARCH_SPIKES);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V6_SEAHORSE_CHIME =
+            registerSound(ModIdsV2.V6_SEAHORSE_CHIME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V6_CENTIPEDE_SKITTER =
+            registerSound(ModIdsV2.V6_CENTIPEDE_SKITTER);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V6_MIMIC_AMBUSH =
+            registerSound(ModIdsV2.V6_MIMIC_AMBUSH);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V6_MANTIS_SLASH =
+            registerSound(ModIdsV2.V6_MANTIS_SLASH);
+
     /** Canonical list of all 33 new v1.0.56 sound event paths for Wave-1B consolidation. */
     public static final List<String> V56_NEW_SOUND_IDS = List.of(
             "goo_rain_whistle",

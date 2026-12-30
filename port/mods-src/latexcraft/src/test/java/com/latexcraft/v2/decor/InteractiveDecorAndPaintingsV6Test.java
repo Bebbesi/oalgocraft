@@ -421,9 +421,10 @@ class InteractiveDecorAndPaintingsV6Test {
         assertTrue(en.size() >= 50, "Expected rich EN/IT keys (>=50), found " + en.size());
 
         JsonObject sharedEn = parseObject(assetsRoot.resolve("lang/en_us.json"));
+        JsonObject sharedIt = parseObject(assetsRoot.resolve("lang/it_it.json"));
 
         for (String key : en.keySet()) {
-            assertFalse(sharedEn.has(key), "Fragment key collides with existing en_us.json: " + key);
+            assertTrue(sharedEn.has(key) && sharedIt.has(key), "Expected folded fragment key in shared lang: " + key);
             String enVal = en.get(key).getAsString();
             String itVal = it.get(key).getAsString();
             assertFalse(enVal.isBlank() || itVal.isBlank(), "Blank translation for " + key);

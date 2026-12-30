@@ -92,6 +92,8 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
     private static final DustParticleOptions SERAPH_DUST = new DustParticleOptions(0xF2445C, 1.05F);
     private static final DustParticleOptions EMPRESS_DUST = new DustParticleOptions(0xB844FF, 1.05F);
     private static final DustParticleOptions COLOSSUS_DUST = new DustParticleOptions(0xF48A36, 1.05F);
+    private static final DustParticleOptions BEHEMOTH_DUST = new DustParticleOptions(0x2CF0E8, 1.05F);
+    private static final DustParticleOptions MATRIARCH_DUST = new DustParticleOptions(0xD858F8, 1.05F);
 
     private static final ConcurrentHashMap<String, Long> ALTAR_LAST_SUMMON_TICK = new ConcurrentHashMap<>();
     private static final Set<String> SUMMONS_IN_FLIGHT = ConcurrentHashMap.newKeySet();
@@ -148,6 +150,20 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
                 ChatFormatting.GOLD,
                 0.76F,
                 COLOSSUS_DUST
+        ),
+        TRENCH_BEHEMOTH(
+                ModBossTrophiesV6.BEHEMOTH_TRENCH_CONCH_ID,
+                ModBossTrophiesV6.ABYSSAL_TRENCH_BEHEMOTH,
+                ChatFormatting.AQUA,
+                0.78F,
+                BEHEMOTH_DUST
+        ),
+        PRISMATIC_MATRIARCH(
+                ModBossTrophiesV6.MATRIARCH_PRISM_CORE_ID,
+                ModBossTrophiesV6.PRISMATIC_GEODE_MATRIARCH,
+                ChatFormatting.LIGHT_PURPLE,
+                1.12F,
+                MATRIARCH_DUST
         );
 
         private final String catalystItemId;
@@ -319,6 +335,19 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
         return false;
     }
 
+    private static @Nullable BossSummonTarget resolveSummonTarget(ItemStack stack) {
+        if (stack.getItem() instanceof BossCatalystItem catalystItem) {
+            return catalystItem.getTarget();
+        }
+        if (stack.getItem() instanceof ModBossTrophiesV6.BossCatalystV6Item v6Catalyst) {
+            return switch (v6Catalyst.getCatalystType()) {
+                case BEHEMOTH_TRENCH_CONCH -> BossSummonTarget.TRENCH_BEHEMOTH;
+                case MATRIARCH_PRISM_CORE -> BossSummonTarget.PRISMATIC_MATRIARCH;
+            };
+        }
+        return null;
+    }
+
     @Override
     protected InteractionResult useItemOn(
             ItemStack stack,
@@ -329,14 +358,14 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
             InteractionHand hand,
             BlockHitResult hitResult
     ) {
-        if (!(stack.getItem() instanceof BossCatalystItem catalystItem)) {
+        BossSummonTarget target = resolveSummonTarget(stack);
+        if (target == null) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (!(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.SUCCESS;
         }
 
-        BossSummonTarget target = catalystItem.getTarget();
         boolean inLatexDim = LATEX_DIMENSION_ID.equals(serverLevel.dimension().identifier());
         if (!inLatexDim) {
             player.sendOverlayMessage(
@@ -389,7 +418,8 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
             if (boss == null) {
                 return InteractionResult.FAIL;
             }
-            boss.setPos(pos.getX() + 0.5, pos.getY() + 2.0, pos.getZ() + 0.5);
+            double spawnY = Math.min(pos.getY() + 2.0, serverLevel.getMaxY() - 4.0);
+            boss.setPos(pos.getX() + 0.5, spawnY, pos.getZ() + 0.5);
             if (boss instanceof Mob mob) {
                 mob.setPersistenceRequired();
             }

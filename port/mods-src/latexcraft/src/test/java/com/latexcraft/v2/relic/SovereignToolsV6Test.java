@@ -235,6 +235,7 @@ class SovereignToolsV6Test {
         assertEquals(expectedKeys, en.keySet());
 
         JsonObject existingEn = parseJsonNoBom(assetsRoot.resolve("lang/en_us.json"));
+        JsonObject existingIt = parseJsonNoBom(assetsRoot.resolve("lang/it_it.json"));
         for (String key : expectedKeys) {
             String enVal = en.get(key).getAsString();
             String itVal = it.get(key).getAsString();
@@ -243,7 +244,7 @@ class SovereignToolsV6Test {
             assertNotEquals(enVal, itVal, "IT translation must be localized, not identical to EN: " + key);
             assertFalse(enVal.matches(".*(?<!%)%(?!%|s|d|\\d+\\$[sd]).*"), "Unescaped % in EN " + key);
             assertFalse(itVal.matches(".*(?<!%)%(?!%|s|d|\\d+\\$[sd]).*"), "Unescaped % in IT " + key);
-            assertFalse(existingEn.has(key), "Key collides with existing en_us.json: " + key);
+            assertTrue(existingEn.has(key) && existingIt.has(key), "Expected folded tool key in shared lang: " + key);
         }
     }
 

@@ -46,7 +46,9 @@ class ExplorationToolsV4Test {
             "mega_grand_latex_refinery_complex",
             "mega_abyssal_labyrinth_vault",
             "mega_obsidian_empress_palace",
-            "mega_vulcanized_titan_foundry"
+            "mega_vulcanized_titan_foundry",
+            "mega_abyssal_trench_cathedral",
+            "mega_prismatic_geode_nexus"
     );
 
     private static final Set<Double> VALID_MC_ROTATIONS = Set.of(-45.0, -22.5, 0.0, 22.5, 45.0);
@@ -90,7 +92,7 @@ class ExplorationToolsV4Test {
                 ModExplorationToolsV4.REGISTERED_ITEM_IDS
         );
         assertEquals(EXPECTED_MEGA_DUNGEONS, ModExplorationToolsV4.MEGA_DUNGEON_IDS);
-        assertEquals(8, MegaDungeonTarget.values().length);
+        assertEquals(10, MegaDungeonTarget.values().length);
 
         // Verify all 6 target Mega-Dungeon structure JSONs exist in resources
         Path structDir = mainRes.resolve(Path.of("data", "latexcraft", "worldgen", "structure"));
@@ -129,8 +131,8 @@ class ExplorationToolsV4Test {
         assertEquals(1, ExplorationToolsMath.cycleTargetIndex(0, 6));
         assertEquals(0, ExplorationToolsMath.cycleTargetIndex(5, 6));
         assertEquals(0, ExplorationToolsMath.cycleTargetIndex(-1, 6));
-        assertEquals(MegaDungeonTarget.SUNKEN_SOVEREIGN_BASILICA, MegaDungeonTarget.byIndex(8));
-        assertEquals(MegaDungeonTarget.VULCANIZED_TITAN_FOUNDRY, MegaDungeonTarget.byIndex(-1));
+        assertEquals(MegaDungeonTarget.SUNKEN_SOVEREIGN_BASILICA, MegaDungeonTarget.byIndex(10));
+        assertEquals(MegaDungeonTarget.PRISMATIC_GEODE_NEXUS, MegaDungeonTarget.byIndex(-1));
 
         // Distance
         assertEquals(0, ExplorationToolsMath.computeHorizontalDistance(10, -20, 10, -20));
@@ -311,12 +313,15 @@ class ExplorationToolsV4Test {
         assertEquals(en.keySet(), it.keySet(), "EN/IT key parity mismatch");
         assertTrue(en.size() >= 30, "Expected complete EN/IT fragment (>=30 keys), found " + en.size());
 
-        // Must cover block, 2 items, all 6 Mega-Dungeons, and all 8 compass directions
+        // Must cover block, 2 items, all 10 Mega-Dungeons (in shared EN/IT), and all 8 compass directions
         assertTrue(en.has("block.latexcraft.obsidian_resonance_obelisk"));
         assertTrue(en.has("item.latexcraft.abyssal_structure_compass"));
         assertTrue(en.has("item.latexcraft.resonance_return_shard"));
+        JsonObject sharedEn = readJsonNoBom(mainRes.resolve(Path.of("assets", "latexcraft", "lang", "en_us.json")));
+        JsonObject sharedIt = readJsonNoBom(mainRes.resolve(Path.of("assets", "latexcraft", "lang", "it_it.json")));
         for (MegaDungeonTarget target : MegaDungeonTarget.values()) {
-            assertTrue(en.has(target.nameKey()), "Missing EN dungeon key: " + target.nameKey());
+            assertTrue(sharedEn.has(target.nameKey()), "Missing EN dungeon key: " + target.nameKey());
+            assertTrue(sharedIt.has(target.nameKey()), "Missing IT dungeon key: " + target.nameKey());
         }
         for (CompassOctant octant : CompassOctant.values()) {
             assertTrue(en.has(octant.langKey()), "Missing EN direction key: " + octant.langKey());

@@ -11,7 +11,7 @@
     "G": "latexcraft:tinted_containment_glass",
     "T": "latexcraft:cyan_neon_tube",
     "C": "latexcraft:containment_monitor_terminal",
-    "O": "latexcraft:industrial_steel_plating"
+    "O": "latexcraft:industrial_steel_pillar"
   },
   "result": {
     "id": "latexcraft:chrome_observation_monitor",
