@@ -4,7 +4,7 @@
   "priority": 1,
   "status": "done",
   "title": "Stop the crashes of the Chain Pulley and the Headlamp",
-  "description": "Drawing a Chain Pulley of Create: Bits 'n' Bobs threw a ClassCastException, because its renderer got the wrong render state, and it had no code to draw it. Placing a Headlamp threw an IllegalArgumentException, because Create's ComputerCraft support does not know that block. patch_bnb_chain_pulley_headlamp_26_4.py fixes both. The Chain Pulley also needs patch_create_addon_render_state_26_4.py.",
+  "description": "Drawing a Chain Pulley of Create: Bits 'n' Bobs threw a ClassCastException, because its renderer got the wrong render state, and it had no code to draw it. Its chain used a texture that MC 26.4 renamed, so it was invisible. Placing a Headlamp threw an IllegalArgumentException, because Create's ComputerCraft support does not know that block. patch_bnb_chain_pulley_headlamp_26_4.py fixes both. The Chain Pulley also needs patch_create_addon_render_state_26_4.py.",
   "depends_on": [],
   "touches": [],
   "notes": "The patched Create-Suite-26.4.jar still has to be published."

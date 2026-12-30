@@ -47,5 +47,6 @@
 
 ## Chain Pulley and Headlamp Fix (2026-12-30)
 - `ChainPulleyRenderer`: creates the `PulleyRenderState` that its `extractSafe` expects and draws it in `submitSafe`. Before, the client crashed with a `ClassCastException`.
+- `BnbSpriteShifts.CHAIN_ROPE`: `minecraft:block/chain` is `minecraft:block/iron_chain` in MC 26.4, so the moving chain was invisible.
 - `HeadlampBlockEntity`: uses `FallbackComputerBehaviour`, because `ComputerCraftProxy.behaviour` throws for blocks that are not Create's own when CC:Tweaked is installed.
 - Applied to `Create-Suite-26.4.jar` by `port/tools/patch_bnb_chain_pulley_headlamp_26_4.py`.

@@ -4,7 +4,8 @@
 Chain Pulley: `ChainPulleyRenderer.extractSafe` fills a `PulleyRenderState`, but the pack's `AbstractPulleyRenderer`
 still creates the plain `SafeRenderState`, so drawing the block threw a ClassCastException. It also has no `submitSafe`,
 so nothing would have been drawn. The patch adds `createRenderState` and a `submitSafe` that draws the shaft and the
-collected parts.
+collected parts. The chain itself stayed invisible, because `BnbSpriteShifts.CHAIN_ROPE` still named the texture
+`minecraft:block/chain`, which is `iron_chain` in MC 26.4.
 
 Headlamp: with ComputerCraft installed, `ComputerCraftProxy.behaviour` only knows Create's own blocks and throws
 "No peripheral available" for the headlamp, so placing one failed. The port has no headlamp peripheral
@@ -31,6 +32,7 @@ from jar_tools import find_asm_jars, find_java_tools, rewrite_jar_atomic, sha256
 TARGETS = [
     "com/kipti/bnb/content/kinetics/chain_pulley/ChainPulleyRenderer.class",
     "com/kipti/bnb/content/trinkets/light/headlamp/HeadlampBlockEntity.class",
+    "com/kipti/bnb/registry/client/BnbSpriteShifts.class",
 ]
 
 JAVA_SOURCE = r"""
@@ -56,7 +58,19 @@ public class PatchClasses implements Opcodes {
     static final String SMART_BE = "Lcom/simibubi/create/foundation/blockEntity/SmartBlockEntity;";
 
     static boolean patch(ClassNode node) {
-        return node.name.endsWith("ChainPulleyRenderer") ? pulley(node) : headlamp(node);
+        if (node.name.endsWith("/BnbSpriteShifts")) return texture(node);
+        return node.name.endsWith("/ChainPulleyRenderer") ? pulley(node) : headlamp(node);
+    }
+
+    static boolean texture(ClassNode node) {
+        for (AbstractInsnNode insn : method(node, "<clinit>", "()V").instructions) {
+            if (!(insn instanceof LdcInsnNode text)) continue;
+            if (text.cst.equals("block/iron_chain")) return false;
+            if (!text.cst.equals("block/chain")) continue;
+            text.cst = "block/iron_chain";
+            return true;
+        }
+        throw unexpected(node, "chain texture");
     }
 
     static boolean pulley(ClassNode node) {
