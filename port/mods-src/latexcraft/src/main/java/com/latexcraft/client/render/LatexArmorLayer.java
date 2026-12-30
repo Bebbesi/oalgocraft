@@ -5,6 +5,8 @@ import com.latexcraft.client.fbx.FbxSkinsBridge;
 import com.latexcraft.client.fbx.FbxWearableLayer;
 import com.latexcraft.client.fbx.FbxWearableRenderData;
 import com.latexcraft.client.fbx.FbxWearableSlot;
+import com.latexcraft.client.fbx.polish.FbxPolishHooks;
+import com.latexcraft.config.LatexClientConfig;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -209,24 +211,30 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
         ProceduralLatexTextures.ensureRegistered();
 
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0f);
-        boolean shadowPass = FbxSkinsBridge.isIrisShadowPass();
-        boolean hideHeadFp = !isGuiPaperdoll(state) && isLocalFirstPerson(state);
+        boolean shadowPass = FbxSkinsBridge.isIrisShadowPass() || FbxPolishHooks.shouldSkipShadowPass();
+        boolean hideHeadFp = !isGuiPaperdoll(state)
+                && isLocalFirstPerson(state)
+                && LatexClientConfig.firstPersonHideHeadWearables();
         boolean hasFbx = FbxWearableLayer.hasActiveFbxAvatar(state);
+        float glossBoost = LatexClientConfig.glossSpecularBoost();
+
+        // Non-overlapping SubmitNodeCollector order strides (base, specular, hardware, visor, NV optics)
+        // so steel plates never collide with underlying latex specular passes.
 
         // 1. Catsuit (inner glossy body layer: chest + leggings independently tintable)
         if (equipped.isEquipped(FbxWearableSlot.CATSUIT)
-                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.CATSUIT)) {
+                && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.CATSUIT)) {
             if (equipped.isCatsuitChestEquipped()) {
                 submitGlossyPiece(
                         poseStack, collector, catsuitChest, state,
-                        equipped.catsuitChestTint(), equipped.catsuitChestGloss(),
+                        equipped.catsuitChestTint(), equipped.catsuitChestGloss(), glossBoost,
                         packedLight, overlay, shadowPass, 1
                 );
             }
             if (equipped.isCatsuitLeggingsEquipped()) {
                 submitGlossyPiece(
                         poseStack, collector, catsuitLegs, state,
-                        equipped.catsuitLeggingsTint(), equipped.catsuitLeggingsGloss(),
+                        equipped.catsuitLeggingsTint(), equipped.catsuitLeggingsGloss(), glossBoost,
                         packedLight, overlay, shadowPass, 1
                 );
             }
@@ -234,128 +242,128 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
 
         // 2. Rubber-Steel Chestplate & Leggings (glossy molded rubber compression + beveled steel armor)
         if (equipped.isEquipped(FbxWearableSlot.RUBBER_STEEL_CHESTPLATE)
-                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.RUBBER_STEEL_CHESTPLATE)) {
+                && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.RUBBER_STEEL_CHESTPLATE)) {
             submitGlossyPiece(
                     poseStack, collector, rubberSteelChestBase, state,
                     equipped.tintArgb(FbxWearableSlot.RUBBER_STEEL_CHESTPLATE),
-                    equipped.gloss(FbxWearableSlot.RUBBER_STEEL_CHESTPLATE),
-                    packedLight, overlay, shadowPass, 2
+                    equipped.gloss(FbxWearableSlot.RUBBER_STEEL_CHESTPLATE), glossBoost,
+                    packedLight, overlay, shadowPass, 3
             );
-            submitHardwarePiece(poseStack, collector, rubberSteelChestHardware, state, packedLight, overlay, 3);
+            submitHardwarePiece(poseStack, collector, rubberSteelChestHardware, state, packedLight, overlay, 5);
         }
 
         if (equipped.isEquipped(FbxWearableSlot.RUBBER_STEEL_LEGGINGS)
-                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.RUBBER_STEEL_LEGGINGS)) {
+                && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.RUBBER_STEEL_LEGGINGS)) {
             submitGlossyPiece(
                     poseStack, collector, rubberSteelLegsBase, state,
                     equipped.tintArgb(FbxWearableSlot.RUBBER_STEEL_LEGGINGS),
-                    equipped.gloss(FbxWearableSlot.RUBBER_STEEL_LEGGINGS),
-                    packedLight, overlay, shadowPass, 2
+                    equipped.gloss(FbxWearableSlot.RUBBER_STEEL_LEGGINGS), glossBoost,
+                    packedLight, overlay, shadowPass, 3
             );
-            submitHardwarePiece(poseStack, collector, rubberSteelLegsHardware, state, packedLight, overlay, 3);
+            submitHardwarePiece(poseStack, collector, rubberSteelLegsHardware, state, packedLight, overlay, 5);
         }
 
         // 3. Footwear: Boots, Heels, and Rubber-Steel Armored Boots
         if (equipped.isEquipped(FbxWearableSlot.BOOTS)
-                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.BOOTS)) {
+                && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.BOOTS)) {
             submitGlossyPiece(
                     poseStack, collector, bootsBase, state,
-                    equipped.tintArgb(FbxWearableSlot.BOOTS), equipped.gloss(FbxWearableSlot.BOOTS),
-                    packedLight, overlay, shadowPass, 3
+                    equipped.tintArgb(FbxWearableSlot.BOOTS), equipped.gloss(FbxWearableSlot.BOOTS), glossBoost,
+                    packedLight, overlay, shadowPass, 6
             );
         }
 
         if (equipped.isEquipped(FbxWearableSlot.HEELS)
-                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.HEELS)) {
+                && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.HEELS)) {
             submitGlossyPiece(
                     poseStack, collector, heelsBase, state,
-                    equipped.tintArgb(FbxWearableSlot.HEELS), equipped.gloss(FbxWearableSlot.HEELS),
-                    packedLight, overlay, shadowPass, 3
+                    equipped.tintArgb(FbxWearableSlot.HEELS), equipped.gloss(FbxWearableSlot.HEELS), glossBoost,
+                    packedLight, overlay, shadowPass, 6
             );
-            submitHardwarePiece(poseStack, collector, heelsHardware, state, packedLight, overlay, 4);
+            submitHardwarePiece(poseStack, collector, heelsHardware, state, packedLight, overlay, 8);
         }
 
         if (equipped.isEquipped(FbxWearableSlot.RUBBER_STEEL_BOOTS)
-                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.RUBBER_STEEL_BOOTS)) {
+                && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.RUBBER_STEEL_BOOTS)) {
             submitGlossyPiece(
                     poseStack, collector, rubberSteelBootsBase, state,
                     equipped.tintArgb(FbxWearableSlot.RUBBER_STEEL_BOOTS),
-                    equipped.gloss(FbxWearableSlot.RUBBER_STEEL_BOOTS),
-                    packedLight, overlay, shadowPass, 3
+                    equipped.gloss(FbxWearableSlot.RUBBER_STEEL_BOOTS), glossBoost,
+                    packedLight, overlay, shadowPass, 6
             );
-            submitHardwarePiece(poseStack, collector, rubberSteelBootsHardware, state, packedLight, overlay, 4);
+            submitHardwarePiece(poseStack, collector, rubberSteelBootsHardware, state, packedLight, overlay, 8);
         }
 
         // 4. Harness (raised X-straps & belt riding cleanly outside catsuit + chrome buckles)
         if (equipped.isEquipped(FbxWearableSlot.HARNESS)
-                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.HARNESS)) {
+                && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.HARNESS)) {
             submitGlossyPiece(
                     poseStack, collector, harnessBase, state,
-                    equipped.tintArgb(FbxWearableSlot.HARNESS), equipped.gloss(FbxWearableSlot.HARNESS),
-                    packedLight, overlay, shadowPass, 4
+                    equipped.tintArgb(FbxWearableSlot.HARNESS), equipped.gloss(FbxWearableSlot.HARNESS), glossBoost,
+                    packedLight, overlay, shadowPass, 9
             );
-            submitHardwarePiece(poseStack, collector, harnessHardware, state, packedLight, overlay, 5);
+            submitHardwarePiece(poseStack, collector, harnessHardware, state, packedLight, overlay, 11);
         }
 
         // 5. Gloves (glossy opera-length forearms/hands + twin steel wrist bands)
         if (equipped.isEquipped(FbxWearableSlot.GLOVES)
-                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.GLOVES)) {
+                && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.GLOVES)) {
             submitGlossyPiece(
                     poseStack, collector, glovesBase, state,
-                    equipped.tintArgb(FbxWearableSlot.GLOVES), equipped.gloss(FbxWearableSlot.GLOVES),
-                    packedLight, overlay, shadowPass, 4
+                    equipped.tintArgb(FbxWearableSlot.GLOVES), equipped.gloss(FbxWearableSlot.GLOVES), glossBoost,
+                    packedLight, overlay, shadowPass, 9
             );
-            submitHardwarePiece(poseStack, collector, glovesHardware, state, packedLight, overlay, 5);
+            submitHardwarePiece(poseStack, collector, glovesHardware, state, packedLight, overlay, 11);
         }
 
         // 6. Collars: Standard Latex Collar & Reinforced Armored Posture Collar
         if (equipped.isEquipped(FbxWearableSlot.COLLAR)
-                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.COLLAR)) {
+                && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.COLLAR)) {
             submitGlossyPiece(
                     poseStack, collector, collarBase, state,
-                    equipped.tintArgb(FbxWearableSlot.COLLAR), equipped.gloss(FbxWearableSlot.COLLAR),
-                    packedLight, overlay, shadowPass, 5
+                    equipped.tintArgb(FbxWearableSlot.COLLAR), equipped.gloss(FbxWearableSlot.COLLAR), glossBoost,
+                    packedLight, overlay, shadowPass, 12
             );
-            submitHardwarePiece(poseStack, collector, collarHardware, state, packedLight, overlay, 6);
+            submitHardwarePiece(poseStack, collector, collarHardware, state, packedLight, overlay, 14);
         }
 
         if (equipped.isEquipped(FbxWearableSlot.REINFORCED_COLLAR)
-                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.REINFORCED_COLLAR)) {
+                && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.REINFORCED_COLLAR)) {
             submitGlossyPiece(
                     poseStack, collector, reinforcedCollarBase, state,
                     equipped.tintArgb(FbxWearableSlot.REINFORCED_COLLAR),
-                    equipped.gloss(FbxWearableSlot.REINFORCED_COLLAR),
-                    packedLight, overlay, shadowPass, 5
+                    equipped.gloss(FbxWearableSlot.REINFORCED_COLLAR), glossBoost,
+                    packedLight, overlay, shadowPass, 12
             );
-            submitHardwarePiece(poseStack, collector, reinforcedCollarHardware, state, packedLight, overlay, 6);
+            submitHardwarePiece(poseStack, collector, reinforcedCollarHardware, state, packedLight, overlay, 14);
         }
 
         // 7. Headpieces (hidden in local first person: GAS_MASK, TACTICAL_GAS_MASK, RUBBER_STEEL_HELMET)
         if (!hideHeadFp) {
             if (equipped.isEquipped(FbxWearableSlot.GAS_MASK)
-                    && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.GAS_MASK)) {
+                    && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.GAS_MASK)) {
                 submitGlossyPiece(
                         poseStack, collector, gasMaskBase, state,
-                        equipped.tintArgb(FbxWearableSlot.GAS_MASK), equipped.gloss(FbxWearableSlot.GAS_MASK),
-                        packedLight, overlay, shadowPass, 6
+                        equipped.tintArgb(FbxWearableSlot.GAS_MASK), equipped.gloss(FbxWearableSlot.GAS_MASK), glossBoost,
+                        packedLight, overlay, shadowPass, 15
                 );
-                submitHardwarePiece(poseStack, collector, gasMaskHardware, state, packedLight, overlay, 7);
+                submitHardwarePiece(poseStack, collector, gasMaskHardware, state, packedLight, overlay, 17);
                 if (!shadowPass) {
-                    submitVisorPiece(poseStack, collector, gasMaskVisor, state, packedLight, overlay, 8);
+                    submitVisorPiece(poseStack, collector, gasMaskVisor, state, packedLight, overlay, 18);
                 }
             }
 
             if (equipped.isEquipped(FbxWearableSlot.TACTICAL_GAS_MASK)
-                    && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.TACTICAL_GAS_MASK)) {
+                    && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.TACTICAL_GAS_MASK)) {
                 submitGlossyPiece(
                         poseStack, collector, tacticalGasMaskBase, state,
                         equipped.tintArgb(FbxWearableSlot.TACTICAL_GAS_MASK),
-                        equipped.gloss(FbxWearableSlot.TACTICAL_GAS_MASK),
-                        packedLight, overlay, shadowPass, 6
+                        equipped.gloss(FbxWearableSlot.TACTICAL_GAS_MASK), glossBoost,
+                        packedLight, overlay, shadowPass, 15
                 );
-                submitHardwarePiece(poseStack, collector, tacticalGasMaskHardware, state, packedLight, overlay, 7);
+                submitHardwarePiece(poseStack, collector, tacticalGasMaskHardware, state, packedLight, overlay, 17);
                 if (!shadowPass) {
-                    submitVisorPiece(poseStack, collector, tacticalGasMaskVisor, state, packedLight, overlay, 8);
+                    submitVisorPiece(poseStack, collector, tacticalGasMaskVisor, state, packedLight, overlay, 18);
                     submitTacticalNvOptics(
                             poseStack,
                             collector,
@@ -364,22 +372,22 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                             packedLight,
                             overlay,
                             equipped.isTacticalNightVisionActive(),
-                            9
+                            19
                     );
                 }
             }
 
             if (equipped.isEquipped(FbxWearableSlot.RUBBER_STEEL_HELMET)
-                    && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.RUBBER_STEEL_HELMET)) {
+                    && !FbxWearableLayer.isSlotSuppressedOnFbxAvatar(hasFbx, FbxWearableSlot.RUBBER_STEEL_HELMET)) {
                 submitGlossyPiece(
                         poseStack, collector, rubberSteelHelmetBase, state,
                         equipped.tintArgb(FbxWearableSlot.RUBBER_STEEL_HELMET),
-                        equipped.gloss(FbxWearableSlot.RUBBER_STEEL_HELMET),
-                        packedLight, overlay, shadowPass, 6
+                        equipped.gloss(FbxWearableSlot.RUBBER_STEEL_HELMET), glossBoost,
+                        packedLight, overlay, shadowPass, 15
                 );
-                submitHardwarePiece(poseStack, collector, rubberSteelHelmetHardware, state, packedLight, overlay, 7);
+                submitHardwarePiece(poseStack, collector, rubberSteelHelmetHardware, state, packedLight, overlay, 17);
                 if (!shadowPass) {
-                    submitVisorPiece(poseStack, collector, rubberSteelHelmetVisor, state, packedLight, overlay, 8);
+                    submitVisorPiece(poseStack, collector, rubberSteelHelmetVisor, state, packedLight, overlay, 18);
                 }
             }
         }
@@ -392,6 +400,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
             AvatarRenderState state,
             int renderDataTint,
             float gloss,
+            float glossBoost,
             int packedLight,
             int overlay,
             boolean shadowPass,
@@ -411,7 +420,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
         );
 
         if (!shadowPass) {
-            int specAlpha = computeSpecularPassAlpha(gloss);
+            int specAlpha = computeSpecularPassAlpha(gloss, glossBoost);
             if (specAlpha > 0) {
                 int specArgb = ARGB.color(specAlpha, 255, 255, 255);
                 collector.order(order + 1).submitModel(
@@ -522,10 +531,19 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
      * normalized {@code LATEX_GLOSS} in {@code [0..1]}.
      */
     public static int computeSpecularPassAlpha(float gloss) {
+        return computeSpecularPassAlpha(gloss, 1.0f);
+    }
+
+    /**
+     * Computes alpha {@code [0..220]} for the un-tinted glossy specular highlight pass incorporating
+     * client {@code glossSpecularBoost} in {@code [0..2]}.
+     */
+    public static int computeSpecularPassAlpha(float gloss, float specularBoost) {
         float clamped = Float.isFinite(gloss)
                 ? Math.max(0.0f, Math.min(1.0f, gloss))
                 : ModDataComponents.DEFAULT_LATEX_GLOSS;
-        return Math.max(0, Math.min(220, Math.round(clamped * 205.0f)));
+        float boost = LatexClientConfig.clampGlossSpecularBoost(specularBoost);
+        return Math.max(0, Math.min(220, Math.round(clamped * boost * 205.0f)));
     }
 
     /**

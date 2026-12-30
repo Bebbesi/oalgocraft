@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.latexcraft.client.fbx.polish.FbxMaterialPolisher;
+import com.latexcraft.client.render.LatexArmorLayer;
+import com.latexcraft.config.LatexClientConfig;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.lang.classfile.AccessFlags;
@@ -24,9 +27,11 @@ import java.lang.reflect.AccessFlag;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import javax.imageio.ImageIO;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -143,10 +148,10 @@ class FbxWearableLayerVisibilityTest {
             double stdR = Math.sqrt(Math.max(0.0, (sumSqR / n) - (meanR * meanR)));
             double stdG = Math.sqrt(Math.max(0.0, (sumSqG / n) - (meanG * meanG)));
 
-            assertTrue(stdR <= 16.0,
-                    piece + "_n.png R-channel std too high (" + String.format("%.2f", stdR) + " > 16.0)");
-            assertTrue(stdG <= 16.0,
-                    piece + "_n.png G-channel std too high (" + String.format("%.2f", stdG) + " > 16.0)");
+            assertTrue(stdR <= 12.0,
+                    piece + "_n.png R-channel std too high (" + String.format("%.2f", stdR) + " > 12.0)");
+            assertTrue(stdG <= 12.0,
+                    piece + "_n.png G-channel std too high (" + String.format("%.2f", stdG) + " > 12.0)");
 
             if (STRICT_SMOOTHED_NORMAL_PIECES.contains(piece)) {
                 assertTrue(stdR <= 10.0,
@@ -162,6 +167,179 @@ class FbxWearableLayerVisibilityTest {
             assertTrue(minAlpha >= 1,
                     piece + "_n.png LabPBR height alpha must stay >= 1 (found " + minAlpha + ")");
         }
+    }
+
+    @Test
+    void all13FbxSpecularMapsMeetLabPbr13StudioInvariants() throws IOException {
+        FbxWearableSlot[] slots = FbxWearableSlot.values();
+        assertEquals(13, slots.length, "Expected exactly 13 FBX wearable slots");
+
+        for (FbxWearableSlot slot : slots) {
+            String piece = slot.pieceName();
+            Path specPath = assetsRoot.resolve("textures/fbx/" + piece + "_s.png");
+            BufferedImage img = ImageIO.read(specPath.toFile());
+            assertNotNull(img, "Unreadable specular map: " + specPath);
+
+            int w = img.getWidth();
+            int h = img.getHeight();
+            int[] pixels = img.getRGB(0, 0, w, h, null, 0, w);
+
+            int maxMetalR = 0;
+            int maxDielectricR = 0;
+            int glossyLatexPixels = 0;
+            int emissivePixels = 0;
+
+            for (int argb : pixels) {
+                int a = (argb >>> 24) & 0xFF;
+                int r = (argb >>> 16) & 0xFF;
+                int g = (argb >>> 8) & 0xFF;
+
+                if (a > 0 && a < 255) {
+                    emissivePixels++;
+                }
+
+                if (g >= 230) {
+                    if (r > maxMetalR) {
+                        maxMetalR = r;
+                    }
+                    assertTrue(r < 245,
+                            piece + "_s.png contains harsh mirror chrome metal pixel (R=" + r + ", G=" + g + ")");
+                    assertTrue(r <= 210,
+                            piece + "_s.png metal smoothness must stay <= 210 for Bliss Vulkan (found R=" + r + ")");
+                } else {
+                    if (r > maxDielectricR) {
+                        maxDielectricR = r;
+                    }
+                    assertTrue(r < 245,
+                            piece + "_s.png dielectric pixel has mirror-clipping smoothness R=" + r);
+                    // Glossy latex / molded rubber zone (excluding intentionally matte soles/straps R<190)
+                    if (r >= 190 && a == 255) {
+                        glossyLatexPixels++;
+                        assertTrue(r >= 205 && r <= 228,
+                                piece + "_s.png glossy latex R out of studio [205..228]: R=" + r + " G=" + g);
+                        assertTrue(g >= 30 && g <= 44,
+                                piece + "_s.png glossy latex F0 G out of studio [30..44]: R=" + r + " G=" + g);
+                    }
+                }
+            }
+
+            assertTrue(glossyLatexPixels > 0,
+                    piece + "_s.png must contain calibrated glossy latex pixels in R=[205..228], G=[30..44]");
+            assertTrue(maxMetalR <= 210 && maxDielectricR <= 228,
+                    piece + "_s.png max smoothness exceeded bounds: metal=" + maxMetalR + ", diel=" + maxDielectricR);
+
+            if (slot == FbxWearableSlot.TACTICAL_GAS_MASK) {
+                double emPct = (emissivePixels * 100.0) / pixels.length;
+                assertTrue(emPct >= 5.0,
+                        "tactical_gas_mask_s.png must preserve cyan NV LabPBR emissive pixels (found " + emPct + "%)");
+            } else {
+                assertEquals(0, emissivePixels,
+                        piece + "_s.png must not have stray emissive pixels (found " + emissivePixels + ")");
+            }
+        }
+    }
+
+    @Test
+    void all35ActualFbxMaterialNamesPreserveHardwareAndDyeLatexBody() {
+        List<String> dyeable = List.of(
+                "GasMask_Latex", "GasMask_Filter", "GasMask_Straps",
+                "LatexBoots_Latex", "Latex_Catsuit", "Latex_Collar_Band",
+                "LatexGloves_Latex", "LatexHarness_Latex", "LatexHeels_Latex",
+                "ReinfCollar_Latex", "RSBoots_Rubber", "RSChest_Rubber",
+                "RSHelm_Rubber", "RSLegs_Rubber", "TactMask_Latex"
+        );
+        List<String> preserved = List.of(
+                "GasMask_Metal", "GasMask_Visor",
+                "LatexBoots_Hardware", "LatexBoots_Sole",
+                "Latex_Catsuit_Hardware",
+                "Latex_Collar_Chrome",
+                "LatexGloves_Metal",
+                "LatexHarness_Steel",
+                "LatexHeels_Hardware", "LatexHeels_Sole", "LatexHeels_CrimsonSole",
+                "ReinfCollar_Steel",
+                "RSBoots_Steel", "RSBoots_Sole",
+                "RSChest_Steel",
+                "RSHelm_Steel", "RSHelm_Visor",
+                "RSLegs_Steel",
+                "TactMask_Steel", "TactMask_Visor", "TactMask_Emissive",
+                "Harness_Clasp", "Collar_Shackle", "Boot_Rivet", "Leash_Chain", "Tact_Optic"
+        );
+
+        int dye = 0xFFE02060;
+        for (String name : dyeable) {
+            assertTrue(FbxMaterialPolisher.shouldTintPart(name, false), "Must dye: " + name);
+            assertEquals(dye, FbxMaterialPolisher.resolvePartTintArgb(name, false, dye, false));
+        }
+        for (String name : preserved) {
+            assertFalse(FbxMaterialPolisher.shouldTintPart(name, false), "Must preserve untinted: " + name);
+            assertTrue(FbxMaterialPolisher.isPreservedHardwarePartName(name), "Must be hardware: " + name);
+            if (!FbxMaterialPolisher.isEmissivePartName(name)) {
+                assertEquals(FbxMaterialPolisher.UNTINTED_WHITE,
+                        FbxMaterialPolisher.resolvePartTintArgb(name, false, dye, false));
+            }
+        }
+        assertEquals(FbxMaterialPolisher.FULL_BRIGHT_LIGHT,
+                FbxMaterialPolisher.resolvePartPackedLight("TactMask_Emissive", true, 0x00400040));
+        assertEquals(FbxMaterialPolisher.UNTINTED_WHITE,
+                FbxMaterialPolisher.resolvePartTintArgb("TactMask_Emissive", false, dye, true));
+        assertEquals(FbxMaterialPolisher.EMISSIVE_NV_OFF_TINT,
+                FbxMaterialPolisher.resolvePartTintArgb("TactMask_Emissive", false, dye, false));
+    }
+
+    @Test
+    void collarRigScalingAndVanillaArmorFallbackEdgeCasesHold() {
+        // 1. Callie reference span (1.0x), tall custom avatar (1.5x), petite avatar (0.5x), extreme clamp
+        FbxRetargeter.RigDescriptor tallRig = makeSimpleHipsHeadRig(FbxWearableLayer.CALLIE_REF_HIPS_TO_HEAD * 1.5f);
+        Vector3f tallOff = FbxWearableLayer.getDefaultCollarDRingOffset(FbxWearableSlot.COLLAR, new Vector3f());
+        FbxWearableLayer.scaleCollarOffsetForRig(tallRig, tallOff);
+        assertEquals(FbxWearableLayer.DEFAULT_NECK_DRING_OFFSET_Z * 1.5f, tallOff.z, 1.0e-5f);
+
+        FbxRetargeter.RigDescriptor petiteRig = makeSimpleHipsHeadRig(FbxWearableLayer.CALLIE_REF_HIPS_TO_HEAD * 0.5f);
+        Vector3f petiteOff = FbxWearableLayer.getDefaultCollarDRingOffset(FbxWearableSlot.REINFORCED_COLLAR, new Vector3f());
+        FbxWearableLayer.scaleCollarOffsetForRig(petiteRig, petiteOff);
+        assertEquals(FbxWearableLayer.DEFAULT_REINFORCED_NECK_DRING_OFFSET_Z * 0.5f, petiteOff.z, 1.0e-5f);
+
+        FbxRetargeter.RigDescriptor giantRig = makeSimpleHipsHeadRig(FbxWearableLayer.CALLIE_REF_HIPS_TO_HEAD * 10.0f);
+        Vector3f giantOff = FbxWearableLayer.getDefaultCollarDRingOffset(FbxWearableSlot.COLLAR, new Vector3f());
+        FbxWearableLayer.scaleCollarOffsetForRig(giantRig, giantOff);
+        assertEquals(FbxWearableLayer.DEFAULT_NECK_DRING_OFFSET_Z * 4.0f, giantOff.z, 1.0e-5f);
+
+        // 2. Vanilla armor suppression on FBX avatars (no boxy bleed-through when toggled off or baking)
+        assertFalse(FbxWearableLayer.isSlotSuppressedOnFbxAvatar(false, FbxWearableSlot.CATSUIT));
+        assertTrue(FbxWearableLayer.isSlotSuppressedOnFbxAvatar(true, FbxWearableSlot.CATSUIT));
+        try {
+            FbxWearableLayer.setTuningHook(new FbxWearableLayer.TuningHook() {
+                @Override
+                public boolean isSlotVisible(FbxWearableSlot slot) {
+                    return slot != FbxWearableSlot.GAS_MASK;
+                }
+            });
+            assertTrue(FbxWearableLayer.isSlotSuppressedOnFbxAvatar(true, FbxWearableSlot.GAS_MASK));
+            assertFalse(FbxWearableLayer.isSlotSuppressedOnFbxAvatar(false, FbxWearableSlot.GAS_MASK));
+        } finally {
+            FbxWearableLayer.setTuningHook(null);
+            LatexClientConfig.resetAll();
+        }
+
+        // 3. LatexArmorLayer specular pass alpha with glossSpecularBoost
+        assertEquals(LatexArmorLayer.computeSpecularPassAlpha(0.8f),
+                LatexArmorLayer.computeSpecularPassAlpha(0.8f, 1.0f));
+        assertEquals(0, LatexArmorLayer.computeSpecularPassAlpha(0.8f, 0.0f));
+        assertEquals(220, LatexArmorLayer.computeSpecularPassAlpha(1.0f, 2.0f));
+        assertTrue(LatexArmorLayer.computeSpecularPassAlpha(Float.NaN, Float.NaN) > 0);
+    }
+
+    private static FbxRetargeter.RigDescriptor makeSimpleHipsHeadRig(float hipsToHeadDistance) {
+        int[] parents = {-1, 0};
+        float[] pivots = {
+                0.0f, 0.0f, 0.0f,
+                0.0f, -hipsToHeadDistance, 0.0f
+        };
+        int[] roles = new int[FbxRetargeter.BoneRole.COUNT];
+        Arrays.fill(roles, -1);
+        roles[FbxRetargeter.BoneRole.HIPS.ordinal()] = 0;
+        roles[FbxRetargeter.BoneRole.HEAD.ordinal()] = 1;
+        return FbxRetargeter.RigDescriptor.of(parents, pivots, roles);
     }
 
     @Test
