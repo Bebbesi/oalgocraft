@@ -757,7 +757,7 @@ internal static class WebDashboardHtml
           <h2 class="card-title">Giocatori Online</h2>
           <p class="card-desc" id="plSummary">Controllo giocatori connessi…</p>
           <div class="btn-row" style="margin-bottom:10px">
-            <button class="btn sm accent" onclick="loadDetails()">↻ Refresh</button>
+            <button class="btn sm accent" onclick="loadDetails(true)">↻ Refresh</button>
           </div>
           <div class="list-box" id="plOnlineList"><div class="list-empty">Nessun giocatore online.</div></div>
         </div>
@@ -821,7 +821,7 @@ internal static class WebDashboardHtml
           <h2 class="card-title" id="mwModsTitle">Installed Mods</h2>
           <div class="form-row" style="margin-top:8px">
             <input class="input grow" id="modSearch" placeholder="Filtra mod (.jar)…" oninput="renderMods()" />
-            <button class="btn sm accent" onclick="loadDetails()">↻ Refresh</button>
+            <button class="btn sm accent" onclick="loadDetails(true)">↻ Refresh</button>
           </div>
           <div class="list-box" id="mwModsList"><div class="list-empty">Caricamento…</div></div>
         </div>
@@ -887,13 +887,38 @@ internal static class WebDashboardHtml
 <script>
 const REQUIRES_AUTH = {{authFlag}};
 const READ_ONLY = {{readOnlyFlag}};
+const MAX_LOG_CHARS = 60000;
+const STATUS_POLL_MS = 3000;
+const LOG_POLL_MS = 2000;
+
 let logSeq = 0;
 let lastStatus = null;
+let lastMeta = null;
+let lastPlayersKey = null;
+let lastStatusETag = '';
 let cachedMods = [];
 let toastTimer = null;
+let streamAbort = null;
+let streamConnected = false;
+let streamRetryMs = 2000;
+let streamRetryTimer = null;
+let statusPollTimer = null;
+let logPollTimer = null;
+let statusInFlight = false;
+let logsInFlight = false;
+let authBlocked = false;
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function setText(id, val) {
+  const el = document.getElementById(id);
+  const next = val == null ? '' : String(val);
+  if (el && el.textContent !== next) el.textContent = next;
+}
+function setClass(id, cls) {
+  const el = document.getElementById(id);
+  if (el && el.className !== cls) el.className = cls;
 }
 function toast(msg, isErr) {
   const el = document.getElementById('toast');
@@ -904,11 +929,16 @@ function toast(msg, isErr) {
   toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
 }
 function getToken() { return localStorage.getItem('oalgo_web_token') || ''; }
-function authHeaders() {
+function authHeaders(withJson) {
+  const h = {};
   const t = getToken();
-  return t ? { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
+  if (t) h['Authorization'] = 'Bearer ' + t;
+  if (withJson) h['Content-Type'] = 'application/json';
+  return h;
 }
 function showAuth(err) {
+  authBlocked = true;
+  stopLiveUpdates();
   document.getElementById('authErr').textContent = err || '';
   document.getElementById('authModal').style.display = 'flex';
 }
@@ -917,9 +947,11 @@ function submitAuth(ev) {
   const val = document.getElementById('tokenInput').value.trim();
   if (!val) return;
   localStorage.setItem('oalgo_web_token', val);
+  authBlocked = false;
+  lastStatusETag = '';
   document.getElementById('authModal').style.display = 'none';
-  pollAll();
-  loadDetails();
+  startLiveUpdates();
+  loadDetails(true);
 }
 function clearToken() {
   localStorage.removeItem('oalgo_web_token');
@@ -932,9 +964,23 @@ function selectTab(tab) {
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + tab));
   document.getElementById('sidebar').classList.remove('open');
-  if (tab === 'players' || tab === 'mods') loadDetails();
+  if (tab === 'players' || tab === 'mods') loadDetails(false);
 }
 document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => selectTab(b.dataset.tab)));
+
+function bindPlayerListDelegates() {
+  const onPlayerClick = ev => {
+    const btn = ev.target.closest('button[data-cmd][data-player]');
+    if (!btn || btn.disabled) return;
+    const cmd = btn.dataset.cmd;
+    const player = btn.dataset.player;
+    if (cmd === 'ban' && !confirm('Bannare ' + player + '?')) return;
+    playerCmd(cmd, player);
+  };
+  document.getElementById('plOnlineList')?.addEventListener('click', onPlayerClick);
+  document.getElementById('plBanList')?.addEventListener('click', onPlayerClick);
+}
+bindPlayerListDelegates();
 
 function applyReadOnlyUi() {
   document.getElementById('roPill').style.display = READ_ONLY ? 'inline-flex' : 'none';
@@ -945,7 +991,11 @@ function applyReadOnlyUi() {
 }
 
 async function apiFetch(url, opts) {
-  const res = await fetch(url, { ...(opts || {}), headers: authHeaders() });
+  const options = opts || {};
+  const isPost = (options.method || 'GET').toUpperCase() === 'POST';
+  const headers = { ...authHeaders(isPost), ...(options.headers || {}) };
+  const res = await fetch(url, { ...options, headers });
+  if (res.status === 304) return null;
   if (res.status === 401) {
     showAuth('Password web non valida o mancante.');
     throw new Error('Unauthorized');
@@ -955,109 +1005,254 @@ async function apiFetch(url, opts) {
   return data;
 }
 
-async function pollStatus() {
-  const r = await apiFetch('/api/status');
-  if (!r.ok) return;
+function applyStatus(r) {
+  if (!r || !r.ok) return;
+  lastMeta = r;
   const d = r.data;
   lastStatus = d;
   const online = Boolean(d.serverRunning || d.externalActive);
-  const pill = document.getElementById('headerState');
-  pill.className = 'pill ' + (online ? 'on' : '');
-  document.getElementById('headerStateTxt').textContent = online ? 'SERVER ONLINE' : 'SERVER OFFLINE';
+  setClass('headerState', 'pill ' + (online ? 'on' : ''));
+  setText('headerStateTxt', online ? 'SERVER ONLINE' : 'SERVER OFFLINE');
 
-  document.getElementById('ovState').textContent = d.stateLabel || (online ? 'Online' : 'Offline');
-  document.getElementById('ovState').className = 'v ' + (online ? 'good' : '');
-  document.getElementById('ovPlayers').textContent = d.onlinePlayers + ' / ' + d.maxPlayers;
-  document.getElementById('ovTps').textContent = d.tps != null ? d.tps.toFixed(2) : '—';
-  document.getElementById('ovMspt').textContent = d.mspt != null ? d.mspt.toFixed(1) + ' ms' : '—';
+  setText('ovState', d.stateLabel || (online ? 'Online' : 'Offline'));
+  setClass('ovState', 'v ' + (online ? 'good' : ''));
+  setText('ovPlayers', d.onlinePlayers + ' / ' + d.maxPlayers);
+  setText('ovTps', d.tps != null ? d.tps.toFixed(2) : '—');
+  setText('ovMspt', d.mspt != null ? d.mspt.toFixed(1) + ' ms' : '—');
 
-  document.getElementById('ovWdState').textContent = d.watchdogOalgoState || '—';
-  document.getElementById('ovWdSched').textContent = d.scheduledRestartMinutes > 0 ? d.scheduledRestartMinutes + 'm' : 'Disabled';
-  document.getElementById('ovWdDetail').textContent = d.watchdogOalgoDetail || '';
+  setText('ovWdState', d.watchdogOalgoState || '—');
+  setText('ovWdSched', d.scheduledRestartMinutes > 0 ? d.scheduledRestartMinutes + 'm' : 'Disabled');
+  setText('ovWdDetail', d.watchdogOalgoDetail || '');
 
-  document.getElementById('ovDkState').textContent = d.watchdogDrakeState || '—';
-  document.getElementById('ovDkSched').textContent = d.watchdogDrakeMinutes > 0 ? d.watchdogDrakeMinutes + 'm' : 'Disabled';
-  document.getElementById('ovDkDetail').textContent = d.watchdogDrakeDetail || '';
+  setText('ovDkState', d.watchdogDrakeState || '—');
+  setText('ovDkSched', d.watchdogDrakeMinutes > 0 ? d.watchdogDrakeMinutes + 'm' : 'Disabled');
+  setText('ovDkDetail', d.watchdogDrakeDetail || '');
 
-  document.getElementById('ovCpu').textContent = d.cpuSummary || '—';
-  document.getElementById('ovCpuTemp').textContent = d.cpuTemp || '—';
-  document.getElementById('ovRam').textContent = d.ramSummary || '—';
-  document.getElementById('ovGpu').textContent = d.gpuSummary || '—';
-  document.getElementById('ovGpuTemp').textContent = d.gpuTemp || '—';
-  document.getElementById('ovGpuMem').textContent = d.gpuMemory || '—';
-  document.getElementById('ovHwSummary').textContent = d.hardwareSummary || 'Live host CPU, RAM, NVIDIA GPU telemetry.';
-  document.getElementById('ovInfoPc').textContent = d.infoPcSummary || '—';
-  document.getElementById('sideInfoPc').textContent = d.infoPcSummary || '—';
-  document.getElementById('ovCuda').textContent = d.cudaSummary || '—';
+  setText('ovCpu', d.cpuSummary || '—');
+  setText('ovCpuTemp', d.cpuTemp || '—');
+  setText('ovRam', d.ramSummary || '—');
+  setText('ovGpu', d.gpuSummary || '—');
+  setText('ovGpuTemp', d.gpuTemp || '—');
+  setText('ovGpuMem', d.gpuMemory || '—');
+  setText('ovHwSummary', d.hardwareSummary || 'Live host CPU, RAM, NVIDIA GPU telemetry.');
+  setText('ovInfoPc', d.infoPcSummary || '—');
+  setText('sideInfoPc', d.infoPcSummary || '—');
+  setText('ovCuda', d.cudaSummary || '—');
 
-  document.getElementById('srvEula').textContent = d.eulaAccepted ? 'Accettata' : 'Non accettata';
-  document.getElementById('srvEula').className = 'v ' + (d.eulaAccepted ? 'good' : 'warn');
-  document.getElementById('srvHeap').textContent = d.heapGigabytes + ' GB';
-  document.getElementById('srvDir').textContent = 'Percorso: ' + (d.serverDirectory || '—');
+  setText('srvEula', d.eulaAccepted ? 'Accettata' : 'Non accettata');
+  setClass('srvEula', 'v ' + (d.eulaAccepted ? 'good' : 'warn'));
+  setText('srvHeap', d.heapGigabytes + ' GB');
+  setText('srvDir', 'Percorso: ' + (d.serverDirectory || '—'));
 
-  document.getElementById('setReqPw').checked = Boolean(r.requirePassword);
-  document.getElementById('setRo').checked = Boolean(r.readOnly);
-  document.getElementById('setBind').value = r.bindMode === 'tailscale'
+  const reqPwEl = document.getElementById('setReqPw');
+  if (reqPwEl) reqPwEl.checked = Boolean(r.requirePassword);
+  const roEl = document.getElementById('setRo');
+  if (roEl) roEl.checked = Boolean(r.readOnly);
+  const bindTxt = r.bindMode === 'tailscale'
     ? 'Solo Tailscale (100.x.y.z)'
     : (r.bindMode === '0.0.0.0' ? 'Rete LAN / Tailscale (0.0.0.0)' : 'Solo locale (127.0.0.1)');
-  document.getElementById('setPort').value = r.port || '';
-  document.getElementById('setWebStatus').textContent =
+  const bindEl = document.getElementById('setBind');
+  if (bindEl && bindEl.value !== bindTxt) bindEl.value = bindTxt;
+  const portEl = document.getElementById('setPort');
+  const portTxt = String(r.port || '');
+  if (portEl && portEl.value !== portTxt) portEl.value = portTxt;
+  setText('setWebStatus',
     'ATTIVO su ' + (r.boundDisplay || '') +
     ' · ' + (r.readOnly ? 'Sola lettura' : 'Controllo completo') +
     ' · ' + (r.requirePassword ? 'Password attiva' : 'Senza password') +
-    (r.tailscaleIp ? ' · Tailscale attivo' : '');
-  document.getElementById('setWebUrls').textContent =
-    (r.reachableUrls && r.reachableUrls.length) ? 'URL raggiungibili: ' + r.reachableUrls.join('  ·  ') : '';
-  document.getElementById('setJava').value = d.javaPath || 'java';
-  document.getElementById('setHeap').textContent = d.heapGigabytes + ' GB';
-  document.getElementById('setCuda').textContent = d.cudaSummary || '—';
+    (r.tailscaleIp ? ' · Tailscale attivo' : ''));
+  setText('setWebUrls',
+    (r.reachableUrls && r.reachableUrls.length) ? 'URL raggiungibili: ' + r.reachableUrls.join('  ·  ') : '');
+  const javaEl = document.getElementById('setJava');
+  const javaTxt = d.javaPath || 'java';
+  if (javaEl && javaEl.value !== javaTxt) javaEl.value = javaTxt;
+  setText('setHeap', d.heapGigabytes + ' GB');
+  setText('setCuda', d.cudaSummary || '—');
 
   renderOnlinePlayers(d.playerNames || []);
 }
 
 function renderOnlinePlayers(names) {
+  const key = names.join('\u0000');
+  if (key === lastPlayersKey) return;
+  lastPlayersKey = key;
   const el = document.getElementById('plOnlineList');
-  document.getElementById('plSummary').textContent = names.length + ' giocatori online in questo momento.';
+  setText('plSummary', names.length + ' giocatori online in questo momento.');
   if (!names.length) {
     el.innerHTML = '<div class="list-empty">Nessun giocatore online.</div>';
     return;
   }
+  const dis = READ_ONLY ? 'disabled' : '';
   el.innerHTML = names.map(n => {
     const sn = esc(n);
-    const dis = READ_ONLY ? 'disabled' : '';
     return `<div class="list-item"><strong>${sn}</strong><div class="btn-row">` +
-      `<button class="btn sm mut" ${dis} onclick="playerCmd('op', '${sn}')">OP</button>` +
-      `<button class="btn sm mut" ${dis} onclick="playerCmd('deop', '${sn}')">De-OP</button>` +
-      `<button class="btn sm danger mut" ${dis} onclick="playerCmd('kick', '${sn}')">Kick</button>` +
-      `<button class="btn sm danger mut" ${dis} onclick="if(confirm('Bannare ${sn}?')) playerCmd('ban', '${sn}')">Ban</button>` +
+      `<button class="btn sm mut" ${dis} data-cmd="op" data-player="${sn}">OP</button>` +
+      `<button class="btn sm mut" ${dis} data-cmd="deop" data-player="${sn}">De-OP</button>` +
+      `<button class="btn sm danger mut" ${dis} data-cmd="kick" data-player="${sn}">Kick</button>` +
+      `<button class="btn sm danger mut" ${dis} data-cmd="ban" data-player="${sn}">Ban</button>` +
       `</div></div>`;
   }).join('');
 }
 
+const logLengths = { ovLogBox: 0, srvLogBox: 0 };
+function applyLogs(r) {
+  if (!r || !r.ok || !r.data) return;
+  logSeq = Math.max(logSeq, r.data.latestSeq || 0);
+  const lines = r.data.lines;
+  if (!lines || !lines.length) return;
+  const text = lines.join('\n');
+  for (const id of ['ovLogBox', 'srvLogBox']) {
+    const box = document.getElementById(id);
+    if (!box) continue;
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
+    const prefix = logLengths[id] > 0 ? '\n' : '';
+    const node = document.createTextNode(prefix + text);
+    box.appendChild(node);
+    logLengths[id] += prefix.length + text.length;
+    while (logLengths[id] > MAX_LOG_CHARS && box.firstChild) {
+      const firstLen = (box.firstChild.nodeValue || '').length;
+      if (box.childNodes.length === 1 && firstLen > MAX_LOG_CHARS) {
+        const sliced = box.firstChild.nodeValue.slice(-50000);
+        box.firstChild.nodeValue = sliced;
+        logLengths[id] = sliced.length;
+        break;
+      }
+      box.removeChild(box.firstChild);
+      logLengths[id] -= firstLen;
+    }
+    if (atBottom) box.scrollTop = box.scrollHeight;
+  }
+}
+
+async function pollStatus() {
+  if (statusInFlight || authBlocked || document.hidden) return;
+  statusInFlight = true;
+  try {
+    const headers = lastStatusETag ? { 'If-None-Match': lastStatusETag } : {};
+    const res = await fetch('/api/status', { headers: { ...authHeaders(false), ...headers } });
+    if (res.status === 304) return;
+    if (res.status === 401) {
+      showAuth('Password web non valida o mancante.');
+      return;
+    }
+    const et = res.headers.get('ETag');
+    if (et) lastStatusETag = et;
+    const r = await res.json();
+    if (res.ok) applyStatus(r);
+  } catch {}
+  finally { statusInFlight = false; }
+}
+
 async function pollLogs() {
-  const r = await apiFetch('/api/logs?after=' + logSeq);
-  if (!r.ok) return;
-  logSeq = r.data.latestSeq || logSeq;
-  if (r.data.lines && r.data.lines.length) {
-    const text = r.data.lines.join('\n');
-    for (const id of ['ovLogBox', 'srvLogBox']) {
-      const box = document.getElementById(id);
-      const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
-      box.textContent += (box.textContent ? '\n' : '') + text;
-      if (box.textContent.length > 60000) box.textContent = box.textContent.slice(-50000);
-      if (atBottom) box.scrollTop = box.scrollHeight;
+  if (logsInFlight || authBlocked || document.hidden) return;
+  logsInFlight = true;
+  try {
+    const r = await apiFetch('/api/logs?after=' + logSeq);
+    applyLogs(r);
+  } catch {}
+  finally { logsInFlight = false; }
+}
+
+function startFallbackPolling() {
+  if (statusPollTimer === null) statusPollTimer = setInterval(pollStatus, STATUS_POLL_MS);
+  if (logPollTimer === null) logPollTimer = setInterval(pollLogs, LOG_POLL_MS);
+}
+
+function stopFallbackPolling() {
+  if (statusPollTimer !== null) { clearInterval(statusPollTimer); statusPollTimer = null; }
+  if (logPollTimer !== null) { clearInterval(logPollTimer); logPollTimer = null; }
+}
+
+function stopLiveUpdates() {
+  clearTimeout(streamRetryTimer);
+  streamRetryTimer = null;
+  if (streamAbort) { try { streamAbort.abort(); } catch {} streamAbort = null; }
+  streamConnected = false;
+  stopFallbackPolling();
+}
+
+function scheduleStreamReconnect() {
+  if (authBlocked || document.hidden || streamRetryTimer !== null) return;
+  const delay = streamRetryMs;
+  streamRetryMs = Math.min(15000, streamRetryMs * 2);
+  streamRetryTimer = setTimeout(() => {
+    streamRetryTimer = null;
+    connectStream();
+  }, delay);
+}
+
+async function connectStream() {
+  if (authBlocked || document.hidden || streamAbort || typeof ReadableStream === 'undefined') {
+    if (!authBlocked && !document.hidden) startFallbackPolling();
+    return;
+  }
+  const ac = new AbortController();
+  streamAbort = ac;
+  try {
+    const res = await fetch('/api/stream?after=' + logSeq, {
+      headers: authHeaders(false),
+      signal: ac.signal
+    });
+    if (res.status === 401) {
+      showAuth('Password web non valida o mancante.');
+      return;
+    }
+    if (!res.ok || !res.body) throw new Error('SSE unavailable');
+    streamConnected = true;
+    streamRetryMs = 2000;
+    stopFallbackPolling();
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let sep;
+      while ((sep = buffer.indexOf('\n\n')) >= 0) {
+        const frame = buffer.slice(0, sep);
+        buffer = buffer.slice(sep + 2);
+        if (!frame || frame.startsWith(':')) continue;
+        let evName = 'message';
+        let dataLine = '';
+        for (const line of frame.split('\n')) {
+          if (line.startsWith('event:')) evName = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataLine += (dataLine ? '\n' : '') + line.slice(5).trim();
+        }
+        if (!dataLine) continue;
+        try {
+          const payload = JSON.parse(dataLine);
+          if (evName === 'status') applyStatus(payload);
+          else if (evName === 'logs') applyLogs(payload);
+        } catch {}
+      }
+    }
+  } catch (e) {
+    if (ac.signal.aborted) return;
+  } finally {
+    if (streamAbort === ac) streamAbort = null;
+    streamConnected = false;
+    if (!authBlocked && !document.hidden) {
+      startFallbackPolling();
+      scheduleStreamReconnect();
     }
   }
 }
 
-async function loadDetails() {
+function startLiveUpdates() {
+  if (authBlocked || document.hidden) return;
+  connectStream();
+}
+
+async function loadDetails(forceRefresh) {
   try {
-    const r = await apiFetch('/api/details');
-    if (!r.ok) return;
+    const r = await apiFetch(forceRefresh ? '/api/details?refresh=1' : '/api/details');
+    if (!r || !r.ok) return;
     const d = r.data;
-    document.getElementById('srvWorld').textContent = d.activeWorld || '—';
-    document.getElementById('mwActiveWorld').textContent = d.activeWorld || '—';
-    document.getElementById('mwSeed').textContent = d.levelSeed || '(Casuale)';
+    setText('srvWorld', d.activeWorld || '—');
+    setText('mwActiveWorld', d.activeWorld || '—');
+    setText('mwSeed', d.levelSeed || '(Casuale)');
 
     const wEl = document.getElementById('mwWorldsList');
     const worlds = d.worlds || [];
@@ -1066,13 +1261,13 @@ async function loadDetails() {
       : '<div class="list-empty">Nessun mondo trovato.</div>';
 
     cachedMods = d.mods || [];
-    document.getElementById('mwModsTitle').textContent = `Installed Mods (${cachedMods.length} JAR)`;
+    setText('mwModsTitle', `Installed Mods (${cachedMods.length} JAR)`);
     renderMods();
 
     const fillList = (id, arr, emptyMsg, pardonable) => {
       const el = document.getElementById(id);
       el.innerHTML = (arr && arr.length)
-        ? arr.map(x => `<div class="list-item"><span>${esc(x)}</span>${pardonable && !READ_ONLY ? `<button class="btn sm mut" onclick="playerCmd('pardon', '${esc(x)}')">Pardon</button>` : ''}</div>`).join('')
+        ? arr.map(x => `<div class="list-item"><span>${esc(x)}</span>${pardonable && !READ_ONLY ? `<button class="btn sm mut" data-cmd="pardon" data-player="${esc(x)}">Pardon</button>` : ''}</div>`).join('')
         : `<div class="list-empty">${emptyMsg}</div>`;
     };
     fillList('plOpsList', d.ops, 'Nessun operatore.', false);
@@ -1098,9 +1293,9 @@ async function sendAction(action) {
     const msg = r.message || 'Fatto.';
     toast(msg, false);
     if (action.startsWith('spark_')) {
-      document.getElementById('sparkOut').textContent = msg;
+      setText('sparkOut', msg);
     }
-    setTimeout(pollStatus, 600);
+    if (!streamConnected) setTimeout(pollStatus, 600);
   } catch (e) {
     toast(e.message, true);
   }
@@ -1110,7 +1305,7 @@ async function quickCmd(cmd) {
   try {
     const r = await apiFetch('/api/command', { method: 'POST', body: JSON.stringify({ command: cmd }) });
     toast(r.reply || 'Comando inviato.', false);
-    setTimeout(pollLogs, 350);
+    if (!streamConnected) setTimeout(pollLogs, 350);
   } catch (e) {
     toast(e.message, true);
   }
@@ -1118,7 +1313,7 @@ async function quickCmd(cmd) {
 
 async function playerCmd(verb, name) {
   await quickCmd(verb + ' ' + name);
-  setTimeout(loadDetails, 600);
+  setTimeout(() => loadDetails(true), 600);
 }
 
 async function sendCmd(ev) {
@@ -1130,7 +1325,7 @@ async function sendCmd(ev) {
     const r = await apiFetch('/api/command', { method: 'POST', body: JSON.stringify({ command: cmd }) });
     toast(r.reply || 'Comando inviato.', false);
     inp.value = '';
-    setTimeout(pollLogs, 350);
+    if (!streamConnected) setTimeout(pollLogs, 350);
   } catch (e) {
     toast(e.message, true);
   }
@@ -1140,9 +1335,14 @@ function copyText(txt, okMsg) {
   navigator.clipboard?.writeText(txt).then(() => toast(okMsg, false)).catch(() => toast(txt, false));
 }
 async function copyTailscaleUrl() {
+  const cached = lastMeta && (lastMeta.tailscaleDnsUrl || lastMeta.tailscaleIpUrl);
+  if (cached) {
+    copyText(cached, 'URL Tailscale copiato: ' + cached);
+    return;
+  }
   try {
     const r = await apiFetch('/api/status');
-    const url = r.tailscaleDnsUrl || r.tailscaleIpUrl;
+    const url = r && (r.tailscaleDnsUrl || r.tailscaleIpUrl);
     if (!url) { toast('URL Tailscale non disponibile.', true); return; }
     copyText(url, 'URL Tailscale copiato: ' + url);
   } catch (e) { toast(e.message, true); }
@@ -1152,15 +1352,25 @@ async function pollAll() {
   try { await Promise.all([pollStatus(), pollLogs()]); } catch {}
 }
 
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopLiveUpdates();
+  } else if (!authBlocked) {
+    pollAll();
+    startLiveUpdates();
+  }
+});
+window.addEventListener('beforeunload', stopLiveUpdates);
+
 applyReadOnlyUi();
 if (REQUIRES_AUTH) {
   document.getElementById('logoutBtn').style.display = 'inline-flex';
   if (!getToken()) showAuth('');
 }
-pollAll();
-loadDetails();
-setInterval(pollStatus, 2500);
-setInterval(pollLogs, 1500);
+if (!authBlocked) {
+  loadDetails(false);
+  startLiveUpdates();
+}
 </script>
 </body>
 </html>

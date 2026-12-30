@@ -85,5 +85,18 @@ public sealed class ProbesAndMonitorTests : IDisposable
         Assert.True(certified.ParityPassed);
         Assert.True(certified.WorkloadObserved);
         Assert.Contains("CERTIFIED", certified.Summary);
+
+        // Unchanged inputs hit the cached snapshot cleanly
+        var cachedRepeat = WorldgenIntegrationMonitor.Read(_tempDir);
+        Assert.Same(certified, cachedRepeat);
+
+        // ServerResourceSampler reuses pooled lists across consecutive samples and resets cleanly on null
+        var sampler = new ServerResourceSampler();
+        var s1 = sampler.Sample(Environment.ProcessId);
+        var s2 = sampler.Sample(Environment.ProcessId);
+        Assert.True(s1.Available);
+        Assert.True(s2.Available);
+        Assert.True(s2.MemoryGb > 0);
+        Assert.False(sampler.Sample(null).Available);
     }
 }

@@ -7,9 +7,12 @@ public sealed record ServerResources(double CpuPercent, double MemoryGb, bool Av
 
 public sealed class ServerResourceSampler
 {
+    private static readonly uint ProcessEntry32Size = (uint)Marshal.SizeOf<ProcessEntry32>();
+
     private Dictionary<(int Pid, long StartTicks), TimeSpan> _previousCpu = new();
     private Dictionary<(int Pid, long StartTicks), TimeSpan> _nextCpu = new();
     private readonly Dictionary<int, List<int>> _children = new();
+    private readonly Stack<List<int>> _listPool = new();
     private readonly HashSet<int> _descendants = new();
     private readonly Queue<int> _bfs = new();
     private long _previousTimestamp;
@@ -52,6 +55,11 @@ public sealed class ServerResourceSampler
 
     private HashSet<int> CollectDescendants(int root)
     {
+        foreach (var used in _children.Values)
+        {
+            used.Clear();
+            _listPool.Push(used);
+        }
         _children.Clear();
         _descendants.Clear();
         _bfs.Clear();
@@ -64,7 +72,7 @@ public sealed class ServerResourceSampler
         }
         try
         {
-            var entry = new ProcessEntry32 { Size = (uint)Marshal.SizeOf<ProcessEntry32>() };
+            var entry = new ProcessEntry32 { Size = ProcessEntry32Size };
             if (Process32First(snapshot, ref entry))
             {
                 do
@@ -73,7 +81,7 @@ public sealed class ServerResourceSampler
                     var pid = (int)entry.ProcessId;
                     if (!_children.TryGetValue(parent, out var list))
                     {
-                        list = new List<int>(2);
+                        list = _listPool.Count > 0 ? _listPool.Pop() : new List<int>(2);
                         _children[parent] = list;
                     }
                     list.Add(pid);

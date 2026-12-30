@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -60,16 +62,41 @@ public sealed class WebControlServerService : IDisposable
     private const int MaxHeaderBytes = 16 * 1024;
     private const int MaxBodyBytes = 16 * 1024;
     private const int MaxConcurrentConnections = 16;
+    private const int MaxConcurrentSseConnections = 8;
+    private const int RequestTimeoutMs = 5000;
+    private const int SseStatusIntervalMs = 2500;
+    private const int SseLogCoalesceMs = 120;
+    private const int SseKeepAliveMs = 15000;
+    private const int MaxPooledResponseBytes = 64 * 1024;
 
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    private static readonly TimeSpan NetworkCacheTtl = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan TailscaleDnsPositiveTtl = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan TailscaleDnsNegativeTtl = TimeSpan.FromSeconds(120);
+
+    private readonly record struct NetworkSnapshot(
+        string? LanIpv4,
+        string? TailscaleIpv4,
+        bool TailscaleInterfaceUp,
+        IReadOnlyList<string> AllIpv4,
+        DateTime ExpiresUtc);
+
+    private readonly record struct CachedAsset(byte[] Bytes, string ETag);
+    private readonly record struct ListenerState(bool Running, string BindAddress, string BoundIpDisplay, int Port);
 
     private readonly object _stateLock = new();
     private readonly object _logLock = new();
-    private readonly LinkedList<string> _logRing = new();
-    private readonly SemaphoreSlim _connSemaphore = new(MaxConcurrentConnections, MaxConcurrentConnections);
-
+    private readonly string[] _logRing = new string[MaxLogLines];
+    private int _logHead;
+    private int _logCount;
     private long _logSeq;
+    private TaskCompletionSource<bool> _logSignal = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    private readonly SemaphoreSlim _connSemaphore = new(MaxConcurrentConnections, MaxConcurrentConnections);
+    private readonly SemaphoreSlim _sseSemaphore = new(MaxConcurrentSseConnections, MaxConcurrentSseConnections);
+    private int _activeSseClients;
+
     private TcpListener? _listener;
     private CancellationTokenSource? _cts;
     private Task? _acceptTask;
@@ -81,14 +108,27 @@ public sealed class WebControlServerService : IDisposable
     private string _accessToken = "";
     private bool _requirePassword = true;
     private bool _readOnly;
+
+    private static readonly object NetworkCacheLock = new();
+    private static NetworkSnapshot? _cachedNetwork;
     private static readonly object TailscaleCacheLock = new();
+    private static readonly SemaphoreSlim TailscaleProbeGate = new(1, 1);
     private static TailscaleNetworkInfo? _cachedTailscale;
-    private static DateTime _cachedTailscaleUtc = DateTime.MinValue;
+    private static string? _cachedTailscaleDnsForIp;
+    private static string? _cachedTailscaleDnsName;
+    private static DateTime _cachedTailscaleDnsExpiresUtc = DateTime.MinValue;
+    private static DateTime _cachedTailscaleExpiresUtc = DateTime.MinValue;
+    private static int _tailscaleRefreshInFlight;
+
+    private static readonly ConcurrentDictionary<string, CachedAsset?> EmbeddedAssetCache = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<(bool Auth, bool ReadOnly, string Mc, string Neo), byte[]> DashboardHtmlCache = new();
 
     public Func<WebPanelStatusSnapshot>? StatusProvider { get; set; }
     public Func<WebPanelDetailsSnapshot>? DetailsProvider { get; set; }
     public Func<string, Task<string>>? ActionHandler { get; set; }
     public Func<string, Task<string>>? CommandHandler { get; set; }
+
+    public int ActiveSseClients => Volatile.Read(ref _activeSseClients);
 
     public bool IsRunning
     {
@@ -124,13 +164,11 @@ public sealed class WebControlServerService : IDisposable
     {
         get
         {
-            lock (_stateLock)
-            {
-                if (_listener is null) return "";
-                if (string.Equals(_bindAddress, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal))
-                    return $"http://{_boundIpDisplay}:{_port}/";
-                return $"http://127.0.0.1:{_port}/";
-            }
+            var s = GetListenerState();
+            if (!s.Running) return "";
+            if (string.Equals(s.BindAddress, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal))
+                return $"http://{s.BoundIpDisplay}:{s.Port}/";
+            return $"http://127.0.0.1:{s.Port}/";
         }
     }
 
@@ -138,13 +176,11 @@ public sealed class WebControlServerService : IDisposable
     {
         get
         {
-            lock (_stateLock)
-            {
-                if (_listener is null || !string.Equals(_bindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal))
-                    return "";
-                var lanIp = DetectLanIpv4();
-                return string.IsNullOrWhiteSpace(lanIp) ? "" : $"http://{lanIp}:{_port}/";
-            }
+            var s = GetListenerState();
+            if (!s.Running || !string.Equals(s.BindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal))
+                return "";
+            var lanIp = GetNetworkSnapshot().LanIpv4;
+            return string.IsNullOrWhiteSpace(lanIp) ? "" : $"http://{lanIp}:{s.Port}/";
         }
     }
 
@@ -152,16 +188,14 @@ public sealed class WebControlServerService : IDisposable
     {
         get
         {
-            lock (_stateLock)
-            {
-                if (_listener is null) return "";
-                if (string.Equals(_bindAddress, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal))
-                    return $"http://{_boundIpDisplay}:{_port}/";
-                if (!string.Equals(_bindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal))
-                    return "";
-                var ts = DetectTailscaleInfo();
-                return string.IsNullOrWhiteSpace(ts.Ipv4) ? "" : $"http://{ts.Ipv4}:{_port}/";
-            }
+            var s = GetListenerState();
+            if (!s.Running) return "";
+            if (string.Equals(s.BindAddress, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal))
+                return $"http://{s.BoundIpDisplay}:{s.Port}/";
+            if (!string.Equals(s.BindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal))
+                return "";
+            var ts = DetectTailscaleInfo();
+            return string.IsNullOrWhiteSpace(ts.Ipv4) ? "" : $"http://{ts.Ipv4}:{s.Port}/";
         }
     }
 
@@ -169,61 +203,61 @@ public sealed class WebControlServerService : IDisposable
     {
         get
         {
-            lock (_stateLock)
-            {
-                if (_listener is null) return "";
-                if (!string.Equals(_bindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal) &&
-                    !string.Equals(_bindAddress, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal))
-                    return "";
-                var ts = DetectTailscaleInfo();
-                return string.IsNullOrWhiteSpace(ts.MagicDnsName) ? "" : $"http://{ts.MagicDnsName}:{_port}/";
-            }
+            var s = GetListenerState();
+            if (!s.Running) return "";
+            if (!string.Equals(s.BindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal) &&
+                !string.Equals(s.BindAddress, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal))
+                return "";
+            var ts = DetectTailscaleInfo();
+            return string.IsNullOrWhiteSpace(ts.MagicDnsName) ? "" : $"http://{ts.MagicDnsName}:{s.Port}/";
         }
     }
 
-    public IReadOnlyList<string> GetReachableUrls()
+    private ListenerState GetListenerState()
     {
-        string bindMode;
-        string boundIp;
-        int port;
-        bool running;
         lock (_stateLock)
-        {
-            running = _listener is not null;
-            bindMode = _bindAddress;
-            boundIp = _boundIpDisplay;
-            port = _port;
-        }
-        if (!running) return Array.Empty<string>();
+            return new ListenerState(_listener is not null, _bindAddress, _boundIpDisplay, _port);
+    }
 
-        var urls = new List<string>();
-        void AddUnique(string url)
+    public IReadOnlyList<string> GetReachableUrls()
+        => BuildReachableUrls(GetListenerState(), DetectTailscaleInfo(), GetNetworkSnapshot());
+
+    public IReadOnlyList<string> GetCachedReachableUrls()
+        => BuildReachableUrls(GetListenerState(), GetCachedTailscaleInfo(), GetNetworkSnapshot());
+
+    private static IReadOnlyList<string> BuildReachableUrls(
+        ListenerState state,
+        TailscaleNetworkInfo tsInfo,
+        NetworkSnapshot net)
+    {
+        if (!state.Running) return Array.Empty<string>();
+
+        var urls = new List<string>(4);
+        static void AddUnique(List<string> target, string url)
         {
-            if (!string.IsNullOrWhiteSpace(url) && !urls.Contains(url, StringComparer.OrdinalIgnoreCase))
-                urls.Add(url);
+            if (!string.IsNullOrWhiteSpace(url) && !target.Contains(url, StringComparer.OrdinalIgnoreCase))
+                target.Add(url);
         }
 
-        if (string.Equals(bindMode, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal))
+        if (string.Equals(state.BindAddress, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal))
         {
-            AddUnique($"http://{boundIp}:{port}/");
-            var ts = DetectTailscaleInfo();
-            if (!string.IsNullOrWhiteSpace(ts.MagicDnsName))
-                AddUnique($"http://{ts.MagicDnsName}:{port}/");
+            AddUnique(urls, $"http://{state.BoundIpDisplay}:{state.Port}/");
+            if (!string.IsNullOrWhiteSpace(tsInfo.MagicDnsName))
+                AddUnique(urls, $"http://{tsInfo.MagicDnsName}:{state.Port}/");
             return urls;
         }
 
-        AddUnique($"http://localhost:{port}/");
-        if (!string.Equals(bindMode, AppSettings.WebPanelBindLan, StringComparison.Ordinal))
+        AddUnique(urls, $"http://localhost:{state.Port}/");
+        if (!string.Equals(state.BindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal))
             return urls;
 
-        var tsInfo = DetectTailscaleInfo();
         if (!string.IsNullOrWhiteSpace(tsInfo.Ipv4))
-            AddUnique($"http://{tsInfo.Ipv4}:{port}/");
+            AddUnique(urls, $"http://{tsInfo.Ipv4}:{state.Port}/");
         if (!string.IsNullOrWhiteSpace(tsInfo.MagicDnsName))
-            AddUnique($"http://{tsInfo.MagicDnsName}:{port}/");
+            AddUnique(urls, $"http://{tsInfo.MagicDnsName}:{state.Port}/");
 
-        foreach (var ip in DetectAllIpv4Addresses())
-            AddUnique($"http://{ip}:{port}/");
+        for (var i = 0; i < net.AllIpv4.Count; i++)
+            AddUnique(urls, $"http://{net.AllIpv4[i]}:{state.Port}/");
         return urls;
     }
 
@@ -235,104 +269,245 @@ public sealed class WebControlServerService : IDisposable
         return bytes.Length == 4 && bytes[0] == 100 && bytes[1] >= 64 && bytes[1] <= 127;
     }
 
-    public static TailscaleNetworkInfo DetectTailscaleInfo(bool forceRefresh = false)
+    /// <summary>Returns the cached Tailscale state without ever spawning a subprocess on the caller's thread.</summary>
+    public static TailscaleNetworkInfo GetCachedTailscaleInfo()
     {
         lock (TailscaleCacheLock)
         {
-            if (!forceRefresh && _cachedTailscale is not null && DateTime.UtcNow - _cachedTailscaleUtc < TimeSpan.FromSeconds(15))
+            if (_cachedTailscale is not null && DateTime.UtcNow < _cachedTailscaleExpiresUtc)
                 return _cachedTailscale;
         }
-
-        string? tsIp = null;
-        try
+        var net = GetNetworkSnapshot();
+        lock (TailscaleCacheLock)
         {
-            foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
-            {
-                if (ni.OperationalStatus != OperationalStatus.Up) continue;
-                var isTailscaleIface = ni.Name.Contains("Tailscale", StringComparison.OrdinalIgnoreCase) ||
-                                       ni.Description.Contains("Tailscale", StringComparison.OrdinalIgnoreCase);
-                foreach (var ua in ni.GetIPProperties().UnicastAddresses)
-                {
-                    if (!IsTailscaleIpv4(ua.Address)) continue;
-                    var candidate = ua.Address.ToString();
-                    if (isTailscaleIface) { tsIp = candidate; break; }
-                    tsIp ??= candidate;
-                }
-                if (isTailscaleIface && tsIp is not null) break;
-            }
+            var dns = string.Equals(_cachedTailscaleDnsForIp, net.TailscaleIpv4, StringComparison.Ordinal)
+                ? _cachedTailscaleDnsName
+                : null;
+            return new TailscaleNetworkInfo(net.TailscaleIpv4 is not null, net.TailscaleIpv4, dns);
         }
-        catch { }
+    }
 
-        string? dnsName = null;
-        if (tsIp is not null)
+    /// <summary>Triggers a non-blocking background refresh of Tailscale DNS metadata if cache is stale.</summary>
+    public static bool TryScheduleTailscaleRefresh(Action<TailscaleNetworkInfo>? onUpdated = null)
+    {
+        lock (TailscaleCacheLock)
+        {
+            if (_cachedTailscale is not null && DateTime.UtcNow < _cachedTailscaleExpiresUtc)
+                return false;
+        }
+        if (Interlocked.CompareExchange(ref _tailscaleRefreshInFlight, 1, 0) != 0)
+            return false;
+        _ = Task.Run(() =>
         {
             try
             {
-                var psi = new ProcessStartInfo
-                {
-                    FileName = "tailscale",
-                    Arguments = "status --json",
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    CreateNoWindow = true
-                };
-                using var proc = Process.Start(psi);
-                if (proc is not null)
-                {
-                    var stdout = proc.StandardOutput.ReadToEndAsync();
-                    if (proc.WaitForExit(1500) && proc.ExitCode == 0)
-                    {
-                        using var doc = JsonDocument.Parse(stdout.GetAwaiter().GetResult());
-                        if (doc.RootElement.TryGetProperty("Self", out var selfEl) &&
-                            selfEl.TryGetProperty("DNSName", out var dnsEl) &&
-                            dnsEl.ValueKind == JsonValueKind.String)
-                        {
-                            var raw = (dnsEl.GetString() ?? "").Trim().TrimEnd('.');
-                            if (!string.IsNullOrWhiteSpace(raw)) dnsName = raw;
-                        }
-                    }
-                    else
-                    {
-                        try { if (!proc.HasExited) proc.Kill(); } catch { }
-                    }
-                }
+                var info = DetectTailscaleInfo(forceRefresh: false);
+                onUpdated?.Invoke(info);
             }
             catch { }
-        }
-
-        var result = new TailscaleNetworkInfo(tsIp is not null, tsIp, dnsName);
-        lock (TailscaleCacheLock)
-        {
-            _cachedTailscale = result;
-            _cachedTailscaleUtc = DateTime.UtcNow;
-        }
-        return result;
+            finally
+            {
+                Interlocked.Exchange(ref _tailscaleRefreshInFlight, 0);
+            }
+        });
+        return true;
     }
 
-    public static IReadOnlyList<string> DetectAllIpv4Addresses()
+    public static TailscaleNetworkInfo DetectTailscaleInfo(bool forceRefresh = false)
     {
-        var list = new List<string>();
+        var now = DateTime.UtcNow;
+        if (!forceRefresh)
+        {
+            lock (TailscaleCacheLock)
+            {
+                if (_cachedTailscale is not null && now < _cachedTailscaleExpiresUtc)
+                    return _cachedTailscale;
+            }
+        }
+
+        // Prevent concurrent callers from stampede-spawning tailscale.exe.
+        var entered = TailscaleProbeGate.Wait(forceRefresh ? TimeSpan.FromSeconds(3) : TimeSpan.FromMilliseconds(50));
+        if (!entered)
+            return GetCachedTailscaleInfo();
+
+        try
+        {
+            now = DateTime.UtcNow;
+            if (!forceRefresh)
+            {
+                lock (TailscaleCacheLock)
+                {
+                    if (_cachedTailscale is not null && now < _cachedTailscaleExpiresUtc)
+                        return _cachedTailscale;
+                }
+            }
+
+            var net = GetNetworkSnapshot(forceRefresh);
+            var tsIp = net.TailscaleIpv4;
+            string? dnsName = null;
+            var dnsTtl = TailscaleDnsNegativeTtl;
+
+            if (tsIp is not null)
+            {
+                bool reuseCachedDns;
+                lock (TailscaleCacheLock)
+                {
+                    reuseCachedDns = !forceRefresh &&
+                                     string.Equals(_cachedTailscaleDnsForIp, tsIp, StringComparison.Ordinal) &&
+                                     now < _cachedTailscaleDnsExpiresUtc;
+                    if (reuseCachedDns) dnsName = _cachedTailscaleDnsName;
+                }
+
+                if (!reuseCachedDns)
+                {
+                    dnsName = QueryTailscaleDnsName();
+                    dnsTtl = dnsName is not null ? TailscaleDnsPositiveTtl : TailscaleDnsNegativeTtl;
+                    lock (TailscaleCacheLock)
+                    {
+                        _cachedTailscaleDnsForIp = tsIp;
+                        _cachedTailscaleDnsName = dnsName;
+                        _cachedTailscaleDnsExpiresUtc = DateTime.UtcNow.Add(dnsTtl);
+                    }
+                }
+                else
+                {
+                    dnsTtl = TailscaleDnsPositiveTtl;
+                }
+            }
+            else
+            {
+                lock (TailscaleCacheLock)
+                {
+                    _cachedTailscaleDnsForIp = null;
+                    _cachedTailscaleDnsName = null;
+                    _cachedTailscaleDnsExpiresUtc = DateTime.UtcNow.Add(NetworkCacheTtl);
+                }
+            }
+
+            var result = new TailscaleNetworkInfo(tsIp is not null, tsIp, dnsName);
+            lock (TailscaleCacheLock)
+            {
+                _cachedTailscale = result;
+                // Re-check NICs every NetworkCacheTtl; DNS CLI query uses its own longer backoff.
+                _cachedTailscaleExpiresUtc = DateTime.UtcNow.Add(tsIp is not null ? TimeSpan.FromSeconds(15) : NetworkCacheTtl);
+            }
+            return result;
+        }
+        finally
+        {
+            TailscaleProbeGate.Release();
+        }
+    }
+
+    private static string? QueryTailscaleDnsName()
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = "tailscale",
+                Arguments = "status --json",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+            using var proc = Process.Start(psi);
+            if (proc is null) return null;
+            var stdout = proc.StandardOutput.ReadToEndAsync();
+            var stderr = proc.StandardError.ReadToEndAsync();
+            if (proc.WaitForExit(1500) && proc.ExitCode == 0)
+            {
+                HostMonitorService.ObserveFaults(stderr);
+                using var doc = JsonDocument.Parse(stdout.GetAwaiter().GetResult());
+                if (doc.RootElement.TryGetProperty("Self", out var selfEl) &&
+                    selfEl.TryGetProperty("DNSName", out var dnsEl) &&
+                    dnsEl.ValueKind == JsonValueKind.String)
+                {
+                    var raw = (dnsEl.GetString() ?? "").Trim().TrimEnd('.');
+                    if (!string.IsNullOrWhiteSpace(raw)) return raw;
+                }
+            }
+            else
+            {
+                try { if (!proc.HasExited) proc.Kill(entireProcessTree: true); } catch { }
+                HostMonitorService.ObserveFaults(stdout, stderr);
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    private static NetworkSnapshot GetNetworkSnapshot(bool forceRefresh = false)
+    {
+        var now = DateTime.UtcNow;
+        if (!forceRefresh)
+        {
+            lock (NetworkCacheLock)
+            {
+                if (_cachedNetwork is { } cached && now < cached.ExpiresUtc)
+                    return cached;
+            }
+        }
+
+        string? lanWithGateway = null;
+        string? lanFallback = null;
+        string? tsIfaceIp = null;
+        string? tsFallbackIp = null;
+        var allIpv4 = new List<string>();
+
         try
         {
             foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
             {
                 if (ni.OperationalStatus != OperationalStatus.Up) continue;
                 if (ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
-                foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+
+                var isTunnel = ni.NetworkInterfaceType == NetworkInterfaceType.Tunnel;
+                var isTailscaleIface = ni.Name.Contains("Tailscale", StringComparison.OrdinalIgnoreCase) ||
+                                       ni.Description.Contains("Tailscale", StringComparison.OrdinalIgnoreCase);
+                var props = ni.GetIPProperties();
+                var hasGateway = !isTunnel && props.GatewayAddresses.Any(g =>
+                    g.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(g.Address));
+
+                foreach (var ua in props.UnicastAddresses)
                 {
                     if (ua.Address.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(ua.Address))
                         continue;
                     var addr = ua.Address.ToString();
                     if (addr.StartsWith("169.254.", StringComparison.Ordinal)) continue;
-                    if (!list.Contains(addr, StringComparer.Ordinal))
-                        list.Add(addr);
+
+                    if (!allIpv4.Contains(addr, StringComparer.Ordinal))
+                        allIpv4.Add(addr);
+
+                    if (!isTunnel)
+                    {
+                        if (hasGateway && lanWithGateway is null) lanWithGateway = addr;
+                        else lanFallback ??= addr;
+                    }
+
+                    if (IsTailscaleIpv4(ua.Address))
+                    {
+                        if (isTailscaleIface) tsIfaceIp ??= addr;
+                        else tsFallbackIp ??= addr;
+                    }
                 }
             }
         }
         catch { }
-        return list;
+
+        var snap = new NetworkSnapshot(
+            lanWithGateway ?? lanFallback,
+            tsIfaceIp ?? tsFallbackIp,
+            tsIfaceIp is not null,
+            allIpv4.Count == 0 ? Array.Empty<string>() : allIpv4.ToArray(),
+            DateTime.UtcNow.Add(NetworkCacheTtl));
+        lock (NetworkCacheLock)
+            _cachedNetwork = snap;
+        return snap;
     }
+
+    public static IReadOnlyList<string> DetectAllIpv4Addresses() => GetNetworkSnapshot().AllIpv4;
 
     public static string GenerateSecureToken()
     {
@@ -344,64 +519,79 @@ public sealed class WebControlServerService : IDisposable
             .TrimEnd('=');
     }
 
-    public static string? DetectLanIpv4()
-    {
-        try
-        {
-            string? fallback = null;
-            foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
-            {
-                if (ni.OperationalStatus != OperationalStatus.Up) continue;
-                if (ni.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) continue;
-                var props = ni.GetIPProperties();
-                var hasGateway = props.GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(g.Address));
-                foreach (var ua in props.UnicastAddresses)
-                {
-                    if (ua.Address.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(ua.Address))
-                        continue;
-                    var addr = ua.Address.ToString();
-                    if (addr.StartsWith("169.254.", StringComparison.Ordinal)) continue;
-                    if (hasGateway) return addr;
-                    fallback ??= addr;
-                }
-            }
-            return fallback;
-        }
-        catch
-        {
-            return null;
-        }
-    }
+    public static string? DetectLanIpv4() => GetNetworkSnapshot().LanIpv4;
 
     public void RecordLogLine(string? line)
     {
         if (string.IsNullOrEmpty(line)) return;
-        var clean = line.Replace("\r", "");
+        TaskCompletionSource<bool>? toSignal = null;
+        var span = line.AsSpan();
         lock (_logLock)
         {
-            foreach (var part in clean.Split('\n'))
+            while (true)
             {
-                if (_logRing.Count >= MaxLogLines)
-                    _logRing.RemoveFirst();
-                _logRing.AddLast(part);
+                var nl = span.IndexOf('\n');
+                var part = nl >= 0 ? span[..nl] : span;
+                if (part.Length > 0 && part[^1] == '\r')
+                    part = part[..^1];
+                var clean = part.IndexOf('\r') >= 0 ? part.ToString().Replace("\r", "") : part.ToString();
+
+                if (_logCount < MaxLogLines)
+                {
+                    var idx = (_logHead + _logCount) % MaxLogLines;
+                    _logRing[idx] = clean;
+                    _logCount++;
+                }
+                else
+                {
+                    _logRing[_logHead] = clean;
+                    _logHead = (_logHead + 1) % MaxLogLines;
+                }
                 _logSeq++;
+
+                if (nl < 0) break;
+                span = span[(nl + 1)..];
             }
+
+            toSignal = _logSignal;
+            _logSignal = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         }
+        toSignal.TrySetResult(true);
     }
 
     public WebPanelLogBatch GetLogsAfter(long afterSeq)
     {
         lock (_logLock)
         {
-            var total = _logRing.Count;
+            var total = _logCount;
             var firstSeq = _logSeq - total;
             if (afterSeq >= _logSeq || total == 0)
                 return new WebPanelLogBatch(_logSeq, Array.Empty<string>());
 
             var skip = afterSeq <= firstSeq ? 0 : (int)(afterSeq - firstSeq);
-            var lines = _logRing.Skip(skip).ToArray();
+            var count = total - skip;
+            if (count <= 0)
+                return new WebPanelLogBatch(_logSeq, Array.Empty<string>());
+
+            var lines = new string[count];
+            var start = (_logHead + skip) % MaxLogLines;
+            var firstChunk = Math.Min(count, MaxLogLines - start);
+            Array.Copy(_logRing, start, lines, 0, firstChunk);
+            if (firstChunk < count)
+                Array.Copy(_logRing, 0, lines, firstChunk, count - firstChunk);
             return new WebPanelLogBatch(_logSeq, lines);
         }
+    }
+
+    private Task WaitForLogAfterAsync(long afterSeq, CancellationToken ct)
+    {
+        Task waitTask;
+        lock (_logLock)
+        {
+            if (_logSeq > afterSeq) return Task.CompletedTask;
+            waitTask = _logSignal.Task;
+        }
+        return ct.CanBeCanceled ? waitTask.WaitAsync(ct) : waitTask;
     }
 
     public void ApplySettings(
@@ -516,6 +706,7 @@ public sealed class WebControlServerService : IDisposable
         _disposed = true;
         Stop();
         _connSemaphore.Dispose();
+        _sseSemaphore.Dispose();
     }
 
     private async Task AcceptLoopAsync(TcpListener listener, CancellationToken ct)
@@ -525,7 +716,7 @@ public sealed class WebControlServerService : IDisposable
             TcpClient? client = null;
             try
             {
-                client = await listener.AcceptTcpClientAsync(ct);
+                client = await listener.AcceptTcpClientAsync(ct).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -538,7 +729,7 @@ public sealed class WebControlServerService : IDisposable
             catch (SocketException)
             {
                 if (ct.IsCancellationRequested) break;
-                await Task.Delay(50, ct).ConfigureAwait(false);
+                try { await Task.Delay(50, ct).ConfigureAwait(false); } catch (OperationCanceledException) { break; }
                 continue;
             }
 
@@ -551,30 +742,61 @@ public sealed class WebControlServerService : IDisposable
 
             _ = Task.Run(async () =>
             {
+                var holdingConnSlot = true;
+                var holdingSseSlot = false;
                 try
                 {
-                    await HandleClientAsync(client, ct).ConfigureAwait(false);
+                    client.NoDelay = true;
+                    await HandleClientAsync(
+                        client,
+                        ct,
+                        onUpgradeToSse: () =>
+                        {
+                            if (!_sseSemaphore.Wait(0)) return false;
+                            holdingSseSlot = true;
+                            Interlocked.Increment(ref _activeSseClients);
+                            if (holdingConnSlot)
+                            {
+                                holdingConnSlot = false;
+                                try { _connSemaphore.Release(); } catch { }
+                            }
+                            return true;
+                        }).ConfigureAwait(false);
                 }
                 catch { }
                 finally
                 {
                     try { client.Close(); } catch { }
-                    try { _connSemaphore.Release(); } catch { }
+                    if (holdingSseSlot)
+                    {
+                        Interlocked.Decrement(ref _activeSseClients);
+                        try { _sseSemaphore.Release(); } catch { }
+                    }
+                    if (holdingConnSlot)
+                    {
+                        try { _connSemaphore.Release(); } catch { }
+                    }
                 }
             });
         }
     }
 
-    private async Task HandleClientAsync(TcpClient client, CancellationToken ct)
+    private async Task HandleClientAsync(TcpClient client, CancellationToken serverCt, Func<bool> onUpgradeToSse)
     {
-        client.ReceiveTimeout = 5000;
-        client.SendTimeout = 5000;
+        using var reqCts = CancellationTokenSource.CreateLinkedTokenSource(serverCt);
+        reqCts.CancelAfter(RequestTimeoutMs);
+        var ct = reqCts.Token;
 
         using var stream = client.GetStream();
-        var (method, target, headers, body) = await ReadHttpRequestAsync(stream, ct).ConfigureAwait(false);
+        var (method, target, headers, body, tooLarge) = await ReadHttpRequestAsync(stream, ct).ConfigureAwait(false);
+        if (tooLarge)
+        {
+            await WriteJsonAsync(stream, 413, "{\"ok\":false,\"error\":\"Richiesta troppo grande.\"}"u8, ct).ConfigureAwait(false);
+            return;
+        }
         if (method is null || target is null)
         {
-            await WriteJsonAsync(stream, 400, "{\"ok\":false,\"error\":\"Richiesta HTTP non valida.\"}", ct).ConfigureAwait(false);
+            await WriteJsonAsync(stream, 400, "{\"ok\":false,\"error\":\"Richiesta HTTP non valida.\"}"u8, ct).ConfigureAwait(false);
             return;
         }
 
@@ -589,8 +811,8 @@ public sealed class WebControlServerService : IDisposable
 
         if (method == "GET" && (path == "/" || path == "/index.html"))
         {
-            var html = WebDashboardHtml.Build(RequiresAuth(), IsReadOnly, PackPlatform.Minecraft, PackPlatform.NeoForge);
-            await WriteResponseAsync(stream, 200, "OK", "text/html; charset=utf-8", Utf8NoBom.GetBytes(html), ct).ConfigureAwait(false);
+            var payload = GetCachedDashboardHtmlBytes(RequiresAuth(), IsReadOnly, PackPlatform.Minecraft, PackPlatform.NeoForge);
+            await WriteResponseAsync(stream, 200, "OK", "text/html; charset=utf-8", payload, ct).ConfigureAwait(false);
             return;
         }
 
@@ -606,10 +828,16 @@ public sealed class WebControlServerService : IDisposable
             };
             if (asset.Item1 is not null)
             {
-                var bytes = LoadEmbeddedAsset(asset.Item1);
-                if (bytes is not null)
+                var cached = LoadEmbeddedAsset(asset.Item1);
+                if (cached is { } hit)
                 {
-                    await WriteResponseAsync(stream, 200, "OK", asset.Item2, bytes, ct, cacheControl: "public, max-age=86400").ConfigureAwait(false);
+                    if (IfNoneMatchHit(headers, hit.ETag))
+                    {
+                        await WriteNotModifiedAsync(stream, hit.ETag, "public, max-age=86400", ct).ConfigureAwait(false);
+                        return;
+                    }
+                    await WriteResponseAsync(stream, 200, "OK", asset.Item2, hit.Bytes, ct,
+                        cacheControl: "public, max-age=86400", eTag: hit.ETag).ConfigureAwait(false);
                     return;
                 }
             }
@@ -619,30 +847,35 @@ public sealed class WebControlServerService : IDisposable
         {
             if (!IsAuthorized(headers))
             {
-                await WriteJsonAsync(stream, 401, "{\"ok\":false,\"error\":\"Password web non valida o mancante.\"}", ct).ConfigureAwait(false);
+                await WriteJsonAsync(stream, 401, "{\"ok\":false,\"error\":\"Password web non valida o mancante.\"}"u8, ct).ConfigureAwait(false);
+                return;
+            }
+
+            if (method == "GET" && path == "/api/stream")
+            {
+                if (!onUpgradeToSse())
+                {
+                    await WriteJsonAsync(stream, 503, "{\"ok\":false,\"error\":\"Limite connessioni live SSE raggiunto.\"}"u8, ct).ConfigureAwait(false);
+                    return;
+                }
+                var afterSeq = ParseLongQuery(query, "after", 0);
+                // Cancel the short REST timeout before entering the long-lived SSE loop (each write uses its own timeout).
+                reqCts.Dispose();
+                await HandleSseClientAsync(stream, afterSeq, serverCt).ConfigureAwait(false);
                 return;
             }
 
             if (method == "GET" && path == "/api/status")
             {
-                var snap = StatusProvider?.Invoke() ?? new WebPanelStatusSnapshot(
-                    false, false, "Offline", "", 12, 0, 20, null, null, "—", "—", "—", "—", Array.Empty<string>());
-                var ts = DetectTailscaleInfo();
-                var json = JsonSerializer.Serialize(new
+                var jsonBytes = BuildStatusPayloadBytes();
+                var eTag = ComputeWeakETag(jsonBytes);
+                if (IfNoneMatchHit(headers, eTag))
                 {
-                    ok = true,
-                    readOnly = IsReadOnly,
-                    requirePassword = RequirePassword,
-                    bindMode = ActiveBindAddress,
-                    boundDisplay = $"{ActiveBoundIpDisplay}:{ActivePort}",
-                    port = ActivePort,
-                    reachableUrls = GetReachableUrls(),
-                    tailscaleIp = ts.Ipv4,
-                    tailscaleIpUrl = ActiveTailscaleUrl,
-                    tailscaleDnsUrl = ActiveTailscaleDnsUrl,
-                    data = snap
-                }, JsonOptions);
-                await WriteJsonAsync(stream, 200, json, ct).ConfigureAwait(false);
+                    await WriteNotModifiedAsync(stream, eTag, "no-store", ct).ConfigureAwait(false);
+                    return;
+                }
+                await WriteResponseAsync(stream, 200, "OK", "application/json; charset=utf-8", jsonBytes, ct,
+                    cacheControl: "no-store", eTag: eTag).ConfigureAwait(false);
                 return;
             }
 
@@ -650,8 +883,8 @@ public sealed class WebControlServerService : IDisposable
             {
                 var details = DetailsProvider?.Invoke() ?? new WebPanelDetailsSnapshot(
                     null, null, Array.Empty<string>(), Array.Empty<string>(), Array.Empty<string>(), Array.Empty<string>(), Array.Empty<string>());
-                var json = JsonSerializer.Serialize(new { ok = true, data = details }, JsonOptions);
-                await WriteJsonAsync(stream, 200, json, ct).ConfigureAwait(false);
+                var jsonBytes = JsonSerializer.SerializeToUtf8Bytes(new { ok = true, data = details }, JsonOptions);
+                await WriteJsonAsync(stream, 200, jsonBytes, ct).ConfigureAwait(false);
                 return;
             }
 
@@ -659,8 +892,8 @@ public sealed class WebControlServerService : IDisposable
             {
                 var afterSeq = ParseLongQuery(query, "after", 0);
                 var batch = GetLogsAfter(afterSeq);
-                var json = JsonSerializer.Serialize(new { ok = true, data = batch }, JsonOptions);
-                await WriteJsonAsync(stream, 200, json, ct).ConfigureAwait(false);
+                var jsonBytes = JsonSerializer.SerializeToUtf8Bytes(new { ok = true, data = batch }, JsonOptions);
+                await WriteJsonAsync(stream, 200, jsonBytes, ct).ConfigureAwait(false);
                 return;
             }
 
@@ -668,30 +901,30 @@ public sealed class WebControlServerService : IDisposable
             {
                 if (IsReadOnly)
                 {
-                    await WriteJsonAsync(stream, 403, "{\"ok\":false,\"error\":\"Modalità sola lettura (Read-Only) attiva.\"}", ct).ConfigureAwait(false);
+                    await WriteJsonAsync(stream, 403, "{\"ok\":false,\"error\":\"Modalità sola lettura (Read-Only) attiva.\"}"u8, ct).ConfigureAwait(false);
                     return;
                 }
                 var action = ExtractJsonString(body, "action");
                 if (string.IsNullOrWhiteSpace(action))
                 {
-                    await WriteJsonAsync(stream, 400, "{\"ok\":false,\"error\":\"Azione mancante.\"}", ct).ConfigureAwait(false);
+                    await WriteJsonAsync(stream, 400, "{\"ok\":false,\"error\":\"Azione mancante.\"}"u8, ct).ConfigureAwait(false);
                     return;
                 }
                 if (ActionHandler is null)
                 {
-                    await WriteJsonAsync(stream, 503, "{\"ok\":false,\"error\":\"Gestore azioni non disponibile.\"}", ct).ConfigureAwait(false);
+                    await WriteJsonAsync(stream, 503, "{\"ok\":false,\"error\":\"Gestore azioni non disponibile.\"}"u8, ct).ConfigureAwait(false);
                     return;
                 }
                 try
                 {
                     var message = await ActionHandler(action.Trim().ToLowerInvariant()).ConfigureAwait(false);
-                    var json = JsonSerializer.Serialize(new { ok = true, message }, JsonOptions);
-                    await WriteJsonAsync(stream, 200, json, ct).ConfigureAwait(false);
+                    var jsonBytes = JsonSerializer.SerializeToUtf8Bytes(new { ok = true, message }, JsonOptions);
+                    await WriteJsonAsync(stream, 200, jsonBytes, ct).ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
-                    var json = JsonSerializer.Serialize(new { ok = false, error = ex.Message }, JsonOptions);
-                    await WriteJsonAsync(stream, 400, json, ct).ConfigureAwait(false);
+                    var jsonBytes = JsonSerializer.SerializeToUtf8Bytes(new { ok = false, error = ex.Message }, JsonOptions);
+                    await WriteJsonAsync(stream, 400, jsonBytes, ct).ConfigureAwait(false);
                 }
                 return;
             }
@@ -700,36 +933,197 @@ public sealed class WebControlServerService : IDisposable
             {
                 if (IsReadOnly)
                 {
-                    await WriteJsonAsync(stream, 403, "{\"ok\":false,\"error\":\"Modalità sola lettura (Read-Only) attiva.\"}", ct).ConfigureAwait(false);
+                    await WriteJsonAsync(stream, 403, "{\"ok\":false,\"error\":\"Modalità sola lettura (Read-Only) attiva.\"}"u8, ct).ConfigureAwait(false);
                     return;
                 }
                 var command = (ExtractJsonString(body, "command") ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim();
                 if (string.IsNullOrWhiteSpace(command) || command.Length > 512)
                 {
-                    await WriteJsonAsync(stream, 400, "{\"ok\":false,\"error\":\"Comando non valido (1-512 caratteri).\"}", ct).ConfigureAwait(false);
+                    await WriteJsonAsync(stream, 400, "{\"ok\":false,\"error\":\"Comando non valido (1-512 caratteri).\"}"u8, ct).ConfigureAwait(false);
                     return;
                 }
                 if (CommandHandler is null)
                 {
-                    await WriteJsonAsync(stream, 503, "{\"ok\":false,\"error\":\"Console non disponibile.\"}", ct).ConfigureAwait(false);
+                    await WriteJsonAsync(stream, 503, "{\"ok\":false,\"error\":\"Console non disponibile.\"}"u8, ct).ConfigureAwait(false);
                     return;
                 }
                 try
                 {
                     var reply = await CommandHandler(command).ConfigureAwait(false);
-                    var json = JsonSerializer.Serialize(new { ok = true, reply }, JsonOptions);
-                    await WriteJsonAsync(stream, 200, json, ct).ConfigureAwait(false);
+                    var jsonBytes = JsonSerializer.SerializeToUtf8Bytes(new { ok = true, reply }, JsonOptions);
+                    await WriteJsonAsync(stream, 200, jsonBytes, ct).ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
-                    var json = JsonSerializer.Serialize(new { ok = false, error = ex.Message }, JsonOptions);
-                    await WriteJsonAsync(stream, 400, json, ct).ConfigureAwait(false);
+                    var jsonBytes = JsonSerializer.SerializeToUtf8Bytes(new { ok = false, error = ex.Message }, JsonOptions);
+                    await WriteJsonAsync(stream, 400, jsonBytes, ct).ConfigureAwait(false);
                 }
                 return;
             }
         }
 
-        await WriteJsonAsync(stream, 404, "{\"ok\":false,\"error\":\"Endpoint non trovato.\"}", ct).ConfigureAwait(false);
+        await WriteJsonAsync(stream, 404, "{\"ok\":false,\"error\":\"Endpoint non trovato.\"}"u8, ct).ConfigureAwait(false);
+    }
+
+    private byte[] BuildStatusPayloadBytes()
+    {
+        var state = GetListenerState();
+        var readOnly = IsReadOnly;
+        var requirePassword = RequirePassword;
+        var snap = StatusProvider?.Invoke() ?? new WebPanelStatusSnapshot(
+            false, false, "Offline", "", 12, 0, 20, null, null, "—", "—", "—", "—", Array.Empty<string>());
+
+        var needsTailscale = string.Equals(state.BindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal) ||
+                             string.Equals(state.BindAddress, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal);
+        var ts = needsTailscale ? GetCachedTailscaleInfo() : new TailscaleNetworkInfo(false, null, null);
+        if (needsTailscale) TryScheduleTailscaleRefresh();
+
+        var net = string.Equals(state.BindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal)
+            ? GetNetworkSnapshot()
+            : new NetworkSnapshot(null, ts.Ipv4, ts.IsConnected, Array.Empty<string>(), DateTime.MaxValue);
+
+        var tsUrl = string.Equals(state.BindAddress, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal)
+            ? $"http://{state.BoundIpDisplay}:{state.Port}/"
+            : (string.Equals(state.BindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(ts.Ipv4)
+                ? $"http://{ts.Ipv4}:{state.Port}/"
+                : "");
+        var tsDnsUrl = needsTailscale && !string.IsNullOrWhiteSpace(ts.MagicDnsName)
+            ? $"http://{ts.MagicDnsName}:{state.Port}/"
+            : "";
+
+        return JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            ok = true,
+            readOnly,
+            requirePassword,
+            bindMode = state.BindAddress,
+            boundDisplay = $"{state.BoundIpDisplay}:{state.Port}",
+            port = state.Port,
+            reachableUrls = BuildReachableUrls(state, ts, net),
+            tailscaleIp = ts.Ipv4,
+            tailscaleIpUrl = tsUrl,
+            tailscaleDnsUrl = tsDnsUrl,
+            data = snap
+        }, JsonOptions);
+    }
+
+    private static readonly byte[] SseEventStatus = "status"u8.ToArray();
+    private static readonly byte[] SseEventLogs = "logs"u8.ToArray();
+    private static readonly byte[] SseKeepAliveBytes = ": ping\n\n"u8.ToArray();
+    private static readonly byte[] SseHeadersBytes = Encoding.ASCII.GetBytes(
+        "HTTP/1.1 200 OK\r\n" +
+        "Content-Type: text/event-stream; charset=utf-8\r\n" +
+        "Cache-Control: no-cache, no-transform\r\n" +
+        "X-Accel-Buffering: no\r\n" +
+        "Connection: keep-alive\r\n\r\n");
+
+    private async Task HandleSseClientAsync(NetworkStream stream, long afterSeq, CancellationToken serverCt)
+    {
+        await WriteWithTimeoutAsync(stream, SseHeadersBytes, serverCt).ConfigureAwait(false);
+
+        byte[] lastStatusBytes = BuildStatusPayloadBytes();
+        await WriteSseEventAsync(stream, SseEventStatus, lastStatusBytes, serverCt).ConfigureAwait(false);
+
+        var logSeq = afterSeq;
+        var initialLogs = GetLogsAfter(logSeq);
+        logSeq = initialLogs.LatestSeq;
+        if (initialLogs.Lines.Count > 0)
+        {
+            var logBytes = JsonSerializer.SerializeToUtf8Bytes(new { ok = true, data = initialLogs }, JsonOptions);
+            await WriteSseEventAsync(stream, SseEventLogs, logBytes, serverCt).ConfigureAwait(false);
+        }
+
+        var nextStatusTick = Environment.TickCount64 + SseStatusIntervalMs;
+        var nextKeepAliveTick = Environment.TickCount64 + SseKeepAliveMs;
+
+        while (!serverCt.IsCancellationRequested)
+        {
+            var nowTick = Environment.TickCount64;
+            var waitMs = (int)Math.Clamp(Math.Min(nextStatusTick, nextKeepAliveTick) - nowTick, 25, SseStatusIntervalMs);
+
+            var wokeForLog = false;
+            try
+            {
+                using var waitCts = CancellationTokenSource.CreateLinkedTokenSource(serverCt);
+                waitCts.CancelAfter(waitMs);
+                await WaitForLogAfterAsync(logSeq, waitCts.Token).ConfigureAwait(false);
+                wokeForLog = !serverCt.IsCancellationRequested;
+            }
+            catch (OperationCanceledException) when (!serverCt.IsCancellationRequested) { }
+            catch (OperationCanceledException) { break; }
+
+            if (serverCt.IsCancellationRequested) break;
+
+            if (wokeForLog)
+            {
+                // Coalesce bursty boot/tick log output into fewer SSE frames.
+                try { await Task.Delay(SseLogCoalesceMs, serverCt).ConfigureAwait(false); }
+                catch (OperationCanceledException) { break; }
+            }
+
+            var sentAnything = false;
+            var logs = GetLogsAfter(logSeq);
+            if (logs.Lines.Count > 0)
+            {
+                logSeq = logs.LatestSeq;
+                var logBytes = JsonSerializer.SerializeToUtf8Bytes(new { ok = true, data = logs }, JsonOptions);
+                await WriteSseEventAsync(stream, SseEventLogs, logBytes, serverCt).ConfigureAwait(false);
+                sentAnything = true;
+            }
+
+            nowTick = Environment.TickCount64;
+            if (nowTick >= nextStatusTick)
+            {
+                nextStatusTick = nowTick + SseStatusIntervalMs;
+                var currentStatus = BuildStatusPayloadBytes();
+                if (!lastStatusBytes.AsSpan().SequenceEqual(currentStatus))
+                {
+                    lastStatusBytes = currentStatus;
+                    await WriteSseEventAsync(stream, SseEventStatus, currentStatus, serverCt).ConfigureAwait(false);
+                    sentAnything = true;
+                }
+            }
+
+            if (sentAnything)
+            {
+                nextKeepAliveTick = Environment.TickCount64 + SseKeepAliveMs;
+            }
+            else if (Environment.TickCount64 >= nextKeepAliveTick)
+            {
+                nextKeepAliveTick = Environment.TickCount64 + SseKeepAliveMs;
+                await WriteWithTimeoutAsync(stream, SseKeepAliveBytes, serverCt).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private static async Task WriteSseEventAsync(NetworkStream stream, byte[] eventName, byte[] jsonData, CancellationToken serverCt)
+    {
+        // Format: "event: <name>\ndata: <json>\n\n"
+        var total = 7 + eventName.Length + 7 + jsonData.Length + 2;
+        var rented = ArrayPool<byte>.Shared.Rent(total);
+        try
+        {
+            var pos = 0;
+            "event: "u8.CopyTo(rented.AsSpan(pos)); pos += 7;
+            eventName.CopyTo(rented.AsSpan(pos)); pos += eventName.Length;
+            "\ndata: "u8.CopyTo(rented.AsSpan(pos)); pos += 7;
+            jsonData.CopyTo(rented.AsSpan(pos)); pos += jsonData.Length;
+            rented[pos++] = (byte)'\n';
+            rented[pos++] = (byte)'\n';
+            await WriteWithTimeoutAsync(stream, rented.AsMemory(0, pos), serverCt).ConfigureAwait(false);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(rented);
+        }
+    }
+
+    private static async Task WriteWithTimeoutAsync(NetworkStream stream, ReadOnlyMemory<byte> data, CancellationToken serverCt)
+    {
+        using var writeCts = CancellationTokenSource.CreateLinkedTokenSource(serverCt);
+        writeCts.CancelAfter(RequestTimeoutMs);
+        await stream.WriteAsync(data, writeCts.Token).ConfigureAwait(false);
+        await stream.FlushAsync(writeCts.Token).ConfigureAwait(false);
     }
 
     private bool RequiresAuth()
@@ -765,74 +1159,89 @@ public sealed class WebControlServerService : IDisposable
         return a.Length == b.Length && CryptographicOperations.FixedTimeEquals(a, b);
     }
 
-    private static async Task<(string? Method, string? Target, Dictionary<string, string> Headers, string Body)> ReadHttpRequestAsync(
+    private static async Task<(string? Method, string? Target, Dictionary<string, string> Headers, string Body, bool TooLarge)> ReadHttpRequestAsync(
         NetworkStream stream,
         CancellationToken ct)
     {
-        var buffer = new byte[MaxHeaderBytes];
-        var filled = 0;
-        var headerEnd = -1;
-
-        while (filled < buffer.Length)
+        var buffer = ArrayPool<byte>.Shared.Rent(MaxHeaderBytes);
+        try
         {
-            var n = await stream.ReadAsync(buffer.AsMemory(filled, buffer.Length - filled), ct).ConfigureAwait(false);
-            if (n <= 0) break;
-            filled += n;
-            headerEnd = FindHeaderTerminator(buffer, filled);
-            if (headerEnd >= 0) break;
-        }
+            var filled = 0;
+            var headerEnd = -1;
 
-        if (headerEnd < 0)
-            return (null, null, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), "");
-
-        var headerText = Encoding.ASCII.GetString(buffer, 0, headerEnd);
-        var lines = headerText.Split(["\r\n", "\n"], StringSplitOptions.None);
-        if (lines.Length == 0)
-            return (null, null, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), "");
-
-        var reqParts = lines[0].Split(' ', 3, StringSplitOptions.RemoveEmptyEntries);
-        if (reqParts.Length < 2)
-            return (null, null, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), "");
-
-        var method = reqParts[0].ToUpperInvariant();
-        var target = reqParts[1];
-        var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        for (var i = 1; i < lines.Length; i++)
-        {
-            var colon = lines[i].IndexOf(':');
-            if (colon <= 0) continue;
-            var k = lines[i][..colon].Trim();
-            var v = lines[i][(colon + 1)..].Trim();
-            headers[k] = v;
-        }
-
-        var contentLength = 0;
-        if (headers.TryGetValue("content-length", out var clStr) && int.TryParse(clStr, out var parsedCl))
-            contentLength = Math.Clamp(parsedCl, 0, MaxBodyBytes);
-
-        var bodyStart = headerEnd + 4;
-        if (headerEnd + 2 <= filled && buffer[headerEnd] == '\n' && buffer[headerEnd + 1] == '\n')
-            bodyStart = headerEnd + 2;
-
-        var body = "";
-        if (contentLength > 0)
-        {
-            var bodyBytes = new byte[contentLength];
-            var already = Math.Max(0, Math.Min(contentLength, filled - bodyStart));
-            if (already > 0)
-                Buffer.BlockCopy(buffer, bodyStart, bodyBytes, 0, already);
-
-            var pos = already;
-            while (pos < contentLength)
+            while (filled < MaxHeaderBytes)
             {
-                var n = await stream.ReadAsync(bodyBytes.AsMemory(pos, contentLength - pos), ct).ConfigureAwait(false);
+                var n = await stream.ReadAsync(buffer.AsMemory(filled, MaxHeaderBytes - filled), ct).ConfigureAwait(false);
                 if (n <= 0) break;
-                pos += n;
+                filled += n;
+                headerEnd = FindHeaderTerminator(buffer, filled);
+                if (headerEnd >= 0) break;
             }
-            body = Utf8NoBom.GetString(bodyBytes, 0, pos);
-        }
 
-        return (method, target, headers, body);
+            if (headerEnd < 0)
+                return (null, null, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), "", false);
+
+            var headerText = Encoding.ASCII.GetString(buffer, 0, headerEnd);
+            var lines = headerText.Split(["\r\n", "\n"], StringSplitOptions.None);
+            if (lines.Length == 0)
+                return (null, null, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), "", false);
+
+            var reqParts = lines[0].Split(' ', 3, StringSplitOptions.RemoveEmptyEntries);
+            if (reqParts.Length < 2)
+                return (null, null, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), "", false);
+
+            var method = reqParts[0].ToUpperInvariant();
+            var target = reqParts[1];
+            var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            for (var i = 1; i < lines.Length; i++)
+            {
+                var colon = lines[i].IndexOf(':');
+                if (colon <= 0) continue;
+                var k = lines[i][..colon].Trim();
+                var v = lines[i][(colon + 1)..].Trim();
+                headers[k] = v;
+            }
+
+            var contentLength = 0;
+            if (headers.TryGetValue("content-length", out var clStr) && int.TryParse(clStr, out var parsedCl))
+            {
+                if (parsedCl < 0 || parsedCl > MaxBodyBytes)
+                    return (method, target, headers, "", true);
+                contentLength = parsedCl;
+            }
+
+            var bodyStart = headerEnd + 4;
+            var body = "";
+            if (contentLength > 0)
+            {
+                var bodyBuf = ArrayPool<byte>.Shared.Rent(contentLength);
+                try
+                {
+                    var already = Math.Max(0, Math.Min(contentLength, filled - bodyStart));
+                    if (already > 0)
+                        Buffer.BlockCopy(buffer, bodyStart, bodyBuf, 0, already);
+
+                    var pos = already;
+                    while (pos < contentLength)
+                    {
+                        var n = await stream.ReadAsync(bodyBuf.AsMemory(pos, contentLength - pos), ct).ConfigureAwait(false);
+                        if (n <= 0) break;
+                        pos += n;
+                    }
+                    body = Utf8NoBom.GetString(bodyBuf, 0, pos);
+                }
+                finally
+                {
+                    ArrayPool<byte>.Shared.Return(bodyBuf);
+                }
+            }
+
+            return (method, target, headers, body, false);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
     private static int FindHeaderTerminator(byte[] buf, int len)
@@ -848,11 +1257,16 @@ public sealed class WebControlServerService : IDisposable
     private static long ParseLongQuery(string query, string key, long fallback)
     {
         if (string.IsNullOrEmpty(query)) return fallback;
-        foreach (var pair in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        var span = query.AsSpan();
+        while (!span.IsEmpty)
         {
+            var amp = span.IndexOf('&');
+            var pair = amp >= 0 ? span[..amp] : span;
+            span = amp >= 0 ? span[(amp + 1)..] : default;
+
             var eq = pair.IndexOf('=');
             if (eq <= 0) continue;
-            if (!string.Equals(pair[..eq], key, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!pair[..eq].Equals(key.AsSpan(), StringComparison.OrdinalIgnoreCase)) continue;
             return long.TryParse(pair[(eq + 1)..], out var v) ? v : fallback;
         }
         return fallback;
@@ -875,7 +1289,30 @@ public sealed class WebControlServerService : IDisposable
         return null;
     }
 
-    private static Task WriteJsonAsync(NetworkStream stream, int statusCode, string json, CancellationToken ct)
+    private static string ComputeWeakETag(ReadOnlySpan<byte> payload)
+    {
+        Span<byte> hash = stackalloc byte[32];
+        SHA256.HashData(payload, hash);
+        return $"W/\"{Convert.ToHexString(hash[..8])}\"";
+    }
+
+    private static bool IfNoneMatchHit(Dictionary<string, string> headers, string eTag)
+    {
+        if (!headers.TryGetValue("if-none-match", out var raw) || string.IsNullOrWhiteSpace(raw))
+            return false;
+        var candidate = raw.Trim();
+        return string.Equals(candidate, eTag, StringComparison.Ordinal) ||
+               string.Equals(candidate, "*", StringComparison.Ordinal);
+    }
+
+    private static byte[] GetCachedDashboardHtmlBytes(bool requiresAuth, bool readOnly, string mcVersion, string neoVersion)
+        => DashboardHtmlCache.GetOrAdd((requiresAuth, readOnly, mcVersion, neoVersion), static key =>
+            Utf8NoBom.GetBytes(WebDashboardHtml.Build(key.Auth, key.ReadOnly, key.Mc, key.Neo)));
+
+    private static Task WriteJsonAsync(NetworkStream stream, int statusCode, ReadOnlySpan<byte> utf8Json, CancellationToken ct)
+        => WriteJsonAsync(stream, statusCode, utf8Json.ToArray(), ct);
+
+    private static Task WriteJsonAsync(NetworkStream stream, int statusCode, byte[] utf8Json, CancellationToken ct)
     {
         var reason = statusCode switch
         {
@@ -884,36 +1321,44 @@ public sealed class WebControlServerService : IDisposable
             401 => "Unauthorized",
             403 => "Forbidden",
             404 => "Not Found",
+            413 => "Payload Too Large",
             503 => "Service Unavailable",
             _ => "Error"
         };
-        return WriteResponseAsync(stream, statusCode, reason, "application/json; charset=utf-8", Utf8NoBom.GetBytes(json), ct);
+        return WriteResponseAsync(stream, statusCode, reason, "application/json; charset=utf-8", utf8Json, ct);
     }
 
-    private static readonly Dictionary<string, byte[]> EmbeddedAssetCache = new(StringComparer.Ordinal);
-    private static readonly object AssetCacheLock = new();
+    private static CachedAsset? LoadEmbeddedAsset(string resourceName)
+        => EmbeddedAssetCache.GetOrAdd(resourceName, static name =>
+        {
+            try
+            {
+                using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
+                if (stream is null) return null;
+                using var ms = new MemoryStream(stream.CanSeek ? (int)stream.Length : 4096);
+                stream.CopyTo(ms);
+                var bytes = ms.ToArray();
+                return new CachedAsset(bytes, ComputeWeakETag(bytes));
+            }
+            catch
+            {
+                return null;
+            }
+        });
 
-    private static byte[]? LoadEmbeddedAsset(string resourceName)
+    private static async Task WriteNotModifiedAsync(
+        NetworkStream stream,
+        string eTag,
+        string cacheControl,
+        CancellationToken ct)
     {
-        lock (AssetCacheLock)
-        {
-            if (EmbeddedAssetCache.TryGetValue(resourceName, out var cached))
-                return cached;
-        }
-        try
-        {
-            using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName);
-            if (stream is null) return null;
-            using var ms = new MemoryStream();
-            stream.CopyTo(ms);
-            var bytes = ms.ToArray();
-            lock (AssetCacheLock) EmbeddedAssetCache[resourceName] = bytes;
-            return bytes;
-        }
-        catch
-        {
-            return null;
-        }
+        var header =
+            $"HTTP/1.1 304 Not Modified\r\n" +
+            $"ETag: {eTag}\r\n" +
+            $"Cache-Control: {cacheControl}\r\n" +
+            "Connection: close\r\n\r\n";
+        var headerBytes = Encoding.ASCII.GetBytes(header);
+        await stream.WriteAsync(headerBytes, ct).ConfigureAwait(false);
     }
 
     private static async Task WriteResponseAsync(
@@ -923,14 +1368,37 @@ public sealed class WebControlServerService : IDisposable
         string contentType,
         byte[] payload,
         CancellationToken ct,
-        string cacheControl = "no-store")
+        string cacheControl = "no-store",
+        string? eTag = null)
     {
+        var eTagHeader = eTag is null ? "" : $"ETag: {eTag}\r\n";
         var header =
             $"HTTP/1.1 {statusCode} {reason}\r\n" +
             $"Content-Type: {contentType}\r\n" +
             $"Content-Length: {payload.Length}\r\n" +
+            eTagHeader +
             $"Cache-Control: {cacheControl}\r\n" +
             "Connection: close\r\n\r\n";
+        var headerByteCount = Encoding.ASCII.GetByteCount(header);
+        var combinedLength = headerByteCount + payload.Length;
+
+        if (combinedLength <= MaxPooledResponseBytes)
+        {
+            var rented = ArrayPool<byte>.Shared.Rent(combinedLength);
+            try
+            {
+                Encoding.ASCII.GetBytes(header, rented.AsSpan(0, headerByteCount));
+                if (payload.Length > 0)
+                    payload.CopyTo(rented.AsSpan(headerByteCount));
+                await stream.WriteAsync(rented.AsMemory(0, combinedLength), ct).ConfigureAwait(false);
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(rented);
+            }
+            return;
+        }
+
         var headerBytes = Encoding.ASCII.GetBytes(header);
         await stream.WriteAsync(headerBytes, ct).ConfigureAwait(false);
         if (payload.Length > 0)
