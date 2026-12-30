@@ -37,7 +37,7 @@
 	# How often (in ticks) each Network Drawer polls the master for its cached item count.  Lower = more responsive displays but more server load with many drawers.
 	# Default: 10
 	# Range: 1 ~ 4096
-	drawerPollInterval = 20
+	drawerPollInterval = 40
 	#
 	# How often (in ticks) cables and receivers refresh their chunk-load tickets and registration housekeeping.  Mostly relevant for forced-chunk / cross-dimension setups.
 	# Default: 20

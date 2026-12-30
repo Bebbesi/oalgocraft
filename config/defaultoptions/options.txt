@@ -17,3 +17,6 @@ narrator:0
 resourcePacks:["vanilla","mod_resources","file/Better-Leaves","file/OalgoCraft-UI"]
 mipmapLevels:2
 syncChunkWrites:false
+cloudRange:32
+weatherRadius:6
+maxAnisotropyBit:1

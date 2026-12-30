@@ -15,7 +15,7 @@
   ],
   "tracingDistance": 64,
   "debugMode": false,
-  "sleepDelay": 10,
+  "sleepDelay": 15,
   "hitboxLimit": 50,
   "captureRate": 5,
   "tickCulling": true,
