@@ -3,13 +3,24 @@
 // NuclearCraft processor/irradiator/decay-generator recipes, untags fertile isotope
 // blocks from plain metal storage_blocks tags, and tags CelesTech's wrench.
 (function () {
+  const hasNuclearCraft = Platform.isLoaded('nuclearcraftneohaul');
+  const hasCreateFood = Platform.isLoaded('createfood');
+  const hasCelestech = Platform.isLoaded('celestech');
+  let fertileUraniumBlockExists = null;
+  function hasFertileUraniumBlock() {
+    if (fertileUraniumBlockExists === null) {
+      fertileUraniumBlockExists = Item.exists('nuclearcraftneohaul:fertile_isotope_uranium_block');
+    }
+    return fertileUraniumBlockExists;
+  }
+
   ServerEvents.recipes(event => {
     // 1. Resolve Furnace / Smoker / Campfire collision on minecraft:cocoa_beans between
     //    createfood:cacao_nibs (Age 4) and nuclearcraftneohaul:roasted_cocoa_beans (Age 10).
     //    Keep vanilla cocoa_beans cooking -> Age 4 createfood:cacao_nibs, and re-author
     //    NuclearCraft's roasted_cocoa_beans cooking recipes (preserving exact recipe IDs)
     //    to roast createfood:cacao_nibs -> nuclearcraftneohaul:roasted_cocoa_beans.
-    if (Platform.isLoaded('nuclearcraftneohaul') && Platform.isLoaded('createfood')
+    if (hasNuclearCraft && hasCreateFood
         && Item.exists('createfood:cacao_nibs')
         && Item.exists('nuclearcraftneohaul:roasted_cocoa_beans')) {
       event.remove({ id: 'nuclearcraftneohaul:roasted_cocoa_beans_smelting' });
@@ -45,7 +56,7 @@
     // 2. Replace hardcoded non-canonical nuclearcraftneohaul:* inputs with #c:* tags in
     //    custom NuclearCraft machine recipes (KubeJS replaceInput does not rewrite custom
     //    SizedChanceItemIngredient schemas), so canonical unified materials work seamlessly.
-    if (Platform.isLoaded('nuclearcraftneohaul')) {
+    if (hasNuclearCraft) {
       if (Item.exists('nuclearcraftneohaul:graphite_dust')) {
         event.remove({ id: 'nuclearcraftneohaul:manufactory/graphite_dust' });
         event.custom({
@@ -154,7 +165,7 @@
         }).id('nuclearcraftneohaul:fission_irradiator/tbp_dust');
       }
 
-      if (Item.exists('nuclearcraftneohaul:fertile_isotope_uranium_block')) {
+      if (hasFertileUraniumBlock()) {
         event.remove({ id: 'nuclearcraftneohaul:decay_generator/fertile_isotope_uranium_block' });
         event.custom({
           type: 'nuclearcraftneohaul:decay_generator_recipe',
@@ -166,14 +177,15 @@
         }).id('nuclearcraftneohaul:decay_generator/fertile_isotope_uranium_block');
       }
 
-      if (Item.exists('nuclearcraftneohaul:lead_block')) {
+      const leadBlock = Item.exists('mekanism:block_lead') ? 'mekanism:block_lead' : 'nuclearcraftneohaul:lead_block';
+      if (Item.exists(leadBlock)) {
         event.remove({ id: 'nuclearcraftneohaul:decay_generator/lead_from_thorium' });
         event.custom({
           type: 'nuclearcraftneohaul:decay_generator_recipe',
           decayFactor: 0.75,
           efficiency: 16000.0,
           itemIngredient: { count: 1, ingredient: '#c:storage_blocks/thorium' },
-          itemProduct: { count: 1, ingredient: 'nuclearcraftneohaul:lead_block' },
+          itemProduct: { count: 1, ingredient: leadBlock },
           radiation: 7.15e-11
         }).id('nuclearcraftneohaul:decay_generator/lead_from_thorium');
       }
@@ -185,8 +197,8 @@
     //    so plain-ingot unpack recipes (createatomic uranium/plutonium, aquaculture neptunium)
     //    never intercept NuclearCraft's fertile isotope unpacking (uranium_238, plutonium_242,
     //    neptunium_237) and Decay Generator #c:storage_blocks/uranium never loops.
-    if (Platform.isLoaded('nuclearcraftneohaul')) {
-      if (Item.exists('nuclearcraftneohaul:fertile_isotope_uranium_block')) {
+    if (hasNuclearCraft) {
+      if (hasFertileUraniumBlock()) {
         event.remove('c:storage_blocks/uranium', 'nuclearcraftneohaul:fertile_isotope_uranium_block');
       }
       if (Item.exists('nuclearcraftneohaul:fertile_isotope_plutonium_block')) {
@@ -198,7 +210,7 @@
     }
 
     // 4. Tag CelesTech's wrench under #c:tools/wrench and #c:wrenches for cross-mod interop.
-    if (Platform.isLoaded('celestech') && Item.exists('celestech:wrench')) {
+    if (hasCelestech && Item.exists('celestech:wrench')) {
       event.add('c:tools/wrench', 'celestech:wrench');
       event.add('c:wrenches', 'celestech:wrench');
     }

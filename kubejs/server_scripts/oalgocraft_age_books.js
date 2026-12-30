@@ -1,6 +1,6 @@
 /*
  * Shapeless recovery recipes for the 16 OalgoCraft Age GuideME books (age_01..age_16).
- * Every recipe pairs oalgocraft:age_guide (crafted from book + flint in Age 1) with a
+ * Every recipe pairs oalgocraft:age_guide (crafted from book + stick in Age 1) with a
  * distinct Age signature material so players can replace any lost tome with zero
  * collisions against vanilla, modded, or OalgoCraft gear recipes.
  *
