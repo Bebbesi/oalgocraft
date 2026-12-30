@@ -1,0 +1,13 @@
+{
+  "asset_id": "latexcraft:crimson_seraph_altar",
+  "author": {
+    "color": "gray",
+    "translate": "painting.latexcraft.crimson_seraph_altar.author"
+  },
+  "height": 3,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.latexcraft.crimson_seraph_altar.title"
+  },
+  "width": 2
+}

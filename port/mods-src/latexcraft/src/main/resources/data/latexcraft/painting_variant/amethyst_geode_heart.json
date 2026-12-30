@@ -1,0 +1,13 @@
+{
+  "asset_id": "latexcraft:amethyst_geode_heart",
+  "author": {
+    "color": "gray",
+    "translate": "painting.latexcraft.amethyst_geode_heart.author"
+  },
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.latexcraft.amethyst_geode_heart.title"
+  },
+  "width": 2
+}

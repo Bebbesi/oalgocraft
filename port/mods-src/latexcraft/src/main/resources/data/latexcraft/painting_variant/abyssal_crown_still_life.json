@@ -1,0 +1,13 @@
+{
+  "asset_id": "latexcraft:abyssal_crown_still_life",
+  "author": {
+    "color": "gray",
+    "translate": "painting.latexcraft.abyssal_crown_still_life.author"
+  },
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.latexcraft.abyssal_crown_still_life.title"
+  },
+  "width": 2
+}

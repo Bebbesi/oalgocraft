@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "V V",
+    "VPV"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "V": "latexcraft:velvet_curtain_drape",
+    "P": "latexcraft:velvet_rubber_blossom"
+  },
+  "result": {
+    "id": "latexcraft:hanging_velvet_drape_arch",
+    "count": 2
+  }
+}
