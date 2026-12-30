@@ -10,28 +10,28 @@ import net.minecraft.world.phys.Vec3;
  * dismount locations for {@link StAndrewsCrossBlock} across all 4 {@link CrossPose} presets.
  *
  * <p>Coordinated with {@code st_andrews_cross.json} geometry (2-block tall X-frame spanning
- * {@code Y=0..32 px}, {@code X=-4..20 px}, {@code Z=2..14 px}, default {@code facing=north} with
- * padded front face &amp; 4 steel cuffs facing {@code -Z} / North).
+ * {@code Y=0..30.4 px}, {@code X=-6.8..22.8 px}, {@code Z=3.6..14.2 px}, default {@code facing=north}
+ * with padded front face, flush tufted lumbar pad, &amp; 4 chunky steel cuffs facing {@code -Z} / North).
  */
 public final class CrossPoseMath {
     /**
      * Block-local forward distance from block center along facing direction so the player's back
-     * sits flush against the padded lumbar surface ({@code Z=6.18 px} -> player center {@code Z=4.1 px}
-     * = {@code 0.25625} blk, i.e. {@code 0.24375} blk forward from center {@code 0.5}).
+     * sits flush against the padded lumbar surface ({@code Z=5.35 px} -&gt; player center {@code Z=4.0 px}
+     * = {@code 0.25} blk, i.e. {@code 0.25} blk forward from center {@code 0.5}).
      */
-    public static final double FRONT_PAD_FORWARD_BLOCKS = 0.24375;
+    public static final double FRONT_PAD_FORWARD_BLOCKS = 0.25;
 
-    /** Block-local X-hub lumbar center height from lower block base ({@code 15.00 px = 0.9375 blk}). */
-    public static final double X_HUB_HEIGHT_BLOCKS = 0.9375;
+    /** Block-local X-hub lumbar center height from lower block base ({@code 15.80 px = 0.9875 blk}). */
+    public static final double X_HUB_HEIGHT_BLOCKS = 0.9875;
 
-    /** Block-local upper wrist cuff height ({@code 25.47 px = 1.5916 blk}). */
-    public static final double UPPER_CUFF_HEIGHT_BLOCKS = 1.5916;
+    /** Block-local upper wrist cuff height ({@code 25.56 px = 1.5975 blk}). */
+    public static final double UPPER_CUFF_HEIGHT_BLOCKS = 1.5975;
 
-    /** Block-local lower ankle cuff height ({@code 5.81 px = 0.3630 blk}). */
-    public static final double LOWER_CUFF_HEIGHT_BLOCKS = 0.3630;
+    /** Block-local lower ankle cuff height ({@code 7.31 px = 0.4569 blk}). */
+    public static final double LOWER_CUFF_HEIGHT_BLOCKS = 0.4569;
 
-    /** Block-local cuff plane forward distance from block center ({@code Z=5.10 px -> 0.1812 blk}). */
-    public static final double CUFF_FORWARD_BLOCKS = 0.1812;
+    /** Block-local cuff plane forward distance from block center ({@code Z=4.96 px -> 0.19 blk}). */
+    public static final double CUFF_FORWARD_BLOCKS = 0.19;
 
     /** Default safe dismount distance in front of the cross center (blocks). */
     public static final double DISMOUNT_FORWARD_BLOCKS = 0.95;
@@ -41,6 +41,41 @@ public final class CrossPoseMath {
 
     /** Initial server tick grace window for passenger attachment immediately after seat spawn. */
     public static final int SEAT_EMPTY_GRACE_TICKS = 3;
+
+    private static final float DEG_TO_RAD = (float) (Math.PI / 180.0);
+
+    /**
+     * Pure-Java limb pose angles (in radians) targeting Minecraft {@code PlayerModel} {@code ModelPart}
+     * fields ({@code xRot}, {@code yRot}, {@code zRot}) in MC's standard {@code rotationZYX(zRot, yRot, xRot)}
+     * convention (shared identically by vanilla {@code PlayerModel} and {@code fbxskins} {@code SkinRenderer.read}):
+     * <ul>
+     *   <li>{@code +zRot} raises {@code rightArm} / spreads {@code rightLeg} outward (toward {@code -X}).</li>
+     *   <li>{@code -zRot} raises {@code leftArm} / spreads {@code leftLeg} outward (toward {@code +X}).</li>
+     *   <li>{@code -xRot} swings arms/legs forward ({@code -Z}); {@code +xRot} pulls them backward ({@code +Z}).</li>
+     *   <li>{@code headXRot > 0} tilts the head downward; {@code headXRot < 0} tilts the head upward.</li>
+     * </ul>
+     */
+    public record LimbPose(
+            float headXRot,
+            float headYRot,
+            float headZRot,
+            float bodyXRot,
+            float bodyYRot,
+            float bodyZRot,
+            float leftArmXRot,
+            float leftArmYRot,
+            float leftArmZRot,
+            float rightArmXRot,
+            float rightArmYRot,
+            float rightArmZRot,
+            float leftLegXRot,
+            float leftLegYRot,
+            float leftLegZRot,
+            float rightLegXRot,
+            float rightLegYRot,
+            float rightLegZRot,
+            float verticalModelDropPx
+    ) {}
 
     /**
      * Immutable pose transform relative to the lower block origin {@code (pos.getX(), pos.getY(), pos.getZ())}.
@@ -123,57 +158,57 @@ public final class CrossPoseMath {
             case X_SPREAD -> {
                 forward = FRONT_PAD_FORWARD_BLOCKS;
                 lateral = 0.0;
-                yOffset = 0.24;
+                yOffset = 0.22;
                 yawDelta = 0.0f;
                 headPitch = 0.0f;
-                tiltPitch = -6.0f;
+                tiltPitch = -5.0f;
                 tiltRoll = 0.0f;
                 crouching = false;
-                armSpread = 45.0f;
+                armSpread = 122.0f;
             }
             case HIGH_SUSPEND -> {
-                forward = FRONT_PAD_FORWARD_BLOCKS - 0.01875;
+                forward = FRONT_PAD_FORWARD_BLOCKS - 0.015;
                 lateral = 0.0;
-                yOffset = 0.52;
+                yOffset = 0.48;
                 yawDelta = 0.0f;
-                headPitch = 12.0f;
+                headPitch = 18.0f;
                 tiltPitch = -4.0f;
                 tiltRoll = 0.0f;
                 crouching = false;
-                armSpread = 145.0f;
+                armSpread = 158.0f;
             }
             case KNEEL_RESTRAINT -> {
-                forward = FRONT_PAD_FORWARD_BLOCKS + 0.01875;
+                forward = FRONT_PAD_FORWARD_BLOCKS + 0.02;
                 lateral = 0.0;
                 yOffset = 0.04;
                 yawDelta = 0.0f;
                 headPitch = -14.0f;
-                tiltPitch = 8.0f;
+                tiltPitch = 6.0f;
                 tiltRoll = 0.0f;
                 crouching = true;
-                armSpread = 30.0f;
+                armSpread = 142.0f;
             }
             case SIDE_LEAN -> {
-                forward = FRONT_PAD_FORWARD_BLOCKS + 0.00625;
+                forward = FRONT_PAD_FORWARD_BLOCKS + 0.005;
                 lateral = 0.12;
-                yOffset = 0.26;
+                yOffset = 0.24;
                 yawDelta = 18.0f;
-                headPitch = 4.0f;
-                tiltPitch = -5.0f;
+                headPitch = 6.0f;
+                tiltPitch = -4.0f;
                 tiltRoll = 16.0f;
                 crouching = false;
-                armSpread = 55.0f;
+                armSpread = 111.0f;
             }
             default -> {
                 forward = FRONT_PAD_FORWARD_BLOCKS;
                 lateral = 0.0;
-                yOffset = 0.24;
+                yOffset = 0.22;
                 yawDelta = 0.0f;
                 headPitch = 0.0f;
-                tiltPitch = -6.0f;
+                tiltPitch = -5.0f;
                 tiltRoll = 0.0f;
                 crouching = false;
-                armSpread = 45.0f;
+                armSpread = 122.0f;
             }
         }
 
@@ -192,6 +227,91 @@ public final class CrossPoseMath {
                 crouching,
                 armSpread
         );
+    }
+
+    /**
+     * Computes distinct, unmistakable Minecraft {@code PlayerModel} limb pose angles (in radians)
+     * for all 4 {@link CrossPose} presets, aligned to the 4 steel cuffs on the St. Andrew's Cross
+     * and read identically by both vanilla {@code PlayerModel} and {@code fbxskins} avatars.
+     */
+    public static LimbPose computeLimbPose(CrossPose pose) {
+        CrossPose safePose = pose != null ? pose : CrossPose.X_SPREAD;
+        return switch (safePose) {
+            // Classic symmetrical star X-spread: arms raised diagonally (+122° right / -122° left)
+            // into upper wrist cuffs, legs spread wide (+32° right / -32° left) into lower ankle cuffs.
+            case X_SPREAD -> new LimbPose(
+                    rad(0.0f), rad(0.0f), rad(0.0f),
+                    rad(-4.0f), rad(0.0f), rad(0.0f),
+                    rad(10.0f), rad(8.0f), rad(-122.0f),
+                    rad(10.0f), rad(-8.0f), rad(122.0f),
+                    rad(6.0f), rad(-8.0f), rad(-32.0f),
+                    rad(6.0f), rad(8.0f), rad(32.0f),
+                    0.0f
+            );
+            // High overhead suspension: arms pulled steeply overhead (+158° right / -158° left),
+            // head tipped gently down (+18°), legs hanging closer together off the floor.
+            case HIGH_SUSPEND -> new LimbPose(
+                    rad(18.0f), rad(0.0f), rad(0.0f),
+                    rad(-6.0f), rad(0.0f), rad(0.0f),
+                    rad(8.0f), rad(12.0f), rad(-158.0f),
+                    rad(8.0f), rad(-12.0f), rad(158.0f),
+                    rad(6.0f), rad(-4.0f), rad(-8.0f),
+                    rad(12.0f), rad(4.0f), rad(8.0f),
+                    0.0f
+            );
+            // Low kneeling restraint: body dropped low & bowed slightly forward, legs folded back
+            // (+54°), head tilted up (-14°), arms pulled high upward & outward (+142° / -142°).
+            case KNEEL_RESTRAINT -> new LimbPose(
+                    rad(-14.0f), rad(0.0f), rad(0.0f),
+                    rad(12.5f), rad(0.0f), rad(0.0f),
+                    rad(20.0f), rad(10.0f), rad(-142.0f),
+                    rad(20.0f), rad(-10.0f), rad(142.0f),
+                    rad(54.0f), rad(-6.0f), rad(-24.0f),
+                    rad(54.0f), rad(6.0f), rad(24.0f),
+                    3.2f
+            );
+            // Asymmetric dramatic side lean: torso twisted & canted right (-10° model zRot),
+            // head glanced & canted (-14°), right arm stretched high (+140°), left arm wide (-82°),
+            // right leg braced wide (+38°), left leg relaxed contrapposto (-14°, -16° forward).
+            case SIDE_LEAN -> new LimbPose(
+                    rad(6.0f), rad(-22.0f), rad(-14.0f),
+                    rad(-3.0f), rad(14.0f), rad(-10.0f),
+                    rad(14.0f), rad(12.0f), rad(-82.0f),
+                    rad(12.0f), rad(-10.0f), rad(140.0f),
+                    rad(-16.0f), rad(-6.0f), rad(-14.0f),
+                    rad(8.0f), rad(10.0f), rad(38.0f),
+                    0.0f
+            );
+        };
+    }
+
+    /**
+     * Clamps and scales live player camera pitch (degrees) into a subtle bounded head-pitch delta
+     * (radians) layered onto {@link LimbPose#headXRot()} so mounted players stay alive without
+     * breaking the preset silhouette.
+     */
+    public static float clampLookPitchRad(float headPitchDeg) {
+        if (!Float.isFinite(headPitchDeg)) {
+            return 0.0f;
+        }
+        float rad = headPitchDeg * DEG_TO_RAD;
+        return Math.clamp(rad, -0.45f, 0.45f) * 0.40f;
+    }
+
+    /**
+     * Clamps and scales live player relative head yaw (degrees) into a subtle bounded head-yaw
+     * delta (radians) layered onto {@link LimbPose#headYRot()}.
+     */
+    public static float clampLookYawRad(float headYawDeg) {
+        if (!Float.isFinite(headYawDeg)) {
+            return 0.0f;
+        }
+        float rad = headYawDeg * DEG_TO_RAD;
+        return Math.clamp(rad, -0.75f, 0.75f) * 0.50f;
+    }
+
+    private static float rad(float degrees) {
+        return degrees * DEG_TO_RAD;
     }
 
     /**

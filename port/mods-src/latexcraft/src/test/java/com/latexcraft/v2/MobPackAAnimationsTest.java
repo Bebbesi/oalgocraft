@@ -49,6 +49,8 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -879,6 +881,120 @@ class MobPackAAnimationsTest {
     }
 
     // -------------------------------------------------------------------------
+    // 12. Rubber Weaver Arachnid Stance, Outward Tibias & Non-Colliding Tetrapod Gait
+    // -------------------------------------------------------------------------
+
+    @Test
+    void rubberWeaverTetrapodGaitEnforcesOutwardStanceGroundContactAndZeroLegCollisions() {
+        ModelPart root = RubberWeaverModel.createBodyLayer().bakeRoot();
+        RubberWeaverModel model = new RubberWeaverModel(root);
+        ModelPart body = root.getChild("body");
+
+        ModelPart[] rFemurs = new ModelPart[4];
+        ModelPart[] rTibias = new ModelPart[4];
+        ModelPart[] lFemurs = new ModelPart[4];
+        ModelPart[] lTibias = new ModelPart[4];
+        for (int i = 0; i < 4; i++) {
+            String rn = "leg_r" + (i + 1);
+            rFemurs[i] = body.getChild(rn);
+            rTibias[i] = rFemurs[i].getChild(rn + "_tibia");
+            String ln = "leg_l" + (i + 1);
+            lFemurs[i] = body.getChild(ln);
+            lTibias[i] = lFemurs[i].getChild(ln + "_tibia");
+        }
+
+        // 1. Rest pose: high arched knees, outward-splaying tibias, feet planted cleanly at Y=24.0
+        RubberWeaverRenderState restState = new RubberWeaverRenderState();
+        restState.ageInTicks = 0.0F;
+        restState.walkAnimationSpeed = 0.0F;
+        model.setupAnim(restState);
+
+        for (int i = 0; i < 4; i++) {
+            float[][] rPts = evalWeaverLegWorldPoints(body, rFemurs[i], rTibias[i], -7.5F, 11.0F);
+            float[][] lPts = evalWeaverLegWorldPoints(body, lFemurs[i], lTibias[i], 7.5F, 11.0F);
+
+            assertWeaverRestLeg("leg_r" + (i + 1), body.y, rPts);
+            assertWeaverRestLeg("leg_l" + (i + 1), body.y, lPts);
+        }
+
+        // 2. Full 0..2*PI walk cycle (72 steps at walkSpeed=1.0): true tetrapod gait, zero leg collisions
+        float[] restRightY = new float[4];
+        float[] restLeftY = new float[4];
+        for (int i = 0; i < 4; i++) {
+            restRightY[i] = rFemurs[i].getInitialPose().yRot();
+            restLeftY[i] = lFemurs[i].getInitialPose().yRot();
+        }
+
+        int steps = 72;
+        for (int step = 0; step < steps; step++) {
+            float targetGait = (float) ((2.0 * Math.PI * step) / steps);
+            RubberWeaverRenderState ws = new RubberWeaverRenderState();
+            ws.ageInTicks = 0.0F;
+            ws.walkAnimationPos = targetGait / 0.92F;
+            ws.walkAnimationSpeed = 1.0F;
+            model.setupAnim(ws);
+
+            // True alternating tetrapod gait: Group A (R0, L1, R2, L3) strictly 180 deg out of phase
+            // with Group B (L0, R1, L2, R3) — zero per-leg phase drift!
+            float dR0 = rFemurs[0].yRot - restRightY[0];
+            float dR1 = rFemurs[1].yRot - restRightY[1];
+            float dR2 = rFemurs[2].yRot - restRightY[2];
+            float dR3 = rFemurs[3].yRot - restRightY[3];
+            float dL0 = lFemurs[0].yRot - restLeftY[0];
+            float dL1 = lFemurs[1].yRot - restLeftY[1];
+            float dL2 = lFemurs[2].yRot - restLeftY[2];
+            float dL3 = lFemurs[3].yRot - restLeftY[3];
+
+            assertEquals(dR0, dR2, 1.0e-4F, "Tetrapod Group A right pair (R1,R3) must stay in phase");
+            assertEquals(dR1, dR3, 1.0e-4F, "Tetrapod Group B right pair (R2,R4) must stay in phase");
+            assertEquals(dR0, -dR1, 1.0e-4F, "Adjacent right legs must remain 180 deg anti-phase");
+            assertEquals(dL0, dL2, 1.0e-4F, "Tetrapod Group B left pair (L1,L3) must stay in phase");
+            assertEquals(dL1, dL3, 1.0e-4F, "Tetrapod Group A left pair (L2,L4) must stay in phase");
+            assertEquals(dR0, dL0, 1.0e-4F, "Opposite front legs (R1,L1) must alternate (dR0 == dL0 in mirrored coords)");
+
+            // Strict monotonic non-collision yaw separation across adjacent legs (>= 0.06 rad)
+            for (int i = 0; i < 3; i++) {
+                float gapR = rFemurs[i + 1].yRot - rFemurs[i].yRot;
+                float gapL = lFemurs[i].yRot - lFemurs[i + 1].yRot;
+                assertTrue(gapR >= 0.06F,
+                        "Right legs R" + (i + 1) + "/R" + (i + 2) + " too close/crossing at step " + step
+                                + ": gap=" + gapR + " rad");
+                assertTrue(gapL >= 0.06F,
+                        "Left legs L" + (i + 1) + "/L" + (i + 2) + " too close/crossing at step " + step
+                                + ": gap=" + gapL + " rad");
+            }
+
+            // Evaluate real MC 26.4 PoseStack 3D coordinates for all 8 legs
+            float[][][] rPts = new float[4][][];
+            float[][][] lPts = new float[4][][];
+            for (int i = 0; i < 4; i++) {
+                rPts[i] = evalWeaverLegWorldPoints(body, rFemurs[i], rTibias[i], -7.5F, 11.0F);
+                lPts[i] = evalWeaverLegWorldPoints(body, lFemurs[i], lTibias[i], 7.5F, 11.0F);
+
+                // Every tibia remains strictly outward-splaying throughout the full stride
+                float rOut = radialDistXZ(rPts[i][0], rPts[i][2]) - radialDistXZ(rPts[i][0], rPts[i][1]);
+                float lOut = radialDistXZ(lPts[i][0], lPts[i][2]) - radialDistXZ(lPts[i][0], lPts[i][1]);
+                assertTrue(rOut >= 1.5F,
+                        "Right tibia R" + (i + 1) + " bent inward at step " + step + ": out=" + rOut);
+                assertTrue(lOut >= 1.5F,
+                        "Left tibia L" + (i + 1) + " bent inward at step " + step + ": out=" + lOut);
+            }
+
+            // 3D segment clearance across adjacent outer femurs & tibias (never scissor/clip)
+            for (int i = 0; i < 3; i++) {
+                float minDistR = minAdjacentLegDistance3d(rPts[i], rPts[i + 1]);
+                float minDistL = minAdjacentLegDistance3d(lPts[i], lPts[i + 1]);
+                assertTrue(minDistR >= 1.95F,
+                        "3D collision between R" + (i + 1) + " and R" + (i + 2) + " at step " + step
+                                + ": dist=" + minDistR);
+                assertTrue(minDistL >= 1.95F,
+                        "3D collision between L" + (i + 1) + " and L" + (i + 2) + " at step " + step
+                                + ": dist=" + minDistL);
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
 
@@ -916,6 +1032,17 @@ class MobPackAAnimationsTest {
                     "Pivot Y mismatch on " + mobId + "." + boneName);
             assertEquals(cumZ, bbOrigin.get(2).getAsFloat(), 0.02F,
                     "Pivot Z mismatch on " + mobId + "." + boneName);
+
+            // Verify 1:1 bone rotation parity when Blockbench bone specifies rest rotation
+            if (bone.has("rotation") && bone.get("rotation").isJsonArray()) {
+                JsonArray bbRot = bone.getAsJsonArray("rotation");
+                assertEquals((float) -Math.toDegrees(pose.xRot()), bbRot.get(0).getAsFloat(), 0.15F,
+                        "Rotation X mismatch on " + mobId + "." + boneName);
+                assertEquals((float) -Math.toDegrees(pose.yRot()), bbRot.get(1).getAsFloat(), 0.15F,
+                        "Rotation Y mismatch on " + mobId + "." + boneName);
+                assertEquals((float) Math.toDegrees(pose.zRot()), bbRot.get(2).getAsFloat(), 0.15F,
+                        "Rotation Z mismatch on " + mobId + "." + boneName);
+            }
 
             List<String> bbCubeUuids = new ArrayList<>();
             JsonArray childNodes = new JsonArray();
@@ -1029,5 +1156,121 @@ class MobPackAAnimationsTest {
         assertEquals((byte) 0x47, bytes[3], "Bad PNG magic[3]: " + label);
         ByteBuffer buf = ByteBuffer.wrap(bytes, 16, 8);
         return new int[]{buf.getInt(), buf.getInt()};
+    }
+
+    private static void assertWeaverRestLeg(String legName, float bodyY, float[][] pts) {
+        float[] sock = pts[0];
+        float[] knee = pts[1];
+        float[] foot = pts[2];
+        assertTrue(knee[1] < bodyY - 3.0F,
+                legName + " knee must arch high above body: kneeY=" + knee[1] + ", bodyY=" + bodyY);
+        assertTrue(foot[1] >= 23.75F && foot[1] <= 24.25F,
+                legName + " foot must rest cleanly at ground Y=24.0, got " + foot[1]);
+        float outward = radialDistXZ(sock, foot) - radialDistXZ(sock, knee);
+        assertTrue(outward >= 2.5F,
+                legName + " tibia must splay cleanly outward (not inward under belly): outward=" + outward);
+    }
+
+    private static float[][] evalWeaverLegWorldPoints(
+            ModelPart body, ModelPart femur, ModelPart tibia, float kneeLocalX, float tibiaLenY) {
+        PoseStack stack = new PoseStack();
+        stack.pushPose();
+        body.translateAndRotate(stack);
+        femur.translateAndRotate(stack);
+        float[] sock = transformModelPoint(stack.last().pose(), 0.0F, 0.0F, 0.0F);
+        float[] knee = transformModelPoint(stack.last().pose(), kneeLocalX, 0.0F, 0.0F);
+        tibia.translateAndRotate(stack);
+        float[] foot = transformModelPoint(stack.last().pose(), 0.0F, tibiaLenY, 0.0F);
+        stack.popPose();
+        return new float[][]{sock, knee, foot};
+    }
+
+    private static float[] transformModelPoint(Matrix4f mat, float px, float py, float pz) {
+        Vector4f v = new Vector4f(px / 16.0F, py / 16.0F, pz / 16.0F, 1.0F);
+        mat.transform(v);
+        return new float[]{v.x * 16.0F, v.y * 16.0F, v.z * 16.0F};
+    }
+
+    private static float radialDistXZ(float[] origin, float[] pt) {
+        float dx = pt[0] - origin[0];
+        float dz = pt[2] - origin[2];
+        return (float) Math.hypot(dx, dz);
+    }
+
+    private static float minAdjacentLegDistance3d(float[][] legA, float[][] legB) {
+        float[] femA0 = lerp3(legA[0], legA[1], 0.25F);
+        float[] femB0 = lerp3(legB[0], legB[1], 0.25F);
+        float d1 = segmentDistance3d(femA0, legA[1], femB0, legB[1]);
+        float d2 = segmentDistance3d(legA[0], legA[1], legB[1], legB[2]);
+        float d3 = segmentDistance3d(legA[1], legA[2], legB[0], legB[1]);
+        float d4 = segmentDistance3d(legA[1], legA[2], legB[1], legB[2]);
+        return Math.min(Math.min(d1, d2), Math.min(d3, d4));
+    }
+
+    private static float[] lerp3(float[] a, float[] b, float t) {
+        return new float[]{
+                a[0] + (b[0] - a[0]) * t,
+                a[1] + (b[1] - a[1]) * t,
+                a[2] + (b[2] - a[2]) * t
+        };
+    }
+
+    private static float segmentDistance3d(float[] p1, float[] p2, float[] q1, float[] q2) {
+        double ux = p2[0] - p1[0], uy = p2[1] - p1[1], uz = p2[2] - p1[2];
+        double vx = q2[0] - q1[0], vy = q2[1] - q1[1], vz = q2[2] - q1[2];
+        double wx = p1[0] - q1[0], wy = p1[1] - q1[1], wz = p1[2] - q1[2];
+        double a = ux * ux + uy * uy + uz * uz;
+        double b = ux * vx + uy * vy + uz * vz;
+        double c = vx * vx + vy * vy + vz * vz;
+        double d = ux * wx + uy * wy + uz * wz;
+        double e = vx * wx + vy * wy + vz * wz;
+        double denom = a * c - b * b;
+        double sN, sD = denom;
+        double tN, tD = denom;
+        if (denom < 1.0e-8) {
+            sN = 0.0;
+            sD = 1.0;
+            tN = e;
+            tD = c;
+        } else {
+            sN = b * e - c * d;
+            tN = a * e - b * d;
+            if (sN < 0.0) {
+                sN = 0.0;
+                tN = e;
+                tD = c;
+            } else if (sN > sD) {
+                sN = sD;
+                tN = e + b;
+                tD = c;
+            }
+        }
+        if (tN < 0.0) {
+            tN = 0.0;
+            if (-d < 0.0) {
+                sN = 0.0;
+            } else if (-d > a) {
+                sN = sD;
+            } else {
+                sN = -d;
+                sD = a;
+            }
+        } else if (tN > tD) {
+            tN = tD;
+            if (-d + b < 0.0) {
+                sN = 0.0;
+            } else if (-d + b > a) {
+                sN = sD;
+            } else {
+                sN = -d + b;
+                sD = a;
+            }
+        }
+        double sc = Math.abs(sN) < 1.0e-8 ? 0.0 : sN / sD;
+        double tc = Math.abs(tN) < 1.0e-8 ? 0.0 : tN / tD;
+        double dx = wx + sc * ux - tc * vx;
+        double dy = wy + sc * uy - tc * vy;
+        double dz = wz + sc * uz - tc * vz;
+        return (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 }

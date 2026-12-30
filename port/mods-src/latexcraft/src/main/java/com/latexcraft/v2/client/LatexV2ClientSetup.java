@@ -27,6 +27,9 @@ import com.latexcraft.v2.fluid.client.ModFluidsV2Client;
 import com.latexcraft.v2.tank.LatexTankBlockEntity;
 import com.latexcraft.v2.tank.ModTanksV2;
 import com.latexcraft.v2.tank.client.LatexTankBlockEntityRenderer;
+import com.latexcraft.v2.utility.LatexShowerBlockEntity;
+import com.latexcraft.v2.utility.ModUtilityV2;
+import com.latexcraft.v2.utility.client.LatexShowerBlockEntityRenderer;
 import com.latexcraft.v2.vacbed.ModVacbedV2;
 import com.latexcraft.v2.vacbed.VacbedSeatEntity;
 import com.latexcraft.v2.weapon.bolas.ChainBolasProjectileEntity;
@@ -119,6 +122,13 @@ public final class LatexV2ClientSetup {
             LATEX_TANK_BE_RENDERER = BLOCK_ENTITY_RENDERERS.registerRenderer(
                     ModTanksV2.LATEX_TANK_BE,
                     LatexTankBlockEntityRenderer::new
+            );
+
+    // Block entity renderer: full-height animated glossy latex shower jet & floor splash puddle
+    public static final DeferredHolder<BlockEntityRendererProvider<?, ?>, BlockEntityRendererProvider<LatexShowerBlockEntity, LatexShowerBlockEntityRenderer.ShowerRenderState>>
+            LATEX_SHOWER_BE_RENDERER = BLOCK_ENTITY_RENDERERS.registerRenderer(
+                    ModUtilityV2.LATEX_SHOWER_BE,
+                    LatexShowerBlockEntityRenderer::new
             );
 
     private LatexV2ClientSetup() {}

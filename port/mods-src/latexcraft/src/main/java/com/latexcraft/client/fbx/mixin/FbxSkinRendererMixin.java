@@ -1,12 +1,14 @@
 package com.latexcraft.client.fbx.mixin;
 
 import com.latexcraft.client.fbx.FbxSkinsBridge;
+import com.latexcraft.client.fbx.FbxWearableLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.fbxskins.client.SkinRenderer;
 import dev.fbxskins.model.SkinPose;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -23,9 +25,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Optional client-only mixin into {@code dev.fbxskins.client.SkinRenderer} (loaded ONLY when
- * {@code fbxskins} is present via {@link LatexCraftMixinPlugin}) that dynamically hides avatar
- * elbow and leg/calf fluff (e.g. Callie's {@code Body_ExtraFluff}) based on the currently worn
- * LatexCraft outfit.
+ * {@code fbxskins} is present via {@link LatexCraftMixinPlugin}) that:
+ * <ol>
+ *   <li>Explicitly allowlists {@link FbxWearableLayer} in both
+ *       {@code SkinRenderer.shouldRenderLayer(RenderLayer)} and
+ *       {@code SkinRenderer.isLayerCompatible(Class)} so {@code fbxskins}'s default
+ *       {@code HIDE_INCOMPATIBLE_LAYERS} filter never suppresses LatexCraft's 13 3D FBX outfits.</li>
+ *   <li>Dynamically hides avatar elbow and leg/calf fluff (e.g. Callie's {@code Body_ExtraFluff})
+ *       based on the currently worn LatexCraft outfit.</li>
+ * </ol>
  *
  * <p>Dual-compatible with both earlier {@code fbxskins-1.3.0.jar} and the updated {@code 1.3.0}
  * build carrying trailing pass/flag ints on {@code submitIndexed}, CPU {@code submit}, and
@@ -34,6 +42,36 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(value = SkinRenderer.class, remap = false)
 public abstract class FbxSkinRendererMixin {
+
+    @Inject(
+            method = "shouldRenderLayer(Lnet/minecraft/client/renderer/entity/layers/RenderLayer;)Z",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0
+    )
+    private static void latexcraft$allowFbxWearableLayer(
+            RenderLayer<?, ?> layer,
+            CallbackInfoReturnable<Boolean> cir
+    ) {
+        if (layer instanceof FbxWearableLayer) {
+            cir.setReturnValue(true);
+        }
+    }
+
+    @Inject(
+            method = "isLayerCompatible(Ljava/lang/Class;)Z",
+            at = @At("HEAD"),
+            cancellable = true,
+            require = 0
+    )
+    private static void latexcraft$allowFbxWearableLayerClass(
+            Class<?> cls,
+            CallbackInfoReturnable<Boolean> cir
+    ) {
+        if (cls != null && FbxWearableLayer.class.isAssignableFrom(cls)) {
+            cir.setReturnValue(true);
+        }
+    }
 
     @Inject(
             method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lnet/minecraft/client/model/player/PlayerModel;Ldev/fbxskins/client/SkinRenderer$Worn;)V",

@@ -2,6 +2,7 @@ package com.latexcraft.v2.client.model;
 
 import com.latexcraft.v2.ModIdsV2;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
@@ -63,6 +64,10 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
         }
     }
 
+    private static final float RIGHT_HAND_ANCHOR_REST_X = -1.0F;
+    private static final float RIGHT_HAND_ANCHOR_REST_Y = 9.0F;
+    private static final float RIGHT_HAND_ANCHOR_REST_Z = -1.0F;
+
     private final ModelPart head;
     private final ModelPart body;
     private final ModelPart coattailBack;
@@ -74,6 +79,7 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
     private final ModelPart leftArm;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
+    private float activeLevitation;
 
     public LatexCultistModel(ModelPart root) {
         super(root);
@@ -168,7 +174,10 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
         rightArm.addOrReplaceChild(
                 "right_hand_anchor",
                 CubeListBuilder.create(),
-                PartPose.offset(-1.0F, 9.0F, -1.0F));
+                PartPose.offset(
+                        RIGHT_HAND_ANCHOR_REST_X,
+                        RIGHT_HAND_ANCHOR_REST_Y,
+                        RIGHT_HAND_ANCHOR_REST_Z));
 
         // --- LEFT ARM: mirrored tiered spaulder + glossy sleeve + runed gauntlet ---
         root.addOrReplaceChild(
@@ -204,6 +213,7 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
     @Override
     public void setupAnim(S state) {
         this.resetPose();
+        this.activeLevitation = 0.0F;
 
         float age = state.ageInTicks;
         float walkPos = state.walkAnimationPos;
@@ -315,6 +325,7 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
         float levitation = Math.max(
                 Math.clamp(armRaiseProgress, 0.0F, 1.0F),
                 Math.clamp(chantProgress, 0.0F, 1.0F) * 0.65F);
+        this.activeLevitation = levitation;
         if (levitation > 0.001F) {
             float bob = Mth.sin(age * 0.18F) * 0.85F;
             float liftPx = (2.6F + bob) * levitation;
@@ -352,12 +363,22 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
 
     @Override
     public void translateToHand(S state, HumanoidArm arm, PoseStack poseStack) {
+        // Match vanilla HumanoidModel.translateToHand: ItemInHandLayer already applies the
+        // standard (-1px, +10px, -2px) arm-to-fist offset, so we must NOT apply right_hand_anchor's
+        // rest (+9px) offset or left-arm (+9px) drop on top of it.
         if (arm == HumanoidArm.RIGHT) {
             this.rightArm.translateAndRotate(poseStack);
-            this.rightHandAnchor.translateAndRotate(poseStack);
+            if (this.activeLevitation > 0.01F) {
+                float dx = (this.rightHandAnchor.x - RIGHT_HAND_ANCHOR_REST_X) / 16.0F;
+                float dy = (this.rightHandAnchor.y - RIGHT_HAND_ANCHOR_REST_Y) / 16.0F;
+                float dz = (this.rightHandAnchor.z - RIGHT_HAND_ANCHOR_REST_Z) / 16.0F;
+                poseStack.translate(dx, dy, dz);
+                if (Math.abs(this.rightHandAnchor.yRot) > 1.0E-4F) {
+                    poseStack.rotate(Axis.YP.rotation(this.rightHandAnchor.yRot));
+                }
+            }
         } else {
             this.leftArm.translateAndRotate(poseStack);
-            poseStack.translate(1.0F / 16.0F, 9.0F / 16.0F, -1.0F / 16.0F);
         }
     }
 

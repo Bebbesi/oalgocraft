@@ -194,11 +194,26 @@ public class StAndrewsCrossBlock extends Block {
             InteractionHand hand,
             BlockHitResult hitResult
     ) {
+        // If the player is already mounted on this cross, right-clicking cycles the pose even when holding an item.
+        if (isMountedOnThisCross(player, pos, state)) {
+            return cyclePose(level, pos, state, player);
+        }
         // Allow Sneak + Right-click to cycle poses even when holding a non-block item.
         if (player.isShiftKeyDown() && !(stack.getItem() instanceof BlockItem)) {
             return cyclePose(level, pos, state, player);
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+
+    private static boolean isMountedOnThisCross(
+            @Nullable Player player,
+            BlockPos clickedPos,
+            BlockState clickedState
+    ) {
+        if (player == null || !(player.getVehicle() instanceof CrossSeatEntity currentSeat)) {
+            return false;
+        }
+        return currentSeat.getCrossPos().equals(resolveLowerPos(clickedPos, clickedState));
     }
 
     @Override
