@@ -24,10 +24,12 @@ public sealed record PackSyncResult(string Summary, string? Warning, IReadOnlyLi
 /// </list>
 /// What it installed is written to _client/game/.oalgocraft-install.json, so later updates download only what
 /// changed and remove only files they installed themselves. A player's own mods are never touched.
+/// On the Development channel (developers only) both sources change: the newest release or pre-release, and the
+/// development bucket. The same record then turns one channel's files into the other's.
 /// </summary>
 public sealed class PackSyncService : IDisposable
 {
-    private const string AssetName = "modpack.zip";
+    internal const string AssetName = "modpack.zip";
     private const string ManifestName = ".oalgocraft-install.json";
 
     private static readonly HashSet<string> GameFolders = new(StringComparer.OrdinalIgnoreCase)
@@ -55,6 +57,7 @@ public sealed class PackSyncService : IDisposable
     private readonly LauncherPaths _paths;
     private readonly HttpClient _http;
     private readonly GitHubReleaseClient _releaseClient;
+    private readonly GitHubReleaseClient _developmentReleaseClient;
     private readonly bool _ownsReleaseClient;
 
     public PackSyncService(LauncherPaths paths)
@@ -74,6 +77,7 @@ public sealed class PackSyncService : IDisposable
         _paths = paths;
         _http = CreateHttpClient(handler);
         _releaseClient = new GitHubReleaseClient(_http, ownsHttp: false, cachePath: releaseCachePath);
+        _developmentReleaseClient = new GitHubReleaseClient(_http, ownsHttp: false, includePrereleases: true);
         _ownsReleaseClient = true;
     }
 
@@ -83,6 +87,7 @@ public sealed class PackSyncService : IDisposable
         _paths = paths;
         _http = CreateHttpClient(handler);
         _releaseClient = releaseClient;
+        _developmentReleaseClient = new GitHubReleaseClient(includePrereleases: true);
         _ownsReleaseClient = ownsReleaseClient;
     }
 
@@ -110,23 +115,38 @@ public sealed class PackSyncService : IDisposable
     /// Brings the pack up to date. With <paramref name="reinstall"/> (Repair) both the release and every mod are
     /// downloaded again and written over what is there. When <paramref name="syncMods"/> is false (the player chose
     /// to postpone a mod update), R2 mod downloads/removals are skipped while pack files are still checked.
+    /// The first sync after a channel change does both sources in full or fails: the game never starts with one
+    /// channel's config and the other's mods.
     /// Throws AccessDeniedException when the server says no.
     /// </summary>
     public Task<PackSyncResult> SyncAsync(AccessService access, bool reinstall, IProgress<string> progress,
         CancellationToken ct, bool syncMods = true) =>
-        SyncAsync((IModListingClient)access, reinstall, progress, ct, syncMods);
+        SyncAsync((IModListingClient)access, reinstall, progress, ct, syncMods, access.Channel);
 
     internal async Task<PackSyncResult> SyncAsync(IModListingClient access, bool reinstall, IProgress<string> progress,
-        CancellationToken ct, bool syncMods = true)
+        CancellationToken ct, bool syncMods = true, PackChannel channel = PackChannel.Main)
     {
         Directory.CreateDirectory(GameDirectory);
         var manifest = LoadManifest();
+        var switching = IsOtherChannel(manifest, channel);
+        if (switching)
+        {
+            progress.Report($"Switching to {channel}…");
+            await GetModFilesAsync(access, ct); // fails here, before anything changes, when there is nothing to switch to
+        }
         var warnings = new List<string>();
         var done = new List<string>();
 
-        // 1. modpack.zip from the latest GitHub release
+        // 1. modpack.zip from the latest GitHub release (Development: the newest one, pre-releases included)
         progress.Report("Checking for a new pack version…");
-        var release = await GetLatestReleaseAsync(manifest, reinstall, warnings, ct);
+        var release = await GetLatestReleaseAsync(manifest, reinstall, switching, channel, warnings, ct);
+        if (switching)
+        {
+            if (release is null && manifest.ReleaseTag is not null)
+                throw new InvalidOperationException($"The launcher could not switch to {channel}. {warnings.Last()}");
+            manifest.Channel = ""; // neither, until this sync has finished: a cut-off switch starts over next time
+            SaveManifest(manifest);
+        }
         var digestChanged = release is not null &&
             !string.IsNullOrWhiteSpace(release.Digest) &&
             !string.IsNullOrWhiteSpace(manifest.ReleaseDigest) &&
@@ -185,7 +205,7 @@ public sealed class PackSyncService : IDisposable
 
         // 2. mods from Cloudflare R2, through the access server
         IReadOnlyList<RemoteMod>? syncedMods = null;
-        if (syncMods || reinstall)
+        if (syncMods || reinstall || switching)
         {
             progress.Report("Checking the mod list…");
             IReadOnlyList<RemoteMod>? mods = null;
@@ -193,7 +213,7 @@ public sealed class PackSyncService : IDisposable
             {
                 mods = await GetModFilesAsync(access, ct);
             }
-            catch (AccessUnavailableException exception) when (!reinstall)
+            catch (AccessUnavailableException exception) when (!reinstall && !switching)
             {
                 warnings.Add("Could not check for new mods: " + exception.Message);
             }
@@ -221,7 +241,7 @@ public sealed class PackSyncService : IDisposable
                     {
                         throw new InvalidOperationException(staleRetry.Message, staleRetry);
                     }
-                    catch (AccessUnavailableException exception) when (!reinstall)
+                    catch (AccessUnavailableException exception) when (!reinstall && !switching)
                     {
                         mods = null;
                         warnings.Add("Could not refresh mod list: " + exception.Message);
@@ -235,6 +255,12 @@ public sealed class PackSyncService : IDisposable
                 if (removed > 0)
                     done.Add($"{removed} old mod{(removed == 1 ? "" : "s")} removed");
             }
+        }
+
+        if (switching)
+        {
+            manifest.Channel = channel.ToString();
+            SaveManifest(manifest);
         }
 
         PotatoModeService.ApplyAll(GameDirectory, potatoMode, ShaderGuardLog);
@@ -256,10 +282,17 @@ public sealed class PackSyncService : IDisposable
 
     private sealed record Release(string Tag, long AssetId, long Size, string Digest, Uri Url);
 
-    private async Task<Release?> GetLatestReleaseAsync(InstallManifest manifest, bool reinstall, List<string> warnings,
-        CancellationToken ct)
+    /// <summary>True when the installed pack belongs to the other channel, or a switch was cut off.</summary>
+    public bool NeedsChannelSwitch(PackChannel channel) => IsOtherChannel(LoadManifest(), channel);
+
+    private static bool IsOtherChannel(InstallManifest manifest, PackChannel channel) =>
+        manifest.Channel != channel.ToString();
+
+    private async Task<Release?> GetLatestReleaseAsync(InstallManifest manifest, bool reinstall, bool switching,
+        PackChannel channel, List<string> warnings, CancellationToken ct)
     {
-        var result = await _releaseClient.GetLatestReleaseAsync(forceRefresh: reinstall, ct);
+        var client = channel == PackChannel.Development ? _developmentReleaseClient : _releaseClient;
+        var result = await client.GetLatestReleaseAsync(forceRefresh: reinstall, ct);
         if (result.StatusCode == HttpStatusCode.NotFound)
         {
             warnings.Add("No modpack release has been published on GitHub yet.");
@@ -289,7 +322,7 @@ public sealed class PackSyncService : IDisposable
         else
             problem = "GitHub could not be reached";
 
-        if (reinstall || manifest.ReleaseTag is null)
+        if (reinstall || switching || manifest.ReleaseTag is null)
             throw new InvalidOperationException($"The pack could not be downloaded: {problem}. Try again in a few minutes.");
         warnings.Add($"Could not check for a new pack version ({problem}); using {manifest.ReleaseTag}.");
         return null;
@@ -814,6 +847,8 @@ public sealed class PackSyncService : IDisposable
 
     private sealed class InstallManifest
     {
+        /// <summary>The PackChannel the files belong to; empty while a switch is not finished.</summary>
+        public string Channel { get; set; } = nameof(PackChannel.Main);
         public string? ReleaseTag { get; set; }
         public long ReleaseAssetId { get; set; }
         public string? ReleaseDigest { get; set; }
@@ -870,6 +905,7 @@ public sealed class PackSyncService : IDisposable
                     manifest.Mods = new Dictionary<string, string>(manifest.Mods ?? [], StringComparer.OrdinalIgnoreCase);
                     manifest.ParkedMods = new Dictionary<string, string>(manifest.ParkedMods ?? [], StringComparer.OrdinalIgnoreCase);
                     manifest.ReleaseFiles ??= [];
+                    manifest.Channel ??= "";
                     manifest.PendingDeleteFiles ??= [];
                     return manifest;
                 }
@@ -1042,6 +1078,7 @@ public sealed class PackSyncService : IDisposable
     {
         if (_ownsReleaseClient)
             _releaseClient.Dispose();
+        _developmentReleaseClient.Dispose();
         _http.Dispose();
     }
 }

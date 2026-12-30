@@ -7,5 +7,5 @@
   "description": "The access server's admin panel can mark an account as a developer and take it back. The launcher API reports it as \"developer\", so the launcher can use it later.",
   "depends_on": [],
   "touches": [],
-  "notes": "Requested directly by the maintainer. The role does not replace the whitelist. The access server needs the new oalgo_access.py and a restart. The launcher does not read the field yet."
+  "notes": "Requested directly by the maintainer. The role does not replace the whitelist. The access server needs the new oalgo_access.py and a restart."
 }

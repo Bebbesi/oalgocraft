@@ -41,6 +41,21 @@ public sealed class AccessServiceTests
     }
 
     [Fact]
+    public void ModListing_AsksForTheChannelAndRefusesAnAnswerForAnother()
+    {
+        Assert.Equal("api/mods", AccessService.ModListingPath(PackChannel.Main));
+        Assert.Equal("api/mods?channel=development", AccessService.ModListingPath(PackChannel.Development));
+
+        using var oldServer = JsonDocument.Parse("""{"files":[]}""");
+        using var main = JsonDocument.Parse("""{"channel":"main","files":[]}""");
+        using var development = JsonDocument.Parse("""{"channel":"development","files":[]}""");
+        AccessService.CheckListingChannel(oldServer.RootElement, PackChannel.Main);
+        AccessService.CheckListingChannel(development.RootElement, PackChannel.Development);
+        Assert.Throws<AccessUnavailableException>(() => AccessService.CheckListingChannel(oldServer.RootElement, PackChannel.Development));
+        Assert.Throws<AccessUnavailableException>(() => AccessService.CheckListingChannel(main.RootElement, PackChannel.Development));
+    }
+
+    [Fact]
     public void ReadState_ParsesPlayFlagAndRejectsInvalidUser()
     {
         using var openDoc = JsonDocument.Parse("""{"user":"Steve","access":true}""");
@@ -53,6 +68,12 @@ public sealed class AccessServiceTests
         var closedState = AccessService.ReadState(closedDoc.RootElement);
         Assert.False(closedState.PlayEnabled);
         Assert.Equal("Maintenance", closedState.PlayMessage);
+
+        Assert.False(openState.IsDeveloper); // a server without the role
+        using var developerDoc = JsonDocument.Parse("""{"user":"Steve","access":true,"developer":true}""");
+        Assert.True(AccessService.ReadState(developerDoc.RootElement).IsDeveloper);
+        using var textDoc = JsonDocument.Parse("""{"user":"Steve","access":true,"developer":"true"}""");
+        Assert.False(AccessService.ReadState(textDoc.RootElement).IsDeveloper);
 
         using var badUserDoc = JsonDocument.Parse("""{"user":123,"access":true}""");
         Assert.Throws<AccessUnavailableException>(() => AccessService.ReadState(badUserDoc.RootElement));
