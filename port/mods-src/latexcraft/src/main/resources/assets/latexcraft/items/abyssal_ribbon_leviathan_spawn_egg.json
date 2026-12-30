@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/abyssal_ribbon_leviathan_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -16112534
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -18222
+      }
+    ]
+  }
+}
