@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "boss_trophy_pedestal_disassembly",
+  "ingredients": [
+    "latexcraft:empress_diadem_pedestal"
+  ],
+  "result": {
+    "id": "latexcraft:empress_obsidian_diadem",
+    "count": 1
+  }
+}

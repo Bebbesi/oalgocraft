@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/abyssal_obsidian_empress_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -15201496
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -41760
+      }
+    ]
+  }
+}
