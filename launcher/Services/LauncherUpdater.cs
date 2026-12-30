@@ -36,14 +36,24 @@ public sealed class LauncherUpdater : IDisposable
 
     public LauncherUpdater()
         : this(new GitHubReleaseClient(), ownsReleaseClient: true,
-            new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(10) })
+            new SocketsHttpHandler
+            {
+                ConnectTimeout = TimeSpan.FromSeconds(10),
+                PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+                EnableMultipleHttp2Connections = true
+            })
     {
     }
 
     /// <summary>Shares an ETag-cached GitHub release client with PackSyncService.</summary>
     public LauncherUpdater(GitHubReleaseClient releaseClient)
         : this(releaseClient, ownsReleaseClient: false,
-            new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(10) })
+            new SocketsHttpHandler
+            {
+                ConnectTimeout = TimeSpan.FromSeconds(10),
+                PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+                EnableMultipleHttp2Connections = true
+            })
     {
     }
 
@@ -73,9 +83,14 @@ public sealed class LauncherUpdater : IDisposable
     private static string Folder => Path.GetDirectoryName(CurrentExe) ?? "";
     private static Version? InstalledVersion => typeof(LauncherUpdater).Assembly.GetName().Version;
 
-    public static string UpdaterDataDirectory => SelfInstaller.TestRoot is { } test
-        ? Path.Combine(test, "OalgoCraftLauncher")
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OalgoCraftLauncher");
+    /// <summary>Tests only: redirects updater.log and default cache/state files away from %LOCALAPPDATA%.</summary>
+    internal static string? DataDirectoryOverride { get; set; }
+
+    public static string UpdaterDataDirectory => DataDirectoryOverride is { Length: > 0 } overridden
+        ? overridden
+        : SelfInstaller.TestRoot is { } test
+            ? Path.Combine(test, "OalgoCraftLauncher")
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OalgoCraftLauncher");
 
     public static string UpdaterLogPath => Path.Combine(UpdaterDataDirectory, "updater.log");
 
@@ -955,7 +970,8 @@ public sealed class LauncherUpdater : IDisposable
 
     internal static string HashFile(string path)
     {
-        using var stream = File.OpenRead(path);
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
+            bufferSize: 1 << 16, FileOptions.SequentialScan);
         return Convert.ToHexString(SHA256.HashData(stream));
     }
 

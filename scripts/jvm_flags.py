@@ -6,7 +6,7 @@ Profiles (pick with --profile or OALGO_JVM_PROFILE):
   zgc     JDK 25+ Generational ZGC (default dedicated-server profile; JDK 21-23 adds -XX:+ZGenerational):
           sub-millisecond STW pauses (<0.5 ms vs 372.84 ms G1 Remark pauses on 600-mod NeoForge 26.4),
           -Xms8G -Xmx12G (SoftMaxHeapSize=Xmx-2G on >=16G heaps), -XX:ZAllocationSpikeTolerance=5,
-          -XX:+AlwaysPreTouch, 30s ZUncommit, compact object headers on Java 25+, string deduplication,
+          -XX:+AlwaysPreTouch, 300s ZUncommit, compact object headers on Java 25+, string deduplication,
           768m CodeCache (16m NonNMethodCodeHeap) & MetaspaceSize, Netty arena caps + noNative, AOT OFF.
   g1      Tuned server G1GC for JDK 25 (no G1PeriodicGCInterval or Remark heap-shrinking trap, IHOP 25 + Adaptive IHOP,
           MaxTenuringThreshold=1, 30-40% young gen, 16M regions, 15% reserve, SurvivorRatio=32, AlwaysPreTouch,
@@ -36,12 +36,13 @@ except (OSError, ValueError, TypeError):
 DEFAULT_SERVER_PROFILE = "zgc"
 DEFAULT_SERVER_XMS = 8
 DEFAULT_SERVER_XMX = 12
-DEFAULT_ZGC_UNCOMMIT_DELAY_S = 30
+DEFAULT_ZGC_UNCOMMIT_DELAY_S = 300
 
 # Client G1GC flags (kept in step with G1Flags in launcher/Services/MinecraftLaunchService.cs).
+# AlwaysPreTouch stays OFF on clients so idle/menu memory commits lazily and uncommits cleanly.
 CLIENT_G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=50",
              "-XX:+UnlockExperimentalVMOptions", "-XX:+DisableExplicitGC", "-XX:G1NewSizePercent=15",
-             "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M", "-XX:G1ReservePercent=12",
+             "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=8M", "-XX:G1ReservePercent=12",
              "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
              "-XX:InitiatingHeapOccupancyPercent=65", "-XX:+G1UseAdaptiveIHOP",
              "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5",
@@ -61,23 +62,42 @@ SERVER_G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMilli
 # (steady-state server Metaspace is ~690 MB, client ~1.16-1.21 GB; MetaspaceSize only raises the first-GC
 # threshold, not reserved RAM).
 SERVER_RUNTIME = ["-XX:ReservedCodeCacheSize=768m", "-XX:NonNMethodCodeHeapSize=16m",
-                  "-XX:MetaspaceSize=768m", "-XX:MaxDirectMemorySize=2G"]
+                  "-XX:MetaspaceSize=768m", "-XX:MaxDirectMemorySize=1536m"]
 CLIENT_RUNTIME = ["-XX:ReservedCodeCacheSize=768m", "-XX:NonNMethodCodeHeapSize=16m",
-                  "-XX:MetaspaceSize=1024m", "-XX:MaxDirectMemorySize=4G"]
-# Bound Netty 4 pooled direct arenas/chunks and per-thread recyclers so high-core hosts do not reserve hundreds of
-# MiB of off-heap direct buffers or leak PoolThreadCache buffers on non-Netty worker threads. Also disable Netty's
-# native OS-transport probes so Windows logs do not emit Log4j2 AppenderLoggingException for kqueue/epoll.Native.
-_NETTY_COMMON = ["-Dio.netty.allocator.maxOrder=9", "-Dio.netty.recycler.maxCapacityPerThread=1024",
-                 "-Dio.netty.allocator.useCacheForAllThreads=false", "-Dio.netty.transport.noNative=true"]
-NETTY_SERVER = [_NETTY_COMMON[0], "-Dio.netty.allocator.numHeapArenas=4",
-                "-Dio.netty.allocator.numDirectArenas=4", *_NETTY_COMMON[1:]]
-NETTY_CLIENT = [_NETTY_COMMON[0], "-Dio.netty.allocator.numHeapArenas=2",
-                "-Dio.netty.allocator.numDirectArenas=2", *_NETTY_COMMON[1:]]
+                  "-XX:MetaspaceSize=1024m", "-XX:MaxDirectMemorySize=2G"]
+# Netty 4.2 defaults io.netty.allocator.type to "adaptive" (AdaptiveByteBufAllocator), silently ignoring
+# PooledByteBufAllocator arena/order/cache flags; force "pooled" so bounds apply. maxOrder=8 yields 2 MiB chunks
+# (vs 4 MiB at 9), cacheTrimIntervalMillis=5000 releases idle thread-local buffers, and noNative=true skips
+# epoll/kqueue probes on Windows to avoid Log4j2 DebugFile AppenderLoggingException errors.
+_NETTY_TAIL = [
+    "-Dio.netty.allocator.smallCacheSize=64",
+    "-Dio.netty.allocator.normalCacheSize=32",
+    "-Dio.netty.allocator.maxCachedBufferCapacity=16384",
+    "-Dio.netty.allocator.cacheTrimIntervalMillis=5000",
+    "-Dio.netty.recycler.maxCapacityPerThread=512",
+    "-Dio.netty.allocator.useCacheForAllThreads=false",
+    "-Dio.netty.transport.noNative=true",
+]
+NETTY_SERVER = [
+    "-Dio.netty.allocator.type=pooled",
+    "-Dio.netty.allocator.maxOrder=8",
+    "-Dio.netty.allocator.numHeapArenas=4",
+    "-Dio.netty.allocator.numDirectArenas=4",
+    *_NETTY_TAIL,
+]
+NETTY_CLIENT = [
+    "-Dio.netty.allocator.type=pooled",
+    "-Dio.netty.allocator.maxOrder=8",
+    "-Dio.netty.allocator.numHeapArenas=2",
+    "-Dio.netty.allocator.numDirectArenas=2",
+    *_NETTY_TAIL,
+]
 COMMON = ["-Dneoforge.readTimeout=300"]
 # G1 shrinks the committed heap at Remark down to live / (1 - MaxHeapFreeRatio/100). MaxHeapFreeRatio=60 still
 # trapped the live server at 5.0-5.9 GB / 12 GB right at IHOP=65 (366 CMCs, 171 Pinned EvacFail in gc.log.1).
-# MinHeapFreeRatio=30 / MaxHeapFreeRatio=80 lets committed heap expand into headroom instead of thrashing.
-SHRINK = ["-XX:MinHeapFreeRatio=30", "-XX:MaxHeapFreeRatio=80"]
+# MinHeapFreeRatio=25 / MaxHeapFreeRatio=70 (30% shrunk occupancy, Temurin 25 default) keeps 35 points of headroom
+# below IHOP=65 while reclaiming idle client heap far better than 80 (3.33x vs 5.0x live).
+SHRINK = ["-XX:MinHeapFreeRatio=25", "-XX:MaxHeapFreeRatio=70"]
 # Server only. Must stay in the working directory: the JVM refuses to start if the log's directory is missing.
 # Keep info-level gc logging only and cap total rotated logs at 15 MiB (3 x 5M) to avoid disk churn.
 GC_LOG = "-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=3,filesize=5M"
@@ -168,12 +188,12 @@ def zgc_soft_max_heap_gb(xms_gb, xmx_gb):
 
 
 def _server_runtime_args(xmx_gb):
-    direct_gb = 4 if xmx_gb >= 24 else (3 if xmx_gb >= 16 else 2)
+    direct = "2G" if xmx_gb >= 16 else ("1536m" if xmx_gb >= 10 else "1G")
     return [
         "-XX:ReservedCodeCacheSize=768m",
         "-XX:NonNMethodCodeHeapSize=16m",
         "-XX:MetaspaceSize=768m",
-        f"-XX:MaxDirectMemorySize={direct_gb}G",
+        f"-XX:MaxDirectMemorySize={direct}",
     ]
 
 
@@ -245,16 +265,16 @@ def _server_args(
 
 
 def client_args(major=DEFAULT_JAVA_MAJOR, *, total_ram_gb=None, os_name=None):
-    """G1 for the client: 50 ms pause target, 16 MB regions, IHOP 65 + Adaptive IHOP, MinHeapFreeRatio 30 /
-    MaxHeapFreeRatio 80, 768m CodeCache (16m NonNMethod), 1024m MetaspaceSize (or 768m on <16 GB when
-    total_ram_gb is given, matching launcher/Services/MinecraftLaunchService.cs), 4G MaxDirectMemorySize (2G on
-    <=16 GB when total_ram_gb is given), Netty arena caps + noNative, and 60s idle heap return. The heap size is
-    set by the launcher."""
+    """G1 for the client: 50 ms pause target, 8 MB regions, IHOP 65 + Adaptive IHOP, MinHeapFreeRatio 25 /
+    MaxHeapFreeRatio 70, 768m CodeCache (16m NonNMethod), 1024m MetaspaceSize (or 768m on <16 GB when
+    total_ram_gb is given, matching launcher/Services/MinecraftLaunchService.cs), tiered MaxDirectMemorySize
+    (1280m / 1536m / 2G), Netty 4.2 pooled allocator + arena/cache caps + noNative, and 60s idle heap return.
+    AlwaysPreTouch stays off on clients. The heap size is set by the launcher."""
     if total_ram_gb is None:
         runtime = CLIENT_RUNTIME
     else:
         meta = "1024m" if total_ram_gb >= 16 else "768m"
-        direct = "4G" if total_ram_gb >= 24 else "2G"
+        direct = "2G" if total_ram_gb >= 24 else ("1536m" if total_ram_gb >= 16 else "1280m")
         runtime = [
             "-XX:ReservedCodeCacheSize=768m",
             "-XX:NonNMethodCodeHeapSize=16m",
@@ -296,7 +316,7 @@ if __name__ == "__main__":
     ap.add_argument("--soft-max", type=int, default=None, help="Optional ZGC -XX:SoftMaxHeapSize in GB")
     ap.add_argument("--java-major", type=int, default=DEFAULT_JAVA_MAJOR, help="Java major version the server will run on")
     ap.add_argument("--zgc-uncommit-delay", type=int, default=DEFAULT_ZGC_UNCOMMIT_DELAY_S,
-                    help="ZGC -XX:ZUncommitDelay in seconds (default 30; 300 matches JDK 25 default)")
+                    help="ZGC -XX:ZUncommitDelay in seconds (default 300, matching dedicated-server config and JDK 25 default)")
     ap.add_argument("--os", choices=("nt", "posix"), default=None,
                     help="Optional target OS override (posix omits -Dio.netty.transport.noNative=true)")
     a = ap.parse_args()

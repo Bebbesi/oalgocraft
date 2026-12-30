@@ -53,13 +53,13 @@
 			smokePercentage = 0.75
 			#Smoke texture quality
 			#Allowed Values: LOW, MEDIUM, HIGH, ULTRA
-			smokeQuality = "HIGH"
+			smokeQuality = "MEDIUM"
 			#Thicker smoke (renders 2 extra layers per particle)
 			thickerSmoke = true
 
 		#Cartoon-style Smoke Settings
 		[client.smoke.cartoon]
 			#Spawn faster-rising small puffs of smoke on an interval
-			spawnFasterPuffs = true
+			spawnFasterPuffs = false
 			#Spawn steam on an interval
 			spawnSteam = false

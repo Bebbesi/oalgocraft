@@ -36,6 +36,7 @@ public final class OalgoCraftClient {
         OalgoControlServer.startDefaultIfEnabled();
         if (ModList.get().isLoaded("ad_astra")) modBus.addListener(AdAstraModels::register);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
+            com.oalgocraft.client.nametag.NameTagTweakConfig.maybeReload();
             Minecraft mc = Minecraft.getInstance();
             DeferredSpriteCloseHelper.onClientTick(mc != null && mc.gui != null && mc.gui.overlay() instanceof LoadingOverlay);
         });

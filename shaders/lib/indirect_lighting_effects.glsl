@@ -42,7 +42,7 @@ vec4 BilateralUpscale_SSAO(sampler2D tex, sampler2D depth, vec2 coord, float ref
 		
 		ivec2 radius = getRadius[i];
 		#ifdef DISTANT_HORIZONS
-			float offsetDepth = sqrt(texelFetch(depth, posDepth + radius * scaling + pos * scaling,0).a/65000.0);
+			float offsetDepth = sqrt(max(texelFetch(depth, posDepth + radius * scaling + pos * scaling, 0).a, 0.0) / 65000.0);
 		#else
 			float offsetDepth = ld(texelFetch(depth, posDepth + radius * scaling + pos * scaling, 0).r);
 		#endif

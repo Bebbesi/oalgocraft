@@ -11,6 +11,7 @@ import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -103,18 +104,24 @@ public final class MachineScanner {
             level.getChunkSource().chunkMap.forEachReadyToSendChunk(chunk -> collect(chunk, machines));
 
             // A belt is one machine, but every segment is a block entity: count them all on the controller.
-            Map<BlockPos, Float> beltMicros = new HashMap<>();
-            for (BlockEntity machine : machines) {
+            Object2FloatOpenHashMap<BlockPos> beltMicros = null;
+            for (int i = 0, n = machines.size(); i < n; i++) {
+                BlockEntity machine = machines.get(i);
                 if (machine instanceof BeltBlockEntity belt && !belt.isController()) {
                     BeltBlockEntity controller = belt.getControllerBE();
                     if (controller != null) {
-                        beltMicros.merge(controller.getBlockPos(), MachineScanner.this.sampler.microsPerTick(belt), Float::sum);
+                        if (beltMicros == null) {
+                            beltMicros = new Object2FloatOpenHashMap<>();
+                        }
+                        beltMicros.addTo(controller.getBlockPos(), MachineScanner.this.sampler.microsPerTick(belt));
                     }
                 }
             }
-            for (BlockEntity machine : machines) {
+            for (int i = 0, n = machines.size(); i < n; i++) {
+                BlockEntity machine = machines.get(i);
                 if (!(machine instanceof BeltBlockEntity belt) || belt.isController()) {
-                    this.addBlock(level, machine, beltMicros.getOrDefault(machine.getBlockPos(), 0F));
+                    float extra = beltMicros == null ? 0F : beltMicros.getFloat(machine.getBlockPos());
+                    this.addBlock(level, machine, extra);
                 }
             }
 

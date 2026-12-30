@@ -376,24 +376,21 @@ void main() {
 		float fog = 0.0;
 		if(swappedDepth < 1.0 && isEyeInWater == 0){
 			#ifdef DISTANT_HORIZONS
-				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / max(float(dhRenderDistance), 1.0),0.0)*6.0,1.0)   );
+				fog = smoothstep(0.68, 0.95, linearDistance_cylinder / max(float(dhRenderDistance), 1.0));
 			#else
-				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / max(far, 1.0),0.0)*3.0,1.0)   );
+				fog = smoothstep(0.65, 0.97, linearDistance_cylinder / max(far, 1.0));
 			#endif
 
-			float fogY = clamp(playerPos_normalized.y,0.0,1.0)*4.0;
-			fog *= exp(-10.0 * (fogY * fogY));
+			float fogY = clamp(playerPos_normalized.y, 0.0, 1.0);
+			fog *= exp(-4.0 * (fogY * fogY));
 
 			fog *= (1.0 - cavernDepthFactor);
 
 			if(fog > 1e-5){
-				#ifdef SKY_GROUND
-					vec3 borderFogColor = skyGroundColor;
-				#else
-					vec3 borderFogColor = skyFromTex(playerPos_normalized, colortex4)/1200.0 * Sky_Brightness;
-				#endif
+				vec3 borderFogColor = skyFromTex(playerPos_normalized, colortex4) / 1200.0 * Sky_Brightness;
+				if (any(isnan(borderFogColor)) || any(isinf(borderFogColor))) borderFogColor = skyGroundColor;
 
-				color.rgb = mix(color.rgb, borderFogColor, fog);
+				color.rgb = mix(color.rgb, max(borderFogColor, vec3(0.0)), fog);
 			}
 		}
 	#else
@@ -539,7 +536,7 @@ void main() {
 			float horizonDist = smoothstep(34.0, clamp(far * 0.85, 96.0, 220.0), linearDistance);
 			float dawnDuskMist = clamp(horizonElev * horizonDist * skyExposure * (0.08 * latexDayMix + 0.14 * latexSunsetPeak + 0.06 * latexNightMix), 0.0, 0.20);
 
-			float totalMist = clamp(max(basinMist, dawnDuskMist) + 0.20 * min(basinMist, dawnDuskMist), 0.0, 0.26);
+			float totalMist = clamp(max(basinMist, dawnDuskMist) + 0.20 * min(basinMist, dawnDuskMist), 0.0, 0.26) * (1.0 - fog);
 			if (totalMist > 0.002) {
 				vec3 ambLight = max(texelFetch(colortex4, ivec2(0, 37), 0).rgb, vec3(0.0)) / 1200.0;
 				vec3 sunLight = max(texelFetch(colortex4, ivec2(6, 37), 0).rgb, vec3(0.0)) / 2400.0;

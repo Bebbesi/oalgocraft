@@ -624,6 +624,9 @@ public class CrimsonSeraphHydraEntity extends Monster {
     }
 
     private void spawnCrimsonRing(ServerLevel level, double radius, int count, boolean burst) {
+        if (!level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
+            return;
+        }
         for (int i = 0; i < count; i++) {
             double angle = (Math.PI * 2.0 * i) / count;
             double rx = this.getX() + Math.cos(angle) * radius;

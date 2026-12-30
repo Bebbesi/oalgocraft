@@ -40,6 +40,9 @@
     "LegacyKeyStateMixin",
     "SfmKeyStateMixin",
     "SpriteLoaderMixin",
+    "SpriteContentsCapAccessor",
+    "TextureContentsCapMixin",
+    "TextureAtlasMipReleaseMixin",
     "TextureAtlasDeferredCloseMixin",
     "StitcherMixin",
     "ChemicalKeyRendererMixin",
@@ -62,6 +65,7 @@
     "AdAstraTooltipsMixin",
     "VulkanGpuSurfaceMixin",
     "VulkanCommandEncoderMixin",
+    "VulkanVmaBlockSizeMixin",
     "CubeMapPreloadMixin",
     "OalgoLoadingOverlayMixin",
     "LanguageSelectScreenMixin",
@@ -110,7 +114,8 @@
     "PotatoVeilBloomMixin",
     "ZombieCreateEngineerModelMixin",
     "VillagerCreateEngineerModelMixin",
-    "PillagerEngineerModelMixin"
+    "PillagerEngineerModelMixin",
+    "TextureAtlasBaseImageReleaseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

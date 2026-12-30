@@ -64,8 +64,8 @@ vec3 SampleVNDFGGX(
 	return normalize(vec3(alpha * halfway.xy, halfway.z));
 }
 
-vec3 GGX(vec3 n, vec3 v, vec3 l, float r, vec3 f0, vec3 metalAlbedoTint) {
-	r = max(r * r, 0.0001);
+vec3 GGX_AA(vec3 n, vec3 v, vec3 l, float r, float aaVariance, vec3 f0, vec3 metalAlbedoTint) {
+	r = max(r * r + aaVariance, 0.0001);
 
 	vec3 h = safeNormalize(l + v);
 	float dotLH = clamp(dot(h, l), 0.0, 1.0);
@@ -80,6 +80,10 @@ vec3 GGX(vec3 n, vec3 v, vec3 l, float r, vec3 f0, vec3 metalAlbedoTint) {
 	float k2 = .25 * r;
 
 	return dotNL * D * F / max(dotLH*dotLH*(1.0-k2)+k2, 1e-6);
+}
+
+vec3 GGX(vec3 n, vec3 v, vec3 l, float r, vec3 f0, vec3 metalAlbedoTint) {
+	return GGX_AA(n, v, l, r, 0.0, f0, metalAlbedoTint);
 }
 
 float shlickFresnelRoughness(float XdotN, float roughness){
@@ -277,6 +281,7 @@ vec3 specularReflections(
 	#ifdef FORWARD_SPECULAR
 	, bool isWater
 	, inout float reflectanceForAlpha
+	, in float ggxAaVariance
 	#endif
 
 	,in vec4 flashLight_stuff
@@ -370,7 +375,11 @@ vec3 specularReflections(
 
 	#ifdef OVERWORLD_SHADER
 		if (max(max(lightColor.r, lightColor.g), lightColor.b) > 1e-6 && dot(normal, lightPos) > 0.0) {
-			vec3 lightSourceReflection = Sun_specular_Strength * lightColor * GGX(normal, -playerPos, lightPos, roughness, reflectance, metalAlbedoTint);
+			#ifdef FORWARD_SPECULAR
+				vec3 lightSourceReflection = Sun_specular_Strength * lightColor * GGX_AA(normal, -playerPos, lightPos, roughness, ggxAaVariance, reflectance, metalAlbedoTint);
+			#else
+				vec3 lightSourceReflection = Sun_specular_Strength * lightColor * GGX(normal, -playerPos, lightPos, roughness, reflectance, metalAlbedoTint);
+			#endif
 			specularReflections += lightSourceReflection;
 		}
 	#endif

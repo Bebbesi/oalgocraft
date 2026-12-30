@@ -130,7 +130,8 @@ class NameTagHudConfigTest {
 
         Path cfg = tempDir.resolve("oalgo-nametag-tweak.properties");
         Files.writeString(cfg, "# Opacit\u00e0 UTF-8\nuiTheme=sakura\nscale=1.10\n", StandardCharsets.UTF_8);
-        Files.setLastModifiedTime(cfg, FileTime.fromMillis(Files.getLastModifiedTime(cfg).toMillis() + 5_000L));
+        long firstMtime = Files.getLastModifiedTime(cfg).toMillis() + 5_000L;
+        Files.setLastModifiedTime(cfg, FileTime.fromMillis(firstMtime));
         NameTagTweakConfig.setConfigDirForTest(tempDir);
         NameTagTweakConfig.maybeReload();
 
@@ -141,7 +142,8 @@ class NameTagHudConfigTest {
 
         // Verify triggerReloadCheck bypasses passive 30s throttle immediately
         Files.writeString(cfg, "uiTheme=synthwave\nscale=0.90\n", StandardCharsets.UTF_8);
-        Files.setLastModifiedTime(cfg, FileTime.fromMillis(Files.getLastModifiedTime(cfg).toMillis() + 5_000L));
+        long secondMtime = Math.max(Files.getLastModifiedTime(cfg).toMillis(), firstMtime) + 5_000L;
+        Files.setLastModifiedTime(cfg, FileTime.fromMillis(secondMtime));
         NameTagTweakConfig.maybeReload();
         assertEquals(UiTheme.SAKURA, NameTagTweakConfig.snapshot().uiTheme(),
                 "Passive maybeReload within 30s window must skip disk stat");

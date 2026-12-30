@@ -1,12 +1,12 @@
-# OalgoCraft Client Launcher (`v1.0.26`)
+# OalgoCraft Client Launcher (`v1.0.68`)
 
-Windows WPF desktop launcher for **OalgoCraft `v1.0.26`** (**Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, **Java 25 LTS**). Distributed as a single-file installer/executable **`OalgoCraft-Setup.exe`** on the [GitHub Releases](https://github.com/Bebbesi/oalgocraft/releases/latest) page.
+Windows WPF desktop launcher for **OalgoCraft `v1.0.68`** (**Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, **Java 25 LTS**). Distributed as a single-file installer/executable **`OalgoCraft-Setup.exe`** on the [GitHub Releases](https://github.com/Bebbesi/oalgocraft/releases/latest) page.
 
 ---
 
-## Key Features (`v1.0.26`)
+## Key Features (`v1.0.68`)
 
-- **One-click install & delta sync:** Automatically downloads and installs **Java 25 LTS**, **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, the latest **`modpack.zip`** (`config/`, `defaultconfigs/`, `kubejs/`, `resourcepacks/`, `shaderpacks/`), and all client mod JARs over **8 parallel HTTPS streams** from Cloudflare R2 via short-lived signed URLs (the launcher holds zero R2 credentials).
+- **One-click install & delta sync:** Automatically downloads and installs **Java 25 LTS**, **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, the latest **`modpack.zip`** (`config/`, `defaultconfigs/`, `kubejs/`, `resourcepacks/`, `shaderpacks/`), and all client mod JARs over **8 parallel HTTPS streams** (largest-first LPT scheduling, HTTP/2 multiplexing, transient per-mod retries, and single-pass directory scanning) from Cloudflare R2 via short-lived signed URLs (the launcher holds zero R2 credentials). Channel switches reuse the prefetched mod listing.
 - **Non-destructive updates & migrations:** Tracks pack-managed files in `.oalgocraft-install.json` so updates only download changed files, remove obsolete JARs cleanly, and never touch personal worlds, screenshots, or extra user-added mods. `UserSettingsGuard` preserves existing player-customized configs (`options.txt`, `DistantHorizons.toml`, Sodium/Iris/Radiante, JourneyMap, JEI bookmarks, etc.), `DistantHorizonsConfigMigration` applies targeted idempotent fixes to broken multiplayer streaming limits, and `ShaderConflictGuard` moves conflicting `iris*.jar` aside when optional `radiante*.jar` is installed.
 - **Custom mods:** The **Custom mods** button lists the jars in `mods/` that the pack did not install, and adds or removes them. Pack updates and Repair files keep them. A jar with the same file name as a pack mod is refused; if the pack later adds a mod with that file name, the pack's copy replaces the custom one.
 - **Channels (developers only):** an account the admin marked as **developer** sees "Developer" next to its name and a **Main / Development** menu at the top right. The next Play switches the files; the launcher first checks that the other channel has mods. Players always get Main, and the access server refuses Development to them. Both channels use the same worlds, so test on a copy.
@@ -16,17 +16,17 @@ Windows WPF desktop launcher for **OalgoCraft `v1.0.26`** (**Minecraft `26.4`**,
   | Main | `mod` | latest release |
   | Development | `development` | newest release or pre-release |
 - **Host-RAM-aware memory sizing & 4-core profile:** `LauncherSettings.ComputeDefaultMemoryGb()` automatically selects:
-  - **`12 GB`** on hosts with `>= 24 GB` RAM
+  - **`10 GB`** on hosts with `>= 24 GB` RAM
   - **`8 GB`** on hosts with `>= 16 GB` RAM
   - **`6 GB`** on smaller hosts
-  - Always reserves at least `4 GB` for Windows and native Vulkan / Distant Horizons buffers (`MinMemoryGb = 4`, `MaxMemoryGb = max(4, totalRamGb - 4)`).
+  - Always reserves `6 GB` on `>= 16 GB` hosts (`4 GB` below) for Windows and native Vulkan / Distant Horizons buffers (`MinMemoryGb = 4`, `MaxMemoryGb = clamp(totalRamGb - reserve, 4, 16)`).
   - On hosts with `<= 8` logical processors, `ClientSetupService` seeds a lighter 4-core fresh-install profile (`sodium-options.json`, `DistantHorizons.toml`, `options.txt`) without overwriting existing user files.
-- **Tuned G1GC + Netty 4 defaults (Java 25 LTS):**
+- **Tuned G1GC + Netty 4.2 defaults (Java 25 LTS):**
   - Starts with `-Xms2G` (capped at `2G` so idle heap uncommits back to Windows) and `-Xmx<MemoryGb>G`.
-  - Uses `-XX:MinHeapFreeRatio=30` + `-XX:MaxHeapFreeRatio=80` + `-XX:InitiatingHeapOccupancyPercent=65` + `-XX:+G1UseAdaptiveIHOP` + `-XX:G1HeapRegionSize=16M` + `-XX:G1PeriodicGCInterval=60000` + `-XX:+UseStringDeduplication` + `-XX:SoftRefLRUPolicyMSPerMB=10`, keeping Remark-shrunk occupancy (`20%`) well below `IHOP=65` to prevent Concurrent Mark thrash loops.
-  - Caps off-heap memory: `-XX:ReservedCodeCacheSize=768m`, `-XX:MetaspaceSize=768m`, host-scaled `-XX:MaxDirectMemorySize` (`2G` on `<= 16 GB` RAM, `4G` on `>= 24 GB` RAM), and Netty 4 direct/heap arena caps (`noNative=true`, `maxOrder=9`, `numHeapArenas=2`, `numDirectArenas=2`, `recycler.maxCapacityPerThread=1024`, `useCacheForAllThreads=false`). On `<= 8` logical processors, also adds `-XX:ConcGCThreads=1`, `-XX:CICompilerCount=2`, and `-Dmax.bg.threads=1` (`<= 4` CPUs) or `2` (`5-8` CPUs).
+  - Uses `-XX:MinHeapFreeRatio=25` + `-XX:MaxHeapFreeRatio=70` + `-XX:InitiatingHeapOccupancyPercent=65` + `-XX:+G1UseAdaptiveIHOP` + `-XX:G1HeapRegionSize=8M` (`<= 16 GB` heaps) + `-XX:G1PeriodicGCInterval=60000` + `-XX:+UseStringDeduplication` + `-XX:SoftRefLRUPolicyMSPerMB=10`, keeping Remark-shrunk occupancy (`30%`) well below `IHOP=65` to prevent Concurrent Mark thrash loops while shrinking idle heap cleanly.
+  - Caps off-heap memory: `-XX:ReservedCodeCacheSize=768m`, `-XX:NonNMethodCodeHeapSize=16m`, host-scaled `-XX:MetaspaceSize` (`768m` on `< 16 GB`, `1024m` on `>= 16 GB`), host-scaled `-XX:MaxDirectMemorySize` (`1280m` on `< 16 GB`, `1536m` on `16–23 GB`, `2G` on `>= 24 GB`), and Netty 4.2 pooled direct/heap arena caps (`allocator.type=pooled`, `noNative=true`, `maxOrder=8`, `numHeapArenas=2`, `numDirectArenas=2`, `smallCacheSize=64`, `normalCacheSize=32`, `maxCachedBufferCapacity=16384`, `cacheTrimIntervalMillis=5000`, `recycler.maxCapacityPerThread=512`, `useCacheForAllThreads=false`). On `<= 8` logical processors, also adds `-XX:ConcGCThreads=1` (G1 only), `-XX:CICompilerCount=2`, and `-Dmax.bg.threads=1` (`<= 4` CPUs) or `2` (`5-8` CPUs).
   - Explicitly passes **`-XX:AOTMode=off`** on Java 25+ (`AotCacheService` keeps Project Leyden AOT opt-in via `OALGO_ENABLE_AOT=1` to avoid `JDK-8397398` C2 crashes and oversized-manifest hangs).
-  - Supports switching collectors in settings: **`G1`** (default), **`ZGC`** (`-XX:+UseZGC -XX:ZUncommitDelay=30 -XX:+UseStringDeduplication -XX:+UseCompactObjectHeaders`), and **`Shenandoah`** (`-XX:+UseShenandoahGC -XX:ShenandoahUncommitDelay=30000 -XX:+UseStringDeduplication -XX:+UseCompactObjectHeaders`, auto-falls back to G1 if unsupported by the JDK). Note that `-XX:+UseCompactObjectHeaders` is intentionally omitted on G1 to avoid a Temurin `25.0.5.1+2-LTS` G1 concurrent-mark `nKlass` segfault.
+  - Supports switching collectors in settings: **`G1`** (default), **`ZGC`** (`-XX:+UseZGC -XX:ZAllocationSpikeTolerance=6 -XX:ZUncommitDelay=30 -XX:SoftMaxHeapSize=min(xmx-2,14)G` on `>= 14 GB` `-XX:+UseStringDeduplication -XX:+UseCompactObjectHeaders`, leaving dynamic `ConcGCThreads` unclamped up to 32T and capped at `8` above 32T), and **`Shenandoah`** (`-XX:+UseShenandoahGC -XX:ShenandoahUncommitDelay=30000 -XX:+UseStringDeduplication -XX:+UseCompactObjectHeaders`, auto-falls back to G1 if unsupported by the JDK). Note that `-XX:+UseCompactObjectHeaders` is intentionally omitted on G1 to avoid a Temurin `25.0.5.1+2-LTS` G1 concurrent-mark `nKlass` segfault.
 - **Shaders OFF by default:** Ships with `OalgoCraft-Bliss-Vulkan` pre-installed and disabled by default for fast boot and low VRAM (`~2.1–2.4 GiB` on 6–8 GB GPUs); players can toggle shaders live in-game at any time.
 - **Authentication & Self-Updates:** Microsoft OAuth login (with offline-mode fallback for LAN/private testing), skin avatar preview, movable game folder (`%LOCALAPPDATA%\OalgoCraft` by default), background mod update checks (`ModUpdateService` / `ModUpdateWindow`), single-instance guard (`SingleInstanceGuard`), and automatic launcher self-update via GitHub Releases (`ETag`-cached, atomic swap with rollback).
 
@@ -47,7 +47,7 @@ Windows WPF desktop launcher for **OalgoCraft `v1.0.26`** (**Minecraft `26.4`**,
 
 ```text
 launcher/
-  OalgoCraft.Launcher.csproj        # .NET 8 WPF app (net8.0-windows, v1.0.26)
+  OalgoCraft.Launcher.csproj        # .NET 8 WPF app (net8.0-windows, v1.0.68)
   MainWindow.xaml(.cs)              # Main play, progress, RAM/GC/folder settings UI
   LoginMethodWindow.xaml(.cs)       # Microsoft OAuth & offline sign-in flow
   MicrosoftSignInWindow.xaml(.cs)   # Microsoft device-code sign-in dialog
@@ -75,7 +75,7 @@ launcher/
     SingleInstanceGuard.cs          # Per-user single-instance mutex & window focus
     SkinService.cs                  # Mojang skin avatar fetcher
     UserSettingsGuard.cs            # Preserves player configs across pack updates
-  OalgoCraft.Launcher.Tests/        # xUnit test suite (12 test files: access, account store, custom mods, DH migration, 4-core profile, JVM flags, launch service, settings, pack sync, shader guard, skin service, user settings guard)
+  OalgoCraft.Launcher.Tests/        # xUnit test suite (access, account store, AOT/disk/mod updates, crash diagnostics, custom mods, DH migration, 4-core profile, JVM flags, keybinds, options migration, settings, pack sync, Potato Mode, shader guard, skin service, user settings guard)
 ```
 
 ---

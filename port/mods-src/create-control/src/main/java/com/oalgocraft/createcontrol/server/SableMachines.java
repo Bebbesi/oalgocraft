@@ -63,10 +63,13 @@ final class SableMachines {
      * and returns that world-space position so callers do not project again.
      */
     static Vec3 remember(ServerPlayer player) {
+        return remember(player, player.level().getServer().getTickCount());
+    }
+
+    static Vec3 remember(ServerPlayer player, int now) {
         Vec3 worldPos = worldPosition(player);
         ServerSubLevel ship = shipOf(player, worldPos);
         String name = player.getGameProfile().name();
-        int now = player.level().getServer().getTickCount();
         LastShip last = LAST_SHIPS.get(name);
         if (ship != null) {
             Vec3 onShip = placeOnShip(ship, worldPos);

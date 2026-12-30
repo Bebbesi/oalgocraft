@@ -256,6 +256,11 @@ public sealed class ModUpdateService : IDisposable
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly CancellationTokenSource _disposeCts = new();
     private readonly object _stateLock = new();
+    // Starts at 1 representing the undisposed instance; decremented by Dispose() and by every in-flight
+    // CheckForUpdatesAsync call so _disposeCts is only disposed after all callers finish (never racing
+    // CreateLinkedTokenSource). _gate never accesses AvailableWaitHandle so it allocates no OS handle and
+    // is intentionally left undisposed to eliminate SemaphoreSlim ObjectDisposedException races.
+    private int _aliveRefCount = 1;
     private int _disposed;
     private long _syncGeneration;
 
@@ -317,16 +322,41 @@ public sealed class ModUpdateService : IDisposable
     public ModUpdateDiff? RefreshLocalDiff()
     {
         IReadOnlyList<RemoteMod>? cached;
-        lock (_stateLock)
-            cached = _lastRemoteListing;
-        if (cached is null)
-            return null;
-        var recomputed = ComputeDiff(_paths.GameDirectory, cached);
+        long generation;
         lock (_stateLock)
         {
+            cached = _lastRemoteListing;
+            generation = _syncGeneration;
+        }
+        if (cached is null)
+            return null;
+        var potatoMode = LauncherSettings.PotatoMode;
+        var recomputed = ComputeDiff(_paths.GameDirectory, cached, potatoMode);
+        lock (_stateLock)
+        {
+            if (generation != _syncGeneration)
+                return _latestDiff;
             _latestDiff = recomputed;
             return _latestDiff;
         }
+    }
+
+    private bool TryEnterCall()
+    {
+        while (true)
+        {
+            var current = Volatile.Read(ref _aliveRefCount);
+            if (current <= 0 || Volatile.Read(ref _disposed) != 0)
+                return false;
+            if (Interlocked.CompareExchange(ref _aliveRefCount, current + 1, current) == current)
+                return true;
+        }
+    }
+
+    private void ExitCall()
+    {
+        if (Interlocked.Decrement(ref _aliveRefCount) == 0)
+            _disposeCts.Dispose();
     }
 
     /// <summary>
@@ -335,136 +365,140 @@ public sealed class ModUpdateService : IDisposable
     /// </summary>
     public async Task<ModUpdateDiff?> CheckForUpdatesAsync(bool forceFetch, CancellationToken ct)
     {
-        if (Volatile.Read(ref _disposed) != 0)
+        if (!TryEnterCall())
             return null;
-
-        CancellationTokenSource? linkedCts;
-        try
-        {
-            linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, _disposeCts.Token);
-        }
-        catch (ObjectDisposedException)
-        {
-            return null;
-        }
-
-        using var _ = linkedCts;
-        var linkedCt = linkedCts.Token;
-        var acquired = false;
-        try
-        {
-            await _gate.WaitAsync(linkedCt);
-            acquired = true;
-        }
-        catch (ObjectDisposedException)
-        {
-            return null;
-        }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested && Volatile.Read(ref _disposed) != 0)
-        {
-            return null;
-        }
 
         try
         {
-            IReadOnlyList<RemoteMod>? cachedListing;
-            string? cachedETag;
-            DateTimeOffset lastCheckUtc;
-            long generation;
-            lock (_stateLock)
-            {
-                cachedListing = _lastRemoteListing;
-                cachedETag = _lastHttpETag;
-                lastCheckUtc = _lastCheckUtc;
-                generation = _syncGeneration;
-            }
-
-            var potatoMode = LauncherSettings.PotatoMode;
-            var now = _utcNow();
-            if (!forceFetch && cachedListing is not null && (now - lastCheckUtc) < FocusRecheckInterval)
-            {
-                var diff = await Task.Run(() => ComputeDiff(_paths.GameDirectory, cachedListing, potatoMode), linkedCt);
-                lock (_stateLock)
-                {
-                    if (generation != _syncGeneration)
-                        return _latestDiff;
-                    _latestDiff = diff;
-                    return _latestDiff;
-                }
-            }
-
-            ModListingFetchResult result;
+            using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, _disposeCts.Token);
+            var linkedCt = linkedCts.Token;
+            var acquired = false;
             try
             {
-                result = await _listingClient.GetModListingAsync(cachedETag, linkedCt);
+                await _gate.WaitAsync(linkedCt);
+                acquired = true;
             }
-            catch (Exception exception) when (exception is AccessUnavailableException or AccessDeniedException
-                                                  or HttpRequestException or TaskCanceledException
-                                                  or IOException or JsonException && !ct.IsCancellationRequested)
+            catch (ObjectDisposedException)
+            {
+                return null;
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested && Volatile.Read(ref _disposed) != 0)
+            {
+                return null;
+            }
+
+            try
             {
                 if (Volatile.Read(ref _disposed) != 0)
                     return null;
-                var failedAt = _utcNow();
+
+                IReadOnlyList<RemoteMod>? cachedListing;
+                string? cachedETag;
+                DateTimeOffset lastCheckUtc;
+                long generation;
                 lock (_stateLock)
                 {
-                    _hasAttemptedCheck = true;
-                    _lastAttemptUtc = failedAt;
+                    cachedListing = _lastRemoteListing;
+                    cachedETag = _lastHttpETag;
+                    lastCheckUtc = _lastCheckUtc;
+                    generation = _syncGeneration;
                 }
-                LauncherUpdater.Log($"ModUpdateService check skipped ({exception.GetType().Name}): {exception.Message}");
-                return null;
-            }
 
-            IReadOnlyList<RemoteMod> listing;
-            string? nextETag = cachedETag;
-            if (result.NotModified && cachedListing is not null)
-            {
-                listing = cachedListing;
-            }
-            else if (result.Mods is not null)
-            {
-                listing = result.Mods;
-                nextETag = string.IsNullOrWhiteSpace(result.ETag) ? null : result.ETag;
-            }
-            else
-            {
-                var failedAt = _utcNow();
-                lock (_stateLock)
+                var potatoMode = LauncherSettings.PotatoMode;
+                var now = _utcNow();
+                if (!forceFetch && cachedListing is not null && (now - lastCheckUtc) < FocusRecheckInterval)
                 {
-                    _hasAttemptedCheck = true;
-                    _lastAttemptUtc = failedAt;
+                    var diff = await Task.Run(() => ComputeDiff(_paths.GameDirectory, cachedListing, potatoMode), linkedCt);
+                    lock (_stateLock)
+                    {
+                        if (generation != _syncGeneration)
+                            return _latestDiff;
+                        _latestDiff = diff;
+                        return _latestDiff;
+                    }
                 }
-                return null;
-            }
 
-            var checkedAt = _utcNow();
-            var computed = await Task.Run(() => ComputeDiff(_paths.GameDirectory, listing, potatoMode), linkedCt);
-            lock (_stateLock)
-            {
-                if (generation != _syncGeneration)
+                ModListingFetchResult result;
+                try
+                {
+                    result = await _listingClient.GetModListingAsync(cachedETag, linkedCt);
+                }
+                catch (Exception exception) when (exception is AccessUnavailableException or AccessDeniedException
+                                                      or HttpRequestException or TaskCanceledException
+                                                      or IOException or JsonException && !ct.IsCancellationRequested)
+                {
+                    if (Volatile.Read(ref _disposed) != 0)
+                        return null;
+                    var failedAt = _utcNow();
+                    lock (_stateLock)
+                    {
+                        _hasAttemptedCheck = true;
+                        _lastAttemptUtc = failedAt;
+                    }
+                    LauncherUpdater.Log($"ModUpdateService check skipped ({exception.GetType().Name}): {exception.Message}");
                     return null;
-                _hasAttemptedCheck = true;
-                _lastAttemptUtc = checkedAt;
-                _lastRemoteListing = listing;
-                _lastHttpETag = nextETag;
-                _lastCheckUtc = checkedAt;
-                _latestDiff = computed;
+                }
+
+                IReadOnlyList<RemoteMod> listing;
+                string? nextETag = cachedETag;
+                if (result.NotModified && cachedListing is not null)
+                {
+                    listing = cachedListing;
+                }
+                else if (result.Mods is not null)
+                {
+                    listing = result.Mods;
+                    nextETag = string.IsNullOrWhiteSpace(result.ETag) ? null : result.ETag;
+                }
+                else
+                {
+                    var failedAt = _utcNow();
+                    lock (_stateLock)
+                    {
+                        _hasAttemptedCheck = true;
+                        _lastAttemptUtc = failedAt;
+                    }
+                    return null;
+                }
+
+                var checkedAt = _utcNow();
+                var computed = await Task.Run(() => ComputeDiff(_paths.GameDirectory, listing, potatoMode), linkedCt);
+                lock (_stateLock)
+                {
+                    if (generation != _syncGeneration)
+                        return null;
+                    _hasAttemptedCheck = true;
+                    _lastAttemptUtc = checkedAt;
+                    _lastRemoteListing = listing;
+                    _lastHttpETag = nextETag;
+                    _lastCheckUtc = checkedAt;
+                    _latestDiff = computed;
+                }
+                LauncherUpdater.Log(
+                    $"ModUpdateService check: added={computed.Added.Count}, updated={computed.Updated.Count}, " +
+                    $"removed={computed.Removed.Count}, notModified={result.NotModified}, fp={computed.RemoteFingerprint[..12]}.");
+                return computed;
             }
-            LauncherUpdater.Log(
-                $"ModUpdateService check: added={computed.Added.Count}, updated={computed.Updated.Count}, " +
-                $"removed={computed.Removed.Count}, notModified={result.NotModified}, fp={computed.RemoteFingerprint[..12]}.");
-            return computed;
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested && Volatile.Read(ref _disposed) != 0)
+            {
+                return null;
+            }
+            finally
+            {
+                if (acquired)
+                {
+                    try { _gate.Release(); }
+                    catch (ObjectDisposedException) { }
+                }
+            }
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested && Volatile.Read(ref _disposed) != 0)
+        catch (ObjectDisposedException)
         {
             return null;
         }
         finally
         {
-            if (acquired && Volatile.Read(ref _disposed) == 0)
-            {
-                try { _gate.Release(); }
-                catch (ObjectDisposedException) { }
-            }
+            ExitCall();
         }
     }
 
@@ -476,8 +510,9 @@ public sealed class ModUpdateService : IDisposable
     public void MarkSynced(IReadOnlyList<RemoteMod>? syncedRemoteListing = null)
     {
         Prompts.RecordSynced();
+        var potatoMode = LauncherSettings.PotatoMode;
         var diff = syncedRemoteListing is not null
-            ? ComputeDiff(_paths.GameDirectory, syncedRemoteListing)
+            ? ComputeDiff(_paths.GameDirectory, syncedRemoteListing, potatoMode)
             : null;
         var syncedAt = _utcNow();
         lock (_stateLock)
@@ -659,7 +694,6 @@ public sealed class ModUpdateService : IDisposable
             return;
         try { _disposeCts.Cancel(); }
         catch (ObjectDisposedException) { }
-        _disposeCts.Dispose();
-        _gate.Dispose();
+        ExitCall();
     }
 }

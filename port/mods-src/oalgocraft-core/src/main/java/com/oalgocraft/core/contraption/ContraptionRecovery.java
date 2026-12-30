@@ -9,6 +9,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
@@ -43,6 +45,20 @@ public final class ContraptionRecovery {
         if (event.getLevel() instanceof ServerLevel level && level.getGameTime() % SAMPLE_TICKS == 0
                 && isAvailable()) {
             SableContraptions.sample(level);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() != null && isAvailable()) {
+            SableContraptions.onPlayerLogout(event.getEntity().getUUID());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel level && isAvailable()) {
+            SableContraptions.onLevelUnload(level);
         }
     }
 

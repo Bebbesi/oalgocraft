@@ -80,7 +80,7 @@ public abstract class ClientLanguageMixin {
                 return;
             }
             Map<String, String> storage = accessor.oalgo$getStorage();
-            if (storage != null && !storage.isEmpty()) {
+            if (storage != null && !LanguageDiskCache.isLazyDynamicMap(storage) && !storage.isEmpty()) {
                 LanguageDiskCache.save(PackFingerprint.resolveCacheDir(), languageStack, fp, storage);
             }
         } catch (Throwable ignored) {

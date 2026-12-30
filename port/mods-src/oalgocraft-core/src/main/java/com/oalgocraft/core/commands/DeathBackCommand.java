@@ -176,6 +176,13 @@ public final class DeathBackCommand {
     }
 
     @SubscribeEvent
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() != null) {
+            DeathBackTracker.pruneExpiredCooldown(event.getEntity().getUUID(), System.currentTimeMillis());
+        }
+    }
+
+    @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         DeathBackTracker.clearAll();
     }

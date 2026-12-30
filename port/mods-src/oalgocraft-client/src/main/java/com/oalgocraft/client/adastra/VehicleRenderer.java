@@ -83,13 +83,36 @@ abstract class VehicleRenderer<T extends Entity> extends EntityRenderer<T, Vehic
     static final class Rover extends VehicleRenderer<earth.terrarium.adastra.common.entities.vehicles.Rover> {
         private static final String[] WHEELS = {"Wheel1", "Wheel2", "Wheel3", "Wheel4"};
 
+        private static BiConsumer<ModelPart, State> wheelAnimator() {
+            return new BiConsumer<>() {
+                private ModelPart cachedRoot;
+                private ModelPart w0;
+                private ModelPart w1;
+                private ModelPart w2;
+                private ModelPart w3;
+
+                @Override
+                public void accept(ModelPart root, State state) {
+                    if (root != this.cachedRoot) {
+                        ModelPart wheels = root.getChild("main").getChild("Wheels");
+                        this.w0 = wheels.getChild(WHEELS[0]);
+                        this.w1 = wheels.getChild(WHEELS[1]);
+                        this.w2 = wheels.getChild(WHEELS[2]);
+                        this.w3 = wheels.getChild(WHEELS[3]);
+                        this.cachedRoot = root;
+                    }
+                    this.w0.xRot = state.wheelXRot;
+                    this.w1.xRot = state.wheelXRot;
+                    this.w2.xRot = state.wheelXRot;
+                    this.w3.xRot = state.wheelXRot;
+                    this.w0.yRot = state.wheelYRot;
+                    this.w1.yRot = state.wheelYRot;
+                }
+            };
+        }
+
         Rover(EntityRendererProvider.Context context) {
-            super(context, "rover", "rover/tier_1_rover", 1, (root, state) -> {
-                ModelPart wheels = root.getChild("main").getChild("Wheels");
-                for (String wheel : WHEELS) wheels.getChild(wheel).xRot = state.wheelXRot;
-                wheels.getChild(WHEELS[0]).yRot = state.wheelYRot;
-                wheels.getChild(WHEELS[1]).yRot = state.wheelYRot;
-            });
+            super(context, "rover", "rover/tier_1_rover", 1, wheelAnimator());
         }
 
         @Override

@@ -7,7 +7,7 @@
 	#If you don't want an entity to be affected by the optimization, you can write its registry name down here.
 	EntitiesWhitelist = ["minecraft:player", "minecraft:ender_dragon", "minecraft:wither", "minecraft:ghast", "minecraft:villager", "minecraft:wandering_trader", "minecraft:iron_golem", "minecraft:warden", "minecraft:elder_guardian", "minecraft:minecart", "minecraft:chest_minecart", "minecraft:furnace_minecart", "minecraft:hopper_minecart", "minecraft:tnt_minecart", "minecraft:command_block_minecart", "minecraft:spawner_minecart", "minecraft:arrow", "minecraft:spectral_arrow", "minecraft:trident", "minecraft:ender_pearl", "minecraft:eye_of_ender", "minecraft:fireball", "minecraft:small_fireball", "minecraft:dragon_fireball", "minecraft:wither_skull", "minecraft:shulker_bullet", "minecraft:potion", "minecraft:experience_bottle", "minecraft:firework_rocket", "minecraft:wind_charge", "minecraft:breeze_wind_charge", "minecraft:fishing_bobber", "minecraft:tnt"]
 	#If you don't want entities of a mod to be affected by the optimization, you can write its modid down here
-	EntitiesModIDWhiteList = ["create", "sable", "valkyrienskies", "cataclysm", "aether", "latexcraft", "irons_spellbooks", "bosses_of_mass_destruction", "arphex", "witherstormmod"]
+	EntitiesModIDWhiteList = ["create", "sable", "valkyrienskies", "cataclysm", "aether", "latexcraft", "irons_spellbooks", "bosses_of_mass_destruction", "arphex", "witherstormmod", "immersive_aircraft", "man_of_many_planes", "ad_astra"]
 	#With this turned on, all the raider won't stop ticking in raid chunks even if they are far from players (well this is not perfect as the raiders may walk out of the raid range)
 	TickRaidersInRaid = true
 	#Similar with entity whitelist, but only take effect in raid.

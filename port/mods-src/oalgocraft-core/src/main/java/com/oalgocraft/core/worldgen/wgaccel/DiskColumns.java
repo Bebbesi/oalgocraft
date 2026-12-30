@@ -67,6 +67,12 @@ public final class DiskColumns {
 
     private DiskColumns() {}
 
+    /** Releases cached {@link BlockPredicate} derivations across world restarts/reloads. */
+    public static void clearCache() {
+        NEEDS.clear();
+        needsFull = false;
+    }
+
     public static boolean isEnabled() {
         return !"false".equalsIgnoreCase(System.getProperty("oalgocraft.wgaccel.disk", "true"));
     }

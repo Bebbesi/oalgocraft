@@ -110,8 +110,9 @@ vec3 doBlockLightLighting(
 		// create a smooth falloff at the edges of the voxel volume.
 		float fadeLength = 10.0; // in meters
 		vec3 cubicRadius = clamp( min(((vec3(LpvSize3)-1.0) - lpvPos)/fadeLength,      lpvPos/fadeLength) ,0.0,1.0);
-		float voxelRangeFalloff = cubicRadius.x*cubicRadius.y*cubicRadius.z;
-		voxelRangeFalloff = 1.0 - pow(1.0-pow(voxelRangeFalloff,1.5),3.0);
+		float voxelRangeFalloff = cubicRadius.x * cubicRadius.y * cubicRadius.z;
+		float vrfInv = 1.0 - voxelRangeFalloff * sqrt(max(voxelRangeFalloff, 0.0));
+		voxelRangeFalloff = 1.0 - vrfInv * vrfInv * vrfInv;
         
 		// outside the voxel volume, lerp to vanilla lighting as a fallback; floor LPV with vanilla lightmap so spilled 0.0 voxels never crush lit walls
 		blockLight = mix(blockLight, max(lpvSample.rgb, blockLight * 0.45), voxelRangeFalloff);

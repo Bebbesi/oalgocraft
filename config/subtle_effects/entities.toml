@@ -38,7 +38,7 @@ snowGolemStepSounds = true
 chargedCreeperParticlesDensity = 0.2
 chargedCreeperExplosionParticles = true
 lightningStrikeParticles = true
-entityUpdateFrequency = 20
+entityUpdateFrequency = 40
 
 [sleeping]
 playerSnoreChance = 1.0

@@ -106,6 +106,19 @@ public final class PlayerSkinResolver {
 
     private PlayerSkinResolver() {}
 
+    /** Releases session-scoped player profile caches on client disconnect. */
+    public static void clearSession() {
+        KNOWN_NAMES.clear();
+        SESSION_PROFILES_BY_UUID.clear();
+        SESSION_PROFILES_BY_NAME.clear();
+        MOJANG_NAME_RESOLVED.clear();
+        MOJANG_NAME_ATTEMPTED.clear();
+        FACE_APPLIED_TEXTURE.clear();
+        while (FACE_APPLIED_QUEUE.poll() != null) {
+            // Drain stale WeakReferences after clearing the backing map.
+        }
+    }
+
     /** Pure-Java helper: normalizes a player name for case-insensitive cache keys. */
     public static String normalizeName(String rawName) {
         if (rawName == null) {

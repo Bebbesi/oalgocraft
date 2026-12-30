@@ -36,6 +36,7 @@ public final class ClientEvents {
         ClientState.reset();
         RulesManager.resetClient();
         com.oalgocraft.core.crafting.CraftingConflictClientState.clear();
+        com.oalgocraft.core.client.PlayerSkinResolver.clearSession();
     }
 
     @SubscribeEvent
@@ -48,9 +49,13 @@ public final class ClientEvents {
     public static void onTooltip(ItemTooltipEvent event) {
         var player = event.getEntity();
         if (player == null) return;
-        int required = AgeLock.requiredAge(player, event.getItemStack());
+        var ages = RulesManager.forSide(true);
+        AgeRules rules = ages.rules();
+        if (player.isCreative() && rules.exemptCreative()) return;
         int current = AgeLock.playerAge(player);
-        appendLockedTooltip(event.getToolTip(), RulesManager.forSide(true).rules(), required, current);
+        if (current >= rules.maxAge()) return;
+        int required = ages.age(event.getItemStack());
+        appendLockedTooltip(event.getToolTip(), rules, required, current);
     }
 
     static void appendLockedTooltip(List<Component> tooltip, AgeRules rules, int requiredAge, int playerAge) {

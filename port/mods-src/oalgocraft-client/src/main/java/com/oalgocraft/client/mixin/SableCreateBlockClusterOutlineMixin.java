@@ -37,11 +37,36 @@ public abstract class SableCreateBlockClusterOutlineMixin {
     @Unique
     private boolean oalgo$pushedPose;
 
+    @Unique
+    private boolean oalgo$lookupDone;
+
+    @Unique
+    private ClientSubLevel oalgo$resolvedSubLevel;
+
     @Inject(method = "<init>(Ljava/lang/Iterable;)V", at = @At("TAIL"), remap = false)
     private void oalgo$captureClusterSamplePositions(Iterable<BlockPos> selection, CallbackInfo ci) {
         this.oalgo$samplePositions = SableSubLevelOutlineHelper.snapshotChunkRepresentatives(selection);
         this.oalgo$subLevelCenter = null;
+        this.oalgo$resolvedSubLevel = null;
+        this.oalgo$lookupDone = false;
         this.oalgo$pushedPose = false;
+    }
+
+    @Unique
+    private void oalgo$ensureSubLevelResolved() {
+        if (this.oalgo$lookupDone) {
+            return;
+        }
+        this.oalgo$lookupDone = true;
+        SableSubLevelOutlineHelper.SubLevelMatch<ClientSubLevel> match =
+                SableSubLevelOutlineBridge.findClientSubLevel(this.oalgo$samplePositions);
+        if (match != null) {
+            this.oalgo$resolvedSubLevel = match.subLevel();
+            this.oalgo$subLevelCenter = match.center();
+        } else {
+            this.oalgo$resolvedSubLevel = null;
+            this.oalgo$subLevelCenter = null;
+        }
     }
 
     @Inject(
@@ -52,14 +77,11 @@ public abstract class SableCreateBlockClusterOutlineMixin {
     private void oalgo$pushSubLevelPose(
             PoseStack ms, SuperRenderTypeBuffer buffer, Vec3 camera, float pt, CallbackInfo ci) {
         this.oalgo$pushedPose = false;
-        this.oalgo$subLevelCenter = null;
-        SableSubLevelOutlineHelper.SubLevelMatch<ClientSubLevel> match =
-                SableSubLevelOutlineBridge.findClientSubLevel(this.oalgo$samplePositions);
-        if (match != null) {
+        this.oalgo$ensureSubLevelResolved();
+        if (this.oalgo$resolvedSubLevel != null) {
             ms.pushPose();
             this.oalgo$pushedPose = true;
-            this.oalgo$subLevelCenter = match.center();
-            SublevelRenderOffsetHelper.posePlotToProjected(match.subLevel(), ms);
+            SublevelRenderOffsetHelper.posePlotToProjected(this.oalgo$resolvedSubLevel, ms);
         }
     }
 
@@ -70,15 +92,8 @@ public abstract class SableCreateBlockClusterOutlineMixin {
             remap = false
     )
     private Vec3 oalgo$offsetClusterCamera(Vec3 camera) {
+        this.oalgo$ensureSubLevelResolved();
         Vec3 center = this.oalgo$subLevelCenter;
-        if (center == null) {
-            SableSubLevelOutlineHelper.SubLevelMatch<ClientSubLevel> match =
-                    SableSubLevelOutlineBridge.findClientSubLevel(this.oalgo$samplePositions);
-            if (match != null) {
-                center = match.center();
-                this.oalgo$subLevelCenter = center;
-            }
-        }
         if (center == null) {
             return camera;
         }
@@ -98,5 +113,7 @@ public abstract class SableCreateBlockClusterOutlineMixin {
             this.oalgo$pushedPose = false;
         }
         this.oalgo$subLevelCenter = null;
+        this.oalgo$resolvedSubLevel = null;
+        this.oalgo$lookupDone = false;
     }
 }

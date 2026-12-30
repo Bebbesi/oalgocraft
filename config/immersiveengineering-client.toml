@@ -16,9 +16,9 @@ tagTooltips = false
 #Increase the distance at which certain TileEntities (specifically windmills) are still visible. This is a modifier, so set it to 1 for default render distance, to 2 for doubled distance and so on.
 # Default: 1.5
 # Range: 0.0 ~ 1.7976931348623157E308
-increasedTileRenderdistance = 1.5
+increasedTileRenderdistance = 1.0
 #Set this to false to hide the update news in the manual
-showUpdateNews = true
+showUpdateNews = false
 #Allows revolvers and other IE items to look properly held in 3rd person. This uses a coremod. Can be disabled in case of conflicts with other animation mods.
 fancyItemHolding = true
 #Set to false to disable the stencil buffer. This may be necessary on older GPUs.

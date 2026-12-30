@@ -19,6 +19,8 @@ import org.joml.Vector3dc;
  */
 public final class SableSubLevelLighting {
     private static final int BLOCK_LIGHT_MASK = 0x000000F0;
+    private static final ThreadLocal<BlockPos.MutableBlockPos> CURSOR =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
     private SableSubLevelLighting() {}
 
@@ -44,7 +46,7 @@ public final class SableSubLevelLighting {
             return 0;
         }
         int light = 0;
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos cursor = CURSOR.get();
         if (bounds != null) {
             double minX = bounds.minX();
             double minY = bounds.minY();

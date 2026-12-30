@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Common/server NeoForge event handler powering Wave v1.0.64 Boss 5 &amp; Boss 6 Relic Charms
@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  *   <li>{@link LivingDamageEvent.Post}: burning melee retaliation (4s ignite + 3.5F molten fire
  *       damage + ember burst, recursion-guarded against fire sources) for
  *       {@code colossus_magma_core_charm}.</li>
- *   <li>{@link EntityTickEvent.Post}: throttled 20-tick zero-GC passive pulse when equipped inside
+ *   <li>{@link PlayerTickEvent.Post}: throttled 20-tick zero-GC passive pulse when equipped inside
  *       Curios's {@code charm} slot.</li>
  * </ul>
  *
@@ -208,12 +208,12 @@ public final class BossCharmEventsV6 {
                 1.22F);
     }
 
-    private static void onEntityTick(EntityTickEvent.Post event) {
+    private static void onEntityTick(PlayerTickEvent.Post event) {
         if (!CuriosCompat.isCuriosLoaded()) {
             return;
         }
-        if (!(event.getEntity() instanceof Player player)
-                || player.level().isClientSide()
+        Player player = event.getEntity();
+        if (player.level().isClientSide()
                 || !player.isAlive()
                 || player.isSpectator()) {
             return;

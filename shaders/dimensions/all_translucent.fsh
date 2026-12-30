@@ -141,7 +141,8 @@ in vec3 viewVector;
 vec3 getParallaxDisplacement(vec3 waterPos, vec3 playerPos) {
 
 	float largeWaves = texture2D(noisetex, waterPos.xy / 600.0 ).b;
- 	float largeWavesCurved = pow(1.0-pow(1.0-largeWaves,2.0),2.5);
+	float lwInv = clamp(1.0 - largeWaves, 0.0, 1.0);
+	float largeWavesCurved = pow(max(1.0 - lwInv * lwInv, 1e-6), 2.5);
  
  	float waterHeight = getWaterHeightmap(waterPos.xy, largeWaves, largeWavesCurved);
  	// waterHeight = exp(-20.0*sqrt(waterHeight));
@@ -173,7 +174,7 @@ vec2 CleanSample(
 	
 	// for every sample, the sample position must change its distance from the origin.
 	// otherwise, you will just have a circle.
-	float spiralShape = pow(variedSamples / (totalSamples + variance),0.5);
+	float spiralShape = sqrt(max(variedSamples / max(totalSamples + variance, 1e-6), 0.0));
 
 	float shape = 2.26; // this is very important. 2.26 is very specific
 	float theta = variedSamples * (PI * shape);
@@ -278,7 +279,7 @@ void Emission(
 	vec3 Albedo,
 	float Emission
 ){
-	if(Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, pow(Emission, Emissive_Curve));
+	if(Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, Emission > 1e-5 ? pow(max(Emission, 1e-5), Emissive_Curve) : 0.0);
 }
 
 uniform vec3 eyePosition;
@@ -444,6 +445,12 @@ void main() {
 			normal = safeNormalize(normal);
 			worldSpaceNormal = safeNormalize(viewToWorld(normal).xyz);
 		}
+
+		// Screen-space normal-variance specular AA in uniform control flow (matches DH_translucent.fsh)
+		vec3 waterDndu = dFdx(worldSpaceNormal);
+		vec3 waterDndv = dFdy(worldSpaceNormal);
+		float waterSpecAa = isWater ? clamp((dot(waterDndu, waterDndu) + dot(waterDndv, waterDndv)) * 0.18, 0.0, 0.04) : 0.0;
+		if (any(isnan(waterDndu)) || any(isinf(waterDndu)) || any(isnan(waterDndv)) || any(isinf(waterDndv))) waterSpecAa = 0.0;
 
 		// TangentNormal = clamp(TangentNormal + (blueNoise()*2.0-1.0)*0.005,-1.0,1.0);
 		float nameTagMask = 0.0;
@@ -636,7 +643,7 @@ void main() {
 					float Shadows = 0.0;
 				#endif
 
-				vec3 specularReflections = specularReflections(viewPos, normalize(feetPlayerPos), WsunVec, vec3(blueNoise(), vec2(interleaved_gradientNoise_temporal())), worldSpaceNormal, roughness, f0, Albedo, FinalColor * gl_FragData[0].a, DirectLightColor * Shadows, lightmap.y, isHand, isWater, reflectance, flashLightSpecularData);
+				vec3 specularReflections = specularReflections(viewPos, safeNormalize(feetPlayerPos), WsunVec, vec3(blueNoise(), vec2(interleaved_gradientNoise_temporal())), worldSpaceNormal, roughness, f0, Albedo, FinalColor * gl_FragData[0].a, DirectLightColor * Shadows, lightmap.y, isHand, isWater, reflectance, waterSpecAa, flashLightSpecularData);
 
 				gl_FragData[0].a = gl_FragData[0].a + (1.0-gl_FragData[0].a) * reflectance;
 		
@@ -670,9 +677,16 @@ void main() {
 				float maxOverdrawDistance = OVERDRAW_MAX_DISTANCE;
 			#endif
 
-			bool WATER = texture2D(colortex7, gl_FragCoord.xy*texelSize).a > 0.0 && length(feetPlayerPos) > clamp(far-16*4, 16, maxOverdrawDistance) && texture2D(depthtex1, gl_FragCoord.xy*texelSize).x >= 1.0;
+			float overdrawCutoff = clamp(far - 64.0, 16.0, maxOverdrawDistance);
+			bool WATER = isWater
+				&& texture2D(colortex7, gl_FragCoord.xy * texelSize).a > 0.0
+				&& dot(feetPlayerPos, feetPlayerPos) > overdrawCutoff * overdrawCutoff
+				&& texture2D(depthtex1, gl_FragCoord.xy * texelSize).x >= 1.0;
 
-			if(WATER) gl_FragData[0].a = 0.0;
+			if (WATER) {
+				discard;
+				return;
+			}
 		#endif
 
 		gl_FragData[1] = vec4(Albedo, MATERIALS);

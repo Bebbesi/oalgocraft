@@ -410,9 +410,19 @@ public final class CreateUnifiedTabRegistry {
                 Collection<ItemStack> baseDisplayItems,
                 List<FoldedTabInput> foldedInputs,
                 Collection<ItemStack> mergedDisplayItems) {
+            return update(actualMasterId, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems, false);
+        }
+
+        boolean update(
+                Identifier actualMasterId,
+                CreativeModeTab canonicalTab,
+                Collection<ItemStack> baseDisplayItems,
+                List<FoldedTabInput> foldedInputs,
+                Collection<ItemStack> mergedDisplayItems,
+                boolean preDeduplicated) {
             List<SideTab> nonEmptyFolded = new ArrayList<>();
             for (FoldedTabInput input : foldedInputs) {
-                List<ItemStack> filtered = copyNonEmptyDeduplicated(input.displayItems());
+                List<ItemStack> filtered = copyPreDedupOrFilter(input.displayItems(), preDeduplicated);
                 if (filtered.isEmpty()) {
                     continue;
                 }
@@ -435,8 +445,8 @@ public final class CreateUnifiedTabRegistry {
                     .thenComparing(st -> st.title().getString().toLowerCase(Locale.ROOT))
                     .thenComparing(st -> st.id().toString()));
 
-            List<ItemStack> allItems = copyNonEmptyDeduplicated(mergedDisplayItems);
-            List<ItemStack> baseItems = copyNonEmptyDeduplicated(baseDisplayItems);
+            List<ItemStack> allItems = copyPreDedupOrFilter(mergedDisplayItems, preDeduplicated);
+            List<ItemStack> baseItems = copyPreDedupOrFilter(baseDisplayItems, preDeduplicated);
             ItemStack masterIcon = resolveSafeIcon(canonicalTab, allItems, canonicalTab);
 
             List<SideTab> built = new ArrayList<>(nonEmptyFolded.size() + 2);
@@ -851,12 +861,39 @@ public final class CreateUnifiedTabRegistry {
             Collection<ItemStack> baseDisplayItems,
             List<FoldedTabInput> foldedInputs,
             Collection<ItemStack> mergedDisplayItems) {
+        return updateGroupInPlace(
+                group, actualMasterId, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems, false);
+    }
+
+    /**
+     * Fast path for {@code CreativeModeTabsMixin}, whose snapshot lists and merged
+     * {@code ItemStackLinkedSet} are already filtered (non-null, non-empty) and deduplicated.
+     */
+    public static @Nullable TabGroup updateGroupInPlacePreDedup(
+            TabGroup group,
+            Identifier actualMasterId,
+            @Nullable CreativeModeTab canonicalTab,
+            Collection<ItemStack> baseDisplayItems,
+            List<FoldedTabInput> foldedInputs,
+            Collection<ItemStack> mergedDisplayItems) {
+        return updateGroupInPlace(
+                group, actualMasterId, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems, true);
+    }
+
+    private static @Nullable TabGroup updateGroupInPlace(
+            TabGroup group,
+            Identifier actualMasterId,
+            @Nullable CreativeModeTab canonicalTab,
+            Collection<ItemStack> baseDisplayItems,
+            List<FoldedTabInput> foldedInputs,
+            Collection<ItemStack> mergedDisplayItems,
+            boolean preDeduplicated) {
         if (canonicalTab == null) {
             group.clear();
             return null;
         }
         boolean populated = group.update(
-                actualMasterId, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems);
+                actualMasterId, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems, preDeduplicated);
         return populated ? group : null;
     }
 
@@ -891,6 +928,16 @@ public final class CreateUnifiedTabRegistry {
 
     public static List<SideTab> getSideTabs() {
         return CREATE_GROUP.getSideTabs();
+    }
+
+    private static List<ItemStack> copyPreDedupOrFilter(@Nullable Collection<ItemStack> source, boolean preDeduplicated) {
+        if (source == null || source.isEmpty()) {
+            return List.of();
+        }
+        if (preDeduplicated) {
+            return List.copyOf(source);
+        }
+        return copyNonEmptyDeduplicated(source);
     }
 
     private static List<ItemStack> copyNonEmptyDeduplicated(@Nullable Collection<ItemStack> source) {

@@ -86,7 +86,7 @@ vec4 GetVolumetricFog(
 		return vec4(0.0,0.0,0.0,1.0);
 	#endif
 	
-	/// -------------  RAYMARCHING STUFF ------------- \\\
+	/// -------------  RAYMARCHING STUFF ------------- ///
 
 	int SAMPLECOUNT = VL_SAMPLES;
 
@@ -119,7 +119,7 @@ vec4 GetVolumetricFog(
 	vec3 progressW = vec3(0.0);
 	float expFactor = 11.0;
 
-	/// -------------  COLOR/LIGHTING STUFF ------------- \\\
+	/// -------------  COLOR/LIGHTING STUFF ------------- ///
 	
 	vec3 color = vec3(0.0);
 	vec3 finalAbsorbance = vec3(1.0);

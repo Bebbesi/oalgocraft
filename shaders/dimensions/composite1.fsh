@@ -196,7 +196,7 @@ vec2 CleanSample(
 	
 	// for every sample, the sample position must change its distance from the origin.
 	// otherwise, you will just have a circle.
-	float spiralShape = sqrt(variedSamples / (totalSamples + variance));
+	float spiralShape = sqrt(max(variedSamples / max(totalSamples + variance, 1e-6), 0.0));
 
 	float shape = 2.26; // this is very important. 2.26 is very specific
 	float theta = variedSamples * (PI * shape);
@@ -238,13 +238,14 @@ vec2 SSRT_Shadows(vec3 viewPos, bool depthCheck, vec3 lightDir, float noise, boo
 
 	vec3 clipPosition = toClipSpace3_DH(viewPos, depthCheck);
 	//prevents the ray from going behind the camera
+	float safeLightZ = abs(lightDir.z) > 1e-5 ? lightDir.z : (lightDir.z < 0.0 ? -1e-5 : 1e-5);
 	float rayLength = ((viewPos.z + lightDir.z * _far*sqrt(3.0)) > -_near)
-					? (-_near -viewPos.z) / lightDir.z
+					? (-_near -viewPos.z) / safeLightZ
 					: _far*sqrt(3.0);
 
 	vec3 direction = toClipSpace3_DH(viewPos + lightDir*rayLength, depthCheck) - clipPosition;  //convert to clip space
 
-	direction.xyz = direction.xyz / max(abs(direction.x)/0.0005, abs(direction.y)/0.0005);	//fixed step size
+	direction.xyz = direction.xyz / max(max(abs(direction.x)/0.0005, abs(direction.y)/0.0005), 1e-6);	//fixed step size
 
 	// float Stepmult = depthCheck ? (isSSS ? 1.0 : 3.0) : (isSSS ? 1.0 : 3.0);
 	float Stepmult = isSSS ? 4.8 : 9.6;
@@ -302,13 +303,14 @@ float SSRT_FlashLight_Shadows(vec3 viewPos, bool depthCheck, vec3 lightDir, floa
 
 	vec3 clipPosition = toClipSpace3_DH(viewPos, depthCheck);
 	//prevents the ray from going behind the camera
+	float safeFlashZ = abs(lightDir.z) > 1e-5 ? lightDir.z : (lightDir.z < 0.0 ? -1e-5 : 1e-5);
 	float rayLength = ((viewPos.z + lightDir.z * _far*sqrt(3.0)) > -_near)
-					? (-_near -viewPos.z) / lightDir.z
+					? (-_near -viewPos.z) / safeFlashZ
 					: _far*sqrt(3.0);
 
 	vec3 direction = toClipSpace3_DH(viewPos + lightDir*rayLength, depthCheck) - clipPosition; //convert to clip space
 
-	direction.xyz = direction.xyz / max(abs(direction.x)/0.0005, abs(direction.y)/0.0005); //fixed step size
+	direction.xyz = direction.xyz / max(max(abs(direction.x)/0.0005, abs(direction.y)/0.0005), 1e-6); //fixed step size
 
 	float Stepmult = 6.0;
 
@@ -317,7 +319,8 @@ float SSRT_FlashLight_Shadows(vec3 viewPos, bool depthCheck, vec3 lightDir, floa
 
 
 	for (int i = 0; i < int(steps); i++) {
-		
+		if (any(lessThan(screenPos.xy, vec2(0.0))) || any(greaterThan(screenPos.xy, RENDER_SCALE))) break;
+
 		float samplePos = texture2D(depthtex2, screenPos.xy).x;
 		
 		#ifdef DISTANT_HORIZONS
@@ -330,6 +333,7 @@ float SSRT_FlashLight_Shadows(vec3 viewPos, bool depthCheck, vec3 lightDir, floa
 
 			// if (calcthreshold < 0.035) 
 			Shadow = 0.0;
+			break;
 		} 
 		screenPos += rayDir;
 	}
@@ -341,7 +345,7 @@ void Emission(
 	vec3 Albedo,
 	float Emission
 ){
-	if( Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, pow(Emission, Emissive_Curve));
+	if( Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, Emission > 1e-5 ? pow(max(Emission, 1e-5), Emissive_Curve) : 0.0);
 }
 
 #include "/lib/PhotonGTAO.glsl"
@@ -377,7 +381,7 @@ void BilateralUpscale_REUSE_Z(sampler2D tex1, sampler2D tex2, sampler2D depth, v
 			ivec2 radius = getRadius[i];
 
 			#ifdef DISTANT_HORIZONS
-				float offsetDepth = sqrt(texelFetch(depth, posDepth + radius * scaling + pos * scaling,0).a/65000.0);
+				float offsetDepth = sqrt(max(texelFetch(depth, posDepth + radius * scaling + pos * scaling,0).a, 0.0)/65000.0);
 			#else
 				float offsetDepth = ld(texelFetch(depth, posDepth + radius * scaling + pos * scaling, 0).r);
 			#endif
@@ -504,8 +508,9 @@ vec4 BilateralUpscale_VLFOG(sampler2D tex, sampler2D depth, vec2 coord, float re
 				float opaqueShadowT = shadow2D(shadowtex1, samplePos).x;
 				vec4 translucentShadow = texture2D(shadowcolor0, samplePos.xy);
 
-				float shadowAlpha = pow(translucentShadow.a * (2.0 - translucentShadow.a), 5.0);
-				translucentShadow.rgb = normalize(translucentShadow.rgb * translucentShadow.rgb + 0.0001) * (1.0 - shadowAlpha);
+				float clampedAlpha = clamp(translucentShadow.a, 0.0, 1.0);
+				float shadowAlpha = pow(max(clampedAlpha * (2.0 - clampedAlpha), 0.0), 5.0);
+				translucentShadow.rgb = safeNormalize(translucentShadow.rgb * translucentShadow.rgb + 0.0001) * (1.0 - shadowAlpha);
 
 				shadowColor += directLightColor * mix(translucentShadow.rgb * opaqueShadowT, vec3(1.0), opaqueShadow);
 				translucentTint += mix(translucentShadow.rgb, vec3(1.0), max(opaqueShadow, backface * step(1.0, shadowAlpha)));
@@ -528,8 +533,8 @@ vec4 BilateralUpscale_VLFOG(sampler2D tex, sampler2D depth, vec2 coord, float re
 
 float CustomPhase(float LightPos){
 
-	float PhaseCurve = 1.0 - LightPos;
-	float Final = exp2(sqrt(PhaseCurve) * -25.0);
+	float PhaseCurve = max(1.0 - LightPos, 0.0);
+	float Final = exp2(sqrt(max(PhaseCurve, 0.0)) * -25.0);
 	Final += exp(PhaseCurve * -10.0)*0.5;
 
 	return Final;
@@ -649,7 +654,7 @@ void main() {
 	bool isDHrange = z >= 1.0;
 
 	#ifdef DISTANT_HORIZONS
-		float DH_mixedLinearZ = sqrt(texture2D(colortex12,texcoord).a/65000.0);
+		float DH_mixedLinearZ = sqrt(max(texture2D(colortex12,texcoord).a, 0.0)/65000.0);
 		float DH_depth0 = texture2D(dhDepthTex,texcoord).x;
 		float DH_depth1 = texture2D(dhDepthTex1,texcoord).x;
 
@@ -706,7 +711,8 @@ void main() {
 		LabSSS = clamp((-65.0 + SpecularTex.z * 255.0) / 190.0 ,0.0,1.0);
 
 		vec4 normalAndAO = texture2D(colortex15,texcoord);
-		FlatNormals = normalize(normalAndAO.rgb * 2.0 - 1.0);
+		vec3 rawFlatNormal = normalAndAO.rgb * 2.0 - 1.0;
+		FlatNormals = dot(rawFlatNormal, rawFlatNormal) > 1e-8 ? safeNormalize(rawFlatNormal) : normal;
 		slopednormal = normal;
 		vanilla_AO = z < 1.0 ? clamp(normalAndAO.a,0.0,1.0) : 0.0;
 
@@ -739,7 +745,7 @@ void main() {
 	#endif
 		
 	vec3 feetPlayerPos = mat3(gbufferModelViewInverse) * viewPos;
-	vec3 feetPlayerPos_normalized = normalize(feetPlayerPos);
+	vec3 feetPlayerPos_normalized = safeNormalize(feetPlayerPos);
 
 	////// --------------- COLORS --------------- //////
 
@@ -1238,7 +1244,11 @@ void main() {
 		// water absorbtion will impact ALL light coming up from terrain underwater.
 		gl_FragData[0].rgb *= Absorbtion;
 
-		vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, depthtex1, gl_FragCoord.xy - 1.5, ld(z));
+		#ifdef DISTANT_HORIZONS
+			vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, colortex12, gl_FragCoord.xy - 1.5, DH_mixedLinearZ);
+		#else
+			vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, depthtex1, gl_FragCoord.xy - 1.5, ld(z));
+		#endif
 
 		gl_FragData[0].rgb = gl_FragData[0].rgb * vlBehingTranslucents.a + vlBehingTranslucents.rgb;
 	}

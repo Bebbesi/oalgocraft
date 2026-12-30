@@ -1,7 +1,24 @@
 using System.IO;
+using System.Runtime.CompilerServices;
+using OalgoCraft.Launcher.Services;
 using Xunit;
 
 namespace OalgoCraft.Launcher.Tests;
+
+internal static class TestEnvironmentInitializer
+{
+    private static readonly string IsolatedUpdaterDir = Path.Combine(
+        Path.GetTempPath(),
+        $"oalgo-launcher-tests-data-{Environment.ProcessId}-{Guid.NewGuid():N}");
+
+    [ModuleInitializer]
+    internal static void Initialize()
+    {
+        // Keep updater.log and default cache/state files out of %LOCALAPPDATA%\OalgoCraftLauncher during tests.
+        LauncherUpdater.DataDirectoryOverride = IsolatedUpdaterDir;
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => TestCleanup.DeleteDirectorySafe(IsolatedUpdaterDir);
+    }
+}
 
 [CollectionDefinition("EnvVars", DisableParallelization = true)]
 public sealed class EnvVarsCollection
