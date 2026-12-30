@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "boss_trophy_pedestal_assembly",
+  "ingredients": [
+    "latexcraft:obsidian_relic_pedestal",
+    "latexcraft:architect_prime_core"
+  ],
+  "result": {
+    "id": "latexcraft:architect_core_pedestal",
+    "count": 1
+  }
+}

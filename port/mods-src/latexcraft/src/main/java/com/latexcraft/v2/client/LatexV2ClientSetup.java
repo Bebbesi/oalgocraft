@@ -8,6 +8,7 @@ import com.latexcraft.v2.client.model.LatexCultistModel;
 import com.latexcraft.v2.client.model.LatexLeviathanModel;
 import com.latexcraft.v2.cross.client.CrossPoseClientHandler;
 import com.latexcraft.v2.dim.client.LatexCavernAmbienceFx;
+import com.latexcraft.v2.dim.client.LatexDimensionAtmosphereV3Fx;
 import com.latexcraft.v2.entity.boss.LatexLeviathanEntity;
 import com.latexcraft.v2.entity.boss.ModBossLeviathanV2;
 import com.latexcraft.v2.entity.boss.client.LatexLeviathanRenderer;
@@ -163,6 +164,7 @@ public final class LatexV2ClientSetup {
         CrossPoseClientHandler.initClient(modEventBus);
         LatexV2ClientFx.registerClientHooks(modEventBus);
         LatexCavernAmbienceFx.register();
+        LatexDimensionAtmosphereV3Fx.register();
 
         LatexCraft.LOGGER.info("LatexCraft v2.0 client rendering, HUD & FX initialized");
     }

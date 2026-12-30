@@ -240,7 +240,7 @@ class V2AssetsAndSchemaIntegrityTest {
         for (DeferredHolder<?, ?> holder : ModSoundsV2.SOUNDS.getEntries()) {
             registeredSoundPaths.add(holder.getId().getPath());
         }
-        assertEquals(69, ModIdsV2.SOUND_IDS.size());
+        assertEquals(77, ModIdsV2.SOUND_IDS.size());
         assertEquals(Set.copyOf(ModIdsV2.SOUND_IDS), registeredSoundPaths,
                 "ModSoundsV2 registered entries must match ModIdsV2.SOUND_IDS 1:1");
 
@@ -456,7 +456,7 @@ class V2AssetsAndSchemaIntegrityTest {
 
     @Test
     void all8V2StructureNbtsExistAndAreValidNonEmptyGzipNbt() throws IOException {
-        assertEquals(52, V2_STRUCTURE_NBTS.size());
+        assertEquals(64, V2_STRUCTURE_NBTS.size());
         int validatedNbts = 0;
         for (String structureId : V2_STRUCTURE_NBTS) {
             Path singleNbt = dataRoot.resolve("structure/" + structureId + ".nbt");
@@ -487,7 +487,7 @@ class V2AssetsAndSchemaIntegrityTest {
                 validatedNbts++;
             }
         }
-        assertTrue(validatedNbts >= 90, "Expected >=90 validated structure .nbt files across 52 structures, got " + validatedNbts);
+        assertTrue(validatedNbts >= 109, "Expected >=109 validated structure .nbt files across 64 structures, got " + validatedNbts);
     }
 
     // -------------------------------------------------------------------------

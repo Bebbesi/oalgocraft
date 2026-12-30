@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "item.latexcraft.sovereign_abyssal_whip": "Sovereign Abyssal Whip",
+    "tooltip.latexcraft.sovereign_abyssal_whip.ability": "Right-Click — Abyssal Lash (4s CD): 10-block cone sweep pulls hostiles inward, inflicting Slowness II (3s) & Black Goo Coating.",
+    "tooltip.latexcraft.sovereign_abyssal_whip.lore": "Forged from the Crown of the Abyssal Sovereign; braided with glossy abyssal tendrils.",
+    "tooltip.latexcraft.sovereign_abyssal_whip.passive": "Extended 5.5-block whip reach; melee strikes coat foes in Black Liquid Latex."
+  },
+  "it_it": {
+    "item.latexcraft.sovereign_abyssal_whip": "Frusta Abissale del Sovrano",
+    "tooltip.latexcraft.sovereign_abyssal_whip.ability": "Tasto Destro — Sferzata Abissale (4s ricarica): spazzata a cono di 10 blocchi che attira i nemici, infliggendo Lentezza II (3s) e Rivestimento di Gel Nero.",
+    "tooltip.latexcraft.sovereign_abyssal_whip.lore": "Forgiata dalla Corona del Sovrano Abissale; intrecciata con lucidi viticci abissali.",
+    "tooltip.latexcraft.sovereign_abyssal_whip.passive": "Portata estesa di 5,5 blocchi; i colpi corpo a corpo rivestono i nemici di Lattice Liquido Nero."
+  }
+}

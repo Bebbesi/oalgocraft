@@ -237,10 +237,9 @@ public class AbyssalKrakenSpawnEntity extends Monster {
         if (this.isEffectiveAi() && this.isInLiquid()) {
             this.moveRelative(0.032F, travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.88));
-            if (this.getTarget() == null) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.004, 0.0));
-            }
+            Vec3 dm = this.getDeltaMovement();
+            double vy = dm.y * 0.88 + (this.getTarget() == null ? -0.004 : 0.0);
+            this.setDeltaMovement(dm.x * 0.88, vy, dm.z * 0.88);
         } else {
             super.travel(travelVector);
         }
@@ -283,11 +282,12 @@ public class AbyssalKrakenSpawnEntity extends Monster {
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HIT_SLOWNESS_TICKS, 0), this);
 
             // Grasping tentacle inward pull so prey feels snared by the kraken's arms
-            Vec3 pull = new Vec3(this.getX() - living.getX(), 0.0, this.getZ() - living.getZ());
-            double len = pull.length();
+            double dx = this.getX() - living.getX();
+            double dz = this.getZ() - living.getZ();
+            double len = Math.hypot(dx, dz);
             if (len > 0.75) {
-                Vec3 impulse = pull.scale(0.22 / len);
-                living.push(impulse.x, 0.08, impulse.z);
+                double scale = 0.22 / len;
+                living.push(dx * scale, 0.08, dz * scale);
             }
 
             spawnHitInkBurst(serverLevel, living);
@@ -305,7 +305,8 @@ public class AbyssalKrakenSpawnEntity extends Monster {
     }
 
     private void spawnHitInkBurst(ServerLevel serverLevel, LivingEntity target) {
-        if (!canEmitServerBurst()) {
+        if (!canEmitServerBurst()
+                || !serverLevel.hasNearbyAlivePlayer(target.getX(), target.getY(), target.getZ(), 48.0)) {
             return;
         }
         double cx = target.getX();
@@ -320,7 +321,8 @@ public class AbyssalKrakenSpawnEntity extends Monster {
         this.attackAnimTicks = ATTACK_DURATION_TICKS;
         serverLevel.broadcastEntityEvent(this, EVENT_ATTACK_LASH);
         this.playSound(ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), 0.65F, 1.25F + this.random.nextFloat() * 0.15F);
-        if (!canEmitServerBurst()) {
+        if (!canEmitServerBurst()
+                || !serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 48.0)) {
             return;
         }
         serverLevel.sendParticles(ABYSSAL_INK_PARTICLE, this.getX(), this.getY() + 0.55, this.getZ(), 6, 0.42, 0.26, 0.42, 0.08);
@@ -470,18 +472,16 @@ public class AbyssalKrakenSpawnEntity extends Monster {
 
         private void executeJetLunge(LivingEntity target) {
             this.kraken.setGrasping(false);
-            Vec3 delta = new Vec3(
-                    target.getX() - this.kraken.getX(),
-                    (target.getY() + target.getBbHeight() * 0.4) - (this.kraken.getY() + 0.5),
-                    target.getZ() - this.kraken.getZ()
-            );
-            double horiz = Math.hypot(delta.x, delta.z);
+            double dx = target.getX() - this.kraken.getX();
+            double dy = (target.getY() + target.getBbHeight() * 0.4) - (this.kraken.getY() + 0.5);
+            double dz = target.getZ() - this.kraken.getZ();
+            double horiz = Math.hypot(dx, dz);
             double speed = this.kraken.isInLiquid() ? 0.92 : 0.74;
-            double vx = horiz > 1.0E-4 ? (delta.x / horiz) * speed : 0.0;
-            double vz = horiz > 1.0E-4 ? (delta.z / horiz) * speed : 0.0;
+            double vx = horiz > 1.0E-4 ? (dx / horiz) * speed : 0.0;
+            double vz = horiz > 1.0E-4 ? (dz / horiz) * speed : 0.0;
             double vy = this.kraken.isInLiquid()
-                    ? Math.clamp(delta.y * 0.14, -0.35, 0.42)
-                    : Math.clamp(0.34 + delta.y * 0.06, 0.28, 0.48);
+                    ? Math.clamp(dy * 0.14, -0.35, 0.42)
+                    : Math.clamp(0.34 + dy * 0.06, 0.28, 0.48);
 
             this.kraken.setDeltaMovement(vx, vy, vz);
             this.kraken.graspCooldownTicks = GRASP_COOLDOWN_TICKS;

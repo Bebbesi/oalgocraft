@@ -77,6 +77,9 @@ public final class GooJellyfishEntity extends Monster {
     private static final EntityDataAccessor<Float> DATA_PULSE_INTENSITY =
             SynchedEntityData.defineId(GooJellyfishEntity.class, EntityDataSerializers.FLOAT);
 
+    private static final ThreadLocal<BlockPos.MutableBlockPos> SPAWN_CHECK_POS =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+
     private final BlockPos.MutableBlockPos probePos = new BlockPos.MutableBlockPos();
     private double cachedSurfaceY = Double.NaN;
     private int stingAnimTicks;
@@ -119,9 +122,16 @@ public final class GooJellyfishEntity extends Monster {
         if (!fs.isEmpty() && !fs.is(FluidTags.LAVA)) {
             return true;
         }
-        return level.getBlockState(pos).isAir()
-                && (!level.getFluidState(pos.below()).isEmpty()
-                        || !level.getFluidState(pos.below(2)).isEmpty());
+        if (!level.getBlockState(pos).isAir()) {
+            return false;
+        }
+        BlockPos.MutableBlockPos checkPos = SPAWN_CHECK_POS.get();
+        checkPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
+        if (!level.getFluidState(checkPos).isEmpty()) {
+            return true;
+        }
+        checkPos.set(pos.getX(), pos.getY() - 2, pos.getZ());
+        return !level.getFluidState(checkPos).isEmpty();
     }
 
     @Override
@@ -308,7 +318,8 @@ public final class GooJellyfishEntity extends Monster {
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyWhiteGooCoating(living, STING_COATING_TICKS, 0);
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, STING_SLOWNESS_TICKS, 0), this);
-            if (canEmitServerBurst()) {
+            if (canEmitServerBurst()
+                    && serverLevel.hasNearbyAlivePlayer(living.getX(), living.getY(), living.getZ(), 48.0)) {
                 for (int i = 0; i < 6; i++) {
                     double ang = (Mth.TWO_PI * i) / 6.0;
                     serverLevel.sendParticles(
@@ -420,12 +431,14 @@ public final class GooJellyfishEntity extends Monster {
             this.jelly.getLookControl().setLookAt(target, 18.0F, 18.0F);
             if (this.pulseCooldown <= 0) {
                 this.pulseCooldown = 18;
-                Vec3 goal = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.65, target.getZ());
-                Vec3 diff = goal.subtract(this.jelly.position());
-                double len = diff.length();
-                if (len > 0.05) {
+                double dx = target.getX() - this.jelly.getX();
+                double dy = (target.getY() + target.getBbHeight() * 0.65) - this.jelly.getY();
+                double dz = target.getZ() - this.jelly.getZ();
+                double lenSq = dx * dx + dy * dy + dz * dz;
+                if (lenSq > 0.0025) {
                     double impulse = this.jelly.isInAnyLiquid() ? 0.30 : 0.24;
-                    this.jelly.setDeltaMovement(diff.scale(impulse / len));
+                    double scale = impulse / Math.sqrt(lenSq);
+                    this.jelly.setDeltaMovement(dx * scale, dy * scale, dz * scale);
                 }
             }
             if (this.attackCooldown <= 0

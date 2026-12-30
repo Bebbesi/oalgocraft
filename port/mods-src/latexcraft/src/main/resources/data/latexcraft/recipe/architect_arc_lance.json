@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " CN",
+    "IPC",
+    "RI "
+  ],
+  "key": {
+    "P": "latexcraft:architect_prime_core",
+    "N": "latexcraft:cyan_neon_tube",
+    "C": "latexcraft:obsidian_latex_crystal",
+    "I": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:industrial_steel_pillar"
+  },
+  "result": {
+    "id": "latexcraft:architect_arc_lance",
+    "count": 1
+  }
+}

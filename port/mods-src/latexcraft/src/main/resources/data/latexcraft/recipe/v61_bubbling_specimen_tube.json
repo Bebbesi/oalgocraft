@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CRC",
+    "GBG",
+    "PIP"
+  ],
+  "key": {
+    "C": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:cyan_neon_tube",
+    "G": "latexcraft:containment_glass",
+    "B": "latexcraft:raw_latex_bottle",
+    "P": "latexcraft:polished_vulcanized_basalt",
+    "I": "latexcraft:latex_goo_ball"
+  },
+  "result": {
+    "id": "latexcraft:bubbling_specimen_tube",
+    "count": 1
+  }
+}

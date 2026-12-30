@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "boss_trophy_pedestal_disassembly",
+  "ingredients": [
+    "latexcraft:seraph_halo_pedestal"
+  ],
+  "result": {
+    "id": "latexcraft:crimson_seraph_halo",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "boss_trophy_pedestal_disassembly",
+  "ingredients": [
+    "latexcraft:sovereign_crown_pedestal"
+  ],
+  "result": {
+    "id": "latexcraft:sovereign_abyssal_crown",
+    "count": 1
+  }
+}

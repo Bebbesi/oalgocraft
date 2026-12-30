@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 911428653,
+    "separation": 12,
+    "spacing": 26
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:rubber_harvester_hamlet",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:chrome_alchemist_guildhall",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:obsidian_monastery_cloister",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:marsh_lantern_pier_village",
+      "weight": 3
+    }
+  ]
+}

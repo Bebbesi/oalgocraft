@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CRC",
+    "IBI",
+    " B "
+  ],
+  "key": {
+    "C": "latexcraft:crimson_crystal_cluster",
+    "R": "latexcraft:crimson_resin_stone",
+    "I": "latexcraft:rubber_steel_ingot",
+    "B": "latexcraft:vulcanized_basalt_bricks"
+  },
+  "result": {
+    "id": "latexcraft:crimson_crystal_brazier",
+    "count": 2
+  }
+}

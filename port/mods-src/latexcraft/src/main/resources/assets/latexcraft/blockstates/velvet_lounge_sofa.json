@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/velvet_lounge_sofa"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/velvet_lounge_sofa",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/velvet_lounge_sofa",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/velvet_lounge_sofa",
+      "y": 270
+    }
+  }
+}

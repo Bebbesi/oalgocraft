@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TTT",
+    " G ",
+    "BGB"
+  ],
+  "key": {
+    "T": "minecraft:torch",
+    "G": "minecraft:gold_ingot",
+    "B": "latexcraft:polished_vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:gilded_basalt_candelabra",
+    "count": 2
+  }
+}

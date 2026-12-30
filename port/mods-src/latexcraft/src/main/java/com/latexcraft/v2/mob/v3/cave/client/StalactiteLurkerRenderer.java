@@ -25,10 +25,11 @@ public class StalactiteLurkerRenderer
                 context,
                 new StalactiteLurkerModel(context.bakeLayer(StalactiteLurkerModel.LAYER_LOCATION)),
                 0.68F);
+        final RenderType emissiveRenderType = RenderTypes.eyes(EMISSIVE_TEXTURE);
         this.addLayer(new EyesLayer<>(this) {
             @Override
             public RenderType renderType() {
-                return RenderTypes.eyes(EMISSIVE_TEXTURE);
+                return emissiveRenderType;
             }
         });
     }

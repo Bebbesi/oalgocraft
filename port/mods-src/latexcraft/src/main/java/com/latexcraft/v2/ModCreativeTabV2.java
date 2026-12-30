@@ -52,11 +52,20 @@ public final class ModCreativeTabV2 {
             ModIdsV2.PROCESSED_LATEX_ORB,
             ModIdsV2.RUBBER_CAGE,
             ModIdsV2.RUBBER_STAKE,
-            // Boss Trophies (4 Mega-Dungeon Relics)
+            // Boss Trophies (4 Mega-Dungeon Relics), 4 Signature Boss Weapons & 5 Sculpted 3D Pedestals
             ModIdsV2.SOVEREIGN_ABYSSAL_CROWN,
             ModIdsV2.BROODMOTHER_CRYSTAL_HEART,
             ModIdsV2.ARCHITECT_PRIME_CORE,
             ModIdsV2.CRIMSON_SERAPH_HALO,
+            ModIdsV2.SOVEREIGN_ABYSSAL_WHIP,
+            ModIdsV2.BROODMOTHER_CRYSTAL_FANG,
+            ModIdsV2.ARCHITECT_ARC_LANCE,
+            ModIdsV2.SERAPH_CRIMSON_GLAIVE,
+            ModIdsV2.OBSIDIAN_RELIC_PEDESTAL,
+            ModIdsV2.SOVEREIGN_CROWN_PEDESTAL,
+            ModIdsV2.BROODMOTHER_HEART_PEDESTAL,
+            ModIdsV2.ARCHITECT_CORE_PEDESTAL,
+            ModIdsV2.SERAPH_HALO_PEDESTAL,
 
             // Row 3: Containment & Prison Architecture
             ModIdsV2.PADDED_CELL_WALL,
@@ -132,6 +141,24 @@ public final class ModCreativeTabV2 {
             ModIdsV2.CRIMSON_RESIN_STAIRS,
             ModIdsV2.CRIMSON_RESIN_SLAB,
 
+            // Row 8B: Wave v1.0.61 Gothic Cathedral 3D Decor (8) & Lab / Lounge 3D Furniture (8)
+            ModIdsV2.ROSE_STAINED_GLASS_WINDOW,
+            ModIdsV2.VIOLET_STAINED_GLASS_WINDOW,
+            ModIdsV2.OBSIDIAN_GARGOYLE_STATUE,
+            ModIdsV2.LATEX_CRYSTAL_CHANDELIER,
+            ModIdsV2.CRIMSON_CRYSTAL_BRAZIER,
+            ModIdsV2.AMETHYST_CRYSTAL_BRAZIER,
+            ModIdsV2.CARVED_OBSIDIAN_ARCH_TRIM,
+            ModIdsV2.GILDED_BASALT_CANDELABRA,
+            ModIdsV2.BUBBLING_SPECIMEN_TUBE,
+            ModIdsV2.LATEX_HOLO_PROJECTOR,
+            ModIdsV2.INDUSTRIAL_PRESSURE_GAUGE,
+            ModIdsV2.NEON_CONTAINMENT_SIGN,
+            ModIdsV2.VELVET_LOUNGE_SOFA,
+            ModIdsV2.OBSIDIAN_SOVEREIGN_THRONE,
+            ModIdsV2.CHROME_LAB_DESK,
+            ModIdsV2.GLOSSY_DISPLAY_PLINTH,
+
             // Row 9: Latex Tree, Giant Trees & Dimension Terrain
             ModIdsV2.LATEX_TREE_LOG,
             ModIdsV2.LATEX_TREE_LEAVES,
@@ -196,6 +223,16 @@ public final class ModCreativeTabV2 {
             ModIdsV2.CRIMSON_RESIN_SAPLING,
             ModIdsV2.RUBBER_LILY_CLUSTER,
             ModIdsV2.LATEX_PITCHER_PLANT,
+
+            // Row 12B: Wave v1.0.61 Aquatic & Exotic Dimension Flora / Geology (8)
+            ModIdsV2.GLOWING_LATEX_CORAL_FAN,
+            ModIdsV2.BIOLUMINESCENT_SEA_ANEMONE,
+            ModIdsV2.WEEPING_CRYSTAL_CURTAIN,
+            ModIdsV2.FLOATING_LOTUS_LANTERN,
+            ModIdsV2.ABYSSAL_KELP_FROND,
+            ModIdsV2.PEARLESCENT_SHELL_CLUSTER,
+            ModIdsV2.VOLCANIC_OBSIDIAN_VENT_CAP,
+            ModIdsV2.LUMINOUS_AMBER_STALAGMITE,
 
             // Row 13: Spawn Eggs (25 Dimension Mobs & Bosses — grouped cleanly at bottom)
             ModIdsV2.GOO_SLIME_STALKER_SPAWN_EGG,

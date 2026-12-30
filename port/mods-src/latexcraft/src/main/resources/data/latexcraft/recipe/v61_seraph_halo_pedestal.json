@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "boss_trophy_pedestal_assembly",
+  "ingredients": [
+    "latexcraft:obsidian_relic_pedestal",
+    "latexcraft:crimson_seraph_halo"
+  ],
+  "result": {
+    "id": "latexcraft:seraph_halo_pedestal",
+    "count": 1
+  }
+}

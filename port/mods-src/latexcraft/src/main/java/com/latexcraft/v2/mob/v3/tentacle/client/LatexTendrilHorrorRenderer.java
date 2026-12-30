@@ -27,10 +27,11 @@ public class LatexTendrilHorrorRenderer
                 context,
                 new LatexTendrilHorrorModel(context.bakeLayer(LatexTendrilHorrorModel.LAYER_LOCATION)),
                 0.55F);
+        final RenderType emissiveRenderType = RenderTypes.eyes(EMISSIVE_TEXTURE);
         this.addLayer(new EyesLayer<>(this) {
             @Override
             public RenderType renderType() {
-                return RenderTypes.eyes(EMISSIVE_TEXTURE);
+                return emissiveRenderType;
             }
         });
     }

@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * Pure-Java content catalog for The Latex Codex ({@code latexcraft:latex_codex}):
- * 13 chapters, 34 double-page spreads (68 pages), and 20 real crafting grids matching the mod's
+ * 14 chapters, 37 double-page spreads (74 pages), and 20 real crafting grids matching the mod's
  * JSON recipes verbatim.
  *
  * <p>Zero Minecraft client references — safe for dedicated servers and headless JUnit tests.
@@ -83,7 +83,8 @@ public final class LatexCodexData {
             new Chapter("caverns",       "latexcraft:containment_monitor_terminal", 0x46E6C8, "codex.latexcraft.ch.caverns.title",       "codex.latexcraft.ch.caverns.sub",       23),
             new Chapter("abyssal_fauna", "latexcraft:latex_manta_ray_spawn_egg",    0x36D9F5, "codex.latexcraft.ch.abyssal_fauna.title", "codex.latexcraft.ch.abyssal_fauna.sub", 27),
             new Chapter("sovereigns",    "latexcraft:sovereign_abyssal_crown",      0xF5B841, "codex.latexcraft.ch.sovereigns.title",    "codex.latexcraft.ch.sovereigns.sub",    29),
-            new Chapter("megadungeons",  "latexcraft:architect_prime_core",         0xE056FD, "codex.latexcraft.ch.megadungeons.title",  "codex.latexcraft.ch.megadungeons.sub",  32)
+            new Chapter("megadungeons",     "latexcraft:architect_prime_core",      0xE056FD, "codex.latexcraft.ch.megadungeons.title",     "codex.latexcraft.ch.megadungeons.sub",     32),
+            new Chapter("relics_and_decor", "latexcraft:crimson_seraph_halo",       0xFF477E, "codex.latexcraft.ch.relics_and_decor.title", "codex.latexcraft.ch.relics_and_decor.sub", 34)
     );
 
     // 20 exact recipes matching src/main/resources/data/latexcraft/recipe/*.json
@@ -1065,6 +1066,105 @@ public final class LatexCodexData {
                                     "latexcraft:vulcanized_basalt_pillar"
                             ),
                             "codex.latexcraft.s33.r.tip",
+                            false
+                    )
+            ),
+            // Spread 34 — Ch. XIV: 4 Signature Boss Weapons + 5 Sculpted 3D Boss Trophy Pedestals
+            new Spread(34, "relics_and_decor",
+                    new PageSpec(
+                            "codex.latexcraft.s34.l.title",
+                            "codex.latexcraft.s34.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:sovereign_abyssal_crown",
+                                    "latexcraft:broodmother_crystal_heart",
+                                    "latexcraft:architect_prime_core",
+                                    "latexcraft:crimson_seraph_halo",
+                                    "latexcraft:cult_goo_glaive",
+                                    "latexcraft:latex_whip"
+                            ),
+                            "codex.latexcraft.s34.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s34.r.title",
+                            "codex.latexcraft.s34.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:polished_vulcanized_basalt",
+                                    "latexcraft:sovereign_abyssal_crown",
+                                    "latexcraft:broodmother_crystal_heart",
+                                    "latexcraft:architect_prime_core",
+                                    "latexcraft:crimson_seraph_halo",
+                                    "latexcraft:rose_neon_tube"
+                            ),
+                            "codex.latexcraft.s34.r.tip",
+                            false
+                    )
+            ),
+            // Spread 35 — Ch. XIV: 16 Gothic & Lab 3D Decor Blocks + 8 Aquatic Flora & Waterlogged Reefs
+            new Spread(35, "relics_and_decor",
+                    new PageSpec(
+                            "codex.latexcraft.s35.l.title",
+                            "codex.latexcraft.s35.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:tinted_containment_glass",
+                                    "latexcraft:latex_specimen_jar",
+                                    "latexcraft:containment_monitor_terminal",
+                                    "latexcraft:chiseled_vulcanized_basalt",
+                                    "latexcraft:violet_neon_tube",
+                                    "latexcraft:cyan_neon_tube"
+                            ),
+                            "codex.latexcraft.s35.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s35.r.title",
+                            "codex.latexcraft.s35.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:resin_lotus",
+                                    "latexcraft:crimson_crystal_cluster",
+                                    "latexcraft:chrome_mineral_cluster",
+                                    "latexcraft:dripping_latex_stalactite",
+                                    "latexcraft:cured_resin_amber_block",
+                                    "latexcraft:amethyst_latex_geode_core"
+                            ),
+                            "codex.latexcraft.s35.r.tip",
+                            false
+                    )
+            ),
+            // Spread 36 — Ch. XIV: 8 New Villages & Scenic Wonders + 4 Deep Cave Ruins (64/64 Atlas)
+            new Spread(36, "relics_and_decor",
+                    new PageSpec(
+                            "codex.latexcraft.s36.l.title",
+                            "codex.latexcraft.s36.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:vulcanized_basalt_bricks",
+                                    "latexcraft:chrome_latex_planks",
+                                    "latexcraft:amethyst_latex_panel",
+                                    "latexcraft:crimson_resin_planks",
+                                    "latexcraft:industrial_steel_railing",
+                                    "latexcraft:rose_crystal_spire"
+                            ),
+                            "codex.latexcraft.s36.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s36.r.title",
+                            "codex.latexcraft.s36.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:vulcanized_basalt_pillar",
+                                    "latexcraft:pressurized_latex_pipe",
+                                    "latexcraft:hazard_striped_concrete",
+                                    "latexcraft:cracked_goo_vent",
+                                    "latexcraft:hanging_goo_tendril",
+                                    "latexcraft:latex_codex"
+                            ),
+                            "codex.latexcraft.s36.r.tip",
                             false
                     )
             )

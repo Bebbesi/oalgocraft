@@ -1,0 +1,22 @@
+{
+  "en_us": {
+    "block.latexcraft.bubbling_specimen_tube": "Bubbling Specimen Tube",
+    "block.latexcraft.chrome_lab_desk": "Chrome Lab Desk",
+    "block.latexcraft.glossy_display_plinth": "Glossy Display Plinth",
+    "block.latexcraft.industrial_pressure_gauge": "Industrial Pressure Gauge",
+    "block.latexcraft.latex_holo_projector": "Latex Holo-Projector",
+    "block.latexcraft.neon_containment_sign": "Neon Containment Sign",
+    "block.latexcraft.obsidian_sovereign_throne": "Obsidian Sovereign Throne",
+    "block.latexcraft.velvet_lounge_sofa": "Velvet Lounge Sofa"
+  },
+  "it_it": {
+    "block.latexcraft.bubbling_specimen_tube": "Tubo Campione Ribollente",
+    "block.latexcraft.chrome_lab_desk": "Scrivania da Laboratorio Cromata",
+    "block.latexcraft.glossy_display_plinth": "Piedistallo Espositivo Lucido",
+    "block.latexcraft.industrial_pressure_gauge": "Manometro Industriale",
+    "block.latexcraft.latex_holo_projector": "Olo-Proiettore di Lattice",
+    "block.latexcraft.neon_containment_sign": "Insegna di Contenimento al Neon",
+    "block.latexcraft.obsidian_sovereign_throne": "Trono Sovrano in Ossidiana",
+    "block.latexcraft.velvet_lounge_sofa": "Divano Lounge in Velluto"
+  }
+}

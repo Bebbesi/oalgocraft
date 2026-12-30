@@ -48,17 +48,17 @@ public class LatexCodexScreen extends Screen {
     private static final int TIP_W = 146;
     private static final int TIP_H = 32;
 
-    // Dual-spine chapter bookmark tabs: Chapters I-VIII on left spine (8), IX-XIII on right spine (5)
-    private static final int LEFT_TAB_COUNT = 8;
-    private static final int TAB_Y_START = 14;
-    private static final int TAB_STEP = 25;
+    // Balanced 7-left / 7-right dual-spine chapter bookmark tabs (Chapters I-VII left, VIII-XIV right: 19..209 <= 232)
+    private static final int LEFT_TAB_COUNT = 7;
+    private static final int TAB_Y_START = 19;
+    private static final int TAB_STEP = 28;
     private static final int TAB_H = 22;
     private static final int TAB_IDLE_W = 26;
     private static final int TAB_HOVER_W = 28;
     private static final int TAB_ACTIVE_W = 30;
 
-    // Interactive Table of Contents rows on Spread 0 right page (13 rows fit above TIP_Y=175: 44..174)
-    private static final int TOC_ROW_START_Y = 44;
+    // Interactive Table of Contents rows on Spread 0 right page (14 rows fit cleanly above TIP_Y=175: 34..174)
+    private static final int TOC_ROW_START_Y = 34;
     private static final int TOC_ROW_STEP = 10;
 
     // Crafting grid atlas coordinates (134x62)
@@ -148,7 +148,7 @@ public class LatexCodexScreen extends Screen {
         ItemStack hoveredStack = ItemStack.EMPTY;
         List<Component> hoveredText = null;
 
-        // 1. Dual-edge chapter bookmark tabs (Chapters I-VIII left spine, IX-XIII right spine)
+        // 1. Balanced 7-left / 7-right dual-spine chapter bookmark tabs (Chapters I-VII left, VIII-XIV right)
         List<Chapter> chapters = LatexCodexData.chapters();
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);
@@ -345,15 +345,16 @@ public class LatexCodexScreen extends Screen {
         int accent = 0xFF000000 | chapter.accentRgb();
         g.text(this.font, Component.translatable(page.titleKey()), px + 1, py + TITLE_Y, accent, false);
 
-        List<FormattedCharSequence> intro = this.font.split(Component.translatable(page.bodyKey()), PAGE_CONTENT_W - 2);
-        if (!intro.isEmpty()) {
-            g.text(this.font, intro.getFirst(), px + 1, py + BODY_Y, COL_SUBTLE, false);
-        }
-
         List<Component> hoverTip = null;
         List<Chapter> chapters = LatexCodexData.chapters();
         int rowStartY = py + TOC_ROW_START_Y;
         int rowStep = TOC_ROW_STEP;
+        if (chapters.size() <= 13) {
+            List<FormattedCharSequence> intro = this.font.split(Component.translatable(page.bodyKey()), PAGE_CONTENT_W - 2);
+            if (!intro.isEmpty()) {
+                g.text(this.font, intro.getFirst(), px + 1, py + BODY_Y, COL_SUBTLE, false);
+            }
+        }
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);
             int ry = rowStartY + i * rowStep;
@@ -493,7 +494,7 @@ public class LatexCodexScreen extends Screen {
         double mx = event.x();
         double my = event.y();
 
-        // 1. Dual-edge bookmark tabs (Chapters I-VIII left spine, IX-XIII right spine)
+        // 1. Balanced 7-left / 7-right bookmark tabs (Chapters I-VII left spine, VIII-XIV right spine)
         List<Chapter> chapters = LatexCodexData.chapters();
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);

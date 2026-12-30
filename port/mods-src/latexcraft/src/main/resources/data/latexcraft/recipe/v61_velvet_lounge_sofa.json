@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LWL",
+    "WWW",
+    "S S"
+  ],
+  "key": {
+    "L": "latexcraft:latex_sheet",
+    "W": "latexcraft:amethyst_latex_panel",
+    "S": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:velvet_lounge_sofa",
+    "count": 1
+  }
+}

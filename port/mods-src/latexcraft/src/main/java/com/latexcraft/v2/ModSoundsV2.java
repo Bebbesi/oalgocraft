@@ -263,6 +263,27 @@ public final class ModSoundsV2 {
     public static final DeferredHolder<SoundEvent, SoundEvent> V3_BOSS_DEFEAT_FANFARE =
             registerSound(ModIdsV2.V3_BOSS_DEFEAT_FANFARE);
 
+    // -------------------------------------------------------------------------
+    // Wave v1.0.61 Track G/H Studio Audio Expansion (8)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_WHIP_LASH =
+            registerSound(ModIdsV2.V3_WHIP_LASH);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_CRYSTAL_SHATTER =
+            registerSound(ModIdsV2.V3_CRYSTAL_SHATTER);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_ARC_LANCE_BEAM =
+            registerSound(ModIdsV2.V3_ARC_LANCE_BEAM);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_SERAPH_DASH =
+            registerSound(ModIdsV2.V3_SERAPH_DASH);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_PEDESTAL_PLACE =
+            registerSound(ModIdsV2.V3_PEDESTAL_PLACE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_THRONE_CHIME =
+            registerSound(ModIdsV2.V3_THRONE_CHIME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_HOLO_HUM =
+            registerSound(ModIdsV2.V3_HOLO_HUM);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_CORAL_CHIME =
+            registerSound(ModIdsV2.V3_CORAL_CHIME);
+
     /** Canonical list of all 33 new v1.0.56 sound event paths for Wave-1B consolidation. */
     public static final List<String> V56_NEW_SOUND_IDS = List.of(
             "goo_rain_whistle",

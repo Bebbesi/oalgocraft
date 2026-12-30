@@ -56,15 +56,15 @@ class LatexCodexTest {
 
     @Test
     void navigationMathAndChaptersAreConsistent() {
-        assertEquals(13, LatexCodexData.chapters().size());
-        assertEquals(34, LatexCodexData.spreadCount());
+        assertEquals(14, LatexCodexData.chapters().size());
+        assertEquals(37, LatexCodexData.spreadCount());
 
         assertEquals(0, LatexCodexData.clampSpread(-5));
-        assertEquals(33, LatexCodexData.clampSpread(999));
+        assertEquals(36, LatexCodexData.clampSpread(999));
         assertEquals(0, LatexCodexData.prevSpread(0));
         assertEquals(1, LatexCodexData.nextSpread(0));
-        assertEquals(33, LatexCodexData.nextSpread(33));
-        assertEquals(32, LatexCodexData.prevSpread(33));
+        assertEquals(36, LatexCodexData.nextSpread(36));
+        assertEquals(35, LatexCodexData.prevSpread(36));
 
         Set<String> seenChapters = new HashSet<>();
         int prevStart = -1;
@@ -166,7 +166,7 @@ class LatexCodexTest {
         JsonObject base = JsonParser.parseString(raw).getAsJsonObject();
         List<Path> overlays = List.of(
                 langDir.resolve("_p5_codex_adv_en_it.json"),
-                findProjectRoot().resolve("src/test/resources/_fragments/_mc_codex_v3_lang.json")
+                findProjectRoot().resolve("src/test/resources/_fragments/_v61_codex_lang.json")
         );
         for (Path overlay : overlays) {
             if (Files.isRegularFile(overlay)) {
@@ -211,7 +211,7 @@ class LatexCodexTest {
             assertTrue(itIt.has(key) && !itIt.get(key).getAsString().isBlank(), "Missing it_it key: " + key);
         }
 
-        // Verify Codex tooltip advertises the exact 68-page (34-spread) length in both EN & IT
+        // Verify Codex tooltip advertises the exact 74-page (37-spread) length in both EN & IT
         String pageCountStr = String.valueOf(LatexCodexData.spreadCount() * 2);
         assertTrue(enUs.get("tooltip.latexcraft.latex_codex.hint").getAsString().contains(pageCountStr),
                 "EN codex tooltip hint must advertise " + pageCountStr + " pages");
@@ -363,8 +363,8 @@ class LatexCodexTest {
                 com.latexcraft.ModCreativeTab.CURATED_ITEM_ORDER,
                 ModIdsV2.ALL_V2_ITEM_IDS
         );
-        assertEquals(218, unified.size(), "Main LatexCraft tab must unify all 50 v1 + 168 v2/v3 items");
-        assertEquals(218, new java.util.HashSet<>(unified).size(), "Unified tab must have zero duplicates");
+        assertEquals(251, unified.size(), "Main LatexCraft tab must unify all 50 v1 + 201 v2/v3 items");
+        assertEquals(251, new java.util.HashSet<>(unified).size(), "Unified tab must have zero duplicates");
         for (String expected : List.of(
                 ModIdsV2.LATEX_CODEX,
                 ModIdsV2.LATEX_VACBED,

@@ -144,7 +144,12 @@ class WorldgenMathAndSchemaTest {
             "p3w_water_obsidian_boulder_cairn",
             "p3w_water_resin_geyser_mound",
             "p3w_water_white_latex_cliff_waterfall",
-            "p3w_water_goo_canyon_cascade"
+            "p3w_water_goo_canyon_cascade",
+            // Wave v1.0.61 Track H: 4 aquatic/exotic lagoon & canyon features
+            "v61_aquatic_coral_anemone_bed",
+            "v61_floating_lotus_lantern_patch",
+            "v61_abyssal_kelp_vent_grove",
+            "v61_weeping_crystal_curtain_hang"
     );
 
     private static Path assetsRoot;

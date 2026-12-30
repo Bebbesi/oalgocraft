@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AA",
+    "AA"
+  ],
+  "key": {
+    "A": "latexcraft:luminous_amber_stalagmite"
+  },
+  "result": {
+    "id": "latexcraft:cured_resin_amber_block",
+    "count": 1
+  }
+}

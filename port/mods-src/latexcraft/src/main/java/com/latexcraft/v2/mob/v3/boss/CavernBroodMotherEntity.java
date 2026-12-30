@@ -6,6 +6,7 @@ import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -102,6 +103,8 @@ public class CavernBroodMotherEntity extends Monster {
 
     private final ServerBossEvent bossEvent;
     private final List<StickyGooZone> activeGooZones = new ArrayList<>(MAX_ACTIVE_GOO_ZONES);
+    private final Predicate<LivingEntity> hostileTargetPredicate = this::isHostileTarget;
+    private final List<ServerPlayer> stalePlayersScratch = new ArrayList<>(2);
 
     private int currentPhase = 0; // 0 = Phase 1, 1 = Phase 2 (<50% HP)
     private int leapCooldown = 50;
@@ -338,13 +341,14 @@ public class CavernBroodMotherEntity extends Monster {
     /** Phase 1+: fast arachnid lunge + venomous mandible bite. */
     private void performLeapBite(ServerLevel level, LivingEntity target) {
         setSyncedInt(DATA_LEAP_BITE_TICKS, LEAP_BITE_ANIM_TICKS);
-        Vec3 toTarget = target.position().subtract(this.position());
-        double horiz = Math.max(0.5, toTarget.horizontalDistance());
+        double dx = target.getX() - this.getX();
+        double dz = target.getZ() - this.getZ();
+        double horiz = Math.max(0.5, Math.hypot(dx, dz));
         double leapSpeed = this.currentPhase >= 1 ? 1.15 : 0.95;
         this.setDeltaMovement(
-                toTarget.x / horiz * leapSpeed,
+                dx / horiz * leapSpeed,
                 0.44,
-                toTarget.z / horiz * leapSpeed
+                dz / horiz * leapSpeed
         );
 
         level.playSound(
@@ -355,8 +359,10 @@ public class CavernBroodMotherEntity extends Monster {
                 1.6F,
                 0.78F
         );
-        level.sendParticles(OBSIDIAN_GOO_DUST, this.getX(), this.getY() + 0.6, this.getZ(), 14, 0.7, 0.35, 0.7, 0.08);
-        level.sendParticles(ROSE_CRYSTAL_DUST, this.getX(), this.getY() + 0.9, this.getZ(), 10, 0.6, 0.3, 0.6, 0.06);
+        if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
+            level.sendParticles(OBSIDIAN_GOO_DUST, this.getX(), this.getY() + 0.6, this.getZ(), 14, 0.7, 0.35, 0.7, 0.08);
+            level.sendParticles(ROSE_CRYSTAL_DUST, this.getX(), this.getY() + 0.9, this.getZ(), 10, 0.6, 0.3, 0.6, 0.06);
+        }
     }
 
     /** Phase 1+: hurls a glossy sticky goo puddle that slows and coats trespassers. */
@@ -385,8 +391,10 @@ public class CavernBroodMotherEntity extends Monster {
                 1.35F,
                 0.92F
         );
-        level.sendParticles(OBSIDIAN_GOO_DUST, center.x, center.y + 0.25, center.z, 22, 1.4, 0.2, 1.4, 0.06);
-        level.sendParticles(ROSE_CRYSTAL_DUST, center.x, center.y + 0.35, center.z, 16, 1.3, 0.25, 1.3, 0.05);
+        if (level.hasNearbyAlivePlayer(center.x, center.y, center.z, 64.0)) {
+            level.sendParticles(OBSIDIAN_GOO_DUST, center.x, center.y + 0.25, center.z, 22, 1.4, 0.2, 1.4, 0.06);
+            level.sendParticles(ROSE_CRYSTAL_DUST, center.x, center.y + 0.35, center.z, 16, 1.3, 0.25, 1.3, 0.05);
+        }
     }
 
     private void tickActiveGooZones(ServerLevel level) {
@@ -414,14 +422,7 @@ public class CavernBroodMotherEntity extends Monster {
                 }
             }
             if ((zone.ticksLeft % 10) == 0) {
-                AABB area = new AABB(
-                        zone.x - GOO_ZONE_RADIUS, zone.y - 1.0, zone.z - GOO_ZONE_RADIUS,
-                        zone.x + GOO_ZONE_RADIUS, zone.y + 2.2, zone.z + GOO_ZONE_RADIUS
-                );
-                for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, area)) {
-                    if (!isHostileTarget(victim)) {
-                        continue;
-                    }
+                for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, zone.area, this.hostileTargetPredicate)) {
                     double dx = victim.getX() - zone.x;
                     double dz = victim.getZ() - zone.z;
                     if (dx * dx + dz * dz <= GOO_ZONE_RADIUS * GOO_ZONE_RADIUS) {
@@ -459,12 +460,14 @@ public class CavernBroodMotherEntity extends Monster {
         level.playSound(null, this.blockPosition(), ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.HOSTILE, 1.8F, 0.82F);
         level.playSound(null, this.blockPosition(), ModSoundsV2.GOO_HEAL_PULSE.get(), SoundSource.HOSTILE, 1.5F, 0.90F);
 
-        for (int i = 0; i < 28; i++) {
-            double ang = (Math.PI * 2.0 * i) / 28.0;
-            double rx = this.getX() + Math.cos(ang) * 2.4;
-            double rz = this.getZ() + Math.sin(ang) * 2.4;
-            level.sendParticles(ROSE_CRYSTAL_DUST, rx, this.getY() + 1.4, rz, 2, 0.2, 0.4, 0.2, 0.08);
-            level.sendParticles(AMETHYST_SHARD_DUST, rx, this.getY() + 2.0, rz, 1, 0.15, 0.3, 0.15, 0.06);
+        if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
+            for (int i = 0; i < 28; i++) {
+                double ang = (Math.PI * 2.0 * i) / 28.0;
+                double rx = this.getX() + Math.cos(ang) * 2.4;
+                double rz = this.getZ() + Math.sin(ang) * 2.4;
+                level.sendParticles(ROSE_CRYSTAL_DUST, rx, this.getY() + 1.4, rz, 2, 0.2, 0.4, 0.2, 0.08);
+                level.sendParticles(AMETHYST_SHARD_DUST, rx, this.getY() + 2.0, rz, 1, 0.15, 0.3, 0.15, 0.06);
+            }
         }
     }
 
@@ -477,6 +480,9 @@ public class CavernBroodMotherEntity extends Monster {
     }
 
     private void spawnCrystalSlamWarningRing(ServerLevel level, int remainingTicks) {
+        if (!level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
+            return;
+        }
         float prog = 1.0F - Math.clamp((float) remainingTicks / (float) SLAM_TELEGRAPH_TICKS, 0.0F, 1.0F);
         double ringR = CRYSTAL_SLAM_RADIUS * (0.42 + 0.58 * prog);
         for (int i = 0; i < 24; i++) {
@@ -495,20 +501,19 @@ public class CavernBroodMotherEntity extends Monster {
         level.playSound(null, this.blockPosition(), ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 2.1F, 0.84F);
         level.playSound(null, this.blockPosition(), ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.HOSTILE, 1.9F, 0.68F);
 
-        for (int i = 0; i < 36; i++) {
-            double ang = (Math.PI * 2.0 * i) / 36.0;
-            double rx = this.getX() + Math.cos(ang) * (CRYSTAL_SLAM_RADIUS * 0.72);
-            double rz = this.getZ() + Math.sin(ang) * (CRYSTAL_SLAM_RADIUS * 0.72);
-            level.sendParticles(ROSE_CRYSTAL_DUST, rx, this.getY() + 0.55, rz, 3, 0.25, 0.35, 0.25, 0.10);
-            level.sendParticles(AMETHYST_SHARD_DUST, rx, this.getY() + 0.90, rz, 2, 0.2, 0.3, 0.2, 0.08);
-            level.sendParticles(ParticleTypes.CRIT, rx, this.getY() + 0.85, rz, 2, 0.2, 0.2, 0.2, 0.16);
+        if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
+            for (int i = 0; i < 36; i++) {
+                double ang = (Math.PI * 2.0 * i) / 36.0;
+                double rx = this.getX() + Math.cos(ang) * (CRYSTAL_SLAM_RADIUS * 0.72);
+                double rz = this.getZ() + Math.sin(ang) * (CRYSTAL_SLAM_RADIUS * 0.72);
+                level.sendParticles(ROSE_CRYSTAL_DUST, rx, this.getY() + 0.55, rz, 3, 0.25, 0.35, 0.25, 0.10);
+                level.sendParticles(AMETHYST_SHARD_DUST, rx, this.getY() + 0.90, rz, 2, 0.2, 0.3, 0.2, 0.08);
+                level.sendParticles(ParticleTypes.CRIT, rx, this.getY() + 0.85, rz, 2, 0.2, 0.2, 0.2, 0.16);
+            }
         }
 
         AABB area = this.getBoundingBox().inflate(CRYSTAL_SLAM_RADIUS, 3.0, CRYSTAL_SLAM_RADIUS);
-        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, area)) {
-            if (!isHostileTarget(victim)) {
-                continue;
-            }
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, area, this.hostileTargetPredicate)) {
             double dist = Math.sqrt(this.distanceToSqr(victim));
             float dmg = computeFalloffDamage(CRYSTAL_SLAM_DAMAGE, dist, CRYSTAL_SLAM_RADIUS);
             if (dmg <= 0.0F) {
@@ -519,9 +524,10 @@ public class CavernBroodMotherEntity extends Monster {
             if (dist <= 4.0) {
                 ModEffectsV2.applyRubberBound(victim, 55, 0, victim.position());
             }
-            Vec3 away = victim.position().subtract(this.position());
-            double hDist = Math.max(0.4, away.horizontalDistance());
-            victim.push(away.x / hDist * 1.45, 0.48, away.z / hDist * 1.45);
+            double dx = victim.getX() - this.getX();
+            double dz = victim.getZ() - this.getZ();
+            double hDist = Math.max(0.4, Math.hypot(dx, dz));
+            victim.push(dx / hDist * 1.45, 0.48, dz / hDist * 1.45);
         }
     }
 
@@ -566,23 +572,22 @@ public class CavernBroodMotherEntity extends Monster {
         if (this.bossEvent.getPlayers().isEmpty()) {
             return;
         }
-        List<ServerPlayer> stale = null;
+        this.stalePlayersScratch.clear();
         for (ServerPlayer player : this.bossEvent.getPlayers()) {
             if (player.isRemoved() || player.level() != level || player.distanceToSqr(this) > 192.0 * 192.0) {
-                if (stale == null) {
-                    stale = new ArrayList<>(2);
-                }
-                stale.add(player);
+                this.stalePlayersScratch.add(player);
             }
         }
-        if (stale != null) {
-            for (ServerPlayer player : stale) {
-                this.bossEvent.removePlayer(player);
+        if (!this.stalePlayersScratch.isEmpty()) {
+            for (int i = 0, n = this.stalePlayersScratch.size(); i < n; i++) {
+                this.bossEvent.removePlayer(this.stalePlayersScratch.get(i));
             }
+            this.stalePlayersScratch.clear();
         }
     }
 
     private void clearBossBar() {
+        this.stalePlayersScratch.clear();
         this.lastSyncedBossProgress = 0.0F;
         this.bossEvent.setProgress(0.0F);
         this.bossEvent.setVisible(false);
@@ -718,12 +723,17 @@ public class CavernBroodMotherEntity extends Monster {
         final double x;
         final double y;
         final double z;
+        final AABB area;
         int ticksLeft;
 
         StickyGooZone(double x, double y, double z, int ticksLeft) {
             this.x = x;
             this.y = y;
             this.z = z;
+            this.area = new AABB(
+                    x - GOO_ZONE_RADIUS, y - 1.0, z - GOO_ZONE_RADIUS,
+                    x + GOO_ZONE_RADIUS, y + 2.2, z + GOO_ZONE_RADIUS
+            );
             this.ticksLeft = ticksLeft;
         }
     }

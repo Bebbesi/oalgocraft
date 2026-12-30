@@ -32,7 +32,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Rooted ambush velvet-magenta polyp horror ({@code latexcraft:velvet_lasher_polyp}).
@@ -136,8 +135,9 @@ public class VelvetLasherPolypEntity extends Monster {
                 setLashStrikeTicks(strike - 1);
             }
             LivingEntity target = this.getTarget();
+            double coilThreshold = AMBUSH_TRIGGER_RANGE + 4.5;
             boolean shouldCoil = (target == null || !target.isAlive()
-                    || this.distanceTo(target) > AMBUSH_TRIGGER_RANGE + 4.5);
+                    || this.distanceToSqr(target) > coilThreshold * coilThreshold);
             if (shouldCoil != isCoiled()) {
                 setCoiled(shouldCoil);
                 if (!shouldCoil && this.level() instanceof ServerLevel serverLevel) {
@@ -181,7 +181,8 @@ public class VelvetLasherPolypEntity extends Monster {
                 0.95F,
                 1.18F + this.random.nextFloat() * 0.16F);
 
-        if (this.distanceTo(target) <= WHIP_LASH_REACH + 0.5) {
+        double strikeReach = WHIP_LASH_REACH + 0.5;
+        if (this.distanceToSqr(target) <= strikeReach * strikeReach) {
             float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
             if (target.hurtServer(serverLevel, this.damageSources().mobAttack(this), damage)) {
                 applyWhipLashEffects(serverLevel, target);
@@ -193,9 +194,10 @@ public class VelvetLasherPolypEntity extends Monster {
         ModEffectsV2.applyBlackGooCoating(victim, HIT_COATING_TICKS, 0);
         victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HIT_SLOWNESS_TICKS, 0), this);
         // Elastic whip tug pulling victim slightly toward the glowing polyp maw
-        Vec3 pull = this.position().subtract(victim.position());
-        double hDist = Math.max(0.4, pull.horizontalDistance());
-        victim.push(pull.x / hDist * 0.32, 0.12, pull.z / hDist * 0.32);
+        double dx = this.getX() - victim.getX();
+        double dz = this.getZ() - victim.getZ();
+        double hDist = Math.max(0.4, Math.hypot(dx, dz));
+        victim.push(dx / hDist * 0.32, 0.12, dz / hDist * 0.32);
 
         if (canEmitServerBurst()
                 && serverLevel.hasNearbyAlivePlayer(victim.getX(), victim.getY(), victim.getZ(), 48.0)) {
@@ -316,9 +318,10 @@ public class VelvetLasherPolypEntity extends Monster {
         @Override
         public boolean canUse() {
             LivingEntity target = this.polyp.getTarget();
+            double engageRange = AMBUSH_TRIGGER_RANGE + 4.0;
             return target != null
                     && target.isAlive()
-                    && this.polyp.distanceTo(target) <= AMBUSH_TRIGGER_RANGE + 4.0;
+                    && this.polyp.distanceToSqr(target) <= engageRange * engageRange;
         }
 
         @Override
@@ -346,18 +349,20 @@ public class VelvetLasherPolypEntity extends Monster {
                 return;
             }
             this.polyp.getLookControl().setLookAt(target, 35.0F, 35.0F);
-            double dist = this.polyp.distanceTo(target);
+            double distSq = this.polyp.distanceToSqr(target);
             boolean hasLos = this.polyp.getSensing().hasLineOfSight(target);
 
             // Rooted turret feel: stay planted within whip reach, only creep slowly if prey kites
-            if (dist > WHIP_LASH_REACH - 0.8) {
+            double creepThreshold = WHIP_LASH_REACH - 0.8;
+            if (distSq > creepThreshold * creepThreshold) {
                 this.polyp.getNavigation().moveTo(target, 1.0);
             } else {
                 this.polyp.getNavigation().stop();
             }
 
             if (this.chargeTimer > 0) {
-                if (!hasLos || dist > WHIP_LASH_REACH + 2.0) {
+                double abortReach = WHIP_LASH_REACH + 2.0;
+                if (!hasLos || distSq > abortReach * abortReach) {
                     this.chargeTimer = 0;
                     this.polyp.setLashChargeTicks(0);
                     return;
@@ -377,7 +382,7 @@ public class VelvetLasherPolypEntity extends Monster {
 
             if (this.lashCooldown > 0) {
                 this.lashCooldown--;
-            } else if (hasLos && dist <= WHIP_LASH_REACH) {
+            } else if (hasLos && distSq <= WHIP_LASH_REACH * WHIP_LASH_REACH) {
                 this.chargeTimer = 1;
                 this.polyp.setLashChargeTicks(1);
                 if (this.polyp.level() instanceof ServerLevel serverLevel) {

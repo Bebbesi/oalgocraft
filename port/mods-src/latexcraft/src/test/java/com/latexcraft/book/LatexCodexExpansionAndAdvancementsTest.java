@@ -173,7 +173,7 @@ class LatexCodexExpansionAndAdvancementsTest {
         Path root = findProjectRoot();
         for (Path overlay : List.of(
                 root.resolve("src/main/resources/assets/latexcraft/lang/_p5_codex_adv_en_it.json"),
-                root.resolve("src/test/resources/_fragments/_mc_codex_v3_lang.json")
+                root.resolve("src/test/resources/_fragments/_v61_codex_lang.json")
         )) {
             if (!Files.isRegularFile(overlay)) {
                 continue; // Already merged into en_us.json / it_it.json by integrator
@@ -187,27 +187,45 @@ class LatexCodexExpansionAndAdvancementsTest {
             assertNotNull(it);
             assertEquals(en.keySet(), it.keySet(), "Overlay en_us and it_it must have 100% key parity: " + overlay.getFileName());
             for (String key : en.keySet()) {
-                assertFalse(en.get(key).getAsString().isBlank(), "Blank EN overlay value: " + key);
-                assertFalse(it.get(key).getAsString().isBlank(), "Blank IT overlay value: " + key);
+                String enVal = en.get(key).getAsString();
+                String itVal = it.get(key).getAsString();
+                assertFalse(enVal.isBlank(), "Blank EN overlay value: " + key);
+                assertFalse(itVal.isBlank(), "Blank IT overlay value: " + key);
+                assertFalse(hasUnescapedPercent(enVal), "Unescaped '%' in EN overlay key " + key + ": " + enVal);
+                assertFalse(hasUnescapedPercent(itVal), "Unescaped '%' in IT overlay key " + key + ": " + itVal);
             }
         }
     }
 
-    @Test
-    void thirteenChaptersFitCleanlyInCodexScreenDualSpineTabsAndTocBudgets() {
-        int chapterCount = LatexCodexData.chapters().size();
-        assertEquals(13, chapterCount);
+    private static boolean hasUnescapedPercent(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            if (s.charAt(i) == '%') {
+                if (i + 1 < s.length() && (s.charAt(i + 1) == '%' || s.charAt(i + 1) == 's' || s.charAt(i + 1) == 'd')) {
+                    i++;
+                } else {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
-        // Dual-spine bookmark tabs: Chapters I-VIII on left spine (8), IX-XIII on right spine (5)
-        int leftTabs = Math.min(8, chapterCount);
-        int rightTabs = Math.max(0, chapterCount - 8);
-        int leftBottom = 14 + (leftTabs - 1) * 25 + 22;
-        int rightBottom = 14 + (rightTabs - 1) * 25 + 22;
+    @Test
+    void fourteenChaptersFitCleanlyInBalancedDualSpineTabsAndTocBudgets() {
+        int chapterCount = LatexCodexData.chapters().size();
+        assertEquals(14, chapterCount);
+
+        // Balanced 7-left / 7-right dual-spine bookmark tabs: TAB_Y_START=19, TAB_STEP=28, TAB_H=22 inside BOOK_H=232
+        int leftTabs = 7;
+        int rightTabs = chapterCount - leftTabs;
+        assertEquals(7, rightTabs, "Expected symmetric 7-left / 7-right dual-spine bookmark layout");
+        int leftBottom = 19 + (leftTabs - 1) * 28 + 22;
+        int rightBottom = 19 + (rightTabs - 1) * 28 + 22;
         assertTrue(leftBottom <= 232, "Left bookmark tabs overflow 232px book height: " + leftBottom);
         assertTrue(rightBottom <= 232, "Right bookmark tabs overflow 232px book height: " + rightBottom);
 
-        // TOC rows on Spread 0 right page: TOC_ROW_START_Y=44, TOC_ROW_STEP=10 above TIP_Y=175
-        int lastTocRowBottom = 44 + chapterCount * 10;
+        // TOC rows on Spread 0 right page: TOC_ROW_START_Y=34, TOC_ROW_STEP=10 above TIP_Y=175
+        int lastTocRowBottom = 34 + chapterCount * 10;
         assertTrue(lastTocRowBottom <= 175, "TOC rows collide with tip card at y=175: " + lastTocRowBottom);
     }
 }

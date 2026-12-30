@@ -1,0 +1,30 @@
+{
+  "en_us": {
+    "advancement.latexcraft.complete_relic_arsenal.description": "Forge and collect all 4 Signature Boss Weapons: the Abyssal Whip, Crystal Fang, Arc Lance, and Crimson Glaive",
+    "advancement.latexcraft.complete_relic_arsenal.title": "Arsenal of the Four Sovereigns",
+    "advancement.latexcraft.forge_abyssal_whip.description": "Forge the Sovereign Abyssal Whip from the Crown of the Abyssal Sovereign to lash foes with abyssal tendrils",
+    "advancement.latexcraft.forge_abyssal_whip.title": "Lash of the Glossy Depths",
+    "advancement.latexcraft.forge_arc_lance.description": "Forge the Architect Arc Lance from the Architect Prime Core to fire piercing cyan plasma beams",
+    "advancement.latexcraft.forge_arc_lance.title": "Containment Overdrive Spear",
+    "advancement.latexcraft.forge_crimson_glaive.description": "Forge the Seraph Crimson Glaive from the Crimson Seraph Halo to soar through foes on seraphic gales",
+    "advancement.latexcraft.forge_crimson_glaive.title": "Wings of Crimson Radiance",
+    "advancement.latexcraft.forge_crystal_fang.description": "Forge the Brood Mother's Crystal Fang from her Crystal Heart to unleash seismic amethyst shockwaves",
+    "advancement.latexcraft.forge_crystal_fang.title": "Seismic Brood Relic",
+    "advancement.latexcraft.master_architect_decor.description": "Craft a sculpted Boss Trophy Pedestal or any Gothic Cathedral or Containment Lab 3D decor piece",
+    "advancement.latexcraft.master_architect_decor.title": "Master Architect of the Citadel"
+  },
+  "it_it": {
+    "advancement.latexcraft.complete_relic_arsenal.description": "Forgia e raccogli tutte e 4 le Armi Reliquia dei Boss: la Frusta Abissale, la Zanna di Cristallo, la Lancia ad Arco e il Falcione Cremisi",
+    "advancement.latexcraft.complete_relic_arsenal.title": "Arsenale dei Quattro Sovrani",
+    "advancement.latexcraft.forge_abyssal_whip.description": "Forgia la Frusta Abissale del Sovrano dalla Corona del Sovrano Abissale per sferzare i nemici con tentacoli d'abisso",
+    "advancement.latexcraft.forge_abyssal_whip.title": "Sferza degli Abissi Lucidi",
+    "advancement.latexcraft.forge_arc_lance.description": "Forgia la Lancia ad Arco dell'Architetto dal Nucleo Primario dell'Architetto per scagliare raggi perforanti di plasma ciano",
+    "advancement.latexcraft.forge_arc_lance.title": "Lancia di Sovraccarico",
+    "advancement.latexcraft.forge_crimson_glaive.description": "Forgia il Falcione Cremisi Serafino dall'Aureola dell'Idra Serafina per librarti tra i nemici su raffiche serafiche",
+    "advancement.latexcraft.forge_crimson_glaive.title": "Ali di Splendore Cremisi",
+    "advancement.latexcraft.forge_crystal_fang.description": "Forgia la Zanna di Cristallo della Madre dal suo Cuore di Cristallo per scatenare onde sismiche d'ametista",
+    "advancement.latexcraft.forge_crystal_fang.title": "Reliquia Sismica della Covata",
+    "advancement.latexcraft.master_architect_decor.description": "Crea un Piedistallo per Trofei scolpito oppure un elemento d'arredo 3D gotico o da laboratorio di contenimento",
+    "advancement.latexcraft.master_architect_decor.title": "Maestro Architetto della Cittadella"
+  }
+}

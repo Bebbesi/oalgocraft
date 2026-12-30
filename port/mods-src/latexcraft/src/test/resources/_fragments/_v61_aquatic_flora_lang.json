@@ -1,0 +1,22 @@
+{
+  "en_us": {
+    "block.latexcraft.glowing_latex_coral_fan": "Glowing Latex Coral Fan",
+    "block.latexcraft.bioluminescent_sea_anemone": "Bioluminescent Sea Anemone",
+    "block.latexcraft.weeping_crystal_curtain": "Weeping Crystal Curtain",
+    "block.latexcraft.floating_lotus_lantern": "Floating Lotus Lantern",
+    "block.latexcraft.abyssal_kelp_frond": "Abyssal Kelp Frond",
+    "block.latexcraft.pearlescent_shell_cluster": "Pearlescent Shell Cluster",
+    "block.latexcraft.volcanic_obsidian_vent_cap": "Volcanic Obsidian Vent Cap",
+    "block.latexcraft.luminous_amber_stalagmite": "Luminous Amber Stalagmite"
+  },
+  "it_it": {
+    "block.latexcraft.glowing_latex_coral_fan": "Ventaglio di Corallo di Lattice Luminescente",
+    "block.latexcraft.bioluminescent_sea_anemone": "Anemone Marino Bioluminescente",
+    "block.latexcraft.weeping_crystal_curtain": "Cortina di Cristallo Piangente",
+    "block.latexcraft.floating_lotus_lantern": "Lanterna di Loto Galleggiante",
+    "block.latexcraft.abyssal_kelp_frond": "Fronda di Alga Abissale",
+    "block.latexcraft.pearlescent_shell_cluster": "Grappolo di Conchiglie Perlacee",
+    "block.latexcraft.volcanic_obsidian_vent_cap": "Cappa di Sfiatatoio di Ossidiana Vulcanica",
+    "block.latexcraft.luminous_amber_stalagmite": "Stalagmite d'Ambra Luminosa"
+  }
+}

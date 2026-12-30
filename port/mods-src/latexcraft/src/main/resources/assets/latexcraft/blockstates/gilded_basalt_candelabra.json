@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/gilded_basalt_candelabra"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/gilded_basalt_candelabra",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/gilded_basalt_candelabra",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/gilded_basalt_candelabra",
+      "y": 270
+    }
+  }
+}
