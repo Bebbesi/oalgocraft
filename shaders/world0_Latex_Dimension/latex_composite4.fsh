@@ -482,19 +482,26 @@ void main() {
 		color += sceneVL.rgb ;
 	#endif
 
-////// --------------- LATEX DIMENSION SUBTERRANEAN DARK-VIOLET CAVERN ATMOSPHERE
+////// --------------- LATEX DIMENSION SUBTERRANEAN DARK-VIOLET CAVERN BIOLUMINESCENCE
 	#if defined OVERWORLD_SHADER && defined CAVE_FOG
 		if (cavernDepthFactor > 1e-4 && swappedDepth < 1.0 && isEyeInWater == 0 && eyeAltitude < 1500.0 && linearDistance > 8.0) {
 			float cavernDist = (1.0 - exp(-max(linearDistance - 10.0, 0.0) * 0.017)) * smoothstep(8.0, 26.0, linearDistance);
 			float cavernFarBoost = smoothstep(28.0, clamp(far * 0.70, 72.0, 150.0), linearDistance) * 0.24;
 			float cavernFogAmount = clamp((cavernDist * 0.44 + cavernFarBoost) * cavernDepthFactor, 0.0, 0.50);
 
-			// Velvety obsidian-violet subterranean air; preserve bright emissives (crystals, tendrils, geodes, goo, neon)
+			// Depth-graded obsidian-violet air with delicate local bioluminescent orchid scatter when near glowing blocks
+			float cavernWorldY = playerPos.y + cameraPosition.y;
+			float abyssDepthMix = smoothstep(38.0, 12.0, cavernWorldY);
 			float verticalShade = mix(1.18, 0.72, clamp(playerPos_normalized.y * 0.5 + 0.5, 0.0, 1.0));
-			vec3 cavernMistColor = vec3(0.026, 0.007, 0.048) * verticalShade;
+			float cavernBioLight = smoothstep(0.15, 0.85, clamp(eyeBrightnessSmooth.x / 240.0, 0.0, 1.0));
+			vec3 baseCavernMist = mix(vec3(0.028, 0.009, 0.052), vec3(0.020, 0.006, 0.058), abyssDepthMix);
+			vec3 bioCavernMist = mix(vec3(0.042, 0.014, 0.076), vec3(0.032, 0.012, 0.084), abyssDepthMix);
+			vec3 cavernMistColor = mix(baseCavernMist, bioCavernMist, cavernBioLight * 0.65) * verticalShade;
+
+			// Preserve razor-sharp emissive glow pop (crystals, lanterns, beacons, geodes, goo, neon, vents)
 			float emissiveLuma = luma(max(color.rgb, vec3(0.0)));
 			float emissivePop = smoothstep(0.28, 1.35, emissiveLuma);
-			float effectiveCavernFog = cavernFogAmount * (1.0 - 0.72 * emissivePop);
+			float effectiveCavernFog = cavernFogAmount * (1.0 - 0.76 * emissivePop);
 			color.rgb = mix(color.rgb, cavernMistColor, effectiveCavernFog);
 		}
 	#endif
@@ -508,13 +515,15 @@ void main() {
 			float latexNightMix = 1.0 - latexDayMix;
 			float spDelta = (sunElevation - 0.06) * 7.2;
 			float latexSunsetPeak = exp(-(spDelta * spDelta));
+			float twDelta = (sunElevation - 0.03) * 6.5;
+			float latexTwilight = exp(-(twDelta * twDelta));
 
 			// Gentle valley height-fog hugging Latex Basin lakes/valleys (Y ~ 56..74) without washing out silhouettes
 			float basinBand = exp(-max(worldY - 62.0, 0.0) * 0.085) * smoothstep(44.0, 56.0, worldY);
 			float basinDist = (1.0 - exp(-max(linearDistance - 10.0, 0.0) * 0.011)) * smoothstep(8.0, 26.0, linearDistance);
 			float basinMist = clamp(basinBand * basinDist * skyExposure * (0.18 + 0.08 * latexSunsetPeak), 0.0, 0.22);
 
-			// Warm rose-gold sunset horizon aerial perspective along distant ridges while keeping silhouettes sharp
+			// Harmonized midday rose-gold <-> twilight gilded-orchid <-> night plum horizon aerial perspective
 			float horizonElev = exp(-12.0 * max(playerPos_normalized.y, 0.0)) * smoothstep(-0.18, 0.02, playerPos_normalized.y);
 			float horizonDist = smoothstep(34.0, clamp(far * 0.85, 96.0, 220.0), linearDistance);
 			float dawnDuskMist = clamp(horizonElev * horizonDist * skyExposure * (0.08 * latexDayMix + 0.14 * latexSunsetPeak + 0.06 * latexNightMix), 0.0, 0.20);
@@ -526,9 +535,10 @@ void main() {
 				float sunDot = max(dot(playerPos_normalized, WsunVec), 0.0);
 				float sunScatter = sunDot * sunDot * sunDot;
 
-				vec3 dayTint = mix(vec3(1.28, 0.76, 0.68), vec3(1.50, 0.88, 0.54), clamp(latexSunsetPeak * 0.65 + sunScatter * 0.45, 0.0, 1.0));
-				vec3 nightTint = vec3(0.60, 0.20, 0.52);
-				vec3 mistHue = mix(nightTint, dayTint, latexDayMix);
+				vec3 dayTint = mix(vec3(1.28, 0.76, 0.68), vec3(1.52, 0.88, 0.54), clamp(latexSunsetPeak * 0.65 + sunScatter * 0.45, 0.0, 1.0));
+				vec3 twilightTint = mix(vec3(1.06, 0.40, 0.78), vec3(1.56, 0.72, 0.56), sunScatter);
+				vec3 nightTint = vec3(0.60, 0.20, 0.56);
+				vec3 mistHue = mix(mix(nightTint, dayTint, latexDayMix), twilightTint, latexTwilight * 0.55);
 
 				float mistEnergy = max(luma(ambLight) * 1.15 + luma(sunLight) * (0.30 + 0.45 * sunScatter), mix(0.065, 0.38, latexDayMix));
 				vec3 mistRadiance = mistHue * mistEnergy;
