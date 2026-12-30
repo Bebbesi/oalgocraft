@@ -1,0 +1,22 @@
+{
+  "en_us": {
+    "block.latexcraft.amethyst_crystal_brazier": "Amethyst Crystal Brazier",
+    "block.latexcraft.carved_obsidian_arch_trim": "Carved Obsidian Arch Trim",
+    "block.latexcraft.crimson_crystal_brazier": "Crimson Crystal Brazier",
+    "block.latexcraft.gilded_basalt_candelabra": "Gilded Basalt Candelabra",
+    "block.latexcraft.latex_crystal_chandelier": "Latex Crystal Chandelier",
+    "block.latexcraft.obsidian_gargoyle_statue": "Obsidian Gargoyle Statue",
+    "block.latexcraft.rose_stained_glass_window": "Rose Stained-Glass Window",
+    "block.latexcraft.violet_stained_glass_window": "Violet Stained-Glass Window"
+  },
+  "it_it": {
+    "block.latexcraft.amethyst_crystal_brazier": "Braciere di Cristalli d'Ametista",
+    "block.latexcraft.carved_obsidian_arch_trim": "Fregio ad Arco in Ossidiana Scolpita",
+    "block.latexcraft.crimson_crystal_brazier": "Braciere di Cristalli Cremisi",
+    "block.latexcraft.gilded_basalt_candelabra": "Candelabro in Basalto Dorato",
+    "block.latexcraft.latex_crystal_chandelier": "Lampadario di Cristalli al Lattice",
+    "block.latexcraft.obsidian_gargoyle_statue": "Statua di Gargoyle in Ossidiana",
+    "block.latexcraft.rose_stained_glass_window": "Vetrata Gotica Rosa",
+    "block.latexcraft.violet_stained_glass_window": "Vetrata Gotica Violetta"
+  }
+}

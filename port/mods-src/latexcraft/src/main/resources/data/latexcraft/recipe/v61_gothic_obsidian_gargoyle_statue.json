@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    "BVB",
+    "BBB"
+  ],
+  "key": {
+    "C": "latexcraft:obsidian_latex_crystal",
+    "B": "latexcraft:vulcanized_basalt_bricks",
+    "V": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_gargoyle_statue",
+    "count": 1
+  }
+}

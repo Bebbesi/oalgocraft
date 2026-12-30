@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BGB",
+    "B B",
+    "T T"
+  ],
+  "key": {
+    "B": "latexcraft:polished_vulcanized_basalt",
+    "G": "minecraft:gold_ingot",
+    "T": "latexcraft:citadel_slate_tiles"
+  },
+  "result": {
+    "id": "latexcraft:carved_obsidian_arch_trim",
+    "count": 6
+  }
+}

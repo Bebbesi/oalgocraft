@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/violet_stained_glass_window"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/violet_stained_glass_window",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/violet_stained_glass_window",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/violet_stained_glass_window",
+      "y": 270
+    }
+  }
+}

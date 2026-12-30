@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BIB",
+    "GOG",
+    "BIB"
+  ],
+  "key": {
+    "B": "latexcraft:polished_vulcanized_basalt",
+    "I": "latexcraft:rubber_steel_ingot",
+    "G": "latexcraft:containment_glass",
+    "O": "latexcraft:obsidian_latex_crystal"
+  },
+  "result": {
+    "id": "latexcraft:violet_stained_glass_window",
+    "count": 4
+  }
+}
