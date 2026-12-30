@@ -3,6 +3,7 @@ package com.latexcraft.v2.mob.v3.cave;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.EnumSet;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -39,7 +40,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Crystal Golem Crawler ({@code latexcraft:crystal_golem_crawler}): heavy subterranean
@@ -84,6 +84,8 @@ public class CrystalGolemCrawlerEntity extends Monster {
             SynchedEntityData.defineId(CrystalGolemCrawlerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_CRYSTAL_CHARGED =
             SynchedEntityData.defineId(CrystalGolemCrawlerEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private final Predicate<LivingEntity> slamVictimPredicate = this::isSlamVictim;
 
     private int postSlamRecoveryTicks;
     private boolean nextPoundLeft = true;
@@ -252,9 +254,10 @@ public class CrystalGolemCrawlerEntity extends Monster {
         boolean hurt = super.doHurtTarget(serverLevel, target);
         if (hurt && target instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 45, 0), this);
-            Vec3 away = living.position().subtract(this.position());
-            double hDist = Math.max(0.35, away.horizontalDistance());
-            living.push((away.x / hDist) * 0.72, 0.30, (away.z / hDist) * 0.72);
+            double dx = living.getX() - this.getX();
+            double dz = living.getZ() - this.getZ();
+            double hDist = Math.max(0.35, Math.hypot(dx, dz));
+            living.push((dx / hDist) * 0.72, 0.30, (dz / hDist) * 0.72);
 
             serverLevel.playSound(
                     null,
@@ -265,16 +268,18 @@ public class CrystalGolemCrawlerEntity extends Monster {
                     SoundSource.HOSTILE,
                     0.95F,
                     0.68F + this.random.nextFloat() * 0.14F);
-            serverLevel.sendParticles(
-                    AMETHYST_GLOW_DUST,
-                    living.getX(),
-                    living.getY() + living.getBbHeight() * 0.5,
-                    living.getZ(),
-                    10,
-                    0.32,
-                    0.26,
-                    0.32,
-                    0.06);
+            if (serverLevel.hasNearbyAlivePlayer(living.getX(), living.getY(), living.getZ(), 56.0)) {
+                serverLevel.sendParticles(
+                        AMETHYST_GLOW_DUST,
+                        living.getX(),
+                        living.getY() + living.getBbHeight() * 0.5,
+                        living.getZ(),
+                        10,
+                        0.32,
+                        0.26,
+                        0.32,
+                        0.06);
+            }
         }
         return hurt;
     }
@@ -339,25 +344,24 @@ public class CrystalGolemCrawlerEntity extends Monster {
                 1.15F,
                 1.18F);
 
-        int ringCount = 24;
-        for (int i = 0; i < ringCount; i++) {
-            double ang = (Math.PI * 2.0 * i) / ringCount;
-            double rxInner = this.getX() + Math.cos(ang) * (SLAM_RADIUS * 0.48);
-            double rzInner = this.getZ() + Math.sin(ang) * (SLAM_RADIUS * 0.48);
-            double rxOuter = this.getX() + Math.cos(ang) * (SLAM_RADIUS * 0.88);
-            double rzOuter = this.getZ() + Math.sin(ang) * (SLAM_RADIUS * 0.88);
-            serverLevel.sendParticles(BASALT_SHARD_DUST, rxOuter, this.getY() + 0.28, rzOuter, 2, 0.20, 0.18, 0.20, 0.08);
-            serverLevel.sendParticles(AMETHYST_GLOW_DUST, rxInner, this.getY() + 0.48, rzInner, 2, 0.18, 0.22, 0.18, 0.07);
-            if ((i & 1) == 0) {
-                serverLevel.sendParticles(ParticleTypes.CRIT, rxInner, this.getY() + 0.35, rzInner, 1, 0.12, 0.2, 0.12, 0.14);
+        if (serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 56.0)) {
+            int ringCount = 24;
+            for (int i = 0; i < ringCount; i++) {
+                double ang = (Math.PI * 2.0 * i) / ringCount;
+                double rxInner = this.getX() + Math.cos(ang) * (SLAM_RADIUS * 0.48);
+                double rzInner = this.getZ() + Math.sin(ang) * (SLAM_RADIUS * 0.48);
+                double rxOuter = this.getX() + Math.cos(ang) * (SLAM_RADIUS * 0.88);
+                double rzOuter = this.getZ() + Math.sin(ang) * (SLAM_RADIUS * 0.88);
+                serverLevel.sendParticles(BASALT_SHARD_DUST, rxOuter, this.getY() + 0.28, rzOuter, 2, 0.20, 0.18, 0.20, 0.08);
+                serverLevel.sendParticles(AMETHYST_GLOW_DUST, rxInner, this.getY() + 0.48, rzInner, 2, 0.18, 0.22, 0.18, 0.07);
+                if ((i & 1) == 0) {
+                    serverLevel.sendParticles(ParticleTypes.CRIT, rxInner, this.getY() + 0.35, rzInner, 1, 0.12, 0.2, 0.12, 0.14);
+                }
             }
         }
 
         AABB impactBox = this.getBoundingBox().inflate(SLAM_RADIUS, 2.0, SLAM_RADIUS);
-        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, impactBox)) {
-            if (!isSlamVictim(victim)) {
-                continue;
-            }
+        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, impactBox, this.slamVictimPredicate)) {
             double dist = Math.sqrt(this.distanceToSqr(victim));
             float damage = computeSlamDamage(dist);
             if (damage <= 0.0F) {
@@ -366,10 +370,11 @@ public class CrystalGolemCrawlerEntity extends Monster {
             if (victim.hurtServer(serverLevel, this.damageSources().mobAttack(this), damage)) {
                 ModEffectsV2.applyBlackGooCoating(victim, 140, 0);
                 victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), this);
-                Vec3 away = victim.position().subtract(this.position());
-                double hDist = Math.max(0.4, away.horizontalDistance());
+                double dx = victim.getX() - this.getX();
+                double dz = victim.getZ() - this.getZ();
+                double hDist = Math.max(0.4, Math.hypot(dx, dz));
                 float pushScale = Math.clamp(damage / SLAM_BASE_DAMAGE, 0.45F, 1.0F);
-                victim.push((away.x / hDist) * 1.15 * pushScale, 0.42, (away.z / hDist) * 1.15 * pushScale);
+                victim.push((dx / hDist) * 1.15 * pushScale, 0.42, (dz / hDist) * 1.15 * pushScale);
             }
         }
     }

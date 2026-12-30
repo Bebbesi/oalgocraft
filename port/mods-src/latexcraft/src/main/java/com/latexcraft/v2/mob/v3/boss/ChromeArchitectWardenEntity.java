@@ -4,6 +4,7 @@ import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -82,6 +83,8 @@ public class ChromeArchitectWardenEntity extends Monster {
     private static final DustParticleOptions OBSIDIAN_SPARK_DUST = new DustParticleOptions(0x283244, 1.25F);
 
     private final ServerBossEvent bossEvent;
+    private final Predicate<LivingEntity> hostileTargetPredicate = this::isHostileTarget;
+    private final List<ServerPlayer> stalePlayersScratch = new ArrayList<>(2);
 
     private int currentPhase = ChromeArchitectWardenMath.PHASE_1_CONTAINMENT;
     private int activeAttackState = ChromeArchitectWardenMath.ATTACK_IDLE;
@@ -360,7 +363,7 @@ public class ChromeArchitectWardenEntity extends Monster {
 
         if (tick < ChromeArchitectWardenMath.ARC_BEAM_CHARGE_TICKS) {
             // Charging twin cannon telegraph sparks
-            if ((tick % 2) == 0) {
+            if ((tick % 2) == 0 && level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
                 double muzzleY = this.getY() + 2.05;
                 double dirX = Math.cos(this.beamAnchorYawRad);
                 double dirZ = Math.sin(this.beamAnchorYawRad);
@@ -391,12 +394,14 @@ public class ChromeArchitectWardenEntity extends Monster {
         }
 
         // Emit crisp visible cyan plasma beam particles along ray
-        for (int step = 2; step <= 20; step += 2) {
-            double bx = originX + dirX * step;
-            double bz = originZ + dirZ * step;
-            level.sendParticles(CYAN_ARC_DUST, bx, originY, bz, 2, 0.12, 0.12, 0.12, 0.02);
-            if ((step % 4) == 0) {
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, bx, originY, bz, 1, 0.15, 0.15, 0.15, 0.05);
+        if (level.hasNearbyAlivePlayer(originX, originY, originZ, 72.0)) {
+            for (int step = 2; step <= 20; step += 2) {
+                double bx = originX + dirX * step;
+                double bz = originZ + dirZ * step;
+                level.sendParticles(CYAN_ARC_DUST, bx, originY, bz, 2, 0.12, 0.12, 0.12, 0.02);
+                if ((step % 4) == 0) {
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, bx, originY, bz, 1, 0.15, 0.15, 0.15, 0.05);
+                }
             }
         }
 
@@ -404,10 +409,7 @@ public class ChromeArchitectWardenEntity extends Monster {
         if ((tick % 3) == 0) {
             float dmg = ChromeArchitectWardenMath.arcBeamDamage(this.currentPhase);
             AABB searchBox = this.getBoundingBox().inflate(ChromeArchitectWardenMath.ARC_BEAM_RANGE, 3.5, ChromeArchitectWardenMath.ARC_BEAM_RANGE);
-            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, searchBox)) {
-                if (!isHostileTarget(victim)) {
-                    continue;
-                }
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, searchBox, this.hostileTargetPredicate)) {
                 double dx = victim.getX() - originX;
                 double dy = (victim.getY() + victim.getBbHeight() * 0.5) - originY;
                 double dz = victim.getZ() - originZ;
@@ -476,15 +478,14 @@ public class ChromeArchitectWardenEntity extends Monster {
             float baseDamage,
             double knockbackStrength,
             boolean overloadStorm) {
-        emitParticleRing(level, radius * 0.55, CYAN_ARC_DUST, 24);
-        emitParticleRing(level, radius * 0.88, overloadStorm ? VIOLET_OVERLOAD_DUST : CYAN_STORM_DUST, 32);
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY() + 1.0, this.getZ(), 28, radius * 0.45, 0.5, radius * 0.45, 0.25);
+        if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
+            emitParticleRing(level, radius * 0.55, CYAN_ARC_DUST, 24);
+            emitParticleRing(level, radius * 0.88, overloadStorm ? VIOLET_OVERLOAD_DUST : CYAN_STORM_DUST, 32);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY() + 1.0, this.getZ(), 28, radius * 0.45, 0.5, radius * 0.45, 0.25);
+        }
 
         AABB box = this.getBoundingBox().inflate(radius, 3.2, radius);
-        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box)) {
-            if (!isHostileTarget(victim)) {
-                continue;
-            }
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, this.hostileTargetPredicate)) {
             double dist = Math.sqrt(this.distanceToSqr(victim));
             float dmg = ChromeArchitectWardenMath.falloffDamage(baseDamage, dist, radius);
             if (dmg <= 0.0F) {
@@ -494,9 +495,10 @@ public class ChromeArchitectWardenEntity extends Monster {
                     ? this.damageSources().indirectMagic(this, this)
                     : this.damageSources().mobAttack(this);
             victim.hurtServer(level, src, dmg);
-            Vec3 away = victim.position().subtract(this.position());
-            double hDist = Math.max(0.35, away.horizontalDistance());
-            victim.push(away.x / hDist * knockbackStrength, 0.52, away.z / hDist * knockbackStrength);
+            double dx = victim.getX() - this.getX();
+            double dz = victim.getZ() - this.getZ();
+            double hDist = Math.max(0.35, Math.hypot(dx, dz));
+            victim.push(dx / hDist * knockbackStrength, 0.52, dz / hDist * knockbackStrength);
             if (overloadStorm) {
                 victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 0), this);
             }
@@ -507,6 +509,9 @@ public class ChromeArchitectWardenEntity extends Monster {
         double cx = this.getX();
         double cy = this.getY() + 0.65;
         double cz = this.getZ();
+        if (!level.hasNearbyAlivePlayer(cx, cy, cz, 72.0)) {
+            return;
+        }
         for (int i = 0; i < points; i++) {
             double angle = (Math.PI * 2.0 * i) / points;
             level.sendParticles(
@@ -519,6 +524,9 @@ public class ChromeArchitectWardenEntity extends Monster {
     }
 
     private void spawnServerCyanStormSwirl(ServerLevel level) {
+        if (!level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
+            return;
+        }
         double phaseAngle = this.tickCount * 0.32;
         for (int i = 0; i < 4; i++) {
             double a = phaseAngle + i * (Math.PI * 0.5);
@@ -562,9 +570,10 @@ public class ChromeArchitectWardenEntity extends Monster {
     public boolean doHurtTarget(ServerLevel serverLevel, Entity target) {
         boolean hurt = super.doHurtTarget(serverLevel, target);
         if (hurt && target instanceof LivingEntity living) {
-            Vec3 away = living.position().subtract(this.position());
-            double hDist = Math.max(0.35, away.horizontalDistance());
-            living.push(away.x / hDist * 0.95, 0.32, away.z / hDist * 0.95);
+            double dx = living.getX() - this.getX();
+            double dz = living.getZ() - this.getZ();
+            double hDist = Math.max(0.35, Math.hypot(dx, dz));
+            living.push(dx / hDist * 0.95, 0.32, dz / hDist * 0.95);
             serverLevel.playSound(
                     null, this.blockPosition(), ModSoundsV2.GRATE_CLANK.get(), SoundSource.HOSTILE, 1.3F, 0.85F);
         }
@@ -592,23 +601,22 @@ public class ChromeArchitectWardenEntity extends Monster {
         if (this.bossEvent.getPlayers().isEmpty()) {
             return;
         }
-        List<ServerPlayer> stale = null;
+        this.stalePlayersScratch.clear();
         for (ServerPlayer player : this.bossEvent.getPlayers()) {
             if (player.isRemoved() || player.level() != level || player.distanceToSqr(this) > 192.0 * 192.0) {
-                if (stale == null) {
-                    stale = new ArrayList<>(2);
-                }
-                stale.add(player);
+                this.stalePlayersScratch.add(player);
             }
         }
-        if (stale != null) {
-            for (ServerPlayer player : stale) {
-                this.bossEvent.removePlayer(player);
+        if (!this.stalePlayersScratch.isEmpty()) {
+            for (int i = 0, n = this.stalePlayersScratch.size(); i < n; i++) {
+                this.bossEvent.removePlayer(this.stalePlayersScratch.get(i));
             }
+            this.stalePlayersScratch.clear();
         }
     }
 
     private void clearBossBar() {
+        this.stalePlayersScratch.clear();
         this.lastSyncedBossProgress = 0.0F;
         this.bossEvent.setProgress(0.0F);
         this.bossEvent.setVisible(false);

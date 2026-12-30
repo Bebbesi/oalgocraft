@@ -73,6 +73,10 @@ public final class ObsidianEelSerpentEntity extends Monster {
     private static final EntityDataAccessor<Boolean> DATA_SUBMERGED =
             SynchedEntityData.defineId(ObsidianEelSerpentEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private static final ThreadLocal<BlockPos.MutableBlockPos> SPAWN_CHECK_POS =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+
+    private final BlockPos.MutableBlockPos probePos = new BlockPos.MutableBlockPos();
     private int biteAnimTicks;
     private int lastBurstTick = -10;
 
@@ -111,8 +115,15 @@ public final class ObsidianEelSerpentEntity extends Monster {
             return false;
         }
         boolean inFluid = !level.getFluidState(pos).isEmpty();
-        boolean nearFluid = !level.getFluidState(pos.below()).isEmpty();
-        return inFluid || (nearFluid && level.getBlockState(pos).isAir());
+        if (inFluid) {
+            return true;
+        }
+        if (!level.getBlockState(pos).isAir()) {
+            return false;
+        }
+        BlockPos.MutableBlockPos checkPos = SPAWN_CHECK_POS.get();
+        checkPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
+        return !level.getFluidState(checkPos).isEmpty();
     }
 
     @Override
@@ -237,7 +248,8 @@ public final class ObsidianEelSerpentEntity extends Monster {
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyBlackGooCoating(living, HIT_COATING_TICKS, 0);
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HIT_SLOWNESS_TICKS, 0), this);
-            if (this.tickCount - this.lastBurstTick >= 6) {
+            if (this.tickCount - this.lastBurstTick >= 6
+                    && serverLevel.hasNearbyAlivePlayer(living.getX(), living.getY(), living.getZ(), 48.0)) {
                 this.lastBurstTick = this.tickCount;
                 for (int i = 0; i < 6; i++) {
                     double ang = (Mth.TWO_PI * i) / 6.0;
@@ -259,10 +271,10 @@ public final class ObsidianEelSerpentEntity extends Monster {
         return hurt;
     }
 
-    private void faceDirection(Vec3 vel) {
-        double horizSq = vel.x * vel.x + vel.z * vel.z;
+    private void faceDirection(double vx, double vz) {
+        double horizSq = vx * vx + vz * vz;
         if (horizSq > 1.0E-4) {
-            float yaw = (float) (Mth.atan2(vel.z, vel.x) * (180.0 / Math.PI)) - 90.0F;
+            float yaw = (float) (Mth.atan2(vz, vx) * (180.0 / Math.PI)) - 90.0F;
             this.setYRot(yaw);
             this.yBodyRot = yaw;
             this.yHeadRot = yaw;
@@ -338,21 +350,27 @@ public final class ObsidianEelSerpentEntity extends Monster {
                 this.attackCooldown--;
             }
 
-            Vec3 aim = target.getBoundingBox().getCenter();
-            Vec3 diff = aim.subtract(this.serpent.position());
-            double dist = diff.length();
+            double dx = target.getX() - this.serpent.getX();
+            double dy = (target.getY() + target.getBbHeight() * 0.5) - this.serpent.getY();
+            double dz = target.getZ() - this.serpent.getZ();
+            double distSq = dx * dx + dy * dy + dz * dz;
             boolean inFluid = this.serpent.isInAnyFluid();
-            if (dist > 0.15) {
+            if (distSq > 0.0225) {
+                double dist = Math.sqrt(distSq);
                 double speed = inFluid ? 0.34 : 0.22;
-                Vec3 desired = inFluid
-                        ? diff.scale(speed / dist)
-                        : new Vec3(diff.x * speed / dist, this.serpent.getDeltaMovement().y, diff.z * speed / dist);
-                Vec3 blended = this.serpent.getDeltaMovement().lerp(desired, 0.22);
-                this.serpent.setDeltaMovement(blended);
-                this.serpent.faceDirection(blended);
+                double scale = speed / dist;
+                Vec3 cur = this.serpent.getDeltaMovement();
+                double desiredX = dx * scale;
+                double desiredY = inFluid ? dy * scale : cur.y;
+                double desiredZ = dz * scale;
+                double nx = Mth.lerp(0.22, cur.x, desiredX);
+                double ny = Mth.lerp(0.22, cur.y, desiredY);
+                double nz = Mth.lerp(0.22, cur.z, desiredZ);
+                this.serpent.setDeltaMovement(nx, ny, nz);
+                this.serpent.faceDirection(nx, nz);
             }
 
-            if (dist <= 2.35 && this.attackCooldown <= 0) {
+            if (distSq <= 2.35 * 2.35 && this.attackCooldown <= 0) {
                 if (this.serpent.level() instanceof ServerLevel serverLevel) {
                     this.serpent.doHurtTarget(serverLevel, target);
                 }
@@ -364,7 +382,10 @@ public final class ObsidianEelSerpentEntity extends Monster {
     /** Graceful sinuous basin patrol goal when no prey is targeted. */
     private static final class SerpentBasinCruiseGoal extends Goal {
         private final ObsidianEelSerpentEntity serpent;
-        private Vec3 waypoint;
+        private boolean hasWaypoint;
+        private double waypointX;
+        private double waypointY;
+        private double waypointZ;
         private int retargetTicks;
 
         private SerpentBasinCruiseGoal(ObsidianEelSerpentEntity serpent) {
@@ -390,50 +411,65 @@ public final class ObsidianEelSerpentEntity extends Monster {
         @Override
         public void tick() {
             this.retargetTicks--;
-            if (this.waypoint == null
+            double dx = this.waypointX - this.serpent.getX();
+            double dy = this.waypointY - this.serpent.getY();
+            double dz = this.waypointZ - this.serpent.getZ();
+            double lenSq = dx * dx + dy * dy + dz * dz;
+            if (!this.hasWaypoint
                     || this.retargetTicks <= 0
-                    || this.serpent.position().distanceToSqr(this.waypoint) < 2.25
+                    || lenSq < 2.25
                     || this.serpent.horizontalCollision) {
                 pickWaypoint();
+                dx = this.waypointX - this.serpent.getX();
+                dy = this.waypointY - this.serpent.getY();
+                dz = this.waypointZ - this.serpent.getZ();
+                lenSq = dx * dx + dy * dy + dz * dz;
             }
-            if (this.waypoint == null) {
+            if (!this.hasWaypoint) {
                 return;
             }
-            Vec3 diff = this.waypoint.subtract(this.serpent.position());
-            double len = diff.length();
             boolean inFluid = this.serpent.isInAnyFluid();
-            if (len > 0.1) {
+            if (lenSq > 0.01) {
+                double len = Math.sqrt(lenSq);
                 double speed = inFluid ? 0.18 : 0.12;
-                Vec3 desired = inFluid
-                        ? diff.scale(speed / len)
-                        : new Vec3(diff.x * speed / len, this.serpent.getDeltaMovement().y, diff.z * speed / len);
-                Vec3 blended = this.serpent.getDeltaMovement().lerp(desired, 0.14);
-                this.serpent.setDeltaMovement(blended);
-                this.serpent.faceDirection(blended);
+                double scale = speed / len;
+                Vec3 cur = this.serpent.getDeltaMovement();
+                double desiredX = dx * scale;
+                double desiredY = inFluid ? dy * scale : cur.y;
+                double desiredZ = dz * scale;
+                double nx = Mth.lerp(0.14, cur.x, desiredX);
+                double ny = Mth.lerp(0.14, cur.y, desiredY);
+                double nz = Mth.lerp(0.14, cur.z, desiredZ);
+                this.serpent.setDeltaMovement(nx, ny, nz);
+                this.serpent.faceDirection(nx, nz);
             }
         }
 
         private void pickWaypoint() {
             RandomSource rand = this.serpent.getRandom();
-            BlockPos origin = this.serpent.blockPosition();
-            BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+            int ox = this.serpent.getBlockX();
+            int oy = this.serpent.getBlockY();
+            int oz = this.serpent.getBlockZ();
+            BlockPos.MutableBlockPos probe = this.serpent.probePos;
             Level lvl = this.serpent.level();
             for (int attempt = 0; attempt < 8; attempt++) {
                 int dx = rand.nextInt(15) - 7;
                 int dy = rand.nextInt(5) - 2;
                 int dz = rand.nextInt(15) - 7;
-                probe.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                probe.set(ox + dx, oy + dy, oz + dz);
                 if (lvl.isLoaded(probe) && !lvl.getFluidState(probe).isEmpty()) {
-                    this.waypoint = Vec3.atCenterOf(probe);
+                    this.waypointX = probe.getX() + 0.5;
+                    this.waypointY = probe.getY() + 0.5;
+                    this.waypointZ = probe.getZ() + 0.5;
+                    this.hasWaypoint = true;
                     this.retargetTicks = 45 + rand.nextInt(40);
                     return;
                 }
             }
-            this.waypoint = new Vec3(
-                    this.serpent.getX() + (rand.nextDouble() - 0.5) * 8.0,
-                    this.serpent.getY(),
-                    this.serpent.getZ() + (rand.nextDouble() - 0.5) * 8.0
-            );
+            this.waypointX = this.serpent.getX() + (rand.nextDouble() - 0.5) * 8.0;
+            this.waypointY = this.serpent.getY();
+            this.waypointZ = this.serpent.getZ() + (rand.nextDouble() - 0.5) * 8.0;
+            this.hasWaypoint = true;
             this.retargetTicks = 35 + rand.nextInt(30);
         }
     }

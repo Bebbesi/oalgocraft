@@ -4,6 +4,7 @@ import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -75,6 +76,9 @@ public class CrimsonSeraphHydraEntity extends Monster {
     private static final DustParticleOptions OBSIDIAN_LATEX_DUST = new DustParticleOptions(0x1E1022, 1.35F);
 
     private final ServerBossEvent bossEvent;
+    private final Predicate<LivingEntity> hostileTargetPredicate = this::isHostileTarget;
+    private final BlockPos.MutableBlockPos scratchProbePos = new BlockPos.MutableBlockPos();
+    private final List<ServerPlayer> stalePlayersScratch = new ArrayList<>(2);
 
     private int currentPhaseIndex = 0;
     private int wingGustCooldown = 50;
@@ -86,7 +90,9 @@ public class CrimsonSeraphHydraEntity extends Monster {
     private int activeActionState = CrimsonSeraphHydraMath.ACTION_IDLE;
     private int activeActionElapsed = 0;
     private double hoverTargetY = Double.NaN;
-    private Vec3 diveAimPos = Vec3.ZERO;
+    private double diveAimX;
+    private double diveAimY;
+    private double diveAimZ;
 
     private float lastSyncedBossProgress = -1.0F;
 
@@ -157,25 +163,24 @@ public class CrimsonSeraphHydraEntity extends Monster {
         if (this.bossEvent.getPlayers().isEmpty()) {
             return;
         }
-        List<ServerPlayer> stale = null;
+        this.stalePlayersScratch.clear();
         for (ServerPlayer player : this.bossEvent.getPlayers()) {
             if (player.isRemoved()
                     || player.level() != level
                     || player.distanceToSqr(this) > 192.0 * 192.0) {
-                if (stale == null) {
-                    stale = new ArrayList<>(2);
-                }
-                stale.add(player);
+                this.stalePlayersScratch.add(player);
             }
         }
-        if (stale != null) {
-            for (ServerPlayer player : stale) {
-                this.bossEvent.removePlayer(player);
+        if (!this.stalePlayersScratch.isEmpty()) {
+            for (int i = 0, n = this.stalePlayersScratch.size(); i < n; i++) {
+                this.bossEvent.removePlayer(this.stalePlayersScratch.get(i));
             }
+            this.stalePlayersScratch.clear();
         }
     }
 
     private void clearBossBar() {
+        this.stalePlayersScratch.clear();
         this.lastSyncedBossProgress = 0.0F;
         this.bossEvent.setProgress(0.0F);
         this.bossEvent.setVisible(false);
@@ -436,10 +441,11 @@ public class CrimsonSeraphHydraEntity extends Monster {
         int stageOffset = (this.activeActionElapsed - 1) % CrimsonSeraphHydraMath.TRIPLE_BITE_STAGE_TICKS;
         if (stageOffset == 3) {
             // Short forward lunge impulse toward target
-            Vec3 toTarget = target.position().subtract(this.position());
-            double hDist = Math.max(0.5, toTarget.horizontalDistance());
-            this.setDeltaMovement(
-                    this.getDeltaMovement().add(toTarget.x / hDist * 0.34, 0.06, toTarget.z / hDist * 0.34));
+            double dx = target.getX() - this.getX();
+            double dz = target.getZ() - this.getZ();
+            double hDist = Math.max(0.5, Math.hypot(dx, dz));
+            Vec3 vel = this.getDeltaMovement();
+            this.setDeltaMovement(vel.x + dx / hDist * 0.34, vel.y + 0.06, vel.z + dz / hDist * 0.34);
 
             float pitch = switch (headSlot) {
                 case 1 -> 1.15F;
@@ -449,10 +455,11 @@ public class CrimsonSeraphHydraEntity extends Monster {
             level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 1.55F, pitch);
 
             double reach = CrimsonSeraphHydraMath.TRIPLE_BITE_REACH;
+            double reachSq = sq(reach);
             float dmg = CrimsonSeraphHydraMath.tripleBiteDamage(this.currentPhaseIndex, headSlot);
             AABB biteBox = this.getBoundingBox().inflate(reach * 0.72, 2.0, reach * 0.72);
-            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, biteBox)) {
-                if (!isHostileTarget(victim) || this.distanceToSqr(victim) > sq(reach)) {
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, biteBox, this.hostileTargetPredicate)) {
+                if (this.distanceToSqr(victim) > reachSq) {
                     continue;
                 }
                 victim.hurtServer(level, this.damageSources().mobAttack(this), dmg);
@@ -515,22 +522,27 @@ public class CrimsonSeraphHydraEntity extends Monster {
                 level.getMinY(),
                 level.getMaxY()
         );
-        this.diveAimPos = target.position();
+        this.diveAimX = target.getX();
+        this.diveAimY = target.getY();
+        this.diveAimZ = target.getZ();
         startAction(CrimsonSeraphHydraMath.ACTION_HOVER_ASCENT, CrimsonSeraphHydraMath.HOVER_ASCENT_TICKS, 0);
         level.playSound(null, this.blockPosition(), ModSoundsV2.SWOOPER_SWOOP.get(), SoundSource.HOSTILE, 2.0F, 1.15F);
     }
 
     private void tickHoverAscent(ServerLevel level, LivingEntity target, int remaining) {
         // Track target position smoothly while lifting up into hovering strike posture
-        this.diveAimPos = target.position();
+        this.diveAimX = target.getX();
+        this.diveAimY = target.getY();
+        this.diveAimZ = target.getZ();
         double desiredY = Double.isFinite(this.hoverTargetY) ? this.hoverTargetY : (target.getY() + 5.0);
-        BlockPos abovePos = this.blockPosition().above(3);
-        double vy = (level.isLoaded(abovePos) && level.getBlockState(abovePos).isAir() && this.getY() < desiredY)
+        this.scratchProbePos.set(this.getBlockX(), this.getBlockY() + 3, this.getBlockZ());
+        double vy = (level.isLoaded(this.scratchProbePos) && level.getBlockState(this.scratchProbePos).isAir() && this.getY() < desiredY)
                 ? 0.36
                 : 0.04;
-        Vec3 horiz = target.position().subtract(this.position());
-        double hDist = Math.max(1.0, horiz.horizontalDistance());
-        this.setDeltaMovement(horiz.x / hDist * 0.24, vy, horiz.z / hDist * 0.24);
+        double dx = this.diveAimX - this.getX();
+        double dz = this.diveAimZ - this.getZ();
+        double hDist = Math.max(1.0, Math.hypot(dx, dz));
+        this.setDeltaMovement(dx / hDist * 0.24, vy, dz / hDist * 0.24);
         this.fallDistance = 0.0F;
 
         if ((this.activeActionElapsed % 3) == 0
@@ -541,9 +553,12 @@ public class CrimsonSeraphHydraEntity extends Monster {
         if (remaining <= 0) {
             // Transition immediately into high-speed diving plunge!
             startAction(CrimsonSeraphHydraMath.ACTION_DIVE_STRIKE, CrimsonSeraphHydraMath.DIVE_MAX_TICKS, 2);
-            Vec3 diveVec = this.diveAimPos.subtract(this.position());
-            double len = Math.max(0.5, diveVec.length());
-            this.setDeltaMovement(diveVec.scale(CrimsonSeraphHydraMath.DIVE_SPEED / len));
+            double dvx = this.diveAimX - this.getX();
+            double dvy = this.diveAimY - this.getY();
+            double dvz = this.diveAimZ - this.getZ();
+            double len = Math.max(0.5, Math.sqrt(dvx * dvx + dvy * dvy + dvz * dvz));
+            double scale = CrimsonSeraphHydraMath.DIVE_SPEED / len;
+            this.setDeltaMovement(dvx * scale, dvy * scale, dvz * scale);
             level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.0F, 1.28F);
         }
     }
@@ -559,7 +574,7 @@ public class CrimsonSeraphHydraEntity extends Monster {
         boolean impacted = this.onGround()
                 || this.horizontalCollision
                 || this.verticalCollision
-                || this.distanceToSqr(this.diveAimPos) <= sq(2.6)
+                || this.distanceToSqr(this.diveAimX, this.diveAimY, this.diveAimZ) <= sq(2.6)
                 || remaining <= 0;
 
         if (impacted) {
@@ -590,10 +605,7 @@ public class CrimsonSeraphHydraEntity extends Monster {
             boolean applyWitherAndCoat
     ) {
         AABB box = this.getBoundingBox().inflate(radius, 3.0, radius);
-        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box)) {
-            if (!isHostileTarget(victim)) {
-                continue;
-            }
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, this.hostileTargetPredicate)) {
             double dist = Math.sqrt(this.distanceToSqr(victim));
             float dmg = CrimsonSeraphHydraMath.radialFalloffDamage(baseDamage, dist, radius);
             if (dmg <= 0.0F) {
@@ -604,9 +616,10 @@ public class CrimsonSeraphHydraEntity extends Monster {
                 ModEffectsV2.applyBlackGooCoating(victim, 160, 0);
                 victim.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 0), this);
             }
-            Vec3 away = victim.position().subtract(this.position());
-            double hDist = Math.max(0.4, away.horizontalDistance());
-            victim.push(away.x / hDist * knockback, 0.48, away.z / hDist * knockback);
+            double dx = victim.getX() - this.getX();
+            double dz = victim.getZ() - this.getZ();
+            double hDist = Math.max(0.4, Math.hypot(dx, dz));
+            victim.push(dx / hDist * knockback, 0.48, dz / hDist * knockback);
         }
     }
 

@@ -61,6 +61,11 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
 
     private int startledTicks;
 
+    private static final ThreadLocal<BlockPos.MutableBlockPos> SPAWN_CHECK_POS =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+
+    private final BlockPos.MutableBlockPos probePos = new BlockPos.MutableBlockPos();
+
     public PearlescentNautilusEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 4;
@@ -94,8 +99,15 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
                         SectionPos.blockToSectionCoord(pos.getZ()))) {
             return false;
         }
-        return !level.getFluidState(pos).isEmpty()
-                || (!level.getFluidState(pos.below()).isEmpty() && level.getBlockState(pos).isAir());
+        if (!level.getFluidState(pos).isEmpty()) {
+            return true;
+        }
+        if (!level.getBlockState(pos).isAir()) {
+            return false;
+        }
+        BlockPos.MutableBlockPos checkPos = SPAWN_CHECK_POS.get();
+        checkPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
+        return !level.getFluidState(checkPos).isEmpty();
     }
 
     @Override
@@ -169,27 +181,30 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
             this.startledTicks = 50;
             setStartled(true);
             setJetPulse(1.0F);
-            Vec3 away = source.getSourcePosition() != null
-                    ? this.position().subtract(source.getSourcePosition())
-                    : new Vec3(this.random.nextDouble() - 0.5, 0.25, this.random.nextDouble() - 0.5);
-            double len = away.length();
+            Vec3 srcPos = source.getSourcePosition();
+            double ax = srcPos != null ? this.getX() - srcPos.x : this.random.nextDouble() - 0.5;
+            double ay = srcPos != null ? this.getY() - srcPos.y : 0.25;
+            double az = srcPos != null ? this.getZ() - srcPos.z : this.random.nextDouble() - 0.5;
+            double len = Math.sqrt(ax * ax + ay * ay + az * az);
             if (len > 1.0E-4) {
-                Vec3 jet = away.scale(0.38 / len);
-                this.setDeltaMovement(jet.x, Math.clamp(jet.y + 0.08, -0.18, 0.24), jet.z);
+                double scale = 0.38 / len;
+                this.setDeltaMovement(ax * scale, Math.clamp(ay * scale + 0.08, -0.18, 0.24), az * scale);
             }
-            for (int i = 0; i < 6; i++) {
-                double ang = (Mth.TWO_PI * i) / 6.0;
-                level.sendParticles(
-                        (i & 1) == 0 ? PEARL_MIST_PARTICLE : LILAC_PEARL_PARTICLE,
-                        this.getX() + Math.cos(ang) * 0.4,
-                        this.getY() + 0.35,
-                        this.getZ() + Math.sin(ang) * 0.4,
-                        1,
-                        0.08,
-                        0.08,
-                        0.08,
-                        0.04
-                );
+            if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 48.0)) {
+                for (int i = 0; i < 6; i++) {
+                    double ang = (Mth.TWO_PI * i) / 6.0;
+                    level.sendParticles(
+                            (i & 1) == 0 ? PEARL_MIST_PARTICLE : LILAC_PEARL_PARTICLE,
+                            this.getX() + Math.cos(ang) * 0.4,
+                            this.getY() + 0.35,
+                            this.getZ() + Math.sin(ang) * 0.4,
+                            1,
+                            0.08,
+                            0.08,
+                            0.08,
+                            0.04
+                    );
+                }
             }
             this.playSound(ModSoundsV2.TANK_SPLASH_WHITE.get(), 0.72F, 1.24F + this.random.nextFloat() * 0.14F);
         }
@@ -225,10 +240,10 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
         }
     }
 
-    private void faceVelocity(Vec3 vel) {
-        double horizSq = vel.x * vel.x + vel.z * vel.z;
+    private void faceVelocity(double vx, double vz) {
+        double horizSq = vx * vx + vz * vz;
         if (horizSq > 1.0E-4) {
-            float yaw = (float) (Mth.atan2(vel.z, vel.x) * (180.0 / Math.PI)) - 90.0F;
+            float yaw = (float) (Mth.atan2(vz, vx) * (180.0 / Math.PI)) - 90.0F;
             this.setYRot(yaw);
             this.yBodyRot = yaw;
             this.yHeadRot = yaw;
@@ -263,7 +278,10 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
     /** Rhythmic siphon jet-propulsion swimming goal across water and liquid-latex basins. */
     private static final class NautilusJetSwimGoal extends Goal {
         private final PearlescentNautilusEntity nautilus;
-        private Vec3 waypoint;
+        private boolean hasWaypoint;
+        private double waypointX;
+        private double waypointY;
+        private double waypointZ;
         private int retargetTicks;
         private int pulseTimer;
 
@@ -296,51 +314,66 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
                     : 0.0F;
             this.nautilus.setJetPulse(this.nautilus.isStartled() ? Math.max(0.75F, pulse) : pulse);
 
-            if (this.waypoint == null
+            double dx = this.waypointX - this.nautilus.getX();
+            double dy = this.waypointY - this.nautilus.getY();
+            double dz = this.waypointZ - this.nautilus.getZ();
+            double lenSq = dx * dx + dy * dy + dz * dz;
+            if (!this.hasWaypoint
                     || this.retargetTicks <= 0
-                    || this.nautilus.position().distanceToSqr(this.waypoint) < 2.0
+                    || lenSq < 2.0
                     || this.nautilus.horizontalCollision) {
                 pickWaypoint();
+                dx = this.waypointX - this.nautilus.getX();
+                dy = this.waypointY - this.nautilus.getY();
+                dz = this.waypointZ - this.nautilus.getZ();
+                lenSq = dx * dx + dy * dy + dz * dz;
             }
-            if (this.waypoint == null) {
+            if (!this.hasWaypoint) {
                 return;
             }
-            Vec3 diff = this.waypoint.subtract(this.nautilus.position());
-            double len = diff.length();
             boolean inFluid = this.nautilus.isInAnyFluid();
-            if (len > 0.1) {
+            if (lenSq > 0.01) {
+                double len = Math.sqrt(lenSq);
                 double baseSpeed = this.nautilus.isStartled() ? 0.24 : 0.09 + pulse * 0.10;
                 double speed = inFluid ? baseSpeed : 0.08;
-                Vec3 desired = inFluid
-                        ? diff.scale(speed / len)
-                        : new Vec3(diff.x * speed / len, this.nautilus.getDeltaMovement().y, diff.z * speed / len);
-                Vec3 blended = this.nautilus.getDeltaMovement().lerp(desired, 0.14);
-                this.nautilus.setDeltaMovement(blended);
-                this.nautilus.faceVelocity(blended);
+                double scale = speed / len;
+                Vec3 cur = this.nautilus.getDeltaMovement();
+                double desiredX = dx * scale;
+                double desiredY = inFluid ? dy * scale : cur.y;
+                double desiredZ = dz * scale;
+                double nx = Mth.lerp(0.14, cur.x, desiredX);
+                double ny = Mth.lerp(0.14, cur.y, desiredY);
+                double nz = Mth.lerp(0.14, cur.z, desiredZ);
+                this.nautilus.setDeltaMovement(nx, ny, nz);
+                this.nautilus.faceVelocity(nx, nz);
             }
         }
 
         private void pickWaypoint() {
             RandomSource rand = this.nautilus.getRandom();
-            BlockPos origin = this.nautilus.blockPosition();
-            BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+            int ox = this.nautilus.getBlockX();
+            int oy = this.nautilus.getBlockY();
+            int oz = this.nautilus.getBlockZ();
+            BlockPos.MutableBlockPos probe = this.nautilus.probePos;
             Level lvl = this.nautilus.level();
             for (int attempt = 0; attempt < 8; attempt++) {
                 int dx = rand.nextInt(13) - 6;
                 int dy = rand.nextInt(5) - 2;
                 int dz = rand.nextInt(13) - 6;
-                probe.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                probe.set(ox + dx, oy + dy, oz + dz);
                 if (lvl.isLoaded(probe) && !lvl.getFluidState(probe).isEmpty()) {
-                    this.waypoint = Vec3.atCenterOf(probe);
+                    this.waypointX = probe.getX() + 0.5;
+                    this.waypointY = probe.getY() + 0.5;
+                    this.waypointZ = probe.getZ() + 0.5;
+                    this.hasWaypoint = true;
                     this.retargetTicks = 50 + rand.nextInt(45);
                     return;
                 }
             }
-            this.waypoint = new Vec3(
-                    this.nautilus.getX() + (rand.nextDouble() - 0.5) * 6.0,
-                    this.nautilus.getY(),
-                    this.nautilus.getZ() + (rand.nextDouble() - 0.5) * 6.0
-            );
+            this.waypointX = this.nautilus.getX() + (rand.nextDouble() - 0.5) * 6.0;
+            this.waypointY = this.nautilus.getY();
+            this.waypointZ = this.nautilus.getZ() + (rand.nextDouble() - 0.5) * 6.0;
+            this.hasWaypoint = true;
             this.retargetTicks = 40 + rand.nextInt(30);
         }
     }

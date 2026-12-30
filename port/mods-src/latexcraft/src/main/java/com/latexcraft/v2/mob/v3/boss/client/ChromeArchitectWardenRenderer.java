@@ -32,10 +32,11 @@ public class ChromeArchitectWardenRenderer
                 new ChromeArchitectWardenModel(context.bakeLayer(ChromeArchitectWardenModel.LAYER_LOCATION)),
                 1.25F
         );
+        final RenderType emissiveRenderType = RenderTypes.eyes(EMISSIVE_TEXTURE);
         this.addLayer(new EyesLayer<>(this) {
             @Override
             public RenderType renderType() {
-                return RenderTypes.eyes(EMISSIVE_TEXTURE);
+                return emissiveRenderType;
             }
         });
     }

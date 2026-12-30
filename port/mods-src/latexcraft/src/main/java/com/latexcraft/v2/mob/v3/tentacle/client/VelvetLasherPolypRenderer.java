@@ -27,10 +27,11 @@ public class VelvetLasherPolypRenderer
                 context,
                 new VelvetLasherPolypModel(context.bakeLayer(VelvetLasherPolypModel.LAYER_LOCATION)),
                 0.65F);
+        final RenderType emissiveRenderType = RenderTypes.eyes(EMISSIVE_TEXTURE);
         this.addLayer(new EyesLayer<>(this) {
             @Override
             public RenderType renderType() {
-                return RenderTypes.eyes(EMISSIVE_TEXTURE);
+                return emissiveRenderType;
             }
         });
     }

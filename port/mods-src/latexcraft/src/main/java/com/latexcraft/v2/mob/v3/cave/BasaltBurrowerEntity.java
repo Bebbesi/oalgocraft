@@ -35,7 +35,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Basalt Burrower ({@code latexcraft:basalt_burrower}): armored 5-segment subterranean
@@ -220,9 +219,10 @@ public class BasaltBurrowerEntity extends Monster {
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyBlackGooCoating(living, 120, 0);
             if (this.lungeAnimTicks > 0) {
-                Vec3 push = living.position().subtract(this.position());
-                double horiz = Math.max(0.001, Math.hypot(push.x, push.z));
-                living.push((push.x / horiz) * 0.55, 0.25, (push.z / horiz) * 0.55);
+                double dx = living.getX() - this.getX();
+                double dz = living.getZ() - this.getZ();
+                double horiz = Math.max(0.001, Math.hypot(dx, dz));
+                living.push((dx / horiz) * 0.55, 0.25, (dz / horiz) * 0.55);
             }
             this.playSound(ModSoundsV2.JUGGERNAUT_SLAM.get(), 0.72F, 1.25F + this.random.nextFloat() * 0.15F);
         }
@@ -236,12 +236,14 @@ public class BasaltBurrowerEntity extends Monster {
         serverLevel.broadcastEntityEvent(this, EVENT_DRILL_LUNGE);
         this.playSound(ModSoundsV2.JUGGERNAUT_SLAM.get(), 0.90F, 0.95F + this.random.nextFloat() * 0.15F);
 
-        Vec3 delta = target.position().subtract(this.position());
-        double horiz = Math.max(0.001, Math.hypot(delta.x, delta.z));
-        this.setDeltaMovement((delta.x / horiz) * 0.88, 0.22, (delta.z / horiz) * 0.88);
+        double dx = target.getX() - this.getX();
+        double dz = target.getZ() - this.getZ();
+        double horiz = Math.max(0.001, Math.hypot(dx, dz));
+        this.setDeltaMovement((dx / horiz) * 0.88, 0.22, (dz / horiz) * 0.88);
         this.needsSync = true;
 
-        if (this.tickCount - this.lastBurstTick >= 4) {
+        if (this.tickCount - this.lastBurstTick >= 4
+                && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 48.0)) {
             this.lastBurstTick = this.tickCount;
             // Capped <= 12 particles per burst for multiplayer TPS safety
             serverLevel.sendParticles(MAGMA_PINK_SPARK, this.getX(), this.getY() + 0.55, this.getZ(), 6, 0.45, 0.25, 0.45, 0.08);

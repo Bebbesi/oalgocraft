@@ -79,6 +79,9 @@ public final class LatexMantaRayEntity extends Monster {
     private static final EntityDataAccessor<Float> DATA_BANK_ROLL =
             SynchedEntityData.defineId(LatexMantaRayEntity.class, EntityDataSerializers.FLOAT);
 
+    private static final ThreadLocal<BlockPos.MutableBlockPos> SPAWN_CHECK_POS =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+
     private final BlockPos.MutableBlockPos probePos = new BlockPos.MutableBlockPos();
     private double cachedSurfaceY = Double.NaN;
     private int tailWhipTicks;
@@ -121,9 +124,16 @@ public final class LatexMantaRayEntity extends Monster {
         if (!fs.isEmpty() && !fs.is(FluidTags.LAVA)) {
             return true;
         }
-        return level.getBlockState(pos).isAir()
-                && (!level.getFluidState(pos.below()).isEmpty()
-                        || !level.getFluidState(pos.below(2)).isEmpty());
+        if (!level.getBlockState(pos).isAir()) {
+            return false;
+        }
+        BlockPos.MutableBlockPos checkPos = SPAWN_CHECK_POS.get();
+        checkPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
+        if (!level.getFluidState(checkPos).isEmpty()) {
+            return true;
+        }
+        checkPos.set(pos.getX(), pos.getY() - 2, pos.getZ());
+        return !level.getFluidState(checkPos).isEmpty();
     }
 
     @Override
@@ -312,7 +322,8 @@ public final class LatexMantaRayEntity extends Monster {
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyBlackGooCoating(living, HIT_COATING_TICKS, 0);
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HIT_SLOWNESS_TICKS, 0), this);
-            if (canEmitServerBurst()) {
+            if (canEmitServerBurst()
+                    && serverLevel.hasNearbyAlivePlayer(living.getX(), living.getY(), living.getZ(), 48.0)) {
                 for (int i = 0; i < 8; i++) {
                     double ang = (Mth.TWO_PI * i) / 8.0;
                     serverLevel.sendParticles(
@@ -362,17 +373,15 @@ public final class LatexMantaRayEntity extends Monster {
         }
     }
 
-    private void steerAlongVelocity(Vec3 desired) {
+    private void steerAlongVelocity(double desiredX, double desiredY, double desiredZ) {
         Vec3 current = this.getDeltaMovement();
-        Vec3 next = new Vec3(
-                Mth.lerp(0.18, current.x, desired.x),
-                Mth.lerp(0.18, current.y, desired.y),
-                Mth.lerp(0.18, current.z, desired.z)
-        );
-        this.setDeltaMovement(next);
-        double horizSq = next.x * next.x + next.z * next.z;
+        double nx = Mth.lerp(0.18, current.x, desiredX);
+        double ny = Mth.lerp(0.18, current.y, desiredY);
+        double nz = Mth.lerp(0.18, current.z, desiredZ);
+        this.setDeltaMovement(nx, ny, nz);
+        double horizSq = nx * nx + nz * nz;
         if (horizSq > 1.0E-4) {
-            float targetYaw = (float) (Mth.atan2(next.z, next.x) * (180.0 / Math.PI)) - 90.0F;
+            float targetYaw = (float) (Mth.atan2(nz, nx) * (180.0 / Math.PI)) - 90.0F;
             float deltaYaw = Mth.wrapDegrees(targetYaw - this.getYRot());
             float steppedYaw = this.getYRot() + Math.clamp(deltaYaw, -12.0F, 12.0F);
             this.setYRot(steppedYaw);
@@ -451,21 +460,26 @@ public final class LatexMantaRayEntity extends Monster {
             this.ray.getLookControl().setLookAt(target, 25.0F, 25.0F);
 
             double speed = this.ray.isInAnyLiquid() ? 0.36 : 0.30;
-            Vec3 goalPos;
+            double goalX;
+            double goalY;
+            double goalZ;
             if (this.attackCooldown <= 0) {
-                goalPos = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.55, target.getZ());
+                goalX = target.getX();
+                goalY = target.getY() + target.getBbHeight() * 0.55;
+                goalZ = target.getZ();
             } else {
                 this.orbitAngle += 0.085F;
-                goalPos = new Vec3(
-                        target.getX() + Math.cos(this.orbitAngle) * 5.2,
-                        target.getY() + 1.6 + Math.sin(this.orbitAngle * 1.4F) * 0.8,
-                        target.getZ() + Math.sin(this.orbitAngle) * 5.2
-                );
+                goalX = target.getX() + Math.cos(this.orbitAngle) * 5.2;
+                goalY = target.getY() + 1.6 + Math.sin(this.orbitAngle * 1.4F) * 0.8;
+                goalZ = target.getZ() + Math.sin(this.orbitAngle) * 5.2;
             }
-            Vec3 diff = goalPos.subtract(this.ray.position());
-            double len = diff.length();
-            if (len > 0.05) {
-                this.ray.steerAlongVelocity(diff.scale(speed / len));
+            double dx = goalX - this.ray.getX();
+            double dy = goalY - this.ray.getY();
+            double dz = goalZ - this.ray.getZ();
+            double lenSq = dx * dx + dy * dy + dz * dz;
+            if (lenSq > 0.0025) {
+                double scale = speed / Math.sqrt(lenSq);
+                this.ray.steerAlongVelocity(dx * scale, dy * scale, dz * scale);
             }
             if (this.attackCooldown <= 0 && distSq <= 4.4 && this.ray.level() instanceof ServerLevel sl) {
                 this.ray.doHurtTarget(sl, target);
@@ -477,7 +491,10 @@ public final class LatexMantaRayEntity extends Monster {
     /** Graceful figure-eight ambient glide through liquid pools and low amphibious skimming. */
     private static final class MantaAmbientGlideGoal extends Goal {
         private final LatexMantaRayEntity ray;
-        private Vec3 waypoint;
+        private boolean hasWaypoint;
+        private double waypointX;
+        private double waypointY;
+        private double waypointZ;
         private int retargetTicks;
 
         private MantaAmbientGlideGoal(LatexMantaRayEntity ray) {
@@ -498,16 +515,21 @@ public final class LatexMantaRayEntity extends Monster {
         @Override
         public void tick() {
             this.retargetTicks--;
-            if (this.waypoint == null
-                    || this.retargetTicks <= 0
-                    || this.ray.position().distanceToSqr(this.waypoint) < 2.25) {
+            double dx = this.waypointX - this.ray.getX();
+            double dy = this.waypointY - this.ray.getY();
+            double dz = this.waypointZ - this.ray.getZ();
+            double lenSq = dx * dx + dy * dy + dz * dz;
+            if (!this.hasWaypoint || this.retargetTicks <= 0 || lenSq < 2.25) {
                 pickWaypoint();
+                dx = this.waypointX - this.ray.getX();
+                dy = this.waypointY - this.ray.getY();
+                dz = this.waypointZ - this.ray.getZ();
+                lenSq = dx * dx + dy * dy + dz * dz;
             }
-            Vec3 diff = this.waypoint.subtract(this.ray.position());
-            double len = diff.length();
-            if (len > 0.05) {
+            if (lenSq > 0.0025) {
                 double speed = this.ray.isInAnyLiquid() ? 0.24 : 0.19;
-                this.ray.steerAlongVelocity(diff.scale(speed / len));
+                double scale = speed / Math.sqrt(lenSq);
+                this.ray.steerAlongVelocity(dx * scale, dy * scale, dz * scale);
             }
         }
 
@@ -519,14 +541,14 @@ public final class LatexMantaRayEntity extends Monster {
             double dy = this.ray.isInAnyLiquid()
                     ? (this.ray.random.nextDouble() - 0.5) * 2.2
                     : (baseY + 1.5 + this.ray.random.nextDouble() * 2.5) - this.ray.getY();
-            double tx = this.ray.getX() + Math.cos(ang) * radius;
-            double ty = Math.clamp(
+            this.waypointX = this.ray.getX() + Math.cos(ang) * radius;
+            this.waypointY = Math.clamp(
                     this.ray.getY() + dy,
                     this.ray.level().getMinY() + 5.0,
                     this.ray.level().getMaxY() - 12.0
             );
-            double tz = this.ray.getZ() + Math.sin(ang) * radius;
-            this.waypoint = new Vec3(tx, ty, tz);
+            this.waypointZ = this.ray.getZ() + Math.sin(ang) * radius;
+            this.hasWaypoint = true;
         }
     }
 }

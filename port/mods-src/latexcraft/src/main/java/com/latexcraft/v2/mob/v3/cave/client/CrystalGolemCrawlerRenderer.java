@@ -25,10 +25,11 @@ public class CrystalGolemCrawlerRenderer
                 context,
                 new CrystalGolemCrawlerModel(context.bakeLayer(CrystalGolemCrawlerModel.LAYER_LOCATION)),
                 0.85F);
+        final RenderType emissiveRenderType = RenderTypes.eyes(EMISSIVE_TEXTURE);
         this.addLayer(new EyesLayer<>(this) {
             @Override
             public RenderType renderType() {
-                return RenderTypes.eyes(EMISSIVE_TEXTURE);
+                return emissiveRenderType;
             }
         });
     }

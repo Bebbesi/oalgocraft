@@ -6,6 +6,7 @@ import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,7 +43,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -102,6 +102,8 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
             SynchedEntityData.defineId(AbyssalTentacleSovereignEntity.class, EntityDataSerializers.FLOAT);
 
     private final ServerBossEvent bossEvent;
+    private final Predicate<LivingEntity> validTargetPredicate = this::isValidHostileTarget;
+    private final List<ServerPlayer> stalePlayersScratch = new ArrayList<>(2);
 
     private int slamCooldown = 50;
     private int inkPulseCooldown = 95;
@@ -391,7 +393,7 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
         double radius = isPhase2Enraged() ? 6.5 : 5.5;
         float baseDamage = isPhase2Enraged() ? 14.0F : 11.0F;
         AABB box = this.getBoundingBox().inflate(radius, 3.0, radius);
-        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, box, this::isValidHostileTarget)) {
+        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, box, this.validTargetPredicate)) {
             double dist = this.distanceTo(victim);
             if (dist > radius) {
                 continue;
@@ -401,13 +403,15 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
                 victim.hurtServer(serverLevel, this.damageSources().mobAttack(this), dmg);
                 ModEffectsV2.applyBlackGooCoating(victim, 180, 0);
                 victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 70, 0), this);
-                Vec3 push = victim.position().subtract(this.position());
-                double hDist = Math.max(0.4, push.horizontalDistance());
-                victim.push(push.x / hDist * 1.15, 0.42, push.z / hDist * 1.15);
+                double dx = victim.getX() - this.getX();
+                double dz = victim.getZ() - this.getZ();
+                double hDist = Math.max(0.4, Math.hypot(dx, dz));
+                victim.push(dx / hDist * 1.15, 0.42, dz / hDist * 1.15);
             }
         }
 
-        if (canEmitServerBurst()) {
+        if (canEmitServerBurst()
+                && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
             serverLevel.sendParticles(OBSIDIAN_DUST, this.getX(), this.getY() + 0.5, this.getZ(), 6, 1.8, 0.3, 1.8, 0.08);
             serverLevel.sendParticles(ROSE_CROWN_DUST, this.getX(), this.getY() + 0.7, this.getZ(), 6, 1.6, 0.4, 1.6, 0.08);
         }
@@ -420,9 +424,10 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
         serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.TANK_SPLASH_BLACK.get(), SoundSource.HOSTILE, 1.5F, 0.76F);
 
         double radius = 9.0;
+        double radiusSq = radius * radius;
         AABB box = this.getBoundingBox().inflate(radius, 3.5, radius);
-        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, box, this::isValidHostileTarget)) {
-            if (this.distanceTo(victim) <= radius) {
+        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, box, this.validTargetPredicate)) {
+            if (this.distanceToSqr(victim) <= radiusSq) {
                 ModEffectsV2.applyBlackGooCoating(victim, 200, 0);
                 victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 1), this);
                 victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0), this);
@@ -430,7 +435,8 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
             }
         }
 
-        if (canEmitServerBurst()) {
+        if (canEmitServerBurst()
+                && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
             serverLevel.sendParticles(ParticleTypes.SQUID_INK, this.getX(), this.getY() + 1.4, this.getZ(), 6, 2.2, 0.8, 2.2, 0.12);
             serverLevel.sendParticles(VIOLET_ABYSS_DUST, this.getX(), this.getY() + 1.2, this.getZ(), 6, 2.0, 0.6, 2.0, 0.10);
         }
@@ -439,12 +445,13 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
     private void tickEnragedVortex(ServerLevel serverLevel) {
         double radius = 14.0;
         AABB box = this.getBoundingBox().inflate(radius, 4.5, radius);
-        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, box, this::isValidHostileTarget)) {
-            Vec3 toBoss = this.position().subtract(victim.position());
-            double dist = toBoss.horizontalDistance();
+        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, box, this.validTargetPredicate)) {
+            double dx = this.getX() - victim.getX();
+            double dz = this.getZ() - victim.getZ();
+            double dist = Math.hypot(dx, dz);
             if (dist > 2.2 && dist <= radius) {
                 double pull = 0.085 * (1.0 - (dist / (radius + 2.0)));
-                victim.push(toBoss.x / dist * pull, 0.02, toBoss.z / dist * pull);
+                victim.push(dx / dist * pull, 0.02, dz / dist * pull);
             }
             if (dist <= 3.6 && (this.tickCount % 12) == 0) {
                 victim.hurtServer(serverLevel, this.damageSources().mobAttack(this), 4.5F);
@@ -452,7 +459,9 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
             }
         }
 
-        if ((this.tickCount % 4) == 0 && canEmitServerBurst()) {
+        if ((this.tickCount % 4) == 0
+                && canEmitServerBurst()
+                && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
             double ang = this.tickCount * 0.65;
             double r = 3.2;
             serverLevel.sendParticles(
@@ -480,7 +489,7 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
 
         double radius = 10.5;
         AABB box = this.getBoundingBox().inflate(radius, 4.0, radius);
-        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, box, this::isValidHostileTarget)) {
+        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, box, this.validTargetPredicate)) {
             double dist = this.distanceTo(victim);
             if (dist > radius) {
                 continue;
@@ -490,13 +499,15 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
                 victim.hurtServer(serverLevel, this.damageSources().mobAttack(this), dmg);
                 ModEffectsV2.applyBlackGooCoating(victim, 200, 0);
                 victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 1), this);
-                Vec3 away = victim.position().subtract(this.position());
-                double hDist = Math.max(0.4, away.horizontalDistance());
-                victim.push(away.x / hDist * 1.65, 0.52, away.z / hDist * 1.65);
+                double dx = victim.getX() - this.getX();
+                double dz = victim.getZ() - this.getZ();
+                double hDist = Math.max(0.4, Math.hypot(dx, dz));
+                victim.push(dx / hDist * 1.65, 0.52, dz / hDist * 1.65);
             }
         }
 
-        if (canEmitServerBurst()) {
+        if (canEmitServerBurst()
+                && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
             // 10-point radial shockwave ring (10 <= 12 cap)
             for (int i = 0; i < 10; i++) {
                 double ang = (Mth.TWO_PI * i) / 10.0;
@@ -604,23 +615,22 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
         if (this.bossEvent.getPlayers().isEmpty()) {
             return;
         }
-        List<ServerPlayer> stale = null;
+        this.stalePlayersScratch.clear();
         for (ServerPlayer player : this.bossEvent.getPlayers()) {
             if (player.isRemoved() || player.level() != level || player.distanceToSqr(this) > 192.0 * 192.0) {
-                if (stale == null) {
-                    stale = new ArrayList<>(2);
-                }
-                stale.add(player);
+                this.stalePlayersScratch.add(player);
             }
         }
-        if (stale != null) {
-            for (ServerPlayer player : stale) {
-                this.bossEvent.removePlayer(player);
+        if (!this.stalePlayersScratch.isEmpty()) {
+            for (int i = 0, n = this.stalePlayersScratch.size(); i < n; i++) {
+                this.bossEvent.removePlayer(this.stalePlayersScratch.get(i));
             }
+            this.stalePlayersScratch.clear();
         }
     }
 
     private void clearBossBar() {
+        this.stalePlayersScratch.clear();
         this.lastSyncedBossProgress = 0.0F;
         this.bossEvent.setProgress(0.0F);
         this.bossEvent.setVisible(false);
