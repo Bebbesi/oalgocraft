@@ -1,0 +1,22 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 6,
+      "other_set": "latexcraft:mega_boss_dungeons"
+    },
+    "salt": 941582639,
+    "separation": 24,
+    "spacing": 48
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:mega_abyssal_trench_cathedral",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:mega_prismatic_geode_nexus",
+      "weight": 3
+    }
+  ]
+}
