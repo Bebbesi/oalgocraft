@@ -1,0 +1,54 @@
+{
+  "decoration_step": "vegetal_decoration",
+  "canonical_step_order": [
+    "latexcraft:v64_bioluminescent_mushroom_grove",
+    "latexcraft:v64_amethyst_crystal_arch",
+    "latexcraft:v64_weeping_rose_vine_curtain",
+    "latexcraft:v64_underwater_tube_worm_reef",
+    "latexcraft:v64_mossy_obsidian_boulder_outcrop",
+    "latexcraft:v64_velvet_orchid_meadow"
+  ],
+  "biomes": {
+    "latexcraft:velvet_rubber_forest": [
+      "latexcraft:v64_bioluminescent_mushroom_grove",
+      "latexcraft:v64_weeping_rose_vine_curtain",
+      "latexcraft:v64_velvet_orchid_meadow"
+    ],
+    "latexcraft:metallic_canopy_glades": [
+      "latexcraft:v64_mossy_obsidian_boulder_outcrop",
+      "latexcraft:v64_velvet_orchid_meadow"
+    ],
+    "latexcraft:pearlescent_latex_marsh": [
+      "latexcraft:v64_bioluminescent_mushroom_grove",
+      "latexcraft:v64_underwater_tube_worm_reef",
+      "latexcraft:v64_velvet_orchid_meadow"
+    ],
+    "latexcraft:latex_basin": [
+      "latexcraft:v64_underwater_tube_worm_reef",
+      "latexcraft:v64_mossy_obsidian_boulder_outcrop"
+    ],
+    "latexcraft:bioluminescent_abyss_canyon": [
+      "latexcraft:v64_bioluminescent_mushroom_grove",
+      "latexcraft:v64_weeping_rose_vine_curtain",
+      "latexcraft:v64_underwater_tube_worm_reef"
+    ],
+    "latexcraft:crimson_resin_grottos": [
+      "latexcraft:v64_weeping_rose_vine_curtain",
+      "latexcraft:v64_mossy_obsidian_boulder_outcrop"
+    ],
+    "latexcraft:amethyst_crystal_savanna": [
+      "latexcraft:v64_amethyst_crystal_arch",
+      "latexcraft:v64_velvet_orchid_meadow"
+    ],
+    "latexcraft:obsidian_spire_highlands": [
+      "latexcraft:v64_amethyst_crystal_arch",
+      "latexcraft:v64_mossy_obsidian_boulder_outcrop"
+    ],
+    "latexcraft:rubber_wastes": [
+      "latexcraft:v64_mossy_obsidian_boulder_outcrop"
+    ],
+    "latexcraft:containment_citadel_grounds": [
+      "latexcraft:v64_mossy_obsidian_boulder_outcrop"
+    ]
+  }
+}

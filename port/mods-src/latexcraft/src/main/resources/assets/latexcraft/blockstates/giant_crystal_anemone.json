@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/giant_crystal_anemone"
+      },
+      {
+        "model": "latexcraft:block/giant_crystal_anemone",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/giant_crystal_anemone",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/giant_crystal_anemone",
+        "y": 270
+      }
+    ]
+  }
+}

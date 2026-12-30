@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "V",
+    "R",
+    "V"
+  ],
+  "key": {
+    "V": "latexcraft:spiral_latex_vine",
+    "R": "latexcraft:velvet_rubber_blossom"
+  },
+  "result": {
+    "id": "latexcraft:weeping_rose_willow_vines",
+    "count": 4
+  }
+}

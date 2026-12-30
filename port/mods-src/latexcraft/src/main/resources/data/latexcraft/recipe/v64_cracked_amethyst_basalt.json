@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BA",
+    "AB"
+  ],
+  "key": {
+    "B": "latexcraft:vulcanized_basalt",
+    "A": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "latexcraft:cracked_amethyst_basalt",
+    "count": 4
+  }
+}
