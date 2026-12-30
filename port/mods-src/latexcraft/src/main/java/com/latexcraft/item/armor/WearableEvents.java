@@ -11,7 +11,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -89,7 +91,13 @@ public final class WearableEvents {
 
     private static void onEntityTick(EntityTickEvent.Post event) {
         Entity raw = event.getEntity();
-        if (!(raw instanceof LivingEntity entity) || entity.level().isClientSide() || !entity.isAlive()) {
+        if (!(raw instanceof LivingEntity entity) || !entity.isAlive()) {
+            return;
+        }
+        if (entity.level().isClientSide()) {
+            if (entity instanceof Player player && player.isLocalPlayer()) {
+                tickBootsWaterSlide(player);
+            }
             return;
         }
 
@@ -286,6 +294,9 @@ public final class WearableEvents {
             nextZ *= scale;
         }
         entity.setDeltaMovement(nextX, vel.y, nextZ);
+        if (!entity.level().isClientSide()) {
+            entity.syncVelocity = true;
+        }
     }
 
     private static void tickHeelsClick(LivingEntity entity, Level level, long gameTime) {
@@ -390,7 +401,7 @@ public final class WearableEvents {
                 double dist = Math.hypot(dx, dz);
                 if (dist > 1.0e-4) {
                     attacker.push((dx / dist) * strength, 0.24, (dz / dist) * strength);
-                    attacker.needsSync = true;
+                    attacker.syncVelocity = true;
                     defender.level().playSound(
                             null,
                             defender.getX(),
@@ -430,7 +441,7 @@ public final class WearableEvents {
                     LatexHeelsItem.STOMP_KNOCKBACK_VERTICAL,
                     nz * LatexHeelsItem.STOMP_KNOCKBACK_HORIZONTAL
             );
-            target.needsSync = true;
+            target.syncVelocity = true;
         }
     }
 
@@ -448,8 +459,9 @@ public final class WearableEvents {
             if (current < max) {
                 ItemStack out = left.copyWithCount(1);
                 GasMaskItem.rechargeFilter(out, 1);
+                int renameCost = applyAnvilRename(out, event.getName());
                 event.setOutput(out);
-                event.setXpCost(1);
+                event.setXpCost(1 + renameCost);
                 event.setMaterialCost(1);
                 return;
             }
@@ -471,12 +483,31 @@ public final class WearableEvents {
                 if (needed > 0) {
                     ItemStack out = left.copyWithCount(1);
                     out.setDamageValue(Math.max(0, left.getDamageValue() - needed * repairPerItem));
+                    int renameCost = applyAnvilRename(out, event.getName());
                     event.setOutput(out);
-                    event.setXpCost(Math.max(1, needed));
+                    event.setXpCost(Math.max(1, needed) + renameCost);
                     event.setMaterialCost(needed);
                 }
             }
         }
+    }
+
+    private static int applyAnvilRename(ItemStack out, String rawName) {
+        if (rawName == null) {
+            return 0;
+        }
+        if (rawName.isBlank()) {
+            if (out.has(DataComponents.CUSTOM_NAME)) {
+                out.remove(DataComponents.CUSTOM_NAME);
+                return 1;
+            }
+            return 0;
+        }
+        if (!rawName.equals(out.getHoverName().getString())) {
+            out.set(DataComponents.CUSTOM_NAME, Component.literal(rawName));
+            return 1;
+        }
+        return 0;
     }
 
     private static void syncTransientModifier(

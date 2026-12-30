@@ -63,11 +63,10 @@ public class LatexAlchemyItem extends Item {
             MobEffects.DARKNESS
     );
 
-    // Cached LatexCraft debuff identifiers cured by luminous_lotus_tea
+    // Cached negative LatexCraft debuff identifiers cured by luminous_lotus_tea
+    // (preserves beneficial goo_coated_white and rubberscreen shields)
     private static final List<Identifier> LATEX_CURED_EFFECT_IDS = List.of(
             ModIdsV2.id(ModIdsV2.GOO_COATED_BLACK),
-            ModIdsV2.id(ModIdsV2.GOO_COATED_WHITE),
-            ModIdsV2.id(ModIdsV2.RUBBERSCREEN),
             ModIdsV2.id(ModIdsV2.RUBBER_BOUND),
             ModIdsV2.id(ModIdsV2.RUBBER_CAGED)
     );
