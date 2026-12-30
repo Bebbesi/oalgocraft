@@ -1,0 +1,36 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:rose_crystal_spire"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.discover_resin_shrine.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.discover_resin_shrine.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "in_resin_shrine": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:resin_sanctuary_shrine"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "in_resin_shrine"
+    ]
+  ]
+}

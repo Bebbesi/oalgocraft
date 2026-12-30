@@ -1,0 +1,112 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:cult_goo_glaive"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.slay_latex_predators.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.slay_latex_predators.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "latex_prowler": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:latex_prowler"
+          }
+        }
+      }
+    },
+    "rubber_weaver": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:rubber_weaver"
+          }
+        }
+      }
+    },
+    "goo_swooper": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:goo_swooper"
+          }
+        }
+      }
+    },
+    "vulcanized_juggernaut": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:vulcanized_juggernaut"
+          }
+        }
+      }
+    },
+    "spire_sentinel": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:spire_sentinel"
+          }
+        }
+      }
+    },
+    "abyssal_goo_hound": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:abyssal_goo_hound"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "latex_prowler"
+    ],
+    [
+      "rubber_weaver"
+    ],
+    [
+      "goo_swooper"
+    ],
+    [
+      "vulcanized_juggernaut"
+    ],
+    [
+      "spire_sentinel"
+    ],
+    [
+      "abyssal_goo_hound"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}
