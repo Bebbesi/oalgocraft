@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "latex_block_dye",
+  "pattern": [
+    "BBB",
+    "BDB",
+    "BBB"
+  ],
+  "key": {
+    "B": [
+      "latexcraft:crimson_latex_block",
+      "latexcraft:pink_latex_block",
+      "latexcraft:cyan_latex_block",
+      "latexcraft:white_latex_block",
+      "latexcraft:smoked_latex_block"
+    ],
+    "D": "minecraft:black_dye"
+  },
+  "result": {
+    "id": "latexcraft:black_latex_block",
+    "count": 8
+  }
+}

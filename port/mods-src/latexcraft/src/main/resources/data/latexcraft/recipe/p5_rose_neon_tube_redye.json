@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "neon_tube_dye",
+  "ingredients": [
+    [
+      "latexcraft:cyan_neon_tube",
+      "latexcraft:violet_neon_tube"
+    ],
+    "minecraft:pink_dye"
+  ],
+  "result": {
+    "id": "latexcraft:rose_neon_tube",
+    "count": 1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:reinforced_prison_wall",
+  "result": {
+    "id": "latexcraft:steel_prison_bars",
+    "count": 2
+  }
+}

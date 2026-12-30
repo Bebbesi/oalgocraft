@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " I ",
+    "LCL",
+    "RRR"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "L": "latexcraft:cell_light_strip",
+    "C": "latexcraft:industrial_steel_pillar",
+    "R": "latexcraft:reinforced_prison_wall"
+  },
+  "result": {
+    "id": "latexcraft:containment_spire_cap",
+    "count": 4
+  }
+}

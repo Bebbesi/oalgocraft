@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:reinforced_prison_wall",
+  "result": {
+    "id": "latexcraft:containment_spire_cap",
+    "count": 1
+  }
+}

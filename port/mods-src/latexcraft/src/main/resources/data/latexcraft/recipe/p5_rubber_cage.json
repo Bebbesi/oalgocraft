@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BIB",
+    "B B",
+    "RBR"
+  ],
+  "key": {
+    "B": "latexcraft:steel_prison_bars",
+    "I": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:rubber_cage",
+    "count": 1
+  }
+}

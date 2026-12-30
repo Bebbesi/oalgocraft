@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ORO",
+    "RAR",
+    "ORO"
+  ],
+  "key": {
+    "O": "minecraft:obsidian",
+    "R": "latexcraft:vulcanized_rubber",
+    "A": "minecraft:amethyst_block"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_latex_crystal",
+    "count": 1
+  }
+}

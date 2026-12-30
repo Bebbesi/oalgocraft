@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "ribbed_latex_panel_dye",
+  "ingredients": [
+    "latexcraft:ribbed_white_latex_panel",
+    "minecraft:black_dye"
+  ],
+  "result": {
+    "id": "latexcraft:ribbed_black_latex_panel",
+    "count": 1
+  }
+}
