@@ -49,7 +49,13 @@ public sealed class ClientSetupService : IDisposable
     public ClientSetupService(LauncherPaths paths)
     {
         _paths = paths;
-        _http = new HttpClient(new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(15), MaxConnectionsPerServer = 16 })
+        _http = new HttpClient(new SocketsHttpHandler
+        {
+            ConnectTimeout = TimeSpan.FromSeconds(15),
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+            EnableMultipleHttp2Connections = true,
+            MaxConnectionsPerServer = 16
+        })
         {
             Timeout = TimeSpan.FromMinutes(20)
         };
@@ -535,25 +541,35 @@ public sealed class ClientSetupService : IDisposable
 
         // The official launcher's copy is used when it has the same file, so nothing is downloaded twice.
         var official = SharedAssetObjects;
-        var missing = new List<(string Hash, long Size)>();
+        var missingBag = new ConcurrentBag<(string Hash, long Size)>();
+        var createdBuckets = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
         await Task.Run(() =>
         {
-            foreach (var o in objects)
-            {
-                var target = ObjectPath(Assets, o.Hash);
-                var info = new FileInfo(target);
-                if (info.Exists && info.Length == o.Size)
-                    continue;
-                var local = official is null ? null : new FileInfo(Path.Combine(official, o.Hash[..2], o.Hash));
-                if (local is { Exists: true } && local.Length == o.Size)
+            Parallel.ForEach(
+                objects,
+                new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 1, 4), CancellationToken = ct },
+                o =>
                 {
-                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                    File.Copy(local.FullName, target, overwrite: true);
-                    continue;
-                }
-                missing.Add(o);
-            }
+                    var target = ObjectPath(Assets, o.Hash);
+                    var info = new FileInfo(target);
+                    if (info.Exists && info.Length == o.Size)
+                        return;
+                    var local = official is null ? null : new FileInfo(Path.Combine(official, o.Hash[..2], o.Hash));
+                    if (local is { Exists: true } && local.Length == o.Size)
+                    {
+                        var bucket = o.Hash[..2];
+                        if (!createdBuckets.ContainsKey(bucket))
+                        {
+                            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                            createdBuckets.TryAdd(bucket, 0);
+                        }
+                        File.Copy(local.FullName, target, overwrite: true);
+                        return;
+                    }
+                    missingBag.Add(o);
+                });
         }, ct);
+        var missing = missingBag.ToList();
         if (missing.Count == 0)
             return;
 

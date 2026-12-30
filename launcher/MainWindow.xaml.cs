@@ -233,14 +233,26 @@ public partial class MainWindow : Window
 
     private async void ChannelBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_showingChannel || !_developer || !_accessGranted || ChannelBox.SelectedIndex < 0)
+        if (_showingChannel || !_developer || !_accessGranted || _windowClosed || _busy || _gameProcess is not null)
             return;
-        var channel = (PackChannel)ChannelBox.SelectedIndex;
+        var index = ChannelBox.SelectedIndex;
+        if (index < 0 || index >= PackChannels.Length)
+            return;
+        var channel = PackChannels[index];
         LauncherSettings.PackChannel = channel;
         UseChannel(channel);
         SetStatus(_packSync.NeedsChannelSwitch(channel) ? $"{channel} selected. Press Play to download it." : "");
-        await CheckModUpdatesAsync(forceFetch: true, promptIfChanged: false);
+        try
+        {
+            await CheckModUpdatesAsync(forceFetch: true, promptIfChanged: false);
+        }
+        catch (Exception exception)
+        {
+            LauncherUpdater.Log($"ChannelBox_SelectionChanged: CheckModUpdatesAsync failed ({exception.GetType().Name}): {exception.Message}");
+        }
     }
+
+    private static readonly PackChannel[] PackChannels = Enum.GetValues<PackChannel>();
 
     private void ShowSignIn(bool register, string? message = null, bool error = false)
     {
@@ -768,25 +780,32 @@ public partial class MainWindow : Window
 
     private async Task OnWindowActivatedAsync()
     {
-        if (_windowClosed || _busy || DialogOpen)
-            return;
-        if (_launcherUpdatePrompts.HasDeferredPrompt)
+        try
         {
-            ShowDeferredPromptsIfReady();
-            return;
-        }
-        if (_launcherUpdatePrompts.ShouldRecheckOnFocus())
-            _ = CheckLauncherUpdateAsync(forceRefresh: false);
+            if (_windowClosed || _busy || DialogOpen)
+                return;
+            if (_launcherUpdatePrompts.HasDeferredPrompt)
+            {
+                ShowDeferredPromptsIfReady();
+                return;
+            }
+            if (_launcherUpdatePrompts.ShouldRecheckOnFocus())
+                _ = CheckLauncherUpdateAsync(forceRefresh: false);
 
-        if (!_accessGranted || !CanCheckModUpdates())
-            return;
-        if (_modUpdates.Prompts.HasDeferredPrompt)
-        {
-            ShowDeferredPromptsIfReady();
-            return;
+            if (!_accessGranted || !CanCheckModUpdates())
+                return;
+            if (_modUpdates.Prompts.HasDeferredPrompt)
+            {
+                ShowDeferredPromptsIfReady();
+                return;
+            }
+            if (_modUpdates.ShouldRecheckOnFocus())
+                await CheckModUpdatesAsync(forceFetch: true, promptIfChanged: true);
         }
-        if (_modUpdates.ShouldRecheckOnFocus())
-            await CheckModUpdatesAsync(forceFetch: true, promptIfChanged: true);
+        catch (Exception exception)
+        {
+            LauncherUpdater.Log($"OnWindowActivatedAsync failed ({exception.GetType().Name}): {exception.Message}");
+        }
     }
 
     private async Task CheckModUpdatesAsync(bool forceFetch, bool promptIfChanged)

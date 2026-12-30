@@ -1,12 +1,12 @@
-# OalgoCraft Client Launcher (`v1.0.26`)
+# OalgoCraft Client Launcher (`v1.0.68`)
 
-Windows WPF desktop launcher for **OalgoCraft `v1.0.26`** (**Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, **Java 25 LTS**). Distributed as a single-file installer/executable **`OalgoCraft-Setup.exe`** on the [GitHub Releases](https://github.com/Bebbesi/oalgocraft/releases/latest) page.
+Windows WPF desktop launcher for **OalgoCraft `v1.0.68`** (**Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, **Java 25 LTS**). Distributed as a single-file installer/executable **`OalgoCraft-Setup.exe`** on the [GitHub Releases](https://github.com/Bebbesi/oalgocraft/releases/latest) page.
 
 ---
 
-## Key Features (`v1.0.26`)
+## Key Features (`v1.0.68`)
 
-- **One-click install & delta sync:** Automatically downloads and installs **Java 25 LTS**, **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, the latest **`modpack.zip`** (`config/`, `defaultconfigs/`, `kubejs/`, `resourcepacks/`, `shaderpacks/`), and all client mod JARs over **8 parallel HTTPS streams** from Cloudflare R2 via short-lived signed URLs (the launcher holds zero R2 credentials).
+- **One-click install & delta sync:** Automatically downloads and installs **Java 25 LTS**, **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, the latest **`modpack.zip`** (`config/`, `defaultconfigs/`, `kubejs/`, `resourcepacks/`, `shaderpacks/`), and all client mod JARs over **8 parallel HTTPS streams** (largest-first LPT scheduling, HTTP/2 multiplexing, transient per-mod retries, and single-pass directory scanning) from Cloudflare R2 via short-lived signed URLs (the launcher holds zero R2 credentials). Channel switches reuse the prefetched mod listing.
 - **Non-destructive updates & migrations:** Tracks pack-managed files in `.oalgocraft-install.json` so updates only download changed files, remove obsolete JARs cleanly, and never touch personal worlds, screenshots, or extra user-added mods. `UserSettingsGuard` preserves existing player-customized configs (`options.txt`, `DistantHorizons.toml`, Sodium/Iris/Radiante, JourneyMap, JEI bookmarks, etc.), `DistantHorizonsConfigMigration` applies targeted idempotent fixes to broken multiplayer streaming limits, and `ShaderConflictGuard` moves conflicting `iris*.jar` aside when optional `radiante*.jar` is installed.
 - **Custom mods:** The **Custom mods** button lists the jars in `mods/` that the pack did not install, and adds or removes them. Pack updates and Repair files keep them. A jar with the same file name as a pack mod is refused; if the pack later adds a mod with that file name, the pack's copy replaces the custom one.
 - **Channels (developers only):** an account the admin marked as **developer** sees "Developer" next to its name and a **Main / Development** menu at the top right. The next Play switches the files; the launcher first checks that the other channel has mods. Players always get Main, and the access server refuses Development to them. Both channels use the same worlds, so test on a copy.
@@ -47,7 +47,7 @@ Windows WPF desktop launcher for **OalgoCraft `v1.0.26`** (**Minecraft `26.4`**,
 
 ```text
 launcher/
-  OalgoCraft.Launcher.csproj        # .NET 8 WPF app (net8.0-windows, v1.0.26)
+  OalgoCraft.Launcher.csproj        # .NET 8 WPF app (net8.0-windows, v1.0.68)
   MainWindow.xaml(.cs)              # Main play, progress, RAM/GC/folder settings UI
   LoginMethodWindow.xaml(.cs)       # Microsoft OAuth & offline sign-in flow
   MicrosoftSignInWindow.xaml(.cs)   # Microsoft device-code sign-in dialog
@@ -75,7 +75,7 @@ launcher/
     SingleInstanceGuard.cs          # Per-user single-instance mutex & window focus
     SkinService.cs                  # Mojang skin avatar fetcher
     UserSettingsGuard.cs            # Preserves player configs across pack updates
-  OalgoCraft.Launcher.Tests/        # xUnit test suite (12 test files: access, account store, custom mods, DH migration, 4-core profile, JVM flags, launch service, settings, pack sync, shader guard, skin service, user settings guard)
+  OalgoCraft.Launcher.Tests/        # xUnit test suite (access, account store, AOT/disk/mod updates, crash diagnostics, custom mods, DH migration, 4-core profile, JVM flags, keybinds, options migration, settings, pack sync, Potato Mode, shader guard, skin service, user settings guard)
 ```
 
 ---
