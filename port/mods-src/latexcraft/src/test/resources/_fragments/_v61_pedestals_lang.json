@@ -1,0 +1,36 @@
+{
+  "en_us": {
+    "block.latexcraft.obsidian_relic_pedestal": "Obsidian Relic Pedestal",
+    "block.latexcraft.sovereign_crown_pedestal": "Sovereign Crown Pedestal",
+    "block.latexcraft.broodmother_heart_pedestal": "Broodmother Heart Pedestal",
+    "block.latexcraft.architect_core_pedestal": "Architect Core Pedestal",
+    "block.latexcraft.seraph_halo_pedestal": "Seraph Halo Pedestal",
+    "tooltip.latexcraft.obsidian_relic_pedestal.lore": "Stepped vulcanized-obsidian and brushed-chrome display plinth forged to enshrine boss trophies.",
+    "tooltip.latexcraft.obsidian_relic_pedestal.usage": "Combine with any Boss Trophy in crafting, or right-click while holding a trophy to mount it.",
+    "tooltip.latexcraft.sovereign_crown_pedestal.lore": "Enshrines a radiant miniature of the Sovereign Abyssal Crown over a violet-neon containment ring.",
+    "tooltip.latexcraft.sovereign_crown_pedestal.usage": "Place to illuminate your gallery, sneak-right-click to reclaim the crown, or disassemble in crafting.",
+    "tooltip.latexcraft.broodmother_heart_pedestal.lore": "Enshrines a crystalline miniature of the Broodmother Crystal Heart bathed in amethyst-rose luminescence.",
+    "tooltip.latexcraft.broodmother_heart_pedestal.usage": "Place to illuminate your gallery, sneak-right-click to reclaim the heart, or disassemble in crafting.",
+    "tooltip.latexcraft.architect_core_pedestal.lore": "Enshrines a gyroscopic miniature of the Architect Prime Core suspended inside a cyan plasma field.",
+    "tooltip.latexcraft.architect_core_pedestal.usage": "Place to illuminate your gallery, sneak-right-click to reclaim the core, or disassemble in crafting.",
+    "tooltip.latexcraft.seraph_halo_pedestal.lore": "Enshrines a gilded miniature of the Crimson Seraph Halo crowned by twin ruby-gold wings.",
+    "tooltip.latexcraft.seraph_halo_pedestal.usage": "Place to illuminate your gallery, sneak-right-click to reclaim the halo, or disassemble in crafting."
+  },
+  "it_it": {
+    "block.latexcraft.obsidian_relic_pedestal": "Piedistallo delle Reliquie in Ossidiana",
+    "block.latexcraft.sovereign_crown_pedestal": "Piedistallo della Corona Sovrana",
+    "block.latexcraft.broodmother_heart_pedestal": "Piedistallo del Cuore della Covata",
+    "block.latexcraft.architect_core_pedestal": "Piedistallo del Nucleo dell'Architetto",
+    "block.latexcraft.seraph_halo_pedestal": "Piedistallo dell'Aureola del Serafino",
+    "tooltip.latexcraft.obsidian_relic_pedestal.lore": "Plinto espositivo a gradoni in ossidiana vulcanizzata e cromo satinato forgiato per custodire i trofei dei boss.",
+    "tooltip.latexcraft.obsidian_relic_pedestal.usage": "Combina con un Trofeo Boss nella creazione, oppure fai clic destro tenendo un trofeo per esporlo.",
+    "tooltip.latexcraft.sovereign_crown_pedestal.lore": "Custodisce una miniatura radiosa della Corona Sovrana Abissale sopra un anello neon viola.",
+    "tooltip.latexcraft.sovereign_crown_pedestal.usage": "Posiziona per illuminare la tua galleria, fai clic destro accovacciato per recuperare la corona o smonta nella creazione.",
+    "tooltip.latexcraft.broodmother_heart_pedestal.lore": "Custodisce una miniatura cristallina del Cuore di Cristallo della Covata immersa in luce rosa-ametista.",
+    "tooltip.latexcraft.broodmother_heart_pedestal.usage": "Posiziona per illuminare la tua galleria, fai clic destro accovacciato per recuperare il cuore o smonta nella creazione.",
+    "tooltip.latexcraft.architect_core_pedestal.lore": "Custodisce una miniatura giroscopica del Nucleo Primario dell'Architetto sospesa in un campo al plasma ciano.",
+    "tooltip.latexcraft.architect_core_pedestal.usage": "Posiziona per illuminare la tua galleria, fai clic destro accovacciato per recuperare il nucleo o smonta nella creazione.",
+    "tooltip.latexcraft.seraph_halo_pedestal.lore": "Custodisce una miniatura dorata dell'Aureola del Serafino Cremisi incorniciata da ali rosso rubino.",
+    "tooltip.latexcraft.seraph_halo_pedestal.usage": "Posiziona per illuminare la tua galleria, fai clic destro accovacciato per recuperare l'aureola o smonta nella creazione."
+  }
+}

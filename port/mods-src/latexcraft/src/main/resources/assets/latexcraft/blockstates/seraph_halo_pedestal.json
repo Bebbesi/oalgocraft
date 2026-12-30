@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/seraph_halo_pedestal"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/seraph_halo_pedestal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/seraph_halo_pedestal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/seraph_halo_pedestal",
+      "y": 270
+    }
+  }
+}

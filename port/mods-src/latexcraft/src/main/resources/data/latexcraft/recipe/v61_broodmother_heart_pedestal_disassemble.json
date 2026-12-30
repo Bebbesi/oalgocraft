@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "boss_trophy_pedestal_disassembly",
+  "ingredients": [
+    "latexcraft:broodmother_heart_pedestal"
+  ],
+  "result": {
+    "id": "latexcraft:broodmother_crystal_heart",
+    "count": 1
+  }
+}

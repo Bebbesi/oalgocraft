@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "boss_trophy_pedestal_disassembly",
+  "ingredients": [
+    "latexcraft:architect_core_pedestal"
+  ],
+  "result": {
+    "id": "latexcraft:architect_prime_core",
+    "count": 1
+  }
+}

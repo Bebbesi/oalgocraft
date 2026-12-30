@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    " B ",
+    "OSO"
+  ],
+  "key": {
+    "C": "latexcraft:rubber_steel_ingot",
+    "B": "latexcraft:polished_vulcanized_basalt",
+    "O": "minecraft:obsidian",
+    "S": "latexcraft:vulcanized_basalt_slab"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_relic_pedestal",
+    "count": 1
+  }
+}
