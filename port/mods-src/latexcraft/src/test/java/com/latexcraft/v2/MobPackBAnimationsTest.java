@@ -26,6 +26,7 @@ import com.latexcraft.v2.entity.juggernaut.client.VulcanizedJuggernautRenderStat
 import com.latexcraft.v2.entity.sentinel.SpireSentinelEntity;
 import com.latexcraft.v2.entity.sentinel.client.SpireSentinelRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -47,8 +48,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.world.entity.HumanoidArm;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -372,6 +378,173 @@ class MobPackBAnimationsTest {
         assertTrue(model.getBody().y < idleBodyY - 1.5F, "Ritual levitation must lift cultist body upward");
         assertTrue(model.getRightHandAnchor().y < idleAnchorY - 1.0F,
                 "Ritual staff levitation must float right_hand_anchor upward");
+    }
+
+    @Test
+    void latexCultistTranslateToHandMatchesVanillaWithoutDoubleAnchorDrop() {
+        ModelPart root = LatexCultistModel.createBodyLayer().bakeRoot();
+        LatexCultistModel<LatexCultistRenderState> model = new LatexCultistModel<>(root);
+
+        // Idle armed cultist: translateToHand MUST match arm.translateAndRotate identically
+        // (zero extra +9px drop from right_hand_anchor rest offset or left-arm offset!).
+        LatexCultistRenderState idle = new LatexCultistRenderState();
+        idle.ageInTicks = 18.0F;
+        idle.walkAnimationPos = 2.4F;
+        idle.walkAnimationSpeed = 0.65F;
+        idle.rightArmPose = HumanoidModel.ArmPose.ITEM;
+        idle.leftArmPose = HumanoidModel.ArmPose.ITEM;
+        model.setupAnim(idle);
+
+        PoseStack actualRight = new PoseStack();
+        model.translateToHand(idle, HumanoidArm.RIGHT, actualRight);
+        PoseStack expectedRight = new PoseStack();
+        model.getRightArm().translateAndRotate(expectedRight);
+        assertMatrixEquals(expectedRight.last().pose(), actualRight.last().pose(), 1.0E-5F,
+                "Idle RIGHT translateToHand must match vanilla rightArm.translateAndRotate (no +9px drop)");
+
+        PoseStack actualLeft = new PoseStack();
+        model.translateToHand(idle, HumanoidArm.LEFT, actualLeft);
+        PoseStack expectedLeft = new PoseStack();
+        model.getLeftArm().translateAndRotate(expectedLeft);
+        assertMatrixEquals(expectedLeft.last().pose(), actualLeft.last().pose(), 1.0E-5F,
+                "Idle LEFT translateToHand must match vanilla leftArm.translateAndRotate (no +9px drop)");
+
+        // Ritual casting: applies ONLY the subtle casting levitation delta (never the +9px rest drop!)
+        LatexCultistRenderState casting = new LatexCultistRenderState();
+        casting.ageInTicks = 12.0F;
+        casting.chantProgress = 1.0F;
+        casting.armRaiseProgress = 1.0F;
+        casting.rightArmPose = HumanoidModel.ArmPose.THROW_TRIDENT;
+        model.setupAnim(casting);
+
+        PoseStack castActual = new PoseStack();
+        model.translateToHand(casting, HumanoidArm.RIGHT, castActual);
+        PoseStack castArmOnly = new PoseStack();
+        model.getRightArm().translateAndRotate(castArmOnly);
+
+        Vector3f castOrigin = castActual.last().pose().transformPosition(new Vector3f());
+        Vector3f armOrigin = castArmOnly.last().pose().transformPosition(new Vector3f());
+        float deltaPx = castOrigin.distance(armOrigin) * 16.0F;
+        assertTrue(deltaPx > 1.0F && deltaPx < 4.5F,
+                "Casting levitation delta should be subtle (~2-3px), not +9px drop; got " + deltaPx + "px");
+
+        // Returning to idle clears activeLevitation cleanly
+        model.setupAnim(idle);
+        PoseStack backToIdle = new PoseStack();
+        model.translateToHand(idle, HumanoidArm.RIGHT, backToIdle);
+        assertMatrixEquals(expectedRight.last().pose(), backToIdle.last().pose(), 1.0E-5F,
+                "Returning to idle must clear ritual levitation delta completely");
+    }
+
+    @Test
+    void all3DWeaponModelsHaveGroundedAlignedThirdPersonHandTransforms() throws IOException {
+        Path itemModelsDir = projectRoot.resolve("src/main/resources/assets/latexcraft/models/item");
+        List<String> all3DWeapons = List.of(
+                "cult_goo_glaive.json",
+                "rubber_rope_launcher.json",
+                "latex_whip_3d.json",
+                "goo_sprayer_3d.json",
+                "rubber_steel_blade_3d.json",
+                "rubber_steel_baton_3d.json",
+                "rubber_steel_maul_3d.json",
+                "chain_bolas.json",
+                "latex_leash_3d.json"
+        );
+
+        for (String modelFile : all3DWeapons) {
+            Path path = itemModelsDir.resolve(modelFile);
+            assertTrue(Files.isRegularFile(path), "Missing 3D weapon model: " + modelFile);
+            JsonObject root = JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject display = root.getAsJsonObject("display");
+            assertNotNull(display, "Missing display block in " + modelFile);
+            for (String ctx : List.of("thirdperson_righthand", "thirdperson_lefthand")) {
+                JsonObject tf = display.getAsJsonObject(ctx);
+                assertNotNull(tf, "Missing display." + ctx + " in " + modelFile);
+                for (String key : List.of("rotation", "translation", "scale")) {
+                    JsonArray arr = tf.getAsJsonArray(key);
+                    assertEquals(3, arr.size(), modelFile + " " + ctx + "." + key + " must have 3 floats");
+                    for (int i = 0; i < 3; i++) {
+                        assertTrue(Float.isFinite(arr.get(i).getAsFloat()),
+                                "Non-finite float in " + modelFile + " " + ctx + "." + key);
+                    }
+                }
+            }
+        }
+
+        // Exact MC 26.4 ItemInHandLayer + ItemTransform simulation for cult_goo_glaive (Cultist & Player, R & L)
+        JsonObject glaiveDisp = JsonParser.parseString(
+                Files.readString(itemModelsDir.resolve("cult_goo_glaive.json"), StandardCharsets.UTF_8))
+                .getAsJsonObject().getAsJsonObject("display");
+        ModelPart cultistRoot = LatexCultistModel.createBodyLayer().bakeRoot();
+        LatexCultistModel<LatexCultistRenderState> cultistModel = new LatexCultistModel<>(cultistRoot);
+        LatexCultistRenderState cultistState = new LatexCultistRenderState();
+        cultistState.rightArmPose = HumanoidModel.ArmPose.ITEM;
+        cultistState.leftArmPose = HumanoidModel.ArmPose.ITEM;
+        cultistModel.setupAnim(cultistState);
+
+        for (boolean leftHand : new boolean[] {false, true}) {
+            String ctx = leftHand ? "thirdperson_lefthand" : "thirdperson_righthand";
+            PoseStack pose = new PoseStack();
+            // LivingEntityRenderer entity base (entity facing +Z, +Y up)
+            pose.rotate(Axis.YP.rotationDegrees(180.0F));
+            pose.scale(-1.0F, -1.0F, 1.0F);
+            pose.translate(0.0F, -1.501F, 0.0F);
+            cultistModel.translateToHand(cultistState, leftHand ? HumanoidArm.LEFT : HumanoidArm.RIGHT, pose);
+            Matrix4f armWorld = new Matrix4f(pose.last().pose());
+            Vector3f fistWorld = armWorld.transformPosition(
+                    new Vector3f((leftHand ? 1.0F : -1.0F) / 16.0F, 10.0F / 16.0F, -2.0F / 16.0F));
+
+            Matrix4f itemWorld = applyThirdPersonItemTransform(armWorld, leftHand, glaiveDisp.getAsJsonObject(ctx));
+            Vector3f grip = itemWorld.transformPosition(new Vector3f(8.0F / 16.0F, 3.5F / 16.0F, 8.0F / 16.0F));
+            Vector3f butt = itemWorld.transformPosition(new Vector3f(8.0F / 16.0F, -8.5F / 16.0F, 8.0F / 16.0F));
+            Vector3f tip = itemWorld.transformPosition(new Vector3f(6.0F / 16.0F, 26.6F / 16.0F, 8.0F / 16.0F));
+            Vector3f edge = itemWorld.transformPosition(new Vector3f(11.8F / 16.0F, 20.0F / 16.0F, 8.0F / 16.0F))
+                    .sub(itemWorld.transformPosition(new Vector3f(8.0F / 16.0F, 20.0F / 16.0F, 8.0F / 16.0F)))
+                    .normalize();
+            Vector3f shaftDir = new Vector3f(tip).sub(butt).normalize();
+            double pitchDeg = Math.toDegrees(Math.asin(Math.clamp(shaftDir.y, -1.0F, 1.0F)));
+
+            assertTrue(grip.distance(fistWorld) * 16.0F < 1.0F,
+                    "cult_goo_glaive " + ctx + " shaft grip must sit centered in gauntlet (<1px)");
+            assertTrue(butt.y > 0.12F,
+                    "cult_goo_glaive " + ctx + " butt must clear the ground, got Y=" + butt.y);
+            assertTrue(pitchDeg >= 50.0 && pitchDeg <= 80.0,
+                    "cult_goo_glaive " + ctx + " must be held at an upright/forward polearm angle, got " + pitchDeg);
+            assertTrue(edge.z > 0.75F,
+                    "cult_goo_glaive " + ctx + " curved blade edge must face forward (+Z), got " + edge);
+        }
+
+        // Exact third-person simulation for rubber_rope_launcher (must aim forward, NEVER nose-down into grass!)
+        JsonObject launcherDisp = JsonParser.parseString(
+                Files.readString(itemModelsDir.resolve("rubber_rope_launcher.json"), StandardCharsets.UTF_8))
+                .getAsJsonObject().getAsJsonObject("display");
+        Matrix4f playerArm = buildPlayerIdleRightArmWorld();
+        Vector3f playerFist = playerArm.transformPosition(new Vector3f(-1.0F / 16.0F, 10.0F / 16.0F, -2.0F / 16.0F));
+        Matrix4f launcherWorld = applyThirdPersonItemTransform(
+                playerArm, false, launcherDisp.getAsJsonObject("thirdperson_righthand"));
+        Vector3f launcherGrip = launcherWorld.transformPosition(new Vector3f(8.0F / 16.0F, 4.3F / 16.0F, 11.7F / 16.0F));
+        Vector3f launcherBack = launcherWorld.transformPosition(new Vector3f(8.0F / 16.0F, 8.5F / 16.0F, 14.9F / 16.0F));
+        Vector3f launcherMuzzle = launcherWorld.transformPosition(new Vector3f(8.0F / 16.0F, 8.5F / 16.0F, -7.2F / 16.0F));
+        Vector3f barrelDir = new Vector3f(launcherMuzzle).sub(launcherBack).normalize();
+        assertTrue(launcherGrip.distance(playerFist) * 16.0F < 1.0F,
+                "rubber_rope_launcher pistol grip must sit centered in fist");
+        assertTrue(barrelDir.z > 0.90F && Math.abs(barrelDir.y) < 0.25F,
+                "rubber_rope_launcher barrel must aim straight forward (+Z), got " + barrelDir);
+        assertTrue(launcherMuzzle.y > 0.85F,
+                "rubber_rope_launcher muzzle must be held at hip/chest height, got Y=" + launcherMuzzle.y);
+
+        // Exact third-person simulation for latex_whip_3d (lash tip must NEVER clip below Y = 0!)
+        JsonObject whipDisp = JsonParser.parseString(
+                Files.readString(itemModelsDir.resolve("latex_whip_3d.json"), StandardCharsets.UTF_8))
+                .getAsJsonObject().getAsJsonObject("display");
+        Matrix4f whipWorld = applyThirdPersonItemTransform(
+                playerArm, false, whipDisp.getAsJsonObject("thirdperson_righthand"));
+        Vector3f whipGrip = whipWorld.transformPosition(new Vector3f(8.0F / 16.0F, 4.55F / 16.0F, 8.0F / 16.0F));
+        Vector3f whipTip = whipWorld.transformPosition(new Vector3f(7.95F / 16.0F, 9.27F / 16.0F, -12.09F / 16.0F));
+        assertTrue(whipGrip.distance(playerFist) * 16.0F < 1.0F,
+                "latex_whip_3d grip must sit centered in fist");
+        assertTrue(whipTip.y > 0.08F,
+                "latex_whip_3d hanging lash tip must stay above ground, got Y=" + whipTip.y);
     }
 
     @Test
@@ -764,6 +937,50 @@ class MobPackBAnimationsTest {
                 }
             }
         }
+    }
+
+    private static void assertMatrixEquals(Matrix4f expected, Matrix4f actual, float eps, String msg) {
+        for (int c = 0; c < 4; c++) {
+            for (int r = 0; r < 4; r++) {
+                assertEquals(expected.get(c, r), actual.get(c, r), eps,
+                        msg + " [col=" + c + ", row=" + r + "]");
+            }
+        }
+    }
+
+    private static Matrix4f buildPlayerIdleRightArmWorld() {
+        Matrix4f m = new Matrix4f();
+        m.rotateY((float) Math.toRadians(180.0));
+        m.scale(-1.0F, -1.0F, 1.0F);
+        m.translate(0.0F, -1.501F, 0.0F);
+        m.translate(-5.0F / 16.0F, 2.0F / 16.0F, 0.0F);
+        m.rotate(new Quaternionf().rotationZYX(0.0F, 0.0F, -(float) (Math.PI / 10.0)));
+        return m;
+    }
+
+    private static Matrix4f applyThirdPersonItemTransform(
+            Matrix4f armWorld, boolean leftHand, JsonObject displayTransform) {
+        Matrix4f m = new Matrix4f(armWorld);
+        // Exact MC 26.4 ItemInHandLayer.submitArmWithItem (adult)
+        m.rotateX((float) Math.toRadians(-90.0));
+        m.rotateY((float) Math.toRadians(180.0));
+        m.translate((leftHand ? -1.0F : 1.0F) / 16.0F, 2.0F / 16.0F, -10.0F / 16.0F);
+
+        // Exact MC 26.4 ItemTransform.apply(leftHand, pose)
+        JsonArray rot = displayTransform.getAsJsonArray("rotation");
+        JsonArray trans = displayTransform.getAsJsonArray("translation");
+        JsonArray scale = displayTransform.getAsJsonArray("scale");
+        float tx = (leftHand ? -trans.get(0).getAsFloat() : trans.get(0).getAsFloat()) / 16.0F;
+        float ty = trans.get(1).getAsFloat() / 16.0F;
+        float tz = trans.get(2).getAsFloat() / 16.0F;
+        float rx = (float) Math.toRadians(rot.get(0).getAsFloat());
+        float ry = (float) Math.toRadians(leftHand ? -rot.get(1).getAsFloat() : rot.get(1).getAsFloat());
+        float rz = (float) Math.toRadians(leftHand ? -rot.get(2).getAsFloat() : rot.get(2).getAsFloat());
+        m.translate(tx, ty, tz);
+        m.rotate(new Quaternionf().rotationXYZ(rx, ry, rz));
+        m.scale(scale.get(0).getAsFloat(), scale.get(1).getAsFloat(), scale.get(2).getAsFloat());
+        m.translate(-0.5F, -0.5F, -0.5F);
+        return m;
     }
 
     private static int[] readPngDimensions(byte[] png, String label) {
