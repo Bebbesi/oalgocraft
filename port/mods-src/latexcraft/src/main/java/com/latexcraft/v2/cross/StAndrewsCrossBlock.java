@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,6 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -125,14 +128,38 @@ public class StAndrewsCrossBlock extends Block {
     }
 
     @Override
+    protected BlockState updateShape(
+            BlockState state,
+            LevelReader level,
+            ScheduledTickAccess scheduledTickAccess,
+            BlockPos pos,
+            Direction direction,
+            BlockPos neighborPos,
+            BlockState neighborState,
+            RandomSource random
+    ) {
+        DoubleBlockHalf half = state.getValue(PART);
+        Direction partnerDir = half == DoubleBlockHalf.LOWER ? Direction.UP : Direction.DOWN;
+        if (direction == partnerDir) {
+            if (neighborState.is(this) && neighborState.getValue(PART) != half) {
+                return state;
+            }
+            return Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
+    }
+
+    @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide()) {
             BlockPos lowerPos = resolveLowerPos(pos, state);
             releaseSeatsAt(level, lowerPos);
             BlockPos partnerPos = state.getValue(PART) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
-            BlockState partnerState = level.getBlockState(partnerPos);
-            if (partnerState.is(this) && partnerState.getValue(PART) != state.getValue(PART)) {
-                level.setBlock(partnerPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_ALL);
+            if (level.isLoaded(partnerPos)) {
+                BlockState partnerState = level.getBlockState(partnerPos);
+                if (partnerState.is(this) && partnerState.getValue(PART) != state.getValue(PART)) {
+                    level.setBlock(partnerPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_ALL);
+                }
             }
         }
         return super.playerWillDestroy(level, pos, state, player);
@@ -148,9 +175,11 @@ public class StAndrewsCrossBlock extends Block {
         BlockPos lowerPos = resolveLowerPos(pos, state);
         releaseSeatsAt(level, lowerPos);
         BlockPos partnerPos = state.getValue(PART) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
-        BlockState partnerState = level.getBlockState(partnerPos);
-        if (partnerState.is(this) && partnerState.getValue(PART) != state.getValue(PART)) {
-            level.setBlock(partnerPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        if (level.isLoaded(partnerPos)) {
+            BlockState partnerState = level.getBlockState(partnerPos);
+            if (partnerState.is(this) && partnerState.getValue(PART) != state.getValue(PART)) {
+                level.setBlock(partnerPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
         }
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
@@ -188,12 +217,23 @@ public class StAndrewsCrossBlock extends Block {
 
     /** Cycles the active {@link CrossPose} preset on both halves and any mounted seat. */
     private InteractionResult cyclePose(Level level, BlockPos clickedPos, BlockState clickedState, Player player) {
+        if (player == null || player.isSpectator() || !player.isAlive() || player.isRemoved()) {
+            return InteractionResult.PASS;
+        }
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         BlockPos lowerPos = resolveLowerPos(clickedPos, clickedState);
+        BlockPos upperPos = lowerPos.above();
+        if (!level.isLoaded(lowerPos) || !level.isLoaded(upperPos)) {
+            return InteractionResult.PASS;
+        }
         BlockState lowerState = level.getBlockState(lowerPos);
-        if (!(lowerState.getBlock() instanceof StAndrewsCrossBlock)) {
+        BlockState upperState = level.getBlockState(upperPos);
+        if (!(lowerState.getBlock() instanceof StAndrewsCrossBlock)
+                || lowerState.getValue(PART) != DoubleBlockHalf.LOWER
+                || !(upperState.getBlock() instanceof StAndrewsCrossBlock)
+                || upperState.getValue(PART) != DoubleBlockHalf.UPPER) {
             return InteractionResult.PASS;
         }
 
@@ -223,39 +263,73 @@ public class StAndrewsCrossBlock extends Block {
 
     /** Mounts the player onto the cross in its active preset pose, or notifies if occupied. */
     private InteractionResult mountOrInteract(Level level, BlockPos clickedPos, BlockState clickedState, Player player) {
+        if (player == null || player.isSpectator() || !player.isAlive() || player.isRemoved()) {
+            return InteractionResult.PASS;
+        }
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return InteractionResult.CONSUME;
+        }
         BlockPos lowerPos = resolveLowerPos(clickedPos, clickedState);
-        BlockState lowerState = level.getBlockState(lowerPos);
-        if (!(lowerState.getBlock() instanceof StAndrewsCrossBlock)) {
+        BlockPos upperPos = lowerPos.above();
+        if (!serverLevel.isLoaded(lowerPos) || !serverLevel.isLoaded(upperPos)) {
+            return InteractionResult.PASS;
+        }
+        BlockState lowerState = serverLevel.getBlockState(lowerPos);
+        BlockState upperState = serverLevel.getBlockState(upperPos);
+        if (!(lowerState.getBlock() instanceof StAndrewsCrossBlock)
+                || lowerState.getValue(PART) != DoubleBlockHalf.LOWER
+                || !(upperState.getBlock() instanceof StAndrewsCrossBlock)
+                || upperState.getValue(PART) != DoubleBlockHalf.UPPER) {
             return InteractionResult.PASS;
         }
 
         // If the player is already mounted on this cross, cycle their pose cleanly.
         if (player.getVehicle() instanceof CrossSeatEntity currentSeat
                 && currentSeat.getCrossPos().equals(lowerPos)) {
-            return cyclePose(level, lowerPos, lowerState, player);
+            return cyclePose(serverLevel, lowerPos, lowerState, player);
         }
 
-        // Check if another entity is actively riding a seat at this cross.
-        List<CrossSeatEntity> existingSeats = findSeatsAt(level, lowerPos);
+        // Sweep existing seat entities: block only for a live connected occupant, clean all stale seats.
+        List<CrossSeatEntity> existingSeats = findSeatsAt(serverLevel, lowerPos);
+        boolean occupiedByOther = false;
         for (CrossSeatEntity seat : existingSeats) {
-            if (!seat.getPassengers().isEmpty()) {
-                player.sendOverlayMessage(Component.translatable("block.latexcraft.st_andrews_cross.occupied"));
-                return InteractionResult.CONSUME;
+            if (seat.getFirstPassenger() == player) {
+                return cyclePose(serverLevel, lowerPos, lowerState, player);
             }
-            seat.discard();
+            if (CrossSeatEntity.isValidActivePassenger(seat.getFirstPassenger())) {
+                occupiedByOther = true;
+            } else {
+                seat.releaseAndDiscard(serverLevel, !seat.getPassengers().isEmpty());
+            }
+        }
+        if (occupiedByOther) {
+            player.sendOverlayMessage(Component.translatable("block.latexcraft.st_andrews_cross.occupied"));
+            return InteractionResult.CONSUME;
+        }
+
+        // Auto-recover stale OCCUPIED flag after chunk reload / crash so cross never locks out.
+        if (lowerState.getValue(OCCUPIED) || upperState.getValue(OCCUPIED)) {
+            setOccupiedState(serverLevel, lowerPos, false);
+        }
+
+        if (player.isPassenger()) {
+            player.stopRiding();
         }
 
         Direction facing = lowerState.getValue(FACING);
         CrossPose activePose = lowerState.getValue(POSE);
-        CrossSeatEntity seat = new CrossSeatEntity(level, lowerPos, facing, activePose);
-        level.addFreshEntity(seat);
+        CrossSeatEntity seat = new CrossSeatEntity(serverLevel, lowerPos, facing, activePose);
+        if (!serverLevel.addFreshEntity(seat)) {
+            return InteractionResult.CONSUME;
+        }
 
         if (player.startRiding(seat, true, true)) {
-            setOccupiedState(level, lowerPos, true);
-            level.playSound(
+            setOccupiedState(serverLevel, lowerPos, true);
+            player.resetFallDistance();
+            serverLevel.playSound(
                     null,
                     lowerPos,
                     ModSoundsV2.CROSS_LATCH.get(),
@@ -268,36 +342,53 @@ public class StAndrewsCrossBlock extends Block {
                     Component.translatable(activePose.translationKey())
             ));
         } else {
-            seat.discard();
+            seat.releaseAndDiscard(serverLevel, false);
         }
         return InteractionResult.CONSUME;
     }
 
-    /** Updates {@link #POSE} on the lower half and matching upper half if present. */
+    /** Updates {@link #POSE} on the lower half and matching upper half if loaded and present. */
     public static void setPoseState(Level level, BlockPos lowerPos, CrossPose pose) {
-        BlockState lower = level.getBlockState(lowerPos);
-        if (lower.getBlock() instanceof StAndrewsCrossBlock) {
-            level.setBlock(lowerPos, lower.setValue(POSE, pose), Block.UPDATE_ALL);
+        if (level == null || lowerPos == null || pose == null) {
+            return;
+        }
+        if (level.isLoaded(lowerPos)) {
+            BlockState lower = level.getBlockState(lowerPos);
+            if (lower.getBlock() instanceof StAndrewsCrossBlock && lower.getValue(POSE) != pose) {
+                level.setBlock(lowerPos, lower.setValue(POSE, pose), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
         }
         BlockPos upperPos = lowerPos.above();
-        BlockState upper = level.getBlockState(upperPos);
-        if (upper.getBlock() instanceof StAndrewsCrossBlock && upper.getValue(PART) == DoubleBlockHalf.UPPER) {
-            level.setBlock(upperPos, upper.setValue(POSE, pose), Block.UPDATE_ALL);
+        if (level.isLoaded(upperPos)) {
+            BlockState upper = level.getBlockState(upperPos);
+            if (upper.getBlock() instanceof StAndrewsCrossBlock
+                    && upper.getValue(PART) == DoubleBlockHalf.UPPER
+                    && upper.getValue(POSE) != pose) {
+                level.setBlock(upperPos, upper.setValue(POSE, pose), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
         }
     }
 
-    /** Updates {@link #OCCUPIED} on the lower half and matching upper half if present. */
+    /** Updates {@link #OCCUPIED} on the lower half and matching upper half if loaded and present. */
     public static void setOccupiedState(Level level, BlockPos lowerPos, boolean occupied) {
-        BlockState lower = level.getBlockState(lowerPos);
-        if (lower.getBlock() instanceof StAndrewsCrossBlock && lower.getValue(OCCUPIED) != occupied) {
-            level.setBlock(lowerPos, lower.setValue(OCCUPIED, occupied), Block.UPDATE_ALL);
+        if (level == null || lowerPos == null) {
+            return;
+        }
+        if (level.isLoaded(lowerPos)) {
+            BlockState lower = level.getBlockState(lowerPos);
+            if (CrossPoseMath.shouldClearOccupiedOnRemoval(true, lower.getBlock() instanceof StAndrewsCrossBlock)
+                    && lower.getValue(OCCUPIED) != occupied) {
+                level.setBlock(lowerPos, lower.setValue(OCCUPIED, occupied), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
         }
         BlockPos upperPos = lowerPos.above();
-        BlockState upper = level.getBlockState(upperPos);
-        if (upper.getBlock() instanceof StAndrewsCrossBlock
-                && upper.getValue(PART) == DoubleBlockHalf.UPPER
-                && upper.getValue(OCCUPIED) != occupied) {
-            level.setBlock(upperPos, upper.setValue(OCCUPIED, occupied), Block.UPDATE_ALL);
+        if (level.isLoaded(upperPos)) {
+            BlockState upper = level.getBlockState(upperPos);
+            if (CrossPoseMath.shouldClearOccupiedOnRemoval(true, upper.getBlock() instanceof StAndrewsCrossBlock)
+                    && upper.getValue(PART) == DoubleBlockHalf.UPPER
+                    && upper.getValue(OCCUPIED) != occupied) {
+                level.setBlock(upperPos, upper.setValue(OCCUPIED, occupied), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
         }
     }
 
@@ -314,8 +405,12 @@ public class StAndrewsCrossBlock extends Block {
     /** Ejects passengers cleanly and discards any {@link CrossSeatEntity} anchored at {@code lowerPos}. */
     public static void releaseSeatsAt(Level level, BlockPos lowerPos) {
         for (CrossSeatEntity seat : findSeatsAt(level, lowerPos)) {
-            seat.ejectPassengers();
-            seat.discard();
+            if (level instanceof ServerLevel serverLevel) {
+                seat.releaseAndDiscard(serverLevel, true);
+            } else {
+                seat.ejectPassengers();
+                seat.discard();
+            }
         }
     }
 
