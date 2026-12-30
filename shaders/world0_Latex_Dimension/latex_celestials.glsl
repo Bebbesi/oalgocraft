@@ -77,9 +77,9 @@ vec4 drawLatexCelestials(vec3 rayDir, vec3 sunDir, float worldTimeTicks, float d
 						shadowMask = mix(0.16, 1.0, smoothstep(planetRad * 0.94, planetRad * 1.08, length(perp)));
 					}
 
-					vec3 innerTint = vec3(1.18, 0.72, 0.86);
-					vec3 outerTint = vec3(0.76, 0.54, 1.15);
-					float ringRadScale = mix(0.20, 0.36, dayMix) + 0.14 * nightMix;
+					vec3 innerTint = mix(vec3(1.16, 0.70, 0.92), vec3(1.28, 0.82, 0.78), dayMix);
+					vec3 outerTint = mix(vec3(0.72, 0.54, 1.24), vec3(0.84, 0.62, 1.14), dayMix);
+					float ringRadScale = mix(0.22, 0.36, dayMix) + 0.14 * nightMix;
 					ringCol = mix(innerTint, outerTint, u) * shadowMask * ringRadScale;
 					ringAlpha = density * mix(0.78, 0.58, dayMix);
 					tRing = tPlane;
@@ -193,13 +193,14 @@ vec4 drawLatexCelestials(vec3 rayDir, vec3 sunDir, float worldTimeTicks, float d
 	return vec4(clamp(outRgb * horizonAtten, 0.0, 12.0), clamp(outAlpha * horizonAtten, 0.0, 1.0));
 }
 
-// Iridescent rose-violet upper-dome aurora shimmer leveraging Bliss's triNoise2d/aurora()
+// Iridescent rose-violet-aqua upper-dome aurora shimmer harmonized with twilight/night clouds & sky
 vec3 drawLatexAurora(vec3 rayDir, float dither, float dayMix, float nightMix) {
 	if (rayDir.y <= 0.04 || rayDir.y >= 0.98) {
 		return vec3(0.0);
 	}
-	float heightBand = smoothstep(0.04, 0.34, rayDir.y) * smoothstep(0.98, 0.52, rayDir.y);
-	float strength = (0.14 * dayMix + 1.15 * nightMix) * heightBand;
+	float twilightMix = clamp(4.0 * dayMix * nightMix, 0.0, 1.0);
+	float heightBand = smoothstep(0.04, 0.32, rayDir.y) * smoothstep(0.98, 0.50, rayDir.y);
+	float strength = (0.10 * dayMix + 0.36 * twilightMix + 1.22 * nightMix) * heightBand;
 	if (strength <= 1e-4) {
 		return vec3(0.0);
 	}
@@ -208,10 +209,15 @@ vec3 drawLatexAurora(vec3 rayDir, float dither, float dayMix, float nightMix) {
 	if (intensity <= 1e-4) {
 		return vec3(0.0);
 	}
-	float shimmer = 0.5 + 0.5 * sin(rayDir.x * 7.0 - rayDir.z * 5.0 + frameTimeCounter * 0.35);
-	vec3 roseTint = vec3(1.28, 0.42, 0.76);
-	vec3 violetTint = vec3(0.72, 0.38, 1.35);
-	vec3 peachTint = vec3(1.30, 0.74, 0.68);
-	vec3 auroraHue = mix(mix(roseTint, violetTint, shimmer), peachTint, dayMix * 0.35);
+	float shimmerA = 0.5 + 0.5 * sin(rayDir.x * 7.0 - rayDir.z * 5.0 + frameTimeCounter * 0.34);
+	float shimmerB = 0.5 + 0.5 * cos(rayDir.x * 4.5 + rayDir.z * 8.5 - frameTimeCounter * 0.24);
+	float crestAqua = smoothstep(0.55, 0.95, shimmerB) * smoothstep(0.22, 0.58, rayDir.y) * nightMix;
+	vec3 roseTint = vec3(1.32, 0.42, 0.78);
+	vec3 violetTint = vec3(0.68, 0.36, 1.42);
+	vec3 aquaCrestTint = vec3(0.42, 1.08, 1.32);
+	vec3 twilightRoseGold = vec3(1.36, 0.72, 0.68);
+	vec3 auroraHue = mix(roseTint, violetTint, shimmerA);
+	auroraHue = mix(auroraHue, aquaCrestTint, crestAqua * 0.32);
+	auroraHue = mix(auroraHue, twilightRoseGold, clamp(dayMix * 0.38 + twilightMix * 0.22, 0.0, 0.50));
 	return auroraHue * intensity * strength;
 }

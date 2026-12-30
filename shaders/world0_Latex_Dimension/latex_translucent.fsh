@@ -588,7 +588,9 @@ void main() {
 
 			if (caveAmbientMask > 1e-4) {
 				float nvGuard = 1.0 - clamp(nightVision, 0.0, 1.0);
-				MinimumLightColor *= mix(vec3(1.0), vec3(0.62, 0.30, 1.16), caveAmbientMask * nvGuard);
+				float cavernUpBounce = clamp(worldSpaceNormal.y * 0.5 + 0.5, 0.0, 1.0);
+				vec3 cavernBounceTint = mix(vec3(0.58, 0.28, 1.24), vec3(0.74, 0.34, 1.14), cavernUpBounce);
+				MinimumLightColor *= mix(vec3(1.0), cavernBounceTint, caveAmbientMask * nvGuard);
 			}
 
 			Indirect_lighting = doIndirectLighting(AmbientLightColor, MinimumLightColor, lightmap.y);
