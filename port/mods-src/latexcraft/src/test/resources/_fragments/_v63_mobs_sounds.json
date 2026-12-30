@@ -1,0 +1,82 @@
+{
+  "v5_empress_roar": {
+    "subtitle": "subtitles.latexcraft.v5_empress_roar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v5/v5_empress_roar",
+        "volume": 1.15,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "v5_empress_phase": {
+    "subtitle": "subtitles.latexcraft.v5_empress_phase",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v5/v5_empress_phase",
+        "volume": 1.2,
+        "attenuation_distance": 44
+      }
+    ]
+  },
+  "v5_colossus_roar": {
+    "subtitle": "subtitles.latexcraft.v5_colossus_roar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v5/v5_colossus_roar",
+        "volume": 1.2,
+        "attenuation_distance": 44
+      }
+    ]
+  },
+  "v5_colossus_slam": {
+    "subtitle": "subtitles.latexcraft.v5_colossus_slam",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v5/v5_colossus_slam",
+        "volume": 1.15,
+        "attenuation_distance": 38
+      }
+    ]
+  },
+  "v5_wyvern_screech": {
+    "subtitle": "subtitles.latexcraft.v5_wyvern_screech",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v5/v5_wyvern_screech",
+        "volume": 0.92,
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "v5_angler_snap": {
+    "subtitle": "subtitles.latexcraft.v5_angler_snap",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v5/v5_angler_snap",
+        "volume": 0.88,
+        "attenuation_distance": 22
+      }
+    ]
+  },
+  "v5_altar_ritual": {
+    "subtitle": "subtitles.latexcraft.v5_altar_ritual",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v5/v5_altar_ritual",
+        "volume": 1.05,
+        "attenuation_distance": 34
+      }
+    ]
+  },
+  "v5_elixir_drink": {
+    "subtitle": "subtitles.latexcraft.v5_elixir_drink",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v5/v5_elixir_drink",
+        "volume": 0.78,
+        "attenuation_distance": 16
+      }
+    ]
+  }
+}

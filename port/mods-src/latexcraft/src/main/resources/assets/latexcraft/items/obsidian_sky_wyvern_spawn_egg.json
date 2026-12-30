@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/obsidian_sky_wyvern_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -14410442
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -1030006
+      }
+    ]
+  }
+}
