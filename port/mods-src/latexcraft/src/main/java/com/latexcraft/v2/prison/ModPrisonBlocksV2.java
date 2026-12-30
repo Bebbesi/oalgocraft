@@ -42,9 +42,16 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Frame, Leviathan Altar, and Restraint Structural blocks (plus matching {@link BlockItem}s and the
  * {@link LeviathanAltarBlockEntity} type).
  *
- * <p>Hooked into mod initialization by {@code w5-int-registries} via {@link #init()}.
+ * <p>Registered into mod initialization via {@link #init()} and {@link #register(IEventBus)}.
  */
 public final class ModPrisonBlocksV2 {
+    /** Clamped ergonomic bounds for {@link ModSoundsV2#GRATE_CLANK} playback. */
+    public static final float GRATE_MIN_VOLUME = 0.05F;
+    public static final float GRATE_MAX_VOLUME = 0.72F;
+    public static final float GRATE_MIN_PITCH = 0.65F;
+    public static final float GRATE_MAX_PITCH = 1.35F;
+    public static final float GRATE_STEP_VOLUME = 0.24F;
+    public static final int GRATE_STEP_INTERVAL_TICKS = 9;
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(ModIdsV2.MOD_ID);
     public static final DeferredRegister.Items ITEMS =
@@ -453,13 +460,13 @@ public final class ModPrisonBlocksV2 {
                     ItemStack stack
             ) {
                 super.setPlacedBy(level, pos, state, placer, stack);
-                playGrateClank(level, pos, 0.62F, basePitch);
+                playGrateClank(level, pos, 0.52F, basePitch);
             }
 
             @Override
             protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
                 super.attack(state, level, pos, player);
-                playGrateClank(level, pos, 0.44F, basePitch);
+                playGrateClank(level, pos, 0.36F, basePitch);
             }
 
             @Override
@@ -471,7 +478,7 @@ public final class ModPrisonBlocksV2 {
                     BlockHitResult hitResult
             ) {
                 if (!player.isSecondaryUseActive()) {
-                    playGrateClank(level, pos, 0.38F, basePitch);
+                    playGrateClank(level, pos, 0.30F, basePitch);
                     return InteractionResult.SUCCESS;
                 }
                 return super.useWithoutItem(state, level, pos, player, hitResult);
@@ -485,13 +492,24 @@ public final class ModPrisonBlocksV2 {
         };
     }
 
+    /** Clamps grate clank volume into a crisp, non-harsh ergonomic range. */
+    public static float clampGrateVolume(float volume) {
+        return Math.max(GRATE_MIN_VOLUME, Math.min(GRATE_MAX_VOLUME, volume));
+    }
+
+    /** Clamps grate clank pitch into a crisp, natural metallic range. */
+    public static float clampGratePitch(float pitch) {
+        return Math.max(GRATE_MIN_PITCH, Math.min(GRATE_MAX_PITCH, pitch));
+    }
+
     /** Plays the studio {@link ModSoundsV2#GRATE_CLANK} SFX with subtle pitch variation on server. */
     public static void playGrateClank(Level level, BlockPos pos, float volume, float basePitch) {
         if (level.isClientSide()) {
             return;
         }
-        float pitch = basePitch + (level.getRandom().nextFloat() - 0.5F) * 0.12F;
-        level.playSound(null, pos, ModSoundsV2.GRATE_CLANK.get(), SoundSource.BLOCKS, volume, pitch);
+        float safeVolume = clampGrateVolume(volume);
+        float safePitch = clampGratePitch(basePitch + (level.getRandom().nextFloat() - 0.5F) * 0.10F);
+        level.playSound(null, pos, ModSoundsV2.GRATE_CLANK.get(), SoundSource.BLOCKS, safeVolume, safePitch);
     }
 
     /** Throttled metallic grate/catwalk footstep clank for moving living entities. */
@@ -500,8 +518,9 @@ public final class ModPrisonBlocksV2 {
                 || entity.isSteppingCarefully()) {
             return;
         }
-        if ((entity.tickCount % 7) == 0 && entity.getDeltaMovement().horizontalDistanceSqr() > 0.0025) {
-            playGrateClank(level, pos, 0.30F, basePitch);
+        if ((entity.tickCount % GRATE_STEP_INTERVAL_TICKS) == 0
+                && entity.getDeltaMovement().horizontalDistanceSqr() > 0.0025) {
+            playGrateClank(level, pos, GRATE_STEP_VOLUME, basePitch);
         }
     }
 
@@ -510,7 +529,7 @@ public final class ModPrisonBlocksV2 {
         if (level.isClientSide() || fallDistance < 1.25) {
             return;
         }
-        float volume = Math.min(0.85F, 0.32F + (float) fallDistance * 0.08F);
+        float volume = clampGrateVolume(0.28F + (float) fallDistance * 0.07F);
         playGrateClank(level, pos, volume, basePitch * 0.94F);
     }
 

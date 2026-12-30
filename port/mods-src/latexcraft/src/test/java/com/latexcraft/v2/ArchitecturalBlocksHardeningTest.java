@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -16,16 +17,20 @@ import com.latexcraft.v2.prison.ModPrisonBlocksV2;
 import com.latexcraft.v2.prison.PaddedCellFloorBlock;
 import com.latexcraft.v2.prison.PaddedCellWallBlock;
 import com.latexcraft.v2.prison.VulcanizedPortalFrameBlock;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -352,6 +357,289 @@ class ArchitecturalBlocksHardeningTest {
         assertFalse(LeviathanAltarBlock.isValidCatalyst(null));
         assertFalse(LeviathanAltarBlock.hasNearbyLeviathan(null, null));
         assertFalse(LeviathanAltarBlock.awakenLeviathan(null, null, null, null));
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. Wave 1-5 Lock-In: All 38 Architectural/Bar/Door/v1-Latex Textures & 76 LabPBR 1.3 Maps
+    // -------------------------------------------------------------------------
+
+    @Test
+    void all38ArchitecturalAndV1LatexTexturesPassZeroSeamAndFullLabPbr13Parity() throws IOException {
+        Path texDir = resourcesRoot.resolve("assets/latexcraft/textures/block");
+        List<String> all38 = List.of(
+                "steel_prison_bars", "rubber_prison_bars", "latex_prison_bars",
+                "reinforced_prison_wall", "reinforced_prison_door",
+                "padded_cell_wall", "padded_cell_wall_top", "padded_cell_floor",
+                "padded_cell_door_steel_bottom", "padded_cell_door_steel_top", "padded_cell_door_glass",
+                "industrial_steel_pillar", "industrial_catwalk",
+                "caution_trim_block", "caution_trim_block_stripes",
+                "drain_grate", "cell_light_strip",
+                "containment_glass", "containment_glass_pane", "containment_spire_cap_bb",
+                "vulcanized_portal_frame", "leviathan_altar", "rubber_cage", "rubber_stake",
+                "black_latex_block", "white_latex_block", "pink_latex_block", "crimson_latex_block",
+                "cyan_latex_block", "smoked_latex_block", "solid_goo_block", "padded_latex_block",
+                "rubber_block", "rubber_steel_block", "rubber_steel_grate", "hazard_rubber_block",
+                "latex_panel", "latex_tiles"
+        );
+        Set<String> glossyLatex = Set.of(
+                "black_latex_block", "white_latex_block", "pink_latex_block", "crimson_latex_block",
+                "cyan_latex_block", "smoked_latex_block", "latex_prison_bars", "padded_latex_block"
+        );
+        Set<String> pureSteel = Set.of(
+                "steel_prison_bars", "reinforced_prison_wall", "industrial_steel_pillar",
+                "industrial_catwalk", "drain_grate", "containment_glass",
+                "reinforced_prison_door", "padded_cell_door_steel_top"
+        );
+
+        assertEquals(38, all38.size());
+        for (String stem : all38) {
+            BufferedImage albedo = ImageIO.read(texDir.resolve(stem + ".png").toFile());
+            BufferedImage spec = ImageIO.read(texDir.resolve(stem + "_s.png").toFile());
+            BufferedImage norm = ImageIO.read(texDir.resolve(stem + "_n.png").toFile());
+            assertNotNull(albedo, "Missing albedo PNG: " + stem);
+            assertNotNull(spec, "Missing LabPBR _s PNG: " + stem);
+            assertNotNull(norm, "Missing LabPBR _n PNG: " + stem);
+
+            int w = albedo.getWidth();
+            int h = albedo.getHeight();
+            assertEquals(w, spec.getWidth(), stem + "_s width mismatch");
+            assertEquals(h, spec.getHeight(), stem + "_s height mismatch");
+            assertEquals(w, norm.getWidth(), stem + "_n width mismatch");
+            assertEquals(h, norm.getHeight(), stem + "_n height mismatch");
+            assertTrue((w & (w - 1)) == 0 && (h & (h - 1)) == 0, stem + " must be power-of-two");
+
+            // Toroidal seam check: DX < 8.0 and DY < 8.0
+            double dxSum = 0.0;
+            for (int y = 0; y < h; y++) {
+                dxSum += rgbAbsDelta(albedo.getRGB(0, y), albedo.getRGB(w - 1, y));
+            }
+            double dySum = 0.0;
+            for (int x = 0; x < w; x++) {
+                dySum += rgbAbsDelta(albedo.getRGB(x, 0), albedo.getRGB(x, h - 1));
+            }
+            double dx = dxSum / (h * 3.0);
+            double dy = dySum / (w * 3.0);
+            assertTrue(dx < 8.0 && dy < 8.0,
+                    stem + ".png failed toroidal seam check: DX=" + dx + ", DY=" + dy);
+
+            // LabPBR 1.3 channel checks
+            int minPomAlpha = 255;
+            int minR = 255, maxR = 0, minG = 255, maxG = 0;
+            int minDielG = 255, maxDielG = 0;
+            int emCount = 0, minEm = 255, maxEm = 0;
+            double emLumSum = 0.0, bgLumSum = 0.0;
+            int bgCount = 0;
+
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int nArg = norm.getRGB(x, y);
+                    int pomA = (nArg >>> 24) & 0xFF;
+                    if (pomA < minPomAlpha) {
+                        minPomAlpha = pomA;
+                    }
+                    int sArg = spec.getRGB(x, y);
+                    int sA = (sArg >>> 24) & 0xFF;
+                    int sR = (sArg >>> 16) & 0xFF;
+                    int sG = (sArg >>> 8) & 0xFF;
+                    minR = Math.min(minR, sR);
+                    maxR = Math.max(maxR, sR);
+                    minG = Math.min(minG, sG);
+                    maxG = Math.max(maxG, sG);
+                    if (sG < 230) {
+                        minDielG = Math.min(minDielG, sG);
+                        maxDielG = Math.max(maxDielG, sG);
+                    }
+                    int aArg = albedo.getRGB(x, y);
+                    double lum = 0.299 * ((aArg >>> 16) & 0xFF)
+                            + 0.587 * ((aArg >>> 8) & 0xFF)
+                            + 0.114 * (aArg & 0xFF);
+                    if (sA < 255) {
+                        emCount++;
+                        minEm = Math.min(minEm, sA);
+                        maxEm = Math.max(maxEm, sA);
+                        emLumSum += lum;
+                    } else {
+                        bgCount++;
+                        bgLumSum += lum;
+                    }
+                }
+            }
+            assertTrue(minPomAlpha >= 1, stem + "_n.png POM height alpha must be >= 1");
+
+            if (stem.equals("cell_light_strip")) {
+                assertEquals(w * h, emCount, "cell_light_strip_s must be fully emissive");
+                assertTrue(minEm >= 210 && maxEm <= 245,
+                        "cell_light_strip_s emission must stay in [210, 245], got [" + minEm + "," + maxEm + "]");
+            }
+            if (stem.equals("vulcanized_portal_frame") || stem.equals("leviathan_altar")) {
+                assertTrue(emCount >= 300, stem + "_s must have >= 300 glowing rune pixels, got " + emCount);
+                assertTrue(minEm >= 190 && maxEm <= 245,
+                        stem + "_s rune emission must stay in [190, 245], got [" + minEm + "," + maxEm + "]");
+                double ratio = (emLumSum / emCount) / Math.max(1.0, bgLumSum / Math.max(1, bgCount));
+                assertTrue(ratio >= 2.2, stem + " rune/obsidian luminance contrast ratio too low: " + ratio);
+            }
+            if (glossyLatex.contains(stem)) {
+                assertTrue(minR >= 210 && maxR <= 242,
+                        stem + "_s glossy smoothness must stay in [210, 242], got [" + minR + "," + maxR + "]");
+                assertTrue(minDielG >= 30 && maxDielG <= 45,
+                        stem + "_s dielectric F0 must stay in [30, 45], got [" + minDielG + "," + maxDielG + "]");
+            }
+            if (pureSteel.contains(stem)) {
+                assertTrue(minG >= 230 && maxG <= 252,
+                        stem + "_s steel metallic F0 must stay in [230, 252], got [" + minG + "," + maxG + "]");
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. Wave 1-5 Lock-In: All 27 Zero-Gap Prison Bar Models & Architectural Diet Budgets
+    // -------------------------------------------------------------------------
+
+    @Test
+    void all27PrisonBarModelsAndArchitecturalDietModelsGuaranteeZeroGapZeroOverlap() throws IOException {
+        Path modDir = resourcesRoot.resolve("assets/latexcraft/models/block");
+
+        // Verify all 3 prison bar suites (27 models): continuous y=0..16, 4.0px seam pitch, identical rails, 0 overlaps
+        for (String mat : List.of("steel_prison_bars", "rubber_prison_bars", "latex_prison_bars")) {
+            JsonArray postEnds = readElements(modDir.resolve(mat + "_post_ends.json"));
+            assertArrayBounds(postEnds.get(0).getAsJsonObject(), 7.25, 0.0, 7.25, 8.75, 16.0, 8.75);
+
+            JsonArray side = readElements(modDir.resolve(mat + "_side.json"));
+            JsonArray sideAlt = readElements(modDir.resolve(mat + "_side_alt.json"));
+            // Seam half-bars join cleanly across Z=0/16 (0..0.75 + 15.25..16 = exact 1.5px bar at 4.0px pitch!)
+            assertArrayBounds(side.get(0).getAsJsonObject(), 7.25, 0.0, 0.0, 8.75, 16.0, 0.75);
+            assertArrayBounds(sideAlt.get(1).getAsJsonObject(), 7.25, 0.0, 15.25, 8.75, 16.0, 16.0);
+
+            Set<String> sideRailYs = collectRailYs(side, 2);
+            Set<String> altRailYs = collectRailYs(sideAlt, 2);
+            assertEquals(Set.of("1.5..2.75", "7.375..8.625", "13.25..14.5"), sideRailYs);
+            assertEquals(sideRailYs, altRailYs, mat + " horizontal rails must align seamlessly across side & side_alt");
+
+            for (String suf : List.of("", "_post", "_post_ends", "_side", "_side_alt",
+                    "_cap", "_cap_alt", "_noside", "_noside_alt")) {
+                JsonArray els = readElements(modDir.resolve(mat + suf + ".json"));
+                assertZeroInteriorOverlap(mat + suf, els);
+            }
+        }
+
+        // Verify reinforced_prison_wall is a clean 6-quad solid cube_all (not the old 63-elem slitted model)
+        JsonObject wallModel = JsonParser.parseString(
+                Files.readString(modDir.resolve("reinforced_prison_wall.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals("minecraft:block/cube_all", wallModel.get("parent").getAsString());
+
+        // Lock in streamlined architectural model element budgets & zero overlap
+        Map<String, Integer> maxElemBudgets = Map.of(
+                "rubber_cage.json", 32,
+                "rubber_stake.json", 24,
+                "cell_light_strip.json", 16,
+                "containment_spire_cap.json", 16,
+                "drain_grate.json", 16,
+                "industrial_catwalk.json", 16,
+                "industrial_steel_pillar.json", 16,
+                "caution_trim_block.json", 8,
+                "containment_glass.json", 16
+        );
+        for (Map.Entry<String, Integer> entry : maxElemBudgets.entrySet()) {
+            JsonArray els = readElements(modDir.resolve(entry.getKey()));
+            assertTrue(els.size() > 0 && els.size() <= entry.getValue(),
+                    entry.getKey() + " element count " + els.size() + " exceeded diet budget " + entry.getValue());
+            if (!entry.getKey().equals("containment_glass.json") && !entry.getKey().equals("containment_spire_cap.json")) {
+                assertZeroInteriorOverlap(entry.getKey(), els);
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. Wave 5 Lock-In: GRATE_CLANK Ergonomics & Zero Stale TODO/Wave Tags
+    // -------------------------------------------------------------------------
+
+    @Test
+    void grateClankAudioErgonomicsAndZeroStaleTodoScrub() throws IOException {
+        assertEquals(ModPrisonBlocksV2.GRATE_MIN_VOLUME, ModPrisonBlocksV2.clampGrateVolume(-1.0F), 1e-6F);
+        assertEquals(ModPrisonBlocksV2.GRATE_MAX_VOLUME, ModPrisonBlocksV2.clampGrateVolume(5.0F), 1e-6F);
+        assertTrue(ModPrisonBlocksV2.GRATE_MAX_VOLUME <= 0.72F, "GRATE_CLANK max volume must stay non-harsh");
+        assertTrue(ModPrisonBlocksV2.GRATE_STEP_VOLUME <= 0.25F, "GRATE_CLANK step volume must stay subtle");
+        assertTrue(ModPrisonBlocksV2.GRATE_STEP_INTERVAL_TICKS >= 8, "GRATE_CLANK step interval must avoid rapid clatter");
+        assertEquals(ModPrisonBlocksV2.GRATE_MIN_PITCH, ModPrisonBlocksV2.clampGratePitch(0.1F), 1e-6F);
+        assertEquals(ModPrisonBlocksV2.GRATE_MAX_PITCH, ModPrisonBlocksV2.clampGratePitch(3.0F), 1e-6F);
+
+        List<Path> ownedJava = new ArrayList<>();
+        try (var stream = Files.list(mainJavaRoot.resolve("prison"))) {
+            stream.filter(p -> p.toString().endsWith(".java")).forEach(ownedJava::add);
+        }
+        ownedJava.add(mainJavaRoot.resolve("dimension/LatexPortalBlock.java"));
+        ownedJava.add(mainJavaRoot.resolve("dimension/PortalFrameMath.java"));
+
+        Pattern stalePattern = Pattern.compile("\\b(TODO|FIXME|HACK|XXX)\\b|w5-[a-z0-9-]+");
+        for (Path fp : ownedJava) {
+            String src = Files.readString(fp, StandardCharsets.UTF_8);
+            Matcher m = stalePattern.matcher(src);
+            assertFalse(m.find(), "Found stale marker '" + (m.find() ? m.group() : "") + "' in " + fp.getFileName());
+        }
+    }
+
+    private static double rgbAbsDelta(int argb1, int argb2) {
+        int r1 = (argb1 >>> 16) & 0xFF, g1 = (argb1 >>> 8) & 0xFF, b1 = argb1 & 0xFF;
+        int r2 = (argb2 >>> 16) & 0xFF, g2 = (argb2 >>> 8) & 0xFF, b2 = argb2 & 0xFF;
+        return Math.abs(r1 - r2) + Math.abs(g1 - g2) + Math.abs(b1 - b2);
+    }
+
+    private static JsonArray readElements(Path modelPath) throws IOException {
+        JsonObject obj = JsonParser.parseString(Files.readString(modelPath, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertTrue(obj.has("elements") && obj.get("elements").isJsonArray(), "Missing elements in " + modelPath);
+        return obj.getAsJsonArray("elements");
+    }
+
+    private static void assertArrayBounds(
+            JsonObject el, double fx, double fy, double fz, double tx, double ty, double tz
+    ) {
+        JsonArray f = el.getAsJsonArray("from");
+        JsonArray t = el.getAsJsonArray("to");
+        assertEquals(fx, f.get(0).getAsDouble(), 1e-4);
+        assertEquals(fy, f.get(1).getAsDouble(), 1e-4);
+        assertEquals(fz, f.get(2).getAsDouble(), 1e-4);
+        assertEquals(tx, t.get(0).getAsDouble(), 1e-4);
+        assertEquals(ty, t.get(1).getAsDouble(), 1e-4);
+        assertEquals(tz, t.get(2).getAsDouble(), 1e-4);
+    }
+
+    private static Set<String> collectRailYs(JsonArray elements, int startIndex) {
+        Set<String> ys = new HashSet<>();
+        for (int i = startIndex; i < elements.size(); i++) {
+            JsonObject el = elements.get(i).getAsJsonObject();
+            double y0 = el.getAsJsonArray("from").get(1).getAsDouble();
+            double y1 = el.getAsJsonArray("to").get(1).getAsDouble();
+            ys.add(y0 + ".." + y1);
+        }
+        return ys;
+    }
+
+    private static void assertZeroInteriorOverlap(String label, JsonArray els) {
+        double[][] mins = new double[els.size()][3];
+        double[][] maxs = new double[els.size()][3];
+        for (int i = 0; i < els.size(); i++) {
+            JsonObject el = els.get(i).getAsJsonObject();
+            JsonArray f = el.getAsJsonArray("from");
+            JsonArray t = el.getAsJsonArray("to");
+            for (int k = 0; k < 3; k++) {
+                mins[i][k] = f.get(k).getAsDouble();
+                maxs[i][k] = t.get(k).getAsDouble();
+                assertTrue(mins[i][k] >= 0.0 && maxs[i][k] <= 16.0 && mins[i][k] < maxs[i][k],
+                        label + "[" + i + "] out of [0,16] bounds");
+            }
+        }
+        for (int i = 0; i < els.size(); i++) {
+            for (int j = i + 1; j < els.size(); j++) {
+                boolean overlap = true;
+                for (int k = 0; k < 3; k++) {
+                    if (!(Math.max(mins[i][k], mins[j][k]) < Math.min(maxs[i][k], maxs[j][k]) - 1e-6)) {
+                        overlap = false;
+                        break;
+                    }
+                }
+                assertFalse(overlap, label + " elements [" + i + "," + j + "] overlap (Z-fighting risk)");
+            }
+        }
     }
 
     private static Set<PortalFrameMath.IntPos> buildRectEdges(

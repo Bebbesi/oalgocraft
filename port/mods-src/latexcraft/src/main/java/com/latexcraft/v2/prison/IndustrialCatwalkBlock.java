@@ -66,7 +66,7 @@ public class IndustrialCatwalkBlock extends Block implements SimpleWaterloggedBl
             ItemStack stack
     ) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        ModPrisonBlocksV2.playGrateClank(level, pos, 0.68F, CATWALK_PITCH);
+        ModPrisonBlocksV2.playGrateClank(level, pos, 0.56F, CATWALK_PITCH);
     }
 
     @Override

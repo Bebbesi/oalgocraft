@@ -58,7 +58,7 @@ public class DrainGrateBlock extends Block implements SimpleWaterloggedBlock {
             ItemStack stack
     ) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        ModPrisonBlocksV2.playGrateClank(level, pos, 0.64F, GRATE_PITCH);
+        ModPrisonBlocksV2.playGrateClank(level, pos, 0.54F, GRATE_PITCH);
     }
 
     @Override

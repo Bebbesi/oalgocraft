@@ -47,13 +47,13 @@ public class LatexPrisonBarsBlock extends IronBarsBlock {
             ItemStack stack
     ) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        ModPrisonBlocksV2.playGrateClank(level, pos, 0.56F, LATEX_BAR_PITCH);
+        ModPrisonBlocksV2.playGrateClank(level, pos, 0.48F, LATEX_BAR_PITCH);
     }
 
     @Override
     protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
         super.attack(state, level, pos, player);
-        ModPrisonBlocksV2.playGrateClank(level, pos, 0.40F, LATEX_BAR_PITCH);
+        ModPrisonBlocksV2.playGrateClank(level, pos, 0.32F, LATEX_BAR_PITCH);
     }
 
     @Override
@@ -65,7 +65,7 @@ public class LatexPrisonBarsBlock extends IronBarsBlock {
             BlockHitResult hitResult
     ) {
         if (!player.isSecondaryUseActive()) {
-            ModPrisonBlocksV2.playGrateClank(level, pos, 0.34F, LATEX_BAR_PITCH);
+            ModPrisonBlocksV2.playGrateClank(level, pos, 0.28F, LATEX_BAR_PITCH);
             return InteractionResult.SUCCESS;
         }
         return super.useWithoutItem(state, level, pos, player, hitResult);

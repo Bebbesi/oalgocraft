@@ -86,7 +86,7 @@ public class LeviathanAltarBlock extends Block implements EntityBlock {
         this.registerDefaultState(this.stateDefinition.any().setValue(ACTIVATED, false));
     }
 
-    /** Optional hook for {@code w5-java-boss-leviathan} to customize boss awakening. */
+    /** Optional hook allowing the boss module to customize Leviathan awakening behavior. */
     public static void setSummonHandler(@Nullable LeviathanSummonHandler handler) {
         summonHandler = handler;
     }
