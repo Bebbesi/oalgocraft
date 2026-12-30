@@ -93,4 +93,48 @@ final class IoPoolThreadCapTest {
         }
         assertNotNull(Util.class.getDeclaredMethod("makeIoExecutor", String.class, boolean.class));
     }
+
+    @Test
+    void mixinUsesPriority1100AndRequire0ForKrenoCompat() throws Exception {
+        byte[] bytes;
+        try (var in = getClass().getResourceAsStream(
+                "/com/oalgocraft/core/mixin/UtilIoPoolCapMixin.class")) {
+            assertNotNull(in, "UtilIoPoolCapMixin.class must be on test classpath");
+            bytes = in.readAllBytes();
+        }
+        var node = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(bytes).accept(node, 0);
+
+        Integer mixinPriority = null;
+        if (node.invisibleAnnotations != null) {
+            for (var ann : node.invisibleAnnotations) {
+                if ("Lorg/spongepowered/asm/mixin/Mixin;".equals(ann.desc) && ann.values != null) {
+                    for (int i = 0; i < ann.values.size(); i += 2) {
+                        if ("priority".equals(ann.values.get(i))) {
+                            mixinPriority = (Integer) ann.values.get(i + 1);
+                        }
+                    }
+                }
+            }
+        }
+        assertEquals(1100, mixinPriority, "UtilIoPoolCapMixin must apply after default-priority overwrites");
+
+        Integer wrapRequire = null;
+        for (var m : node.methods) {
+            if (!"oalgocraft$capIoThreadPool".equals(m.name) || m.visibleAnnotations == null) {
+                continue;
+            }
+            for (var ann : m.visibleAnnotations) {
+                if ("Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;".equals(ann.desc)
+                        && ann.values != null) {
+                    for (int i = 0; i < ann.values.size(); i += 2) {
+                        if ("require".equals(ann.values.get(i))) {
+                            wrapRequire = (Integer) ann.values.get(i + 1);
+                        }
+                    }
+                }
+            }
+        }
+        assertEquals(0, wrapRequire, "UtilIoPoolCapMixin @WrapOperation must set require=0");
+    }
 }
