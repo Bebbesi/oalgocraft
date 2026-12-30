@@ -56,15 +56,15 @@ class LatexCodexTest {
 
     @Test
     void navigationMathAndChaptersAreConsistent() {
-        assertEquals(8, LatexCodexData.chapters().size());
-        assertEquals(20, LatexCodexData.spreadCount());
+        assertEquals(10, LatexCodexData.chapters().size());
+        assertEquals(27, LatexCodexData.spreadCount());
 
         assertEquals(0, LatexCodexData.clampSpread(-5));
-        assertEquals(19, LatexCodexData.clampSpread(999));
+        assertEquals(26, LatexCodexData.clampSpread(999));
         assertEquals(0, LatexCodexData.prevSpread(0));
         assertEquals(1, LatexCodexData.nextSpread(0));
-        assertEquals(19, LatexCodexData.nextSpread(19));
-        assertEquals(18, LatexCodexData.prevSpread(19));
+        assertEquals(26, LatexCodexData.nextSpread(26));
+        assertEquals(25, LatexCodexData.prevSpread(26));
 
         Set<String> seenChapters = new HashSet<>();
         int prevStart = -1;
@@ -90,10 +90,10 @@ class LatexCodexTest {
         validLatexItems.addAll(ModIdsV2.ALL_V2_CANONICAL_IDS);
 
         Set<String> referenced = LatexCodexData.allReferencedItemIds();
-        assertTrue(referenced.size() >= 75, "Expected rich v1+v2+v1.0.56 item coverage across Codex, got " + referenced.size());
+        assertTrue(referenced.size() >= 100, "Expected rich v1+v2+Phase-2 item coverage across Codex, got " + referenced.size());
 
-        // Verify key v1.0.56 overhaul showcase & recipe items are explicitly featured in Codex
-        for (String v56Id : List.of(
+        // Verify key v1.0.56 + Phase-2 architectural/lab/neon showcase & recipe items are explicitly featured in Codex
+        for (String featuredId : List.of(
                 "latexcraft:glossy_obsidian_turf",
                 "latexcraft:crimson_resin_stone",
                 "latexcraft:vulcanized_basalt",
@@ -107,9 +107,24 @@ class LatexCodexTest {
                 "latexcraft:goo_swooper_spawn_egg",
                 "latexcraft:vulcanized_juggernaut_spawn_egg",
                 "latexcraft:spire_sentinel_spawn_egg",
-                "latexcraft:abyssal_goo_hound_spawn_egg"
+                "latexcraft:abyssal_goo_hound_spawn_egg",
+                "latexcraft:vulcanized_basalt_bricks",
+                "latexcraft:citadel_slate_tiles",
+                "latexcraft:ribbed_black_latex_panel",
+                "latexcraft:quilted_obsidian_latex",
+                "latexcraft:chrome_latex_planks",
+                "latexcraft:crimson_resin_planks",
+                "latexcraft:rose_neon_tube",
+                "latexcraft:cyan_neon_tube",
+                "latexcraft:violet_neon_tube",
+                "latexcraft:latex_specimen_jar",
+                "latexcraft:containment_monitor_terminal",
+                "latexcraft:pressurized_latex_pipe",
+                "latexcraft:latex_valve_wheel",
+                "latexcraft:industrial_steel_railing",
+                "latexcraft:hazard_striped_concrete"
         )) {
-            assertTrue(referenced.contains(v56Id), "Codex missing v1.0.56 showcase/recipe item: " + v56Id);
+            assertTrue(referenced.contains(featuredId), "Codex missing showcase/recipe item: " + featuredId);
         }
 
         for (String fullId : referenced) {
@@ -126,16 +141,29 @@ class LatexCodexTest {
         }
     }
 
+    static JsonObject loadMergedLang(Path langDir, String locale) throws IOException {
+        String raw = Files.readString(langDir.resolve(locale + ".json"), StandardCharsets.UTF_8);
+        assertFalse(raw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in " + locale + ".json");
+        JsonObject base = JsonParser.parseString(raw).getAsJsonObject();
+        Path overlay = langDir.resolve("_p5_codex_adv_en_it.json");
+        if (Files.isRegularFile(overlay)) {
+            String overlayRaw = Files.readString(overlay, StandardCharsets.UTF_8);
+            assertFalse(overlayRaw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in _p5_codex_adv_en_it.json");
+            JsonObject overlayRoot = JsonParser.parseString(overlayRaw).getAsJsonObject();
+            if (overlayRoot.has(locale)) {
+                for (var entry : overlayRoot.getAsJsonObject(locale).entrySet()) {
+                    base.add(entry.getKey(), entry.getValue());
+                }
+            }
+        }
+        return base;
+    }
+
     @Test
     void allCodexTranslationKeysExistInBothEnUsAndItIt() throws IOException {
         Path langDir = findProjectRoot().resolve("src/main/resources/assets/latexcraft/lang");
-        String enRaw = Files.readString(langDir.resolve("en_us.json"), StandardCharsets.UTF_8);
-        String itRaw = Files.readString(langDir.resolve("it_it.json"), StandardCharsets.UTF_8);
-        assertFalse(enRaw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in en_us.json");
-        assertFalse(itRaw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in it_it.json");
-
-        JsonObject enUs = JsonParser.parseString(enRaw).getAsJsonObject();
-        JsonObject itIt = JsonParser.parseString(itRaw).getAsJsonObject();
+        JsonObject enUs = loadMergedLang(langDir, "en_us");
+        JsonObject itIt = loadMergedLang(langDir, "it_it");
 
         assertEquals(enUs.keySet(), itIt.keySet(), "en_us.json and it_it.json must have 100% parity");
 
@@ -159,7 +187,7 @@ class LatexCodexTest {
             assertTrue(itIt.has(key) && !itIt.get(key).getAsString().isBlank(), "Missing it_it key: " + key);
         }
 
-        // Verify Codex tooltip advertises the exact 40-page (20-spread) length in both EN & IT
+        // Verify Codex tooltip advertises the exact 54-page (27-spread) length in both EN & IT
         String pageCountStr = String.valueOf(LatexCodexData.spreadCount() * 2);
         assertTrue(enUs.get("tooltip.latexcraft.latex_codex.hint").getAsString().contains(pageCountStr),
                 "EN codex tooltip hint must advertise " + pageCountStr + " pages");
@@ -170,10 +198,8 @@ class LatexCodexTest {
     @Test
     void allCodexPagesTipsTitlesAndRecipeLabelsFitScreenPixelBudgetsInEnAndIt() throws IOException {
         Path langDir = findProjectRoot().resolve("src/main/resources/assets/latexcraft/lang");
-        JsonObject enUs = JsonParser.parseString(Files.readString(langDir.resolve("en_us.json"), StandardCharsets.UTF_8))
-                .getAsJsonObject();
-        JsonObject itIt = JsonParser.parseString(Files.readString(langDir.resolve("it_it.json"), StandardCharsets.UTF_8))
-                .getAsJsonObject();
+        JsonObject enUs = loadMergedLang(langDir, "en_us");
+        JsonObject itIt = loadMergedLang(langDir, "it_it");
 
         for (java.util.Map.Entry<String, JsonObject> lang : List.of(
                 java.util.Map.entry("en_us", enUs),

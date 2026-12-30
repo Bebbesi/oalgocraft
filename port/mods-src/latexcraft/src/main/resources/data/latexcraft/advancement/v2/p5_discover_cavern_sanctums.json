@@ -1,0 +1,56 @@
+{
+  "parent": "latexcraft:v2/p5_deep_cavern_descent",
+  "display": {
+    "icon": {
+      "id": "latexcraft:violet_neon_tube"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.p5_discover_cavern_sanctums.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.p5_discover_cavern_sanctums.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "deep_cavern_extraction_vault": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:deep_cavern_extraction_vault"
+            }
+          }
+        }
+      }
+    },
+    "abyssal_goo_sanctum": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:abyssal_goo_sanctum"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "deep_cavern_extraction_vault"
+    ],
+    [
+      "abyssal_goo_sanctum"
+    ]
+  ],
+  "rewards": {
+    "experience": 200
+  }
+}

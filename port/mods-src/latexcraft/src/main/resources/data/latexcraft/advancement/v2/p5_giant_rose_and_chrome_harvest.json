@@ -1,0 +1,61 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:chrome_latex_log"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.p5_giant_rose_and_chrome_harvest.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.p5_giant_rose_and_chrome_harvest.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "giant_rose_cap": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:giant_rose_mushroom_cap"
+          }
+        ]
+      }
+    },
+    "chrome_log": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:chrome_latex_log"
+          }
+        ]
+      }
+    },
+    "crimson_log": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:crimson_resin_log"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "giant_rose_cap"
+    ],
+    [
+      "chrome_log"
+    ],
+    [
+      "crimson_log"
+    ]
+  ],
+  "rewards": {
+    "experience": 125
+  }
+}

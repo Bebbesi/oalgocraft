@@ -1,0 +1,82 @@
+{
+  "parent": "latexcraft:full_latex_set",
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_harness"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.p5_full_3d_latex_ensemble.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.p5_full_3d_latex_ensemble.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "wearing_full_3d_set": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": [
+                  "latexcraft:gas_mask",
+                  "latexcraft:tactical_gas_mask"
+                ]
+              },
+              "chest": {
+                "items": "latexcraft:latex_catsuit_chest"
+              },
+              "legs": {
+                "items": "latexcraft:latex_catsuit_leggings"
+              },
+              "feet": {
+                "items": [
+                  "latexcraft:latex_boots",
+                  "latexcraft:latex_heels"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "has_harness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:latex_harness"
+          }
+        ]
+      }
+    },
+    "has_gloves": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:latex_gloves"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wearing_full_3d_set"
+    ],
+    [
+      "has_harness"
+    ],
+    [
+      "has_gloves"
+    ]
+  ],
+  "rewards": {
+    "experience": 200
+  }
+}
