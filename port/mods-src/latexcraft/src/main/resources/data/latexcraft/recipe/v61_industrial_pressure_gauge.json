@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " R ",
+    "CGC",
+    " P "
+  ],
+  "key": {
+    "R": "minecraft:copper_ingot",
+    "C": "latexcraft:rubber_steel_ingot",
+    "G": "minecraft:glass_pane",
+    "P": "latexcraft:pressurized_latex_pipe"
+  },
+  "result": {
+    "id": "latexcraft:industrial_pressure_gauge",
+    "count": 2
+  }
+}

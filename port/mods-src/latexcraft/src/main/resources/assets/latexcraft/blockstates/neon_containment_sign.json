@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/neon_containment_sign"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/neon_containment_sign",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/neon_containment_sign",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/neon_containment_sign",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "S C",
+    "S S"
+  ],
+  "key": {
+    "L": "latexcraft:glossy_latex_tile",
+    "S": "latexcraft:rubber_steel_ingot",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "latexcraft:chrome_lab_desk",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BRB",
+    "BCB",
+    "PLP"
+  ],
+  "key": {
+    "B": "latexcraft:polished_vulcanized_basalt",
+    "R": "latexcraft:rose_crystal_spire",
+    "C": "latexcraft:crimson_latex_panel",
+    "P": "latexcraft:vulcanized_basalt_pillar",
+    "L": "latexcraft:quilted_obsidian_latex"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_sovereign_throne",
+    "count": 1
+  }
+}

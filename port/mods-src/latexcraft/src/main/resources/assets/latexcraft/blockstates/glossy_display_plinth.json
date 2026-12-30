@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/glossy_display_plinth"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/glossy_display_plinth",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/glossy_display_plinth",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/glossy_display_plinth",
+      "y": 270
+    }
+  }
+}

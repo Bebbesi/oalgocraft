@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/bubbling_specimen_tube"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/bubbling_specimen_tube",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/bubbling_specimen_tube",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/bubbling_specimen_tube",
+      "y": 270
+    }
+  }
+}
