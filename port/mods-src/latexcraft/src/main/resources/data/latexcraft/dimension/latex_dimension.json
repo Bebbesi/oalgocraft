@@ -8,7 +8,19 @@
         {
           "biome": "latexcraft:latex_basin",
           "parameters": {
-            "continentalness": [-1.0, 1.0],
+            "continentalness": [-1.0, -0.24],
+            "depth": 0.0,
+            "erosion": [-1.0, 1.0],
+            "humidity": [-1.0, 1.0],
+            "offset": 0.0,
+            "temperature": [-1.0, 1.0],
+            "weirdness": [-1.0, 1.0]
+          }
+        },
+        {
+          "biome": "latexcraft:velvet_rubber_forest",
+          "parameters": {
+            "continentalness": [-0.24, 1.0],
             "depth": 0.0,
             "erosion": [-1.0, 1.0],
             "humidity": [-1.0, 1.0],
@@ -18,26 +30,50 @@
           }
         },
         {
-          "biome": "latexcraft:rubber_wastes",
+          "biome": "latexcraft:metallic_canopy_glades",
           "parameters": {
-            "continentalness": [-1.0, 1.0],
+            "continentalness": [-0.24, 1.0],
             "depth": 0.0,
             "erosion": [-1.0, 1.0],
-            "humidity": [-1.0, 1.0],
+            "humidity": [0.0, 1.0],
             "offset": 0.0,
-            "temperature": [-0.2, 0.35],
+            "temperature": [-0.2, 0.16],
+            "weirdness": [-1.0, 1.0]
+          }
+        },
+        {
+          "biome": "latexcraft:rubber_wastes",
+          "parameters": {
+            "continentalness": [-0.24, 1.0],
+            "depth": 0.0,
+            "erosion": [-1.0, 1.0],
+            "humidity": [-1.0, 0.0],
+            "offset": 0.0,
+            "temperature": [-0.2, 0.16],
+            "weirdness": [-1.0, 1.0]
+          }
+        },
+        {
+          "biome": "latexcraft:crimson_resin_grottos",
+          "parameters": {
+            "continentalness": [-0.24, 1.0],
+            "depth": 0.0,
+            "erosion": [-1.0, 1.0],
+            "humidity": [-0.02, 1.0],
+            "offset": 0.0,
+            "temperature": [0.16, 1.0],
             "weirdness": [-1.0, 1.0]
           }
         },
         {
           "biome": "latexcraft:containment_citadel_grounds",
           "parameters": {
-            "continentalness": [-1.0, 1.0],
+            "continentalness": [-0.24, 1.0],
             "depth": 0.0,
             "erosion": [-1.0, 1.0],
-            "humidity": [-1.0, 1.0],
+            "humidity": [-1.0, -0.02],
             "offset": 0.0,
-            "temperature": [0.35, 1.0],
+            "temperature": [0.16, 1.0],
             "weirdness": [-1.0, 1.0]
           }
         }
