@@ -94,8 +94,8 @@ def _batch_git_show_head(paths: list[str], cwd: str = ROOT) -> dict[str, bytes]:
                 proc.stdin.close()
             except OSError:
                 pass
-        feeder.join(timeout=5)
-        rc = proc.wait(timeout=5)
+        feeder.join(timeout=10)
+        rc = proc.wait(timeout=30)
     if not aborted and rc != 0:
         raise RuntimeError(f"git cat-file --batch exited with {rc}")
     return out

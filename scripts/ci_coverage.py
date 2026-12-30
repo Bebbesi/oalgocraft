@@ -63,6 +63,12 @@ JSON5_TOKEN = re.compile(r"""
 def parse_json5(s):
     """Validate JSON5 / JSONC iteratively (no recursion limit risk): comments, trailing commas, single quotes,
     unquoted keys, hex, Infinity and NaN."""
+    if "//" not in s and "/*" not in s and "'" not in s:
+        try:
+            json.loads(s)
+            return
+        except ValueError:
+            pass
     tokens, pos = [], 0
     while pos < len(s):
         m = JSON5_TOKEN.match(s, pos)
@@ -342,29 +348,43 @@ def check_css(path):
         raise Bad("unbalanced braces")
 
 
+_GLSL_COMMENT_RE = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+_GLSL_IF_RE = re.compile(r"^#\s*(?:if|ifdef|ifndef)\b")
+_GLSL_ENDIF_RE = re.compile(r"^#\s*endif\b")
+_GLSL_INC_RE = re.compile(r'^#\s*include\s+"([^"]+)"')
+_SHADERS_DIR_CACHE = (None, None, None)
+
+
 def check_glsl(path):
+    global _SHADERS_DIR_CACHE
     src = text(path)
-    stripped = re.sub(r"//[^\n]*|/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
+    stripped = _GLSL_COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), src)
     if "/*" in stripped:
         raise Bad("unclosed block comment")
-    shaders_dir = Path(ROOT, "shaders").resolve()
-    in_shaders = Path(path).resolve().is_relative_to(shaders_dir)
-    shader_root = str(shaders_dir) if in_shaders else os.path.dirname(path)
+    if _SHADERS_DIR_CACHE[0] != ROOT:
+        resolved = Path(ROOT, "shaders").resolve()
+        _SHADERS_DIR_CACHE = (ROOT, resolved, str(resolved))
+    shaders_dir_resolved, shader_root = _SHADERS_DIR_CACHE[1], _SHADERS_DIR_CACHE[2]
+    in_shaders = Path(path).resolve().is_relative_to(shaders_dir_resolved)
+    shader_root = shader_root if in_shaders else os.path.dirname(path)
     depth = 0
     for n, raw in enumerate(stripped.splitlines(), 1):
         s = raw.strip()
-        if re.match(r"^#\s*(?:if|ifdef|ifndef)\b", s):
-            depth += 1
-        elif re.match(r"^#\s*endif\b", s):
-            depth -= 1
-            if depth < 0:
-                raise Bad(f"line {n}: stray #endif")
-        elif m := re.match(r'^#\s*include\s+"([^"]+)"', s):
-            inc = m.group(1)
-            base = shader_root if inc.startswith("/") else os.path.dirname(path)
-            target = os.path.normpath(os.path.join(base, inc.lstrip("/")))
-            if not os.path.exists(target):
-                raise Bad(f"line {n}: missing #include {inc}")
+        if not s:
+            continue
+        if s[0] == "#":
+            if _GLSL_IF_RE.match(s):
+                depth += 1
+            elif _GLSL_ENDIF_RE.match(s):
+                depth -= 1
+                if depth < 0:
+                    raise Bad(f"line {n}: stray #endif")
+            elif m := _GLSL_INC_RE.match(s):
+                inc = m.group(1)
+                base = shader_root if inc.startswith("/") else os.path.dirname(path)
+                target = os.path.normpath(os.path.join(base, inc.lstrip("/")))
+                if not os.path.exists(target):
+                    raise Bad(f"line {n}: missing #include {inc}")
     if depth:
         raise Bad(f"{depth} unclosed #if block(s)")
     if stripped.count("{") != stripped.count("}"):
@@ -620,8 +640,8 @@ def committed_hashes(rels):
                 proc.stdin.close()
             except OSError:
                 pass
-        feeder.join(timeout=5)
-        rc = proc.wait(timeout=5)
+        feeder.join(timeout=10)
+        rc = proc.wait(timeout=30)
     if not aborted and rc != 0:
         raise Bad(f"git cat-file --batch exited with {rc}")
     return out
