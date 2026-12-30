@@ -257,12 +257,21 @@
     return IdentifierClass !== null ? IdentifierClass.parse(tagId) : tagId;
   }
 
+  function isAlmostUnifiedRuntimeLoaded() {
+    try {
+      const apiClass = Java.loadClass('com.almostreliable.unified.api.AlmostUnified');
+      return apiClass !== null && apiClass.INSTANCE !== null && apiClass.INSTANCE.isRuntimeLoaded();
+    } catch (e) {
+      return false;
+    }
+  }
+
   function collectUnifiedTags() {
     const result = {};
     let fromAlmostUnified = 0;
     const au = getAlmostUnifiedApi();
 
-    if (au !== null) {
+    if (au !== null && isAlmostUnifiedRuntimeLoaded()) {
       try {
         const tags = au.getTags();
         if (tags) {
@@ -289,8 +298,10 @@
           });
         }
       } catch (e) {
-        console.info('[OalgoCraft] unify_recipes: AlmostUnified runtime unavailable during recipe reload, using fallback table: ' + e);
+        console.info('[OalgoCraft] unify_recipes: AlmostUnified runtime unavailable during recipe reload; using static fallback table');
       }
+    } else if (au !== null) {
+      console.info('[OalgoCraft] unify_recipes: AlmostUnified runtime not yet loaded during recipe reload; using static fallback table');
     }
 
     if (fromAlmostUnified > 0) {
