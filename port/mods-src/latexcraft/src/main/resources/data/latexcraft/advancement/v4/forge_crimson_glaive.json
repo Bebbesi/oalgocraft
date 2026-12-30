@@ -1,0 +1,35 @@
+{
+  "parent": "latexcraft:v3/slay_crimson_seraph_hydra",
+  "display": {
+    "icon": {
+      "id": "latexcraft:seraph_crimson_glaive"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.forge_crimson_glaive.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.forge_crimson_glaive.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_seraph_crimson_glaive": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:seraph_crimson_glaive"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_seraph_crimson_glaive"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

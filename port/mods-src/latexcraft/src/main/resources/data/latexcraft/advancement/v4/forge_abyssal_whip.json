@@ -1,0 +1,35 @@
+{
+  "parent": "latexcraft:v3/slay_abyssal_sovereign",
+  "display": {
+    "icon": {
+      "id": "latexcraft:sovereign_abyssal_whip"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.forge_abyssal_whip.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.forge_abyssal_whip.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_sovereign_abyssal_whip": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:sovereign_abyssal_whip"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_sovereign_abyssal_whip"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "parent": "latexcraft:v3/sovereign_of_the_abyss",
+  "display": {
+    "icon": {
+      "id": "latexcraft:seraph_crimson_glaive"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.complete_relic_arsenal.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.complete_relic_arsenal.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "sovereign_abyssal_whip": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:sovereign_abyssal_whip"
+          }
+        ]
+      }
+    },
+    "broodmother_crystal_fang": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:broodmother_crystal_fang"
+          }
+        ]
+      }
+    },
+    "architect_arc_lance": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:architect_arc_lance"
+          }
+        ]
+      }
+    },
+    "seraph_crimson_glaive": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:seraph_crimson_glaive"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sovereign_abyssal_whip"
+    ],
+    [
+      "broodmother_crystal_fang"
+    ],
+    [
+      "architect_arc_lance"
+    ],
+    [
+      "seraph_crimson_glaive"
+    ]
+  ],
+  "rewards": {
+    "experience": 1000
+  }
+}
