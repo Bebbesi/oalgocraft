@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/abyssal_sea_fan_tall"
+      },
+      {
+        "model": "latexcraft:block/abyssal_sea_fan_tall",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_sea_fan_tall",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_sea_fan_tall",
+        "y": 270
+      }
+    ]
+  }
+}

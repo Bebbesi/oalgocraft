@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SR",
+    "RS"
+  ],
+  "key": {
+    "S": "latexcraft:citadel_slate_block",
+    "R": "latexcraft:rose_crystal_spire"
+  },
+  "result": {
+    "id": "latexcraft:rose_quartz_veined_slate",
+    "count": 4
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "K",
+    "C"
+  ],
+  "key": {
+    "C": "latexcraft:glowing_latex_coral_fan",
+    "K": "latexcraft:abyssal_kelp_frond"
+  },
+  "result": {
+    "id": "latexcraft:abyssal_sea_fan_tall",
+    "count": 4
+  }
+}
