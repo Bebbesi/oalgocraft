@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GCG",
+    "RPR",
+    "ONO"
+  ],
+  "key": {
+    "G": "latexcraft:tinted_containment_glass",
+    "C": "latexcraft:cyan_neon_tube",
+    "R": "latexcraft:rose_crystal_spire",
+    "P": "latexcraft:processed_latex_orb",
+    "O": "latexcraft:obsidian_latex_crystal",
+    "N": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:latex_resonance_beacon",
+    "count": 1
+  }
+}
