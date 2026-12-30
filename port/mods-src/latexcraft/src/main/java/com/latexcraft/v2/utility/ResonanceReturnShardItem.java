@@ -45,6 +45,8 @@ public final class ResonanceReturnShardItem extends Item {
 
     private static final DustParticleOptions WARP_VIOLET = new DustParticleOptions(0xB442FF, 1.25F);
     private static final DustParticleOptions WARP_CYAN = new DustParticleOptions(0x3CF2FF, 1.15F);
+    private static final ThreadLocal<BlockPos.MutableBlockPos> LANDING_PROBE =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
     public ResonanceReturnShardItem(Item.Properties properties) {
         super(properties);
@@ -120,6 +122,19 @@ public final class ResonanceReturnShardItem extends Item {
                 serverPlayer.sendOverlayMessage(Component.translatableWithFallback(
                         "message.latexcraft.resonance_return_shard.dimension_unavailable",
                         "The Latex Dimension is currently unavailable."
+                ).withStyle(ChatFormatting.RED));
+                return InteractionResult.SUCCESS;
+            }
+
+            // Guard build height & world border BEFORE loading the anchor chunk to block OOB/tampered NBT
+            if (targetLevel.isOutsideBuildHeight(boundPos)
+                    || !targetLevel.getWorldBorder().isWithinBounds(boundPos)) {
+                serverPlayer.sendOverlayMessage(Component.translatableWithFallback(
+                        "message.latexcraft.resonance_return_shard.missing_obelisk",
+                        "Your bound Obsidian Resonance Obelisk at [%s, %s, %s] is missing or destroyed.",
+                        boundPos.getX(),
+                        boundPos.getY(),
+                        boundPos.getZ()
                 ).withStyle(ChatFormatting.RED));
                 return InteractionResult.SUCCESS;
             }
@@ -215,23 +230,37 @@ public final class ResonanceReturnShardItem extends Item {
     }
 
     private static BlockPos findSafeLandingSpot(ServerLevel level, BlockPos obeliskPos) {
-        BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos head = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos floor = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos probe = LANDING_PROBE.get();
+        int ox = obeliskPos.getX();
+        int oy = obeliskPos.getY();
+        int oz = obeliskPos.getZ();
         for (IntOffset offset : ExplorationToolsMath.OBELISK_LANDING_OFFSETS) {
-            int x = obeliskPos.getX() + offset.dx();
-            int y = obeliskPos.getY() + offset.dy();
-            int z = obeliskPos.getZ() + offset.dz();
+            int x = ox + offset.dx();
+            int y = oy + offset.dy();
+            int z = oz + offset.dz();
             probe.set(x, y, z);
-            head.set(x, y + 1, z);
-            floor.set(x, y - 1, z);
-            if (isPassableSafe(level, probe)
-                    && isPassableSafe(level, head)
-                    && !level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()) {
-                return probe.immutable();
+            if (level.isOutsideBuildHeight(probe)
+                    || !level.getWorldBorder().isWithinBounds(probe)
+                    || !level.isLoaded(probe)
+                    || !isPassableSafe(level, probe)) {
+                continue;
             }
+            probe.set(x, y + 1, z);
+            if (level.isOutsideBuildHeight(probe)
+                    || !level.isLoaded(probe)
+                    || !isPassableSafe(level, probe)) {
+                continue;
+            }
+            probe.set(x, y - 1, z);
+            if (level.isOutsideBuildHeight(probe)
+                    || !level.isLoaded(probe)
+                    || level.getBlockState(probe).getCollisionShape(level, probe).isEmpty()) {
+                continue;
+            }
+            return probe.set(x, y, z).immutable();
         }
-        return obeliskPos.above();
+        int safeFallbackY = Math.min(oy + 1, level.getMaxY() - 2);
+        return new BlockPos(ox, safeFallbackY, oz);
     }
 
     private static boolean isPassableSafe(ServerLevel level, BlockPos pos) {

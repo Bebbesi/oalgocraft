@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -51,6 +52,7 @@ public class DecorSeatEntity extends Entity {
     private static final EntityDataAccessor<Float> DATA_SEAT_Y_OFFSET =
             SynchedEntityData.defineId(DecorSeatEntity.class, EntityDataSerializers.FLOAT);
 
+    private final BlockPos.MutableBlockPos dismountProbe = new BlockPos.MutableBlockPos();
     private int emptyTicks;
     private boolean hadPassenger;
     private boolean released;
@@ -245,11 +247,13 @@ public class DecorSeatEntity extends Entity {
         boolean validPassenger = isValidActivePassenger(passenger);
 
         if (!validPassenger) {
-            if (passenger == null) {
-                emptyTicks++;
+            if (passenger != null) {
+                releaseAndDiscard(serverLevel, true);
+                return;
             }
+            emptyTicks++;
             if (shouldDiscardSeat(anchorIntact, false, hadPassenger, emptyTicks)) {
-                releaseAndDiscard(serverLevel, passenger != null);
+                releaseAndDiscard(serverLevel, false);
             }
             return;
         }
@@ -267,7 +271,7 @@ public class DecorSeatEntity extends Entity {
 
     private boolean isAnchorIntact(ServerLevel level) {
         BlockPos pos = getSeatPos();
-        if (pos.equals(BlockPos.ZERO) || !level.isLoaded(pos)) {
+        if (pos.equals(BlockPos.ZERO) || level.isOutsideBuildHeight(pos) || !level.isLoaded(pos)) {
             return false;
         }
         BlockState state = level.getBlockState(pos);
@@ -284,8 +288,15 @@ public class DecorSeatEntity extends Entity {
         if (!this.hasPassenger(passenger)) {
             return;
         }
-        Vec3 worldPos = computeSeatWorldPos(getSeatPos(), getSeatFacing(), getSeatYOffset());
-        callback.accept(passenger, worldPos.x, worldPos.y, worldPos.z);
+        BlockPos pos = getSeatPos();
+        Direction dir = getSeatFacing();
+        float yOff = getSeatYOffset();
+        callback.accept(
+                passenger,
+                pos.getX() + 0.5 + dir.getStepX() * FORWARD_SEAT_BIAS,
+                pos.getY() + yOff,
+                pos.getZ() + 0.5 + dir.getStepZ() * FORWARD_SEAT_BIAS
+        );
     }
 
     @Override
@@ -313,24 +324,30 @@ public class DecorSeatEntity extends Entity {
 
     private boolean isSafeDismountSpot(Vec3 target, LivingEntity passenger, boolean requireSolidFloor) {
         Level level = this.level();
-        BlockPos feetPos = BlockPos.containing(target);
-        BlockPos headPos = feetPos.above();
-        if (level.isOutsideBuildHeight(feetPos)
-                || level.isOutsideBuildHeight(headPos)
-                || !level.getWorldBorder().isWithinBounds(feetPos)
-                || !level.isLoaded(feetPos)
-                || !level.isLoaded(headPos)) {
+        int fx = Mth.floor(target.x);
+        int fy = Mth.floor(target.y);
+        int fz = Mth.floor(target.z);
+
+        this.dismountProbe.set(fx, fy, fz);
+        if (level.isOutsideBuildHeight(this.dismountProbe)
+                || !level.getWorldBorder().isWithinBounds(this.dismountProbe)
+                || !level.isLoaded(this.dismountProbe)
+                || level.getBlockState(this.dismountProbe).isSuffocating(level, this.dismountProbe)) {
             return false;
         }
-        BlockState feetState = level.getBlockState(feetPos);
-        BlockState headState = level.getBlockState(headPos);
-        if (feetState.isSuffocating(level, feetPos) || headState.isSuffocating(level, headPos)) {
+
+        this.dismountProbe.set(fx, fy + 1, fz);
+        if (level.isOutsideBuildHeight(this.dismountProbe)
+                || !level.isLoaded(this.dismountProbe)
+                || level.getBlockState(this.dismountProbe).isSuffocating(level, this.dismountProbe)) {
             return false;
         }
+
         if (requireSolidFloor) {
-            BlockPos floorPos = feetPos.below();
-            if (!level.isLoaded(floorPos)
-                    || level.getBlockState(floorPos).getCollisionShape(level, floorPos).isEmpty()) {
+            this.dismountProbe.set(fx, fy - 1, fz);
+            if (level.isOutsideBuildHeight(this.dismountProbe)
+                    || !level.isLoaded(this.dismountProbe)
+                    || level.getBlockState(this.dismountProbe).getCollisionShape(level, this.dismountProbe).isEmpty()) {
                 return false;
             }
         }
@@ -351,6 +368,11 @@ public class DecorSeatEntity extends Entity {
 
     @Override
     public void onRemoval(Entity.RemovalReason reason) {
+        for (Entity p : this.getPassengers()) {
+            if (p instanceof Player player) {
+                player.resetFallDistance();
+            }
+        }
         super.onRemoval(reason);
         released = true;
     }

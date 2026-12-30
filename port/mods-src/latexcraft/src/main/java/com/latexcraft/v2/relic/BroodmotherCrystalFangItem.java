@@ -32,7 +32,6 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Signature Boss Weapon 2: Broodmother's Crystal Fang ({@code latexcraft:broodmother_crystal_fang}).
@@ -198,13 +197,14 @@ public class BroodmotherCrystalFangItem extends Item {
         spawnAmethystNova(level, cx, cy, cz);
 
         AABB area = wielder.getBoundingBox().inflate(SLAM_RADIUS, 2.5, SLAM_RADIUS);
-        List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class, area);
+        List<LivingEntity> candidates = level.getEntitiesOfClass(
+                LivingEntity.class,
+                area,
+                entity -> isSlamHostileTarget(wielder, entity)
+        );
         int hitCount = 0;
 
         for (LivingEntity target : candidates) {
-            if (!isSlamHostileTarget(wielder, target)) {
-                continue;
-            }
             double dist = Math.sqrt(wielder.distanceToSqr(target));
             float magicDmg = computeSlamMagicDamage(dist);
             if (magicDmg <= 0.0F) {
@@ -213,24 +213,27 @@ public class BroodmotherCrystalFangItem extends Item {
             if (target.hurtServer(level, level.damageSources().indirectMagic(wielder, wielder), magicDmg)) {
                 hitCount++;
                 float kbScale = computeSlamKnockbackScale(dist);
-                Vec3 away = target.position().subtract(wielder.position());
-                double hDist = Math.max(0.35, away.horizontalDistance());
+                double dx = target.getX() - cx;
+                double dz = target.getZ() - cz;
+                double hDist = Math.max(0.35, Math.hypot(dx, dz));
                 target.push(
-                        (away.x / hDist) * SLAM_KNOCKBACK_STRENGTH * kbScale,
+                        (dx / hDist) * SLAM_KNOCKBACK_STRENGTH * kbScale,
                         SLAM_KNOCKBACK_LIFT,
-                        (away.z / hDist) * SLAM_KNOCKBACK_STRENGTH * kbScale
+                        (dz / hDist) * SLAM_KNOCKBACK_STRENGTH * kbScale
                 );
-                level.sendParticles(
-                        ROSE_CRYSTAL_ACCENT,
-                        target.getX(),
-                        target.getY() + target.getBbHeight() * 0.55,
-                        target.getZ(),
-                        6,
-                        0.28,
-                        0.28,
-                        0.28,
-                        0.06
-                );
+                if (hitCount <= 6) {
+                    level.sendParticles(
+                            ROSE_CRYSTAL_ACCENT,
+                            target.getX(),
+                            target.getY() + target.getBbHeight() * 0.55,
+                            target.getZ(),
+                            6,
+                            0.28,
+                            0.28,
+                            0.28,
+                            0.06
+                    );
+                }
             }
         }
         return hitCount;

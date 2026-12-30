@@ -181,7 +181,7 @@ public class BossRelicCharmItem extends Item {
     }
 
     private static boolean isWaterOrLatexFluidAt(ServerLevel level, BlockPos pos) {
-        if (!level.isLoaded(pos)) {
+        if (level.isOutsideBuildHeight(pos) || !level.isLoaded(pos)) {
             return false;
         }
         FluidState state = level.getFluidState(pos);
