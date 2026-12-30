@@ -55,6 +55,11 @@ public class HangingGooTendrilBlock extends Block {
     }
 
     @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
+    @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos abovePos = pos.above();
         return LatexFloraSoils.canSupportHangingTendril(level.getBlockState(abovePos), level, abovePos);

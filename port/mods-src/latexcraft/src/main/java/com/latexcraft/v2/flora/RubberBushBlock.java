@@ -46,6 +46,11 @@ public class RubberBushBlock extends VegetationBlock {
     }
 
     @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
+    @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (this.glowing && random.nextInt(12) == 0) {
             double x = pos.getX() + 0.2 + random.nextDouble() * 0.6;

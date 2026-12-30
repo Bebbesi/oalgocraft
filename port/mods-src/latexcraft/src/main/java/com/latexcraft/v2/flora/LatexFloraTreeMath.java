@@ -2,8 +2,6 @@ package com.latexcraft.v2.flora;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -284,13 +282,6 @@ public final class LatexFloraTreeMath {
                 || state.getBlock() instanceof LeavesBlock
                 || state.getBlock() instanceof LatexPlantBlock
                 || state.getBlock() instanceof HangingGooTendrilBlock;
-    }
-
-    /** Resolves a registered LatexCraft block state by path (e.g. {@code "dim_rubber_grass"}), or null. */
-    public static BlockState resolveLatexBlock(String path) {
-        return BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath("latexcraft", path))
-                .map(Block::defaultBlockState)
-                .orElse(null);
     }
 
     /**

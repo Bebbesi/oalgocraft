@@ -35,4 +35,9 @@ public class LatexPlantBlock extends VegetationBlock {
     protected VoxelShape getOcclusionShape(BlockState state) {
         return Shapes.empty();
     }
+
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
 }
