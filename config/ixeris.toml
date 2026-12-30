@@ -1,0 +1,20 @@
+# Conservative OalgoCraft client config for Ixeris (SDL3 / GLFW off-thread input polling)
+enabledOnWindows = true
+enabledOnMacOS = false
+enabledOnLinux = true
+enabledOnOtherPlatforms = true
+allowBusyWaitInFramerateLimiter = true
+aggressiveCaching = false
+flexibleThreading = true
+fullyBlockingMode = false
+eventPollingThreadPriority = 0
+logPollingCalls = false
+logBlockingCalls = false
+logCacheIssues = false
+
+[bufferedRawInput]
+mouse = true
+keyboard = false
+minRawInputBufferSize = 32
+maxRawInputBufferSize = 1024
+messageOptimizationStrategy = "THROTTLED"
