@@ -1827,6 +1827,100 @@
       ]
     },
     {
+      "key": "a11_latex_primordial_sovereigns",
+      "title": "Slay the Primordial Sovereigns",
+      "title_it": "Abbatti i Sovrani Primordiali",
+      "subtitle": "LatexCraft Pantheon · Bosses VII–VIII",
+      "subtitle_it": "Pantheon LatexCraft · Boss VII–VIII",
+      "description": [
+        "Dive into Mega-Dungeon #9 (Abyssal Trench Cathedral) to face Boss 7, the 480-HP Abyssal Trench Behemoth, surviving its whirlpool pull, ink-pulse wave, and sonar shockwave to claim the Behemoth Abyssal Fang.",
+        "Descend into Mega-Dungeon #10 (Prismatic Geode Nexus) beneath the crystal caves to conquer Boss 8, the 450-HP Prismatic Geode Matriarch, dodging orbiting prism shards and crystal eruptions for the Matriarch Prismatic Crown.",
+        "Enshrine all 8 Sovereign Boss Trophies upon their sculpted 3D pedestals to complete the Pantheon Conqueror trial."
+      ],
+      "description_it": [
+        "Immergiti nel Mega-Dungeon #9 (Cattedrale della Fossa Abissale) contro il Boss 7, il Behemoth della Fossa Abissale da 480 PS, superando vortici e onde soniche per ottenere la Zanna Abissale del Behemoth.",
+        "Scendi nel Mega-Dungeon #10 (Nexus del Geode Prismatico) per sconfiggere il Boss 8, la Matriarca del Geode Prismatico da 450 PS, conquistando la Corona Prismatica della Matriarca.",
+        "Esponi tutti gli 8 Trofei Sovrani sui rispettivi piedistalli scolpiti in 3D per completare la sfida del Pantheon."
+      ],
+      "category": "Bosses",
+      "mandatory": true,
+      "depends_on": [
+        "a11_start"
+      ],
+      "icon": "minecraft:trident",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Confront the Abyssal Trench Behemoth and Prismatic Geode Matriarch",
+          "title_it": "Affronta il Behemoth della Fossa Abissale e la Matriarca del Geode Prismatico"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:heart_of_the_sea",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:echo_shard",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 280
+        }
+      ],
+      "shape": "gear"
+    },
+    {
+      "key": "a11_latex_centennial_monuments",
+      "title": "Master the 100 Monuments",
+      "title_it": "Domina i 100 Monumenti",
+      "subtitle": "Optional Centennial · 100/100 Atlas",
+      "subtitle_it": "Centenario Facoltativo · Atlante 100/100",
+      "description": [
+        "Explore the full Centennial Atlas of 100 handcrafted Latex Dimension structures spanning 10 colossal Mega-Dungeons and 90 surface, coastal, highland, and subterranean wonders.",
+        "Discover late-frontier highlights including the Velvet Royal Conservatory, Chrome Airship Dockyard, Amethyst Crystal Amphitheater, Subterranean Fungus Village, Abyssal Coral Shipwreck Titan, and Citadel Grand Observatory Dome.",
+        "Curate your own Royal Gallery with all 8 Latex Dimension Paintings, the Chrome Jukebox Console, Crystal Prism Lamp, Obsidian Fireplace Hearth, and Velvet Canopy Bed."
+      ],
+      "description_it": [
+        "Esplora l'Atlante del Centenario con 100 strutture curate a mano nella Dimensione del Lattice: 10 colossali Mega-Dungeon e 90 meraviglie di superficie, costiere, montane e sotterranee.",
+        "Scopri monumenti iconici come il Conservatorio Reale di Velluto, il Cantiere Dirigibili Cromato, l'Anfiteatro d'Ametista, il Villaggio Fungino Sotterraneo, il Relitto Corallino Titano e la Grande Cupola dell'Osservatorio.",
+        "Allestisci la tua Galleria Reale con gli 8 Dipinti della Dimensione del Lattice, la Console Jukebox Cromata, la Lampada Prisma di Cristallo, il Focolare d'Ossidiana e il Letto a Baldacchino di Velluto."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a11_latex_primordial_sovereigns"
+      ],
+      "icon": "minecraft:painting",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Celebrate the 100 Latex Dimension Monuments and Royal Gallery",
+          "title_it": "Celebra i 100 Monumenti della Dimensione del Lattice e la Galleria Reale"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:jukebox",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:sea_lantern",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 320
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a11_complete",
       "title": "Complete the Futuristic Age",
       "title_it": "Completa l'Età Futuristica",
@@ -1863,7 +1957,8 @@
         "a11_step_rocket",
         "a11_age_boss",
         "a11_storage",
-        "a11_frontier"
+        "a11_frontier",
+        "a11_latex_primordial_sovereigns"
       ],
       "icon": "oalgocraft:relic_futuristic",
       "tasks": [

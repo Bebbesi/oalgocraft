@@ -48,6 +48,7 @@ Nell'Età 10 si aprono le grandi mod nucleari e industriali:
 - **Cucina dell'End (1/3–3/3):** **Prepara il Tè al Latte di Chorus**, **Prepara lo Shulker alla Griglia** e **Cuoci lo Stufato di Chorus**.
 - **Sicurezza e Reattori Alternativi:** **Assembla un Contatore Geiger**, **Costruisci un Controller Reattore Base** e **Prepara Involucri Nucleari Create**.
 - **Mekanism e Industria:** **Costruisci un Frantoio Mekanism**, **Forgia un Disassemblatore Atomico**, **Costruisci un Jetpack Mekanism** e **Avvia Industrial Foregoing**.
+- **Endgame Dimensione del Lattice:** **Forgia Armatura e Strumenti Sovrani** (Armatura Abissale Sovrana, 5 Strumenti Sovrani, 6 Armi dei Boss e 6 Amuleti Reliquia) e **Sconfiggi i Sovrani Supremi** (Boss 5 e 6 — Imperatrice d'Ossidiana Abissale e Colosso Titano Vulcanizzato nei Mega-Dungeon #7 e #8; dossier completo nella guida dell'Età 9).
 
 ## Indice dei Capitoli
 

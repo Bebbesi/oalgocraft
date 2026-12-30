@@ -45,6 +45,7 @@ item_ids:
 - **Computers & Peripherals:** **Build an Advanced Computer** and **Bridge Lua to Your ME Network**.
 - **Power & Storage:** **Go Wireless with Flux Networks** and **Condense a 1M MEGA Component**.
 - **Otherside:** **Smith a Resonarium Pickaxe**.
+- **Latex Dimension Centennial Finale:** **Slay the Primordial Sovereigns** (Bosses 7 & 8 — Abyssal Trench Behemoth & Prismatic Geode Matriarch inside Mega-Dungeons #9 & #10) and **Master the 100 Monuments** (all 100 handcrafted structures, 8 Paintings & interactive Royal Gallery decor).
 
 ## Chapter Overview
 
