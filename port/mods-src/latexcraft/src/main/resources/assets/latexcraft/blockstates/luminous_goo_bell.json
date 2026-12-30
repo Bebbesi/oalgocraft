@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/luminous_goo_bell"
+      },
+      {
+        "model": "latexcraft:block/luminous_goo_bell",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/luminous_goo_bell",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/luminous_goo_bell",
+        "y": 270
+      }
+    ]
+  }
+}

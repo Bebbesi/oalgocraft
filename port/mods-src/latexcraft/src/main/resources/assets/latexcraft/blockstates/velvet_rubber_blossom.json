@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/velvet_rubber_blossom"
+      },
+      {
+        "model": "latexcraft:block/velvet_rubber_blossom",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/velvet_rubber_blossom",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/velvet_rubber_blossom",
+        "y": 270
+      }
+    ]
+  }
+}
