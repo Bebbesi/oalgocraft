@@ -782,6 +782,53 @@ public sealed class PackSyncServiceTests : IDisposable
         Assert.Equal("main", PackToml());
     }
 
+    [Fact]
+    public async Task SyncAsync_SwitchCutOffWhileUnpacking_GoesBackToMainWithoutDevelopmentFiles()
+    {
+        var paths = CreatePaths();
+        var zips = new Dictionary<string, byte[]>
+        {
+            ["v1"] = BuildZip(new Dictionary<string, string> { ["config/a.toml"] = "main", ["config/z.toml"] = "main" }),
+            ["v2-beta"] = BuildZip(new Dictionary<string, string>
+            {
+                ["config/a.toml"] = "development", ["config/dev-only.toml"] = "development", ["config/z.toml"] = "development"
+            })
+        };
+        string Release(string tag) => $$"""
+            {"tag_name":"{{tag}}","published_at":"2026-12-30T00:00:00Z","assets":[{"id":{{tag.Length}},"name":"modpack.zip",
+             "size":{{zips[tag].Length}},"digest":"sha256:{{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(zips[tag])).ToLowerInvariant()}}",
+             "browser_download_url":"https://github.com/Bebbesi/oalgocraft/releases/download/{{tag}}/modpack.zip"}]}
+            """;
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            if (request.RequestUri.Host != "api.github.com")
+                return Task.FromResult(BytesResponse(zips[path.Split('/')[^2]]));
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(path.EndsWith("/latest", StringComparison.Ordinal)
+                    ? Release("v1") : "[" + Release("v2-beta") + "]", Encoding.UTF8, "application/json")
+            });
+        });
+        using var sync = new PackSyncService(paths, handler);
+        Task Sync(PackChannel channel) => sync.SyncAsync(new SequenceModListingClient([[]]), reinstall: false,
+            new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None, syncMods: true, channel);
+        string Config(string name) => Path.Combine(paths.GameDirectory, "config", name);
+
+        await Sync(PackChannel.Main);
+        await File.WriteAllTextAsync(Config("players-own.toml"), "mine");
+        using (new FileStream(Config("z.toml"), FileMode.Open, FileAccess.Read, FileShare.None))
+            await Assert.ThrowsAnyAsync<Exception>(() => Sync(PackChannel.Development));
+        Assert.Equal("development", await File.ReadAllTextAsync(Config("a.toml"))); // it did stop halfway
+        Assert.True(File.Exists(Config("dev-only.toml")));
+
+        await Sync(PackChannel.Main);
+        Assert.Equal("main", await File.ReadAllTextAsync(Config("a.toml")));
+        Assert.Equal("main", await File.ReadAllTextAsync(Config("z.toml")));
+        Assert.False(File.Exists(Config("dev-only.toml")));
+        Assert.Equal("mine", await File.ReadAllTextAsync(Config("players-own.toml")));
+    }
+
     private sealed class UnavailableListingClient : IModListingClient
     {
         public Task<ModListingFetchResult> GetModListingAsync(string? ifNoneMatch = null, CancellationToken ct = default) =>

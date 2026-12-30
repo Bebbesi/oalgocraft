@@ -142,7 +142,7 @@ public sealed class PackSyncService : IDisposable
         var release = await GetLatestReleaseAsync(manifest, reinstall, switching, channel, warnings, ct);
         if (switching)
         {
-            if (release is null && manifest.ReleaseTag is not null)
+            if (release is null && manifest.ReleaseFiles.Count > 0)
                 throw new InvalidOperationException($"The launcher could not switch to {channel}. {warnings.Last()}");
             manifest.Channel = ""; // neither, until this sync has finished: a cut-off switch starts over next time
             SaveManifest(manifest);
@@ -337,6 +337,14 @@ public sealed class PackSyncService : IDisposable
             expectedDigest: release.Digest);
 
         progress.Report($"Unpacking pack {release.Tag}…");
+        if (manifest.Channel.Length == 0)
+        {
+            // A channel switch cut off from here on leaves a mix. Forget the old release, so the next sync unpacks
+            // again whichever channel it is for, and note the files this one adds, so that sync can remove them.
+            manifest.ReleaseTag = null;
+            manifest.ReleaseFiles = [.. manifest.ReleaseFiles.Union(NewFiles(zipPath), StringComparer.OrdinalIgnoreCase)];
+            SaveManifest(manifest);
+        }
         var installed = await Task.Run(() => Unpack(zipPath, ct), ct);
 
         // Files the previous release put there (plus any prior pending deletes) that this release no longer has.
@@ -413,18 +421,31 @@ public sealed class PackSyncService : IDisposable
         }
     }
 
-    private List<string> Unpack(string zipPath, CancellationToken ct)
+    /// <summary>The files in the zip that are not in the game folder yet.</summary>
+    private List<string> NewFiles(string zipPath)
     {
         using var zip = ZipFile.OpenRead(zipPath);
+        var prefix = ZipPrefix(zip);
+        return [.. zip.Entries.Select(e => e.FullName.Replace('\\', '/').TrimStart('/'))
+            .Where(n => n.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && !n.EndsWith('/'))
+            .Select(n => n[prefix.Length..])
+            .Where(n => n.Length > 0 && SafePath(GameDirectory, n) is { } path && !File.Exists(path))];
+    }
+
+    /// <summary>modpack.zip may hold the game folder's contents directly, or one folder with them inside.</summary>
+    private static string ZipPrefix(ZipArchive zip)
+    {
         var names = zip.Entries.Select(e => e.FullName.Replace('\\', '/').TrimStart('/'))
             .Where(n => n.Length > 0).ToList();
 
-        // modpack.zip may hold the game folder's contents directly, or one folder with them inside.
-        var prefix = "";
         var tops = names.Select(n => n.Split('/')[0]).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        if (tops.Count == 1 && !GameFolders.Contains(tops[0]) && names.Any(n => n.Contains('/')))
-            prefix = tops[0] + "/";
+        return tops.Count == 1 && !GameFolders.Contains(tops[0]) && names.Any(n => n.Contains('/')) ? tops[0] + "/" : "";
+    }
 
+    private List<string> Unpack(string zipPath, CancellationToken ct)
+    {
+        using var zip = ZipFile.OpenRead(zipPath);
+        var prefix = ZipPrefix(zip);
         var installed = new List<string>();
         var installedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var gameRoot = Path.GetFullPath(GameDirectory);
