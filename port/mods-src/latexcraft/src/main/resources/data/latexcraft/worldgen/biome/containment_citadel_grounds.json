@@ -79,7 +79,13 @@
           "particle": {
             "type": "minecraft:ash"
           },
-          "probability": 0.014
+          "probability": 0.008
+        },
+        {
+          "particle": {
+            "type": "minecraft:reverse_portal"
+          },
+          "probability": 0.004
         }
       ],
       "modifier": "append"

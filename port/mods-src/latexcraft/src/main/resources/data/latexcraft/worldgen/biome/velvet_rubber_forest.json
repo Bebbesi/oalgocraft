@@ -68,9 +68,15 @@
       "argument": [
         {
           "particle": {
-            "type": "minecraft:crimson_spore"
+            "type": "minecraft:cherry_leaves"
           },
-          "probability": 0.012
+          "probability": 0.006
+        },
+        {
+          "particle": {
+            "type": "minecraft:spore_blossom_air"
+          },
+          "probability": 0.004
         }
       ],
       "modifier": "append"

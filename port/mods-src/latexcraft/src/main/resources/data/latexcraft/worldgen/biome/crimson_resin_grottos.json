@@ -79,7 +79,13 @@
           "particle": {
             "type": "minecraft:crimson_spore"
           },
-          "probability": 0.022
+          "probability": 0.012
+        },
+        {
+          "particle": {
+            "type": "minecraft:falling_nectar"
+          },
+          "probability": 0.005
         }
       ],
       "modifier": "append"

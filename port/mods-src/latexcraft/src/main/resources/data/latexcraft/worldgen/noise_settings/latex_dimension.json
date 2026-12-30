@@ -24,11 +24,11 @@
   "noise_router": {
     "chunk_surface_level": {
       "type": "minecraft:add",
-      "left": 71.0,
+      "left": 74.0,
       "right": {
         "type": "minecraft:mul",
         "left": "latexcraft:latex_continents",
-        "right": 20.0
+        "right": 26.0
       }
     },
     "continents": "latexcraft:latex_continents",

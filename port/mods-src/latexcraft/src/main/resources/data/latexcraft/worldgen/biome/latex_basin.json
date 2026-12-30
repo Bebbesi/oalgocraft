@@ -74,7 +74,13 @@
           "particle": {
             "type": "minecraft:warped_spore"
           },
-          "probability": 0.016
+          "probability": 0.009
+        },
+        {
+          "particle": {
+            "type": "minecraft:firefly"
+          },
+          "probability": 0.004
         }
       ],
       "modifier": "append"

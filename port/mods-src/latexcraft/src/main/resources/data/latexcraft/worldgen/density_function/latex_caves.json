@@ -3,10 +3,10 @@
   "left": {
     "type": "minecraft:gradient",
     "axis": "y",
-    "from_coordinate": 56,
+    "from_coordinate": 62,
     "from_value": 0.0,
-    "to_coordinate": 84,
-    "to_value": 1.15
+    "to_coordinate": 96,
+    "to_value": 1.2
   },
   "right": {
     "type": "minecraft:add",
@@ -21,7 +21,7 @@
           "y_scale": 0.65
         }
       },
-      "right": 1.75
+      "right": 1.65
     },
     "right": {
       "type": "minecraft:add",
@@ -33,9 +33,9 @@
           "xz_scale": 0.65,
           "y_scale": 0.5
         },
-        "right": 0.72
+        "right": 0.78
       },
-      "right": 0.24
+      "right": 0.22
     }
   }
 }
