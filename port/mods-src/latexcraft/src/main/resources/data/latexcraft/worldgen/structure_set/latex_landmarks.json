@@ -1,17 +1,21 @@
 {
   "placement": {
     "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
     "salt": 851926473,
-    "separation": 10,
-    "spacing": 26
+    "separation": 9,
+    "spacing": 20
   },
   "structures": [
     {
-      "structure": "latexcraft:resin_sanctuary_shrine",
-      "weight": 3
+      "structure": "latexcraft:bio_dome_conservatory",
+      "weight": 4
     },
     {
-      "structure": "latexcraft:bio_dome_conservatory",
+      "structure": "latexcraft:resin_sanctuary_shrine",
       "weight": 3
     }
   ]
