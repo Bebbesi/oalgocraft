@@ -17643,6 +17643,22 @@
       ]
     },
     {
+      "script": "patch_s70_veil_directbuf_26_4.py",
+      "jars": [
+        "sable-neoforge-26.4-2.0.7.jar"
+      ],
+      "check": [
+        "--mods",
+        "{mods}",
+        "--check"
+      ],
+      "apply": [
+        "--mods",
+        "{mods}",
+        "--apply"
+      ]
+    },
+    {
       "script": "patch_s70_ogg_streaming_26_4.py",
       "jars": [
         "AdAstra-Suite-26.4.jar",
