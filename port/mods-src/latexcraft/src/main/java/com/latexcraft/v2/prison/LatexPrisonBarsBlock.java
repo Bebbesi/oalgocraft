@@ -8,6 +8,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Glossy black latex-coated prison bars: slightly slows entities that brush against them due to
@@ -18,6 +20,11 @@ public class LatexPrisonBarsBlock extends IronBarsBlock {
 
     public LatexPrisonBarsBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
     }
 
     @Override
