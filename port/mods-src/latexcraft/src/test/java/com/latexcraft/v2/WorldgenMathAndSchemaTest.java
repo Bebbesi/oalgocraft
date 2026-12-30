@@ -537,6 +537,32 @@ class WorldgenMathAndSchemaTest {
                 "noise_settings default_fluid must be latexcraft:black_liquid_latex_block");
         assertEquals("latexcraft:latex_dimension", ns.get("material_rule").getAsString());
 
+        // Regression guard (Wave v1.0.67): noise_router.depth MUST be a vertical MC 26.4 minecraft:gradient
+        // (1.0 underground -> 0.0 at surface) so subterranean deep-cavern biomes (depth=[0.25, 1.0]) generate!
+        JsonElement depthEl = ns.getAsJsonObject("noise_router").get("depth");
+        assertNotNull(depthEl, "noise_router missing depth");
+        assertTrue(depthEl.isJsonObject(),
+                "noise_router.depth must be a vertical minecraft:gradient object, not constant 0.0");
+        JsonObject depthObj = depthEl.getAsJsonObject();
+        assertEquals("minecraft:gradient", depthObj.get("type").getAsString(),
+                "MC 26.4 requires minecraft:gradient (not legacy y_clamped_gradient) for noise_router.depth");
+        assertEquals("y", depthObj.get("axis").getAsString(), "noise_router.depth gradient axis must be 'y'");
+        int dFromY = depthObj.get("from_coordinate").getAsInt();
+        int dToY = depthObj.get("to_coordinate").getAsInt();
+        double dFromVal = depthObj.get("from_value").getAsDouble();
+        double dToVal = depthObj.get("to_value").getAsDouble();
+        assertTrue(dFromY >= 0 && dFromY < dToY && dToY <= 52,
+                "noise_router.depth gradient Y bounds must satisfy 0 <= from_coordinate < to_coordinate <= 52, got ["
+                        + dFromY + ", " + dToY + "]");
+        assertEquals(1.0, dFromVal, 1e-6, "noise_router.depth from_value underground must be 1.0");
+        assertEquals(0.0, dToVal, 1e-6, "noise_router.depth to_value at surface must be 0.0");
+        // Verify Y=20 falls strictly inside cavern depth [0.25, 1.0] and Y=64 clamps to 0.0 (zero surface bleed)
+        double depthAt20 = dFromVal + Math.max(0.0, Math.min(1.0, (20.0 - dFromY) / (dToY - dFromY))) * (dToVal - dFromVal);
+        double depthAt64 = dFromVal + Math.max(0.0, Math.min(1.0, (64.0 - dFromY) / (dToY - dFromY))) * (dToVal - dFromVal);
+        assertTrue(depthAt20 >= 0.25 && depthAt20 <= 1.0,
+                "noise_router.depth at Y=20 must be in cavern band [0.25, 1.0], got " + depthAt20);
+        assertEquals(0.0, depthAt64, 1e-6, "noise_router.depth at surface Y=64 must clamp to 0.0");
+
         Path dfDir = dataRoot.resolve("worldgen/density_function");
         Set<String> existingDfs = listJsonStems(dfDir);
         assertFalse(existingDfs.isEmpty(), "Expected density_function JSONs");
