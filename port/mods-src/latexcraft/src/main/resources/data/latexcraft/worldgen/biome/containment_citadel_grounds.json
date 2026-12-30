@@ -14,13 +14,22 @@
         "spawns_by_category": {
           "monster": [
             {
+              "type": "latexcraft:spire_sentinel",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 3,
+                "min_inclusive": 1
+              },
+              "weight": 65
+            },
+            {
               "type": "latexcraft:latex_drone",
               "count": {
                 "type": "minecraft:uniform",
                 "max_inclusive": 3,
                 "min_inclusive": 1
               },
-              "weight": 70
+              "weight": 60
             },
             {
               "type": "latexcraft:latex_cultist",
@@ -29,7 +38,25 @@
                 "max_inclusive": 3,
                 "min_inclusive": 1
               },
-              "weight": 60
+              "weight": 55
+            },
+            {
+              "type": "latexcraft:vulcanized_juggernaut",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 35
+            },
+            {
+              "type": "latexcraft:latex_prowler",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 20
             },
             {
               "type": "latexcraft:goo_slime_stalker",
@@ -47,20 +74,20 @@
           "particle": {
             "type": "minecraft:ash"
           },
-          "probability": 0.015
+          "probability": 0.014
         }
       ],
       "modifier": "append"
     },
-    "minecraft:visual/fog_color": "#11131e",
-    "minecraft:visual/sky_color": "#090a12"
+    "minecraft:visual/fog_color": "#c46d96",
+    "minecraft:visual/sky_color": "#e68cb4"
   },
   "carvers": [],
-  "downfall": 0.1,
+  "downfall": 0.15,
   "effects": {
-    "foliage_color": "#181a24",
-    "grass_color": "#1f222c",
-    "water_color": "#141826"
+    "foliage_color": "#2c2e3d",
+    "grass_color": "#34374a",
+    "water_color": "#151828"
   },
   "features": [
     [],
@@ -75,8 +102,12 @@
     [],
     [],
     [
+      "latexcraft:rubber_boulder_patch",
+      "latexcraft:containment_spire_cluster",
       "latexcraft:obsidian_crystal_cluster",
-      "latexcraft:containment_spire_cluster"
+      "latexcraft:rose_crystal_spire_patch",
+      "latexcraft:glowing_resin_bush_patch",
+      "latexcraft:metallic_fern_patch"
     ],
     []
   ],

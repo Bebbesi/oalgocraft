@@ -1,0 +1,61 @@
+{
+  "type": "minecraft:add",
+  "left": {
+    "type": "minecraft:gradient",
+    "axis": "y",
+    "from_coordinate": 0,
+    "from_value": 2.4,
+    "to_coordinate": 160,
+    "to_value": -2.4
+  },
+  "right": {
+    "type": "minecraft:add",
+    "left": {
+      "type": "minecraft:clamp",
+      "input": {
+        "type": "minecraft:add",
+        "left": {
+          "type": "minecraft:mul",
+          "left": "latexcraft:latex_continents",
+          "right": 1.85
+        },
+        "right": -0.18
+      },
+      "max": 0.85,
+      "min": -0.92
+    },
+    "right": {
+      "type": "minecraft:add",
+      "left": {
+        "type": "minecraft:mul",
+        "left": "latexcraft:latex_peaks_valleys",
+        "right": {
+          "type": "minecraft:clamp",
+          "input": {
+            "type": "minecraft:add",
+            "left": 0.4,
+            "right": {
+              "type": "minecraft:mul",
+              "left": "latexcraft:latex_erosion",
+              "right": -0.35
+            }
+          },
+          "max": 0.58,
+          "min": 0.16
+        }
+      },
+      "right": {
+        "type": "minecraft:mul",
+        "left": {
+          "type": "minecraft:old_blended_noise",
+          "smear_scale_multiplier": 6.0,
+          "xz_factor": 68.0,
+          "xz_scale": 0.3,
+          "y_factor": 130.0,
+          "y_scale": 0.22
+        },
+        "right": 0.38
+      }
+    }
+  }
+}

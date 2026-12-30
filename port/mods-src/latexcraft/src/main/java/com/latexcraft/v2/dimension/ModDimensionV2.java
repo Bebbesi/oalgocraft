@@ -20,6 +20,7 @@ import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -58,6 +59,52 @@ public final class ModDimensionV2 {
     /** Canonical {@link DimensionType} key for {@code latexcraft:latex_dimension}. */
     public static final ResourceKey<DimensionType> LATEX_DIMENSION_TYPE_KEY =
             ResourceKey.create(Registries.DIMENSION_TYPE, ModIdsV2.id(ModIdsV2.LATEX_DIMENSION));
+
+    // -------------------------------------------------------------------------
+    // Canonical Biome IDs & ResourceKeys (6 Surreal Multi-Biomes)
+    // -------------------------------------------------------------------------
+
+    public static final String VELVET_RUBBER_FOREST_ID = "velvet_rubber_forest";
+    public static final String CRIMSON_RESIN_GROTTOS_ID = "crimson_resin_grottos";
+    public static final String METALLIC_CANOPY_GLADES_ID = "metallic_canopy_glades";
+
+    public static final List<String> ALL_BIOME_IDS = List.of(
+            VELVET_RUBBER_FOREST_ID,
+            ModIdsV2.LATEX_BASIN,
+            ModIdsV2.RUBBER_WASTES,
+            CRIMSON_RESIN_GROTTOS_ID,
+            METALLIC_CANOPY_GLADES_ID,
+            ModIdsV2.CONTAINMENT_CITADEL_GROUNDS
+    );
+
+    public static final ResourceKey<Biome> VELVET_RUBBER_FOREST_KEY =
+            ResourceKey.create(Registries.BIOME, ModIdsV2.id(VELVET_RUBBER_FOREST_ID));
+    public static final ResourceKey<Biome> LATEX_BASIN_KEY =
+            ResourceKey.create(Registries.BIOME, ModIdsV2.id(ModIdsV2.LATEX_BASIN));
+    public static final ResourceKey<Biome> RUBBER_WASTES_KEY =
+            ResourceKey.create(Registries.BIOME, ModIdsV2.id(ModIdsV2.RUBBER_WASTES));
+    public static final ResourceKey<Biome> CRIMSON_RESIN_GROTTOS_KEY =
+            ResourceKey.create(Registries.BIOME, ModIdsV2.id(CRIMSON_RESIN_GROTTOS_ID));
+    public static final ResourceKey<Biome> METALLIC_CANOPY_GLADES_KEY =
+            ResourceKey.create(Registries.BIOME, ModIdsV2.id(METALLIC_CANOPY_GLADES_ID));
+    public static final ResourceKey<Biome> CONTAINMENT_CITADEL_GROUNDS_KEY =
+            ResourceKey.create(Registries.BIOME, ModIdsV2.id(ModIdsV2.CONTAINMENT_CITADEL_GROUNDS));
+
+    // -------------------------------------------------------------------------
+    // Wave 1 Surreal Terrain Block IDs (4 New Seamless Strata/Turf Blocks)
+    // -------------------------------------------------------------------------
+
+    public static final String GLOSSY_OBSIDIAN_TURF_ID = "glossy_obsidian_turf";
+    public static final String CRIMSON_RESIN_STONE_ID = "crimson_resin_stone";
+    public static final String VULCANIZED_BASALT_ID = "vulcanized_basalt";
+    public static final String METALLIC_RUBBER_SHALE_ID = "metallic_rubber_shale";
+
+    public static final List<String> NEW_TERRAIN_BLOCK_IDS = List.of(
+            GLOSSY_OBSIDIAN_TURF_ID,
+            CRIMSON_RESIN_STONE_ID,
+            VULCANIZED_BASALT_ID,
+            METALLIC_RUBBER_SHALE_ID
+    );
 
     /** Canonical ignition item IDs accepted on {@code vulcanized_portal_frame}. */
     public static final List<String> IGNITION_ITEM_IDS = List.of(
@@ -138,6 +185,54 @@ public final class ModDimensionV2 {
                             .strength(4.5F, 14.0F)
                             .requiresCorrectToolForDrops()
                             .sound(BlockSoundSets.DEEPSLATE_BRICKS)
+            );
+
+    // -------------------------------------------------------------------------
+    // Surreal Multi-Biome Terrain Strata & Turf Cubes (4 New)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredBlock<Block> GLOSSY_OBSIDIAN_TURF =
+            BLOCKS.registerBlock(
+                    GLOSSY_OBSIDIAN_TURF_ID,
+                    Block::new,
+                    () -> BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_PURPLE)
+                            .strength(0.95F, 2.2F)
+                            .sound(BlockSoundSets.GRASS)
+            );
+
+    public static final DeferredBlock<Block> CRIMSON_RESIN_STONE =
+            BLOCKS.registerBlock(
+                    CRIMSON_RESIN_STONE_ID,
+                    Block::new,
+                    () -> BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.CRIMSON_NYLIUM)
+                            .strength(2.8F, 8.0F)
+                            .requiresCorrectToolForDrops()
+                            .lightLevel(state -> 3)
+                            .sound(BlockSoundSets.DEEPSLATE)
+            );
+
+    public static final DeferredBlock<Block> VULCANIZED_BASALT =
+            BLOCKS.registerBlock(
+                    VULCANIZED_BASALT_ID,
+                    Block::new,
+                    () -> BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_BLACK)
+                            .strength(3.4F, 10.5F)
+                            .requiresCorrectToolForDrops()
+                            .sound(BlockSoundSets.BASALT)
+            );
+
+    public static final DeferredBlock<Block> METALLIC_RUBBER_SHALE =
+            BLOCKS.registerBlock(
+                    METALLIC_RUBBER_SHALE_ID,
+                    Block::new,
+                    () -> BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(3.2F, 9.5F)
+                            .requiresCorrectToolForDrops()
+                            .sound(BlockSoundSets.DEEPSLATE)
             );
 
     // -------------------------------------------------------------------------
@@ -238,6 +333,14 @@ public final class ModDimensionV2 {
             ITEMS.registerSimpleBlockItem(RUBBER_WASTE_ROCK);
     public static final DeferredItem<BlockItem> CITADEL_SLATE_BLOCK_ITEM =
             ITEMS.registerSimpleBlockItem(CITADEL_SLATE_BLOCK);
+    public static final DeferredItem<BlockItem> GLOSSY_OBSIDIAN_TURF_ITEM =
+            ITEMS.registerSimpleBlockItem(GLOSSY_OBSIDIAN_TURF);
+    public static final DeferredItem<BlockItem> CRIMSON_RESIN_STONE_ITEM =
+            ITEMS.registerSimpleBlockItem(CRIMSON_RESIN_STONE);
+    public static final DeferredItem<BlockItem> VULCANIZED_BASALT_ITEM =
+            ITEMS.registerSimpleBlockItem(VULCANIZED_BASALT);
+    public static final DeferredItem<BlockItem> METALLIC_RUBBER_SHALE_ITEM =
+            ITEMS.registerSimpleBlockItem(METALLIC_RUBBER_SHALE);
     public static final DeferredItem<BlockItem> GOO_REED_ITEM =
             ITEMS.registerSimpleBlockItem(GOO_REED);
     public static final DeferredItem<BlockItem> LATEX_BULB_PLANT_ITEM =

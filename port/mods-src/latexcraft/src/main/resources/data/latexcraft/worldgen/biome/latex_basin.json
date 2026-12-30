@@ -4,7 +4,7 @@
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
-        "sound": "minecraft:ambient.cave",
+        "sound": "minecraft:ambient.warped_forest.mood",
         "tick_delay": 4000
       }
     },
@@ -20,7 +20,34 @@
                 "max_inclusive": 3,
                 "min_inclusive": 1
               },
-              "weight": 90
+              "weight": 75
+            },
+            {
+              "type": "latexcraft:abyssal_goo_hound",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 3,
+                "min_inclusive": 1
+              },
+              "weight": 55
+            },
+            {
+              "type": "latexcraft:rubber_weaver",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 30
+            },
+            {
+              "type": "latexcraft:goo_swooper",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 25
             },
             {
               "type": "latexcraft:latex_drone",
@@ -42,19 +69,19 @@
           "particle": {
             "type": "minecraft:warped_spore"
           },
-          "probability": 0.02
+          "probability": 0.016
         }
       ],
       "modifier": "append"
     },
-    "minecraft:visual/fog_color": "#0c1420",
-    "minecraft:visual/sky_color": "#070b14"
+    "minecraft:visual/fog_color": "#c977a4",
+    "minecraft:visual/sky_color": "#e896bd"
   },
   "carvers": [],
-  "downfall": 0.6,
+  "downfall": 0.8,
   "effects": {
-    "foliage_color": "#16202a",
-    "grass_color": "#1b2630",
+    "foliage_color": "#283344",
+    "grass_color": "#2c3a4c",
     "water_color": "#161224"
   },
   "features": [
@@ -72,9 +99,15 @@
       "latexcraft:white_latex_spring"
     ],
     [
+      "latexcraft:weeping_goo_willow",
+      "latexcraft:latex_tree_wild",
+      "latexcraft:rubber_bush_patch",
+      "latexcraft:resin_lotus_patch",
       "latexcraft:goo_reed_patch",
       "latexcraft:latex_bulb_patch",
-      "latexcraft:black_latex_mushroom_patch"
+      "latexcraft:glossy_tall_grass_patch",
+      "latexcraft:black_latex_mushroom_patch",
+      "latexcraft:hanging_goo_tendril_patch"
     ],
     []
   ],
