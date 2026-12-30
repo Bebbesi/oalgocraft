@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/velvet_abyss_hydra_queen_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -15836054
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -901454
+      }
+    ]
+  }
+}

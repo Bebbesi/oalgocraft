@@ -1,0 +1,124 @@
+{
+  "v8_archon_roar": {
+    "subtitle": "subtitles.latexcraft.v8_archon_roar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_archon_roar",
+        "volume": 0.98,
+        "attenuation_distance": 44
+      }
+    ]
+  },
+  "v8_archon_vortex": {
+    "subtitle": "subtitles.latexcraft.v8_archon_vortex",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_archon_vortex",
+        "volume": 0.94,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "v8_hydra_roar": {
+    "subtitle": "subtitles.latexcraft.v8_hydra_roar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_hydra_roar",
+        "volume": 0.98,
+        "attenuation_distance": 44
+      }
+    ]
+  },
+  "v8_hydra_surge": {
+    "subtitle": "subtitles.latexcraft.v8_hydra_surge",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_hydra_surge",
+        "volume": 0.94,
+        "attenuation_distance": 38
+      }
+    ]
+  },
+  "v8_steed_neigh": {
+    "subtitle": "subtitles.latexcraft.v8_steed_neigh",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_steed_neigh",
+        "volume": 0.86,
+        "attenuation_distance": 26
+      }
+    ]
+  },
+  "v8_manta_mount_call": {
+    "subtitle": "subtitles.latexcraft.v8_manta_mount_call",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_manta_mount_call",
+        "volume": 0.82,
+        "attenuation_distance": 26
+      }
+    ]
+  },
+  "v8_fox_chirp": {
+    "subtitle": "subtitles.latexcraft.v8_fox_chirp",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_fox_chirp",
+        "volume": 0.78,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "v8_owl_hoot": {
+    "subtitle": "subtitles.latexcraft.v8_owl_hoot",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_owl_hoot",
+        "volume": 0.8,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "v8_serpent_hiss": {
+    "subtitle": "subtitles.latexcraft.v8_serpent_hiss",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_serpent_hiss",
+        "volume": 0.88,
+        "attenuation_distance": 22
+      }
+    ]
+  },
+  "v8_jelly_pulse": {
+    "subtitle": "subtitles.latexcraft.v8_jelly_pulse",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_jelly_pulse",
+        "volume": 0.82,
+        "attenuation_distance": 26
+      }
+    ]
+  },
+  "music_crystal_caverns": {
+    "subtitle": "subtitles.latexcraft.music_crystal_caverns",
+    "sounds": [
+      {
+        "name": "latexcraft:music/music_crystal_caverns",
+        "stream": true,
+        "volume": 0.78,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "music_eclipse_pantheon": {
+    "subtitle": "subtitles.latexcraft.music_eclipse_pantheon",
+    "sounds": [
+      {
+        "name": "latexcraft:music/music_eclipse_pantheon",
+        "stream": true,
+        "volume": 0.85,
+        "attenuation_distance": 16
+      }
+    ]
+  }
+}

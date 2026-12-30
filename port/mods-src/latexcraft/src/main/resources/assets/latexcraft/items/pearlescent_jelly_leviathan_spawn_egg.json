@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/pearlescent_jelly_leviathan_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1522454
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -12032257
+      }
+    ]
+  }
+}
