@@ -135,6 +135,7 @@ class StructureNbtIntegrityTest {
             "west", new int[]{-1, 0, 0}
     );
 
+    private static Path moduleRoot;
     private static Path assetsRoot;
     private static Path dataRoot;
     private static Map<String, ParsedStructure> structures;
@@ -149,6 +150,7 @@ class StructureNbtIntegrityTest {
             candidate = candidate.getParent();
         }
         assertNotNull(candidate, "Could not locate latexcraft module root");
+        moduleRoot = candidate;
         assetsRoot = candidate.resolve("src/main/resources/assets/latexcraft");
         dataRoot = candidate.resolve("src/main/resources/data/latexcraft");
 
@@ -634,6 +636,213 @@ class StructureNbtIntegrityTest {
             }
         }
         assertEquals(structures.keySet(), covered, "Structure sets must cover all 8 structures");
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Spawner TPS Cap Bounds Across All 15 Spawners
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allFifteenSpawnersEnforceTpsFriendlyCapsAndSafeBounds() {
+        int totalSpawners = 0;
+        for (ParsedStructure s : structures.values()) {
+            for (Map.Entry<BlockPosKey, PlacedBlock> e : s.grid.entrySet()) {
+                if (!"minecraft:spawner".equals(e.getValue().palette.name)) {
+                    continue;
+                }
+                totalSpawners++;
+                BlockPosKey p = e.getKey();
+                Map<String, Object> be = e.getValue().beNbt;
+                assertNotNull(be, s.name + ": spawner missing BE NBT at " + p);
+                assertEquals("minecraft:mob_spawner", be.get("id"), s.name + ": bad spawner BE id at " + p);
+
+                int spawnCount = ((Number) be.get("SpawnCount")).intValue();
+                int maxNearby = ((Number) be.get("MaxNearbyEntities")).intValue();
+                int reqRange = ((Number) be.get("RequiredPlayerRange")).intValue();
+                int minDelay = ((Number) be.get("MinSpawnDelay")).intValue();
+                int maxDelay = ((Number) be.get("MaxSpawnDelay")).intValue();
+                int spawnRange = ((Number) be.get("SpawnRange")).intValue();
+                int delay = ((Number) be.get("Delay")).intValue();
+
+                assertTrue(spawnCount >= 1 && spawnCount <= 2,
+                        s.name + ": SpawnCount out of [1..2] at " + p + ": " + spawnCount);
+                assertTrue(maxNearby >= 1 && maxNearby <= 4,
+                        s.name + ": MaxNearbyEntities must be <= 4 for TPS safety at " + p + ": " + maxNearby);
+                assertTrue(reqRange >= 16 && reqRange <= 24,
+                        s.name + ": RequiredPlayerRange out of [16..24] at " + p + ": " + reqRange);
+                assertTrue(minDelay >= 200 && minDelay <= 400,
+                        s.name + ": MinSpawnDelay must be >= 200 at " + p + ": " + minDelay);
+                assertTrue(maxDelay >= minDelay && maxDelay <= 600,
+                        s.name + ": MaxSpawnDelay out of [MinSpawnDelay..600] at " + p + ": " + maxDelay);
+                assertTrue(spawnRange >= 3 && spawnRange <= 5,
+                        s.name + ": SpawnRange out of [3..5] at " + p + ": " + spawnRange);
+                assertTrue(delay >= 0 && delay <= maxDelay,
+                        s.name + ": invalid initial Delay at " + p + ": " + delay);
+
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> potentials = (List<Map<String, Object>>) be.get("SpawnPotentials");
+                assertNotNull(potentials, s.name + ": spawner missing SpawnPotentials at " + p);
+                assertFalse(potentials.isEmpty(), s.name + ": empty SpawnPotentials at " + p);
+            }
+        }
+        assertEquals(15, totalSpawners, "Expected exact 15 TPS-capped monster spawners across all 8 structures");
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. 4-Rotation (0/90/180/270 deg) Chunk Safety & CristelLib 4-Set Config Parity
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allEightStructuresAreFourRotationInvariantAndMatchCristelLibConfigs() throws IOException {
+        // 1. Simulate all 4 Minecraft Jigsaw horizontal rotations (0, 90, 180, 270 deg CW) on every block of all 8 structures
+        for (ParsedStructure s : structures.values()) {
+            assertTrue(s.sx <= 32 && s.sz <= 32,
+                    s.name + ": horizontal footprint exceeds 32x32 safe chunk envelope (" + s.sx + "x" + s.sz + ")");
+
+            for (int rotSteps = 0; rotSteps < 4; rotSteps++) {
+                int rsx = (rotSteps % 2 == 0) ? s.sx : s.sz;
+                int rsz = (rotSteps % 2 == 0) ? s.sz : s.sx;
+                Map<BlockPosKey, PlacedBlock> rotGrid = new HashMap<>(s.grid.size() * 2);
+
+                for (Map.Entry<BlockPosKey, PlacedBlock> e : s.grid.entrySet()) {
+                    BlockPosKey p = e.getKey();
+                    BlockPosKey rp = rotateHorizontal(p, s.sx, s.sz, rotSteps);
+                    assertTrue(rp.x >= 0 && rp.x < rsx && rp.y >= 0 && rp.y < s.sy && rp.z >= 0 && rp.z < rsz,
+                            s.name + " rot=" + (rotSteps * 90) + ": rotated pos out of bounds " + rp);
+                    PlacedBlock prev = rotGrid.put(rp, rotatePlacedBlock(e.getValue(), rotSteps));
+                    assertEquals(null, prev, s.name + " rot=" + (rotSteps * 90) + ": coordinate collision at " + rp);
+                }
+
+                // Verify paired directional blocks & wall-backed lights survive all 4 rotations cleanly
+                for (Map.Entry<BlockPosKey, PlacedBlock> e : rotGrid.entrySet()) {
+                    BlockPosKey p = e.getKey();
+                    PaletteEntry pe = e.getValue().palette;
+                    if ("latexcraft:latex_vacbed".equals(pe.name) && "foot".equals(pe.props.get("part"))) {
+                        int[] d = DIR_DELTA.get(pe.props.get("facing"));
+                        assertNotNull(d);
+                        PlacedBlock head = rotGrid.get(new BlockPosKey(p.x + d[0], p.y, p.z + d[2]));
+                        assertNotNull(head, s.name + " rot=" + (rotSteps * 90) + ": broken vacbed pair at " + p);
+                        assertEquals("head", head.palette.props.get("part"));
+                        assertEquals(pe.props.get("facing"), head.palette.props.get("facing"));
+                    } else if ("latexcraft:cell_light_strip".equals(pe.name)) {
+                        int[] d = OPPOSITE_DELTA.get(pe.props.get("facing"));
+                        assertNotNull(d);
+                        PlacedBlock sup = rotGrid.get(new BlockPosKey(p.x + d[0], p.y + d[1], p.z + d[2]));
+                        String supId = (sup == null) ? "minecraft:air" : sup.palette.name;
+                        assertFalse(NON_SOLID_LIGHT_SUPPORTS.contains(supId) || supId.endsWith("_stairs"),
+                                s.name + " rot=" + (rotSteps * 90) + ": light lost solid support at " + p + " (" + supId + ")");
+                    } else if ("latexcraft:latex_tank_small".equals(pe.name) && "bottom".equals(pe.props.get("part"))) {
+                        PlacedBlock top = rotGrid.get(new BlockPosKey(p.x, p.y + 1, p.z));
+                        assertNotNull(top, s.name + " rot=" + (rotSteps * 90) + ": broken vertical tank pair at " + p);
+                        assertEquals("top", top.palette.props.get("part"));
+                        assertEquals(0, e.getValue().beNbt.get("MasterOffsetX"));
+                        assertEquals(0, e.getValue().beNbt.get("MasterOffsetZ"));
+                        assertEquals(0, top.beNbt.get("MasterOffsetX"));
+                        assertEquals(0, top.beNbt.get("MasterOffsetZ"));
+                    }
+                }
+            }
+        }
+
+        // 2. Verify repo-level config/cristellib/latexcraft/*.json5 stays 100% synced with all 4 structure_sets!
+        Path repoRoot = moduleRoot.getParent() != null && moduleRoot.getParent().getParent() != null
+                ? moduleRoot.getParent().getParent().getParent()
+                : null;
+        assertNotNull(repoRoot, "Could not resolve repo root from moduleRoot " + moduleRoot);
+        Path cristelDir = repoRoot.resolve("config/cristellib/latexcraft");
+        assertTrue(Files.isDirectory(cristelDir), "Missing CristelLib config directory: " + cristelDir);
+
+        JsonObject placementCfg = parseJson5NoBom(cristelDir.resolve("structure_placement_config.json5"));
+        JsonObject toggleCfg = parseJson5NoBom(cristelDir.resolve("structure_toggle_config.json5"));
+
+        Path setDir = dataRoot.resolve("worldgen/structure_set");
+        Set<String> expectedSetIds = new HashSet<>();
+        try (Stream<Path> walk = Files.list(setDir)) {
+            for (Path ss : walk.filter(p -> p.toString().endsWith(".json")).toList()) {
+                String fn = ss.getFileName().toString();
+                String setId = fn.substring(0, fn.length() - 5);
+                expectedSetIds.add(setId);
+
+                JsonObject ssObj = parseJsonNoBom(ss);
+                JsonObject pl = ssObj.getAsJsonObject("placement");
+
+                assertTrue(placementCfg.has(setId),
+                        "CristelLib structure_placement_config.json5 missing set: " + setId);
+                JsonObject cPl = placementCfg.getAsJsonObject(setId);
+                assertEquals(pl.get("salt").getAsInt(), cPl.get("salt").getAsInt(),
+                        "CristelLib salt mismatch for " + setId);
+                assertEquals(pl.get("spacing").getAsInt(), cPl.get("spacing").getAsInt(),
+                        "CristelLib spacing mismatch for " + setId);
+                assertEquals(pl.get("separation").getAsInt(), cPl.get("separation").getAsInt(),
+                        "CristelLib separation mismatch for " + setId);
+
+                assertTrue(toggleCfg.has(setId),
+                        "CristelLib structure_toggle_config.json5 missing set: " + setId);
+                JsonObject cTog = toggleCfg.getAsJsonObject(setId);
+                Set<String> expectedMembers = new HashSet<>();
+                for (JsonElement stEl : ssObj.getAsJsonArray("structures")) {
+                    String sId = stEl.getAsJsonObject().get("structure").getAsString().substring("latexcraft:".length());
+                    expectedMembers.add(sId);
+                    assertTrue(cTog.has(sId) && cTog.get(sId).getAsBoolean(),
+                            "CristelLib toggle config missing or disabled structure " + sId + " in " + setId);
+                }
+                assertEquals(expectedMembers, cTog.keySet(),
+                        "CristelLib toggle config member mismatch for " + setId);
+            }
+        }
+        assertEquals(expectedSetIds, placementCfg.keySet(), "CristelLib placement config extra/missing sets");
+        assertEquals(expectedSetIds, toggleCfg.keySet(), "CristelLib toggle config extra/missing sets");
+    }
+
+    private static BlockPosKey rotateHorizontal(BlockPosKey p, int sx, int sz, int rotSteps) {
+        return switch (rotSteps & 3) {
+            case 0 -> p;
+            case 1 -> new BlockPosKey(sz - 1 - p.z, p.y, p.x);          // 90 deg CW (E->S, N->E)
+            case 2 -> new BlockPosKey(sx - 1 - p.x, p.y, sz - 1 - p.z); // 180 deg
+            case 3 -> new BlockPosKey(p.z, p.y, sx - 1 - p.x);          // 270 deg CW (90 CCW)
+            default -> p;
+        };
+    }
+
+    private static String rotateFacingCw(String facing, int rotSteps) {
+        List<String> ring = List.of("north", "east", "south", "west");
+        int idx = ring.indexOf(facing);
+        return idx < 0 ? facing : ring.get((idx + (rotSteps & 3)) & 3);
+    }
+
+    private static PlacedBlock rotatePlacedBlock(PlacedBlock pb, int rotSteps) {
+        if ((rotSteps & 3) == 0 || pb.palette.props.isEmpty()) {
+            return pb;
+        }
+        Map<String, String> np = new HashMap<>(pb.palette.props);
+        if (np.containsKey("facing")) {
+            np.put("facing", rotateFacingCw(np.get("facing"), rotSteps));
+        }
+        if (np.containsKey("axis") && (rotSteps & 1) == 1) {
+            String ax = np.get("axis");
+            if ("x".equals(ax)) {
+                np.put("axis", "z");
+            } else if ("z".equals(ax)) {
+                np.put("axis", "x");
+            }
+        }
+        if (np.containsKey("north") && np.containsKey("east") && np.containsKey("south") && np.containsKey("west")) {
+            String n = pb.palette.props.get("north");
+            String e = pb.palette.props.get("east");
+            String s = pb.palette.props.get("south");
+            String w = pb.palette.props.get("west");
+            np.put(rotateFacingCw("north", rotSteps), n);
+            np.put(rotateFacingCw("east", rotSteps), e);
+            np.put(rotateFacingCw("south", rotSteps), s);
+            np.put(rotateFacingCw("west", rotSteps), w);
+        }
+        return new PlacedBlock(new PaletteEntry(pb.palette.name, Collections.unmodifiableMap(np)), pb.beNbt);
+    }
+
+    private static JsonObject parseJson5NoBom(Path path) throws IOException {
+        String raw = readUtf8NoBom(path);
+        String stripped = raw.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", "");
+        return JsonParser.parseString(stripped).getAsJsonObject();
     }
 
     // -------------------------------------------------------------------------

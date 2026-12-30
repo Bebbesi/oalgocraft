@@ -534,16 +534,18 @@ class StructureBuilder:
         }
         self.set(x, y, z, "minecraft:chest", {"facing": facing, "type": "single", "waterlogged": "false"}, be)
 
-    def place_spawner(self, x: int, y: int, z: int, entity_id: str, spawn_count: int = 2, max_nearby: int = 5) -> None:
+    def place_spawner(self, x: int, y: int, z: int, entity_id: str, spawn_count: int = 2, max_nearby: int = 4) -> None:
+        assert 1 <= spawn_count <= 2, f"[{self.name}] Spawner SpawnCount out of TPS-safe range [1..2]: {spawn_count}"
+        assert 1 <= max_nearby <= 4, f"[{self.name}] Spawner MaxNearbyEntities out of TPS-safe range [1..4]: {max_nearby}"
         entity_tag = nbt_compound({"id": nbt_str(entity_id)})
         be = {
             "id": nbt_str("minecraft:mob_spawner"),
             "Delay": nbt_short(40),
             "MinSpawnDelay": nbt_short(240),
-            "MaxSpawnDelay": nbt_short(640),
+            "MaxSpawnDelay": nbt_short(520),
             "SpawnCount": nbt_short(spawn_count),
             "MaxNearbyEntities": nbt_short(max_nearby),
-            "RequiredPlayerRange": nbt_short(18),
+            "RequiredPlayerRange": nbt_short(20),
             "SpawnRange": nbt_short(4),
             "SpawnData": nbt_compound({"entity": entity_tag}),
             "SpawnPotentials": nbt_list(
@@ -966,7 +968,7 @@ def build_latex_prison_fortress() -> StructureBuilder:
     s.place_glass_vat(12, 4, 9, 4, "latexcraft:black_liquid_latex_block")
     s.place_glass_vat(12, 4, 15, 4, "latexcraft:white_liquid_latex_block")
     # Central spawner encased in atrium floor between vats
-    s.place_spawner(12, 3, 12, "latexcraft:goo_slime_stalker", spawn_count=2, max_nearby=5)
+    s.place_spawner(12, 3, 12, "latexcraft:goo_slime_stalker", spawn_count=2, max_nearby=4)
     s.set(12, 4, 12, "latexcraft:rubber_steel_grate", {"waterlogged": "false"})
 
     # WEST WING: 2 Cells (x=2..7)
@@ -1124,7 +1126,7 @@ def build_latex_cult_outpost() -> StructureBuilder:
 
     # Recessed liquid goo pit at y=2 under central basin + cultist & abyssal_goo_hound spawners
     s.fill(6, 2, 6, 10, 2, 10, "latexcraft:liquid_goo_block", {"level": "0"})
-    s.place_spawner(8, 2, 8, "latexcraft:latex_cultist", spawn_count=2, max_nearby=5)
+    s.place_spawner(8, 2, 8, "latexcraft:latex_cultist", spawn_count=2, max_nearby=4)
     s.place_spawner(8, 2, 4, "latexcraft:abyssal_goo_hound", spawn_count=1, max_nearby=4)
 
     # 2. Sanctum floor (y=3) & main hall walls (x=2..14, z=2..14, y=3..10)
@@ -1964,7 +1966,7 @@ def build_resin_sanctuary_shrine() -> StructureBuilder:
     s.place_light(3, 6, 14, "north")
     s.place_light(15, 6, 14, "north")
     # Spawners: cultist beneath central altar + abyssal_goo_hound guarding south causeway
-    s.place_spawner(9, 3, 9, "latexcraft:latex_cultist", spawn_count=2, max_nearby=5)
+    s.place_spawner(9, 3, 9, "latexcraft:latex_cultist", spawn_count=2, max_nearby=4)
     s.place_spawner(9, 2, 13, "latexcraft:abyssal_goo_hound", spawn_count=1, max_nearby=4)
 
     return s
@@ -2770,7 +2772,12 @@ def main() -> None:
         # 5 Brand-New Architectural Structures
         (
             build_extraction_refinery_tower(),
-            ["latexcraft:rubber_wastes", "latexcraft:metallic_canopy_glades"],
+            [
+                "latexcraft:rubber_wastes",
+                "latexcraft:latex_basin",
+                "latexcraft:metallic_canopy_glades",
+                "latexcraft:containment_citadel_grounds",
+            ],
             -4,
             "beard_box",
             64,
@@ -2879,12 +2886,12 @@ def main() -> None:
                     "other_set": "latexcraft:leviathan_citadel",
                 },
                 "salt": 842917315,
-                "separation": 8,
-                "spacing": 18,
+                "separation": 7,
+                "spacing": 17,
             },
             "structures": [
+                {"structure": "latexcraft:extraction_refinery_tower", "weight": 5},
                 {"structure": "latexcraft:ruined_containment_lab", "weight": 4},
-                {"structure": "latexcraft:extraction_refinery_tower", "weight": 3},
                 {"structure": "latexcraft:conduit_bridge_outpost", "weight": 3},
                 {"structure": "latexcraft:latex_cult_outpost", "weight": 3},
             ],
