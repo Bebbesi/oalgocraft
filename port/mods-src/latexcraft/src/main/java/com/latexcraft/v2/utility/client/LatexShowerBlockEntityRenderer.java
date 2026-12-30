@@ -110,7 +110,8 @@ public class LatexShowerBlockEntityRenderer
 
     @Override
     public boolean shouldRenderOffScreen() {
-        return true;
+        // Frustum-cull against the full nozzle-to-floor AABB returned by getRenderBoundingBox().
+        return false;
     }
 
     @Override
@@ -177,7 +178,7 @@ public class LatexShowerBlockEntityRenderer
         Level level = blockEntity.getLevel();
         BlockPos pos = blockEntity.getBlockPos();
         double nozzleWorldY = pos.getY() + NOZZLE_LOCAL_TOP_Y;
-        double floorWorldY = LatexShowerBlock.resolveFloorSurfaceY(level, pos, nozzleWorldY, scratchScanPos);
+        double floorWorldY = blockEntity.resolveCachedFloorSurfaceY(level, pos, nozzleWorldY, scratchScanPos);
         state.floorLocalY = (float) (floorWorldY - pos.getY());
         state.animTime = (level != null ? level.getGameTime() : 0L) + partialTick;
 

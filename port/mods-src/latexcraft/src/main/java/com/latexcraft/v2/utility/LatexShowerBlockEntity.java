@@ -46,6 +46,9 @@ public class LatexShowerBlockEntity extends BlockEntity {
             ShowerBowlLogic.SHOWER_DRAIN_MB_PER_TICK * SHOWER_DRAIN_BATCH_TICKS;
     /** Cooldown in ticks between full 24-offset supply re-scans when no tank/vat is found. */
     private static final long SUPPLY_RESCAN_INTERVAL_TICKS = 20L;
+    /** TTL for cached downward floor surface Y scans (cuts per-frame BER & particle block/shape lookups). */
+    private static final long FLOOR_Y_CACHE_TTL_CLIENT_TICKS = 10L;
+    private static final long FLOOR_Y_CACHE_TTL_SERVER_TICKS = 20L;
 
     private boolean toggledOn = false;
     private long activeTicks = 0L;
@@ -57,6 +60,8 @@ public class LatexShowerBlockEntity extends BlockEntity {
     private @Nullable AABB cachedSprayZone = null;
     private double cachedSprayMinY = Double.NaN;
     private @Nullable AABB cachedRenderBounds = null;
+    private double cachedFloorWorldY = Double.NaN;
+    private long cachedFloorYGameTime = Long.MIN_VALUE;
     private final BlockPos.MutableBlockPos scratchSupplyCursor = new BlockPos.MutableBlockPos();
 
     public LatexShowerBlockEntity(BlockPos pos, BlockState state) {
@@ -73,6 +78,38 @@ public class LatexShowerBlockEntity extends BlockEntity {
         this.cachedRenderBounds = bounds;
     }
 
+    /** Invalidates the cached downward floor surface Y (called on toggle/redstone/neighbor change). */
+    public void invalidateFloorSurfaceCache() {
+        this.cachedFloorWorldY = Double.NaN;
+        this.cachedFloorYGameTime = Long.MIN_VALUE;
+    }
+
+    /**
+     * Returns a cached downward floor surface Y when fresh (10t client / 20t server), avoiding
+     * up to 6 {@code getBlockState} + {@code getCollisionShape} lookups every rendered frame.
+     */
+    public double resolveCachedFloorSurfaceY(
+            Level level,
+            BlockPos pos,
+            double nozzleWorldY,
+            BlockPos.MutableBlockPos cursor
+    ) {
+        if (level == null) {
+            return LatexShowerBlock.resolveFloorSurfaceY(null, pos, nozzleWorldY, cursor);
+        }
+        long gameTime = level.getGameTime();
+        long ttl = level.isClientSide() ? FLOOR_Y_CACHE_TTL_CLIENT_TICKS : FLOOR_Y_CACHE_TTL_SERVER_TICKS;
+        double cached = this.cachedFloorWorldY;
+        long lastTick = this.cachedFloorYGameTime;
+        if (Double.isFinite(cached) && lastTick != Long.MIN_VALUE && gameTime >= lastTick && (gameTime - lastTick) < ttl) {
+            return cached;
+        }
+        double resolved = LatexShowerBlock.resolveFloorSurfaceY(level, pos, nozzleWorldY, cursor);
+        this.cachedFloorWorldY = resolved;
+        this.cachedFloorYGameTime = gameTime;
+        return resolved;
+    }
+
     public boolean isToggledOn() {
         return toggledOn;
     }
@@ -84,6 +121,7 @@ public class LatexShowerBlockEntity extends BlockEntity {
             cachedLiquid = ShowerBowlLogic.ShowerLiquidType.EMPTY;
         }
         nextSupplyScanGameTime = Long.MIN_VALUE;
+        invalidateFloorSurfaceCache();
         setChanged();
         return toggledOn;
     }
@@ -98,6 +136,7 @@ public class LatexShowerBlockEntity extends BlockEntity {
             return;
         }
         nextSupplyScanGameTime = Long.MIN_VALUE;
+        invalidateFloorSurfaceCache();
         boolean enabled = ShowerBowlLogic.isShowerEnabled(toggledOn, level.hasNeighborSignal(pos));
         if (!enabled) {
             activeTicks = 0L;
@@ -118,12 +157,15 @@ public class LatexShowerBlockEntity extends BlockEntity {
         if (liquid == LatexShowerBlock.ShowerLiquid.EMPTY) {
             return;
         }
-        if ((level.getGameTime() & 1L) == 0L) {
-            LatexShowerBlock.spawnCurtainParticles(
+        if ((level.getGameTime() & 3L) == 0L) {
+            double nozzleY = pos.getY() + (ShowerBowlLogic.NOZZLE_STREAM_TOP_PX_Y / 16.0);
+            double floorY = shower.resolveCachedFloorSurfaceY(level, pos, nozzleY, shower.scratchSupplyCursor);
+            LatexShowerBlock.spawnCurtainParticlesAtFloor(
                     level,
                     pos,
                     state.getValue(LatexShowerBlock.FACING),
                     liquid,
+                    floorY,
                     level.getRandom(),
                     3
             );
@@ -191,7 +233,7 @@ public class LatexShowerBlockEntity extends BlockEntity {
             boolean healPulse
     ) {
         double nozzleY = pos.getY() + 1.0;
-        double floorY = LatexShowerBlock.resolveFloorSurfaceY(level, pos, nozzleY, shower.scratchSupplyCursor);
+        double floorY = shower.resolveCachedFloorSurfaceY(level, pos, nozzleY, shower.scratchSupplyCursor);
         double clampedMinY = Math.max(pos.getY() - ShowerBowlLogic.SHOWER_SPRAY_DEPTH_BLOCKS, floorY);
         AABB sprayZone = shower.cachedSprayZone;
         if (sprayZone == null || !Double.isFinite(shower.cachedSprayMinY)

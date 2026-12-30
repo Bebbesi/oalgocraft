@@ -36,6 +36,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
@@ -55,6 +56,10 @@ public final class WearableEvents {
     /** Tracks entities currently carrying transient catsuit/harness attribute modifiers so unequipping
      *  the last LatexCraft piece strips them cleanly without per-tick attribute lookups on bare entities. */
     private static final Set<UUID> ENTITIES_WITH_MODIFIERS = ConcurrentHashMap.newKeySet();
+    /** Tracks non-player living entities known to wear LatexCraft gear (updated on LivingEquipmentChangeEvent)
+     *  so bare mobs/animals skip 5 per-tick equipment slot lookups. */
+    private static final Set<UUID> NON_PLAYERS_WITH_GEAR = ConcurrentHashMap.newKeySet();
+    private static final int NON_PLAYER_FALLBACK_POLL_INTERVAL = 40;
 
     private WearableEvents() {}
 
@@ -73,6 +78,7 @@ public final class WearableEvents {
         gameEventBus.addListener(WearableEvents::onAnvilUpdate);
         gameEventBus.addListener(WearableEvents::onEntityLeaveLevel);
         gameEventBus.addListener(WearableEvents::onServerStopped);
+        gameEventBus.addListener(WearableEvents::onLivingEquipmentChange);
     }
 
     /**
@@ -81,6 +87,7 @@ public final class WearableEvents {
     public static void clearState() {
         ENTITY_STATE.clear();
         ENTITIES_WITH_MODIFIERS.clear();
+        NON_PLAYERS_WITH_GEAR.clear();
     }
 
     private static void onServerStopped(ServerStoppedEvent event) {
@@ -92,6 +99,24 @@ public final class WearableEvents {
             UUID uuid = event.getEntity().getUUID();
             ENTITY_STATE.remove(uuid);
             ENTITIES_WITH_MODIFIERS.remove(uuid);
+            NON_PLAYERS_WITH_GEAR.remove(uuid);
+        }
+    }
+
+    private static void onLivingEquipmentChange(LivingEquipmentChangeEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity instanceof Player || entity.level().isClientSide()) {
+            return;
+        }
+        if (WearableHelper.isLatexCraftWearable(event.getTo())
+                || WearableHelper.hasAnyLatexCraftArmor(entity)) {
+            NON_PLAYERS_WITH_GEAR.add(entity.getUUID());
+        } else {
+            NON_PLAYERS_WITH_GEAR.remove(entity.getUUID());
+            UUID uuid = entity.getUUID();
+            if (!ENTITIES_WITH_MODIFIERS.isEmpty() && ENTITIES_WITH_MODIFIERS.remove(uuid)) {
+                clearTransientModifiers(entity);
+            }
         }
     }
 
@@ -107,21 +132,39 @@ public final class WearableEvents {
             return;
         }
 
-        // Fast-path skip for mobs and players wearing no LatexCraft gear
-        boolean hasVanillaGear = WearableHelper.hasAnyLatexCraftArmor(entity);
-        if (!hasVanillaGear) {
-            boolean hasCurioGear = (entity instanceof Player)
-                    && CuriosCompat.hasAnyCurio(entity, WearableHelper.IS_LATEX_WEARABLE);
-            if (!hasCurioGear) {
-                if (!ENTITIES_WITH_MODIFIERS.isEmpty() && ENTITIES_WITH_MODIFIERS.remove(entity.getUUID())) {
-                    clearTransientModifiers(entity);
-                }
+        Level level = entity.level();
+        long gameTime = level.getGameTime();
+        boolean isPlayer = entity instanceof Player;
+
+        // Non-player fast path: skip 5 equipment slot lookups on bare mobs/animals between rare safety polls.
+        // LivingEquipmentChangeEvent updates NON_PLAYERS_WITH_GEAR immediately on equip/unequip (0-tick latency).
+        if (!isPlayer) {
+            UUID uuid = entity.getUUID();
+            if (!NON_PLAYERS_WITH_GEAR.contains(uuid)
+                    && (ENTITIES_WITH_MODIFIERS.isEmpty() || !ENTITIES_WITH_MODIFIERS.contains(uuid))
+                    && ((gameTime + entity.getId()) % NON_PLAYER_FALLBACK_POLL_INTERVAL) != 0L) {
                 return;
             }
         }
 
-        Level level = entity.level();
-        long gameTime = level.getGameTime();
+        // Fast-path skip for mobs and players wearing no LatexCraft gear
+        boolean hasVanillaGear = WearableHelper.hasAnyLatexCraftArmor(entity);
+        if (!hasVanillaGear) {
+            boolean hasCurioGear = isPlayer
+                    && CuriosCompat.hasAnyCurio(entity, WearableHelper.IS_LATEX_WEARABLE);
+            if (!hasCurioGear) {
+                UUID uuid = entity.getUUID();
+                if (!isPlayer) {
+                    NON_PLAYERS_WITH_GEAR.remove(uuid);
+                }
+                if (!ENTITIES_WITH_MODIFIERS.isEmpty() && ENTITIES_WITH_MODIFIERS.remove(uuid)) {
+                    clearTransientModifiers(entity);
+                }
+                return;
+            }
+        } else if (!isPlayer) {
+            NON_PLAYERS_WITH_GEAR.add(entity.getUUID());
+        }
 
         tickGasMask(entity, level, gameTime);
         tickCatsuitAndSynergies(entity, level, gameTime);

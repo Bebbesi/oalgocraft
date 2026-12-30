@@ -2,6 +2,8 @@ package com.latexcraft.v2.dim.client;
 
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.client.fx.NightGooRainFx;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,6 +19,7 @@ import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -109,6 +112,8 @@ public final class LatexDimensionAtmosphereV3Fx {
     private static final double[] BOSS_Y = new double[MAX_TRACKED_BOSSES];
     private static final double[] BOSS_Z = new double[MAX_TRACKED_BOSSES];
     private static final byte[] BOSS_KIND = new byte[MAX_TRACKED_BOSSES];
+    // Client-thread O(1) cache mapping EntityType<?> -> BOSS_KIND_* (avoids registry lookup per entity)
+    private static final Map<EntityType<?>, Integer> ENTITY_TYPE_BOSS_KIND_CACHE = new IdentityHashMap<>(64);
 
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
 
@@ -254,7 +259,7 @@ public final class LatexDimensionAtmosphereV3Fx {
             if (found >= MAX_TRACKED_BOSSES) {
                 break;
             }
-            if (!entity.isAlive()) {
+            if (!(entity instanceof LivingEntity) || !entity.isAlive()) {
                 continue;
             }
             double dx = entity.getX() - px;
@@ -263,7 +268,15 @@ public final class LatexDimensionAtmosphereV3Fx {
             if (dx * dx + dy * dy + dz * dz > BOSS_AURA_RANGE_SQ) {
                 continue;
             }
-            int kind = classifyBossEntityId(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
+            EntityType<?> entityType = entity.getType();
+            Integer cachedKind = ENTITY_TYPE_BOSS_KIND_CACHE.get(entityType);
+            int kind;
+            if (cachedKind != null) {
+                kind = cachedKind;
+            } else {
+                kind = classifyBossEntityId(BuiltInRegistries.ENTITY_TYPE.getKey(entityType));
+                ENTITY_TYPE_BOSS_KIND_CACHE.put(entityType, kind);
+            }
             if (kind != BOSS_KIND_NONE) {
                 BOSS_X[found] = entity.getX();
                 BOSS_Y[found] = entity.getY() + entity.getBbHeight() * 0.55;
