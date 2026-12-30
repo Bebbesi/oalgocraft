@@ -1,0 +1,218 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "translucent",
+  "textures": {
+    "particle": "latexcraft:block/v67_grand_amethyst_pane",
+    "pane": "latexcraft:block/v67_grand_amethyst_pane",
+    "frame": "latexcraft:block/v67_grand_obsidian_gilded"
+  },
+  "elements": [
+    {
+      "from": [
+        7.0,
+        0.0,
+        7.0
+      ],
+      "to": [
+        9.0,
+        1.4,
+        9.0
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            14.6,
+            9.0,
+            16.0
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            14.6,
+            9.0,
+            16.0
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            14.6,
+            9.0,
+            16.0
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            14.6,
+            9.0,
+            16.0
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "from": [
+        7.1,
+        1.4,
+        7.1
+      ],
+      "to": [
+        8.9,
+        14.6,
+        8.9
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "uv": [
+            7.1,
+            1.4,
+            8.9,
+            14.6
+          ],
+          "texture": "#pane"
+        },
+        "south": {
+          "uv": [
+            7.1,
+            1.4,
+            8.9,
+            14.6
+          ],
+          "texture": "#pane"
+        },
+        "west": {
+          "uv": [
+            7.1,
+            1.4,
+            8.9,
+            14.6
+          ],
+          "texture": "#pane"
+        },
+        "east": {
+          "uv": [
+            7.1,
+            1.4,
+            8.9,
+            14.6
+          ],
+          "texture": "#pane"
+        },
+        "up": {
+          "uv": [
+            7.1,
+            7.1,
+            8.9,
+            8.9
+          ],
+          "texture": "#pane"
+        },
+        "down": {
+          "uv": [
+            7.1,
+            7.1,
+            8.9,
+            8.9
+          ],
+          "texture": "#pane"
+        }
+      }
+    },
+    {
+      "from": [
+        7.0,
+        14.6,
+        7.0
+      ],
+      "to": [
+        9.0,
+        16.0,
+        9.0
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            1.4
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            1.4
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            1.4
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            1.4
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ],
+          "texture": "#frame"
+        }
+      }
+    }
+  ]
+}

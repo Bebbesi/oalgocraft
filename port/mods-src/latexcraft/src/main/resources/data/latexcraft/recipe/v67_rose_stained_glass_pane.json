@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RGR",
+    "RGR"
+  ],
+  "key": {
+    "R": "latexcraft:velvet_rubber_blossom",
+    "G": "minecraft:glass_pane"
+  },
+  "result": {
+    "id": "latexcraft:rose_stained_glass_pane",
+    "count": 8
+  }
+}

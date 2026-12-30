@@ -188,7 +188,9 @@ class LatexDimensionHeightmapTagTest {
             ModIdsV2.ABYSSAL_SEA_FAN_TALL,
             ModIdsV2.CRYSTAL_REED_STALK,
             ModIdsV2.OBSIDIAN_CRYSTAL_CLUSTER_TALL,
-            ModIdsV2.CRIMSON_VELVET_CAP_FUNGUS
+            ModIdsV2.CRIMSON_VELVET_CAP_FUNGUS,
+            // Wave v1.0.67 non-solid royal carpet runner
+            ModIdsV2.VELVET_CARPET_RUNNER
     );
 
     private static final List<String> CANOPY_AND_SPIRE_PLACED_FEATURES = List.of(

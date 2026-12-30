@@ -376,7 +376,7 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
                 double rx = (this.random.nextDouble() - 0.5) * 1.65;
                 double rz = (this.random.nextDouble() - 0.5) * 1.35;
                 this.level().addParticle(
-                        (this.tickCount & 1) == 0 ? ABYSSAL_CYAN_DUST : ABYSSAL_VIOLET_DUST,
+                        ((this.tickCount / interval) & 1) == 0 ? ABYSSAL_CYAN_DUST : ABYSSAL_VIOLET_DUST,
                         this.getX() + rx,
                         this.getY() + 0.25,
                         this.getZ() + rz,
@@ -608,7 +608,9 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
         int bz = Mth.floor(this.getZ());
         for (int[] off : MountPhysicsV8Math.DISMOUNT_OFFSETS) {
             this.dismountPos.set(bx + off[0], by, bz + off[1]);
-            if (lvl.isOutsideBuildHeight(this.dismountPos) || !lvl.isLoaded(this.dismountPos)) {
+            if (lvl.isOutsideBuildHeight(this.dismountPos)
+                    || !lvl.getWorldBorder().isWithinBounds(this.dismountPos)
+                    || !lvl.isLoaded(this.dismountPos)) {
                 continue;
             }
             Vec3 candidate = DismountHelper.findSafeDismountLocation(
@@ -626,13 +628,17 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
         Level lvl = this.level();
         int minY = lvl.getMinY();
         int maxY = lvl.getMaxY() - 1;
-        if (!lvl.hasChunk(SectionPos.blockToSectionCoord(bx), SectionPos.blockToSectionCoord(bz))) {
+        if (minY + 1 > maxY
+                || !lvl.hasChunk(SectionPos.blockToSectionCoord(bx), SectionPos.blockToSectionCoord(bz))) {
             return Double.isFinite(this.cachedSurfaceY) ? this.cachedSurfaceY : this.getY();
         }
         int startY = Math.clamp(Mth.floor(this.getY()) + 6, minY + 1, maxY);
         int stopY = Math.max(minY, startY - 18);
         for (int y = startY; y >= stopY; y--) {
             this.probePos.set(bx, y, bz);
+            if (lvl.isOutsideBuildHeight(this.probePos) || !lvl.isLoaded(this.probePos)) {
+                break;
+            }
             if (isSwimmableFluid(lvl.getFluidState(this.probePos)) || !lvl.getBlockState(this.probePos).isAir()) {
                 this.cachedSurfaceY = y + 1.0;
                 return this.cachedSurfaceY;
@@ -640,6 +646,20 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
         }
         this.cachedSurfaceY = this.getY();
         return this.cachedSurfaceY;
+    }
+
+    private static double clampToBorderX(Level level, double x) {
+        WorldBorder border = level.getWorldBorder();
+        double minX = border.getMinX() + 4.0;
+        double maxX = border.getMaxX() - 4.0;
+        return minX <= maxX ? Math.clamp(x, minX, maxX) : border.getCenterX();
+    }
+
+    private static double clampToBorderZ(Level level, double z) {
+        WorldBorder border = level.getWorldBorder();
+        double minZ = border.getMinZ() + 4.0;
+        double maxZ = border.getMaxZ() - 4.0;
+        return minZ <= maxZ ? Math.clamp(z, minZ, maxZ) : border.getCenterZ();
     }
 
     @Override
@@ -738,12 +758,9 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
                 if (this.manta.random.nextInt(6) == 0) {
                     this.orbitDir = -this.orbitDir;
                 }
-                double targetX = this.anchorX + Mth.cos(this.orbitAngle) * this.orbitRadius;
-                double targetZ = this.anchorZ + Mth.sin(this.orbitAngle) * this.orbitRadius;
                 Level lvl = this.manta.level();
-                WorldBorder border = lvl.getWorldBorder();
-                targetX = Math.clamp(targetX, border.getMinX() + 4.0, border.getMaxX() - 4.0);
-                targetZ = Math.clamp(targetZ, border.getMinZ() + 4.0, border.getMaxZ() - 4.0);
+                double targetX = clampToBorderX(lvl, this.anchorX + Mth.cos(this.orbitAngle) * this.orbitRadius);
+                double targetZ = clampToBorderZ(lvl, this.anchorZ + Mth.sin(this.orbitAngle) * this.orbitRadius);
 
                 double surfaceY = this.manta.probeSurfaceY(targetX, targetZ);
                 double desiredY = surfaceY + Mth.sin(this.orbitAngle * 2.0F) * 1.4;

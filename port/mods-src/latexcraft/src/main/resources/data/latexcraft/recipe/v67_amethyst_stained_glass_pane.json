@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PAP",
+    "PAP"
+  ],
+  "key": {
+    "P": "latexcraft:amethyst_latex_panel",
+    "A": "minecraft:glass_pane"
+  },
+  "result": {
+    "id": "latexcraft:amethyst_stained_glass_pane",
+    "count": 8
+  }
+}
