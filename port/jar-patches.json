@@ -16912,6 +16912,20 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_nuclearcraft_armor_shielding_26_4.py",
+      "jars": [
+        "nuclearcraftneohaul-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/nuclearcraftneohaul-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/nuclearcraftneohaul-26.4.jar"
+      ]
     }
   ],
   "old": [
