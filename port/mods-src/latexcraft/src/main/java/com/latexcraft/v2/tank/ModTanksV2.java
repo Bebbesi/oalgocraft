@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -85,6 +86,7 @@ public final class ModTanksV2 {
                 .mapColor(MapColor.METAL)
                 .sound(BlockSoundSets.GLASS)
                 .strength(3.0F, 6.0F)
+                .pushReaction(PushReaction.IMMOVEABLE)
                 .noOcclusion()
                 .isViewBlocking((state, level, pos, box) -> false)
                 .isSuffocating((state, level, pos) -> false)
@@ -113,7 +115,7 @@ public final class ModTanksV2 {
         event.registerBlockEntity(
                 Capabilities.Fluid.BLOCK,
                 LATEX_TANK_BE.get(),
-                (tank, side) -> tank.getFluidHandler()
+                (tank, side) -> (tank != null && !tank.isRemoved()) ? tank.getFluidHandler() : null
         );
     }
 }

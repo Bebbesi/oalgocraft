@@ -96,17 +96,39 @@ public class LatexTankBlockEntity extends BlockEntity {
      * ({@code dx in [0..W-1], dy in [0..H-1], dz in [0..W-1]}) during placement.
      */
     public void configureMultiblockPart(BlockPos origin, int dx, int dy, int dz) {
+        int offX = origin.getX() - worldPosition.getX();
+        int offY = origin.getY() - worldPosition.getY();
+        int offZ = origin.getZ() - worldPosition.getZ();
+        if (!getTier().isValidMasterOffset(offX, offY, offZ, dx, dy, dz)) {
+            this.assembled = false;
+            this.masterOffsetX = 0;
+            this.masterOffsetY = 0;
+            this.masterOffsetZ = 0;
+            this.localX = 0;
+            this.localY = 0;
+            this.localZ = 0;
+            return;
+        }
         this.assembled = true;
-        this.masterOffsetX = origin.getX() - worldPosition.getX();
-        this.masterOffsetY = origin.getY() - worldPosition.getY();
-        this.masterOffsetZ = origin.getZ() - worldPosition.getZ();
+        this.masterOffsetX = offX;
+        this.masterOffsetY = offY;
+        this.masterOffsetZ = offZ;
         this.localX = dx;
         this.localY = dy;
         this.localZ = dz;
         setChanged();
         if (level != null && !level.isClientSide()) {
+            level.invalidateCapabilities(worldPosition);
             BlockState state = getBlockState();
             level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide()) {
+            level.invalidateCapabilities(worldPosition);
         }
     }
 
@@ -163,30 +185,61 @@ public class LatexTankBlockEntity extends BlockEntity {
     }
 
     /**
-     * Resolves the master controller block entity for this multiblock tank in O(1) when assembled,
-     * falling back to vertical column search for legacy standalone/structure tanks.
+     * Resolves the active, loaded, non-removed controller for this tank block, or returns
+     * {@code null} if this block is removed, unformed/corrupt, or its master block is unloaded or
+     * broken (used by NeoForge {@code Capabilities.Fluid.BLOCK} so pipes never hit NPEs or pump
+     * into orphaned slave blocks).
      */
-    public LatexTankBlockEntity getController() {
-        if (level == null) {
-            return this;
+    public @Nullable LatexTankBlockEntity resolveValidController() {
+        if (isRemoved()) {
+            return null;
         }
         if (assembled) {
+            if (!getTier().isValidMasterOffset(masterOffsetX, masterOffsetY, masterOffsetZ, localX, localY, localZ)) {
+                return null;
+            }
             if (masterOffsetX == 0 && masterOffsetY == 0 && masterOffsetZ == 0) {
                 return this;
             }
+            if (level == null) {
+                return null;
+            }
             BlockPos masterPos = worldPosition.offset(masterOffsetX, masterOffsetY, masterOffsetZ);
+            if (!level.isLoaded(masterPos)) {
+                return null;
+            }
             if (level.getBlockEntity(masterPos) instanceof LatexTankBlockEntity master
+                    && !master.isRemoved()
+                    && master.isAssembled()
+                    && master.isController()
                     && master.getBlockState().is(getBlockState().getBlock())) {
                 return master;
             }
+            return null;
+        }
+        if (level == null) {
             return this;
         }
         BlockPos bottomPos = findLegacyColumnBottomPos();
-        if (!bottomPos.equals(worldPosition)
-                && level.getBlockEntity(bottomPos) instanceof LatexTankBlockEntity master) {
+        if (bottomPos.equals(worldPosition)) {
+            return this;
+        }
+        if (!level.isLoaded(bottomPos)) {
+            return null;
+        }
+        if (level.getBlockEntity(bottomPos) instanceof LatexTankBlockEntity master && !master.isRemoved()) {
             return master;
         }
-        return this;
+        return null;
+    }
+
+    /**
+     * Resolves the master controller block entity for this multiblock tank in O(1) when assembled,
+     * falling back safely to {@code this} for non-null gameplay callers if unloaded.
+     */
+    public LatexTankBlockEntity getController() {
+        LatexTankBlockEntity valid = resolveValidController();
+        return valid != null ? valid : this;
     }
 
     /** Returns {@code true} if this block entity is the tank controller. */
@@ -199,10 +252,12 @@ public class LatexTankBlockEntity extends BlockEntity {
 
     /**
      * Exposes the NeoForge 26.4 {@link ResourceHandler}{@code <FluidResource>} for
-     * {@code Capabilities.Fluid.BLOCK}, always delegating to the multiblock controller.
+     * {@code Capabilities.Fluid.BLOCK}, always resolving cleanly to the controller from EVERY
+     * slave position (bottom, sides, top) or returning {@code null} when unformed/broken/unloaded.
      */
-    public ResourceHandler<FluidResource> getFluidHandler() {
-        return getController().fluidHandler;
+    public @Nullable ResourceHandler<FluidResource> getFluidHandler() {
+        LatexTankBlockEntity ctrl = resolveValidController();
+        return (ctrl != null && !ctrl.isRemoved()) ? ctrl.fluidHandler : null;
     }
 
     /** Returns this block entity's own stored liquid type without walking to controller. */
@@ -396,8 +451,11 @@ public class LatexTankBlockEntity extends BlockEntity {
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        if (level != null && !level.isClientSide() && assembled) {
-            LatexTankBlock.dismantleMultiblockFromPart(level, pos, getMasterPos(), getTier(), state.getBlock());
+        if (level != null && !level.isClientSide()) {
+            level.invalidateCapabilities(pos);
+            if (assembled) {
+                LatexTankBlock.dismantleMultiblockFromPart(level, pos, getMasterPos(), getTier(), state.getBlock());
+            }
         }
     }
 
@@ -514,37 +572,37 @@ public class LatexTankBlockEntity extends BlockEntity {
         super.loadAdditional(input);
         String rawType = input.getStringOr(KEY_LIQUID_TYPE, TankLiquidType.EMPTY.serializedName());
         int rawAmount = input.getIntOr(KEY_FILL_AMOUNT, 0);
-        TankLiquidType parsed = TankLiquidType.fromName(rawType);
-        int clamped = getTier().clampMultiblockAmount(rawAmount);
-        if (clamped <= 0 || !parsed.isFilled()) {
-            this.liquidType = TankLiquidType.EMPTY;
-            this.fillAmountMb = 0;
-        } else {
-            this.liquidType = parsed;
-            this.fillAmountMb = clamped;
-        }
+        boolean rawAssembled = input.getBooleanOr(KEY_ASSEMBLED, false);
+        int rawDx = input.getIntOr(KEY_MASTER_DX, 0);
+        int rawDy = input.getIntOr(KEY_MASTER_DY, 0);
+        int rawDz = input.getIntOr(KEY_MASTER_DZ, 0);
+        int rawLx = input.getIntOr(KEY_LOCAL_X, 0);
+        int rawLy = input.getIntOr(KEY_LOCAL_Y, 0);
+        int rawLz = input.getIntOr(KEY_LOCAL_Z, 0);
 
-        this.assembled = input.getBooleanOr(KEY_ASSEMBLED, false);
-        if (this.assembled) {
-            this.masterOffsetX = input.getIntOr(KEY_MASTER_DX, 0);
-            this.masterOffsetY = input.getIntOr(KEY_MASTER_DY, 0);
-            this.masterOffsetZ = input.getIntOr(KEY_MASTER_DZ, 0);
-            this.localX = input.getIntOr(KEY_LOCAL_X, 0);
-            this.localY = input.getIntOr(KEY_LOCAL_Y, 0);
-            this.localZ = input.getIntOr(KEY_LOCAL_Z, 0);
-        } else {
-            this.masterOffsetX = 0;
-            this.masterOffsetY = 0;
-            this.masterOffsetZ = 0;
-            this.localX = 0;
-            this.localY = 0;
-            this.localZ = 0;
-        }
+        LatexTankTier tier = getTier();
+        LatexTankTier.SanitizedTankState clean = tier.sanitizeNbtState(
+                rawType, rawAmount, rawAssembled, rawDx, rawDy, rawDz, rawLx, rawLy, rawLz
+        );
+        this.liquidType = clean.liquidType();
+        this.fillAmountMb = clean.fillAmountMb();
+        this.assembled = clean.assembled();
+        this.masterOffsetX = clean.masterOffsetX();
+        this.masterOffsetY = clean.masterOffsetY();
+        this.masterOffsetZ = clean.masterOffsetZ();
+        this.localX = clean.localX();
+        this.localY = clean.localY();
+        this.localZ = clean.localZ();
 
-        this.lastComparatorSignal = getTier().computeMultiblockComparatorSignal(this.fillAmountMb);
+        this.lastComparatorSignal = tier.computeMultiblockComparatorSignal(this.fillAmountMb);
         this.lastSyncedAmount = this.fillAmountMb;
         this.lastSyncedLiquid = this.liquidType;
         this.lastSyncGameTime = Long.MIN_VALUE;
+    }
+
+    @Override
+    public void handleUpdateTag(ValueInput input) {
+        loadAdditional(input);
     }
 
     @Override
