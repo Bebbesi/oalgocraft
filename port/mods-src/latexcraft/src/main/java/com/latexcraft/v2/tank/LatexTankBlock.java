@@ -16,10 +16,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -30,6 +30,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -53,6 +54,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -70,7 +72,7 @@ import org.jspecify.annotations.Nullable;
  * exterior ladder and dive right into the glossy latex vat, and returns {@link Shapes#empty()} for
  * {@link #getOcclusionShape} to prevent any neighboring face culling.
  */
-public class LatexTankBlock extends BaseEntityBlock {
+public final class LatexTankBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<TankPart> PART = EnumProperty.create("part", TankPart.class);
     public static final EnumProperty<TankLiquidProperty> LIQUID = EnumProperty.create("liquid", TankLiquidProperty.class);
@@ -82,6 +84,7 @@ public class LatexTankBlock extends BaseEntityBlock {
     private static final Identifier WHITE_BUCKET_ID = ModIdsV2.id(ModIdsV2.WHITE_LIQUID_LATEX_BUCKET);
     private static final Identifier GOO_BUCKET_ID = ModIdsV2.id(ModIdsV2.LIQUID_GOO_BUCKET);
     private static final Identifier V1_LATEX_BUCKET_ID = ModIds.id(ModIds.LIQUID_LATEX_BUCKET);
+    private static final Identifier RAW_LATEX_BOTTLE_ID = ModIds.id(ModIds.RAW_LATEX_BOTTLE);
     private static final Identifier EFFECT_GOO_BLACK_ID = ModIdsV2.id(ModIdsV2.GOO_COATED_BLACK);
     private static final Identifier EFFECT_GOO_WHITE_ID = ModIdsV2.id(ModIdsV2.GOO_COATED_WHITE);
 
@@ -412,23 +415,26 @@ public class LatexTankBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof LatexTankBlockEntity tank) {
-            LatexTankBlockEntity controller = tank.getController();
-            TankLiquidType liquid = controller.getLiquidType();
-            int amount = controller.getFillAmount();
-            int cap = controller.getCapacity();
-            String liquidLabel = switch (liquid) {
-                case BLACK_LATEX -> "Black Liquid Latex";
-                case WHITE_LATEX -> "White Liquid Latex";
-                case GOO -> "Liquid Goo";
-                case EMPTY -> "Empty";
-            };
-            player.sendOverlayMessage(Component.literal(
-                    tier.widthBlocks() + "x" + tier.heightBlocks() + "x" + tier.widthBlocks()
-                            + " Tank: " + liquidLabel + " (" + amount + " / " + cap + " mB)"
-            ));
+            sendTankStatusOverlay(player, tank.getController());
             return InteractionResult.CONSUME;
         }
         return InteractionResult.PASS;
+    }
+
+    private void sendTankStatusOverlay(Player player, LatexTankBlockEntity controller) {
+        TankLiquidType liquid = controller.getLiquidType();
+        int amount = controller.getFillAmount();
+        int cap = controller.getCapacity();
+        String liquidLabel = switch (liquid) {
+            case BLACK_LATEX -> "Black Liquid Latex";
+            case WHITE_LATEX -> "White Liquid Latex";
+            case GOO -> "Liquid Goo";
+            case EMPTY -> "Empty";
+        };
+        player.sendOverlayMessage(Component.literal(
+                tier.widthBlocks() + "x" + tier.heightBlocks() + "x" + tier.widthBlocks()
+                        + " Tank: " + liquidLabel + " (" + amount + " / " + cap + " mB)"
+        ));
     }
 
     @Override
@@ -451,17 +457,16 @@ public class LatexTankBlock extends BaseEntityBlock {
         if (bucketLiquid != TankLiquidType.EMPTY) {
             if (!controller.getTier().canAcceptBucketMultiblock(
                     controller.getLiquidType(), controller.getFillAmount(), bucketLiquid)) {
+                if (!level.isClientSide()) {
+                    sendTankStatusOverlay(player, controller);
+                }
                 return InteractionResult.CONSUME;
             }
             if (!level.isClientSide()) {
                 int inserted = controller.fillLiquid(bucketLiquid, LatexV2Contracts.BUCKET_VOLUME_MB);
                 if (inserted >= LatexV2Contracts.BUCKET_VOLUME_MB) {
                     if (!player.getAbilities().instabuild) {
-                        stack.shrink(1);
-                        ItemStack emptyBucket = new ItemStack(Items.BUCKET);
-                        if (!player.getInventory().add(emptyBucket)) {
-                            Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), emptyBucket);
-                        }
+                        player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
                     }
                     playSplashSound(level, pos, bucketLiquid, 0.85F);
                     spawnSplashParticles(level, controller, bucketLiquid, 14);
@@ -474,6 +479,9 @@ public class LatexTankBlock extends BaseEntityBlock {
         if (stack.is(Items.BUCKET)) {
             TankLiquidType stored = controller.getLiquidType();
             if (!controller.getTier().canFillEmptyBucketMultiblock(stored, controller.getFillAmount())) {
+                if (!level.isClientSide()) {
+                    sendTankStatusOverlay(player, controller);
+                }
                 return InteractionResult.CONSUME;
             }
             Item filledBucketItem = resolveBucketItemForLiquid(stored);
@@ -484,14 +492,73 @@ public class LatexTankBlock extends BaseEntityBlock {
                 int drained = controller.drainLiquid(LatexV2Contracts.BUCKET_VOLUME_MB);
                 if (drained >= LatexV2Contracts.BUCKET_VOLUME_MB) {
                     if (!player.getAbilities().instabuild) {
-                        stack.shrink(1);
-                        ItemStack filled = new ItemStack(filledBucketItem);
-                        if (!player.getInventory().add(filled)) {
-                            Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), filled);
-                        }
+                        player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(filledBucketItem)));
                     }
                     playSplashSound(level, pos, stored, 0.75F);
                     spawnSplashParticles(level, controller, stored, 10);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        // 3. Pour 250 mB raw_latex_bottle into tank (works on ANY block of the WxHxW multiblock)
+        TankLiquidType bottleLiquid = resolveBottleLiquid(stack);
+        if (bottleLiquid != TankLiquidType.EMPTY) {
+            if (!controller.getTier().canAcceptBottleMultiblock(
+                    controller.getLiquidType(), controller.getFillAmount(), bottleLiquid)) {
+                if (!level.isClientSide()) {
+                    sendTankStatusOverlay(player, controller);
+                }
+                return InteractionResult.CONSUME;
+            }
+            if (!level.isClientSide()) {
+                int inserted = controller.fillLiquid(bottleLiquid, LatexTankTier.BOTTLE_VOLUME_MB);
+                if (inserted >= LatexTankTier.BOTTLE_VOLUME_MB) {
+                    if (!player.getAbilities().instabuild) {
+                        player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
+                    }
+                    playBottleSplashSound(level, pos, bottleLiquid, true);
+                    spawnSplashParticles(level, controller, bottleLiquid, 6);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        // 4. Scoop 250 mB out with an empty glass bottle (raw_latex_bottle for BLACK_LATEX)
+        if (stack.is(Items.GLASS_BOTTLE)) {
+            TankLiquidType stored = controller.getLiquidType();
+            if (!controller.getTier().canFillEmptyBottleMultiblock(stored, controller.getFillAmount())) {
+                if (!level.isClientSide()) {
+                    sendTankStatusOverlay(player, controller);
+                }
+                return InteractionResult.CONSUME;
+            }
+            Item filledBottleItem = resolveBottleItemForLiquid(stored);
+            if (filledBottleItem == null) {
+                return InteractionResult.PASS;
+            }
+            if (!level.isClientSide()) {
+                int drained = controller.drainLiquid(LatexTankTier.BOTTLE_VOLUME_MB);
+                if (drained >= LatexTankTier.BOTTLE_VOLUME_MB) {
+                    if (!player.getAbilities().instabuild) {
+                        player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(filledBottleItem)));
+                    }
+                    playBottleSplashSound(level, pos, stored, false);
+                    spawnSplashParticles(level, controller, stored, 5);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        // 5. Generic NeoForge Transfer API fluid containers (modded tanks, canisters, #c:latex buckets)
+        int beforeMb = controller.getFillAmount();
+        TankLiquidType beforeLiquid = controller.getLiquidType();
+        if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hitResult.getDirection(), null)) {
+            if (!level.isClientSide() && controller.getFillAmount() != beforeMb) {
+                TankLiquidType active = controller.getLiquidType().isFilled() ? controller.getLiquidType() : beforeLiquid;
+                if (active.isFilled()) {
+                    playSplashSound(level, pos, active, 0.75F);
+                    spawnSplashParticles(level, controller, active, 10);
                 }
             }
             return InteractionResult.SUCCESS;
@@ -680,6 +747,23 @@ public class LatexTankBlock extends BaseEntityBlock {
         return null;
     }
 
+    /** Resolves which v2 {@link TankLiquidType} a bottle item represents ({@code raw_latex_bottle}). */
+    public static TankLiquidType resolveBottleLiquid(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return TankLiquidType.EMPTY;
+        }
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return RAW_LATEX_BOTTLE_ID.equals(key) ? TankLiquidType.BLACK_LATEX : TankLiquidType.EMPTY;
+    }
+
+    /** Resolves the registered bottle {@link Item} for a bottlable {@link TankLiquidType}. */
+    public static @Nullable Item resolveBottleItemForLiquid(TankLiquidType liquid) {
+        if (liquid != TankLiquidType.BLACK_LATEX) {
+            return null;
+        }
+        return BuiltInRegistries.ITEM.get(RAW_LATEX_BOTTLE_ID).map(Holder.Reference::value).orElse(null);
+    }
+
     private static void applyTankCoatingEffect(LivingEntity living, TankLiquidType liquid) {
         Identifier applyId = (liquid == TankLiquidType.WHITE_LATEX) ? EFFECT_GOO_WHITE_ID : EFFECT_GOO_BLACK_ID;
         Identifier oppositeId = (liquid == TankLiquidType.WHITE_LATEX) ? EFFECT_GOO_BLACK_ID : EFFECT_GOO_WHITE_ID;
@@ -706,6 +790,16 @@ public class LatexTankBlock extends BaseEntityBlock {
                 : ModSoundsV2.TANK_SPLASH_BLACK.get();
         float pitch = 0.88F + level.getRandom().nextFloat() * 0.24F;
         level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, pitch);
+    }
+
+    private static void playBottleSplashSound(Level level, BlockPos pos, TankLiquidType liquid, boolean pouring) {
+        SoundEvent bottleSfx = pouring ? SoundEvents.BOTTLE_EMPTY : SoundEvents.BOTTLE_FILL;
+        float pitch = (pouring ? 1.08F : 1.16F) + level.getRandom().nextFloat() * 0.12F;
+        level.playSound(null, pos, bottleSfx, SoundSource.BLOCKS, 0.55F, 0.96F);
+        SoundEvent splash = (liquid == TankLiquidType.WHITE_LATEX)
+                ? ModSoundsV2.TANK_SPLASH_WHITE.get()
+                : ModSoundsV2.TANK_SPLASH_BLACK.get();
+        level.playSound(null, pos, splash, SoundSource.BLOCKS, 0.50F, pitch);
     }
 
     private static void playDiveSplashSound(Level level, BlockPos pos, float volume) {

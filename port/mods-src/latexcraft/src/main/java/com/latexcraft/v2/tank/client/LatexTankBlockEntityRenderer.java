@@ -223,13 +223,14 @@ public class LatexTankBlockEntityRenderer
         final TankLiquidType liquidType = state.liquidType;
         final int liquidArgb = state.colorArgb;
         final float animTime = state.animTime;
+        final boolean hasLadder = tier.hasAccessLadder() && state.assembled;
 
         // 1. Opaque industrial brushed-steel cylindrical frame, plinth, ribs, hoops, open rim, ladder & gauge
         collector.submitCustomGeometry(
                 poseStack,
                 RenderTypes.entitySolid(steelTex),
                 (pose, consumer) -> emitSteelStructure(
-                        pose, consumer, tier, cx, cz, outerR, innerR, h, facing, light
+                        pose, consumer, tier, cx, cz, outerR, innerR, h, facing, hasLadder, light
                 )
         );
 
@@ -258,7 +259,7 @@ public class LatexTankBlockEntityRenderer
                                 liquidArgb, liquidLight, animTime
                         );
                         emitSightGaugeFill(
-                                pose, consumer, cx, cz, outerR, h, fillRatio, facing, liquidArgb, liquidLight
+                                pose, consumer, cx, cz, outerR, h, fillRatio, facing, hasLadder, liquidArgb, liquidLight
                         );
                     }
             );
@@ -297,6 +298,7 @@ public class LatexTankBlockEntityRenderer
             float innerR,
             float h,
             Direction facing,
+            boolean hasLadder,
             int light
     ) {
         Matrix4f mat = pose.pose();
@@ -357,7 +359,7 @@ public class LatexTankBlockEntityRenderer
         float tx = -fz; // right tangent along front face
         float tz = fx;
 
-        if (tier.hasAccessLadder() && h >= 1.8f) {
+        if (hasLadder && h >= 1.8f) {
             float ladderDist = outerR + (tier.hasCatwalkCollar() ? 0.075f : 0.055f);
             float railSpread = 0.22f;
             float railThick = 0.024f;
@@ -390,7 +392,7 @@ public class LatexTankBlockEntityRenderer
 
         // 1f. Sight-level gauge steel backing frame (pre-cached direction lookup, zero trig per frame)
         int dirIdx = facing.get2DDataValue();
-        int ladderSlot = tier.hasAccessLadder() ? 1 : 0;
+        int ladderSlot = hasLadder ? 1 : 0;
         float gx = GAUGE_DIR_X[dirIdx][ladderSlot];
         float gz = GAUGE_DIR_Z[dirIdx][ladderSlot];
         float gaugeR = outerR + 0.022f;
@@ -578,11 +580,12 @@ public class LatexTankBlockEntityRenderer
             float h,
             float fillRatio,
             Direction facing,
+            boolean hasLadder,
             int argb,
             int packedLight
     ) {
         int dirIdx = facing.get2DDataValue();
-        int ladderSlot = (h >= 1.8f && outerR > 0.6f) ? 1 : 0;
+        int ladderSlot = hasLadder ? 1 : 0;
         float gx = GAUGE_DIR_X[dirIdx][ladderSlot];
         float gz = GAUGE_DIR_Z[dirIdx][ladderSlot];
         float barHeight = Math.max(0.05f, (h - 0.42f) * fillRatio);
