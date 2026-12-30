@@ -2614,6 +2614,22 @@
     "Esponi i Trofei sui piedistalli scolpiti o forgiali in Amuleti Reliquia dei Boss per bonus passivi acquatici, sotterranei, cinetici e radiosi."
   ],
   "task.6E8DA5DD57F745DD.title": "Affronta il Leviatano del Lattice e i Quattro Sovrani",
+  "quest.069AA288DDB59B77.title": "Prepara gli Elisir del Lattice",
+  "quest.069AA288DDB59B77.subtitle": "Alchimia LatexCraft · Età Elettrica",
+  "quest.069AA288DDB59B77.quest_desc": [
+    "Distilla quattro elisir dimensionali e due specialità rigeneranti prima di affrontare le caverne profonde e i boss sovrani.",
+    "Prepara Elisir di Rapidità Vellutata, Elisir degli Abissi Profondi, Elisir dell'Egida d'Ossidiana ed Elisir di Levitazione Serafica insieme ad Ambra di Resina Candita e Tè di Loto Luminoso.",
+    "Tieni il Tè di Loto Luminoso nella barra rapida per curare 6 PS e rimuovere Melma Nera, Lentezza e Veleno in combattimento."
+  ],
+  "task.4E3D0958E2927CDB.title": "Esamina i 6 Elisir e Specialità della Dimensione del Lattice",
+  "quest.5FF86B02A2EFDC50.title": "Risveglia gli Altari dei Sovrani",
+  "quest.5FF86B02A2EFDC50.subtitle": "Boss Facoltativi · Altari Ripetibili",
+  "quest.5FF86B02A2EFDC50.quest_desc": [
+    "Costruisci l'Altare di Evocazione Sovrano dorato per riaffrontare qualsiasi boss sovrano a richiesta nella Dimensione del Lattice (ricarica di 60 secondi e raggio di sicurezza di 64 blocchi).",
+    "Forgia i Catalizzatori Boss dedicati: Idolo del Sovrano Abissale, Uovo della Covata, Chiave dell'Architetto, Calice Cremisi, Sigillo dell'Imperatrice, Nucleo Vulcanico, Conchiglia Abissale e Nucleo Prismatico.",
+    "Fai clic destro sull'Altare con un catalizzatore per ripetere gli scontri in gruppo e ottenere altri Trofei Epici, Armi e Amuleti Reliquia."
+  ],
+  "task.4F91B3DD6A6BAE11.title": "Apprendi i Riti dell'Altare di Evocazione e dei Catalizzatori",
   "quest.1A605C0C5308B4EF.title": "Completa l'Età Elettrica",
   "quest.1A605C0C5308B4EF.subtitle": "Tappa obbligatoria dell'Età",
   "quest.1A605C0C5308B4EF.quest_desc": [
@@ -2967,6 +2983,22 @@
     "Tieni d'occhio il Contatore Geiger, assumi Rad-X prima della traversata e porta RadAway per resistere alle radiazioni ambientali."
   ],
   "task.34F0733F6B48F790.title": "Raggiungi la Terra Desolata Nucleare",
+  "quest.4DC64F928D5C60EE.title": "Forgia Armatura e Strumenti Sovrani",
+  "quest.4DC64F928D5C60EE.subtitle": "Endgame LatexCraft · Età Atomica",
+  "quest.4DC64F928D5C60EE.quest_desc": [
+    "Forgia l'Armatura Abissale Sovrana ignifuga superiore alla Netherite (Elmo, Corazza, Gambali e Stivali) per ottenere Resistenza I, Velocità I e immunità totale a Melma Nera e Vincolo di Gomma.",
+    "Completa la dotazione con i 5 Strumenti Abissali Sovrani (Piccone, Ascia, Pala, Zappa e Arco di Cristallo Sovrano) e tutte e 6 le Armi dei Boss.",
+    "Abbinali ai 6 Amuleti Reliquia dei Boss (Marea, Chitina, Condensatore Cinetico, Sigillo Radioso, Velo di Velluto e Nucleo di Magma) negli slot Curios o in inventario."
+  ],
+  "task.5C157EF30BD5FECD.title": "Esamina Armatura, Strumenti, Armi dei Boss e Amuleti Sovrani",
+  "quest.536DC3DFC270E970.title": "Sconfiggi i Sovrani Supremi",
+  "quest.536DC3DFC270E970.subtitle": "Boss Facoltativi · LatexCraft V–VI",
+  "quest.536DC3DFC270E970.quest_desc": [
+    "Entra nel Mega-Dungeon #7 (Palazzo dell'Imperatrice d'Ossidiana) per sconfiggere il Boss 5, l'Imperatrice d'Ossidiana Abissale da 420 PS, e conquista il Diadema per lo Scettro d'Ossidiana e l'Amuleto Velo di Velluto.",
+    "Assalta il Mega-Dungeon #8 (Fonderia del Titano Vulcanizzato) per abbattere il Boss 6, il Colosso Titano Vulcanizzato da 460 PS, ottenendo il Cuore Vulcanico per il Gran Maglio d'Assedio e l'Amuleto Nucleo di Magma.",
+    "Usa il Sigillo d'Ossidiana dell'Imperatrice e il Nucleo Vulcanico del Colosso sull'Altare di Evocazione Sovrano per ogni rivincita."
+  ],
+  "task.0AB10EAF6208726D.title": "Affronta l'Imperatrice d'Ossidiana e il Colosso Titano Vulcanizzato",
   "quest.5A0E6BE7C8AC59FC.title": "Completa l'Età Atomica",
   "quest.5A0E6BE7C8AC59FC.subtitle": "Tappa obbligatoria dell'Età",
   "quest.5A0E6BE7C8AC59FC.quest_desc": [
@@ -3287,6 +3319,22 @@
   ],
   "task.4D89B143656A0A69.title": "Crea un Controllore Computer Quantico",
   "task.500144C807336D30.title": "Crea 4 Qubit per Computer Quantico",
+  "quest.7BC35D9264E66D13.title": "Abbatti i Sovrani Primordiali",
+  "quest.7BC35D9264E66D13.subtitle": "Pantheon LatexCraft · Boss VII–VIII",
+  "quest.7BC35D9264E66D13.quest_desc": [
+    "Immergiti nel Mega-Dungeon #9 (Cattedrale della Fossa Abissale) contro il Boss 7, il Behemoth della Fossa Abissale da 480 PS, superando vortici e onde soniche per ottenere la Zanna Abissale del Behemoth.",
+    "Scendi nel Mega-Dungeon #10 (Nexus del Geode Prismatico) per sconfiggere il Boss 8, la Matriarca del Geode Prismatico da 450 PS, conquistando la Corona Prismatica della Matriarca.",
+    "Esponi tutti gli 8 Trofei Sovrani sui rispettivi piedistalli scolpiti in 3D per completare la sfida del Pantheon."
+  ],
+  "task.15392DFF03898412.title": "Affronta il Behemoth della Fossa Abissale e la Matriarca del Geode Prismatico",
+  "quest.7142EB264AB0AA79.title": "Domina i 100 Monumenti",
+  "quest.7142EB264AB0AA79.subtitle": "Centenario Facoltativo · Atlante 100/100",
+  "quest.7142EB264AB0AA79.quest_desc": [
+    "Esplora l'Atlante del Centenario con 100 strutture curate a mano nella Dimensione del Lattice: 10 colossali Mega-Dungeon e 90 meraviglie di superficie, costiere, montane e sotterranee.",
+    "Scopri monumenti iconici come il Conservatorio Reale di Velluto, il Cantiere Dirigibili Cromato, l'Anfiteatro d'Ametista, il Villaggio Fungino Sotterraneo, il Relitto Corallino Titano e la Grande Cupola dell'Osservatorio.",
+    "Allestisci la tua Galleria Reale con gli 8 Dipinti della Dimensione del Lattice, la Console Jukebox Cromata, la Lampada Prisma di Cristallo, il Focolare d'Ossidiana e il Letto a Baldacchino di Velluto."
+  ],
+  "task.41A3FBF51DE466B0.title": "Celebra i 100 Monumenti della Dimensione del Lattice e la Galleria Reale",
   "quest.2652B47108916206.title": "Completa l'Età Futuristica",
   "quest.2652B47108916206.subtitle": "Tappa obbligatoria dell'Età",
   "quest.2652B47108916206.quest_desc": [

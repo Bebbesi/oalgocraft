@@ -90,7 +90,7 @@ Heavy industry expands Create with Immersive Engineering, PneumaticCraft, diesel
 
 Voltaic alloy carries electricity into Powah grids, EnderIO smelters, Oritech lines, and digital storage.
 
-- Quests: 48 (24 mandatory, 24 optional)
+- Quests: 50 (25 mandatory, 25 optional)
 - Boss: `undergarden:forgotten_guardian`
 - Dimensions unlocked: `latexcraft:latex_dimension`, `oalgocraft:age09`
 - Mods whose items unlock here: buildinggadgets2, camw, chemica, chunkloaders, create_ae2recipes, create_better_motors, create_new_age, create_new_age_accumulators, createaddition, createendertransmission, createoritechcompat, createphotomovement, createsolar, createterminal, curios_for_ammo_box, easy_mob_farm, electroenergetics, enderio, hostilenetworks, immersivetechnology, industrial_motor_meter, latexcraft, lrtactical, modularrouters, more_immersive_wires, oritech, pantographsandwires, powah, powergrid, refinedstorage, tacz_tactical_breaching, taczaddon, tacztweaks
@@ -100,7 +100,7 @@ Voltaic alloy carries electricity into Powah grids, EnderIO smelters, Oritech li
 
 Osmium, Mekanism reactors, and irradiated alloy prepare you to conquer The End.
 
-- Quests: 47 (24 mandatory, 23 optional)
+- Quests: 49 (25 mandatory, 24 optional)
 - Boss: `minecraft:ender_dragon`
 - Dimensions unlocked: `minecraft:the_end`, `nuclearcraftneohaul:nuclear_wasteland`
 - Mods whose items unlock here: atmosphericwatergenerator, bigreactors, born_in_chaos_v1, compactmekanismmachinesplus, create_mekanism_compat, create_simulated_thrusters, createatomic, createendergateway, createnuclear, crowns, endermanoverhaul, enderscape, endersdelight, ends_delight, er2create, industrialforegoing, jei_mekanism_multiblocks, lava_generator, medieval_end, mekagenjei, mekajadeupgrade, mekanism, mekanism_lasers, mekanism_turrets, mekanism_unleashed, mekanism_water_provider, mekanismadditions, mekanismcurios, mekanismgenerators, mekanismtools, mekanisticrouters, mekapumps, mekaweapons, mekmm, mifa, moremekanismprocessing, morenucleosynthesizerrecipes, morepropulsion, nuclearcraftneohaul, nullscape, oritechthings, refinedstorage_mekanism_integration, remotedesk, toughasmekanism, zerocore
@@ -110,7 +110,7 @@ Osmium, Mekanism reactors, and irradiated alloy prepare you to conquer The End.
 
 Titanium, ME networks, and rockets launch the Futuristic Age.
 
-- Quests: 44 (22 mandatory, 22 optional)
+- Quests: 46 (23 mandatory, 23 optional)
 - Boss: `minecraft:warden`
 - Dimensions unlocked: `ad_astra:earth_orbit`, `ad_astra:moon`, `ad_astra:moon_orbit`, `ae2:spatial_storage`, `compactmachines:compact_world`, `creatingspace:earth_orbit`, `creatingspace:moon_orbit`, `creatingspace:the_moon`, `deeperdarker:otherside`, `quantum_quarry:end_dimension_mock`, `quantum_quarry:nether_dimension_mock`, `quantum_quarry:overworld_dimension_mock`, `wcwt:practice`
 - Mods whose items unlock here: ad_astra, advancedperipherals, ae2, ae2_auto_pattern_upload, ae2_mega_things, ae2_toggleable_view_cell, ae2cs, ae2ct, ae2extras, ae2growthtiers, ae2helpers, ae2importexportcard, ae2netanalyser, ae2qolrecipes, ae2tb, ae2things, ae2wtlib, aeinfinitybooster, aeqc, aipatternforge, appex, appflux, appgen, applied_ammo_box, applied_extended_crafting, appliedcreate, appliedsticks, appliedtacz, arseng, cccbridge, compactmachines, computercraft, createbionics, createpackage, createstockbridge, creatingspace, deeperdarker, entangled, experiencelib, extendedcrafting, fluxnetworks, fulleng, immeng, ironjetpacks, jdte, jdttimeaccelerators, justdirethings, megacells, mekanismaaa, merequester, polyeng, quantum_quarry, rechiseledae, recursiveae2patternprovider, schematicenergistics, sfm, shield_generators, wcwt

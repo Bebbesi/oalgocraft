@@ -41,7 +41,7 @@ All major electrical, storage, and logistics mods open at Age 9:
 - **Machines & Processing:** Ender IO, Oritech, **Hostile Neural Networks (HNN)**, Easy Mob Farm, and More Immersive Wires.
 - **Storage & Logistics:** Refined Storage 2, Modular Routers, Chunk Loaders, and Building Gadgets 2.
 - **Tactical Arsenal (TaCZ Ecosystem):** **LesRaisins Tactical Equipments**, **TaCZ Tactical Breaching**, **TACZ-addon**, **TaCZ Tweaks**, and **Curios for Ammo Box**.
-- **LatexCraft & Parallel Dimension:** **Vulcanizer** rubber-steel chemistry, **The Latex Dimension** (10 biomes, vaulted caverns, 6 Mega-Dungeons, and 5 apex bosses), and the illustrated **Latex Codex**.
+- **LatexCraft & Parallel Dimension:** **Vulcanizer** rubber-steel chemistry, **The Latex Dimension** (10 biomes, vaulted caverns, **100 structures / 10 Mega-Dungeons**, **8 Sovereign Bosses** + Latex Leviathan, replayable altars, alchemy, and royal gallery decor), and the 18-chapter **Latex Codex**.
 - *(Note: Functional Storage unlocked at Age 3, Tom's Storage / Pipez / Simple Magnets at Age 5, and PneumaticCraft at Age 8 — all remain great companions for Age 9 factories.)*
 
 ### New Optional Branches
@@ -49,7 +49,7 @@ All major electrical, storage, and logistics mods open at Age 9:
 - **Create Power (1/3–3/3):** **Wind a Generator Coil**, **Install a Basic Electric Motor**, and **Spin Up an Alternator**.
 - **Oritech & Ender IO:** **Build an Oritech Basic Generator**, **Assemble an Oritech Foundry**, **Bake Conduit Binder**, and **Forge Dark Steel**.
 - **Base Utilities:** **Deploy a Modular Router**, **Craft a Building Gadget**, and **Craft a Containment Cage**.
-- **LatexCraft Expedition (1/4–4/4):** **Study the Latex Codex**, **Prepare a Vulcanized Portal**, **Chart the Latex Mega-Dungeons**, and **Challenge the Latex Sovereigns**.
+- **LatexCraft Expedition (1/6–6/6):** **Study the Latex Codex**, **Prepare a Vulcanized Portal**, **Brew Latex Dimension Elixirs**, **Chart the Latex Mega-Dungeons**, **Challenge the Latex Sovereigns**, and **Awaken Replayable Boss Altars**.
 
 ## Chapter Overview
 
@@ -61,7 +61,7 @@ All major electrical, storage, and logistics mods open at Age 9:
 | [4. Ender IO & Oritech](04_enderio_and_oritech.md) | High-tier workshops | Energetic Alloy, Alloy Smelter, SAG Mill, Oritech cores & machines |
 | [4b. HNN & Tactical Arsenal](hnn_and_tactical_arsenal.md) | Mob simulation & tactics | Deep Learner, Simulation Chamber, Loot Fabricator, Tactical TaCZ gear |
 | [5. Voltaic Wastes & Boss](05_voltaic_wastes_and_boss.md) | Attunement & combat | Age 9 Attunement, The Voltaic Wastes, Forgotten Guardian |
-| [5b. The Latex Dimension](05b_latex_dimension.md) | Parallel realm & bosses | Latex Codex, Vulcanized Portal, 10 Biomes, 6 Mega-Dungeons & 5 Sovereigns |
+| [5b. The Latex Dimension](05b_latex_dimension.md) | Parallel realm & bosses | Latex Codex, Vulcanized Portal, Alchemy, Replayable Altars, Bosses 1–8 & 100 Structures |
 | [6. Electrical Relic & Next Age](06_relic_and_next_age.md) | Chapter seal & prep | Electrical Age Relic (kept!), Age 10 unlock & Atomic checklist |
 
 ## Relic Reminder
