@@ -16968,6 +16968,20 @@
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_createatomic_reactor_tank_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
