@@ -3,10 +3,13 @@
   "textures": {
     "particle": "latexcraft:block/drain_grate",
     "drain": "latexcraft:block/drain_grate",
+    "casing": "latexcraft:block/industrial_steel_plating",
+    "frame": "latexcraft:block/industrial_steel_pillar",
     "sump": "latexcraft:block/latex_basin_mud"
   },
   "elements": [
     {
+      "name": "sump_base",
       "from": [
         0.0,
         0.0,
@@ -14,48 +17,48 @@
       ],
       "to": [
         16.0,
-        13.0,
+        11.5,
         16.0
       ],
       "faces": {
         "north": {
           "uv": [
             0.0,
-            3.0,
+            4.5,
             16.0,
             16.0
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "north"
         },
         "east": {
           "uv": [
             0.0,
-            3.0,
+            4.5,
             16.0,
             16.0
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "east"
         },
         "south": {
           "uv": [
             0.0,
-            3.0,
+            4.5,
             16.0,
             16.0
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "south"
         },
         "west": {
           "uv": [
             0.0,
-            3.0,
+            4.5,
             16.0,
             16.0
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "west"
         },
         "up": {
@@ -74,60 +77,61 @@
             16.0,
             16.0
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "down"
         }
       }
     },
     {
+      "name": "curb_n",
       "from": [
         0.0,
-        13.0,
+        11.5,
         0.0
       ],
       "to": [
         16.0,
-        16.0,
-        1.5
+        15.5,
+        1.75
       ],
       "faces": {
         "north": {
           "uv": [
             0.0,
-            0.0,
+            0.5,
             16.0,
-            3.0
+            4.5
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "north"
         },
         "east": {
           "uv": [
-            14.5,
-            0.0,
+            14.25,
+            0.5,
             16.0,
-            3.0
+            4.5
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "east"
         },
         "south": {
           "uv": [
             0.0,
-            0.0,
+            0.5,
             16.0,
-            3.0
+            4.5
           ],
           "texture": "#drain"
         },
         "west": {
           "uv": [
             0.0,
-            0.0,
-            1.5,
-            3.0
+            0.5,
+            1.75,
+            4.5
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "west"
         },
         "up": {
@@ -135,462 +139,721 @@
             0.0,
             0.0,
             16.0,
-            1.5
+            1.75
           ],
-          "texture": "#drain",
-          "cullface": "up"
+          "texture": "#frame"
         }
       }
     },
     {
+      "name": "curb_s",
       "from": [
         0.0,
-        13.0,
-        14.5
+        11.5,
+        14.25
       ],
       "to": [
         16.0,
-        16.0,
+        15.5,
         16.0
       ],
       "faces": {
         "north": {
           "uv": [
             0.0,
-            0.0,
+            0.5,
             16.0,
-            3.0
+            4.5
           ],
           "texture": "#drain"
         },
         "east": {
           "uv": [
             0.0,
-            0.0,
-            1.5,
-            3.0
+            0.5,
+            1.75,
+            4.5
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "east"
         },
         "south": {
           "uv": [
             0.0,
-            0.0,
+            0.5,
             16.0,
-            3.0
+            4.5
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "south"
         },
         "west": {
           "uv": [
-            14.5,
-            0.0,
+            14.25,
+            0.5,
             16.0,
-            3.0
+            4.5
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "west"
         },
         "up": {
           "uv": [
             0.0,
-            14.5,
+            14.25,
             16.0,
             16.0
           ],
-          "texture": "#drain",
-          "cullface": "up"
+          "texture": "#frame"
         }
       }
     },
     {
+      "name": "curb_w",
       "from": [
         0.0,
-        13.0,
-        1.5
+        11.5,
+        1.75
       ],
       "to": [
-        1.5,
-        16.0,
-        14.5
+        1.75,
+        15.5,
+        14.25
       ],
       "faces": {
         "east": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            3.0
+            1.75,
+            0.5,
+            14.25,
+            4.5
           ],
           "texture": "#drain"
         },
         "west": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            3.0
+            1.75,
+            0.5,
+            14.25,
+            4.5
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "west"
         },
         "up": {
           "uv": [
             0.0,
-            1.5,
-            1.5,
-            14.5
+            1.75,
+            1.75,
+            14.25
           ],
-          "texture": "#drain",
-          "cullface": "up"
+          "texture": "#frame"
         }
       }
     },
     {
+      "name": "curb_e",
       "from": [
-        14.5,
-        13.0,
-        1.5
+        14.25,
+        11.5,
+        1.75
       ],
       "to": [
         16.0,
-        16.0,
-        14.5
+        15.5,
+        14.25
       ],
       "faces": {
         "east": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            3.0
+            1.75,
+            0.5,
+            14.25,
+            4.5
           ],
-          "texture": "#drain",
+          "texture": "#casing",
           "cullface": "east"
         },
         "west": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            3.0
+            1.75,
+            0.5,
+            14.25,
+            4.5
           ],
           "texture": "#drain"
         },
         "up": {
           "uv": [
-            14.5,
-            1.5,
+            14.25,
+            1.75,
             16.0,
-            14.5
+            14.25
           ],
-          "texture": "#drain",
-          "cullface": "up"
+          "texture": "#frame"
         }
       }
     },
     {
+      "name": "bevel_n",
       "from": [
-        1.5,
-        13.5,
-        7.25
+        0.375,
+        15.5,
+        0.375
       ],
       "to": [
-        14.5,
-        14.75,
-        8.75
+        15.625,
+        16.0,
+        1.75
       ],
       "faces": {
         "north": {
           "uv": [
-            1.5,
-            1.25,
-            14.5,
-            2.5
+            0.375,
+            0.0,
+            15.625,
+            0.5
           ],
-          "texture": "#drain"
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            14.25,
+            0.0,
+            15.625,
+            0.5
+          ],
+          "texture": "#frame"
         },
         "south": {
           "uv": [
-            1.5,
-            1.25,
-            14.5,
-            2.5
+            0.375,
+            0.0,
+            15.625,
+            0.5
           ],
-          "texture": "#drain"
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            0.375,
+            0.0,
+            1.75,
+            0.5
+          ],
+          "texture": "#frame"
         },
         "up": {
           "uv": [
-            1.5,
-            7.25,
-            14.5,
-            8.75
+            0.375,
+            0.375,
+            15.625,
+            1.75
           ],
-          "texture": "#drain"
-        },
-        "down": {
-          "uv": [
-            1.5,
-            7.25,
-            14.5,
-            8.75
-          ],
-          "texture": "#drain"
+          "texture": "#frame",
+          "cullface": "up"
         }
       }
     },
     {
+      "name": "bevel_s",
       "from": [
-        2.75,
-        14.75,
-        1.5
+        0.375,
+        15.5,
+        14.25
+      ],
+      "to": [
+        15.625,
+        16.0,
+        15.625
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.375,
+            0.0,
+            15.625,
+            0.5
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            0.375,
+            0.0,
+            1.75,
+            0.5
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            0.375,
+            0.0,
+            15.625,
+            0.5
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            14.25,
+            0.0,
+            15.625,
+            0.5
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0.375,
+            14.25,
+            15.625,
+            15.625
+          ],
+          "texture": "#frame",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "name": "bevel_w",
+      "from": [
+        0.375,
+        15.5,
+        1.75
+      ],
+      "to": [
+        1.75,
+        16.0,
+        14.25
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1.75,
+            0.0,
+            14.25,
+            0.5
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            1.75,
+            0.0,
+            14.25,
+            0.5
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0.375,
+            1.75,
+            1.75,
+            14.25
+          ],
+          "texture": "#frame",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "name": "bevel_e",
+      "from": [
+        14.25,
+        15.5,
+        1.75
+      ],
+      "to": [
+        15.625,
+        16.0,
+        14.25
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1.75,
+            0.0,
+            14.25,
+            0.5
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            1.75,
+            0.0,
+            14.25,
+            0.5
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            14.25,
+            1.75,
+            15.625,
+            14.25
+          ],
+          "texture": "#frame",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "name": "stringer_n",
+      "from": [
+        1.75,
+        12.5,
+        4.75
+      ],
+      "to": [
+        14.25,
+        13.75,
+        5.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            2.25,
+            14.25,
+            3.5
+          ],
+          "texture": "#casing"
+        },
+        "south": {
+          "uv": [
+            1.75,
+            2.25,
+            14.25,
+            3.5
+          ],
+          "texture": "#casing"
+        },
+        "up": {
+          "uv": [
+            1.75,
+            4.75,
+            14.25,
+            5.75
+          ],
+          "texture": "#casing"
+        },
+        "down": {
+          "uv": [
+            1.75,
+            10.25,
+            14.25,
+            11.25
+          ],
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "stringer_s",
+      "from": [
+        1.75,
+        12.5,
+        10.25
+      ],
+      "to": [
+        14.25,
+        13.75,
+        11.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            2.25,
+            14.25,
+            3.5
+          ],
+          "texture": "#casing"
+        },
+        "south": {
+          "uv": [
+            1.75,
+            2.25,
+            14.25,
+            3.5
+          ],
+          "texture": "#casing"
+        },
+        "up": {
+          "uv": [
+            1.75,
+            10.25,
+            14.25,
+            11.25
+          ],
+          "texture": "#casing"
+        },
+        "down": {
+          "uv": [
+            1.75,
+            4.75,
+            14.25,
+            5.75
+          ],
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "grate_bar_0",
+      "from": [
+        2.65,
+        13.75,
+        1.75
       ],
       "to": [
         3.75,
-        16.0,
-        14.5
+        15.125,
+        14.25
       ],
       "faces": {
         "east": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            1.25
+            1.75,
+            0.875,
+            14.25,
+            2.25
           ],
           "texture": "#drain"
         },
         "west": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            1.25
+            1.75,
+            0.875,
+            14.25,
+            2.25
           ],
           "texture": "#drain"
         },
         "up": {
           "uv": [
-            2.75,
-            1.5,
+            2.65,
+            1.75,
             3.75,
-            14.5
+            14.25
           ],
-          "texture": "#drain",
-          "cullface": "up"
+          "texture": "#drain"
         },
         "down": {
           "uv": [
-            2.75,
-            1.5,
+            2.65,
+            1.75,
             3.75,
-            14.5
+            14.25
           ],
           "texture": "#drain"
         }
       }
     },
     {
+      "name": "grate_bar_1",
       "from": [
-        5.125,
-        14.75,
-        1.5
+        5.05,
+        13.75,
+        1.75
       ],
       "to": [
-        6.125,
-        16.0,
-        14.5
+        6.15,
+        15.125,
+        14.25
       ],
       "faces": {
         "east": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            1.25
+            1.75,
+            0.875,
+            14.25,
+            2.25
           ],
           "texture": "#drain"
         },
         "west": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            1.25
+            1.75,
+            0.875,
+            14.25,
+            2.25
           ],
           "texture": "#drain"
         },
         "up": {
           "uv": [
-            5.125,
-            1.5,
-            6.125,
-            14.5
+            5.05,
+            1.75,
+            6.15,
+            14.25
           ],
-          "texture": "#drain",
-          "cullface": "up"
+          "texture": "#drain"
         },
         "down": {
           "uv": [
-            5.125,
-            1.5,
-            6.125,
-            14.5
+            5.05,
+            1.75,
+            6.15,
+            14.25
           ],
           "texture": "#drain"
         }
       }
     },
     {
+      "name": "grate_bar_2",
       "from": [
-        7.5,
-        14.75,
-        1.5
+        7.45,
+        13.75,
+        1.75
       ],
       "to": [
-        8.5,
-        16.0,
-        14.5
+        8.55,
+        15.125,
+        14.25
       ],
       "faces": {
         "east": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            1.25
+            1.75,
+            0.875,
+            14.25,
+            2.25
           ],
           "texture": "#drain"
         },
         "west": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            1.25
+            1.75,
+            0.875,
+            14.25,
+            2.25
           ],
           "texture": "#drain"
         },
         "up": {
           "uv": [
-            7.5,
-            1.5,
-            8.5,
-            14.5
+            7.45,
+            1.75,
+            8.55,
+            14.25
           ],
-          "texture": "#drain",
-          "cullface": "up"
+          "texture": "#drain"
         },
         "down": {
           "uv": [
-            7.5,
-            1.5,
-            8.5,
-            14.5
+            7.45,
+            1.75,
+            8.55,
+            14.25
           ],
           "texture": "#drain"
         }
       }
     },
     {
+      "name": "grate_bar_3",
       "from": [
-        9.875,
-        14.75,
-        1.5
+        9.85,
+        13.75,
+        1.75
       ],
       "to": [
-        10.875,
-        16.0,
-        14.5
+        10.95,
+        15.125,
+        14.25
       ],
       "faces": {
         "east": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            1.25
+            1.75,
+            0.875,
+            14.25,
+            2.25
           ],
           "texture": "#drain"
         },
         "west": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            1.25
+            1.75,
+            0.875,
+            14.25,
+            2.25
           ],
           "texture": "#drain"
         },
         "up": {
           "uv": [
-            9.875,
-            1.5,
-            10.875,
-            14.5
+            9.85,
+            1.75,
+            10.95,
+            14.25
           ],
-          "texture": "#drain",
-          "cullface": "up"
+          "texture": "#drain"
         },
         "down": {
           "uv": [
-            9.875,
-            1.5,
-            10.875,
-            14.5
+            9.85,
+            1.75,
+            10.95,
+            14.25
           ],
           "texture": "#drain"
         }
       }
     },
     {
+      "name": "grate_bar_4",
       "from": [
         12.25,
-        14.75,
-        1.5
+        13.75,
+        1.75
       ],
       "to": [
-        13.25,
-        16.0,
-        14.5
+        13.35,
+        15.125,
+        14.25
       ],
       "faces": {
         "east": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            1.25
+            1.75,
+            0.875,
+            14.25,
+            2.25
           ],
           "texture": "#drain"
         },
         "west": {
           "uv": [
-            1.5,
-            0.0,
-            14.5,
-            1.25
+            1.75,
+            0.875,
+            14.25,
+            2.25
           ],
           "texture": "#drain"
         },
         "up": {
           "uv": [
             12.25,
-            1.5,
-            13.25,
-            14.5
+            1.75,
+            13.35,
+            14.25
           ],
-          "texture": "#drain",
-          "cullface": "up"
+          "texture": "#drain"
         },
         "down": {
           "uv": [
             12.25,
-            1.5,
-            13.25,
-            14.5
+            1.75,
+            13.35,
+            14.25
           ],
           "texture": "#drain"
         }
