@@ -16914,7 +16914,7 @@
       ]
     },
     {
-      "script": "patch_create_cached_bufferer_register_26_4.py",
+      "script": "patch_create_addon_render_state_26_4.py",
       "jars": [
         "Create-Suite-26.4.jar"
       ],
