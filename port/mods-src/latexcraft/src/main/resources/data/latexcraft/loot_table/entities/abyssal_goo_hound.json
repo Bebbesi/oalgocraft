@@ -68,14 +68,49 @@
           "name": "latexcraft:latex_strap",
           "condition": {
             "type": "minecraft:random_chance",
-            "chance": 0.28
+            "chance": 0.3
+          },
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            },
+            {
+              "type": "minecraft:enchanted_count_increase",
+              "enchantment": "minecraft:looting",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 0.0,
+                "max": 0.5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:crimson_resin_stone",
+          "condition": {
+            "type": "minecraft:random_chance",
+            "chance": 0.18
           },
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
               "type": "minecraft:uniform",
               "min": 1,
-              "max": 2
+              "max": 1
             }
           }
         }

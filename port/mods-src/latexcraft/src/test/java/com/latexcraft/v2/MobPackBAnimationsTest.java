@@ -9,17 +9,25 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.latexcraft.ModIds;
+import com.latexcraft.v2.LatexV2Contracts.BossPhase;
 import com.latexcraft.v2.client.model.AbyssalGooHoundModel;
 import com.latexcraft.v2.client.model.LatexCultistModel;
 import com.latexcraft.v2.client.model.LatexLeviathanModel;
 import com.latexcraft.v2.client.model.SpireSentinelModel;
 import com.latexcraft.v2.client.model.VulcanizedJuggernautModel;
+import com.latexcraft.v2.entity.boss.LeviathanPhaseMath;
 import com.latexcraft.v2.entity.boss.client.LatexLeviathanRenderState;
 import com.latexcraft.v2.entity.cultist.client.LatexCultistRenderState;
+import com.latexcraft.v2.entity.hound.AbyssalGooHoundEntity;
 import com.latexcraft.v2.entity.hound.client.AbyssalGooHoundRenderState;
+import com.latexcraft.v2.entity.juggernaut.VulcanizedJuggernautEntity;
 import com.latexcraft.v2.entity.juggernaut.client.VulcanizedJuggernautRenderState;
+import com.latexcraft.v2.entity.sentinel.SpireSentinelEntity;
 import com.latexcraft.v2.entity.sentinel.client.SpireSentinelRenderState;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
+import javax.imageio.ImageIO;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -411,6 +419,129 @@ class MobPackBAnimationsTest {
             assertFalse(src.contains("SoundEvents."),
                     "Vanilla SoundEvents placeholder must not remain in " + relPath);
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Bliss Vulkan Emissive Calibration (No Over-Bloom Blobs!)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void all5PackBEmissivesAreBlissCalibratedWithControlledBloomCoverage() throws IOException {
+        for (Map.Entry<String, Integer> entry : PACK_B_MOBS_AND_ATLAS_SIZE.entrySet()) {
+            String mobId = entry.getKey();
+            Path emisPath = entityTexDir.resolve(mobId + "_emissive.png");
+            BufferedImage img = ImageIO.read(emisPath.toFile());
+            assertNotNull(img, "Failed to decode emissive PNG: " + emisPath);
+
+            int total = img.getWidth() * img.getHeight();
+            int lit = 0;
+            int peak = 0;
+            for (int y = 0; y < img.getHeight(); y++) {
+                for (int x = 0; x < img.getWidth(); x++) {
+                    int argb = img.getRGB(x, y);
+                    int a = (argb >>> 24) & 0xFF;
+                    if (a > 0) {
+                        lit++;
+                        int r = (argb >>> 16) & 0xFF;
+                        int g = (argb >>> 8) & 0xFF;
+                        int b = argb & 0xFF;
+                        peak = Math.max(peak, Math.max(r, Math.max(g, b)));
+                    }
+                }
+            }
+            double ratio = (double) lit / total;
+            assertTrue(lit >= 32, mobId + " emissive has too few glowing pixels: " + lit);
+            assertTrue(ratio < 0.08, mobId + " emissive ratio too dense for Bliss bloom: " + ratio);
+            assertTrue(peak <= 252, mobId + " emissive peak exceeds HDR Bliss ceiling (252): " + peak);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Pack B Elite/Boss Loot Tables & Strictly Boss-Exclusive Seeds
+    // -------------------------------------------------------------------------
+
+    @Test
+    void all5PackBLootTablesAreValidMc264AndKeepLatexTreeSeedsBossExclusive() throws IOException {
+        Path lootDir = projectRoot.resolve("src/main/resources/data/latexcraft/loot_table/entities");
+        Set<String> validIds = new HashSet<>();
+        validIds.addAll(ModIds.ALL_CANONICAL_IDS);
+        validIds.addAll(ModIdsV2.ALL_V2_CANONICAL_IDS);
+
+        for (String mobId : PACK_B_MOBS_AND_ATLAS_SIZE.keySet()) {
+            Path lootPath = lootDir.resolve(mobId + ".json");
+            assertTrue(Files.isRegularFile(lootPath), "Missing Pack B loot table: " + lootPath);
+            String raw = Files.readString(lootPath, StandardCharsets.UTF_8);
+
+            assertFalse(raw.contains("\"functions\""), "Legacy 'functions' key in MC 26.4 loot table: " + mobId);
+            assertFalse(raw.contains("\"conditions\""), "Legacy 'conditions' key in MC 26.4 loot table: " + mobId);
+
+            JsonObject root = JsonParser.parseString(raw).getAsJsonObject();
+            assertEquals("minecraft:entity", root.get("type").getAsString());
+            assertEquals("latexcraft:entities/" + mobId, root.get("random_sequence").getAsString());
+
+            JsonArray pools = root.getAsJsonArray("pools");
+            assertTrue(pools.size() >= 3, "Expected >=3 loot pools for Pack B elite/boss " + mobId);
+
+            boolean foundSeeds = false;
+            for (JsonElement poolEl : pools) {
+                JsonArray entries = poolEl.getAsJsonObject().getAsJsonArray("entries");
+                for (JsonElement entryEl : entries) {
+                    String itemName = entryEl.getAsJsonObject().get("name").getAsString();
+                    assertTrue(itemName.startsWith("latexcraft:"), "Expected latexcraft drop in " + mobId + ": " + itemName);
+                    String path = itemName.substring("latexcraft:".length());
+                    assertTrue(validIds.contains(path), "Unknown drop item '" + itemName + "' in " + mobId);
+                    if (ModIdsV2.LATEX_TREE_SEEDS.equals(path)) {
+                        foundSeeds = true;
+                    }
+                }
+            }
+
+            if ("latex_leviathan".equals(mobId)) {
+                assertTrue(foundSeeds, "latex_leviathan loot table must include boss-exclusive latex_tree_seeds");
+                assertTrue(pools.size() >= 5, "Expected rich multi-pool apex boss loot for latex_leviathan");
+            } else {
+                assertFalse(foundSeeds, "Non-boss Pack B mob must NOT drop latex_tree_seeds: " + mobId);
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Boss Phase Pacing, Telegraph Windows & Anti-Stunlock Invariants
+    // -------------------------------------------------------------------------
+
+    @Test
+    void bossAndEliteCombatPacingTelegraphsAndThresholdsAreSkillBased() {
+        // Crisp 100% -> 66% -> 33% boss HP phase transitions
+        assertEquals(BossPhase.PHASE_1_AWAKENED, LeviathanPhaseMath.phaseForHealth(350.0, 350.0));
+        assertEquals(BossPhase.PHASE_1_AWAKENED, LeviathanPhaseMath.phaseForHealth(234.5, 350.0)); // 67%
+        assertEquals(BossPhase.PHASE_2_SURGE, LeviathanPhaseMath.phaseForHealth(231.0, 350.0));    // 66%
+        assertEquals(BossPhase.PHASE_2_SURGE, LeviathanPhaseMath.phaseForHealth(119.0, 350.0));    // 34%
+        assertEquals(BossPhase.PHASE_3_ABYSSAL_APEX, LeviathanPhaseMath.phaseForHealth(115.5, 350.0)); // 33%
+        assertEquals(BossPhase.PHASE_3_ABYSSAL_APEX, LeviathanPhaseMath.phaseForHealth(1.0, 350.0));
+
+        // Clear roar telegraph before AoE tentacle slam & anti-stunlock recovery windows
+        assertTrue(LeviathanPhaseMath.SLAM_TELEGRAPH_TICKS >= 12,
+                "Leviathan AoE slam must telegraph for >=12 ticks");
+        assertTrue(LeviathanPhaseMath.GLOBAL_SPECIAL_RECOVERY_TICKS >= 24,
+                "Leviathan specials must enforce >=24-tick recovery to prevent stunlock");
+        assertTrue(LeviathanPhaseMath.POST_PHASE_SHIFT_RECOVERY_TICKS >= 30,
+                "Leviathan phase transitions must grant >=30-tick recovery window");
+
+        // Elite fairness invariants
+        assertTrue(VulcanizedJuggernautEntity.KNOCKBACK_RESISTANCE >= 0.80);
+        assertTrue(VulcanizedJuggernautEntity.SLAM_TOTAL_TICKS - VulcanizedJuggernautEntity.SLAM_IMPACT_TICK >= 12,
+                "Juggernaut slam must have >=12-tick wind-up telegraph");
+        assertTrue(VulcanizedJuggernautEntity.POST_SLAM_RECOVERY_TICKS >= 12,
+                "Juggernaut slam must grant a fair recovery window");
+
+        assertEquals(24, SpireSentinelEntity.CHARGE_DURATION_TICKS,
+                "Spire Sentinel laser charge telegraph must be 24 ticks");
+        assertTrue(SpireSentinelEntity.LOS_BREAK_CANCEL_TICKS >= 4 && SpireSentinelEntity.LOS_BREAK_CANCEL_TICKS <= 10,
+                "Spire Sentinel pillar cover LOS break window must feel responsive");
+
+        assertTrue(AbyssalGooHoundEntity.PACK_RALLY_COOLDOWN_TICKS >= 100,
+                "Abyssal Goo Hound pack rally cooldown must prevent multi-hound roar spam");
+        assertTrue(AbyssalGooHoundEntity.BARK_COOLDOWN_TICKS >= 40);
     }
 
     // -------------------------------------------------------------------------

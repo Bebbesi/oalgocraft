@@ -90,6 +90,8 @@ public class LatexLeviathanEntity extends Monster {
     private int snareCooldown = 80;
     private int shockwaveCooldown = 90;
     private int gooRainCooldown = 40;
+    private int pendingSlamTelegraphTicks = 0;
+    private int specialRecoveryTicks = 0;
     private boolean guaranteedLootDropped = false;
 
     public LatexLeviathanEntity(EntityType<? extends Monster> entityType, Level level) {
@@ -215,27 +217,50 @@ public class LatexLeviathanEntity extends Monster {
 
         LivingEntity target = this.getTarget();
         if (target == null || !target.isAlive()) {
+            this.pendingSlamTelegraphTicks = 0;
+            return;
+        }
+
+        if (this.specialRecoveryTicks > 0) {
+            this.specialRecoveryTicks--;
+        }
+
+        // Active roar telegraph counting down into AoE sweeping tentacle slam
+        if (this.pendingSlamTelegraphTicks > 0) {
+            this.pendingSlamTelegraphTicks--;
+            if ((this.pendingSlamTelegraphTicks % 3) == 0) {
+                spawnSlamWarningRing(level, this.pendingSlamTelegraphTicks);
+            }
+            if (this.pendingSlamTelegraphTicks == 0) {
+                performTentacleSlam(level);
+                this.slamCooldown = LeviathanPhaseMath.slamCooldownTicks(this.currentPhase);
+                this.specialRecoveryTicks = LeviathanPhaseMath.GLOBAL_SPECIAL_RECOVERY_TICKS;
+            }
             return;
         }
 
         double distSq = this.distanceToSqr(target);
 
-        // Phase 1+ : Sweeping Tentacle Slam
+        // Phase 1+ : Telegraphed Roar -> Sweeping Tentacle Slam
         if (this.slamCooldown > 0) {
             this.slamCooldown--;
-        } else if (distSq <= sq(LeviathanPhaseMath.slamRadius(this.currentPhase) + 2.5)) {
-            performTentacleSlam(level);
-            this.slamCooldown = LeviathanPhaseMath.slamCooldownTicks(this.currentPhase);
+        } else if (this.specialRecoveryTicks <= 0
+                && distSq <= sq(LeviathanPhaseMath.slamRadius(this.currentPhase) + 2.5)) {
+            beginTentacleSlamTelegraph(level);
+            return;
         }
 
-        // Phase 2+ : Rubber-Bound Snare Burst + Add Summons
+        // Phase 2+ : Rubber-Bound Snare Burst + Add Summons (spaced by anti-stunlock recovery)
         int snareCdBase = LeviathanPhaseMath.snareBurstCooldownTicks(this.currentPhase);
         if (snareCdBase > 0) {
             if (this.snareCooldown > 0) {
                 this.snareCooldown--;
-            } else if (distSq <= sq(LeviathanPhaseMath.snareBurstRadius(this.currentPhase) + 4.0)) {
+            } else if (this.specialRecoveryTicks <= 0
+                    && distSq <= sq(LeviathanPhaseMath.snareBurstRadius(this.currentPhase) + 4.0)) {
                 performSnareBurstAndSummon(level);
                 this.snareCooldown = snareCdBase;
+                this.specialRecoveryTicks = LeviathanPhaseMath.POST_SNARE_RECOVERY_TICKS;
+                return;
             }
         }
 
@@ -250,15 +275,49 @@ public class LatexLeviathanEntity extends Monster {
 
             if (this.shockwaveCooldown > 0) {
                 this.shockwaveCooldown--;
-            } else if (distSq <= sq(LeviathanPhaseMath.shockwaveRadius(this.currentPhase) + 2.0)) {
+            } else if (this.specialRecoveryTicks <= 0
+                    && distSq <= sq(LeviathanPhaseMath.shockwaveRadius(this.currentPhase) + 2.0)) {
                 performSteelShockwave(level);
                 this.shockwaveCooldown = LeviathanPhaseMath.shockwaveCooldownTicks(this.currentPhase);
+                this.specialRecoveryTicks = LeviathanPhaseMath.POST_SHOCKWAVE_RECOVERY_TICKS;
             }
+        }
+    }
+
+    /** Telegraphs an incoming AoE tentacle slam with a cobra roar & ground warning ring. */
+    private void beginTentacleSlamTelegraph(ServerLevel level) {
+        this.pendingSlamTelegraphTicks = LeviathanPhaseMath.SLAM_TELEGRAPH_TICKS;
+        this.entityData.set(DATA_ROAR_TIMER, LeviathanPhaseMath.SLAM_TELEGRAPH_TICKS);
+        this.getNavigation().stop();
+        level.playSound(
+                null,
+                this.blockPosition(),
+                ModSoundsV2.LEVIATHAN_ROAR.get(),
+                SoundSource.HOSTILE,
+                1.85F,
+                1.12F);
+        spawnSlamWarningRing(level, this.pendingSlamTelegraphTicks);
+    }
+
+    private void spawnSlamWarningRing(ServerLevel level, int remainingTicks) {
+        double radius = LeviathanPhaseMath.slamRadius(this.currentPhase);
+        float progress = 1.0F - Math.clamp(
+                (float) remainingTicks / (float) LeviathanPhaseMath.SLAM_TELEGRAPH_TICKS, 0.0F, 1.0F);
+        double ringR = radius * (0.45 + 0.55 * progress);
+        for (int i = 0; i < 20; i++) {
+            double angle = (Math.PI * 2.0 * i) / 20.0 + progress;
+            double rx = this.getX() + Math.cos(angle) * ringR;
+            double rz = this.getZ() + Math.sin(angle) * ringR;
+            level.sendParticles(
+                    (i & 1) == 0 ? VIOLET_GOO_DUST : CYAN_CORE_DUST,
+                    rx, this.getY() + 0.2, rz, 1, 0.1, 0.08, 0.1, 0.02);
         }
     }
 
     private void onPhaseEscalate(ServerLevel level, BossPhase nextPhase) {
         this.currentPhase = nextPhase;
+        this.pendingSlamTelegraphTicks = 0;
+        this.specialRecoveryTicks = LeviathanPhaseMath.POST_PHASE_SHIFT_RECOVERY_TICKS;
         this.entityData.set(DATA_PHASE, nextPhase.index() - 1);
         this.entityData.set(DATA_ROAR_TIMER, ROAR_ANIM_DURATION_TICKS);
 

@@ -63,6 +63,7 @@ public class SpireSentinelEntity extends Monster {
     public static final double FOLLOW_RANGE = 34.0;
 
     public static final int CHARGE_DURATION_TICKS = 24;
+    public static final int LOS_BREAK_CANCEL_TICKS = 6;
     public static final int ROSE_BEAM_GOO_ARGB = 0xFFE838A8;
 
     public static final String SOUND_IDLE_ID = "sentinel_idle";
@@ -375,6 +376,7 @@ public class SpireSentinelEntity extends Monster {
         private int attackCooldown = 30;
         private int repulsorCooldown = 0;
         private int chargeTimer = 0;
+        private int losLostTicks = 0;
         private int burstRemaining = 0;
         private int burstGapTicks = 0;
 
@@ -400,6 +402,7 @@ public class SpireSentinelEntity extends Monster {
         public void start() {
             this.strafeDir = this.sentinel.getRandom().nextBoolean() ? 1 : -1;
             this.chargeTimer = 0;
+            this.losLostTicks = 0;
             this.burstRemaining = 0;
             this.burstGapTicks = 0;
         }
@@ -409,6 +412,7 @@ public class SpireSentinelEntity extends Monster {
             this.sentinel.setChargeTicks(0);
             this.sentinel.setFiringVolley(false);
             this.chargeTimer = 0;
+            this.losLostTicks = 0;
             this.burstRemaining = 0;
         }
 
@@ -470,6 +474,14 @@ public class SpireSentinelEntity extends Monster {
             }
 
             if (this.burstRemaining > 0) {
+                if (!hasLos) {
+                    // Target took cover behind a pillar: cleanly abort remaining volley shots
+                    this.burstRemaining = 0;
+                    this.sentinel.setFiringVolley(false);
+                    this.sentinel.setChargeTicks(0);
+                    this.attackCooldown = 36 + this.sentinel.getRandom().nextInt(16);
+                    return;
+                }
                 this.sentinel.setFiringVolley(true);
                 if (this.burstGapTicks > 0) {
                     this.burstGapTicks--;
@@ -487,9 +499,32 @@ public class SpireSentinelEntity extends Monster {
             }
 
             if (this.chargeTimer > 0) {
+                if (!hasLos) {
+                    this.losLostTicks++;
+                    if (this.losLostTicks >= LOS_BREAK_CANCEL_TICKS) {
+                        // Pillar cover breaks optical lock-on cleanly!
+                        this.chargeTimer = 0;
+                        this.losLostTicks = 0;
+                        this.sentinel.setChargeTicks(0);
+                        this.attackCooldown = 28;
+                        if (this.sentinel.level() instanceof ServerLevel serverLevel) {
+                            serverLevel.playSound(
+                                    null,
+                                    this.sentinel.getX(),
+                                    this.sentinel.getEyeY(),
+                                    this.sentinel.getZ(),
+                                    ModSoundsV2.DIM_CRYSTAL_CHIME.get(),
+                                    SoundSource.HOSTILE,
+                                    0.65F,
+                                    0.72F);
+                        }
+                    }
+                    return;
+                }
+                this.losLostTicks = 0;
                 this.chargeTimer++;
                 this.sentinel.setChargeTicks(this.chargeTimer);
-                if ((this.chargeTimer % 3 == 0) && this.sentinel.level() instanceof ServerLevel serverLevel) {
+                if ((this.chargeTimer % 2 == 0) && this.sentinel.level() instanceof ServerLevel serverLevel) {
                     this.sentinel.spawnBeamChargeTelegraph(serverLevel, target, this.chargeTimer);
                 }
                 if (this.chargeTimer >= CHARGE_DURATION_TICKS) {
