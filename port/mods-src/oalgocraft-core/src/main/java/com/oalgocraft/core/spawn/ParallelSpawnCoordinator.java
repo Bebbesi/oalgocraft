@@ -11,9 +11,11 @@ import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.StructureManager;
@@ -21,6 +23,7 @@ import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelData;
 import net.neoforged.neoforge.event.EventHooks;
@@ -117,12 +120,12 @@ public final class ParallelSpawnCoordinator {
         }
 
         // Phase 1: Snapshot immutable world read-only state on Server thread before dispatch.
-        SnapshotScratch scratch = SNAPSHOT_SCRATCH.get();
-        BatchSnapshot snapshot = captureSnapshot(
-                level, distanceManager, spawningChunks, filteredCategories, spawnState, scratch);
-
         StructureManager structureManager = level.structureManager();
         ChunkGenerator generator = level.getChunkSource().getGenerator();
+        SnapshotScratch scratch = SNAPSHOT_SCRATCH.get();
+        BatchSnapshot snapshot = captureSnapshot(
+                level, distanceManager, generator, spawningChunks, filteredCategories, spawnState, scratch);
+
         ParallelSpawnMetrics metrics = ParallelSpawnMetrics.global();
         ProfilerFiller profiler = Profiler.get();
         BlockPos.MutableBlockPos commitPos = scratch.commitPos;
@@ -215,6 +218,7 @@ public final class ParallelSpawnCoordinator {
     private static BatchSnapshot captureSnapshot(
             ServerLevel level,
             DistanceManager distanceManager,
+            ChunkGenerator generator,
             List<LevelChunk> spawningChunks,
             List<MobCategory> filteredCategories,
             NaturalSpawner.SpawnState spawnState,
@@ -252,14 +256,23 @@ public final class ParallelSpawnCoordinator {
         LevelChunk[] chunks = scratch.chunks;
         boolean[] inEntityTicking = scratch.inEntityTicking;
         boolean[] canSpawn = scratch.canSpawn;
+        boolean[] chunkHasStructures = scratch.chunkHasStructures;
         int[] allowedCategoryMasks = scratch.allowedCategoryMasks;
         int catCount = filteredCategories.size();
         MobCategory[] categories = scratch.ensureCategories(catCount);
         for (int c = 0; c < catCount; c++) {
             categories[c] = filteredCategories.get(c);
         }
+        SpawnPreFilter.DimensionProfile dimensionProfile =
+                SpawnPreFilter.getOrBuildProfile(level, generator, categories, catCount);
+        SpawnPreFilter.CategoryProfile[] categoryProfiles = scratch.ensureCategoryProfiles(catCount);
+        for (int c = 0; c < catCount; c++) {
+            categoryProfiles[c] = dimensionProfile.profileFor(categories[c]);
+        }
+
         int allMask = catCount >= 31 ? -1 : ((1 << catCount) - 1);
-        boolean checkLocalCap = CAP_PREFILTER_ENABLED && catCount > 0 && catCount <= 31;
+        boolean canUseMask = catCount > 0 && catCount <= 31;
+        boolean checkLocalCap = CAP_PREFILTER_ENABLED && canUseMask;
         boolean capSnapshotExact = checkLocalCap;
 
         int activeChunkCount = 0;
@@ -271,25 +284,52 @@ public final class ParallelSpawnCoordinator {
             inEntityTicking[i] = distanceManager.inEntityTickingRange(packed);
             boolean chunkCanSpawn = level.canSpawnEntitiesInChunk(pos);
             canSpawn[i] = chunkCanSpawn;
-            if (!chunkCanSpawn) {
+            if (!chunkCanSpawn || playerCoordLen == 0) {
+                chunkHasStructures[i] = false;
                 allowedCategoryMasks[i] = 0;
-            } else if (!checkLocalCap) {
+            } else if (!canUseMask) {
+                chunkHasStructures[i] = !chunk.getAllReferences().isEmpty();
                 allowedCategoryMasks[i] = allMask;
                 if (allMask != 0) {
                     activeChunkCount++;
                 }
             } else {
+                boolean hasStructures = !chunk.getAllReferences().isEmpty();
+                chunkHasStructures[i] = hasStructures;
+                double chunkMinHorizDistSqr = SpawnPreFilter.ENABLED
+                        ? SpawnPreFilter.minHorizDistSqrToChunk(
+                                playerCoords, playerCoordLen, pos.getMinBlockX(), pos.getMinBlockZ())
+                        : 0.0;
                 // Local mob counts only increase during commit (afterSpawn), so any category
                 // already capped at tick start can never spawn this tick (exact vanilla parity).
                 int mask = 0;
                 for (int c = 0; c < catCount; c++) {
-                    try {
-                        if (SpawnStateBridge.canSpawnForCategoryLocal(spawnState, categories[c], pos)) {
+                    SpawnPreFilter.CategoryProfile catProfile = categoryProfiles[c];
+                    if (SpawnPreFilter.ENABLED) {
+                        if (SpawnPreFilter.BIOME_PREFILTER_ENABLED
+                                && dimensionProfile.exactDimensionCoverage
+                                && !hasStructures
+                                && !catProfile.anySpawnable()) {
+                            continue;
+                        }
+                        if (!catProfile.anyCanSpawnFarFromPlayer()) {
+                            double maxReach = catProfile.maxDespawnDistance() + catProfile.maxWalkMargin();
+                            if (chunkMinHorizDistSqr > maxReach * maxReach) {
+                                continue;
+                            }
+                        }
+                    }
+                    if (!checkLocalCap) {
+                        mask |= (1 << c);
+                    } else {
+                        try {
+                            if (SpawnStateBridge.canSpawnForCategoryLocal(spawnState, categories[c], pos)) {
+                                mask |= (1 << c);
+                            }
+                        } catch (Throwable ignored) {
+                            capSnapshotExact = false;
                             mask |= (1 << c);
                         }
-                    } catch (Throwable ignored) {
-                        capSnapshotExact = false;
-                        mask |= (1 << c);
                     }
                 }
                 allowedCategoryMasks[i] = mask;
@@ -299,14 +339,23 @@ public final class ParallelSpawnCoordinator {
             }
         }
 
+        SpawnPreFilter.ChunkIndexMap chunkIndexMap = scratch.chunkIndexMap;
+        if (SpawnPreFilter.ENABLED && activeChunkCount > 0) {
+            chunkIndexMap.build(chunks, n);
+        }
+
         return new BatchSnapshot(
                 chunks,
                 inEntityTicking,
                 canSpawn,
+                chunkHasStructures,
                 allowedCategoryMasks,
+                chunkIndexMap,
                 capSnapshotExact,
                 activeChunkCount,
                 categories,
+                categoryProfiles,
+                dimensionProfile,
                 catCount,
                 playerCoords,
                 playerCoordLen,
@@ -329,6 +378,8 @@ public final class ParallelSpawnCoordinator {
         }
         int allowedMask = snapshot.allowedCategoryMasks[index];
         if (allowedMask == 0) {
+            slot.pairsEvaluated = snapshot.catCount;
+            slot.pairsPruned = snapshot.catCount;
             return;
         }
         try {
@@ -345,6 +396,11 @@ public final class ParallelSpawnCoordinator {
             BlockPos.MutableBlockPos scratchPos = workerScratch.pos;
             SplitMix64 rng = workerScratch.rng;
             MobCategory[] categories = snapshot.categories;
+            SpawnPreFilter.CategoryProfile[] categoryProfiles = snapshot.categoryProfiles;
+            SpawnPreFilter.DimensionProfile dimensionProfile = snapshot.dimensionProfile;
+            boolean chunkHasStructures = snapshot.chunkHasStructures[index];
+            LevelChunkSection[] sections = chunk.getSections();
+            int sectionCount = sections.length;
             int catCount = snapshot.catCount;
             int playerCoordLen = snapshot.playerCoordLen;
             double[] playerCoords = snapshot.playerCoords;
@@ -363,6 +419,7 @@ public final class ParallelSpawnCoordinator {
                     continue;
                 }
                 MobCategory category = categories[ci];
+                SpawnPreFilter.CategoryProfile catProfile = categoryProfiles[ci];
                 pairsEvaluated++;
                 rng.setSeed(SplitMix64.seedForChunkCategory(packedPos, snapshot.gameTime, category.ordinal()));
 
@@ -376,12 +433,69 @@ public final class ParallelSpawnCoordinator {
                     continue;
                 }
 
-                scratchPos.set(startX, startY, startZ);
-                BlockState startState = chunk.getBlockState(scratchPos);
-                if (startState.isRedstoneConductor(chunk, scratchPos)) {
-                    pairsPruned++;
-                    continue;
+                // Exact vertical + 3D chunk-with-walk-margin despawn distance pre-filter (startY is
+                // fixed for the entire pack walk, so vertical dy never changes).
+                if (SpawnPreFilter.ENABLED && !catProfile.anyCanSpawnFarFromPlayer()) {
+                    double maxDespawnSqr = catProfile.maxDespawnDistSqr();
+                    if (SpawnPreFilter.minPlayerDySqr(playerCoords, playerCoordLen, startY) > maxDespawnSqr
+                            || SpawnPreFilter.min3dDistSqrToChunkWithMargin(
+                                    playerCoords,
+                                    playerCoordLen,
+                                    chunkMinX,
+                                    chunkMinZ,
+                                    startY,
+                                    catProfile.maxWalkMargin())
+                                    > maxDespawnSqr) {
+                        pairsPruned++;
+                        continue;
+                    }
                 }
+
+                int curSecIdx = chunk.getSectionIndex(startY);
+                LevelChunkSection curSection =
+                        (curSecIdx >= 0 && curSecIdx < sectionCount) ? sections[curSecIdx] : null;
+                if (curSection != null && !curSection.hasOnlyAir()) {
+                    scratchPos.set(startX, startY, startZ);
+                    BlockState startState = curSection.getBlockState(startX & 15, startY & 15, startZ & 15);
+                    if (startState.isRedstoneConductor(chunk, scratchPos)) {
+                        pairsPruned++;
+                        continue;
+                    }
+                }
+
+                int belowSecIdx = chunk.getSectionIndex(startY - 1);
+                LevelChunkSection belowSection =
+                        (belowSecIdx >= 0 && belowSecIdx < sectionCount) ? sections[belowSecIdx] : null;
+                int aboveSecIdx = chunk.getSectionIndex(startY + 1);
+                LevelChunkSection aboveSection =
+                        (aboveSecIdx >= 0 && aboveSecIdx < sectionCount) ? sections[aboveSecIdx] : null;
+
+                int dimPlacementMask = catProfile.placementMask();
+                int edgeMask = SpawnPreFilter.effectiveChunkPlacementMask(
+                        SpawnPreFilter.ENABLED, chunkHasStructures, dimPlacementMask);
+                int interiorMask = edgeMask;
+                if (SpawnPreFilter.ENABLED
+                        && SpawnPreFilter.BIOME_PREFILTER_ENABLED
+                        && !chunkHasStructures
+                        && dimensionProfile.exactDimensionCoverage
+                        && curSection != null) {
+                    interiorMask = SpawnPreFilter.computeSectionInteriorMask(
+                            dimensionProfile,
+                            category.ordinal(),
+                            startY,
+                            curSection,
+                            belowSection,
+                            aboveSection,
+                            workerScratch.biomeMaskAcc);
+                }
+
+                boolean hasDespawnBound = SpawnPreFilter.ENABLED && !catProfile.anyCanSpawnFarFromPlayer();
+                double maxDespawnSqr = catProfile.maxDespawnDistSqr();
+                int maxPackSize = catProfile.maxPackSize();
+                SpawnPreFilter.ChunkIndexMap chunkIndexMap = snapshot.chunkIndexMap;
+                LevelChunk[] allChunks = snapshot.chunks;
+                boolean[] allCanSpawn = snapshot.canSpawn;
+                boolean[] allChunkHasStructures = snapshot.chunkHasStructures;
 
                 int catGroupStart = slot.groupCount;
                 for (int g = 0; g < PACK_GROUP_COUNT; g++) {
@@ -389,6 +503,13 @@ public final class ParallelSpawnCoordinator {
                     int z = startZ;
                     int initialAttempts = Mth.ceil(rng.nextFloat() * 4.0F);
                     int groupCandStart = slot.candCount;
+
+                    boolean hasSeed = false;
+                    boolean seedEmitted = false;
+                    boolean seedKnownSpawnable = false;
+                    int seedX = 0;
+                    int seedZ = 0;
+                    double seedDistSqr = 0.0;
 
                     for (int attempt = 0; attempt < initialAttempts; attempt++) {
                         x += rng.nextInt(PACK_SPREAD) - rng.nextInt(PACK_SPREAD);
@@ -410,22 +531,222 @@ public final class ParallelSpawnCoordinator {
                             continue;
                         }
 
-                        boolean inChunk = (x >> 4) == chunkX && (z >> 4) == chunkZ;
-                        if (inChunk && (x != startX || z != startZ)) {
-                            scratchPos.set(x, startY, z);
-                            BlockState posState = chunk.getBlockState(scratchPos);
-                            if (posState.isRedstoneConductor(chunk, scratchPos)
-                                    && posState.isCollisionShapeFullBlock(chunk, scratchPos)) {
+                        int candChunkX = x >> 4;
+                        int candChunkZ = z >> 4;
+                        boolean inChunk = candChunkX == chunkX && candChunkZ == chunkZ;
+                        LevelChunk targetChunk = inChunk ? chunk : null;
+                        boolean knownSpawnable = inChunk;
+                        boolean neighborHasStructures = false;
+
+                        if (!inChunk && SpawnPreFilter.ENABLED) {
+                            int neighborIdx = chunkIndexMap.find(ChunkPos.pack(candChunkX, candChunkZ));
+                            if (neighborIdx >= 0) {
+                                if (!allCanSpawn[neighborIdx]) {
+                                    // Neighbor chunk cannot spawn entities: vanilla
+                                    // isRightDistanceToPlayerAndSpawnPoint returns false (not even a seed).
+                                    continue;
+                                }
+                                targetChunk = allChunks[neighborIdx];
+                                neighborHasStructures = allChunkHasStructures[neighborIdx];
+                                knownSpawnable = true;
+                            }
+                        }
+
+                        boolean isSeedAttempt = false;
+                        if (!hasSeed) {
+                            hasSeed = true;
+                            seedX = x;
+                            seedZ = z;
+                            seedKnownSpawnable = knownSpawnable;
+                            seedDistSqr = distSqr;
+                            isSeedAttempt = true;
+                        }
+
+                        if (hasDespawnBound && distSqr > maxDespawnSqr) {
+                            if (knownSpawnable || seedKnownSpawnable) {
+                                continue;
+                            }
+                            double remMargin = Math.max(0, maxPackSize - 1 - attempt)
+                                    * SpawnPreFilter.MAX_STEP_HORIZ_EUCLIDEAN;
+                            if (SpawnPreFilter.min3dDistSqrToPointWithMargin(
+                                    playerCoords, playerCoordLen, px, py, pz, remMargin)
+                                    > maxDespawnSqr) {
                                 continue;
                             }
                         }
 
-                        slot.addCandidate(x, z, SpawnProposal.packMeta(attempt, inChunk), distSqr);
+                        if (targetChunk != null) {
+                            if (SpawnPreFilter.ENABLED) {
+                                if (inChunk) {
+                                    int effMask = SpawnPreFilter.isInteriorBlock(x, z, chunkMinX, chunkMinZ)
+                                            ? interiorMask
+                                            : edgeMask;
+                                    if (!SpawnPreFilter.passesInChunkGeometry(
+                                            effMask,
+                                            chunk,
+                                            curSection,
+                                            belowSection,
+                                            aboveSection,
+                                            x,
+                                            startY,
+                                            z,
+                                            scratchPos)) {
+                                        continue;
+                                    }
+                                } else {
+                                    int neighborMask = SpawnPreFilter.effectiveChunkPlacementMask(
+                                            true, neighborHasStructures, dimPlacementMask);
+                                    LevelChunkSection[] nSecs = targetChunk.getSections();
+                                    LevelChunkSection nCur =
+                                            (curSecIdx >= 0 && curSecIdx < nSecs.length) ? nSecs[curSecIdx] : null;
+                                    LevelChunkSection nBelow =
+                                            (belowSecIdx >= 0 && belowSecIdx < nSecs.length) ? nSecs[belowSecIdx] : null;
+                                    LevelChunkSection nAbove =
+                                            (aboveSecIdx >= 0 && aboveSecIdx < nSecs.length) ? nSecs[aboveSecIdx] : null;
+                                    if (!SpawnPreFilter.passesInChunkGeometry(
+                                            neighborMask,
+                                            targetChunk,
+                                            nCur,
+                                            nBelow,
+                                            nAbove,
+                                            x,
+                                            startY,
+                                            z,
+                                            scratchPos)) {
+                                        continue;
+                                    }
+                                }
+                            } else if (x != startX || z != startZ) {
+                                scratchPos.set(x, startY, z);
+                                BlockState posState = chunk.getBlockState(scratchPos);
+                                if (posState.isRedstoneConductor(chunk, scratchPos)
+                                        && posState.isCollisionShapeFullBlock(chunk, scratchPos)) {
+                                    continue;
+                                }
+                            }
+                        }
+
+                        if (isSeedAttempt) {
+                            seedEmitted = true;
+                        }
+                        slot.addCandidate(x, z, SpawnProposal.packMeta(attempt, knownSpawnable), distSqr);
+                    }
+
+                    if (!hasSeed) {
+                        continue;
+                    }
+
+                    int walkedAttempts = initialAttempts;
+                    // Only run the speculative extension walk off-thread when ZERO initial attempts
+                    // survived pre-filtering. This drops dead groups completely (0 proposals, 0
+                    // commits) while avoiding speculative over-emission on already-viable groups.
+                    if (SpawnPreFilter.ENABLED && slot.candCount == groupCandStart && maxPackSize > initialAttempts) {
+                        int specLimit = Math.min(SpawnPreFilter.MAX_SPECULATIVE_ATTEMPTS, maxPackSize);
+                        walkedAttempts = specLimit;
+                        for (int attempt = initialAttempts; attempt < specLimit; attempt++) {
+                            x += rng.nextInt(PACK_SPREAD) - rng.nextInt(PACK_SPREAD);
+                            z += rng.nextInt(PACK_SPREAD) - rng.nextInt(PACK_SPREAD);
+
+                            double px = x + 0.5;
+                            double py = startY;
+                            double pz = z + 0.5;
+
+                            double distSqr = ParallelSpawnPipeline.nearestPlayerDistSqr(
+                                    playerCoords, playerCoordLen, px, py, pz);
+                            if (distSqr <= ParallelSpawnPipeline.MIN_PLAYER_DIST_SQR
+                                    || Double.isInfinite(distSqr)) {
+                                continue;
+                            }
+                            if (hasRespawnInDim
+                                    && ParallelSpawnPipeline.isWithinRespawnExclusion(
+                                            respawnX, respawnY, respawnZ, px, py, pz)) {
+                                continue;
+                            }
+                            if (hasDespawnBound && distSqr > maxDespawnSqr) {
+                                continue;
+                            }
+
+                            int candChunkX = x >> 4;
+                            int candChunkZ = z >> 4;
+                            boolean inChunk = candChunkX == chunkX && candChunkZ == chunkZ;
+                            LevelChunk targetChunk = inChunk ? chunk : null;
+                            boolean knownSpawnable = inChunk;
+                            boolean neighborHasStructures = false;
+
+                            if (!inChunk) {
+                                int neighborIdx = chunkIndexMap.find(ChunkPos.pack(candChunkX, candChunkZ));
+                                if (neighborIdx >= 0) {
+                                    if (!allCanSpawn[neighborIdx]) {
+                                        continue;
+                                    }
+                                    targetChunk = allChunks[neighborIdx];
+                                    neighborHasStructures = allChunkHasStructures[neighborIdx];
+                                    knownSpawnable = true;
+                                }
+                            }
+
+                            if (targetChunk != null) {
+                                if (inChunk) {
+                                    int effMask = SpawnPreFilter.isInteriorBlock(x, z, chunkMinX, chunkMinZ)
+                                            ? interiorMask
+                                            : edgeMask;
+                                    if (!SpawnPreFilter.passesInChunkGeometry(
+                                            effMask,
+                                            chunk,
+                                            curSection,
+                                            belowSection,
+                                            aboveSection,
+                                            x,
+                                            startY,
+                                            z,
+                                            scratchPos)) {
+                                        continue;
+                                    }
+                                } else {
+                                    int neighborMask = SpawnPreFilter.effectiveChunkPlacementMask(
+                                            true, neighborHasStructures, dimPlacementMask);
+                                    LevelChunkSection[] nSecs = targetChunk.getSections();
+                                    LevelChunkSection nCur =
+                                            (curSecIdx >= 0 && curSecIdx < nSecs.length) ? nSecs[curSecIdx] : null;
+                                    LevelChunkSection nBelow =
+                                            (belowSecIdx >= 0 && belowSecIdx < nSecs.length) ? nSecs[belowSecIdx] : null;
+                                    LevelChunkSection nAbove =
+                                            (aboveSecIdx >= 0 && aboveSecIdx < nSecs.length) ? nSecs[aboveSecIdx] : null;
+                                    if (!SpawnPreFilter.passesInChunkGeometry(
+                                            neighborMask,
+                                            targetChunk,
+                                            nCur,
+                                            nBelow,
+                                            nAbove,
+                                            x,
+                                            startY,
+                                            z,
+                                            scratchPos)) {
+                                        continue;
+                                    }
+                                }
+                            }
+
+                            slot.addCandidate(x, z, SpawnProposal.packMeta(attempt, knownSpawnable), distSqr);
+                        }
                     }
 
                     int groupCandCount = slot.candCount - groupCandStart;
-                    if (groupCandCount > 0) {
-                        slot.addGroup(initialAttempts, rng.getState(), x, z, groupCandStart, groupCandCount);
+                    if (groupCandCount > 0 || walkedAttempts < maxPackSize) {
+                        boolean hasDroppedSeed = !seedEmitted;
+                        slot.addGroup(
+                                initialAttempts,
+                                walkedAttempts,
+                                rng.getState(),
+                                x,
+                                z,
+                                groupCandStart,
+                                groupCandCount,
+                                hasDroppedSeed,
+                                seedX,
+                                seedZ,
+                                seedKnownSpawnable,
+                                seedDistSqr);
                     }
                 }
 
@@ -567,18 +888,45 @@ public final class ParallelSpawnCoordinator {
             SpawnGroupData groupData = null;
             int groupSpawned = 0;
             int initialAttempts = slot.groupInitialAttempts[gi];
+            int walkedAttempts = slot.groupWalkedAttempts[gi];
             int targetAttempts = initialAttempts;
             rng.setSeed(slot.groupPostWalkRng[gi]);
 
             int candOffset = slot.groupCandOffset[gi];
             int candEnd = candOffset + slot.groupCandCount[gi];
             int candIndex = candOffset;
-            int extraStep = initialAttempts;
+            int extraStep = walkedAttempts;
             int lastX = slot.groupLastX[gi];
             int lastZ = slot.groupLastZ[gi];
 
+            // If the first distance-valid attempt failed off-thread geometry/despawn pre-filtering
+            // while later steps survived, sample spawnerData and targetAttempts at that exact seed
+            // position first so pack size and cutoff match vanilla NaturalSpawner 1:1.
+            if (slot.groupHasDroppedSeed(gi)) {
+                mutablePos.set(slot.groupSeedX[gi], y, slot.groupSeedZ[gi]);
+                boolean seedValid = slot.groupSeedInChunk(gi)
+                        || SpawnStateBridge.isRightDistanceToPlayerAndSpawnPoint(
+                                level, chunk, mutablePos, slot.groupSeedDistSqr[gi]);
+                if (seedValid) {
+                    if (category == MobCategory.WATER_AMBIENT
+                            && level.getBiome(mutablePos).is(net.minecraft.tags.BiomeTags.REDUCED_WATER_AMBIENT_SPAWNS)
+                            && rng.nextFloat() < 0.98f) {
+                        continue;
+                    }
+                    WeightedList<MobSpawnSettings.SpawnerData> mobs =
+                            SpawnStateBridge.mobsAt(level, structureManager, generator, category, mutablePos);
+                    Optional<MobSpawnSettings.SpawnerData> picked =
+                            mobs.isEmpty() ? Optional.empty() : mobs.getRandom(rng);
+                    if (picked.isEmpty()) {
+                        continue;
+                    }
+                    spawnerData = picked.get();
+                    targetAttempts = spawnerData.count().sample(rng);
+                }
+            }
+
             // Iterate proposed candidates (respecting sampled targetAttempts), then extend
-            // deterministic walk only if targetAttempts > initialAttempts.
+            // deterministic walk only if targetAttempts > walkedAttempts.
             while (true) {
                 int x;
                 int z;
@@ -587,7 +935,11 @@ public final class ParallelSpawnCoordinator {
 
                 if (candIndex < candEnd) {
                     int m = meta[candIndex];
-                    if (spawnerData != null && SpawnProposal.unpackAttemptIndex(m) >= targetAttempts) {
+                    int attemptIdx = SpawnProposal.unpackAttemptIndex(m);
+                    if (spawnerData == null && attemptIdx >= initialAttempts) {
+                        break;
+                    }
+                    if (spawnerData != null && attemptIdx >= targetAttempts) {
                         break;
                     }
                     x = xs[candIndex];
@@ -634,6 +986,18 @@ public final class ParallelSpawnCoordinator {
                     }
                     spawnerData = picked.get();
                     targetAttempts = spawnerData.count().sample(rng);
+                }
+
+                // Cheap side-effect-free type/distance/placement guard before invoking vanilla
+                // isValidSpawnPostitionForType (which re-runs mobsAt / EventHooks.getPotentialSpawns).
+                EntityType<?> spawnType = spawnerData.type();
+                if (spawnType.getCategory() == MobCategory.MISC
+                        || !spawnType.canSummon()
+                        || (!spawnType.canSpawnFarFromPlayer()
+                                && distSqr > (double) (spawnType.getCategory().getDespawnDistance()
+                                        * spawnType.getCategory().getDespawnDistance()))
+                        || !SpawnPlacements.isSpawnPositionOk(spawnType, level, mutablePos)) {
+                    continue;
                 }
 
                 if (!SpawnStateBridge.isValidSpawnPositionForType(
@@ -685,10 +1049,14 @@ public final class ParallelSpawnCoordinator {
             LevelChunk[] chunks,
             boolean[] inEntityTicking,
             boolean[] canSpawn,
+            boolean[] chunkHasStructures,
             int[] allowedCategoryMasks,
+            SpawnPreFilter.ChunkIndexMap chunkIndexMap,
             boolean capSnapshotExact,
             int activeChunkCount,
             MobCategory[] categories,
+            SpawnPreFilter.CategoryProfile[] categoryProfiles,
+            SpawnPreFilter.DimensionProfile dimensionProfile,
             int catCount,
             double[] playerCoords,
             int playerCoordLen,
@@ -703,6 +1071,8 @@ public final class ParallelSpawnCoordinator {
         private static final int[] EMPTY_INT = new int[0];
         private static final long[] EMPTY_LONG = new long[0];
         private static final double[] EMPTY_DOUBLE = new double[0];
+        private static final int SEED_FLAG_DROPPED = 1;
+        private static final int SEED_FLAG_IN_CHUNK = 1 << 1;
 
         int pairsEvaluated;
         int pairsPruned;
@@ -716,11 +1086,16 @@ public final class ParallelSpawnCoordinator {
 
         int groupCount;
         int[] groupInitialAttempts = EMPTY_INT;
+        int[] groupWalkedAttempts = EMPTY_INT;
         long[] groupPostWalkRng = EMPTY_LONG;
         int[] groupLastX = EMPTY_INT;
         int[] groupLastZ = EMPTY_INT;
         int[] groupCandOffset = EMPTY_INT;
         int[] groupCandCount = EMPTY_INT;
+        int[] groupSeedFlags = EMPTY_INT;
+        int[] groupSeedX = EMPTY_INT;
+        int[] groupSeedZ = EMPTY_INT;
+        double[] groupSeedDistSqr = EMPTY_DOUBLE;
 
         int candCount;
         int[] candXs = EMPTY_INT;
@@ -735,6 +1110,14 @@ public final class ParallelSpawnCoordinator {
             this.catCount = 0;
             this.groupCount = 0;
             this.candCount = 0;
+        }
+
+        boolean groupHasDroppedSeed(int gi) {
+            return (this.groupSeedFlags[gi] & SEED_FLAG_DROPPED) != 0;
+        }
+
+        boolean groupSeedInChunk(int gi) {
+            return (this.groupSeedFlags[gi] & SEED_FLAG_IN_CHUNK) != 0;
         }
 
         void addCategory(int categoryIdx, int startY, int groupOffset, int groupLen) {
@@ -753,23 +1136,47 @@ public final class ParallelSpawnCoordinator {
             this.catCount = i + 1;
         }
 
-        void addGroup(int initialAttempts, long postWalkRng, int lastX, int lastZ, int candOffset, int candLen) {
+        void addGroup(
+                int initialAttempts,
+                int walkedAttempts,
+                long postWalkRng,
+                int lastX,
+                int lastZ,
+                int candOffset,
+                int candLen,
+                boolean hasDroppedSeed,
+                int seedX,
+                int seedZ,
+                boolean seedInChunk,
+                double seedDistSqr) {
             int i = this.groupCount;
             if (i >= this.groupInitialAttempts.length) {
                 int next = Math.max(6, this.groupInitialAttempts.length * 2);
                 this.groupInitialAttempts = java.util.Arrays.copyOf(this.groupInitialAttempts, next);
+                this.groupWalkedAttempts = java.util.Arrays.copyOf(this.groupWalkedAttempts, next);
                 this.groupPostWalkRng = java.util.Arrays.copyOf(this.groupPostWalkRng, next);
                 this.groupLastX = java.util.Arrays.copyOf(this.groupLastX, next);
                 this.groupLastZ = java.util.Arrays.copyOf(this.groupLastZ, next);
                 this.groupCandOffset = java.util.Arrays.copyOf(this.groupCandOffset, next);
                 this.groupCandCount = java.util.Arrays.copyOf(this.groupCandCount, next);
+                this.groupSeedFlags = java.util.Arrays.copyOf(this.groupSeedFlags, next);
+                this.groupSeedX = java.util.Arrays.copyOf(this.groupSeedX, next);
+                this.groupSeedZ = java.util.Arrays.copyOf(this.groupSeedZ, next);
+                this.groupSeedDistSqr = java.util.Arrays.copyOf(this.groupSeedDistSqr, next);
             }
             this.groupInitialAttempts[i] = initialAttempts;
+            this.groupWalkedAttempts[i] = walkedAttempts;
             this.groupPostWalkRng[i] = postWalkRng;
             this.groupLastX[i] = lastX;
             this.groupLastZ[i] = lastZ;
             this.groupCandOffset[i] = candOffset;
             this.groupCandCount[i] = candLen;
+            int flags = (hasDroppedSeed ? SEED_FLAG_DROPPED : 0)
+                    | (seedInChunk ? SEED_FLAG_IN_CHUNK : 0);
+            this.groupSeedFlags[i] = flags;
+            this.groupSeedX[i] = seedX;
+            this.groupSeedZ[i] = seedZ;
+            this.groupSeedDistSqr[i] = seedDistSqr;
             this.groupCount = i + 1;
         }
 
@@ -825,18 +1232,22 @@ public final class ParallelSpawnCoordinator {
     private static final class WorkerScratch {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         final SplitMix64 rng = new SplitMix64(0L);
+        final SpawnPreFilter.BiomeMaskAccumulator biomeMaskAcc = new SpawnPreFilter.BiomeMaskAccumulator();
     }
 
     private static final class SnapshotScratch {
         final BlockPos.MutableBlockPos commitPos = new BlockPos.MutableBlockPos();
         final SplitMix64 commitRng = new SplitMix64(0L);
         final long[] batchStats = new long[6];
+        final SpawnPreFilter.ChunkIndexMap chunkIndexMap = new SpawnPreFilter.ChunkIndexMap();
         LevelChunk[] chunks = new LevelChunk[0];
         ChunkSlot[] slots = new ChunkSlot[0];
         boolean[] inEntityTicking = new boolean[0];
         boolean[] canSpawn = new boolean[0];
+        boolean[] chunkHasStructures = new boolean[0];
         int[] allowedCategoryMasks = new int[0];
         MobCategory[] categories = new MobCategory[0];
+        SpawnPreFilter.CategoryProfile[] categoryProfiles = new SpawnPreFilter.CategoryProfile[0];
         double[] playerCoords = new double[0];
 
         void ensureCapacity(int size) {
@@ -850,6 +1261,7 @@ public final class ParallelSpawnCoordinator {
                 }
                 inEntityTicking = new boolean[next];
                 canSpawn = new boolean[next];
+                chunkHasStructures = new boolean[next];
                 allowedCategoryMasks = new int[next];
             }
         }
@@ -859,6 +1271,13 @@ public final class ParallelSpawnCoordinator {
                 categories = new MobCategory[size];
             }
             return categories;
+        }
+
+        SpawnPreFilter.CategoryProfile[] ensureCategoryProfiles(int size) {
+            if (categoryProfiles.length < size) {
+                categoryProfiles = new SpawnPreFilter.CategoryProfile[size];
+            }
+            return categoryProfiles;
         }
 
         double[] ensurePlayerCoords(int size) {
@@ -874,7 +1293,9 @@ public final class ParallelSpawnCoordinator {
                 slots = new ChunkSlot[0];
                 inEntityTicking = new boolean[0];
                 canSpawn = new boolean[0];
+                chunkHasStructures = new boolean[0];
                 allowedCategoryMasks = new int[0];
+                chunkIndexMap.trimIfOversized(MAX_RETAINED_BATCH * 4);
                 return;
             }
             int limit = Math.min(usedCount, chunks.length);

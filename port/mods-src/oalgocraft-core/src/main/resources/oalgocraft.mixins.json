@@ -139,6 +139,7 @@
     "client.ClientPacketListenerPassengersMixin",
     "client.ClientPayloadHandlerAttachmentsMixin",
     "client.ClientRecipeBookSkipMixin",
+    "client.ClientShutdownWatchdogMixin",
     "client.ConfigureMainRenderTargetEventMixin",
     "client.FtbFaceIconRendererMixin",
     "client.GravestonePlayerSkinsMixin",
