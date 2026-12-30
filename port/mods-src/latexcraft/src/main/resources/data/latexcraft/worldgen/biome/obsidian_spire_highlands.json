@@ -115,9 +115,12 @@
   },
   "features": [
     [],
-    [],
     [
-      "latexcraft:latex_crystal_geode"
+      "latexcraft:cave_subterranean_goo_pools"
+    ],
+    [
+      "latexcraft:latex_crystal_geode",
+      "latexcraft:p3w_water_obsidian_boulder_cairn"
     ],
     [],
     [],
@@ -126,14 +129,23 @@
       "latexcraft:striated_strata_veins"
     ],
     [
-      "latexcraft:hexagonal_basalt_columns"
+      "latexcraft:hexagonal_basalt_columns",
+      "latexcraft:cave_basalt_rib_pillars",
+      "latexcraft:cave_dripping_stalactites",
+      "latexcraft:cave_stalagmite_spires",
+      "latexcraft:cave_crystal_ceiling_clusters",
+      "latexcraft:cave_hanging_goo_curtains"
     ],
     [
-      "latexcraft:white_latex_spring"
+      "latexcraft:white_latex_spring",
+      "latexcraft:p3w_water_white_latex_cliff_waterfall",
+      "latexcraft:cave_white_latex_springs"
     ],
     [
       "latexcraft:chrome_cathedral_tree",
+      "latexcraft:p3w_obsidian_weeping_colossus",
       "latexcraft:latex_tree_wild",
+      "latexcraft:p3w_crystal_megalith_spire",
       "latexcraft:rubber_boulder_patch",
       "latexcraft:obsidian_crystal_cluster",
       "latexcraft:rose_crystal_spire_patch",
@@ -142,7 +154,10 @@
       "latexcraft:chrome_orchid_patch",
       "latexcraft:metallic_bramble_patch",
       "latexcraft:metallic_fern_patch",
-      "latexcraft:rubber_fern_patch"
+      "latexcraft:rubber_fern_patch",
+      "latexcraft:cave_giant_rose_mushroom",
+      "latexcraft:cave_luminous_mushroom_groves",
+      "latexcraft:cave_bioluminescent_floor_oasis"
     ],
     []
   ],

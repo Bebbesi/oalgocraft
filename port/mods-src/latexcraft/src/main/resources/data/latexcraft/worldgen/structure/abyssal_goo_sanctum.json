@@ -4,7 +4,9 @@
     "latexcraft:crimson_resin_grottos",
     "latexcraft:latex_basin",
     "latexcraft:velvet_rubber_forest",
-    "latexcraft:rubber_wastes"
+    "latexcraft:rubber_wastes",
+    "latexcraft:bioluminescent_abyss_canyon",
+    "latexcraft:pearlescent_latex_marsh"
   ],
   "liquid_settings": "ignore_waterlogging",
   "max_distance_from_center": 64,

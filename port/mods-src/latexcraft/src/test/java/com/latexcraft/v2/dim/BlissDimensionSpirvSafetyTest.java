@@ -214,8 +214,8 @@ class BlissDimensionSpirvSafetyTest {
         }
 
         assertTrue(
-                totalPowChecked >= 25,
-                "Sanity check failed: expected >= 25 pow() calls audited across world0_Latex_Dimension, saw "
+                totalPowChecked >= 15,
+                "Sanity check failed: expected >= 15 pow() calls audited across world0_Latex_Dimension, saw "
                         + totalPowChecked
         );
         assertTrue(

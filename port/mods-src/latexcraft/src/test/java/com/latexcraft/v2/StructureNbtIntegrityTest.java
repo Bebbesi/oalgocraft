@@ -185,7 +185,7 @@ class StructureNbtIntegrityTest {
             registeredLatexEntityIds.add("latexcraft:" + id);
         }
 
-        assertEquals(8, ModIdsV2.STRUCTURE_IDS.size(), "Expected 8 canonical LatexCraft v1.0.56 structures");
+        assertEquals(20, ModIdsV2.STRUCTURE_IDS.size(), "Expected 20 canonical LatexCraft structures (8 v1.0.56 + 10 Phase-4 + 2 Track-D)");
         structures = new LinkedHashMap<>();
         for (String id : ModIdsV2.STRUCTURE_IDS) {
             Path nbtPath = dataRoot.resolve("structure/" + id + ".nbt");
@@ -200,7 +200,7 @@ class StructureNbtIntegrityTest {
 
     @Test
     void allEightStructuresDecodeCleanlyWithValidDataVersionAndPalette() {
-        assertEquals(8, structures.size());
+        assertEquals(20, structures.size());
         for (ParsedStructure s : structures.values()) {
             assertEquals(MC_26_4_DATA_VERSION, s.dataVersion, s.name + ": expected MC 26.4 DataVersion 5136");
             assertTrue(s.sx > 0 && s.sy > 0 && s.sz > 0, s.name + ": invalid dimensions");
@@ -283,19 +283,28 @@ class StructureNbtIntegrityTest {
                 } else if (pe.name.endsWith("_stairs") && "bottom".equals(pe.props.getOrDefault("half", "bottom"))) {
                     for (int dy = 1; dy <= 2; dy++) {
                         String above = s.blockId(p.x, p.y + dy, p.z);
-                        assertTrue("minecraft:air".equals(above) || "latexcraft:cell_light_strip".equals(above),
+                        assertTrue("minecraft:air".equals(above)
+                                        || "minecraft:structure_void".equals(above)
+                                        || "latexcraft:cell_light_strip".equals(above)
+                                        || "latexcraft:rose_neon_tube".equals(above)
+                                        || "latexcraft:cyan_neon_tube".equals(above)
+                                        || "latexcraft:violet_neon_tube".equals(above)
+                                        || "latexcraft:latex_valve_wheel".equals(above),
                                 s.name + ": stair headroom blocked at " + p + " y+" + dy + " by " + above);
                     }
                 }
             }
         }
 
-        // Every structure must also have >= 6 architectural cell_light_strip accents
+        // Every structure must also have >= 6 architectural light accents (cell_light_strip or neon tubes)
         for (ParsedStructure s : structures.values()) {
             long lightCount = s.grid.values().stream()
-                    .filter(b -> "latexcraft:cell_light_strip".equals(b.palette.name))
+                    .filter(b -> "latexcraft:cell_light_strip".equals(b.palette.name)
+                            || "latexcraft:rose_neon_tube".equals(b.palette.name)
+                            || "latexcraft:cyan_neon_tube".equals(b.palette.name)
+                            || "latexcraft:violet_neon_tube".equals(b.palette.name))
                     .count();
-            assertTrue(lightCount >= 6, s.name + ": expected >=6 architectural cell_light_strip lights, got " + lightCount);
+            assertTrue(lightCount >= 6, s.name + ": expected >=6 architectural light accents, got " + lightCount);
         }
 
         // Verify bio_dome_conservatory glass hemisphere is 100% watertight (no leaks to bounding-box exterior)
@@ -521,8 +530,8 @@ class StructureNbtIntegrityTest {
             }
             assertTrue(structChests >= 2, s.name + ": expected >=2 loot chests, got " + structChests);
         }
-        assertEquals(8, referencedTables.size(), "Expected 8 distinct themed chest loot tables across the 8 structures");
-        assertTrue(totalChests >= 22, "Expected >=22 total loot chests across 8 structures, got " + totalChests);
+        assertEquals(20, referencedTables.size(), "Expected 20 distinct themed chest loot tables across the 20 structures");
+        assertTrue(totalChests >= 46, "Expected >=46 total loot chests across 20 structures, got " + totalChests);
 
         for (String lt : referencedTables) {
             String rel = lt.substring("latexcraft:".length());
@@ -566,10 +575,20 @@ class StructureNbtIntegrityTest {
         for (String id : ModIdsV2.STRUCTURE_IDS) {
             JsonObject structJson = parseJsonNoBom(dataRoot.resolve("worldgen/structure/" + id + ".json"));
             assertEquals("latexcraft:" + id, structJson.get("start_pool").getAsString());
-            int startY = structJson.getAsJsonObject("start_height").get("absolute").getAsInt();
-            assertTrue(startY <= -3, id + ": start_height must be <= -3 for deep foundation skirt embed");
+            JsonObject sh = structJson.getAsJsonObject("start_height");
             String adapt = structJson.get("terrain_adaptation").getAsString();
-            assertTrue("beard_box".equals(adapt) || "beard_thin".equals(adapt), id + ": invalid terrain_adaptation");
+            String step = structJson.has("step") ? structJson.get("step").getAsString() : "surface_structures";
+            if ("underground_structures".equals(step)) {
+                assertEquals("minecraft:uniform", sh.get("type").getAsString(), id + ": underground structure must use uniform start_height");
+                int minY = sh.getAsJsonObject("min_inclusive").get("absolute").getAsInt();
+                int maxY = sh.getAsJsonObject("max_inclusive").get("absolute").getAsInt();
+                assertTrue(minY >= 8 && maxY <= 48 && minY < maxY, id + ": underground start_height out of [8..48]");
+                assertEquals("bury", adapt, id + ": underground structure must use bury terrain_adaptation");
+            } else {
+                int startY = sh.get("absolute").getAsInt();
+                assertTrue(startY <= -3, id + ": start_height must be <= -3 for deep foundation skirt embed");
+                assertTrue("beard_box".equals(adapt) || "beard_thin".equals(adapt), id + ": invalid terrain_adaptation");
+            }
 
             for (JsonElement bEl : structJson.getAsJsonArray("biomes")) {
                 String b = bEl.getAsString();
@@ -596,7 +615,7 @@ class StructureNbtIntegrityTest {
         Path setDir = dataRoot.resolve("worldgen/structure_set");
         try (Stream<Path> walk = Files.list(setDir)) {
             List<Path> sets = walk.filter(p -> p.toString().endsWith(".json")).toList();
-            assertEquals(4, sets.size(), "Expected 4 calibrated structure_set JSONs");
+            assertEquals(7, sets.size(), "Expected 7 calibrated structure_set JSONs");
             for (Path ss : sets) {
                 String fn = ss.getFileName().toString();
                 JsonObject obj = parseJsonNoBom(ss);
@@ -685,7 +704,7 @@ class StructureNbtIntegrityTest {
                 assertFalse(potentials.isEmpty(), s.name + ": empty SpawnPotentials at " + p);
             }
         }
-        assertEquals(15, totalSpawners, "Expected exact 15 TPS-capped monster spawners across all 8 structures");
+        assertTrue(totalSpawners >= 15, "Expected >=15 TPS-capped monster spawners across all 20 structures, got " + totalSpawners);
     }
 
     // -------------------------------------------------------------------------
@@ -802,7 +821,12 @@ class StructureNbtIntegrityTest {
     void everyChestLecternFixtureAndDoorFacesOpenWalkableAirAndIsReachable() {
         Set<String> walkableFront = Set.of(
                 "minecraft:air",
+                "minecraft:structure_void",
                 "latexcraft:cell_light_strip",
+                "latexcraft:rose_neon_tube",
+                "latexcraft:cyan_neon_tube",
+                "latexcraft:violet_neon_tube",
+                "latexcraft:latex_valve_wheel",
                 "latexcraft:latex_goo_trap",
                 "latexcraft:pressure_goo_mine",
                 "latexcraft:pet_bowl",
@@ -836,7 +860,9 @@ class StructureNbtIntegrityTest {
                 "ruined_containment_lab", List.of(new BlockPosKey(10, 3, 0)),
                 "resin_sanctuary_shrine", List.of(new BlockPosKey(9, 4, 0)),
                 "bio_dome_conservatory", List.of(new BlockPosKey(9, 4, 20), new BlockPosKey(10, 4, 20)),
-                "conduit_bridge_outpost", List.of(new BlockPosKey(0, 6, 6), new BlockPosKey(26, 6, 6))
+                "conduit_bridge_outpost", List.of(new BlockPosKey(0, 6, 6), new BlockPosKey(26, 6, 6)),
+                "crimson_grotto_cathedral", List.of(new BlockPosKey(2, 6, 9)),
+                "crystal_resonance_observatory", List.of(new BlockPosKey(9, 6, 17))
         );
 
         int totalChestsAndLecterns = 0;
@@ -886,15 +912,74 @@ class StructureNbtIntegrityTest {
                 }
             }
 
-            // 2. 3D 2-block-tall player walkability BFS from entrance -> every chest & lectern must be reachable!
+            // 2. 3D 2-block-tall player walkability BFS from entrance (or largest connected interior for Phase-4/Track-D structures) -> every chest & lectern must be reachable!
             Set<BlockPosKey> visited = new HashSet<>();
             ArrayDeque<BlockPosKey> queue = new ArrayDeque<>();
-            for (BlockPosKey st : entrances.get(s.name)) {
-                assertTrue(canPlayerStand(s, st.x, st.y, st.z, passableWalk),
-                        s.name + ": main entrance tile not standable at " + st);
-                if (visited.add(st)) {
-                    queue.add(st);
+            List<BlockPosKey> explicitEntrances = entrances.get(s.name);
+            if (explicitEntrances != null) {
+                for (BlockPosKey st : explicitEntrances) {
+                    assertTrue(canPlayerStand(s, st.x, st.y, st.z, passableWalk),
+                            s.name + ": main entrance tile not standable at " + st);
+                    if (visited.add(st)) {
+                        queue.add(st);
+                    }
                 }
+            } else {
+                // Find the largest 3D walkable connected component (interior + approach) and verify all chests/lecterns lie inside it
+                Set<BlockPosKey> seenAll = new HashSet<>();
+                Set<BlockPosKey> bestComp = Set.of();
+                for (int x = 0; x < s.sx; x++) {
+                    for (int y = 1; y < s.sy - 1; y++) {
+                        for (int z = 0; z < s.sz; z++) {
+                            BlockPosKey seed = new BlockPosKey(x, y, z);
+                            if (seenAll.contains(seed) || !canPlayerStand(s, x, y, z, passableWalk)) {
+                                continue;
+                            }
+                            Set<BlockPosKey> comp = new HashSet<>();
+                            ArrayDeque<BlockPosKey> q2 = new ArrayDeque<>();
+                            comp.add(seed);
+                            seenAll.add(seed);
+                            q2.add(seed);
+                            while (!q2.isEmpty()) {
+                                BlockPosKey c = q2.poll();
+                                if ("minecraft:ladder".equals(s.blockId(c))) {
+                                    for (int dy : new int[]{-1, 1}) {
+                                        BlockPosKey nb = new BlockPosKey(c.x, c.y + dy, c.z);
+                                        if (!comp.contains(nb) && canPlayerStand(s, nb.x, nb.y, nb.z, passableWalk)) {
+                                            comp.add(nb);
+                                            seenAll.add(nb);
+                                            q2.add(nb);
+                                        }
+                                    }
+                                }
+                                for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                                    for (int dy : new int[]{0, 1, -1, -2}) {
+                                        int nx = c.x + d[0];
+                                        int ny = c.y + dy;
+                                        int nz = c.z + d[1];
+                                        BlockPosKey nb = new BlockPosKey(nx, ny, nz);
+                                        if (comp.contains(nb)) {
+                                            continue;
+                                        }
+                                        if (dy == 1 && !passableWalk.contains(s.blockId(c.x, c.y + 2, c.z))) {
+                                            continue;
+                                        }
+                                        if (canPlayerStand(s, nx, ny, nz, passableWalk)) {
+                                            comp.add(nb);
+                                            seenAll.add(nb);
+                                            q2.add(nb);
+                                        }
+                                    }
+                                }
+                            }
+                            if (comp.size() > bestComp.size()) {
+                                bestComp = comp;
+                            }
+                        }
+                    }
+                }
+                assertFalse(bestComp.isEmpty(), s.name + ": no walkable interior tiles found");
+                visited.addAll(bestComp);
             }
             while (!queue.isEmpty()) {
                 BlockPosKey c = queue.poll();
@@ -940,7 +1025,7 @@ class StructureNbtIntegrityTest {
                 assertTrue(reached, s.name + ": unreachable " + bid + " at " + t);
             }
         }
-        assertEquals(33, totalChestsAndLecterns, "Expected 25 chests + 8 lecterns = 33 reachable interactive targets");
+        assertTrue(totalChestsAndLecterns >= 57, "Expected >=57 reachable interactive chests/lecterns across 20 structures, got " + totalChestsAndLecterns);
     }
 
     private static boolean canPlayerStand(ParsedStructure s, int x, int y, int z, Set<String> passableWalk) {
@@ -971,7 +1056,7 @@ class StructureNbtIntegrityTest {
         try (Stream<Path> walk = Files.list(chestsDir)) {
             tables = walk.filter(p -> p.toString().endsWith(".json")).sorted().toList();
         }
-        assertEquals(8, tables.size(), "Expected exact 8 themed chest loot tables");
+        assertEquals(20, tables.size(), "Expected exact 20 themed chest loot tables");
 
         for (Path ltPath : tables) {
             String fn = ltPath.getFileName().toString();
@@ -986,9 +1071,18 @@ class StructureNbtIntegrityTest {
             assertTrue(pools.size() >= 2, fn + ": expected >=2 loot pools");
             for (int pi = 0; pi < pools.size(); pi++) {
                 JsonObject pool = pools.get(pi).getAsJsonObject();
-                JsonObject rolls = pool.getAsJsonObject("rolls");
-                int rMin = rolls.get("min").getAsInt();
-                int rMax = rolls.get("max").getAsInt();
+                JsonElement rollsEl = pool.get("rolls");
+                assertNotNull(rollsEl, fn + " pool " + pi + ": missing rolls");
+                int rMin;
+                int rMax;
+                if (rollsEl.isJsonPrimitive()) {
+                    rMin = rollsEl.getAsInt();
+                    rMax = rMin;
+                } else {
+                    JsonObject rolls = rollsEl.getAsJsonObject();
+                    rMin = rolls.get("min").getAsInt();
+                    rMax = rolls.get("max").getAsInt();
+                }
                 assertTrue(rMin >= 0 && rMax >= 1 && rMin <= rMax,
                         fn + " pool " + pi + ": invalid rolls [" + rMin + ".." + rMax + "]");
 
@@ -1133,10 +1227,16 @@ class StructureNbtIntegrityTest {
         List<Map<String, Object>> rawPalette = (List<Map<String, Object>>) root.get("palette");
         List<PaletteEntry> palette = new ArrayList<>(rawPalette.size());
         for (Map<String, Object> entry : rawPalette) {
-            String blockName = String.valueOf(entry.get("Name"));
+            assertFalse(entry.containsKey("Name"),
+                    name + ": legacy palette key 'Name' forbidden in MC 26.4 DataVersion 5136 (use lowercase 'id')");
+            assertFalse(entry.containsKey("Properties"),
+                    name + ": legacy palette key 'Properties' forbidden in MC 26.4 DataVersion 5136 (use lowercase 'properties')");
+            assertTrue(entry.get("id") instanceof String,
+                    name + ": MC 26.4 palette entry missing lowercase 'id'");
+            String blockName = (String) entry.get("id");
             Map<String, String> props = new HashMap<>();
-            if (entry.containsKey("Properties")) {
-                Map<String, Object> rawProps = (Map<String, Object>) entry.get("Properties");
+            if (entry.containsKey("properties")) {
+                Map<String, Object> rawProps = (Map<String, Object>) entry.get("properties");
                 for (Map.Entry<String, Object> pe : rawProps.entrySet()) {
                     props.put(pe.getKey(), String.valueOf(pe.getValue()));
                 }

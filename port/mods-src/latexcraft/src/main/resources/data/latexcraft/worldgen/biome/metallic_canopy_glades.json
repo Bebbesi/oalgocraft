@@ -15,7 +15,16 @@
     },
     "minecraft:gameplay/natural_mob_spawns": {
       "argument": {
-        "spawn_costs": {},
+        "spawn_costs": {
+          "latexcraft:spire_sentinel": {
+            "charge": 0.75,
+            "energy_budget": 0.14
+          },
+          "latexcraft:goo_swooper": {
+            "charge": 0.65,
+            "energy_budget": 0.15
+          }
+        },
         "spawns_by_category": {
           "monster": [
             {
@@ -98,7 +107,8 @@
   "features": [
     [],
     [
-      "latexcraft:liquid_goo_pool"
+      "latexcraft:liquid_goo_pool",
+      "latexcraft:cave_subterranean_goo_pools"
     ],
     [
       "latexcraft:latex_crystal_geode"
@@ -109,14 +119,25 @@
     [
       "latexcraft:striated_strata_veins"
     ],
-    [],
-    [],
+    [
+      "latexcraft:cave_basalt_rib_pillars",
+      "latexcraft:cave_dripping_stalactites",
+      "latexcraft:cave_stalagmite_spires",
+      "latexcraft:cave_crystal_ceiling_clusters",
+      "latexcraft:cave_hanging_goo_curtains"
+    ],
+    [
+      "latexcraft:p3w_water_white_latex_cliff_waterfall",
+      "latexcraft:cave_white_latex_springs"
+    ],
     [
       "latexcraft:giant_latex_sequoia",
       "latexcraft:chrome_cathedral_tree",
+      "latexcraft:p3w_obsidian_weeping_colossus",
       "latexcraft:weeping_goo_willow",
       "latexcraft:latex_tree_wild",
       "latexcraft:giant_rose_mushroom",
+      "latexcraft:p3w_fallen_chrome_log",
       "latexcraft:rubber_boulder_patch",
       "latexcraft:crystal_outcrop_patch",
       "latexcraft:rubber_bush_patch",
@@ -125,7 +146,10 @@
       "latexcraft:metallic_bramble_patch",
       "latexcraft:metallic_fern_patch",
       "latexcraft:glossy_tall_grass_patch",
-      "latexcraft:hanging_goo_tendril_patch"
+      "latexcraft:hanging_goo_tendril_patch",
+      "latexcraft:cave_giant_rose_mushroom",
+      "latexcraft:cave_luminous_mushroom_groves",
+      "latexcraft:cave_bioluminescent_floor_oasis"
     ],
     []
   ],

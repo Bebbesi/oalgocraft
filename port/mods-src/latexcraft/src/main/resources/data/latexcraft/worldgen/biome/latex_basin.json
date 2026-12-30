@@ -15,7 +15,16 @@
     },
     "minecraft:gameplay/natural_mob_spawns": {
       "argument": {
-        "spawn_costs": {},
+        "spawn_costs": {
+          "latexcraft:abyssal_goo_hound": {
+            "charge": 0.5,
+            "energy_budget": 0.16
+          },
+          "latexcraft:goo_swooper": {
+            "charge": 0.65,
+            "energy_budget": 0.15
+          }
+        },
         "spawns_by_category": {
           "monster": [
             {
@@ -98,9 +107,12 @@
   "features": [
     [],
     [
-      "latexcraft:liquid_goo_pool"
+      "latexcraft:liquid_goo_pool",
+      "latexcraft:cave_subterranean_goo_pools"
     ],
-    [],
+    [
+      "latexcraft:p3w_water_resin_geyser_mound"
+    ],
     [],
     [],
     [],
@@ -108,14 +120,22 @@
       "latexcraft:amber_resin_deposits",
       "latexcraft:cracked_goo_vent_field"
     ],
-    [],
     [
-      "latexcraft:white_latex_spring"
+      "latexcraft:cave_basalt_rib_pillars",
+      "latexcraft:cave_dripping_stalactites",
+      "latexcraft:cave_stalagmite_spires",
+      "latexcraft:cave_crystal_ceiling_clusters",
+      "latexcraft:cave_hanging_goo_curtains"
+    ],
+    [
+      "latexcraft:white_latex_spring",
+      "latexcraft:cave_white_latex_springs"
     ],
     [
       "latexcraft:weeping_goo_willow",
       "latexcraft:crimson_coral_bonsai",
       "latexcraft:latex_tree_wild",
+      "latexcraft:p3w_fallen_chrome_log",
       "latexcraft:glossy_pebble_patch",
       "latexcraft:rubber_bush_patch",
       "latexcraft:luminous_goo_bell_patch",
@@ -125,7 +145,10 @@
       "latexcraft:latex_bulb_patch",
       "latexcraft:glossy_tall_grass_patch",
       "latexcraft:black_latex_mushroom_patch",
-      "latexcraft:hanging_goo_tendril_patch"
+      "latexcraft:hanging_goo_tendril_patch",
+      "latexcraft:cave_giant_rose_mushroom",
+      "latexcraft:cave_luminous_mushroom_groves",
+      "latexcraft:cave_bioluminescent_floor_oasis"
     ],
     []
   ],

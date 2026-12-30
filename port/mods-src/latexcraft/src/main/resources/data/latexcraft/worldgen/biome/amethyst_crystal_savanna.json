@@ -116,7 +116,8 @@
   "features": [
     [],
     [
-      "latexcraft:liquid_goo_pool"
+      "latexcraft:liquid_goo_pool",
+      "latexcraft:cave_subterranean_goo_pools"
     ],
     [
       "latexcraft:latex_crystal_geode"
@@ -125,24 +126,36 @@
     [],
     [],
     [
-      "latexcraft:amber_resin_deposits",
-      "latexcraft:striated_strata_veins"
+      "latexcraft:striated_strata_veins",
+      "latexcraft:amber_resin_deposits"
     ],
-    [],
-    [],
+    [
+      "latexcraft:cave_basalt_rib_pillars",
+      "latexcraft:cave_dripping_stalactites",
+      "latexcraft:cave_stalagmite_spires",
+      "latexcraft:cave_crystal_ceiling_clusters",
+      "latexcraft:cave_hanging_goo_curtains"
+    ],
+    [
+      "latexcraft:cave_white_latex_springs"
+    ],
     [
       "latexcraft:crimson_coral_bonsai",
       "latexcraft:latex_tree_wild",
+      "latexcraft:p3w_crystal_megalith_spire",
       "latexcraft:rubber_boulder_patch",
       "latexcraft:obsidian_crystal_cluster",
       "latexcraft:rose_crystal_spire_patch",
       "latexcraft:crystal_outcrop_patch",
       "latexcraft:glossy_pebble_patch",
       "latexcraft:glowing_resin_bush_patch",
-      "latexcraft:chrome_orchid_patch",
       "latexcraft:velvet_rubber_blossom_patch",
+      "latexcraft:chrome_orchid_patch",
       "latexcraft:glossy_tall_grass_patch",
-      "latexcraft:rubber_clover_carpet_patch"
+      "latexcraft:rubber_clover_carpet_patch",
+      "latexcraft:cave_giant_rose_mushroom",
+      "latexcraft:cave_luminous_mushroom_groves",
+      "latexcraft:cave_bioluminescent_floor_oasis"
     ],
     []
   ],

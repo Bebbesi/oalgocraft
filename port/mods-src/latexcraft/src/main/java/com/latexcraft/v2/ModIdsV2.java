@@ -237,7 +237,7 @@ public final class ModIdsV2 {
     public static final String RUBBER_CAGED = "rubber_caged";
 
     // -------------------------------------------------------------------------
-    // Dimension, Biomes & Structures (15: 1 dim + 6 biomes + 8 structures)
+    // Dimension, Biomes & Structures (31: 1 dim + 10 biomes + 20 structures)
     // -------------------------------------------------------------------------
     public static final String LATEX_DIMENSION = "latex_dimension";
     public static final String VELVET_RUBBER_FOREST = "velvet_rubber_forest";
@@ -246,6 +246,10 @@ public final class ModIdsV2 {
     public static final String CRIMSON_RESIN_GROTTOS = "crimson_resin_grottos";
     public static final String METALLIC_CANOPY_GLADES = "metallic_canopy_glades";
     public static final String CONTAINMENT_CITADEL_GROUNDS = "containment_citadel_grounds";
+    public static final String BIOLUMINESCENT_ABYSS_CANYON = "bioluminescent_abyss_canyon";
+    public static final String OBSIDIAN_SPIRE_HIGHLANDS = "obsidian_spire_highlands";
+    public static final String AMETHYST_CRYSTAL_SAVANNA = "amethyst_crystal_savanna";
+    public static final String PEARLESCENT_LATEX_MARSH = "pearlescent_latex_marsh";
     public static final String LATEX_PRISON_FORTRESS = "latex_prison_fortress";
     public static final String LATEX_CULT_OUTPOST = "latex_cult_outpost";
     public static final String LEVIATHAN_CITADEL = "leviathan_citadel";
@@ -254,6 +258,18 @@ public final class ModIdsV2 {
     public static final String RESIN_SANCTUARY_SHRINE = "resin_sanctuary_shrine";
     public static final String BIO_DOME_CONSERVATORY = "bio_dome_conservatory";
     public static final String CONDUIT_BRIDGE_OUTPOST = "conduit_bridge_outpost";
+    public static final String CHROME_BOTANICAL_ATRIUM = "chrome_botanical_atrium";
+    public static final String VULCANIZED_WATCHTOWER = "vulcanized_watchtower";
+    public static final String SUBTERRANEAN_VULCANIZER_BUNKER = "subterranean_vulcanizer_bunker";
+    public static final String SUNKEN_RESIN_TEMPLE = "sunken_resin_temple";
+    public static final String CRIMSON_GROTTO_CATHEDRAL = "crimson_grotto_cathedral";
+    public static final String ABANDONED_PIPELINE_PUMPSTATION = "abandoned_pipeline_pumpstation";
+    public static final String SKYBRIDGE_MONORAIL_RUIN = "skybridge_monorail_ruin";
+    public static final String OBSIDIAN_OBELISK_MONOLITH = "obsidian_obelisk_monolith";
+    public static final String DEEP_CAVERN_EXTRACTION_VAULT = "deep_cavern_extraction_vault";
+    public static final String ABYSSAL_GOO_SANCTUM = "abyssal_goo_sanctum";
+    public static final String CRYSTAL_RESONANCE_OBSERVATORY = "crystal_resonance_observatory";
+    public static final String COLLAPSED_GOO_AQUEDUCT = "collapsed_goo_aqueduct";
 
     // -------------------------------------------------------------------------
     // Sounds (51: 18 upgraded v2.0 + 33 brand-new v1.0.56 Studio DSP SFX)
@@ -314,6 +330,13 @@ public final class ModIdsV2 {
     public static final String TANK_DIVE_SPLASH = "tank_dive_splash";
     public static final String TANK_HUM = "tank_hum";
     public static final String GRATE_CLANK = "grate_clank";
+    // Phase 5 Studio Soundscape Expansion (6)
+    public static final String VALVE_WHEEL_TURN = "valve_wheel_turn";
+    public static final String MONITOR_TERMINAL_HUM = "monitor_terminal_hum";
+    public static final String SPECIMEN_JAR_PULSE = "specimen_jar_pulse";
+    public static final String GOO_VENT_HISS = "goo_vent_hiss";
+    public static final String CAVE_DEEP_RESONANCE = "cave_deep_resonance";
+    public static final String CRYSTAL_CLUSTER_CHIME = "crystal_cluster_chime";
 
     // -------------------------------------------------------------------------
     // Auxiliary v2 IDs (Creative Tab, BlockEntities)
@@ -549,7 +572,11 @@ public final class ModIdsV2 {
             RUBBER_WASTES,
             CRIMSON_RESIN_GROTTOS,
             METALLIC_CANOPY_GLADES,
-            CONTAINMENT_CITADEL_GROUNDS
+            CONTAINMENT_CITADEL_GROUNDS,
+            BIOLUMINESCENT_ABYSS_CANYON,
+            OBSIDIAN_SPIRE_HIGHLANDS,
+            AMETHYST_CRYSTAL_SAVANNA,
+            PEARLESCENT_LATEX_MARSH
     );
 
     public static final List<String> STRUCTURE_IDS = List.of(
@@ -560,26 +587,26 @@ public final class ModIdsV2 {
             RUINED_CONTAINMENT_LAB,
             RESIN_SANCTUARY_SHRINE,
             BIO_DOME_CONSERVATORY,
-            CONDUIT_BRIDGE_OUTPOST
+            CONDUIT_BRIDGE_OUTPOST,
+            CHROME_BOTANICAL_ATRIUM,
+            VULCANIZED_WATCHTOWER,
+            SUBTERRANEAN_VULCANIZER_BUNKER,
+            SUNKEN_RESIN_TEMPLE,
+            CRIMSON_GROTTO_CATHEDRAL,
+            ABANDONED_PIPELINE_PUMPSTATION,
+            SKYBRIDGE_MONORAIL_RUIN,
+            OBSIDIAN_OBELISK_MONOLITH,
+            DEEP_CAVERN_EXTRACTION_VAULT,
+            ABYSSAL_GOO_SANCTUM,
+            CRYSTAL_RESONANCE_OBSERVATORY,
+            COLLAPSED_GOO_AQUEDUCT
     );
 
-    public static final List<String> WORLDGEN_IDS = List.of(
-            LATEX_DIMENSION,
-            VELVET_RUBBER_FOREST,
-            LATEX_BASIN,
-            RUBBER_WASTES,
-            CRIMSON_RESIN_GROTTOS,
-            METALLIC_CANOPY_GLADES,
-            CONTAINMENT_CITADEL_GROUNDS,
-            LATEX_PRISON_FORTRESS,
-            LATEX_CULT_OUTPOST,
-            LEVIATHAN_CITADEL,
-            EXTRACTION_REFINERY_TOWER,
-            RUINED_CONTAINMENT_LAB,
-            RESIN_SANCTUARY_SHRINE,
-            BIO_DOME_CONSERVATORY,
-            CONDUIT_BRIDGE_OUTPOST
-    );
+    public static final List<String> WORLDGEN_IDS = Stream.of(
+            List.of(LATEX_DIMENSION),
+            BIOME_IDS,
+            STRUCTURE_IDS
+    ).flatMap(List::stream).toList();
 
     public static final List<String> SOUND_IDS = List.of(
             VACBED_HISS,
@@ -632,7 +659,13 @@ public final class ModIdsV2 {
             VACBED_PUMP,
             TANK_DIVE_SPLASH,
             TANK_HUM,
-            GRATE_CLANK
+            GRATE_CLANK,
+            VALVE_WHEEL_TURN,
+            MONITOR_TERMINAL_HUM,
+            SPECIMEN_JAR_PULSE,
+            GOO_VENT_HISS,
+            CAVE_DEEP_RESONANCE,
+            CRYSTAL_CLUSTER_CHIME
     );
 
     public static final List<String> ALL_V2_ITEM_IDS = Stream.concat(

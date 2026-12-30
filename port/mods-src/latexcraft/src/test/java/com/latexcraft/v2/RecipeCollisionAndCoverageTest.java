@@ -109,7 +109,20 @@ class RecipeCollisionAndCoverageTest {
             ModIdsV2.BLACK_LATEX_MUSHROOM,
             ModIdsV2.GIANT_LATEX_MUSHROOM_STEM,
             ModIdsV2.GIANT_LATEX_MUSHROOM_CAP,
-            ModIdsV2.RUBBER_BOULDER
+            ModIdsV2.RUBBER_BOULDER,
+            // Phase 3 wild dimension flora & giant rose mushroom
+            ModIdsV2.GIANT_ROSE_MUSHROOM_STEM,
+            ModIdsV2.GIANT_ROSE_MUSHROOM_CAP,
+            ModIdsV2.VELVET_RUBBER_BLOSSOM,
+            ModIdsV2.CHROME_ORCHID,
+            ModIdsV2.LUMINOUS_GOO_BELL,
+            ModIdsV2.SPIRAL_LATEX_VINE,
+            ModIdsV2.RUBBER_CLOVER_CARPET,
+            ModIdsV2.METALLIC_BRAMBLE,
+            ModIdsV2.CRIMSON_SPORE_CAP,
+            ModIdsV2.BIOLUMINESCENT_SHELF_FUNGUS,
+            ModIdsV2.RUBBER_LILY_CLUSTER,
+            ModIdsV2.LATEX_PITCHER_PLANT
     );
 
     private static Path dataRoot;
@@ -259,7 +272,7 @@ class RecipeCollisionAndCoverageTest {
         all173Items.addAll(ModIds.STANDALONE_ITEM_IDS);
         all173Items.addAll(ModIds.BLOCK_IDS);
         all173Items.addAll(ModIdsV2.ALL_V2_ITEM_IDS);
-        assertEquals(173, all173Items.size(), "Expected 173 total v1 + v2 items/blocks");
+        assertEquals(199, all173Items.size(), "Expected 199 total v1 + v2/arch/nature items/blocks");
 
         Set<String> allowedNonCraftable = new HashSet<>();
         allowedNonCraftable.addAll(NON_CRAFTABLE_SPAWN_EGGS);
@@ -323,7 +336,7 @@ class RecipeCollisionAndCoverageTest {
     @Test
     void creativeTabHasComplete173CohesionAndSpawnEggsGroupedAtBottom() {
         List<String> v2Order = ModCreativeTabV2.CURATED_V2_ITEM_ORDER;
-        assertEquals(123, v2Order.size(), "CURATED_V2_ITEM_ORDER must contain all 123 v2 items");
+        assertEquals(149, v2Order.size(), "CURATED_V2_ITEM_ORDER must contain all 149 v2/arch/nature items");
         assertEquals(Set.copyOf(ModIdsV2.ALL_V2_ITEM_IDS), Set.copyOf(v2Order),
                 "CURATED_V2_ITEM_ORDER must match ModIdsV2.ALL_V2_ITEM_IDS 1:1");
 
@@ -336,8 +349,8 @@ class RecipeCollisionAndCoverageTest {
                 ModCreativeTab.CURATED_ITEM_ORDER,
                 ModIdsV2.ALL_V2_ITEM_IDS
         );
-        assertEquals(173, unified.size());
-        assertEquals(173, new HashSet<>(unified).size());
+        assertEquals(199, unified.size());
+        assertEquals(199, new HashSet<>(unified).size());
     }
 
     // -------------------------------------------------------------------------

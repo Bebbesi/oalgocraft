@@ -638,6 +638,7 @@ class LatexStructureTemplatesIntegrityTest {
         Object dvObj = root.get("DataVersion");
         assertTrue(dvObj instanceof Number, id + ": missing integer DataVersion tag");
         int dataVersion = ((Number) dvObj).intValue();
+        assertEquals(5136, dataVersion, id + ": expected native MC 26.4 DataVersion 5136");
 
         Object sizeObj = root.get("size");
         assertTrue(sizeObj instanceof List<?> sizeList && sizeList.size() == 3,
@@ -658,9 +659,14 @@ class LatexStructureTemplatesIntegrityTest {
 
         List<PaletteEntry> palette = new ArrayList<>(rawPalette.size());
         for (Map<String, Object> pEntry : rawPalette) {
-            String blockName = pEntry.get("Name") instanceof String s ? s : null;
+            assertFalse(pEntry.containsKey("Name"),
+                    id + ": legacy palette key 'Name' forbidden in MC 26.4 (use lowercase 'id')");
+            assertFalse(pEntry.containsKey("Properties"),
+                    id + ": legacy palette key 'Properties' forbidden in MC 26.4 (use lowercase 'properties')");
+            String blockName = pEntry.get("id") instanceof String s ? s : null;
+            assertNotNull(blockName, id + ": palette entry missing lowercase 'id'");
             Map<String, String> props = new HashMap<>();
-            if (pEntry.get("Properties") instanceof Map<?, ?> rawProps) {
+            if (pEntry.get("properties") instanceof Map<?, ?> rawProps) {
                 for (Map.Entry<?, ?> pe : rawProps.entrySet()) {
                     props.put(String.valueOf(pe.getKey()), String.valueOf(pe.getValue()));
                 }

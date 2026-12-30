@@ -76,6 +76,7 @@ class LatexDimensionSpawnsTest {
     );
 
     private static Path biomeDir;
+    private static Path mobEcologySpecPath;
     private static Set<String> registeredEntityIds;
     private static Set<String> registeredSoundIds;
     private static Set<String> mc264SimpleParticleIds;
@@ -88,6 +89,7 @@ class LatexDimensionSpawnsTest {
         }
         assertNotNull(candidate, "Could not locate latexcraft module root");
         biomeDir = candidate.resolve("src/main/resources/data/latexcraft/worldgen/biome");
+        mobEcologySpecPath = candidate.resolve("src/test/resources/p3w_mob_ecology_spec.json");
         assertTrue(Files.isDirectory(biomeDir), "Missing worldgen/biome directory: " + biomeDir);
 
         registeredEntityIds = Set.copyOf(ModIdsV2.ENTITY_IDS);
@@ -156,7 +158,7 @@ class LatexDimensionSpawnsTest {
 
     @Test
     void mobEcologySpecCoversAllTenBiomesAndTenMobsWithBalancedLagFreeSpawnCosts() throws IOException {
-        Path specPath = biomeDir.resolve("_p3w_mob_ecology_spec.json");
+        Path specPath = mobEcologySpecPath;
         JsonObject spec = parseJsonNoBom(specPath);
 
         assertEquals("latexcraft:latex_dimension", spec.get("dimension").getAsString());
@@ -241,10 +243,11 @@ class LatexDimensionSpawnsTest {
                     .filter(p -> Files.isRegularFile(p) && p.getFileName().toString().endsWith(".json"))
                     .sorted()
                     .toList();
-            assertTrue(allJsons.size() >= 7, "Expected >=6 live biomes + _p3w_mob_ecology_spec.json");
+            assertTrue(allJsons.size() >= 10, "Expected 10 live biome JSONs, found " + allJsons.size());
             for (Path p : allJsons) {
                 parseJsonNoBom(p);
             }
+            parseJsonNoBom(mobEcologySpecPath);
         }
     }
 

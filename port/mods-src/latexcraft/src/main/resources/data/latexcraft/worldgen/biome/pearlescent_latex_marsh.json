@@ -99,8 +99,8 @@
       ],
       "modifier": "append"
     },
-    "minecraft:visual/fog_color": "#d29ec0",
-    "minecraft:visual/sky_color": "#e4b6d4"
+    "minecraft:visual/fog_color": "#dc8ab2",
+    "minecraft:visual/sky_color": "#f0a2c8"
   },
   "carvers": [],
   "downfall": 0.9,
@@ -112,7 +112,9 @@
   "features": [
     [],
     [
-      "latexcraft:liquid_goo_pool"
+      "latexcraft:liquid_goo_pool",
+      "latexcraft:p3w_water_pearlescent_marsh_pools",
+      "latexcraft:cave_subterranean_goo_pools"
     ],
     [],
     [],
@@ -121,13 +123,22 @@
     [
       "latexcraft:amber_resin_deposits"
     ],
-    [],
     [
-      "latexcraft:white_latex_spring"
+      "latexcraft:cave_basalt_rib_pillars",
+      "latexcraft:cave_dripping_stalactites",
+      "latexcraft:cave_stalagmite_spires",
+      "latexcraft:cave_crystal_ceiling_clusters",
+      "latexcraft:cave_hanging_goo_curtains"
     ],
     [
+      "latexcraft:white_latex_spring",
+      "latexcraft:cave_white_latex_springs"
+    ],
+    [
+      "latexcraft:p3w_obsidian_weeping_colossus",
       "latexcraft:weeping_goo_willow",
       "latexcraft:giant_rose_mushroom",
+      "latexcraft:p3w_fallen_chrome_log",
       "latexcraft:glossy_pebble_patch",
       "latexcraft:rubber_bush_patch",
       "latexcraft:luminous_goo_bell_patch",
@@ -140,7 +151,10 @@
       "latexcraft:glossy_tall_grass_patch",
       "latexcraft:rubber_clover_carpet_patch",
       "latexcraft:black_latex_mushroom_patch",
-      "latexcraft:hanging_goo_tendril_patch"
+      "latexcraft:hanging_goo_tendril_patch",
+      "latexcraft:cave_giant_rose_mushroom",
+      "latexcraft:cave_luminous_mushroom_groves",
+      "latexcraft:cave_bioluminescent_floor_oasis"
     ],
     []
   ],
