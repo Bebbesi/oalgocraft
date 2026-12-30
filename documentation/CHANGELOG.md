@@ -1,5 +1,32 @@
 # Changelog
 
+## v1.0.73 — 2026-12-30 (14-Mod MC 26.4 / Java 25 Performance Bundle)
+
+- Added **14 curated MC 26.4 / Java 25 performance & stability mods** (`18` JARs total — `159` client R2 JARs / `142` live server JARs, PR `#1361`):
+  - **Dual (Client + Server):** `ModernFix-mVUS` (surgical zero-overlap `config/modernfix-mixins.properties`), `Does It Tick?` + `Chunk Activity Tracker` (Create/Sable/boss whitelist), `Cerulean`, `Fast Paintings`, `Fast Item Frames` (ported to `puzzleslib 26.4.1`), `Async Logger`, `Put a Plug In It`, `Neruina` + `Configurable` (ported to `26.4.0.32-beta`), and `Krypton Reno` + `SpringLotus` (ported to `26.4.0.32-beta` with native Windows x86_64 `RecastXZ 3` compression).
+  - **Client-Only (excluded from dedicated servers via `scripts/package.py`):** `Gnetum` (Vulkan HUD distribution), `Ixeris` (SDL3 off-thread input), `RRLS` (ported to `26.4.0.32-beta`), `RSLS`, `Sodium Leaf Culling` (`HOLLOW`) + `Sodium Options API`.
+- Verified A/B on RTX 5090 (**+93.8%** Normal FPS, **+47.9%** Bliss Vulkan FPS, **-37.1%** MSPT, **-691 MiB** Heap, Boot **-10.9%**, World Load **-22.5%**) and live ZGC dedicated server (`Done 8.700s`, `20.0 TPS`, `0` errors).
+
+## v1.0.72 — 2026-12-30 (Create Drills Bedrock Fix)
+
+- Fixed Create mechanical drills breaking bedrock and unbreakable blocks (PR `#1356`): added Primity negative-hardness guard (`KotlinAddons-Suite-26.4.jar`), Create `isBreakable` negative-hardness guard (`Create-Suite-26.4.jar`), and `kubejs/data/create/tags/block/non_breakable.json`.
+
+## v1.0.71 — 2026-12-30 (LatexCraft Hardening & Audit Wave)
+
+- Completed full LatexCraft plant (`part=single|bottom|middle|top`), shader waving (`shaders/block.properties`), flush grate/catwalk/door, LabPBR basalt crack overlay, and `240/240` NBT structure audit (`--strict` PASS, PR `#1355`).
+- Added AntiqueAtlas `xenoflux:vio_caldera` biome mapping and renamed server UI `WATCHDOG PC` / `INFO PC`.
+
+## v1.0.70 — 2026-12-30 (Web Server UI Parity, XenoFlux & Create Low-Heated)
+
+- Added 1:1 desktop-mirrored Web Server panel (LAN / Tailscale access, password & read-only controls) to WebView2 `OalgoCraft.Server.exe` (PR `#1354`).
+- Integrated **XenoFlux**, **Create Low-Heated** (`port/mods-src/create-low-heated`), and collaborator fix wave (`#1325`–`#1345`).
+
+## v1.0.40–v1.0.69 — 2026-12-27 to 2026-12-30
+
+- Ported and integrated **LatexCraft** (10-biome dimension `latexcraft:latex_dimension`, vaulted caves, 10 bosses, 240 structures, Studio LabPBR 1.3, Bliss Vulkan `world0_Latex_Dimension/` shaders, custom audio), **NuclearCraft: Neohaul**, **Celestech**, **Create Control** (`/control_create`), and unified **`fbxskins-1.3.0.jar`**.
+- Added **Potato Mode** (`OPT-11`), **Main / Development** launcher update channels (`v1.0.68`), **NameTag 6-Theme HUD**, `/back`, `/unstuck`, and WebView2 `OalgoCraft.Server.exe` migration.
+- Expanded `ages.json` to **1,446** item rules, **567** namespaces, **47** mapped dimensions, and **672** main Age quests.
+
 ## OalgoCraft 1.21.1 development handoff — 2026-12-12
 
 - Selected Minecraft 1.21.1 with NeoForge 21.1.268 and assembled the existing 411-mod instance.
