@@ -146,6 +146,16 @@ public class TetherPostBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
+    }
+
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
+    @Override
     protected InteractionResult useItemOn(
             ItemStack stack,
             BlockState state,
