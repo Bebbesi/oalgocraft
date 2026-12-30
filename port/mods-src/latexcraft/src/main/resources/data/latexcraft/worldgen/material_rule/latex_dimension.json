@@ -29,6 +29,24 @@
               "sequence": [
                 {
                   "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:not",
+                    "invert": {
+                      "type": "minecraft:y_above",
+                      "add_stone_depth": false,
+                      "anchor": {
+                        "absolute": 66
+                      },
+                      "surface_depth_multiplier": 0
+                    }
+                  },
+                  "then_run": {
+                    "type": "minecraft:block",
+                    "result_state": "latexcraft:latex_basin_mud"
+                  }
+                },
+                {
+                  "type": "minecraft:condition",
                   "if_true": "minecraft:not_underwater",
                   "then_run": {
                     "type": "minecraft:sequence",
@@ -38,7 +56,7 @@
                         "if_true": {
                           "type": "minecraft:noise_threshold",
                           "max_threshold": 1.0,
-                          "min_threshold": 0.28,
+                          "min_threshold": 0.26,
                           "noise": "minecraft:surface"
                         },
                         "then_run": {
@@ -66,6 +84,14 @@
             "then_run": {
               "type": "minecraft:block",
               "result_state": "latexcraft:rubber_waste_rock"
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": "minecraft:deep_under_floor",
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "latexcraft:vulcanized_cobble"
             }
           }
         ]
@@ -104,7 +130,7 @@
                         "if_true": {
                           "type": "minecraft:noise_threshold",
                           "max_threshold": 1.0,
-                          "min_threshold": 0.15,
+                          "min_threshold": 0.14,
                           "noise": "minecraft:surface_swamp"
                         },
                         "then_run": {
@@ -133,6 +159,14 @@
               "type": "minecraft:block",
               "result_state": "latexcraft:latex_basin_mud"
             }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": "minecraft:deep_under_floor",
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "latexcraft:rubber_waste_rock"
+            }
           }
         ]
       }
@@ -159,7 +193,7 @@
                   "if_true": {
                     "type": "minecraft:noise_threshold",
                     "max_threshold": 1.0,
-                    "min_threshold": 0.12,
+                    "min_threshold": 0.14,
                     "noise": "minecraft:surface_secondary"
                   },
                   "then_run": {
@@ -180,6 +214,24 @@
             "then_run": {
               "type": "minecraft:sequence",
               "sequence": [
+                {
+                  "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:not",
+                    "invert": {
+                      "type": "minecraft:y_above",
+                      "add_stone_depth": false,
+                      "anchor": {
+                        "absolute": 66
+                      },
+                      "surface_depth_multiplier": 0
+                    }
+                  },
+                  "then_run": {
+                    "type": "minecraft:block",
+                    "result_state": "latexcraft:latex_basin_mud"
+                  }
+                },
                 {
                   "type": "minecraft:condition",
                   "if_true": {
@@ -274,6 +326,24 @@
               "sequence": [
                 {
                   "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:not",
+                    "invert": {
+                      "type": "minecraft:y_above",
+                      "add_stone_depth": false,
+                      "anchor": {
+                        "absolute": 66
+                      },
+                      "surface_depth_multiplier": 0
+                    }
+                  },
+                  "then_run": {
+                    "type": "minecraft:block",
+                    "result_state": "latexcraft:latex_basin_mud"
+                  }
+                },
+                {
+                  "type": "minecraft:condition",
                   "if_true": "minecraft:not_underwater",
                   "then_run": {
                     "type": "minecraft:sequence",
@@ -283,7 +353,7 @@
                         "if_true": {
                           "type": "minecraft:noise_threshold",
                           "max_threshold": 1.0,
-                          "min_threshold": 0.18,
+                          "min_threshold": 0.16,
                           "noise": "minecraft:surface"
                         },
                         "then_run": {
@@ -311,6 +381,14 @@
             "then_run": {
               "type": "minecraft:block",
               "result_state": "latexcraft:crimson_resin_stone"
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": "minecraft:deep_under_floor",
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "latexcraft:vulcanized_basalt"
             }
           }
         ]
@@ -341,6 +419,24 @@
             "then_run": {
               "type": "minecraft:sequence",
               "sequence": [
+                {
+                  "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:not",
+                    "invert": {
+                      "type": "minecraft:y_above",
+                      "add_stone_depth": false,
+                      "anchor": {
+                        "absolute": 66
+                      },
+                      "surface_depth_multiplier": 0
+                    }
+                  },
+                  "then_run": {
+                    "type": "minecraft:block",
+                    "result_state": "latexcraft:latex_basin_mud"
+                  }
+                },
                 {
                   "type": "minecraft:condition",
                   "if_true": "minecraft:not_underwater",
@@ -381,6 +477,14 @@
               "type": "minecraft:block",
               "result_state": "latexcraft:metallic_rubber_shale"
             }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": "minecraft:deep_under_floor",
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "latexcraft:vulcanized_cobble"
+            }
           }
         ]
       }
@@ -415,7 +519,7 @@
                   "if_true": {
                     "type": "minecraft:noise_threshold",
                     "max_threshold": 1.0,
-                    "min_threshold": 0.3,
+                    "min_threshold": 0.28,
                     "noise": "minecraft:surface"
                   },
                   "then_run": {
@@ -437,6 +541,14 @@
               "type": "minecraft:block",
               "result_state": "latexcraft:vulcanized_cobble"
             }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": "minecraft:deep_under_floor",
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "latexcraft:metallic_rubber_shale"
+            }
           }
         ]
       }
@@ -446,7 +558,7 @@
       "if_true": {
         "type": "minecraft:vertical_gradient",
         "false_at_and_above": {
-          "absolute": 32
+          "absolute": 34
         },
         "random_name": "latexcraft:vulcanized_basalt",
         "true_at_and_below": {
@@ -460,8 +572,21 @@
             "type": "minecraft:condition",
             "if_true": {
               "type": "minecraft:noise_threshold",
+              "max_threshold": 0.045,
+              "min_threshold": -0.045,
+              "noise": "minecraft:calcite"
+            },
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "latexcraft:crimson_resin_stone"
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": {
+              "type": "minecraft:noise_threshold",
               "max_threshold": 1.0,
-              "min_threshold": 0.15,
+              "min_threshold": 0.16,
               "noise": "minecraft:surface_secondary"
             },
             "then_run": {

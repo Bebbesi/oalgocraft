@@ -3,7 +3,7 @@
   "input": {
     "type": "minecraft:noise",
     "noise": "minecraft:continentalness",
-    "xz_scale": 0.45,
+    "xz_scale": 0.38,
     "y_scale": 0.0
   }
 }

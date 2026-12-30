@@ -1,10 +1,15 @@
 {
   "attributes": {
     "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "latexcraft:dim_crystal_chime",
+        "tick_chance": 0.0028
+      },
+      "loop": "latexcraft:dim_ambient_wind",
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
-        "sound": "minecraft:ambient.basalt_deltas.mood",
+        "sound": "latexcraft:dim_ambient_drip",
         "tick_delay": 3800
       }
     },
@@ -79,15 +84,15 @@
       ],
       "modifier": "append"
     },
-    "minecraft:visual/fog_color": "#c46d96",
-    "minecraft:visual/sky_color": "#e68cb4"
+    "minecraft:visual/fog_color": "#ce729c",
+    "minecraft:visual/sky_color": "#ec8fb7"
   },
   "carvers": [],
   "downfall": 0.15,
   "effects": {
-    "foliage_color": "#2c2e3d",
-    "grass_color": "#34374a",
-    "water_color": "#151828"
+    "foliage_color": "#303344",
+    "grass_color": "#393c52",
+    "water_color": "#1a1d30"
   },
   "features": [
     [],

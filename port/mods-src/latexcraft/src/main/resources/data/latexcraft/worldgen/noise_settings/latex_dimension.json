@@ -24,7 +24,7 @@
   "noise_router": {
     "chunk_surface_level": {
       "type": "minecraft:add",
-      "left": 70.0,
+      "left": 71.0,
       "right": {
         "type": "minecraft:mul",
         "left": "latexcraft:latex_continents",
@@ -36,19 +36,32 @@
     "erosion": "latexcraft:latex_erosion",
     "final_density": "latexcraft:latex_final_density",
     "ridges": "latexcraft:latex_ridges",
-    "temperature": {
-      "type": "minecraft:noise",
-      "noise": "minecraft:temperature",
-      "xz_scale": 0.35,
-      "y_scale": 0.0
-    },
-    "vegetation": {
-      "type": "minecraft:noise",
-      "noise": "minecraft:vegetation",
-      "xz_scale": 0.35,
-      "y_scale": 0.0
-    }
+    "temperature": "latexcraft:latex_temperature",
+    "vegetation": "latexcraft:latex_vegetation"
   },
   "sea_level": 64,
-  "spawn_target": []
+  "spawn_target": [
+    {
+      "latexcraft:latex_continents": [
+        -0.14,
+        0.85
+      ],
+      "latexcraft:latex_erosion": [
+        -0.8,
+        1.0
+      ],
+      "latexcraft:latex_ridges": [
+        -1.0,
+        1.0
+      ],
+      "latexcraft:latex_temperature": [
+        -1.0,
+        1.0
+      ],
+      "latexcraft:latex_vegetation": [
+        -1.0,
+        1.0
+      ]
+    }
+  ]
 }

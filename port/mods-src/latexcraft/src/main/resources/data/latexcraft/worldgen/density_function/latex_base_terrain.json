@@ -17,12 +17,12 @@
         "left": {
           "type": "minecraft:mul",
           "left": "latexcraft:latex_continents",
-          "right": 1.85
+          "right": 1.9
         },
-        "right": -0.18
+        "right": -0.15
       },
-      "max": 0.85,
-      "min": -0.92
+      "max": 0.9,
+      "min": -0.88
     },
     "right": {
       "type": "minecraft:add",
@@ -33,15 +33,15 @@
           "type": "minecraft:clamp",
           "input": {
             "type": "minecraft:add",
-            "left": 0.4,
+            "left": 0.42,
             "right": {
               "type": "minecraft:mul",
               "left": "latexcraft:latex_erosion",
-              "right": -0.35
+              "right": -0.36
             }
           },
-          "max": 0.58,
-          "min": 0.16
+          "max": 0.62,
+          "min": 0.14
         }
       },
       "right": {
@@ -49,12 +49,12 @@
         "left": {
           "type": "minecraft:old_blended_noise",
           "smear_scale_multiplier": 6.0,
-          "xz_factor": 68.0,
-          "xz_scale": 0.3,
-          "y_factor": 130.0,
-          "y_scale": 0.22
+          "xz_factor": 72.0,
+          "xz_scale": 0.28,
+          "y_factor": 135.0,
+          "y_scale": 0.2
         },
-        "right": 0.38
+        "right": 0.36
       }
     }
   }
