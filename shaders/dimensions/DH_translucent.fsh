@@ -100,11 +100,16 @@ vec3 rayTrace(vec3 dir, vec3 position,float dither, float fresnel, bool inwater)
 	float rayLength = ((position.z + dir.z * dhFarPlane*sqrt(3.0)) > -dhNearPlane)
 					?(-dhNearPlane - position.z) / dir.z
 					:dhFarPlane*sqrt(3.0);
-	vec3 direction = normalize(DH_toClipSpace3(position+dir*rayLength)-clipPosition);  //convert to clip space
-	direction.xy = normalize(direction.xy);
+	vec3 direction = safeNormalize(DH_toClipSpace3(position+dir*rayLength)-clipPosition);  //convert to clip space
+	direction.xy = safeNormalize(direction.xy);
 
 	//get at which length the ray intersects with the edge of the screen
-	vec3 maxLengths = (step(0.,direction)-clipPosition) / direction;
+	vec3 safeDir = vec3(
+		abs(direction.x) > 1e-6 ? direction.x : (direction.x < 0.0 ? -1e-6 : 1e-6),
+		abs(direction.y) > 1e-6 ? direction.y : (direction.y < 0.0 ? -1e-6 : 1e-6),
+		abs(direction.z) > 1e-6 ? direction.z : (direction.z < 0.0 ? -1e-6 : 1e-6)
+	);
+	vec3 maxLengths = (step(0.,direction)-clipPosition) / safeDir;
 	float mult = min(min(maxLengths.x,maxLengths.y),maxLengths.z);
 
 	vec3 stepv = direction * mult / quality * vec3(RENDER_SCALE,1.0);
@@ -151,18 +156,8 @@ void main() {
 
 		bool iswater = isWater > 0;
 
-		float material = 0.7;
-		if(iswater) material = 1.0;
-
-		vec3 normals = normalize(normals_and_materials.xyz);
-		if (!gl_FrontFacing) normals = -normals;
-
-		vec3 worldSpaceNormals =  mat3(gbufferModelViewInverse) * normals;
-
 		vec3 viewPos = pos.xyz;
 		vec3 playerPos = toWorldSpace(viewPos);
-		float trCl = clamp(1.0 - length(playerPos)/(far-8.0),0.0,1.0);
-		float transition = exp(-25.0 * trCl * trCl);
 
 		#ifdef DH_OVERDRAW_PREVENTION
 			#if OVERDRAW_MAX_DISTANCE == 0
@@ -171,8 +166,17 @@ void main() {
 				float maxOverdrawDistance = OVERDRAW_MAX_DISTANCE;
 			#endif
 
-			if(length(playerPos) < clamp(far-16*4, 16, maxOverdrawDistance) ){ discard; return;}
+			float overdrawCutoff = clamp(far-16.0*4.0, 16.0, maxOverdrawDistance);
+			if(dot(playerPos, playerPos) < overdrawCutoff * overdrawCutoff){ discard; return; }
 		#endif
+
+		float material = 0.7;
+		if(iswater) material = 1.0;
+
+		vec3 normals = safeNormalize(normals_and_materials.xyz);
+		if (!gl_FrontFacing) normals = -normals;
+
+		vec3 worldSpaceNormals =  mat3(gbufferModelViewInverse) * normals;
 
 		vec3 waterNormals = worldSpaceNormals;
 
@@ -251,7 +255,9 @@ void main() {
 				}
 			#endif
 
-			Shadows *= GetCloudShadow(playerPos + cameraPosition, WsunVec);
+			if (NdotL > 0.0) {
+				Shadows *= GetCloudShadow(playerPos + cameraPosition, WsunVec);
+			}
 
     			Direct_lighting = DirectLightColor * NdotL * Shadows;
 
@@ -320,17 +326,15 @@ void main() {
 
 			gl_FragData[0].a = gl_FragData[0].a + (1.0-gl_FragData[0].a) * fresnel;
 	
-			gl_FragData[0].rgb = clamp(Reflections_Final / gl_FragData[0].a * 0.1,0.0,65000.0);
+			gl_FragData[0].rgb = clamp(Reflections_Final / max(gl_FragData[0].a, 1e-5) * 0.1,0.0,65000.0);
 
-			if (gl_FragData[0].r > 65000.) gl_FragData[0].rgba = vec4(0.0);
+			if (any(isnan(gl_FragData[0])) || any(isinf(gl_FragData[0])) || gl_FragData[0].r > 65000.) gl_FragData[0].rgba = vec4(0.0);
 		#else
 			gl_FragData[0].rgb = FinalColor * 0.1;
 		#endif
 	    
 		#ifdef DH_OVERDRAW_PREVENTION
-			float distancefade = min(max(1.0 - length(playerPos)/clamp(far-16*4, 16, maxOverdrawDistance),0.0)*5,1.0);
-
-			if(texture2D(depthtex0, gl_FragCoord.xy*texelSize).x < 1.0 || distancefade > 0.0){
+			if(texture2D(depthtex0, gl_FragCoord.xy*texelSize).x < 1.0){
 				gl_FragData[0].a = 0.0;
 				material = 0.0;
 			}

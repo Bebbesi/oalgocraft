@@ -89,7 +89,6 @@ layout (local_size_x = 8, local_size_y = 8, local_size_z = 8) in;
 		vec4 sharedVal = lpvSharedData[shared_index];
 		if (dot(sharedVal, vec4(1.0)) <= 1e-6) return vec4(0.0);
 
-		float mixWeight = 1.0;
 		uint mask = 0xFFFFu;
 		uint blockId = voxelSharedData[shared_index];
         
@@ -105,12 +104,12 @@ layout (local_size_x = 8, local_size_y = 8, local_size_z = 8) in;
 		uvec3 m1 = (uvec3(mask) >> uvec3(0u, 2u, 4u)) & uvec3(1u);
 		uvec3 m2 = (uvec3(mask) >> uvec3(1u, 3u, 5u)) & uvec3(1u);
 
-		vec4 sX1 = sampleShared(fragCoord + ivec3(-1,  0,  0), 1) * float(m1.x);
-		vec4 sX2 = sampleShared(fragCoord + ivec3( 1,  0,  0), 0) * float(m2.x);
-		vec4 sY1 = sampleShared(fragCoord + ivec3( 0, -1,  0), 3) * float(m1.y);
-		vec4 sY2 = sampleShared(fragCoord + ivec3( 0,  1,  0), 2) * float(m2.y);
-		vec4 sZ1 = sampleShared(fragCoord + ivec3( 0,  0, -1), 5) * float(m1.z);
-		vec4 sZ2 = sampleShared(fragCoord + ivec3( 0,  0,  1), 4) * float(m2.z);
+		vec4 sX1 = m1.x != 0u ? sampleShared(fragCoord + ivec3(-1,  0,  0), 1) : vec4(0.0);
+		vec4 sX2 = m2.x != 0u ? sampleShared(fragCoord + ivec3( 1,  0,  0), 0) : vec4(0.0);
+		vec4 sY1 = m1.y != 0u ? sampleShared(fragCoord + ivec3( 0, -1,  0), 3) : vec4(0.0);
+		vec4 sY2 = m2.y != 0u ? sampleShared(fragCoord + ivec3( 0,  1,  0), 2) : vec4(0.0);
+		vec4 sZ1 = m1.z != 0u ? sampleShared(fragCoord + ivec3( 0,  0, -1), 5) : vec4(0.0);
+		vec4 sZ2 = m2.z != 0u ? sampleShared(fragCoord + ivec3( 0,  0,  1), 4) : vec4(0.0);
 
 		const vec4 avgFalloff = (1.0/6.0) * LpvBlockSkyFalloff.xxxy;
 		return (sX1 + sX2 + sY1 + sY2 + sZ1 + sZ2) * avgFalloff;
@@ -180,10 +179,14 @@ void main() {
 		if (blockId > 0u) {
 			uvec2 blockData = imageLoad(imgBlockData, int(blockId)).rg;
 			vec4 lightColorRange = unpackUnorm4x8(blockData.r);
-			lightColor = srgbToLinear(lightColorRange.rgb);
 			lightRange = lightColorRange.a * 255.0;
+			if (lightRange > 0.0) {
+				lightColor = srgbToLinear(lightColorRange.rgb);
+			}
 			vec4 tintColorMask = unpackUnorm4x8(blockData.g);
-			tintColor = srgbToLinear(tintColorMask.rgb);
+			tintColor = (all(equal(tintColorMask.rgb, vec3(1.0))) || all(equal(tintColorMask.rgb, vec3(0.0))))
+				? tintColorMask.rgb
+				: srgbToLinear(tintColorMask.rgb);
 			mixMask = (blockData.g >> 24u) & 0xFFFFu;
 		}
 

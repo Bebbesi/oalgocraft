@@ -141,7 +141,8 @@ in vec3 viewVector;
 vec3 getParallaxDisplacement(vec3 waterPos, vec3 playerPos) {
 
 	float largeWaves = texture2D(noisetex, waterPos.xy / 600.0 ).b;
- 	float largeWavesCurved = pow(1.0-pow(1.0-largeWaves,2.0),2.5);
+	float lwInv = clamp(1.0 - largeWaves, 0.0, 1.0);
+	float largeWavesCurved = pow(max(1.0 - lwInv * lwInv, 1e-6), 2.5);
  
  	float waterHeight = getWaterHeightmap(waterPos.xy, largeWaves, largeWavesCurved);
  	// waterHeight = exp(-20.0*sqrt(waterHeight));
@@ -173,7 +174,7 @@ vec2 CleanSample(
 	
 	// for every sample, the sample position must change its distance from the origin.
 	// otherwise, you will just have a circle.
-	float spiralShape = pow(variedSamples / (totalSamples + variance),0.5);
+	float spiralShape = sqrt(max(variedSamples / max(totalSamples + variance, 1e-6), 0.0));
 
 	float shape = 2.26; // this is very important. 2.26 is very specific
 	float theta = variedSamples * (PI * shape);
@@ -278,7 +279,7 @@ void Emission(
 	vec3 Albedo,
 	float Emission
 ){
-	if(Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, pow(Emission, Emissive_Curve));
+	if(Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, Emission > 1e-5 ? pow(max(Emission, 1e-5), Emissive_Curve) : 0.0);
 }
 
 uniform vec3 eyePosition;

@@ -439,10 +439,11 @@ vec4 GetVolumetricClouds(
 
 	float maxdist = far + 16.0*5.0;
 	#ifdef DISTANT_HORIZONS
-		maxdist = dhFarPlane - 16.0;
+		maxdist = min(dhFarPlane - 16.0, max(far, float(dhRenderDistance)));
 	#endif
 
-   	float lViewPosM = length(viewPos) < maxdist ? length(viewPos) - 1.0 : 100000000.0;
+	float viewDist = length(viewPos);
+	float lViewPosM = viewDist < maxdist ? viewDist - 1.0 : 100000000.0;
 	vec4 NormPlayerPos = vec4(safeNormalize(mat3(gbufferModelViewInverse) * viewPos), 0.0);
 
 	vec3 signedSunVec = sunVector;

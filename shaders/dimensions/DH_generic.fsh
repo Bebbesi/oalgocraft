@@ -19,8 +19,6 @@ void main() {
 		vec3 viewPos = pos.xyz;
 		vec3 playerPos = mat3(gbufferModelViewInverse) * viewPos + gbufferModelViewInverse[3].xyz;
 
-		float falloff = exp(-10.0 * (1.0-clamp(1.0 - playerPos.y/5000.0,0.0,1.0)));
-
 		#ifdef DH_OVERDRAW_PREVENTION
 			#if OVERDRAW_MAX_DISTANCE == 0
 				float maxOverdrawDistance = far;
@@ -28,7 +26,8 @@ void main() {
 				float maxOverdrawDistance = OVERDRAW_MAX_DISTANCE;
 			#endif
 
-			if(length(playerPos) < clamp(far-16*4, 16, maxOverdrawDistance) || texture2D(depthtex1, gl_FragCoord.xy*texelSize).x < 1.0){ discard; return; }
+			float overdrawCutoff = clamp(far-16.0*4.0, 16.0, maxOverdrawDistance);
+			if(dot(playerPos, playerPos) < overdrawCutoff * overdrawCutoff || texture2D(depthtex1, gl_FragCoord.xy*texelSize).x < 1.0){ discard; return; }
 		#endif
 
 		vec3 Albedo = toLinear(gcolor.rgb);

@@ -196,7 +196,7 @@ vec2 CleanSample(
 	
 	// for every sample, the sample position must change its distance from the origin.
 	// otherwise, you will just have a circle.
-	float spiralShape = sqrt(variedSamples / (totalSamples + variance));
+	float spiralShape = sqrt(max(variedSamples / max(totalSamples + variance, 1e-6), 0.0));
 
 	float shape = 2.26; // this is very important. 2.26 is very specific
 	float theta = variedSamples * (PI * shape);
@@ -238,13 +238,14 @@ vec2 SSRT_Shadows(vec3 viewPos, bool depthCheck, vec3 lightDir, float noise, boo
 
 	vec3 clipPosition = toClipSpace3_DH(viewPos, depthCheck);
 	//prevents the ray from going behind the camera
+	float safeLightZ = abs(lightDir.z) > 1e-5 ? lightDir.z : (lightDir.z < 0.0 ? -1e-5 : 1e-5);
 	float rayLength = ((viewPos.z + lightDir.z * _far*sqrt(3.0)) > -_near)
-					? (-_near -viewPos.z) / lightDir.z
+					? (-_near -viewPos.z) / safeLightZ
 					: _far*sqrt(3.0);
 
 	vec3 direction = toClipSpace3_DH(viewPos + lightDir*rayLength, depthCheck) - clipPosition;  //convert to clip space
 
-	direction.xyz = direction.xyz / max(abs(direction.x)/0.0005, abs(direction.y)/0.0005);	//fixed step size
+	direction.xyz = direction.xyz / max(max(abs(direction.x)/0.0005, abs(direction.y)/0.0005), 1e-6);	//fixed step size
 
 	// float Stepmult = depthCheck ? (isSSS ? 1.0 : 3.0) : (isSSS ? 1.0 : 3.0);
 	float Stepmult = isSSS ? 4.8 : 9.6;
@@ -302,13 +303,14 @@ float SSRT_FlashLight_Shadows(vec3 viewPos, bool depthCheck, vec3 lightDir, floa
 
 	vec3 clipPosition = toClipSpace3_DH(viewPos, depthCheck);
 	//prevents the ray from going behind the camera
+	float safeFlashZ = abs(lightDir.z) > 1e-5 ? lightDir.z : (lightDir.z < 0.0 ? -1e-5 : 1e-5);
 	float rayLength = ((viewPos.z + lightDir.z * _far*sqrt(3.0)) > -_near)
-					? (-_near -viewPos.z) / lightDir.z
+					? (-_near -viewPos.z) / safeFlashZ
 					: _far*sqrt(3.0);
 
 	vec3 direction = toClipSpace3_DH(viewPos + lightDir*rayLength, depthCheck) - clipPosition; //convert to clip space
 
-	direction.xyz = direction.xyz / max(abs(direction.x)/0.0005, abs(direction.y)/0.0005); //fixed step size
+	direction.xyz = direction.xyz / max(max(abs(direction.x)/0.0005, abs(direction.y)/0.0005), 1e-6); //fixed step size
 
 	float Stepmult = 6.0;
 
@@ -317,7 +319,8 @@ float SSRT_FlashLight_Shadows(vec3 viewPos, bool depthCheck, vec3 lightDir, floa
 
 
 	for (int i = 0; i < int(steps); i++) {
-		
+		if (any(lessThan(screenPos.xy, vec2(0.0))) || any(greaterThan(screenPos.xy, RENDER_SCALE))) break;
+
 		float samplePos = texture2D(depthtex2, screenPos.xy).x;
 		
 		#ifdef DISTANT_HORIZONS
@@ -330,6 +333,7 @@ float SSRT_FlashLight_Shadows(vec3 viewPos, bool depthCheck, vec3 lightDir, floa
 
 			// if (calcthreshold < 0.035) 
 			Shadow = 0.0;
+			break;
 		} 
 		screenPos += rayDir;
 	}
@@ -341,7 +345,7 @@ void Emission(
 	vec3 Albedo,
 	float Emission
 ){
-	if( Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, pow(Emission, Emissive_Curve));
+	if( Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, Emission > 1e-5 ? pow(max(Emission, 1e-5), Emissive_Curve) : 0.0);
 }
 
 #include "/lib/PhotonGTAO.glsl"
@@ -377,7 +381,7 @@ void BilateralUpscale_REUSE_Z(sampler2D tex1, sampler2D tex2, sampler2D depth, v
 			ivec2 radius = getRadius[i];
 
 			#ifdef DISTANT_HORIZONS
-				float offsetDepth = sqrt(texelFetch(depth, posDepth + radius * scaling + pos * scaling,0).a/65000.0);
+				float offsetDepth = sqrt(max(texelFetch(depth, posDepth + radius * scaling + pos * scaling,0).a, 0.0)/65000.0);
 			#else
 				float offsetDepth = ld(texelFetch(depth, posDepth + radius * scaling + pos * scaling, 0).r);
 			#endif

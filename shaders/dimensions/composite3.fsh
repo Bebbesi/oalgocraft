@@ -372,9 +372,9 @@ void main() {
 		float fog = 0.0;
 		if(swappedDepth < 1.0 && isEyeInWater == 0){
 			#ifdef DISTANT_HORIZONS
-				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / dhRenderDistance,0.0)*6.0,1.0)   );
+				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / max(float(dhRenderDistance), 1.0),0.0)*6.0,1.0)   );
 			#else
-				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / far,0.0)*3.0,1.0)   );
+				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / max(far, 1.0),0.0)*3.0,1.0)   );
 			#endif
 
 			float fogY = clamp(playerPos_normalized.y,0.0,1.0)*4.0;
