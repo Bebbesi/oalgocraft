@@ -13,7 +13,7 @@
 Shared state lives on the git remote: the branch agent/<block> is the lock on a block (one agent at a time), tasks are
 one file each in agents/tasks/, and everything else is read from the open pull requests. Nothing here merges.
 """
-import argparse, json, os, shutil, subprocess, sys, uuid
+import argparse, collections, json, os, shlex, shutil, subprocess, sys, tempfile, uuid
 
 PREFIX = "agent/"
 TASKS = "agents/tasks/"
@@ -25,9 +25,31 @@ class Fail(Exception):
 
 
 def run(args, cwd=None, check=True):
-    p = subprocess.run(args, cwd=cwd, capture_output=True, encoding="utf-8", errors="replace")
+    timeout = 30 if args and args[0] == "gh" else 120
+    try:
+        p = subprocess.run(args, cwd=cwd, capture_output=True, encoding="utf-8",
+                           errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        msg = f"{' '.join(args)}\ntimed out after {timeout}s"
+        if check:
+            raise Fail(msg)
+        return subprocess.CompletedProcess(args, 124, "", msg)
     if check and p.returncode:
         raise Fail(f"{' '.join(args)}\n{(p.stderr or p.stdout).strip()}")
+    return p
+
+
+def run_bytes(args, cwd=None, check=True, input_bytes=None, timeout=120):
+    try:
+        p = subprocess.run(args, cwd=cwd, input=input_bytes, capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        msg = f"{' '.join(args)}\ntimed out after {timeout}s"
+        if check:
+            raise Fail(msg)
+        return subprocess.CompletedProcess(args, 124, b"", msg.encode("utf-8"))
+    if check and p.returncode:
+        err = (p.stderr or p.stdout).decode("utf-8", "replace").strip()
+        raise Fail(f"{' '.join(args)}\n{err}")
     return p
 
 
@@ -65,29 +87,91 @@ def matches(path, pattern):
     return path == pattern
 
 
-def owner(cfg, path):
+class _OwnerIndex:
+    """Compiled longest-prefix owner lookup matching owner(cfg, path) semantics exactly."""
+
+    def __init__(self, cfg):
+        self.exact = {}   # path -> (score, order, block_id)
+        self.dirs = {}    # 'dir/' -> (score, order, block_id)
+        self.globs = []   # (score, order, match_prefix, block_id) sorted by (-score, order)
+        order = 0
+        for b in cfg["blocks"]:
+            bid = b["id"]
+            for pat in b["paths"]:
+                score = len(pat.rstrip("*"))
+                if pat.endswith("/"):
+                    prev = self.dirs.get(pat)
+                    if prev is None or score > prev[0]:
+                        self.dirs[pat] = (score, order, bid)
+                elif pat.endswith("*"):
+                    self.globs.append((score, order, pat[:-1], bid))
+                else:
+                    prev = self.exact.get(pat)
+                    if prev is None or score > prev[0]:
+                        self.exact[pat] = (score, order, bid)
+                order += 1
+        self.globs.sort(key=lambda item: (-item[0], item[1]))
+
+    def owner(self, path):
+        best = self.exact.get(path)
+        pos = path.rfind("/")
+        while pos != -1:
+            hit = self.dirs.get(path[:pos + 1])
+            if hit is not None and (best is None or (hit[0], -hit[1]) > (best[0], -best[1])):
+                best = hit
+            pos = path.rfind("/", 0, pos)
+        for score, order, prefix, bid in self.globs:
+            if best is not None and (score < best[0] or (score == best[0] and order > best[1])):
+                break
+            if path.startswith(prefix):
+                best = (score, order, bid)
+                break
+        return best[2] if best is not None else None
+
+
+def owner(cfg, path, _index=None):
     """The block with the longest matching pattern, or None."""
-    best = None
-    for b in cfg["blocks"]:
-        for pat in b["paths"]:
-            if matches(path, pat) and (best is None or len(pat.rstrip("*")) > best[0]):
-                best = (len(pat.rstrip("*")), b["id"])
-    return best and best[1]
+    if _index is not None:
+        return _index.owner(path)
+    return _OwnerIndex(cfg).owner(path)
 
 
 def read_tasks(ref=None):
     """Tasks from the working tree, or as committed at ref. Returns {id: task}."""
     out = {}
     if ref:
-        names = git("ls-tree", "-r", "--name-only", ref, "--", TASKS).splitlines()
-        texts = [(n, git("show", f"{ref}:{n}")) for n in names if n.endswith(".json")]
+        names = [n for n in git("ls-tree", "-r", "--name-only", "-z", ref, "--", TASKS).split("\0")
+                 if n and n.endswith(".json")]
+        texts = []
+        if names:
+            batch_in = "".join(f"{ref}:{n}\n" for n in names).encode("utf-8")
+            buf = run_bytes(["git", "-c", "core.quotepath=false", "cat-file", "--batch"],
+                            input_bytes=batch_in).stdout
+            pos = 0
+            for name in names:
+                nl = buf.find(b"\n", pos)
+                if nl == -1:
+                    raise Fail(f"{name}: truncated git cat-file output")
+                hdr = buf[pos:nl].decode("utf-8", "replace").split()
+                pos = nl + 1
+                if len(hdr) < 3 or hdr[1] != "blob":
+                    raise Fail(f"{name}: missing blob at {ref}")
+                size = int(hdr[2])
+                end = pos + size
+                if end >= len(buf) or buf[end:end + 1] != b"\n":
+                    raise Fail(f"{name}: truncated blob at {ref}")
+                texts.append((name, buf[pos:end].decode("utf-8", "replace")))
+                pos = end + 1
     else:
         folder = os.path.join(root(), TASKS)
         texts = []
         for n in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
             if n.endswith(".json"):
-                with open(os.path.join(folder, n), encoding="utf-8") as f:
-                    texts.append((TASKS + n, f.read()))
+                try:
+                    with open(os.path.join(folder, n), encoding="utf-8") as f:
+                        texts.append((TASKS + n, f.read()))
+                except OSError as e:
+                    raise Fail(f"{TASKS + n}: {e}")
     for name, text in texts:
         try:
             t = json.loads(text)
@@ -104,18 +188,21 @@ def read_tasks(ref=None):
 def problems(cfg, files, tasks):
     errors = []
     ids = [b["id"] for b in cfg["blocks"]]
-    errors += [f"block id repeated: {i}" for i in set(ids) if ids.count(i) > 1]
+    id_counts = collections.Counter(ids)
+    id_set = set(id_counts)
+    errors += [f"block id repeated: {i}" for i, n in id_counts.items() if n > 1]
     for b in cfg["blocks"]:
-        errors += [f"block {b['id']}: unknown dependency {d}" for d in b["depends_on"] if d not in ids]
+        errors += [f"block {b['id']}: unknown dependency {d}" for d in b["depends_on"] if d not in id_set]
         errors += [f"block {b['id']}: missing {k}" for k in ("goal", "paths", "done", "tests") if not b.get(k)]
-    unowned = [f for f in files if not owner(cfg, f)]
+    index = _OwnerIndex(cfg)
+    unowned = [f for f in files if not index.owner(f)]
     errors += [f"no block owns {f}" for f in unowned[:20]]
     if len(unowned) > 20:
         errors.append(f"... and {len(unowned) - 20} more unowned files")
     for tid, t in tasks.items():
         if t["_file"] != f"{TASKS}{tid}.json":
             errors.append(f"{t['_file']}: file name must be <id>.json")
-        if t.get("block") not in ids:
+        if t.get("block") not in id_set:
             errors.append(f"task {tid}: unknown block {t.get('block')}")
         if t.get("status") not in STATUSES:
             errors.append(f"task {tid}: status must be one of {', '.join(STATUSES)}")
@@ -155,26 +242,34 @@ def claim_task_id(base, head="HEAD"):
 
 
 def scope_errors(cfg, base, branch, head="HEAD"):
+    if not branch.startswith(PREFIX):
+        raise Fail(f"'{branch}' is not an agent branch")
     block_id = branch[len(PREFIX):].split("/")[0]
     block_of(cfg, block_id)
     merge_base = git("merge-base", base, head).strip()
     base_tasks = read_tasks(merge_base)          # never the branch's own copy: a PR cannot widen its own scope
-    task_id = claim_task_id(base, head)
+    task_id = claim_task_id(merge_base, head)
     claimed = base_tasks.get(task_id)
     # Only a task owned by this block on the base branch can grant extra touches.
     touches = claimed.get("touches", []) if claimed and claimed.get("block") == block_id else []
     diff = git("diff", "--name-status", "--no-renames", "-z", merge_base, head).split("\0")
+    index = _OwnerIndex(cfg)
     errors = []
     for state, path in zip(diff[::2], diff[1::2]):
         if path.startswith(TASKS):
+            if not path.endswith(".json"):
+                errors.append(f"{path}: task files under {TASKS} must end with .json")
+                continue
             tid = os.path.basename(path)[:-5]
             if state == "A" or base_tasks.get(tid, {}).get("block") == block_id:
                 continue
             errors.append(f"{path}: task of another block")
         elif any(matches(path, p) for p in cfg["shared"]):
             continue
-        elif owner(cfg, path) != block_id and not any(matches(path, p) for p in touches):
-            errors.append(f"{path}: belongs to block '{owner(cfg, path)}', not '{block_id}'")
+        else:
+            own = index.owner(path)
+            if own != block_id and not any(matches(path, p) for p in touches):
+                errors.append(f"{path}: belongs to block '{own}', not '{block_id}'")
     return errors
 
 
@@ -192,12 +287,16 @@ def open_prs():
     try:
         p = run(["gh", "pr", "list", "--state", "open", "--limit", "500", "--json",
                  "number,headRefName,url,isDraft,isCrossRepository,statusCheckRollup"], check=False)
-    except FileNotFoundError:
+    except (FileNotFoundError, OSError, subprocess.SubprocessError):
         return None
     if p.returncode:
         return None
+    try:
+        items = json.loads(p.stdout)
+    except ValueError:
+        return None
     # A pull request from a fork may use any branch name; only branches of this repository are claims.
-    return {pr["headRefName"]: pr for pr in json.loads(p.stdout) if not pr["isCrossRepository"]}
+    return {pr["headRefName"]: pr for pr in items if not pr["isCrossRepository"]}
 
 
 def checks_summary(pr):
@@ -213,7 +312,7 @@ def cmd_status(cfg, a):
     fetch()
     locks, prs, tasks = claims(), open_prs(), read_tasks("origin/main")
     if prs is None:
-        print("(gh not available: pull requests not shown)")
+        print("(gh unavailable or failed: pull requests not shown)")
     for b in cfg["blocks"]:
         ref = locks.get(b["id"])
         print(f"\n## {b['id']}: {'CLAIMED' if ref else 'free'}  (depends on: {', '.join(b['depends_on']) or '-'})")
@@ -259,15 +358,20 @@ def cmd_claim(cfg, a):
     branch = PREFIX + a.block
     where = os.path.join(main_checkout(), ".claude", "worktrees", a.block)
     git("worktree", "add", "--quiet", "-b", branch, where, "origin/main")
-    # The random id makes two claims different commits, so the second push is rejected instead of "up to date".
-    git("commit", "--quiet", "--allow-empty", "-m", f"claim: {task_id}\n\nTask: {task_id}\nClaim-Id: {uuid.uuid4()}",
-        cwd=where)
-    push = run(["git", "push", "--quiet", f"--force-with-lease=refs/heads/{branch}:", "-u", "origin", branch],
-               where, check=False)
-    if push.returncode:
-        git("worktree", "remove", where)
-        git("branch", "-D", branch)
-        raise Fail(f"could not claim '{a.block}', another agent was first or the push failed:\n{push.stderr.strip()}")
+    try:
+        # The random id makes two claims different commits, so the second push is rejected instead of "up to date".
+        git("commit", "--quiet", "--allow-empty", "-m", f"claim: {task_id}\n\nTask: {task_id}\nClaim-Id: {uuid.uuid4()}",
+            cwd=where)
+        push = run(["git", "push", "--quiet", f"--force-with-lease=refs/heads/{branch}:", "-u", "origin", branch],
+                   where, check=False)
+        if push.returncode:
+            detail = (push.stderr or push.stdout).strip()
+            raise Fail(f"could not claim '{a.block}', another agent was first or the push failed:\n{detail}")
+    except BaseException:
+        if os.path.isdir(where):
+            run(["git", "worktree", "remove", "--force", where], check=False)
+        run(["git", "branch", "-D", branch], check=False)
+        raise
     print(f"claimed '{a.block}' for task {task_id}\nworktree: {where}")
     if task:
         print(f"{task['title']}\n{task['description']}")
@@ -281,6 +385,7 @@ LOCAL_DATA = (
     "modsrc/oalgocraft-client/gradle/wrapper/gradle-wrapper.jar",
     "port/mods-src/oalgocraft-core/gradle/wrapper/gradle-wrapper.jar",
     "port/mods-src/oalgocraft-client/gradle/wrapper/gradle-wrapper.jar",
+    "port/mods-src/oalgocraft-port-compat/gradle/wrapper/gradle-wrapper.jar",
     "port/mods-src/oalgomind/gradle/wrapper/gradle-wrapper.jar",
     "port/mods-src/techoptimizer/gradle/wrapper/gradle-wrapper.jar",
 )
@@ -301,10 +406,23 @@ def run_tests(cfg, block_id, local=False):
     results = []
     for cmd in tests.get("static", []) + (tests.get("local", []) if local else []):
         real = cmd.replace("{main}", main_checkout())
-        if real.startswith("python "):
-            real = f'"{sys.executable}" {real[7:]}'
         print(f"$ {cmd}", flush=True)
-        results.append((cmd, subprocess.run(real, shell=True, cwd=root()).returncode == 0))
+        # Avoid cmd.exe outer-quote stripping on Windows when both sys.executable and an argument are quoted.
+        if real.startswith("python ") and not any(ch in real for ch in "|&;<>"):
+            try:
+                argv = [sys.executable, *shlex.split(real[7:], posix=(os.name != "nt"))]
+                if os.name == "nt":
+                    argv = [arg[1:-1] if len(arg) >= 2 and arg[0] == arg[-1] == '"' else arg for arg in argv]
+            except ValueError:
+                real = f'"{sys.executable}" {real[7:]}'
+                ok = subprocess.run(real, shell=True, cwd=root()).returncode == 0
+            else:
+                ok = subprocess.run(argv, cwd=root()).returncode == 0
+        else:
+            if real.startswith("python "):
+                real = f'"{sys.executable}" {real[7:]}'
+            ok = subprocess.run(real, shell=True, cwd=root()).returncode == 0
+        results.append((cmd, ok))
     return results
 
 
@@ -330,16 +448,17 @@ def verify_branch(cfg, block_id, branch, test_failure_msg="tests failed, no pull
     if git("status", "--porcelain").strip():
         raise Fail("commit your changes first (git status is not clean)")
     fetch()
-    errors = scope_errors(cfg, "origin/main", branch) + problems(cfg, git("ls-files", cwd=root()).splitlines(), read_tasks())
+    tasks = read_tasks()
+    errors = scope_errors(cfg, "origin/main", branch) + problems(cfg, git("ls-files", cwd=root()).splitlines(), tasks)
     if errors:
         raise Fail("\n".join(errors))
-    changed = git("diff", "--name-only", "origin/main...HEAD").splitlines()
+    changed = [f for f in git("diff", "--name-only", "-z", "origin/main...HEAD").split("\0") if f]
     if not changed:
         raise Fail("nothing to propose")
     if not any(f.startswith("documentation/changelog.d/") for f in changed):
         raise Fail("add a changelog fragment: documentation/changelog.d/<task-id>.md")
     task_id = claim_task_id("origin/main") or f"{block_id}-review"
-    task = read_tasks().get(task_id, {})
+    task = tasks.get(task_id, {})
     if block_if_blocked and task.get("status") == "blocked":
         raise Fail(f"task '{task_id}' is blocked; cannot mark pull request ready")
     results = run_tests(cfg, block_id)
@@ -350,9 +469,12 @@ def verify_branch(cfg, block_id, branch, test_failure_msg="tests failed, no pull
 
 def cmd_pr(cfg, a):
     block_id, branch = current_block()
+    if not shutil.which("gh"):
+        raise Fail("gh is not installed or not on PATH")
     changed, results, task_id, task = verify_branch(cfg, block_id, branch)
     is_draft = a.draft or task.get("status") == "blocked"
-    outside = [f for f in changed if owner(cfg, f) not in (block_id, None) and not f.startswith(TASKS)
+    index = _OwnerIndex(cfg)
+    outside = [f for f in changed if index.owner(f) not in (block_id, None) and not f.startswith(TASKS)
                and not any(matches(f, p) for p in cfg["shared"])]
     body = "\n".join(
         [f"## Block\n\n`{block_id}`", f"\n## Task\n\n`{task_id}`: {task.get('title', 'block review')}",
@@ -372,11 +494,19 @@ def cmd_pr(cfg, a):
             print(f"updated {pr['url']}")
         return
     title = f"[{block_id}] {task.get('title', task_id)}"
-    cmd = ["gh", "pr", "create"]
-    if is_draft:
-        cmd.append("--draft")
-    cmd += ["--base", "main", "--head", branch, "--title", title, "--body", body]
-    print(run(cmd).stdout.strip())
+    body_path = None
+    try:
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8", newline="\n") as bf:
+            body_path = bf.name
+            bf.write(body)
+        cmd = ["gh", "pr", "create"]
+        if is_draft:
+            cmd.append("--draft")
+        cmd += ["--base", "main", "--head", branch, "--title", title, "--body-file", body_path]
+        print(run(cmd).stdout.strip())
+    finally:
+        if body_path and os.path.exists(body_path):
+            os.unlink(body_path)
 
 
 def cmd_ready(cfg, a):
@@ -404,19 +534,27 @@ def cmd_release(cfg, a):
         raise Fail(f"block '{a.block}' is not claimed")
     tip = git("rev-parse", ref).strip()
     if not a.abandon:
-        p = run(["gh", "pr", "list", "--state", "merged", "--limit", "100", "--head", branch, "--json", "headRefOid"], check=False)
-        if p.returncode or tip not in [x["headRefOid"] for x in json.loads(p.stdout)]:
+        p = run(["gh", "pr", "list", "--state", "merged", "--limit", "100", "--head", branch, "--json", "headRefOid"],
+                check=False)
+        try:
+            merged = json.loads(p.stdout) if p.returncode == 0 else []
+        except ValueError:
+            merged = []
+        if p.returncode or tip not in [x.get("headRefOid") for x in merged if isinstance(x, dict)]:
             raise Fail(f"no merged PR contains {branch} at {tip[:7]}. A human can drop the work with --abandon")
     where = os.path.join(main_checkout(), ".claude", "worktrees", a.block)
     if os.path.isdir(where):
         git("worktree", "remove", where)  # refuses if the worktree has uncommitted work
-        git("branch", "-D", branch, check=False)
+    git("branch", "-D", branch, check=False)
     git("push", "--quiet", f"--force-with-lease=refs/heads/{branch}:{tip}", "origin", f":{branch}")
     print(f"released '{a.block}'")
 
 
 def cmd_changelog(cfg, a):
     folder = os.path.join(root(), "documentation", "changelog.d")
+    if not os.path.isdir(folder):
+        print("no fragments")
+        return
     names = sorted(n for n in os.listdir(folder) if n.endswith(".md") and n != "README.md")
     if not names:
         print("no fragments")
@@ -425,8 +563,23 @@ def cmd_changelog(cfg, a):
     for n in names:
         with open(os.path.join(folder, n), encoding="utf-8") as f:
             parts.append(f.read().strip())
-    with open(os.path.join(root(), "documentation", "CHANGELOG.md"), "a", encoding="utf-8", newline="\n") as f:
-        f.write("\n" + "\n\n".join(parts) + "\n")
+    changelog = os.path.join(root(), "documentation", "CHANGELOG.md")
+    existing = ""
+    if os.path.isfile(changelog):
+        with open(changelog, encoding="utf-8") as f:
+            existing = f.read()
+    sep = ("\n" if existing.endswith("\n") else "\n\n") if existing else ""
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile("w", dir=os.path.dirname(changelog), delete=False,
+                                         encoding="utf-8", newline="\n") as f:
+            tmp_path = f.name
+            f.write(existing + sep + "\n\n".join(parts) + "\n")
+        os.replace(tmp_path, changelog)
+        tmp_path = None
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.unlink(tmp_path)
     for n in names:
         os.remove(os.path.join(folder, n))
     print(f"folded {len(names)} fragment(s) into documentation/CHANGELOG.md")
@@ -457,8 +610,19 @@ def main(argv=None):
     c.add_argument("--abandon", action="store_true", help="drop an unmerged claim (a human decision)")
     sub.add_parser("changelog")
     a = ap.parse_args(argv)
+    COMMANDS = {
+        "status": cmd_status,
+        "claim": cmd_claim,
+        "test": cmd_test,
+        "pr": cmd_pr,
+        "ready": cmd_ready,
+        "release": cmd_release,
+        "changelog": cmd_changelog,
+    }
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     try:
         cfg = load_config(a.config)
         if a.cmd == "validate":
@@ -468,8 +632,9 @@ def main(argv=None):
                 raise Fail("\n".join(errors))
             print(f"ok: {len(cfg['blocks'])} blocks, {len(tasks)} tasks, every tracked file has one owner")
         elif a.cmd == "owner":
+            index = _OwnerIndex(cfg)
             for p in a.paths:
-                print(f"{p}: {owner(cfg, p.replace(os.sep, '/'))}")
+                print(f"{p}: {index.owner(p.replace(chr(92), '/').removeprefix('./'))}")
         elif a.cmd == "brief":
             print(brief_text(cfg, a.block))
         elif a.cmd == "check-scope":
@@ -482,7 +647,7 @@ def main(argv=None):
                 raise Fail("\n".join(errors))
             print("scope ok")
         else:
-            globals()["cmd_" + a.cmd](cfg, a)
+            COMMANDS[a.cmd](cfg, a)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
