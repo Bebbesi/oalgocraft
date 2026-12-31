@@ -5,6 +5,7 @@ import com.oalgocraft.core.OalgoCraft;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
@@ -42,7 +44,6 @@ import java.util.Set;
 @EventBusSubscriber(modid = OalgoCraft.MOD_ID)
 public final class ServerEntityAutoCleaner {
     public static final int INTERVAL_TICKS = 120 * 20;      // 120 seconds
-    public static final int WARN_30S_TICK = INTERVAL_TICKS - (30 * 20);
     public static final int WARN_10S_TICK = INTERVAL_TICKS - (10 * 20);
     public static final int MIN_ITEM_AGE_TICKS = 10 * 20;   // 10s grace for freshly dropped items
     public static final int MIN_MAGAZINE_AGE_TICKS = 30 * 20;
@@ -93,13 +94,6 @@ public final class ServerEntityAutoCleaner {
         tickCounter++;
         boolean playersOnline = !server.getPlayerList().getPlayers().isEmpty();
 
-        if (tickCounter == WARN_30S_TICK) {
-            if (playersOnline) {
-                broadcast(server, Component.literal("[OalgoCraft] Pulizia entità a terra tra 30 secondi!")
-                        .withStyle(ChatFormatting.GOLD));
-            }
-            return;
-        }
         if (tickCounter == WARN_10S_TICK) {
             if (playersOnline) {
                 broadcast(server, Component.literal("[OalgoCraft] Pulizia entità a terra tra 10 secondi!")
@@ -114,13 +108,6 @@ public final class ServerEntityAutoCleaner {
                 OalgoCraft.LOG.info(
                         "[oalgocraft] EntityAutoCleaner removed {} entities ({} items, {} casings/projectiles, {} xp orbs)",
                         result.total(), result.items(), result.clutter(), result.xpOrbs());
-                if (playersOnline) {
-                    broadcast(server, Component.literal(String.format(
-                            Locale.ROOT,
-                            "[OalgoCraft] Pulizia completata: rimosse %d entità (%d oggetti, %d bossoli/proiettili, %d sfere XP).",
-                            result.total(), result.items(), result.clutter(), result.xpOrbs()))
-                            .withStyle(ChatFormatting.GRAY));
-                }
             }
         }
     }
@@ -164,7 +151,9 @@ public final class ServerEntityAutoCleaner {
                 }
                 if (entity instanceof ItemEntity itemEntity) {
                     int minAge = forceManual ? 0 : MIN_ITEM_AGE_TICKS;
-                    if (itemEntity.getAge() >= minAge && !isProtectedItemEntity(itemEntity)) {
+                    if (itemEntity.getAge() >= minAge
+                            && !isProtectedItemEntity(itemEntity)
+                            && !isOnProtectedBeltOrConveyor(level, itemEntity)) {
                         toDiscard.add(entity);
                         removedItems++;
                     }
@@ -248,6 +237,84 @@ public final class ServerEntityAutoCleaner {
                 || lower.contains("gravestone")
                 || lower.contains("tombstone")
                 || lower.contains("corpse");
+    }
+
+    private static boolean isOnProtectedBeltOrConveyor(ServerLevel level, ItemEntity itemEntity) {
+        if (level == null || itemEntity == null) {
+            return false;
+        }
+        BlockPos pos = itemEntity.blockPosition();
+        if (level.isLoaded(pos) && isProtectedSupportBlockId(blockIdAt(level, pos))) {
+            return true;
+        }
+        BlockPos below = pos.below();
+        if (level.isLoaded(below) && isProtectedSupportBlockId(blockIdAt(level, below))) {
+            return true;
+        }
+        BlockPos[] horizontalNeighbors = new BlockPos[] {
+                pos.north(), pos.south(), pos.east(), pos.west()
+        };
+        for (BlockPos neighbor : horizontalNeighbors) {
+            if (level.isLoaded(neighbor) && isVerticalConveyorBlockId(blockIdAt(level, neighbor))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String blockIdAt(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        Identifier id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return id != null ? id.toString() : null;
+    }
+
+    static boolean isProtectedSupportBlockId(String blockId) {
+        if (blockId == null || blockId.isEmpty()) {
+            return false;
+        }
+        String lower = blockId.toLowerCase(Locale.ROOT);
+        int colon = lower.indexOf(':');
+        if (colon <= 0 || colon >= lower.length() - 1) {
+            return false;
+        }
+        String ns = lower.substring(0, colon);
+        String path = lower.substring(colon + 1);
+
+        if ("immersiveengineering".equals(ns) && path.contains("conveyor")) {
+            return true;
+        }
+        if ("industrialforegoing".equals(ns) && path.contains("conveyor")) {
+            return true;
+        }
+        if ("create".equals(ns)
+                || ns.startsWith("create_")
+                || "createcasing".equals(ns)
+                || "createdieselgenerators".equals(ns)
+                || "trading_floor".equals(ns)
+                || "direct_chute".equals(ns)) {
+            return "belt".equals(path)
+                    || path.endsWith("_belt")
+                    || path.contains("conveyor")
+                    || "depot".equals(path)
+                    || path.endsWith("_depot")
+                    || "chute".equals(path)
+                    || path.endsWith("_chute")
+                    || "basin".equals(path)
+                    || path.endsWith("_basin")
+                    || path.contains("funnel")
+                    || "weighted_ejector".equals(path)
+                    || path.contains("crushing_wheel")
+                    || "millstone".equals(path);
+        }
+        return false;
+    }
+
+    static boolean isVerticalConveyorBlockId(String blockId) {
+        if (blockId == null || blockId.isEmpty()) {
+            return false;
+        }
+        String lower = blockId.toLowerCase(Locale.ROOT);
+        return lower.startsWith("immersiveengineering:") && lower.contains("conveyor_vertical");
     }
 
     static void resetCounter() {
