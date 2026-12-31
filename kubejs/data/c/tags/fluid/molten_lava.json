@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:lava",
+    "xenoflux:molten_slag",
+    "xenoflux:molten_slag_flowing",
+    "xenoflux:superheated_magma",
+    "xenoflux:superheated_magma_flowing",
+    "xenoflux:antimatter_lava",
+    "xenoflux:antimatter_lava_flowing"
+  ]
+}

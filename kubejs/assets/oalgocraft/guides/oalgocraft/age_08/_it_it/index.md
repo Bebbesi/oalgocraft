@@ -42,7 +42,7 @@ L'industria pesante prende vita nell'**Età 8**! Cinetica base di Create, fluidi
 - **Simple Quarries** — cave automatiche compatte con punte, moduli raggio, fusione automatica e potenziamenti Fortuna.
 - **PneumaticCraft** — ferro compresso, compressori d'aria, camere a pressione, plastica industriale e upgrade pneumatici.
 - **Estensioni Pesanti di Create** — Diesel Generators, trivelle Ore Excavation, **Create Low-Heated** (Bruciatore Base a carbone) ed Enchantment Industry (Incantatore Blaze!).
-- **XenoFlux — Apex Geothermal** — termodinamica Kelvin T0–T10, reti fluidi in vetro, Serbatoi Cyber, pirocoltura e 200 ricette cross-mod (**Codex di XenoFlux** disponibile dal Giorno 1).
+- **XenoFlux — Apex Geothermal** — termodinamica Kelvin T0–T10, reti fluidi in vetro, Serbatoi Cyber, pirocoltura e 885 ricette cross-mod (1.586 totali) (**Codex di XenoFlux** disponibile dal Giorno 1; T8–T9 si sbloccano nell'Età 10 e T10 nell'Età 11).
 - **Veicoli e Armi da Fuoco** — Banco Veicoli MTS, Point Blank, Banco d'Armaiolo TaCZ, Just Enough Guns e NTGL.
 - *(Già sbloccati in precedenza: depositi in legno/rame nelle Età 2–3, Create base nelle Età 3–4, Tom's Storage/Pipez/Aerei/Vapore nell'Età 5, Ottone e Ferrovie nell'Età 6!)*
 

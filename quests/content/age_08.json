@@ -1965,14 +1965,14 @@
       "subtitle": "XenoFlux 4/4 · Apex Geothermal",
       "subtitle_it": "XenoFlux 4/4 · Apex Geothermal",
       "description": [
-        "Craft the Thermal Compass and mine Violite Ore traces beneath Stony Peaks, Dripstone Caves, Eroded Badlands, and Volcanic vents.",
-        "Refine Violite Alloy, equip Cyber Thermal Goggles in Curios, explore 29 worldgen features, build 13 multiblocks, and cultivate 8 Pyroculture crops inside the Phytogenic Pyro-Dome.",
-        "Higher tiers (Xeno-Titanium through Singularity Core) naturally require Netherite, Dragon's Breath, Nether Stars, and Echo Shards as you climb future Ages."
+        "Craft the Thermal Compass and mine Overworld Violite Ore (Stony Peaks, Dripstone Caves, Deep Dark, Eroded Badlands) plus Nether Pyrite Ore (Basalt Deltas, Nether Wastes, Crimson Forests).",
+        "Refine Violite Alloy, equip Cyber Thermal Goggles in Curios, build 13 multiblocks, and cultivate Pyroculture flora (including craftable Charred Basalt Saplings and Pyro Fungus) inside the Phytogenic Pyro-Dome.",
+        "Upper tiers scale cleanly with progression: T8–T9 (Aetherium, Quantum, Hyperflux, Relativistic) unlock in Age 10 and T10 (Singularity, Sovereign) unlock in Age 11."
       ],
       "description_it": [
-        "Costruisci la Bussola Termica ed estrai tracce di Minerale di Violite sotto Cime Pietrose, Grotte di Stalattiti e Calanchi Erosi.",
-        "Raffina la Lega di Violite, indossa gli Occhiali Termici Cyber in Curios, esplora 29 feature di worldgen, costruisci 13 multiblocchi e coltiva 8 colture di Pirocoltura nella Piro-Cupola Fitogenica.",
-        "I tier superiori (Xeno-Titanio fino a Nucleo di Singolarità) richiedono naturalmente Netherite, Respiro di Drago, Stelle del Nether e Schegge dell'Eco nelle Età future."
+        "Costruisci la Bussola Termica ed estrai Minerale di Violite nell'Overworld (Cime Pietrose, Grotte di Stalattiti, Abissi Oscuri, Calanchi Erosi) e Pirite del Nether (Delta di Basalto, Lande del Nether, Foreste Cremisi).",
+        "Raffina la Lega di Violite, indossa gli Occhiali Termici Cyber in Curios, costruisci 13 multiblocchi e coltiva la flora di Pirocoltura (inclusi Arboscelli di Basalto Carbonizzato e Fungo Piro fabbricabili) nella Piro-Cupola Fitogenica.",
+        "I tier superiori seguono la progressione: T8–T9 (Aetherium, Quantistico, Hyperflux, Relativistico) si sbloccano nell'Età 10 e T10 (Singolarità, Sovrano) nell'Età 11."
       ],
       "category": "Exploration",
       "mandatory": false,
