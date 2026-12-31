@@ -17953,6 +17953,20 @@
         "--apply",
         "{mods}/DistantHorizons-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_toms_storage_jei_nbt_26_4.py",
+      "jars": [
+        "Storage-Addons-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Storage-Addons-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Storage-Addons-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
