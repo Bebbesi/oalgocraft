@@ -17981,6 +17981,20 @@
         "--apply",
         "{mods}/FTB-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_xenoflux_ie_arc_furnace_additives_26_4.py",
+      "jars": [
+        "xenoflux-1.0.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/xenoflux-1.0.0.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/xenoflux-1.0.0.jar"
+      ]
     }
   ],
   "old": [

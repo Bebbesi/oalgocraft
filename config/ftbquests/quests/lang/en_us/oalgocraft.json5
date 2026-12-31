@@ -2301,14 +2301,14 @@
   "quest.2B35E35628D2EB34.quest_desc": [
     "Link Basalt Fluid Pipes, stackable Cyber Tanks, Fluid Filter Valves, and a Primitive Magma Pump with the XenoFlux Wrench.",
     "Add a Geothermal Dynamo, Heat Exchanger, Thermal Capacitor, and Slag Sifter to recover nuggets and quartz from slag.",
-    "All 200 cross-mod recipes bridge XenoFlux cleanly with Create, Immersive Engineering, Mekanism, AE2, and Farmer's Delight."
+    "All 885 cross-mod recipes (1,586 total) bridge XenoFlux cleanly with Create, Immersive Engineering, Mekanism, AE2, and Farmer's Delight."
   ],
   "task.692808A9B44DDCB5.title": "Build a pressurized XenoFlux glass fluid network",
   "quest.06A2DB7828DCF68E.title": "Hunt Violite and Overdrive Tiers",
   "quest.06A2DB7828DCF68E.subtitle": "XenoFlux 4/4 · Apex Geothermal",
   "quest.06A2DB7828DCF68E.quest_desc": [
     "Craft the Thermal Compass and mine Violite Ore traces beneath Stony Peaks, Dripstone Caves, Eroded Badlands, and Volcanic vents.",
-    "Refine Violite Alloy, equip Cyber Thermal Goggles in Curios, and cultivate Pyro-Flax, Slagbloom, Cryo-Fern, and Aether Bloom inside the Phytogenic Pyro-Dome.",
+    "Refine Violite Alloy, equip Cyber Thermal Goggles in Curios, explore 29 worldgen features, build 13 multiblocks, and cultivate 8 Pyroculture crops inside the Phytogenic Pyro-Dome.",
     "Higher tiers (Xeno-Titanium through Singularity Core) naturally require Netherite, Dragon's Breath, Nether Stars, and Echo Shards as you climb future Ages."
   ],
   "task.03B2CB5DEE060FC4.title": "Locate Violite Ore and plan T4–T10 progression",

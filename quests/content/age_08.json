@@ -1921,12 +1921,12 @@
       "description": [
         "Link Basalt Fluid Pipes, stackable Cyber Tanks, Fluid Filter Valves, and a Primitive Magma Pump with the XenoFlux Wrench.",
         "Add a Geothermal Dynamo, Heat Exchanger, Thermal Capacitor, and Slag Sifter to recover nuggets and quartz from slag.",
-        "All 200 cross-mod recipes bridge XenoFlux cleanly with Create, Immersive Engineering, Mekanism, AE2, and Farmer's Delight."
+        "All 885 cross-mod recipes (1,586 total) bridge XenoFlux cleanly with Create, Immersive Engineering, Mekanism, AE2, and Farmer's Delight."
       ],
       "description_it": [
         "Collega Tubi Fluidi in Basalto, Serbatoi Cyber impilabili, Valvole Filtro e una Pompa Magmatica Primitiva con la Chiave XenoFlux.",
         "Aggiungi Dinamo Geotermica, Scambiatore di Calore, Condensatore Termico e Setaccio di Scorie per recuperare pepite e quarzo.",
-        "Le 200 ricette di compatibilità integrano XenoFlux con Create, Immersive Engineering, Mekanism, AE2 e Farmer's Delight."
+        "Le 885 ricette di compatibilità (1.586 totali) integrano XenoFlux con Create, Immersive Engineering, Mekanism, AE2 e Farmer's Delight."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -1966,12 +1966,12 @@
       "subtitle_it": "XenoFlux 4/4 · Apex Geothermal",
       "description": [
         "Craft the Thermal Compass and mine Violite Ore traces beneath Stony Peaks, Dripstone Caves, Eroded Badlands, and Volcanic vents.",
-        "Refine Violite Alloy, equip Cyber Thermal Goggles in Curios, and cultivate Pyro-Flax, Slagbloom, Cryo-Fern, and Aether Bloom inside the Phytogenic Pyro-Dome.",
+        "Refine Violite Alloy, equip Cyber Thermal Goggles in Curios, explore 29 worldgen features, build 13 multiblocks, and cultivate 8 Pyroculture crops inside the Phytogenic Pyro-Dome.",
         "Higher tiers (Xeno-Titanium through Singularity Core) naturally require Netherite, Dragon's Breath, Nether Stars, and Echo Shards as you climb future Ages."
       ],
       "description_it": [
         "Costruisci la Bussola Termica ed estrai tracce di Minerale di Violite sotto Cime Pietrose, Grotte di Stalattiti e Calanchi Erosi.",
-        "Raffina la Lega di Violite, indossa gli Occhiali Termici Cyber in Curios e coltiva Piro-Lino, Fiorscoria, Crio-Felce e Fiore dell'Etere nella Piro-Cupola Fitogenica.",
+        "Raffina la Lega di Violite, indossa gli Occhiali Termici Cyber in Curios, esplora 29 feature di worldgen, costruisci 13 multiblocchi e coltiva 8 colture di Pirocoltura nella Piro-Cupola Fitogenica.",
         "I tier superiori (Xeno-Titanio fino a Nucleo di Singolarità) richiedono naturalmente Netherite, Respiro di Drago, Stelle del Nether e Schegge dell'Eco nelle Età future."
       ],
       "category": "Exploration",

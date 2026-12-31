@@ -174,6 +174,25 @@ public final class PatchS70XenoFlux {
         }
     }
 
+    static int countEnumValuesInMethods(ClassNode cn, String enumOwner, String... methodNames) {
+        Set<String> targets = new HashSet<>(Arrays.asList(methodNames));
+        String arrDesc = "[L" + enumOwner + ";";
+        int found = 0;
+        for (MethodNode m : cn.methods) {
+            if (!targets.contains(m.name)) continue;
+            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi
+                        && mi.getOpcode() == Opcodes.INVOKESTATIC
+                        && enumOwner.equals(mi.owner)
+                        && "values".equals(mi.name)
+                        && ("()" + arrDesc).equals(mi.desc)) {
+                    found++;
+                }
+            }
+        }
+        return found;
+    }
+
     static int replaceEnumValuesInMethods(ClassNode cn, String fieldName, String enumOwner, String... methodNames) {
         Set<String> targets = new HashSet<>(Arrays.asList(methodNames));
         String arrDesc = "[L" + enumOwner + ";";
@@ -489,9 +508,11 @@ public final class PatchS70XenoFlux {
             case "hud" -> { if (!patchHud(cn)) System.exit(10); n = 1; }
             case "fn" -> {
                 ensureClinitCache(cn, "oalgo$TIERS", XTIER);
-                ensureClinitCache(cn, "oalgo$DIRS", FN_DIR);
                 n += replaceEnumValuesInMethods(cn, "oalgo$TIERS", XTIER, "minTierIndexForTemp");
-                n += replaceEnumValuesInMethods(cn, "oalgo$DIRS", FN_DIR, "buildForest", "rebuildCacheIfNeeded");
+                if (countEnumValuesInMethods(cn, FN_DIR, "buildForest", "rebuildCacheIfNeeded") > 0) {
+                    ensureClinitCache(cn, "oalgo$DIRS", FN_DIR);
+                    n += replaceEnumValuesInMethods(cn, "oalgo$DIRS", FN_DIR, "buildForest", "rebuildCacheIfNeeded");
+                }
                 addMarker(cn);
             }
             case "fnn" -> {
@@ -505,13 +526,17 @@ public final class PatchS70XenoFlux {
                 addMarker(cn);
             }
             case "dyn" -> {
-                ensureClinitCache(cn, "oalgo$DIRS", DIR);
-                n += replaceEnumValuesInMethods(cn, "oalgo$DIRS", DIR, "pushEnergyToNeighbors");
+                if (countEnumValuesInMethods(cn, DIR, "pushEnergyToNeighbors") > 0) {
+                    ensureClinitCache(cn, "oalgo$DIRS", DIR);
+                    n += replaceEnumValuesInMethods(cn, "oalgo$DIRS", DIR, "pushEnergyToNeighbors");
+                }
                 addMarker(cn);
             }
             case "tbus" -> {
-                ensureClinitCache(cn, "oalgo$DIRS", DIR);
-                n += replaceEnumValuesInMethods(cn, "oalgo$DIRS", DIR, "serverTick");
+                if (countEnumValuesInMethods(cn, DIR, "serverTick") > 0) {
+                    ensureClinitCache(cn, "oalgo$DIRS", DIR);
+                    n += replaceEnumValuesInMethods(cn, "oalgo$DIRS", DIR, "serverTick");
+                }
                 addMarker(cn);
             }
             case "harm" -> {
