@@ -122,7 +122,9 @@
     "ZombieCreateEngineerModelMixin",
     "VillagerCreateEngineerModelMixin",
     "PillagerEngineerModelMixin",
-    "TextureAtlasBaseImageReleaseMixin"
+    "TextureAtlasBaseImageReleaseMixin",
+    "SodiumAbstractBlockRenderContextAccessor",
+    "SodiumBlockRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
