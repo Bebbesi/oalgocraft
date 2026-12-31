@@ -91,12 +91,17 @@ STUB_SOURCES: dict[str, str] = {
         "            Class<?> fast = Class.forName(\"dev.fbxskins.client.OalgoIrisPbrFast\", false, IrisPbr.class.getClassLoader());\n"
         "            Field lru = fast.getDeclaredField(\"LRU\");\n"
         "            lru.setAccessible(true);\n"
-        "            synchronized (fast) {\n"
-        "                Object map = lru.get(null);\n"
-        "                if (map instanceof Map<?, ?> m) {\n"
+        "            Object map = lru.get(null);\n"
+        "            if (map instanceof Map<?, ?> m) {\n"
+        "                synchronized (map) {\n"
         "                    m.clear();\n"
         "                }\n"
         "            }\n"
+        "        } catch (Throwable ignored) {\n"
+        "        }\n"
+        "        try {\n"
+        "            Class<?> skinFast = Class.forName(\"dev.fbxskins.client.OalgoFbxSkinFast\", false, IrisPbr.class.getClassLoader());\n"
+        "            skinFast.getDeclaredMethod(\"clearCache\").invoke(null);\n"
         "        } catch (Throwable ignored) {\n"
         "        }\n"
         "    }\n"
@@ -620,6 +625,14 @@ def run_self_test(baseline_jar: Path) -> int:
         sha2 = sha256_file(work_jar)
         if sha1 != sha2:
             raise AssertionError(f"Non-idempotent apply: {sha1} != {sha2}")
+        work_jar_b = tdir / ("det_" + TARGET_JAR_NAME)
+        shutil.copy2(baseline_jar, work_jar_b)
+        rc_b = run_apply(work_jar_b)
+        if rc_b != 0:
+            raise AssertionError(f"Expected fresh --apply rc=0, got {rc_b}")
+        sha_b = sha256_file(work_jar_b)
+        if sha1 != sha_b:
+            raise AssertionError(f"Non-deterministic apply: {sha1} != {sha_b}")
 
         # Runtime -Xverify:all test of extracted stub helper classes (covers OalgoIrisPbrFast clear path too).
         test_src = tdir / "rt_src"
@@ -637,6 +650,15 @@ def run_self_test(baseline_jar: Path) -> int:
             "import java.util.*;\n"
             "public final class OalgoIrisPbrFast {\n"
             "    static final Map<Object, Object> LRU = new LinkedHashMap<>();\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        skin_fast_stub = test_src / "dev/fbxskins/client/OalgoFbxSkinFast.java"
+        skin_fast_stub.write_text(
+            "package dev.fbxskins.client;\n"
+            "public final class OalgoFbxSkinFast {\n"
+            "    static int cleared;\n"
+            "    public static void clearCache() { cleared++; }\n"
             "}\n",
             encoding="utf-8",
         )
@@ -691,20 +713,21 @@ def run_self_test(baseline_jar: Path) -> int:
             "        if (!((Map<?, ?>) imgF.get(null)).isEmpty()) throw new AssertionError(\"image cache left\");\n"
             "        if (!((Map<?, ?>) pbrF.get(null)).isEmpty() || !((Map<?, ?>) shaF.get(null)).isEmpty()) throw new AssertionError(\"pbr cache left\");\n"
             "        if (!OalgoIrisPbrFast.LRU.isEmpty()) throw new AssertionError(\"OalgoIrisPbrFast LRU left\");\n"
-            "        System.out.println(\"UNIT_TESTS_PASS: 8/8\");\n"
+            "        if (OalgoFbxSkinFast.cleared != 1) throw new AssertionError(\"OalgoFbxSkinFast clearCache not called\");\n"
+            "        System.out.println(\"UNIT_TESTS_PASS: 9/9\");\n"
             "    }\n"
             "}\n",
             encoding="utf-8",
         )
-        files.extend([str(fast_stub), str(harness)])
+        files.extend([str(fast_stub), str(skin_fast_stub), str(harness)])
         subprocess.run([javac_bin, "--release", "25", "-d", str(test_out), *files], check=True)
         rt = subprocess.run(
-            [java_bin, "-Xverify:all", "-cp", str(test_out), "dev.fbxskins.client.RamCleanupHarness"],
+            [java_bin, "-Xverify:all", "-XX:AOTMode=off", "-cp", str(test_out), "dev.fbxskins.client.RamCleanupHarness"],
             capture_output=True,
             text=True,
             check=True,
         )
-        print(f"SELF_TEST PASS NEG=True IDEM=True sha256={sha1} {rt.stdout.strip()}")
+        print(f"SELF_TEST PASS NEG=True IDEM=True DET=True sha256={sha1} {rt.stdout.strip()}")
     return 0
 
 
