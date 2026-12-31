@@ -30,3 +30,10 @@ type = "required"
 versionRange = "[26.4,26.5)"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "voicechat"
+type = "optional"
+versionRange = "[2.6.0,)"
+ordering = "NONE"
+side = "BOTH"

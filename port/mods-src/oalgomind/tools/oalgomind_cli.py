@@ -498,6 +498,132 @@ def _add_subcommands(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -
     p.add_argument("task_id")
     p.add_argument("--timeout", type=float, default=60.0)
 
+    # Embodied AI Companions & Voice
+    p_comp = sub.add_parser("companion", aliases=["comp"], help="Manage embodied AI companions and voice")
+    comp_sub = p_comp.add_subparsers(dest="companion_action", required=True)
+
+    p = comp_sub.add_parser("spawn", help="Spawn an AI companion")
+    p.add_argument("--preset", default=None)
+    p.add_argument("--name", default=None)
+    p.add_argument("--role", default=None)
+    p.add_argument("--skin", default=None)
+    p.add_argument("--ai-mode", choices=["external", "hybrid", "local"], default=None)
+    p.add_argument("--x", type=float, default=None)
+    p.add_argument("--y", type=float, default=None)
+    p.add_argument("--z", type=float, default=None)
+
+    p = comp_sub.add_parser("list", help="List active companions")
+    p.add_argument("--all", action="store_true")
+
+    p = comp_sub.add_parser("dismiss", help="Dismiss a companion or all companions")
+    p.add_argument("name", nargs="?", default=None)
+    p.add_argument("--all", action="store_true")
+
+    p = comp_sub.add_parser("status", help="Inspect companion status")
+    p.add_argument("name", nargs="?", default=None)
+
+    p = comp_sub.add_parser("say", help="Make a companion send a chat message")
+    p.add_argument("text")
+    p.add_argument("--name", default=None)
+    p.add_argument("--broadcast", action="store_true")
+
+    p = comp_sub.add_parser("speak", help="Synthesize TTS WAV and play aloud in Simple Voice Chat")
+    p.add_argument("text")
+    p.add_argument("--name", default=None)
+    p.add_argument("--lang", default="it")
+    p.add_argument("--tts", choices=["auto", "windows", "openai", "edge", "piper", "custom"], default="auto")
+    p.add_argument("--voice", default=None)
+    p.add_argument("--interrupt", action="store_true")
+    p.add_argument("--chat", action="store_true", help="Also emit chat line via companion.say")
+
+    p = comp_sub.add_parser("order", help="Send a natural-language IT/EN order")
+    p.add_argument("text")
+    p.add_argument("--name", default=None)
+    p.add_argument("--lang", default=None)
+
+    p = comp_sub.add_parser("mode", help="Switch companion AI mode")
+    p.add_argument("mode", choices=["external", "hybrid", "local"])
+    p.add_argument("--name", default=None)
+
+    p = comp_sub.add_parser("follow", help="Order companion to follow owner")
+    p.add_argument("--name", default=None)
+
+    p = comp_sub.add_parser("stay", help="Order companion to stay in place")
+    p.add_argument("--name", default=None)
+
+    p = comp_sub.add_parser("stop", help="Stop companion tasks and movement")
+    p.add_argument("--name", default=None)
+    p.add_argument("--all", action="store_true")
+
+    p = comp_sub.add_parser("teleport", aliases=["tp"], help="Teleport companion to player or coords")
+    p.add_argument("--name", default=None)
+    p.add_argument("--x", type=float, default=None)
+    p.add_argument("--y", type=float, default=None)
+    p.add_argument("--z", type=float, default=None)
+
+    p = comp_sub.add_parser("guard", help="Order companion to guard owner perimeter")
+    p.add_argument("--name", default=None)
+    p.add_argument("--radius", type=float, default=16.0)
+
+    p = comp_sub.add_parser("voice", help="Voice status, recent utterances, mute, stop, config")
+    p.add_argument(
+        "voice_action",
+        choices=["status", "recent", "stop", "listen-on", "listen-off", "mute", "unmute", "audio"],
+    )
+    p.add_argument("--utterance-id", default=None)
+    p.add_argument("--limit", type=int, default=20)
+    p.add_argument("--name", default=None)
+    p.add_argument("--all", action="store_true")
+
+    # Live Mod Debugging & Server Diagnostics
+    p_dbg = sub.add_parser("debug", help="Inspect blocks/entities/areas, smoke-test mods, and check server perf")
+    dbg_sub = p_dbg.add_subparsers(dest="debug_action", required=True)
+
+    p = dbg_sub.add_parser("inspect", help="Inspect block coordinates or entity")
+    p.add_argument("x", nargs="?", type=int, default=None)
+    p.add_argument("y", nargs="?", type=int, default=None)
+    p.add_argument("z", nargs="?", type=int, default=None)
+    p.add_argument("--entity-uuid", default=None)
+    p.add_argument("--entity-id", type=int, default=None)
+    p.add_argument("--dimension", default=None)
+
+    p = dbg_sub.add_parser("area", help="Audit nearby area for mob spam, ticking BEs, chunks, and hazards")
+    p.add_argument("--x", type=int, default=None)
+    p.add_argument("--y", type=int, default=None)
+    p.add_argument("--z", type=int, default=None)
+    p.add_argument("--radius", type=int, default=24)
+    p.add_argument("--dimension", default=None)
+
+    dbg_sub.add_parser("perf", help="Read rolling server TPS, MSPT p95/max, heap, and load")
+
+    p = dbg_sub.add_parser("logs", help="Read server-side WARN/ERROR log buffer")
+    p.add_argument("--limit", type=int, default=50)
+    p.add_argument("--level", default=None)
+    p.add_argument("--search", default=None)
+
+    p = dbg_sub.add_parser("test-block", help="Smoke test placing/interacting with a block")
+    p.add_argument("block_id")
+    p.add_argument("--x", type=int, default=None)
+    p.add_argument("--y", type=int, default=None)
+    p.add_argument("--z", type=int, default=None)
+    p.add_argument("--no-interact", action="store_true")
+    p.add_argument("--no-cleanup", action="store_true")
+
+    p = dbg_sub.add_parser("test-item", help="Smoke test inspecting/using an item")
+    p.add_argument("item_id")
+    p.add_argument("--action", default="inspect")
+
+    p = dbg_sub.add_parser("test-recipe", help="Verify recipe presence and craftability")
+    p.add_argument("recipe_or_item")
+
+    p = dbg_sub.add_parser("test-entity", help="Smoke test spawning/ticking an entity")
+    p.add_argument("entity_type")
+    p.add_argument("--no-cleanup", action="store_true")
+
+    p = dbg_sub.add_parser("audit-mod", help="Summarize blocks/items/entities/recipes for a mod")
+    p.add_argument("mod_id")
+    p.add_argument("--radius", type=int, default=32)
+
 
 def _dispatch(client: OalgoMindClient, args: argparse.Namespace) -> Any:
     cmd = args.subcommand
@@ -803,6 +929,135 @@ def _dispatch(client: OalgoMindClient, args: argparse.Namespace) -> Any:
         return client.task_cancel_all()
     if cmd == "task-wait":
         return client.wait_task(args.task_id, timeout=args.timeout)
+    if cmd in ("companion", "comp"):
+        act = args.companion_action
+        if act == "spawn":
+            return client.companion_spawn(
+                preset=args.preset,
+                name=args.name,
+                role=args.role,
+                skin_id=args.skin,
+                ai_mode=args.ai_mode,
+                x=args.x,
+                y=args.y,
+                z=args.z,
+            )
+        if act == "list":
+            return client.companion_list(all=args.all)
+        if act == "dismiss":
+            return client.companion_dismiss(name=args.name, all=args.all)
+        if act == "status":
+            return client.companion_status(name=args.name)
+        if act == "say":
+            return client.companion_say(args.text, name=args.name, broadcast=True if args.broadcast else None)
+        if act == "speak":
+            try:
+                import oalgomind_voice_io as voice_io
+            except ImportError:
+                from tools import oalgomind_voice_io as voice_io
+
+            tts_res = voice_io.synthesize_speech(
+                args.text,
+                backend=args.tts,
+                lang=args.lang,
+                voice=args.voice,
+            )
+            if not tts_res.get("ok"):
+                return tts_res
+            audio_res = client.companion_speak_audio(
+                tts_res["wav_base64"],
+                fmt="wav",
+                label=args.text[:120],
+                interrupt=args.interrupt,
+                name=args.name,
+            )
+            out: dict[str, Any] = {
+                "ok": bool(audio_res.get("ok", True)),
+                "backend": tts_res.get("backend"),
+                "voice": tts_res.get("voice"),
+                "durationMs": tts_res.get("duration_ms"),
+                "bytes": tts_res.get("bytes"),
+                "audio": audio_res,
+            }
+            if args.chat:
+                out["chat"] = client.companion_say(args.text, name=args.name)
+            return out
+        if act == "order":
+            return client.companion_order(args.text, name=args.name, lang=args.lang)
+        if act == "mode":
+            return client.companion_mode(args.mode, name=args.name)
+        if act == "follow":
+            return client.companion_follow(name=args.name)
+        if act == "stay":
+            return client.companion_stay(name=args.name)
+        if act == "stop":
+            return client.companion_stop(name=args.name, all=args.all)
+        if act in ("teleport", "tp"):
+            to_player = args.x is None and args.y is None and args.z is None
+            return client.companion_teleport(
+                name=args.name,
+                x=args.x,
+                y=args.y,
+                z=args.z,
+                to_player=True if to_player else None,
+            )
+        if act == "guard":
+            return client.companion_guard(radius=args.radius, name=args.name)
+        if act == "voice":
+            va = args.voice_action
+            if va == "status":
+                return client.companion_voice_status()
+            if va == "recent":
+                return client.companion_voice_recent(limit=args.limit)
+            if va == "audio":
+                if not args.utterance_id:
+                    raise ValueError("--utterance-id is required for 'voice audio'")
+                return client.companion_voice_audio(args.utterance_id)
+            if va == "stop":
+                return client.companion_voice_stop(name=args.name, all=args.all)
+            if va == "listen-on":
+                return client.companion_voice_config(hearing_enabled=True)
+            if va == "listen-off":
+                return client.companion_voice_config(hearing_enabled=False)
+            if va == "mute":
+                return client.companion_voice_config(muted=True)
+            if va == "unmute":
+                return client.companion_voice_config(muted=False)
+        raise ValueError(f"Unsupported companion action: {act}")
+    if cmd == "debug":
+        act = args.debug_action
+        if act == "inspect":
+            if args.entity_uuid is not None or args.entity_id is not None:
+                return client.debug_inspect_entity(entity_uuid=args.entity_uuid, entity_id=args.entity_id)
+            if args.x is None or args.y is None or args.z is None:
+                raise ValueError("Provide (x y z) coordinates or --entity-uuid / --entity-id")
+            return client.debug_inspect_block(args.x, args.y, args.z, dimension=args.dimension)
+        if act == "area":
+            return client.debug_inspect_area(
+                x=args.x, y=args.y, z=args.z, radius=args.radius, dimension=args.dimension
+            )
+        if act == "perf":
+            return client.debug_server_perf()
+        if act == "logs":
+            return client.debug_server_logs(limit=args.limit, level=args.level, search=args.search)
+        if act == "test-block":
+            return client.debug_test_block(
+                args.block_id,
+                x=args.x,
+                y=args.y,
+                z=args.z,
+                interact=not args.no_interact,
+                cleanup=not args.no_cleanup,
+            )
+        if act == "test-item":
+            return client.debug_test_item(args.item_id, action=args.action)
+        if act == "test-recipe":
+            return client.debug_test_recipe(args.recipe_or_item)
+        if act == "test-entity":
+            return client.debug_test_entity(args.entity_type, cleanup=not args.no_cleanup)
+        if act == "audit-mod":
+            return client.debug_audit_mod(args.mod_id, radius=args.radius)
+        raise ValueError(f"Unsupported debug action: {act}")
     raise ValueError(f"Unsupported command: {cmd}")
 
 

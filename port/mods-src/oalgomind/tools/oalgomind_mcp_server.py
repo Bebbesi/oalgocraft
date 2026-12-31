@@ -2,9 +2,10 @@
 """Universal MCP server (JSON-RPC 2.0 over stdio) for OalgoMind.
 
 Python 3.10+ stdlib only. Zero stdout pollution: every diagnostic log goes to stderr.
-Exposes 52 tools backed by `oalgomind_sdk.OalgoMindClient` and `tools/ai_tool_schemas.json`,
-plus live MCP resources and resource templates. Gracefully returns informative MCP tool
-errors when Minecraft is not running instead of crashing the server.
+Exposes 95 tools backed by `oalgomind_sdk.OalgoMindClient` and `tools/ai_tool_schemas.json`,
+plus live MCP resources and resource templates (including embodied companions, Simple Voice Chat
+TTS/STT, and server diagnostics). Gracefully returns informative MCP tool errors when Minecraft
+is not running instead of crashing the server.
 """
 
 from __future__ import annotations
@@ -649,6 +650,257 @@ class OalgoMindMcpServer:
         include_done = bool(args.get("include_done", True))
         return self._run_rpc_tool("task_list", {"include_done": include_done}, "task.list", {"includeDone": include_done})
 
+    def _handle_companion_speak(self, args: dict[str, Any]) -> dict[str, Any]:
+        text = str(args.get("text") or "").strip()
+        if not text:
+            return _text_result({"ok": False, "error": "INVALID_PARAMS", "message": "'text' must not be empty."}, is_error=True)
+        name = args.get("name")
+        uuid = args.get("uuid")
+        speak = bool(args.get("speak", True))
+        chat = bool(args.get("chat", False))
+        interrupt = bool(args.get("interrupt", False))
+        lang = str(args.get("lang") or "it")
+        tts_backend = str(args.get("tts_backend") or "auto")
+        voice = args.get("voice")
+        audio_b64 = args.get("audio_base64")
+        fmt = str(args.get("format") or "wav").lower()
+
+        out: dict[str, Any] = {
+            "ok": True,
+            "audioSent": False,
+            "chatSent": False,
+            "text": text,
+        }
+        has_error = False
+
+        if audio_b64:
+            def _send_raw(client: Any) -> dict[str, Any]:
+                return _call_sdk_or_rpc(
+                    client,
+                    "companion_speak_audio",
+                    _compact_dict({
+                        "audio_base64": str(audio_b64),
+                        "fmt": fmt,
+                        "label": text[:120],
+                        "interrupt": interrupt,
+                        "name": name,
+                        "uuid": uuid,
+                    }),
+                    "companion.speak_audio",
+                    _compact_dict({
+                        "audioBase64": str(audio_b64),
+                        "format": fmt,
+                        "label": text[:120],
+                        "interrupt": interrupt,
+                        "name": name,
+                        "uuid": uuid,
+                    }),
+                )
+
+            rpc_res = self.bridge.execute(_send_raw)
+            out["audioResult"] = rpc_res
+            out["audioSent"] = not _backend_is_error(rpc_res)
+            if not out["audioSent"]:
+                has_error = True
+        elif speak:
+            with contextlib.redirect_stdout(sys.stderr):
+                import oalgomind_voice_io  # type: ignore[import-not-found]
+
+                tts_res = oalgomind_voice_io.synthesize_speech(
+                    text,
+                    backend=tts_backend,
+                    lang=lang,
+                    voice=voice,
+                )
+            if not tts_res.get("ok"):
+                out["ttsError"] = {
+                    "error": tts_res.get("error"),
+                    "message": tts_res.get("message"),
+                }
+                out["ok"] = False
+                has_error = True
+            else:
+                wav_b64 = tts_res["wav_base64"]
+                out["ttsBackend"] = tts_res.get("backend")
+                out["voice"] = tts_res.get("voice")
+                out["durationMs"] = tts_res.get("duration_ms")
+                out["bytes"] = tts_res.get("bytes")
+                out["sampleRate"] = tts_res.get("sample_rate")
+
+                def _send_tts(client: Any) -> dict[str, Any]:
+                    return _call_sdk_or_rpc(
+                        client,
+                        "companion_speak_audio",
+                        _compact_dict({
+                            "audio_base64": wav_b64,
+                            "fmt": "wav",
+                            "label": text[:120],
+                            "interrupt": interrupt,
+                            "name": name,
+                            "uuid": uuid,
+                        }),
+                        "companion.speak_audio",
+                        _compact_dict({
+                            "audioBase64": wav_b64,
+                            "format": "wav",
+                            "label": text[:120],
+                            "interrupt": interrupt,
+                            "name": name,
+                            "uuid": uuid,
+                        }),
+                    )
+
+                rpc_res = self.bridge.execute(_send_tts)
+                out["audioResult"] = rpc_res
+                out["audioSent"] = not _backend_is_error(rpc_res)
+                if not out["audioSent"]:
+                    has_error = True
+
+        if chat or (not speak and not audio_b64):
+            chat_res = self.bridge.execute(
+                lambda c: _call_sdk_or_rpc(
+                    c,
+                    "companion_say",
+                    _compact_dict({"text": text, "name": name, "uuid": uuid}),
+                    "companion.say",
+                    _compact_dict({"text": text, "name": name, "uuid": uuid}),
+                )
+            )
+            out["chatResult"] = chat_res
+            out["chatSent"] = not _backend_is_error(chat_res)
+            if not out["chatSent"]:
+                has_error = True
+
+        if has_error and not out["chatSent"] and not out["audioSent"]:
+            out["ok"] = False
+        return _text_result(out, is_error=(not out["ok"]))
+
+    def _handle_companion_voice_recent(self, args: dict[str, Any]) -> dict[str, Any]:
+        limit = int(args.get("limit", 20))
+        since = args.get("since")
+        transcribe = bool(args.get("transcribe", False))
+        stt_backend = str(args.get("stt_backend") or "auto")
+        lang = str(args.get("lang") or "it")
+
+        result = self.bridge.execute(
+            lambda c: _call_sdk_or_rpc(
+                c,
+                "companion_voice_recent",
+                _compact_dict({"limit": limit, "since": since}),
+                "companion.voice_recent",
+                _compact_dict({"limit": limit, "since": since}),
+            )
+        )
+        if not transcribe or not isinstance(result, dict):
+            return _wrap_json_result(result)
+
+        entries = result.get("utterances") or result.get("entries") or result.get("items")
+        if isinstance(entries, list) and entries:
+            with contextlib.redirect_stdout(sys.stderr):
+                import oalgomind_voice_io  # type: ignore[import-not-found]
+
+                enriched: list[Any] = []
+                for entry in entries:
+                    if not isinstance(entry, dict) or entry.get("transcript"):
+                        enriched.append(entry)
+                        continue
+                    item = dict(entry)
+                    utt_id = item.get("utterance_id") or item.get("utteranceId") or item.get("id")
+                    raw_b64 = item.get("audioBase64") or item.get("wavBase64") or item.get("audio_base64")
+                    if not raw_b64 and utt_id:
+                        try:
+                            audio_res = self.bridge.execute(
+                                lambda c, uid=str(utt_id): _call_sdk_or_rpc(
+                                    c,
+                                    "companion_voice_audio",
+                                    {"utterance_id": uid},
+                                    "companion.voice_audio",
+                                    {"utteranceId": uid},
+                                )
+                            )
+                            if isinstance(audio_res, dict):
+                                raw_b64 = (
+                                    audio_res.get("audioBase64")
+                                    or audio_res.get("base64")
+                                    or audio_res.get("data")
+                                )
+                        except Exception as exc:
+                            item["sttError"] = str(exc)
+                    if isinstance(raw_b64, str) and raw_b64:
+                        try:
+                            wav_bytes = base64.b64decode(raw_b64)
+                            stt_res = oalgomind_voice_io.transcribe_audio(
+                                wav_bytes,
+                                backend=stt_backend,
+                                lang=lang,
+                            )
+                            if stt_res.get("ok"):
+                                item["transcript"] = stt_res.get("text", "")
+                                item["sttBackend"] = stt_res.get("backend")
+                                item["silent"] = bool(stt_res.get("silent", False))
+                            else:
+                                item["sttError"] = stt_res.get("message") or stt_res.get("error")
+                        except Exception as exc:
+                            item["sttError"] = str(exc)
+                    enriched.append(item)
+                out = dict(result)
+                if "utterances" in out:
+                    out["utterances"] = enriched
+                elif "entries" in out:
+                    out["entries"] = enriched
+                else:
+                    out["items"] = enriched
+                return _wrap_json_result(out)
+
+        return _wrap_json_result(result)
+
+    def _handle_companion_pov(self, args: dict[str, Any]) -> dict[str, Any]:
+        fmt = str(args.get("format", "jpeg")).lower()
+        norm_fmt = "jpeg" if fmt not in ("png", "jpeg") else fmt
+        max_width = int(args.get("max_width", 640))
+        quality = float(args.get("quality", 0.8))
+        name = args.get("name")
+        uuid = args.get("uuid")
+
+        def _capture(client: Any) -> tuple[str | None, str, dict[str, Any]]:
+            res = _call_sdk_or_rpc(
+                client,
+                "companion_pov",
+                _compact_dict({
+                    "name": name,
+                    "uuid": uuid,
+                    "fmt": norm_fmt,
+                    "max_width": max_width,
+                    "quality": quality,
+                }),
+                "companion.pov",
+                _compact_dict({
+                    "name": name,
+                    "uuid": uuid,
+                    "format": norm_fmt,
+                    "maxWidth": max_width,
+                    "quality": quality,
+                    "includeBase64": True,
+                }),
+            )
+            return _extract_image_from_payload(res, _normalize_mime(norm_fmt))
+
+        b64, mime, meta = self.bridge.execute(_capture)
+        if not b64:
+            if not isinstance(meta, dict):
+                meta = {"ok": False, "error": "POV_NO_DATA"}
+            meta.setdefault("ok", False)
+            meta.setdefault("error", "POV_NO_DATA")
+            return _text_result(meta, is_error=True)
+
+        return {
+            "content": [
+                {"type": "image", "data": b64, "mimeType": mime},
+                {"type": "text", "text": json.dumps(meta, ensure_ascii=False, indent=2)},
+            ],
+            "isError": False,
+        }
+
     def _handle_task_cancel(self, args: dict[str, Any]) -> dict[str, Any]:
         if args.get("all"):
             return self._run_rpc_tool("task_cancel_all", {}, "task.cancel_all", {})
@@ -1268,6 +1520,526 @@ class OalgoMindMcpServer:
             "mc_world_switch": self._handle_world_switch,
             "mc_task_status": self._handle_task_status,
             "mc_task_cancel": self._handle_task_cancel,
+            # Embodied AI companions (28 incl. mc_companion_speak)
+            "mc_companion_spawn": lambda a: self._run_rpc_tool(
+                "companion_spawn",
+                _compact_dict({
+                    "preset": a.get("preset"),
+                    "name": a.get("name"),
+                    "role": a.get("role"),
+                    "skin_id": a.get("skin_id"),
+                    "slim": a.get("slim"),
+                    "personality": a.get("personality"),
+                    "ai_mode": a.get("ai_mode"),
+                    "auto_chat": a.get("auto_chat"),
+                    "voice_enabled": a.get("voice_enabled"),
+                    "x": a.get("x"),
+                    "y": a.get("y"),
+                    "z": a.get("z"),
+                }),
+                "companion.spawn",
+                _compact_dict({
+                    "preset": a.get("preset"),
+                    "name": a.get("name"),
+                    "role": a.get("role"),
+                    "skinId": a.get("skin_id"),
+                    "slim": a.get("slim"),
+                    "personality": a.get("personality"),
+                    "aiMode": a.get("ai_mode"),
+                    "autoChat": a.get("auto_chat"),
+                    "voiceEnabled": a.get("voice_enabled"),
+                    "x": a.get("x"),
+                    "y": a.get("y"),
+                    "z": a.get("z"),
+                }),
+            ),
+            "mc_companion_dismiss": lambda a: self._run_rpc_tool(
+                "companion_dismiss",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid"), "all": bool(a.get("all", False))}),
+                "companion.dismiss",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid"), "all": True if a.get("all") else None}),
+            ),
+            "mc_companion_list": lambda a: self._run_rpc_tool(
+                "companion_list",
+                {"all": bool(a.get("all", False))},
+                "companion.list",
+                _compact_dict({"all": True if a.get("all") else None}),
+            ),
+            "mc_companion_status": lambda a: self._run_rpc_tool(
+                "companion_status",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid")}),
+                "companion.status",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid")}),
+            ),
+            "mc_companion_say": lambda a: self._run_rpc_tool(
+                "companion_say",
+                _compact_dict({"text": a["text"], "name": a.get("name"), "uuid": a.get("uuid"), "broadcast": a.get("broadcast")}),
+                "companion.say",
+                _compact_dict({"text": a["text"], "name": a.get("name"), "uuid": a.get("uuid"), "broadcast": a.get("broadcast")}),
+            ),
+            "mc_companion_speak": self._handle_companion_speak,
+            "mc_companion_order": lambda a: self._run_rpc_tool(
+                "companion_order",
+                _compact_dict({"order": a["order"], "name": a.get("name"), "uuid": a.get("uuid"), "lang": a.get("lang")}),
+                "companion.order",
+                _compact_dict({"order": a["order"], "text": a["order"], "name": a.get("name"), "uuid": a.get("uuid"), "lang": a.get("lang")}),
+            ),
+            "mc_companion_mode": lambda a: self._run_rpc_tool(
+                "companion_mode",
+                _compact_dict({
+                    "mode": a["mode"],
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "auto_chat": a.get("auto_chat"),
+                    "voice_enabled": a.get("voice_enabled"),
+                }),
+                "companion.mode",
+                _compact_dict({
+                    "mode": a["mode"],
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "autoChat": a.get("auto_chat"),
+                    "voiceEnabled": a.get("voice_enabled"),
+                }),
+            ),
+            "mc_companion_teleport": lambda a: self._run_rpc_tool(
+                "companion_teleport",
+                _compact_dict({
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "x": a.get("x"),
+                    "y": a.get("y"),
+                    "z": a.get("z"),
+                    "to_player": a.get("to_player"),
+                }),
+                "companion.teleport",
+                _compact_dict({
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "x": a.get("x"),
+                    "y": a.get("y"),
+                    "z": a.get("z"),
+                    "toPlayer": a.get("to_player"),
+                }),
+            ),
+            "mc_companion_follow": lambda a: self._run_rpc_tool(
+                "companion_follow",
+                _compact_dict({
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "target": a.get("target"),
+                    "min_dist": a.get("min_dist"),
+                    "max_dist": a.get("max_dist"),
+                }),
+                "companion.follow",
+                _compact_dict({
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "target": a.get("target"),
+                    "minDist": a.get("min_dist"),
+                    "maxDist": a.get("max_dist"),
+                }),
+            ),
+            "mc_companion_stay": lambda a: self._run_rpc_tool(
+                "companion_stay",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid")}),
+                "companion.stay",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid")}),
+            ),
+            "mc_companion_goto": lambda a: self._run_rpc_tool(
+                "companion_goto",
+                _compact_dict({
+                    "x": a["x"],
+                    "y": a["y"],
+                    "z": a["z"],
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "tolerance": a.get("tolerance"),
+                }),
+                "companion.goto",
+                _compact_dict({
+                    "x": a["x"],
+                    "y": a["y"],
+                    "z": a["z"],
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "tolerance": a.get("tolerance"),
+                }),
+            ),
+            "mc_companion_mine": lambda a: self._run_rpc_tool(
+                "companion_mine",
+                _compact_dict({
+                    "query": a["query"],
+                    "count": a.get("count", 16),
+                    "radius": a.get("radius", 24),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.mine",
+                _compact_dict({
+                    "query": a["query"],
+                    "count": a.get("count", 16),
+                    "radius": a.get("radius", 24),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_chop": lambda a: self._run_rpc_tool(
+                "companion_chop",
+                _compact_dict({
+                    "count": a.get("count", 16),
+                    "radius": a.get("radius", 24),
+                    "replant": a.get("replant", True),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.chop",
+                _compact_dict({
+                    "count": a.get("count", 16),
+                    "radius": a.get("radius", 24),
+                    "replant": a.get("replant", True),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_break": lambda a: self._run_rpc_tool(
+                "companion_break_block",
+                _compact_dict({"x": a["x"], "y": a["y"], "z": a["z"], "name": a.get("name"), "uuid": a.get("uuid")}),
+                "companion.break",
+                _compact_dict({"x": a["x"], "y": a["y"], "z": a["z"], "name": a.get("name"), "uuid": a.get("uuid")}),
+            ),
+            "mc_companion_place": lambda a: self._run_rpc_tool(
+                "companion_place_block",
+                _compact_dict({
+                    "x": a["x"],
+                    "y": a["y"],
+                    "z": a["z"],
+                    "item": a["item"],
+                    "face": a.get("face"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.place",
+                _compact_dict({
+                    "x": a["x"],
+                    "y": a["y"],
+                    "z": a["z"],
+                    "item": a["item"],
+                    "face": a.get("face"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_interact": lambda a: self._run_rpc_tool(
+                "companion_interact_block",
+                _compact_dict({
+                    "x": a["x"],
+                    "y": a["y"],
+                    "z": a["z"],
+                    "face": a.get("face"),
+                    "hand": a.get("hand"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.interact",
+                _compact_dict({
+                    "x": a["x"],
+                    "y": a["y"],
+                    "z": a["z"],
+                    "face": a.get("face"),
+                    "hand": a.get("hand"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_craft": lambda a: self._run_rpc_tool(
+                "companion_craft",
+                _compact_dict({"item": a["item"], "count": a.get("count", 1), "name": a.get("name"), "uuid": a.get("uuid")}),
+                "companion.craft",
+                _compact_dict({"item": a["item"], "count": a.get("count", 1), "name": a.get("name"), "uuid": a.get("uuid")}),
+            ),
+            "mc_companion_store": lambda a: self._run_rpc_tool(
+                "companion_store",
+                _compact_dict({
+                    "x": a["x"],
+                    "y": a["y"],
+                    "z": a["z"],
+                    "filter": a.get("filter"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.store",
+                _compact_dict({
+                    "x": a["x"],
+                    "y": a["y"],
+                    "z": a["z"],
+                    "filter": a.get("filter"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_take": lambda a: self._run_rpc_tool(
+                "companion_take",
+                _compact_dict({
+                    "x": a["x"],
+                    "y": a["y"],
+                    "z": a["z"],
+                    "query": a["query"],
+                    "count": a.get("count", 64),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.take",
+                _compact_dict({
+                    "x": a["x"],
+                    "y": a["y"],
+                    "z": a["z"],
+                    "query": a["query"],
+                    "count": a.get("count", 64),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_give": lambda a: self._run_rpc_tool(
+                "companion_give",
+                _compact_dict({
+                    "query": a["query"],
+                    "count": a.get("count", 1),
+                    "target": a.get("target"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.give",
+                _compact_dict({
+                    "query": a["query"],
+                    "count": a.get("count", 1),
+                    "target": a.get("target"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_equip": lambda a: self._run_rpc_tool(
+                "companion_equip",
+                _compact_dict({"query": a.get("query", "auto"), "name": a.get("name"), "uuid": a.get("uuid")}),
+                "companion.equip",
+                _compact_dict({
+                    "query": a.get("query", "auto"),
+                    "auto": str(a.get("query", "auto")).lower() == "auto",
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_attack": lambda a: self._run_rpc_tool(
+                "companion_attack",
+                _compact_dict({
+                    "target_uuid": a.get("target_uuid"),
+                    "entity_type": a.get("entity_type"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.attack",
+                _compact_dict({
+                    "targetUuid": a.get("target_uuid"),
+                    "type": a.get("entity_type"),
+                    "entityType": a.get("entity_type"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_guard": lambda a: self._run_rpc_tool(
+                "companion_guard",
+                _compact_dict({
+                    "radius": a.get("radius", 16.0),
+                    "target": a.get("target"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.guard",
+                _compact_dict({
+                    "radius": a.get("radius", 16.0),
+                    "target": a.get("target"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_build_schematic": lambda a: self._run_rpc_tool(
+                "companion_build_schematic",
+                _compact_dict({
+                    "origin_x": a["origin_x"],
+                    "origin_y": a["origin_y"],
+                    "origin_z": a["origin_z"],
+                    "schematic": a.get("schematic"),
+                    "path": a.get("path"),
+                    "dry_run": a.get("dry_run", False),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.build_schematic",
+                _compact_dict({
+                    "x": a["origin_x"],
+                    "y": a["origin_y"],
+                    "z": a["origin_z"],
+                    "originX": a["origin_x"],
+                    "originY": a["origin_y"],
+                    "originZ": a["origin_z"],
+                    "schematic": a.get("schematic"),
+                    "path": a.get("path"),
+                    "dryRun": a.get("dry_run", False),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_inventory": lambda a: self._run_rpc_tool(
+                "companion_inventory",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid")}),
+                "companion.inventory",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid")}),
+            ),
+            "mc_companion_stop": lambda a: self._run_rpc_tool(
+                "companion_stop",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid"), "all": bool(a.get("all", False))}),
+                "companion.stop",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid"), "all": True if a.get("all") else None}),
+            ),
+            "mc_companion_pov": self._handle_companion_pov,
+            # Voice (5 additional)
+            "mc_companion_voice_status": lambda a: self._run_rpc_tool(
+                "companion_voice_status", {}, "companion.voice_status", {}
+            ),
+            "mc_companion_voice_recent": self._handle_companion_voice_recent,
+            "mc_companion_voice_audio": lambda a: self._run_rpc_tool(
+                "companion_voice_audio",
+                {"utterance_id": a["utterance_id"]},
+                "companion.voice_audio",
+                {"utteranceId": a["utterance_id"]},
+            ),
+            "mc_companion_voice_stop": lambda a: self._run_rpc_tool(
+                "companion_voice_stop",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid"), "all": bool(a.get("all", False))}),
+                "companion.voice_stop",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid"), "all": True if a.get("all") else None}),
+            ),
+            "mc_companion_voice_config": lambda a: self._run_rpc_tool(
+                "companion_voice_config",
+                _compact_dict({
+                    "hearing_enabled": a.get("hearing_enabled"),
+                    "hearing_radius": a.get("hearing_radius"),
+                    "voice_distance": a.get("voice_distance"),
+                    "allow_group_chat": a.get("allow_group_chat"),
+                    "muted": a.get("muted"),
+                    "player_uuid": a.get("player_uuid"),
+                }),
+                "companion.voice_config",
+                _compact_dict({
+                    "hearingEnabled": a.get("hearing_enabled"),
+                    "hearingRadius": a.get("hearing_radius"),
+                    "voiceDistance": a.get("voice_distance"),
+                    "allowGroupChat": a.get("allow_group_chat"),
+                    "muted": a.get("muted"),
+                    "playerUuid": a.get("player_uuid"),
+                }),
+            ),
+            # Debug & diagnostics (10)
+            "mc_debug_inspect_block": lambda a: self._run_rpc_tool(
+                "debug_inspect_block",
+                _compact_dict({"x": a["x"], "y": a["y"], "z": a["z"], "dimension": a.get("dimension")}),
+                "debug.inspect_block",
+                _compact_dict({"x": a["x"], "y": a["y"], "z": a["z"], "dimension": a.get("dimension")}),
+            ),
+            "mc_debug_inspect_entity": lambda a: self._run_rpc_tool(
+                "debug_inspect_entity",
+                _compact_dict({
+                    "entity_uuid": a.get("entity_uuid"),
+                    "entity_id": a.get("entity_id"),
+                    "name": a.get("name"),
+                }),
+                "debug.inspect_entity",
+                _compact_dict({
+                    "uuid": a.get("entity_uuid"),
+                    "entityId": a.get("entity_id"),
+                    "name": a.get("name"),
+                }),
+            ),
+            "mc_debug_inspect_area": lambda a: self._run_rpc_tool(
+                "debug_inspect_area",
+                _compact_dict({
+                    "x": a.get("x"),
+                    "y": a.get("y"),
+                    "z": a.get("z"),
+                    "radius": a.get("radius", 24),
+                    "dimension": a.get("dimension"),
+                }),
+                "debug.inspect_area",
+                _compact_dict({
+                    "x": a.get("x"),
+                    "y": a.get("y"),
+                    "z": a.get("z"),
+                    "radius": a.get("radius", 24),
+                    "dimension": a.get("dimension"),
+                }),
+            ),
+            "mc_debug_test_block": lambda a: self._run_rpc_tool(
+                "debug_test_block",
+                _compact_dict({
+                    "block_id": a["block_id"],
+                    "x": a.get("x"),
+                    "y": a.get("y"),
+                    "z": a.get("z"),
+                    "interact": a.get("interact", True),
+                    "cleanup": a.get("cleanup", True),
+                    "name": a.get("name"),
+                }),
+                "debug.test_block",
+                _compact_dict({
+                    "blockId": a["block_id"],
+                    "x": a.get("x"),
+                    "y": a.get("y"),
+                    "z": a.get("z"),
+                    "interact": a.get("interact", True),
+                    "cleanup": a.get("cleanup", True),
+                    "companion": a.get("name"),
+                    "name": a.get("name"),
+                }),
+            ),
+            "mc_debug_test_item": lambda a: self._run_rpc_tool(
+                "debug_test_item",
+                _compact_dict({"item_id": a["item_id"], "action": a.get("action", "inspect"), "name": a.get("name")}),
+                "debug.test_item",
+                _compact_dict({"itemId": a["item_id"], "action": a.get("action", "inspect"), "companion": a.get("name"), "name": a.get("name")}),
+            ),
+            "mc_debug_test_recipe": lambda a: self._run_rpc_tool(
+                "debug_test_recipe",
+                {"recipe_or_item": a["recipe_or_item"]},
+                "debug.test_recipe",
+                {"output": a["recipe_or_item"], "recipeOrItem": a["recipe_or_item"], "item": a["recipe_or_item"]},
+            ),
+            "mc_debug_test_entity": lambda a: self._run_rpc_tool(
+                "debug_test_entity",
+                _compact_dict({"entity_type": a["entity_type"], "cleanup": a.get("cleanup", True), "name": a.get("name")}),
+                "debug.test_entity",
+                _compact_dict({
+                    "entityTypeId": a["entity_type"],
+                    "entityType": a["entity_type"],
+                    "cleanup": a.get("cleanup", True),
+                    "companion": a.get("name"),
+                    "name": a.get("name"),
+                }),
+            ),
+            "mc_debug_audit_mod": lambda a: self._run_rpc_tool(
+                "debug_audit_mod",
+                {"mod_id": a["mod_id"], "radius": a.get("radius", 32)},
+                "debug.audit_mod",
+                {"modId": a["mod_id"], "radius": a.get("radius", 32)},
+            ),
+            "mc_debug_server_perf": lambda a: self._run_rpc_tool(
+                "debug_server_perf", {}, "debug.server_perf", {}
+            ),
+            "mc_debug_server_logs": lambda a: self._run_rpc_tool(
+                "debug_server_logs",
+                _compact_dict({"limit": a.get("limit", 50), "level": a.get("level"), "search": a.get("search")}),
+                "debug.server_logs",
+                _compact_dict({"limit": a.get("limit", 50), "level": a.get("level"), "search": a.get("search")}),
+            ),
         }
 
     def _list_resources(self) -> list[dict[str, Any]]:
@@ -1283,6 +2055,9 @@ class OalgoMindMcpServer:
             {"uri": "oalgomind://logs", "name": "Recent Logs", "description": "Recent Log4j2 lines from Minecraft.", "mimeType": "application/json"},
             {"uri": "oalgomind://errors", "name": "CrashShield Errors", "description": "Recent deduplicated UI/BER/mod exceptions.", "mimeType": "application/json"},
             {"uri": "oalgomind://world", "name": "World Session Status", "description": "Current title/singleplayer/multiplayer world state.", "mimeType": "application/json"},
+            {"uri": "oalgomind://companions", "name": "Active AI Companions", "description": "Active embodied AI companions roster and vitals.", "mimeType": "application/json"},
+            {"uri": "oalgomind://companion/voice", "name": "Companion Voice Status", "description": "Simple Voice Chat plugin status, hearing state, and mute flags.", "mimeType": "application/json"},
+            {"uri": "oalgomind://server/perf", "name": "Server Performance", "description": "Rolling server TPS, MSPT p95/max, heap, and chunk/entity load.", "mimeType": "application/json"},
             {"uri": "oalgomind://playbook/index", "name": "Playbook Topics", "description": "Index of vanilla and OalgoCraft modpack playbooks.", "mimeType": "application/json"},
             {"uri": "oalgomind://frame/latest.png", "name": "Latest Frame (PNG)", "description": "Live screenshot from Minecraft render target.", "mimeType": "image/png"},
             {"uri": "oalgomind://schemas/tools", "name": "Universal Tool Schemas", "description": "OpenAI/Anthropic/Gemini/MCP tool schema bundle (works offline).", "mimeType": "application/json"},
@@ -1343,6 +2118,9 @@ class OalgoMindMcpServer:
             "oalgomind://logs": ("logs_recent", "logs.recent", {"limit": 100}),
             "oalgomind://errors": ("errors_recent", "errors.recent", {"limit": 50}),
             "oalgomind://world": ("world_status", "world.status", {}),
+            "oalgomind://companions": ("companion_list", "companion.list", {}),
+            "oalgomind://companion/voice": ("companion_voice_status", "companion.voice_status", {}),
+            "oalgomind://server/perf": ("debug_server_perf", "debug.server_perf", {}),
             "oalgomind://playbook/index": (None, "knowledge.topics", {}),
         }
         if uri in static_rpc_map:
@@ -1470,7 +2248,10 @@ class OalgoMindMcpServer:
                     "OalgoMind controls Minecraft 26.4 / OalgoCraft. Start with mc_health or mc_state. "
                     "Use mc_vision_capture to see the rendered frame, mc_spatial_scan / mc_hazards / mc_audio_recent "
                     "for spatial and hearing awareness, mc_mine_check_safety before mining, and mc_knowledge_playbook "
-                    "for modpack-specific automation (Create, Mekanism, AE2, Oritech, TaCZ, etc.)."
+                    "for modpack-specific automation (Create, Mekanism, AE2, Oritech, TaCZ, etc.). "
+                    "Use mc_companion_* to summon/command embodied AI companions, mc_companion_speak to talk aloud in "
+                    "Simple Voice Chat, mc_companion_voice_recent to listen/transcribe, mc_companion_pov to see from a "
+                    "companion's eyes, and mc_debug_* for live server/block/mod diagnostics."
                 ),
             })
 

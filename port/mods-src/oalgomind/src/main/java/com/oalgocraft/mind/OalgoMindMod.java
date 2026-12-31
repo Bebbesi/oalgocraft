@@ -3,6 +3,16 @@ package com.oalgocraft.mind;
 import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
+import com.oalgocraft.mind.companion.ai.CompanionChatRouter;
+import com.oalgocraft.mind.companion.ai.CompanionGoals;
+import com.oalgocraft.mind.companion.bridge.CompanionRpcHandler;
+import com.oalgocraft.mind.companion.bridge.ServerBridgeBootstrap;
+import com.oalgocraft.mind.companion.command.CompanionCommands;
+import com.oalgocraft.mind.companion.debug.CompanionDebugEngine;
+import com.oalgocraft.mind.companion.entity.CompanionManager;
+import com.oalgocraft.mind.companion.entity.CompanionRegistry;
+import com.oalgocraft.mind.companion.net.CompanionNetworking;
+import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import com.oalgocraft.mind.core.MindMainThreadExecutor;
 import com.oalgocraft.mind.core.OalgoMindConfig;
 import com.oalgocraft.mind.core.SessionDiscovery;
@@ -17,17 +27,20 @@ import java.lang.reflect.Modifier;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.client.Minecraft;
+import net.minecraft.server.MinecraftServer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.lifecycle.ClientStartedEvent;
-import net.neoforged.neoforge.client.event.lifecycle.ClientStoppingEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -119,8 +132,10 @@ public final class OalgoMindMod {
     private final AtomicBoolean clientInitialized = new AtomicBoolean(false);
     private final AtomicBoolean subsystemsStarted = new AtomicBoolean(false);
     private final AtomicBoolean stopped = new AtomicBoolean(false);
+    private final AtomicInteger serverTickCounter = new AtomicInteger(0);
 
     private volatile ClientLifecycleHook clientLifecycleHook;
+    private volatile ServerBridgeBootstrap serverBridge;
     private volatile Object eventBusInstance;
     private volatile Object sseHandlerInstance;
     private volatile Object tcpServerInstance;
@@ -140,28 +155,146 @@ public final class OalgoMindMod {
             return;
         }
 
+        this.context = MindContext.get();
+        context.registerService(OalgoMindMod.class, this);
+        context.registerService(OalgoMindConfig.class, config);
+
+        registerCommonCompanionSystems(modEventBus);
+
         if (!FMLEnvironment.getDist().isClient()) {
             this.mainThreadExecutor = null;
             this.sessionDiscovery = null;
-            this.context = MindContext.get();
-            LOG.info("[oalgomind] Dedicated server detected; skipping client control bridge");
+            LOG.info("[oalgomind] Dedicated server initialized (companions+voice+debug ready, serverBridge={}:{})",
+                    config.serverBridge(), config.serverHttpPort());
             return;
         }
 
         this.mainThreadExecutor = new MindMainThreadExecutor(config.mainThreadTimeoutMs());
         this.sessionDiscovery = new SessionDiscovery(resolveGameDir(), config);
-        this.context = MindContext.get();
 
-        context.registerService(OalgoMindMod.class, this);
-        context.registerService(OalgoMindConfig.class, config);
         context.registerService(MindMainThreadExecutor.class, mainThreadExecutor);
         context.registerService(SessionDiscovery.class, sessionDiscovery);
         registerCoreRpcs();
+        CompanionRpcHandler.registerAll(context);
+        initClientCompanionSetup(modEventBus);
+        CompanionNetworking.installClientBridgeHooks();
 
         this.clientLifecycleHook = ClientLifecycleHook.register(this);
         LOG.info("[oalgomind] Loaded v{} for MC {} (http={}:{}, tcp={}:{}, autoStart={})",
                 MOD_VERSION, MC_VERSION, config.bindHost(), config.httpPort(),
                 config.bindHost(), config.tcpPort(), config.autoStart());
+    }
+
+    private void registerCommonCompanionSystems(IEventBus modEventBus) {
+        CompanionRegistry.register(modEventBus);
+        modEventBus.addListener(CompanionNetworking::registerPayloads);
+
+        CompanionManager.setMaxPerOwner(config.maxCompanionsPerPlayer());
+        CompanionGoals.installHooks();
+        CompanionCommands.register();
+
+        CompanionChatRouter.setExternalReplyGraceMs(config.companionExternalReplyGraceMs());
+        CompanionChatRouter.setDebugCommandHandler(CompanionDebugEngine.getInstance()::handleChatDebugCommand);
+        CompanionChatRouter.register();
+
+        CompanionVoiceManager vm = CompanionVoiceManager.getInstance();
+        vm.setHearingEnabled(config.companionVoiceEnabled());
+        vm.setHearingRadius(config.companionVoiceHearingRadius());
+        vm.setVoiceDistance(config.companionVoiceDistance());
+
+        java.util.function.BiConsumer<String, JsonObject> publisher = (topic, payload) -> {
+            JsonObject safePayload = payload != null ? payload : new JsonObject();
+            context.publish(topic, "INFO", safePayload);
+            MinecraftServer srv = CompanionRpcHandler.getServer();
+            if (srv != null && topic != null && topic.startsWith("companion.")) {
+                UUID ownerUuid = tryParseUuid(JsonUtil.getString(safePayload, "ownerUuid", ""));
+                CompanionNetworking.pushEventToOwners(srv, ownerUuid, topic, safePayload);
+            }
+        };
+        CompanionManager.setEventPublisher(publisher);
+        CompanionChatRouter.setEventSink(publisher);
+
+        vm.setUtteranceListener(utterance -> {
+            if (utterance == null) {
+                return;
+            }
+            JsonObject meta = CompanionVoiceManager.utteranceToMetaJson(utterance);
+            context.publish("companion.voice_heard", "INFO", meta);
+            MinecraftServer srv = CompanionRpcHandler.getServer();
+            if (srv != null) {
+                CompanionNetworking.pushUtteranceToOwners(srv, utterance);
+                CompanionNetworking.pushVoiceHeardMetaToOwners(srv, utterance, meta);
+            }
+        });
+
+        NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, this::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, this::onServerTickPost);
+        NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, this::onServerStopping);
+    }
+
+    private void onServerStarted(ServerStartedEvent event) {
+        MinecraftServer server = event.getServer();
+        CompanionRpcHandler.setServer(server);
+        CompanionRpcHandler.registerAll(context);
+        CompanionDebugEngine.getInstance().installDiagnostics();
+        serverTickCounter.set(0);
+
+        if (!FMLEnvironment.getDist().isClient() && config.serverBridge()) {
+            try {
+                ServerBridgeBootstrap bridge = new ServerBridgeBootstrap(resolveGameDir(), config, context, SessionDiscovery.generateToken());
+                bridge.start();
+                this.serverBridge = bridge;
+            } catch (Throwable t) {
+                LOG.warn("[oalgomind] Failed to start optional dedicated server bridge: {}", t.getMessage());
+            }
+        }
+    }
+
+    private void onServerTickPost(ServerTickEvent.Post event) {
+        CompanionDebugEngine.getInstance().onServerTick(event);
+        CompanionChatRouter.tickPendingFallbacks(System.currentTimeMillis());
+        int tick = serverTickCounter.incrementAndGet();
+        if (tick % 20 == 0 || CompanionNetworking.consumeRosterDirty()) {
+            CompanionNetworking.pushRosterToAllOwners(event.getServer());
+        }
+    }
+
+    private void onServerStopping(ServerStoppingEvent event) {
+        MinecraftServer server = event.getServer();
+        ServerBridgeBootstrap bridge = this.serverBridge;
+        this.serverBridge = null;
+        if (bridge != null) {
+            bridge.stop();
+        }
+        CompanionDebugEngine.getInstance().uninstallDiagnostics();
+        CompanionVoiceManager.getInstance().clearSessionState();
+        CompanionChatRouter.clearPending();
+        CompanionManager.cleanupServer(server);
+        CompanionNetworking.cleanupServer();
+        if (CompanionRpcHandler.getServer() == server) {
+            CompanionRpcHandler.setServer(null);
+        }
+    }
+
+    private static void initClientCompanionSetup(IEventBus modEventBus) {
+        try {
+            Class<?> cls = Class.forName("com.oalgocraft.mind.companion.client.CompanionClientSetup");
+            Method m = cls.getMethod("initClient", IEventBus.class);
+            m.invoke(null, modEventBus);
+        } catch (Throwable t) {
+            LOG.warn("[oalgomind] Failed to initialize CompanionClientSetup: {}", unwrap(t).getMessage());
+        }
+    }
+
+    private static UUID tryParseUuid(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw.trim());
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
     }
 
     public OalgoMindConfig config() {
@@ -315,6 +448,13 @@ public final class OalgoMindMod {
         invokeNoArg(tm, "cancelAll");
 
         shutdownOptionalSubsystems();
+        ServerBridgeBootstrap bridge = this.serverBridge;
+        this.serverBridge = null;
+        if (bridge != null) {
+            bridge.stop();
+        }
+        CompanionVoiceManager.getInstance().clearSessionState();
+        CompanionNetworking.cleanupClient();
         invokeNoArg(logAppenderInstance, "uninstall");
         invokeNoArg(logAppenderInstance, "clear");
         invokeNoArg(eventBusInstance, "close");
@@ -869,31 +1009,47 @@ public final class OalgoMindMod {
     }
 
     /**
-     * Client-only event bus wiring isolated in a nested class so dedicated server startup
-     * never loads {@code net.minecraft.client.*} or {@code net.neoforged.neoforge.client.*}.
+     * Client-only event bus wiring isolated via reflection so dedicated server startup and
+     * common bytecode scanning never reference {@code net.minecraft.client.*} or
+     * {@code net.neoforged.neoforge.client.*}.
      */
     private static final class ClientLifecycleHook {
         private final IEventBus gameBus;
-        private final java.util.function.Consumer<ClientStartedEvent> startedListener;
-        private final java.util.function.Consumer<ClientStoppingEvent> stoppingListener;
-        private final java.util.function.Consumer<ClientTickEvent.Post> tickListener;
+        private final Consumer<Object> startedListener;
+        private final Consumer<Object> stoppingListener;
+        private final Consumer<Object> tickListener;
 
-        private ClientLifecycleHook(OalgoMindMod mod) {
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private ClientLifecycleHook(OalgoMindMod mod) throws ReflectiveOperationException {
             this.gameBus = NeoForge.EVENT_BUS;
+            Class<?> startedCls = Class.forName("net.neoforged.neoforge.client.event.lifecycle.ClientStartedEvent");
+            Class<?> stoppingCls = Class.forName("net.neoforged.neoforge.client.event.lifecycle.ClientStoppingEvent");
+            Class<?> tickCls = Class.forName("net.neoforged.neoforge.client.event.ClientTickEvent$Post");
+            Class<?> mcCls = Class.forName("net.minecraft.client.Minecraft");
+            Method mcGetInstance = mcCls.getMethod("getInstance");
+
             this.startedListener = event -> mod.onClientStarted();
             this.stoppingListener = event -> mod.shutdown();
             this.tickListener = event -> {
                 if (!mod.stopped.get()) {
-                    mod.tickTaskManager(Minecraft.getInstance());
+                    try {
+                        mod.tickTaskManager(mcGetInstance.invoke(null));
+                    } catch (Throwable ignored) {
+                    }
                 }
             };
-            gameBus.addListener(ClientStartedEvent.class, startedListener);
-            gameBus.addListener(ClientStoppingEvent.class, stoppingListener);
-            gameBus.addListener(ClientTickEvent.Post.class, tickListener);
+            gameBus.addListener((Class) startedCls, (Consumer) startedListener);
+            gameBus.addListener((Class) stoppingCls, (Consumer) stoppingListener);
+            gameBus.addListener((Class) tickCls, (Consumer) tickListener);
         }
 
         static ClientLifecycleHook register(OalgoMindMod mod) {
-            return new ClientLifecycleHook(mod);
+            try {
+                return new ClientLifecycleHook(mod);
+            } catch (Throwable t) {
+                LOG.warn("[oalgomind] Failed to register client lifecycle hooks: {}", t.getMessage());
+                return null;
+            }
         }
 
         public void unregister() {

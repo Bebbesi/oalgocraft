@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "server": "oalgomind",
   "description": "Universal AI tool-calling schemas for controlling Minecraft 26.4 / OalgoCraft via OalgoMind (MCP, OpenAI, Anthropic, Gemini, local LLMs).",
-  "tool_count": 52,
+  "tool_count": 95,
   "openai": [
     {
       "type": "function",
@@ -1838,6 +1838,1400 @@
           }
         }
       }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_spawn",
+        "description": "Spawn an embodied AI companion entity from a preset (Antigravity, Kaira, Engineer, Sentinel, Builder, Scout) or custom profile.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "preset": {
+              "type": "string",
+              "description": "Preset name (antigravity, kaira, engineer, sentinel, builder, scout)."
+            },
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "role": {
+              "type": "string",
+              "description": "Role (assistant, tester, miner, builder, guard, custom)."
+            },
+            "skin_id": {
+              "type": "string",
+              "description": "Skin ID (antigravity, kaira, engineer, sentinel, builder, scout)."
+            },
+            "slim": {
+              "type": "boolean",
+              "description": "Use slim arm model."
+            },
+            "personality": {
+              "type": "string",
+              "description": "Short personality prompt."
+            },
+            "ai_mode": {
+              "type": "string",
+              "enum": [
+                "external",
+                "local",
+                "hybrid"
+              ],
+              "description": "AI control mode."
+            },
+            "auto_chat": {
+              "type": "boolean",
+              "description": "Respond automatically to proximity chat."
+            },
+            "voice_enabled": {
+              "type": "boolean",
+              "description": "Enable Simple Voice Chat hearing/speaking."
+            },
+            "x": {
+              "type": "number",
+              "description": "World X coordinate."
+            },
+            "y": {
+              "type": "number",
+              "description": "World Y coordinate."
+            },
+            "z": {
+              "type": "number",
+              "description": "World Z coordinate."
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_dismiss",
+        "description": "Dismiss an active AI companion by name/UUID, or dismiss all owned companions.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "all": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_list",
+        "description": "List active embodied AI companions owned by the player (or all if OP).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "all": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_status",
+        "description": "Get full vitals, pose, active task, speaking/hearing flags, and inventory summary for a companion.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_say",
+        "description": "Send a text chat message from an AI companion to nearby players.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "text": {
+              "type": "string",
+              "description": "Chat line to speak."
+            },
+            "broadcast": {
+              "type": "boolean",
+              "description": "Broadcast server-wide instead of local radius."
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_speak",
+        "description": "Synthesize text into WAV speech (via pluggable local/cloud TTS) and play it aloud from the companion in Simple Voice Chat, optionally also posting to chat.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "text": {
+              "type": "string",
+              "description": "Text for the companion to speak aloud (also used as label when audio_base64 is passed)."
+            },
+            "speak": {
+              "type": "boolean",
+              "default": true,
+              "description": "Synthesize and upload WAV audio to Simple Voice Chat."
+            },
+            "chat": {
+              "type": "boolean",
+              "default": false,
+              "description": "Also emit text as an in-game chat line via companion.say."
+            },
+            "lang": {
+              "type": "string",
+              "description": "Language code (e.g. 'it', 'en').",
+              "default": "it"
+            },
+            "tts_backend": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "windows",
+                "openai",
+                "edge",
+                "piper",
+                "custom"
+              ],
+              "description": "TTS backend to use."
+            },
+            "voice": {
+              "type": "string",
+              "description": "Optional voice name or Piper model path."
+            },
+            "interrupt": {
+              "type": "boolean",
+              "default": false,
+              "description": "Interrupt any currently playing speech (barge-in)."
+            },
+            "audio_base64": {
+              "type": "string",
+              "description": "Optional pre-rendered base64 WAV/PCM16 audio (skips TTS synthesis, capped at 2 MiB)."
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "wav",
+                "pcm16"
+              ],
+              "default": "wav",
+              "description": "Audio format when supplying audio_base64."
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_order",
+        "description": "Send a natural-language Italian or English order directly to the companion's in-game command router.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "order": {
+              "type": "string",
+              "description": "Natural-language order text."
+            },
+            "lang": {
+              "type": "string",
+              "description": "Optional language hint ('it' or 'en')."
+            }
+          },
+          "required": [
+            "order"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_mode",
+        "description": "Switch a companion's AI mode (external, hybrid, local) and optional auto_chat/voice flags.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "external",
+                "hybrid",
+                "local"
+              ]
+            },
+            "auto_chat": {
+              "type": "boolean"
+            },
+            "voice_enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_teleport",
+        "description": "Teleport a companion to its owner player or to explicit world coordinates.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "x": {
+              "type": "number",
+              "description": "World X coordinate."
+            },
+            "y": {
+              "type": "number",
+              "description": "World Y coordinate."
+            },
+            "z": {
+              "type": "number",
+              "description": "World Z coordinate."
+            },
+            "to_player": {
+              "type": "boolean",
+              "description": "Teleport directly to owner player."
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_follow",
+        "description": "Order a companion to follow its owner (or specified player) within a distance band.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "target": {
+              "type": "string"
+            },
+            "min_dist": {
+              "type": "number"
+            },
+            "max_dist": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_stay",
+        "description": "Order a companion to hold its current position.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_goto",
+        "description": "Pathfind a companion to target world coordinates.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "x": {
+              "type": "number",
+              "description": "World X coordinate."
+            },
+            "y": {
+              "type": "number",
+              "description": "World Y coordinate."
+            },
+            "z": {
+              "type": "number",
+              "description": "World Z coordinate."
+            },
+            "tolerance": {
+              "type": "number",
+              "default": 1.5
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_mine",
+        "description": "Order a companion to safely locate and mine matching blocks/ores using its best tool.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "query": {
+              "type": "string",
+              "description": "Block ID, substring, or tag (e.g. 'iron_ore')."
+            },
+            "count": {
+              "type": "integer",
+              "default": 16,
+              "minimum": 1,
+              "maximum": 128
+            },
+            "radius": {
+              "type": "integer",
+              "default": 24,
+              "minimum": 2,
+              "maximum": 64
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_chop",
+        "description": "Order a companion to chop nearby trees/logs and optionally replant saplings.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "count": {
+              "type": "integer",
+              "default": 16,
+              "minimum": 1,
+              "maximum": 128
+            },
+            "radius": {
+              "type": "integer",
+              "default": 24,
+              "minimum": 2,
+              "maximum": 64
+            },
+            "replant": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_break",
+        "description": "Break a specific block at world coordinates via the companion's FakePlayer bridge.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "x": {
+              "type": "integer",
+              "description": "Block X coordinate."
+            },
+            "y": {
+              "type": "integer",
+              "description": "Block Y coordinate."
+            },
+            "z": {
+              "type": "integer",
+              "description": "Block Z coordinate."
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_place",
+        "description": "Place a block from the companion's inventory at world coordinates.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "x": {
+              "type": "integer",
+              "description": "Block X coordinate."
+            },
+            "y": {
+              "type": "integer",
+              "description": "Block Y coordinate."
+            },
+            "z": {
+              "type": "integer",
+              "description": "Block Z coordinate."
+            },
+            "item": {
+              "type": "string",
+              "description": "Block/item ID to place."
+            },
+            "face": {
+              "type": "string",
+              "enum": [
+                "up",
+                "down",
+                "north",
+                "south",
+                "east",
+                "west"
+              ]
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z",
+            "item"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_interact",
+        "description": "Right-click/interact with a block or modded machine via the companion.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "x": {
+              "type": "integer",
+              "description": "Block X coordinate."
+            },
+            "y": {
+              "type": "integer",
+              "description": "Block Y coordinate."
+            },
+            "z": {
+              "type": "integer",
+              "description": "Block Z coordinate."
+            },
+            "face": {
+              "type": "string"
+            },
+            "hand": {
+              "type": "string",
+              "enum": [
+                "main_hand",
+                "off_hand"
+              ]
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_craft",
+        "description": "Craft an item (including basic multi-step recipes) using the companion's inventory.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "item": {
+              "type": "string",
+              "description": "Item or recipe ID."
+            },
+            "count": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 64
+            }
+          },
+          "required": [
+            "item"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_store",
+        "description": "Deposit items from the companion's inventory into a container or NeoForge item capability.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "x": {
+              "type": "integer",
+              "description": "Block X coordinate."
+            },
+            "y": {
+              "type": "integer",
+              "description": "Block Y coordinate."
+            },
+            "z": {
+              "type": "integer",
+              "description": "Block Z coordinate."
+            },
+            "filter": {
+              "type": "string",
+              "description": "Optional item substring filter."
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_take",
+        "description": "Withdraw matching items from a container or NeoForge item capability into the companion.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "x": {
+              "type": "integer",
+              "description": "Block X coordinate."
+            },
+            "y": {
+              "type": "integer",
+              "description": "Block Y coordinate."
+            },
+            "z": {
+              "type": "integer",
+              "description": "Block Z coordinate."
+            },
+            "query": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "default": 64,
+              "minimum": 1
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z",
+            "query"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_give",
+        "description": "Give matching items from the companion's inventory to the owner (or target player).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "query": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            },
+            "target": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_equip",
+        "description": "Equip a specific item or 'auto' for best armor and weapon/tool.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "query": {
+              "type": "string",
+              "default": "auto"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_attack",
+        "description": "Order a companion to engage a target entity UUID or nearby entity type.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "target_uuid": {
+              "type": "string"
+            },
+            "entity_type": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_guard",
+        "description": "Order a companion to guard the owner (or target player) against hostile mobs within radius.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "radius": {
+              "type": "number",
+              "default": 16.0
+            },
+            "target": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_build_schematic",
+        "description": "Build (or dry-run preview) a schematic at origin coordinates via the companion.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "origin_x": {
+              "type": "integer",
+              "description": "Block X coordinate."
+            },
+            "origin_y": {
+              "type": "integer",
+              "description": "Block Y coordinate."
+            },
+            "origin_z": {
+              "type": "integer",
+              "description": "Block Z coordinate."
+            },
+            "schematic": {
+              "type": "string",
+              "description": "Registered schematic name."
+            },
+            "path": {
+              "type": "string",
+              "description": "Optional schematic file path."
+            },
+            "dry_run": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "required": [
+            "origin_x",
+            "origin_y",
+            "origin_z"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_inventory",
+        "description": "Inspect a companion's main, armor, and offhand inventory slots.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_stop",
+        "description": "Cancel active tasks and halt movement for a companion (or all owned companions).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "all": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_pov",
+        "description": "Capture a point-of-view image from a companion's position/orientation as an MCP image content block.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "png",
+                "jpeg"
+              ],
+              "default": "jpeg"
+            },
+            "max_width": {
+              "type": "integer",
+              "default": 640,
+              "minimum": 64,
+              "maximum": 1920
+            },
+            "quality": {
+              "type": "number",
+              "default": 0.8,
+              "minimum": 0.1,
+              "maximum": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_voice_status",
+        "description": "Check Simple Voice Chat plugin availability, hearing status, active speech, and mute state.",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_voice_recent",
+        "description": "List recent heard player voice utterances and optionally auto-transcribe them via STT.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 50
+            },
+            "since": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "transcribe": {
+              "type": "boolean",
+              "default": false,
+              "description": "Fetch utterance WAVs and run configured STT backend."
+            },
+            "stt_backend": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "openai",
+                "whisper_cli",
+                "windows",
+                "player2",
+                "custom"
+              ]
+            },
+            "lang": {
+              "type": "string",
+              "default": "it"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_voice_audio",
+        "description": "Fetch the 16 kHz mono PCM16 WAV audio (base64) for a buffered utterance ID.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "utterance_id": {
+              "type": "string",
+              "description": "Utterance ID from mc_companion_voice_recent."
+            }
+          },
+          "required": [
+            "utterance_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_voice_stop",
+        "description": "Stop/interrupt companion speech playback immediately (barge-in).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "all": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_voice_config",
+        "description": "Update voice hearing/playback settings or toggle per-player privacy mute.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "hearing_enabled": {
+              "type": "boolean"
+            },
+            "hearing_radius": {
+              "type": "number",
+              "minimum": 4.0,
+              "maximum": 96.0
+            },
+            "voice_distance": {
+              "type": "number",
+              "minimum": 4.0,
+              "maximum": 96.0
+            },
+            "allow_group_chat": {
+              "type": "boolean"
+            },
+            "muted": {
+              "type": "boolean"
+            },
+            "player_uuid": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_debug_inspect_block",
+        "description": "Inspect authoritative server-side BlockState, BlockEntity NBT (capped), capabilities, light, hardness, tags, and redstone signal.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "description": "Block X coordinate."
+            },
+            "y": {
+              "type": "integer",
+              "description": "Block Y coordinate."
+            },
+            "z": {
+              "type": "integer",
+              "description": "Block Z coordinate."
+            },
+            "dimension": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_debug_inspect_entity",
+        "description": "Inspect an entity's type, attributes, effects, equipment, NBT summary (capped), and rider tree.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "entity_uuid": {
+              "type": "string"
+            },
+            "entity_id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_debug_inspect_area",
+        "description": "Audit an area for mob-spam hotspots, dropped items, ticking BlockEntities, loaded chunks, and hazards.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "description": "Block X coordinate."
+            },
+            "y": {
+              "type": "integer",
+              "description": "Block Y coordinate."
+            },
+            "z": {
+              "type": "integer",
+              "description": "Block Z coordinate."
+            },
+            "radius": {
+              "type": "integer",
+              "default": 24,
+              "minimum": 4,
+              "maximum": 64
+            },
+            "dimension": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_debug_test_block",
+        "description": "Automated OP/singleplayer smoke test: place a block, verify state/BE, optionally right-click via FakePlayer, capture exceptions, and restore.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "block_id": {
+              "type": "string"
+            },
+            "x": {
+              "type": "integer",
+              "description": "Block X coordinate."
+            },
+            "y": {
+              "type": "integer",
+              "description": "Block Y coordinate."
+            },
+            "z": {
+              "type": "integer",
+              "description": "Block Z coordinate."
+            },
+            "interact": {
+              "type": "boolean",
+              "default": true
+            },
+            "cleanup": {
+              "type": "boolean",
+              "default": true
+            },
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            }
+          },
+          "required": [
+            "block_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_debug_test_item",
+        "description": "Inspect item DataComponents/attributes/tags and safely test use/swing via companion FakePlayer.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "item_id": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string",
+              "default": "inspect"
+            },
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            }
+          },
+          "required": [
+            "item_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_debug_test_recipe",
+        "description": "Verify recipe presence, ingredients, and craftability for a recipe ID or output item ID.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "recipe_or_item": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "recipe_or_item"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_debug_test_entity",
+        "description": "Automated OP/singleplayer smoke test: spawn an entity briefly, tick/inspect attributes & AI, capture errors, and clean up.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "entity_type": {
+              "type": "string"
+            },
+            "cleanup": {
+              "type": "boolean",
+              "default": true
+            },
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            }
+          },
+          "required": [
+            "entity_type"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_debug_audit_mod",
+        "description": "Summarize registered blocks/items/entities/recipes for a mod namespace and flag issues in the nearby area.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "mod_id": {
+              "type": "string"
+            },
+            "radius": {
+              "type": "integer",
+              "default": 32,
+              "minimum": 4,
+              "maximum": 64
+            }
+          },
+          "required": [
+            "mod_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_debug_server_perf",
+        "description": "Read rolling server TPS, mean/p95/max MSPT, JVM heap, thread count, and loaded chunks/entities per dimension.",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_debug_server_logs",
+        "description": "Read recent server-side WARN/ERROR entries from the bounded Log4j2 ring buffer.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 200
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "WARN",
+                "ERROR",
+                "FATAL"
+              ]
+            },
+            "search": {
+              "type": "string"
+            }
+          }
+        }
+      }
     }
   ],
   "anthropic": [
@@ -3516,6 +4910,1271 @@
             "type": "boolean",
             "description": "Cancel every active running task.",
             "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_spawn",
+      "description": "Spawn an embodied AI companion entity from a preset (Antigravity, Kaira, Engineer, Sentinel, Builder, Scout) or custom profile.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "preset": {
+            "type": "string",
+            "description": "Preset name (antigravity, kaira, engineer, sentinel, builder, scout)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "role": {
+            "type": "string",
+            "description": "Role (assistant, tester, miner, builder, guard, custom)."
+          },
+          "skin_id": {
+            "type": "string",
+            "description": "Skin ID (antigravity, kaira, engineer, sentinel, builder, scout)."
+          },
+          "slim": {
+            "type": "boolean",
+            "description": "Use slim arm model."
+          },
+          "personality": {
+            "type": "string",
+            "description": "Short personality prompt."
+          },
+          "ai_mode": {
+            "type": "string",
+            "enum": [
+              "external",
+              "local",
+              "hybrid"
+            ],
+            "description": "AI control mode."
+          },
+          "auto_chat": {
+            "type": "boolean",
+            "description": "Respond automatically to proximity chat."
+          },
+          "voice_enabled": {
+            "type": "boolean",
+            "description": "Enable Simple Voice Chat hearing/speaking."
+          },
+          "x": {
+            "type": "number",
+            "description": "World X coordinate."
+          },
+          "y": {
+            "type": "number",
+            "description": "World Y coordinate."
+          },
+          "z": {
+            "type": "number",
+            "description": "World Z coordinate."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_dismiss",
+      "description": "Dismiss an active AI companion by name/UUID, or dismiss all owned companions.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_list",
+      "description": "List active embodied AI companions owned by the player (or all if OP).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_status",
+      "description": "Get full vitals, pose, active task, speaking/hearing flags, and inventory summary for a companion.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_say",
+      "description": "Send a text chat message from an AI companion to nearby players.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "text": {
+            "type": "string",
+            "description": "Chat line to speak."
+          },
+          "broadcast": {
+            "type": "boolean",
+            "description": "Broadcast server-wide instead of local radius."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_speak",
+      "description": "Synthesize text into WAV speech (via pluggable local/cloud TTS) and play it aloud from the companion in Simple Voice Chat, optionally also posting to chat.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "text": {
+            "type": "string",
+            "description": "Text for the companion to speak aloud (also used as label when audio_base64 is passed)."
+          },
+          "speak": {
+            "type": "boolean",
+            "default": true,
+            "description": "Synthesize and upload WAV audio to Simple Voice Chat."
+          },
+          "chat": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also emit text as an in-game chat line via companion.say."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Language code (e.g. 'it', 'en').",
+            "default": "it"
+          },
+          "tts_backend": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "windows",
+              "openai",
+              "edge",
+              "piper",
+              "custom"
+            ],
+            "description": "TTS backend to use."
+          },
+          "voice": {
+            "type": "string",
+            "description": "Optional voice name or Piper model path."
+          },
+          "interrupt": {
+            "type": "boolean",
+            "default": false,
+            "description": "Interrupt any currently playing speech (barge-in)."
+          },
+          "audio_base64": {
+            "type": "string",
+            "description": "Optional pre-rendered base64 WAV/PCM16 audio (skips TTS synthesis, capped at 2 MiB)."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "wav",
+              "pcm16"
+            ],
+            "default": "wav",
+            "description": "Audio format when supplying audio_base64."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_order",
+      "description": "Send a natural-language Italian or English order directly to the companion's in-game command router.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "order": {
+            "type": "string",
+            "description": "Natural-language order text."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Optional language hint ('it' or 'en')."
+          }
+        },
+        "required": [
+          "order"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_mode",
+      "description": "Switch a companion's AI mode (external, hybrid, local) and optional auto_chat/voice flags.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "external",
+              "hybrid",
+              "local"
+            ]
+          },
+          "auto_chat": {
+            "type": "boolean"
+          },
+          "voice_enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_teleport",
+      "description": "Teleport a companion to its owner player or to explicit world coordinates.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "number",
+            "description": "World X coordinate."
+          },
+          "y": {
+            "type": "number",
+            "description": "World Y coordinate."
+          },
+          "z": {
+            "type": "number",
+            "description": "World Z coordinate."
+          },
+          "to_player": {
+            "type": "boolean",
+            "description": "Teleport directly to owner player."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_follow",
+      "description": "Order a companion to follow its owner (or specified player) within a distance band.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "target": {
+            "type": "string"
+          },
+          "min_dist": {
+            "type": "number"
+          },
+          "max_dist": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_stay",
+      "description": "Order a companion to hold its current position.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_goto",
+      "description": "Pathfind a companion to target world coordinates.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "number",
+            "description": "World X coordinate."
+          },
+          "y": {
+            "type": "number",
+            "description": "World Y coordinate."
+          },
+          "z": {
+            "type": "number",
+            "description": "World Z coordinate."
+          },
+          "tolerance": {
+            "type": "number",
+            "default": 1.5
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_mine",
+      "description": "Order a companion to safely locate and mine matching blocks/ores using its best tool.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "query": {
+            "type": "string",
+            "description": "Block ID, substring, or tag (e.g. 'iron_ore')."
+          },
+          "count": {
+            "type": "integer",
+            "default": 16,
+            "minimum": 1,
+            "maximum": 128
+          },
+          "radius": {
+            "type": "integer",
+            "default": 24,
+            "minimum": 2,
+            "maximum": 64
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_chop",
+      "description": "Order a companion to chop nearby trees/logs and optionally replant saplings.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "count": {
+            "type": "integer",
+            "default": 16,
+            "minimum": 1,
+            "maximum": 128
+          },
+          "radius": {
+            "type": "integer",
+            "default": 24,
+            "minimum": 2,
+            "maximum": 64
+          },
+          "replant": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_break",
+      "description": "Break a specific block at world coordinates via the companion's FakePlayer bridge.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_place",
+      "description": "Place a block from the companion's inventory at world coordinates.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "item": {
+            "type": "string",
+            "description": "Block/item ID to place."
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "item"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_interact",
+      "description": "Right-click/interact with a block or modded machine via the companion.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "face": {
+            "type": "string"
+          },
+          "hand": {
+            "type": "string",
+            "enum": [
+              "main_hand",
+              "off_hand"
+            ]
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_craft",
+      "description": "Craft an item (including basic multi-step recipes) using the companion's inventory.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "item": {
+            "type": "string",
+            "description": "Item or recipe ID."
+          },
+          "count": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 64
+          }
+        },
+        "required": [
+          "item"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_store",
+      "description": "Deposit items from the companion's inventory into a container or NeoForge item capability.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "filter": {
+            "type": "string",
+            "description": "Optional item substring filter."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_take",
+      "description": "Withdraw matching items from a container or NeoForge item capability into the companion.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "query": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "default": 64,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_give",
+      "description": "Give matching items from the companion's inventory to the owner (or target player).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "query": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_equip",
+      "description": "Equip a specific item or 'auto' for best armor and weapon/tool.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "query": {
+            "type": "string",
+            "default": "auto"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_attack",
+      "description": "Order a companion to engage a target entity UUID or nearby entity type.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "target_uuid": {
+            "type": "string"
+          },
+          "entity_type": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_guard",
+      "description": "Order a companion to guard the owner (or target player) against hostile mobs within radius.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "radius": {
+            "type": "number",
+            "default": 16.0
+          },
+          "target": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_build_schematic",
+      "description": "Build (or dry-run preview) a schematic at origin coordinates via the companion.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "origin_x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "origin_y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "origin_z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "schematic": {
+            "type": "string",
+            "description": "Registered schematic name."
+          },
+          "path": {
+            "type": "string",
+            "description": "Optional schematic file path."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "origin_x",
+          "origin_y",
+          "origin_z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_inventory",
+      "description": "Inspect a companion's main, armor, and offhand inventory slots.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_stop",
+      "description": "Cancel active tasks and halt movement for a companion (or all owned companions).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_pov",
+      "description": "Capture a point-of-view image from a companion's position/orientation as an MCP image content block.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "png",
+              "jpeg"
+            ],
+            "default": "jpeg"
+          },
+          "max_width": {
+            "type": "integer",
+            "default": 640,
+            "minimum": 64,
+            "maximum": 1920
+          },
+          "quality": {
+            "type": "number",
+            "default": 0.8,
+            "minimum": 0.1,
+            "maximum": 1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_status",
+      "description": "Check Simple Voice Chat plugin availability, hearing status, active speech, and mute state.",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "mc_companion_voice_recent",
+      "description": "List recent heard player voice utterances and optionally auto-transcribe them via STT.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 50
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "transcribe": {
+            "type": "boolean",
+            "default": false,
+            "description": "Fetch utterance WAVs and run configured STT backend."
+          },
+          "stt_backend": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "openai",
+              "whisper_cli",
+              "windows",
+              "player2",
+              "custom"
+            ]
+          },
+          "lang": {
+            "type": "string",
+            "default": "it"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_audio",
+      "description": "Fetch the 16 kHz mono PCM16 WAV audio (base64) for a buffered utterance ID.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "utterance_id": {
+            "type": "string",
+            "description": "Utterance ID from mc_companion_voice_recent."
+          }
+        },
+        "required": [
+          "utterance_id"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_voice_stop",
+      "description": "Stop/interrupt companion speech playback immediately (barge-in).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_config",
+      "description": "Update voice hearing/playback settings or toggle per-player privacy mute.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "hearing_enabled": {
+            "type": "boolean"
+          },
+          "hearing_radius": {
+            "type": "number",
+            "minimum": 4.0,
+            "maximum": 96.0
+          },
+          "voice_distance": {
+            "type": "number",
+            "minimum": 4.0,
+            "maximum": 96.0
+          },
+          "allow_group_chat": {
+            "type": "boolean"
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "player_uuid": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_debug_inspect_block",
+      "description": "Inspect authoritative server-side BlockState, BlockEntity NBT (capped), capabilities, light, hardness, tags, and redstone signal.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "dimension": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_inspect_entity",
+      "description": "Inspect an entity's type, attributes, effects, equipment, NBT summary (capped), and rider tree.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "entity_uuid": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_debug_inspect_area",
+      "description": "Audit an area for mob-spam hotspots, dropped items, ticking BlockEntities, loaded chunks, and hazards.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "radius": {
+            "type": "integer",
+            "default": 24,
+            "minimum": 4,
+            "maximum": 64
+          },
+          "dimension": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_debug_test_block",
+      "description": "Automated OP/singleplayer smoke test: place a block, verify state/BE, optionally right-click via FakePlayer, capture exceptions, and restore.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "block_id": {
+            "type": "string"
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "interact": {
+            "type": "boolean",
+            "default": true
+          },
+          "cleanup": {
+            "type": "boolean",
+            "default": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          }
+        },
+        "required": [
+          "block_id"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_test_item",
+      "description": "Inspect item DataComponents/attributes/tags and safely test use/swing via companion FakePlayer.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "default": "inspect"
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          }
+        },
+        "required": [
+          "item_id"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_test_recipe",
+      "description": "Verify recipe presence, ingredients, and craftability for a recipe ID or output item ID.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "recipe_or_item": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipe_or_item"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_test_entity",
+      "description": "Automated OP/singleplayer smoke test: spawn an entity briefly, tick/inspect attributes & AI, capture errors, and clean up.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string"
+          },
+          "cleanup": {
+            "type": "boolean",
+            "default": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          }
+        },
+        "required": [
+          "entity_type"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_audit_mod",
+      "description": "Summarize registered blocks/items/entities/recipes for a mod namespace and flag issues in the nearby area.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "mod_id": {
+            "type": "string"
+          },
+          "radius": {
+            "type": "integer",
+            "default": 32,
+            "minimum": 4,
+            "maximum": 64
+          }
+        },
+        "required": [
+          "mod_id"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_server_perf",
+      "description": "Read rolling server TPS, mean/p95/max MSPT, JVM heap, thread count, and loaded chunks/entities per dimension.",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "mc_debug_server_logs",
+      "description": "Read recent server-side WARN/ERROR entries from the bounded Log4j2 ring buffer.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 200
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "WARN",
+              "ERROR",
+              "FATAL"
+            ]
+          },
+          "search": {
+            "type": "string"
           }
         }
       }
@@ -5202,6 +7861,1271 @@
               }
             }
           }
+        },
+        {
+          "name": "mc_companion_spawn",
+          "description": "Spawn an embodied AI companion entity from a preset (Antigravity, Kaira, Engineer, Sentinel, Builder, Scout) or custom profile.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "preset": {
+                "type": "string",
+                "description": "Preset name (antigravity, kaira, engineer, sentinel, builder, scout)."
+              },
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "role": {
+                "type": "string",
+                "description": "Role (assistant, tester, miner, builder, guard, custom)."
+              },
+              "skin_id": {
+                "type": "string",
+                "description": "Skin ID (antigravity, kaira, engineer, sentinel, builder, scout)."
+              },
+              "slim": {
+                "type": "boolean",
+                "description": "Use slim arm model."
+              },
+              "personality": {
+                "type": "string",
+                "description": "Short personality prompt."
+              },
+              "ai_mode": {
+                "type": "string",
+                "enum": [
+                  "external",
+                  "local",
+                  "hybrid"
+                ],
+                "description": "AI control mode."
+              },
+              "auto_chat": {
+                "type": "boolean",
+                "description": "Respond automatically to proximity chat."
+              },
+              "voice_enabled": {
+                "type": "boolean",
+                "description": "Enable Simple Voice Chat hearing/speaking."
+              },
+              "x": {
+                "type": "number",
+                "description": "World X coordinate."
+              },
+              "y": {
+                "type": "number",
+                "description": "World Y coordinate."
+              },
+              "z": {
+                "type": "number",
+                "description": "World Z coordinate."
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_dismiss",
+          "description": "Dismiss an active AI companion by name/UUID, or dismiss all owned companions.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "all": {
+                "type": "boolean",
+                "default": false
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_list",
+          "description": "List active embodied AI companions owned by the player (or all if OP).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "all": {
+                "type": "boolean",
+                "default": false
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_status",
+          "description": "Get full vitals, pose, active task, speaking/hearing flags, and inventory summary for a companion.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_say",
+          "description": "Send a text chat message from an AI companion to nearby players.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "text": {
+                "type": "string",
+                "description": "Chat line to speak."
+              },
+              "broadcast": {
+                "type": "boolean",
+                "description": "Broadcast server-wide instead of local radius."
+              }
+            },
+            "required": [
+              "text"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_speak",
+          "description": "Synthesize text into WAV speech (via pluggable local/cloud TTS) and play it aloud from the companion in Simple Voice Chat, optionally also posting to chat.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "text": {
+                "type": "string",
+                "description": "Text for the companion to speak aloud (also used as label when audio_base64 is passed)."
+              },
+              "speak": {
+                "type": "boolean",
+                "default": true,
+                "description": "Synthesize and upload WAV audio to Simple Voice Chat."
+              },
+              "chat": {
+                "type": "boolean",
+                "default": false,
+                "description": "Also emit text as an in-game chat line via companion.say."
+              },
+              "lang": {
+                "type": "string",
+                "description": "Language code (e.g. 'it', 'en').",
+                "default": "it"
+              },
+              "tts_backend": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "windows",
+                  "openai",
+                  "edge",
+                  "piper",
+                  "custom"
+                ],
+                "description": "TTS backend to use."
+              },
+              "voice": {
+                "type": "string",
+                "description": "Optional voice name or Piper model path."
+              },
+              "interrupt": {
+                "type": "boolean",
+                "default": false,
+                "description": "Interrupt any currently playing speech (barge-in)."
+              },
+              "audio_base64": {
+                "type": "string",
+                "description": "Optional pre-rendered base64 WAV/PCM16 audio (skips TTS synthesis, capped at 2 MiB)."
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "wav",
+                  "pcm16"
+                ],
+                "default": "wav",
+                "description": "Audio format when supplying audio_base64."
+              }
+            },
+            "required": [
+              "text"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_order",
+          "description": "Send a natural-language Italian or English order directly to the companion's in-game command router.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "order": {
+                "type": "string",
+                "description": "Natural-language order text."
+              },
+              "lang": {
+                "type": "string",
+                "description": "Optional language hint ('it' or 'en')."
+              }
+            },
+            "required": [
+              "order"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_mode",
+          "description": "Switch a companion's AI mode (external, hybrid, local) and optional auto_chat/voice flags.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "external",
+                  "hybrid",
+                  "local"
+                ]
+              },
+              "auto_chat": {
+                "type": "boolean"
+              },
+              "voice_enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_teleport",
+          "description": "Teleport a companion to its owner player or to explicit world coordinates.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "x": {
+                "type": "number",
+                "description": "World X coordinate."
+              },
+              "y": {
+                "type": "number",
+                "description": "World Y coordinate."
+              },
+              "z": {
+                "type": "number",
+                "description": "World Z coordinate."
+              },
+              "to_player": {
+                "type": "boolean",
+                "description": "Teleport directly to owner player."
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_follow",
+          "description": "Order a companion to follow its owner (or specified player) within a distance band.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "target": {
+                "type": "string"
+              },
+              "min_dist": {
+                "type": "number"
+              },
+              "max_dist": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_stay",
+          "description": "Order a companion to hold its current position.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_goto",
+          "description": "Pathfind a companion to target world coordinates.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "x": {
+                "type": "number",
+                "description": "World X coordinate."
+              },
+              "y": {
+                "type": "number",
+                "description": "World Y coordinate."
+              },
+              "z": {
+                "type": "number",
+                "description": "World Z coordinate."
+              },
+              "tolerance": {
+                "type": "number",
+                "default": 1.5
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_mine",
+          "description": "Order a companion to safely locate and mine matching blocks/ores using its best tool.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "query": {
+                "type": "string",
+                "description": "Block ID, substring, or tag (e.g. 'iron_ore')."
+              },
+              "count": {
+                "type": "integer",
+                "default": 16,
+                "minimum": 1,
+                "maximum": 128
+              },
+              "radius": {
+                "type": "integer",
+                "default": 24,
+                "minimum": 2,
+                "maximum": 64
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_chop",
+          "description": "Order a companion to chop nearby trees/logs and optionally replant saplings.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "count": {
+                "type": "integer",
+                "default": 16,
+                "minimum": 1,
+                "maximum": 128
+              },
+              "radius": {
+                "type": "integer",
+                "default": 24,
+                "minimum": 2,
+                "maximum": 64
+              },
+              "replant": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_break",
+          "description": "Break a specific block at world coordinates via the companion's FakePlayer bridge.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Block X coordinate."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Block Y coordinate."
+              },
+              "z": {
+                "type": "integer",
+                "description": "Block Z coordinate."
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_place",
+          "description": "Place a block from the companion's inventory at world coordinates.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Block X coordinate."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Block Y coordinate."
+              },
+              "z": {
+                "type": "integer",
+                "description": "Block Z coordinate."
+              },
+              "item": {
+                "type": "string",
+                "description": "Block/item ID to place."
+              },
+              "face": {
+                "type": "string",
+                "enum": [
+                  "up",
+                  "down",
+                  "north",
+                  "south",
+                  "east",
+                  "west"
+                ]
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z",
+              "item"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_interact",
+          "description": "Right-click/interact with a block or modded machine via the companion.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Block X coordinate."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Block Y coordinate."
+              },
+              "z": {
+                "type": "integer",
+                "description": "Block Z coordinate."
+              },
+              "face": {
+                "type": "string"
+              },
+              "hand": {
+                "type": "string",
+                "enum": [
+                  "main_hand",
+                  "off_hand"
+                ]
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_craft",
+          "description": "Craft an item (including basic multi-step recipes) using the companion's inventory.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "item": {
+                "type": "string",
+                "description": "Item or recipe ID."
+              },
+              "count": {
+                "type": "integer",
+                "default": 1,
+                "minimum": 1,
+                "maximum": 64
+              }
+            },
+            "required": [
+              "item"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_store",
+          "description": "Deposit items from the companion's inventory into a container or NeoForge item capability.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Block X coordinate."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Block Y coordinate."
+              },
+              "z": {
+                "type": "integer",
+                "description": "Block Z coordinate."
+              },
+              "filter": {
+                "type": "string",
+                "description": "Optional item substring filter."
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_take",
+          "description": "Withdraw matching items from a container or NeoForge item capability into the companion.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "x": {
+                "type": "integer",
+                "description": "Block X coordinate."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Block Y coordinate."
+              },
+              "z": {
+                "type": "integer",
+                "description": "Block Z coordinate."
+              },
+              "query": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "default": 64,
+                "minimum": 1
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z",
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_give",
+          "description": "Give matching items from the companion's inventory to the owner (or target player).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "query": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "default": 1,
+                "minimum": 1
+              },
+              "target": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_equip",
+          "description": "Equip a specific item or 'auto' for best armor and weapon/tool.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "query": {
+                "type": "string",
+                "default": "auto"
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_attack",
+          "description": "Order a companion to engage a target entity UUID or nearby entity type.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "target_uuid": {
+                "type": "string"
+              },
+              "entity_type": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_guard",
+          "description": "Order a companion to guard the owner (or target player) against hostile mobs within radius.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "radius": {
+                "type": "number",
+                "default": 16.0
+              },
+              "target": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_build_schematic",
+          "description": "Build (or dry-run preview) a schematic at origin coordinates via the companion.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "origin_x": {
+                "type": "integer",
+                "description": "Block X coordinate."
+              },
+              "origin_y": {
+                "type": "integer",
+                "description": "Block Y coordinate."
+              },
+              "origin_z": {
+                "type": "integer",
+                "description": "Block Z coordinate."
+              },
+              "schematic": {
+                "type": "string",
+                "description": "Registered schematic name."
+              },
+              "path": {
+                "type": "string",
+                "description": "Optional schematic file path."
+              },
+              "dry_run": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "origin_x",
+              "origin_y",
+              "origin_z"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_inventory",
+          "description": "Inspect a companion's main, armor, and offhand inventory slots.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_stop",
+          "description": "Cancel active tasks and halt movement for a companion (or all owned companions).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "all": {
+                "type": "boolean",
+                "default": false
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_pov",
+          "description": "Capture a point-of-view image from a companion's position/orientation as an MCP image content block.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "png",
+                  "jpeg"
+                ],
+                "default": "jpeg"
+              },
+              "max_width": {
+                "type": "integer",
+                "default": 640,
+                "minimum": 64,
+                "maximum": 1920
+              },
+              "quality": {
+                "type": "number",
+                "default": 0.8,
+                "minimum": 0.1,
+                "maximum": 1.0
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_voice_status",
+          "description": "Check Simple Voice Chat plugin availability, hearing status, active speech, and mute state.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "mc_companion_voice_recent",
+          "description": "List recent heard player voice utterances and optionally auto-transcribe them via STT.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "default": 20,
+                "minimum": 1,
+                "maximum": 50
+              },
+              "since": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "transcribe": {
+                "type": "boolean",
+                "default": false,
+                "description": "Fetch utterance WAVs and run configured STT backend."
+              },
+              "stt_backend": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "openai",
+                  "whisper_cli",
+                  "windows",
+                  "player2",
+                  "custom"
+                ]
+              },
+              "lang": {
+                "type": "string",
+                "default": "it"
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_voice_audio",
+          "description": "Fetch the 16 kHz mono PCM16 WAV audio (base64) for a buffered utterance ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "utterance_id": {
+                "type": "string",
+                "description": "Utterance ID from mc_companion_voice_recent."
+              }
+            },
+            "required": [
+              "utterance_id"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_voice_stop",
+          "description": "Stop/interrupt companion speech playback immediately (barge-in).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "all": {
+                "type": "boolean",
+                "default": false
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_voice_config",
+          "description": "Update voice hearing/playback settings or toggle per-player privacy mute.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "hearing_enabled": {
+                "type": "boolean"
+              },
+              "hearing_radius": {
+                "type": "number",
+                "minimum": 4.0,
+                "maximum": 96.0
+              },
+              "voice_distance": {
+                "type": "number",
+                "minimum": 4.0,
+                "maximum": 96.0
+              },
+              "allow_group_chat": {
+                "type": "boolean"
+              },
+              "muted": {
+                "type": "boolean"
+              },
+              "player_uuid": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_debug_inspect_block",
+          "description": "Inspect authoritative server-side BlockState, BlockEntity NBT (capped), capabilities, light, hardness, tags, and redstone signal.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "description": "Block X coordinate."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Block Y coordinate."
+              },
+              "z": {
+                "type": "integer",
+                "description": "Block Z coordinate."
+              },
+              "dimension": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ]
+          }
+        },
+        {
+          "name": "mc_debug_inspect_entity",
+          "description": "Inspect an entity's type, attributes, effects, equipment, NBT summary (capped), and rider tree.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "entity_uuid": {
+                "type": "string"
+              },
+              "entity_id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_debug_inspect_area",
+          "description": "Audit an area for mob-spam hotspots, dropped items, ticking BlockEntities, loaded chunks, and hazards.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "description": "Block X coordinate."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Block Y coordinate."
+              },
+              "z": {
+                "type": "integer",
+                "description": "Block Z coordinate."
+              },
+              "radius": {
+                "type": "integer",
+                "default": 24,
+                "minimum": 4,
+                "maximum": 64
+              },
+              "dimension": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_debug_test_block",
+          "description": "Automated OP/singleplayer smoke test: place a block, verify state/BE, optionally right-click via FakePlayer, capture exceptions, and restore.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "block_id": {
+                "type": "string"
+              },
+              "x": {
+                "type": "integer",
+                "description": "Block X coordinate."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Block Y coordinate."
+              },
+              "z": {
+                "type": "integer",
+                "description": "Block Z coordinate."
+              },
+              "interact": {
+                "type": "boolean",
+                "default": true
+              },
+              "cleanup": {
+                "type": "boolean",
+                "default": true
+              },
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              }
+            },
+            "required": [
+              "block_id"
+            ]
+          }
+        },
+        {
+          "name": "mc_debug_test_item",
+          "description": "Inspect item DataComponents/attributes/tags and safely test use/swing via companion FakePlayer.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "item_id": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string",
+                "default": "inspect"
+              },
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              }
+            },
+            "required": [
+              "item_id"
+            ]
+          }
+        },
+        {
+          "name": "mc_debug_test_recipe",
+          "description": "Verify recipe presence, ingredients, and craftability for a recipe ID or output item ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "recipe_or_item": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "recipe_or_item"
+            ]
+          }
+        },
+        {
+          "name": "mc_debug_test_entity",
+          "description": "Automated OP/singleplayer smoke test: spawn an entity briefly, tick/inspect attributes & AI, capture errors, and clean up.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "entity_type": {
+                "type": "string"
+              },
+              "cleanup": {
+                "type": "boolean",
+                "default": true
+              },
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          }
+        },
+        {
+          "name": "mc_debug_audit_mod",
+          "description": "Summarize registered blocks/items/entities/recipes for a mod namespace and flag issues in the nearby area.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "mod_id": {
+                "type": "string"
+              },
+              "radius": {
+                "type": "integer",
+                "default": 32,
+                "minimum": 4,
+                "maximum": 64
+              }
+            },
+            "required": [
+              "mod_id"
+            ]
+          }
+        },
+        {
+          "name": "mc_debug_server_perf",
+          "description": "Read rolling server TPS, mean/p95/max MSPT, JVM heap, thread count, and loaded chunks/entities per dimension.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "mc_debug_server_logs",
+          "description": "Read recent server-side WARN/ERROR entries from the bounded Log4j2 ring buffer.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "default": 50,
+                "minimum": 1,
+                "maximum": 200
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "WARN",
+                  "ERROR",
+                  "FATAL"
+                ]
+              },
+              "search": {
+                "type": "string"
+              }
+            }
+          }
         }
       ]
     }
@@ -6882,6 +10806,1271 @@
             "type": "boolean",
             "description": "Cancel every active running task.",
             "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_spawn",
+      "description": "Spawn an embodied AI companion entity from a preset (Antigravity, Kaira, Engineer, Sentinel, Builder, Scout) or custom profile.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "preset": {
+            "type": "string",
+            "description": "Preset name (antigravity, kaira, engineer, sentinel, builder, scout)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "role": {
+            "type": "string",
+            "description": "Role (assistant, tester, miner, builder, guard, custom)."
+          },
+          "skin_id": {
+            "type": "string",
+            "description": "Skin ID (antigravity, kaira, engineer, sentinel, builder, scout)."
+          },
+          "slim": {
+            "type": "boolean",
+            "description": "Use slim arm model."
+          },
+          "personality": {
+            "type": "string",
+            "description": "Short personality prompt."
+          },
+          "ai_mode": {
+            "type": "string",
+            "enum": [
+              "external",
+              "local",
+              "hybrid"
+            ],
+            "description": "AI control mode."
+          },
+          "auto_chat": {
+            "type": "boolean",
+            "description": "Respond automatically to proximity chat."
+          },
+          "voice_enabled": {
+            "type": "boolean",
+            "description": "Enable Simple Voice Chat hearing/speaking."
+          },
+          "x": {
+            "type": "number",
+            "description": "World X coordinate."
+          },
+          "y": {
+            "type": "number",
+            "description": "World Y coordinate."
+          },
+          "z": {
+            "type": "number",
+            "description": "World Z coordinate."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_dismiss",
+      "description": "Dismiss an active AI companion by name/UUID, or dismiss all owned companions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_list",
+      "description": "List active embodied AI companions owned by the player (or all if OP).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_status",
+      "description": "Get full vitals, pose, active task, speaking/hearing flags, and inventory summary for a companion.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_say",
+      "description": "Send a text chat message from an AI companion to nearby players.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "text": {
+            "type": "string",
+            "description": "Chat line to speak."
+          },
+          "broadcast": {
+            "type": "boolean",
+            "description": "Broadcast server-wide instead of local radius."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_speak",
+      "description": "Synthesize text into WAV speech (via pluggable local/cloud TTS) and play it aloud from the companion in Simple Voice Chat, optionally also posting to chat.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "text": {
+            "type": "string",
+            "description": "Text for the companion to speak aloud (also used as label when audio_base64 is passed)."
+          },
+          "speak": {
+            "type": "boolean",
+            "default": true,
+            "description": "Synthesize and upload WAV audio to Simple Voice Chat."
+          },
+          "chat": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also emit text as an in-game chat line via companion.say."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Language code (e.g. 'it', 'en').",
+            "default": "it"
+          },
+          "tts_backend": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "windows",
+              "openai",
+              "edge",
+              "piper",
+              "custom"
+            ],
+            "description": "TTS backend to use."
+          },
+          "voice": {
+            "type": "string",
+            "description": "Optional voice name or Piper model path."
+          },
+          "interrupt": {
+            "type": "boolean",
+            "default": false,
+            "description": "Interrupt any currently playing speech (barge-in)."
+          },
+          "audio_base64": {
+            "type": "string",
+            "description": "Optional pre-rendered base64 WAV/PCM16 audio (skips TTS synthesis, capped at 2 MiB)."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "wav",
+              "pcm16"
+            ],
+            "default": "wav",
+            "description": "Audio format when supplying audio_base64."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_order",
+      "description": "Send a natural-language Italian or English order directly to the companion's in-game command router.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "order": {
+            "type": "string",
+            "description": "Natural-language order text."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Optional language hint ('it' or 'en')."
+          }
+        },
+        "required": [
+          "order"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_mode",
+      "description": "Switch a companion's AI mode (external, hybrid, local) and optional auto_chat/voice flags.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "external",
+              "hybrid",
+              "local"
+            ]
+          },
+          "auto_chat": {
+            "type": "boolean"
+          },
+          "voice_enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_teleport",
+      "description": "Teleport a companion to its owner player or to explicit world coordinates.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "number",
+            "description": "World X coordinate."
+          },
+          "y": {
+            "type": "number",
+            "description": "World Y coordinate."
+          },
+          "z": {
+            "type": "number",
+            "description": "World Z coordinate."
+          },
+          "to_player": {
+            "type": "boolean",
+            "description": "Teleport directly to owner player."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_follow",
+      "description": "Order a companion to follow its owner (or specified player) within a distance band.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "target": {
+            "type": "string"
+          },
+          "min_dist": {
+            "type": "number"
+          },
+          "max_dist": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_stay",
+      "description": "Order a companion to hold its current position.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_goto",
+      "description": "Pathfind a companion to target world coordinates.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "number",
+            "description": "World X coordinate."
+          },
+          "y": {
+            "type": "number",
+            "description": "World Y coordinate."
+          },
+          "z": {
+            "type": "number",
+            "description": "World Z coordinate."
+          },
+          "tolerance": {
+            "type": "number",
+            "default": 1.5
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_mine",
+      "description": "Order a companion to safely locate and mine matching blocks/ores using its best tool.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "query": {
+            "type": "string",
+            "description": "Block ID, substring, or tag (e.g. 'iron_ore')."
+          },
+          "count": {
+            "type": "integer",
+            "default": 16,
+            "minimum": 1,
+            "maximum": 128
+          },
+          "radius": {
+            "type": "integer",
+            "default": 24,
+            "minimum": 2,
+            "maximum": 64
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_chop",
+      "description": "Order a companion to chop nearby trees/logs and optionally replant saplings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "count": {
+            "type": "integer",
+            "default": 16,
+            "minimum": 1,
+            "maximum": 128
+          },
+          "radius": {
+            "type": "integer",
+            "default": 24,
+            "minimum": 2,
+            "maximum": 64
+          },
+          "replant": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_break",
+      "description": "Break a specific block at world coordinates via the companion's FakePlayer bridge.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_place",
+      "description": "Place a block from the companion's inventory at world coordinates.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "item": {
+            "type": "string",
+            "description": "Block/item ID to place."
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "item"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_interact",
+      "description": "Right-click/interact with a block or modded machine via the companion.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "face": {
+            "type": "string"
+          },
+          "hand": {
+            "type": "string",
+            "enum": [
+              "main_hand",
+              "off_hand"
+            ]
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_craft",
+      "description": "Craft an item (including basic multi-step recipes) using the companion's inventory.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "item": {
+            "type": "string",
+            "description": "Item or recipe ID."
+          },
+          "count": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 64
+          }
+        },
+        "required": [
+          "item"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_store",
+      "description": "Deposit items from the companion's inventory into a container or NeoForge item capability.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "filter": {
+            "type": "string",
+            "description": "Optional item substring filter."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_take",
+      "description": "Withdraw matching items from a container or NeoForge item capability into the companion.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "query": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "default": 64,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_give",
+      "description": "Give matching items from the companion's inventory to the owner (or target player).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "query": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_equip",
+      "description": "Equip a specific item or 'auto' for best armor and weapon/tool.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "query": {
+            "type": "string",
+            "default": "auto"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_attack",
+      "description": "Order a companion to engage a target entity UUID or nearby entity type.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "target_uuid": {
+            "type": "string"
+          },
+          "entity_type": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_guard",
+      "description": "Order a companion to guard the owner (or target player) against hostile mobs within radius.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "radius": {
+            "type": "number",
+            "default": 16.0
+          },
+          "target": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_build_schematic",
+      "description": "Build (or dry-run preview) a schematic at origin coordinates via the companion.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "origin_x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "origin_y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "origin_z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "schematic": {
+            "type": "string",
+            "description": "Registered schematic name."
+          },
+          "path": {
+            "type": "string",
+            "description": "Optional schematic file path."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "origin_x",
+          "origin_y",
+          "origin_z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_inventory",
+      "description": "Inspect a companion's main, armor, and offhand inventory slots.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_stop",
+      "description": "Cancel active tasks and halt movement for a companion (or all owned companions).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_pov",
+      "description": "Capture a point-of-view image from a companion's position/orientation as an MCP image content block.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "png",
+              "jpeg"
+            ],
+            "default": "jpeg"
+          },
+          "max_width": {
+            "type": "integer",
+            "default": 640,
+            "minimum": 64,
+            "maximum": 1920
+          },
+          "quality": {
+            "type": "number",
+            "default": 0.8,
+            "minimum": 0.1,
+            "maximum": 1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_status",
+      "description": "Check Simple Voice Chat plugin availability, hearing status, active speech, and mute state.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "mc_companion_voice_recent",
+      "description": "List recent heard player voice utterances and optionally auto-transcribe them via STT.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 50
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "transcribe": {
+            "type": "boolean",
+            "default": false,
+            "description": "Fetch utterance WAVs and run configured STT backend."
+          },
+          "stt_backend": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "openai",
+              "whisper_cli",
+              "windows",
+              "player2",
+              "custom"
+            ]
+          },
+          "lang": {
+            "type": "string",
+            "default": "it"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_audio",
+      "description": "Fetch the 16 kHz mono PCM16 WAV audio (base64) for a buffered utterance ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "utterance_id": {
+            "type": "string",
+            "description": "Utterance ID from mc_companion_voice_recent."
+          }
+        },
+        "required": [
+          "utterance_id"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_voice_stop",
+      "description": "Stop/interrupt companion speech playback immediately (barge-in).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_config",
+      "description": "Update voice hearing/playback settings or toggle per-player privacy mute.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hearing_enabled": {
+            "type": "boolean"
+          },
+          "hearing_radius": {
+            "type": "number",
+            "minimum": 4.0,
+            "maximum": 96.0
+          },
+          "voice_distance": {
+            "type": "number",
+            "minimum": 4.0,
+            "maximum": 96.0
+          },
+          "allow_group_chat": {
+            "type": "boolean"
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "player_uuid": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_debug_inspect_block",
+      "description": "Inspect authoritative server-side BlockState, BlockEntity NBT (capped), capabilities, light, hardness, tags, and redstone signal.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "dimension": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_inspect_entity",
+      "description": "Inspect an entity's type, attributes, effects, equipment, NBT summary (capped), and rider tree.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entity_uuid": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_debug_inspect_area",
+      "description": "Audit an area for mob-spam hotspots, dropped items, ticking BlockEntities, loaded chunks, and hazards.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "radius": {
+            "type": "integer",
+            "default": 24,
+            "minimum": 4,
+            "maximum": 64
+          },
+          "dimension": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_debug_test_block",
+      "description": "Automated OP/singleplayer smoke test: place a block, verify state/BE, optionally right-click via FakePlayer, capture exceptions, and restore.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "block_id": {
+            "type": "string"
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "interact": {
+            "type": "boolean",
+            "default": true
+          },
+          "cleanup": {
+            "type": "boolean",
+            "default": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          }
+        },
+        "required": [
+          "block_id"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_test_item",
+      "description": "Inspect item DataComponents/attributes/tags and safely test use/swing via companion FakePlayer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "default": "inspect"
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          }
+        },
+        "required": [
+          "item_id"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_test_recipe",
+      "description": "Verify recipe presence, ingredients, and craftability for a recipe ID or output item ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "recipe_or_item": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipe_or_item"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_test_entity",
+      "description": "Automated OP/singleplayer smoke test: spawn an entity briefly, tick/inspect attributes & AI, capture errors, and clean up.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string"
+          },
+          "cleanup": {
+            "type": "boolean",
+            "default": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          }
+        },
+        "required": [
+          "entity_type"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_audit_mod",
+      "description": "Summarize registered blocks/items/entities/recipes for a mod namespace and flag issues in the nearby area.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mod_id": {
+            "type": "string"
+          },
+          "radius": {
+            "type": "integer",
+            "default": 32,
+            "minimum": 4,
+            "maximum": 64
+          }
+        },
+        "required": [
+          "mod_id"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_server_perf",
+      "description": "Read rolling server TPS, mean/p95/max MSPT, JVM heap, thread count, and loaded chunks/entities per dimension.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "mc_debug_server_logs",
+      "description": "Read recent server-side WARN/ERROR entries from the bounded Log4j2 ring buffer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 200
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "WARN",
+              "ERROR",
+              "FATAL"
+            ]
+          },
+          "search": {
+            "type": "string"
           }
         }
       }
@@ -8667,6 +13856,1357 @@
             "type": "boolean",
             "description": "Cancel every active running task.",
             "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_spawn",
+      "category": "companion",
+      "rpc_method": "companion.spawn",
+      "description": "Spawn an embodied AI companion entity from a preset (Antigravity, Kaira, Engineer, Sentinel, Builder, Scout) or custom profile.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "preset": {
+            "type": "string",
+            "description": "Preset name (antigravity, kaira, engineer, sentinel, builder, scout)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "role": {
+            "type": "string",
+            "description": "Role (assistant, tester, miner, builder, guard, custom)."
+          },
+          "skin_id": {
+            "type": "string",
+            "description": "Skin ID (antigravity, kaira, engineer, sentinel, builder, scout)."
+          },
+          "slim": {
+            "type": "boolean",
+            "description": "Use slim arm model."
+          },
+          "personality": {
+            "type": "string",
+            "description": "Short personality prompt."
+          },
+          "ai_mode": {
+            "type": "string",
+            "enum": [
+              "external",
+              "local",
+              "hybrid"
+            ],
+            "description": "AI control mode."
+          },
+          "auto_chat": {
+            "type": "boolean",
+            "description": "Respond automatically to proximity chat."
+          },
+          "voice_enabled": {
+            "type": "boolean",
+            "description": "Enable Simple Voice Chat hearing/speaking."
+          },
+          "x": {
+            "type": "number",
+            "description": "World X coordinate."
+          },
+          "y": {
+            "type": "number",
+            "description": "World Y coordinate."
+          },
+          "z": {
+            "type": "number",
+            "description": "World Z coordinate."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_dismiss",
+      "category": "companion",
+      "rpc_method": "companion.dismiss",
+      "description": "Dismiss an active AI companion by name/UUID, or dismiss all owned companions.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_list",
+      "category": "companion",
+      "rpc_method": "companion.list",
+      "description": "List active embodied AI companions owned by the player (or all if OP).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_status",
+      "category": "companion",
+      "rpc_method": "companion.status",
+      "description": "Get full vitals, pose, active task, speaking/hearing flags, and inventory summary for a companion.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_say",
+      "category": "companion",
+      "rpc_method": "companion.say",
+      "description": "Send a text chat message from an AI companion to nearby players.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "text": {
+            "type": "string",
+            "description": "Chat line to speak."
+          },
+          "broadcast": {
+            "type": "boolean",
+            "description": "Broadcast server-wide instead of local radius."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_speak",
+      "category": "voice",
+      "rpc_method": "companion.speak_audio",
+      "description": "Synthesize text into WAV speech (via pluggable local/cloud TTS) and play it aloud from the companion in Simple Voice Chat, optionally also posting to chat.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "text": {
+            "type": "string",
+            "description": "Text for the companion to speak aloud (also used as label when audio_base64 is passed)."
+          },
+          "speak": {
+            "type": "boolean",
+            "default": true,
+            "description": "Synthesize and upload WAV audio to Simple Voice Chat."
+          },
+          "chat": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also emit text as an in-game chat line via companion.say."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Language code (e.g. 'it', 'en').",
+            "default": "it"
+          },
+          "tts_backend": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "windows",
+              "openai",
+              "edge",
+              "piper",
+              "custom"
+            ],
+            "description": "TTS backend to use."
+          },
+          "voice": {
+            "type": "string",
+            "description": "Optional voice name or Piper model path."
+          },
+          "interrupt": {
+            "type": "boolean",
+            "default": false,
+            "description": "Interrupt any currently playing speech (barge-in)."
+          },
+          "audio_base64": {
+            "type": "string",
+            "description": "Optional pre-rendered base64 WAV/PCM16 audio (skips TTS synthesis, capped at 2 MiB)."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "wav",
+              "pcm16"
+            ],
+            "default": "wav",
+            "description": "Audio format when supplying audio_base64."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_order",
+      "category": "companion",
+      "rpc_method": "companion.order",
+      "description": "Send a natural-language Italian or English order directly to the companion's in-game command router.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "order": {
+            "type": "string",
+            "description": "Natural-language order text."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Optional language hint ('it' or 'en')."
+          }
+        },
+        "required": [
+          "order"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_mode",
+      "category": "companion",
+      "rpc_method": "companion.mode",
+      "description": "Switch a companion's AI mode (external, hybrid, local) and optional auto_chat/voice flags.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "external",
+              "hybrid",
+              "local"
+            ]
+          },
+          "auto_chat": {
+            "type": "boolean"
+          },
+          "voice_enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_teleport",
+      "category": "companion",
+      "rpc_method": "companion.teleport",
+      "description": "Teleport a companion to its owner player or to explicit world coordinates.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "number",
+            "description": "World X coordinate."
+          },
+          "y": {
+            "type": "number",
+            "description": "World Y coordinate."
+          },
+          "z": {
+            "type": "number",
+            "description": "World Z coordinate."
+          },
+          "to_player": {
+            "type": "boolean",
+            "description": "Teleport directly to owner player."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_follow",
+      "category": "companion",
+      "rpc_method": "companion.follow",
+      "description": "Order a companion to follow its owner (or specified player) within a distance band.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "target": {
+            "type": "string"
+          },
+          "min_dist": {
+            "type": "number"
+          },
+          "max_dist": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_stay",
+      "category": "companion",
+      "rpc_method": "companion.stay",
+      "description": "Order a companion to hold its current position.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_goto",
+      "category": "companion",
+      "rpc_method": "companion.goto",
+      "description": "Pathfind a companion to target world coordinates.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "number",
+            "description": "World X coordinate."
+          },
+          "y": {
+            "type": "number",
+            "description": "World Y coordinate."
+          },
+          "z": {
+            "type": "number",
+            "description": "World Z coordinate."
+          },
+          "tolerance": {
+            "type": "number",
+            "default": 1.5
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_mine",
+      "category": "companion",
+      "rpc_method": "companion.mine",
+      "description": "Order a companion to safely locate and mine matching blocks/ores using its best tool.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "query": {
+            "type": "string",
+            "description": "Block ID, substring, or tag (e.g. 'iron_ore')."
+          },
+          "count": {
+            "type": "integer",
+            "default": 16,
+            "minimum": 1,
+            "maximum": 128
+          },
+          "radius": {
+            "type": "integer",
+            "default": 24,
+            "minimum": 2,
+            "maximum": 64
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_chop",
+      "category": "companion",
+      "rpc_method": "companion.chop",
+      "description": "Order a companion to chop nearby trees/logs and optionally replant saplings.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "count": {
+            "type": "integer",
+            "default": 16,
+            "minimum": 1,
+            "maximum": 128
+          },
+          "radius": {
+            "type": "integer",
+            "default": 24,
+            "minimum": 2,
+            "maximum": 64
+          },
+          "replant": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_break",
+      "category": "companion",
+      "rpc_method": "companion.break",
+      "description": "Break a specific block at world coordinates via the companion's FakePlayer bridge.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_place",
+      "category": "companion",
+      "rpc_method": "companion.place",
+      "description": "Place a block from the companion's inventory at world coordinates.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "item": {
+            "type": "string",
+            "description": "Block/item ID to place."
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "item"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_interact",
+      "category": "companion",
+      "rpc_method": "companion.interact",
+      "description": "Right-click/interact with a block or modded machine via the companion.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "face": {
+            "type": "string"
+          },
+          "hand": {
+            "type": "string",
+            "enum": [
+              "main_hand",
+              "off_hand"
+            ]
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_craft",
+      "category": "companion",
+      "rpc_method": "companion.craft",
+      "description": "Craft an item (including basic multi-step recipes) using the companion's inventory.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "item": {
+            "type": "string",
+            "description": "Item or recipe ID."
+          },
+          "count": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 64
+          }
+        },
+        "required": [
+          "item"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_store",
+      "category": "companion",
+      "rpc_method": "companion.store",
+      "description": "Deposit items from the companion's inventory into a container or NeoForge item capability.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "filter": {
+            "type": "string",
+            "description": "Optional item substring filter."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_take",
+      "category": "companion",
+      "rpc_method": "companion.take",
+      "description": "Withdraw matching items from a container or NeoForge item capability into the companion.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "query": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "default": 64,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_give",
+      "category": "companion",
+      "rpc_method": "companion.give",
+      "description": "Give matching items from the companion's inventory to the owner (or target player).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "query": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_equip",
+      "category": "companion",
+      "rpc_method": "companion.equip",
+      "description": "Equip a specific item or 'auto' for best armor and weapon/tool.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "query": {
+            "type": "string",
+            "default": "auto"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_attack",
+      "category": "companion",
+      "rpc_method": "companion.attack",
+      "description": "Order a companion to engage a target entity UUID or nearby entity type.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "target_uuid": {
+            "type": "string"
+          },
+          "entity_type": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_guard",
+      "category": "companion",
+      "rpc_method": "companion.guard",
+      "description": "Order a companion to guard the owner (or target player) against hostile mobs within radius.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "radius": {
+            "type": "number",
+            "default": 16.0
+          },
+          "target": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_build_schematic",
+      "category": "companion",
+      "rpc_method": "companion.build_schematic",
+      "description": "Build (or dry-run preview) a schematic at origin coordinates via the companion.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "origin_x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "origin_y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "origin_z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "schematic": {
+            "type": "string",
+            "description": "Registered schematic name."
+          },
+          "path": {
+            "type": "string",
+            "description": "Optional schematic file path."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "origin_x",
+          "origin_y",
+          "origin_z"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_inventory",
+      "category": "companion",
+      "rpc_method": "companion.inventory",
+      "description": "Inspect a companion's main, armor, and offhand inventory slots.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_stop",
+      "category": "companion",
+      "rpc_method": "companion.stop",
+      "description": "Cancel active tasks and halt movement for a companion (or all owned companions).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_pov",
+      "category": "companion",
+      "rpc_method": "companion.pov",
+      "description": "Capture a point-of-view image from a companion's position/orientation as an MCP image content block.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "png",
+              "jpeg"
+            ],
+            "default": "jpeg"
+          },
+          "max_width": {
+            "type": "integer",
+            "default": 640,
+            "minimum": 64,
+            "maximum": 1920
+          },
+          "quality": {
+            "type": "number",
+            "default": 0.8,
+            "minimum": 0.1,
+            "maximum": 1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_status",
+      "category": "voice",
+      "rpc_method": "companion.voice_status",
+      "description": "Check Simple Voice Chat plugin availability, hearing status, active speech, and mute state.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "mc_companion_voice_recent",
+      "category": "voice",
+      "rpc_method": "companion.voice_recent",
+      "description": "List recent heard player voice utterances and optionally auto-transcribe them via STT.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 50
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "transcribe": {
+            "type": "boolean",
+            "default": false,
+            "description": "Fetch utterance WAVs and run configured STT backend."
+          },
+          "stt_backend": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "openai",
+              "whisper_cli",
+              "windows",
+              "player2",
+              "custom"
+            ]
+          },
+          "lang": {
+            "type": "string",
+            "default": "it"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_audio",
+      "category": "voice",
+      "rpc_method": "companion.voice_audio",
+      "description": "Fetch the 16 kHz mono PCM16 WAV audio (base64) for a buffered utterance ID.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "utterance_id": {
+            "type": "string",
+            "description": "Utterance ID from mc_companion_voice_recent."
+          }
+        },
+        "required": [
+          "utterance_id"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_voice_stop",
+      "category": "voice",
+      "rpc_method": "companion.voice_stop",
+      "description": "Stop/interrupt companion speech playback immediately (barge-in).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "all": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_config",
+      "category": "voice",
+      "rpc_method": "companion.voice_config",
+      "description": "Update voice hearing/playback settings or toggle per-player privacy mute.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "hearing_enabled": {
+            "type": "boolean"
+          },
+          "hearing_radius": {
+            "type": "number",
+            "minimum": 4.0,
+            "maximum": 96.0
+          },
+          "voice_distance": {
+            "type": "number",
+            "minimum": 4.0,
+            "maximum": 96.0
+          },
+          "allow_group_chat": {
+            "type": "boolean"
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "player_uuid": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_debug_inspect_block",
+      "category": "debug",
+      "rpc_method": "debug.inspect_block",
+      "description": "Inspect authoritative server-side BlockState, BlockEntity NBT (capped), capabilities, light, hardness, tags, and redstone signal.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "dimension": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_inspect_entity",
+      "category": "debug",
+      "rpc_method": "debug.inspect_entity",
+      "description": "Inspect an entity's type, attributes, effects, equipment, NBT summary (capped), and rider tree.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "entity_uuid": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_debug_inspect_area",
+      "category": "debug",
+      "rpc_method": "debug.inspect_area",
+      "description": "Audit an area for mob-spam hotspots, dropped items, ticking BlockEntities, loaded chunks, and hazards.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "radius": {
+            "type": "integer",
+            "default": 24,
+            "minimum": 4,
+            "maximum": 64
+          },
+          "dimension": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_debug_test_block",
+      "category": "debug",
+      "rpc_method": "debug.test_block",
+      "description": "Automated OP/singleplayer smoke test: place a block, verify state/BE, optionally right-click via FakePlayer, capture exceptions, and restore.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "block_id": {
+            "type": "string"
+          },
+          "x": {
+            "type": "integer",
+            "description": "Block X coordinate."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Block Y coordinate."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Block Z coordinate."
+          },
+          "interact": {
+            "type": "boolean",
+            "default": true
+          },
+          "cleanup": {
+            "type": "boolean",
+            "default": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          }
+        },
+        "required": [
+          "block_id"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_test_item",
+      "category": "debug",
+      "rpc_method": "debug.test_item",
+      "description": "Inspect item DataComponents/attributes/tags and safely test use/swing via companion FakePlayer.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "default": "inspect"
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          }
+        },
+        "required": [
+          "item_id"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_test_recipe",
+      "category": "debug",
+      "rpc_method": "debug.test_recipe",
+      "description": "Verify recipe presence, ingredients, and craftability for a recipe ID or output item ID.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "recipe_or_item": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipe_or_item"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_test_entity",
+      "category": "debug",
+      "rpc_method": "debug.test_entity",
+      "description": "Automated OP/singleplayer smoke test: spawn an entity briefly, tick/inspect attributes & AI, capture errors, and clean up.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string"
+          },
+          "cleanup": {
+            "type": "boolean",
+            "default": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          }
+        },
+        "required": [
+          "entity_type"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_audit_mod",
+      "category": "debug",
+      "rpc_method": "debug.audit_mod",
+      "description": "Summarize registered blocks/items/entities/recipes for a mod namespace and flag issues in the nearby area.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "mod_id": {
+            "type": "string"
+          },
+          "radius": {
+            "type": "integer",
+            "default": 32,
+            "minimum": 4,
+            "maximum": 64
+          }
+        },
+        "required": [
+          "mod_id"
+        ]
+      }
+    },
+    {
+      "name": "mc_debug_server_perf",
+      "category": "debug",
+      "rpc_method": "debug.server_perf",
+      "description": "Read rolling server TPS, mean/p95/max MSPT, JVM heap, thread count, and loaded chunks/entities per dimension.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "mc_debug_server_logs",
+      "category": "debug",
+      "rpc_method": "debug.server_logs",
+      "description": "Read recent server-side WARN/ERROR entries from the bounded Log4j2 ring buffer.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 200
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "WARN",
+              "ERROR",
+              "FATAL"
+            ]
+          },
+          "search": {
+            "type": "string"
           }
         }
       }

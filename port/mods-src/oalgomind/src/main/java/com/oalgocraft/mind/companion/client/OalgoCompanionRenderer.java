@@ -1,0 +1,175 @@
+package com.oalgocraft.mind.companion.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.ClientAsset;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
+
+/**
+ * MC 26.4 renderer for {@link OalgoCompanionEntity}.
+ * <p>
+ * Uses {@link PlayerModel} (supporting both wide 4px and slim 3px skins seamlessly),
+ * {@link HumanoidArmorLayer}, {@link PlayerItemInHandLayer}, crouch/swing/use animations,
+ * dynamic skin texture selection by {@code skinId}, and a crisp {@code [AI] Name} nameplate
+ * with a subtle speaking/listening/task badge above it.
+ */
+public final class OalgoCompanionRenderer
+        extends HumanoidMobRenderer<OalgoCompanionEntity, AvatarRenderState, PlayerModel> {
+
+    private final PlayerModel wideModel;
+    private final PlayerModel slimModel;
+
+    public OalgoCompanionRenderer(EntityRendererProvider.Context ctx) {
+        this(ctx, new PlayerModel(ctx.bakeLayer(ModelLayers.PLAYER), false),
+                new PlayerModel(ctx.bakeLayer(ModelLayers.PLAYER_SLIM), true));
+    }
+
+    private OalgoCompanionRenderer(
+            EntityRendererProvider.Context ctx,
+            PlayerModel wideModel,
+            PlayerModel slimModel
+    ) {
+        super(ctx, wideModel, 0.5f);
+        this.wideModel = wideModel;
+        this.slimModel = slimModel;
+
+        ArmorModelSet<PlayerModel> armorModels = ArmorModelSet.bake(
+                ModelLayers.PLAYER_ARMOR,
+                ctx.getModelSet(),
+                part -> new PlayerModel(part, false)
+        );
+        this.addLayer(new HumanoidArmorLayer<>(this, armorModels, ctx.getEquipmentRenderer()));
+        this.addLayer(new PlayerItemInHandLayer<>(this));
+    }
+
+    @Override
+    public AvatarRenderState createRenderState() {
+        return new CompanionRenderState();
+    }
+
+    @Override
+    public void extractRenderState(OalgoCompanionEntity entity, AvatarRenderState rawState, float partialTick) {
+        super.extractRenderState(entity, rawState, partialTick);
+
+        boolean slim = entity.isSlim();
+        String skinId = CompanionClientBridge.normalizeSkinId(entity.getSkinId());
+        Identifier tex = CompanionClientBridge.skinTexture(skinId);
+        rawState.skin = new PlayerSkin(
+                new ClientAsset.ResourceTexture(tex, tex),
+                null,
+                null,
+                slim ? PlayerModelType.SLIM : PlayerModelType.WIDE,
+                true
+        );
+
+        // Enable all outer overlay layers so goggles, hard hats, hoods, pauldrons & headsets render
+        rawState.showHat = true;
+        rawState.showJacket = true;
+        rawState.showLeftSleeve = true;
+        rawState.showRightSleeve = true;
+        rawState.showLeftPants = true;
+        rawState.showRightPants = true;
+        rawState.showCape = false;
+        rawState.id = entity.getId();
+
+        if (entity.isCrouchingFlag()) {
+            rawState.isCrouching = true;
+            rawState.isDiscrete = true;
+        }
+
+        if (rawState instanceof CompanionRenderState state) {
+            state.skinId = skinId;
+            state.slim = slim;
+            state.displayName = entity.getCompanionName();
+            state.role = entity.getRole();
+            String task = entity.getActiveTask();
+            state.statusText = (task != null && !task.isBlank()) ? task : entity.getStatusText();
+            state.speaking = entity.isSpeaking();
+            state.voiceHearing = entity.isVoiceHearing();
+            state.aiMode = entity.getAiMode();
+
+            rawState.nameTag = Component.literal("[AI] ")
+                    .withStyle(ChatFormatting.AQUA)
+                    .append(Component.literal(state.displayName).withStyle(ChatFormatting.WHITE));
+        }
+    }
+
+    @Override
+    public void submit(
+            AvatarRenderState rawState,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            CameraRenderState cameraState
+    ) {
+        boolean slim = (rawState instanceof CompanionRenderState state) && state.slim;
+        this.model = slim ? this.slimModel : this.wideModel;
+        super.submit(rawState, poseStack, collector, cameraState);
+    }
+
+    @Override
+    protected boolean shouldShowName(OalgoCompanionEntity entity, double distanceToCameraSq) {
+        return distanceToCameraSq < 64.0 * 64.0;
+    }
+
+    @Override
+    protected void submitNameDisplay(
+            AvatarRenderState rawState,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            CameraRenderState cameraState
+    ) {
+        super.submitNameDisplay(rawState, poseStack, collector, cameraState);
+        if (!(rawState instanceof CompanionRenderState state) || rawState.nameTagAttachment == null) {
+            return;
+        }
+
+        Component badge = null;
+        if (state.speaking) {
+            badge = Component.literal("\u266A Speaking").withStyle(ChatFormatting.AQUA);
+        } else if (state.voiceHearing) {
+            badge = Component.literal("\u25CF Listening").withStyle(ChatFormatting.GREEN);
+        } else if (state.statusText != null && !state.statusText.isBlank()
+                && !"idle".equalsIgnoreCase(state.statusText)) {
+            String compact = state.statusText.length() > 28
+                    ? state.statusText.substring(0, 25) + "..."
+                    : state.statusText;
+            badge = Component.literal(compact).withStyle(ChatFormatting.GRAY);
+        }
+
+        if (badge != null) {
+            poseStack.pushPose();
+            collector.submitNameTag(
+                    poseStack,
+                    rawState.nameTagAttachment,
+                    -10,
+                    badge,
+                    !rawState.isDiscrete,
+                    rawState.lightCoords,
+                    cameraState
+            );
+            poseStack.popPose();
+        }
+    }
+
+    @Override
+    public Identifier getTextureLocation(AvatarRenderState rawState) {
+        if (rawState instanceof CompanionRenderState state) {
+            return CompanionClientBridge.skinTexture(state.skinId);
+        }
+        return CompanionClientBridge.skinTexture("antigravity");
+    }
+}

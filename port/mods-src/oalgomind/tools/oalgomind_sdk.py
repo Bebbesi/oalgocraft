@@ -1864,6 +1864,599 @@ class OalgoMindClient:
     def macro_cancel(self, task_id: str) -> dict[str, Any]:
         return self.rpc("macro.cancel", {"id": task_id})
 
+    # ------------------------------------------------------------------
+    # Embodied AI Companions
+    # ------------------------------------------------------------------
+
+    def companion_spawn(
+        self,
+        *,
+        preset: str | None = None,
+        name: str | None = None,
+        role: str | None = None,
+        skin_id: str | None = None,
+        slim: bool | None = None,
+        personality: str | None = None,
+        ai_mode: str | None = None,
+        auto_chat: bool | None = None,
+        voice_enabled: bool | None = None,
+        x: float | None = None,
+        y: float | None = None,
+        z: float | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.spawn",
+            _compact_dict(
+                {
+                    "preset": preset,
+                    "name": name,
+                    "role": role,
+                    "skinId": skin_id,
+                    "slim": slim,
+                    "personality": personality,
+                    "aiMode": ai_mode,
+                    "autoChat": auto_chat,
+                    "voiceEnabled": voice_enabled,
+                    "x": x,
+                    "y": y,
+                    "z": z,
+                }
+            ),
+        )
+
+    def companion_dismiss(
+        self,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        all: bool = False,
+    ) -> dict[str, Any]:
+        return self.rpc("companion.dismiss", _compact_dict({"name": name, "uuid": uuid, "all": True if all else None}))
+
+    def companion_list(self, *, all: bool = False) -> dict[str, Any]:
+        return self.rpc("companion.list", _compact_dict({"all": True if all else None}))
+
+    def companion_status(self, *, name: str | None = None, uuid: str | None = None) -> dict[str, Any]:
+        return self.rpc("companion.status", _compact_dict({"name": name, "uuid": uuid}))
+
+    def companion_say(
+        self,
+        text: str,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        broadcast: bool | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.say",
+            _compact_dict({"text": text, "name": name, "uuid": uuid, "broadcast": broadcast}),
+        )
+
+    def companion_order(
+        self,
+        order: str,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        lang: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.order",
+            _compact_dict({"order": order, "text": order, "name": name, "uuid": uuid, "lang": lang}),
+        )
+
+    def companion_mode(
+        self,
+        mode: str,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        auto_chat: bool | None = None,
+        voice_enabled: bool | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.mode",
+            _compact_dict(
+                {
+                    "mode": mode,
+                    "name": name,
+                    "uuid": uuid,
+                    "autoChat": auto_chat,
+                    "voiceEnabled": voice_enabled,
+                }
+            ),
+        )
+
+    def companion_teleport(
+        self,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        x: float | None = None,
+        y: float | None = None,
+        z: float | None = None,
+        to_player: bool | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.teleport",
+            _compact_dict({"name": name, "uuid": uuid, "x": x, "y": y, "z": z, "toPlayer": to_player}),
+        )
+
+    def companion_follow(
+        self,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        target: str | None = None,
+        min_dist: float | None = None,
+        max_dist: float | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.follow",
+            _compact_dict({"name": name, "uuid": uuid, "target": target, "minDist": min_dist, "maxDist": max_dist}),
+        )
+
+    def companion_stay(self, *, name: str | None = None, uuid: str | None = None) -> dict[str, Any]:
+        return self.rpc("companion.stay", _compact_dict({"name": name, "uuid": uuid}))
+
+    def companion_goto(
+        self,
+        x: float,
+        y: float,
+        z: float,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        tolerance: float | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.goto",
+            _compact_dict({"x": x, "y": y, "z": z, "name": name, "uuid": uuid, "tolerance": tolerance}),
+        )
+
+    def companion_mine(
+        self,
+        query: str,
+        *,
+        count: int = 16,
+        radius: int = 24,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.mine",
+            _compact_dict({"query": query, "count": count, "radius": radius, "name": name, "uuid": uuid}),
+        )
+
+    def companion_chop(
+        self,
+        *,
+        count: int = 16,
+        radius: int = 24,
+        replant: bool = True,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.chop",
+            _compact_dict({"count": count, "radius": radius, "replant": replant, "name": name, "uuid": uuid}),
+        )
+
+    def companion_break_block(
+        self,
+        x: int,
+        y: int,
+        z: int,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc("companion.break", _compact_dict({"x": x, "y": y, "z": z, "name": name, "uuid": uuid}))
+
+    def companion_place_block(
+        self,
+        x: int,
+        y: int,
+        z: int,
+        item: str,
+        *,
+        face: str | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.place",
+            _compact_dict({"x": x, "y": y, "z": z, "item": item, "face": face, "name": name, "uuid": uuid}),
+        )
+
+    def companion_interact_block(
+        self,
+        x: int,
+        y: int,
+        z: int,
+        *,
+        face: str | None = None,
+        hand: str | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.interact",
+            _compact_dict({"x": x, "y": y, "z": z, "face": face, "hand": hand, "name": name, "uuid": uuid}),
+        )
+
+    def companion_craft(
+        self,
+        item: str,
+        *,
+        count: int = 1,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.craft",
+            _compact_dict({"item": item, "count": count, "name": name, "uuid": uuid}),
+        )
+
+    def companion_store(
+        self,
+        x: int,
+        y: int,
+        z: int,
+        *,
+        filter: str | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.store",
+            _compact_dict({"x": x, "y": y, "z": z, "filter": filter, "name": name, "uuid": uuid}),
+        )
+
+    def companion_take(
+        self,
+        x: int,
+        y: int,
+        z: int,
+        query: str,
+        *,
+        count: int = 64,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.take",
+            _compact_dict({"x": x, "y": y, "z": z, "query": query, "count": count, "name": name, "uuid": uuid}),
+        )
+
+    def companion_give(
+        self,
+        query: str,
+        *,
+        count: int = 1,
+        name: str | None = None,
+        uuid: str | None = None,
+        target: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.give",
+            _compact_dict({"query": query, "count": count, "name": name, "uuid": uuid, "target": target}),
+        )
+
+    def companion_equip(
+        self,
+        query: str = "auto",
+        *,
+        auto: bool | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        is_auto = auto if auto is not None else (query.lower().strip() == "auto")
+        return self.rpc(
+            "companion.equip",
+            _compact_dict({"query": query, "auto": is_auto, "name": name, "uuid": uuid}),
+        )
+
+    def companion_attack(
+        self,
+        *,
+        target_uuid: str | None = None,
+        entity_type: str | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.attack",
+            _compact_dict(
+                {
+                    "targetUuid": target_uuid,
+                    "type": entity_type,
+                    "entityType": entity_type,
+                    "name": name,
+                    "uuid": uuid,
+                }
+            ),
+        )
+
+    def companion_guard(
+        self,
+        *,
+        radius: float = 16.0,
+        name: str | None = None,
+        uuid: str | None = None,
+        target: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.guard",
+            _compact_dict({"radius": radius, "name": name, "uuid": uuid, "target": target}),
+        )
+
+    def companion_build_schematic(
+        self,
+        origin_x: int,
+        origin_y: int,
+        origin_z: int,
+        *,
+        schematic: str | None = None,
+        path: str | None = None,
+        dry_run: bool = False,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.build_schematic",
+            _compact_dict(
+                {
+                    "x": origin_x,
+                    "y": origin_y,
+                    "z": origin_z,
+                    "originX": origin_x,
+                    "originY": origin_y,
+                    "originZ": origin_z,
+                    "name": name,
+                    "schematic": schematic,
+                    "path": path,
+                    "dryRun": dry_run,
+                    "uuid": uuid,
+                }
+            ),
+        )
+
+    def companion_inventory(self, *, name: str | None = None, uuid: str | None = None) -> dict[str, Any]:
+        return self.rpc("companion.inventory", _compact_dict({"name": name, "uuid": uuid}))
+
+    def companion_stop(
+        self,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        all: bool = False,
+    ) -> dict[str, Any]:
+        return self.rpc("companion.stop", _compact_dict({"name": name, "uuid": uuid, "all": True if all else None}))
+
+    def companion_pov(
+        self,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        fmt: str = "jpeg",
+        width: int | None = None,
+        height: int | None = None,
+        max_width: int = 640,
+        quality: float = 0.8,
+    ) -> dict[str, Any]:
+        norm_fmt = "jpeg" if fmt.lower().strip() == "jpg" else fmt.lower().strip()
+        w = width if width is not None else max_width
+        return self.rpc(
+            "companion.pov",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "format": norm_fmt,
+                    "width": w,
+                    "height": height,
+                    "maxWidth": max_width,
+                    "quality": quality,
+                    "includeBase64": True,
+                }
+            ),
+        )
+
+    # ------------------------------------------------------------------
+    # Companion Voice (Simple Voice Chat soft-dependency)
+    # ------------------------------------------------------------------
+
+    def companion_speak_audio(
+        self,
+        audio_base64: str,
+        *,
+        fmt: str = "wav",
+        label: str | None = None,
+        interrupt: bool = False,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.speak_audio",
+            _compact_dict(
+                {
+                    "audioBase64": audio_base64,
+                    "format": fmt,
+                    "label": label,
+                    "interrupt": interrupt,
+                    "name": name,
+                    "uuid": uuid,
+                }
+            ),
+        )
+
+    def companion_voice_status(self) -> dict[str, Any]:
+        return self.rpc("companion.voice_status")
+
+    def companion_voice_recent(self, *, limit: int = 20, since: int | None = None) -> dict[str, Any]:
+        return self.rpc("companion.voice_recent", _compact_dict({"limit": limit, "since": since}))
+
+    def companion_voice_audio(self, utterance_id: str) -> dict[str, Any]:
+        return self.rpc("companion.voice_audio", {"utteranceId": utterance_id})
+
+    def companion_voice_stop(
+        self,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        all: bool = False,
+    ) -> dict[str, Any]:
+        return self.rpc("companion.voice_stop", _compact_dict({"name": name, "uuid": uuid, "all": True if all else None}))
+
+    def companion_voice_config(
+        self,
+        *,
+        hearing_enabled: bool | None = None,
+        hearing_radius: float | None = None,
+        voice_distance: float | None = None,
+        allow_group_chat: bool | None = None,
+        muted: bool | None = None,
+        player_uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.voice_config",
+            _compact_dict(
+                {
+                    "hearingEnabled": hearing_enabled,
+                    "hearingRadius": hearing_radius,
+                    "voiceDistance": voice_distance,
+                    "allowGroupChat": allow_group_chat,
+                    "muted": muted,
+                    "playerUuid": player_uuid,
+                }
+            ),
+        )
+
+    # ------------------------------------------------------------------
+    # In-Game Mod Debugging, Inspection & Server Diagnostics
+    # ------------------------------------------------------------------
+
+    def debug_inspect_block(
+        self,
+        x: int,
+        y: int,
+        z: int,
+        *,
+        dimension: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc("debug.inspect_block", _compact_dict({"x": x, "y": y, "z": z, "dimension": dimension}))
+
+    def debug_inspect_entity(
+        self,
+        *,
+        entity_uuid: str | None = None,
+        entity_id: int | None = None,
+        name: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "debug.inspect_entity",
+            _compact_dict({"uuid": entity_uuid, "entityId": entity_id, "name": name}),
+        )
+
+    def debug_inspect_area(
+        self,
+        *,
+        x: int | None = None,
+        y: int | None = None,
+        z: int | None = None,
+        radius: int = 24,
+        dimension: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "debug.inspect_area",
+            _compact_dict({"x": x, "y": y, "z": z, "radius": radius, "dimension": dimension}),
+        )
+
+    def debug_test_block(
+        self,
+        block_id: str,
+        *,
+        x: int | None = None,
+        y: int | None = None,
+        z: int | None = None,
+        interact: bool = True,
+        cleanup: bool = True,
+        name: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "debug.test_block",
+            _compact_dict(
+                {
+                    "blockId": block_id,
+                    "x": x,
+                    "y": y,
+                    "z": z,
+                    "interact": interact,
+                    "cleanup": cleanup,
+                    "companion": name,
+                    "name": name,
+                }
+            ),
+        )
+
+    def debug_test_item(
+        self,
+        item_id: str,
+        *,
+        action: str = "inspect",
+        name: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "debug.test_item",
+            _compact_dict({"itemId": item_id, "action": action, "companion": name, "name": name}),
+        )
+
+    def debug_test_recipe(self, recipe_or_item: str) -> dict[str, Any]:
+        return self.rpc(
+            "debug.test_recipe",
+            {"output": recipe_or_item, "recipeOrItem": recipe_or_item, "item": recipe_or_item},
+        )
+
+    def debug_test_entity(
+        self,
+        entity_type: str,
+        *,
+        cleanup: bool = True,
+        name: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "debug.test_entity",
+            _compact_dict(
+                {
+                    "entityTypeId": entity_type,
+                    "entityType": entity_type,
+                    "cleanup": cleanup,
+                    "companion": name,
+                    "name": name,
+                }
+            ),
+        )
+
+    def debug_audit_mod(self, mod_id: str, *, radius: int = 32) -> dict[str, Any]:
+        return self.rpc("debug.audit_mod", {"modId": mod_id, "radius": radius})
+
+    def debug_server_perf(self) -> dict[str, Any]:
+        return self.rpc("debug.server_perf")
+
+    def debug_server_logs(
+        self,
+        *,
+        since: int | None = None,
+        limit: int = 50,
+        level: str | None = None,
+        search: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "debug.server_logs",
+            _compact_dict({"since": since, "limit": limit, "level": level, "search": search}),
+        )
+
 
 __all__ = [
     "DEFAULT_HOST",

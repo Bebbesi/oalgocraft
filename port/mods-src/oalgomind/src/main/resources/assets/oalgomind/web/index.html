@@ -307,6 +307,99 @@
         </div>
       </section>
 
+      <!-- 4B. AI COMPANIONS, VOICE & CO-OP DEBUG -->
+      <section class="panel panel-companions" aria-label="AI Companions, Voice and Co-op Debug">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 16.5c0-3 2.7-5 6-5s6 2 6 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="5" r="1.8" fill="currentColor"/></svg>
+            <h2>AI Companions, Voice &amp; Debug</h2>
+            <span id="companionCountBadge" class="tiny badge-inline muted mono">0 active</span>
+            <span id="svcStatusBadge" class="tiny badge-inline muted mono">svc: ?</span>
+          </div>
+          <div class="panel-controls">
+            <button type="button" id="btnCompanionRefresh" class="btn btn-sm btn-secondary">Refresh</button>
+            <button type="button" id="btnVoiceListenToggle" class="btn btn-sm btn-toggle" title="Toggle Simple Voice Chat companion hearing">
+              <span class="toggle-dot"></span>
+              <span id="voiceListenLabel">Listen: ?</span>
+            </button>
+            <button type="button" id="btnVoiceMuteToggle" class="btn btn-sm btn-ghost" title="Toggle player privacy mute">Mute Me</button>
+            <button type="button" id="btnVoiceStopAll" class="btn btn-sm btn-danger" title="Stop active companion speech">Stop Voice</button>
+          </div>
+        </div>
+
+        <div class="comp-spawn-bar">
+          <label for="compPresetSelect" class="sr-only">Companion preset</label>
+          <select id="compPresetSelect" class="select select-sm">
+            <option value="Antigravity">Antigravity</option>
+            <option value="Kaira">Kaira</option>
+            <option value="Engineer">Engineer</option>
+            <option value="Sentinel">Sentinel</option>
+            <option value="Builder">Builder</option>
+            <option value="Scout">Scout</option>
+          </select>
+          <input id="compCustomName" type="text" class="input input-sm" placeholder="Custom name (optional)…" spellcheck="false">
+          <label for="compAiModeSelect" class="sr-only">AI mode</label>
+          <select id="compAiModeSelect" class="select select-sm" title="AI routing mode">
+            <option value="hybrid">Hybrid</option>
+            <option value="external">External AI</option>
+            <option value="local">Local Auto</option>
+          </select>
+          <button type="button" id="btnCompSummon" class="btn btn-sm btn-primary">Summon</button>
+          <button type="button" id="btnCompDismissAll" class="btn btn-sm btn-danger">Dismiss All</button>
+        </div>
+
+        <div class="comp-grid-layout">
+          <div class="comp-col-left">
+            <div id="companionCardsList" class="comp-cards-list">
+              <div class="empty-state tiny muted">No active companions. Pick a preset and click Summon.</div>
+            </div>
+          </div>
+          <div class="comp-col-right">
+            <form id="compOrderForm" class="comp-action-box" autocomplete="off">
+              <div class="comp-box-head">
+                <span class="vital-k">CHAT / ORDER</span>
+                <select id="compTargetSelect" class="select select-sm mono" title="Target companion">
+                  <option value="">Nearest / Default</option>
+                </select>
+              </div>
+              <input id="compOrderInput" type="text" class="input input-sm" placeholder="Order or message (e.g. seguimi, scava ferro 8, status)…" spellcheck="false">
+              <div class="comp-btn-row">
+                <button type="button" id="btnCompOrder" class="btn btn-sm btn-primary">Order</button>
+                <button type="submit" id="btnCompSay" class="btn btn-sm btn-secondary">Say</button>
+              </div>
+            </form>
+
+            <form id="compTtsForm" class="comp-action-box" autocomplete="off">
+              <div class="comp-box-head">
+                <span class="vital-k">TTS SPEAK (SVC)</span>
+                <span id="compVoiceRecentMeta" class="tiny muted mono">0 heard</span>
+              </div>
+              <input id="compTtsInput" type="text" class="input input-sm" placeholder="Text label to speak / dispatch to TTS brain…" spellcheck="false">
+              <div class="comp-btn-row">
+                <button type="submit" id="btnCompTtsSend" class="btn btn-sm btn-primary">Speak Text</button>
+                <label class="btn btn-sm btn-ghost comp-file-btn" title="Upload WAV/PCM16 file (&lt;= 2 MiB) to companion.speak_audio">
+                  WAV…
+                  <input id="compWavFileInput" type="file" accept=".wav,audio/wav" class="sr-only">
+                </label>
+              </div>
+            </form>
+
+            <div class="comp-action-box">
+              <div class="comp-box-head">
+                <span class="vital-k">CO-OP DEBUG</span>
+                <span id="compPerfMini" class="tiny muted mono">TPS: —</span>
+              </div>
+              <div class="comp-btn-row">
+                <button type="button" id="btnDbgInspect" class="btn btn-sm btn-secondary">Inspect Block</button>
+                <button type="button" id="btnDbgArea" class="btn btn-sm btn-secondary">Area Audit</button>
+                <button type="button" id="btnDbgPerf" class="btn btn-sm btn-secondary">Server Perf</button>
+              </div>
+              <pre id="compDebugOut" class="comp-debug-pre mono">{}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- 5. KNOWLEDGE, 14-DISTRICT FACTORY QA (49) & TASKS PANEL -->
       <section class="panel panel-bottom" aria-label="Knowledge and Factory QA">
         <div class="panel-head">
