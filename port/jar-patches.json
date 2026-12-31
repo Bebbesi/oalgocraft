@@ -17780,6 +17780,20 @@
         "--apply",
         "{mods}/celestech-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_delightful_pie_recursion_26_4.py",
+      "jars": [
+        "FarmersDelight-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [

@@ -1,0 +1,11 @@
+{
+  "id": "port-26-delightful-pie-crash",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the endless loop of Delightful's placeable pies",
+  "description": "Delightful's PlacePieMixin runs at the end of Item.useOn and calls useOn of the pie's block item. In MC 26.4 BlockItem.useOn calls super.useOn when it cannot place the block, so the mixin called itself until a StackOverflowError crashed the game. patch_delightful_pie_recursion_26_4.py makes the mixin skip block items.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched FarmersDelight-Suite-26.4.jar still has to be published."
+}
