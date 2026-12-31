@@ -36,16 +36,19 @@ import java.util.Set;
 /**
  * Periodic server-side entity auto-cleaner running every 120 seconds (2,400 ticks).
  * <p>
- * Safely clears ground clutter (aged {@link ItemEntity} drops, TaCZ ballistic breaching
+ * Safely clears ground clutter (aged vanilla {@link ItemEntity} drops, TaCZ ballistic breaching
  * shell casings &amp; old dropped magazines, stuck arrows, and stale {@link ExperienceOrb}s)
- * while strictly protecting players, mobs, vehicles, contraptions, decorations, custom-named
- * items, backpacks, shulker boxes, TaCZ guns, Ars Nouveau spell books, and progression items.
+ * while strictly protecting players, mobs, vehicles, contraptions, decorations, modded ItemEntity
+ * subclasses, items in water/lava/fire or with pickup delay / no-gravity, items on/adjacent to
+ * processing/storage/ritual blocks, enchanted or container-bearing stacks, custom-named items,
+ * backpacks, shulker boxes, storage cells/disks, TaCZ guns, Ars Nouveau spell books, Tinkers'
+ * Construct gear, and progression items.
  */
 @EventBusSubscriber(modid = OalgoCraft.MOD_ID)
 public final class ServerEntityAutoCleaner {
     public static final int INTERVAL_TICKS = 120 * 20;      // 120 seconds
     public static final int WARN_10S_TICK = INTERVAL_TICKS - (10 * 20);
-    public static final int MIN_ITEM_AGE_TICKS = 10 * 20;   // 10s grace for freshly dropped items
+    public static final int MIN_ITEM_AGE_TICKS = 60 * 20;   // 60s grace for normal dropped items
     public static final int MIN_MAGAZINE_AGE_TICKS = 30 * 20;
     public static final int MIN_ARROW_AGE_TICKS = 10 * 20;
     public static final int MIN_XP_AGE_TICKS = 60 * 20;
@@ -59,6 +62,32 @@ public final class ServerEntityAutoCleaner {
             "minecraft:heavy_core",
             "minecraft:totem_of_undying",
             "tacz:modern_kinetic_gun"
+    );
+
+    private static final List<String> PROTECTED_ITEM_PATH_SUBSTRINGS = List.of(
+            "cell",
+            "disk",
+            "drive",
+            "backpack",
+            "shulker",
+            "satchel",
+            "pouch",
+            "bag",
+            "crate",
+            "mekasuit",
+            "mekatool",
+            "draconic",
+            "chaotic",
+            "wyvern",
+            "infinity",
+            "singularity",
+            "relic",
+            "artifact",
+            "tombstone",
+            "gravestone",
+            "corpse",
+            "spell_book",
+            "modern_kinetic_gun"
     );
 
     private static final PermissionProviderCheck<CommandSourceStack> GAMEMASTER =
@@ -153,7 +182,7 @@ public final class ServerEntityAutoCleaner {
                     int minAge = forceManual ? 0 : MIN_ITEM_AGE_TICKS;
                     if (itemEntity.getAge() >= minAge
                             && !isProtectedItemEntity(itemEntity)
-                            && !isOnProtectedBeltOrConveyor(level, itemEntity)) {
+                            && !isOnProtectedBlock(level, itemEntity)) {
                         toDiscard.add(entity);
                         removedItems++;
                     }
@@ -202,60 +231,115 @@ public final class ServerEntityAutoCleaner {
     }
 
     static boolean isProtectedItemEntity(ItemEntity itemEntity) {
-        if (itemEntity == null || itemEntity.hasCustomName() || itemEntity.isInvulnerable()) {
+        if (itemEntity == null) {
+            return true;
+        }
+        if (hasProtectedEntityState(
+                itemEntity.getClass() == ItemEntity.class,
+                itemEntity.hasCustomName(),
+                itemEntity.isInvulnerable(),
+                itemEntity.hasPickUpDelay(),
+                itemEntity.isNoGravity(),
+                itemEntity.isInWater(),
+                itemEntity.isInLava(),
+                itemEntity.isOnFire())) {
             return true;
         }
         Set<String> tags = itemEntity.entityTags();
         if (tags.contains("oalgo_keep") || tags.contains("no_clear")) {
             return true;
         }
-        ItemStack stack = itemEntity.getItem();
+        return isProtectedItemStack(itemEntity.getItem());
+    }
+
+    static boolean hasProtectedEntityState(
+            boolean exactVanillaItemEntityClass,
+            boolean customName,
+            boolean invulnerable,
+            boolean pickUpDelay,
+            boolean noGravity,
+            boolean inWater,
+            boolean inLava,
+            boolean onFire) {
+        return !exactVanillaItemEntityClass
+                || customName
+                || invulnerable
+                || pickUpDelay
+                || noGravity
+                || inWater
+                || inLava
+                || onFire;
+    }
+
+    static boolean isProtectedItemStack(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
-        if (stack.has(DataComponents.CUSTOM_NAME)) {
+        if (hasProtectedItemComponents(
+                stack.has(DataComponents.CUSTOM_NAME),
+                stack.isEnchanted(),
+                stack.has(DataComponents.STORED_ENCHANTMENTS),
+                stack.has(DataComponents.CONTAINER),
+                stack.has(DataComponents.BUNDLE_CONTENTS))) {
             return true;
         }
         Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
         return isProtectedItemId(itemId != null ? itemId.toString() : null);
     }
 
+    static boolean hasProtectedItemComponents(
+            boolean customName,
+            boolean enchanted,
+            boolean storedEnchantments,
+            boolean container,
+            boolean bundleContents) {
+        return customName
+                || enchanted
+                || storedEnchantments
+                || container
+                || bundleContents;
+    }
+
     static boolean isProtectedItemId(String itemId) {
         if (itemId == null || itemId.isEmpty()) {
             return false;
         }
-        if (PROTECTED_ITEM_IDS.contains(itemId)) {
-            return true;
-        }
-        if (itemId.startsWith("oalgocraft:")) {
-            return true;
-        }
         String lower = itemId.toLowerCase(Locale.ROOT);
-        return lower.contains("shulker_box")
-                || lower.contains("backpack")
-                || lower.contains("spell_book")
-                || lower.contains("gravestone")
-                || lower.contains("tombstone")
-                || lower.contains("corpse");
+        if (PROTECTED_ITEM_IDS.contains(lower)) {
+            return true;
+        }
+        int colon = lower.indexOf(':');
+        if (colon <= 0 || colon >= lower.length() - 1) {
+            return false;
+        }
+        String ns = lower.substring(0, colon);
+        String path = lower.substring(colon + 1);
+        if ("oalgocraft".equals(ns) || "tconstruct".equals(ns)) {
+            return true;
+        }
+        for (String sub : PROTECTED_ITEM_PATH_SUBSTRINGS) {
+            if (path.contains(sub)) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    private static boolean isOnProtectedBeltOrConveyor(ServerLevel level, ItemEntity itemEntity) {
+    static boolean isOnProtectedBlock(ServerLevel level, ItemEntity itemEntity) {
         if (level == null || itemEntity == null) {
             return false;
         }
         BlockPos pos = itemEntity.blockPosition();
-        if (level.isLoaded(pos) && isProtectedSupportBlockId(blockIdAt(level, pos))) {
-            return true;
-        }
-        BlockPos below = pos.below();
-        if (level.isLoaded(below) && isProtectedSupportBlockId(blockIdAt(level, below))) {
-            return true;
-        }
-        BlockPos[] horizontalNeighbors = new BlockPos[] {
-                pos.north(), pos.south(), pos.east(), pos.west()
+        BlockPos[] positionsToCheck = new BlockPos[] {
+                pos,
+                pos.below(),
+                pos.north(),
+                pos.south(),
+                pos.east(),
+                pos.west()
         };
-        for (BlockPos neighbor : horizontalNeighbors) {
-            if (level.isLoaded(neighbor) && isVerticalConveyorBlockId(blockIdAt(level, neighbor))) {
+        for (BlockPos checkPos : positionsToCheck) {
+            if (level.isLoaded(checkPos) && isProtectedSupportBlockId(blockIdAt(level, checkPos))) {
                 return true;
             }
         }
@@ -280,6 +364,13 @@ public final class ServerEntityAutoCleaner {
         String ns = lower.substring(0, colon);
         String path = lower.substring(colon + 1);
 
+        if ("minecraft".equals(ns)) {
+            return "hopper".equals(path)
+                    || "fire".equals(path)
+                    || "soul_fire".equals(path)
+                    || "campfire".equals(path)
+                    || "soul_campfire".equals(path);
+        }
         if ("immersiveengineering".equals(ns) && path.contains("conveyor")) {
             return true;
         }
@@ -304,7 +395,37 @@ public final class ServerEntityAutoCleaner {
                     || path.contains("funnel")
                     || "weighted_ejector".equals(path)
                     || path.contains("crushing_wheel")
-                    || "millstone".equals(path);
+                    || "millstone".equals(path)
+                    || "encased_fan".equals(path)
+                    || path.endsWith("_encased_fan")
+                    || "nozzle".equals(path)
+                    || "drain".equals(path)
+                    || path.endsWith("_drain")
+                    || "spout".equals(path)
+                    || path.endsWith("_spout");
+        }
+        if ("occultism".equals(ns)) {
+            return "spirit_fire".equals(path)
+                    || "sacrificial_bowl".equals(path)
+                    || "golden_sacrificial_bowl".equals(path)
+                    || path.endsWith("_sacrificial_bowl");
+        }
+        if ("ars_nouveau".equals(ns)) {
+            return "arcane_pedestal".equals(path)
+                    || "imbuement_chamber".equals(path)
+                    || "enchanting_apparatus".equals(path);
+        }
+        if ("malum".equals(ns)) {
+            return "spirit_altar".equals(path)
+                    || "item_pedestal".equals(path)
+                    || path.endsWith("_item_pedestal")
+                    || "item_stand".equals(path)
+                    || path.endsWith("_item_stand");
+        }
+        if ("forbidden_arcanus".equals(ns)) {
+            return "hephaestus_forge".equals(path)
+                    || path.startsWith("hephaestus_forge")
+                    || "darkstone_pedestal".equals(path);
         }
         return false;
     }
