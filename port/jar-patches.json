@@ -18152,6 +18152,48 @@
         "--apply",
         "{mods}/TaCZ-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_tacz_gunsmith_cull_26_4.py",
+      "jars": [
+        "TaCZ-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_ae2_wcwt_cache_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AE2-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AE2-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_jdte_jei_startup_26_4.py",
+      "jars": [
+        "JustDireThings-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JustDireThings-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JustDireThings-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
