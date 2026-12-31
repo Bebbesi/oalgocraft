@@ -371,7 +371,7 @@
     {
       "id": "01344C9C85910A2D",
       "x": 6.6,
-      "y": -9.5,
+      "y": -5.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_pickaxe",
@@ -411,7 +411,7 @@
     {
       "id": "02A6C53BE93039B5",
       "x": 6.6,
-      "y": -7.5,
+      "y": -11.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_axe",
@@ -451,7 +451,7 @@
     {
       "id": "0B4EB70A339AA0DD",
       "x": 6.6,
-      "y": -3.5,
+      "y": -9.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_shovel",
@@ -491,7 +491,7 @@
     {
       "id": "4F2697DCA4D0A170",
       "x": 6.6,
-      "y": -5.5,
+      "y": -7.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_hoe",
@@ -531,7 +531,7 @@
     {
       "id": "48847643F187C68D",
       "x": 11.1,
-      "y": -14.0,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_sword",
@@ -571,7 +571,7 @@
     {
       "id": "38D1C9BEB799D9FF",
       "x": 15.1,
-      "y": -14.0,
+      "y": -7.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:arcane_steel_spear",
@@ -603,7 +603,7 @@
     {
       "id": "5EA0B05662F8D881",
       "x": 11.1,
-      "y": -9.0,
+      "y": -13.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_helmet",
@@ -634,7 +634,7 @@
     {
       "id": "2D707E6CF0121E28",
       "x": 15.1,
-      "y": -7.0,
+      "y": -11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_chestplate",
@@ -674,7 +674,7 @@
     {
       "id": "2F10EA7D6F4A31C3",
       "x": 17.5,
-      "y": -4.5,
+      "y": -8.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_leggings",
@@ -705,7 +705,7 @@
     {
       "id": "5A1FB3E70F0AC2E4",
       "x": 19.9,
-      "y": -2.0,
+      "y": -5.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_boots",
@@ -745,7 +745,7 @@
     {
       "id": "3E0D68D8C99616FD",
       "x": 11.1,
-      "y": -7.0,
+      "y": -9.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:golden_carrot",
