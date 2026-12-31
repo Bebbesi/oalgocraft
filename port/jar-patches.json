@@ -17892,6 +17892,53 @@
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_fancymenu_posestack_perf_26_4.py",
+      "jars": [
+        "FancyMenu-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/FancyMenu-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/FancyMenu-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_spark_particles_misc_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar",
+        "ClientQoL-Suite-26.4.jar",
+        "Fzzy-Effects-Suite-26.4.jar",
+        "Titanium-Suite-26.4.jar"
+      ],
+      "check": [
+        "--mods",
+        "{mods}",
+        "--check"
+      ],
+      "apply": [
+        "--mods",
+        "{mods}",
+        "--apply"
+      ]
+    },
+    {
+      "script": "patch_celestech_sky_perf_26_4.py",
+      "jars": [
+        "celestech-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/celestech-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/celestech-26.4.jar"
+      ]
     }
   ],
   "old": [
