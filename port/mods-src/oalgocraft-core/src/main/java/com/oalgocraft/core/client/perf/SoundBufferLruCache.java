@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import net.minecraft.client.resources.sounds.Sound;
@@ -168,6 +169,13 @@ public final class SoundBufferLruCache {
      */
     public static Set<Identifier> collectActivePathsFromMaps(
             Map<SoundInstance, ?> activeMap, Map<SoundInstance, ?> queuedMap) {
+        return collectActivePathsFromMaps(activeMap, queuedMap, SoundBufferLruCache::resolveSoundOrNull);
+    }
+
+    public static Set<Identifier> collectActivePathsFromMaps(
+            Map<SoundInstance, ?> activeMap,
+            Map<SoundInstance, ?> queuedMap,
+            Function<SoundInstance, Sound> soundReader) {
         List<SoundInstance> activeSnapshot = snapshotKeysSafe(activeMap);
         if (activeSnapshot == null) {
             return null;
@@ -176,9 +184,11 @@ public final class SoundBufferLruCache {
         if (queuedSnapshot == null) {
             return null;
         }
+        Function<SoundInstance, Sound> reader =
+                soundReader != null ? soundReader : SoundBufferLruCache::resolveSoundOrNull;
         Set<Identifier> active = new HashSet<>(activeSnapshot.size() + queuedSnapshot.size());
-        addPaths(active, activeSnapshot);
-        addPaths(active, queuedSnapshot);
+        addPaths(active, activeSnapshot, reader);
+        addPaths(active, queuedSnapshot, reader);
         return active;
     }
 
@@ -201,20 +211,32 @@ public final class SoundBufferLruCache {
     public static Set<Identifier> collectActivePaths(
             Iterable<SoundInstance> activeInstances, Iterable<SoundInstance> queuedInstances) {
         Set<Identifier> active = new HashSet<>();
-        addPaths(active, activeInstances);
-        addPaths(active, queuedInstances);
+        addPaths(active, activeInstances, SoundBufferLruCache::resolveSoundOrNull);
+        addPaths(active, queuedInstances, SoundBufferLruCache::resolveSoundOrNull);
         return active;
     }
 
-    private static void addPaths(Set<Identifier> out, Iterable<SoundInstance> instances) {
+    public static Sound resolveSoundOrNull(SoundInstance instance) {
+        if (instance == null) {
+            return null;
+        }
+        try {
+            return instance.getSound();
+        } catch (NullPointerException ignored) {
+            // Unresolved SoundInstance whose getSound() requires prior resolveAndSelectSound().
+            return null;
+        }
+    }
+
+    private static void addPaths(
+            Set<Identifier> out,
+            Iterable<SoundInstance> instances,
+            Function<SoundInstance, Sound> soundReader) {
         if (instances == null) {
             return;
         }
         for (SoundInstance instance : instances) {
-            if (instance == null) {
-                continue;
-            }
-            Sound sound = instance.getSound();
+            Sound sound = instance == null ? null : soundReader.apply(instance);
             if (sound != null) {
                 Identifier path = sound.getPath();
                 if (path != null) {
