@@ -17752,6 +17752,20 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_worldgen_strip_polytone_vanilla_overrides_26_4.py",
+      "jars": [
+        "Worldgen-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Worldgen-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Worldgen-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
