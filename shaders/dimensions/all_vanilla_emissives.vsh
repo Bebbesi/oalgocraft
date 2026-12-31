@@ -10,6 +10,9 @@ Read the terms of modification and sharing before changing something below pleas
 
 out vec4 color;
 out vec2 texcoord;
+#if defined(GLOWING)
+out float oalgoViewDist;
+#endif
 // flat out float exposure;
 
 uniform sampler2D colortex4;
@@ -35,6 +38,9 @@ void main() {
 		// exposure = texelFetch(colortex4,ivec2(10,37),0).r;
 
 		vec3 position = mat3(gl_ModelViewMatrix) * vec3(gl_Vertex) + gl_ModelViewMatrix[3].xyz;
+		#if defined(GLOWING)
+			oalgoViewDist = length(position);
+		#endif
 		#ifdef PLANET_CURVATURE
 			vec3 worldpos = mat3(gbufferModelViewInverse) * position + gbufferModelViewInverse[3].xyz;
 			float curvature = length(worldpos) / (16.0 * 8.0);

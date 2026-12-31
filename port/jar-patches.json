@@ -17766,6 +17766,20 @@
         "--apply",
         "{mods}/Worldgen-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_celestech_sky_dh_order_26_4.py",
+      "jars": [
+        "celestech-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/celestech-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/celestech-26.4.jar"
+      ]
     }
   ],
   "old": [
