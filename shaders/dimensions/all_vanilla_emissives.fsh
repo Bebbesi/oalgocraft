@@ -2,11 +2,13 @@
 
 in vec4 color;
 in vec2 texcoord;
-#if defined(GLOWING)
+#if defined(SPIDER_EYES) || defined(GLOWING)
 in float oalgoViewDist;
-#if defined(DISTANT_HORIZONS)
-uniform sampler2D dhDepthTex1;
 uniform float far;
+uniform sampler2D depthtex1;
+#if defined(DISTANT_HORIZONS)
+uniform sampler2D dhDepthTex;
+uniform sampler2D dhDepthTex1;
 #endif
 #endif
 
@@ -37,10 +39,20 @@ void main() {
 
 	#if defined SPIDER_EYES || defined BEACON_BEAM || defined GLOWING 
 
-		#if defined(DISTANT_HORIZONS) && defined(GLOWING)
-			if (oalgoViewDist > far * 1.15 && texelFetch(dhDepthTex1, ivec2(gl_FragCoord.xy), 0).x < 1.0) {
-				discard;
-				return;
+		#if defined(SPIDER_EYES) || defined(GLOWING)
+			if (oalgoViewDist > far * 1.15) {
+				ivec2 fragPx = ivec2(gl_FragCoord.xy);
+				if (texelFetch(depthtex1, clamp(fragPx, ivec2(0), max(textureSize(depthtex1, 0) - 1, ivec2(0))), 0).x < 1.0) {
+					discard;
+					return;
+				}
+				#if defined(DISTANT_HORIZONS)
+					if (texelFetch(dhDepthTex1, clamp(fragPx, ivec2(0), max(textureSize(dhDepthTex1, 0) - 1, ivec2(0))), 0).x < 1.0
+						|| texelFetch(dhDepthTex, clamp(fragPx, ivec2(0), max(textureSize(dhDepthTex, 0) - 1, ivec2(0))), 0).x < 1.0) {
+						discard;
+						return;
+					}
+				#endif
 			}
 		#endif
 
