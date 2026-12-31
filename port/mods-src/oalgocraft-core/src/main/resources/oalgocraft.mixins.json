@@ -129,8 +129,11 @@
     "CommonHooksForeignEntityMixin"
   ],
   "client": [
+    "client.AbstractSoundInstanceSoundAccessor",
     "client.AtlasStitchCacheMixin",
     "client.BlockStateModelLoaderMixin",
+    "client.ChannelAccessLifecycleMixin",
+    "client.ChannelHandleReleaseMixin",
     "client.ClientCommandHandlerMixin",
     "client.ClientConfigurationEncoderCacheMixin",
     "client.ClientHooksMixin",
@@ -148,6 +151,7 @@
     "client.ItemNameFallbackMixin",
     "client.ItemStackNameFallbackMixin",
     "client.GarnishedJeiCategoriesMixin",
+    "client.LibraryLifecycleMixin",
     "client.MariesLibItemEditorJeiMixin",
     "client.MinecraftShutdownMixin",
     "client.ModelGroupCollectorMixin",

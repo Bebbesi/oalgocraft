@@ -3,6 +3,7 @@ package com.oalgocraft.core.client.perf;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
@@ -24,6 +25,13 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import net.minecraft.client.resources.sounds.Sound;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.client.sounds.WeighedSoundEvents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.valueproviders.ConstantFloat;
 import org.junit.jupiter.api.Test;
 
 final class SoundBufferLruCacheTest {
@@ -128,10 +136,134 @@ final class SoundBufferLruCacheTest {
             for (var el : client) {
                 names.add(el.getAsString());
             }
+            assertTrue(names.contains("client.AbstractSoundInstanceSoundAccessor"));
+            assertTrue(names.contains("client.ChannelAccessLifecycleMixin"));
+            assertTrue(names.contains("client.ChannelHandleReleaseMixin"));
+            assertTrue(names.contains("client.LibraryLifecycleMixin"));
             assertTrue(names.contains("client.SoundBufferLibraryCacheAccessor"));
             assertTrue(names.contains("client.SoundBufferLibraryLruMixin"));
             assertTrue(names.contains("client.SoundEngineSoundCacheLruMixin"));
+
+            JsonArray common = root.getAsJsonArray("mixins");
+            assertNotNull(common);
+            Set<String> commonNames = new HashSet<>();
+            for (var el : common) {
+                commonNames.add(el.getAsString());
+            }
+            assertFalse(commonNames.contains("client.AbstractSoundInstanceSoundAccessor"));
+            assertFalse(commonNames.contains("client.ChannelAccessLifecycleMixin"));
+            assertFalse(commonNames.contains("client.ChannelHandleReleaseMixin"));
+            assertFalse(commonNames.contains("client.LibraryLifecycleMixin"));
         }
+    }
+
+    @Test
+    void collectActivePathsSkipsUnresolvedSoundInstancesWithoutAbortingSweep() {
+        assertNull(SoundBufferLruCache.resolveSoundOrNull(null));
+
+        Identifier soundLoc = Identifier.fromNamespaceAndPath("minecraft", "mob/cat/meow");
+        Sound resolvedSound =
+                new Sound(
+                        soundLoc,
+                        ConstantFloat.of(1.0f),
+                        ConstantFloat.of(1.0f),
+                        1,
+                        Sound.Type.FILE,
+                        false,
+                        false,
+                        16);
+        Identifier expectedPath = resolvedSound.getPath();
+
+        SoundInstance unresolvedThrowing = stubSoundInstance(() -> {
+            throw new NullPointerException("Not resolved");
+        });
+        SoundInstance unresolvedNull = stubSoundInstance(() -> null);
+        SoundInstance resolved = stubSoundInstance(() -> resolvedSound);
+
+        Map<SoundInstance, Object> activeMap = new HashMap<>();
+        activeMap.put(unresolvedNull, Boolean.TRUE);
+        activeMap.put(resolved, Boolean.TRUE);
+
+        Map<SoundInstance, Integer> queuedMap = new HashMap<>();
+        queuedMap.put(unresolvedThrowing, 42);
+
+        Set<Identifier> paths = SoundBufferLruCache.collectActivePathsFromMaps(activeMap, queuedMap);
+        assertNotNull(paths);
+        assertEquals(Set.of(expectedPath), paths);
+    }
+
+    private static SoundInstance stubSoundInstance(java.util.function.Supplier<Sound> soundSupplier) {
+        return new SoundInstance() {
+            @Override
+            public Identifier getIdentifier() {
+                return Identifier.fromNamespaceAndPath("minecraft", "test");
+            }
+
+            @Override
+            public boolean resolveAndSelectSound(SoundManager soundManager) {
+                return false;
+            }
+
+            @Override
+            public Sound getSound() {
+                return soundSupplier.get();
+            }
+
+            @Override
+            public WeighedSoundEvents getSoundEvent() {
+                return null;
+            }
+
+            @Override
+            public SoundSource getSource() {
+                return SoundSource.MASTER;
+            }
+
+            @Override
+            public boolean isLooping() {
+                return false;
+            }
+
+            @Override
+            public boolean isRelative() {
+                return false;
+            }
+
+            @Override
+            public int getDelay() {
+                return 0;
+            }
+
+            @Override
+            public float getVolume() {
+                return 1.0f;
+            }
+
+            @Override
+            public float getPitch() {
+                return 1.0f;
+            }
+
+            @Override
+            public double getX() {
+                return 0.0;
+            }
+
+            @Override
+            public double getY() {
+                return 0.0;
+            }
+
+            @Override
+            public double getZ() {
+                return 0.0;
+            }
+
+            @Override
+            public Attenuation getAttenuation() {
+                return Attenuation.LINEAR;
+            }
+        };
     }
 
     @Test

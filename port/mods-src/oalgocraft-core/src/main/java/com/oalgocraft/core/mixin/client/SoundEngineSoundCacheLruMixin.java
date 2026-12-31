@@ -64,7 +64,11 @@ public abstract class SoundEngineSoundCacheLruMixin {
         }
         this.oalgocraft$lastSoundCacheSweepTick = tick;
         Set<Identifier> activePaths = SoundBufferLruCache.collectActivePathsFromMaps(
-                this.instanceToChannel, this.queuedSounds);
+                this.instanceToChannel,
+                this.queuedSounds,
+                instance -> instance instanceof AbstractSoundInstanceSoundAccessor accessor
+                        ? accessor.oalgocraft$getRawSound()
+                        : SoundBufferLruCache.resolveSoundOrNull(instance));
         if (activePaths == null) {
             return;
         }
@@ -93,5 +97,10 @@ public abstract class SoundEngineSoundCacheLruMixin {
                 }
             });
         }
+    }
+
+    @Inject(method = "emergencyShutdown()V", at = @At("TAIL"))
+    private void oalgocraft$markUnloadedOnEmergencyShutdown(CallbackInfo ci) {
+        this.loaded = false;
     }
 }
