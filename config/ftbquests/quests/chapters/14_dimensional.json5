@@ -56,7 +56,7 @@
     {
       "id": "00D54E7E98062781",
       "x": 2.6,
-      "y": -8.0,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_alloy_ingot",
@@ -97,7 +97,7 @@
     {
       "id": "40EDDA7B9B025B63",
       "x": 2.6,
-      "y": -1.0,
+      "y": 0.5,
       "shape": "rsquare",
       "icon": {
         "id": "rftoolsbase:dimensionalshard",
@@ -138,7 +138,7 @@
     {
       "id": "1E8C48911B339D4A",
       "x": 6.6,
-      "y": -0.5,
+      "y": -1.5,
       "shape": "rsquare",
       "icon": {
         "id": "rftoolsutility:charged_porter",
@@ -178,7 +178,7 @@
     {
       "id": "2C1EB5D0390CE569",
       "x": 6.6,
-      "y": 2.0,
+      "y": 2.5,
       "shape": "circle",
       "icon": {
         "id": "rftoolsutility:crafter1",
@@ -219,7 +219,7 @@
     {
       "id": "4EB73D3347161672",
       "x": 6.6,
-      "y": -8.5,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_pickaxe",
@@ -259,7 +259,7 @@
     {
       "id": "20BE92F39295C978",
       "x": 6.6,
-      "y": -15.5,
+      "y": -10.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_axe",
@@ -298,7 +298,7 @@
     {
       "id": "1F36A25C1B536AF7",
       "x": 6.6,
-      "y": -11.0,
+      "y": -8.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_shovel",
@@ -338,7 +338,7 @@
     {
       "id": "6053A7C645072082",
       "x": 6.6,
-      "y": -13.0,
+      "y": -6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_hoe",
@@ -378,7 +378,7 @@
     {
       "id": "58730A24183E0B00",
       "x": 12.2,
-      "y": -9.5,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_sword",
@@ -417,7 +417,7 @@
     {
       "id": "698B9A36FA835C9B",
       "x": 16.2,
-      "y": -7.5,
+      "y": -5.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:dimensional_spear",
@@ -449,7 +449,7 @@
     {
       "id": "437C030EC1CDF84B",
       "x": 16.2,
-      "y": -10.0,
+      "y": -7.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:enchanted_golden_apple",
@@ -490,7 +490,7 @@
     {
       "id": "62926F832C02A99F",
       "x": 12.2,
-      "y": -14.5,
+      "y": -11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_helmet",
@@ -521,7 +521,7 @@
     {
       "id": "6C05DE8D032068A2",
       "x": 16.2,
-      "y": -18.0,
+      "y": -11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_chestplate",
@@ -560,7 +560,7 @@
     {
       "id": "70F0CBF2A1B0DA87",
       "x": 18.6,
-      "y": -14.0,
+      "y": -8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_leggings",
@@ -591,7 +591,7 @@
     {
       "id": "703FA717A64C4422",
       "x": 21.0,
-      "y": -13.5,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:dimensional_boots",
@@ -631,7 +631,7 @@
     {
       "id": "7C0619057A299424",
       "x": 2.6,
-      "y": 3.5,
+      "y": 2.5,
       "shape": "rsquare",
       "icon": {
         "id": "draconicevolution:draconium_ingot",
@@ -663,7 +663,7 @@
     {
       "id": "59B9E72096743D55",
       "x": 6.6,
-      "y": 13.0,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "draconicevolution:draconium_core",
@@ -704,7 +704,7 @@
     {
       "id": "77546ECBAFD0E52E",
       "x": 12.2,
-      "y": 14.0,
+      "y": 2.5,
       "shape": "rsquare",
       "icon": {
         "id": "draconicevolution:crafting_core",
@@ -744,7 +744,7 @@
     {
       "id": "5E8F94996855D7E8",
       "x": 12.2,
-      "y": 7.0,
+      "y": 6.5,
       "shape": "rsquare",
       "icon": {
         "id": "draconicevolution:wyvern_core",
@@ -784,7 +784,7 @@
     {
       "id": "00A3F83814AA923D",
       "x": 12.2,
-      "y": 17.0,
+      "y": 8.5,
       "shape": "circle",
       "icon": {
         "id": "draconicevolution:wyvern_energy_core",
@@ -824,7 +824,7 @@
     {
       "id": "71AFCFDB871EEC98",
       "x": 12.2,
-      "y": -7.0,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:attunement_age14",
@@ -865,7 +865,7 @@
     {
       "id": "639234699D59F1A9",
       "x": 16.2,
-      "y": -3.0,
+      "y": 0.5,
       "shape": "diamond",
       "icon": {
         "id": "rftoolsbase:infused_diamond",
@@ -903,7 +903,7 @@
     {
       "id": "143F1CC6D7BEBC75",
       "x": 23.4,
-      "y": -0.5,
+      "y": 0.0,
       "shape": "gear",
       "icon": {
         "id": "draconicevolution:dragon_heart",
@@ -944,7 +944,7 @@
     {
       "id": "446090E4F9E98223",
       "x": 16.2,
-      "y": -5.0,
+      "y": -9.0,
       "shape": "diamond",
       "icon": {
         "id": "arphex:abyssal_crystal",
@@ -981,7 +981,7 @@
     {
       "id": "5ED3A107C405591E",
       "x": 16.2,
-      "y": -13.5,
+      "y": -3.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:cobweb",
@@ -1018,7 +1018,7 @@
     {
       "id": "176B4E3A8F9FBAAC",
       "x": 12.2,
-      "y": 3.0,
+      "y": 4.5,
       "shape": "circle",
       "icon": {
         "id": "rftoolsbuilder:builder",
@@ -1058,7 +1058,7 @@
     {
       "id": "2FD36E00878603CE",
       "x": 16.2,
-      "y": 3.0,
+      "y": 5.5,
       "shape": "circle",
       "icon": {
         "id": "xnet:controller",
@@ -1099,7 +1099,7 @@
     {
       "id": "0D6276C12764E922",
       "x": 16.2,
-      "y": 14.5,
+      "y": 2.5,
       "shape": "circle",
       "icon": {
         "id": "draconicevolution:basic_crafting_injector",
@@ -1141,7 +1141,7 @@
     {
       "id": "492843A65603D8FB",
       "x": 16.2,
-      "y": 7.0,
+      "y": 7.5,
       "shape": "circle",
       "icon": {
         "id": "draconicevolution:wyvern_chestpiece",
@@ -1181,7 +1181,7 @@
     {
       "id": "4D76206119B8309A",
       "x": 18.6,
-      "y": -7.5,
+      "y": -6.0,
       "shape": "circle",
       "icon": {
         "id": "mysticalagriculture:awakened_supremium_ingot",
@@ -1223,7 +1223,7 @@
     {
       "id": "53188EE95CF7E54F",
       "x": 16.2,
-      "y": 17.0,
+      "y": 11.0,
       "shape": "circle",
       "icon": {
         "id": "mekanism_extras:supreme_control_circuit",
@@ -1264,7 +1264,7 @@
     {
       "id": "0FC89309E28ACA6E",
       "x": 6.6,
-      "y": 9.0,
+      "y": 0.5,
       "shape": "circle",
       "icon": {
         "id": "arphex:crawling_compass",
@@ -1305,7 +1305,7 @@
     {
       "id": "2A98EEEAA1774713",
       "x": 18.6,
-      "y": 6.0,
+      "y": 1.5,
       "shape": "circle",
       "icon": {
         "id": "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider",
@@ -1354,7 +1354,7 @@
     {
       "id": "4FE0E2291670DC40",
       "x": 18.6,
-      "y": 14.5,
+      "y": 11.0,
       "shape": "circle",
       "icon": {
         "id": "applied_extended_crafting:table_elite_pattern_provider",
@@ -1413,7 +1413,7 @@
     {
       "id": "4A0034BB2B849EB7",
       "x": 18.6,
-      "y": 0.5,
+      "y": 5.5,
       "shape": "circle",
       "icon": {
         "id": "justdirethings:paradoxmachine",
@@ -1472,7 +1472,7 @@
     {
       "id": "3FA11BC89452E7C4",
       "x": 18.6,
-      "y": 12.5,
+      "y": 13.0,
       "shape": "circle",
       "icon": {
         "id": "mekmm:wireless_transmission_station",
@@ -1530,7 +1530,7 @@
     {
       "id": "3028B26511698791",
       "x": 26.0,
-      "y": 2.5,
+      "y": 0.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_dimensional",
