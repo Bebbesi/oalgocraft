@@ -792,8 +792,11 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
             mv.visitMethodInsn(INVOKEVIRTUAL, RP_BUILDER, "withVertexBinding", "(IL" + VERTEX_FORMAT + ";)L" + RP_BUILDER + ";", false);
             mv.visitFieldInsn(GETSTATIC, PRIM_TOPO, "QUADS", "L" + PRIM_TOPO + ";");
             mv.visitMethodInsn(INVOKEVIRTUAL, RP_BUILDER, "withPrimitiveTopology", "(L" + PRIM_TOPO + ";)L" + RP_BUILDER + ";", false);
+            mv.visitLdcInsn("celestech");
             mv.visitVarInsn(ALOAD, 0);
-            mv.visitMethodInsn(INVOKEVIRTUAL, RP_BUILDER, "withLocation", "(Ljava/lang/String;)L" + RP_BUILDER + ";", false);
+            mv.visitMethodInsn(INVOKESTATIC, IDENTIFIER, "fromNamespaceAndPath",
+                "(Ljava/lang/String;Ljava/lang/String;)L" + IDENTIFIER + ";", false);
+            mv.visitMethodInsn(INVOKEVIRTUAL, RP_BUILDER, "withLocation", "(L" + IDENTIFIER + ";)L" + RP_BUILDER + ";", false);
             mv.visitMethodInsn(INVOKEVIRTUAL, RP_BUILDER, "build", "()L" + RENDER_PIPELINE + ";", false);
             mv.visitInsn(ARETURN);
             mv.visitMaxs(0, 0);
@@ -825,11 +828,11 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
             mv.visitFieldInsn(GETSTATIC, SKY_PASS, "pipelineAditivo", "L" + RENDER_PIPELINE + ";");
             Label hasPipes = new Label();
             mv.visitJumpInsn(IFNONNULL, hasPipes);
-            mv.visitLdcInsn("celestech:cielo_sky_aditivo");
+            mv.visitLdcInsn("pipeline/cielo_sky_aditivo");
             mv.visitFieldInsn(GETSTATIC, BLEND_FN, "LIGHTNING", "L" + BLEND_FN + ";");
             mv.visitMethodInsn(INVOKESTATIC, SKY_PASS, "buildPipeline", "(Ljava/lang/String;L" + BLEND_FN + ";)L" + RENDER_PIPELINE + ";", false);
             mv.visitFieldInsn(PUTSTATIC, SKY_PASS, "pipelineAditivo", "L" + RENDER_PIPELINE + ";");
-            mv.visitLdcInsn("celestech:cielo_sky_opaco");
+            mv.visitLdcInsn("pipeline/cielo_sky_opaco");
             mv.visitFieldInsn(GETSTATIC, BLEND_FN, "TRANSLUCENT", "L" + BLEND_FN + ";");
             mv.visitMethodInsn(INVOKESTATIC, SKY_PASS, "buildPipeline", "(Ljava/lang/String;L" + BLEND_FN + ";)L" + RENDER_PIPELINE + ";", false);
             mv.visitFieldInsn(PUTSTATIC, SKY_PASS, "pipelineOpaco", "L" + RENDER_PIPELINE + ";");
