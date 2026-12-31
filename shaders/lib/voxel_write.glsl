@@ -25,7 +25,12 @@ void PopulateShadowVoxel(const in vec3 playerPos, const in vec3 faceNormal) {
 		voxelId = uint(max(mc_Entity.x + 0.5, 0.0));
 
 		#ifdef IRIS_FEATURE_BLOCK_EMISSION_ATTRIBUTE
-			if (voxelId == 0u && at_midBlock.w > 0) voxelId = uint(BLOCK_LIGHT_1 + at_midBlock.w - 1);
+			// Skip co-located water fluid geometry inside light-emitting blocks (e.g. twilightforest:twilight_portal
+			// returning Fluids.WATER.getFlowing(1), or waterlogged conduit/sea_pickle/lantern/amethyst_cluster/glow_lichen):
+			// Iris inherits the host block's light emission in at_midBlock.w while tagging the fluid as BLOCK_WATER (8),
+			// which would otherwise race with or overwrite the glowing block in imgVoxelMask and strobe LPV lighting.
+			if (voxelId == uint(BLOCK_WATER) && at_midBlock.w > 0.5) return;
+			if (voxelId == 0u && at_midBlock.w > 0.5) voxelId = uint(BLOCK_LIGHT_1 + clamp(int(at_midBlock.w + 0.5), 1, 15) - 1);
 		#endif
 
 		if (voxelId == 0u) voxelId = 1u;
