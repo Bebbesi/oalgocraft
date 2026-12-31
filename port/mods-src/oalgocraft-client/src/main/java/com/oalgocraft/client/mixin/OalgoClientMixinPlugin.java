@@ -72,8 +72,13 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String SABLE_CREATE_BLOCK_CLUSTER_OUTLINE_MIXIN =
             "com.oalgocraft.client.mixin.SableCreateBlockClusterOutlineMixin";
     private static final Set<String> CREATE_GUI_MODEL_MIXINS = Set.of(
+            "com.oalgocraft.client.mixin.CatnipAbstractRenderElementMixin",
+            "com.oalgocraft.client.mixin.CatnipGuiRenderBuilderMixin",
+            "com.oalgocraft.client.mixin.CatnipGuiBlockModelRenderBuilderMixin",
             "com.oalgocraft.client.mixin.CatnipGuiWindingMixin",
             "com.oalgocraft.client.mixin.CreateGuiNormalMixin",
+            "com.oalgocraft.client.mixin.CreateJeiAnimatedBatchMixin",
+            "com.oalgocraft.client.mixin.CreateJeiFanCategoryMixin",
             "com.oalgocraft.client.mixin.PonderSceneRendererMixin");
     private static final Set<String> SABLE_LIGHTING_MIXINS = Set.of(
             "com.oalgocraft.client.mixin.SableClientSubLevelLightingMixin",
