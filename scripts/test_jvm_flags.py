@@ -51,7 +51,8 @@ class JvmFlagsTests(unittest.TestCase):
         self.assertFalse(any(f.startswith("-XX:SoftMaxHeapSize=") for f in flags))
         self.assertIn("-XX:ZAllocationSpikeTolerance=5", flags)
         self.assertIn("-XX:+AlwaysPreTouch", flags)
-        self.assertIn("-XX:+DisableExplicitGC", flags)
+        self.assertIn("-XX:+ExplicitGCInvokesConcurrent", flags)
+        self.assertNotIn("-XX:+DisableExplicitGC", flags)
         self.assertIn("-XX:+PerfDisableSharedMem", flags)
         self.assertIn("-XX:+UseStringDeduplication", flags)
         self.assertIn("-XX:+UseCompactObjectHeaders", flags)
@@ -111,6 +112,8 @@ class JvmFlagsTests(unittest.TestCase):
             self.assertIn(exp_xms, flags)
             self.assertIn("-Xmx10G", flags)
             self.assertIn("-XX:+UseG1GC", flags)
+            self.assertIn("-XX:+ExplicitGCInvokesConcurrent", flags)
+            self.assertNotIn("-XX:+DisableExplicitGC", flags)
             self.assertIn("-XX:+AlwaysPreTouch", flags)
             self.assertEqual(_parse_int(flags, "-XX:InitiatingHeapOccupancyPercent="), 25)
             self.assertIn("-XX:+G1UseAdaptiveIHOP", flags)
@@ -150,6 +153,8 @@ class JvmFlagsTests(unittest.TestCase):
         self.assertLess(100 - max_free, ihop)
         self.assertIn("-XX:+G1UseAdaptiveIHOP", flags)
         self.assertIn("-XX:G1HeapRegionSize=8M", flags)
+        self.assertIn("-XX:+ExplicitGCInvokesConcurrent", flags)
+        self.assertNotIn("-XX:+DisableExplicitGC", flags)
         self.assertNotIn("-XX:+AlwaysPreTouch", flags)
         self.assertIn("-XX:ReservedCodeCacheSize=768m", flags)
         self.assertIn("-XX:NonNMethodCodeHeapSize=16m", flags)
@@ -261,6 +266,21 @@ class JvmFlagsTests(unittest.TestCase):
                         "-XX:+UseStringDeduplication",
                         "-XX:ZUncommitDelay=30",
                         "-XX:SoftMaxHeapSize=14G",
+                        "-XX:+ExplicitGCInvokesConcurrent",
+                        "-XX:+UseCompactObjectHeaders",
+                        "-XX:AOTMode=off",
+                    ],
+                ),
+                (
+                    "client_shenandoah_16g",
+                    [
+                        "-Xms2G",
+                        "-Xmx16G",
+                        "-XX:+UseShenandoahGC",
+                        "-XX:+UnlockExperimentalVMOptions",
+                        "-XX:ShenandoahUncommitDelay=30000",
+                        "-XX:+UseStringDeduplication",
+                        "-XX:+ExplicitGCInvokesConcurrent",
                         "-XX:+UseCompactObjectHeaders",
                         "-XX:AOTMode=off",
                     ],

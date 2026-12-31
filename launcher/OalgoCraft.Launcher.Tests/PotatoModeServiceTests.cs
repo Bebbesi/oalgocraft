@@ -282,6 +282,8 @@ public sealed class PotatoModeServiceTests : IDisposable
         Assert.Contains("-XX:MinHeapFreeRatio=20", flags4c);
         Assert.Contains("-XX:MaxHeapFreeRatio=50", flags4c);
         Assert.Contains("-XX:G1PeriodicGCInterval=30000", flags4c);
+        Assert.Contains("-XX:+ExplicitGCInvokesConcurrent", flags4c);
+        Assert.DoesNotContain("-XX:+DisableExplicitGC", flags4c);
         Assert.Contains("-XX:ReservedCodeCacheSize=384m", flags4c);
         Assert.Contains("-XX:NonNMethodCodeHeapSize=16m", flags4c);
         Assert.Contains("-XX:MetaspaceSize=384m", flags4c);

@@ -53,6 +53,8 @@ public sealed class JvmFlagsTests
             $"Potato Remark-shrunk occupancy ({shrunkOccupancy}%) must stay strictly below IHOP ({ihop}%) to prevent Concurrent Mark thrashing.");
         Assert.Contains("-XX:+G1UseAdaptiveIHOP", flags);
         Assert.Contains("-XX:G1HeapRegionSize=8M", flags);
+        Assert.Contains("-XX:+ExplicitGCInvokesConcurrent", flags);
+        Assert.DoesNotContain("-XX:+DisableExplicitGC", flags);
         Assert.Contains("-Dio.netty.allocator.type=pooled", flags);
         Assert.Contains("-Dio.netty.allocator.smallCacheSize=32", flags);
         Assert.Contains("-Dio.netty.allocator.normalCacheSize=16", flags);
@@ -70,6 +72,8 @@ public sealed class JvmFlagsTests
         foreach (var collector in new[] { GarbageCollector.G1, GarbageCollector.Zgc, GarbageCollector.Shenandoah })
         {
             var flags = MinecraftLaunchService.GcFlags(collector, 32 * GiB, processorCount: 16);
+            Assert.Contains("-XX:+ExplicitGCInvokesConcurrent", flags);
+            Assert.DoesNotContain("-XX:+DisableExplicitGC", flags);
             Assert.Contains("-XX:ReservedCodeCacheSize=768m", flags);
             Assert.Contains("-XX:NonNMethodCodeHeapSize=16m", flags);
             Assert.Contains("-XX:MetaspaceSize=1024m", flags);

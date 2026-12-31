@@ -15,9 +15,11 @@ public sealed partial class MinecraftLaunchService
     // turns that choice into JVM flags. Only one collector flag may be given: two make the JVM refuse to start.
 
     // Flags every collector takes.
+    // Use ExplicitGCInvokesConcurrent (instead of DisableExplicitGC) so java.nio.Bits.reserveMemory() can
+    // concurrently reclaim dead DirectByteBuffers instead of throwing OutOfMemoryError: Direct buffer memory.
     private static readonly string[] CommonGcFlags =
     {
-        "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem",
+        "-XX:+ExplicitGCInvokesConcurrent", "-XX:+PerfDisableSharedMem",
         // Avoid CodeCache GC Threshold pauses (default 240M overflows on 349 mods; 512m still hit 2x CodeCache GC
         // thresholds in live gameplay) and NonNMethod CodeHeap exhaustion (~5.8M default fills to 0 KB free under
         // 300+ modded classes/JNI stubs). MetaspaceSize is scaled per host RAM in GcFlags() (768m on <16 GB,
@@ -105,7 +107,7 @@ public sealed partial class MinecraftLaunchService
         "-XX:MinHeapFreeRatio=20",
         "-XX:MaxHeapFreeRatio=50",
         "-XX:G1PeriodicGCInterval=30000",
-        "-XX:+DisableExplicitGC",
+        "-XX:+ExplicitGCInvokesConcurrent",
         "-XX:+PerfDisableSharedMem",
         "-XX:ReservedCodeCacheSize=384m",
         "-XX:NonNMethodCodeHeapSize=16m",

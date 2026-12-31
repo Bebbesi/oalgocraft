@@ -301,7 +301,7 @@ public static class ServerFilesService
                 flags.Add($"-XX:SoftMaxHeapSize={softMax}G");
             flags.Add("-XX:ZAllocationSpikeTolerance=5");
             flags.Add("-XX:+AlwaysPreTouch");
-            flags.Add("-XX:+DisableExplicitGC");
+            flags.Add("-XX:+ExplicitGCInvokesConcurrent");
             flags.Add("-XX:+PerfDisableSharedMem");
             flags.Add("-XX:+UseStringDeduplication");
             if (javaMajor >= 25)
@@ -317,7 +317,7 @@ public static class ServerFilesService
                 "-XX:+ParallelRefProcEnabled",
                 "-XX:MaxGCPauseMillis=100",
                 "-XX:+UnlockExperimentalVMOptions",
-                "-XX:+DisableExplicitGC",
+                "-XX:+ExplicitGCInvokesConcurrent",
                 "-XX:+AlwaysPreTouch",
                 "-XX:G1NewSizePercent=30",
                 "-XX:G1MaxNewSizePercent=40",
@@ -429,6 +429,12 @@ public static class ServerFilesService
                                 token.Equals("-XX:+UseCompactObjectHeaders", StringComparison.Ordinal))) ||
                     (effectiveMajor >= 24 && token.Equals("-XX:+ZGenerational", StringComparison.Ordinal)))
                 {
+                    modified = true;
+                    continue;
+                }
+                if (token.Equals("-XX:+DisableExplicitGC", StringComparison.Ordinal))
+                {
+                    kept.Add("-XX:+ExplicitGCInvokesConcurrent");
                     modified = true;
                     continue;
                 }

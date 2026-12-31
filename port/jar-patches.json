@@ -17939,6 +17939,20 @@
         "--apply",
         "{mods}/celestech-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_dh_directmem_pool_cap_26_4.py",
+      "jars": [
+        "DistantHorizons-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/DistantHorizons-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/DistantHorizons-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [

@@ -41,7 +41,7 @@ DEFAULT_ZGC_UNCOMMIT_DELAY_S = 300
 # Client G1GC flags (kept in step with G1Flags in launcher/Services/MinecraftLaunchService.cs).
 # AlwaysPreTouch stays OFF on clients so idle/menu memory commits lazily and uncommits cleanly.
 CLIENT_G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=50",
-             "-XX:+UnlockExperimentalVMOptions", "-XX:+DisableExplicitGC", "-XX:G1NewSizePercent=15",
+             "-XX:+UnlockExperimentalVMOptions", "-XX:+ExplicitGCInvokesConcurrent", "-XX:G1NewSizePercent=15",
              "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=8M", "-XX:G1ReservePercent=12",
              "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
              "-XX:InitiatingHeapOccupancyPercent=65", "-XX:+G1UseAdaptiveIHOP",
@@ -51,7 +51,7 @@ CLIENT_G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMilli
 # shrinking (which trapped live 600-mod committed heap at 5.3 GB / 12 GB, causing 145+ CMCs and 372.84 ms Remark
 # pauses), pre-touches memory, lowers MaxTenuringThreshold to 1, and starts Adaptive IHOP at 25%.
 SERVER_G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=100",
-             "-XX:+UnlockExperimentalVMOptions", "-XX:+DisableExplicitGC", "-XX:+AlwaysPreTouch",
+             "-XX:+UnlockExperimentalVMOptions", "-XX:+ExplicitGCInvokesConcurrent", "-XX:+AlwaysPreTouch",
              "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M",
              "-XX:G1ReservePercent=15", "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
              "-XX:InitiatingHeapOccupancyPercent=25", "-XX:+G1UseAdaptiveIHOP",
@@ -255,7 +255,7 @@ def _server_args(
         soft = soft_max_gb if soft_max_gb is not None else zgc_soft_max_heap_gb(xms_gb, xmx_gb)
         if soft is not None and xms_gb <= soft < xmx_gb:
             zgc.append(f"-XX:SoftMaxHeapSize={soft}G")
-        zgc += ["-XX:ZAllocationSpikeTolerance=5", "-XX:+AlwaysPreTouch", "-XX:+DisableExplicitGC",
+        zgc += ["-XX:ZAllocationSpikeTolerance=5", "-XX:+AlwaysPreTouch", "-XX:+ExplicitGCInvokesConcurrent",
                 "-XX:+PerfDisableSharedMem", "-XX:+UseStringDeduplication"]
         if major and major >= 25:
             zgc.append(COMPACT_HEADERS)
