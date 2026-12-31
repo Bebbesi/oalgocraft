@@ -17,7 +17,6 @@ final class ServerEntityAutoCleanerTest {
     @Test
     void intervalAndWarningTimingsMatch120Seconds() {
         assertEquals(2400, ServerEntityAutoCleaner.INTERVAL_TICKS);
-        assertEquals(1800, ServerEntityAutoCleaner.WARN_30S_TICK);
         assertEquals(2200, ServerEntityAutoCleaner.WARN_10S_TICK);
         assertEquals(200, ServerEntityAutoCleaner.MIN_ITEM_AGE_TICKS);
         assertEquals(120, ServerEntityAutoCleaner.getSecondsUntilNextClean());
@@ -66,5 +65,41 @@ final class ServerEntityAutoCleanerTest {
     void cleanResultTotalsAllCategories() {
         ServerEntityAutoCleaner.CleanResult res = new ServerEntityAutoCleaner.CleanResult(5, 12, 3);
         assertEquals(20, res.total());
+    }
+
+    @Test
+    void protectedBeltAndConveyorBlocksExcludeCreateAndImmersiveEngineering() {
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("create:belt"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("create:depot"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("create:chute"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("create:smart_chute"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("create:basin"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("create:andesite_belt_funnel"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("create:brass_belt_funnel"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("create:weighted_ejector"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("create:chain_conveyor"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("create:crushing_wheel"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("create:millstone"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("createcasing:brass_depot"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("create_connected:brass_chute"));
+
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("immersiveengineering:conveyor_basic"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("immersiveengineering:conveyor_dropper"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("immersiveengineering:conveyor_extract"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("immersiveengineering:conveyor_redstone"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("immersiveengineering:conveyor_splitter"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("immersiveengineering:conveyor_vertical"));
+        assertTrue(ServerEntityAutoCleaner.isProtectedSupportBlockId("industrialforegoing:conveyor"));
+
+        assertTrue(ServerEntityAutoCleaner.isVerticalConveyorBlockId("immersiveengineering:conveyor_vertical"));
+        assertFalse(ServerEntityAutoCleaner.isVerticalConveyorBlockId("immersiveengineering:conveyor_basic"));
+        assertFalse(ServerEntityAutoCleaner.isVerticalConveyorBlockId(null));
+
+        assertFalse(ServerEntityAutoCleaner.isProtectedSupportBlockId("minecraft:stone"));
+        assertFalse(ServerEntityAutoCleaner.isProtectedSupportBlockId("minecraft:air"));
+        assertFalse(ServerEntityAutoCleaner.isProtectedSupportBlockId("create:andesite_casing"));
+        assertFalse(ServerEntityAutoCleaner.isProtectedSupportBlockId("immersiveengineering:steel_scaffolding_standard"));
+        assertFalse(ServerEntityAutoCleaner.isProtectedSupportBlockId(null));
+        assertFalse(ServerEntityAutoCleaner.isProtectedSupportBlockId(""));
     }
 }
