@@ -14,7 +14,7 @@ public abstract class ItemNameFallbackMixin {
     @Inject(method = "getName", at = @At("RETURN"), cancellable = true)
     private void oalgocraft$fallbackMissingName(ItemStack stack, CallbackInfoReturnable<Component> cir) {
         Component original = cir.getReturnValue();
-        Component resolved = ItemNameFallback.resolve((Item) (Object) this, original);
+        Component resolved = ItemNameFallback.resolveAndCopyMutable((Item) (Object) this, original);
         if (resolved != original) {
             cir.setReturnValue(resolved);
         }

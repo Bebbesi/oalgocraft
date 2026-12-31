@@ -1,6 +1,7 @@
 package com.oalgocraft.core.client;
 
 import net.minecraft.locale.Language;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -90,6 +91,50 @@ public final class ItemNameFallback {
             return original;
         }
         return resolveWithLanguage(item, original, tc, lang);
+    }
+
+    /**
+     * Resolves missing translation keys and defensively copies any returned {@link MutableComponent}
+     * that still aliases {@code original}.
+     *
+     * <p>In MC 26.4, {@code Item.getName(ItemStack)} returns the shared singleton
+     * {@link MutableComponent} stored in {@code DataComponents.ITEM_NAME} (or
+     * {@link CommonComponents#EMPTY}). Returning a fresh copy guarantees that callers which cast
+     * {@code stack.getHoverName()} / {@code item.getName(stack)} to {@link MutableComponent} and
+     * call {@code append()} or {@code withStyle()} can never mutate {@code DataComponents.ITEM_NAME}
+     * in-place across the client.
+     */
+    public static Component resolveAndCopyMutable(Item item, Component original) {
+        Component resolved = resolve(item, original);
+        if (resolved != original) {
+            return resolved;
+        }
+        return copyIfMutable(original);
+    }
+
+    /**
+     * Resolves missing translation keys for {@code ItemStack.getItemName()} and defensively copies
+     * {@code original} if a modded {@link Item#getName(net.minecraft.world.item.ItemStack)} override
+     * bypassed {@code super.getName(stack)} and returned the shared {@code DataComponents.ITEM_NAME}
+     * instance (or {@link CommonComponents#EMPTY}) directly. Avoids double-copying when
+     * {@code Item.getName(ItemStack)} already returned a fresh copy.
+     */
+    public static Component resolveForItemStack(Item item, Component original, Component storedItemName) {
+        Component resolved = resolve(item, original);
+        if (resolved != original) {
+            return resolved;
+        }
+        if (original instanceof MutableComponent && (original == storedItemName || original == CommonComponents.EMPTY)) {
+            return original.copy();
+        }
+        return original;
+    }
+
+    public static Component copyIfMutable(Component component) {
+        if (component instanceof MutableComponent mutable) {
+            return mutable.copy();
+        }
+        return component;
     }
 
     static Component resolveWithLanguage(Item item, Component original, TranslatableContents tc, Language lang) {

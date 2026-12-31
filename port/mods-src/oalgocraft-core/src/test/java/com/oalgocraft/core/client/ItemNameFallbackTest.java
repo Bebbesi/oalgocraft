@@ -5,9 +5,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.locale.Language;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.FormattedCharSequence;
@@ -169,6 +173,69 @@ class ItemNameFallbackTest {
         Language lang2 = fakeLanguage(Map.of("item.cataclysm.blazing_bone", "Blazing Bone (Translated)"));
         Component afterReload = ItemNameFallback.resolveWithLanguage(null, orig, (TranslatableContents) orig.getContents(), lang2);
         assertSame(orig, afterReload, "Switching Language must invalidate cached fallbacks");
+    }
+
+    @Test
+    void resolveAndCopyMutablePreventsMutationOfSharedItemNameSingleton() {
+        // Simulate MC 26.4 Item.getName(ItemStack) reading the shared MutableComponent stored in DataComponents.ITEM_NAME.
+        MutableComponent sharedItemName = Component.translatable("item.minecraft.coal");
+        DataComponentMap components = DataComponentMap.builder()
+                .set(DataComponents.ITEM_NAME, sharedItemName)
+                .build();
+
+        for (int i = 0; i < 1_000; i++) {
+            Component stored = components.getOrDefault(DataComponents.ITEM_NAME, CommonComponents.EMPTY);
+            Component returned = ItemNameFallback.resolveAndCopyMutable(null, stored);
+            assertNotSame(sharedItemName, returned, "Must return a defensive copy of MutableComponent");
+            assertInstanceOf(MutableComponent.class, returned);
+
+            // Simulate a buggy mod casting (MutableComponent) stack.getHoverName() and mutating in-place.
+            MutableComponent mutated = ((MutableComponent) returned)
+                    .append(Component.literal(" x34"))
+                    .withStyle(ChatFormatting.GREEN);
+            assertEquals(1, mutated.getSiblings().size());
+            assertEquals(" x34", mutated.getSiblings().getFirst().getString());
+            assertEquals(Style.EMPTY.withColor(ChatFormatting.GREEN), mutated.getStyle());
+        }
+
+        // Underlying DataComponents.ITEM_NAME singleton must remain completely pristine.
+        Component storedAfter = components.get(DataComponents.ITEM_NAME);
+        assertSame(sharedItemName, storedAfter);
+        assertTrue(sharedItemName.getSiblings().isEmpty(), "Shared ITEM_NAME must have 0 siblings");
+        assertEquals(Style.EMPTY, sharedItemName.getStyle(), "Shared ITEM_NAME style must remain unmodified");
+        assertEquals("item.minecraft.coal", ((TranslatableContents) sharedItemName.getContents()).getKey());
+    }
+
+    @Test
+    void resolveAndCopyMutableProtectsCommonEmptyAndHandlesNull() {
+        assertNull(ItemNameFallback.resolveAndCopyMutable(null, null));
+
+        Component returned = ItemNameFallback.resolveAndCopyMutable(null, CommonComponents.EMPTY);
+        assertNotSame(CommonComponents.EMPTY, returned);
+        ((MutableComponent) returned).append(Component.literal(" x34")).withStyle(ChatFormatting.RED);
+        assertTrue(CommonComponents.EMPTY.getSiblings().isEmpty(), "CommonComponents.EMPTY must never be mutated");
+        assertEquals(Style.EMPTY, CommonComponents.EMPTY.getStyle());
+    }
+
+    @Test
+    void resolveForItemStackCopiesAliasedItemNameWithoutDoubleCopyingFreshCopy() {
+        MutableComponent sharedItemName = Component.translatable("item.minecraft.iron_ingot");
+
+        // When a modded Item#getName override bypasses super.getName and returns stored ITEM_NAME directly:
+        Component copied = ItemNameFallback.resolveForItemStack(null, sharedItemName, sharedItemName);
+        assertNotSame(sharedItemName, copied);
+        ((MutableComponent) copied).append(Component.literal(" x64")).withStyle(ChatFormatting.GREEN);
+        assertTrue(sharedItemName.getSiblings().isEmpty());
+        assertEquals(Style.EMPTY, sharedItemName.getStyle());
+
+        // When Item#getName already returned a fresh copy (normal path), avoid double-copying:
+        MutableComponent alreadyCopied = sharedItemName.copy();
+        Component passthrough = ItemNameFallback.resolveForItemStack(null, alreadyCopied, sharedItemName);
+        assertSame(alreadyCopied, passthrough, "Must not double-copy when original is already distinct from stored ITEM_NAME");
+
+        // CommonComponents.EMPTY fallback must also be protected if returned directly:
+        Component emptyCopy = ItemNameFallback.resolveForItemStack(null, CommonComponents.EMPTY, sharedItemName);
+        assertNotSame(CommonComponents.EMPTY, emptyCopy);
     }
 
     @Test
