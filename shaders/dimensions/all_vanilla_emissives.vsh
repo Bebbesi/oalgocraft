@@ -10,8 +10,9 @@ Read the terms of modification and sharing before changing something below pleas
 
 out vec4 color;
 out vec2 texcoord;
-#if defined(GLOWING)
+#if defined(SPIDER_EYES) || defined(GLOWING)
 out float oalgoViewDist;
+uniform float far;
 #endif
 // flat out float exposure;
 
@@ -38,18 +39,28 @@ void main() {
 		// exposure = texelFetch(colortex4,ivec2(10,37),0).r;
 
 		vec3 position = mat3(gl_ModelViewMatrix) * vec3(gl_Vertex) + gl_ModelViewMatrix[3].xyz;
-		#if defined(GLOWING)
+		#if defined(SPIDER_EYES) || defined(GLOWING)
 			oalgoViewDist = length(position);
 		#endif
 		#ifdef PLANET_CURVATURE
-			vec3 worldpos = mat3(gbufferModelViewInverse) * position + gbufferModelViewInverse[3].xyz;
-			float curvature = length(worldpos) / (16.0 * 8.0);
-			worldpos.y -= curvature * curvature * CURVATURE_AMOUNT;
-			position = mat3(gbufferModelView) * worldpos + gbufferModelView[3].xyz;
+			#if defined(SPIDER_EYES) || defined(GLOWING)
+			if (oalgoViewDist <= max(95.0, far * 2.25))
+			#endif
+			{
+				vec3 worldpos = mat3(gbufferModelViewInverse) * position + gbufferModelViewInverse[3].xyz;
+				float curvature = length(worldpos) / (16.0 * 8.0);
+				worldpos.y -= curvature * curvature * CURVATURE_AMOUNT;
+				position = mat3(gbufferModelView) * worldpos + gbufferModelView[3].xyz;
+			}
 		#endif
 		#if defined SPIDER_EYES || defined ENCHANT_GLINT || defined GLOWING
 			// Prevent Vulkan Reverse-Z coplanar z-fighting against solid mob/item meshes without shifting screen-space XY
-			position *= 0.999;
+			// Skip pulling distant sky-dome quads (e.g. CelesTech sky at >= max(99.5, 3.38 * far)) closer to camera
+			#if defined(SPIDER_EYES) || defined(GLOWING)
+				if (oalgoViewDist <= max(95.0, far * 2.25)) position *= 0.999;
+			#else
+				position *= 0.999;
+			#endif
 		#endif
 		gl_Position = toClipSpace4alt(position);
 	#else

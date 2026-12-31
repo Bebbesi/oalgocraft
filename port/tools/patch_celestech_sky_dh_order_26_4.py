@@ -23,15 +23,21 @@ Fix (when shaderpack is OFF, `!CompatShaders.packActivo()`):
 2. Intercepts `DibujoCielo.sprites(SubmitCustomGeometryEvent, Consumer)` when `!CompatShaders.packActivo()`
    to capture all CelesTech sky quads into `CieloSkyPass` (using MC 26.4's `BufferBuilder` +
    `DefaultVertexFormat.POSITION_TEX_COLOR`) instead of submitting to `SubmitNodeCollector`.
-3. Hooks `SkyRendererMixin` (`extractRenderState` TAIL -> `beginFrame()`, `prepare` TAIL ->
-   `prepare(SkyRenderState)` [uploads vertices via 3-slot `MappableRingBuffer` and pre-sizes
-   the shared quad index buffer OUTSIDE any `RenderPass`], `render` TAIL -> `render(SkyRenderState,
-   RenderPass)` [draws directly into `SkyRenderer`'s active `RenderPass` before opaque terrain
-   and before DH composite, compatible with both `COLOR_ONLY` and `COLOR_DEPTH` passes], and
-   `close` TAIL -> `close()`).
-4. When a shaderpack IS active (`CompatShaders.packActivo() == true`), CelesTech's original
-   `SubmitNodeCollector` path runs untouched (and Bliss shaders guard `all_vanilla_emissives`
-   against `dhDepthTex1`).
+3. Hooks `SkyRendererMixin`:
+   - `extractRenderState` TAIL -> `beginFrame()`
+   - `prepare` TAIL -> `prepare(SkyRenderState)` [uploads vertices via 3-slot `MappableRingBuffer`
+     and pre-sizes the shared quad index buffer OUTSIDE any `RenderPass`]
+   - `render` INVOKE `renderSunMoonAndStars` AFTER -> `render(SkyRenderState, RenderPass)` [draws
+     directly into `SkyRenderer`'s active `RenderPass` inside the `Sky` debug group, BEFORE
+     `renderSkyOccluder`, BEFORE opaque terrain, and BEFORE DH composite; binds vertex/index
+     buffers after `setPipeline` matching vanilla `SkyRenderer.renderStars`]
+   - `close` TAIL -> `close()` [releases GPU `vboRing` without discarding captured CPU `BATCHES`
+     so a mid-frame `shouldResetSkyRenderer` reset does not blank the current frame's sky].
+4. When a shaderpack IS active (`CompatShaders.packActivo() == true`), `CieloSkyPass.prepare`/`render`
+   early-return and CelesTech's original `SubmitNodeCollector` path runs untouched (and Bliss
+   `all_vanilla_emissives.{vsh,fsh}` guards both `SPIDER_EYES` and `GLOWING` sky fragments
+   against `depthtex1`, `dhDepthTex1`, and `dhDepthTex`).
+5. Upgrades cleanly and idempotently from both unpatched and V1-patched `celestech-26.4.jar`.
 
 Invariants:
 - ClassWriter(cr, ClassWriter.COMPUTE_MAXS) ONLY (never COMPUTE_FRAMES / EXPAND_FRAMES)
@@ -65,7 +71,7 @@ SKY_MIXIN_CLASS = "com/crist/celestech/mixin/SkyRendererMixin.class"
 HELPER_MAIN_CLASS = "com/crist/celestech/cliente/cielo/CieloSkyPass.class"
 HELPER_BATCH_CLASS = "com/crist/celestech/cliente/cielo/CieloSkyPass$Batch.class"
 HELPER_SUPPLIER_CLASS = "com/crist/celestech/cliente/cielo/CieloSkyPass$LabelSupplier.class"
-MARKER_BYTES = b"oalgo$celestechSkyDhOrderV1"
+MARKER_BYTES = b"oalgo$celestechSkyDhOrderV2"
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
 ASM_JAVA_SOURCE = r"""
@@ -79,7 +85,8 @@ import org.objectweb.asm.tree.analysis.*;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public class PatchCelestechSkyDhOrder implements Opcodes {
-    private static final String MARKER_FIELD = "oalgo$celestechSkyDhOrderV1";
+    private static final String MARKER_FIELD = "oalgo$celestechSkyDhOrderV2";
+    private static final String OLD_MARKER_FIELD = "oalgo$celestechSkyDhOrderV1";
     private static final String CIELO_PKG = "com/crist/celestech/cliente/cielo";
     private static final String SKY_PASS = CIELO_PKG + "/CieloSkyPass";
     private static final String BATCH = CIELO_PKG + "/CieloSkyPass$Batch";
@@ -656,6 +663,8 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
             mv.visitFieldInsn(PUTSTATIC, SKY_PASS, "readyMaxIndexCount", "I");
 
             Label retEarly = new Label();
+            mv.visitMethodInsn(INVOKESTATIC, COMPAT_SHADERS, "packActivo", "()Z", false);
+            mv.visitJumpInsn(IFNE, retEarly);
             mv.visitVarInsn(ALOAD, 0);
             mv.visitJumpInsn(IFNULL, retEarly);
             mv.visitVarInsn(ALOAD, 0);
@@ -810,6 +819,8 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
             mv.visitCode();
             // slot 0: state, slot 1: renderPass
             Label retEarly = new Label();
+            mv.visitMethodInsn(INVOKESTATIC, COMPAT_SHADERS, "packActivo", "()Z", false);
+            mv.visitJumpInsn(IFNE, retEarly);
             mv.visitFieldInsn(GETSTATIC, SKY_PASS, "readyVboSlice", "L" + GPU_SLICE + ";");
             mv.visitVarInsn(ASTORE, 2); // vboSlice
             mv.visitVarInsn(ALOAD, 2);
@@ -899,16 +910,6 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
             mv.visitTryCatchBlock(tryS, tryE, catchB, null);
 
             mv.visitLabel(tryS);
-            mv.visitVarInsn(ALOAD, 1);
-            mv.visitInsn(ICONST_0);
-            mv.visitVarInsn(ALOAD, 2);
-            mv.visitMethodInsn(INVOKEINTERFACE, RENDER_PASS, "setVertexBuffer", "(IL" + GPU_SLICE + ";)V", true);
-            mv.visitVarInsn(ALOAD, 1);
-            mv.visitVarInsn(ALOAD, 7);
-            mv.visitVarInsn(ALOAD, 6);
-            mv.visitMethodInsn(INVOKEVIRTUAL, AUTO_IDX, "type", "()L" + INDEX_TYPE + ";", false);
-            mv.visitMethodInsn(INVOKEINTERFACE, RENDER_PASS, "setIndexBuffer", "(L" + GPU_BUF + ";L" + INDEX_TYPE + ";)V", true);
-
             // for (int i = 0; i < READY_BATCHES.size(); i++)
             mv.visitInsn(ICONST_0);
             mv.visitVarInsn(ISTORE, 13); // i
@@ -1004,6 +1005,15 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
             mv.visitLdcInsn("DynamicTransforms");
             mv.visitVarInsn(ALOAD, 4);
             mv.visitMethodInsn(INVOKEINTERFACE, RENDER_PASS, "setUniform", "(Ljava/lang/String;L" + GPU_SLICE + ";)V", true);
+            mv.visitVarInsn(ALOAD, 1);
+            mv.visitInsn(ICONST_0);
+            mv.visitVarInsn(ALOAD, 2);
+            mv.visitMethodInsn(INVOKEINTERFACE, RENDER_PASS, "setVertexBuffer", "(IL" + GPU_SLICE + ";)V", true);
+            mv.visitVarInsn(ALOAD, 1);
+            mv.visitVarInsn(ALOAD, 7);
+            mv.visitVarInsn(ALOAD, 6);
+            mv.visitMethodInsn(INVOKEVIRTUAL, AUTO_IDX, "type", "()L" + INDEX_TYPE + ";", false);
+            mv.visitMethodInsn(INVOKEINTERFACE, RENDER_PASS, "setIndexBuffer", "(L" + GPU_BUF + ";L" + INDEX_TYPE + ";)V", true);
             mv.visitVarInsn(ILOAD, 18);
             mv.visitVarInsn(ISTORE, 12);
 
@@ -1062,6 +1072,8 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
         }
 
         // public static void close()
+        // Releases GPU vboRing + ready state without clearing pending CPU BATCHES/stagingVerts,
+        // because LevelRenderer.render may reset SkyRenderer AFTER submitFeatures() captured this frame.
         {
             MethodVisitor mv = cw.visitMethod(ACC_PUBLIC | ACC_STATIC, "close", "()V", null, null);
             mv.visitCode();
@@ -1075,28 +1087,10 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
             mv.visitLabel(noRing);
             mv.visitFrame(F_SAME, 0, null, 0, null);
 
-            mv.visitFieldInsn(GETSTATIC, SKY_PASS, "scratchBbb", "L" + BYTE_BUFFER_BUILDER + ";");
-            Label noBbb = new Label();
-            mv.visitJumpInsn(IFNULL, noBbb);
-            mv.visitFieldInsn(GETSTATIC, SKY_PASS, "scratchBbb", "L" + BYTE_BUFFER_BUILDER + ";");
-            mv.visitMethodInsn(INVOKEVIRTUAL, BYTE_BUFFER_BUILDER, "close", "()V", false);
-            mv.visitInsn(ACONST_NULL);
-            mv.visitFieldInsn(PUTSTATIC, SKY_PASS, "scratchBbb", "L" + BYTE_BUFFER_BUILDER + ";");
-            mv.visitLabel(noBbb);
-            mv.visitFrame(F_SAME, 0, null, 0, null);
-
-            mv.visitInsn(ACONST_NULL);
-            mv.visitFieldInsn(PUTSTATIC, SKY_PASS, "stagingVerts", "Ljava/nio/ByteBuffer;");
             mv.visitInsn(ACONST_NULL);
             mv.visitFieldInsn(PUTSTATIC, SKY_PASS, "readyVboSlice", "L" + GPU_SLICE + ";");
-            mv.visitFieldInsn(GETSTATIC, SKY_PASS, "BATCHES", "Ljava/util/List;");
-            mv.visitMethodInsn(INVOKEINTERFACE, "java/util/List", "clear", "()V", true);
             mv.visitFieldInsn(GETSTATIC, SKY_PASS, "READY_BATCHES", "Ljava/util/List;");
             mv.visitMethodInsn(INVOKEINTERFACE, "java/util/List", "clear", "()V", true);
-            mv.visitInsn(ICONST_0);
-            mv.visitFieldInsn(PUTSTATIC, SKY_PASS, "totalVertices", "I");
-            mv.visitInsn(ICONST_0);
-            mv.visitFieldInsn(PUTSTATIC, SKY_PASS, "maxBatchIndexCount", "I");
             mv.visitInsn(ICONST_0);
             mv.visitFieldInsn(PUTSTATIC, SKY_PASS, "readyMaxIndexCount", "I");
             mv.visitInsn(RETURN);
@@ -1121,6 +1115,7 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
                 return input; // idempotent
             }
         }
+        cn.fields.removeIf(f -> OLD_MARKER_FIELD.equals(f.name));
 
         // 4a. Patch sprites(SubmitCustomGeometryEvent, Consumer)
         boolean patchedSprites = false;
@@ -1140,6 +1135,42 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
                 }
                 if (anchor == null) {
                     throw new IllegalStateException("Could not find TiposRender.fijarDistanciaCielo call in DibujoCielo.sprites");
+                }
+                // Strip any prior V1 injected block immediately after anchor for clean V1 -> V2 upgrade
+                AbstractInsnNode afterAnchor = anchor.getNext();
+                if (afterAnchor instanceof MethodInsnNode m0
+                    && m0.getOpcode() == INVOKESTATIC
+                    && COMPAT_SHADERS.equals(m0.owner)
+                    && "packActivo".equals(m0.name)
+                    && "()Z".equals(m0.desc)
+                    && m0.getNext() instanceof JumpInsnNode j0
+                    && j0.getOpcode() == IFNE) {
+                    LabelNode fallLabel = j0.label;
+                    boolean sawCapture = false;
+                    boolean sawReturn = false;
+                    for (AbstractInsnNode p = j0.getNext(); p != null && p != fallLabel; p = p.getNext()) {
+                        if (p instanceof MethodInsnNode pm && DIBUJO.equals(pm.owner) && "capturarParaSkyPass".equals(pm.name)) {
+                            sawCapture = true;
+                        } else if (p.getOpcode() == RETURN) {
+                            sawReturn = true;
+                        }
+                    }
+                    if (!sawCapture || !sawReturn) {
+                        throw new IllegalStateException("Unexpected prior hook layout in DibujoCielo.sprites");
+                    }
+                    AbstractInsnNode endRemove = fallLabel;
+                    if (fallLabel.getNext() instanceof FrameNode) {
+                        endRemove = fallLabel.getNext();
+                    }
+                    AbstractInsnNode cur = afterAnchor;
+                    while (cur != null) {
+                        AbstractInsnNode nxt = cur.getNext();
+                        m.instructions.remove(cur);
+                        if (cur == endRemove) {
+                            break;
+                        }
+                        cur = nxt;
+                    }
                 }
                 // After fijarDistanciaCielo(F)V, locals are: [0: SubmitCustomGeometryEvent, 1: Consumer, 2: float depthFar]
                 InsnList inject = new InsnList();
@@ -1166,15 +1197,9 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
             throw new IllegalStateException("DibujoCielo.sprites(SubmitCustomGeometryEvent, Consumer) not found");
         }
 
-        // 4b. Add static void capturarParaSkyPass(Consumer)
-        boolean hasCapturar = false;
-        for (MethodNode m : cn.methods) {
-            if ("capturarParaSkyPass".equals(m.name) && "(Ljava/util/function/Consumer;)V".equals(m.desc)) {
-                hasCapturar = true;
-                break;
-            }
-        }
-        if (!hasCapturar) {
+        // 4b. Replace or add static void capturarParaSkyPass(Consumer)
+        cn.methods.removeIf(m -> "capturarParaSkyPass".equals(m.name) && "(Ljava/util/function/Consumer;)V".equals(m.desc));
+        {
             MethodNode m = new MethodNode(ACC_STATIC, "capturarParaSkyPass", "(Ljava/util/function/Consumer;)V", null, null);
             // slot 0: Consumer
             // Sprites s = new Sprites(); consumer.accept(s);
@@ -1308,6 +1333,20 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
         m.visibleAnnotations.add(inj);
     }
 
+    private static void addInvokeAfterInjectAnnotation(MethodNode m, String targetMethod, String invokeTarget) {
+        AnnotationNode inj = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/Inject;");
+        inj.visit("method", java.util.List.of(targetMethod));
+        AnnotationNode at = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
+        at.visit("value", "INVOKE");
+        at.visit("target", invokeTarget);
+        at.visitEnum("shift", "Lorg/spongepowered/asm/mixin/injection/At$Shift;", "AFTER");
+        inj.visit("at", java.util.List.of(at));
+        if (m.visibleAnnotations == null) {
+            m.visibleAnnotations = new java.util.ArrayList<>();
+        }
+        m.visibleAnnotations.add(inj);
+    }
+
     private static byte[] patchSkyRendererMixin(byte[] input) {
         ClassReader cr = new ClassReader(input);
         ClassNode cn = new ClassNode();
@@ -1318,11 +1357,23 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
                 return input; // idempotent
             }
         }
+        cn.fields.removeIf(f -> OLD_MARKER_FIELD.equals(f.name));
 
-        // 5a. Prepend CieloSkyPass.beginFrame() to existing celestech$estrellasConZoom (extractRenderState TAIL)
+        // 5a. Ensure exactly one CieloSkyPass.beginFrame() at head of celestech$estrellasConZoom (extractRenderState TAIL)
         boolean patchedExtract = false;
         for (MethodNode m : cn.methods) {
             if ("celestech$estrellasConZoom".equals(m.name)) {
+                for (AbstractInsnNode insn = m.instructions.getFirst(); insn != null; ) {
+                    AbstractInsnNode nxt = insn.getNext();
+                    if (insn instanceof MethodInsnNode min
+                        && min.getOpcode() == INVOKESTATIC
+                        && SKY_PASS.equals(min.owner)
+                        && "beginFrame".equals(min.name)
+                        && "()V".equals(min.desc)) {
+                        m.instructions.remove(insn);
+                    }
+                    insn = nxt;
+                }
                 m.instructions.insert(new MethodInsnNode(INVOKESTATIC, SKY_PASS, "beginFrame", "()V", false));
                 patchedExtract = true;
                 break;
@@ -1331,6 +1382,12 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
         if (!patchedExtract) {
             throw new IllegalStateException("celestech$estrellasConZoom not found in SkyRendererMixin");
         }
+
+        // Remove any prior V1 injected mixin methods before emitting fresh V2 hooks (zero duplicate members)
+        cn.methods.removeIf(m ->
+            "celestech$oalgoPrepareSky".equals(m.name)
+                || "celestech$oalgoRenderSky".equals(m.name)
+                || "celestech$oalgoCloseSky".equals(m.name));
 
         // 5b. Add @Inject(method = "prepare", at = @At("TAIL"))
         {
@@ -1343,11 +1400,16 @@ public class PatchCelestechSkyDhOrder implements Opcodes {
             cn.methods.add(m);
         }
 
-        // 5c. Add @Inject(method = "render", at = @At("TAIL"))
+        // 5c. Add @Inject(method = "render", at = @At(value = "INVOKE", target = "...renderSunMoonAndStars...", shift = AFTER))
+        // Draws CelesTech sky inside the Sky debug group and BEFORE renderSkyOccluder (below-horizon fog mask).
         {
             MethodNode m = new MethodNode(ACC_PRIVATE, "celestech$oalgoRenderSky",
                 "(L" + SKY_STATE + ";L" + RENDER_PASS + ";L" + VEC4F + ";L" + CALLBACK_INFO + ";)V", null, null);
-            addTailInjectAnnotation(m, "render");
+            addInvokeAfterInjectAnnotation(
+                m,
+                "render",
+                "Lnet/minecraft/client/renderer/SkyRenderer;renderSunMoonAndStars(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FFFLnet/minecraft/world/level/MoonPhase;FF)V"
+            );
             m.instructions.add(new VarInsnNode(ALOAD, 1));
             m.instructions.add(new VarInsnNode(ALOAD, 2));
             m.instructions.add(new MethodInsnNode(INVOKESTATIC, SKY_PASS, "render",
@@ -1563,7 +1625,30 @@ public class SynthBuilder implements Opcodes {
 
         assert apply_patch(jar2, asm_cp), "second jar apply failed"
         assert sha256_file(jar2) == h1, "determinism hash mismatch"
-        print(f"SELF-TEST PASS (IDEM=True DET=True SHA256={h1[:16]}...)")
+
+        # Simulate V1 -> V2 upgrade path on synthetic jars and verify idempotency + determinism
+        def make_v1_jar(p: Path) -> None:
+            with zipfile.ZipFile(jar1, "r") as zin, zipfile.ZipFile(p, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+                for info in zin.infolist():
+                    raw = zin.read(info.filename).replace(
+                        b"oalgo$celestechSkyDhOrderV2", b"oalgo$celestechSkyDhOrderV1"
+                    )
+                    oi = zipfile.ZipInfo(info.filename, date_time=FIXED_ZIP_TIME)
+                    zout.writestr(oi, raw)
+
+        jar_v1a = tdir / "test_v1a.jar"
+        jar_v1b = tdir / "test_v1b.jar"
+        make_v1_jar(jar_v1a)
+        make_v1_jar(jar_v1b)
+        assert not is_patched(jar_v1a), "v1 jar should report missing for v2"
+        assert apply_patch(jar_v1a, asm_cp), "v1 -> v2 upgrade should modify jar"
+        assert is_patched(jar_v1a), "upgraded v1 jar should report patched"
+        hv1 = sha256_file(jar_v1a)
+        assert not apply_patch(jar_v1a, asm_cp), "v1 -> v2 second apply should be no-op"
+        assert sha256_file(jar_v1a) == hv1, "v1 -> v2 idempotency hash mismatch"
+        assert apply_patch(jar_v1b, asm_cp), "second v1 -> v2 jar apply failed"
+        assert sha256_file(jar_v1b) == hv1, "v1 -> v2 determinism hash mismatch"
+        print(f"SELF-TEST PASS (IDEM=True DET=True V1_UPGRADE=True SHA256={h1[:16]}...)")
     return 0
 
 
