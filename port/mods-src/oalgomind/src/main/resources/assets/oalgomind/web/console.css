@@ -926,6 +926,211 @@ html, body {
   word-break: break-word;
 }
 
+/* ===== 4B. AI COMPANIONS, VOICE & CO-OP DEBUG ===== */
+.panel-companions {
+  grid-column: 1 / -1;
+}
+
+.comp-spawn-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border);
+}
+
+.comp-spawn-bar .input {
+  min-width: 170px;
+  flex: 0 1 220px;
+}
+
+.comp-grid-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.9fr);
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.comp-col-left {
+  min-width: 0;
+}
+
+.comp-cards-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  align-content: start;
+}
+
+.comp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+}
+.comp-card.is-speaking {
+  border-color: rgba(34, 197, 94, 0.65);
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
+}
+.comp-card.is-hearing {
+  border-color: rgba(56, 189, 248, 0.6);
+}
+
+.comp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.comp-card-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.comp-speak-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+.comp-speak-dot.speaking {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+.comp-speak-dot.hearing {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.comp-name {
+  font-weight: 700;
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comp-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.comp-role-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--violet-dim);
+  color: #ddd6fe;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+}
+
+.comp-mode-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--accent-dim);
+  color: #bae6fd;
+}
+
+.comp-vitals-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.comp-mini-meter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+}
+
+.comp-mini-meter .meter-track {
+  flex: 1;
+  width: auto;
+  height: 6px;
+}
+
+.comp-task-line {
+  font-size: 11px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comp-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.comp-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.comp-action-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+}
+
+.comp-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.comp-btn-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.comp-file-btn {
+  cursor: pointer;
+}
+
+.comp-debug-pre {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: #060a10;
+  border: 1px solid var(--border);
+  color: #cbd5e1;
+  font-size: 10.5px;
+  max-height: 120px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 /* ===== 5. BOTTOM PANEL (FACTORIES + KNOWLEDGE + TASKS) ===== */
 .panel-bottom {
   grid-column: 1 / -1;

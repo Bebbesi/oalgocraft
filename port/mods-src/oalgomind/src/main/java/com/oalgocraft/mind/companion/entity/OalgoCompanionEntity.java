@@ -1,0 +1,837 @@
+package com.oalgocraft.mind.companion.entity;
+
+import com.google.gson.JsonObject;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Embodied server-side AI companion entity (clean-room, zero client/voicechat dependencies).
+ * <p>
+ * Never despawns, persists full profile &amp; inventory via MC 26.4 {@link ValueInput}/{@link ValueOutput},
+ * syncs display/voice state via {@link SynchedEntityData}, performs gentle survival upkeep (food,
+ * natural regen, auto-eat, item pickup), and exposes clean hooks for AI task/goal wiring.
+ */
+public class OalgoCompanionEntity extends PathfinderMob {
+    private static final Logger LOG = LoggerFactory.getLogger("oalgomind");
+
+    public static final float WIDTH = 0.6F;
+    public static final float HEIGHT = 1.8F;
+    public static final float EYE_HEIGHT = 1.62F;
+    public static final int MAX_FOOD_LEVEL = 20;
+    public static final int MIN_IDLE_FOOD_LEVEL = 4;
+    public static final double ITEM_PICKUP_RANGE = 1.75;
+    public static final double SAY_BROADCAST_RADIUS = 32.0;
+
+    private static final EntityDataAccessor<String> DATA_COMPANION_NAME =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_ROLE =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_SKIN_ID =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> DATA_SLIM =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<String> DATA_STATUS_TEXT =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_ACTIVE_TASK =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_AI_MODE =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_OWNER_UUID =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Integer> DATA_FOOD_LEVEL =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_CROUCHING =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_SPEAKING =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_VOICE_HEARING =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private static final String KEY_PROFILE_ID = "ProfileId";
+    private static final String KEY_NAME = "CompanionName";
+    private static final String KEY_ROLE = "Role";
+    private static final String KEY_SKIN_ID = "SkinId";
+    private static final String KEY_SLIM = "Slim";
+    private static final String KEY_PERSONALITY = "Personality";
+    private static final String KEY_AI_MODE = "AiMode";
+    private static final String KEY_AUTO_CHAT = "AutoChat";
+    private static final String KEY_VOICE_ENABLED = "VoiceEnabled";
+    private static final String KEY_OWNER_UUID = "OwnerUuid";
+    private static final String KEY_OWNER_NAME = "OwnerName";
+    private static final String KEY_STATUS_TEXT = "StatusText";
+    private static final String KEY_ACTIVE_TASK = "ActiveTask";
+    private static final String KEY_LAST_MESSAGE = "LastMessage";
+    private static final String KEY_FOOD_LEVEL = "FoodLevel";
+    private static final String KEY_SATURATION = "Saturation";
+    private static final String KEY_EXHAUSTION = "Exhaustion";
+    private static final String KEY_CROUCHING = "Crouching";
+    private static final String KEY_MUTED = "Muted";
+    private static final String KEY_INVENTORY = "CompanionInventory";
+
+    private final CompanionInventory inventory = new CompanionInventory();
+    private volatile CompanionFakePlayerBridge fakePlayerBridge;
+    private volatile CompanionProfile profile = CompanionProfile.defaultPreset();
+
+    private float saturation = 5.0F;
+    private float exhaustion = 0.0F;
+    private int regenCooldownTicks = 0;
+    private int autoEatCooldownTicks = 0;
+    private int voiceHearingTimerTicks = 0;
+    private int pickupScanTicks = 0;
+    private int equipSyncTicks = 0;
+    private volatile String lastMessage = "";
+    private volatile boolean muted = false;
+    private volatile boolean initHooksCalled = false;
+    private volatile Consumer<OalgoCompanionEntity> tickHook;
+
+    @SuppressWarnings("this-escape") // Mob.setPersistenceRequired/setCanPickUpLoot only mutate Mob fields.
+    public OalgoCompanionEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
+        super(entityType, level);
+        this.setPersistenceRequired();
+        this.setCanPickUpLoot(false);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return PathfinderMob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 20.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.30)
+                .add(Attributes.ATTACK_DAMAGE, 2.0)
+                .add(Attributes.FOLLOW_RANGE, 48.0)
+                .add(Attributes.ARMOR, 0.0)
+                .add(Attributes.BLOCK_INTERACTION_RANGE, 5.0)
+                .add(Attributes.ENTITY_INTERACTION_RANGE, 3.5);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_COMPANION_NAME, "Antigravity");
+        builder.define(DATA_ROLE, CompanionProfile.ROLE_ASSISTANT);
+        builder.define(DATA_SKIN_ID, CompanionProfile.SKIN_ANTIGRAVITY);
+        builder.define(DATA_SLIM, false);
+        builder.define(DATA_STATUS_TEXT, "Idle");
+        builder.define(DATA_ACTIVE_TASK, "");
+        builder.define(DATA_AI_MODE, CompanionProfile.AI_MODE_HYBRID);
+        builder.define(DATA_OWNER_UUID, "");
+        builder.define(DATA_FOOD_LEVEL, MAX_FOOD_LEVEL);
+        builder.define(DATA_CROUCHING, false);
+        builder.define(DATA_SPEAKING, false);
+        builder.define(DATA_VOICE_HEARING, false);
+    }
+
+    @Override
+    public boolean isPersistenceRequired() {
+        return true;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+
+    @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (!level().isClientSide() && level() instanceof ServerLevel serverLevel) {
+            CompanionManager.registerLoaded(serverLevel, this);
+            if (!initHooksCalled) {
+                initHooksCalled = true;
+                CompanionManager.invokeEntityInitHooks(this);
+            }
+            syncEquipmentFromInventory();
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (!level().isClientSide()) {
+            CompanionManager.unregister(this);
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    public void setTarget(LivingEntity target) {
+        if (target != null && (isOwner(target) || target == this || target instanceof OalgoCompanionEntity)) {
+            return;
+        }
+        super.setTarget(target);
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        if (target == null || isOwner(target) || target == this || target instanceof OalgoCompanionEntity) {
+            return false;
+        }
+        return super.canAttack(target);
+    }
+
+    @Override
+    public boolean doHurtTarget(ServerLevel level, Entity target) {
+        if (target == null || isOwner(target) || target == this || target instanceof OalgoCompanionEntity) {
+            return false;
+        }
+        return super.doHurtTarget(level, target);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        Entity attacker = source != null ? source.getEntity() : null;
+        if (attacker instanceof OalgoCompanionEntity other && other.getOwnerUuidStr().equals(getOwnerUuidStr())
+                && !getOwnerUuidStr().isEmpty()) {
+            return false;
+        }
+        return super.hurtServer(level, source, amount);
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (level().isClientSide() || !isAlive()) {
+            return;
+        }
+
+        // Keep vanilla posture synchronized with companion crouching flag.
+        boolean crouch = isCrouchingFlag();
+        if (isShiftKeyDown() != crouch) {
+            setShiftKeyDown(crouch);
+            setPose(crouch ? Pose.CROUCHING : Pose.STANDING);
+        }
+
+        if (voiceHearingTimerTicks > 0) {
+            voiceHearingTimerTicks--;
+            if (voiceHearingTimerTicks == 0 && isVoiceHearing()) {
+                setVoiceHearing(false);
+            }
+        }
+
+        if (level() instanceof ServerLevel serverLevel) {
+            tickSurvival(serverLevel);
+            if (++pickupScanTicks >= 10) {
+                pickupScanTicks = 0;
+                pickupNearbyItems(serverLevel);
+            }
+        }
+
+        if (++equipSyncTicks >= 20) {
+            equipSyncTicks = 0;
+            syncEquipmentFromInventory();
+        }
+
+        Consumer<OalgoCompanionEntity> localHook = this.tickHook;
+        if (localHook != null) {
+            try {
+                localHook.accept(this);
+            } catch (Exception | LinkageError t) {
+                LOG.warn("[oalgomind] Companion local tickHook failed for {}: {}", getCompanionName(), t.toString());
+            }
+        }
+        CompanionManager.invokeEntityTickHooks(this);
+    }
+
+    private void tickSurvival(ServerLevel level) {
+        double moveSq = getDeltaMovement().horizontalDistanceSqr();
+        if (moveSq > 0.0025) {
+            exhaustion += 0.006F;
+        } else if (!getActiveTask().isEmpty()) {
+            exhaustion += 0.003F;
+        }
+
+        int food = getFoodLevel();
+        if (exhaustion >= 4.0F) {
+            exhaustion -= 4.0F;
+            if (saturation > 0.0F) {
+                saturation = Math.max(0.0F, saturation - 1.0F);
+            } else if (food > MIN_IDLE_FOOD_LEVEL || (food > 0 && getTarget() != null)) {
+                food = Math.max(0, food - 1);
+                setFoodLevel(food);
+            }
+        }
+
+        if (regenCooldownTicks > 0) {
+            regenCooldownTicks--;
+        }
+        if (autoEatCooldownTicks > 0) {
+            autoEatCooldownTicks--;
+        }
+
+        if (food >= 18 && getHealth() < getMaxHealth() && regenCooldownTicks <= 0) {
+            heal(1.0F);
+            exhaustion += 1.5F;
+            regenCooldownTicks = 60;
+        }
+
+        boolean needsFood = food <= 14 || (getHealth() < getMaxHealth() * 0.7F && food < MAX_FOOD_LEVEL);
+        if (needsFood && autoEatCooldownTicks <= 0) {
+            if (tryAutoEat()) {
+                autoEatCooldownTicks = 40;
+            } else {
+                autoEatCooldownTicks = 100;
+            }
+        }
+        // Keep oxygen checked strictly by vanilla LivingEntity.baseTick; avoid warning unused param.
+        if (isUnderWater() && getAirSupply() < 40 && getStatusText().equals("Idle")) {
+            setStatusText("Low oxygen");
+        }
+        if (level.getGameTime() % 40L == 0L && getStatusText().equals("Low oxygen") && !isUnderWater()) {
+            setStatusText("Idle");
+        }
+    }
+
+    private void pickupNearbyItems(ServerLevel level) {
+        AABB box = getBoundingBox().inflate(ITEM_PICKUP_RANGE, 1.0, ITEM_PICKUP_RANGE);
+        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, box,
+                item -> item.isAlive() && !item.hasPickUpDelay() && !item.getItem().isEmpty());
+        if (items.isEmpty()) {
+            return;
+        }
+        boolean changed = false;
+        for (ItemEntity itemEntity : items) {
+            ItemStack before = itemEntity.getItem();
+            int prevCount = before.getCount();
+            ItemStack leftover = inventory.addItem(before);
+            if (leftover.getCount() < prevCount) {
+                changed = true;
+                if (leftover.isEmpty()) {
+                    itemEntity.discard();
+                } else {
+                    itemEntity.setItem(leftover);
+                }
+                level.playSound(null, getX(), getY(), getZ(),
+                        SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.25F,
+                        ((getRandom().nextFloat() - getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
+            }
+        }
+        if (changed) {
+            inventory.autoEquipBestArmor();
+            syncEquipmentFromInventory();
+        }
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return super.mobInteract(player, hand);
+        }
+        if (level().isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResult.PASS;
+        }
+
+        getLookControl().setLookAt(serverPlayer, 30.0F, 30.0F);
+
+        // Sneak + right-click: report status and action hint.
+        if (serverPlayer.isShiftKeyDown()) {
+            String task = getActiveTask().isEmpty() ? getStatusText() : getActiveTask();
+            String msg = String.format(
+                    "[AI %s] %s | HP %.1f/%.1f | Food %d/%d | Inv %d/%d | Mode %s | Voice %s",
+                    getCompanionName(),
+                    task,
+                    getHealth(),
+                    getMaxHealth(),
+                    getFoodLevel(),
+                    MAX_FOOD_LEVEL,
+                    inventory.usedSlotCount(),
+                    CompanionInventory.MAIN_SIZE,
+                    getAiMode(),
+                    (profile.voiceEnabled() && !muted) ? "on" : "muted"
+            );
+            serverPlayer.sendSystemMessage(Component.literal(msg));
+            emitInteractEvent(serverPlayer, "status_prompt", "");
+            return InteractionResult.SUCCESS_SERVER;
+        }
+
+        // Normal right-click with held item (owner or OP): accept gift.
+        ItemStack held = serverPlayer.getItemInHand(hand);
+        if (!held.isEmpty() && CompanionManager.canControl(serverPlayer, this)) {
+            String itemId = itemIdOf(held);
+            String itemName = held.getHoverName().getString();
+            int countBefore = held.getCount();
+            ItemStack leftover = inventory.addItem(held);
+            int accepted = countBefore - leftover.getCount();
+            if (accepted > 0) {
+                serverPlayer.setItemInHand(hand, leftover);
+                inventory.autoEquipBestArmor();
+                syncEquipmentFromInventory();
+                level().playSound(null, getX(), getY(), getZ(),
+                        SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.35F, 1.3F);
+                String thanks = "Grazie per " + accepted + "x " + itemName + "!";
+                lastMessage = thanks;
+                serverPlayer.sendSystemMessage(Component.literal("[" + getCompanionName() + "] " + thanks));
+                emitInteractEvent(serverPlayer, "gift", itemId + "x" + accepted);
+                return InteractionResult.SUCCESS_SERVER;
+            }
+            serverPlayer.sendSystemMessage(Component.literal(
+                    "[" + getCompanionName() + "] Inventario pieno! (" + CompanionInventory.MAIN_SIZE + "/36)"));
+            return InteractionResult.SUCCESS_SERVER;
+        }
+
+        // Empty-hand right-click: greet.
+        String greeting = "Ciao " + serverPlayer.getName().getString() + "! Dimmi pure cosa serve (@"
+                + getCompanionName() + " o /mind).";
+        lastMessage = greeting;
+        serverPlayer.sendSystemMessage(Component.literal("[" + getCompanionName() + "] " + greeting));
+        emitInteractEvent(serverPlayer, "greet", "");
+        return InteractionResult.SUCCESS_SERVER;
+    }
+
+    private void emitInteractEvent(ServerPlayer player, String action, String detail) {
+        JsonObject payload = new JsonObject();
+        payload.addProperty("companionUuid", getStringUUID());
+        payload.addProperty("companionName", getCompanionName());
+        payload.addProperty("playerUuid", player.getStringUUID());
+        payload.addProperty("playerName", player.getName().getString());
+        payload.addProperty("action", action);
+        if (detail != null && !detail.isEmpty()) {
+            payload.addProperty("detail", detail);
+        }
+        CompanionManager.publishEvent("companion.interact", payload);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        CompanionProfile p = this.profile;
+        out.putString(KEY_PROFILE_ID, p.id());
+        out.putString(KEY_NAME, getCompanionName());
+        out.putString(KEY_ROLE, getRole());
+        out.putString(KEY_SKIN_ID, getSkinId());
+        out.putBoolean(KEY_SLIM, isSlim());
+        out.putString(KEY_PERSONALITY, p.personality());
+        out.putString(KEY_AI_MODE, getAiMode());
+        out.putBoolean(KEY_AUTO_CHAT, p.autoChat());
+        out.putBoolean(KEY_VOICE_ENABLED, p.voiceEnabled());
+        out.putString(KEY_OWNER_UUID, getOwnerUuidStr());
+        out.putString(KEY_OWNER_NAME, p.ownerName());
+        out.putString(KEY_STATUS_TEXT, getStatusText());
+        out.putString(KEY_ACTIVE_TASK, getActiveTask());
+        out.putString(KEY_LAST_MESSAGE, lastMessage);
+        out.putInt(KEY_FOOD_LEVEL, getFoodLevel());
+        out.putFloat(KEY_SATURATION, saturation);
+        out.putFloat(KEY_EXHAUSTION, exhaustion);
+        out.putBoolean(KEY_CROUCHING, isCrouchingFlag());
+        out.putBoolean(KEY_MUTED, muted);
+        inventory.save(out.child(KEY_INVENTORY));
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput in) {
+        super.readAdditionalSaveData(in);
+        String profileId = in.getStringOr(KEY_PROFILE_ID, CompanionProfile.defaultPreset().id());
+        String name = in.getStringOr(KEY_NAME, "Antigravity");
+        String role = in.getStringOr(KEY_ROLE, CompanionProfile.ROLE_ASSISTANT);
+        String skinId = in.getStringOr(KEY_SKIN_ID, CompanionProfile.SKIN_ANTIGRAVITY);
+        boolean slim = in.getBooleanOr(KEY_SLIM, false);
+        String personality = in.getStringOr(KEY_PERSONALITY, CompanionProfile.defaultPreset().personality());
+        String aiMode = in.getStringOr(KEY_AI_MODE, CompanionProfile.AI_MODE_HYBRID);
+        boolean autoChat = in.getBooleanOr(KEY_AUTO_CHAT, true);
+        boolean voiceEnabled = in.getBooleanOr(KEY_VOICE_ENABLED, true);
+        String ownerUuid = in.getStringOr(KEY_OWNER_UUID, "");
+        String ownerName = in.getStringOr(KEY_OWNER_NAME, "");
+
+        applyProfile(new CompanionProfile(
+                profileId, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled, ownerUuid, ownerName
+        ));
+
+        setStatusText(in.getStringOr(KEY_STATUS_TEXT, "Idle"));
+        setActiveTask(in.getStringOr(KEY_ACTIVE_TASK, ""));
+        this.lastMessage = in.getStringOr(KEY_LAST_MESSAGE, "");
+        setFoodLevel(in.getIntOr(KEY_FOOD_LEVEL, MAX_FOOD_LEVEL));
+        this.saturation = Math.max(0.0F, Math.min(20.0F, in.getFloatOr(KEY_SATURATION, 5.0F)));
+        this.exhaustion = Math.max(0.0F, in.getFloatOr(KEY_EXHAUSTION, 0.0F));
+        setCrouchingFlag(in.getBooleanOr(KEY_CROUCHING, false));
+        this.muted = in.getBooleanOr(KEY_MUTED, false);
+
+        in.child(KEY_INVENTORY).ifPresent(inventory::load);
+        syncEquipmentFromInventory();
+    }
+
+    /**
+     * Applies a {@link CompanionProfile} to this entity and updates all synced metadata fields.
+     */
+    public void applyProfile(CompanionProfile newProfile) {
+        CompanionProfile safe = newProfile != null ? newProfile : CompanionProfile.defaultPreset();
+        this.profile = safe;
+        setCompanionName(safe.name());
+        setRole(safe.role());
+        setSkinId(safe.skinId());
+        setSlim(safe.slim());
+        setAiMode(safe.aiMode());
+        setOwnerUuidStr(safe.ownerUuid());
+        setCustomName(Component.literal(safe.name()));
+        setCustomNameVisible(true);
+    }
+
+    public CompanionProfile getProfile() {
+        return profile;
+    }
+
+    public CompanionInventory getInventory() {
+        return inventory;
+    }
+
+    public CompanionFakePlayerBridge getFakePlayerBridge() {
+        CompanionFakePlayerBridge bridge = this.fakePlayerBridge;
+        if (bridge == null) {
+            synchronized (this) {
+                bridge = this.fakePlayerBridge;
+                if (bridge == null) {
+                    bridge = new CompanionFakePlayerBridge(getUUID(), getCompanionName());
+                    this.fakePlayerBridge = bridge;
+                }
+            }
+        }
+        return bridge;
+    }
+
+    /**
+     * Mirrors mainhand, offhand, and armor from {@link CompanionInventory} onto entity equipment
+     * slots so vanilla rendering and protection calculations stay in sync.
+     */
+    public void syncEquipmentFromInventory() {
+        setItemSlot(EquipmentSlot.MAINHAND, inventory.getMainHand().copy());
+        setItemSlot(EquipmentSlot.OFFHAND, inventory.getOffHand().copy());
+        setItemSlot(EquipmentSlot.HEAD, inventory.getArmor(EquipmentSlot.HEAD).copy());
+        setItemSlot(EquipmentSlot.CHEST, inventory.getArmor(EquipmentSlot.CHEST).copy());
+        setItemSlot(EquipmentSlot.LEGS, inventory.getArmor(EquipmentSlot.LEGS).copy());
+        setItemSlot(EquipmentSlot.FEET, inventory.getArmor(EquipmentSlot.FEET).copy());
+    }
+
+    public void setTickHook(Consumer<OalgoCompanionEntity> hook) {
+        this.tickHook = hook;
+    }
+
+    public boolean tryAutoEat() {
+        int slot = inventory.findFoodSlot();
+        if (slot < 0) {
+            return false;
+        }
+        ItemStack stack = inventory.getItem(slot);
+        FoodProperties food = stack.get(DataComponents.FOOD);
+        if (food == null || food.nutrition() <= 0) {
+            return false;
+        }
+        int newFood = Math.min(MAX_FOOD_LEVEL, getFoodLevel() + food.nutrition());
+        float newSat = Math.min((float) newFood, saturation + food.nutrition() * food.saturation() * 2.0F);
+        setFoodLevel(newFood);
+        this.saturation = newSat;
+        inventory.removeItem(slot, 1);
+        syncEquipmentFromInventory();
+        level().playSound(null, getX(), getY(), getZ(),
+                SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, 0.6F, 1.0F);
+        return true;
+    }
+
+    public void sayToNearby(String message) {
+        if (message == null || message.isBlank()) {
+            return;
+        }
+        String trimmed = message.trim();
+        this.lastMessage = trimmed.length() > 256 ? trimmed.substring(0, 256) : trimmed;
+        if (!(level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        Component line = Component.literal("[" + getCompanionName() + "] " + this.lastMessage);
+        double maxDistSq = SAY_BROADCAST_RADIUS * SAY_BROADCAST_RADIUS;
+        for (ServerPlayer player : serverLevel.getServer().getPlayerList().getPlayers()) {
+            boolean sameDim = player.level().dimension().equals(serverLevel.dimension());
+            if ((sameDim && player.distanceToSqr(this) <= maxDistSq) || isOwner(player)) {
+                player.sendSystemMessage(line);
+            }
+        }
+        JsonObject event = new JsonObject();
+        event.addProperty("companionUuid", getStringUUID());
+        event.addProperty("companionName", getCompanionName());
+        event.addProperty("message", this.lastMessage);
+        event.addProperty("ownerUuid", getOwnerUuidStr());
+        CompanionManager.publishEvent("companion.say", event);
+    }
+
+    // ---- SynchedEntityData getters/setters ----
+
+    public String getCompanionName() {
+        return entityData.get(DATA_COMPANION_NAME);
+    }
+
+    public void setCompanionName(String name) {
+        String safe = (name == null || name.isBlank()) ? "Companion" : name.trim();
+        if (safe.length() > 32) {
+            safe = safe.substring(0, 32);
+        }
+        entityData.set(DATA_COMPANION_NAME, safe);
+        this.profile = this.profile.withName(safe);
+        setCustomName(Component.literal(safe));
+    }
+
+    public String getRole() {
+        return entityData.get(DATA_ROLE);
+    }
+
+    public void setRole(String role) {
+        String norm = CompanionProfile.normalizeRole(role);
+        entityData.set(DATA_ROLE, norm);
+        this.profile = this.profile.withRole(norm);
+    }
+
+    public String getSkinId() {
+        return entityData.get(DATA_SKIN_ID);
+    }
+
+    public void setSkinId(String skinId) {
+        String norm = CompanionProfile.normalizeSkinId(skinId);
+        entityData.set(DATA_SKIN_ID, norm);
+        this.profile = this.profile.withSkin(norm, isSlim());
+    }
+
+    public boolean isSlim() {
+        return entityData.get(DATA_SLIM);
+    }
+
+    public void setSlim(boolean slim) {
+        entityData.set(DATA_SLIM, slim);
+        this.profile = this.profile.withSkin(getSkinId(), slim);
+    }
+
+    public String getStatusText() {
+        return entityData.get(DATA_STATUS_TEXT);
+    }
+
+    public void setStatusText(String status) {
+        String safe = status == null ? "" : status.trim();
+        if (safe.length() > 80) {
+            safe = safe.substring(0, 80);
+        }
+        entityData.set(DATA_STATUS_TEXT, safe);
+    }
+
+    public String getActiveTask() {
+        return entityData.get(DATA_ACTIVE_TASK);
+    }
+
+    public void setActiveTask(String task) {
+        String safe = task == null ? "" : task.trim();
+        if (safe.length() > 80) {
+            safe = safe.substring(0, 80);
+        }
+        entityData.set(DATA_ACTIVE_TASK, safe);
+    }
+
+    public String getAiMode() {
+        return entityData.get(DATA_AI_MODE);
+    }
+
+    public void setAiMode(String aiMode) {
+        String norm = CompanionProfile.normalizeAiMode(aiMode);
+        entityData.set(DATA_AI_MODE, norm);
+        this.profile = this.profile.withAiMode(norm);
+    }
+
+    public String getOwnerUuidStr() {
+        return entityData.get(DATA_OWNER_UUID);
+    }
+
+    public void setOwnerUuidStr(String ownerUuid) {
+        String safe = ownerUuid == null ? "" : ownerUuid.trim();
+        entityData.set(DATA_OWNER_UUID, safe);
+        this.profile = this.profile.withOwner(safe, this.profile.ownerName());
+    }
+
+    public UUID getOwnerUuid() {
+        return CompanionProfile.parseOwnerUuid(getOwnerUuidStr()).orElse(null);
+    }
+
+    public Optional<ServerPlayer> findOnlineOwner() {
+        UUID owner = getOwnerUuid();
+        if (owner == null || !(level() instanceof ServerLevel sl)) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(sl.getServer().getPlayerList().getPlayer(owner));
+    }
+
+    public boolean isOwner(Entity entity) {
+        return entity != null && isOwner(entity.getUUID());
+    }
+
+    public boolean isOwner(UUID uuid) {
+        if (uuid == null) {
+            return false;
+        }
+        UUID owner = getOwnerUuid();
+        return owner != null && owner.equals(uuid);
+    }
+
+    public int getFoodLevel() {
+        return entityData.get(DATA_FOOD_LEVEL);
+    }
+
+    public void setFoodLevel(int level) {
+        int clamped = Math.max(0, Math.min(MAX_FOOD_LEVEL, level));
+        entityData.set(DATA_FOOD_LEVEL, clamped);
+    }
+
+    public float getSaturation() {
+        return saturation;
+    }
+
+    public void setSaturation(float value) {
+        this.saturation = Math.max(0.0F, Math.min(20.0F, value));
+    }
+
+    public boolean isCrouchingFlag() {
+        return entityData.get(DATA_CROUCHING);
+    }
+
+    public void setCrouchingFlag(boolean crouching) {
+        entityData.set(DATA_CROUCHING, crouching);
+        setShiftKeyDown(crouching);
+        setPose(crouching ? Pose.CROUCHING : Pose.STANDING);
+    }
+
+    public boolean isSpeaking() {
+        return entityData.get(DATA_SPEAKING);
+    }
+
+    public void setSpeaking(boolean speaking) {
+        entityData.set(DATA_SPEAKING, speaking);
+    }
+
+    public boolean isVoiceHearing() {
+        return entityData.get(DATA_VOICE_HEARING);
+    }
+
+    public void setVoiceHearing(boolean hearing) {
+        entityData.set(DATA_VOICE_HEARING, hearing);
+        if (!hearing) {
+            voiceHearingTimerTicks = 0;
+        }
+    }
+
+    /**
+     * Marks this companion as actively hearing voice input for {@code durationTicks} ticks.
+     */
+    public void pulseVoiceHearing(int durationTicks) {
+        entityData.set(DATA_VOICE_HEARING, true);
+        voiceHearingTimerTicks = Math.max(voiceHearingTimerTicks, Math.max(10, durationTicks));
+    }
+
+    public String getLastMessage() {
+        return lastMessage;
+    }
+
+    public void setLastMessage(String message) {
+        String safe = message == null ? "" : message.trim();
+        this.lastMessage = safe.length() > 256 ? safe.substring(0, 256) : safe;
+    }
+
+    public boolean isMuted() {
+        return muted;
+    }
+
+    public void setMuted(boolean muted) {
+        this.muted = muted;
+    }
+
+    /**
+     * Serializes full companion vitals, pose, inventory summary, task, voice flags, owner, and
+     * dimension into a JSON snapshot for RPC, roster sync, HUD, and Web Console consumers.
+     */
+    public JsonObject toSnapshotJson() {
+        JsonObject o = new JsonObject();
+        o.addProperty("uuid", getStringUUID());
+        o.addProperty("profileId", profile.id());
+        o.addProperty("name", getCompanionName());
+        o.addProperty("role", getRole());
+        o.addProperty("skinId", getSkinId());
+        o.addProperty("slim", isSlim());
+        o.addProperty("aiMode", getAiMode());
+        o.addProperty("autoChat", profile.autoChat());
+        o.addProperty("voiceEnabled", profile.voiceEnabled());
+        o.addProperty("muted", muted);
+        o.addProperty("personality", profile.personality());
+
+        o.addProperty("ownerUuid", getOwnerUuidStr());
+        o.addProperty("ownerName", profile.ownerName());
+        o.addProperty("dimension", level().dimension().identifier().toString());
+
+        o.addProperty("x", getX());
+        o.addProperty("y", getY());
+        o.addProperty("z", getZ());
+        o.addProperty("yaw", getYRot());
+        o.addProperty("pitch", getXRot());
+        o.addProperty("headYaw", getYHeadRot());
+
+        Vec3 vel = getDeltaMovement();
+        JsonObject velObj = new JsonObject();
+        velObj.addProperty("x", vel.x);
+        velObj.addProperty("y", vel.y);
+        velObj.addProperty("z", vel.z);
+        o.add("velocity", velObj);
+
+        o.addProperty("hp", getHealth());
+        o.addProperty("maxHp", getMaxHealth());
+        o.addProperty("food", getFoodLevel());
+        o.addProperty("maxFood", MAX_FOOD_LEVEL);
+        o.addProperty("saturation", saturation);
+        o.addProperty("air", getAirSupply());
+        o.addProperty("maxAir", getMaxAirSupply());
+        o.addProperty("onGround", onGround());
+        o.addProperty("inWater", isInWater());
+        o.addProperty("alive", isAlive());
+
+        o.addProperty("pose", getPose().getSerializedName());
+        o.addProperty("crouching", isCrouchingFlag());
+        o.addProperty("statusText", getStatusText());
+        o.addProperty("activeTask", getActiveTask());
+        o.addProperty("lastMessage", lastMessage);
+        o.addProperty("speaking", isSpeaking());
+        o.addProperty("voiceHearing", isVoiceHearing());
+
+        o.add("inventory", inventory.toSummaryJson());
+        return o;
+    }
+
+    private static String itemIdOf(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return "";
+        }
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return key != null ? key.toString() : "";
+    }
+}

@@ -1,0 +1,228 @@
+package com.oalgocraft.mind.companion.net;
+
+import com.oalgocraft.mind.core.OalgoMindConfig;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Custom network payloads for OalgoMind AI companions, co-op debug, and optional SVC voice relay.
+ *
+ * <p>All string and byte array sizes are strictly bounded during decode to prevent oversized packet
+ * abuse on multiplayer servers. Contains zero client or voicechat imports.
+ */
+public final class CompanionPayloads {
+    public static final String PROTOCOL_VERSION = "1";
+    public static final int MAX_VOICE_CHUNK_BYTES = 32 * 1024;
+    public static final int MAX_JSON_CHARS = 262_144;
+    public static final int MAX_SHORT_CHARS = 256;
+    public static final int MAX_TOPIC_CHARS = 128;
+
+    private CompanionPayloads() {
+    }
+
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(OalgoMindConfig.MOD_ID, path);
+    }
+
+    private static byte[] copyCapped(byte[] src, int maxLen, String field) {
+        if (src == null) {
+            return new byte[0];
+        }
+        if (src.length > maxLen) {
+            throw new IllegalArgumentException(field + " exceeds cap (" + src.length + " > " + maxLen + ")");
+        }
+        return src.clone();
+    }
+
+    private static String safeString(String s, int maxLen) {
+        if (s == null) {
+            return "";
+        }
+        return s.length() > maxLen ? s.substring(0, maxLen) : s;
+    }
+
+    /**
+     * Client-to-server companion / debug / voice RPC action request.
+     * Server strictly enforces owner-or-OP permission on mutating actions.
+     */
+    public record CompanionActionC2SPayload(String requestId, String actionJson) implements CustomPacketPayload {
+        public static final Type<CompanionActionC2SPayload> TYPE = new Type<>(id("companion_action_c2s"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, CompanionActionC2SPayload> CODEC =
+                StreamCodec.of(
+                        (buf, msg) -> {
+                            buf.writeUtf(safeString(msg.requestId(), MAX_SHORT_CHARS), MAX_SHORT_CHARS);
+                            buf.writeUtf(safeString(msg.actionJson(), MAX_JSON_CHARS), MAX_JSON_CHARS);
+                        },
+                        buf -> new CompanionActionC2SPayload(
+                                buf.readUtf(MAX_SHORT_CHARS),
+                                buf.readUtf(MAX_JSON_CHARS)
+                        )
+                );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * Server-to-client correlated RPC response for {@link CompanionActionC2SPayload}.
+     */
+    public record CompanionResponseS2CPayload(String requestId, String resultJson) implements CustomPacketPayload {
+        public static final Type<CompanionResponseS2CPayload> TYPE = new Type<>(id("companion_response_s2c"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, CompanionResponseS2CPayload> CODEC =
+                StreamCodec.of(
+                        (buf, msg) -> {
+                            buf.writeUtf(safeString(msg.requestId(), MAX_SHORT_CHARS), MAX_SHORT_CHARS);
+                            buf.writeUtf(safeString(msg.resultJson(), MAX_JSON_CHARS), MAX_JSON_CHARS);
+                        },
+                        buf -> new CompanionResponseS2CPayload(
+                                buf.readUtf(MAX_SHORT_CHARS),
+                                buf.readUtf(MAX_JSON_CHARS)
+                        )
+                );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * Server-to-client periodic/on-change roster &amp; voice status sync for HUD and Hub UI.
+     */
+    public record CompanionRosterS2CPayload(String rosterJson, String voiceStatusJson) implements CustomPacketPayload {
+        public static final Type<CompanionRosterS2CPayload> TYPE = new Type<>(id("companion_roster_s2c"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, CompanionRosterS2CPayload> CODEC =
+                StreamCodec.of(
+                        (buf, msg) -> {
+                            buf.writeUtf(safeString(msg.rosterJson(), MAX_JSON_CHARS), MAX_JSON_CHARS);
+                            buf.writeUtf(safeString(msg.voiceStatusJson(), MAX_JSON_CHARS), MAX_JSON_CHARS);
+                        },
+                        buf -> new CompanionRosterS2CPayload(
+                                buf.readUtf(MAX_JSON_CHARS),
+                                buf.readUtf(MAX_JSON_CHARS)
+                        )
+                );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * Server-to-client event forwarding payload ({@code companion.chat}, {@code companion.task},
+     * {@code companion.alert}, {@code companion.voice_heard}).
+     */
+    public record CompanionEventS2CPayload(String topic, String eventJson) implements CustomPacketPayload {
+        public static final Type<CompanionEventS2CPayload> TYPE = new Type<>(id("companion_event_s2c"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, CompanionEventS2CPayload> CODEC =
+                StreamCodec.of(
+                        (buf, msg) -> {
+                            buf.writeUtf(safeString(msg.topic(), MAX_TOPIC_CHARS), MAX_TOPIC_CHARS);
+                            buf.writeUtf(safeString(msg.eventJson(), MAX_JSON_CHARS), MAX_JSON_CHARS);
+                        },
+                        buf -> new CompanionEventS2CPayload(
+                                buf.readUtf(MAX_TOPIC_CHARS),
+                                buf.readUtf(MAX_JSON_CHARS)
+                        )
+                );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * Client-to-server chunked voice playback upload ({@code <= 32 KiB} per chunk, assembled
+     * {@code <= 2 MiB} inside {@code CompanionVoiceManager}).
+     */
+    public record CompanionVoiceChunkC2SPayload(
+            String requestId,
+            String companionUuid,
+            int chunkIndex,
+            int totalChunks,
+            String format,
+            String label,
+            boolean interrupt,
+            byte[] data
+    ) implements CustomPacketPayload {
+        public static final Type<CompanionVoiceChunkC2SPayload> TYPE = new Type<>(id("companion_voice_chunk_c2s"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, CompanionVoiceChunkC2SPayload> CODEC =
+                StreamCodec.of(
+                        (buf, msg) -> {
+                            buf.writeUtf(safeString(msg.requestId(), MAX_SHORT_CHARS), MAX_SHORT_CHARS);
+                            buf.writeUtf(safeString(msg.companionUuid(), MAX_SHORT_CHARS), MAX_SHORT_CHARS);
+                            buf.writeVarInt(Math.max(0, msg.chunkIndex()));
+                            buf.writeVarInt(Math.max(1, msg.totalChunks()));
+                            buf.writeUtf(safeString(msg.format(), 32), 32);
+                            buf.writeUtf(safeString(msg.label(), MAX_SHORT_CHARS), MAX_SHORT_CHARS);
+                            buf.writeBoolean(msg.interrupt());
+                            buf.writeByteArray(copyCapped(msg.data(), MAX_VOICE_CHUNK_BYTES, "voiceChunk"));
+                        },
+                        buf -> new CompanionVoiceChunkC2SPayload(
+                                buf.readUtf(MAX_SHORT_CHARS),
+                                buf.readUtf(MAX_SHORT_CHARS),
+                                buf.readVarInt(),
+                                buf.readVarInt(),
+                                buf.readUtf(32),
+                                buf.readUtf(MAX_SHORT_CHARS),
+                                buf.readBoolean(),
+                                buf.readByteArray(MAX_VOICE_CHUNK_BYTES)
+                        )
+                );
+
+        public CompanionVoiceChunkC2SPayload {
+            data = copyCapped(data, MAX_VOICE_CHUNK_BYTES, "voiceChunk");
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * Server-to-client chunked heard player utterance delivery ({@code <= 32 KiB} per chunk)
+     * so client-side MCP / {@code oalgomind_companion_brain.py} can transcribe in-memory WAV audio.
+     */
+    public record CompanionVoiceUtteranceS2CPayload(
+            String utteranceId,
+            int chunkIndex,
+            int totalChunks,
+            String metaJson,
+            byte[] data
+    ) implements CustomPacketPayload {
+        public static final Type<CompanionVoiceUtteranceS2CPayload> TYPE = new Type<>(id("companion_voice_utterance_s2c"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, CompanionVoiceUtteranceS2CPayload> CODEC =
+                StreamCodec.of(
+                        (buf, msg) -> {
+                            buf.writeUtf(safeString(msg.utteranceId(), MAX_SHORT_CHARS), MAX_SHORT_CHARS);
+                            buf.writeVarInt(Math.max(0, msg.chunkIndex()));
+                            buf.writeVarInt(Math.max(1, msg.totalChunks()));
+                            buf.writeUtf(safeString(msg.metaJson(), MAX_JSON_CHARS), MAX_JSON_CHARS);
+                            buf.writeByteArray(copyCapped(msg.data(), MAX_VOICE_CHUNK_BYTES, "voiceUtterance"));
+                        },
+                        buf -> new CompanionVoiceUtteranceS2CPayload(
+                                buf.readUtf(MAX_SHORT_CHARS),
+                                buf.readVarInt(),
+                                buf.readVarInt(),
+                                buf.readUtf(MAX_JSON_CHARS),
+                                buf.readByteArray(MAX_VOICE_CHUNK_BYTES)
+                        )
+                );
+
+        public CompanionVoiceUtteranceS2CPayload {
+            data = copyCapped(data, MAX_VOICE_CHUNK_BYTES, "voiceUtterance");
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+}

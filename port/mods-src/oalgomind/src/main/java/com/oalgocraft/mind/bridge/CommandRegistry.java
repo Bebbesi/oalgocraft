@@ -465,6 +465,53 @@ public final class CommandRegistry {
         describeMethod("raycast.probe", "Cast multi-distance ray against blocks and entities from eye or explicit angles", "{yaw?:float, pitch?:float, distance?:double}");
         describeMethod("raycast.block_entity", "Dump authoritative BlockEntity NBT metadata at coordinates", "{x:int, y:int, z:int}");
         describeMethod("raycast.capabilities", "Query NeoForge Transfer API item/fluid/energy capabilities on all 6 faces", "{x:int, y:int, z:int}");
+
+        // companion.* (embodied AI companions + optional Simple Voice Chat)
+        describeMethod("companion.spawn", "Summon an AI companion from preset or custom profile", "{preset?:string, name?:string, role?:string, skinId?:string, aiMode?:string, slim?:bool, autoChat?:bool, voiceEnabled?:bool, x?:double, y?:double, z?:double}");
+        describeMethod("companion.dismiss", "Dismiss a companion by name/UUID or all owned companions", "{name?:string, uuid?:string, all?:bool}");
+        describeMethod("companion.list", "List active AI companions visible to the requester", "{all?:bool}");
+        describeMethod("companion.status", "Return full vitals, pose, task queue, inventory summary, and voice state for a companion", "{name?:string, uuid?:string}");
+        describeMethod("companion.say", "Send an in-game chat message spoken by a companion (cancels pending hybrid fallback)", "{name?:string, uuid?:string, text:string}");
+        describeMethod("companion.order", "Submit a natural-language Italian/English command to a companion", "{name?:string, uuid?:string, text:string}");
+        describeMethod("companion.mode", "Change companion AI mode (external, hybrid, local)", "{name?:string, uuid?:string, mode:string}");
+        describeMethod("companion.teleport", "Teleport a companion to requester or coordinates", "{name?:string, uuid?:string, x?:double, y?:double, z?:double}");
+        describeMethod("companion.follow", "Instruct companion to follow requester", "{name?:string, uuid?:string, minDist?:double, maxDist?:double}");
+        describeMethod("companion.stay", "Instruct companion to hold current position", "{name?:string, uuid?:string}");
+        describeMethod("companion.goto", "Navigate companion to target world coordinates", "{name?:string, uuid?:string, x:double, y:double, z:double}");
+        describeMethod("companion.mine", "Mine matching blocks safely around companion using best tool", "{name?:string, uuid?:string, query:string, count?:int, radius?:int}");
+        describeMethod("companion.chop", "Chop nearby trees with optional sapling replanting", "{name?:string, uuid?:string, count?:int, radius?:int, replant?:bool}");
+        describeMethod("companion.break", "Break a specific block via companion FakePlayer bridge", "{name?:string, uuid?:string, x:int, y:int, z:int}");
+        describeMethod("companion.place", "Place a block from companion inventory at coordinates", "{name?:string, uuid?:string, x:int, y:int, z:int, item:string, face?:string}");
+        describeMethod("companion.interact", "Right-click a block or entity via companion FakePlayer bridge", "{name?:string, uuid?:string, x?:int, y?:int, z?:int, face?:string, entityUuid?:string}");
+        describeMethod("companion.craft", "Craft an item/recipe from companion inventory via server RecipeManager", "{name?:string, uuid?:string, item:string, count?:int}");
+        describeMethod("companion.store", "Store matching items from companion inventory into a container", "{name?:string, uuid?:string, x:int, y:int, z:int, filter?:string}");
+        describeMethod("companion.take", "Take matching items from a container into companion inventory", "{name?:string, uuid?:string, x:int, y:int, z:int, query?:string, count?:int}");
+        describeMethod("companion.give", "Transfer items from companion inventory to owner", "{name?:string, uuid?:string, query:string, count?:int}");
+        describeMethod("companion.equip", "Equip specified item or auto-equip best armor/weapon", "{name?:string, uuid?:string, query?:string, auto?:bool}");
+        describeMethod("companion.attack", "Engage a specific entity UUID or entity type filter", "{name?:string, uuid?:string, targetUuid?:string, type?:string}");
+        describeMethod("companion.guard", "Guard requester against nearby hostile mobs", "{name?:string, uuid?:string, radius?:double}");
+        describeMethod("companion.build_schematic", "Build a schematic blueprint at an origin position", "{name?:string, uuid?:string, schematic:string, x:int, y:int, z:int, dryRun?:bool}");
+        describeMethod("companion.inventory", "Inspect companion main, hotbar, armor, and offhand inventory", "{name?:string, uuid?:string}");
+        describeMethod("companion.stop", "Cancel companion current task queue and active speech", "{name?:string, uuid?:string, all?:bool}");
+        describeMethod("companion.pov", "Capture or inspect companion point-of-view camera snapshot", "{name?:string, uuid?:string, width?:int, height?:int, format?:string}");
+        describeMethod("companion.speak_audio", "Stream WAV/PCM16 audio (base64, <=2 MiB) for companion playback over Simple Voice Chat", "{name?:string, uuid?:string, audioBase64:string, format?:string, label?:string, interrupt?:bool}");
+        describeMethod("companion.voice_status", "Return Simple Voice Chat availability, hearing config, and speaking status", "{}");
+        describeMethod("companion.voice_recent", "List recent in-memory heard player voice utterance metadata", "{limit?:int}");
+        describeMethod("companion.voice_audio", "Fetch base64 WAV16k audio for a recent utterance ID (in-memory only)", "{utteranceId:string}");
+        describeMethod("companion.voice_stop", "Stop active companion voice playback (one or all)", "{name?:string, uuid?:string, all?:bool}");
+        describeMethod("companion.voice_config", "Update companion voice hearing, mute, radius, distance, or group chat settings", "{hearingEnabled?:bool, hearingRadius?:double, voiceDistance?:double, allowGroupChat?:bool, muted?:bool}");
+
+        // debug.* (live co-op mod diagnostics & server perf)
+        describeMethod("debug.inspect_block", "Inspect BlockState, BlockEntity NBT, capabilities, light, and redstone at coordinates", "{x:int, y:int, z:int, dimension?:string}");
+        describeMethod("debug.inspect_entity", "Inspect entity attributes, equipment, effects, NBT summary, and riders", "{uuid?:string, name?:string}");
+        describeMethod("debug.inspect_area", "Audit area entities, mob-spam hotspots, ticking BlockEntities, chunks, and hazards", "{x?:int, y?:int, z?:int, radius?:int, dimension?:string}");
+        describeMethod("debug.test_block", "Run OP/SP automated block placement, interaction, and error-capture smoke test", "{companion?:string, blockId:string, x?:int, y?:int, z?:int, interact?:bool, cleanup?:bool}");
+        describeMethod("debug.test_item", "Run OP/SP automated item equip, DataComponent inspection, and safe-use test", "{companion?:string, itemId:string, action?:string}");
+        describeMethod("debug.test_recipe", "Verify recipe presence, ingredients, and craftability on server", "{output:string}");
+        describeMethod("debug.test_entity", "Run OP/SP temporary entity spawn, tick inspection, and cleanup smoke test", "{companion?:string, entityTypeId:string, cleanup?:bool}");
+        describeMethod("debug.audit_mod", "Summarize registered content and flag area issues for a mod namespace", "{modId:string, radius?:int}");
+        describeMethod("debug.server_perf", "Return server TPS, mean/p95/max MSPT, JVM heap, threads, and dimension counts", "{}");
+        describeMethod("debug.server_logs", "Read recent server WARN/ERROR log entries captured by OalgoServerLogAppender", "{since?:long, limit?:int, level?:string}");
     }
 
     private static String extractNamespace(String methodName) {

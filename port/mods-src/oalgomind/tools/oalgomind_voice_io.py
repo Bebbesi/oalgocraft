@@ -1,0 +1,1280 @@
+#!/usr/bin/env python3
+"""Stdlib-only WAV/PCM16 codec, linear resampler, and pluggable TTS/STT backends for OalgoMind.
+
+Python 3.10+ stdlib only (no mandatory pip installs). Enforces a strict 2 MiB audio cap
+(matching ``PcmWavCodec.MAX_AUDIO_BYTES`` in Java). Reads API keys strictly from environment
+variables and never logs or prints secrets.
+
+TTS backends:
+  - ``windows``: Offline Windows SAPI ``System.Speech.Synthesis.SpeechSynthesizer`` -> WAV.
+  - ``openai``: OpenAI-compatible ``POST /v1/audio/speech`` (key from env var).
+  - ``edge``: Optional ``edge-tts`` CLI (requires ``ffmpeg`` to transcode MP3 -> WAV).
+  - ``piper``: Optional local ``piper`` neural TTS binary.
+  - ``custom``: Command template from ``OALGOMIND_TTS_CMD`` (no shell interpolation).
+  - ``auto``: First available backend.
+
+STT backends:
+  - ``openai``: OpenAI / Groq / local Whisper ``POST /v1/audio/transcriptions`` multipart upload.
+  - ``whisper_cli``: Optional local ``whisper-cli`` / ``whisper-cpp`` / ``whisper`` binary.
+  - ``windows``: Offline Windows SAPI ``SpeechRecognitionEngine`` fallback (if lang pack installed).
+  - ``player2``: Optional Player2 local desktop compatibility (``http://127.0.0.1:4315``).
+  - ``custom``: Command template from ``OALGOMIND_STT_CMD`` (no shell interpolation).
+  - ``auto``: First available backend.
+"""
+
+from __future__ import annotations
+
+import argparse
+from array import array
+import base64
+import json
+import math
+import os
+from pathlib import Path
+import shlex
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+from typing import Any, Mapping, Sequence
+import urllib.error
+import urllib.request
+import uuid
+
+MAX_AUDIO_BYTES = 2 * 1024 * 1024  # 2 MiB strict cap (matches Java PcmWavCodec)
+DEFAULT_TTS_SAMPLE_RATE = 16000
+DEFAULT_STT_SAMPLE_RATE = 16000
+MIN_SAMPLE_RATE = 8000
+MAX_SAMPLE_RATE = 96000
+DEFAULT_SILENCE_RMS = 120.0
+DEFAULT_HTTP_TIMEOUT = 30.0
+DEFAULT_PLAYER2_URL = "http://127.0.0.1:4315"
+
+TTS_BACKENDS = ("auto", "windows", "openai", "edge", "piper", "custom")
+STT_BACKENDS = ("auto", "openai", "whisper_cli", "windows", "player2", "custom")
+
+_SAPI_LANG_TAGS = {
+    "it": ("it-IT", "it"),
+    "en": ("en-US", "en-GB", "en"),
+    "es": ("es-ES", "es-MX", "es"),
+    "fr": ("fr-FR", "fr"),
+    "de": ("de-DE", "de"),
+    "pt": ("pt-BR", "pt-PT", "pt"),
+    "ja": ("ja-JP", "ja"),
+}
+
+_EDGE_DEFAULT_VOICES = {
+    "it": "it-IT-ElsaNeural",
+    "en": "en-US-AriaNeural",
+    "es": "es-ES-ElviraNeural",
+    "fr": "fr-FR-DeniseNeural",
+    "de": "de-DE-KatjaNeural",
+    "pt": "pt-BR-FranciscaNeural",
+    "ja": "ja-JP-NanamiNeural",
+}
+
+
+class VoiceIOError(RuntimeError):
+    """Raised when WAV decoding, resampling, TTS, or STT fails."""
+
+
+class VoiceCapExceededError(VoiceIOError):
+    """Raised when an audio payload exceeds ``MAX_AUDIO_BYTES`` (2 MiB)."""
+
+
+class VoiceBackendUnavailableError(VoiceIOError):
+    """Raised when no requested TTS/STT backend is available on this host."""
+
+
+# ---------------------------------------------------------------------------
+# Pure-stdlib WAV / PCM16 codec & linear resampler
+# ---------------------------------------------------------------------------
+
+
+def _ensure_little_endian_i16(samples: array) -> array:
+    if samples.typecode != "h":
+        raise VoiceIOError(f"Expected int16 array('h'), got typecode {samples.typecode!r}")
+    if sys.byteorder != "little":
+        out = array("h", samples)
+        out.byteswap()
+        return out
+    return samples
+
+
+def _clamp_i16(val: float) -> int:
+    iv = int(round(val))
+    if iv > 32767:
+        return 32767
+    if iv < -32768:
+        return -32768
+    return iv
+
+
+def decode_wav(data: bytes, *, max_bytes: int = MAX_AUDIO_BYTES) -> tuple[array, int, int]:
+    """Parse a RIFF/WAVE PCM16 buffer into ``(samples_i16, sample_rate, channels)``.
+
+    Handles arbitrary chunk ordering and extra metadata chunks (``LIST``, ``fact``, ``JUNK``).
+    Rejects payloads larger than ``max_bytes`` before decoding.
+    """
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        raise VoiceIOError("WAV payload must be bytes-like")
+    raw = bytes(data)
+    if len(raw) > max_bytes:
+        raise VoiceCapExceededError(f"WAV payload size {len(raw)} bytes exceeds cap of {max_bytes} bytes")
+    if len(raw) < 12:
+        raise VoiceIOError(f"WAV payload too short ({len(raw)} bytes)")
+    if raw[:4] != b"RIFF" or raw[8:12] != b"WAVE":
+        raise VoiceIOError("Invalid WAV header (expected RIFF/WAVE)")
+
+    pos = 12
+    length = len(raw)
+    audio_format: int | None = None
+    channels: int | None = None
+    sample_rate: int | None = None
+    bits_per_sample: int | None = None
+    pcm_bytes: bytes | None = None
+
+    while pos + 8 <= length:
+        chunk_id = raw[pos : pos + 4]
+        chunk_size = struct.unpack_from("<I", raw, pos + 4)[0]
+        pos += 8
+        if chunk_size > length - pos:
+            raise VoiceIOError(f"Truncated WAV chunk {chunk_id!r} (claims {chunk_size} bytes, {length - pos} left)")
+        chunk_data = raw[pos : pos + chunk_size]
+        pos += chunk_size
+        if chunk_size & 1 and pos < length:
+            pos += 1  # word-aligned padding byte
+
+        if chunk_id == b"fmt ":
+            if len(chunk_data) < 16:
+                raise VoiceIOError("WAV fmt chunk shorter than 16 bytes")
+            audio_format, channels, sample_rate, _byte_rate, _block_align, bits_per_sample = struct.unpack_from(
+                "<HHIIHH", chunk_data, 0
+            )
+        elif chunk_id == b"data":
+            pcm_bytes = chunk_data
+
+    if audio_format is None or channels is None or sample_rate is None or bits_per_sample is None:
+        raise VoiceIOError("WAV missing fmt chunk")
+    if audio_format != 1:
+        raise VoiceIOError(f"Unsupported WAV audio format {audio_format} (only PCM=1 supported)")
+    if bits_per_sample != 16:
+        raise VoiceIOError(f"Unsupported WAV bit depth {bits_per_sample} (only 16-bit PCM supported)")
+    if channels < 1 or channels > 8:
+        raise VoiceIOError(f"Unsupported WAV channel count: {channels}")
+    if sample_rate < MIN_SAMPLE_RATE or sample_rate > MAX_SAMPLE_RATE:
+        raise VoiceIOError(f"Unsupported WAV sample rate: {sample_rate} Hz")
+    if pcm_bytes is None:
+        raise VoiceIOError("WAV missing data chunk")
+    if len(pcm_bytes) > max_bytes:
+        raise VoiceCapExceededError(f"WAV PCM data {len(pcm_bytes)} bytes exceeds cap of {max_bytes} bytes")
+    usable = len(pcm_bytes) - (len(pcm_bytes) % (2 * channels))
+    samples = array("h")
+    samples.frombytes(pcm_bytes[:usable])
+    if sys.byteorder != "little":
+        samples.byteswap()
+    return samples, sample_rate, channels
+
+
+def encode_wav(
+    samples: array | Sequence[int],
+    sample_rate: int = DEFAULT_TTS_SAMPLE_RATE,
+    channels: int = 1,
+    *,
+    max_bytes: int = MAX_AUDIO_BYTES,
+) -> bytes:
+    """Encode signed 16-bit PCM samples into a canonical 44-byte RIFF/WAVE PCM16 buffer."""
+    if channels < 1 or channels > 8:
+        raise VoiceIOError(f"Unsupported channel count: {channels}")
+    if sample_rate < MIN_SAMPLE_RATE or sample_rate > MAX_SAMPLE_RATE:
+        raise VoiceIOError(f"Unsupported sample rate: {sample_rate} Hz")
+
+    if isinstance(samples, array):
+        arr = _ensure_little_endian_i16(samples)
+    else:
+        arr = array("h", (_clamp_i16(float(x)) for x in samples))
+        if sys.byteorder != "little":
+            arr.byteswap()
+
+    pcm_len = len(arr) * 2
+    if pcm_len % (2 * channels) != 0:
+        raise VoiceIOError("Sample count is not a multiple of channel count")
+    total_len = 44 + pcm_len
+    if total_len > max_bytes:
+        raise VoiceCapExceededError(f"Encoded WAV size {total_len} bytes exceeds cap of {max_bytes} bytes")
+
+    byte_rate = sample_rate * channels * 2
+    block_align = channels * 2
+    header = struct.pack(
+        "<4sI4s4sIHHIIHH4sI",
+        b"RIFF",
+        36 + pcm_len,
+        b"WAVE",
+        b"fmt ",
+        16,
+        1,  # PCM
+        channels,
+        sample_rate,
+        byte_rate,
+        block_align,
+        16,
+        b"data",
+        pcm_len,
+    )
+    return header + arr.tobytes()
+
+
+def downmix_to_mono(samples: array | Sequence[int], channels: int) -> array:
+    """Downmix interleaved PCM16 samples to single-channel mono."""
+    if channels <= 1:
+        return array("h", samples)
+    src = samples if isinstance(samples, array) else array("h", samples)
+    frames = len(src) // channels
+    out = array("h", [0]) * frames
+    inv = 1.0 / float(channels)
+    for i in range(frames):
+        base = i * channels
+        acc = 0
+        for ch in range(channels):
+            acc += src[base + ch]
+        out[i] = _clamp_i16(acc * inv)
+    return out
+
+
+def resample_linear(samples: array | Sequence[int], src_rate: int, dst_rate: int) -> array:
+    """Linearly resample mono PCM16 samples from ``src_rate`` to ``dst_rate``."""
+    if src_rate < MIN_SAMPLE_RATE or src_rate > MAX_SAMPLE_RATE:
+        raise VoiceIOError(f"Unsupported source sample rate: {src_rate}")
+    if dst_rate < MIN_SAMPLE_RATE or dst_rate > MAX_SAMPLE_RATE:
+        raise VoiceIOError(f"Unsupported destination sample rate: {dst_rate}")
+    src = samples if isinstance(samples, array) else array("h", samples)
+    n = len(src)
+    if n == 0 or src_rate == dst_rate:
+        return array("h", src)
+    dst_len = max(1, int(round(n * (float(dst_rate) / float(src_rate)))))
+    if n == 1:
+        return array("h", [src[0]]) * dst_len
+    ratio = float(src_rate) / float(dst_rate)
+    last = n - 1
+    out = array("h", [0]) * dst_len
+    for i in range(dst_len):
+        pos = i * ratio
+        idx = int(pos)
+        if idx >= last:
+            out[i] = src[last]
+        else:
+            frac = pos - idx
+            s0 = src[idx]
+            s1 = src[idx + 1]
+            out[i] = _clamp_i16(s0 + (s1 - s0) * frac)
+    return out
+
+
+def normalize_wav(
+    data: bytes,
+    target_rate: int = DEFAULT_STT_SAMPLE_RATE,
+    *,
+    max_bytes: int = MAX_AUDIO_BYTES,
+) -> bytes:
+    """Validate, downmix to mono, resample to ``target_rate``, and enforce ``max_bytes``."""
+    samples, src_rate, channels = decode_wav(data, max_bytes=max_bytes)
+    mono = downmix_to_mono(samples, channels)
+    if src_rate != target_rate:
+        mono = resample_linear(mono, src_rate, target_rate)
+    return encode_wav(mono, target_rate, 1, max_bytes=max_bytes)
+
+
+def compute_rms(samples: array | Sequence[int]) -> float:
+    """Compute root-mean-square amplitude over signed 16-bit PCM samples."""
+    n = len(samples)
+    if n == 0:
+        return 0.0
+    total = 0.0
+    for s in samples:
+        fs = float(s)
+        total += fs * fs
+    return math.sqrt(total / float(n))
+
+
+def wav_info(data: bytes, *, max_bytes: int = MAX_AUDIO_BYTES) -> dict[str, Any]:
+    """Return metadata (sample_rate, channels, frames, duration_ms, rms, bytes) for a WAV buffer."""
+    samples, rate, channels = decode_wav(data, max_bytes=max_bytes)
+    frames = len(samples) // channels if channels > 0 else 0
+    duration_ms = int(round((frames * 1000.0) / float(rate))) if rate > 0 else 0
+    mono = downmix_to_mono(samples, channels)
+    return {
+        "sample_rate": rate,
+        "channels": channels,
+        "frames": frames,
+        "duration_ms": duration_ms,
+        "rms": round(compute_rms(mono), 2),
+        "bytes": len(data),
+    }
+
+
+def is_silent(data: bytes, rms_threshold: float = DEFAULT_SILENCE_RMS) -> bool:
+    """Return True if the WAV buffer is empty, invalid, or below ``rms_threshold``."""
+    try:
+        samples, _rate, channels = decode_wav(data)
+    except VoiceIOError:
+        return True
+    if not samples:
+        return True
+    mono = downmix_to_mono(samples, channels)
+    return compute_rms(mono) < rms_threshold
+
+
+def generate_sine_wav(
+    freq_hz: float = 440.0,
+    duration_s: float = 0.25,
+    sample_rate: int = DEFAULT_STT_SAMPLE_RATE,
+    amplitude: float = 0.25,
+) -> bytes:
+    """Generate a synthetic mono PCM16 sine wave WAV (for self-tests & diagnostics)."""
+    frames = max(1, int(round(duration_s * sample_rate)))
+    amp = max(0.0, min(1.0, amplitude)) * 32767.0
+    step = (2.0 * math.pi * freq_hz) / float(sample_rate)
+    samples = array("h", (_clamp_i16(math.sin(i * step) * amp) for i in range(frames)))
+    return encode_wav(samples, sample_rate, 1)
+
+
+def generate_silence_wav(duration_s: float = 0.25, sample_rate: int = DEFAULT_STT_SAMPLE_RATE) -> bytes:
+    """Generate silent mono PCM16 WAV bytes."""
+    frames = max(1, int(round(duration_s * sample_rate)))
+    return encode_wav(array("h", [0]) * frames, sample_rate, 1)
+
+
+def build_multipart_form(
+    fields: Mapping[str, str],
+    files: Sequence[tuple[str, str, str, bytes]],
+) -> tuple[bytes, str]:
+    """Build an RFC 7578 ``multipart/form-data`` request body using stdlib only.
+
+    ``files`` is a sequence of ``(field_name, filename, content_type, data_bytes)``.
+    Returns ``(body_bytes, content_type_header)``.
+    """
+    boundary = f"----OalgoMindBoundary{uuid.uuid4().hex}"
+    chunks: list[bytes] = []
+    for name, value in fields.items():
+        safe_name = name.replace('"', "")
+        chunks.append(f"--{boundary}\r\n".encode("ascii"))
+        chunks.append(f'Content-Disposition: form-data; name="{safe_name}"\r\n\r\n'.encode("utf-8"))
+        chunks.append(str(value).encode("utf-8"))
+        chunks.append(b"\r\n")
+    for field_name, filename, content_type, payload in files:
+        safe_field = field_name.replace('"', "")
+        safe_file = filename.replace('"', "").replace("\r", "").replace("\n", "")
+        chunks.append(f"--{boundary}\r\n".encode("ascii"))
+        chunks.append(
+            f'Content-Disposition: form-data; name="{safe_field}"; filename="{safe_file}"\r\n'.encode("utf-8")
+        )
+        chunks.append(f"Content-Type: {content_type}\r\n\r\n".encode("utf-8"))
+        chunks.append(payload)
+        chunks.append(b"\r\n")
+    chunks.append(f"--{boundary}--\r\n".encode("ascii"))
+    return b"".join(chunks), f"multipart/form-data; boundary={boundary}"
+
+
+# ---------------------------------------------------------------------------
+# Backend discovery & helpers
+# ---------------------------------------------------------------------------
+
+
+def _normalize_lang(lang: str | None) -> str:
+    if not lang:
+        return "en"
+    low = lang.strip().lower().replace("_", "-")
+    return low.split("-", 1)[0] or "en"
+
+
+def _is_loopback_url(url: str) -> bool:
+    low = url.lower()
+    return (
+        low.startswith("http://127.0.0.1")
+        or low.startswith("http://localhost")
+        or low.startswith("http://[::1]")
+    )
+
+
+def _find_powershell() -> str | None:
+    if os.name != "nt":
+        return None
+    return shutil.which("powershell.exe") or shutil.which("powershell")
+
+
+def _find_whisper_cli() -> str | None:
+    env_bin = os.environ.get("WHISPER_CLI_BIN")
+    if env_bin and Path(env_bin).is_file():
+        return env_bin
+    for candidate in ("whisper-cli", "whisper-cpp", "whisper"):
+        found = shutil.which(candidate)
+        if found:
+            return found
+    return None
+
+
+def _find_piper() -> tuple[str | None, str | None]:
+    env_bin = os.environ.get("PIPER_BIN")
+    bin_path = env_bin if env_bin and Path(env_bin).is_file() else shutil.which("piper")
+    model_path = os.environ.get("PIPER_MODEL")
+    if model_path and not Path(model_path).is_file():
+        model_path = None
+    return bin_path, model_path
+
+
+def _find_edge_tts_cmd() -> list[str] | None:
+    exe = shutil.which("edge-tts")
+    if exe:
+        return [exe]
+    try:
+        import importlib.util
+
+        if importlib.util.find_spec("edge_tts") is not None:
+            return [sys.executable, "-m", "edge_tts"]
+    except Exception:
+        pass
+    return None
+
+
+def _openai_tts_config() -> tuple[str, str, str]:
+    base_url = (
+        os.environ.get("OALGOMIND_TTS_BASE_URL")
+        or os.environ.get("OPENAI_BASE_URL")
+        or "https://api.openai.com/v1"
+    ).rstrip("/")
+    api_key = (
+        os.environ.get("OALGOMIND_TTS_API_KEY")
+        or os.environ.get("OPENAI_API_KEY")
+        or ""
+    ).strip()
+    model = os.environ.get("OALGOMIND_TTS_MODEL") or os.environ.get("OPENAI_TTS_MODEL") or "tts-1"
+    return base_url, api_key, model
+
+
+def _openai_stt_config() -> tuple[str, str, str]:
+    explicit_url = os.environ.get("OALGOMIND_STT_BASE_URL") or os.environ.get("GROQ_BASE_URL") or os.environ.get("OPENAI_BASE_URL")
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    custom_key = os.environ.get("OALGOMIND_STT_API_KEY", "").strip()
+
+    if explicit_url:
+        base_url = explicit_url.rstrip("/")
+        api_key = custom_key or openai_key or groq_key
+        default_model = "whisper-large-v3-turbo" if "groq.com" in base_url.lower() else "whisper-1"
+    elif openai_key or custom_key:
+        base_url = "https://api.openai.com/v1"
+        api_key = custom_key or openai_key
+        default_model = "whisper-1"
+    elif groq_key:
+        base_url = "https://api.groq.com/openai/v1"
+        api_key = groq_key
+        default_model = "whisper-large-v3-turbo"
+    else:
+        base_url = "https://api.openai.com/v1"
+        api_key = ""
+        default_model = "whisper-1"
+
+    model = os.environ.get("OALGOMIND_STT_MODEL") or default_model
+    return base_url, api_key, model
+
+
+def _tokenize_template(template: str, replacements: Mapping[str, str]) -> list[str]:
+    """Split a command template into argv tokens and substitute placeholders safely (no shell)."""
+    tokens = shlex.split(template, posix=(os.name != "nt"))
+    out: list[str] = []
+    for tok in tokens:
+        if os.name == "nt" and len(tok) >= 2 and tok[0] == tok[-1] and tok[0] in ('"', "'"):
+            tok = tok[1:-1]
+        expanded = tok
+        for key, val in replacements.items():
+            expanded = expanded.replace("{" + key + "}", val)
+        out.append(expanded)
+    return out
+
+
+def _encode_ps_command(script: str) -> str:
+    return base64.b64encode(script.encode("utf-16le")).decode("ascii")
+
+
+def _fit_wav_under_cap(wav_bytes: bytes, preferred_rate: int = DEFAULT_TTS_SAMPLE_RATE) -> bytes:
+    """Normalize synthesized WAV to mono PCM16 and step sample rate down if needed for 2 MiB cap."""
+    candidates = [preferred_rate]
+    for fallback in (16000, 12000, 8000):
+        if fallback < preferred_rate and fallback not in candidates:
+            candidates.append(fallback)
+    last_err: Exception | None = None
+    for rate in candidates:
+        try:
+            return normalize_wav(wav_bytes, target_rate=rate, max_bytes=MAX_AUDIO_BYTES)
+        except VoiceCapExceededError as exc:
+            last_err = exc
+    raise last_err or VoiceCapExceededError(f"Audio exceeds {MAX_AUDIO_BYTES} byte cap")
+
+
+def list_backends() -> dict[str, Any]:
+    """Report available TTS and STT backends on the current host (never exposes secrets)."""
+    tts_url, tts_key, tts_model = _openai_tts_config()
+    stt_url, stt_key, stt_model = _openai_stt_config()
+    piper_bin, piper_model = _find_piper()
+    edge_cmd = _find_edge_tts_cmd()
+    ffmpeg_bin = shutil.which("ffmpeg")
+    whisper_bin = _find_whisper_cli()
+    whisper_model = os.environ.get("WHISPER_MODEL")
+    ps_bin = _find_powershell()
+
+    return {
+        "tts": {
+            "windows": {"available": bool(ps_bin)},
+            "openai": {
+                "available": bool(tts_key) or _is_loopback_url(tts_url),
+                "has_api_key": bool(tts_key),
+                "model": tts_model,
+            },
+            "edge": {"available": bool(edge_cmd and ffmpeg_bin), "has_edge_tts": bool(edge_cmd), "has_ffmpeg": bool(ffmpeg_bin)},
+            "piper": {"available": bool(piper_bin and piper_model), "has_bin": bool(piper_bin), "has_model": bool(piper_model)},
+            "custom": {"available": bool(os.environ.get("OALGOMIND_TTS_CMD", "").strip())},
+        },
+        "stt": {
+            "openai": {
+                "available": bool(stt_key) or _is_loopback_url(stt_url),
+                "has_api_key": bool(stt_key),
+                "model": stt_model,
+            },
+            "whisper_cli": {
+                "available": bool(whisper_bin),
+                "has_bin": bool(whisper_bin),
+                "has_model": bool(whisper_model and Path(whisper_model).is_file()),
+            },
+            "windows": {"available": bool(ps_bin)},
+            "player2": {"available": True, "url": os.environ.get("PLAYER2_URL") or DEFAULT_PLAYER2_URL},
+            "custom": {"available": bool(os.environ.get("OALGOMIND_STT_CMD", "").strip())},
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# TTS backends
+# ---------------------------------------------------------------------------
+
+
+def _tts_windows(text: str, lang: str, voice: str | None, timeout: float) -> tuple[bytes, str]:
+    ps = _find_powershell()
+    if not ps:
+        raise VoiceBackendUnavailableError("Windows SAPI TTS is only available on Windows with PowerShell")
+    lang_code = _normalize_lang(lang)
+    preferred = list(_SAPI_LANG_TAGS.get(lang_code, (lang_code,)))
+
+    with tempfile.TemporaryDirectory(prefix="oalgomind_tts_") as tmp:
+        cfg_path = Path(tmp) / "cfg.json"
+        out_path = Path(tmp) / "out.wav"
+        cfg_path.write_text(
+            json.dumps(
+                {
+                    "text": text,
+                    "voice": voice or "",
+                    "preferredCultures": preferred,
+                    "outPath": str(out_path),
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        script = (
+            "$ErrorActionPreference = 'Stop'; "
+            "Add-Type -AssemblyName System.Speech; "
+            "$cfg = Get-Content -LiteralPath $env:OALGOMIND_TTS_CFG -Raw -Encoding UTF8 | ConvertFrom-Json; "
+            "$synth = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+            "$chosen = ''; "
+            "$voices = $synth.GetInstalledVoices() | Where-Object { $_.Enabled }; "
+            "if ($cfg.voice -and $cfg.voice.Trim().Length -gt 0) { "
+            "  $match = $voices | Where-Object { $_.VoiceInfo.Name -like ('*' + $cfg.voice + '*') } | Select-Object -First 1; "
+            "  if ($match) { $synth.SelectVoice($match.VoiceInfo.Name); $chosen = $match.VoiceInfo.Name } "
+            "} "
+            "if (-not $chosen) { "
+            "  foreach ($cult in $cfg.preferredCultures) { "
+            "    $match = $voices | Where-Object { $_.VoiceInfo.Culture.Name -like ($cult + '*') } | Select-Object -First 1; "
+            "    if ($match) { $synth.SelectVoice($match.VoiceInfo.Name); $chosen = $match.VoiceInfo.Name; break } "
+            "  } "
+            "} "
+            "if (-not $chosen) { $chosen = $synth.Voice.Name } "
+            "$fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono); "
+            "$synth.SetOutputToWaveFile($cfg.outPath, $fmt); "
+            "$synth.Speak([string]$cfg.text); "
+            "$synth.Dispose(); "
+            "Write-Output $chosen"
+        )
+        env = os.environ.copy()
+        env["OALGOMIND_TTS_CFG"] = str(cfg_path)
+        proc = subprocess.run(
+            [ps, "-NoProfile", "-NonInteractive", "-EncodedCommand", _encode_ps_command(script)],
+            capture_output=True,
+            env=env,
+            timeout=timeout,
+        )
+        if proc.returncode != 0:
+            err = proc.stderr.decode("utf-8", errors="replace").strip()
+            raise VoiceIOError(f"Windows SAPI TTS failed (exit {proc.returncode}): {err or 'unknown error'}")
+        if not out_path.is_file():
+            raise VoiceIOError("Windows SAPI TTS did not produce an output WAV file")
+        chosen_voice = proc.stdout.decode("utf-8", errors="replace").strip() or "sapi-default"
+        return out_path.read_bytes(), chosen_voice
+
+
+def _tts_openai(text: str, lang: str, voice: str | None, timeout: float) -> tuple[bytes, str]:
+    base_url, api_key, model = _openai_tts_config()
+    if not api_key and not _is_loopback_url(base_url):
+        raise VoiceBackendUnavailableError(
+            "OpenAI TTS requires OPENAI_API_KEY or OALGOMIND_TTS_API_KEY env var (or loopback OALGOMIND_TTS_BASE_URL)"
+        )
+    chosen_voice = voice or os.environ.get("OALGOMIND_TTS_VOICE") or "alloy"
+    url = f"{base_url}/audio/speech"
+    payload = json.dumps(
+        {
+            "model": model,
+            "input": text,
+            "voice": chosen_voice,
+            "response_format": "wav",
+        }
+    ).encode("utf-8")
+    headers = {"Content-Type": "application/json", "Accept": "audio/wav"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read(MAX_AUDIO_BYTES + 1)
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:240]
+        raise VoiceIOError(f"OpenAI TTS HTTP {exc.code}: {detail}") from exc
+    except Exception as exc:
+        raise VoiceIOError(f"OpenAI TTS request failed: {exc}") from exc
+    if len(raw) > MAX_AUDIO_BYTES:
+        raise VoiceCapExceededError(f"OpenAI TTS response exceeds {MAX_AUDIO_BYTES} byte cap")
+    if raw[:4] != b"RIFF":
+        # Treat raw linear PCM16 24 kHz mono fallback
+        if len(raw) % 2 == 0 and raw:
+            samples = array("h")
+            samples.frombytes(raw)
+            if sys.byteorder != "little":
+                samples.byteswap()
+            raw = encode_wav(samples, 24000, 1, max_bytes=MAX_AUDIO_BYTES)
+        else:
+            raise VoiceIOError("OpenAI TTS returned non-WAV audio payload")
+    return raw, f"{model}:{chosen_voice}"
+
+
+def _tts_edge(text: str, lang: str, voice: str | None, timeout: float) -> tuple[bytes, str]:
+    cmd = _find_edge_tts_cmd()
+    if not cmd:
+        raise VoiceBackendUnavailableError("edge_tts CLI is not installed (optional)")
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise VoiceBackendUnavailableError("edge TTS requires ffmpeg on PATH to convert MP3 to PCM16 WAV")
+    lang_code = _normalize_lang(lang)
+    chosen_voice = voice or _EDGE_DEFAULT_VOICES.get(lang_code, "en-US-AriaNeural")
+    with tempfile.TemporaryDirectory(prefix="oalgomind_edge_") as tmp:
+        txt_path = Path(tmp) / "input.txt"
+        mp3_path = Path(tmp) / "out.mp3"
+        wav_path = Path(tmp) / "out.wav"
+        txt_path.write_text(text, encoding="utf-8")
+        proc = subprocess.run(
+            [*cmd, "--voice", chosen_voice, "--file", str(txt_path), "--write-media", str(mp3_path)],
+            capture_output=True,
+            timeout=timeout,
+        )
+        if proc.returncode != 0 or not mp3_path.is_file():
+            err = proc.stderr.decode("utf-8", errors="replace").strip()
+            raise VoiceIOError(f"edge_tts failed (exit {proc.returncode}): {err}")
+        conv = subprocess.run(
+            [ffmpeg, "-y", "-i", str(mp3_path), "-ac", "1", "-ar", str(DEFAULT_TTS_SAMPLE_RATE), "-f", "wav", str(wav_path)],
+            capture_output=True,
+            timeout=timeout,
+        )
+        if conv.returncode != 0 or not wav_path.is_file():
+            err = conv.stderr.decode("utf-8", errors="replace").strip()
+            raise VoiceIOError(f"ffmpeg MP3->WAV conversion failed: {err}")
+        return wav_path.read_bytes(), chosen_voice
+
+
+def _tts_piper(text: str, lang: str, voice: str | None, timeout: float) -> tuple[bytes, str]:
+    piper_bin, env_model = _find_piper()
+    if not piper_bin:
+        raise VoiceBackendUnavailableError("piper binary not found on PATH (or PIPER_BIN)")
+    model = voice if (voice and Path(voice).is_file()) else env_model
+    if not model:
+        raise VoiceBackendUnavailableError("piper requires PIPER_MODEL pointing to an .onnx voice model")
+    with tempfile.TemporaryDirectory(prefix="oalgomind_piper_") as tmp:
+        wav_path = Path(tmp) / "out.wav"
+        proc = subprocess.run(
+            [piper_bin, "--model", model, "--output_file", str(wav_path)],
+            input=text.encode("utf-8"),
+            capture_output=True,
+            timeout=timeout,
+        )
+        if proc.returncode != 0 or not wav_path.is_file():
+            err = proc.stderr.decode("utf-8", errors="replace").strip()
+            raise VoiceIOError(f"piper failed (exit {proc.returncode}): {err}")
+        return wav_path.read_bytes(), Path(model).stem
+
+
+def _tts_custom(
+    text: str,
+    lang: str,
+    voice: str | None,
+    timeout: float,
+    custom_cmd: str | None = None,
+) -> tuple[bytes, str]:
+    template = (custom_cmd or os.environ.get("OALGOMIND_TTS_CMD") or "").strip()
+    if not template:
+        raise VoiceBackendUnavailableError("custom TTS requires OALGOMIND_TTS_CMD env var")
+    with tempfile.TemporaryDirectory(prefix="oalgomind_ctts_") as tmp:
+        wav_path = Path(tmp) / "out.wav"
+        txt_path = Path(tmp) / "input.txt"
+        txt_path.write_text(text, encoding="utf-8")
+        argv = _tokenize_template(
+            template,
+            {
+                "text": text,
+                "text_file": str(txt_path),
+                "output": str(wav_path),
+                "lang": _normalize_lang(lang),
+                "voice": voice or "",
+            },
+        )
+        if not argv:
+            raise VoiceIOError("OALGOMIND_TTS_CMD expanded to an empty command")
+        env = os.environ.copy()
+        env["OALGOMIND_TTS_TEXT"] = text
+        env["OALGOMIND_TTS_OUTPUT"] = str(wav_path)
+        env["OALGOMIND_TTS_LANG"] = _normalize_lang(lang)
+        env["OALGOMIND_TTS_VOICE"] = voice or ""
+        proc = subprocess.run(argv, capture_output=True, env=env, timeout=timeout)
+        if proc.returncode != 0:
+            err = proc.stderr.decode("utf-8", errors="replace").strip()
+            raise VoiceIOError(f"custom TTS failed (exit {proc.returncode}): {err}")
+        if wav_path.is_file():
+            raw = wav_path.read_bytes()
+        else:
+            raw = proc.stdout
+        if not raw:
+            raise VoiceIOError("custom TTS produced empty output")
+        return raw, "custom"
+
+
+def synthesize_speech(
+    text: str,
+    *,
+    backend: str = "auto",
+    lang: str = "en",
+    voice: str | None = None,
+    target_rate: int = DEFAULT_TTS_SAMPLE_RATE,
+    timeout: float = DEFAULT_HTTP_TIMEOUT,
+    custom_cmd: str | None = None,
+) -> dict[str, Any]:
+    """Synthesize ``text`` into normalized mono PCM16 WAV (``<= 2 MiB``)."""
+    clean_text = (text or "").strip()
+    if not clean_text:
+        return {"ok": False, "error": "EMPTY_TEXT", "message": "Text for TTS must not be empty"}
+    chosen = (backend or "auto").strip().lower()
+    if chosen not in TTS_BACKENDS:
+        return {"ok": False, "error": "UNKNOWN_TTS_BACKEND", "message": f"Unsupported TTS backend: {chosen!r}"}
+
+    if chosen == "auto":
+        order: list[str] = []
+        if os.name == "nt":
+            order.append("windows")
+        if os.environ.get("OALGOMIND_TTS_CMD", "").strip() or custom_cmd:
+            order.append("custom")
+        piper_bin, piper_model = _find_piper()
+        if piper_bin and piper_model:
+            order.append("piper")
+        if _find_edge_tts_cmd() and shutil.which("ffmpeg"):
+            order.append("edge")
+        tts_url, tts_key, _ = _openai_tts_config()
+        if tts_key or _is_loopback_url(tts_url):
+            order.append("openai")
+        if not order:
+            return {
+                "ok": False,
+                "error": "NO_TTS_BACKEND",
+                "message": "No TTS backend available (install piper/edge-tts+ffmpeg or set OPENAI_API_KEY / OALGOMIND_TTS_CMD).",
+            }
+    else:
+        order = [chosen]
+
+    errors: list[str] = []
+    for name in order:
+        try:
+            if name == "windows":
+                raw, used_voice = _tts_windows(clean_text, lang, voice, timeout)
+            elif name == "openai":
+                raw, used_voice = _tts_openai(clean_text, lang, voice, timeout)
+            elif name == "edge":
+                raw, used_voice = _tts_edge(clean_text, lang, voice, timeout)
+            elif name == "piper":
+                raw, used_voice = _tts_piper(clean_text, lang, voice, timeout)
+            elif name == "custom":
+                raw, used_voice = _tts_custom(clean_text, lang, voice, timeout, custom_cmd=custom_cmd)
+            else:
+                raise VoiceIOError(f"Unknown TTS backend: {name}")
+
+            wav_bytes = _fit_wav_under_cap(raw, preferred_rate=target_rate)
+            info = wav_info(wav_bytes)
+            return {
+                "ok": True,
+                "backend": name,
+                "voice": used_voice,
+                "lang": _normalize_lang(lang),
+                "format": "wav",
+                "sample_rate": info["sample_rate"],
+                "channels": info["channels"],
+                "duration_ms": info["duration_ms"],
+                "bytes": len(wav_bytes),
+                "wav_bytes": wav_bytes,
+                "wav_base64": base64.b64encode(wav_bytes).decode("ascii"),
+            }
+        except VoiceCapExceededError as exc:
+            return {"ok": False, "backend": name, "error": "AUDIO_TOO_LARGE", "message": str(exc)}
+        except (VoiceBackendUnavailableError, VoiceIOError, subprocess.TimeoutExpired, OSError) as exc:
+            errors.append(f"{name}: {exc}")
+
+    return {
+        "ok": False,
+        "error": "TTS_FAILED",
+        "message": "; ".join(errors) if errors else "TTS synthesis failed",
+    }
+
+
+# ---------------------------------------------------------------------------
+# STT backends
+# ---------------------------------------------------------------------------
+
+
+def _stt_openai(wav_bytes: bytes, lang: str, timeout: float) -> str:
+    base_url, api_key, model = _openai_stt_config()
+    if not api_key and not _is_loopback_url(base_url):
+        raise VoiceBackendUnavailableError(
+            "OpenAI STT requires OPENAI_API_KEY, GROQ_API_KEY, or OALGOMIND_STT_API_KEY env var"
+        )
+    fields = {"model": model}
+    if lang:
+        fields["language"] = _normalize_lang(lang)
+    body, content_type = build_multipart_form(
+        fields,
+        [("file", "utterance.wav", "audio/wav", wav_bytes)],
+    )
+    headers = {"Content-Type": content_type, "Accept": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    url = f"{base_url}/audio/transcriptions"
+    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:240]
+        raise VoiceIOError(f"OpenAI STT HTTP {exc.code}: {detail}") from exc
+    except Exception as exc:
+        raise VoiceIOError(f"OpenAI STT request failed: {exc}") from exc
+    text_body = raw.decode("utf-8", errors="replace").strip()
+    if not text_body:
+        return ""
+    try:
+        parsed = json.loads(text_body)
+        if isinstance(parsed, dict):
+            return str(parsed.get("text", "")).strip()
+    except json.JSONDecodeError:
+        pass
+    return text_body
+
+
+def _stt_whisper_cli(wav_bytes: bytes, lang: str, timeout: float) -> str:
+    bin_path = _find_whisper_cli()
+    if not bin_path:
+        raise VoiceBackendUnavailableError("whisper-cli / whisper binary not found on PATH (or WHISPER_CLI_BIN)")
+    exe_name = Path(bin_path).name.lower()
+    model = os.environ.get("WHISPER_MODEL", "").strip()
+    with tempfile.TemporaryDirectory(prefix="oalgomind_wcli_") as tmp:
+        wav_path = Path(tmp) / "input.wav"
+        wav_path.write_bytes(wav_bytes)
+        if "whisper-cli" in exe_name or "whisper-cpp" in exe_name:
+            if not model or not Path(model).is_file():
+                raise VoiceBackendUnavailableError("whisper-cli requires WHISPER_MODEL pointing to a ggml model file")
+            cmd = [bin_path, "-m", model, "-f", str(wav_path), "-l", _normalize_lang(lang), "-nt", "-np"]
+            proc = subprocess.run(cmd, capture_output=True, timeout=timeout)
+            if proc.returncode != 0:
+                err = proc.stderr.decode("utf-8", errors="replace").strip()
+                raise VoiceIOError(f"whisper-cli failed (exit {proc.returncode}): {err}")
+            return proc.stdout.decode("utf-8", errors="replace").strip()
+        # Python openai-whisper CLI layout
+        out_dir = Path(tmp) / "out"
+        out_dir.mkdir(exist_ok=True)
+        cmd = [
+            bin_path,
+            str(wav_path),
+            "--language",
+            _normalize_lang(lang),
+            "--output_format",
+            "txt",
+            "--output_dir",
+            str(out_dir),
+            "--fp16",
+            "False",
+        ]
+        if model:
+            cmd.extend(["--model", model])
+        proc = subprocess.run(cmd, capture_output=True, timeout=timeout)
+        if proc.returncode != 0:
+            err = proc.stderr.decode("utf-8", errors="replace").strip()
+            raise VoiceIOError(f"whisper failed (exit {proc.returncode}): {err}")
+        txt_file = out_dir / "input.txt"
+        if txt_file.is_file():
+            return txt_file.read_text(encoding="utf-8", errors="replace").strip()
+        return proc.stdout.decode("utf-8", errors="replace").strip()
+
+
+def _stt_windows(wav_bytes: bytes, lang: str, timeout: float) -> str:
+    ps = _find_powershell()
+    if not ps:
+        raise VoiceBackendUnavailableError("Windows SAPI STT is only available on Windows with PowerShell")
+    lang_code = _normalize_lang(lang)
+    preferred = list(_SAPI_LANG_TAGS.get(lang_code, (lang_code,)))
+    with tempfile.TemporaryDirectory(prefix="oalgomind_wstt_") as tmp:
+        wav_path = Path(tmp) / "input.wav"
+        cfg_path = Path(tmp) / "cfg.json"
+        wav_path.write_bytes(wav_bytes)
+        cfg_path.write_text(
+            json.dumps({"wavPath": str(wav_path), "preferredCultures": preferred}),
+            encoding="utf-8",
+        )
+        script = (
+            "$ErrorActionPreference = 'Stop'; "
+            "Add-Type -AssemblyName System.Speech; "
+            "$cfg = Get-Content -LiteralPath $env:OALGOMIND_STT_CFG -Raw -Encoding UTF8 | ConvertFrom-Json; "
+            "$recs = [System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers(); "
+            "if (-not $recs -or $recs.Count -eq 0) { Write-Error 'SAPI_LANG_PACK_MISSING'; exit 42 } "
+            "$chosen = $null; "
+            "foreach ($cult in $cfg.preferredCultures) { "
+            "  $match = $recs | Where-Object { $_.Culture.Name -like ($cult + '*') } | Select-Object -First 1; "
+            "  if ($match) { $chosen = $match; break } "
+            "} "
+            "if (-not $chosen) { Write-Error 'SAPI_LANG_PACK_MISSING'; exit 42 } "
+            "$engine = New-Object System.Speech.Recognition.SpeechRecognitionEngine($chosen); "
+            "$engine.LoadGrammar((New-Object System.Speech.Recognition.DictationGrammar)); "
+            "$engine.SetInputToWaveFile($cfg.wavPath); "
+            "$parts = @(); "
+            "while ($true) { "
+            "  $r = $engine.Recognize(); "
+            "  if ($null -eq $r) { break } "
+            "  if ($r.Text) { $parts += $r.Text } "
+            "} "
+            "$engine.Dispose(); "
+            "Write-Output ($parts -join ' ')"
+        )
+        env = os.environ.copy()
+        env["OALGOMIND_STT_CFG"] = str(cfg_path)
+        proc = subprocess.run(
+            [ps, "-NoProfile", "-NonInteractive", "-EncodedCommand", _encode_ps_command(script)],
+            capture_output=True,
+            env=env,
+            timeout=timeout,
+        )
+        if proc.returncode != 0:
+            err = proc.stderr.decode("utf-8", errors="replace").strip()
+            if proc.returncode == 42 or "SAPI_LANG_PACK_MISSING" in err:
+                raise VoiceBackendUnavailableError(
+                    f"Windows SAPI speech recognition language pack not installed for '{lang_code}'"
+                )
+            raise VoiceIOError(f"Windows SAPI STT failed (exit {proc.returncode}): {err}")
+        return proc.stdout.decode("utf-8", errors="replace").strip()
+
+
+def _stt_player2(wav_bytes: bytes, lang: str, timeout: float) -> str:
+    base_url = (os.environ.get("PLAYER2_URL") or DEFAULT_PLAYER2_URL).rstrip("/")
+    api_key = os.environ.get("PLAYER2_API_KEY", "").strip()
+    body, content_type = build_multipart_form(
+        {"language": _normalize_lang(lang)},
+        [("file", "utterance.wav", "audio/wav", wav_bytes)],
+    )
+    headers = {
+        "Content-Type": content_type,
+        "Accept": "application/json",
+        "player2-game-key": "oalgomind",
+    }
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    url = f"{base_url}/v1/audio/transcriptions"
+    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+    except Exception as exc:
+        raise VoiceBackendUnavailableError(f"Player2 STT unreachable at {base_url}: {exc}") from exc
+    text_body = raw.decode("utf-8", errors="replace").strip()
+    try:
+        parsed = json.loads(text_body)
+        if isinstance(parsed, dict):
+            return str(parsed.get("text", "")).strip()
+    except json.JSONDecodeError:
+        pass
+    return text_body
+
+
+def _stt_custom(
+    wav_bytes: bytes,
+    lang: str,
+    timeout: float,
+    custom_cmd: str | None = None,
+) -> str:
+    template = (custom_cmd or os.environ.get("OALGOMIND_STT_CMD") or "").strip()
+    if not template:
+        raise VoiceBackendUnavailableError("custom STT requires OALGOMIND_STT_CMD env var")
+    with tempfile.TemporaryDirectory(prefix="oalgomind_cstt_") as tmp:
+        wav_path = Path(tmp) / "input.wav"
+        wav_path.write_bytes(wav_bytes)
+        argv = _tokenize_template(template, {"input": str(wav_path), "lang": _normalize_lang(lang)})
+        if not argv:
+            raise VoiceIOError("OALGOMIND_STT_CMD expanded to an empty command")
+        env = os.environ.copy()
+        env["OALGOMIND_STT_INPUT"] = str(wav_path)
+        env["OALGOMIND_STT_LANG"] = _normalize_lang(lang)
+        proc = subprocess.run(argv, capture_output=True, env=env, timeout=timeout)
+        if proc.returncode != 0:
+            err = proc.stderr.decode("utf-8", errors="replace").strip()
+            raise VoiceIOError(f"custom STT failed (exit {proc.returncode}): {err}")
+        return proc.stdout.decode("utf-8", errors="replace").strip()
+
+
+def transcribe_audio(
+    wav_bytes: bytes,
+    *,
+    backend: str = "auto",
+    lang: str = "it",
+    silence_rms: float = DEFAULT_SILENCE_RMS,
+    timeout: float = DEFAULT_HTTP_TIMEOUT,
+    custom_cmd: str | None = None,
+) -> dict[str, Any]:
+    """Transcribe a PCM16 WAV buffer (``<= 2 MiB``) using the chosen or auto-selected STT backend."""
+    try:
+        normalized = normalize_wav(wav_bytes, target_rate=DEFAULT_STT_SAMPLE_RATE, max_bytes=MAX_AUDIO_BYTES)
+        info = wav_info(normalized)
+    except VoiceCapExceededError as exc:
+        return {"ok": False, "error": "AUDIO_TOO_LARGE", "message": str(exc)}
+    except VoiceIOError as exc:
+        return {"ok": False, "error": "INVALID_WAV", "message": str(exc)}
+
+    if info["rms"] < silence_rms:
+        return {
+            "ok": True,
+            "backend": "silence_gate",
+            "text": "",
+            "silent": True,
+            "language": _normalize_lang(lang),
+            "duration_ms": info["duration_ms"],
+            "rms": info["rms"],
+        }
+
+    chosen = (backend or "auto").strip().lower()
+    if chosen not in STT_BACKENDS:
+        return {"ok": False, "error": "UNKNOWN_STT_BACKEND", "message": f"Unsupported STT backend: {chosen!r}"}
+
+    if chosen == "auto":
+        order: list[str] = []
+        stt_url, stt_key, _ = _openai_stt_config()
+        if stt_key or _is_loopback_url(stt_url):
+            order.append("openai")
+        if _find_whisper_cli():
+            order.append("whisper_cli")
+        if os.environ.get("OALGOMIND_STT_CMD", "").strip() or custom_cmd:
+            order.append("custom")
+        if os.name == "nt":
+            order.append("windows")
+        if not order:
+            return {
+                "ok": False,
+                "error": "NO_STT_BACKEND",
+                "message": "No STT backend available (set OPENAI_API_KEY / GROQ_API_KEY, install whisper-cli, or set OALGOMIND_STT_CMD).",
+            }
+    else:
+        order = [chosen]
+
+    errors: list[str] = []
+    for name in order:
+        try:
+            if name == "openai":
+                text = _stt_openai(normalized, lang, timeout)
+            elif name == "whisper_cli":
+                text = _stt_whisper_cli(normalized, lang, timeout)
+            elif name == "windows":
+                text = _stt_windows(normalized, lang, timeout)
+            elif name == "player2":
+                text = _stt_player2(normalized, lang, timeout)
+            elif name == "custom":
+                text = _stt_custom(normalized, lang, timeout, custom_cmd=custom_cmd)
+            else:
+                raise VoiceIOError(f"Unknown STT backend: {name}")
+            return {
+                "ok": True,
+                "backend": name,
+                "text": text,
+                "silent": False,
+                "language": _normalize_lang(lang),
+                "duration_ms": info["duration_ms"],
+                "rms": info["rms"],
+            }
+        except (VoiceBackendUnavailableError, VoiceIOError, subprocess.TimeoutExpired, OSError) as exc:
+            errors.append(f"{name}: {exc}")
+
+    return {
+        "ok": False,
+        "error": "STT_FAILED",
+        "message": "; ".join(errors) if errors else "STT transcription failed",
+        "duration_ms": info["duration_ms"],
+        "rms": info["rms"],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Offline self-test
+# ---------------------------------------------------------------------------
+
+
+def run_self_test() -> int:
+    """Verify WAV codec, resampling, silence gate, safety caps, multipart & tokenization offline."""
+    checks: list[str] = []
+
+    # 1. Mono sine WAV round-trip
+    sine = generate_sine_wav(freq_hz=440.0, duration_s=0.25, sample_rate=16000, amplitude=0.3)
+    samples, rate, ch = decode_wav(sine)
+    assert rate == 16000 and ch == 1 and len(samples) == 4000, (rate, ch, len(samples))
+    info = wav_info(sine)
+    assert info["duration_ms"] == 250 and info["rms"] > 5000.0, info
+    checks.append("wav_mono_roundtrip")
+
+    # 2. Stereo -> mono downmix + extra chunk tolerance
+    stereo_src = array("h")
+    for s in samples[:1600]:
+        stereo_src.append(s)
+        stereo_src.append(s)
+    stereo_wav = encode_wav(stereo_src, 16000, 2)
+    # Insert a benign JUNK chunk before data to ensure chunk walker handles non-44B headers
+    junk = b"JUNK" + struct.pack("<I", 4) + b"TEST"
+    pos_data = stereo_wav.find(b"data")
+    riff_size = struct.unpack_from("<I", stereo_wav, 4)[0] + len(junk)
+    chunked_wav = stereo_wav[:4] + struct.pack("<I", riff_size) + stereo_wav[8:pos_data] + junk + stereo_wav[pos_data:]
+    mono_norm = normalize_wav(chunked_wav, target_rate=16000)
+    m_samples, m_rate, m_ch = decode_wav(mono_norm)
+    assert m_rate == 16000 and m_ch == 1 and len(m_samples) == 1600
+    checks.append("stereo_downmix_and_chunk_walk")
+
+    # 3. Linear resampling 16k -> 48k -> 16k and 24k -> 16k
+    up48 = resample_linear(samples, 16000, 48000)
+    assert len(up48) == 12000
+    down16 = resample_linear(up48, 48000, 16000)
+    assert len(down16) == 4000
+    # Correlation sanity: resampled signal retains energy close to original
+    assert abs(compute_rms(down16) - compute_rms(samples)) < 300.0
+    down_24_16 = normalize_wav(generate_sine_wav(330.0, 0.2, 24000, 0.2), target_rate=16000)
+    assert wav_info(down_24_16)["sample_rate"] == 16000
+    checks.append("linear_resampler")
+
+    # 4. Silence gate & empty/corrupt handling
+    silence = generate_silence_wav(0.2, 16000)
+    assert is_silent(silence)
+    assert not is_silent(sine)
+    assert is_silent(b"not-a-wav")
+    stt_sil = transcribe_audio(silence, backend="openai", lang="it")
+    assert stt_sil["ok"] is True and stt_sil["silent"] is True and stt_sil["text"] == ""
+    tts_empty = synthesize_speech("   ", backend="windows")
+    assert tts_empty["ok"] is False and tts_empty["error"] == "EMPTY_TEXT"
+    stt_bad = transcribe_audio(b"corrupt", backend="auto")
+    assert stt_bad["ok"] is False and stt_bad["error"] == "INVALID_WAV"
+    checks.append("silence_and_error_gates")
+
+    # 5. Strict 2 MiB safety cap
+    oversized = b"RIFF" + struct.pack("<I", MAX_AUDIO_BYTES + 100) + b"WAVE" + (b"\x00" * (MAX_AUDIO_BYTES + 1))
+    cap_hit = False
+    try:
+        decode_wav(oversized)
+    except VoiceCapExceededError:
+        cap_hit = True
+    assert cap_hit
+    stt_big = transcribe_audio(oversized, backend="auto")
+    assert stt_big["ok"] is False and stt_big["error"] == "AUDIO_TOO_LARGE"
+    checks.append("max_audio_2mib_cap")
+
+    # 6. Multipart form encoding
+    body, ctype = build_multipart_form({"model": "whisper-1", "language": "it"}, [("file", "a.wav", "audio/wav", b"1234")])
+    assert ctype.startswith("multipart/form-data; boundary=")
+    assert b'name="model"' in body and b"whisper-1" in body and b"1234" in body
+    checks.append("multipart_form")
+
+    # 7. Safe argv tokenization (no shell injection)
+    argv = _tokenize_template('mytool --text "{text}" --out "{output}"', {"text": "ciao & calc.exe", "output": "x.wav"})
+    assert argv == ["mytool", "--text", "ciao & calc.exe", "--out", "x.wav"]
+    checks.append("safe_argv_template")
+
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "self_test": "PASS",
+                "checks": checks,
+                "max_audio_bytes": MAX_AUDIO_BYTES,
+                "backends": list_backends(),
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="OalgoMind stdlib WAV/TTS/STT voice IO utility.")
+    parser.add_argument("--self-test", action="store_true", help="Run offline WAV/resampler/safety self-tests.")
+    sub = parser.add_subparsers(dest="cmd")
+
+    sub.add_parser("backends", help="List available TTS/STT backends.")
+
+    p_tts = sub.add_parser("tts", help="Synthesize text to a WAV file.")
+    p_tts.add_argument("text")
+    p_tts.add_argument("--output", required=True)
+    p_tts.add_argument("--backend", choices=TTS_BACKENDS, default="auto")
+    p_tts.add_argument("--lang", default="it")
+    p_tts.add_argument("--voice", default=None)
+
+    p_stt = sub.add_parser("stt", help="Transcribe a WAV file.")
+    p_stt.add_argument("input")
+    p_stt.add_argument("--backend", choices=STT_BACKENDS, default="auto")
+    p_stt.add_argument("--lang", default="it")
+
+    args = parser.parse_args(argv)
+    if args.self_test:
+        return run_self_test()
+    if args.cmd == "backends":
+        print(json.dumps(list_backends(), indent=2))
+        return 0
+    if args.cmd == "tts":
+        res = synthesize_speech(args.text, backend=args.backend, lang=args.lang, voice=args.voice)
+        if not res.get("ok"):
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 1
+        out_path = Path(args.output)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(res.pop("wav_bytes"))
+        res.pop("wav_base64", None)
+        res["output"] = str(out_path)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "stt":
+        data = Path(args.input).read_bytes()
+        res = transcribe_audio(data, backend=args.backend, lang=args.lang)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
+    parser.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

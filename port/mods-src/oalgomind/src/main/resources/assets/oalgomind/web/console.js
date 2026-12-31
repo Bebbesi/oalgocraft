@@ -77,7 +77,9 @@
     factoryExpanded: {},
     floorY: -60,
     timersStarted: false,
-    lastUiOpen: false
+    lastUiOpen: false,
+    companions: [],
+    voiceStatus: { available: false, hearingEnabled: true, muted: false, recentCount: 0 }
   };
 
   // ===== SAFE HELPERS =====
@@ -323,7 +325,8 @@
         refreshUi(),
         refreshRadar(),
         refreshSurvivalStatus(),
-        loadTasks()
+        loadTasks(),
+        refreshCompanions()
       ]);
       connectSse();
       startFrameLoop();
@@ -1088,8 +1091,9 @@
     const s = safeStr(severity, "INFO").toUpperCase();
     if (t === "error" || t === "errors" || s === "ERROR" || s === "FATAL") return "ERRORS";
     if (t === "audio" || t === "alert") return "AUDIO";
-    if (t === "chat" || t === "toast" || t === "title" || t === "session") return "CHAT";
-    if (t === "task" || t === "survival" || t === "macro") return "TASK";
+    if (t === "chat" || t === "toast" || t === "title" || t === "session" || t === "companion.chat" || t === "companion.voice_heard") return "CHAT";
+    if (t === "task" || t === "survival" || t === "macro" || t === "companion.task") return "TASK";
+    if (t === "companion.alert") return "AUDIO";
     return "LOG";
   }
 
@@ -1103,6 +1107,22 @@
       const brg = isFiniteNum(data.relativeBearingDeg) ? " brg=" + fmt(data.relativeBearingDeg, 0) + "°" : "";
       const dist = isFiniteNum(data.distance) ? " d=" + fmt(data.distance, 1) + "m" : "";
       return "[" + cat + "] " + sid + sub + brg + dist;
+    }
+    if (t === "companion.chat") {
+      const cname = safeStr(pick(data, ["companionName", "companion", "name"], "AI"));
+      const speaker = safeStr(pick(data, ["playerName", "sender", "speaker"], "player"));
+      const msg = safeStr(pick(data, ["text", "message"], ""));
+      return "[" + cname + "] <" + speaker + "> " + msg;
+    }
+    if (t === "companion.voice_heard") {
+      const speaker = safeStr(pick(data, ["speaker_name", "speakerName", "speaker"], "player"));
+      const dur = num(pick(data, ["duration_ms", "durationMs"], 0), 0);
+      return "[VOICE] <" + speaker + "> " + dur + "ms (id=" + safeStr(pick(data, ["utterance_id", "utteranceId"], "")) + ")";
+    }
+    if (t === "companion.task" || t === "companion.alert") {
+      const cname = safeStr(pick(data, ["companionName", "name"], "AI"));
+      const msg = safeStr(pick(data, ["message", "status", "task", "summary"], ""), "");
+      return "[" + cname + "] " + (msg || JSON.stringify(data));
     }
     if (t === "chat" || t === "title" || t === "toast") {
       const sender = data.sender ? "<" + safeStr(data.sender) + "> " : "";
@@ -1216,6 +1236,7 @@
     if (seq > state.sseLastSeq) state.sseLastSeq = seq;
     if (topic === "audio" || topic === "alert") recordAudioBlip(data);
     if (topic === "task" && !state.ssePaused) loadTasksDebounced();
+    if (topic.indexOf("companion.") === 0 && !state.ssePaused) refreshCompanionsDebounced();
 
     // Collapse identical SSE 'error' mirror immediately following a matching 'log' ERROR.
     if (topic === "error") {
@@ -1464,7 +1485,7 @@
     const es = new EventSource(url);
     state.sse = es;
 
-    const topics = ["message", "log", "chat", "toast", "title", "session", "audio", "alert", "error", "errors", "task", "survival", "macro", "general"];
+    const topics = ["message", "log", "chat", "toast", "title", "session", "audio", "alert", "error", "errors", "task", "survival", "macro", "general", "companion.chat", "companion.task", "companion.alert", "companion.voice_heard", "companion.voice_ptt", "companion.roster"];
     const handler = function (ev) {
       if (!ev || !ev.data) return;
       try {
@@ -1697,6 +1718,179 @@
       setTimeout(refreshUi, 180);
     } catch (e) {
       toast("ui.key " + keyName + " failed: " + e.message, "err");
+    }
+  }
+
+  // ===== 4B. AI COMPANIONS, VOICE & CO-OP DEBUG =====
+  let companionDebounce = null;
+  function refreshCompanionsDebounced() {
+    if (companionDebounce) return;
+    companionDebounce = setTimeout(function () {
+      companionDebounce = null;
+      refreshCompanions();
+    }, 500);
+  }
+
+  async function refreshCompanions() {
+    if (!state.token || state.authError) return;
+    try {
+      const res = await callRpc("companion.list", {});
+      const list = Array.isArray(res && res.companions) ? res.companions : [];
+      state.companions = list;
+      if (res && res.voice && typeof res.voice === "object") {
+        state.voiceStatus = res.voice;
+      }
+      renderCompanions();
+    } catch (_e) {
+      renderCompanions();
+    }
+    try {
+      const vs = await callRpc("companion.voice_status", {});
+      if (vs && typeof vs === "object") {
+        state.voiceStatus = vs;
+        renderVoiceStatus();
+      }
+    } catch (_e) { /* optional */ }
+  }
+
+  function renderVoiceStatus() {
+    const v = state.voiceStatus || {};
+      const avail = Boolean(v.available);
+    const listening = Boolean(pick(v, ["hearingEnabled", "hearing_enabled"], true));
+    const muted = Boolean(pick(v, ["mutedByMe", "muted"], false));
+    const badge = $("svcStatusBadge");
+    if (badge) badge.textContent = avail ? "svc: live" : "svc: off";
+    const btnL = $("btnVoiceListenToggle");
+    const lblL = $("voiceListenLabel");
+    if (btnL) btnL.classList.toggle("active", listening);
+    if (lblL) lblL.textContent = "Listen: " + (listening ? "ON" : "OFF");
+    const btnM = $("btnVoiceMuteToggle");
+    if (btnM) {
+      btnM.textContent = muted ? "Unmute Me" : "Mute Me";
+      btnM.classList.toggle("btn-danger", muted);
+    }
+    const meta = $("compVoiceRecentMeta");
+    if (meta) meta.textContent = num(pick(v, ["recentCount", "recent_utterance_count"], 0), 0) + " heard";
+  }
+
+  function renderCompanions() {
+    renderVoiceStatus();
+    const list = state.companions || [];
+    const cnt = $("companionCountBadge");
+    if (cnt) cnt.textContent = list.length + " active";
+
+    const sel = $("compTargetSelect");
+    if (sel) {
+      const prev = sel.value;
+      sel.textContent = "";
+      sel.appendChild(new Option("Nearest / Default", ""));
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        const cname = safeStr(c.name, "AI");
+        sel.appendChild(new Option(cname, cname));
+      }
+      sel.value = prev;
+    }
+
+    const wrap = $("companionCardsList");
+    if (!wrap) return;
+    wrap.textContent = "";
+    if (!list.length) {
+      wrap.appendChild(el("div", "empty-state tiny muted", "No active companions. Pick a preset and click Summon."));
+      return;
+    }
+
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      const name = safeStr(c.name, "Companion");
+      const role = safeStr(c.role, "assistant");
+      const aiMode = safeStr(c.aiMode, "hybrid");
+      const hp = num(pick(c, ["hp", "health"], 20), 20);
+      const maxHp = Math.max(1, num(pick(c, ["maxHp", "maxHealth"], 20), 20));
+      const food = num(pick(c, ["food", "foodLevel"], 20), 20);
+      const speaking = Boolean(c.speaking);
+      const hearing = Boolean(c.voiceHearing);
+      const task = safeStr(c.activeTask, "idle");
+      const statusText = safeStr(c.statusText, "");
+      const dist = isFiniteNum(c.distance) ? fmt(c.distance, 1) + "m" : (isFiniteNum(c.x) ? fmt(c.x, 0) + "," + fmt(c.y, 0) + "," + fmt(c.z, 0) : "—");
+
+      const card = el("div", "comp-card" + (speaking ? " is-speaking" : hearing ? " is-hearing" : ""));
+      const head = el("div", "comp-card-head");
+      const nameWrap = el("div", "comp-card-name-wrap");
+      const dot = el("span", "comp-speak-dot" + (speaking ? " speaking" : hearing ? " hearing" : ""));
+      dot.title = speaking ? "Speaking" : hearing ? "Hearing" : "Idle";
+      nameWrap.appendChild(dot);
+      nameWrap.appendChild(el("span", "comp-name", name));
+      head.appendChild(nameWrap);
+
+      const badges = el("div", "comp-badges");
+      badges.appendChild(el("span", "comp-role-pill", role));
+      badges.appendChild(el("span", "comp-mode-pill", aiMode));
+      head.appendChild(badges);
+      card.appendChild(head);
+
+      const vRow = el("div", "comp-vitals-row");
+      const hpBox = el("div", "comp-mini-meter");
+      hpBox.appendChild(el("span", "muted", "HP"));
+      const hpTrack = el("div", "meter-track");
+      const hpFill = el("div", "meter-fill meter-hp");
+      hpFill.style.width = clamp((hp / maxHp) * 100, 0, 100) + "%";
+      hpTrack.appendChild(hpFill);
+      hpBox.appendChild(hpTrack);
+      hpBox.appendChild(el("span", "mono", fmt(hp, 0)));
+
+      const foodBox = el("div", "comp-mini-meter");
+      foodBox.appendChild(el("span", "muted", "FD"));
+      const fdTrack = el("div", "meter-track");
+      const fdFill = el("div", "meter-fill meter-food");
+      fdFill.style.width = clamp((food / 20) * 100, 0, 100) + "%";
+      fdTrack.appendChild(fdFill);
+      foodBox.appendChild(fdTrack);
+      foodBox.appendChild(el("span", "mono", fmt(food, 0)));
+      vRow.appendChild(hpBox);
+      vRow.appendChild(foodBox);
+      card.appendChild(vRow);
+
+      card.appendChild(el("div", "comp-task-line mono", task + (statusText ? " · " + statusText : "") + " · " + dist));
+
+      const acts = el("div", "comp-card-actions");
+      const mkBtn = function (label, cls, method, params) {
+        const b = el("button", "btn btn-sm " + cls, label);
+        b.type = "button";
+        b.addEventListener("click", function () {
+          callRpc(method, params)
+            .then(function () { toast(name + ": " + label, "ok"); refreshCompanions(); })
+            .catch(function (err) { toast(method + " failed: " + err.message, "err"); });
+        });
+        return b;
+      };
+      acts.appendChild(mkBtn("TP", "btn-ghost", "companion.teleport", { name: name }));
+      acts.appendChild(mkBtn("Follow", "btn-secondary", "companion.follow", { name: name }));
+      acts.appendChild(mkBtn("Stay", "btn-ghost", "companion.stay", { name: name }));
+      acts.appendChild(mkBtn("Guard", "btn-secondary", "companion.guard", { name: name }));
+      acts.appendChild(mkBtn("Stop", "btn-ghost", "companion.stop", { name: name }));
+      acts.appendChild(mkBtn("Dismiss", "btn-danger", "companion.dismiss", { name: name }));
+      card.appendChild(acts);
+      wrap.appendChild(card);
+    }
+  }
+
+  function arrayBufferToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    const chunk = 8192;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function showCompDebugResult(obj) {
+    const pre = $("compDebugOut");
+    if (pre) pre.textContent = JSON.stringify(obj, null, 2);
+    if (obj && isFiniteNum(obj.tps)) {
+      const mini = $("compPerfMini");
+      if (mini) mini.textContent = "TPS: " + fmt(obj.tps, 1) + (isFiniteNum(obj.meanMspt) ? " (" + fmt(obj.meanMspt, 1) + "ms)" : "");
     }
   }
 
@@ -2385,6 +2579,127 @@
     $("btnTasksClearHistory").addEventListener("click", function () {
       callRpc("task.clear_history", {}).then(loadTasks)
         .catch(function (e) { toast("Clear history failed: " + e.message, "err"); });
+    });
+
+    // Companion, Voice & Co-op Debug controls
+    $("btnCompanionRefresh").addEventListener("click", refreshCompanions);
+    $("btnCompSummon").addEventListener("click", function () {
+      const preset = $("compPresetSelect").value || "Antigravity";
+      const customName = $("compCustomName").value.trim();
+      const aiMode = $("compAiModeSelect").value || "hybrid";
+      const params = { preset: preset, aiMode: aiMode };
+      if (customName) params.name = customName;
+      callRpc("companion.spawn", params)
+        .then(function (r) {
+          toast("Summoned " + safeStr(pick(r, ["name"], preset)), "ok");
+          $("compCustomName").value = "";
+          refreshCompanions();
+        })
+        .catch(function (err) { toast("Summon failed: " + err.message, "err"); });
+    });
+    $("btnCompDismissAll").addEventListener("click", function () {
+      callRpc("companion.dismiss", { all: true })
+        .then(function () { toast("Dismissed companions", "warn"); refreshCompanions(); })
+        .catch(function (err) { toast("Dismiss failed: " + err.message, "err"); });
+    });
+    $("btnVoiceListenToggle").addEventListener("click", function () {
+      const next = !Boolean(pick(state.voiceStatus, ["hearingEnabled", "hearing_enabled"], true));
+      callRpc("companion.voice_config", { hearingEnabled: next })
+        .then(function () { toast("Voice hearing " + (next ? "ON" : "OFF"), next ? "ok" : "warn"); refreshCompanions(); })
+        .catch(function (err) { toast("Voice config failed: " + err.message, "err"); });
+    });
+    $("btnVoiceMuteToggle").addEventListener("click", function () {
+      const next = !Boolean(pick(state.voiceStatus, ["mutedByMe", "muted"], false));
+      callRpc("companion.voice_config", { muted: next })
+        .then(function () { toast(next ? "Voice muted for you" : "Voice unmuted", next ? "warn" : "ok"); refreshCompanions(); })
+        .catch(function (err) { toast("Mute toggle failed: " + err.message, "err"); });
+    });
+    $("btnVoiceStopAll").addEventListener("click", function () {
+      callRpc("companion.voice_stop", { all: true })
+        .then(function () { toast("Stopped companion speech", "warn"); refreshCompanions(); })
+        .catch(function (err) { toast("Voice stop failed: " + err.message, "err"); });
+    });
+    $("btnCompOrder").addEventListener("click", function () {
+      const text = $("compOrderInput").value.trim();
+      if (!text) return;
+      const name = $("compTargetSelect").value;
+      const params = { text: text };
+      if (name) params.name = name;
+      callRpc("companion.order", params)
+        .then(function (r) {
+          showCompDebugResult(r);
+          $("compOrderInput").value = "";
+          refreshCompanions();
+        })
+        .catch(function (err) { toast("Order failed: " + err.message, "err"); });
+    });
+    $("compOrderForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const text = $("compOrderInput").value.trim();
+      if (!text) return;
+      const name = $("compTargetSelect").value;
+      const params = { text: text };
+      if (name) params.name = name;
+      callRpc("companion.say", params)
+        .then(function (r) {
+          showCompDebugResult(r);
+          $("compOrderInput").value = "";
+          refreshCompanions();
+        })
+        .catch(function (err) { toast("Say failed: " + err.message, "err"); });
+    });
+    $("compTtsForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const text = $("compTtsInput").value.trim();
+      if (!text) return;
+      const name = $("compTargetSelect").value;
+      const params = { text: text, speak: true };
+      if (name) params.name = name;
+      callRpc("companion.say", params)
+        .then(function (r) {
+          showCompDebugResult(r);
+          toast("Dispatched TTS text", "ok");
+          $("compTtsInput").value = "";
+        })
+        .catch(function (err) { toast("TTS dispatch failed: " + err.message, "err"); });
+    });
+    $("compWavFileInput").addEventListener("change", function () {
+      const file = this.files && this.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        toast("WAV file exceeds 2 MiB limit", "err");
+        this.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      const inputEl = this;
+      reader.onload = function () {
+        const b64 = arrayBufferToBase64(reader.result);
+        const name = $("compTargetSelect").value;
+        const label = $("compTtsInput").value.trim() || file.name;
+        const params = { audioBase64: b64, format: "wav", label: label, interrupt: true };
+        if (name) params.name = name;
+        callRpc("companion.speak_audio", params)
+          .then(function (r) { showCompDebugResult(r); toast("Streaming WAV to SVC", "ok"); })
+          .catch(function (err) { toast("speak_audio failed: " + err.message, "err"); });
+        inputEl.value = "";
+      };
+      reader.readAsArrayBuffer(file);
+    });
+    $("btnDbgInspect").addEventListener("click", function () {
+      callRpc("debug.inspect_block", {})
+        .then(function (r) { showCompDebugResult(r); toast(safeStr(r && r.summary, "Block inspected"), "ok"); })
+        .catch(function (err) { toast("Inspect failed: " + err.message, "err"); });
+    });
+    $("btnDbgArea").addEventListener("click", function () {
+      callRpc("debug.inspect_area", { radius: 32 })
+        .then(function (r) { showCompDebugResult(r); toast(safeStr(r && r.summary, "Area audited"), "ok"); })
+        .catch(function (err) { toast("Area audit failed: " + err.message, "err"); });
+    });
+    $("btnDbgPerf").addEventListener("click", function () {
+      callRpc("debug.server_perf", {})
+        .then(function (r) { showCompDebugResult(r); toast("Perf updated", "ok"); })
+        .catch(function (err) { toast("Server perf failed: " + err.message, "err"); });
     });
 
     // Modals

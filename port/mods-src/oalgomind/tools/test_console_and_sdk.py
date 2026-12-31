@@ -499,6 +499,74 @@ class MockState:
         if method == "app.fail":
             return {"ok": False, "error": "MOCK_APP_FAILURE"}, None
 
+        # Embodied companion, voice & debug mocks
+        if method == "companion.spawn":
+            return {"ok": True, "uuid": "comp-uuid-1", "name": params.get("name") or "Kaira", "preset": params.get("preset") or "kaira"}, None
+        if method == "companion.list":
+            return {"ok": True, "companions": [{"uuid": "comp-uuid-1", "name": "Kaira", "role": "assistant", "health": 20.0}]}, None
+        if method == "companion.status":
+            return {"ok": True, "uuid": "comp-uuid-1", "name": params.get("name") or "Kaira", "health": 20.0, "activeTask": "idle"}, None
+        if method == "companion.pov":
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "format": "jpeg",
+                "mimeType": "image/jpeg",
+                "width": 640,
+                "height": 360,
+                "base64": JPG_STUB_B64,
+            }, None
+        if method == "companion.voice_status":
+            return {"ok": True, "available": True, "hearingEnabled": True, "speaking": False}, None
+        if method == "companion.voice_recent":
+            # Exact Java snake_case contract from CompanionVoiceManager.utteranceToMetaJson()
+            return {
+                "ok": True,
+                "count": 1,
+                "utterances": [
+                    {
+                        "utterance_id": "utt-1",
+                        "speaker_uuid": "player-uuid-1",
+                        "speaker_name": "tester",
+                        "duration_ms": 600,
+                        "rms": 1200.0,
+                        "whispering": False,
+                        "timestamp_ms": 1700000006000,
+                        "audio_bytes": 6444,
+                        "companion_ids": ["comp-uuid-1"],
+                    }
+                ],
+            }, None
+        if method == "companion.voice_audio":
+            import oalgomind_voice_io as _vio
+
+            raw_wav = _vio.generate_sine_wav(440.0, 0.2, 16000, 0.25)
+            wav_b64 = base64.b64encode(raw_wav).decode("ascii")
+            return {
+                "ok": True,
+                "utteranceId": params.get("utteranceId"),
+                "format": "wav",
+                "sampleRate": 16000,
+                "bytes": len(raw_wav),
+                "audioBase64": wav_b64,
+            }, None
+        if method == "companion.speak_audio":
+            return {
+                "ok": True,
+                "queued": True,
+                "label": params.get("label"),
+                "interrupt": bool(params.get("interrupt", False)),
+                "b64Len": len(str(params.get("audioBase64") or "")),
+            }, None
+        if method.startswith("companion."):
+            return {"ok": True, "method": method, "params": params}, None
+        if method == "debug.server_perf":
+            return {"ok": True, "tps": 20.0, "msptMean": 4.2, "msptP95": 6.1, "msptMax": 9.8}, None
+        if method == "debug.server_logs":
+            return {"ok": True, "entries": [{"level": "WARN", "message": "mock warn"}]}, None
+        if method.startswith("debug."):
+            return {"ok": True, "method": method, "params": params}, None
+
         if method == "unknown.boom":
             return None, {"code": -32601, "message": f"Method not found: {method}"}
 
@@ -901,7 +969,10 @@ class StaticAndContractTests(unittest.TestCase):
         tools_names = [t["name"] for t in bundle["tools"]]
 
         self.assertEqual(len(mcp_names), len(set(mcp_names)), "Duplicate tool names in ai_tool_schemas.json")
-        self.assertGreaterEqual(len(mcp_names), 40)
+        self.assertEqual(len(mcp_names), 95, f"Expected 95 tools (52 core + 43 companion/voice/debug), got {len(mcp_names)}")
+        self.assertEqual(bundle["tool_count"], 95)
+        for required_tool in ("mc_companion_speak", "mc_companion_voice_recent", "mc_companion_pov", "mc_debug_server_perf"):
+            self.assertIn(required_tool, mcp_names)
         self.assertEqual(set(mcp_names), set(openai_names))
         self.assertEqual(set(mcp_names), set(anth_names))
         self.assertEqual(set(mcp_names), set(gem_names))
@@ -1101,7 +1172,7 @@ class MockServerIntegrationTests(unittest.TestCase):
 
         self.assertEqual(by_id[1]["result"]["serverInfo"]["name"], "oalgomind")
         self.assertIn("result", by_id[2])
-        self.assertEqual(len(by_id[3]["result"]["tools"]), 52)
+        self.assertEqual(len(by_id[3]["result"]["tools"]), 95)
         self.assertFalse(by_id[4]["result"]["isError"])
         self.assertFalse(by_id[5]["result"]["isError"])
 
@@ -1227,6 +1298,293 @@ class MockServerIntegrationTests(unittest.TestCase):
         self.assertEqual(r_ui.returncode, 0, r_ui.stderr.decode("utf-8", errors="replace"))
         called_methods = {m for m, _ in self.cluster.state.rpc_calls}
         self.assertIn("ui.inspect", called_methods)
+
+    def test_sdk_companion_voice_and_debug_methods(self) -> None:
+        import oalgomind_voice_io as voice_io
+
+        wav_b64 = base64.b64encode(voice_io.generate_sine_wav(440.0, 0.15, 16000, 0.25)).decode("ascii")
+        with self._client() as c:
+            self.assertTrue(c.companion_spawn(preset="kaira", name="Kaira", ai_mode="hybrid")["ok"])
+            self.assertTrue(c.companion_list()["ok"])
+            self.assertTrue(c.companion_status(name="Kaira")["ok"])
+            self.assertTrue(c.companion_say("Ciao!", name="Kaira")["ok"])
+            self.assertTrue(c.companion_order("seguimi", name="Kaira", lang="it")["ok"])
+            self.assertTrue(c.companion_mode("external", name="Kaira")["ok"])
+            self.assertTrue(c.companion_teleport(name="Kaira", to_player=True)["ok"])
+            self.assertTrue(c.companion_follow(name="Kaira", min_dist=2.0, max_dist=5.0)["ok"])
+            self.assertTrue(c.companion_stay(name="Kaira")["ok"])
+            self.assertTrue(c.companion_goto(1.0, 64.0, 2.0, name="Kaira")["ok"])
+            self.assertTrue(c.companion_mine("iron_ore", count=8, name="Kaira")["ok"])
+            self.assertTrue(c.companion_chop(count=6, replant=True, name="Kaira")["ok"])
+            self.assertTrue(c.companion_break_block(1, 64, 2, name="Kaira")["ok"])
+            self.assertTrue(c.companion_place_block(1, 64, 2, "minecraft:stone", face="up", name="Kaira")["ok"])
+            self.assertTrue(c.companion_interact_block(1, 64, 2, face="north", name="Kaira")["ok"])
+            self.assertTrue(c.companion_craft("torch", count=4, name="Kaira")["ok"])
+            self.assertTrue(c.companion_store(1, 64, 2, filter="ore", name="Kaira")["ok"])
+            self.assertTrue(c.companion_take(1, 64, 2, "iron", count=16, name="Kaira")["ok"])
+            self.assertTrue(c.companion_give("torch", count=4, name="Kaira")["ok"])
+            self.assertTrue(c.companion_equip("auto", name="Kaira")["ok"])
+            self.assertTrue(c.companion_attack(entity_type="zombie", name="Kaira")["ok"])
+            self.assertTrue(c.companion_guard(radius=12.0, name="Kaira")["ok"])
+            self.assertTrue(c.companion_build_schematic(0, 64, 0, schematic="demo", dry_run=True, name="Kaira")["ok"])
+            self.assertTrue(c.companion_inventory(name="Kaira")["ok"])
+            self.assertTrue(c.companion_stop(name="Kaira")["ok"])
+            self.assertEqual(c.companion_pov(name="Kaira")["base64"], JPG_STUB_B64)
+            self.assertTrue(c.companion_speak_audio(wav_b64, fmt="wav", label="hello", interrupt=True, name="Kaira")["ok"])
+            self.assertTrue(c.companion_voice_status()["available"])
+            self.assertEqual(len(c.companion_voice_recent()["utterances"]), 1)
+            self.assertTrue(c.companion_voice_audio("utt-1")["ok"])
+            self.assertTrue(c.companion_voice_stop(name="Kaira")["ok"])
+            self.assertTrue(c.companion_voice_config(hearing_enabled=True, muted=False)["ok"])
+            self.assertTrue(c.companion_dismiss(name="Kaira")["ok"])
+
+            self.assertTrue(c.debug_inspect_block(0, 64, 0)["ok"])
+            self.assertTrue(c.debug_inspect_entity(entity_uuid="e1")["ok"])
+            self.assertTrue(c.debug_inspect_area(radius=16)["ok"])
+            self.assertTrue(c.debug_test_block("minecraft:stone", interact=True, cleanup=True)["ok"])
+            self.assertTrue(c.debug_test_item("minecraft:stick")["ok"])
+            self.assertTrue(c.debug_test_recipe("minecraft:torch")["ok"])
+            self.assertTrue(c.debug_test_entity("minecraft:cow")["ok"])
+            self.assertTrue(c.debug_audit_mod("minecraft", radius=16)["ok"])
+            self.assertEqual(c.debug_server_perf()["tps"], 20.0)
+            self.assertTrue(c.debug_server_logs(limit=10, level="WARN")["ok"])
+
+        seen_methods = {m for m, _ in self.cluster.state.rpc_calls}
+        expected_43 = {
+            "companion.spawn", "companion.dismiss", "companion.list", "companion.status",
+            "companion.say", "companion.order", "companion.mode", "companion.teleport",
+            "companion.follow", "companion.stay", "companion.goto", "companion.mine",
+            "companion.chop", "companion.break", "companion.place", "companion.interact",
+            "companion.craft", "companion.store", "companion.take", "companion.give",
+            "companion.equip", "companion.attack", "companion.guard", "companion.build_schematic",
+            "companion.inventory", "companion.stop", "companion.pov",
+            "companion.speak_audio", "companion.voice_status", "companion.voice_recent",
+            "companion.voice_audio", "companion.voice_stop", "companion.voice_config",
+            "debug.inspect_block", "debug.inspect_entity", "debug.inspect_area",
+            "debug.test_block", "debug.test_item", "debug.test_recipe", "debug.test_entity",
+            "debug.audit_mod", "debug.server_perf", "debug.server_logs",
+        }
+        self.assertTrue(expected_43.issubset(seen_methods), f"Missing RPC calls: {sorted(expected_43 - seen_methods)}")
+
+    def test_mcp_companion_speak_voice_recent_and_pov(self) -> None:
+        import oalgomind_mcp_server as mcp_mod
+        import oalgomind_voice_io as voice_io
+        from unittest import mock
+
+        bridge = mcp_mod.SessionBridge(game_dir=str(self.game_dir))
+        srv = mcp_mod.OalgoMindMcpServer(bridge)
+        fake_wav = voice_io.generate_sine_wav(440.0, 0.2, 16000, 0.25)
+        fake_b64 = base64.b64encode(fake_wav).decode("ascii")
+
+        # 1. mc_companion_speak synthesizes TTS -> companion.speak_audio + companion.say
+        with mock.patch.object(
+            voice_io,
+            "synthesize_speech",
+            return_value={
+                "ok": True,
+                "backend": "mock_tts",
+                "voice": "test-voice",
+                "sample_rate": 16000,
+                "duration_ms": 200,
+                "bytes": len(fake_wav),
+                "wav_bytes": fake_wav,
+                "wav_base64": fake_b64,
+            },
+        ) as m_tts:
+            resp = srv.handle_request({
+                "jsonrpc": "2.0",
+                "id": 10,
+                "method": "tools/call",
+                "params": {
+                    "name": "mc_companion_speak",
+                    "arguments": {"name": "Kaira", "text": "Ciao dal server!", "speak": True, "chat": True, "lang": "it", "interrupt": True},
+                },
+            })
+            assert resp is not None
+            self.assertFalse(resp["result"]["isError"])
+            payload = json.loads(resp["result"]["content"][0]["text"])
+            self.assertTrue(payload["audioSent"])
+            self.assertTrue(payload["chatSent"])
+            self.assertEqual(payload["ttsBackend"], "mock_tts")
+            m_tts.assert_called_once()
+        seen = [m for m, _ in self.cluster.state.rpc_calls]
+        self.assertIn("companion.speak_audio", seen)
+        self.assertIn("companion.say", seen)
+
+        # 2. mc_companion_voice_recent with transcribe=True fetches audio & attaches transcript
+        with mock.patch.object(
+            voice_io,
+            "transcribe_audio",
+            return_value={"ok": True, "backend": "mock_stt", "text": "seguimi subito", "silent": False},
+        ) as m_stt:
+            resp = srv.handle_request({
+                "jsonrpc": "2.0",
+                "id": 11,
+                "method": "tools/call",
+                "params": {
+                    "name": "mc_companion_voice_recent",
+                    "arguments": {"limit": 5, "transcribe": True, "stt_backend": "openai", "lang": "it"},
+                },
+            })
+            assert resp is not None
+            self.assertFalse(resp["result"]["isError"])
+            data = json.loads(resp["result"]["content"][0]["text"])
+            self.assertEqual(data["utterances"][0]["transcript"], "seguimi subito")
+            self.assertEqual(data["utterances"][0]["sttBackend"], "mock_stt")
+            m_stt.assert_called_once()
+
+        # 3. mc_companion_pov returns MCP image content block just like mc_vision_capture
+        resp = srv.handle_request({
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": {"name": "mc_companion_pov", "arguments": {"name": "Kaira", "format": "jpeg"}},
+        })
+        assert resp is not None
+        self.assertFalse(resp["result"]["isError"])
+        self.assertEqual(resp["result"]["content"][0]["type"], "image")
+        self.assertEqual(resp["result"]["content"][0]["mimeType"], "image/jpeg")
+        self.assertEqual(resp["result"]["content"][0]["data"], JPG_STUB_B64)
+
+        # 4. New resources reachable
+        res_comp = srv.handle_request({"jsonrpc": "2.0", "id": 13, "method": "resources/read", "params": {"uri": "oalgomind://companions"}})
+        assert res_comp is not None
+        self.assertIn("Kaira", res_comp["result"]["contents"][0]["text"])
+
+    def test_voice_io_and_brain_self_tests_and_live_mock(self) -> None:
+        r_vio = _run_py(TOOLS_DIR / "oalgomind_voice_io.py", ["--self-test"])
+        self.assertEqual(r_vio.returncode, 0, r_vio.stderr.decode("utf-8", errors="replace"))
+        self.assertTrue(json.loads(r_vio.stdout.decode("utf-8"))["ok"])
+
+        r_brain = _run_py(TOOLS_DIR / "oalgomind_companion_brain.py", ["--self-test"])
+        self.assertEqual(r_brain.returncode, 0, r_brain.stderr.decode("utf-8", errors="replace"))
+        self.assertTrue(json.loads(r_brain.stdout.decode("utf-8"))["ok"])
+
+        # Live mock cluster SSE + CompanionBrain event handling
+        import oalgomind_companion_brain as brain_mod
+        import oalgomind_voice_io as voice_io
+
+        fake_wav = voice_io.generate_sine_wav(440.0, 0.15, 16000, 0.2)
+        fake_b64 = base64.b64encode(fake_wav).decode("ascii")
+        self.cluster.state.events.append({
+            "seq": 5,
+            "ts": 1700000005000,
+            "topic": "companion.chat",
+            "severity": "INFO",
+            "data": {
+                "companionUuid": "comp-uuid-1",
+                "companionName": "Kaira",
+                "playerUuid": "player-uuid-1",
+                "playerName": "tester",
+                "rawText": "@Kaira seguimi",
+                "message": "seguimi",
+                "nearbyContext": {"dimension": "minecraft:overworld", "x": 1.0, "y": 64.0, "z": 2.0},
+            },
+        })
+        self.cluster.state.events.append({
+            "seq": 6,
+            "ts": 1700000006000,
+            "topic": "companion.voice_heard",
+            "severity": "INFO",
+            "data": {
+                "utterance_id": "utt-1",
+                "speaker_uuid": "player-uuid-1",
+                "speaker_name": "tester",
+                "duration_ms": 600,
+                "rms": 1200.0,
+                "whispering": False,
+                "timestamp_ms": 1700000006000,
+                "audio_bytes": len(fake_wav),
+                "companion_ids": ["comp-uuid-1"],
+            },
+        })
+        self.cluster.state.events.append({
+            "seq": 7,
+            "ts": 1700000007000,
+            "topic": "companion.alert",
+            "severity": "WARN",
+            "data": {"kind": "creeper", "message": "Attenzione creeper!"},
+        })
+        self.cluster.state.events.append({
+            "seq": 8,
+            "ts": 1700000008000,
+            "topic": "companion.tts_request",
+            "severity": "INFO",
+            "data": {"companionUuid": "comp-uuid-1", "companionName": "Kaira", "text": "Ciao dalla console!"},
+        })
+        try:
+            with self._client() as c:
+                brain = brain_mod.CompanionBrain(
+                    c,
+                    provider="local",
+                    lang="it",
+                    companion_name="Kaira",
+                    barge_in=True,
+                    tts_fn=lambda text, **kw: {"ok": True, "wav_base64": fake_b64, "backend": "mock"},
+                    stt_fn=lambda wav, **kw: {"ok": True, "text": "controlla lag server", "backend": "mock"},
+                )
+                stop = threading.Event()
+                for ev in c.stream_events(topics=brain_mod.DEFAULT_SUBSCRIBED_TOPICS, since=4, reconnect=False, stop_event=stop, timeout=5.0):
+                    brain.handle_event(dict(ev))
+                self.assertEqual(brain.stats["chat_events"], 1)
+                self.assertEqual(brain.stats["voice_heard"], 1)
+                self.assertEqual(brain.stats["alerts"], 1)
+                self.assertEqual(brain.stats["tts_requests"], 1)
+                self.assertEqual(brain.stats["tts_sent"], 4)
+                self.assertEqual(brain.stats["replies_sent"], 3)
+                self.assertGreaterEqual(brain.stats["barge_ins"], 2)
+        finally:
+            self.cluster.state.events[:] = [e for e in self.cluster.state.events if e["seq"] <= 4]
+
+        methods = {m for m, _ in self.cluster.state.rpc_calls}
+        self.assertIn("companion.follow", methods)
+        self.assertIn("debug.server_perf", methods)
+        self.assertIn("companion.speak_audio", methods)
+
+    def test_cli_companion_and_debug_subcommands(self) -> None:
+        cli = TOOLS_DIR / "oalgomind_cli.py"
+        base = ["--game-dir", str(self.game_dir)]
+        cases = [
+            ["companion", "spawn", "--preset", "kaira", "--name", "Kaira"],
+            ["companion", "list"],
+            ["companion", "say", "Ciao", "--name", "Kaira"],
+            ["companion", "order", "seguimi", "--name", "Kaira"],
+            ["companion", "voice", "status"],
+            ["companion", "voice", "recent"],
+            ["companion", "voice", "mute"],
+            ["debug", "inspect", "0", "64", "0"],
+            ["debug", "area", "--radius", "16"],
+            ["debug", "perf"],
+            ["debug", "logs", "--level", "WARN"],
+        ]
+        for sub_args in cases:
+            r = _run_py(cli, [*base, *sub_args])
+            self.assertEqual(r.returncode, 0, f"CLI {sub_args} failed: {r.stderr.decode('utf-8', errors='replace')} {r.stdout.decode('utf-8', errors='replace')}")
+            self.assertTrue(json.loads(r.stdout.decode("utf-8"))["ok"], f"CLI {sub_args} returned ok=False")
+
+        # companion speak (mocked TTS via OALGOMIND_TTS_CMD writing a synthetic sine WAV)
+        import oalgomind_voice_io as voice_io
+
+        with tempfile.TemporaryDirectory(prefix="oalgomind_cli_tts_") as tmp:
+            helper = Path(tmp) / "fake_tts.py"
+            helper.write_text(
+                "import sys; from pathlib import Path; "
+                f"sys.path.insert(0, {str(TOOLS_DIR)!r}); "
+                "import oalgomind_voice_io as v; "
+                "Path(sys.argv[1]).write_bytes(v.generate_sine_wav(440.0, 0.1, 16000, 0.2))\n",
+                encoding="utf-8",
+            )
+            fake_cmd = f'"{sys.executable}" "{helper}" "{{output}}"'
+            r_spk = _run_py(
+                cli,
+                [*base, "companion", "speak", "Test voce", "--tts", "custom", "--chat"],
+                env={"OALGOMIND_TTS_CMD": fake_cmd},
+            )
+            self.assertEqual(r_spk.returncode, 0, r_spk.stderr.decode("utf-8", errors="replace"))
+            spk_data = json.loads(r_spk.stdout.decode("utf-8"))
+            self.assertTrue(spk_data["ok"])
+            self.assertEqual(spk_data["backend"], "custom")
+            self.assertTrue(spk_data["chat"]["ok"])
 
 
 if __name__ == "__main__":
