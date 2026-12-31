@@ -17967,6 +17967,20 @@
         "--apply",
         "{mods}/Storage-Addons-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_ftblibrary_client_config_race_26_4.py",
+      "jars": [
+        "FTB-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/FTB-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/FTB-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
