@@ -28,8 +28,14 @@ public final class TextInputFocusGuard {
             @Nullable MethodHandle hasKeyboardFocus,
             @Nullable MethodHandle searchFieldGetter) {}
 
+    private record CustomInputHandles(
+            @Nullable Class<?> copyEditBoxClass,
+            @Nullable MethodHandle canConsumeInput) {}
+
     private static final JeiHandles MISSING_JEI = new JeiHandles(null, null, null, null);
+    private static final CustomInputHandles MISSING_CUSTOM_INPUT = new CustomInputHandles(null, null);
     private static volatile JeiHandles jeiHandles;
+    private static volatile CustomInputHandles customInputHandles;
 
     private TextInputFocusGuard() {
     }
@@ -111,6 +117,9 @@ public final class TextInputFocusGuard {
             if (cur instanceof EditBox editBox && editBox.canConsumeInput()) {
                 return true;
             }
+            if (isCustomTextInputActive(cur)) {
+                return true;
+            }
             if (cur instanceof ContainerEventHandler container) {
                 GuiEventListener next = container.getFocused();
                 if (next == cur) {
@@ -137,6 +146,40 @@ public final class TextInputFocusGuard {
      */
     public static boolean shouldBlockScreenHotkey(@Nullable Screen screen, KeyEvent event) {
         return isTypingKey(event) && isTextInputFocused(screen);
+    }
+
+    static boolean isCustomTextInputActive(@Nullable Object widget) {
+        if (widget == null) {
+            return false;
+        }
+        CustomInputHandles h = resolveCustomInputHandles();
+        if (h.copyEditBoxClass() != null && h.canConsumeInput() != null && h.copyEditBoxClass().isInstance(widget)) {
+            try {
+                return (boolean) h.canConsumeInput().invokeExact(widget);
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private static CustomInputHandles resolveCustomInputHandles() {
+        CustomInputHandles cached = customInputHandles;
+        if (cached != null) {
+            return cached;
+        }
+        CustomInputHandles resolved;
+        try {
+            Class<?> cls = Class.forName("com.hollingsworth.nuggets.client.gui.CopyEditBox");
+            MethodHandle canConsume = MethodHandles.publicLookup()
+                    .unreflect(cls.getMethod("canConsumeInput"))
+                    .asType(MethodType.methodType(boolean.class, Object.class));
+            resolved = new CustomInputHandles(cls, canConsume);
+        } catch (Throwable ignored) {
+            resolved = MISSING_CUSTOM_INPUT;
+        }
+        customInputHandles = resolved;
+        return resolved;
     }
 
     private static JeiHandles resolveJeiHandles() {

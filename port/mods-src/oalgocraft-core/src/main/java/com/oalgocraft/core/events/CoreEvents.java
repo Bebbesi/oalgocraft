@@ -197,7 +197,7 @@ public final class CoreEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         ItemStack held = player.getItemInHand(event.getHand());
         if (!held.isEmpty()) {
             Identifier key = BuiltInRegistries.ITEM.getKey(held.getItem());
@@ -218,7 +218,7 @@ public final class CoreEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         if (AgeLock.isLocked(player, player.getItemInHand(event.getHand()))) {
             cancelInteraction(event, player);
         }
@@ -295,7 +295,7 @@ public final class CoreEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         com.oalgocraft.core.rules.ItemAges ages = RulesManager.server();
         AgeRules rules = ages.rules();
         if (player.isCreative() && rules.exemptCreative()) return;
@@ -329,7 +329,7 @@ public final class CoreEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         com.oalgocraft.core.rules.ItemAges ages = RulesManager.server();
         AgeRules rules = ages.rules();
         if (player.isCreative() && rules.exemptCreative()) return;
@@ -355,7 +355,7 @@ public final class CoreEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onContainerOpen(PlayerContainerEvent.Open event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         Item workstationItem = workstationItemForMenu(event.getContainer());
         if (workstationItem != null && AgeLock.isLocked(player, workstationItem)) {
             player.closeContainer();
@@ -378,7 +378,9 @@ public final class CoreEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-        if (event.getEntity() instanceof ServerPlayer player && AgeLock.isLocked(player, player.getMainHandItem())) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && !(player instanceof FakePlayer)
+                && AgeLock.isLocked(player, player.getMainHandItem())) {
             event.setUseItem(TriState.FALSE);
             event.setCanceled(true);
             notifyLocked(player);
@@ -387,7 +389,9 @@ public final class CoreEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onAttack(AttackEntityEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && AgeLock.isLocked(player, player.getMainHandItem())) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && !(player instanceof FakePlayer)
+                && AgeLock.isLocked(player, player.getMainHandItem())) {
             event.setCanceled(true);
             notifyLocked(player);
         }
@@ -395,7 +399,9 @@ public final class CoreEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBreak(BreakBlockEvent event) {
-        if (event.getPlayer() instanceof ServerPlayer player && AgeLock.isLocked(player, player.getMainHandItem())) {
+        if (event.getPlayer() instanceof ServerPlayer player
+                && !(player instanceof FakePlayer)
+                && AgeLock.isLocked(player, player.getMainHandItem())) {
             event.setCanceled(true);
             notifyLocked(player);
         }
@@ -403,7 +409,7 @@ public final class CoreEvents {
 
     @SubscribeEvent
     public static void onCraft(PlayerEvent.ItemCraftedEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         ItemStack result = event.getCrafting();
         if (!AgeLock.isLocked(player, result)) return;
         ItemStack preserved = result.copy();

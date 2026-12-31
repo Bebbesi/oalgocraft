@@ -214,6 +214,31 @@ final class CoreEventsLockNoticeTest {
     }
 
     @Test
+    void fakePlayersAreExemptFromBreakPlaceAttackAndInteractAgeLocks() throws Exception {
+        Unsafe u = unsafe();
+        FakePlayer fake = (FakePlayer) u.allocateInstance(FakePlayer.class);
+
+        BreakBlockEvent breakEvent = new BreakBlockEvent(null, BlockPos.ZERO, null, fake);
+        CoreEvents.onBreak(breakEvent);
+        assertFalse(breakEvent.isCanceled(), "FakePlayer BreakBlockEvent (e.g. Ars Nouveau Break spell) must not be canceled");
+
+        BlockEvent.EntityPlaceEvent placeEvent = (BlockEvent.EntityPlaceEvent)
+                u.allocateInstance(BlockEvent.EntityPlaceEvent.class);
+        Field entityField = BlockEvent.EntityPlaceEvent.class.getDeclaredField("entity");
+        entityField.setAccessible(true);
+        entityField.set(placeEvent, fake);
+        CoreEvents.onBlockPlace(placeEvent);
+        assertFalse(placeEvent.isCanceled(), "FakePlayer EntityPlaceEvent must not be canceled");
+
+        AttackEntityEvent attackEvent = new AttackEntityEvent(fake, null);
+        CoreEvents.onAttack(attackEvent);
+        assertFalse(attackEvent.isCanceled(), "FakePlayer AttackEntityEvent must not be canceled");
+
+        PlayerContainerEvent.Open containerEvent = new PlayerContainerEvent.Open(fake, null);
+        CoreEvents.onContainerOpen(containerEvent);
+    }
+
+    @Test
     void ageLockItemOverloadShortCircuitsNullAndAirWithoutStackAllocation() {
         assertEquals(0, AgeLock.requiredAge(null, (net.minecraft.world.item.Item) null));
         assertEquals(0, AgeLock.requiredAge(null, Items.AIR));

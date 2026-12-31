@@ -341,6 +341,9 @@ void main() {
 		gl_FragData[0] = texture2D(texture, lmtexcoord.xy, Texture_MipMap_Bias) * color;
 
 		float UnchangedAlpha = gl_FragData[0].a;
+		#ifdef ENTITIES
+			if (UnchangedAlpha < 0.02) discard;
+		#endif
 
 		vec3 Albedo = toLinear(gl_FragData[0].rgb);
 
