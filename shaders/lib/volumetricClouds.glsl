@@ -400,7 +400,7 @@ vec3 getRayOrigin(
 	vec3 cloudDist = vec3(1.0);
 	cloudDist.xz = mix(vec2(255.0), vec2(5.0), clamp(cameraPos.y - minHeight ,0.0,clamp((maxHeight-15.0)-cameraPosition.y ,0.0,1.0)));
 	// allow passing through/above/below the plane without limits
-	float flip = mix(max(cameraPos.y - maxHeight,0.0), max(minHeight - cameraPos.y,0.0), clamp(rayStartPos.y,0.0,1.0));
+	float flip = rayStartPos.y >= 0.0 ? max(minHeight - cameraPos.y, 0.0) : max(cameraPos.y - maxHeight, 0.0);
 
 	// orient the ray to be a flat plane facing up/down
 	// vec3 position = rayStartPos*dither + cameraPos + (rayStartPos/abs(rayStartPos.y)) * flip;
@@ -439,19 +439,28 @@ vec4 GetVolumetricClouds(
 
 	float maxdist = far + 16.0*5.0;
 	#ifdef DISTANT_HORIZONS
-		maxdist = min(dhFarPlane - 16.0, max(far, float(dhRenderDistance)));
+		maxdist = dhFarPlane - 16.0;
 	#endif
 
-	float viewDist = length(viewPos);
-	float lViewPosM = viewDist < maxdist ? viewDist - 1.0 : 100000000.0;
-	vec4 NormPlayerPos = vec4(safeNormalize(mat3(gbufferModelViewInverse) * viewPos), 0.0);
+	vec3 rawPlayerPos = mat3(gbufferModelViewInverse) * viewPos;
+	float rawViewDist = length(viewPos);
+	bool isTerrainHit = false;
+	#ifndef VL_CLOUDS_DEFERRED
+		isTerrainHit = rawViewDist < maxdist;
+	#endif
+	float lViewPosM = isTerrainHit ? max(rawViewDist - 1.0, 0.0) : 100000000.0;
+	vec3 trueNormDir = safeNormalize(rawPlayerPos);
+	float hitWorldY = cameraPosition.y + rawPlayerPos.y;
+	vec4 NormPlayerPos = vec4(trueNormDir, 0.0);
 
 	vec3 signedSunVec = sunVector;
 	vec3 unignedSunVec = sunVector;// * (float(sunElevation > 1e-5)*2.0-1.0);
 	float SdotV = dot(unignedSunVec, NormPlayerPos.xyz);
 
 	#ifdef SKY_GROUND
- 		NormPlayerPos.y += 0.03 * heightRelativeToClouds;
+		if (!isTerrainHit) {
+			NormPlayerPos.y += 0.03 * heightRelativeToClouds;
+		}
  	#endif
 
 	float maxSamples = 11.0;
@@ -475,10 +484,10 @@ vec4 GetVolumetricClouds(
 	#endif
 
 	// setup for getting distance
-	vec3 playerPos = mat3(gbufferModelViewInverse) * viewPos;
+	vec3 playerPos = rawPlayerPos;
 	float playerPosLen = max(length(playerPos), 1e-5);
 	#ifdef DISTANT_HORIZONS
-		float maxLength = min(playerPosLen, max(far, dhRenderDistance)) / playerPosLen;
+		float maxLength = min(playerPosLen, getDhRenderDistanceBlocks(dhRenderDistance, far)) / playerPosLen;
 	#else
 		float maxLength = min(playerPosLen, far) / playerPosLen;
 	#endif
@@ -512,8 +521,15 @@ vec4 GetVolumetricClouds(
 		#ifdef CloudLayer0
 			bool skipLayer0 = (cameraPosition.y < minHeight && NormPlayerPos.y <= 0.0) || (cameraPosition.y > maxHeight && NormPlayerPos.y >= 0.0);
 			#ifndef VL_CLOUDS_DEFERRED
-				if (!skipLayer0 && cameraPosition.y < minHeight && NormPlayerPos.y > 1e-4) {
-					skipLayer0 = lViewPosM < (minHeight - cameraPosition.y) / NormPlayerPos.y;
+				if (!skipLayer0 && isTerrainHit) {
+					if ((cameraPosition.y <= minHeight && hitWorldY <= minHeight) ||
+						(cameraPosition.y >= maxHeight && hitWorldY >= maxHeight)) {
+						skipLayer0 = true;
+					} else if (cameraPosition.y < minHeight && trueNormDir.y > 1e-4) {
+						skipLayer0 = lViewPosM <= (minHeight - cameraPosition.y) / trueNormDir.y;
+					} else if (cameraPosition.y > maxHeight && trueNormDir.y < -1e-4) {
+						skipLayer0 = lViewPosM <= (cameraPosition.y - maxHeight) / (-trueNormDir.y);
+					}
 				}
 			#endif
 			if (!skipLayer0) {
@@ -532,8 +548,15 @@ vec4 GetVolumetricClouds(
 			vec2 cloudLayer1_Distance = vec2(startDistance, 1.0);
 			bool skipLayer1 = (smallCumulusClouds.a <= 1e-5) || (cameraPosition.y < minHeight && NormPlayerPos.y <= 0.0) || (cameraPosition.y > maxHeight && NormPlayerPos.y >= 0.0);
 			#ifndef VL_CLOUDS_DEFERRED
-				if (!skipLayer1 && cameraPosition.y < minHeight && NormPlayerPos.y > 1e-4) {
-					skipLayer1 = lViewPosM < (minHeight - cameraPosition.y) / NormPlayerPos.y;
+				if (!skipLayer1 && isTerrainHit) {
+					if ((cameraPosition.y <= minHeight && hitWorldY <= minHeight) ||
+						(cameraPosition.y >= maxHeight && hitWorldY >= maxHeight)) {
+						skipLayer1 = true;
+					} else if (cameraPosition.y < minHeight && trueNormDir.y > 1e-4) {
+						skipLayer1 = lViewPosM <= (minHeight - cameraPosition.y) / trueNormDir.y;
+					} else if (cameraPosition.y > maxHeight && trueNormDir.y < -1e-4) {
+						skipLayer1 = lViewPosM <= (cameraPosition.y - maxHeight) / (-trueNormDir.y);
+					}
 				}
 			#endif
 			if(!skipLayer1) {
@@ -555,8 +578,15 @@ vec4 GetVolumetricClouds(
 			vec2 cloudLayer2_Distance = vec2(startDistance, 1.0);
 			bool skipLayer2 = (smallCumulusClouds.a * largeCumulusClouds.a <= 1e-5) || (cameraPosition.y < minHeight && NormPlayerPos.y <= 0.0) || (cameraPosition.y > maxHeight && NormPlayerPos.y >= 0.0);
 			#ifndef VL_CLOUDS_DEFERRED
-				if (!skipLayer2 && cameraPosition.y < minHeight && NormPlayerPos.y > 1e-4) {
-					skipLayer2 = lViewPosM < (minHeight - cameraPosition.y) / NormPlayerPos.y;
+				if (!skipLayer2 && isTerrainHit) {
+					if ((cameraPosition.y <= minHeight && hitWorldY <= minHeight) ||
+						(cameraPosition.y >= maxHeight && hitWorldY >= maxHeight)) {
+						skipLayer2 = true;
+					} else if (cameraPosition.y < minHeight && trueNormDir.y > 1e-4) {
+						skipLayer2 = lViewPosM <= (minHeight - cameraPosition.y) / trueNormDir.y;
+					} else if (cameraPosition.y > maxHeight && trueNormDir.y < -1e-4) {
+						skipLayer2 = lViewPosM <= (cameraPosition.y - maxHeight) / (-trueNormDir.y);
+					}
 				}
 			#endif
 			if(!skipLayer2) {

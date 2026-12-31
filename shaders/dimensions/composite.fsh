@@ -221,9 +221,11 @@ void main() {
 
 	#ifdef DISTANT_HORIZONS
 		float DH_depth1 = texelFetch(dhDepthTex1,ivec2(gl_FragCoord.xy),0).x;
-		float swappedDepth = z >= 1.0 ? DH_depth1 : z;
+		float DH_depth0 = texelFetch(dhDepthTex,ivec2(gl_FragCoord.xy),0).x;
+		float DH_depthValid = DH_depth1 < 1.0 ? DH_depth1 : DH_depth0;
+		float swappedDepth = z >= 1.0 ? DH_depthValid : z;
 	#else
-		float DH_depth1 = 1.0;
+		float DH_depthValid = 1.0;
 		float swappedDepth = z;
 	#endif
 
@@ -255,7 +257,7 @@ void main() {
 		convertHandDepth(z);
 	}
 
-	vec3 viewPos = toScreenSpace_DH(texcoord/RENDER_SCALE - TAA_Offset*texelSize*0.5, z, DH_depth1);
+	vec3 viewPos = toScreenSpace_DH(texcoord/RENDER_SCALE - TAA_Offset*texelSize*0.5, z, DH_depthValid);
 
 	// Write mixed vanilla/DH linear depth into colortex12.a across all indirect_effect profiles (RGB stays 0).
 	float depth = z;
@@ -264,7 +266,7 @@ void main() {
 		float _near = near;
 		float _far = far*4.0;
 		if (depth >= 1.0) {
-			depth = DH_depth1;
+			depth = DH_depthValid;
 			_near = dhNearPlane;
 			_far = dhFarPlane;
 		}
