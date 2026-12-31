@@ -402,6 +402,11 @@
       map['malum:soul_binding'] = true;
       map['malum:spirit_repair'] = true;
     }
+    if (Platform.isLoaded('xenoflux')) {
+      // XenoFlux custom recipe schemas cannot be round-tripped by KubeJS
+      map['xenoflux:thermal_process'] = true;
+      map['xenoflux:material_science'] = true;
+    }
     return map;
   }
 
@@ -418,6 +423,11 @@
       // Malum custom recipe schemas (geas_types / validItems) cannot be round-tripped by KubeJS
       excluded.push({ type: 'malum:soul_binding' });
       excluded.push({ type: 'malum:spirit_repair' });
+    }
+    if (Platform.isLoaded('xenoflux')) {
+      // XenoFlux custom recipe schemas cannot be round-tripped by KubeJS
+      excluded.push({ type: 'xenoflux:thermal_process' });
+      excluded.push({ type: 'xenoflux:material_science' });
     }
     return excluded.length > 0 ? { not: excluded } : {};
   }

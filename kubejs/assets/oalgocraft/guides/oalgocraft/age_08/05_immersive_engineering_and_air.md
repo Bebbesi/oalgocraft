@@ -111,8 +111,8 @@ Unlock cyber-volcanic **Kelvin thermodynamics** (**T0–T10**), stackable glass 
 
 - **Study the XenoFlux Codex:** Granted on first join (or crafted with **1 <ItemLink id="minecraft:book" /> + 1 <ItemLink id="minecraft:basalt" />**). Press **M** to switch between 3D blueprints and live multiblock core models.
 - **Build a Crucible and Foundry:** Smelt **Basalt Ingots**, assemble the **Basalt Crucible** and **Alloy Foundry**, melt **Molten Slag**, and alloy **Slagsteel**, **Pyrite Brass**, and **Obsidianic Steel**. Server default keeps `hardcoreThermalExplosion = false` so overheating vents safely.
-- **Fluid Networks & Exploration:** Link **Fluid Pipes**, **Cyber Tanks**, **Filter Valves**, and **Magma Pumps** with the **XenoFlux Wrench**; find **Violite Ore** traces beneath Stony Peaks, Dripstone Caves, and Eroded Badlands with the **Thermal Compass**.
-- **Late-Age Scaling & Cross-Mod Compat:** Ships **246** blocks, **354** items, **100** BlockEntities, **13** multiblocks, **29** worldgen features, and **1,586** recipes (**885** cross-mod compat across **Create**, **IE**, **Mekanism**, **AE2**, and **Farmer's Delight**). High tiers (**Xeno-Titanium → Singularity Core**) naturally require Netherite, Dragon's Breath, Nether Stars, and Echo Shards as you advance.
+- **Fluid Networks & Exploration:** Link **Fluid Pipes**, **Cyber Tanks**, **Filter Valves**, and **Magma Pumps** with the **XenoFlux Wrench**; find **Violite Ore** beneath Stony Peaks, Dripstone Caves, Deep Dark, and Eroded Badlands, **Nether Pyrite Ore** in Basalt Deltas / Nether Wastes / Crimson Forests, and grow **Pyroculture flora** (including craftable **Charred Basalt Saplings** and **Pyro Fungus**).
+- **Late-Age Scaling & Cross-Mod Compat:** Ships **246** blocks, **354** items, **100** BlockEntities, **13** multiblocks, Overworld Violite & Nether Pyrite ore generation, and **1,586** recipes (**885** cross-mod compat across **Create**, **IE**, **Mekanism**, **AE2**, and **Farmer's Delight**). T0–T7 unlock in **Age 8**, T8–T9 (**Aetherium / Quantum / Hyperflux / Relativistic**) in **Age 10**, and T10 (**Singularity / Sovereign**) in **Age 11**.
 
 ## Next Step
 
