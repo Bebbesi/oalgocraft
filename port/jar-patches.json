@@ -17794,6 +17794,20 @@
         "--apply",
         "{mods}/FarmersDelight-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_trashslot_position_26_4.py",
+      "jars": [
+        "QoL-Bundle-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/QoL-Bundle-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/QoL-Bundle-26.4.jar"
+      ]
     }
   ],
   "old": [

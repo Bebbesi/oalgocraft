@@ -1,0 +1,11 @@
+{
+  "id": "port-26-trashslot-position",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Keep the trash slot out of the inventory in large backpacks",
+  "description": "TrashSlot stores one position for all Sophisticated Backpacks, relative to the top left corner. After a small backpack was used, the trash slot covered inventory slots in a diamond backpack; after a diamond backpack it was off screen in a small one. patch_trashslot_position_26_4.py works the position out again for each screen.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched QoL-Bundle-26.4.jar still has to be published."
+}
