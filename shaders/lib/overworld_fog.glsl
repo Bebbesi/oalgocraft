@@ -105,7 +105,8 @@ vec4 GetVolumetricFog(
 
 	float dVWorldLen = max(length(dVWorld), 1e-5);
 	#ifdef DISTANT_HORIZONS
-		float maxLength = min(dVWorldLen, max(far, dhRenderDistance))/dVWorldLen;
+		float dhDistBlocks = getDhRenderDistanceBlocks(dhRenderDistance, far);
+		float maxLength = min(dVWorldLen, dhDistBlocks)/dVWorldLen;
 	#else
 		float maxLength = min(dVWorldLen, far)/dVWorldLen;
 	#endif
@@ -246,7 +247,7 @@ vec4 GetVolumetricFog(
 		//------------------------------------
 		float fogDensity = densityVol;
 		#ifdef DISTANT_HORIZONS
-			float dhFogScale = clamp(max(far, 192.0) / max(float(dhRenderDistance), 192.0), 0.1, 1.0);
+			float dhFogScale = clamp(max(far, 192.0) / max(dhDistBlocks, 192.0), 0.1, 1.0);
 			if (sandStorm <= 0.0 && sandStorm_red <= 0.0 && snowStorm <= 0.0) {
 				fogDensity *= mix(dhFogScale, max(dhFogScale, 0.35), clamp(isRaining, 0.0, 1.0));
 			}
@@ -309,7 +310,7 @@ vec4 GetVolumetricFog(
 		float planetVolume = 1.0 - exp(clamp(1.0 - length(progressW-cameraPosition) / (16.0*150.0), 0.0,1.0) * -10.0);
 		#ifdef DISTANT_HORIZONS
 			float hazeNear = max(far, 1.0) * 0.5;
-			planetVolume *= smoothstep(hazeNear, max(hazeNear * 4.0, float(dhRenderDistance) * 0.35), length(progressW - cameraPosition));
+			planetVolume *= smoothstep(hazeNear, max(hazeNear * 4.0, dhDistBlocks * 0.35), length(progressW - cameraPosition));
 		#endif
 
 		// just air

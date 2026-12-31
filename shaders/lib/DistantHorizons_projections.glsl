@@ -120,3 +120,12 @@ float DH_ld(float dist) {
 float DH_inv_ld (float lindepth) {
 	return - ((2.0 * dhNearPlane / lindepth) - dhFarPlane - dhNearPlane) / (dhFarPlane - dhNearPlane);
 }
+
+float getDhRenderDistanceBlocks(int dhDist, float fallbackFar) {
+	float dhBlocks = float(dhDist);
+	// Iris 1.12.5 Vulkan passes dhRenderDistance in chunks while dhFarPlane is (chunks * 16 + 512) * sqrt(2).
+	if (dhFarPlane > max(dhBlocks * 4.0, 512.0)) {
+		dhBlocks *= 16.0;
+	}
+	return max(dhBlocks, fallbackFar);
+}
