@@ -2,6 +2,13 @@
 
 in vec4 color;
 in vec2 texcoord;
+#if defined(GLOWING)
+in float oalgoViewDist;
+#if defined(DISTANT_HORIZONS)
+uniform sampler2D dhDepthTex1;
+uniform float far;
+#endif
+#endif
 
 uniform sampler2D texture;
 uniform sampler2D normals;
@@ -29,6 +36,13 @@ void main() {
 	Albedo.rgb = toLinear(Albedo.rgb * color.rgb);
 
 	#if defined SPIDER_EYES || defined BEACON_BEAM || defined GLOWING 
+
+		#if defined(DISTANT_HORIZONS) && defined(GLOWING)
+			if (oalgoViewDist > far * 1.15 && texelFetch(dhDepthTex1, ivec2(gl_FragCoord.xy), 0).x < 1.0) {
+				discard;
+				return;
+			}
+		#endif
 
 		if(Albedo.a < 0.02 || dot(Albedo.rgb, vec3(0.33333)) < 1.0/255.0) { discard; return; }
 
