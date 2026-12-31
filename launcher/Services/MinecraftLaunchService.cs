@@ -176,6 +176,27 @@ public sealed partial class MinecraftLaunchService
     }
 
     /// <summary>
+    /// Minimum client heap in GB required to run Generational ZGC safely. Below 12 GB, modded MC 26.4 live-set
+    /// occupancy reaches ~85% (&lt;15% concurrent headroom), stretching ZGC major cycles past 30s and causing
+    /// multi-second allocation stalls; smaller heaps automatically fall back to G1GC.
+    /// </summary>
+    internal const int MinZgcMemoryGb = 12;
+
+    /// <summary>
+    /// Resolves the effective garbage collector for the launch: Potato Mode always uses G1, and ZGC is reserved
+    /// for heaps of at least <see cref="MinZgcMemoryGb"/> GB (falling back to G1 below 12 GB).
+    /// </summary>
+    internal static GarbageCollector ResolveEffectiveCollector(
+        GarbageCollector configuredCollector, bool potatoMode, int configuredMemoryGb)
+    {
+        if (potatoMode)
+            return GarbageCollector.G1;
+        if (configuredCollector == GarbageCollector.Zgc && configuredMemoryGb > 0 && configuredMemoryGb < MinZgcMemoryGb)
+            return GarbageCollector.G1;
+        return configuredCollector;
+    }
+
+    /// <summary>
     /// Computes the client ZGC <c>-XX:SoftMaxHeapSize</c> target in GB, or <c>null</c> when omitted (<c>&lt;14 GB</c>).
     /// Leaves 2 GB headroom below <paramref name="configuredMemoryGb"/> capped at 14 GB (12 GB at 14 GB, 13 GB at 15 GB,
     /// 14 GB at &gt;=16 GB) so ZGC's 95% High Usage trigger stays above the 10.5-12 GB in-world working set on 16 GB heaps.
@@ -192,11 +213,13 @@ public sealed partial class MinecraftLaunchService
     /// scales -XX:MaxDirectMemorySize (1280m on &lt;16 GB, 1536m on 16-23 GB, 2G on &gt;=24 GB hosts) and
     /// -XX:MetaspaceSize (768m on &lt;16 GB, 1024m on &gt;=16 GB hosts), and caps JIT/MC background executor threads
     /// on 4-core/8-thread (and smaller) CPUs without clamping STW ParallelGCThreads (or restricting ZGC/Shenandoah
-    /// concurrent threads, which causes allocation stalls).
+    /// concurrent threads, which causes allocation stalls). Reserves ZGC for &gt;=12 GB heaps, falling back to G1
+    /// when <paramref name="configuredMemoryGb"/> is in <c>1..11</c>.
     /// </summary>
     internal static IReadOnlyList<string> GcFlags(
         GarbageCollector collector, long totalAvailableMemoryBytes, int processorCount, int configuredMemoryGb = 0)
     {
+        collector = ResolveEffectiveCollector(collector, potatoMode: false, configuredMemoryGb);
         var collectorFlags = collector switch
         {
             GarbageCollector.G1 => G1Flags,
@@ -594,7 +617,7 @@ public sealed partial class MinecraftLaunchService
         var javaMajor = JavaMajorVersion(javaPath);
         var potatoMode = LauncherSettings.PotatoMode;
         var configuredMemoryGb = LauncherSettings.MemoryGb;
-        var collector = potatoMode ? GarbageCollector.G1 : LauncherSettings.GarbageCollector;
+        var collector = ResolveEffectiveCollector(LauncherSettings.GarbageCollector, potatoMode, configuredMemoryGb);
         var totalMemoryBytes = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
         var collectorFlags = BuildCollectorFlags(
             collector, javaMajor, totalMemoryBytes, Environment.ProcessorCount, potatoMode, configuredMemoryGb);
@@ -665,13 +688,23 @@ public sealed partial class MinecraftLaunchService
         bool potatoMode = false, int configuredMemoryGb = 0)
     {
         if (potatoMode)
-            return BuildPotatoGcFlags(processorCount);
+        {
+            var potatoFlags = new List<string>(BuildPotatoGcFlags(processorCount));
+            if (javaMajor >= 25)
+                potatoFlags.Add("-XX:-UseCompactObjectHeaders");
+            return potatoFlags;
+        }
 
-        var flags = new List<string>(GcFlags(collector, totalAvailableMemoryBytes, processorCount, configuredMemoryGb));
-        // JEP 519 (-XX:+UseCompactObjectHeaders): enabled on ZGC and Shenandoah for Java 25+ (intentionally omitted on
-        // G1 to avoid a Temurin 25.0.5.1+2-LTS G1 concurrent-mark nKlass segfault under modded heap load).
-        if (collector is GarbageCollector.Zgc or GarbageCollector.Shenandoah && javaMajor >= 25)
-            flags.Add("-XX:+UseCompactObjectHeaders");
+        var effectiveCollector = ResolveEffectiveCollector(collector, potatoMode: false, configuredMemoryGb);
+        var flags = new List<string>(GcFlags(effectiveCollector, totalAvailableMemoryBytes, processorCount, configuredMemoryGb));
+        // JEP 519 (UseCompactObjectHeaders): enabled on ZGC and Shenandoah for Java 25+, and explicitly disabled on
+        // G1 (-XX:-UseCompactObjectHeaders) to prevent Temurin 25.0.5.1+2-LTS G1 concurrent-mark nKlass segfaults.
+        if (javaMajor >= 25)
+        {
+            flags.Add(effectiveCollector is GarbageCollector.Zgc or GarbageCollector.Shenandoah
+                ? "-XX:+UseCompactObjectHeaders"
+                : "-XX:-UseCompactObjectHeaders");
+        }
         return flags;
     }
 

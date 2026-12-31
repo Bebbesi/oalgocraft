@@ -126,12 +126,18 @@ public sealed class JvmFlagsTests
         Assert.Contains("-XX:G1HeapRegionSize=8M", g1Flags);
         Assert.DoesNotContain("-XX:ParallelGCThreads=4", g1Flags);
 
-        var zgc10 = MinecraftLaunchService.GcFlags(GarbageCollector.Zgc, 64 * GiB, processorCount: 32, configuredMemoryGb: 10);
-        Assert.Contains("-XX:ZUncommitDelay=30", zgc10);
-        Assert.Contains("-XX:ZAllocationSpikeTolerance=6", zgc10);
-        Assert.DoesNotContain(zgc10, f => f.StartsWith("-XX:SoftMaxHeapSize=", StringComparison.Ordinal));
-        Assert.DoesNotContain(zgc10, f => f.StartsWith("-XX:ConcGCThreads=", StringComparison.Ordinal));
-        Assert.DoesNotContain("-XX:+AlwaysPreTouch", zgc10);
+        var zgc10Fallback = MinecraftLaunchService.GcFlags(GarbageCollector.Zgc, 64 * GiB, processorCount: 32, configuredMemoryGb: 10);
+        Assert.Contains("-XX:+UseG1GC", zgc10Fallback);
+        Assert.DoesNotContain("-XX:+UseZGC", zgc10Fallback);
+        Assert.Contains("-XX:G1HeapRegionSize=8M", zgc10Fallback);
+
+        var zgc12 = MinecraftLaunchService.GcFlags(GarbageCollector.Zgc, 64 * GiB, processorCount: 32, configuredMemoryGb: 12);
+        Assert.Contains("-XX:+UseZGC", zgc12);
+        Assert.Contains("-XX:ZUncommitDelay=30", zgc12);
+        Assert.Contains("-XX:ZAllocationSpikeTolerance=6", zgc12);
+        Assert.DoesNotContain(zgc12, f => f.StartsWith("-XX:SoftMaxHeapSize=", StringComparison.Ordinal));
+        Assert.DoesNotContain(zgc12, f => f.StartsWith("-XX:ConcGCThreads=", StringComparison.Ordinal));
+        Assert.DoesNotContain("-XX:+AlwaysPreTouch", zgc12);
 
         var zgc14 = MinecraftLaunchService.GcFlags(GarbageCollector.Zgc, 64 * GiB, processorCount: 32, configuredMemoryGb: 14);
         Assert.Contains("-XX:ZUncommitDelay=30", zgc14);
