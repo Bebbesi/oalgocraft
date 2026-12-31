@@ -40,7 +40,7 @@ void main() {
 	#if defined SPIDER_EYES || defined BEACON_BEAM || defined GLOWING 
 
 		#if defined(SPIDER_EYES) || defined(GLOWING)
-			if (oalgoViewDist > far * 1.15) {
+			if (oalgoViewDist > max(95.0, far * 2.25)) {
 				ivec2 fragPx = ivec2(gl_FragCoord.xy);
 				if (texelFetch(depthtex1, clamp(fragPx, ivec2(0), max(textureSize(depthtex1, 0) - 1, ivec2(0))), 0).x < 1.0) {
 					discard;

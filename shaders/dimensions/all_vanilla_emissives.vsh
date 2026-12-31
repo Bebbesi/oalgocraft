@@ -44,7 +44,7 @@ void main() {
 		#endif
 		#ifdef PLANET_CURVATURE
 			#if defined(SPIDER_EYES) || defined(GLOWING)
-			if (oalgoViewDist <= far * 1.15)
+			if (oalgoViewDist <= max(95.0, far * 2.25))
 			#endif
 			{
 				vec3 worldpos = mat3(gbufferModelViewInverse) * position + gbufferModelViewInverse[3].xyz;
@@ -55,9 +55,9 @@ void main() {
 		#endif
 		#if defined SPIDER_EYES || defined ENCHANT_GLINT || defined GLOWING
 			// Prevent Vulkan Reverse-Z coplanar z-fighting against solid mob/item meshes without shifting screen-space XY
-			// Skip pulling distant sky-dome quads (e.g. CelesTech sky at > far * 1.15) closer to camera
+			// Skip pulling distant sky-dome quads (e.g. CelesTech sky at >= max(99.5, 3.38 * far)) closer to camera
 			#if defined(SPIDER_EYES) || defined(GLOWING)
-				if (oalgoViewDist <= far * 1.15) position *= 0.999;
+				if (oalgoViewDist <= max(95.0, far * 2.25)) position *= 0.999;
 			#else
 				position *= 0.999;
 			#endif
