@@ -263,11 +263,16 @@ void main() {
 	
 	gl_FragData[0] = vec4(encodeVec2(vec2(0.5)), encodeVec2(Albedo.rg), encodeVec2(vec2(Albedo.b,0.02)), 1.0);
 #else
-	gl_FragData[2] = vec4(0.0);
-
-	#if defined LINES && !defined SELECT_BOX
-		if(SELECTION_BOX > 0) discard;
+	#ifdef LINES
+		#ifndef SELECT_BOX
+			if(SELECTION_BOX > 0) discard;
+			if(color.a < 0.01) discard;
+		#else
+			if(SELECTION_BOX == 0 && color.a < 0.01) discard;
+		#endif
 	#endif
+
+	gl_FragData[2] = vec4(0.0);
 
 	vec2 tempOffset = offsets[framemod8];
 	vec3 viewPos = toScreenSpace(gl_FragCoord.xyz*vec3(texelSize/RENDER_SCALE,1.0)-vec3(vec2(tempOffset)*texelSize*0.5,0.0));

@@ -18009,6 +18009,121 @@
         "--apply",
         "{mods}/Tinkers-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_arsnouveau_spellbook_full_26_4.py",
+      "jars": [
+        "ArsNouveau-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/ArsNouveau-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/ArsNouveau-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_wildernature_bounty_zfight_26_4.py",
+      "jars": [
+        "LetsDo-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/LetsDo-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/LetsDo-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_jei_search_grid_26_4.py",
+      "jars": [
+        "JEI-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JEI-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JEI-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_iv_vehicle_bench_26_4.py",
+      "jars": [
+        "Immersive-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Immersive-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Immersive-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_tacz_muzzle_smoke_26_4.py",
+      "jars": [
+        "TaCZ-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_tacz_gunsmith_ui_26_4.py",
+      "jars": [
+        "TaCZ-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_tacz_fbx_hands_26_4.py",
+      "jars": [
+        "TaCZ-Suite-26.4.jar",
+        "fbxskins-1.3.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TaCZ-Suite-26.4.jar",
+        "{mods}/fbxskins-1.3.0.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TaCZ-Suite-26.4.jar",
+        "{mods}/fbxskins-1.3.0.jar"
+      ]
+    },
+    {
+      "script": "patch_tacz_fx_sky_depth_26_4.py",
+      "jars": [
+        "TaCZ-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [

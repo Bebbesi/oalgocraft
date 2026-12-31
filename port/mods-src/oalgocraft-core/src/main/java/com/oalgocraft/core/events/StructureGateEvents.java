@@ -7,6 +7,7 @@ import com.oalgocraft.core.rules.StructureRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -163,7 +164,7 @@ public final class StructureGateEvents {
         if (locked == null) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.FAIL);
-        notifyLocked(player, locked, false);
+        notifyLocked(resolveNoticeTarget(player), locked, false);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -172,7 +173,7 @@ public final class StructureGateEvents {
         StructureGate.Locked locked = interactionLock(player, event.getPos());
         if (locked == null) return;
         event.setCanceled(true);
-        notifyLocked(player, locked, false);
+        notifyLocked(resolveNoticeTarget(player), locked, false);
     }
 
     /** Placing blocks inside (a hopper under a chest, a ladder through a wall) is refused too. */
@@ -182,7 +183,7 @@ public final class StructureGateEvents {
         StructureGate.Locked locked = interactionLock(player, event.getPos());
         if (locked == null) return;
         event.setCanceled(true);
-        notifyLocked(player, locked, false);
+        notifyLocked(resolveNoticeTarget(player), locked, false);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -192,7 +193,7 @@ public final class StructureGateEvents {
         if (locked == null) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.FAIL);
-        notifyLocked(player, locked, false);
+        notifyLocked(resolveNoticeTarget(player), locked, false);
     }
 
     /** Breaking chest minecarts, item frames or armor stands inside; fighting mobs (that wander out) stays allowed. */
@@ -204,12 +205,52 @@ public final class StructureGateEvents {
         StructureGate.Locked locked = interactionLock(player, target.blockPosition());
         if (locked == null) return;
         event.setCanceled(true);
-        notifyLocked(player, locked, false);
+        notifyLocked(resolveNoticeTarget(player), locked, false);
+    }
+
+    /**
+     * Resolves the effective Age to enforce for a structure interaction.
+     * Real players use their own Age; FakePlayers (e.g. Ars Nouveau Break/Place/Interact or Create Deployers)
+     * inherit their online owner's Age when carrying a real player's UUID, or otherwise defer to the nearest real
+     * player within locator range (exempting unattended chunkloaded automation when no player is nearby).
+     */
+    static int resolveActorAge(boolean isFakePlayer, int directAge, Integer onlineOwnerGateAge, int nearbyPlayerGateAge) {
+        if (!isFakePlayer) {
+            return directAge;
+        }
+        if (onlineOwnerGateAge != null) {
+            return onlineOwnerGateAge;
+        }
+        return nearbyPlayerGateAge < 0 ? Integer.MAX_VALUE : nearbyPlayerGateAge;
+    }
+
+    private static ServerPlayer resolveOnlineOwner(ServerPlayer player) {
+        if (!(player instanceof FakePlayer)) {
+            return player;
+        }
+        MinecraftServer server = player.level().getServer();
+        if (server == null || server.getPlayerList() == null) {
+            return null;
+        }
+        ServerPlayer owner = server.getPlayerList().getPlayer(player.getUUID());
+        return (owner != null && !(owner instanceof FakePlayer)) ? owner : null;
+    }
+
+    private static ServerPlayer resolveNoticeTarget(ServerPlayer player) {
+        return player instanceof FakePlayer ? resolveOnlineOwner(player) : player;
     }
 
     private static StructureGate.Locked interactionLock(ServerPlayer player, BlockPos pos) {
         if (!StructureGate.rules().blockInteraction()) return null;
-        int age = StructureGate.gateAge(player);
+        int age;
+        if (player instanceof FakePlayer) {
+            ServerPlayer owner = resolveOnlineOwner(player);
+            Integer ownerAge = owner != null ? StructureGate.gateAge(owner) : null;
+            int nearbyAge = ownerAge != null ? -1 : StructureGate.locatorAge(player.level(), pos);
+            age = resolveActorAge(true, com.oalgocraft.core.progression.AgeState.MIN_AGE, ownerAge, nearbyAge);
+        } else {
+            age = StructureGate.gateAge(player);
+        }
         if (!StructureGate.anyLockedFor(age)) return null;
         return StructureGate.lockedAt(player.level(), pos, age);
     }
