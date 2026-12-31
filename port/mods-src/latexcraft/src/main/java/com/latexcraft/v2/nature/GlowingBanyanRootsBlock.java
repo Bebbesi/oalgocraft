@@ -12,16 +12,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -34,8 +30,9 @@ import org.jetbrains.annotations.Nullable;
  * cleanly downward into climbable aerial root curtains ({@link #isLadder} returns {@code true}),
  * and releases soft rose-amethyst-gold luminous spores with zero per-tick allocations.
  */
-public final class GlowingBanyanRootsBlock extends Block implements SimpleWaterloggedBlock {
-    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+public final class GlowingBanyanRootsBlock extends Block implements LatexFluidLoggable {
+    public static final BooleanProperty WATERLOGGED = LatexFluidLoggable.WATERLOGGED;
+    public static final EnumProperty<SubmergedLatexFluid> LATEX_FLUID = LatexFluidLoggable.LATEX_FLUID;
     public static final EnumProperty<VerticalPart> PART = EnumProperty.create("part", VerticalPart.class);
 
     private static final VoxelShape SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
@@ -49,12 +46,13 @@ public final class GlowingBanyanRootsBlock extends Block implements SimpleWaterl
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(WATERLOGGED, false)
+                .setValue(LATEX_FLUID, SubmergedLatexFluid.NONE)
                 .setValue(PART, VerticalPart.SINGLE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WATERLOGGED, PART);
+        builder.add(WATERLOGGED, LATEX_FLUID, PART);
     }
 
     @Override
@@ -94,16 +92,14 @@ public final class GlowingBanyanRootsBlock extends Block implements SimpleWaterl
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        boolean waterlogged = level.getFluidState(pos).isSourceOfType(Fluids.WATER);
-        BlockState candidate = this.defaultBlockState()
-                .setValue(WATERLOGGED, waterlogged)
+        BlockState candidate = LatexFluidLoggable.applyFluidState(this.defaultBlockState(), level.getFluidState(pos))
                 .setValue(PART, computePart(level, pos));
         return candidate.canSurvive(level, pos) ? candidate : null;
     }
 
     @Override
     protected FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return LatexFluidLoggable.resolveFluidState(state);
     }
 
     @Override
@@ -117,11 +113,9 @@ public final class GlowingBanyanRootsBlock extends Block implements SimpleWaterl
             BlockState neighborState,
             RandomSource random
     ) {
-        if (state.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        }
+        LatexFluidLoggable.scheduleLoggedFluidTick(state, level, scheduledTickAccess, pos);
         if (direction == Direction.UP && !state.canSurvive(level, pos)) {
-            return state.getValue(WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+            return LatexFluidLoggable.getReplacementStateOnBreak(state);
         }
         if (direction == Direction.UP || direction == Direction.DOWN) {
             VerticalPart nextPart = computePart(level, pos, direction, neighborState);

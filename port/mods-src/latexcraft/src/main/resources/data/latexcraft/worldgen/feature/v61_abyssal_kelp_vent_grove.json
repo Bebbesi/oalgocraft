@@ -111,7 +111,8 @@
                 "to_place": {
                   "id": "latexcraft:abyssal_kelp_frond",
                   "properties": {
-                    "waterlogged": "true"
+                    "waterlogged": "true",
+                    "latex_fluid": "none"
                   }
                 }
               },
@@ -131,7 +132,8 @@
                 "to_place": {
                   "id": "latexcraft:abyssal_kelp_frond",
                   "properties": {
-                    "waterlogged": "false"
+                    "waterlogged": "false",
+                    "latex_fluid": "black_latex"
                   }
                 }
               },
@@ -140,11 +142,49 @@
                   "type": "minecraft:block_predicate_filter",
                   "predicate": {
                     "type": "minecraft:matching_blocks",
-                    "blocks": [
-                      "latexcraft:black_liquid_latex_block",
-                      "latexcraft:white_liquid_latex_block",
-                      "latexcraft:liquid_goo_block"
-                    ]
+                    "blocks": "latexcraft:black_liquid_latex_block"
+                  }
+                }
+              ]
+            },
+            {
+              "feature": {
+                "type": "minecraft:simple_block",
+                "to_place": {
+                  "id": "latexcraft:abyssal_kelp_frond",
+                  "properties": {
+                    "waterlogged": "false",
+                    "latex_fluid": "white_latex"
+                  }
+                }
+              },
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": "latexcraft:white_liquid_latex_block"
+                  }
+                }
+              ]
+            },
+            {
+              "feature": {
+                "type": "minecraft:simple_block",
+                "to_place": {
+                  "id": "latexcraft:abyssal_kelp_frond",
+                  "properties": {
+                    "waterlogged": "false",
+                    "latex_fluid": "liquid_goo"
+                  }
+                }
+              },
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": "latexcraft:liquid_goo_block"
                   }
                 }
               ]

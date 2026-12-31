@@ -1,5 +1,7 @@
 package com.latexcraft.v2.flora;
 
+import com.latexcraft.v2.nature.LatexFluidLoggable;
+import com.latexcraft.v2.nature.SubmergedLatexFluid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -10,15 +12,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -31,8 +30,9 @@ import org.jetbrains.annotations.Nullable;
  * <p>Overrides {@link #getOcclusionShape(BlockState)} to {@link Shapes#empty()} so adjacent ground
  * faces are never culled under Vulkan/Sodium.
  */
-public class SculptedNaturalPropBlock extends Block implements SimpleWaterloggedBlock {
-    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+public class SculptedNaturalPropBlock extends Block implements LatexFluidLoggable {
+    public static final BooleanProperty WATERLOGGED = LatexFluidLoggable.WATERLOGGED;
+    public static final EnumProperty<SubmergedLatexFluid> LATEX_FLUID = LatexFluidLoggable.LATEX_FLUID;
     private static final DustParticleOptions ROSE_CRYSTAL_SPARK = new DustParticleOptions(0xFF9EC4, 0.7f);
 
     private final VoxelShape shape;
@@ -42,26 +42,27 @@ public class SculptedNaturalPropBlock extends Block implements SimpleWaterlogged
         super(properties);
         this.shape = shape;
         this.emissiveCrystal = emissiveCrystal;
-        this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(WATERLOGGED, false)
+                .setValue(LATEX_FLUID, SubmergedLatexFluid.NONE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WATERLOGGED);
+        builder.add(WATERLOGGED, LATEX_FLUID);
     }
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        FluidState fluid = level.getFluidState(pos);
-        BlockState candidate = this.defaultBlockState().setValue(WATERLOGGED, fluid.isSourceOfType(Fluids.WATER));
+        BlockState candidate = LatexFluidLoggable.applyFluidState(this.defaultBlockState(), level.getFluidState(pos));
         return candidate.canSurvive(level, pos) ? candidate : null;
     }
 
     @Override
     protected FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return LatexFluidLoggable.resolveFluidState(state);
     }
 
     @Override
@@ -99,11 +100,9 @@ public class SculptedNaturalPropBlock extends Block implements SimpleWaterlogged
             BlockState neighborState,
             RandomSource random
     ) {
-        if (state.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        }
+        LatexFluidLoggable.scheduleLoggedFluidTick(state, level, scheduledTickAccess, pos);
         if (direction == Direction.DOWN && !state.canSurvive(level, pos)) {
-            return state.getValue(WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+            return LatexFluidLoggable.getReplacementStateOnBreak(state);
         }
         return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
     }

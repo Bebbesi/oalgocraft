@@ -176,7 +176,7 @@ class Audit68WorldgenAndMobCapTest {
         Path pfDir = dataRoot.resolve("worldgen/placed_feature");
         Path fDir = dataRoot.resolve("worldgen/feature");
 
-        // P1-1: all 5 underwater features accept black/white/goo latex + water, with waterlogged="false" inside latex
+        // P1-1: all 5 underwater features accept black/white/goo latex + water, with exact latex_fluid inside latex
         for (String fid : List.of(
                 "v64_underwater_tube_worm_reef",
                 "v65_abyssal_hydrothermal_chimney_reef",
@@ -191,6 +191,10 @@ class Audit68WorldgenAndMobCapTest {
                     fid + " feature must place waterlogged=false inside latex fluids");
             assertTrue(fRaw.contains("\"waterlogged\": \"true\""),
                     fid + " feature must preserve waterlogged=true inside minecraft:water");
+            for (String lf : List.of("black_latex", "white_latex", "liquid_goo")) {
+                assertTrue(fRaw.contains("\"latex_fluid\": \"" + lf + "\""),
+                        fid + " feature must set latex_fluid=" + lf + " for its matching fluid branch");
+            }
         }
 
         for (String fid : List.of("v61_aquatic_coral_anemone_bed", "v61_abyssal_kelp_vent_grove")) {
@@ -200,6 +204,10 @@ class Audit68WorldgenAndMobCapTest {
             }
             assertTrue(fRaw.contains("\"waterlogged\": \"false\""),
                     fid + " underwater branch must support waterlogged=false inside latex fluids");
+            for (String lf : List.of("black_latex", "white_latex", "liquid_goo")) {
+                assertTrue(fRaw.contains("\"latex_fluid\": \"" + lf + "\""),
+                        fid + " underwater branch must set latex_fluid=" + lf);
+            }
         }
 
         // P1-2 + BiomeFilter crash guard:
