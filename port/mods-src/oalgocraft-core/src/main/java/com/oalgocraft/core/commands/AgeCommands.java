@@ -99,7 +99,8 @@ public final class AgeCommands {
                         .then(Commands.literal("unlock")
                                 .requires(GAMEMASTER)
                                 .then(Commands.argument("targets", EntityArgument.players())
-                                        .executes(ctx -> unlockBoss(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets")))))));
+                                        .executes(ctx -> unlockBoss(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"))))))
+                .then(com.oalgocraft.core.perf.ServerEntityAutoCleaner.buildCommand()));
     }
 
     private static int reloadLootConfig(CommandSourceStack source) {

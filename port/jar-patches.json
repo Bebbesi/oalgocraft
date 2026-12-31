@@ -18053,6 +18053,20 @@
       ]
     },
     {
+      "script": "patch_jei_max_rows_26_4.py",
+      "jars": [
+        "JEI-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JEI-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JEI-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_iv_vehicle_bench_26_4.py",
       "jars": [
         "Immersive-Suite-26.4.jar"
@@ -18113,6 +18127,20 @@
     },
     {
       "script": "patch_tacz_fx_sky_depth_26_4.py",
+      "jars": [
+        "TaCZ-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_tacz_shell_casing_26_4.py",
       "jars": [
         "TaCZ-Suite-26.4.jar"
       ],
