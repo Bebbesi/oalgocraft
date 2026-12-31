@@ -344,7 +344,7 @@ class ScalableLuxBugFixTest {
             LockToken[] shared = new LockToken[]{new LockTokenImpl(7, CoordinateUtils.getChunkKey(1, 2))};
             AtomicInteger active = new AtomicInteger(0);
             AtomicInteger maxActive = new AtomicInteger(0);
-            AtomicBoolean sawBoom = new AtomicBoolean(false);
+            CountDownLatch sawBoom = new CountDownLatch(1);
             CountDownLatch completed = new CountDownLatch(5);
 
             exec.schedule(new Task() {
@@ -362,7 +362,7 @@ class ScalableLuxBugFixTest {
 
                 @Override
                 public void propagateException(Throwable t) {
-                    sawBoom.set(true);
+                    sawBoom.countDown();
                 }
 
                 @Override
@@ -385,7 +385,7 @@ class ScalableLuxBugFixTest {
             }
 
             assertTrue(completed.await(5, TimeUnit.SECONDS), "Locks must release after task exception so waiters complete");
-            assertTrue(sawBoom.get(), "Task exception must propagate");
+            assertTrue(sawBoom.await(5, TimeUnit.SECONDS), "Task exception must propagate");
             assertEquals(1, maxActive.get(), "Overlapping LockTokens must enforce mutual exclusion");
         } finally {
             exec.shutdown();
