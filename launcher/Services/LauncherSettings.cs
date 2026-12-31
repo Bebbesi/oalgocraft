@@ -26,11 +26,11 @@ public enum PackChannel
 public static class LauncherSettings
 {
     public const int MinMemoryGb = 4;
-    // Right-sized client ceiling: prevents runaway ZGC/G1 floating garbage (e.g. 28 GB heaps) and preserves
-    // OS + Vulkan/DH native RAM headroom while staying far below the 32 GB CompressedOops cliff.
+    // Soft recommendation ceiling for typical hosts; slider ceiling scales up to MaxCompressedOopsMemoryGb (30 GB)
+    // on 32-64+ GB desktops while reserving OS + Vulkan/DH native RAM headroom.
     public const int MaxRecommendedMemoryGb = 16;
-    // HotSpot UseCompressedOops upper safe threshold (kept for reference; above ~31.9 GB CompressedOops silently
-    // turns off, inflating every object reference from 4 bytes to 8 bytes and increasing live heap ~35%).
+    // HotSpot UseCompressedOops upper safe threshold: above ~31.9 GB CompressedOops silently turns off,
+    // inflating every object reference from 4 bytes to 8 bytes and increasing live heap ~35%.
     public const int MaxCompressedOopsMemoryGb = 30;
     public const GarbageCollector DefaultGarbageCollector = GarbageCollector.G1;
 
@@ -50,15 +50,15 @@ public static class LauncherSettings
     }
 
     /// <summary>
-    /// Maximum client heap for the given host RAM: reserves 6 GB for Windows and native Vulkan/DH memory on
-    /// >=16 GB hosts (4 GB on smaller hosts), floored at MinMemoryGb and capped at MaxRecommendedMemoryGb (16 GB)
-    /// to avoid over-allocated GC floating garbage while staying well below the 32 GB CompressedOops cliff.
+    /// Maximum client heap for the given host RAM: reserves 8 GB on &gt;=32 GB hosts, 6 GB on 16-31 GB hosts,
+    /// and 4 GB on smaller hosts for Windows and native Vulkan/DH memory, floored at MinMemoryGb and capped at
+    /// MaxCompressedOopsMemoryGb (30 GB) to stay strictly below the 32 GB CompressedOops cliff.
     /// </summary>
     public static int ComputeMaxMemoryGb(long totalAvailableMemoryBytes)
     {
         var totalGb = (int)Math.Round(totalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
-        var reserveGb = totalGb >= 16 ? 6 : 4;
-        return Math.Clamp(totalGb - reserveGb, MinMemoryGb, MaxRecommendedMemoryGb);
+        var reserveGb = totalGb >= 32 ? 8 : totalGb >= 16 ? 6 : 4;
+        return Math.Clamp(totalGb - reserveGb, MinMemoryGb, MaxCompressedOopsMemoryGb);
     }
 
     private sealed record SettingsSnapshot(bool Exists, long Length, long LastWriteTimeUtcTicks, JsonObject Settings);
@@ -72,7 +72,7 @@ public static class LauncherSettings
         "settings.json");
 
     /// <summary>
-    /// The most the game may take: reserves 6 GB on >=16 GB hosts (4 GB below), capped at 16 GB.
+    /// The most the game may take: reserves 8 GB on &gt;=32 GB hosts (6 GB on 16-31 GB, 4 GB below), capped at 30 GB.
     /// </summary>
     public static int MaxMemoryGb =>
         ComputeMaxMemoryGb(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes);

@@ -268,13 +268,16 @@ def client_args(major=DEFAULT_JAVA_MAJOR, *, total_ram_gb=None, os_name=None):
     """G1 for the client: 50 ms pause target, 8 MB regions, IHOP 65 + Adaptive IHOP, MinHeapFreeRatio 25 /
     MaxHeapFreeRatio 70, 768m CodeCache (16m NonNMethod), 1024m MetaspaceSize (or 768m on <16 GB when
     total_ram_gb is given, matching launcher/Services/MinecraftLaunchService.cs), tiered MaxDirectMemorySize
-    (1280m / 1536m / 2G), Netty 4.2 pooled allocator + arena/cache caps + noNative, and 60s idle heap return.
+    (1280m / 1536m / 2G / 4G), Netty 4.2 pooled allocator + arena/cache caps + noNative, and 60s idle heap return.
     AlwaysPreTouch stays off on clients. The heap size is set by the launcher."""
     if total_ram_gb is None:
         runtime = CLIENT_RUNTIME
     else:
         meta = "1024m" if total_ram_gb >= 16 else "768m"
-        direct = "2G" if total_ram_gb >= 24 else ("1536m" if total_ram_gb >= 16 else "1280m")
+        direct = (
+            "4G" if total_ram_gb >= 32
+            else ("2G" if total_ram_gb >= 24 else ("1536m" if total_ram_gb >= 16 else "1280m"))
+        )
         runtime = [
             "-XX:ReservedCodeCacheSize=768m",
             "-XX:NonNMethodCodeHeapSize=16m",

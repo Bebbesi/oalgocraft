@@ -36,15 +36,14 @@ public sealed class LauncherSettingsTests
     [InlineData(12, 8)]
     [InlineData(16, 10)]
     [InlineData(20, 14)]
-    [InlineData(24, 16)]
-    [InlineData(32, 16)]
-    [InlineData(36, 16)]
-    [InlineData(64, 16)]
-    [InlineData(128, 16)]
+    [InlineData(24, 18)]
+    [InlineData(32, 24)]
+    [InlineData(36, 28)]
+    [InlineData(64, 30)]
+    [InlineData(128, 30)]
     public void ComputeMaxMemoryGb_RightSizesCeilingAndLeavesOsVulkanHeadroom(int hostRamGb, int expectedMaxGb)
     {
         Assert.Equal(expectedMaxGb, LauncherSettings.ComputeMaxMemoryGb(hostRamGb * GiB));
-        Assert.True(expectedMaxGb <= LauncherSettings.MaxRecommendedMemoryGb);
         Assert.True(expectedMaxGb <= LauncherSettings.MaxCompressedOopsMemoryGb);
     }
 }

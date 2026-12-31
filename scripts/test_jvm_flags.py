@@ -176,7 +176,9 @@ class JvmFlagsTests(unittest.TestCase):
         self.assertIn("-Dio.netty.transport.noNative=true", flags)
         self.assertIn("-XX:MaxDirectMemorySize=1280m", jvm_flags.client_args(major=25, total_ram_gb=12))
         self.assertIn("-XX:MaxDirectMemorySize=1536m", jvm_flags.client_args(major=25, total_ram_gb=16))
-        self.assertIn("-XX:MaxDirectMemorySize=2G", jvm_flags.client_args(major=25, total_ram_gb=32))
+        self.assertIn("-XX:MaxDirectMemorySize=2G", jvm_flags.client_args(major=25, total_ram_gb=24))
+        self.assertIn("-XX:MaxDirectMemorySize=4G", jvm_flags.client_args(major=25, total_ram_gb=32))
+        self.assertIn("-XX:MaxDirectMemorySize=4G", jvm_flags.client_args(major=25, total_ram_gb=64))
         self.assertIn("-XX:MaxDirectMemorySize=1G", jvm_flags.server_args("zgc", 6, 8, major=25))
         self.assertIn("-XX:MaxDirectMemorySize=2G", jvm_flags.server_args("zgc", 12, 16, major=25))
 

@@ -1136,7 +1136,7 @@ public partial class MainWindow : Window
             else if (LauncherSettings.GarbageCollector == GarbageCollector.Zgc &&
                 MinecraftLaunchService.ComputeZgcSoftMaxHeapGb(memGb) is { } softMax)
             {
-                MemoryHintText.Text = $"ZGC >=14 GB: SoftMaxHeapSize={softMax}G caps live heap (watch OS/Vulkan RAM headroom)";
+                MemoryHintText.Text = $"ZGC SoftMax={softMax}G (up to {LauncherSettings.MaxCompressedOopsMemoryGb} GB keeps CompressedOops)";
                 MemoryHintText.Foreground = (Brush)FindResource("Tag");
             }
             else

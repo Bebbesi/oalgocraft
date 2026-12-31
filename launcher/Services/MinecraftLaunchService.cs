@@ -28,7 +28,7 @@ public sealed partial class MinecraftLaunchService
         // Netty 4.2 defaults io.netty.allocator.type to "adaptive" (AdaptiveByteBufAllocator), silently ignoring
         // PooledByteBufAllocator arena/order/cache flags; force "pooled" so caps actually apply.
         // maxOrder=8 yields 2 MiB chunks (vs 4 MiB at 9); cacheTrimIntervalMillis=5000 releases idle thread-local
-        // buffers. MaxDirectMemorySize is scaled per host RAM in GcFlags() (1280m / 1536m / 2G).
+        // buffers. MaxDirectMemorySize is scaled per host RAM in GcFlags() (1280m / 1536m / 2G / 4G).
         // Skip Netty native epoll/kqueue probes on Windows to avoid Log4j2 DebugFile AppenderLoggingException errors.
         "-Dio.netty.transport.noNative=true",
         "-Dio.netty.allocator.type=pooled",
@@ -45,9 +45,9 @@ public sealed partial class MinecraftLaunchService
 
     // Generational ZGC, the only ZGC mode since Java 24 (so no -XX:+ZGenerational): pauses under a millisecond,
     // deduplicates strings concurrently (-32% byte[]), uncommits idle heap after 30 s across all client tiers,
-    // raises ZAllocationSpikeTolerance=6 to preempt sudden post-idle datapack/worldgen bursts, and caps
-    // SoftMaxHeapSize=min(xmx-2, 14)G on >=14 GB heaps (12G on 14G, 14G on >=16G) to stay above the 10.5-12 GB
-    // in-world working set while leaving OS/Vulkan/DH headroom. AlwaysPreTouch stays OFF on clients so idle/menu
+    // raises ZAllocationSpikeTolerance=6 to preempt sudden post-idle datapack/worldgen bursts, and sets
+    // SoftMaxHeapSize=(xmx-2)G on >=14 GB heaps (12G on 14G, 14G on 16G, 22G on 24G, 28G on 30G) so ZGC
+    // keeps 2 GB burst headroom while scaling cleanly on high-RAM desktops. AlwaysPreTouch stays OFF on clients so idle/menu
     // memory commits lazily and uncommits cleanly.
     private static readonly string[] ZgcFlags =
     {
@@ -200,11 +200,11 @@ public sealed partial class MinecraftLaunchService
 
     /// <summary>
     /// Computes the client ZGC <c>-XX:SoftMaxHeapSize</c> target in GB, or <c>null</c> when omitted (<c>&lt;14 GB</c>).
-    /// Leaves 2 GB headroom below <paramref name="configuredMemoryGb"/> capped at 14 GB (12 GB at 14 GB, 13 GB at 15 GB,
-    /// 14 GB at &gt;=16 GB) so ZGC's 95% High Usage trigger stays above the 10.5-12 GB in-world working set on 16 GB heaps.
+    /// Leaves 2 GB burst headroom below <paramref name="configuredMemoryGb"/> (12 GB at 14 GB, 14 GB at 16 GB,
+    /// 22 GB at 24 GB, 28 GB at 30 GB) without artificially capping high-RAM desktops at 14 GB.
     /// </summary>
     internal static int? ComputeZgcSoftMaxHeapGb(int configuredMemoryGb) =>
-        configuredMemoryGb >= 14 ? Math.Min(configuredMemoryGb - 2, 14) : null;
+        configuredMemoryGb >= 14 ? configuredMemoryGb - 2 : null;
 
     /// <summary>The JVM flags for a collector using the current host's RAM and logical processor count.</summary>
     internal static IReadOnlyList<string> GcFlags(GarbageCollector collector) =>
@@ -212,7 +212,7 @@ public sealed partial class MinecraftLaunchService
 
     /// <summary>
     /// The JVM flags for a collector, scaled to the given host RAM and logical processor count:
-    /// scales -XX:MaxDirectMemorySize (1280m on &lt;16 GB, 1536m on 16-23 GB, 2G on &gt;=24 GB hosts) and
+    /// scales -XX:MaxDirectMemorySize (1280m on &lt;16 GB, 1536m on 16-23 GB, 2G on 24-31 GB, 4G on &gt;=32 GB hosts) and
     /// -XX:MetaspaceSize (768m on &lt;16 GB, 1024m on &gt;=16 GB hosts), and caps JIT/MC background executor threads
     /// on 4-core/8-thread (and smaller) CPUs without clamping STW ParallelGCThreads (or restricting ZGC/Shenandoah
     /// concurrent threads, which causes allocation stalls). Reserves ZGC for &gt;=12 GB heaps, falling back to G1
@@ -230,11 +230,13 @@ public sealed partial class MinecraftLaunchService
         };
         var totalGb = (int)Math.Round(totalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
         var metaspaceFlag = totalGb >= 16 ? "-XX:MetaspaceSize=1024m" : "-XX:MetaspaceSize=768m";
-        var directMemoryFlag = totalGb >= 24
-            ? "-XX:MaxDirectMemorySize=2G"
-            : totalGb >= 16
-                ? "-XX:MaxDirectMemorySize=1536m"
-                : "-XX:MaxDirectMemorySize=1280m";
+        var directMemoryFlag = totalGb >= 32
+            ? "-XX:MaxDirectMemorySize=4G"
+            : totalGb >= 24
+                ? "-XX:MaxDirectMemorySize=2G"
+                : totalGb >= 16
+                    ? "-XX:MaxDirectMemorySize=1536m"
+                    : "-XX:MaxDirectMemorySize=1280m";
 
         var flags = new List<string>(collectorFlags.Length + CommonGcFlags.Length + 10);
         flags.AddRange(collectorFlags);

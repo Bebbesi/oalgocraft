@@ -78,8 +78,8 @@ public sealed class JvmFlagsTests
             Assert.Contains("-XX:NonNMethodCodeHeapSize=16m", flags);
             Assert.Contains("-XX:MetaspaceSize=1024m", flags);
             Assert.Contains("-XX:SoftRefLRUPolicyMSPerMB=10", flags);
-            Assert.Contains("-XX:MaxDirectMemorySize=2G", flags);
-            Assert.DoesNotContain("-XX:MaxDirectMemorySize=4G", flags);
+            Assert.Contains("-XX:MaxDirectMemorySize=4G", flags);
+            Assert.DoesNotContain("-XX:MaxDirectMemorySize=2G", flags);
             Assert.DoesNotContain("-XX:+AlwaysPreTouch", flags);
             Assert.DoesNotContain("-XX:ParallelGCThreads=4", flags);
             Assert.DoesNotContain("-XX:ConcGCThreads=1", flags);
@@ -156,8 +156,15 @@ public sealed class JvmFlagsTests
         Assert.DoesNotContain("-XX:ConcGCThreads=4", zgc16);
 
         var zgc20 = MinecraftLaunchService.GcFlags(GarbageCollector.Zgc, 64 * GiB, processorCount: 64, configuredMemoryGb: 20);
-        Assert.Contains("-XX:SoftMaxHeapSize=14G", zgc20);
+        Assert.Contains("-XX:SoftMaxHeapSize=18G", zgc20);
+        Assert.Contains("-XX:MaxDirectMemorySize=4G", zgc20);
         Assert.Contains("-XX:ConcGCThreads=8", zgc20);
+
+        var zgc24 = MinecraftLaunchService.GcFlags(GarbageCollector.Zgc, 64 * GiB, processorCount: 32, configuredMemoryGb: 24);
+        Assert.Contains("-XX:SoftMaxHeapSize=22G", zgc24);
+
+        var zgc30 = MinecraftLaunchService.GcFlags(GarbageCollector.Zgc, 64 * GiB, processorCount: 32, configuredMemoryGb: 30);
+        Assert.Contains("-XX:SoftMaxHeapSize=28G", zgc30);
 
         var shen32 = MinecraftLaunchService.GcFlags(GarbageCollector.Shenandoah, 64 * GiB, processorCount: 32, configuredMemoryGb: 16);
         Assert.Contains("-XX:ConcGCThreads=4", shen32);
@@ -165,12 +172,18 @@ public sealed class JvmFlagsTests
         var g132 = MinecraftLaunchService.GcFlags(GarbageCollector.G1, 64 * GiB, processorCount: 32, configuredMemoryGb: 16);
         Assert.Contains("-XX:ConcGCThreads=3", g132);
         Assert.Contains("-XX:ParallelGCThreads=12", g132);
+        Assert.Contains("-XX:G1HeapRegionSize=8M", g132);
+
+        var g124 = MinecraftLaunchService.GcFlags(GarbageCollector.G1, 64 * GiB, processorCount: 32, configuredMemoryGb: 24);
+        Assert.Contains("-XX:G1HeapRegionSize=16M", g124);
 
         Assert.Null(MinecraftLaunchService.ComputeZgcSoftMaxHeapGb(13));
         Assert.Equal(12, MinecraftLaunchService.ComputeZgcSoftMaxHeapGb(14));
         Assert.Equal(13, MinecraftLaunchService.ComputeZgcSoftMaxHeapGb(15));
         Assert.Equal(14, MinecraftLaunchService.ComputeZgcSoftMaxHeapGb(16));
-        Assert.Equal(14, MinecraftLaunchService.ComputeZgcSoftMaxHeapGb(20));
+        Assert.Equal(18, MinecraftLaunchService.ComputeZgcSoftMaxHeapGb(20));
+        Assert.Equal(22, MinecraftLaunchService.ComputeZgcSoftMaxHeapGb(24));
+        Assert.Equal(28, MinecraftLaunchService.ComputeZgcSoftMaxHeapGb(30));
 
         var (xms, xmx) = MinecraftLaunchService.ComputeMemoryArgs(10, potatoMode: false, 64 * GiB);
         Assert.Equal("-Xms2G", xms);
