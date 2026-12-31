@@ -41,7 +41,7 @@ DEFAULT_ZGC_UNCOMMIT_DELAY_S = 300
 # Client G1GC flags (kept in step with G1Flags in launcher/Services/MinecraftLaunchService.cs).
 # AlwaysPreTouch stays OFF on clients so idle/menu memory commits lazily and uncommits cleanly.
 CLIENT_G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=50",
-             "-XX:+UnlockExperimentalVMOptions", "-XX:+DisableExplicitGC", "-XX:G1NewSizePercent=15",
+             "-XX:+UnlockExperimentalVMOptions", "-XX:+ExplicitGCInvokesConcurrent", "-XX:G1NewSizePercent=15",
              "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=8M", "-XX:G1ReservePercent=12",
              "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
              "-XX:InitiatingHeapOccupancyPercent=65", "-XX:+G1UseAdaptiveIHOP",
@@ -51,7 +51,7 @@ CLIENT_G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMilli
 # shrinking (which trapped live 600-mod committed heap at 5.3 GB / 12 GB, causing 145+ CMCs and 372.84 ms Remark
 # pauses), pre-touches memory, lowers MaxTenuringThreshold to 1, and starts Adaptive IHOP at 25%.
 SERVER_G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=100",
-             "-XX:+UnlockExperimentalVMOptions", "-XX:+DisableExplicitGC", "-XX:+AlwaysPreTouch",
+             "-XX:+UnlockExperimentalVMOptions", "-XX:+ExplicitGCInvokesConcurrent", "-XX:+AlwaysPreTouch",
              "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M",
              "-XX:G1ReservePercent=15", "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
              "-XX:InitiatingHeapOccupancyPercent=25", "-XX:+G1UseAdaptiveIHOP",
@@ -255,7 +255,7 @@ def _server_args(
         soft = soft_max_gb if soft_max_gb is not None else zgc_soft_max_heap_gb(xms_gb, xmx_gb)
         if soft is not None and xms_gb <= soft < xmx_gb:
             zgc.append(f"-XX:SoftMaxHeapSize={soft}G")
-        zgc += ["-XX:ZAllocationSpikeTolerance=5", "-XX:+AlwaysPreTouch", "-XX:+DisableExplicitGC",
+        zgc += ["-XX:ZAllocationSpikeTolerance=5", "-XX:+AlwaysPreTouch", "-XX:+ExplicitGCInvokesConcurrent",
                 "-XX:+PerfDisableSharedMem", "-XX:+UseStringDeduplication"]
         if major and major >= 25:
             zgc.append(COMPACT_HEADERS)
@@ -268,13 +268,16 @@ def client_args(major=DEFAULT_JAVA_MAJOR, *, total_ram_gb=None, os_name=None):
     """G1 for the client: 50 ms pause target, 8 MB regions, IHOP 65 + Adaptive IHOP, MinHeapFreeRatio 25 /
     MaxHeapFreeRatio 70, 768m CodeCache (16m NonNMethod), 1024m MetaspaceSize (or 768m on <16 GB when
     total_ram_gb is given, matching launcher/Services/MinecraftLaunchService.cs), tiered MaxDirectMemorySize
-    (1280m / 1536m / 2G), Netty 4.2 pooled allocator + arena/cache caps + noNative, and 60s idle heap return.
+    (1280m / 1536m / 2G / 4G), Netty 4.2 pooled allocator + arena/cache caps + noNative, and 60s idle heap return.
     AlwaysPreTouch stays off on clients. The heap size is set by the launcher."""
     if total_ram_gb is None:
         runtime = CLIENT_RUNTIME
     else:
         meta = "1024m" if total_ram_gb >= 16 else "768m"
-        direct = "2G" if total_ram_gb >= 24 else ("1536m" if total_ram_gb >= 16 else "1280m")
+        direct = (
+            "4G" if total_ram_gb >= 32
+            else ("2G" if total_ram_gb >= 24 else ("1536m" if total_ram_gb >= 16 else "1280m"))
+        )
         runtime = [
             "-XX:ReservedCodeCacheSize=768m",
             "-XX:NonNMethodCodeHeapSize=16m",

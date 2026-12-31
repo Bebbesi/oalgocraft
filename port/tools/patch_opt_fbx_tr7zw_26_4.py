@@ -56,6 +56,7 @@ import argparse
 import hashlib
 import io
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -479,6 +480,21 @@ public final class OalgoFbxSkinFast {
             }
         }
     }
+
+    public static void clearCache() {
+        LOCK.lock();
+        try {
+            for (int i = LRU.size() - 1; i >= 0; i--) {
+                CacheEntry e = LRU.get(i);
+                if (e != activeEntry) {
+                    freePtr(e);
+                    LRU.remove(i);
+                }
+            }
+        } finally {
+            LOCK.unlock();
+        }
+    }
 }
 """,
     "dev/tr7zw/transition/mc/GeneralUtil.java": """
@@ -874,7 +890,20 @@ public final class PatchOptFbxTr7zw {
         cn.accept(new CheckClassAdapter(cw, true));
         byte[] out = cw.toByteArray();
         ClassNode chk = readCn(out);
+        if (chk.version > Opcodes.V25) {
+            throw new IllegalStateException(chk.name + " classfile version > 69: " + chk.version);
+        }
+        Set<String> fieldKeys = new HashSet<>();
+        for (FieldNode fn : chk.fields) {
+            if (!fieldKeys.add(fn.name + ":" + fn.desc)) {
+                throw new IllegalStateException("Duplicate field in " + chk.name + ": " + fn.name + ":" + fn.desc);
+            }
+        }
+        Set<String> methodKeys = new HashSet<>();
         for (MethodNode mn : chk.methods) {
+            if (!methodKeys.add(mn.name + mn.desc)) {
+                throw new IllegalStateException("Duplicate method in " + chk.name + ": " + mn.name + mn.desc);
+            }
             if ((mn.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0) continue;
             new Analyzer<>(new BasicVerifier()).analyze(chk.name, mn);
         }
@@ -1310,20 +1339,35 @@ public final class PatchOptFbxTr7zw {
         enc.maxStack = 2; enc.maxLocals = 1;
         cn.methods.add(enc);
 
-        // Redirect ONLY first 2 encodePng calls in buildPartPbr (normal & specular); leave 3rd (liftedAlbedoPng) as PNG.
+        // Redirect ONLY buildNormal & buildSpecular encodePng calls in buildPartPbr;
+        // leave all lifted/tone-corrected albedo encodePng calls as PNG for SkinInstance$PngTexture.
         int encCalls = 0;
+        boolean normalFast = false;
+        boolean specFast = false;
         for (AbstractInsnNode n = bpp.instructions.getFirst(); n != null; n = n.getNext()) {
             if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESTATIC
                     && "dev/fbxskins/client/IrisPbr".equals(mi.owner)
                     && "encodePng".equals(mi.name)
                     && "(Ljava/awt/image/BufferedImage;)[B".equals(mi.desc)) {
                 encCalls++;
-                if (encCalls <= 2) {
-                    mi.name = "oalgo$encodeRaw";
+                AbstractInsnNode prev = prevReal(n.getPrevious());
+                if (prev instanceof MethodInsnNode pmi && pmi.getOpcode() == Opcodes.INVOKESTATIC
+                        && "dev/fbxskins/client/IrisPbr".equals(pmi.owner)) {
+                    if ("buildNormal".equals(pmi.name)) {
+                        mi.name = "oalgo$encodeRaw";
+                        normalFast = true;
+                    } else if ("buildSpecular".equals(pmi.name)) {
+                        mi.name = "oalgo$encodeRaw";
+                        specFast = true;
+                    }
                 }
             }
         }
-        if (encCalls != 3) throw new IllegalStateException("Expected 3 encodePng calls in buildPartPbr, got " + encCalls);
+        if (!normalFast || !specFast || encCalls < 3) {
+            throw new IllegalStateException(
+                "Expected buildNormal+buildSpecular encodePng in buildPartPbr (total=" + encCalls
+                + ", normal=" + normalFast + ", spec=" + specFast + ")");
+        }
 
         // Replace PBR_BUILD_CACHE get (first GETSTATIC PBR_BUILD_CACHE ... invokevirtual get)
         boolean getDone = false;
@@ -2139,21 +2183,209 @@ def handle_fbx(jar_path: Path, apply: bool, wd: Path, asm_cp: str, stub_out: Pat
     return 0
 
 
+def run_self_test(target: Path, wd: Path, asm_cp: str, stub_out: Path) -> int:
+    javac, java = find_java_tools()
+    if target.is_file():
+        fbx_src = target
+        tr7zw_src = None
+    elif target.is_dir():
+        fbx_src = target / FBX_JAR
+        tr7zw_src = target / TR7ZW_JAR if (target / TR7ZW_JAR).is_file() else None
+    else:
+        print(f"ERROR: Self-test target not found: {target}", file=sys.stderr)
+        return 2
+    if not fbx_src.is_file():
+        print(f"ERROR: Missing {fbx_src}", file=sys.stderr)
+        return 2
+
+    def check_jar_roundtrip(src: Path, handler) -> str:
+        ja = wd / ("st_a_" + src.name)
+        jb = wd / ("st_b_" + src.name)
+        shutil.copy2(src, ja)
+        shutil.copy2(src, jb)
+        rc0 = handler(ja, False, wd, asm_cp, stub_out)
+        if rc0 != 1:
+            raise AssertionError(f"{src.name}: expected baseline --check rc=1, got {rc0}")
+        rc1 = handler(ja, True, wd, asm_cp, stub_out)
+        if rc1 != 0:
+            raise AssertionError(f"{src.name}: expected first --apply rc=0, got {rc1}")
+        sha1 = sha256_file(ja)
+        rc2 = handler(ja, False, wd, asm_cp, stub_out)
+        if rc2 != 0:
+            raise AssertionError(f"{src.name}: expected post --check rc=0, got {rc2}")
+        rc3 = handler(ja, True, wd, asm_cp, stub_out)
+        if rc3 != 0:
+            raise AssertionError(f"{src.name}: expected second --apply rc=0, got {rc3}")
+        sha2 = sha256_file(ja)
+        if sha1 != sha2:
+            raise AssertionError(f"{src.name}: non-idempotent {sha1} != {sha2}")
+        rc_b = handler(jb, True, wd, asm_cp, stub_out)
+        if rc_b != 0:
+            raise AssertionError(f"{src.name}: expected fresh --apply rc=0, got {rc_b}")
+        sha_b = sha256_file(jb)
+        if sha1 != sha_b:
+            raise AssertionError(f"{src.name}: non-deterministic {sha1} != {sha_b}")
+        return sha1
+
+    fbx_sha = check_jar_roundtrip(fbx_src, handle_fbx)
+    tr_sha = check_jar_roundtrip(tr7zw_src, handle_tr7zw) if tr7zw_src is not None else "skipped"
+
+    # Runtime -Xverify:all unit test of OalgoIrisPbrFast + OalgoFbxSkinFast (incl. clearCache)
+    rt_src = wd / "rt_src"
+    rt_out = wd / "rt_out"
+    rt_out.mkdir(parents=True, exist_ok=True)
+    rt_files: list[str] = []
+    rt_overrides = {
+        "com/mojang/blaze3d/platform/NativeImage.java": """
+package com.mojang.blaze3d.platform;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+public class NativeImage {
+    public enum Format { RGBA, RGB, LUMINANCE_ALPHA, LUMINANCE; }
+    public final int w, h;
+    public final ByteBuffer buf;
+    public static int readCalls;
+    public NativeImage(Format f, int w, int h, boolean useCalloc) {
+        this.w = w; this.h = h; this.buf = ByteBuffer.allocate(w * h * 4);
+    }
+    public static NativeImage read(byte[] bytes) throws IOException {
+        readCalls++;
+        return new NativeImage(Format.RGBA, 1, 1, false);
+    }
+    public ByteBuffer getPixelBytes() { return buf; }
+}
+""",
+        "org/lwjgl/system/MemoryUtil.java": """
+package org.lwjgl.system;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+public final class MemoryUtil {
+    public static final ConcurrentHashMap<Long, byte[]> LIVE = new ConcurrentHashMap<>();
+    private static final AtomicLong NEXT = new AtomicLong(4096L);
+    public static long nmemAlloc(long size) {
+        long p = NEXT.getAndAdd(Math.max(64L, size));
+        LIVE.put(p, new byte[(int) size]);
+        return p;
+    }
+    public static void nmemFree(long ptr) {
+        if (LIVE.remove(ptr) == null) throw new AssertionError("Double/invalid free: " + ptr);
+    }
+    public static void memCopy(long src, long dst, long bytes) {
+        byte[] s = LIVE.get(src);
+        byte[] d = LIVE.get(dst);
+        if (s == null || d == null) throw new AssertionError("Invalid memCopy src=" + src + " dst=" + dst);
+        System.arraycopy(s, 0, d, 0, (int) bytes);
+    }
+}
+""",
+    }
+    for rel, code in STUB_SOURCES.items():
+        if rel.startswith("dev/tr7zw/") or rel.startswith("net/minecraft/"):
+            continue
+        p = rt_src / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(rt_overrides.get(rel, code).lstrip(), encoding="utf-8")
+        rt_files.append(str(p))
+
+    harness = rt_src / "dev/fbxskins/client/OptFbxFastHarness.java"
+    harness.write_text(r"""
+package dev.fbxskins.client;
+import com.mojang.blaze3d.platform.NativeImage;
+import dev.fbxskins.model.SkinModel;
+import java.awt.image.BufferedImage;
+import org.lwjgl.system.MemoryUtil;
+
+public final class OptFbxFastHarness {
+    public static void main(String[] args) throws Exception {
+        // 1. OalgoIrisPbrFast raw RGBA round-trip + PNG fallback + LRU
+        BufferedImage bi = new BufferedImage(2, 2, BufferedImage.TYPE_INT_ARGB);
+        bi.setRGB(0, 0, 0xFF112233);
+        bi.setRGB(1, 1, 0x80AABBCC);
+        byte[] raw = OalgoIrisPbrFast.encodeRawOrNull(bi);
+        if (raw == null || raw.length != 16 + 16) throw new AssertionError("bad raw len");
+        NativeImage dec = OalgoIrisPbrFast.decodeFast(raw);
+        if (NativeImage.readCalls != 0 || dec.w != 2 || dec.h != 2) throw new AssertionError("decodeFast failed");
+        byte[] px = dec.buf.array();
+        if ((px[0] & 0xFF) != 0x11 || (px[1] & 0xFF) != 0x22 || (px[2] & 0xFF) != 0x33 || (px[3] & 0xFF) != 0xFF) {
+            throw new AssertionError("pixel(0,0) mismatch");
+        }
+        if ((px[12] & 0xFF) != 0xAA || (px[13] & 0xFF) != 0xBB || (px[14] & 0xFF) != 0xCC || (px[15] & 0xFF) != 0x80) {
+            throw new AssertionError("pixel(1,1) mismatch");
+        }
+        OalgoIrisPbrFast.decodeFast(new byte[] { (byte) 0x89, 'P', 'N', 'G' });
+        if (NativeImage.readCalls != 1) throw new AssertionError("PNG fallback failed");
+        OalgoIrisPbrFast.lruPut("k1", "v1");
+        if (!"v1".equals(OalgoIrisPbrFast.lruGet("k1"))) throw new AssertionError("LRU mismatch");
+
+        // 2. OalgoFbxSkinFast dedicated pool + off-heap bone-hash hit/miss + clearCache
+        if (OalgoFbxSkinFast.skinPool() == null || OalgoFbxSkinFast.skinPoolParallelism() < 2) {
+            throw new AssertionError("bad SKIN_POOL");
+        }
+        SkinModel model = new SkinModel();
+        SkinMeshGpu.CompiledGeometry geo = new SkinMeshGpu.CompiledGeometry();
+        float[] pos = new float[12]; pos[0] = 1.0f;
+        float[] norm = new float[9]; norm[0] = 1.0f;
+        long dst = MemoryUtil.nmemAlloc(36L * 4L);
+        long c1 = OalgoFbxSkinFast.beginRange(model, geo, pos, norm, 1, 0f, 0f, 0, 4, null, -1, 0, 0, false, null, 0, false, dst);
+        if (c1 <= 0L) throw new AssertionError("expected cache miss ptr > 0, got " + c1);
+        MemoryUtil.LIVE.get(c1)[0] = 42;
+        OalgoFbxSkinFast.finish(c1, dst, true);
+        if (MemoryUtil.LIVE.get(dst)[0] != 42) throw new AssertionError("finish memCopy failed");
+        MemoryUtil.LIVE.get(dst)[0] = 0;
+        long c2 = OalgoFbxSkinFast.beginRange(model, geo, pos, norm, 1, 0f, 0f, 0, 4, null, -1, 0, 0, false, null, 0, false, dst);
+        if (c2 != 0L || MemoryUtil.LIVE.get(dst)[0] != 42) throw new AssertionError("expected cache hit c2=0");
+        pos[0] = Math.nextUp(pos[0]); // 1-ULP bone movement MUST invalidate cache!
+        long c3 = OalgoFbxSkinFast.beginRange(model, geo, pos, norm, 1, 0f, 0f, 0, 4, null, -1, 0, 0, false, null, 0, false, dst);
+        if (c3 <= 0L) throw new AssertionError("1-ULP bone delta failed to invalidate cache");
+        OalgoFbxSkinFast.finish(c3, dst, true);
+        OalgoFbxSkinFast.clearCache();
+        MemoryUtil.nmemFree(dst);
+        if (!MemoryUtil.LIVE.isEmpty()) throw new AssertionError("clearCache leaked native buffers: " + MemoryUtil.LIVE.size());
+        OalgoFbxSkinFast.skinPool().shutdownNow();
+        System.out.println("UNIT_TESTS_PASS: 6/6");
+    }
+}
+""".lstrip(), encoding="utf-8")
+    rt_files.append(str(harness))
+    r_c = subprocess.run([javac, "--release", "25", "-d", str(rt_out), *rt_files], capture_output=True, text=True)
+    if r_c.returncode != 0:
+        raise RuntimeError(f"javac self-test harness failed:\n{r_c.stderr}\n{r_c.stdout}")
+    r_run = subprocess.run(
+        [java, "-Xverify:all", "-XX:AOTMode=off", "-cp", str(rt_out), "dev.fbxskins.client.OptFbxFastHarness"],
+        capture_output=True, text=True,
+    )
+    if r_run.returncode != 0:
+        raise RuntimeError(f"java self-test harness failed:\n{r_run.stderr}\n{r_run.stdout}")
+    print(f"SELF_TEST PASS IDEM=True DET=True fbx_sha256={fbx_sha} tr7zw_sha256={tr_sha} {r_run.stdout.strip()}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="Exit 0 if all patched, 1 if any unpatched")
     mode.add_argument("--apply", action="store_true", help="Apply patches atomically")
+    mode.add_argument("--self-test", action="store_true", help="Self-test on baseline fbxskins JAR or mods dir")
     ap.add_argument("--mods", type=Path, help="Mods directory containing the 2 target JARs")
-    ap.add_argument("target", nargs="?", type=Path, help="Optional mods directory (positional alias for --mods)")
+    ap.add_argument("target", nargs="?", type=Path, help="Optional mods directory (or JAR for --self-test)")
     args = ap.parse_args()
+
+    asm_cp = find_asm_classpath()
+    if args.self_test:
+        st_target = args.mods or args.target
+        if st_target is None or not st_target.exists():
+            print(f"ERROR: Valid JAR or directory required for --self-test (got {st_target})", file=sys.stderr)
+            return 2
+        with tempfile.TemporaryDirectory(prefix="oalgo_opt_fbx_tr7zw_st_") as td:
+            wd = Path(td)
+            stub_out = compile_all(wd, asm_cp)
+            return run_self_test(st_target, wd, asm_cp, stub_out)
 
     mods_dir = args.mods or args.target
     if mods_dir is None or not mods_dir.is_dir():
         print(f"ERROR: Valid --mods directory required (got {mods_dir})", file=sys.stderr)
         return 2
 
-    asm_cp = find_asm_classpath()
     apply = args.apply
     rc_max = 0
     targets = [

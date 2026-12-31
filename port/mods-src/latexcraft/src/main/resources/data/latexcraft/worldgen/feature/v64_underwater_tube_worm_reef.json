@@ -11,7 +11,8 @@
               "data": {
                 "id": "latexcraft:abyssal_tube_worm_colony",
                 "properties": {
-                  "waterlogged": "true"
+                  "waterlogged": "true",
+                  "latex_fluid": "none"
                 }
               },
               "weight": 5
@@ -20,7 +21,8 @@
               "data": {
                 "id": "latexcraft:giant_crystal_anemone",
                 "properties": {
-                  "waterlogged": "true"
+                  "waterlogged": "true",
+                  "latex_fluid": "none"
                 }
               },
               "weight": 4
@@ -29,7 +31,8 @@
               "data": {
                 "id": "latexcraft:pearlescent_river_pebbles",
                 "properties": {
-                  "waterlogged": "true"
+                  "waterlogged": "true",
+                  "latex_fluid": "none"
                 }
               },
               "weight": 3
@@ -57,7 +60,8 @@
               "data": {
                 "id": "latexcraft:abyssal_tube_worm_colony",
                 "properties": {
-                  "waterlogged": "false"
+                  "waterlogged": "false",
+                  "latex_fluid": "black_latex"
                 }
               },
               "weight": 5
@@ -66,7 +70,8 @@
               "data": {
                 "id": "latexcraft:giant_crystal_anemone",
                 "properties": {
-                  "waterlogged": "false"
+                  "waterlogged": "false",
+                  "latex_fluid": "black_latex"
                 }
               },
               "weight": 4
@@ -75,7 +80,8 @@
               "data": {
                 "id": "latexcraft:pearlescent_river_pebbles",
                 "properties": {
-                  "waterlogged": "false"
+                  "waterlogged": "false",
+                  "latex_fluid": "black_latex"
                 }
               },
               "weight": 3
@@ -88,11 +94,105 @@
           "type": "minecraft:block_predicate_filter",
           "predicate": {
             "type": "minecraft:matching_blocks",
-            "blocks": [
-              "latexcraft:black_liquid_latex_block",
-              "latexcraft:white_liquid_latex_block",
-              "latexcraft:liquid_goo_block"
-            ]
+            "blocks": "latexcraft:black_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "type": "minecraft:weighted",
+          "entries": [
+            {
+              "data": {
+                "id": "latexcraft:abyssal_tube_worm_colony",
+                "properties": {
+                  "waterlogged": "false",
+                  "latex_fluid": "white_latex"
+                }
+              },
+              "weight": 5
+            },
+            {
+              "data": {
+                "id": "latexcraft:giant_crystal_anemone",
+                "properties": {
+                  "waterlogged": "false",
+                  "latex_fluid": "white_latex"
+                }
+              },
+              "weight": 4
+            },
+            {
+              "data": {
+                "id": "latexcraft:pearlescent_river_pebbles",
+                "properties": {
+                  "waterlogged": "false",
+                  "latex_fluid": "white_latex"
+                }
+              },
+              "weight": 3
+            }
+          ]
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:white_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "type": "minecraft:weighted",
+          "entries": [
+            {
+              "data": {
+                "id": "latexcraft:abyssal_tube_worm_colony",
+                "properties": {
+                  "waterlogged": "false",
+                  "latex_fluid": "liquid_goo"
+                }
+              },
+              "weight": 5
+            },
+            {
+              "data": {
+                "id": "latexcraft:giant_crystal_anemone",
+                "properties": {
+                  "waterlogged": "false",
+                  "latex_fluid": "liquid_goo"
+                }
+              },
+              "weight": 4
+            },
+            {
+              "data": {
+                "id": "latexcraft:pearlescent_river_pebbles",
+                "properties": {
+                  "waterlogged": "false",
+                  "latex_fluid": "liquid_goo"
+                }
+              },
+              "weight": 3
+            }
+          ]
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:liquid_goo_block"
           }
         }
       ]

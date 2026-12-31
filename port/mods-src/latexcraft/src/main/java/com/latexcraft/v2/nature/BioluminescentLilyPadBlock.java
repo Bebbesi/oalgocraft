@@ -11,15 +11,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -30,21 +27,24 @@ import org.jetbrains.annotations.Nullable;
  * liquid black/white latex, liquid goo, or water surfaces while also supporting waterlogged shore
  * placement with zero air pockets.
  */
-public class BioluminescentLilyPadBlock extends Block implements SimpleWaterloggedBlock {
+public class BioluminescentLilyPadBlock extends Block implements LatexFluidLoggable {
 
-    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final BooleanProperty WATERLOGGED = LatexFluidLoggable.WATERLOGGED;
+    public static final EnumProperty<SubmergedLatexFluid> LATEX_FLUID = LatexFluidLoggable.LATEX_FLUID;
 
     private static final VoxelShape SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 3.8, 14.5);
     private static final DustParticleOptions CYAN_LOTUS_SPARK = new DustParticleOptions(0x52F0FF, 0.58F);
 
     public BioluminescentLilyPadBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(WATERLOGGED, false)
+                .setValue(LATEX_FLUID, SubmergedLatexFluid.NONE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WATERLOGGED);
+        builder.add(WATERLOGGED, LATEX_FLUID);
     }
 
     @Override
@@ -79,14 +79,13 @@ public class BioluminescentLilyPadBlock extends Block implements SimpleWaterlogg
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        boolean waterlogged = level.getFluidState(pos).isSourceOfType(Fluids.WATER);
-        BlockState candidate = this.defaultBlockState().setValue(WATERLOGGED, waterlogged);
+        BlockState candidate = LatexFluidLoggable.applyFluidState(this.defaultBlockState(), level.getFluidState(pos));
         return candidate.canSurvive(level, pos) ? candidate : null;
     }
 
     @Override
     protected FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return LatexFluidLoggable.resolveFluidState(state);
     }
 
     @Override
@@ -100,11 +99,9 @@ public class BioluminescentLilyPadBlock extends Block implements SimpleWaterlogg
             BlockState neighborState,
             RandomSource random
     ) {
-        if (state.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        }
+        LatexFluidLoggable.scheduleLoggedFluidTick(state, level, scheduledTickAccess, pos);
         if (direction == Direction.DOWN && !state.canSurvive(level, pos)) {
-            return state.getValue(WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+            return LatexFluidLoggable.getReplacementStateOnBreak(state);
         }
         return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
     }

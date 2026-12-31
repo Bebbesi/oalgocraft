@@ -107,6 +107,7 @@
                   ValueChanged="MemorySlider_ValueChanged"
                   ToolTip="Memory the game may use. Recommended: 8–10 GB (10–12 GB SP); leave headroom for Windows and Vulkan." />
           <TextBlock x:Name="MemoryHintText" Grid.Row="5" Grid.ColumnSpan="3" Margin="2,3,0,8" HorizontalAlignment="Center"
+                     TextWrapping="Wrap" TextAlignment="Center"
                      Text="Recommended: 8–10 GB (10–12 GB SP)"
                      Foreground="{StaticResource Muted}" FontFamily="{StaticResource Sans}" FontSize="11.5" />
           <Button x:Name="GcButton" Grid.Row="6" Grid.ColumnSpan="3" Style="{StaticResource TitleButton}"

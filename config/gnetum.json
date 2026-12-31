@@ -15,7 +15,7 @@
     "value": "ON"
   },
   "numberOfPasses": 2,
-  "maxFps": 60,
+  "maxFps": 30,
   "screenMaxFps": 20,
   "map": {}
 }

@@ -1109,6 +1109,7 @@ public partial class MainWindow : Window
             return;
         LauncherSettings.MemoryGb = (int)MemorySlider.Value;
         ShowMemory();
+        ShowGarbageCollector();
     }
 
     private void ShowMemory()
@@ -1127,9 +1128,15 @@ public partial class MainWindow : Window
             var memGb = (int)MemorySlider.Value;
             MemorySlider.Tag = $"Memory: {memGb} GB";
             if (LauncherSettings.GarbageCollector == GarbageCollector.Zgc &&
+                memGb < MinecraftLaunchService.MinZgcMemoryGb)
+            {
+                MemoryHintText.Text = $"ZGC needs >={MinecraftLaunchService.MinZgcMemoryGb} GB: using G1 at {memGb} GB to avoid GC stalls";
+                MemoryHintText.Foreground = (Brush)FindResource("Tag");
+            }
+            else if (LauncherSettings.GarbageCollector == GarbageCollector.Zgc &&
                 MinecraftLaunchService.ComputeZgcSoftMaxHeapGb(memGb) is { } softMax)
             {
-                MemoryHintText.Text = $"ZGC >=14 GB: SoftMaxHeapSize={softMax}G caps live heap (watch OS/Vulkan RAM headroom)";
+                MemoryHintText.Text = $"ZGC SoftMax={softMax}G (up to {LauncherSettings.MaxCompressedOopsMemoryGb} GB keeps CompressedOops)";
                 MemoryHintText.Foreground = (Brush)FindResource("Tag");
             }
             else
@@ -1201,7 +1208,10 @@ public partial class MainWindow : Window
     private void ShowGarbageCollector() =>
         GcButton.Content = LauncherSettings.PotatoMode
             ? "Garbage collector: G1 (Potato Mode)"
-            : $"Garbage collector: {MinecraftLaunchService.GcName(LauncherSettings.GarbageCollector)}";
+            : LauncherSettings.GarbageCollector == GarbageCollector.Zgc &&
+              LauncherSettings.MemoryGb < MinecraftLaunchService.MinZgcMemoryGb
+                ? $"Garbage collector: ZGC (G1 below {MinecraftLaunchService.MinZgcMemoryGb} GB)"
+                : $"Garbage collector: {MinecraftLaunchService.GcName(LauncherSettings.GarbageCollector)}";
 
     // ------------------------------------------------------------------ game folder
     // An installed launcher keeps the game in %LOCALAPPDATA%\OalgoCraft unless the player picks another folder here.

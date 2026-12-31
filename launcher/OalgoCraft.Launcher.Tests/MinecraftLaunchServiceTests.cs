@@ -165,7 +165,49 @@ public sealed class MinecraftLaunchServiceTests : IDisposable
         Assert.Contains("-XX:+UseCompactObjectHeaders", MinecraftLaunchService.BuildCollectorFlags(GarbageCollector.Shenandoah, 25, 16 * giB, 8));
         Assert.Contains("-XX:+UseCompactObjectHeaders", MinecraftLaunchService.BuildCollectorFlags(GarbageCollector.Zgc, 25, 16 * giB, 8));
         Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", MinecraftLaunchService.BuildCollectorFlags(GarbageCollector.Shenandoah, 21, 16 * giB, 8));
-        Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", MinecraftLaunchService.BuildCollectorFlags(GarbageCollector.G1, 25, 16 * giB, 8));
+        var g1Flags25 = MinecraftLaunchService.BuildCollectorFlags(GarbageCollector.G1, 25, 16 * giB, 8);
+        Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", g1Flags25);
+        Assert.Contains("-XX:-UseCompactObjectHeaders", g1Flags25);
+        var g1Flags21 = MinecraftLaunchService.BuildCollectorFlags(GarbageCollector.G1, 21, 16 * giB, 8);
+        Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", g1Flags21);
+        Assert.DoesNotContain("-XX:-UseCompactObjectHeaders", g1Flags21);
+    }
+
+    [Theory]
+    [InlineData(6)]
+    [InlineData(8)]
+    [InlineData(10)]
+    [InlineData(11)]
+    public void BuildCollectorFlags_Sub12GbZgc_FallsBackToG1WithCompactHeadersDisabled(int memoryGb)
+    {
+        const long giB = 1024L * 1024 * 1024;
+        Assert.Equal(GarbageCollector.G1, MinecraftLaunchService.ResolveEffectiveCollector(GarbageCollector.Zgc, potatoMode: false, memoryGb));
+
+        var flags = MinecraftLaunchService.BuildCollectorFlags(
+            GarbageCollector.Zgc, javaMajor: 25, totalAvailableMemoryBytes: 32 * giB, processorCount: 16,
+            potatoMode: false, configuredMemoryGb: memoryGb);
+        Assert.Contains("-XX:+UseG1GC", flags);
+        Assert.DoesNotContain("-XX:+UseZGC", flags);
+        Assert.Contains("-XX:-UseCompactObjectHeaders", flags);
+        Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", flags);
+    }
+
+    [Theory]
+    [InlineData(12)]
+    [InlineData(14)]
+    [InlineData(16)]
+    public void BuildCollectorFlags_12GbOrMoreZgc_UsesZgcWithCompactHeadersOnJava25(int memoryGb)
+    {
+        const long giB = 1024L * 1024 * 1024;
+        Assert.Equal(GarbageCollector.Zgc, MinecraftLaunchService.ResolveEffectiveCollector(GarbageCollector.Zgc, potatoMode: false, memoryGb));
+
+        var flags = MinecraftLaunchService.BuildCollectorFlags(
+            GarbageCollector.Zgc, javaMajor: 25, totalAvailableMemoryBytes: 32 * giB, processorCount: 16,
+            potatoMode: false, configuredMemoryGb: memoryGb);
+        Assert.Contains("-XX:+UseZGC", flags);
+        Assert.DoesNotContain("-XX:+UseG1GC", flags);
+        Assert.Contains("-XX:+UseCompactObjectHeaders", flags);
+        Assert.DoesNotContain("-XX:-UseCompactObjectHeaders", flags);
     }
 
     [Theory]

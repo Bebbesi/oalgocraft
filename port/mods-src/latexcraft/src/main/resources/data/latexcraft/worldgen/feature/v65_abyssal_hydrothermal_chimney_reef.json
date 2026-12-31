@@ -19,25 +19,30 @@
             "provider": {
               "id": "latexcraft:hydrothermal_vent_chimney",
               "properties": {
-                "waterlogged": "true"
+                "waterlogged": "true",
+                "latex_fluid": "none"
               }
             }
           }
         ],
         "prioritize_tip": true
       },
-      "placement": []
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "minecraft:water"
+          }
+        }
+      ]
     },
     {
       "feature": {
         "type": "minecraft:block_column",
         "allowed_placement": {
           "type": "minecraft:matching_blocks",
-          "blocks": [
-            "latexcraft:black_liquid_latex_block",
-            "latexcraft:white_liquid_latex_block",
-            "latexcraft:liquid_goo_block"
-          ]
+          "blocks": "latexcraft:black_liquid_latex_block"
         },
         "direction": "up",
         "layers": [
@@ -50,14 +55,95 @@
             "provider": {
               "id": "latexcraft:hydrothermal_vent_chimney",
               "properties": {
-                "waterlogged": "false"
+                "waterlogged": "false",
+                "latex_fluid": "black_latex"
               }
             }
           }
         ],
         "prioritize_tip": true
       },
-      "placement": []
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:black_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_blocks",
+          "blocks": "latexcraft:white_liquid_latex_block"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 3
+            },
+            "provider": {
+              "id": "latexcraft:hydrothermal_vent_chimney",
+              "properties": {
+                "waterlogged": "false",
+                "latex_fluid": "white_latex"
+              }
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:white_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_blocks",
+          "blocks": "latexcraft:liquid_goo_block"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 3
+            },
+            "provider": {
+              "id": "latexcraft:hydrothermal_vent_chimney",
+              "properties": {
+                "waterlogged": "false",
+                "latex_fluid": "liquid_goo"
+              }
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:liquid_goo_block"
+          }
+        }
+      ]
     },
     {
       "feature": {
@@ -65,7 +151,8 @@
         "to_place": {
           "id": "latexcraft:hydrothermal_vent_chimney",
           "properties": {
-            "waterlogged": "true"
+            "waterlogged": "true",
+            "latex_fluid": "none"
           }
         }
       },
@@ -91,7 +178,8 @@
         "to_place": {
           "id": "latexcraft:hydrothermal_vent_chimney",
           "properties": {
-            "waterlogged": "false"
+            "waterlogged": "false",
+            "latex_fluid": "black_latex"
           }
         }
       },
@@ -106,11 +194,61 @@
           "type": "minecraft:block_predicate_filter",
           "predicate": {
             "type": "minecraft:matching_blocks",
-            "blocks": [
-              "latexcraft:black_liquid_latex_block",
-              "latexcraft:white_liquid_latex_block",
-              "latexcraft:liquid_goo_block"
-            ]
+            "blocks": "latexcraft:black_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:hydrothermal_vent_chimney",
+          "properties": {
+            "waterlogged": "false",
+            "latex_fluid": "white_latex"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:white_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:hydrothermal_vent_chimney",
+          "properties": {
+            "waterlogged": "false",
+            "latex_fluid": "liquid_goo"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:liquid_goo_block"
           }
         }
       ]
@@ -121,7 +259,8 @@
         "to_place": {
           "id": "latexcraft:abyssal_tube_worm_colony",
           "properties": {
-            "waterlogged": "true"
+            "waterlogged": "true",
+            "latex_fluid": "none"
           }
         }
       },
@@ -147,7 +286,8 @@
         "to_place": {
           "id": "latexcraft:abyssal_tube_worm_colony",
           "properties": {
-            "waterlogged": "false"
+            "waterlogged": "false",
+            "latex_fluid": "black_latex"
           }
         }
       },
@@ -162,11 +302,61 @@
           "type": "minecraft:block_predicate_filter",
           "predicate": {
             "type": "minecraft:matching_blocks",
-            "blocks": [
-              "latexcraft:black_liquid_latex_block",
-              "latexcraft:white_liquid_latex_block",
-              "latexcraft:liquid_goo_block"
-            ]
+            "blocks": "latexcraft:black_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:abyssal_tube_worm_colony",
+          "properties": {
+            "waterlogged": "false",
+            "latex_fluid": "white_latex"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": -1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:white_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:abyssal_tube_worm_colony",
+          "properties": {
+            "waterlogged": "false",
+            "latex_fluid": "liquid_goo"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": -1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:liquid_goo_block"
           }
         }
       ]
@@ -177,7 +367,8 @@
         "to_place": {
           "id": "latexcraft:giant_crystal_anemone",
           "properties": {
-            "waterlogged": "true"
+            "waterlogged": "true",
+            "latex_fluid": "none"
           }
         }
       },
@@ -203,7 +394,8 @@
         "to_place": {
           "id": "latexcraft:giant_crystal_anemone",
           "properties": {
-            "waterlogged": "false"
+            "waterlogged": "false",
+            "latex_fluid": "black_latex"
           }
         }
       },
@@ -218,11 +410,61 @@
           "type": "minecraft:block_predicate_filter",
           "predicate": {
             "type": "minecraft:matching_blocks",
-            "blocks": [
-              "latexcraft:black_liquid_latex_block",
-              "latexcraft:white_liquid_latex_block",
-              "latexcraft:liquid_goo_block"
-            ]
+            "blocks": "latexcraft:black_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:giant_crystal_anemone",
+          "properties": {
+            "waterlogged": "false",
+            "latex_fluid": "white_latex"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 0,
+          "y": 0,
+          "z": -1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:white_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:giant_crystal_anemone",
+          "properties": {
+            "waterlogged": "false",
+            "latex_fluid": "liquid_goo"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 0,
+          "y": 0,
+          "z": -1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:liquid_goo_block"
           }
         }
       ]
@@ -233,7 +475,8 @@
         "to_place": {
           "id": "latexcraft:pearlescent_river_pebbles",
           "properties": {
-            "waterlogged": "true"
+            "waterlogged": "true",
+            "latex_fluid": "none"
           }
         }
       },
@@ -259,7 +502,8 @@
         "to_place": {
           "id": "latexcraft:pearlescent_river_pebbles",
           "properties": {
-            "waterlogged": "false"
+            "waterlogged": "false",
+            "latex_fluid": "black_latex"
           }
         }
       },
@@ -274,11 +518,61 @@
           "type": "minecraft:block_predicate_filter",
           "predicate": {
             "type": "minecraft:matching_blocks",
-            "blocks": [
-              "latexcraft:black_liquid_latex_block",
-              "latexcraft:white_liquid_latex_block",
-              "latexcraft:liquid_goo_block"
-            ]
+            "blocks": "latexcraft:black_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:pearlescent_river_pebbles",
+          "properties": {
+            "waterlogged": "false",
+            "latex_fluid": "white_latex"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:white_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:pearlescent_river_pebbles",
+          "properties": {
+            "waterlogged": "false",
+            "latex_fluid": "liquid_goo"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:liquid_goo_block"
           }
         }
       ]
@@ -289,7 +583,8 @@
         "to_place": {
           "id": "latexcraft:abyssal_tube_worm_colony",
           "properties": {
-            "waterlogged": "true"
+            "waterlogged": "true",
+            "latex_fluid": "none"
           }
         }
       },
@@ -315,7 +610,8 @@
         "to_place": {
           "id": "latexcraft:abyssal_tube_worm_colony",
           "properties": {
-            "waterlogged": "false"
+            "waterlogged": "false",
+            "latex_fluid": "black_latex"
           }
         }
       },
@@ -330,11 +626,61 @@
           "type": "minecraft:block_predicate_filter",
           "predicate": {
             "type": "minecraft:matching_blocks",
-            "blocks": [
-              "latexcraft:black_liquid_latex_block",
-              "latexcraft:white_liquid_latex_block",
-              "latexcraft:liquid_goo_block"
-            ]
+            "blocks": "latexcraft:black_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:abyssal_tube_worm_colony",
+          "properties": {
+            "waterlogged": "false",
+            "latex_fluid": "white_latex"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": -1,
+          "y": 0,
+          "z": 1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:white_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:abyssal_tube_worm_colony",
+          "properties": {
+            "waterlogged": "false",
+            "latex_fluid": "liquid_goo"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": -1,
+          "y": 0,
+          "z": 1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:liquid_goo_block"
           }
         }
       ]

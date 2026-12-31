@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -39,6 +40,7 @@ import zipfile
 from pathlib import Path
 
 from jar_tools import (
+    atomic_replace,
     find_asm_classpath,
     find_java_tools,
     is_signature_entry,
@@ -54,6 +56,7 @@ LAYER_ENTRY = "dev/fbxskins/client/SkinLayer.class"
 JAVA_HELPER = r"""
 import java.io.*;
 import java.nio.file.*;
+import java.util.*;
 import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
 import org.objectweb.asm.tree.analysis.*;
@@ -63,6 +66,7 @@ public class PatchFbxSkinsShadowSkip {
     static final String IRIS_PBR = "dev/fbxskins/client/IrisPbr";
     static final String MIXIN_OWNER = "dev/fbxskins/client/mixin/LivingEntityRendererMixin";
     static final String HIDE_BODY_NAME = "fbxskins$hideBody";
+    static final String ENFORCE_HIDE_NAME = "fbxskins$enforceHiddenBody";
     static final String LIVING_STATE = "net/minecraft/client/renderer/entity/state/LivingEntityRenderState";
     static final String CIR = "org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable";
     static final String HIDE_BODY_DESC = "(L" + LIVING_STATE + ";ZZZL" + CIR + ";)V";
@@ -86,8 +90,12 @@ public class PatchFbxSkinsShadowSkip {
                 System.out.println("PATCHED " + MIXIN_OWNER + " + " + LAYER_OWNER);
                 return;
             }
-            if ("UNPATCHED".equals(ms) && "UNPATCHED".equals(ls)) {
-                System.out.println("UNPATCHED " + MIXIN_OWNER + " + " + LAYER_OWNER);
+            if ("UNPATCHED".equals(ms) || "UNPATCHED".equals(ls)) {
+                if (!("UNPATCHED".equals(ms) || "PATCHED".equals(ms))
+                        || !("UNPATCHED".equals(ls) || "PATCHED".equals(ls))) {
+                    throw new IllegalStateException("MIXED_STATE mixin=" + ms + " layer=" + ls);
+                }
+                System.out.println("UNPATCHED mixin=" + ms + " layer=" + ls);
                 System.exit(1);
             }
             throw new IllegalStateException("MIXED_STATE mixin=" + ms + " layer=" + ls);
@@ -101,11 +109,16 @@ public class PatchFbxSkinsShadowSkip {
                 System.out.println("ALREADY_PATCHED " + MIXIN_OWNER + " + " + LAYER_OWNER);
                 return;
             }
-            if (!"UNPATCHED".equals(ms) || !"UNPATCHED".equals(ls)) {
+            if (!("UNPATCHED".equals(ms) || "PATCHED".equals(ms))
+                    || !("UNPATCHED".equals(ls) || "PATCHED".equals(ls))) {
                 throw new IllegalStateException("PRECONDITION_FAIL mixin=" + ms + " layer=" + ls);
             }
-            patchMixin(mixinCn);
-            patchLayer(layerCn);
+            if ("UNPATCHED".equals(ms)) {
+                patchMixin(mixinCn);
+            }
+            if ("UNPATCHED".equals(ls)) {
+                patchLayer(layerCn);
+            }
             byte[] mixinOut = writeAndVerify(mixinCn);
             byte[] layerOut = writeAndVerify(layerCn);
             String ms2 = inspectMixin(readCn(mixinOut));
@@ -162,7 +175,10 @@ public class PatchFbxSkinsShadowSkip {
         MethodNode mn = findMethod(cn, HIDE_BODY_NAME, HIDE_BODY_DESC);
         if (mn == null) return "MISSING_HIDE_BODY";
         if (findMethod(cn, "oalgo$hideBodyImpl", HIDE_BODY_DESC) != null) return "UNEXPECTED_HELPER";
-        return startsWithShadowGuard(mn) ? "PATCHED" : "UNPATCHED";
+        MethodNode enf = findMethod(cn, ENFORCE_HIDE_NAME, HIDE_BODY_DESC);
+        boolean hideOk = startsWithShadowGuard(mn);
+        boolean enfOk = (enf == null) || startsWithShadowGuard(enf);
+        return (hideOk && enfOk) ? "PATCHED" : "UNPATCHED";
     }
 
     static String inspectLayer(ClassNode cn) {
@@ -192,9 +208,8 @@ public class PatchFbxSkinsShadowSkip {
         return "MIXED(implOk=" + implOk + ",guard=" + startsWithShadowGuard(sub) + ",callsImpl=" + callsImpl + ")";
     }
 
-    static void patchMixin(ClassNode cn) {
-        MethodNode mn = findMethod(cn, HIDE_BODY_NAME, HIDE_BODY_DESC);
-        if (mn == null) throw new IllegalStateException("Missing " + HIDE_BODY_NAME);
+    static void prependShadowGuard(MethodNode mn) {
+        if (startsWithShadowGuard(mn)) return;
         InsnList prefix = new InsnList();
         LabelNode lOrig = new LabelNode();
         prefix.add(new MethodInsnNode(Opcodes.INVOKESTATIC, IRIS_PBR, "isShadowPass", "()Z", false));
@@ -208,6 +223,16 @@ public class PatchFbxSkinsShadowSkip {
             0,
             new Object[0]));
         mn.instructions.insert(prefix);
+    }
+
+    static void patchMixin(ClassNode cn) {
+        MethodNode mn = findMethod(cn, HIDE_BODY_NAME, HIDE_BODY_DESC);
+        if (mn == null) throw new IllegalStateException("Missing " + HIDE_BODY_NAME);
+        prependShadowGuard(mn);
+        MethodNode enf = findMethod(cn, ENFORCE_HIDE_NAME, HIDE_BODY_DESC);
+        if (enf != null) {
+            prependShadowGuard(enf);
+        }
     }
 
     static void patchLayer(ClassNode cn) {
@@ -253,7 +278,21 @@ public class PatchFbxSkinsShadowSkip {
         cn.accept(new CheckClassAdapter(cw, true));
         byte[] out = cw.toByteArray();
         ClassNode outCn = readCn(out);
+        if (outCn.version > Opcodes.V25) {
+            throw new IllegalStateException(outCn.name + " classfile version > 69: " + outCn.version);
+        }
+        Set<String> fieldKeys = new HashSet<>();
+        for (FieldNode fn : outCn.fields) {
+            if (!fieldKeys.add(fn.name + ":" + fn.desc)) {
+                throw new IllegalStateException("Duplicate field in " + outCn.name + ": " + fn.name + ":" + fn.desc);
+            }
+        }
+        Set<String> methodKeys = new HashSet<>();
         for (MethodNode mn : outCn.methods) {
+            if (!methodKeys.add(mn.name + mn.desc)) {
+                throw new IllegalStateException("Duplicate method in " + outCn.name + ": " + mn.name + mn.desc);
+            }
+            if ((mn.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0) continue;
             new Analyzer<>(new BasicVerifier()).analyze(outCn.name, mn);
         }
         return out;
@@ -270,7 +309,7 @@ def compile_helper(wd: Path, asm_cp: str) -> None:
     src = wd / "PatchFbxSkinsShadowSkip.java"
     src.write_text(JAVA_HELPER.lstrip(), encoding="utf-8")
     javac, _ = find_java_tools()
-    res = subprocess.run([javac, "-cp", asm_cp, "-d", str(wd), str(src)], capture_output=True, text=True)
+    res = subprocess.run([javac, "--release", "25", "-cp", asm_cp, "-d", str(wd), str(src)], capture_output=True, text=True)
     if res.returncode != 0:
         raise RuntimeError(f"javac failed:\n{res.stderr}\n{res.stdout}")
 
@@ -303,12 +342,12 @@ def rewrite_jar_stripping_sigs(jar_path: Path, replacements: dict[str, bytes]) -
                     out_info.extra = info.extra
                     out_info.compress_type = (
                         zipfile.ZIP_STORED
-                        if info.is_dir() or info.compress_type == zipfile.ZIP_STORED
+                        if info.is_dir() or info.filename.lower().endswith(".jar") or info.compress_type == zipfile.ZIP_STORED
                         else zipfile.ZIP_DEFLATED
                     )
                     zout.writestr(out_info, data)
         verify_zip_integrity(tmp_path)
-        os.replace(tmp_path, jar_path)
+        atomic_replace(tmp_path, jar_path)
     except BaseException:
         if tmp_path.exists():
             try:
@@ -363,11 +402,60 @@ def apply_jar(jar_path: Path, wd: Path, asm_cp: str) -> tuple[int, str]:
     return 0, msg
 
 
+def run_self_test(jar_path: Path, wd: Path, asm_cp: str) -> int:
+    work_a = wd / "st_a.jar"
+    work_b = wd / "st_b.jar"
+    shutil.copy2(jar_path, work_a)
+    shutil.copy2(jar_path, work_b)
+
+    rc_pre, msg_pre = check_jar(work_a, wd, asm_cp)
+    if rc_pre != 1:
+        raise AssertionError(f"Expected baseline --check rc=1, got rc={rc_pre}: {msg_pre}")
+    rc_a1, msg_a1 = apply_jar(work_a, wd, asm_cp)
+    if rc_a1 != 0:
+        raise AssertionError(f"Expected first --apply rc=0, got rc={rc_a1}: {msg_a1}")
+    sha1 = sha256_file(work_a)
+    rc_post, msg_post = check_jar(work_a, wd, asm_cp)
+    if rc_post != 0:
+        raise AssertionError(f"Expected patched --check rc=0, got rc={rc_post}: {msg_post}")
+    rc_a2, msg_a2 = apply_jar(work_a, wd, asm_cp)
+    if rc_a2 != 0:
+        raise AssertionError(f"Expected second --apply rc=0, got rc={rc_a2}: {msg_a2}")
+    sha2 = sha256_file(work_a)
+    if sha1 != sha2:
+        raise AssertionError(f"Non-idempotent apply: {sha1} != {sha2}")
+
+    rc_b, msg_b = apply_jar(work_b, wd, asm_cp)
+    if rc_b != 0:
+        raise AssertionError(f"Expected fresh --apply rc=0, got rc={rc_b}: {msg_b}")
+    sha_b = sha256_file(work_b)
+    if sha1 != sha_b:
+        raise AssertionError(f"Non-deterministic apply: {sha1} != {sha_b}")
+
+    with zipfile.ZipFile(work_a, "r") as zf:
+        bad = zf.testzip()
+        if bad is not None:
+            raise AssertionError(f"Corrupt zip entry: {bad}")
+        names = zf.namelist()
+        if len(names) != len(set(names)):
+            raise AssertionError("Duplicate ZIP entries")
+        bad_jij = [i.filename for i in zf.infolist() if i.filename.lower().endswith(".jar") and i.compress_type != zipfile.ZIP_STORED]
+        if bad_jij:
+            raise AssertionError(f"Deflated nested JARs: {bad_jij}")
+        sigs = [n for n in names if is_signature_entry(n)]
+        if sigs:
+            raise AssertionError(f"Leftover signatures: {sigs}")
+
+    print(f"SELF_TEST PASS IDEM=True DET=True sha256={sha1}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--apply", action="store_true")
+    mode.add_argument("--self-test", action="store_true")
     ap.add_argument("target", type=Path, help=f"Path to {TARGET_JAR_NAME} or mods directory")
     args = ap.parse_args()
 
@@ -380,6 +468,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="fbxskins_shadow_skip_") as td:
         wd = Path(td)
         compile_helper(wd, asm_cp)
+        if args.self_test:
+            return run_self_test(jar_path, wd, asm_cp)
         if args.check:
             rc, msg = check_jar(jar_path, wd, asm_cp)
             print(f"CHECK {jar_path.name}: {msg}")

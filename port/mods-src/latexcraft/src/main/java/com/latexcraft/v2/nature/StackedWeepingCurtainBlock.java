@@ -8,12 +8,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,9 +48,7 @@ public class StackedWeepingCurtainBlock extends WeepingCrystalCurtainBlock {
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        boolean waterlogged = level.getFluidState(pos).isSourceOfType(Fluids.WATER);
-        BlockState candidate = this.defaultBlockState()
-                .setValue(WATERLOGGED, waterlogged)
+        BlockState candidate = LatexFluidLoggable.applyFluidState(this.defaultBlockState(), level.getFluidState(pos))
                 .setValue(PART, computePart(level, pos));
         return candidate.canSurvive(level, pos) ? candidate : null;
     }
@@ -68,11 +64,9 @@ public class StackedWeepingCurtainBlock extends WeepingCrystalCurtainBlock {
             BlockState neighborState,
             RandomSource random
     ) {
-        if (state.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        }
+        LatexFluidLoggable.scheduleLoggedFluidTick(state, level, scheduledTickAccess, pos);
         if (direction == Direction.UP && !state.canSurvive(level, pos)) {
-            return state.getValue(WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+            return LatexFluidLoggable.getReplacementStateOnBreak(state);
         }
         if (direction == Direction.UP || direction == Direction.DOWN) {
             VerticalPart nextPart = computePart(level, pos, direction, neighborState);

@@ -12,15 +12,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -34,8 +31,9 @@ import org.jetbrains.annotations.Nullable;
  * {@code waterlogged=true} (zero underwater air pockets!) and vents rising hydrothermal bubble
  * columns and bioluminescent cyan-amber thermal motes from its open chimney flue.
  */
-public final class HydrothermalVentChimneyBlock extends Block implements SimpleWaterloggedBlock {
-    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+public final class HydrothermalVentChimneyBlock extends Block implements LatexFluidLoggable {
+    public static final BooleanProperty WATERLOGGED = LatexFluidLoggable.WATERLOGGED;
+    public static final EnumProperty<SubmergedLatexFluid> LATEX_FLUID = LatexFluidLoggable.LATEX_FLUID;
 
     private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
 
@@ -49,12 +47,14 @@ public final class HydrothermalVentChimneyBlock extends Block implements SimpleW
 
     public HydrothermalVentChimneyBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(WATERLOGGED, false)
+                .setValue(LATEX_FLUID, SubmergedLatexFluid.NONE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WATERLOGGED);
+        builder.add(WATERLOGGED, LATEX_FLUID);
     }
 
     @Override
@@ -91,14 +91,13 @@ public final class HydrothermalVentChimneyBlock extends Block implements SimpleW
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        boolean waterlogged = level.getFluidState(pos).isSourceOfType(Fluids.WATER);
-        BlockState candidate = this.defaultBlockState().setValue(WATERLOGGED, waterlogged);
+        BlockState candidate = LatexFluidLoggable.applyFluidState(this.defaultBlockState(), level.getFluidState(pos));
         return candidate.canSurvive(level, pos) ? candidate : null;
     }
 
     @Override
     protected FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+        return LatexFluidLoggable.resolveFluidState(state);
     }
 
     @Override
@@ -112,11 +111,9 @@ public final class HydrothermalVentChimneyBlock extends Block implements SimpleW
             BlockState neighborState,
             RandomSource random
     ) {
-        if (state.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        }
+        LatexFluidLoggable.scheduleLoggedFluidTick(state, level, scheduledTickAccess, pos);
         if (direction == Direction.DOWN && !state.canSurvive(level, pos)) {
-            return state.getValue(WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+            return LatexFluidLoggable.getReplacementStateOnBreak(state);
         }
         return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
     }
@@ -135,7 +132,7 @@ public final class HydrothermalVentChimneyBlock extends Block implements SimpleW
         double cy = pos.getY() + 1.04;
         double cz = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.24;
 
-        if (state.getValue(WATERLOGGED)) {
+        if (LatexFluidLoggable.isFluidLogged(state)) {
             if (random.nextInt(3) == 0) {
                 level.addParticle(ParticleTypes.BUBBLE, cx, cy, cz, 0.0, 0.14, 0.0);
             }

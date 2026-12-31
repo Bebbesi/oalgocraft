@@ -127,7 +127,8 @@ public sealed class ServerFilesServiceTests : IDisposable
         Assert.Contains("-XX:ZAllocationSpikeTolerance=5", lines);
         Assert.Contains("-XX:NonNMethodCodeHeapSize=16m", lines);
         Assert.Contains("-XX:+AlwaysPreTouch", lines);
-        Assert.Contains("-XX:+DisableExplicitGC", lines);
+        Assert.Contains("-XX:+ExplicitGCInvokesConcurrent", lines);
+        Assert.DoesNotContain("-XX:+DisableExplicitGC", lines);
         Assert.Contains("-XX:+PerfDisableSharedMem", lines);
         Assert.Contains("-XX:+UseCompactObjectHeaders", lines);
         Assert.Contains("-XX:AOTMode=off", lines);
@@ -146,6 +147,8 @@ public sealed class ServerFilesServiceTests : IDisposable
         Assert.Contains("-XX:+UseZGC", zgc25);
         Assert.DoesNotContain(zgc25, l => l.StartsWith("-XX:SoftMaxHeapSize=", StringComparison.OrdinalIgnoreCase));
         Assert.Contains("-XX:ZAllocationSpikeTolerance=5", zgc25);
+        Assert.Contains("-XX:+ExplicitGCInvokesConcurrent", zgc25);
+        Assert.DoesNotContain("-XX:+DisableExplicitGC", zgc25);
         Assert.Contains("-XX:ZUncommitDelay=300", zgc25);
         Assert.Contains("-XX:MaxDirectMemorySize=1536m", zgc25);
         Assert.Contains("-Dio.netty.allocator.type=pooled", zgc25);
@@ -183,6 +186,8 @@ public sealed class ServerFilesServiceTests : IDisposable
         Assert.Contains("-Xms10G", g1);
         Assert.Contains("-Xmx10G", g1);
         Assert.Contains("-XX:+UseG1GC", g1);
+        Assert.Contains("-XX:+ExplicitGCInvokesConcurrent", g1);
+        Assert.DoesNotContain("-XX:+DisableExplicitGC", g1);
         Assert.Contains("-XX:+AlwaysPreTouch", g1);
         Assert.Contains("-XX:InitiatingHeapOccupancyPercent=25", g1);
         Assert.Contains("-XX:MaxTenuringThreshold=1", g1);
@@ -487,10 +492,12 @@ public sealed class ServerFilesServiceTests : IDisposable
         var dir = Path.Combine(_tempDir, "upgrade-jvm");
         Directory.CreateDirectory(dir);
         var jvmFile = Path.Combine(dir, "user_jvm_args.txt");
-        File.WriteAllText(jvmFile, "# header\n-Xms2G\n-Xmx8G\n-XX:+UseZGC\n-XX:ZUncommitDelay=30\n-XX:ReservedCodeCacheSize=512m\n-XX:MetaspaceSize=512m\n-XX:+ZGenerational\n-Dio.netty.allocator.maxOrder=9\n-Dio.netty.recycler.maxCapacityPerThread=1024\n");
+        File.WriteAllText(jvmFile, "# header\n-Xms2G\n-Xmx8G\n-XX:+UseZGC\n-XX:+DisableExplicitGC\n-XX:ZUncommitDelay=30\n-XX:ReservedCodeCacheSize=512m\n-XX:MetaspaceSize=512m\n-XX:+ZGenerational\n-Dio.netty.allocator.maxOrder=9\n-Dio.netty.recycler.maxCapacityPerThread=1024\n");
 
         ServerFilesService.SetHeap(dir, 12, javaMajor: 25);
         var upgraded = File.ReadAllLines(jvmFile);
+        Assert.Contains("-XX:+ExplicitGCInvokesConcurrent", upgraded);
+        Assert.DoesNotContain("-XX:+DisableExplicitGC", upgraded);
         Assert.Contains("-XX:ZUncommitDelay=300", upgraded);
         Assert.Contains("-XX:ReservedCodeCacheSize=768m", upgraded);
         Assert.Contains("-XX:MetaspaceSize=768m", upgraded);
