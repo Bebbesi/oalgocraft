@@ -17836,6 +17836,62 @@
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_catnip_langbuilder_copy_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_cck_deployer_cutting_guard_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_farmersdelight_cutting_placement_info_26_4.py",
+      "jars": [
+        "FarmersDelight-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_create_valuebox_text_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
