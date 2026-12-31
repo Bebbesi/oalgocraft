@@ -1,0 +1,11 @@
+{
+  "id": "port-26-create-goggles-position",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Put worn Engineer's Goggles back on the head",
+  "description": "Goggles in the head slot of Curios floated next to the shoulder, or above the head with a helmet on. The 26.4 port of GogglesModel lost the head transform of the model, and the model was moved by half a block twice. patch_create_goggles_head_transform_26_4.py restores the transform.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched Create-Suite-26.4.jar still has to be published."
+}
