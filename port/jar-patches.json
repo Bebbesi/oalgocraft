@@ -17995,6 +17995,20 @@
         "--apply",
         "{mods}/xenoflux-1.0.0.jar"
       ]
+    },
+    {
+      "script": "patch_mantle_fluidrenderer_vertex_attrs_26_4.py",
+      "jars": [
+        "Tinkers-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Tinkers-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Tinkers-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
