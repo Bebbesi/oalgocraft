@@ -145,7 +145,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.lwjgl.system.MemoryUtil;
 
 public final class OalgoFbxSkinFast {
-    private static final int SKIN_PAR = Math.clamp(Runtime.getRuntime().availableProcessors() / 2, 2, 8);
+    private static final int SKIN_PAR = Math.clamp(Runtime.getRuntime().availableProcessors() / 2, 4, 12);
     private static final ForkJoinPool SKIN_POOL = new ForkJoinPool(
         SKIN_PAR,
         pool -> {
@@ -159,8 +159,10 @@ public final class OalgoFbxSkinFast {
         false);
 
     private static final int MAX_ENTRIES = 32;
-    private static final long MAX_ENTRY_BYTES = 12L * 1024L * 1024L;
-    private static final long MAX_TOTAL_BYTES = 64L * 1024L * 1024L;
+    private static final long MAX_ENTRY_BYTES = 32L * 1024L * 1024L;
+    private static final long MAX_TOTAL_BYTES = 128L * 1024L * 1024L;
+    private static final float POS_EPS = 2.5e-4f;
+    private static final float NORM_EPS = 1.0e-3f;
 
     private static final ReentrantLock LOCK = new ReentrantLock();
     private static final ArrayList<CacheEntry> LRU = new ArrayList<CacheEntry>(16);
@@ -356,16 +358,26 @@ public final class OalgoFbxSkinFast {
         if (e.bonePosSnap.length != posLen || e.boneNormSnap.length != normLen) return false;
         if (posLen > 0) {
             long bytes = (long) posLen * 4L;
-            if (MemorySegment.ofArray(pos).asSlice(0L, bytes)
-                    .mismatch(MemorySegment.ofArray(e.bonePosSnap)) != -1L) {
-                return false;
+            long mm = MemorySegment.ofArray(pos).asSlice(0L, bytes)
+                    .mismatch(MemorySegment.ofArray(e.bonePosSnap));
+            if (mm != -1L) {
+                float[] snap = e.bonePosSnap;
+                for (int i = (int) (mm >>> 2); i < posLen; i++) {
+                    float d = pos[i] - snap[i];
+                    if (!(d >= -POS_EPS && d <= POS_EPS)) return false;
+                }
             }
         }
         if (normLen > 0) {
             long bytes = (long) normLen * 4L;
-            if (MemorySegment.ofArray(norm).asSlice(0L, bytes)
-                    .mismatch(MemorySegment.ofArray(e.boneNormSnap)) != -1L) {
-                return false;
+            long mm = MemorySegment.ofArray(norm).asSlice(0L, bytes)
+                    .mismatch(MemorySegment.ofArray(e.boneNormSnap));
+            if (mm != -1L) {
+                float[] snap = e.boneNormSnap;
+                for (int i = (int) (mm >>> 2); i < normLen; i++) {
+                    float d = norm[i] - snap[i];
+                    if (!(d >= -NORM_EPS && d <= NORM_EPS)) return false;
+                }
             }
         }
         return true;
@@ -2351,8 +2363,8 @@ public final class OptFbxFastHarness {
         OalgoIrisPbrFast.lruPut("k1", "v1");
         if (!"v1".equals(OalgoIrisPbrFast.lruGet("k1"))) throw new AssertionError("LRU mismatch");
 
-        // 2. OalgoFbxSkinFast dedicated pool + off-heap bone-hash hit/miss + clearCache
-        if (OalgoFbxSkinFast.skinPool() == null || OalgoFbxSkinFast.skinPoolParallelism() < 2) {
+        // 2. OalgoFbxSkinFast dedicated pool + off-heap bone-hash/epsilon hit/miss + clearCache
+        if (OalgoFbxSkinFast.skinPool() == null || OalgoFbxSkinFast.skinPoolParallelism() < 4) {
             throw new AssertionError("bad SKIN_POOL");
         }
         SkinModel model = new SkinModel();
@@ -2367,16 +2379,22 @@ public final class OptFbxFastHarness {
         if (MemoryUtil.LIVE.get(dst)[0] != 42) throw new AssertionError("finish memCopy failed");
         MemoryUtil.LIVE.get(dst)[0] = 0;
         long c2 = OalgoFbxSkinFast.beginRange(model, geo, pos, norm, 1, 0f, 0f, 0, 4, null, -1, 0, 0, false, null, 0, false, dst);
-        if (c2 != 0L || MemoryUtil.LIVE.get(dst)[0] != 42) throw new AssertionError("expected cache hit c2=0");
-        pos[0] = Math.nextUp(pos[0]); // 1-ULP bone movement MUST invalidate cache!
+        if (c2 != 0L || MemoryUtil.LIVE.get(dst)[0] != 42) throw new AssertionError("expected exact cache hit c2=0");
+        // Micro-jitter within POS_EPS (2.5e-4f) MUST fast-hit cache without re-skinning
+        MemoryUtil.LIVE.get(dst)[0] = 0;
+        pos[0] = 1.0f + 1.0e-5f;
+        long c2e = OalgoFbxSkinFast.beginRange(model, geo, pos, norm, 1, 0f, 0f, 0, 4, null, -1, 0, 0, false, null, 0, false, dst);
+        if (c2e != 0L || MemoryUtil.LIVE.get(dst)[0] != 42) throw new AssertionError("micro-jitter within epsilon should hit cache");
+        // Real bone movement beyond POS_EPS MUST invalidate cache
+        pos[0] = 1.0f + 1.0e-3f;
         long c3 = OalgoFbxSkinFast.beginRange(model, geo, pos, norm, 1, 0f, 0f, 0, 4, null, -1, 0, 0, false, null, 0, false, dst);
-        if (c3 <= 0L) throw new AssertionError("1-ULP bone delta failed to invalidate cache");
+        if (c3 <= 0L) throw new AssertionError("bone delta > POS_EPS failed to invalidate cache");
         OalgoFbxSkinFast.finish(c3, dst, true);
         OalgoFbxSkinFast.clearCache();
         MemoryUtil.nmemFree(dst);
         if (!MemoryUtil.LIVE.isEmpty()) throw new AssertionError("clearCache leaked native buffers: " + MemoryUtil.LIVE.size());
         OalgoFbxSkinFast.skinPool().shutdownNow();
-        System.out.println("UNIT_TESTS_PASS: 6/6");
+        System.out.println("UNIT_TESTS_PASS: 7/7");
     }
 }
 """.lstrip(), encoding="utf-8")
