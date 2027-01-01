@@ -138,18 +138,15 @@ public final class CompanionCommands {
                         .then(Commands.literal("area").executes(CompanionCommands::cmdDebugArea))
                         .then(Commands.literal("perf").executes(CompanionCommands::cmdDebugPerf))
                         .then(Commands.literal("test_block")
-                                .requires(src -> isOpOrSingleplayer(src))
                                 .then(Commands.argument("blockId", StringArgument.greedyString())
                                         .executes(ctx -> cmdDebugTestBlock(ctx, StringArgument.getString(ctx, "blockId")))))
                         .then(Commands.literal("test_item")
-                                .requires(src -> isOpOrSingleplayer(src))
                                 .then(Commands.argument("itemId", StringArgument.greedyString())
                                         .executes(ctx -> cmdDebugTestItem(ctx, StringArgument.getString(ctx, "itemId")))))
                         .then(Commands.literal("test_recipe")
                                 .then(Commands.argument("output", StringArgument.greedyString())
                                         .executes(ctx -> cmdDebugTestRecipe(ctx, StringArgument.getString(ctx, "output")))))
                         .then(Commands.literal("test_entity")
-                                .requires(src -> isOpOrSingleplayer(src))
                                 .then(Commands.argument("entityTypeId", StringArgument.greedyString())
                                         .executes(ctx -> cmdDebugTestEntity(ctx, StringArgument.getString(ctx, "entityTypeId")))))
                         .then(Commands.literal("audit_mod")
@@ -536,6 +533,10 @@ public final class CompanionCommands {
 
     private static int cmdDebugTestBlock(CommandContext<CommandSourceStack> ctx, String blockId) {
         CommandSourceStack src = ctx.getSource();
+        if (!isOpOrSingleplayer(src)) {
+            src.sendFailure(Component.literal("[Debug] OP required for test_block."));
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         if (player == null) {
             src.sendFailure(Component.literal("[Debug] test_block requires a player."));
@@ -554,6 +555,10 @@ public final class CompanionCommands {
 
     private static int cmdDebugTestItem(CommandContext<CommandSourceStack> ctx, String itemId) {
         CommandSourceStack src = ctx.getSource();
+        if (!isOpOrSingleplayer(src)) {
+            src.sendFailure(Component.literal("[Debug] OP required for test_item."));
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         if (player == null) {
             src.sendFailure(Component.literal("[Debug] test_item requires a player."));
@@ -578,6 +583,10 @@ public final class CompanionCommands {
 
     private static int cmdDebugTestEntity(CommandContext<CommandSourceStack> ctx, String entityTypeId) {
         CommandSourceStack src = ctx.getSource();
+        if (!isOpOrSingleplayer(src)) {
+            src.sendFailure(Component.literal("[Debug] OP required for test_entity."));
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         if (player == null) {
             src.sendFailure(Component.literal("[Debug] test_entity requires a player."));

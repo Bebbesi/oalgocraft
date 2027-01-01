@@ -25,9 +25,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.SuggestionBox;
 import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -328,14 +331,27 @@ class CompanionFbxBridgeTest {
         Assertions.assertTrue(CompanionCommands.parseOutfitCommandArgs("Outfit/Jacket invalid").isEmpty());
     }
 
+    @SuppressWarnings("unchecked")
     @Test
     void companionCommandTreeUsesMc264SerializableArgumentsOnly() throws Exception {
         Method buildRoot = CompanionCommands.class.getDeclaredMethod("buildRoot", String.class);
         buildRoot.setAccessible(true);
-        LiteralArgumentBuilder<?> root = (LiteralArgumentBuilder<?>) buildRoot.invoke(null, "mind");
+        LiteralArgumentBuilder<CommandSourceStack> mindRoot =
+                (LiteralArgumentBuilder<CommandSourceStack>) buildRoot.invoke(null, "mind");
+        LiteralArgumentBuilder<CommandSourceStack> aiRoot =
+                (LiteralArgumentBuilder<CommandSourceStack>) buildRoot.invoke(null, "ai");
+
+        CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
+        dispatcher.register(mindRoot);
+        dispatcher.register(aiRoot);
+
         int[] argNodes = {0};
-        assertSerializableRecursive(root.build(), argNodes);
-        Assertions.assertTrue(argNodes[0] >= 18, "Expected >= 18 argument nodes on /mind, got " + argNodes[0]);
+        assertSerializableRecursive(dispatcher.getRoot(), argNodes);
+        Assertions.assertTrue(argNodes[0] >= 36, "Expected >= 36 argument nodes on /mind + /ai, got " + argNodes[0]);
+
+        // Exercise MC 26.4's exact SuggestionBox.fromFullTree converter (validates SerializableArgument + PermissionProviderCheck).
+        SuggestionBox box = SuggestionBox.fromFullTree(dispatcher);
+        Assertions.assertNotNull(box);
     }
 
     private static void assertSerializableRecursive(CommandNode<?> node, int[] argNodes) {
