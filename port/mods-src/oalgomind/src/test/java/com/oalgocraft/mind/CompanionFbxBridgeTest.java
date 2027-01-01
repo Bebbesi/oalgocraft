@@ -523,6 +523,28 @@ class CompanionFbxBridgeTest {
     }
 
     @Test
+    void syncEntityMenuStateClearsStaleClientOverridesOnResetAndSwitch() {
+        FbxCompanionBridge.setApiClassNameForTest(FakeFbxEntityApi.class.getName());
+        UUID id = UUID.randomUUID();
+
+        // Simulate prior preset populating client ENTITY_MENU_STATE.
+        Assertions.assertTrue(FbxCompanionBridge.applyEntityPreset(id, "DemoAvatar", "Outfit Sets/Rave"));
+        Assertions.assertFalse(FbxCompanionBridge.getEntityMenuState(id).isEmpty());
+
+        // When entity DATA_FBX_MENU_JSON is reset to "{}", syncEntityMenuState must clear stale client keys.
+        FbxCompanionBridge.syncEntityMenuState(id, "DemoAvatar", "{}", Map.of());
+        Assertions.assertTrue(FbxCompanionBridge.getEntityMenuState(id).isEmpty(),
+                "Stale ENTITY_MENU_STATE keys must be cleared when synced overrides are empty");
+
+        // Re-populate with 2 keys, then switch to a single-key map -> stale key must be removed.
+        Assertions.assertTrue(FbxCompanionBridge.setEntityMenuBatch(
+                id, "DemoAvatar", Map.of("Outfit/Jacket", 1.0f, "Outfit/Visor", 1.0f)));
+        FbxCompanionBridge.syncEntityMenuState(
+                id, "DemoAvatar", "{\"Outfit/Visor\":1.0}", Map.of("Outfit/Visor", 1.0f));
+        Assertions.assertEquals(Map.of("Outfit/Visor", 1.0f), FbxCompanionBridge.getEntityMenuState(id));
+    }
+
+    @Test
     void modelResolutionAndDiskScanner(@TempDir Path tempGameDir) throws Exception {
         // Effective model resolution precedence: entity override > config default; "none" disables even when default set.
         Assertions.assertEquals("DefaultModel", FbxCompanionBridge.resolveEffectiveModel("", "DefaultModel"));

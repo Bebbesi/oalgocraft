@@ -176,6 +176,8 @@ public final class OalgoCompanionRenderer
             );
 
             Map<String, Float> menuOverrides = entity.getFbxMenuOverrides();
+            FbxCompanionBridge.syncEntityMenuState(
+                    entity.getUUID(), effectiveModel, state.fbxMenuJson, menuOverrides);
             state.fbxActive = FbxCompanionBridge.attach(
                     entity, rawState, effectiveModel, state.mouthOpenness, state.fbxPose, menuOverrides);
 

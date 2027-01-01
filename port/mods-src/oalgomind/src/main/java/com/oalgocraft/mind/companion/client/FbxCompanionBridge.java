@@ -49,6 +49,7 @@ public final class FbxCompanionBridge {
     private static final int MAX_MOUTH_CACHE_ENTRIES = 256;
 
     private static final ConcurrentHashMap<UUID, Float> MOUTH_STATE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, String> LAST_SYNCED_MENU_JSON = new ConcurrentHashMap<>();
     private static final Object INIT_LOCK = new Object();
 
     private static volatile String apiClassName = DEFAULT_API_CLASS;
@@ -418,6 +419,7 @@ public final class FbxCompanionBridge {
             return;
         }
         MOUTH_STATE.remove(entityId);
+        LAST_SYNCED_MENU_JSON.remove(entityId);
         ApiHandles h = resolveHandles();
         if (h == null || h.clearEntityState == null) {
             return;
@@ -755,8 +757,50 @@ public final class FbxCompanionBridge {
         return next;
     }
 
+    /**
+     * Keeps FBXCraft's client-side {@code ENTITY_MENU_STATE} strictly synchronized with the
+     * authoritative synced {@code DATA_FBX_MENU_JSON} on {@code OalgoCompanionEntity}.
+     * Prevents stale preset/override keys from lingering after {@code /mind resetoutfit},
+     * {@code /mind outfit ... reset}, or remote multiplayer sync updates.
+     */
+    public static void syncEntityMenuState(
+            UUID entityId,
+            String modelKey,
+            String syncedMenuJson,
+            Map<String, Float> menuOverrides
+    ) {
+        if (entityId == null || modelKey == null || modelKey.isBlank()) {
+            return;
+        }
+        String normJson = (syncedMenuJson == null || syncedMenuJson.isBlank()) ? "{}" : syncedMenuJson;
+        String prevJson = LAST_SYNCED_MENU_JSON.get(entityId);
+        boolean emptyOverrides = (menuOverrides == null || menuOverrides.isEmpty());
+        if (emptyOverrides) {
+            if (!normJson.equals(prevJson) || !getEntityMenuState(entityId).isEmpty()) {
+                resetEntityMenu(entityId, modelKey);
+                if (LAST_SYNCED_MENU_JSON.size() > MAX_MOUTH_CACHE_ENTRIES) {
+                    LAST_SYNCED_MENU_JSON.clear();
+                }
+                LAST_SYNCED_MENU_JSON.put(entityId, normJson);
+            }
+            return;
+        }
+        if (!normJson.equals(prevJson)) {
+            Map<String, Float> currentClient = getEntityMenuState(entityId);
+            if (!currentClient.isEmpty() && !currentClient.equals(menuOverrides)) {
+                resetEntityMenu(entityId, modelKey);
+                setEntityMenuBatch(entityId, modelKey, menuOverrides);
+            }
+            if (LAST_SYNCED_MENU_JSON.size() > MAX_MOUTH_CACHE_ENTRIES) {
+                LAST_SYNCED_MENU_JSON.clear();
+            }
+            LAST_SYNCED_MENU_JSON.put(entityId, normJson);
+        }
+    }
+
     public static void clearClientCaches() {
         MOUTH_STATE.clear();
+        LAST_SYNCED_MENU_JSON.clear();
     }
 
     /**
@@ -850,5 +894,6 @@ public final class FbxCompanionBridge {
             handles = null;
         }
         MOUTH_STATE.clear();
+        LAST_SYNCED_MENU_JSON.clear();
     }
 }

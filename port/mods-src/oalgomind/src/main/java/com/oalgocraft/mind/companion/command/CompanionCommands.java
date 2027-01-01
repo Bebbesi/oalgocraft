@@ -579,17 +579,14 @@ public final class CompanionCommands {
         OalgoCompanionEntity c = opt.get();
         OutfitCommandArgs parsed = parsedOpt.get();
         if (parsed.reset()) {
-            c.clearFbxMenuOverrides();
-        } else {
-            c.setFbxMenuValue(parsed.togglePath(), parsed.value());
+            return dispatchResetOutfit(ctx.getSource(), c);
         }
+        c.setFbxMenuValue(parsed.togglePath(), parsed.value());
         CompanionNetworking.markRosterDirty();
         if (ctx.getSource().getPlayer() != null) {
             CompanionNetworking.pushRosterToPlayer(ctx.getSource().getPlayer());
         }
-        String msg = parsed.reset()
-                ? "[AI] " + c.getCompanionName() + " outfit overrides cleared"
-                : "[AI] " + c.getCompanionName() + " outfit " + parsed.togglePath() + " -> " + parsed.value();
+        String msg = "[AI] " + c.getCompanionName() + " outfit " + parsed.togglePath() + " -> " + parsed.value();
         ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
         return 1;
     }
@@ -669,15 +666,23 @@ public final class CompanionCommands {
         if (opt.isEmpty()) {
             return 0;
         }
-        OalgoCompanionEntity c = opt.get();
-        c.clearFbxMenuOverrides();
+        return dispatchResetOutfit(src, opt.get());
+    }
+
+    private static int dispatchResetOutfit(CommandSourceStack src, OalgoCompanionEntity c) {
+        JsonObject req = new JsonObject();
+        req.addProperty("action", "companion.reset_outfit");
+        req.addProperty("name", c.getCompanionName());
+        req.addProperty("uuid", c.getStringUUID());
+        ServerPlayer player = src.getPlayer();
+        JsonObject res = player != null
+                ? CompanionRpcHandler.handleServerAction(player, req)
+                : CompanionRpcHandler.dispatchRpc("companion.reset_outfit", req);
         CompanionNetworking.markRosterDirty();
-        if (src.getPlayer() != null) {
-            CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+        if (player != null) {
+            CompanionNetworking.pushRosterToPlayer(player);
         }
-        src.sendSuccess(() -> Component.literal(
-                "[AI] " + c.getCompanionName() + " outfit overrides reset to defaults."), false);
-        return 1;
+        return replyJsonResult(src, res);
     }
 
     private static int cmdPose(CommandContext<CommandSourceStack> ctx, String name, String poseArg) {
