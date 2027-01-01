@@ -18210,6 +18210,20 @@
       ]
     },
     {
+      "script": "patch_ae2_addon_screens_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AE2-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AE2-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_jdte_jei_startup_26_4.py",
       "jars": [
         "JustDireThings-Suite-26.4.jar"
