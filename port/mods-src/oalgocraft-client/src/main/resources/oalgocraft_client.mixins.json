@@ -126,7 +126,12 @@
     "PillagerEngineerModelMixin",
     "TextureAtlasBaseImageReleaseMixin",
     "SodiumAbstractBlockRenderContextAccessor",
-    "SodiumBlockRendererMixin"
+    "SodiumBlockRendererMixin",
+    "FbxArmAvatarRendererMixin",
+    "FbxArmGunStackMixin",
+    "FbxArmJegGunMixin",
+    "FbxArmJegRepairToolMixin",
+    "FbxArmPointBlankMixin"
   ],
   "injectors": {
     "defaultRequire": 1
