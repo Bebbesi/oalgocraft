@@ -65,6 +65,7 @@
     "GenerationChunkHolderAccessor",
     "GenericPacketSplitterMixin",
     "IdentifierMixin",
+    "IOUtilitiesAtomicMoveRetryMixin",
     "EssenceVesselColorsMixin",
     "ImmersiveVehiclesEarlyDamageMixin",
     "ReservoirScanMixin",

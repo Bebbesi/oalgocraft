@@ -4,6 +4,7 @@ import com.oalgocraft.mind.companion.entity.CompanionManager;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import de.maxhenkel.voicechat.api.ForgeVoicechatPlugin;
 import de.maxhenkel.voicechat.api.Group;
+import de.maxhenkel.voicechat.api.Position;
 import de.maxhenkel.voicechat.api.VoicechatConnection;
 import de.maxhenkel.voicechat.api.VoicechatPlugin;
 import de.maxhenkel.voicechat.api.VoicechatServerApi;
@@ -21,8 +22,10 @@ import de.maxhenkel.voicechat.api.packets.MicrophonePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,12 +81,15 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
         this.serverApi = api;
 
         try {
-            VolumeCategory category = api.volumeCategoryBuilder()
-                    .setId(CompanionVoiceManager.VOLUME_CATEGORY_ID)
-                    .setName("AI Companions")
-                    .setDescription("Speech from OalgoMind AI companions")
-                    .build();
-            api.registerVolumeCategory(category);
+            String safeCategory = VoicePlaybackGuard.sanitizeVolumeCategory(CompanionVoiceManager.VOLUME_CATEGORY_ID);
+            if (safeCategory != null) {
+                VolumeCategory category = api.volumeCategoryBuilder()
+                        .setId(safeCategory)
+                        .setName("AI Companions")
+                        .setDescription("Speech from OalgoMind AI companions")
+                        .build();
+                api.registerVolumeCategory(category);
+            }
         } catch (Exception ignored) {
             // Keep running even if category registration fails or was already registered
         }
@@ -237,6 +243,16 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
         manager.getUtteranceBuffer().removePlayer(playerUuid);
         OpusDecoder decoder = decoders.remove(playerUuid);
         closeDecoderSafely(decoder);
+
+        VoicechatServerApi api = this.serverApi;
+        double dist = manager.getVoiceDistance();
+        for (Map.Entry<UUID, ActivePlayback> entry : new ArrayList<>(activePlaybacks.entrySet())) {
+            ActivePlayback active = entry.getValue();
+            if (api == null || !hasConnectedListenerInRange(api, active.companion(), dist, playerUuid)) {
+                active.abortSignal().set(true);
+                stopCompanionPlayback(entry.getKey(), playerUuid);
+            }
+        }
     }
 
     private boolean isCompanionBargeInEnabled(UUID companionId) {
@@ -365,44 +381,124 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
 
     private void stopAllActivePlaybacks() {
         for (UUID companionId : new ArrayList<>(activePlaybacks.keySet())) {
-            stopCompanionPlayback(companionId);
+            stopCompanionPlayback(companionId, null);
         }
-        for (EntityAudioChannel channel : channels.values()) {
+        VoicechatServerApi api = this.serverApi;
+        if (api == null) {
+            return;
+        }
+        double dist = CompanionVoiceManager.getInstance().getVoiceDistance();
+        for (Map.Entry<UUID, EntityAudioChannel> entry : channels.entrySet()) {
+            EntityAudioChannel channel = entry.getValue();
+            if (channel == null || channel.isClosed()) {
+                continue;
+            }
+            OalgoCompanionEntity companion = CompanionManager.findEntityAcrossServers(entry.getKey()).orElse(null);
+            if (!hasConnectedListenerInRange(api, companion, dist, null)) {
+                continue;
+            }
             try {
-                if (!channel.isClosed()) {
-                    channel.flush();
-                }
+                channel.flush();
             } catch (Exception ignored) {
             }
         }
     }
 
     private void stopCompanionPlayback(UUID companionId) {
+        stopCompanionPlayback(companionId, null);
+    }
+
+    private void stopCompanionPlayback(UUID companionId, UUID excludedPlayerUuid) {
         ActivePlayback removed = activePlaybacks.remove(companionId);
         long nextGen = generationSeq.incrementAndGet();
         speakingGeneration.put(companionId, nextGen);
 
+        OalgoCompanionEntity companion;
         if (removed != null) {
+            companion = removed.companion();
+            removed.abortSignal().set(true);
             try {
-                removed.player.stopPlaying();
+                removed.player().stopPlaying();
             } catch (Exception ignored) {
             }
-            scheduleSpeakingState(removed.companion, companionId, nextGen, false);
-        } else {
-            OalgoCompanionEntity companion = CompanionManager.findEntityAcrossServers(companionId).orElse(null);
-            if (companion != null) {
-                scheduleSpeakingState(companion, companionId, nextGen, false);
-            }
+            scheduleSpeakingState(companion, companionId, nextGen, false);
+            // AudioPlayerImpl automatically flushes the filtered channel when its thread exits.
+            return;
         }
 
+        companion = CompanionManager.findEntityAcrossServers(companionId).orElse(null);
+        if (companion != null) {
+            scheduleSpeakingState(companion, companionId, nextGen, false);
+        }
+
+        VoicechatServerApi api = this.serverApi;
         EntityAudioChannel channel = channels.get(companionId);
-        if (channel != null) {
+        if (api != null && channel != null && !channel.isClosed()
+                && hasConnectedListenerInRange(
+                        api,
+                        companion,
+                        CompanionVoiceManager.getInstance().getVoiceDistance(),
+                        excludedPlayerUuid)) {
             try {
-                if (!channel.isClosed()) {
-                    channel.flush();
-                }
+                channel.flush();
             } catch (Exception ignored) {
             }
+        }
+    }
+
+    private static boolean isCompanionAlive(OalgoCompanionEntity companion) {
+        return companion != null && companion.isAlive() && !companion.isRemoved();
+    }
+
+    private static boolean isEligibleListener(
+            VoicechatServerApi api,
+            de.maxhenkel.voicechat.api.ServerPlayer vcPlayer,
+            UUID excludedPlayerUuid
+    ) {
+        if (api == null || vcPlayer == null) {
+            return false;
+        }
+        UUID playerUuid = vcPlayer.getUuid();
+        if (playerUuid == null || playerUuid.equals(excludedPlayerUuid)) {
+            return false;
+        }
+        VoicechatConnection conn = api.getConnectionOf(playerUuid);
+        return conn != null && VoicePlaybackGuard.isListenerReady(
+                conn.isConnected(),
+                conn.isInstalled(),
+                conn.isDisabled());
+    }
+
+    private static boolean hasConnectedListenerInRange(
+            VoicechatServerApi api,
+            OalgoCompanionEntity companion,
+            double channelDistance,
+            UUID excludedPlayerUuid
+    ) {
+        if (api == null || !isCompanionAlive(companion)) {
+            return false;
+        }
+        if (!(companion.level() instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        try {
+            double effectiveRange = VoicePlaybackGuard.effectiveBroadcastRange(
+                    api.getBroadcastRange(),
+                    api.getVoiceChatDistance(),
+                    channelDistance);
+            if (effectiveRange <= 0.0) {
+                return false;
+            }
+            Vec3 eyePos = companion.getEyePosition();
+            Position vcPos = api.createPosition(eyePos.x, eyePos.y, eyePos.z);
+            Collection<de.maxhenkel.voicechat.api.ServerPlayer> listeners = api.getPlayersInRange(
+                    api.fromServerLevel(serverLevel),
+                    vcPos,
+                    effectiveRange,
+                    vcPlayer -> isEligibleListener(api, vcPlayer, excludedPlayerUuid));
+            return listeners != null && !listeners.isEmpty();
+        } catch (Exception ignored) {
+            return false;
         }
     }
 
@@ -438,7 +534,12 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
         }
     }
 
-    private record ActivePlayback(AudioPlayer player, long generation, OalgoCompanionEntity companion) {
+    private record ActivePlayback(
+            AudioPlayer player,
+            long generation,
+            OalgoCompanionEntity companion,
+            AtomicBoolean abortSignal
+    ) {
     }
 
     private final class SvcPlaybackSink implements CompanionVoiceManager.VoicePlaybackSink {
@@ -454,30 +555,57 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
                 return false;
             }
             OalgoCompanionEntity companion = CompanionManager.findEntityAcrossServers(companionId).orElse(null);
-            if (companion == null || !companion.isAlive() || companion.isRemoved()) {
+            if (!isCompanionAlive(companion)) {
+                return false;
+            }
+            double voiceDist = CompanionVoiceManager.getInstance().getVoiceDistance();
+            if (!hasConnectedListenerInRange(api, companion, voiceDist, null)) {
                 return false;
             }
 
+            String safeCategory = VoicePlaybackGuard.sanitizeVolumeCategory(CompanionVoiceManager.VOLUME_CATEGORY_ID);
             EntityAudioChannel channel = channels.compute(companionId, (id, existing) -> {
                 de.maxhenkel.voicechat.api.Entity vcEntity = api.fromEntity(companion);
-                float dist = (float) CompanionVoiceManager.getInstance().getVoiceDistance();
-                if (existing == null || existing.isClosed()) {
-                    EntityAudioChannel created = api.createEntityAudioChannel(UUID.randomUUID(), vcEntity);
-                    created.setCategory(CompanionVoiceManager.VOLUME_CATEGORY_ID);
-                    created.setDistance(dist);
-                    return created;
+                float dist = (float) voiceDist;
+                EntityAudioChannel resolved = (existing == null || existing.isClosed())
+                        ? api.createEntityAudioChannel(UUID.randomUUID(), vcEntity)
+                        : existing;
+                if (resolved == null) {
+                    return null;
                 }
-                existing.updateEntity(vcEntity);
-                existing.setCategory(CompanionVoiceManager.VOLUME_CATEGORY_ID);
-                existing.setDistance(dist);
-                return existing;
+                if (resolved == existing) {
+                    resolved.updateEntity(vcEntity);
+                }
+                if (safeCategory != null) {
+                    resolved.setCategory(safeCategory);
+                }
+                resolved.setDistance(dist);
+                resolved.setFilter(vcPlayer -> isEligibleListener(api, vcPlayer, null));
+                return resolved;
             });
+            if (channel == null) {
+                return false;
+            }
+
+            AtomicBoolean abortSignal = new AtomicBoolean(false);
+            VoicePlaybackGuard.GatedPcmFrameSupplier frameSupplier = VoicePlaybackGuard.createFrameSupplier(
+                    pcm48k,
+                    () -> {
+                        VoicechatServerApi currentApi = serverApi;
+                        return currentApi != null && hasConnectedListenerInRange(
+                                currentApi,
+                                companion,
+                                CompanionVoiceManager.getInstance().getVoiceDistance(),
+                                null);
+                    },
+                    abortSignal,
+                    VoicePlaybackGuard.DEFAULT_LISTENER_CHECK_INTERVAL_FRAMES);
 
             // AudioPlayerImpl automatically closes this encoder and flushes the channel on stop/completion.
             OpusEncoder encoder = api.createEncoder();
             AudioPlayer player;
             try {
-                player = api.createAudioPlayer(channel, encoder, pcm48k);
+                player = api.createAudioPlayer(channel, encoder, frameSupplier);
             } catch (Exception e) {
                 try {
                     if (!encoder.isClosed()) {
@@ -490,11 +618,12 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
 
             long gen = generationSeq.incrementAndGet();
             speakingGeneration.put(companionId, gen);
-            ActivePlayback entry = new ActivePlayback(player, gen, companion);
+            ActivePlayback entry = new ActivePlayback(player, gen, companion, abortSignal);
             ActivePlayback previous = activePlaybacks.put(companionId, entry);
             if (previous != null) {
+                previous.abortSignal().set(true);
                 try {
-                    previous.player.stopPlaying();
+                    previous.player().stopPlaying();
                 } catch (Exception ignored) {
                 }
             }
@@ -522,6 +651,7 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
                 return true;
             } catch (Exception e) {
                 activePlaybacks.remove(companionId, entry);
+                abortSignal.set(true);
                 try {
                     if (!encoder.isClosed()) {
                         encoder.close();
