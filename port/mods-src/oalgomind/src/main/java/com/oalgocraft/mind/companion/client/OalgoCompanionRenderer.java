@@ -6,6 +6,7 @@ import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -28,7 +29,8 @@ import net.minecraft.world.entity.player.PlayerSkin;
  * {@link HumanoidArmorLayer}, {@link PlayerItemInHandLayer}, crouch/swing/use animations,
  * dynamic skin texture selection by {@code skinId}, optional FBXCraft 3D avatar rendering
  * with GoGoLoco pose/height/lock sync and smooth speech lip-sync, and a crisp {@code [AI] Name}
- * nameplate with a subtle speaking/listening/task badge that tracks sitting/laying/floating poses.
+ * nameplate with a full-bright speaking/listening/task badge that hugs the avatar head cleanly
+ * across standing, sitting, laying, and floating poses.
  */
 public final class OalgoCompanionRenderer
         extends HumanoidMobRenderer<OalgoCompanionEntity, AvatarRenderState, PlayerModel> {
@@ -145,7 +147,7 @@ public final class OalgoCompanionRenderer
      *
      * <p>Also forwards synced GoGoLoco state ({@code heightOffset}, {@code poseLock}) to FBXCraft
      * prior to {@code attach(...)} and adjusts {@code rawState.nameTagAttachment} Y cleanly when
-     * the companion is sitting, crouching, laying, floating, or vertically offset.
+     * the companion is standing, sitting, crouching, laying, floating, or vertically offset.
      */
     public static void applyFbxRenderStateModifier(OalgoCompanionEntity entity, AvatarRenderState rawState) {
         if (!(rawState instanceof CompanionRenderState state)) {
@@ -166,6 +168,9 @@ public final class OalgoCompanionRenderer
                 state.fbxPoseLock = gogo.poseLock();
                 state.fbxAutoStand = gogo.autoStand();
             }
+
+            // Trigger once-per-session C2S catalog sync for dedicated servers (O(1) fast-path after first check).
+            CompanionClientBridge.ensureFbxCatalogSynced(effectiveModel);
 
             // Forward GoGoLoco heightOffset + poseLock before attach() (no-op on older v1 fbxskins builds).
             FbxCompanionBridge.setEntityGoGoLoco(
@@ -191,6 +196,7 @@ public final class OalgoCompanionRenderer
                 state.fbxNameplateOffsetY = 0.0f;
             }
         } else {
+            FbxCompanionBridge.clearEntityStateIfTracked(entity.getUUID());
             state.fbxActive = false;
             state.fbxNameplateOffsetY = 0.0f;
         }
@@ -251,7 +257,7 @@ public final class OalgoCompanionRenderer
                     -10,
                     badge,
                     !rawState.isDiscrete,
-                    rawState.lightCoords,
+                    LightCoordsUtil.FULL_BRIGHT,
                     cameraState
             );
             poseStack.popPose();

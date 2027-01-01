@@ -665,6 +665,72 @@ class MockState:
                 "options": {"heightOffset": {"min": -1.0, "max": 1.5, "default": 0.0}, "poseLock": {"default": False}, "autoStand": {"default": True}},
                 "current": {"pose": "sit_crossed", "heightOffset": 0.25, "poseLock": True, "autoStand": True},
             }, None
+        if method == "companion.compound_appearance":
+            toggles = params.get("toggles") if isinstance(params.get("toggles"), dict) else {}
+            expr = str(params.get("expression") or "")
+            pose = str(params.get("pose") or "off")
+            h = float(params.get("height_offset", params.get("heightOffset", 0.0)) or 0.0)
+            lock = bool(params.get("pose_lock", params.get("poseLock", False)))
+            auto_stand = bool(params.get("auto_stand", params.get("autoStand", True)))
+            preset = str(params.get("outfit_set") or params.get("outfitSet") or "")
+            active_set = "Outfit Sets/Cyber Suit" if "cyber" in preset.lower() else preset
+            active_expr = "" if expr.lower() in ("", "clear", "none") else f"Expressions/{expr.title()}"
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "activeOutfitSet": active_set,
+                "activeExpression": active_expr,
+                "applied": dict(toggles),
+                "unresolved": [],
+                "fbxPose": "" if pose == "off" else pose,
+                "pose": pose,
+                "heightOffset": h,
+                "poseLock": lock,
+                "autoStand": auto_stand,
+                "gogoloco": {"pose": pose, "heightOffset": h, "poseLock": lock, "autoStand": auto_stand},
+                "fbxMenu": dict(toggles),
+            }, None
+        if method == "companion.set_expression":
+            expr = str(params.get("expression") or "")
+            cleared = expr.lower() in ("", "clear", "none", "off", "neutral")
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "requestedExpression": expr,
+                "expression": "" if cleared else expr,
+                "activeExpression": "" if cleared else f"Expressions/{expr}",
+                "cleared": cleared,
+                "durationSec": 0 if cleared else int(params.get("duration_sec", params.get("durationSec", 0)) or 0),
+            }, None
+        if method == "companion.set_auto_emote":
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "autoEmotes": bool(params.get("auto_emotes", params.get("autoEmotes", True))),
+                "autoIdlePose": bool(params.get("auto_idle_pose", params.get("autoIdlePose", True))),
+                "idleDelaySec": int(params.get("idle_delay_sec", params.get("idleDelaySec", 20)) or 20),
+            }, None
+        if method == "companion.save_favorite_outfit":
+            slot = str(params.get("slot") or "default").strip().lower()
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "slot": slot,
+                "saved": True,
+                "favoriteSlots": [slot],
+                "count": 1,
+            }, None
+        if method == "companion.apply_favorite_outfit":
+            slot = str(params.get("slot") or "default").strip().lower()
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "slot": slot,
+                "restored": True,
+                "includePose": bool(params.get("include_pose", params.get("includePose", True))),
+                "activeOutfitSet": "Outfit Sets/Cyber Suit",
+                "gogoloco": {"pose": "sit_crossed", "heightOffset": 0.25, "poseLock": True, "autoStand": True},
+            }, None
         if method == "companion.set_outfit":
             return {
                 "ok": True,
@@ -1095,8 +1161,8 @@ class StaticAndContractTests(unittest.TestCase):
         tools_names = [t["name"] for t in bundle["tools"]]
 
         self.assertEqual(len(mcp_names), len(set(mcp_names)), "Duplicate tool names in ai_tool_schemas.json")
-        self.assertEqual(len(mcp_names), 106, f"Expected 106 tools (52 core + 54 companion/voice/fbx/gogoloco/debug), got {len(mcp_names)}")
-        self.assertEqual(bundle["tool_count"], 106)
+        self.assertEqual(len(mcp_names), 111, f"Expected 111 tools (52 core + 59 companion/voice/fbx/gogoloco/v3/debug), got {len(mcp_names)}")
+        self.assertEqual(bundle["tool_count"], 111)
         for required_tool in (
             "mc_companion_speak",
             "mc_companion_voice_recent",
@@ -1112,6 +1178,11 @@ class StaticAndContractTests(unittest.TestCase):
             "mc_companion_reset_outfit",
             "mc_companion_set_gogoloco",
             "mc_companion_list_gogoloco",
+            "mc_companion_compound_appearance",
+            "mc_companion_set_expression",
+            "mc_companion_set_auto_emote",
+            "mc_companion_save_favorite_outfit",
+            "mc_companion_apply_favorite_outfit",
             "mc_debug_server_perf",
         ):
             self.assertIn(required_tool, mcp_names)
@@ -1328,7 +1399,7 @@ class MockServerIntegrationTests(unittest.TestCase):
 
         self.assertEqual(by_id[1]["result"]["serverInfo"]["name"], "oalgomind")
         self.assertIn("result", by_id[2])
-        self.assertEqual(len(by_id[3]["result"]["tools"]), 106)
+        self.assertEqual(len(by_id[3]["result"]["tools"]), 111)
         self.assertFalse(by_id[4]["result"]["isError"])
         self.assertFalse(by_id[5]["result"]["isError"])
 
@@ -1516,6 +1587,35 @@ class MockServerIntegrationTests(unittest.TestCase):
             gogo_list = c.companion_list_gogoloco(category="sit", name="Kaira")
             self.assertTrue(gogo_list["ok"])
             self.assertEqual(gogo_list["categories"], ["sit"])
+            comp_app = c.companion_compound_appearance(
+                outfit_set="cyber",
+                toggles={"Outfit/Suit": 1.0},
+                expression="Smile",
+                duration_sec=15,
+                pose="sit_crossed",
+                height_offset=0.25,
+                pose_lock=True,
+                auto_stand=False,
+                name="Kaira",
+            )
+            self.assertTrue(comp_app["ok"])
+            self.assertEqual(comp_app["activeOutfitSet"], "Outfit Sets/Cyber Suit")
+            self.assertEqual(comp_app["activeExpression"], "Expressions/Smile")
+            expr_res = c.companion_set_expression("Angry", duration_sec=10, name="Kaira")
+            self.assertTrue(expr_res["ok"])
+            self.assertEqual(expr_res["durationSec"], 10)
+            expr_clr = c.companion_set_expression("clear", name="Kaira")
+            self.assertTrue(expr_clr["cleared"])
+            auto_em = c.companion_set_auto_emote(auto_emotes=True, auto_idle_pose=False, idle_delay_sec=30, name="Kaira")
+            self.assertTrue(auto_em["ok"])
+            self.assertFalse(auto_em["autoIdlePose"])
+            self.assertEqual(auto_em["idleDelaySec"], 30)
+            fav_save = c.companion_save_favorite_outfit("combat", name="Kaira")
+            self.assertTrue(fav_save["saved"])
+            self.assertEqual(fav_save["slot"], "combat")
+            fav_apply = c.companion_apply_favorite_outfit("combat", include_pose=True, name="Kaira")
+            self.assertTrue(fav_apply["restored"])
+            self.assertEqual(fav_apply["slot"], "combat")
             self.assertTrue(c.companion_dismiss(name="Kaira")["ok"])
 
             self.assertTrue(c.debug_inspect_block(0, 64, 0)["ok"])
@@ -1545,6 +1645,9 @@ class MockServerIntegrationTests(unittest.TestCase):
             "companion.get_avatar_catalog", "companion.apply_outfit_set",
             "companion.set_outfit_batch", "companion.reset_outfit",
             "companion.set_gogoloco", "companion.list_gogoloco",
+            "companion.compound_appearance", "companion.set_expression",
+            "companion.set_auto_emote", "companion.save_favorite_outfit",
+            "companion.apply_favorite_outfit",
             "debug.inspect_block", "debug.inspect_entity", "debug.inspect_area",
             "debug.test_block", "debug.test_item", "debug.test_recipe", "debug.test_entity",
             "debug.audit_mod", "debug.server_perf", "debug.server_logs",
@@ -1644,6 +1747,11 @@ class MockServerIntegrationTests(unittest.TestCase):
             (17, "mc_companion_reset_outfit", {"name": "Kaira"}),
             (18, "mc_companion_set_gogoloco", {"name": "Kaira", "pose": "sit_crossed", "height_offset": 0.5, "pose_lock": True, "auto_stand": False}),
             (19, "mc_companion_list_gogoloco", {"name": "Kaira", "category": "sit"}),
+            (22, "mc_companion_compound_appearance", {"name": "Kaira", "outfit_set": "cyber", "toggles": {"Outfit/Suit": 1.0}, "expression": "Smile", "pose": "sit_crossed", "height_offset": 0.25, "pose_lock": True, "auto_stand": False}),
+            (23, "mc_companion_set_expression", {"name": "Kaira", "expression": "Smile", "duration_sec": 12}),
+            (24, "mc_companion_set_auto_emote", {"name": "Kaira", "auto_emotes": True, "auto_idle_pose": True, "idle_delay_sec": 25}),
+            (25, "mc_companion_save_favorite_outfit", {"name": "Kaira", "slot": "party"}),
+            (26, "mc_companion_apply_favorite_outfit", {"name": "Kaira", "slot": "party", "include_pose": True}),
         ]
         for req_id, tool_name, tool_args in avatar_calls:
             r = srv.handle_request({
@@ -1658,14 +1766,20 @@ class MockServerIntegrationTests(unittest.TestCase):
             self.assertTrue(body["ok"], f"{tool_name} returned ok=False: {body}")
 
         # Verify required-argument validation on new tools
-        missing_preset = srv.handle_request({
-            "jsonrpc": "2.0",
-            "id": 20,
-            "method": "tools/call",
-            "params": {"name": "mc_companion_apply_outfit_set", "arguments": {"name": "Kaira"}},
-        })
-        assert missing_preset is not None
-        self.assertTrue(missing_preset["result"]["isError"])
+        for req_id, tool_name in (
+            (20, "mc_companion_apply_outfit_set"),
+            (27, "mc_companion_set_expression"),
+            (28, "mc_companion_save_favorite_outfit"),
+            (29, "mc_companion_apply_favorite_outfit"),
+        ):
+            missing_req = srv.handle_request({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "method": "tools/call",
+                "params": {"name": tool_name, "arguments": {"name": "Kaira"}},
+            })
+            assert missing_req is not None
+            self.assertTrue(missing_req["result"]["isError"], f"{tool_name} should reject missing required args")
 
         res_gogo = srv.handle_request({"jsonrpc": "2.0", "id": 21, "method": "resources/read", "params": {"uri": "oalgomind://companion/gogoloco"}})
         assert res_gogo is not None

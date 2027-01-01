@@ -73,6 +73,10 @@ public final class CompanionChatRouter {
         RESET_OUTFIT,
         SET_EXPRESSION,
         SET_GOGOLOCO,
+        COMPOUND_APPEARANCE,
+        SAVE_FAVORITE_OUTFIT,
+        APPLY_FAVORITE_OUTFIT,
+        LIST_FAVORITE_OUTFITS,
         LIST_AVATAR_OPTIONS,
         UNKNOWN
     }
@@ -234,7 +238,11 @@ public final class CompanionChatRouter {
 
         String cleanText = stripMentions(raw);
         long nowMs = System.currentTimeMillis();
+        boolean praised = CompanionAutoEmoteController.isPraiseMessage(cleanText);
         for (OalgoCompanionEntity companion : recipients) {
+            if (praised) {
+                CompanionAutoEmoteController.notifyPraised(companion);
+            }
             String addressedBy = mention.isEmpty() ? "proximity" : ("@" + mention);
             publishChatEvent(companion, sender, raw, addressedBy);
 
@@ -451,7 +459,9 @@ public final class CompanionChatRouter {
                 res.addProperty("muted", false);
                 reply = it ? "Voce riattivata! Eccomi." : "Voice unmuted! Ready to talk.";
             }
-            case APPLY_OUTFIT_SET, SET_OUTFIT, RESET_OUTFIT, SET_EXPRESSION, SET_GOGOLOCO, LIST_AVATAR_OPTIONS -> {
+            case APPLY_OUTFIT_SET, SET_OUTFIT, RESET_OUTFIT, SET_EXPRESSION, SET_GOGOLOCO,
+                    COMPOUND_APPEARANCE, SAVE_FAVORITE_OUTFIT, APPLY_FAVORITE_OUTFIT,
+                    LIST_FAVORITE_OUTFITS, LIST_AVATAR_OPTIONS -> {
                 res = CompanionAvatarBrainExecutor.executeNaturalRequest(companion, text);
                 reply = res.has("reply") ? res.get("reply").getAsString()
                         : (it ? "Fatto!" : "Done!");
@@ -487,7 +497,7 @@ public final class CompanionChatRouter {
         int count = extractCount(lower);
         String lang = detectLanguage(lower);
 
-        // Check avatar / outfit / expression / GoGoLoco commands first when unambiguous
+        // Check avatar / outfit / expression / GoGoLoco / compound / favorite outfit commands first when unambiguous
         ParsedAvatarAction avatarAction = CompanionAvatarBrainExecutor.parseAvatarAction(stripped);
         if (avatarAction.isMatched()) {
             Intent mapped = switch (avatarAction.kind()) {
@@ -496,6 +506,10 @@ public final class CompanionChatRouter {
                 case RESET_OUTFIT -> Intent.RESET_OUTFIT;
                 case SET_EXPRESSION -> Intent.SET_EXPRESSION;
                 case SET_GOGOLOCO -> Intent.SET_GOGOLOCO;
+                case COMPOUND_APPEARANCE -> Intent.COMPOUND_APPEARANCE;
+                case SAVE_FAVORITE_OUTFIT -> Intent.SAVE_FAVORITE_OUTFIT;
+                case APPLY_FAVORITE_OUTFIT -> Intent.APPLY_FAVORITE_OUTFIT;
+                case LIST_FAVORITE_OUTFITS -> Intent.LIST_FAVORITE_OUTFITS;
                 case LIST_OPTIONS -> Intent.LIST_AVATAR_OPTIONS;
                 default -> Intent.UNKNOWN;
             };
@@ -609,7 +623,8 @@ public final class CompanionChatRouter {
                 "attacca", "crafta", "dammi", "passami", "ispeziona", "testa", "verifica", "diagnostica",
                 "prestazioni", "stato", "come stai", "inventario", "zaino", "basta", "zitto", "silenzio",
                 "parla", "ferro", "diamante", "diamanti", "carbone", "oro", "pietra", "torce", "cassa",
-                "metti", "togli", "cambia", "siediti", "sdraiati", "sorridi", "altezza", "posa", "blocca", "ali")) {
+                "metti", "togli", "cambia", "siediti", "sdraiati", "sorridi", "altezza", "posa", "blocca", "ali",
+                "preferito", "preferiti", "salva")) {
             return "it";
         }
         return "en";

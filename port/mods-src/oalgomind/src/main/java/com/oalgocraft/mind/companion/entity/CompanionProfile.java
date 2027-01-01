@@ -35,7 +35,11 @@ public record CompanionProfile(
         String fbxModel,
         String fbxPose,
         String fbxMenuJson,
-        String fbxGoGoLocoJson
+        String fbxGoGoLocoJson,
+        boolean autoEmotes,
+        boolean autoIdlePose,
+        int idleDelaySec,
+        Map<String, String> favoriteOutfits
 ) {
     public static final String FBX_MODEL_NONE = "none";
     public static final String EMPTY_FBX_MENU_JSON = "{}";
@@ -52,6 +56,19 @@ public record CompanionProfile(
             "{\"heightOffset\":0.0,\"poseLock\":false,\"autoStand\":true}";
     /** Horizontal squared speed threshold (~0.05 blocks/tick) triggering GoGoLoco auto-stand. */
     public static final double AUTO_STAND_MOVE_SPEED_SQ = 0.0025;
+
+    // Auto-emote, idle pose & favorite outfit persistence defaults/bounds
+    public static final boolean DEFAULT_AUTO_EMOTES = true;
+    public static final boolean DEFAULT_AUTO_IDLE_POSE = true;
+    public static final int DEFAULT_IDLE_DELAY_SEC = 20;
+    public static final int MIN_IDLE_DELAY_SEC = 5;
+    public static final int MAX_IDLE_DELAY_SEC = 600;
+    public static final int MAX_FAVORITE_OUTFITS = 16;
+    public static final int MAX_FAVORITE_SLOT_CHARS = 32;
+    public static final int MAX_FAVORITE_SNAPSHOT_CHARS = 8192;
+    public static final int MAX_FAVORITE_OUTFITS_JSON_CHARS = 32768;
+    public static final String EMPTY_FAVORITE_OUTFITS_JSON = "{}";
+    public static final String DEFAULT_FAVORITE_SLOT = "default";
 
     public static final String ROLE_ASSISTANT = "assistant";
     public static final String ROLE_TESTER = "tester";
@@ -274,9 +291,11 @@ public record CompanionProfile(
         fbxPose = normalizeFbxPose(fbxPose);
         fbxMenuJson = normalizeFbxMenuJson(fbxMenuJson);
         fbxGoGoLocoJson = normalizeFbxGoGoLocoJson(fbxGoGoLocoJson);
+        idleDelaySec = clampIdleDelaySec(idleDelaySec);
+        favoriteOutfits = normalizeFavoriteOutfits(favoriteOutfits);
     }
 
-    /** Backward-compatible 11-argument constructor defaulting FBX &amp; GoGoLoco fields. */
+    /** Backward-compatible 11-argument constructor defaulting FBX, GoGoLoco &amp; v3 fields. */
     public CompanionProfile(
             String id,
             String name,
@@ -291,10 +310,11 @@ public record CompanionProfile(
             String ownerName
     ) {
         this(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, "", "", EMPTY_FBX_MENU_JSON, DEFAULT_FBX_GOGOLOCO_JSON);
+                ownerUuid, ownerName, "", "", EMPTY_FBX_MENU_JSON, DEFAULT_FBX_GOGOLOCO_JSON,
+                DEFAULT_AUTO_EMOTES, DEFAULT_AUTO_IDLE_POSE, DEFAULT_IDLE_DELAY_SEC, Map.of());
     }
 
-    /** Backward-compatible 14-argument constructor defaulting GoGoLoco JSON to defaults. */
+    /** Backward-compatible 14-argument constructor defaulting GoGoLoco &amp; v3 fields. */
     public CompanionProfile(
             String id,
             String name,
@@ -312,7 +332,31 @@ public record CompanionProfile(
             String fbxMenuJson
     ) {
         this(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, DEFAULT_FBX_GOGOLOCO_JSON);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, DEFAULT_FBX_GOGOLOCO_JSON,
+                DEFAULT_AUTO_EMOTES, DEFAULT_AUTO_IDLE_POSE, DEFAULT_IDLE_DELAY_SEC, Map.of());
+    }
+
+    /** Backward-compatible 15-argument constructor defaulting autoEmotes, autoIdlePose, idleDelaySec &amp; favoriteOutfits. */
+    public CompanionProfile(
+            String id,
+            String name,
+            String role,
+            String skinId,
+            boolean slim,
+            String personality,
+            String aiMode,
+            boolean autoChat,
+            boolean voiceEnabled,
+            String ownerUuid,
+            String ownerName,
+            String fbxModel,
+            String fbxPose,
+            String fbxMenuJson,
+            String fbxGoGoLocoJson
+    ) {
+        this(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                DEFAULT_AUTO_EMOTES, DEFAULT_AUTO_IDLE_POSE, DEFAULT_IDLE_DELAY_SEC, Map.of());
     }
 
     public static List<CompanionProfile> presets() {
@@ -432,6 +476,172 @@ public record CompanionProfile(
         float clamped = Math.max(MIN_GOGOLOCO_HEIGHT_OFFSET, Math.min(MAX_GOGOLOCO_HEIGHT_OFFSET, raw));
         float rounded = Math.round(clamped * 1000.0f) / 1000.0f;
         return Math.abs(rounded) < 0.0005f ? 0.0f : rounded;
+    }
+
+    /**
+     * Clamps idle pose delay seconds to {@code [5, 300]}.
+     */
+    public static int clampIdleDelaySec(int raw) {
+        return Math.max(MIN_IDLE_DELAY_SEC, Math.min(MAX_IDLE_DELAY_SEC, raw));
+    }
+
+    /**
+     * Normalizes a favorite outfit slot name to lowercase {@code [a-z0-9_-]} (max 32 chars).
+     * Returns {@code ""} if blank or containing no valid characters.
+     */
+    public static String normalizeFavoriteSlot(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "";
+        }
+        String trimmed = raw.trim().toLowerCase(Locale.ROOT);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < trimmed.length() && sb.length() < MAX_FAVORITE_SLOT_CHARS; i++) {
+            char ch = trimmed.charAt(i);
+            if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-') {
+                sb.append(ch);
+            } else if (ch == ' ' && sb.length() > 0 && sb.charAt(sb.length() - 1) != '_') {
+                sb.append('_');
+            }
+        }
+        String result = sb.toString();
+        while (result.endsWith("_") || result.endsWith("-")) {
+            result = result.substring(0, result.length() - 1);
+        }
+        return result;
+    }
+
+    /**
+     * Validates and canonicalizes a single favorite outfit snapshot JSON string.
+     * Returns {@code ""} if invalid or exceeding {@link #MAX_FAVORITE_SNAPSHOT_CHARS}.
+     */
+    public static String normalizeFavoriteSnapshotJson(String raw) {
+        if (raw == null || raw.isBlank() || raw.length() > MAX_FAVORITE_SNAPSHOT_CHARS * 2) {
+            return "";
+        }
+        try {
+            JsonElement el = JsonParser.parseString(raw);
+            if (!el.isJsonObject()) {
+                return "";
+            }
+            String compact = el.getAsJsonObject().toString();
+            return compact.length() <= MAX_FAVORITE_SNAPSHOT_CHARS ? compact : "";
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    /**
+     * Builds the canonical favorite outfit snapshot JSON:
+     * {@code {"fbxModel":"...","outfitSet":"...","fbxMenu":{...},"fbxPose":"...","heightOffset":0.0,"poseLock":false,"autoStand":true}}.
+     */
+    public static String buildFavoriteOutfitSnapshotJson(
+            String fbxModel,
+            String outfitSet,
+            Map<String, Float> fbxMenu,
+            String fbxPose,
+            GoGoLocoState goGoLoco
+    ) {
+        GoGoLocoState safeGoGo = goGoLoco != null ? goGoLoco : GoGoLocoState.DEFAULT;
+        JsonObject snap = new JsonObject();
+        snap.addProperty("fbxModel", normalizeFbxModel(fbxModel));
+        snap.addProperty("outfitSet", outfitSet != null ? sanitizeMenuPath(outfitSet) : "");
+        JsonObject menuObj = new JsonObject();
+        if (fbxMenu != null) {
+            int count = 0;
+            for (Map.Entry<String, Float> entry : fbxMenu.entrySet()) {
+                if (count >= MAX_FBX_MENU_ENTRIES) {
+                    break;
+                }
+                String k = sanitizeMenuPath(entry.getKey());
+                Float v = entry.getValue();
+                if (!k.isEmpty() && v != null && Float.isFinite(v)) {
+                    menuObj.addProperty(k, Math.max(0.0f, Math.min(10.0f, v)));
+                    count++;
+                }
+            }
+        }
+        snap.add("fbxMenu", menuObj);
+        snap.addProperty("fbxPose", normalizeFbxPose(fbxPose));
+        snap.addProperty("heightOffset", safeGoGo.heightOffset());
+        snap.addProperty("poseLock", safeGoGo.poseLock());
+        snap.addProperty("autoStand", safeGoGo.autoStand());
+        return snap.toString();
+    }
+
+    public static Map<String, String> normalizeFavoriteOutfits(Map<String, String> raw) {
+        if (raw == null || raw.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : raw.entrySet()) {
+            if (out.size() >= MAX_FAVORITE_OUTFITS) {
+                break;
+            }
+            String slot = normalizeFavoriteSlot(entry.getKey());
+            String snap = normalizeFavoriteSnapshotJson(entry.getValue());
+            if (!slot.isEmpty() && !snap.isEmpty()) {
+                out.put(slot, snap);
+            }
+        }
+        return out.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(out);
+    }
+
+    public static Map<String, String> parseFavoriteOutfitsJson(String raw) {
+        if (raw == null || raw.isBlank() || raw.length() > MAX_FAVORITE_OUTFITS_JSON_CHARS * 2) {
+            return Collections.emptyMap();
+        }
+        try {
+            JsonElement el = JsonParser.parseString(raw);
+            if (!el.isJsonObject()) {
+                return Collections.emptyMap();
+            }
+            return parseFavoriteOutfitsJson(el.getAsJsonObject());
+        } catch (Throwable ignored) {
+            return Collections.emptyMap();
+        }
+    }
+
+    public static Map<String, String> parseFavoriteOutfitsJson(JsonObject obj) {
+        if (obj == null || obj.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : obj.entrySet()) {
+            if (out.size() >= MAX_FAVORITE_OUTFITS) {
+                break;
+            }
+            String slot = normalizeFavoriteSlot(entry.getKey());
+            JsonElement valEl = entry.getValue();
+            if (slot.isEmpty() || valEl == null || valEl.isJsonNull()) {
+                continue;
+            }
+            String rawSnap;
+            if (valEl.isJsonObject()) {
+                rawSnap = valEl.getAsJsonObject().toString();
+            } else if (valEl.isJsonPrimitive() && valEl.getAsJsonPrimitive().isString()) {
+                rawSnap = valEl.getAsString();
+            } else {
+                continue;
+            }
+            String normSnap = normalizeFavoriteSnapshotJson(rawSnap);
+            if (!normSnap.isEmpty()) {
+                out.put(slot, normSnap);
+            }
+        }
+        return out.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(out);
+    }
+
+    public static String serializeFavoriteOutfitsJson(Map<String, String> outfits) {
+        Map<String, String> norm = normalizeFavoriteOutfits(outfits);
+        if (norm.isEmpty()) {
+            return EMPTY_FAVORITE_OUTFITS_JSON;
+        }
+        JsonObject obj = new JsonObject();
+        for (Map.Entry<String, String> entry : norm.entrySet()) {
+            obj.addProperty(entry.getKey(), entry.getValue());
+        }
+        String json = obj.toString();
+        return json.length() <= MAX_FAVORITE_OUTFITS_JSON_CHARS ? json : EMPTY_FAVORITE_OUTFITS_JSON;
     }
 
     /**
@@ -611,68 +821,84 @@ public record CompanionProfile(
         return GoGoLocoState.parse(fbxGoGoLocoJson);
     }
 
+    public String favoriteOutfitsJson() {
+        return serializeFavoriteOutfitsJson(favoriteOutfits);
+    }
+
     public CompanionProfile withOwner(UUID uuid, String name) {
         return withOwner(uuid != null ? uuid.toString() : "", name != null ? name : "");
     }
 
     public CompanionProfile withOwner(String newOwnerUuid, String newOwnerName) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                newOwnerUuid, newOwnerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
+                newOwnerUuid, newOwnerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     public CompanionProfile withName(String newName) {
         return new CompanionProfile(id, newName, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     public CompanionProfile withRole(String newRole) {
         return new CompanionProfile(id, name, newRole, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     public CompanionProfile withSkin(String newSkinId, boolean newSlim) {
         return new CompanionProfile(id, name, role, newSkinId, newSlim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     public CompanionProfile withPersonality(String newPersonality) {
         return new CompanionProfile(id, name, role, skinId, slim, newPersonality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     public CompanionProfile withAiMode(String newAiMode) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, newAiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     public CompanionProfile withAutoChat(boolean enabled) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, enabled, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     public CompanionProfile withVoiceEnabled(boolean enabled) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, enabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     public CompanionProfile withFbxModel(String newFbxModel) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, newFbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
+                ownerUuid, ownerName, newFbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     public CompanionProfile withFbxPose(String newFbxPose) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, newFbxPose, fbxMenuJson, fbxGoGoLocoJson);
+                ownerUuid, ownerName, fbxModel, newFbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     public CompanionProfile withFbxMenuJson(String newFbxMenuJson) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, newFbxMenuJson, fbxGoGoLocoJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, newFbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     public CompanionProfile withFbxGoGoLocoJson(String newFbxGoGoLocoJson) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, newFbxGoGoLocoJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, newFbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     public CompanionProfile withGoGoLoco(GoGoLocoState state) {
@@ -682,6 +908,54 @@ public record CompanionProfile(
 
     public CompanionProfile withGoGoLoco(float heightOffset, boolean poseLock, boolean autoStand) {
         return withGoGoLoco(new GoGoLocoState(heightOffset, poseLock, autoStand));
+    }
+
+    public CompanionProfile withAutoEmotes(boolean enabled) {
+        return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                enabled, autoIdlePose, idleDelaySec, favoriteOutfits);
+    }
+
+    public CompanionProfile withAutoIdlePose(boolean enabled) {
+        return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, enabled, idleDelaySec, favoriteOutfits);
+    }
+
+    public CompanionProfile withIdleDelaySec(int delaySec) {
+        return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, delaySec, favoriteOutfits);
+    }
+
+    public CompanionProfile withFavoriteOutfits(Map<String, String> outfits) {
+        return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, outfits);
+    }
+
+    public CompanionProfile withFavoriteOutfit(String slot, String snapshotJson) {
+        String normSlot = normalizeFavoriteSlot(slot);
+        String normSnap = normalizeFavoriteSnapshotJson(snapshotJson);
+        if (normSlot.isEmpty() || normSnap.isEmpty()) {
+            return this;
+        }
+        Map<String, String> next = new LinkedHashMap<>(favoriteOutfits);
+        if (!next.containsKey(normSlot) && next.size() >= MAX_FAVORITE_OUTFITS) {
+            return this;
+        }
+        next.put(normSlot, normSnap);
+        return withFavoriteOutfits(next);
+    }
+
+    public CompanionProfile withoutFavoriteOutfit(String slot) {
+        String normSlot = normalizeFavoriteSlot(slot);
+        if (normSlot.isEmpty() || !favoriteOutfits.containsKey(normSlot)) {
+            return this;
+        }
+        Map<String, String> next = new LinkedHashMap<>(favoriteOutfits);
+        next.remove(normSlot);
+        return withFavoriteOutfits(next);
     }
 
     public JsonObject toJson() {
@@ -702,6 +976,15 @@ public record CompanionProfile(
         obj.addProperty("fbxMenuJson", fbxMenuJson);
         obj.addProperty("fbxGoGoLocoJson", fbxGoGoLocoJson);
         obj.add("fbxGoGoLoco", goGoLocoState().toJson());
+        obj.addProperty("autoEmotes", autoEmotes);
+        obj.addProperty("autoIdlePose", autoIdlePose);
+        obj.addProperty("idleDelaySec", idleDelaySec);
+        obj.addProperty("favoriteOutfitsJson", favoriteOutfitsJson());
+        JsonObject favObj = new JsonObject();
+        for (Map.Entry<String, String> entry : favoriteOutfits.entrySet()) {
+            favObj.addProperty(entry.getKey(), entry.getValue());
+        }
+        obj.add("favoriteOutfits", favObj);
         return obj;
     }
 
@@ -745,8 +1028,28 @@ public record CompanionProfile(
             fbxGoGoLocoJson = GoGoLocoState.fromJson(obj.getAsJsonObject("fbxGoGoLoco")).toJsonString();
         }
 
+        boolean autoEmotes = obj.has("autoEmotes")
+                ? JsonUtil.getBool(obj, "autoEmotes", base.autoEmotes())
+                : JsonUtil.getBool(obj, "auto_emotes", base.autoEmotes());
+        boolean autoIdlePose = obj.has("autoIdlePose")
+                ? JsonUtil.getBool(obj, "autoIdlePose", base.autoIdlePose())
+                : JsonUtil.getBool(obj, "auto_idle_pose", base.autoIdlePose());
+        int idleDelaySec = obj.has("idleDelaySec")
+                ? JsonUtil.getInt(obj, "idleDelaySec", base.idleDelaySec())
+                : JsonUtil.getInt(obj, "idle_delay_sec", base.idleDelaySec());
+
+        Map<String, String> favoriteOutfits = base.favoriteOutfits();
+        if (obj.has("favoriteOutfits") && obj.get("favoriteOutfits").isJsonObject()) {
+            favoriteOutfits = parseFavoriteOutfitsJson(obj.getAsJsonObject("favoriteOutfits"));
+        } else if (obj.has("favorite_outfits") && obj.get("favorite_outfits").isJsonObject()) {
+            favoriteOutfits = parseFavoriteOutfitsJson(obj.getAsJsonObject("favorite_outfits"));
+        } else if (obj.has("favoriteOutfitsJson") && obj.get("favoriteOutfitsJson").isJsonPrimitive()) {
+            favoriteOutfits = parseFavoriteOutfitsJson(JsonUtil.getString(obj, "favoriteOutfitsJson", EMPTY_FAVORITE_OUTFITS_JSON));
+        }
+
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
     }
 
     private static String sanitizeText(String raw, String fallback, int maxLen) {

@@ -22,6 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
@@ -38,13 +39,46 @@ public final class FbxModelCatalogReader {
     public static final float MIN_HEIGHT_OFFSET = -1.0f;
     public static final float MAX_HEIGHT_OFFSET = 1.5f;
     public static final float HEIGHT_OFFSET_STEP = 0.1f;
+    public static final int MAX_SYNCED_CATALOG_BYTES = 32 * 1024;
+    public static final int MAX_SYNCED_CATALOG_ITEMS = 256;
+    public static final int MAX_SYNCED_PRESET_TARGETS = 128;
+    public static final int MAX_SYNCED_DEFAULT_MENU_ENTRIES = 256;
+    public static final int MAX_SYNCED_CACHE_MODELS = 64;
     private static final float FLOAT_TOLERANCE = 0.02f;
     private static final int MAX_JSON_BYTES = 4 * 1024 * 1024;
 
     private static final ConcurrentHashMap<Path, CachedCatalog> CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, SyncedCatalog> SYNCED_CACHE = new ConcurrentHashMap<>();
     private static volatile Path gameDirOverrideForTest = null;
 
     private record CachedCatalog(Path path, FileTime mtime, long size, ModelCatalog catalog) {
+    }
+
+    /**
+     * Optional companion runtime metadata injected into LLM prompt context blocks &amp; catalog JSON.
+     */
+    public record PromptContextExtras(
+            boolean autoEmotes,
+            boolean autoIdlePose,
+            int idleDelaySec,
+            List<String> favoriteOutfitSlots,
+            String catalogSource
+    ) {
+        public static final PromptContextExtras DEFAULT =
+                new PromptContextExtras(true, true, 20, List.of(), "");
+
+        public PromptContextExtras {
+            idleDelaySec = Math.max(0, idleDelaySec);
+            favoriteOutfitSlots = favoriteOutfitSlots == null ? List.of() : List.copyOf(favoriteOutfitSlots);
+            catalogSource = catalogSource == null ? "" : catalogSource.trim();
+        }
+    }
+
+    /**
+     * In-memory catalog entry populated from a client-to-server {@code FbxCatalogSyncPayload}
+     * for dedicated servers that do not host client {@code config/fbxskins/<model>/<model>.json} files.
+     */
+    public record SyncedCatalog(String modelKey, ModelCatalog catalog, UUID uploaderUuid, long syncedAtMs) {
     }
 
     /**
@@ -379,6 +413,24 @@ public final class FbxModelCatalogReader {
             for (CatalogItem preset : sets) {
                 if (isPresetActive(preset, effective)) {
                     return Optional.of(preset.path());
+                }
+            }
+            return Optional.empty();
+        }
+
+        /**
+         * Detects the currently active facial expression toggle path, if any.
+         */
+        public Optional<String> detectActiveExpression(Map<String, Float> entityOverrides) {
+            List<CatalogItem> exprs = expressions();
+            if (exprs.isEmpty()) {
+                return Optional.empty();
+            }
+            Map<String, Float> effective = computeEffectiveValues(entityOverrides);
+            for (CatalogItem expr : exprs) {
+                Float val = findCaseInsensitive(effective, expr.path());
+                if (val != null && val > 0.5f) {
+                    return Optional.of(expr.path());
                 }
             }
             return Optional.empty();
@@ -744,7 +796,8 @@ public final class FbxModelCatalogReader {
     }
 
     /**
-     * Loads and caches the {@link ModelCatalog} for {@code modelKey} from disk.
+     * Loads and caches the {@link ModelCatalog} for {@code modelKey} from disk, falling back to
+     * the in-memory C2S synced catalog cache when no disk JSON exists (e.g. dedicated servers).
      * Never throws; returns {@link ModelCatalog#empty(String)} if absent or unreadable.
      */
     public static ModelCatalog loadCatalog(String modelKey) {
@@ -758,29 +811,467 @@ public final class FbxModelCatalogReader {
         }
         Optional<Path> fileOpt = resolveSettingsFile(gameDir, norm);
         if (fileOpt.isEmpty()) {
-            return ModelCatalog.empty(norm);
+            return getSyncedCatalog(norm).orElseGet(() -> ModelCatalog.empty(norm));
         }
         Path file = fileOpt.get();
         try {
             if (!Files.isRegularFile(file)) {
-                return ModelCatalog.empty(norm);
+                return getSyncedCatalog(norm).orElseGet(() -> ModelCatalog.empty(norm));
             }
             long size = Files.size(file);
             if (size <= 0 || size > MAX_JSON_BYTES) {
-                return ModelCatalog.empty(norm);
+                return getSyncedCatalog(norm).orElseGet(() -> ModelCatalog.empty(norm));
             }
             FileTime mtime = Files.getLastModifiedTime(file);
             CachedCatalog cached = CACHE.get(file);
             if (cached != null && cached.size() == size && mtime.equals(cached.mtime())) {
-                return cached.catalog();
+                return !cached.catalog().isEmpty()
+                        ? cached.catalog()
+                        : getSyncedCatalog(norm).orElse(cached.catalog());
             }
             String content = Files.readString(file, StandardCharsets.UTF_8);
             ModelCatalog parsed = parseCatalog(norm, content, file);
             CACHE.put(file, new CachedCatalog(file, mtime, size, parsed));
-            return parsed;
+            return !parsed.isEmpty() ? parsed : getSyncedCatalog(norm).orElse(parsed);
         } catch (IOException | RuntimeException ignored) {
+            return getSyncedCatalog(norm).orElseGet(() -> ModelCatalog.empty(norm));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // C2S Synced Catalog Cache & Compact Wire Serialization (<= 32 KiB)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Builds a compact, sanitized JSON summary of {@code catalog} strictly bounded to
+     * {@value #MAX_SYNCED_CATALOG_BYTES} UTF-8 bytes for C2S multiplayer sync.
+     *
+     * <p>Prioritizes Outfit Sets (presets), facial expressions, sliders, toggles/swaps, and poses
+     * while stripping client-only mesh/blendshape/shader payloads.
+     */
+    public static String buildCompactSyncJson(ModelCatalog catalog) {
+        if (catalog == null || catalog.isEmpty()) {
+            return "";
+        }
+        String normModel = CompanionProfile.normalizeFbxModel(catalog.modelKey());
+        if (normModel.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(normModel)) {
+            return "";
+        }
+
+        List<CatalogItem> prioritized = new ArrayList<>(catalog.items().size());
+        Set<String> seenPaths = new LinkedHashSet<>();
+        addUniqueItems(prioritized, seenPaths, catalog.outfitSets());
+        addUniqueItems(prioritized, seenPaths, catalog.expressions());
+        addUniqueItems(prioritized, seenPaths, catalog.sliders());
+        addUniqueItems(prioritized, seenPaths, catalog.toggles());
+        addUniqueItems(prioritized, seenPaths, catalog.poseTriggers());
+
+        JsonObject root = new JsonObject();
+        root.addProperty("v", 1);
+        root.addProperty("model", normModel);
+        JsonArray menuArr = new JsonArray();
+        root.add("menu", menuArr);
+
+        int baseBytes = root.toString().getBytes(StandardCharsets.UTF_8).length;
+        if (baseBytes > MAX_SYNCED_CATALOG_BYTES) {
+            return "";
+        }
+        int runningBytes = baseBytes;
+
+        int addedItems = 0;
+        for (CatalogItem item : prioritized) {
+            if (addedItems >= MAX_SYNCED_CATALOG_ITEMS) {
+                break;
+            }
+            JsonObject compact = toCompactSyncItemJson(item);
+            if (compact == null) {
+                continue;
+            }
+            int entryBytes = compact.toString().getBytes(StandardCharsets.UTF_8).length + (addedItems > 0 ? 1 : 0);
+            if (runningBytes + entryBytes > MAX_SYNCED_CATALOG_BYTES) {
+                continue;
+            }
+            menuArr.add(compact);
+            runningBytes += entryBytes;
+            addedItems++;
+        }
+
+        if (menuArr.isEmpty()) {
+            return "";
+        }
+
+        if (catalog.defaultMenuState() != null && !catalog.defaultMenuState().isEmpty()) {
+            JsonObject stateObj = new JsonObject();
+            int overhead = ",\"menuState\":{}".getBytes(StandardCharsets.UTF_8).length;
+            if (runningBytes + overhead <= MAX_SYNCED_CATALOG_BYTES) {
+                int stateBytes = runningBytes + overhead;
+                int stateCount = 0;
+                for (Map.Entry<String, Float> e : catalog.defaultMenuState().entrySet()) {
+                    if (stateCount >= MAX_SYNCED_DEFAULT_MENU_ENTRIES) {
+                        break;
+                    }
+                    String k = CompanionProfile.sanitizeMenuPath(e.getKey());
+                    Float v = e.getValue();
+                    if (k.isEmpty() || v == null || !Float.isFinite(v)) {
+                        continue;
+                    }
+                    float clamped = round4(clampRange(v, -100.0f, 100.0f));
+                    JsonObject probe = new JsonObject();
+                    probe.addProperty(k, clamped);
+                    String pStr = probe.toString();
+                    int delta = pStr.substring(1, pStr.length() - 1).getBytes(StandardCharsets.UTF_8).length
+                            + (stateCount > 0 ? 1 : 0);
+                    if (stateBytes + delta > MAX_SYNCED_CATALOG_BYTES) {
+                        break;
+                    }
+                    stateObj.addProperty(k, clamped);
+                    stateBytes += delta;
+                    stateCount++;
+                }
+                if (!stateObj.isEmpty()) {
+                    root.add("menuState", stateObj);
+                }
+            }
+        }
+
+        String serialized = root.toString();
+        if (serialized.getBytes(StandardCharsets.UTF_8).length > MAX_SYNCED_CATALOG_BYTES) {
+            root.remove("menuState");
+            serialized = root.toString();
+            while (serialized.getBytes(StandardCharsets.UTF_8).length > MAX_SYNCED_CATALOG_BYTES
+                    && !menuArr.isEmpty()) {
+                menuArr.remove(menuArr.size() - 1);
+                serialized = root.toString();
+            }
+            if (menuArr.isEmpty()) {
+                return "";
+            }
+        }
+        return serialized;
+    }
+
+    /**
+     * Strictly validates, sanitizes, and parses a C2S synced catalog JSON blob.
+     * Drops any oversized/malformed input or client-only rendering fields.
+     */
+    public static Optional<ModelCatalog> sanitizeAndParseSyncedCatalog(String modelKey, String rawCatalogJson) {
+        String norm = CompanionProfile.normalizeFbxModel(modelKey);
+        if (norm.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(norm)) {
+            return Optional.empty();
+        }
+        if (rawCatalogJson == null || rawCatalogJson.isBlank()) {
+            return Optional.empty();
+        }
+        if (rawCatalogJson.getBytes(StandardCharsets.UTF_8).length > MAX_SYNCED_CATALOG_BYTES) {
+            return Optional.empty();
+        }
+        try {
+            JsonElement rootEl = JsonParser.parseString(rawCatalogJson);
+            if (rootEl == null || !rootEl.isJsonObject()) {
+                return Optional.empty();
+            }
+            JsonObject root = rootEl.getAsJsonObject();
+            if (!root.has("menu") || !root.get("menu").isJsonArray()) {
+                return Optional.empty();
+            }
+
+            Map<String, Float> defaultMenuState = new LinkedHashMap<>();
+            if (root.has("menuState") && root.get("menuState").isJsonObject()) {
+                for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("menuState").entrySet()) {
+                    if (defaultMenuState.size() >= MAX_SYNCED_DEFAULT_MENU_ENTRIES) {
+                        break;
+                    }
+                    String k = CompanionProfile.sanitizeMenuPath(e.getKey());
+                    Float v = readFiniteFloat(e.getValue());
+                    if (!k.isEmpty() && v != null) {
+                        defaultMenuState.put(k, round4(clampRange(v, -100.0f, 100.0f)));
+                    }
+                }
+            }
+
+            List<CatalogItem> items = new ArrayList<>();
+            Map<String, List<String>> groups = new LinkedHashMap<>();
+            Set<String> seen = new LinkedHashSet<>();
+            for (JsonElement el : root.getAsJsonArray("menu")) {
+                if (items.size() >= MAX_SYNCED_CATALOG_ITEMS) {
+                    break;
+                }
+                if (el == null || !el.isJsonObject()) {
+                    continue;
+                }
+                CatalogItem item = parseSanitizedSyncedItem(el.getAsJsonObject());
+                if (item == null || !seen.add(item.path().toLowerCase(Locale.ROOT))) {
+                    continue;
+                }
+                items.add(item);
+                if (item.isToggle() && !item.group().isEmpty()) {
+                    groups.computeIfAbsent(item.group(), g -> new ArrayList<>()).add(item.path());
+                }
+            }
+
+            if (items.isEmpty()) {
+                return Optional.empty();
+            }
+            Map<String, List<String>> immutableGroups = new LinkedHashMap<>();
+            for (Map.Entry<String, List<String>> e : groups.entrySet()) {
+                immutableGroups.put(e.getKey(), Collections.unmodifiableList(e.getValue()));
+            }
+            return Optional.of(new ModelCatalog(
+                    norm,
+                    null,
+                    Collections.unmodifiableList(items),
+                    Collections.unmodifiableMap(defaultMenuState),
+                    Collections.unmodifiableMap(immutableGroups)
+            ));
+        } catch (Throwable ignored) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Validates and stores a C2S synced catalog in the server-side in-memory cache.
+     * Evicts the oldest entry if the cache reaches {@value #MAX_SYNCED_CACHE_MODELS}.
+     */
+    public static boolean putSyncedCatalog(String modelKey, String compactCatalogJson, UUID uploaderUuid) {
+        Optional<ModelCatalog> parsedOpt = sanitizeAndParseSyncedCatalog(modelKey, compactCatalogJson);
+        if (parsedOpt.isEmpty()) {
+            return false;
+        }
+        ModelCatalog parsed = parsedOpt.get();
+        String cacheKey = parsed.modelKey().toLowerCase(Locale.ROOT);
+        if (!SYNCED_CACHE.containsKey(cacheKey) && SYNCED_CACHE.size() >= MAX_SYNCED_CACHE_MODELS) {
+            String oldestKey = null;
+            long oldestTs = Long.MAX_VALUE;
+            for (Map.Entry<String, SyncedCatalog> e : SYNCED_CACHE.entrySet()) {
+                if (e.getValue().syncedAtMs() < oldestTs) {
+                    oldestTs = e.getValue().syncedAtMs();
+                    oldestKey = e.getKey();
+                }
+            }
+            if (oldestKey != null) {
+                SYNCED_CACHE.remove(oldestKey);
+            }
+        }
+        SYNCED_CACHE.put(cacheKey, new SyncedCatalog(parsed.modelKey(), parsed, uploaderUuid, System.currentTimeMillis()));
+        return true;
+    }
+
+    public static Optional<ModelCatalog> getSyncedCatalog(String modelKey) {
+        return getSyncedCatalogEntry(modelKey).map(SyncedCatalog::catalog);
+    }
+
+    public static Optional<SyncedCatalog> getSyncedCatalogEntry(String modelKey) {
+        String norm = CompanionProfile.normalizeFbxModel(modelKey);
+        if (norm.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(norm)) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(SYNCED_CACHE.get(norm.toLowerCase(Locale.ROOT)));
+    }
+
+    public static boolean hasSyncedCatalog(String modelKey) {
+        return getSyncedCatalogEntry(modelKey).isPresent();
+    }
+
+    /**
+     * Convenience overload storing a C2S client-synced or test avatar catalog into {@link #SYNCED_CACHE}
+     * and returning the parsed {@link ModelCatalog}.
+     */
+    public static ModelCatalog putSyncedCatalog(String modelKey, String compactCatalogJson) {
+        String norm = CompanionProfile.normalizeFbxModel(modelKey);
+        if (norm.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(norm)
+                || compactCatalogJson == null || compactCatalogJson.isBlank()) {
             return ModelCatalog.empty(norm);
         }
+        if (putSyncedCatalog(norm, compactCatalogJson, null)) {
+            return getSyncedCatalog(norm).orElse(ModelCatalog.empty(norm));
+        }
+        // Fallback for full raw JSON in unit tests (compress to compact sync form first).
+        ModelCatalog parsed = parseCatalog(norm, compactCatalogJson, null);
+        if (!parsed.isEmpty()) {
+            String compact = buildCompactSyncJson(parsed);
+            if (!compact.isEmpty() && putSyncedCatalog(norm, compact, null)) {
+                return getSyncedCatalog(norm).orElse(parsed);
+            }
+        }
+        return ModelCatalog.empty(norm);
+    }
+
+    /**
+     * Reports where {@link #loadCatalog(String)} resolves {@code modelKey} from:
+     * {@code "disk"}, {@code "synced_c2s"}, or {@code "none"}.
+     */
+    public static String resolveCatalogSource(String modelKey) {
+        return resolveCatalogSource(resolveGameDir(), modelKey);
+    }
+
+    public static String resolveCatalogSource(Path gameDir, String modelKey) {
+        String norm = CompanionProfile.normalizeFbxModel(modelKey);
+        if (norm.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(norm)) {
+            return "none";
+        }
+        if (resolveSettingsFile(gameDir, norm).isPresent()) {
+            return "disk";
+        }
+        if (SYNCED_CACHE.containsKey(norm.toLowerCase(Locale.ROOT))) {
+            return "synced_c2s";
+        }
+        return "none";
+    }
+
+    public static int syncedCatalogCount() {
+        return SYNCED_CACHE.size();
+    }
+
+    public static void clearSyncedCatalogs() {
+        SYNCED_CACHE.clear();
+    }
+
+    private static void addUniqueItems(List<CatalogItem> dst, Set<String> seen, List<CatalogItem> src) {
+        for (CatalogItem item : src) {
+            if (item != null && seen.add(item.path().toLowerCase(Locale.ROOT))) {
+                dst.add(item);
+            }
+        }
+    }
+
+    private static JsonObject toCompactSyncItemJson(CatalogItem item) {
+        String path = CompanionProfile.sanitizeMenuPath(item.path());
+        if (path.isEmpty()) {
+            return null;
+        }
+        JsonObject o = new JsonObject();
+        o.addProperty("path", path);
+        String kind = normalizeSyncKind(item.kind());
+        if (!"toggle".equals(kind)) {
+            o.addProperty("kind", kind);
+        }
+        String group = sanitizeShortToken(item.group(), 64);
+        if (!group.isEmpty()) {
+            o.addProperty("group", group);
+        }
+        if ("preset".equals(kind)) {
+            JsonObject sv = new JsonObject();
+            int count = 0;
+            for (Map.Entry<String, Float> e : item.setValues().entrySet()) {
+                if (count >= MAX_SYNCED_PRESET_TARGETS) {
+                    break;
+                }
+                String k = CompanionProfile.sanitizeMenuPath(e.getKey());
+                Float v = e.getValue();
+                if (!k.isEmpty() && v != null && Float.isFinite(v)) {
+                    sv.addProperty(k, round4(clampRange(v, 0.0f, 10.0f)));
+                    count++;
+                }
+            }
+            if (sv.isEmpty()) {
+                return null;
+            }
+            o.add("setValues", sv);
+        } else if ("slider".equals(kind)) {
+            String param = sanitizeShortToken(item.param(), 64);
+            if (!param.isEmpty()) {
+                o.addProperty("param", param);
+            }
+            float lo = Math.min(item.min(), item.max());
+            float hi = Math.max(item.min(), item.max());
+            o.addProperty("min", round4(clampRange(lo, -100.0f, 100.0f)));
+            o.addProperty("max", round4(clampRange(hi, -100.0f, 100.0f)));
+            o.addProperty("defaultValue", round4(clampRange(item.defaultValue(), lo, hi)));
+        } else if ("pose".equals(kind)) {
+            String pose = CompanionProfile.normalizeFbxPose(item.pose());
+            if (!pose.isEmpty()) {
+                o.addProperty("pose", pose);
+            }
+        } else {
+            if (item.defaultOn()) {
+                o.addProperty("defaultOn", true);
+            }
+            if (item.isExpression()) {
+                o.addProperty("expr", true);
+            }
+            if (item.isMaterialSwap()) {
+                o.addProperty("swap", true);
+            }
+        }
+        return o;
+    }
+
+    private static CatalogItem parseSanitizedSyncedItem(JsonObject obj) {
+        String path = CompanionProfile.sanitizeMenuPath(readString(obj, "path", ""));
+        if (path.isEmpty()) {
+            return null;
+        }
+        String kind = normalizeSyncKind(readString(obj, "kind", "toggle"));
+        int lastSlash = path.lastIndexOf('/');
+        String label = lastSlash >= 0 ? path.substring(lastSlash + 1).trim() : path;
+        String category = lastSlash >= 0 ? path.substring(0, lastSlash).trim() : "";
+
+        String group = sanitizeShortToken(readString(obj, "group", ""), 64);
+        boolean defaultOn = readBool(obj, "defaultOn", false);
+        float min = round4(clampRange(readFloat(obj, "min", 0.0f), -100.0f, 100.0f));
+        float max = round4(clampRange(readFloat(obj, "max", 1.0f), -100.0f, 100.0f));
+        if (max < min) {
+            float tmp = min;
+            min = max;
+            max = tmp;
+        }
+        float defaultValue = round4(clampRange(
+                readFloat(obj, "defaultValue", defaultOn ? 1.0f : 0.0f), min, max));
+        String param = sanitizeShortToken(readString(obj, "param", ""), 64);
+        String pose = CompanionProfile.normalizeFbxPose(readString(obj, "pose", ""));
+
+        Map<String, Float> setValues = Map.of();
+        if ("preset".equals(kind) && obj.has("setValues") && obj.get("setValues").isJsonObject()) {
+            Map<String, Float> sv = new LinkedHashMap<>();
+            for (Map.Entry<String, JsonElement> e : obj.getAsJsonObject("setValues").entrySet()) {
+                if (sv.size() >= MAX_SYNCED_PRESET_TARGETS) {
+                    break;
+                }
+                String k = CompanionProfile.sanitizeMenuPath(e.getKey());
+                Float v = readFiniteFloat(e.getValue());
+                if (!k.isEmpty() && v != null) {
+                    sv.put(k, round4(clampRange(v, 0.0f, 10.0f)));
+                }
+            }
+            if (!sv.isEmpty()) {
+                setValues = Collections.unmodifiableMap(sv);
+            }
+        }
+
+        boolean isExprFlag = "toggle".equals(kind) && readBool(obj, "expr", false);
+        boolean isSwapFlag = "toggle".equals(kind) && readBool(obj, "swap", false);
+        Map<String, Float> shapes = (isExprFlag && !isSwapFlag) ? Map.of("_synced_expr", 1.0f) : Map.of();
+        Map<String, String> swaps = isSwapFlag ? Map.of("_synced_swap", "1") : Map.of();
+
+        return new CatalogItem(
+                path, label, category, kind, group, defaultOn, defaultValue, min, max,
+                param, pose, List.of(), List.of(), List.of(), shapes, swaps, setValues
+        );
+    }
+
+    private static String normalizeSyncKind(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "toggle";
+        }
+        String low = raw.trim().toLowerCase(Locale.ROOT);
+        return switch (low) {
+            case "preset", "slider", "pose", "toggle" -> low;
+            default -> "toggle";
+        };
+    }
+
+    private static String sanitizeShortToken(String raw, int maxLen) {
+        if (raw == null || raw.isBlank()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(Math.min(raw.length(), maxLen));
+        for (int i = 0; i < raw.length() && sb.length() < maxLen; i++) {
+            char ch = raw.charAt(i);
+            if (!Character.isISOControl(ch)) {
+                sb.append(ch);
+            }
+        }
+        return sb.toString().trim();
     }
 
     /**
@@ -864,17 +1355,39 @@ public final class FbxModelCatalogReader {
             Map<String, Float> currentOverrides,
             GoGoLocoState gogoState
     ) {
+        return buildCatalogJson(catalog, currentOverrides, gogoState, null);
+    }
+
+    public static JsonObject buildCatalogJson(
+            ModelCatalog catalog,
+            Map<String, Float> currentOverrides,
+            GoGoLocoState gogoState,
+            PromptContextExtras extras
+    ) {
         ModelCatalog safeCat = catalog != null ? catalog : ModelCatalog.empty("");
         Map<String, Float> safeOverrides = currentOverrides != null ? currentOverrides : Map.of();
         GoGoLocoState safeGoGo = gogoState != null ? gogoState : GoGoLocoState.DEFAULT;
         Map<String, Float> effective = safeCat.computeEffectiveValues(safeOverrides);
         String activeSet = safeCat.detectActiveOutfitSet(safeOverrides).orElse("");
+        String activeExpr = safeCat.detectActiveExpression(safeOverrides).orElse("");
 
         JsonObject out = new JsonObject();
         out.addProperty("ok", true);
         out.addProperty("model", safeCat.modelKey());
         out.addProperty("catalogFound", !safeCat.isEmpty());
         out.addProperty("activeOutfitSet", activeSet);
+        out.addProperty("activeExpression", activeExpr);
+        if (extras != null) {
+            if (!extras.catalogSource().isEmpty()) {
+                out.addProperty("catalogSource", extras.catalogSource());
+            }
+            out.addProperty("autoEmotes", extras.autoEmotes());
+            out.addProperty("autoIdlePose", extras.autoIdlePose());
+            out.addProperty("idleDelaySec", extras.idleDelaySec());
+            JsonArray favArr = new JsonArray();
+            extras.favoriteOutfitSlots().forEach(favArr::add);
+            out.add("favoriteOutfits", favArr);
+        }
 
         JsonArray outfitSetsArr = new JsonArray();
         for (CatalogItem preset : safeCat.outfitSets()) {
@@ -972,7 +1485,16 @@ public final class FbxModelCatalogReader {
             Map<String, Float> currentOverrides,
             GoGoLocoState gogoState
     ) {
-        return buildPromptContextBlock(loadCatalog(modelKey), currentOverrides, gogoState);
+        return buildPromptContextBlock(loadCatalog(modelKey), currentOverrides, gogoState, null);
+    }
+
+    public static String buildPromptContextBlock(
+            String modelKey,
+            Map<String, Float> currentOverrides,
+            GoGoLocoState gogoState,
+            PromptContextExtras extras
+    ) {
+        return buildPromptContextBlock(loadCatalog(modelKey), currentOverrides, gogoState, extras);
     }
 
     public static String buildPromptContextBlock(
@@ -980,20 +1502,48 @@ public final class FbxModelCatalogReader {
             Map<String, Float> currentOverrides,
             GoGoLocoState gogoState
     ) {
+        return buildPromptContextBlock(catalog, currentOverrides, gogoState, null);
+    }
+
+    public static String buildPromptContextBlock(
+            ModelCatalog catalog,
+            Map<String, Float> currentOverrides,
+            GoGoLocoState gogoState,
+            PromptContextExtras extras
+    ) {
         ModelCatalog safeCat = catalog != null ? catalog : ModelCatalog.empty("");
         Map<String, Float> safeOverrides = currentOverrides != null ? currentOverrides : Map.of();
         GoGoLocoState safeGoGo = gogoState != null ? gogoState : GoGoLocoState.DEFAULT;
         Map<String, Float> effective = safeCat.computeEffectiveValues(safeOverrides);
         String activeSet = safeCat.detectActiveOutfitSet(safeOverrides).orElse("custom/default");
+        String activeExpr = safeCat.detectActiveExpression(safeOverrides).orElse("none");
 
         StringBuilder sb = new StringBuilder();
         sb.append("[LIVE 3D AVATAR & GOGOLOCO STATE]\n");
         sb.append("Active FBX Model: ")
-                .append(safeCat.modelKey().isEmpty() ? "(default PNG skin)" : safeCat.modelKey())
-                .append('\n');
+                .append(safeCat.modelKey().isEmpty() ? "(default PNG skin)" : safeCat.modelKey());
+        if (extras != null && !extras.catalogSource().isEmpty()) {
+            sb.append(" [catalog: ").append(extras.catalogSource()).append(']');
+        }
+        sb.append('\n');
+
+        if (extras != null) {
+            sb.append("Auto-Emotes: autoEmotes=").append(extras.autoEmotes())
+                    .append(", autoIdlePose=").append(extras.autoIdlePose())
+                    .append(", idleDelaySec=").append(extras.idleDelaySec())
+                    .append('\n');
+            if (!extras.favoriteOutfitSlots().isEmpty()) {
+                sb.append("Saved Favorite Outfits (use apply_favorite_outfit / save_favorite_outfit): ")
+                        .append(String.join(", ", extras.favoriteOutfitSlots()))
+                        .append('\n');
+            } else {
+                sb.append("Saved Favorite Outfits: (none saved yet; use save_favorite_outfit)\n");
+            }
+        }
 
         if (!safeCat.isEmpty()) {
             sb.append("Current Outfit Set: ").append(activeSet).append('\n');
+            sb.append("Active Expression: ").append(activeExpr).append('\n');
 
             List<CatalogItem> sets = safeCat.outfitSets();
             if (!sets.isEmpty()) {
@@ -1406,6 +1956,14 @@ public final class FbxModelCatalogReader {
         Map<String, Float> shapes = readFloatMap(obj, "shapes");
         Map<String, String> swaps = readStringMap(obj, "swaps");
         Map<String, Float> setValues = readFloatMap(obj, "setValues");
+        if ("toggle".equals(kind)) {
+            if (shapes.isEmpty() && readBool(obj, "expr", false) && swaps.isEmpty()) {
+                shapes = Map.of("_synced_expr", 1.0f);
+            }
+            if (swaps.isEmpty() && readBool(obj, "swap", false)) {
+                swaps = Map.of("_synced_swap", "1");
+            }
+        }
 
         return new CatalogItem(
                 path, label, category, kind, group, defaultOn, defaultValue, min, max,
@@ -1681,5 +2239,6 @@ public final class FbxModelCatalogReader {
 
     public static void clearCacheForTest() {
         CACHE.clear();
+        SYNCED_CACHE.clear();
     }
 }

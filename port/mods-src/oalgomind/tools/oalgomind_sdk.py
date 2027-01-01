@@ -2497,6 +2497,114 @@ class OalgoMindClient:
             _compact_dict({"name": name, "uuid": uuid, "category": category}),
         )
 
+    def companion_compound_appearance(
+        self,
+        *,
+        outfit_set: str | None = None,
+        toggles: Mapping[str, Any] | None = None,
+        reset_first: bool = False,
+        expression: str | None = None,
+        duration_sec: float | None = None,
+        pose: str | None = None,
+        height_offset: float | None = None,
+        pose_lock: bool | None = None,
+        auto_stand: bool | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.compound_appearance",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "outfit_set": outfit_set,
+                    "toggles": dict(toggles) if toggles is not None else None,
+                    "reset_first": True if reset_first else None,
+                    "expression": expression,
+                    "duration_sec": duration_sec,
+                    "pose": pose,
+                    "height_offset": height_offset,
+                    "pose_lock": pose_lock,
+                    "auto_stand": auto_stand,
+                }
+            ),
+        )
+
+    def companion_set_expression(
+        self,
+        expression: str,
+        *,
+        duration_sec: float | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_expression",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "expression": expression,
+                    "duration_sec": duration_sec,
+                }
+            ),
+        )
+
+    def companion_set_auto_emote(
+        self,
+        *,
+        auto_emotes: bool | None = None,
+        auto_idle_pose: bool | None = None,
+        idle_delay_sec: int | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_auto_emote",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "auto_emotes": auto_emotes,
+                    "auto_idle_pose": auto_idle_pose,
+                    "idle_delay_sec": idle_delay_sec,
+                }
+            ),
+        )
+
+    def companion_save_favorite_outfit(
+        self,
+        slot: str,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.save_favorite_outfit",
+            _compact_dict({"name": name, "uuid": uuid, "slot": slot}),
+        )
+
+    def companion_apply_favorite_outfit(
+        self,
+        slot: str,
+        *,
+        include_pose: bool = True,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.apply_favorite_outfit",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "slot": slot,
+                    "include_pose": include_pose,
+                }
+            ),
+        )
+
     # ------------------------------------------------------------------
     # In-Game Mod Debugging, Inspection & Server Diagnostics
     # ------------------------------------------------------------------

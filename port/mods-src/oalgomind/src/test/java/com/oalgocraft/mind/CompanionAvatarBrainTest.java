@@ -4,7 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.oalgocraft.mind.companion.ai.CompanionAvatarBrainExecutor;
 import com.oalgocraft.mind.companion.ai.CompanionAvatarBrainExecutor.AvatarActionKind;
+import com.oalgocraft.mind.companion.ai.CompanionAvatarBrainExecutor.FavoriteOutfitSnapshot;
 import com.oalgocraft.mind.companion.ai.CompanionAvatarBrainExecutor.ParsedAvatarAction;
+import com.oalgocraft.mind.companion.ai.CompanionAvatarBrainExecutor.ParsedCompoundAppearance;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter.Intent;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter.ParsedIntent;
@@ -14,6 +16,7 @@ import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.CatalogItem;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.GoGoLocoState;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.ModelCatalog;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.PresetApplyResult;
+import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.PromptContextExtras;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -299,7 +302,7 @@ class CompanionAvatarBrainTest {
         Assertions.assertTrue(promptIt.contains("DemoAvatar"));
 
         String promptEn = CompanionAvatarBrainExecutor.buildLiveSystemPrompt("Kaira", "assistant", "Witty", block, false);
-        Assertions.assertTrue(promptEn.contains("AUTONOMOUS 3D AVATAR & GOGOLOCO CONTROL"));
+        Assertions.assertTrue(promptEn.contains("AUTONOMOUS 3D AVATAR, EMOTES & GOGOLOCO CONTROL"));
         Assertions.assertTrue(promptEn.contains("DemoAvatar"));
     }
 
@@ -358,6 +361,144 @@ class CompanionAvatarBrainTest {
         Assertions.assertEquals(Intent.MINE, CompanionChatRouter.parseIntent("@scout scava 16 ferro").intent());
         Assertions.assertEquals(Intent.STOP, CompanionChatRouter.parseIntent("basta!").intent());
         Assertions.assertEquals(Intent.UNKNOWN, CompanionChatRouter.parseIntent("xyzzy gibberish").intent());
+    }
+
+    @Test
+    void parsesCompoundItalianAndEnglishMultiActionAppearanceInSingleTurn() {
+        String itPrompt = "metti la tuta rave con glow blu, attiva le ali, sorridi e siediti a gambe incrociate";
+        ParsedCompoundAppearance itComp = CompanionAvatarBrainExecutor.parseCompoundAppearance(itPrompt);
+        Assertions.assertTrue(itComp.isCompound());
+        Assertions.assertEquals("it", itComp.language());
+        Assertions.assertEquals("tuta rave", itComp.outfitSet());
+        Assertions.assertEquals(1.0f, itComp.toggles().get("glow blu"), 1e-4f);
+        Assertions.assertEquals(1.0f, itComp.toggles().get("ali"), 1e-4f);
+        Assertions.assertEquals("smile", itComp.expression());
+        Assertions.assertEquals(Boolean.TRUE, itComp.expressionEnable());
+        Assertions.assertEquals("sit_crossed", itComp.pose());
+
+        ParsedAvatarAction itAct = CompanionAvatarBrainExecutor.parseAvatarAction(itPrompt);
+        Assertions.assertEquals(AvatarActionKind.COMPOUND_APPEARANCE, itAct.kind());
+        Assertions.assertEquals(Intent.COMPOUND_APPEARANCE, CompanionChatRouter.parseIntent("@kaira " + itPrompt).intent());
+
+        JsonObject params = itComp.toCompoundParamsJson();
+        Assertions.assertEquals("tuta rave", params.get("outfit_set").getAsString());
+        Assertions.assertEquals("smile", params.get("expression").getAsString());
+        Assertions.assertEquals("sit_crossed", params.get("pose").getAsString());
+
+        String enPrompt = "wear Cyber Neon with blue glow, enable wings, smile and sit cross-legged";
+        ParsedCompoundAppearance enComp = CompanionAvatarBrainExecutor.parseCompoundAppearance(enPrompt);
+        Assertions.assertTrue(enComp.isCompound());
+        Assertions.assertEquals("en", enComp.language());
+        Assertions.assertEquals("Cyber Neon", enComp.outfitSet());
+        Assertions.assertEquals(1.0f, enComp.toggles().get("blue glow"), 1e-4f);
+        Assertions.assertEquals(1.0f, enComp.toggles().get("wings"), 1e-4f);
+        Assertions.assertEquals("smile", enComp.expression());
+        Assertions.assertEquals("sit_crossed", enComp.pose());
+        Assertions.assertEquals(Intent.COMPOUND_APPEARANCE, CompanionChatRouter.parseIntent(enPrompt).intent());
+
+        String negPrompt = "cambia outfit in Streetwear senza maschera, sorridi e blocca la posa";
+        ParsedCompoundAppearance negComp = CompanionAvatarBrainExecutor.parseCompoundAppearance(negPrompt);
+        Assertions.assertTrue(negComp.isCompound());
+        Assertions.assertEquals("Streetwear", negComp.outfitSet());
+        Assertions.assertEquals(0.0f, negComp.toggles().get("maschera"), 1e-4f);
+        Assertions.assertEquals("smile", negComp.expression());
+        Assertions.assertEquals(Boolean.TRUE, negComp.poseLock());
+    }
+
+    @Test
+    void parsesFavoriteOutfitMemoryCommandsAndRoundTripsSnapshots() {
+        ParsedAvatarAction itSave = CompanionAvatarBrainExecutor.parseAvatarAction("salva questo outfit come preferito rave");
+        Assertions.assertEquals(AvatarActionKind.SAVE_FAVORITE_OUTFIT, itSave.kind());
+        Assertions.assertEquals("rave", itSave.target());
+        Assertions.assertEquals("it", itSave.language());
+        Assertions.assertEquals(Intent.SAVE_FAVORITE_OUTFIT,
+                CompanionChatRouter.parseIntent("@kaira salva questo outfit come preferito rave").intent());
+
+        ParsedAvatarAction itSaveDefault = CompanionAvatarBrainExecutor.parseAvatarAction("salva questo outfit come preferito");
+        Assertions.assertEquals(AvatarActionKind.SAVE_FAVORITE_OUTFIT, itSaveDefault.kind());
+        Assertions.assertEquals("default", itSaveDefault.target());
+
+        ParsedAvatarAction itApply = CompanionAvatarBrainExecutor.parseAvatarAction("metti il tuo outfit preferito rave");
+        Assertions.assertEquals(AvatarActionKind.APPLY_FAVORITE_OUTFIT, itApply.kind());
+        Assertions.assertEquals("rave", itApply.target());
+        Assertions.assertEquals(Intent.APPLY_FAVORITE_OUTFIT,
+                CompanionChatRouter.parseIntent("@kaira metti il tuo outfit preferito rave").intent());
+
+        ParsedAvatarAction enSave = CompanionAvatarBrainExecutor.parseAvatarAction("save this outfit as favorite combat");
+        Assertions.assertEquals(AvatarActionKind.SAVE_FAVORITE_OUTFIT, enSave.kind());
+        Assertions.assertEquals("combat", enSave.target());
+        Assertions.assertEquals("en", enSave.language());
+
+        ParsedAvatarAction enApply = CompanionAvatarBrainExecutor.parseAvatarAction("wear your favorite outfit combat");
+        Assertions.assertEquals(AvatarActionKind.APPLY_FAVORITE_OUTFIT, enApply.kind());
+        Assertions.assertEquals("combat", enApply.target());
+
+        ParsedAvatarAction enApplyDefault = CompanionAvatarBrainExecutor.parseAvatarAction("wear your favorite outfit");
+        Assertions.assertEquals(AvatarActionKind.APPLY_FAVORITE_OUTFIT, enApplyDefault.kind());
+        Assertions.assertEquals("default", enApplyDefault.target());
+
+        ParsedAvatarAction listFav = CompanionAvatarBrainExecutor.parseAvatarAction("list favorite outfits");
+        Assertions.assertEquals(AvatarActionKind.LIST_FAVORITE_OUTFITS, listFav.kind());
+        Assertions.assertEquals(Intent.LIST_FAVORITE_OUTFITS, CompanionChatRouter.parseIntent("quali outfit preferiti hai?").intent());
+
+        FavoriteOutfitSnapshot snap = new FavoriteOutfitSnapshot(
+                "DemoAvatar",
+                "Outfit Sets/Cyber Neon",
+                Map.of("Outfits/Latex Suit", 1.0f, "Glow/Blue", 1.0f),
+                "sit_crossed",
+                -0.15f,
+                true,
+                false
+        );
+        FavoriteOutfitSnapshot restored = FavoriteOutfitSnapshot.parse(snap.toJsonString()).orElseThrow();
+        Assertions.assertEquals("DemoAvatar", restored.fbxModel());
+        Assertions.assertEquals("Outfit Sets/Cyber Neon", restored.outfitSet());
+        Assertions.assertEquals(1.0f, restored.fbxMenu().get("Glow/Blue"), 1e-4f);
+        Assertions.assertEquals("sit_crossed", restored.fbxPose());
+        Assertions.assertEquals(-0.15f, restored.heightOffset(), 1e-4f);
+        Assertions.assertTrue(restored.poseLock());
+        Assertions.assertFalse(restored.autoStand());
+    }
+
+    @Test
+    void syncedC2sCatalogFallbackAndRicherLlmPromptContext(@TempDir Path emptyGameDir) {
+        FbxModelCatalogReader.setGameDirOverrideForTest(emptyGameDir);
+
+        // No disk JSON exists -> falls back to synced C2S catalog cache
+        Assertions.assertEquals("none", FbxModelCatalogReader.resolveCatalogSource("RemoteAvatar"));
+        FbxModelCatalogReader.putSyncedCatalog("RemoteAvatar", SAMPLE_MODEL_JSON);
+        Assertions.assertTrue(FbxModelCatalogReader.hasSyncedCatalog("RemoteAvatar"));
+        Assertions.assertEquals("synced_c2s", FbxModelCatalogReader.resolveCatalogSource("RemoteAvatar"));
+
+        ModelCatalog synced = FbxModelCatalogReader.loadCatalog("RemoteAvatar");
+        Assertions.assertFalse(synced.isEmpty());
+        Map<String, Float> overrides = Map.of("Expressions/Smile", 1.0f, "Body/Wings", 1.0f);
+        Assertions.assertEquals(Optional.of("Expressions/Smile"), synced.detectActiveExpression(overrides));
+
+        PromptContextExtras extras = new PromptContextExtras(
+                true, false, 30, java.util.List.of("default", "rave", "combat"), "synced_c2s"
+        );
+        GoGoLocoState gogo = new GoGoLocoState("sit_crossed", 0.0f, false, true);
+
+        JsonObject json = FbxModelCatalogReader.buildCatalogJson(synced, overrides, gogo, extras);
+        Assertions.assertEquals("Expressions/Smile", json.get("activeExpression").getAsString());
+        Assertions.assertEquals("synced_c2s", json.get("catalogSource").getAsString());
+        Assertions.assertTrue(json.get("autoEmotes").getAsBoolean());
+        Assertions.assertFalse(json.get("autoIdlePose").getAsBoolean());
+        Assertions.assertEquals(30, json.get("idleDelaySec").getAsInt());
+        Assertions.assertEquals(3, json.getAsJsonArray("favoriteOutfits").size());
+
+        String block = FbxModelCatalogReader.buildPromptContextBlock(synced, overrides, gogo, extras);
+        Assertions.assertTrue(block.contains("Active FBX Model: RemoteAvatar [catalog: synced_c2s]"));
+        Assertions.assertTrue(block.contains("Auto-Emotes: autoEmotes=true, autoIdlePose=false, idleDelaySec=30"));
+        Assertions.assertTrue(block.contains("default, rave, combat"));
+        Assertions.assertTrue(block.contains("Active Expression: Expressions/Smile"));
+        Assertions.assertTrue(block.contains("Current Outfit Set: Outfit Sets/Streetwear"));
+
+        String promptIt = CompanionAvatarBrainExecutor.buildLiveSystemPrompt("Kaira", "assistant", "Witty", block, true);
+        Assertions.assertTrue(promptIt.contains("mc_companion_compound_appearance"));
+        Assertions.assertTrue(promptIt.contains("mc_companion_save_favorite_outfit"));
+        Assertions.assertTrue(promptIt.contains("synced_c2s"));
     }
 
     private static void assertAvatarAction(String input, AvatarActionKind expectedKind, Float expectedVal, String expectedLang) {

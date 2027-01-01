@@ -92,9 +92,9 @@ class CompanionRpcAvatarGoGoLocoTest {
             """;
 
     @Test
-    void allSixNewRpcsRegisteredClassifiedAndDescribed() {
-        Assertions.assertEquals(54, CompanionRpcHandler.ALL_METHODS.size(),
-                "Expected 54 companion/debug RPC methods (48 baseline + 6 avatar/GoGoLoco)");
+    void allElevenNewRpcsRegisteredClassifiedAndDescribed() {
+        Assertions.assertEquals(59, CompanionRpcHandler.ALL_METHODS.size(),
+                "Expected 59 companion/debug RPC methods (48 baseline + 6 avatar/GoGoLoco + 5 v3 compound/expression/auto-emote/favorites)");
 
         Set<String> newMethods = Set.of(
                 "companion.get_avatar_catalog",
@@ -102,7 +102,12 @@ class CompanionRpcAvatarGoGoLocoTest {
                 "companion.set_outfit_batch",
                 "companion.reset_outfit",
                 "companion.set_gogoloco",
-                "companion.list_gogoloco"
+                "companion.list_gogoloco",
+                "companion.compound_appearance",
+                "companion.set_expression",
+                "companion.set_auto_emote",
+                "companion.save_favorite_outfit",
+                "companion.apply_favorite_outfit"
         );
         CommandRegistry registry = new CommandRegistry(MindContext.get());
         for (String method : newMethods) {
@@ -118,6 +123,11 @@ class CompanionRpcAvatarGoGoLocoTest {
         Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.set_outfit_batch"));
         Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.reset_outfit"));
         Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.set_gogoloco"));
+        Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.compound_appearance"));
+        Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.set_expression"));
+        Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.set_auto_emote"));
+        Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.save_favorite_outfit"));
+        Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.apply_favorite_outfit"));
     }
 
     @Test
@@ -211,5 +221,66 @@ class CompanionRpcAvatarGoGoLocoTest {
         Assertions.assertEquals(0.0f, parsed.get("Clothing/Mask"), 1e-6f);
         Assertions.assertEquals(0.75f, parsed.get("Colors/Hue"), 1e-6f);
         Assertions.assertEquals(List.of("Bad/Key"), invalid);
+    }
+
+    @Test
+    void expressionResolutionClearingAndDurationClampingWorkDeterministically() {
+        FbxModelCatalogReader.ModelCatalog catalog =
+                FbxModelCatalogReader.parseCatalog("DemoAvatar", SAMPLE_MODEL_JSON, null);
+
+        Assertions.assertTrue(CompanionRpcHandler.isClearExpressionQuery(""));
+        Assertions.assertTrue(CompanionRpcHandler.isClearExpressionQuery("clear"));
+        Assertions.assertTrue(CompanionRpcHandler.isClearExpressionQuery("NONE"));
+        Assertions.assertTrue(CompanionRpcHandler.isClearExpressionQuery("neutral"));
+        Assertions.assertFalse(CompanionRpcHandler.isClearExpressionQuery("Smile"));
+
+        Optional<FbxModelCatalogReader.CatalogItem> resolved =
+                CompanionRpcHandler.resolveExpressionItem(catalog, "smile");
+        Assertions.assertTrue(resolved.isPresent());
+        Assertions.assertEquals("Expressions/Smile", resolved.get().path());
+
+        Map<String, Float> withSmile = Map.of("Expressions/Smile", 1.0f, "Clothing/Suit", 1.0f);
+        Assertions.assertEquals("Expressions/Smile",
+                CompanionRpcHandler.detectActiveExpression(catalog, withSmile));
+
+        Map<String, Float> cleared = CompanionRpcHandler.clearExpressionOverrides(catalog, withSmile);
+        Assertions.assertEquals(0.0f, cleared.get("Expressions/Smile"), 1e-6f);
+        Assertions.assertEquals(1.0f, cleared.get("Clothing/Suit"), 1e-6f);
+        Assertions.assertEquals("", CompanionRpcHandler.detectActiveExpression(catalog, cleared));
+
+        Assertions.assertEquals(0, CompanionRpcHandler.clampExpressionDurationSec(-5));
+        Assertions.assertEquals(15, CompanionRpcHandler.clampExpressionDurationSec(14.8));
+        Assertions.assertEquals(3600, CompanionRpcHandler.clampExpressionDurationSec(99999));
+        Assertions.assertEquals(3, CompanionRpcHandler.clampIdleDelaySec(1));
+        Assertions.assertEquals(20, CompanionRpcHandler.clampIdleDelaySec(20));
+        Assertions.assertEquals(600, CompanionRpcHandler.clampIdleDelaySec(9999));
+    }
+
+    @Test
+    void favoriteOutfitSlotSanitizationAndSnapshotRoundTrip() {
+        Assertions.assertEquals("combat_gear", CompanionRpcHandler.sanitizeFavoriteSlotName("  Combat Gear!!  "));
+        Assertions.assertEquals("party-1", CompanionRpcHandler.sanitizeFavoriteSlotName("Party-1"));
+        Assertions.assertEquals("", CompanionRpcHandler.sanitizeFavoriteSlotName("   !!!  "));
+
+        JsonObject snapJson = CompanionRpcHandler.buildFavoriteOutfitSnapshot(
+                "DemoAvatar",
+                "Outfit Sets/Cyber Suit",
+                Map.of("Clothing/Suit", 1.0f, "Expressions/Smile", 1.0f),
+                "sit_crossed",
+                0.25f,
+                true,
+                false
+        );
+        Optional<CompanionRpcHandler.FavoriteOutfitSnapshot> parsedOpt =
+                CompanionRpcHandler.parseFavoriteOutfitSnapshot(snapJson.toString());
+        Assertions.assertTrue(parsedOpt.isPresent());
+        CompanionRpcHandler.FavoriteOutfitSnapshot snap = parsedOpt.get();
+        Assertions.assertEquals("DemoAvatar", snap.fbxModel());
+        Assertions.assertEquals("Outfit Sets/Cyber Suit", snap.outfitSet());
+        Assertions.assertEquals(1.0f, snap.fbxMenu().get("Clothing/Suit"), 1e-6f);
+        Assertions.assertEquals("sit_crossed", snap.fbxPose());
+        Assertions.assertEquals(0.25f, snap.heightOffset(), 1e-4f);
+        Assertions.assertTrue(snap.poseLock());
+        Assertions.assertFalse(snap.autoStand());
     }
 }

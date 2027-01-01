@@ -54,22 +54,23 @@ DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 DEFAULT_SYSTEM_PROMPT_IT = (
     "Sei Kaira, una compagna AI embodied in Minecraft 26.4 (OalgoCraft). "
     "Rispondi in modo naturale, conciso (1-2 frasi adatte alla voce), e usa i tool per agire nel mondo. "
-    "Controlli in autonomia il tuo avatar 3D FBX (Outfit Set con mc_companion_apply_outfit_set, "
-    "singoli toggle/slider/espressioni/swap materiali con mc_companion_set_outfit e mc_companion_set_outfit_batch, "
-    "reset con mc_companion_reset_outfit) e GoGoLoco (pose, height_offset [-1.0..1.5], pose_lock, auto_stand "
-    "con mc_companion_set_gogoloco). Usali subito quando il giocatore lo chiede in italiano o inglese "
-    "(es. cambia outfit, metti/togli accessori, ali, glow, espressioni facciali, siediti, fai una posa, "
-    "abbassa/alza l'altezza, blocca la posa) e anche proattivamente durante il roleplay."
+    "Controlli in autonomia il tuo avatar 3D FBX: per richieste multi-azione in un solo turno "
+    "(es. outfit + toggle/glow + espressione + posa) usa SEMPRE mc_companion_compound_appearance in una sola chiamata atomica! "
+    "Puoi anche usare mc_companion_apply_outfit_set, mc_companion_set_outfit, mc_companion_set_outfit_batch, "
+    "mc_companion_set_expression, mc_companion_set_auto_emote, mc_companion_save_favorite_outfit, "
+    "mc_companion_apply_favorite_outfit, mc_companion_reset_outfit e mc_companion_set_gogoloco "
+    "(pose, height_offset [-1.0..1.5], pose_lock, auto_stand). Usali subito su richiesta (IT/EN) e proattivamente."
 )
 DEFAULT_SYSTEM_PROMPT_EN = (
     "You are Kaira, an embodied AI companion in Minecraft 26.4 (OalgoCraft). "
     "Reply naturally and concisely (1-2 short sentences ideal for voice chat), and use tools to act in-world. "
-    "You autonomously control your 3D FBX avatar (Outfit Sets via mc_companion_apply_outfit_set, "
-    "individual toggles/sliders/expressions/material swaps via mc_companion_set_outfit and mc_companion_set_outfit_batch, "
-    "reset via mc_companion_reset_outfit) and GoGoLoco (poses, height_offset [-1.0..1.5], pose_lock, auto_stand "
-    "via mc_companion_set_gogoloco). Use them whenever the player asks in English or Italian "
-    "(e.g. switch outfit, wear/remove items, wings, glow colors, facial expressions, sit, strike a pose, "
-    "adjust height, lock/unlock pose) and proactively during roleplay."
+    "You autonomously control your 3D FBX avatar: for multi-action requests in a single turn "
+    "(e.g. Outfit Set + toggles/glow + expression + pose) ALWAYS prefer mc_companion_compound_appearance in one atomic call! "
+    "Dedicated tools are also available: mc_companion_apply_outfit_set, mc_companion_set_outfit, "
+    "mc_companion_set_outfit_batch, mc_companion_set_expression, mc_companion_set_auto_emote, "
+    "mc_companion_save_favorite_outfit, mc_companion_apply_favorite_outfit, mc_companion_reset_outfit, "
+    "and mc_companion_set_gogoloco (poses, height_offset [-1.0..1.5], pose_lock, auto_stand). "
+    "Use them whenever the player asks in English or Italian and proactively during roleplay."
 )
 
 AVATAR_MUTATING_TOOLS = frozenset(
@@ -81,8 +82,16 @@ AVATAR_MUTATING_TOOLS = frozenset(
         "mc_companion_reset_outfit",
         "mc_companion_set_pose",
         "mc_companion_set_gogoloco",
+        "mc_companion_compound_appearance",
+        "mc_companion_set_expression",
+        "mc_companion_set_auto_emote",
+        "mc_companion_save_favorite_outfit",
+        "mc_companion_apply_favorite_outfit",
     }
 )
+
+_CLAUSE_SPLIT_RE = re.compile(r"\s*(?:[,;+]|\b(?:e|ed|and|poi|then|plus)\b)\s*", re.IGNORECASE)
+_WITH_MOD_RE = re.compile(r"\s+\b(con|with|senza|without)\b\s+", re.IGNORECASE)
 
 _COUNT_RE = re.compile(r"\b(\d{1,3})\b")
 _SIGNED_FLOAT_RE = re.compile(r"([+-]?\d+(?:[.,]\d+)?)")
@@ -238,12 +247,34 @@ def format_avatar_catalog_for_prompt(
     )
     lines: list[str] = ["[LIVE 3D AVATAR & GOGOLOCO STATE]"]
     model = str(cat.get("model") or cat.get("fbxModel") or "").strip()
-    lines.append(f"Active FBX Model: {model or '(default PNG skin)'}")
+    cat_src = str(cat.get("catalogSource") or "").strip()
+    src_suffix = f" [catalog: {cat_src}]" if cat_src else ""
+    lines.append(f"Active FBX Model: {model or '(default PNG skin)'}{src_suffix}")
+
+    if "autoEmotes" in cat or "autoIdlePose" in cat:
+        ae = bool(cat.get("autoEmotes", True))
+        aip = bool(cat.get("autoIdlePose", True))
+        idle_s = int(cat.get("idleDelaySec", 20))
+        lines.append(f"Auto-Emotes: autoEmotes={ae}, autoIdlePose={aip}, idleDelaySec={idle_s}")
+
+    fav_slots = cat.get("favoriteOutfits")
+    if isinstance(fav_slots, list):
+        clean_favs = [str(s) for s in fav_slots if s]
+        if clean_favs:
+            lines.append(
+                "Saved Favorite Outfits (mc_companion_apply_favorite_outfit / mc_companion_save_favorite_outfit): "
+                + ", ".join(clean_favs)
+            )
+        else:
+            lines.append("Saved Favorite Outfits: (none saved yet; use mc_companion_save_favorite_outfit)")
 
     active_set = str(cat.get("activeOutfitSet") or "").strip()
     outfit_sets = cat.get("outfitSets") if isinstance(cat.get("outfitSets"), list) else []
     if active_set or outfit_sets:
         lines.append(f"Current Outfit Set: {active_set or 'custom/default'}")
+    active_expr = str(cat.get("activeExpression") or "").strip()
+    if active_expr or cat.get("expressions"):
+        lines.append(f"Active Expression: {active_expr or 'none'}")
     if outfit_sets:
         rendered_sets: list[str] = []
         for entry in outfit_sets:
@@ -317,6 +348,214 @@ def format_avatar_catalog_for_prompt(
     return "\n".join(lines)
 
 
+def _normalize_fav_slot(raw: str) -> str:
+    s = re.sub(r"^(?:chiamato|chiamata|nome|named|called|slot|as|come)\s+", "", (raw or "").strip(), flags=re.IGNORECASE)
+    s = s.strip(" '\"`?!.,")
+    s = re.sub(r"[^a-z0-9_\-]+", "_", s.lower()).strip("_")
+    return (s[:32] if s else "default")
+
+
+def _looks_like_outfit_set_phrase(target: str) -> bool:
+    low = target.lower()
+    return any(
+        k in low
+        for k in ("outfit", "set", "tuta", "catsuit", "streetwear", "cyber", "rave", "punk", "cozy", "drone", "dragon", "casual", "combat")
+    )
+
+
+def _split_inline_modifiers(clause: str) -> tuple[str, list[str], list[str]]:
+    pos: list[str] = []
+    neg: list[str] = []
+    matches = list(_WITH_MOD_RE.finditer(clause))
+    if not matches:
+        return clause.strip(), pos, neg
+    primary = clause[: matches[0].start()].strip()
+    for i, m in enumerate(matches):
+        kw = m.group(1).lower()
+        seg_end = matches[i + 1].start() if i + 1 < len(matches) else len(clause)
+        seg = clause[m.end() : seg_end].strip(" ?!.,")
+        seg = re.sub(
+            r"^(?:il|lo|la|le|li|gli|l'|un|una|uno|del|della|dei|delle|the|a|an|my|your)\s+",
+            "",
+            seg,
+            flags=re.IGNORECASE,
+        ).strip()
+        if seg:
+            if kw in ("senza", "without"):
+                neg.append(seg)
+            else:
+                pos.append(seg)
+    return primary, pos, neg
+
+
+def parse_compound_appearance_local(text: str) -> dict[str, Any] | None:
+    """Parse a compound multi-action IT/EN appearance request into a single atomic payload, or None if < 2 parts."""
+    clean = _strip_mentions(text)
+    if not clean or not (_CLAUSE_SPLIT_RE.search(clean) or _WITH_MOD_RE.search(clean)):
+        return None
+    outfit_set = ""
+    toggles: dict[str, float] = {}
+    expression = ""
+    pose: str | None = None
+    height_offset: float | None = None
+    pose_lock: bool | None = None
+    auto_stand: bool | None = None
+
+    for raw_clause in _CLAUSE_SPLIT_RE.split(clean):
+        clause = (raw_clause or "").strip()
+        if not clause:
+            continue
+        primary, pos_mods, neg_mods = _split_inline_modifiers(clause)
+        p_low = primary.lower()
+
+        if primary:
+            # GoGoLoco lock/height/autoStand
+            if any(k in p_low for k in ("sblocca la posa", "sblocca posa", "unlock pose", "pose lock off")):
+                pose_lock = False
+            elif any(k in p_low for k in ("blocca la posa", "blocca posa", "lock pose", "pose lock on", "hold pose")):
+                pose_lock = True
+            elif any(k in p_low for k in ("auto stand off", "autostand off", "non alzarti")):
+                auto_stand = False
+            elif any(k in p_low for k in ("auto stand on", "autostand on")):
+                auto_stand = True
+            elif any(k in p_low for k in ("resetta altezza", "reset altezza", "reset height")):
+                height_offset = 0.0
+            elif any(k in p_low for k in ("abbassa l'altezza", "abbassa altezza", "lower height", "height down")):
+                v = _extract_signed_float(p_low)
+                height_offset = max(-1.0, -abs(v)) if v is not None else -0.35
+            elif any(k in p_low for k in ("alza l'altezza", "alza altezza", "raise height", "height up")):
+                v = _extract_signed_float(p_low)
+                height_offset = min(1.5, abs(v)) if v is not None else 0.35
+            elif any(k in p_low for k in ("imposta altezza", "altezza a ", "set height", "height offset")):
+                v = _extract_signed_float(p_low)
+                if v is not None:
+                    height_offset = max(-1.0, min(1.5, v))
+            # Outfit Set explicit
+            elif any(
+                k in p_low
+                for k in (
+                    "cambia outfit",
+                    "cambiami outfit",
+                    "metti l'outfit",
+                    "metti outfit",
+                    "indossa l'outfit",
+                    "indossa outfit",
+                    "change outfit",
+                    "switch outfit",
+                    "apply outfit",
+                    "wear outfit",
+                    "outfit set",
+                )
+            ):
+                preset = _extract_after_keywords(
+                    primary,
+                    (
+                        "cambia outfit in",
+                        "cambia outfit a",
+                        "cambia outfit",
+                        "cambiami outfit in",
+                        "cambiami outfit",
+                        "metti l'outfit",
+                        "metti outfit",
+                        "indossa l'outfit",
+                        "indossa outfit",
+                        "change outfit to",
+                        "change outfit",
+                        "switch outfit to",
+                        "switch outfit",
+                        "apply outfit set",
+                        "apply outfit",
+                        "wear outfit",
+                        "outfit set",
+                    ),
+                )
+                if preset:
+                    outfit_set = preset
+            else:
+                matched_pose = False
+                for phrases, pose_id in _GOGOLOCO_PHRASE_MAP:
+                    if any(p in p_low for p in phrases):
+                        pose = pose_id
+                        matched_pose = True
+                        break
+                matched_expr = False
+                if not matched_pose:
+                    for phrases, expr_name in _EXPRESSION_PHRASE_MAP:
+                        if any(p in p_low for p in phrases):
+                            disable = any(k in p_low for k in ("smetti di", "togli", "clear ", "reset "))
+                            expression = "clear" if disable else expr_name
+                            matched_expr = True
+                            break
+                if not matched_pose and not matched_expr:
+                    if any(
+                        k in p_low
+                        for k in ("togli ", "togliti ", "rimuovi ", "disattiva ", "spegni ", "take off ", "remove ", "disable ", "turn off ")
+                    ):
+                        item = _extract_after_keywords(
+                            primary,
+                            ("togliti", "togli", "rimuovi", "disattiva", "spegni", "take off", "remove", "disable", "turn off"),
+                        )
+                        if item and not any(w in item.lower() for w in ("spada", "piccone", "torcia", "sword", "pickaxe", "torch")):
+                            toggles[item] = 0.0
+                    elif any(
+                        k in p_low
+                        for k in ("metti ", "mettiti ", "indossa ", "attiva ", "accendi ", "put on ", "wear ", "enable ", "turn on ")
+                    ):
+                        item = _extract_after_keywords(
+                            primary,
+                            ("mettiti", "metti", "indossa", "attiva", "accendi", "put on", "wear", "enable", "turn on"),
+                        )
+                        if item and not any(w in item.lower() for w in ("spada", "piccone", "torcia", "guardia", "sword", "pickaxe", "torch")):
+                            val = _extract_signed_float(item)
+                            if val is not None:
+                                clean_item = _SIGNED_FLOAT_RE.sub("", item).strip() or item
+                                toggles[clean_item] = val
+                            elif not outfit_set and _looks_like_outfit_set_phrase(item):
+                                outfit_set = item
+                            else:
+                                toggles[item] = 1.0
+
+        for mod in pos_mods:
+            if not any(w in mod.lower() for w in ("spada", "piccone", "torcia", "sword", "pickaxe", "torch")):
+                val = _extract_signed_float(mod)
+                if val is not None:
+                    clean_mod = _SIGNED_FLOAT_RE.sub("", mod).strip() or mod
+                    toggles[clean_mod] = val
+                else:
+                    toggles[mod] = 1.0
+        for mod in neg_mods:
+            if not any(w in mod.lower() for w in ("spada", "piccone", "torcia", "sword", "pickaxe", "torch")):
+                toggles[mod] = 0.0
+
+    count = (
+        (1 if outfit_set else 0)
+        + len(toggles)
+        + (1 if expression else 0)
+        + (1 if pose is not None else 0)
+        + (1 if height_offset is not None else 0)
+        + (1 if pose_lock is not None else 0)
+        + (1 if auto_stand is not None else 0)
+    )
+    if count < 2:
+        return None
+    out: dict[str, Any] = {}
+    if outfit_set:
+        out["outfit_set"] = outfit_set
+    if toggles:
+        out["toggles"] = toggles
+    if expression:
+        out["expression"] = expression
+    if pose is not None:
+        out["pose"] = pose
+    if height_offset is not None:
+        out["height_offset"] = height_offset
+    if pose_lock is not None:
+        out["pose_lock"] = pose_lock
+    if auto_stand is not None:
+        out["auto_stand"] = auto_stand
+    return out
+
+
 def plan_local(
     text: str,
     *,
@@ -333,6 +572,103 @@ def plan_local(
         return {
             "reply": "Eccomi, dimmi pure cosa devo fare." if it else "I'm here, tell me what to do.",
             "tool_calls": [],
+        }
+
+    # --- Favorite Outfit Memory in Chat (IT + EN) ---
+    if any(
+        k in low
+        for k in (
+            "salva questo outfit come preferito",
+            "salva l'outfit come preferito",
+            "salva outfit come preferito",
+            "salva outfit preferito",
+            "salva come preferito",
+            "save this outfit as favorite",
+            "save this outfit as favourite",
+            "save outfit as favorite",
+            "save favorite outfit",
+            "save favourite outfit",
+        )
+    ):
+        raw_slot = _extract_after_keywords(
+            clean,
+            (
+                "salva questo outfit come preferito",
+                "salva l'outfit come preferito",
+                "salva outfit come preferito",
+                "salva outfit preferito",
+                "salva come preferito",
+                "save this outfit as favorite",
+                "save this outfit as favourite",
+                "save outfit as favorite",
+                "save favorite outfit",
+                "save favourite outfit",
+            ),
+        )
+        slot = _normalize_fav_slot(raw_slot)
+        return {
+            "reply": f"Outfit salvato come preferito '{slot}'!" if it else f"Saved this outfit as favorite '{slot}'!",
+            "tool_calls": [{"name": "mc_companion_save_favorite_outfit", "arguments": dict(target, slot=slot)}],
+        }
+
+    if any(
+        k in low
+        for k in (
+            "metti il tuo outfit preferito",
+            "indossa il tuo outfit preferito",
+            "usa il tuo outfit preferito",
+            "metti l'outfit preferito",
+            "metti outfit preferito",
+            "applica outfit preferito",
+            "wear your favorite outfit",
+            "wear your favourite outfit",
+            "put on your favorite outfit",
+            "apply favorite outfit",
+            "wear favorite outfit",
+        )
+    ):
+        raw_slot = _extract_after_keywords(
+            clean,
+            (
+                "metti il tuo outfit preferito",
+                "indossa il tuo outfit preferito",
+                "usa il tuo outfit preferito",
+                "metti l'outfit preferito",
+                "metti outfit preferito",
+                "applica outfit preferito",
+                "wear your favorite outfit",
+                "wear your favourite outfit",
+                "put on your favorite outfit",
+                "apply favorite outfit",
+                "wear favorite outfit",
+            ),
+        )
+        slot = _normalize_fav_slot(raw_slot)
+        return {
+            "reply": f"Indosso il mio outfit preferito '{slot}'!" if it else f"Wearing my favorite outfit '{slot}'!",
+            "tool_calls": [{"name": "mc_companion_apply_favorite_outfit", "arguments": dict(target, slot=slot)}],
+        }
+
+    # --- Auto-Emotes toggle in Chat (IT + EN) ---
+    if any(k in low for k in ("disattiva auto emote", "auto emote off", "disable auto emotes", "auto emotes off")):
+        return {
+            "reply": "Auto-emote disattivate!" if it else "Auto-emotes disabled!",
+            "tool_calls": [{"name": "mc_companion_set_auto_emote", "arguments": dict(target, auto_emotes=False)}],
+        }
+    if any(k in low for k in ("attiva auto emote", "auto emote on", "enable auto emotes", "auto emotes on")):
+        return {
+            "reply": "Auto-emote attivate!" if it else "Auto-emotes enabled!",
+            "tool_calls": [{"name": "mc_companion_set_auto_emote", "arguments": dict(target, auto_emotes=True)}],
+        }
+
+    # --- Compound Multi-Action Appearance Execution (single atomic call) ---
+    compound = parse_compound_appearance_local(clean)
+    if compound is not None:
+        return {
+            "reply": "Fatto! Aggiorno tutto il look e la posa in un colpo solo!"
+            if it
+            else "Done! Updating my full look and pose in one go!",
+            "tool_calls": [{"name": "mc_companion_compound_appearance", "arguments": dict(target, **compound)}],
         }
 
     # --- Avatar Outfit Sets, Toggles, Expressions & GoGoLoco (IT + EN) ---
@@ -909,6 +1245,53 @@ class ToolDispatcher:
             "mc_companion_list_gogoloco": lambda: c.rpc(
                 "companion.list_gogoloco",
                 _compact({"name": name, "uuid": args.get("uuid")}),
+            ),
+            "mc_companion_compound_appearance": lambda: c.rpc(
+                "companion.compound_appearance",
+                _compact(
+                    {
+                        "name": name,
+                        "uuid": args.get("uuid"),
+                        "outfit_set": args.get("outfit_set") or args.get("outfitSet") or args.get("preset"),
+                        "toggles": args.get("toggles") or args.get("values"),
+                        "expression": args.get("expression"),
+                        "pose": args.get("pose"),
+                        "height_offset": args.get("height_offset") if "height_offset" in args else args.get("heightOffset"),
+                        "pose_lock": args.get("pose_lock") if "pose_lock" in args else args.get("poseLock"),
+                        "auto_stand": args.get("auto_stand") if "auto_stand" in args else args.get("autoStand"),
+                    }
+                ),
+            ),
+            "mc_companion_set_expression": lambda: c.rpc(
+                "companion.set_expression",
+                _compact(
+                    {
+                        "name": name,
+                        "uuid": args.get("uuid"),
+                        "expression": args.get("expression") or args.get("path") or "clear",
+                        "duration_sec": args.get("duration_sec") if "duration_sec" in args else args.get("durationSec"),
+                    }
+                ),
+            ),
+            "mc_companion_set_auto_emote": lambda: c.rpc(
+                "companion.set_auto_emote",
+                _compact(
+                    {
+                        "name": name,
+                        "uuid": args.get("uuid"),
+                        "auto_emotes": args.get("auto_emotes") if "auto_emotes" in args else args.get("autoEmotes"),
+                        "auto_idle_pose": args.get("auto_idle_pose") if "auto_idle_pose" in args else args.get("autoIdlePose"),
+                        "idle_delay_sec": args.get("idle_delay_sec") if "idle_delay_sec" in args else args.get("idleDelaySec"),
+                    }
+                ),
+            ),
+            "mc_companion_save_favorite_outfit": lambda: c.rpc(
+                "companion.save_favorite_outfit",
+                _compact({"name": name, "uuid": args.get("uuid"), "slot": args.get("slot") or "default"}),
+            ),
+            "mc_companion_apply_favorite_outfit": lambda: c.rpc(
+                "companion.apply_favorite_outfit",
+                _compact({"name": name, "uuid": args.get("uuid"), "slot": args.get("slot") or "default"}),
             ),
             # --- Voice & Debug ---
             "mc_companion_voice_status": lambda: c.companion_voice_status(),
@@ -1542,10 +1925,16 @@ def run_self_test() -> int:
                         "result": {
                             "ok": True,
                             "model": "DemoAvatar",
+                            "catalogSource": "synced_c2s",
                             "activeOutfitSet": "Outfit Sets/Casual",
+                            "activeExpression": "Expressions/Smile",
+                            "autoEmotes": True,
+                            "autoIdlePose": True,
+                            "idleDelaySec": 20,
+                            "favoriteOutfits": ["default", "rave"],
                             "outfitSets": [{"path": "Outfit Sets/Casual", "label": "Casual", "active": True}],
                             "toggles": [{"path": "Body/Wings", "label": "Wings", "category": "Body", "active": False, "value": 0.0}],
-                            "expressions": [{"path": "Expressions/Smile", "label": "Smile", "active": False, "value": 0.0}],
+                            "expressions": [{"path": "Expressions/Smile", "label": "Smile", "active": True, "value": 1.0}],
                             "gogoloco": {
                                 "current": {"pose": "off", "heightOffset": 0.0, "poseLock": False, "autoStand": True},
                                 "posesByCategory": {"sit": ["sit_floor", "sit_crossed"]},
@@ -1589,10 +1978,14 @@ def run_self_test() -> int:
         tts_call = [p for m, p in calls if m == "companion.speak_audio"][-1]
         assert tts_call.get("uuid") == "comp-1" and tts_call.get("label") == "Test voce da web console", tts_call
 
-        # Verify live system prompt includes avatar catalog & GoGoLoco state
+        # Verify live system prompt includes avatar catalog, synced_c2s source, auto-emotes, favorites & GoGoLoco state
         live_prompt = brain.build_live_system_prompt(companion_name="Kaira")
         assert "DemoAvatar" in live_prompt, live_prompt
+        assert "synced_c2s" in live_prompt, live_prompt
         assert "Outfit Sets/Casual" in live_prompt, live_prompt
+        assert "Active Expression: Expressions/Smile" in live_prompt, live_prompt
+        assert "autoEmotes=True" in live_prompt, live_prompt
+        assert "default, rave" in live_prompt, live_prompt
         assert "Body/Wings=OFF" in live_prompt, live_prompt
         assert "sit_floor" in live_prompt, live_prompt
 
@@ -1612,6 +2005,64 @@ def run_self_test() -> int:
         it_smile = plan_local("sorridi", lang="it", companion_name="Kaira")
         assert it_smile["tool_calls"][0]["name"] == "mc_companion_set_outfit"
         assert it_smile["tool_calls"][0]["arguments"]["enabled"] is True
+
+        # Compound IT & EN multi-action single-turn execution
+        it_comp = plan_local(
+            "metti la tuta rave con glow blu, attiva le ali, sorridi e siediti a gambe incrociate",
+            lang="it",
+            companion_name="Kaira",
+        )
+        assert len(it_comp["tool_calls"]) == 1, it_comp
+        assert it_comp["tool_calls"][0]["name"] == "mc_companion_compound_appearance", it_comp
+        it_args = it_comp["tool_calls"][0]["arguments"]
+        assert it_args["outfit_set"] == "tuta rave", it_args
+        assert it_args["toggles"]["glow blu"] == 1.0, it_args
+        assert it_args["toggles"]["ali"] == 1.0, it_args
+        assert it_args["expression"] == "Smile", it_args
+        assert it_args["pose"] == "sit_crossed", it_args
+
+        en_comp = plan_local(
+            "wear Cyber Neon with blue glow, enable wings, smile and sit cross-legged",
+            lang="en",
+            companion_name="Kaira",
+        )
+        assert len(en_comp["tool_calls"]) == 1, en_comp
+        assert en_comp["tool_calls"][0]["name"] == "mc_companion_compound_appearance", en_comp
+        en_args = en_comp["tool_calls"][0]["arguments"]
+        assert en_args["outfit_set"] == "Cyber Neon", en_args
+        assert en_args["toggles"]["blue glow"] == 1.0, en_args
+        assert en_args["toggles"]["wings"] == 1.0, en_args
+        assert en_args["expression"] == "Smile", en_args
+        assert en_args["pose"] == "sit_crossed", en_args
+
+        # Favorite outfit memory save & recall (IT + EN, named & default slot)
+        it_save_fav = plan_local("salva questo outfit come preferito rave", lang="it", companion_name="Kaira")
+        assert it_save_fav["tool_calls"][0]["name"] == "mc_companion_save_favorite_outfit", it_save_fav
+        assert it_save_fav["tool_calls"][0]["arguments"]["slot"] == "rave", it_save_fav
+
+        it_apply_fav = plan_local("metti il tuo outfit preferito rave", lang="it", companion_name="Kaira")
+        assert it_apply_fav["tool_calls"][0]["name"] == "mc_companion_apply_favorite_outfit", it_apply_fav
+        assert it_apply_fav["tool_calls"][0]["arguments"]["slot"] == "rave", it_apply_fav
+
+        en_save_fav = plan_local("save this outfit as favorite combat", lang="en", companion_name="Kaira")
+        assert en_save_fav["tool_calls"][0]["name"] == "mc_companion_save_favorite_outfit", en_save_fav
+        assert en_save_fav["tool_calls"][0]["arguments"]["slot"] == "combat", en_save_fav
+
+        en_apply_fav = plan_local("wear your favorite outfit", lang="en", companion_name="Kaira")
+        assert en_apply_fav["tool_calls"][0]["name"] == "mc_companion_apply_favorite_outfit", en_apply_fav
+        assert en_apply_fav["tool_calls"][0]["arguments"]["slot"] == "default", en_apply_fav
+
+        # Dispatch compound & favorite RPCs through CompanionBrain.process_user_input
+        brain.process_user_input(
+            "metti la tuta rave con glow blu, attiva le ali, sorridi e siediti a gambe incrociate",
+            companion_name="Kaira",
+        )
+        brain.process_user_input("salva questo outfit come preferito rave", companion_name="Kaira")
+        brain.process_user_input("metti il tuo outfit preferito rave", companion_name="Kaira")
+        methods_after = [m for m, _ in calls]
+        assert "companion.compound_appearance" in methods_after, methods_after
+        assert "companion.save_favorite_outfit" in methods_after, methods_after
+        assert "companion.apply_favorite_outfit" in methods_after, methods_after
 
         print(
             json.dumps(

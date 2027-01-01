@@ -2,7 +2,7 @@
 """Universal MCP server (JSON-RPC 2.0 over stdio) for OalgoMind.
 
 Python 3.10+ stdlib only. Zero stdout pollution: every diagnostic log goes to stderr.
-Exposes 106 tools backed by `oalgomind_sdk.OalgoMindClient` and `tools/ai_tool_schemas.json`,
+Exposes 111 tools backed by `oalgomind_sdk.OalgoMindClient` and `tools/ai_tool_schemas.json`,
 plus live MCP resources and resource templates (including embodied companions, Simple Voice Chat
 TTS/STT, and server diagnostics). Gracefully returns informative MCP tool errors when Minecraft
 is not running instead of crashing the server.
@@ -1939,7 +1939,7 @@ class OalgoMindMcpServer:
                     "playerUuid": a.get("player_uuid"),
                 }),
             ),
-            # Optional FBXCraft 3D avatar / outfit / GoGoLoco controls (11)
+            # Optional FBXCraft 3D avatar / outfit / GoGoLoco / expression / favorites controls (16)
             "mc_companion_set_avatar": lambda a: self._run_rpc_tool(
                 "companion_set_avatar",
                 _compact_dict({"model": a["model"], "name": a.get("name"), "uuid": a.get("uuid")}),
@@ -2057,6 +2057,100 @@ class OalgoMindMcpServer:
                 "companion.list_gogoloco",
                 _compact_dict({
                     "category": a.get("category"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_compound_appearance": lambda a: self._run_rpc_tool(
+                "companion_compound_appearance",
+                _compact_dict({
+                    "outfit_set": a.get("outfit_set"),
+                    "toggles": a.get("toggles"),
+                    "reset_first": bool(a.get("reset_first", False)),
+                    "expression": a.get("expression"),
+                    "duration_sec": a.get("duration_sec"),
+                    "pose": a.get("pose"),
+                    "height_offset": a.get("height_offset"),
+                    "pose_lock": a.get("pose_lock"),
+                    "auto_stand": a.get("auto_stand"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.compound_appearance",
+                _compact_dict({
+                    "outfit_set": a.get("outfit_set"),
+                    "toggles": a.get("toggles"),
+                    "reset_first": True if a.get("reset_first") else None,
+                    "expression": a.get("expression"),
+                    "duration_sec": a.get("duration_sec"),
+                    "pose": a.get("pose"),
+                    "height_offset": a.get("height_offset"),
+                    "pose_lock": a.get("pose_lock"),
+                    "auto_stand": a.get("auto_stand"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_set_expression": lambda a: self._run_rpc_tool(
+                "companion_set_expression",
+                _compact_dict({
+                    "expression": a["expression"],
+                    "duration_sec": a.get("duration_sec"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.set_expression",
+                _compact_dict({
+                    "expression": a["expression"],
+                    "duration_sec": a.get("duration_sec"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_set_auto_emote": lambda a: self._run_rpc_tool(
+                "companion_set_auto_emote",
+                _compact_dict({
+                    "auto_emotes": a.get("auto_emotes"),
+                    "auto_idle_pose": a.get("auto_idle_pose"),
+                    "idle_delay_sec": a.get("idle_delay_sec"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.set_auto_emote",
+                _compact_dict({
+                    "auto_emotes": a.get("auto_emotes"),
+                    "auto_idle_pose": a.get("auto_idle_pose"),
+                    "idle_delay_sec": a.get("idle_delay_sec"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_save_favorite_outfit": lambda a: self._run_rpc_tool(
+                "companion_save_favorite_outfit",
+                _compact_dict({
+                    "slot": a["slot"],
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.save_favorite_outfit",
+                _compact_dict({
+                    "slot": a["slot"],
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_apply_favorite_outfit": lambda a: self._run_rpc_tool(
+                "companion_apply_favorite_outfit",
+                _compact_dict({
+                    "slot": a["slot"],
+                    "include_pose": a.get("include_pose", True),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.apply_favorite_outfit",
+                _compact_dict({
+                    "slot": a["slot"],
+                    "include_pose": a.get("include_pose", True),
                     "name": a.get("name"),
                     "uuid": a.get("uuid"),
                 }),

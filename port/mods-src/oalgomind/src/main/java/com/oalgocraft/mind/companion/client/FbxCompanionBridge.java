@@ -21,7 +21,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -49,8 +53,12 @@ public final class FbxCompanionBridge {
     private static final int MAX_MOUTH_CACHE_ENTRIES = 256;
 
     private static final ConcurrentHashMap<UUID, Float> MOUTH_STATE = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<UUID, String> LAST_SYNCED_MENU_JSON = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, SyncedMenuSnapshot> LAST_SYNCED_MENU_STATE =
+            new ConcurrentHashMap<>();
     private static final Object INIT_LOCK = new Object();
+
+    private record SyncedMenuSnapshot(String modelKey, String menuJson) {
+    }
 
     private static volatile String apiClassName = DEFAULT_API_CLASS;
     private static volatile boolean initialized = false;
@@ -91,7 +99,10 @@ public final class FbxCompanionBridge {
             MethodHandle resetEntityMenu,
             MethodHandle getGoGoLocoOptionsJson,
             MethodHandle setEntityGoGoLoco,
-            MethodHandle getEntityGoGoLocoJson
+            MethodHandle getEntityGoGoLocoJson,
+            // Optional v3 FbxEntityApi extensions (gracefully null on v1/v2 fbxskins builds)
+            MethodHandle openEntityRadialMenu,
+            MethodHandle renderEntityPreview
     ) {
     }
 
@@ -165,8 +176,35 @@ public final class FbxCompanionBridge {
             MethodHandle getEntityGoGoLocoJson = findOptionalStatic(lookup, apiClass, "getEntityGoGoLocoJson",
                     MethodType.methodType(String.class, UUID.class));
 
-            LOG.info("[oalgomind] Optional FBXCraft bridge bound to {} (v2={})",
-                    className, setEntityGoGoLoco != null && applyEntityPreset != null);
+            // Optional v3 FbxEntityApi methods (null-safe on v1/v2 fbxskins builds)
+            MethodHandle openEntityRadialMenu = findOptionalStatic(lookup, apiClass, "openEntityRadialMenu",
+                    MethodType.methodType(boolean.class,
+                            Screen.class,
+                            LivingEntity.class,
+                            String.class,
+                            String.class,
+                            BiConsumer.class,
+                            Consumer.class,
+                            Runnable.class,
+                            Consumer.class));
+            MethodHandle renderEntityPreview = findOptionalStatic(lookup, apiClass, "renderEntityPreview",
+                    MethodType.methodType(boolean.class,
+                            GuiGraphicsExtractor.class,
+                            int.class,
+                            int.class,
+                            int.class,
+                            float.class,
+                            float.class,
+                            UUID.class,
+                            String.class,
+                            String.class,
+                            Map.class));
+
+            LOG.info("[oalgomind] Optional FBXCraft bridge bound to {} (v2={}, v3Radial={}, v3Preview={})",
+                    className,
+                    setEntityGoGoLoco != null && applyEntityPreset != null,
+                    openEntityRadialMenu != null,
+                    renderEntityPreview != null);
             return new ApiHandles(
                     isAvailable,
                     registerExternalModel,
@@ -186,7 +224,9 @@ public final class FbxCompanionBridge {
                     resetEntityMenu,
                     getGoGoLocoOptionsJson,
                     setEntityGoGoLoco,
-                    getEntityGoGoLocoJson
+                    getEntityGoGoLocoJson,
+                    openEntityRadialMenu,
+                    renderEntityPreview
             );
         } catch (ClassNotFoundException | NoClassDefFoundError ignored) {
             LOG.debug("[oalgomind] Optional FBXCraft API ({}) not present; using 64x64 PNG companion skins", className);
@@ -419,7 +459,7 @@ public final class FbxCompanionBridge {
             return;
         }
         MOUTH_STATE.remove(entityId);
-        LAST_SYNCED_MENU_JSON.remove(entityId);
+        LAST_SYNCED_MENU_STATE.remove(entityId);
         ApiHandles h = resolveHandles();
         if (h == null || h.clearEntityState == null) {
             return;
@@ -428,6 +468,19 @@ public final class FbxCompanionBridge {
             h.clearEntityState.invokeExact(entityId);
         } catch (Throwable t) {
             LOG.debug("[oalgomind] FbxEntityApi.clearEntityState failed: {}", t.toString());
+        }
+    }
+
+    /**
+     * Evicts per-entity FBXCraft state only if this client has previously synced or animated
+     * {@code entityId} (e.g. when a companion switches from an FBX model back to {@code "none"} PNG).
+     */
+    public static void clearEntityStateIfTracked(UUID entityId) {
+        if (entityId == null) {
+            return;
+        }
+        if (LAST_SYNCED_MENU_STATE.containsKey(entityId) || MOUTH_STATE.containsKey(entityId)) {
+            clearEntityState(entityId);
         }
     }
 
@@ -595,6 +648,131 @@ public final class FbxCompanionBridge {
     }
 
     // -------------------------------------------------------------------------
+    // Public Bridge API (v3 optional extensions — Companion Radial & Live 3D GUI Preview)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Returns {@code true} when FBXCraft v3's {@code openEntityRadialMenu} MethodHandle is bound
+     * and FBXCraft reports available.
+     */
+    public static boolean supportsEntityRadialMenu() {
+        ApiHandles h = resolveHandles();
+        if (h == null || h.openEntityRadialMenu == null) {
+            return false;
+        }
+        return isAvailable();
+    }
+
+    /**
+     * Returns {@code true} when FBXCraft v3's {@code renderEntityPreview} MethodHandle is bound
+     * and FBXCraft reports available.
+     */
+    public static boolean supportsEntityPreview() {
+        ApiHandles h = resolveHandles();
+        if (h == null || h.renderEntityPreview == null) {
+            return false;
+        }
+        return isAvailable();
+    }
+
+    /**
+     * Opens FBXCraft's entity-bound radial expressions &amp; GoGoLoco wheel directly on
+     * {@code entity}, invoking the supplied JDK callbacks on every toggle/slider/preset/reset/GoGoLoco
+     * change. Gracefully returns {@code false} (no-op) when {@code fbxskins} is absent or older than v3.
+     */
+    @SuppressWarnings("rawtypes")
+    public static boolean openEntityRadialMenu(
+            Screen parent,
+            LivingEntity entity,
+            String modelKey,
+            String title,
+            BiConsumer<String, Float> onMenuValue,
+            Consumer<String> onPreset,
+            Runnable onResetMenu,
+            Consumer<String> onGoGoLocoJson
+    ) {
+        if (entity == null || modelKey == null || modelKey.isBlank()
+                || CompanionProfile.isFbxExplicitlyDisabled(modelKey)) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.openEntityRadialMenu == null) {
+            return false;
+        }
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return false;
+            }
+            String safeTitle = (title == null || title.isBlank()) ? null : title;
+            return (boolean) h.openEntityRadialMenu.invokeExact(
+                    parent,
+                    entity,
+                    modelKey,
+                    safeTitle,
+                    (BiConsumer) onMenuValue,
+                    (Consumer) onPreset,
+                    onResetMenu,
+                    (Consumer) onGoGoLocoJson
+            );
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.openEntityRadialMenu({}) failed: {}", modelKey, t.toString());
+            return false;
+        }
+    }
+
+    /**
+     * Renders a live rotating 3D FBX avatar preview inside a GUI viewport (respecting the active
+     * {@code GuiGraphicsExtractor} scissor stack). Gracefully returns {@code false} when
+     * {@code fbxskins} is absent, older than v3, or the model is still baking asynchronously.
+     */
+    @SuppressWarnings("rawtypes")
+    public static boolean renderEntityPreview(
+            GuiGraphicsExtractor graphics,
+            int centerX,
+            int bottomY,
+            int scale,
+            float yawDeg,
+            float pitchDeg,
+            UUID entityId,
+            String modelKey,
+            String poseName,
+            Map<String, Float> menuOverrides
+    ) {
+        if (graphics == null || scale <= 0 || modelKey == null || modelKey.isBlank()
+                || CompanionProfile.isFbxExplicitlyDisabled(modelKey)) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.renderEntityPreview == null) {
+            return false;
+        }
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return false;
+            }
+            float safeYaw = Float.isFinite(yawDeg) ? yawDeg : 0.0f;
+            float safePitch = Float.isFinite(pitchDeg) ? Math.max(-65.0f, Math.min(65.0f, pitchDeg)) : 0.0f;
+            String safePose = (poseName == null || poseName.isBlank()) ? null : poseName;
+            Map<String, Float> safeMenu = (menuOverrides == null || menuOverrides.isEmpty()) ? null : menuOverrides;
+            return (boolean) h.renderEntityPreview.invokeExact(
+                    graphics,
+                    centerX,
+                    bottomY,
+                    scale,
+                    safeYaw,
+                    safePitch,
+                    entityId,
+                    modelKey,
+                    safePose,
+                    (Map) safeMenu
+            );
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.renderEntityPreview({}) failed: {}", modelKey, t.toString());
+            return false;
+        }
+    }
+
+    // -------------------------------------------------------------------------
     // Model Resolution, GoGoLoco Helpers, Speech Lip-Sync & Disk Fallback (pure Java)
     // -------------------------------------------------------------------------
 
@@ -632,29 +810,32 @@ public final class FbxCompanionBridge {
 
     /**
      * Computes the world-space Y adjustment (in blocks) for the companion's {@code [AI] Name}
-     * nameplate and Speaking/Listening/Task badge so they track the avatar cleanly while sitting,
-     * crouching, laying, floating, or shifted via GoGoLoco {@code heightOffset}.
+     * nameplate and Speaking/Listening/Task badge so they hug the avatar head crisply across
+     * standing, sitting, crouching, laying, floating, and GoGoLoco {@code heightOffset} states
+     * without drifting high into open sky (minimizing Iris Bliss-Vulkan TAA sky blur).
      */
     public static float computeNameplateOffsetY(String fbxPose, float heightOffset) {
-        float poseDelta = 0.0f;
+        float poseDelta = -0.08f;
         if (fbxPose != null && !fbxPose.isBlank()) {
             String p = fbxPose.trim().toLowerCase(Locale.ROOT);
             if (p.equals("sit_ledge")) {
-                poseDelta = -0.40f;
+                poseDelta = -0.42f;
             } else if (p.startsWith("sit_") || p.equals("sit") || p.equals("afk_sit")) {
-                poseDelta = -0.65f;
+                poseDelta = -0.68f;
             } else if (p.startsWith("crouch_") || p.equals("crouch")
                     || p.equals("kneel") || p.equals("one_knee") || p.equals("cat_crouch")) {
-                poseDelta = -0.45f;
+                poseDelta = -0.48f;
             } else if (p.startsWith("lay_") || p.equals("lay") || p.equals("lie")
                     || p.startsWith("prone_") || p.equals("afk_lay")) {
-                poseDelta = -1.10f;
-            } else if (p.startsWith("float_") || p.equals("float") || p.equals("afk_float")) {
-                poseDelta = 0.42f;
+                poseDelta = -1.12f;
+            } else if (p.equals("float_meditate") || p.equals("float_sit") || p.equals("afk_float")) {
+                poseDelta = 0.12f;
+            } else if (p.startsWith("float_") || p.equals("float")) {
+                poseDelta = 0.22f;
             }
         }
         float total = poseDelta + clampGoGoLocoHeightOffset(heightOffset);
-        float clamped = Math.max(-1.45f, Math.min(2.0f, total));
+        float clamped = Math.max(-1.45f, Math.min(1.85f, total));
         return clamped == -0.0f ? 0.0f : clamped;
     }
 
@@ -772,35 +953,67 @@ public final class FbxCompanionBridge {
         if (entityId == null || modelKey == null || modelKey.isBlank()) {
             return;
         }
+        String normModel = CompanionProfile.normalizeFbxModel(modelKey);
+        if (normModel.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(normModel)) {
+            clearEntityStateIfTracked(entityId);
+            return;
+        }
         String normJson = (syncedMenuJson == null || syncedMenuJson.isBlank()) ? "{}" : syncedMenuJson;
-        String prevJson = LAST_SYNCED_MENU_JSON.get(entityId);
+        SyncedMenuSnapshot prev = LAST_SYNCED_MENU_STATE.get(entityId);
+        boolean modelChanged = prev != null && !prev.modelKey().equalsIgnoreCase(normModel);
+        boolean jsonChanged = prev == null || !prev.menuJson().equals(normJson);
+
+        if (modelChanged) {
+            clearEntityState(entityId);
+        }
+
         boolean emptyOverrides = (menuOverrides == null || menuOverrides.isEmpty());
         if (emptyOverrides) {
-            if (!normJson.equals(prevJson) || !getEntityMenuState(entityId).isEmpty()) {
-                resetEntityMenu(entityId, modelKey);
-                if (LAST_SYNCED_MENU_JSON.size() > MAX_MOUTH_CACHE_ENTRIES) {
-                    LAST_SYNCED_MENU_JSON.clear();
-                }
-                LAST_SYNCED_MENU_JSON.put(entityId, normJson);
+            if (modelChanged || jsonChanged || !getEntityMenuState(entityId).isEmpty()) {
+                resetEntityMenu(entityId, normModel);
+                recordSyncedMenuState(entityId, normModel, normJson);
             }
             return;
         }
-        if (!normJson.equals(prevJson)) {
+        if (modelChanged || jsonChanged) {
             Map<String, Float> currentClient = getEntityMenuState(entityId);
-            if (!currentClient.isEmpty() && !currentClient.equals(menuOverrides)) {
-                resetEntityMenu(entityId, modelKey);
-                setEntityMenuBatch(entityId, modelKey, menuOverrides);
+            if (!menuMapsEqual(currentClient, menuOverrides)) {
+                if (!currentClient.isEmpty()) {
+                    resetEntityMenu(entityId, normModel);
+                }
+                setEntityMenuBatch(entityId, normModel, menuOverrides);
             }
-            if (LAST_SYNCED_MENU_JSON.size() > MAX_MOUTH_CACHE_ENTRIES) {
-                LAST_SYNCED_MENU_JSON.clear();
-            }
-            LAST_SYNCED_MENU_JSON.put(entityId, normJson);
+            recordSyncedMenuState(entityId, normModel, normJson);
         }
+    }
+
+    private static void recordSyncedMenuState(UUID entityId, String normModel, String normJson) {
+        if (LAST_SYNCED_MENU_STATE.size() > MAX_MOUTH_CACHE_ENTRIES) {
+            LAST_SYNCED_MENU_STATE.clear();
+        }
+        LAST_SYNCED_MENU_STATE.put(entityId, new SyncedMenuSnapshot(normModel, normJson));
+    }
+
+    private static boolean menuMapsEqual(Map<String, Float> a, Map<String, Float> b) {
+        if (a == b) {
+            return true;
+        }
+        if (a == null || b == null || a.size() != b.size()) {
+            return false;
+        }
+        for (Map.Entry<String, Float> e : a.entrySet()) {
+            Float other = b.get(e.getKey());
+            Float cur = e.getValue();
+            if (other == null || cur == null || Math.abs(cur - other) > 1e-3f) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static void clearClientCaches() {
         MOUTH_STATE.clear();
-        LAST_SYNCED_MENU_JSON.clear();
+        LAST_SYNCED_MENU_STATE.clear();
     }
 
     /**
@@ -894,6 +1107,6 @@ public final class FbxCompanionBridge {
             handles = null;
         }
         MOUTH_STATE.clear();
-        LAST_SYNCED_MENU_JSON.clear();
+        LAST_SYNCED_MENU_STATE.clear();
     }
 }

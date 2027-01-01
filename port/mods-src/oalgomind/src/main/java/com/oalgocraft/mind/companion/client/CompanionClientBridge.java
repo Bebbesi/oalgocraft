@@ -4,11 +4,14 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader;
 import com.oalgocraft.mind.companion.entity.CompanionProfile;
+import com.oalgocraft.mind.companion.net.CompanionPayloads;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.resources.Identifier;
@@ -32,6 +35,8 @@ public final class CompanionClientBridge {
     private static final AtomicBoolean HUD_VISIBLE = new AtomicBoolean(true);
     private static final AtomicBoolean PTT_ACTIVE = new AtomicBoolean(false);
     private static final AtomicReference<Long> LAST_SYNC_MS = new AtomicReference<>(0L);
+    private static final ConcurrentHashMap<String, String> SYNCED_CATALOG_JSON_BY_MODEL =
+            new ConcurrentHashMap<>();
 
     private CompanionClientBridge() {
     }
@@ -43,6 +48,9 @@ public final class CompanionClientBridge {
         void publishLocalEvent(String topic, JsonObject payload);
 
         default void requestRosterRefresh() {
+        }
+
+        default void sendFbxCatalogSync(String modelKey, String catalogJson) {
         }
     }
 
@@ -301,6 +309,11 @@ public final class CompanionClientBridge {
                     }
                 }
                 updateRoster(parsed);
+                for (CompanionRosterEntry entry : parsed) {
+                    if (entry != null && entry.fbxModel() != null && !entry.fbxModel().isBlank()) {
+                        ensureFbxCatalogSynced(entry.fbxModel());
+                    }
+                }
             } catch (Throwable ignored) {
                 // Ignore malformed sync packets safely on client
             }
@@ -342,6 +355,51 @@ public final class CompanionClientBridge {
         }
     }
 
+    /**
+     * Sends a compact, sanitized C2S catalog summary ({@code <= 32 KiB}) for {@code modelKey} once
+     * per client session so dedicated servers without local {@code config/fbxskins/<model>/} files
+     * still know every Outfit Set, toggle, slider, expression, and exclusive group.
+     */
+    public static boolean ensureFbxCatalogSynced(String modelKey) {
+        String norm = CompanionProfile.normalizeFbxModel(modelKey);
+        if (norm.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(norm)) {
+            return false;
+        }
+        String cacheKey = norm.toLowerCase(Locale.ROOT);
+        if (SYNCED_CATALOG_JSON_BY_MODEL.containsKey(cacheKey)) {
+            return false;
+        }
+        CompanionClientHooks h = HOOKS.get();
+        if (h == null) {
+            return false;
+        }
+        FbxModelCatalogReader.ModelCatalog catalog = FbxModelCatalogReader.loadCatalog(norm);
+        if (catalog.isEmpty()) {
+            String rawMenuArray = FbxCompanionBridge.getMenuCatalogJson(norm);
+            if (rawMenuArray != null && !rawMenuArray.isBlank() && !"[]".equals(rawMenuArray.trim())) {
+                catalog = FbxModelCatalogReader.parseCatalog(norm, "{\"menu\":" + rawMenuArray + "}", null);
+            }
+        }
+        if (catalog.isEmpty()) {
+            if (SYNCED_CATALOG_JSON_BY_MODEL.size() < 128) {
+                SYNCED_CATALOG_JSON_BY_MODEL.put(cacheKey, "");
+            }
+            return false;
+        }
+        String compact = FbxModelCatalogReader.buildCompactSyncJson(catalog);
+        if (compact.isEmpty()
+                || compact.getBytes(java.nio.charset.StandardCharsets.UTF_8).length
+                        > CompanionPayloads.MAX_CATALOG_JSON_BYTES) {
+            return false;
+        }
+        if (SYNCED_CATALOG_JSON_BY_MODEL.size() >= 128) {
+            SYNCED_CATALOG_JSON_BY_MODEL.clear();
+        }
+        SYNCED_CATALOG_JSON_BY_MODEL.put(cacheKey, compact);
+        h.sendFbxCatalogSync(norm, compact);
+        return true;
+    }
+
     public static boolean isHudVisible() {
         return HUD_VISIBLE.get();
     }
@@ -381,6 +439,7 @@ public final class CompanionClientBridge {
         LAST_FEEDBACK.set("");
         PTT_ACTIVE.set(false);
         LAST_SYNC_MS.set(0L);
+        SYNCED_CATALOG_JSON_BY_MODEL.clear();
         FbxCompanionBridge.clearClientCaches();
     }
 
@@ -416,6 +475,7 @@ public final class CompanionClientBridge {
         o.addProperty("aiMode", normalizeAiMode(aiMode));
         if (fbxModel != null && !fbxModel.isBlank()) {
             o.addProperty("fbxModel", fbxModel.trim());
+            ensureFbxCatalogSynced(fbxModel);
         }
         sendAction(o);
     }
@@ -427,6 +487,9 @@ public final class CompanionClientBridge {
             o.addProperty("name", targetName.trim());
         }
         o.addProperty("model", modelKey != null ? modelKey.trim() : "none");
+        if (modelKey != null && !modelKey.isBlank()) {
+            ensureFbxCatalogSynced(modelKey);
+        }
         sendAction(o);
     }
 
@@ -492,6 +555,42 @@ public final class CompanionClientBridge {
         o.addProperty("autoStand", autoStand);
         o.addProperty("auto_stand", autoStand);
         sendAction(o);
+    }
+
+    /**
+     * Parses a canonical GoGoLoco callback JSON string emitted by FBXCraft's companion radial wheel
+     * ({@code {"pose":...,"heightOffset":...,"poseLock":...,"autoStand":...}}) and forwards it to
+     * {@link #sendSetGoGoLoco(String, String, float, boolean, boolean)}.
+     */
+    public static void sendSetGoGoLocoFromJson(
+            String targetName,
+            String goGoLocoJson,
+            boolean fallbackAutoStand
+    ) {
+        String pose = "none";
+        float heightOffset = CompanionProfile.DEFAULT_GOGOLOCO_HEIGHT_OFFSET;
+        boolean poseLock = CompanionProfile.DEFAULT_GOGOLOCO_POSE_LOCK;
+        boolean autoStand = fallbackAutoStand;
+
+        if (goGoLocoJson != null && !goGoLocoJson.isBlank()) {
+            try {
+                JsonElement root = JsonParser.parseString(goGoLocoJson);
+                if (root.isJsonObject()) {
+                    JsonObject o = root.getAsJsonObject();
+                    String rawPose = str(o, "pose", "");
+                    String normPose = CompanionProfile.normalizeFbxPose(rawPose);
+                    pose = normPose.isEmpty() ? "none" : normPose;
+                    heightOffset = (float) dbl(o, "heightOffset", dbl(o, "height_offset", heightOffset));
+                    poseLock = bool(o, "poseLock", bool(o, "pose_lock", poseLock));
+                    if (o.has("autoStand") || o.has("auto_stand")) {
+                        autoStand = bool(o, "autoStand", bool(o, "auto_stand", fallbackAutoStand));
+                    }
+                }
+            } catch (Throwable ignored) {
+                // Fall back to safe defaults on malformed callback JSON.
+            }
+        }
+        sendSetGoGoLoco(targetName, pose, heightOffset, poseLock, autoStand);
     }
 
     public static void sendDismiss(String targetNameOrAll) {

@@ -1,12 +1,16 @@
 package com.oalgocraft.mind.companion.command;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.companion.ai.CompanionActionExecutor;
+import com.oalgocraft.mind.companion.ai.CompanionAvatarBrainExecutor;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter;
+import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader;
 import com.oalgocraft.mind.companion.bridge.CompanionRpcHandler;
 import com.oalgocraft.mind.companion.debug.CompanionDebugEngine;
 import com.oalgocraft.mind.companion.entity.CompanionManager;
@@ -14,6 +18,7 @@ import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.net.CompanionNetworking;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -34,10 +39,12 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * Brigadier {@code /mind} (and {@code /ai} alias) command tree for AI companions,
- * optional Simple Voice Chat controls, FBX Outfit/GoGoLoco controls, and live co-op mod diagnostics.
+ * optional Simple Voice Chat controls, FBX Outfit/GoGoLoco/Emote/FavOutfit/Radial controls,
+ * and live co-op mod diagnostics.
  *
  * <p>Strictly MC 26.4 clean: uses {@link StringArgument} and permission checks without raw
- * requirement lambdas, and zero client-side or optional mod imports.
+ * requirement lambdas (verified by {@code SuggestionBox.fromFullTree}), and zero client-side
+ * or optional mod imports.
  */
 public final class CompanionCommands {
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
@@ -180,6 +187,49 @@ public final class CompanionCommands {
                                                                         StringArgument.getString(ctx, "lock"),
                                                                         StringArgument.getString(ctx, "autoStand")
                                                                 ))))))))
+                .then(Commands.literal("emote")
+                        .then(Commands.argument("name", StringArgument.word())
+                                .then(Commands.argument("expression", StringArgument.greedyString())
+                                        .executes(ctx -> cmdEmote(
+                                                ctx,
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "expression")
+                                        )))))
+                .then(Commands.literal("autoemote")
+                        .then(Commands.argument("name", StringArgument.word())
+                                .then(Commands.argument("state", StringArgument.word())
+                                        .executes(ctx -> cmdAutoEmote(
+                                                ctx,
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "state"),
+                                                null
+                                        ))
+                                        .then(Commands.argument("idleState", StringArgument.word())
+                                                .executes(ctx -> cmdAutoEmote(
+                                                        ctx,
+                                                        StringArgument.getString(ctx, "name"),
+                                                        StringArgument.getString(ctx, "state"),
+                                                        StringArgument.getString(ctx, "idleState")
+                                                ))))))
+                .then(Commands.literal("favoutfit")
+                        .then(Commands.argument("name", StringArgument.word())
+                                .then(Commands.argument("action", StringArgument.word())
+                                        .executes(ctx -> cmdFavOutfit(
+                                                ctx,
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "action"),
+                                                null
+                                        ))
+                                        .then(Commands.argument("slot", StringArgument.word())
+                                                .executes(ctx -> cmdFavOutfit(
+                                                        ctx,
+                                                        StringArgument.getString(ctx, "name"),
+                                                        StringArgument.getString(ctx, "action"),
+                                                        StringArgument.getString(ctx, "slot")
+                                                ))))))
+                .then(Commands.literal("radial")
+                        .then(Commands.argument("name", StringArgument.word())
+                                .executes(ctx -> cmdRadial(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("voice")
                         .then(Commands.literal("status").executes(CompanionCommands::cmdVoiceStatus))
                         .then(Commands.literal("listen")
@@ -398,6 +448,10 @@ public final class CompanionCommands {
         return 1;
     }
 
+    // -------------------------------------------------------------------------
+    // Pure-Java Command Argument Parsers (unit-testable without MC bootstrap)
+    // -------------------------------------------------------------------------
+
     /** Parsed representation of {@code /mind outfit <name> <togglePath> <on|off|value>} or {@code reset}. */
     public record OutfitCommandArgs(boolean reset, String togglePath, float value) {
     }
@@ -517,6 +571,118 @@ public final class CompanionCommands {
         return Optional.of(new GoGoLocoCommandArgs(false, false, normPose, height, lock, autoStand));
     }
 
+    /** Parsed representation of {@code /mind emote <name> <expression|clear>}. */
+    public record EmoteCommandArgs(boolean clear, String expressionQuery) {
+    }
+
+    /**
+     * Pure-Java parser for {@code /mind emote <name> <expression|clear>}.
+     */
+    public static Optional<EmoteCommandArgs> parseEmoteCommandArgs(String raw) {
+        String clean = stripQuotes(raw);
+        if (clean.isBlank()) {
+            return Optional.empty();
+        }
+        String lower = clean.toLowerCase(Locale.ROOT);
+        if ("clear".equals(lower) || "none".equals(lower) || "off".equals(lower)
+                || "reset".equals(lower) || "neutral".equals(lower)) {
+            return Optional.of(new EmoteCommandArgs(true, ""));
+        }
+        return Optional.of(new EmoteCommandArgs(false, clean));
+    }
+
+    /** Parsed representation of {@code /mind autoemote <name> <on|off|status> [idleOn|idleOff]}. */
+    public record AutoEmoteCommandArgs(boolean status, Boolean autoEmotes, Boolean autoIdlePose) {
+    }
+
+    /**
+     * Pure-Java parser for {@code /mind autoemote <name> <on|off|status> [idleOn|idleOff]}.
+     */
+    public static Optional<AutoEmoteCommandArgs> parseAutoEmoteCommandArgs(String stateArg, String idleArg) {
+        if (stateArg == null || stateArg.isBlank()) {
+            return Optional.empty();
+        }
+        String stateTrim = stateArg.trim().toLowerCase(Locale.ROOT);
+        if ("status".equals(stateTrim) && (idleArg == null || idleArg.isBlank())) {
+            return Optional.of(new AutoEmoteCommandArgs(true, null, null));
+        }
+
+        Boolean autoEmotes;
+        if ("keep".equals(stateTrim) || "_".equals(stateTrim)) {
+            autoEmotes = null;
+        } else {
+            Optional<Boolean> parsedState = parseBoolToken(stateTrim);
+            if (parsedState.isEmpty()) {
+                return Optional.empty();
+            }
+            autoEmotes = parsedState.get();
+        }
+
+        Boolean autoIdlePose = null;
+        if (idleArg != null && !idleArg.isBlank() && !"_".equals(idleArg.trim())
+                && !"keep".equalsIgnoreCase(idleArg.trim())) {
+            Optional<Boolean> parsedIdle = parseIdleToggleToken(idleArg);
+            if (parsedIdle.isEmpty()) {
+                return Optional.empty();
+            }
+            autoIdlePose = parsedIdle.get();
+        }
+
+        if (autoEmotes == null && autoIdlePose == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new AutoEmoteCommandArgs(false, autoEmotes, autoIdlePose));
+    }
+
+    /** Parsed representation of {@code /mind favoutfit <name> save|apply|list|delete [slot]}. */
+    public record FavOutfitCommandArgs(String action, String slot) {
+    }
+
+    /**
+     * Pure-Java parser for {@code /mind favoutfit <name> save|apply|list [slot]}.
+     */
+    public static Optional<FavOutfitCommandArgs> parseFavOutfitCommandArgs(String actionArg, String slotArg) {
+        if (actionArg == null || actionArg.isBlank()) {
+            return Optional.empty();
+        }
+        String act = actionArg.trim().toLowerCase(Locale.ROOT);
+        String canonicalAction = switch (act) {
+            case "save", "store" -> "save";
+            case "apply", "wear", "load" -> "apply";
+            case "list", "ls" -> "list";
+            case "delete", "remove", "rm", "del" -> "delete";
+            default -> "";
+        };
+        if (canonicalAction.isEmpty()) {
+            return Optional.empty();
+        }
+        if ("list".equals(canonicalAction)) {
+            return Optional.of(new FavOutfitCommandArgs("list", ""));
+        }
+        if (slotArg == null || slotArg.isBlank()) {
+            return Optional.of(new FavOutfitCommandArgs(canonicalAction, CompanionProfile.DEFAULT_FAVORITE_SLOT));
+        }
+        String normSlot = CompanionProfile.normalizeFavoriteSlot(slotArg);
+        if (normSlot.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new FavOutfitCommandArgs(canonicalAction, normSlot));
+    }
+
+    private static Optional<Boolean> parseIdleToggleToken(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return Optional.empty();
+        }
+        String lower = raw.trim().toLowerCase(Locale.ROOT);
+        if ("idleon".equals(lower) || "idle_on".equals(lower) || "idle-on".equals(lower)) {
+            return Optional.of(true);
+        }
+        if ("idleoff".equals(lower) || "idle_off".equals(lower) || "idle-off".equals(lower)) {
+            return Optional.of(false);
+        }
+        return parseBoolToken(lower);
+    }
+
     private static Optional<Boolean> parseBoolToken(String raw) {
         if (raw == null || raw.isBlank()) {
             return Optional.empty();
@@ -545,6 +711,10 @@ public final class CompanionCommands {
         }
         return trimmed;
     }
+
+    // -------------------------------------------------------------------------
+    // Avatar, Outfit, GoGoLoco, Emote, Auto-Emote, Favorite Outfit & Radial Handlers
+    // -------------------------------------------------------------------------
 
     private static int cmdAvatar(CommandContext<CommandSourceStack> ctx, String name, String modelArg) {
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
@@ -756,6 +926,258 @@ public final class CompanionCommands {
         src.sendSuccess(() -> Component.literal(msg), false);
         return 1;
     }
+
+    private static int cmdEmote(CommandContext<CommandSourceStack> ctx, String name, String expressionArg) {
+        CommandSourceStack src = ctx.getSource();
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        Optional<EmoteCommandArgs> parsedOpt = parseEmoteCommandArgs(expressionArg);
+        if (parsedOpt.isEmpty()) {
+            src.sendFailure(Component.literal("[AI] Usage: /mind emote <name> <expression|clear>"));
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        EmoteCommandArgs parsed = parsedOpt.get();
+        if (parsed.clear()) {
+            // Clear all active expression toggles from catalog (and notify auto-emote controller via setExpression).
+            String modelKey = CompanionAvatarBrainExecutor.resolveEffectiveModel(c);
+            if (!modelKey.isEmpty()) {
+                FbxModelCatalogReader.ModelCatalog catalog = FbxModelCatalogReader.loadCatalog(modelKey);
+                Map<String, Float> clears = new LinkedHashMap<>();
+                for (FbxModelCatalogReader.CatalogItem expr : catalog.expressions()) {
+                    clears.put(expr.path(), 0.0f);
+                }
+                if (!clears.isEmpty()) {
+                    c.setFbxMenuOverridesBatch(clears);
+                }
+            }
+            // Delegate clear notification to CompanionAvatarBrainExecutor (which notifies CompanionAutoEmoteController).
+            CompanionAvatarBrainExecutor.setExpression(c, "clear", false);
+            CompanionNetworking.markRosterDirty();
+            if (src.getPlayer() != null) {
+                CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+            }
+            src.sendSuccess(() -> Component.translatable("msg.oalgomind.cmd.emote.cleared",
+                    c.getCompanionName()), false);
+            return 1;
+        }
+
+        JsonObject res = CompanionAvatarBrainExecutor.setExpression(c, parsed.expressionQuery(), true);
+        CompanionNetworking.markRosterDirty();
+        if (src.getPlayer() != null) {
+            CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+        }
+        return replyJsonResult(src, res);
+    }
+
+    private static int cmdAutoEmote(
+            CommandContext<CommandSourceStack> ctx,
+            String name,
+            String stateArg,
+            String idleArg
+    ) {
+        CommandSourceStack src = ctx.getSource();
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        Optional<AutoEmoteCommandArgs> parsedOpt = parseAutoEmoteCommandArgs(stateArg, idleArg);
+        if (parsedOpt.isEmpty()) {
+            src.sendFailure(Component.literal(
+                    "[AI] Usage: /mind autoemote <name> <on|off|status> [idleOn|idleOff]"));
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        AutoEmoteCommandArgs parsed = parsedOpt.get();
+        if (parsed.status()) {
+            src.sendSuccess(() -> Component.translatable(
+                    "msg.oalgomind.cmd.autoemote.status",
+                    c.getCompanionName(),
+                    c.isAutoEmotes() ? "ON" : "OFF",
+                    c.isAutoIdlePose() ? "ON" : "OFF",
+                    String.valueOf(c.getIdleDelaySec())
+            ), false);
+            return 1;
+        }
+        if (parsed.autoEmotes() != null) {
+            c.setAutoEmotes(parsed.autoEmotes());
+        }
+        if (parsed.autoIdlePose() != null) {
+            c.setAutoIdlePose(parsed.autoIdlePose());
+        }
+        CompanionNetworking.markRosterDirty();
+        if (src.getPlayer() != null) {
+            CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+        }
+        src.sendSuccess(() -> Component.translatable(
+                "msg.oalgomind.cmd.autoemote.updated",
+                c.getCompanionName(),
+                c.isAutoEmotes() ? "ON" : "OFF",
+                c.isAutoIdlePose() ? "ON" : "OFF"
+        ), false);
+        return 1;
+    }
+
+    private static int cmdFavOutfit(
+            CommandContext<CommandSourceStack> ctx,
+            String name,
+            String actionArg,
+            String slotArg
+    ) {
+        CommandSourceStack src = ctx.getSource();
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        Optional<FavOutfitCommandArgs> parsedOpt = parseFavOutfitCommandArgs(actionArg, slotArg);
+        if (parsedOpt.isEmpty()) {
+            src.sendFailure(Component.literal(
+                    "[AI] Usage: /mind favoutfit <name> save|apply|list|delete [slot]"));
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        FavOutfitCommandArgs parsed = parsedOpt.get();
+        switch (parsed.action()) {
+            case "list" -> {
+                Map<String, String> favs = c.getFavoriteOutfits();
+                if (favs.isEmpty()) {
+                    src.sendSuccess(() -> Component.translatable("msg.oalgomind.cmd.favoutfit.empty",
+                            c.getCompanionName()), false);
+                    return 1;
+                }
+                String slots = String.join(", ", favs.keySet());
+                src.sendSuccess(() -> Component.literal(
+                        "[AI] " + c.getCompanionName() + " favorite outfits (" + favs.size() + "): " + slots), false);
+                return 1;
+            }
+            case "save" -> {
+                String modelKey = CompanionAvatarBrainExecutor.resolveEffectiveModel(c);
+                String activeSet = "";
+                if (!modelKey.isEmpty()) {
+                    activeSet = FbxModelCatalogReader.loadCatalog(modelKey)
+                            .detectActiveOutfitSet(c.getFbxMenuOverrides())
+                            .orElse("");
+                }
+                String snapJson = c.buildCurrentFavoriteOutfitSnapshotJson(activeSet);
+                if (!c.putFavoriteOutfit(parsed.slot(), snapJson)) {
+                    src.sendFailure(Component.literal(
+                            "[AI] Failed to save favorite outfit slot '" + parsed.slot()
+                                    + "' (max " + CompanionProfile.MAX_FAVORITE_OUTFITS + " slots)."));
+                    return 0;
+                }
+                CompanionNetworking.markRosterDirty();
+                if (src.getPlayer() != null) {
+                    CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+                }
+                src.sendSuccess(() -> Component.translatable("msg.oalgomind.cmd.favoutfit.saved",
+                        c.getCompanionName(), parsed.slot()), false);
+                return 1;
+            }
+            case "apply" -> {
+                Optional<String> snapOpt = c.getFavoriteOutfit(parsed.slot());
+                if (snapOpt.isEmpty()) {
+                    src.sendFailure(Component.translatable("msg.oalgomind.cmd.favoutfit.not_found",
+                            parsed.slot(), c.getCompanionName()));
+                    return 0;
+                }
+                if (!applyFavoriteOutfitSnapshot(c, snapOpt.get())) {
+                    src.sendFailure(Component.literal(
+                            "[AI] Favorite outfit slot '" + parsed.slot() + "' contains invalid snapshot data."));
+                    return 0;
+                }
+                CompanionNetworking.markRosterDirty();
+                if (src.getPlayer() != null) {
+                    CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+                }
+                src.sendSuccess(() -> Component.translatable("msg.oalgomind.cmd.favoutfit.applied",
+                        c.getCompanionName(), parsed.slot()), false);
+                return 1;
+            }
+            case "delete" -> {
+                if (!c.removeFavoriteOutfit(parsed.slot())) {
+                    src.sendFailure(Component.translatable("msg.oalgomind.cmd.favoutfit.not_found",
+                            parsed.slot(), c.getCompanionName()));
+                    return 0;
+                }
+                CompanionNetworking.markRosterDirty();
+                if (src.getPlayer() != null) {
+                    CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+                }
+                src.sendSuccess(() -> Component.translatable("msg.oalgomind.cmd.favoutfit.deleted",
+                        c.getCompanionName(), parsed.slot()), false);
+                return 1;
+            }
+            default -> {
+                src.sendFailure(Component.literal(
+                        "[AI] Usage: /mind favoutfit <name> save|apply|list|delete [slot]"));
+                return 0;
+            }
+        }
+    }
+
+    /**
+     * Atomically restores a favorite outfit snapshot JSON onto {@code companion}.
+     */
+    private static boolean applyFavoriteOutfitSnapshot(OalgoCompanionEntity companion, String snapshotJson) {
+        if (companion == null || snapshotJson == null || snapshotJson.isBlank()) {
+            return false;
+        }
+        try {
+            JsonElement el = JsonParser.parseString(snapshotJson);
+            if (!el.isJsonObject()) {
+                return false;
+            }
+            JsonObject snap = el.getAsJsonObject();
+            String savedModel = JsonUtil.getString(snap, "fbxModel", "");
+            if (!savedModel.isBlank()) {
+                companion.setFbxModel(savedModel);
+            }
+            if (snap.has("fbxMenu") && snap.get("fbxMenu").isJsonObject()) {
+                Map<String, Float> overrides = CompanionProfile.parseFbxMenuOverrides(snap.getAsJsonObject("fbxMenu"));
+                companion.replaceFbxMenuOverrides(overrides);
+            } else if (snap.has("fbxMenuJson") && snap.get("fbxMenuJson").isJsonPrimitive()) {
+                companion.setFbxMenuJson(JsonUtil.getString(snap, "fbxMenuJson", CompanionProfile.EMPTY_FBX_MENU_JSON));
+            }
+            String savedPose = JsonUtil.getString(snap, "fbxPose", "");
+            float height = (float) JsonUtil.getDouble(snap, "heightOffset",
+                    CompanionProfile.DEFAULT_GOGOLOCO_HEIGHT_OFFSET);
+            boolean lock = JsonUtil.getBool(snap, "poseLock", CompanionProfile.DEFAULT_GOGOLOCO_POSE_LOCK);
+            boolean autoStand = JsonUtil.getBool(snap, "autoStand", CompanionProfile.DEFAULT_GOGOLOCO_AUTO_STAND);
+            companion.setFbxGoGoLoco(savedPose, height, lock, autoStand);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static int cmdRadial(CommandContext<CommandSourceStack> ctx, String name) {
+        CommandSourceStack src = ctx.getSource();
+        ServerPlayer player = src.getPlayer();
+        if (player == null) {
+            src.sendFailure(Component.literal("[AI] /mind radial requires a player."));
+            return 0;
+        }
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        if (CompanionProfile.isFbxExplicitlyDisabled(c.getFbxModel())) {
+            src.sendFailure(Component.translatable("msg.oalgomind.cmd.radial.no_model", c.getCompanionName()));
+            return 0;
+        }
+        CompanionNetworking.pushRosterToPlayer(player);
+        CompanionNetworking.pushOpenRadial(player, c);
+        src.sendSuccess(() -> Component.translatable("msg.oalgomind.cmd.radial.opening",
+                c.getCompanionName()), false);
+        return 1;
+    }
+
+    // -------------------------------------------------------------------------
+    // Voice, Debug & Hub Commands
+    // -------------------------------------------------------------------------
 
     private static int cmdVoiceStatus(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack src = ctx.getSource();

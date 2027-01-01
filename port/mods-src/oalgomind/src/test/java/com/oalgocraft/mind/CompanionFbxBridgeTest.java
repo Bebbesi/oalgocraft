@@ -474,22 +474,22 @@ class CompanionFbxBridgeTest {
         Assertions.assertEquals(FbxCompanionBridge.GoGoLocoRenderParams.DEFAULT,
                 FbxCompanionBridge.parseGoGoLocoJson("{broken"));
 
-        // Nameplate Y offset across pose categories & heightOffset
-        Assertions.assertEquals(0.0f, FbxCompanionBridge.computeNameplateOffsetY("", 0.0f), 1e-6f);
-        Assertions.assertEquals(0.0f, FbxCompanionBridge.computeNameplateOffsetY("stand_relaxed", 0.0f), 1e-6f);
-        Assertions.assertEquals(0.0f, FbxCompanionBridge.computeNameplateOffsetY("dance_1", 0.0f), 1e-6f);
-        Assertions.assertEquals(-0.65f, FbxCompanionBridge.computeNameplateOffsetY("sit_crossed", 0.0f), 1e-6f);
-        Assertions.assertEquals(-0.40f, FbxCompanionBridge.computeNameplateOffsetY("sit_ledge", 0.0f), 1e-6f);
-        Assertions.assertEquals(-0.45f, FbxCompanionBridge.computeNameplateOffsetY("crouch_low", 0.0f), 1e-6f);
-        Assertions.assertEquals(-1.10f, FbxCompanionBridge.computeNameplateOffsetY("lay_back", 0.0f), 1e-6f);
-        Assertions.assertEquals(0.42f, FbxCompanionBridge.computeNameplateOffsetY("float_zerog", 0.0f), 1e-6f);
-        Assertions.assertEquals(-0.65f, FbxCompanionBridge.computeNameplateOffsetY("afk_sit", 0.0f), 1e-6f);
-        Assertions.assertEquals(-1.10f, FbxCompanionBridge.computeNameplateOffsetY("afk_lay", 0.0f), 1e-6f);
-        Assertions.assertEquals(0.42f, FbxCompanionBridge.computeNameplateOffsetY("afk_float", 0.0f), 1e-6f);
+        // Nameplate Y offset across pose categories & heightOffset (v3 refined tuning)
+        Assertions.assertEquals(-0.08f, FbxCompanionBridge.computeNameplateOffsetY("", 0.0f), 1e-6f);
+        Assertions.assertEquals(-0.08f, FbxCompanionBridge.computeNameplateOffsetY("stand_relaxed", 0.0f), 1e-6f);
+        Assertions.assertEquals(-0.08f, FbxCompanionBridge.computeNameplateOffsetY("dance_1", 0.0f), 1e-6f);
+        Assertions.assertEquals(-0.68f, FbxCompanionBridge.computeNameplateOffsetY("sit_crossed", 0.0f), 1e-6f);
+        Assertions.assertEquals(-0.42f, FbxCompanionBridge.computeNameplateOffsetY("sit_ledge", 0.0f), 1e-6f);
+        Assertions.assertEquals(-0.48f, FbxCompanionBridge.computeNameplateOffsetY("crouch_low", 0.0f), 1e-6f);
+        Assertions.assertEquals(-1.12f, FbxCompanionBridge.computeNameplateOffsetY("lay_back", 0.0f), 1e-6f);
+        Assertions.assertEquals(0.22f, FbxCompanionBridge.computeNameplateOffsetY("float_zerog", 0.0f), 1e-6f);
+        Assertions.assertEquals(-0.68f, FbxCompanionBridge.computeNameplateOffsetY("afk_sit", 0.0f), 1e-6f);
+        Assertions.assertEquals(-1.12f, FbxCompanionBridge.computeNameplateOffsetY("afk_lay", 0.0f), 1e-6f);
+        Assertions.assertEquals(0.12f, FbxCompanionBridge.computeNameplateOffsetY("afk_float", 0.0f), 1e-6f);
 
         // Pose + heightOffset composition & safety bounds
-        Assertions.assertEquals(-0.15f, FbxCompanionBridge.computeNameplateOffsetY("sit_crossed", 0.5f), 1e-6f);
-        Assertions.assertEquals(1.92f, FbxCompanionBridge.computeNameplateOffsetY("float_zerog", 1.5f), 1e-6f);
+        Assertions.assertEquals(-0.18f, FbxCompanionBridge.computeNameplateOffsetY("sit_crossed", 0.5f), 1e-6f);
+        Assertions.assertEquals(1.72f, FbxCompanionBridge.computeNameplateOffsetY("float_zerog", 1.5f), 1e-6f);
         Assertions.assertEquals(-1.45f, FbxCompanionBridge.computeNameplateOffsetY("lay_back", -1.0f), 1e-6f);
     }
 

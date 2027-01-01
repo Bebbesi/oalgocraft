@@ -1,5 +1,6 @@
 package com.oalgocraft.mind.companion.entity;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -44,9 +45,9 @@ import org.slf4j.LoggerFactory;
  * Embodied server-side AI companion entity (clean-room, zero client/voicechat dependencies).
  * <p>
  * Never despawns, persists full profile &amp; inventory via MC 26.4 {@link ValueInput}/{@link ValueOutput},
- * syncs display/voice/FBX/GoGoLoco state via {@link SynchedEntityData}, performs gentle survival upkeep
- * (food, natural regen, auto-eat, item pickup), supports GoGoLoco auto-stand on movement, and exposes
- * clean hooks for AI task/goal wiring.
+ * syncs display/voice/FBX/GoGoLoco/auto-emote/favorite-outfit state via {@link SynchedEntityData},
+ * performs gentle survival upkeep (food, natural regen, auto-eat, item pickup), supports GoGoLoco
+ * auto-stand on movement, and exposes clean hooks for AI task/goal wiring.
  */
 public class OalgoCompanionEntity extends PathfinderMob {
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind");
@@ -95,6 +96,14 @@ public class OalgoCompanionEntity extends PathfinderMob {
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_FBX_GOGOLOCO_JSON =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> DATA_AUTO_EMOTES =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_AUTO_IDLE_POSE =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_IDLE_DELAY_SEC =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<String> DATA_FAVORITE_OUTFITS_JSON =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
 
     private static final String KEY_PROFILE_ID = "ProfileId";
     private static final String KEY_NAME = "CompanionName";
@@ -119,6 +128,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private static final String KEY_FBX_POSE = "FbxPose";
     private static final String KEY_FBX_MENU_JSON = "FbxMenuJson";
     private static final String KEY_FBX_GOGOLOCO_JSON = "FbxGoGoLocoJson";
+    private static final String KEY_AUTO_EMOTES = "AutoEmotes";
+    private static final String KEY_AUTO_IDLE_POSE = "AutoIdlePose";
+    private static final String KEY_IDLE_DELAY_SEC = "IdleDelaySec";
+    private static final String KEY_FAVORITE_OUTFITS_JSON = "FavoriteOutfitsJson";
     private static final String KEY_INVENTORY = "CompanionInventory";
 
     private final CompanionInventory inventory = new CompanionInventory();
@@ -134,6 +147,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private int equipSyncTicks = 0;
     private int autoStandGraceTicks = 0;
     private volatile String lastMessage = "";
+    private volatile long lastGiftTimeMs = 0L;
     private volatile boolean muted = false;
     private volatile boolean initHooksCalled = false;
     private volatile Consumer<OalgoCompanionEntity> tickHook;
@@ -191,6 +205,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
         builder.define(DATA_FBX_POSE, "");
         builder.define(DATA_FBX_MENU_JSON, CompanionProfile.EMPTY_FBX_MENU_JSON);
         builder.define(DATA_FBX_GOGOLOCO_JSON, CompanionProfile.DEFAULT_FBX_GOGOLOCO_JSON);
+        builder.define(DATA_AUTO_EMOTES, CompanionProfile.DEFAULT_AUTO_EMOTES);
+        builder.define(DATA_AUTO_IDLE_POSE, CompanionProfile.DEFAULT_AUTO_IDLE_POSE);
+        builder.define(DATA_IDLE_DELAY_SEC, CompanionProfile.DEFAULT_IDLE_DELAY_SEC);
+        builder.define(DATA_FAVORITE_OUTFITS_JSON, CompanionProfile.EMPTY_FAVORITE_OUTFITS_JSON);
     }
 
     @Override
@@ -448,6 +466,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
                         SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.35F, 1.3F);
                 String thanks = "Grazie per " + accepted + "x " + itemName + "!";
                 lastMessage = thanks;
+                this.lastGiftTimeMs = System.currentTimeMillis();
                 serverPlayer.sendSystemMessage(Component.literal("[" + getCompanionName() + "] " + thanks));
                 emitInteractEvent(serverPlayer, "gift", itemId + "x" + accepted);
                 return InteractionResult.SUCCESS_SERVER;
@@ -506,6 +525,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
         out.putString(KEY_FBX_POSE, getFbxPose());
         out.putString(KEY_FBX_MENU_JSON, getFbxMenuJson());
         out.putString(KEY_FBX_GOGOLOCO_JSON, getFbxGoGoLocoJson());
+        out.putBoolean(KEY_AUTO_EMOTES, isAutoEmotes());
+        out.putBoolean(KEY_AUTO_IDLE_POSE, isAutoIdlePose());
+        out.putInt(KEY_IDLE_DELAY_SEC, getIdleDelaySec());
+        out.putString(KEY_FAVORITE_OUTFITS_JSON, getFavoriteOutfitsJson());
         inventory.save(out.child(KEY_INVENTORY));
     }
 
@@ -527,10 +550,17 @@ public class OalgoCompanionEntity extends PathfinderMob {
         String fbxPose = in.getStringOr(KEY_FBX_POSE, "");
         String fbxMenuJson = in.getStringOr(KEY_FBX_MENU_JSON, CompanionProfile.EMPTY_FBX_MENU_JSON);
         String fbxGoGoLocoJson = in.getStringOr(KEY_FBX_GOGOLOCO_JSON, CompanionProfile.DEFAULT_FBX_GOGOLOCO_JSON);
+        boolean autoEmotes = in.getBooleanOr(KEY_AUTO_EMOTES, CompanionProfile.DEFAULT_AUTO_EMOTES);
+        boolean autoIdlePose = in.getBooleanOr(KEY_AUTO_IDLE_POSE, CompanionProfile.DEFAULT_AUTO_IDLE_POSE);
+        int idleDelaySec = in.getIntOr(KEY_IDLE_DELAY_SEC, CompanionProfile.DEFAULT_IDLE_DELAY_SEC);
+        Map<String, String> favoriteOutfits = CompanionProfile.parseFavoriteOutfitsJson(
+                in.getStringOr(KEY_FAVORITE_OUTFITS_JSON, CompanionProfile.EMPTY_FAVORITE_OUTFITS_JSON)
+        );
 
         applyProfile(new CompanionProfile(
                 profileId, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits
         ));
 
         setStatusText(in.getStringOr(KEY_STATUS_TEXT, "Idle"));
@@ -562,6 +592,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
         setFbxPose(safe.fbxPose());
         setFbxMenuJson(safe.fbxMenuJson());
         setFbxGoGoLocoJson(safe.fbxGoGoLocoJson());
+        setAutoEmotes(safe.autoEmotes());
+        setAutoIdlePose(safe.autoIdlePose());
+        setIdleDelaySec(safe.idleDelaySec());
+        setFavoriteOutfits(safe.favoriteOutfits());
         setCustomName(Component.literal(safe.name()));
         setCustomNameVisible(true);
     }
@@ -655,6 +689,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public String getCompanionName() {
         return entityData.get(DATA_COMPANION_NAME);
+    }
+
+    public long getLastGiftTimeMs() {
+        return lastGiftTimeMs;
     }
 
     public void setCompanionName(String name) {
@@ -983,6 +1021,102 @@ public class OalgoCompanionEntity extends PathfinderMob {
         setFbxGoGoLocoAutoStand(autoStand);
     }
 
+    // ---- Synced Auto-Emote, Auto-Idle Pose & Favorite Outfits ----
+
+    public boolean isAutoEmotes() {
+        return entityData.get(DATA_AUTO_EMOTES);
+    }
+
+    public void setAutoEmotes(boolean enabled) {
+        entityData.set(DATA_AUTO_EMOTES, enabled);
+        this.profile = this.profile.withAutoEmotes(enabled);
+    }
+
+    public boolean isAutoIdlePose() {
+        return entityData.get(DATA_AUTO_IDLE_POSE);
+    }
+
+    public void setAutoIdlePose(boolean enabled) {
+        entityData.set(DATA_AUTO_IDLE_POSE, enabled);
+        this.profile = this.profile.withAutoIdlePose(enabled);
+    }
+
+    public int getIdleDelaySec() {
+        return entityData.get(DATA_IDLE_DELAY_SEC);
+    }
+
+    public void setIdleDelaySec(int delaySec) {
+        int clamped = CompanionProfile.clampIdleDelaySec(delaySec);
+        entityData.set(DATA_IDLE_DELAY_SEC, clamped);
+        this.profile = this.profile.withIdleDelaySec(clamped);
+    }
+
+    public String getFavoriteOutfitsJson() {
+        return entityData.get(DATA_FAVORITE_OUTFITS_JSON);
+    }
+
+    public void setFavoriteOutfitsJson(String json) {
+        Map<String, String> parsed = CompanionProfile.parseFavoriteOutfitsJson(json);
+        setFavoriteOutfits(parsed);
+    }
+
+    public Map<String, String> getFavoriteOutfits() {
+        return CompanionProfile.parseFavoriteOutfitsJson(getFavoriteOutfitsJson());
+    }
+
+    public void setFavoriteOutfits(Map<String, String> outfits) {
+        Map<String, String> norm = CompanionProfile.normalizeFavoriteOutfits(outfits);
+        String serialized = CompanionProfile.serializeFavoriteOutfitsJson(norm);
+        entityData.set(DATA_FAVORITE_OUTFITS_JSON, serialized);
+        this.profile = this.profile.withFavoriteOutfits(norm);
+    }
+
+    public Optional<String> getFavoriteOutfit(String slot) {
+        String normSlot = CompanionProfile.normalizeFavoriteSlot(slot);
+        if (normSlot.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(getFavoriteOutfits().get(normSlot));
+    }
+
+    public boolean putFavoriteOutfit(String slot, String snapshotJson) {
+        String normSlot = CompanionProfile.normalizeFavoriteSlot(slot);
+        String normSnap = CompanionProfile.normalizeFavoriteSnapshotJson(snapshotJson);
+        if (normSlot.isEmpty() || normSnap.isEmpty()) {
+            return false;
+        }
+        CompanionProfile updated = this.profile.withFavoriteOutfit(normSlot, normSnap);
+        if (!updated.favoriteOutfits().containsKey(normSlot)) {
+            return false;
+        }
+        setFavoriteOutfits(updated.favoriteOutfits());
+        return true;
+    }
+
+    public boolean removeFavoriteOutfit(String slot) {
+        String normSlot = CompanionProfile.normalizeFavoriteSlot(slot);
+        if (normSlot.isEmpty() || !getFavoriteOutfits().containsKey(normSlot)) {
+            return false;
+        }
+        CompanionProfile updated = this.profile.withoutFavoriteOutfit(normSlot);
+        setFavoriteOutfits(updated.favoriteOutfits());
+        return true;
+    }
+
+    /**
+     * Serializes this companion's current FBX model, Outfit Set, menu overrides, pose, and GoGoLoco
+     * state into a canonical favorite outfit snapshot JSON string.
+     */
+    public String buildCurrentFavoriteOutfitSnapshotJson(String activeOutfitSet) {
+        return CompanionProfile.buildFavoriteOutfitSnapshotJson(
+                getFbxModel(),
+                activeOutfitSet,
+                getFbxMenuOverrides(),
+                getFbxPose(),
+                getFbxGoGoLocoState()
+        );
+    }
+
     /**
      * Serializes full companion vitals, pose, inventory summary, task, voice flags, owner, and
      * dimension into a JSON snapshot for RPC, roster sync, HUD, and Web Console consumers.
@@ -1047,6 +1181,20 @@ public class OalgoCompanionEntity extends PathfinderMob {
         o.add("fbxMenu", fbxMenuObj);
         o.addProperty("fbxGoGoLocoJson", getFbxGoGoLocoJson());
         o.add("fbxGoGoLoco", getFbxGoGoLocoState().toJson());
+
+        o.addProperty("autoEmotes", isAutoEmotes());
+        o.addProperty("autoIdlePose", isAutoIdlePose());
+        o.addProperty("idleDelaySec", getIdleDelaySec());
+        o.addProperty("favoriteOutfitsJson", getFavoriteOutfitsJson());
+        Map<String, String> favs = getFavoriteOutfits();
+        JsonObject favObj = new JsonObject();
+        JsonArray favSlots = new JsonArray();
+        for (Map.Entry<String, String> entry : favs.entrySet()) {
+            favObj.addProperty(entry.getKey(), entry.getValue());
+            favSlots.add(entry.getKey());
+        }
+        o.add("favoriteOutfits", favObj);
+        o.add("favoriteOutfitSlots", favSlots);
 
         o.add("inventory", inventory.toSummaryJson());
         return o;

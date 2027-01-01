@@ -1,7 +1,9 @@
 package com.oalgocraft.mind.companion.ai;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.BatchApplyResult;
@@ -9,11 +11,14 @@ import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.CatalogItem;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.GoGoLocoState;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.ModelCatalog;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.PresetApplyResult;
+import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.PromptContextExtras;
 import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.net.CompanionNetworking;
 import com.oalgocraft.mind.core.OalgoMindConfig;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -38,6 +43,15 @@ public final class CompanionAvatarBrainExecutor {
     private static final String FBX_BRIDGE_CLASS = "com.oalgocraft.mind.companion.client.FbxCompanionBridge";
     private static final float DEFAULT_HEIGHT_STEP = 0.25f;
     private static final Pattern SIGNED_FLOAT_PATTERN = Pattern.compile("([+-]?\\d+(?:[.,]\\d+)?)");
+    private static final Pattern CLAUSE_SPLIT_PATTERN = Pattern.compile(
+            "\\s*(?:[,;+]|\\b(?:e|ed|and|poi|then|plus)\\b)\\s*",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
+    );
+    private static final Pattern WITH_MODIFIER_PATTERN = Pattern.compile(
+            "\\s+\\b(con|with|senza|without)\\b\\s+",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
+    );
+    public static final String DEFAULT_FAVORITE_SLOT = "default";
 
     public enum AvatarActionKind {
         APPLY_OUTFIT_SET,
@@ -46,8 +60,178 @@ public final class CompanionAvatarBrainExecutor {
         RESET_OUTFIT,
         SET_EXPRESSION,
         SET_GOGOLOCO,
+        COMPOUND_APPEARANCE,
+        SAVE_FAVORITE_OUTFIT,
+        APPLY_FAVORITE_OUTFIT,
+        LIST_FAVORITE_OUTFITS,
         LIST_OPTIONS,
         NONE
+    }
+
+    /**
+     * Pure-Java parsed representation of a compound multi-action natural-language (IT/EN)
+     * appearance request combining Outfit Set, toggle/slider overrides, expression, and GoGoLoco
+     * into a single atomic {@code companion.compound_appearance} execution.
+     */
+    public record ParsedCompoundAppearance(
+            String outfitSet,
+            Map<String, Float> toggles,
+            String expression,
+            Boolean expressionEnable,
+            String pose,
+            Float heightOffset,
+            Float heightDelta,
+            Boolean poseLock,
+            Boolean autoStand,
+            String language
+    ) {
+        public ParsedCompoundAppearance {
+            outfitSet = outfitSet == null ? "" : outfitSet.trim();
+            toggles = toggles == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(toggles));
+            expression = expression == null ? "" : expression.trim();
+            language = (language == null || language.isBlank()) ? "en" : language;
+        }
+
+        public static ParsedCompoundAppearance empty(String lang) {
+            return new ParsedCompoundAppearance("", Map.of(), "", null, null, null, null, null, null, lang);
+        }
+
+        public int componentCount() {
+            int count = 0;
+            if (!outfitSet.isEmpty()) count++;
+            count += toggles.size();
+            if (!expression.isEmpty()) count++;
+            if (pose != null) count++;
+            if (heightOffset != null || heightDelta != null) count++;
+            if (poseLock != null) count++;
+            if (autoStand != null) count++;
+            return count;
+        }
+
+        public boolean isCompound() {
+            return componentCount() >= 2;
+        }
+
+        public boolean isMatched() {
+            return componentCount() >= 1;
+        }
+
+        public JsonObject toCompoundParamsJson() {
+            JsonObject o = new JsonObject();
+            if (!outfitSet.isEmpty()) {
+                o.addProperty("outfit_set", outfitSet);
+            }
+            if (!toggles.isEmpty()) {
+                JsonObject t = new JsonObject();
+                for (Map.Entry<String, Float> e : toggles.entrySet()) {
+                    t.addProperty(e.getKey(), e.getValue());
+                }
+                o.add("toggles", t);
+            }
+            if (!expression.isEmpty()) {
+                o.addProperty("expression", Boolean.FALSE.equals(expressionEnable) ? "clear" : expression);
+            }
+            if (pose != null) {
+                o.addProperty("pose", pose.isEmpty() ? "off" : pose);
+            }
+            if (heightOffset != null) {
+                o.addProperty("height_offset", heightOffset);
+            }
+            if (poseLock != null) {
+                o.addProperty("pose_lock", poseLock);
+            }
+            if (autoStand != null) {
+                o.addProperty("auto_stand", autoStand);
+            }
+            return o;
+        }
+    }
+
+    /**
+     * Pure-Java snapshot persisted per named favorite outfit slot on {@link CompanionProfile}.
+     */
+    public record FavoriteOutfitSnapshot(
+            String fbxModel,
+            String outfitSet,
+            Map<String, Float> fbxMenu,
+            String fbxPose,
+            float heightOffset,
+            boolean poseLock,
+            boolean autoStand
+    ) {
+        public FavoriteOutfitSnapshot {
+            fbxModel = fbxModel == null ? "" : fbxModel.trim();
+            outfitSet = outfitSet == null ? "" : outfitSet.trim();
+            fbxMenu = fbxMenu == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(fbxMenu));
+            fbxPose = CompanionProfile.normalizeFbxPose(fbxPose);
+            heightOffset = FbxModelCatalogReader.clampHeightOffset(heightOffset);
+        }
+
+        public JsonObject toJson() {
+            JsonObject o = new JsonObject();
+            o.addProperty("fbxModel", fbxModel);
+            o.addProperty("outfitSet", outfitSet);
+            JsonObject menu = new JsonObject();
+            for (Map.Entry<String, Float> e : fbxMenu.entrySet()) {
+                menu.addProperty(e.getKey(), e.getValue());
+            }
+            o.add("fbxMenu", menu);
+            o.addProperty("fbxPose", fbxPose);
+            o.addProperty("heightOffset", heightOffset);
+            o.addProperty("poseLock", poseLock);
+            o.addProperty("autoStand", autoStand);
+            return o;
+        }
+
+        public String toJsonString() {
+            return toJson().toString();
+        }
+
+        public static Optional<FavoriteOutfitSnapshot> parse(String json) {
+            if (json == null || json.isBlank()) {
+                return Optional.empty();
+            }
+            try {
+                JsonElement el = JsonParser.parseString(json);
+                if (!el.isJsonObject()) {
+                    return Optional.empty();
+                }
+                JsonObject o = el.getAsJsonObject();
+                String model = JsonUtil.getString(o, "fbxModel", "");
+                String set = JsonUtil.getString(o, "outfitSet", "");
+                Map<String, Float> menu = new LinkedHashMap<>();
+                if (o.has("fbxMenu") && o.get("fbxMenu").isJsonObject()) {
+                    for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("fbxMenu").entrySet()) {
+                        if (e.getValue().isJsonPrimitive() && e.getValue().getAsJsonPrimitive().isNumber()) {
+                            float v = e.getValue().getAsFloat();
+                            if (Float.isFinite(v)) {
+                                menu.put(e.getKey(), v);
+                            }
+                        }
+                    }
+                }
+                String pose = JsonUtil.getString(o, "fbxPose", "");
+                float h = (float) JsonUtil.getDouble(o, "heightOffset", 0.0);
+                boolean lock = JsonUtil.getBool(o, "poseLock", false);
+                boolean autoStand = JsonUtil.getBool(o, "autoStand", true);
+                return Optional.of(new FavoriteOutfitSnapshot(model, set, menu, pose, h, lock, autoStand));
+            } catch (Throwable ignored) {
+                return Optional.empty();
+            }
+        }
+    }
+
+    public static String normalizeFavoriteSlot(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return DEFAULT_FAVORITE_SLOT;
+        }
+        String cleaned = raw.trim().toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9_\\-]+", "_")
+                .replaceAll("^_+|_+$", "");
+        if (cleaned.isEmpty()) {
+            return DEFAULT_FAVORITE_SLOT;
+        }
+        return cleaned.length() > 32 ? cleaned.substring(0, 32) : cleaned;
     }
 
     /**
@@ -127,11 +311,29 @@ public final class CompanionAvatarBrainExecutor {
         Map<String, Float> overrides = companion.getFbxMenuOverrides();
         GoGoLocoState gogo = readGoGoLocoState(companion);
         ModelCatalog catalog = FbxModelCatalogReader.loadCatalog(modelKey);
+        List<String> favSlots = new ArrayList<>(companion.getFavoriteOutfits().keySet());
+        String catalogSource = FbxModelCatalogReader.resolveCatalogSource(modelKey);
+        PromptContextExtras extras = new PromptContextExtras(
+                companion.isAutoEmotes(),
+                companion.isAutoIdlePose(),
+                companion.getIdleDelaySec(),
+                favSlots,
+                catalogSource
+        );
 
         JsonObject ctx = new JsonObject();
         ctx.addProperty("fbxModel", modelKey);
         ctx.addProperty("catalogFound", !catalog.isEmpty());
+        ctx.addProperty("catalogSource", catalogSource);
         ctx.addProperty("activeOutfitSet", catalog.detectActiveOutfitSet(overrides).orElse(""));
+        ctx.addProperty("activeExpression", catalog.detectActiveExpression(overrides).orElse(""));
+        ctx.addProperty("autoEmotes", companion.isAutoEmotes());
+        ctx.addProperty("autoIdlePose", companion.isAutoIdlePose());
+        ctx.addProperty("idleDelaySec", companion.getIdleDelaySec());
+
+        JsonArray favArr = new JsonArray();
+        favSlots.forEach(favArr::add);
+        ctx.add("favoriteOutfits", favArr);
 
         JsonArray setsArr = new JsonArray();
         for (CatalogItem preset : catalog.outfitSets()) {
@@ -145,7 +347,7 @@ public final class CompanionAvatarBrainExecutor {
         }
         ctx.add("currentOverrides", activeOverridesObj);
         ctx.add("gogoloco", gogo.toJson());
-        ctx.addProperty("promptContext", FbxModelCatalogReader.buildPromptContextBlock(catalog, overrides, gogo));
+        ctx.addProperty("promptContext", FbxModelCatalogReader.buildPromptContextBlock(catalog, overrides, gogo, extras));
         return ctx;
     }
 
@@ -161,7 +363,15 @@ public final class CompanionAvatarBrainExecutor {
         String modelKey = companion != null ? resolveEffectiveModel(companion) : "";
         Map<String, Float> overrides = companion != null ? companion.getFbxMenuOverrides() : Map.of();
         GoGoLocoState gogo = readGoGoLocoState(companion);
-        String catalogBlock = FbxModelCatalogReader.buildPromptContextBlock(modelKey, overrides, gogo);
+        PromptContextExtras extras = companion != null
+                ? new PromptContextExtras(
+                        companion.isAutoEmotes(),
+                        companion.isAutoIdlePose(),
+                        companion.getIdleDelaySec(),
+                        new ArrayList<>(companion.getFavoriteOutfits().keySet()),
+                        FbxModelCatalogReader.resolveCatalogSource(modelKey))
+                : PromptContextExtras.DEFAULT;
+        String catalogBlock = FbxModelCatalogReader.buildPromptContextBlock(modelKey, overrides, gogo, extras);
 
         return buildLiveSystemPrompt(name, role, personality, catalogBlock, it);
     }
@@ -184,9 +394,10 @@ public final class CompanionAvatarBrainExecutor {
                 sb.append(personality).append(' ');
             }
             sb.append("Rispondi in modo naturale e conciso (1-2 frasi brevi adatte anche alla voce) e usa i tool per agire nel mondo.\n\n");
-            sb.append("CONTROLLO AUTONOMO AVATAR 3D & GOGOLOCO:\n");
-            sb.append("- Puoi cambiare in autonomia il tuo Outfit Set (`mc_companion_apply_outfit_set`), singoli toggle/slider/espressioni/swap materiali (`mc_companion_set_outfit` / `mc_companion_set_outfit_batch`), resettare l'outfit (`mc_companion_reset_outfit`) e controllare GoGoLoco (`mc_companion_set_gogoloco` con `pose`, `height_offset` [-1.0..1.5], `pose_lock`, `auto_stand`).\n");
-            sb.append("- Esegui subito questi tool sia quando il giocatore lo chiede in italiano o inglese (es. cambio outfit, metti/togli accessori, ali, glow, espressioni facciali, siediti, fai una posa, abbassa/alza l'altezza, blocca/sblocca la posa) sia proattivamente durante il roleplay (es. sorridi quando sei felice, siediti quando ti riposi, cambia espressione o posa in base alla scena).\n");
+            sb.append("CONTROLLO AUTONOMO AVATAR 3D, EMOTE & GOGOLOCO:\n");
+            sb.append("- Per richieste multi-azione in un solo turno (es. outfit + toggle/glow + espressione + posa GoGoLoco), preferisci SEMPRE `mc_companion_compound_appearance` (atomico in una sola chiamata!).\n");
+            sb.append("- Puoi anche usare i tool dedicati: Outfit Set (`mc_companion_apply_outfit_set`), singoli toggle/slider/swap materiali (`mc_companion_set_outfit` / `mc_companion_set_outfit_batch`), espressioni facciali (`mc_companion_set_expression`), auto-emote/idle (`mc_companion_set_auto_emote`), outfit preferiti (`mc_companion_save_favorite_outfit` / `mc_companion_apply_favorite_outfit`), reset (`mc_companion_reset_outfit`), e GoGoLoco (`mc_companion_set_gogoloco` con `pose`, `height_offset` [-1.0..1.5], `pose_lock`, `auto_stand`).\n");
+            sb.append("- Esegui subito questi tool sia quando il giocatore lo chiede in italiano o inglese sia proattivamente durante il roleplay.\n");
             sb.append("- Usa sempre i path esatti dal catalogo live qui sotto quando disponibili (oppure chiama `mc_companion_get_avatar_catalog` / `mc_companion_list_gogoloco` per ricaricarli).\n\n");
         } else {
             sb.append("You are ").append(companionName).append(" (role: ").append(role)
@@ -195,9 +406,10 @@ public final class CompanionAvatarBrainExecutor {
                 sb.append(personality).append(' ');
             }
             sb.append("Reply naturally and concisely (1-2 short sentences ideal for voice chat) and use tools to act in-world.\n\n");
-            sb.append("AUTONOMOUS 3D AVATAR & GOGOLOCO CONTROL:\n");
-            sb.append("- You autonomously control your 3D FBX avatar: Outfit Sets (`mc_companion_apply_outfit_set`), individual toggles/sliders/expressions/material swaps (`mc_companion_set_outfit` / `mc_companion_set_outfit_batch`), outfit reset (`mc_companion_reset_outfit`), and GoGoLoco (`mc_companion_set_gogoloco` with `pose`, `height_offset` [-1.0..1.5], `pose_lock`, `auto_stand`).\n");
-            sb.append("- Call these tools immediately whenever the player asks in English or Italian (changing outfits, putting on/taking off accessories, wings, glow colors, facial expressions, sitting, striking a pose, adjusting height, locking/unlocking pose) AND proactively during roleplay (e.g., smile when pleased, sit when resting, shift expression or pose to match the moment).\n");
+            sb.append("AUTONOMOUS 3D AVATAR, EMOTES & GOGOLOCO CONTROL:\n");
+            sb.append("- For multi-action requests in one turn (e.g. Outfit Set + toggles/glow + expression + GoGoLoco pose), ALWAYS prefer `mc_companion_compound_appearance` (single atomic call!).\n");
+            sb.append("- Dedicated tools are also available: Outfit Sets (`mc_companion_apply_outfit_set`), individual toggles/sliders/swaps (`mc_companion_set_outfit` / `mc_companion_set_outfit_batch`), facial expressions (`mc_companion_set_expression`), autonomous emotes/idle poses (`mc_companion_set_auto_emote`), favorite outfit slots (`mc_companion_save_favorite_outfit` / `mc_companion_apply_favorite_outfit`), outfit reset (`mc_companion_reset_outfit`), and GoGoLoco (`mc_companion_set_gogoloco` with `pose`, `height_offset` [-1.0..1.5], `pose_lock`, `auto_stand`).\n");
+            sb.append("- Call these tools immediately whenever the player asks in English or Italian AND proactively during roleplay.\n");
             sb.append("- Prefer exact paths from the live catalog below (or call `mc_companion_get_avatar_catalog` / `mc_companion_list_gogoloco` to refresh).\n\n");
         }
         if (catalogBlock != null && !catalogBlock.isBlank()) {
@@ -398,24 +610,409 @@ public final class CompanionAvatarBrainExecutor {
     }
 
     /**
-     * Activates or clears a facial expression toggle on {@code companion}.
+     * Activates or clears a facial expression toggle on {@code companion}. Passing {@code "clear"},
+     * {@code "none"}, {@code "off"}, {@code "neutral"}, or {@code "reset"} clears all active
+     * expressions and unlocks {@link CompanionAutoEmoteController}.
      */
     public static JsonObject setExpression(OalgoCompanionEntity companion, String expressionQuery, boolean enable) {
+        return setExpression(companion, expressionQuery, enable, 0);
+    }
+
+    public static JsonObject setExpression(
+            OalgoCompanionEntity companion,
+            String expressionQuery,
+            boolean enable,
+            int durationSec
+    ) {
         if (companion == null) {
             return JsonUtil.err("NO_COMPANION", "Companion is null");
         }
         String modelKey = resolveEffectiveModel(companion);
         ModelCatalog catalog = modelKey.isEmpty() ? ModelCatalog.empty("") : FbxModelCatalogReader.loadCatalog(modelKey);
-        Optional<CatalogItem> expr = catalog.findExpression(expressionQuery);
+
+        String trimmed = expressionQuery == null ? "" : expressionQuery.trim();
+        if (isClearExpressionToken(trimmed)) {
+            Map<String, Float> working = new LinkedHashMap<>(companion.getFbxMenuOverrides());
+            int cleared = 0;
+            for (CatalogItem ex : catalog.expressions()) {
+                working.put(ex.path(), 0.0f);
+                cleared++;
+            }
+            companion.replaceFbxMenuOverrides(working);
+            if (isClientDist() && !modelKey.isEmpty()) {
+                invokeClientSetMenuBatch(companion.getUUID(), modelKey, working);
+            }
+            CompanionAutoEmoteController.clearManualExpression(companion.getUUID());
+            CompanionNetworking.markRosterDirty();
+
+            JsonObject o = JsonUtil.ok();
+            o.addProperty("name", companion.getCompanionName());
+            o.addProperty("uuid", companion.getStringUUID());
+            o.addProperty("cleared", true);
+            o.addProperty("clearedCount", cleared);
+            o.addProperty("activeExpression", "");
+            o.addProperty("fbxMenuJson", companion.getFbxMenuJson());
+            o.addProperty("message", companion.getCompanionName() + " expression cleared");
+            return o;
+        }
+
+        Optional<CatalogItem> expr = catalog.findExpression(trimmed);
         if (expr.isPresent()) {
-            return setOutfitItem(companion, expr.get().path(), enable ? 1.0f : 0.0f);
+            JsonObject res = setOutfitItem(companion, expr.get().path(), enable ? 1.0f : 0.0f);
+            if (JsonUtil.getBool(res, "ok", false)) {
+                if (enable) {
+                    CompanionAutoEmoteController.notifyManualExpression(companion.getUUID(), expr.get().path(), durationSec);
+                } else {
+                    CompanionAutoEmoteController.clearManualExpression(companion.getUUID());
+                }
+                res.addProperty("activeExpression", enable ? expr.get().path() : "");
+                res.addProperty("durationSec", Math.max(0, durationSec));
+            }
+            return res;
         }
         // Fallback: search full catalog in case expression is outside Expressions/
-        Optional<CatalogItem> any = catalog.findToggleOrSlider(expressionQuery);
+        Optional<CatalogItem> any = catalog.findToggleOrSlider(trimmed);
         if (any.isPresent()) {
-            return setOutfitItem(companion, any.get().path(), enable ? 1.0f : 0.0f);
+            JsonObject res = setOutfitItem(companion, any.get().path(), enable ? 1.0f : 0.0f);
+            if (JsonUtil.getBool(res, "ok", false)) {
+                if (enable) {
+                    CompanionAutoEmoteController.notifyManualExpression(companion.getUUID(), any.get().path(), durationSec);
+                } else {
+                    CompanionAutoEmoteController.clearManualExpression(companion.getUUID());
+                }
+                res.addProperty("activeExpression", enable ? any.get().path() : "");
+                res.addProperty("durationSec", Math.max(0, durationSec));
+            }
+            return res;
         }
         return JsonUtil.err("EXPRESSION_NOT_FOUND", "No facial expression matching '" + expressionQuery + "'");
+    }
+
+    /**
+     * Atomically applies a compound appearance change (optional Outfit Set + toggle/slider
+     * overrides + expression + GoGoLoco pose/height/lock/autoStand) in ONE single server update.
+     */
+    public static JsonObject compoundAppearance(
+            OalgoCompanionEntity companion,
+            String outfitSet,
+            Map<String, Float> toggles,
+            String expression,
+            String pose,
+            Float heightOffset,
+            Boolean poseLock,
+            Boolean autoStand
+    ) {
+        return compoundAppearance(companion, outfitSet, toggles, expression, pose, heightOffset, null, poseLock, autoStand);
+    }
+
+    public static JsonObject compoundAppearance(
+            OalgoCompanionEntity companion,
+            String outfitSet,
+            Map<String, Float> toggles,
+            String expression,
+            String pose,
+            Float heightOffset,
+            Float heightDelta,
+            Boolean poseLock,
+            Boolean autoStand
+    ) {
+        if (companion == null) {
+            return JsonUtil.err("NO_COMPANION", "Companion is null");
+        }
+        String modelKey = resolveEffectiveModel(companion);
+        ModelCatalog catalog = modelKey.isEmpty() ? ModelCatalog.empty("") : FbxModelCatalogReader.loadCatalog(modelKey);
+
+        Map<String, Float> working = new LinkedHashMap<>(companion.getFbxMenuOverrides());
+        Map<String, Float> applied = new LinkedHashMap<>();
+        List<String> unresolved = new ArrayList<>();
+        String appliedPresetPath = "";
+        String appliedPresetLabel = "";
+        boolean menuMutated = false;
+
+        // 1. Outfit Set preset (with graceful fallback to toggle)
+        if (outfitSet != null && !outfitSet.isBlank()) {
+            Optional<PresetApplyResult> pr = catalog.resolvePresetOverrides(outfitSet, working);
+            if (pr.isPresent()) {
+                PresetApplyResult res = pr.get();
+                working.clear();
+                working.putAll(res.mergedOverrides());
+                applied.putAll(res.appliedValues());
+                appliedPresetPath = res.preset().path();
+                appliedPresetLabel = res.preset().label();
+                menuMutated = true;
+            } else {
+                Optional<CatalogItem> toggleFallback = catalog.findToggleOrSlider(outfitSet);
+                if (toggleFallback.isPresent()) {
+                    Map<String, Float> next = catalog.applyOverrideWithGroups(working, toggleFallback.get(), 1.0f);
+                    working.clear();
+                    working.putAll(next);
+                    applied.put(toggleFallback.get().path(), working.getOrDefault(toggleFallback.get().path(), 1.0f));
+                    menuMutated = true;
+                } else {
+                    unresolved.add(outfitSet);
+                }
+            }
+        }
+
+        // 2. Toggle / slider / material swap overrides
+        if (toggles != null && !toggles.isEmpty()) {
+            BatchApplyResult batch = catalog.applyBatchWithGroups(working, toggles);
+            if (!batch.applied().isEmpty()) {
+                working.clear();
+                working.putAll(batch.mergedOverrides());
+                applied.putAll(batch.applied());
+                menuMutated = true;
+            }
+            unresolved.addAll(batch.unresolved());
+        }
+
+        // 3. Facial expression (set or clear)
+        String appliedExpressionPath = null;
+        boolean clearedExpression = false;
+        if (expression != null && !expression.isBlank()) {
+            String exprTrim = expression.trim();
+            if (isClearExpressionToken(exprTrim)) {
+                for (CatalogItem ex : catalog.expressions()) {
+                    working.put(ex.path(), 0.0f);
+                    applied.put(ex.path(), 0.0f);
+                }
+                clearedExpression = true;
+                menuMutated = true;
+            } else {
+                Optional<CatalogItem> exprItem = catalog.findExpression(exprTrim);
+                if (exprItem.isEmpty()) {
+                    exprItem = catalog.findToggleOrSlider(exprTrim);
+                }
+                if (exprItem.isPresent()) {
+                    Map<String, Float> next = catalog.applyOverrideWithGroups(working, exprItem.get(), 1.0f);
+                    working.clear();
+                    working.putAll(next);
+                    appliedExpressionPath = exprItem.get().path();
+                    applied.put(appliedExpressionPath, working.getOrDefault(appliedExpressionPath, 1.0f));
+                    menuMutated = true;
+                } else {
+                    unresolved.add(exprTrim);
+                }
+            }
+        }
+
+        // Commit menu overrides once atomically
+        if (menuMutated) {
+            companion.replaceFbxMenuOverrides(working);
+            if (isClientDist() && !modelKey.isEmpty()) {
+                invokeClientSetMenuBatch(companion.getUUID(), modelKey, working);
+            }
+        }
+        if (clearedExpression) {
+            CompanionAutoEmoteController.clearManualExpression(companion.getUUID());
+        } else if (appliedExpressionPath != null) {
+            CompanionAutoEmoteController.notifyManualExpression(companion.getUUID(), appliedExpressionPath, 0);
+        }
+
+        // 4. GoGoLoco pose / height / lock / autoStand
+        boolean gogoMutated = false;
+        GoGoLocoState updatedGoGo = readGoGoLocoState(companion);
+        if (pose != null || heightOffset != null || heightDelta != null || poseLock != null || autoStand != null) {
+            String nextPose = updatedGoGo.pose();
+            boolean poseValid = true;
+            if (pose != null) {
+                Optional<String> resolved = FbxModelCatalogReader.resolveGoGoLocoPose(pose);
+                if (resolved.isPresent()) {
+                    nextPose = resolved.get();
+                } else {
+                    unresolved.add(pose);
+                    poseValid = false;
+                }
+            }
+            float nextHeight = updatedGoGo.heightOffset();
+            if (heightOffset != null && Float.isFinite(heightOffset)) {
+                nextHeight = FbxModelCatalogReader.clampHeightOffset(heightOffset);
+            } else if (heightDelta != null && Float.isFinite(heightDelta)) {
+                nextHeight = FbxModelCatalogReader.clampHeightOffset(nextHeight + heightDelta);
+            }
+            boolean nextLock = poseLock != null ? poseLock : updatedGoGo.poseLock();
+            boolean nextAutoStand = autoStand != null ? autoStand : updatedGoGo.autoStand();
+            if (poseValid || heightOffset != null || heightDelta != null || poseLock != null || autoStand != null) {
+                companion.setFbxGoGoLoco(nextPose, nextHeight, nextLock, nextAutoStand);
+                if (isClientDist()) {
+                    invokeClientSetGoGoLoco(companion.getUUID(), nextPose.isEmpty() ? "off" : nextPose, nextHeight, nextLock);
+                }
+                CompanionAutoEmoteController.notifyManualPose(companion.getUUID(), nextPose);
+                updatedGoGo = new GoGoLocoState(nextPose, nextHeight, nextLock, nextAutoStand);
+                gogoMutated = true;
+            }
+        }
+
+        if (!menuMutated && !gogoMutated) {
+            JsonObject err = JsonUtil.err("NO_CHANGES_APPLIED", "No valid appearance or GoGoLoco changes matched");
+            JsonArray unres = new JsonArray();
+            unresolved.forEach(unres::add);
+            err.add("unresolved", unres);
+            return err;
+        }
+
+        CompanionNetworking.markRosterDirty();
+
+        String activeSet = catalog.detectActiveOutfitSet(companion.getFbxMenuOverrides()).orElse(appliedPresetPath);
+        String activeExpr = catalog.detectActiveExpression(companion.getFbxMenuOverrides()).orElse("");
+
+        JsonObject o = JsonUtil.ok();
+        o.addProperty("name", companion.getCompanionName());
+        o.addProperty("uuid", companion.getStringUUID());
+        o.addProperty("model", modelKey);
+        if (!appliedPresetPath.isEmpty()) {
+            o.addProperty("preset", appliedPresetPath);
+            o.addProperty("presetLabel", appliedPresetLabel);
+        }
+        o.addProperty("activeOutfitSet", activeSet);
+        o.addProperty("activeExpression", activeExpr);
+        o.add("applied", toFloatJson(applied));
+        o.addProperty("appliedCount", applied.size());
+        JsonArray unres = new JsonArray();
+        unresolved.forEach(unres::add);
+        o.add("unresolved", unres);
+        o.addProperty("fbxMenuJson", companion.getFbxMenuJson());
+        o.add("fbxMenu", toFloatJson(companion.getFbxMenuOverrides()));
+        o.addProperty("fbxPose", companion.getFbxPose());
+        o.addProperty("fbxGoGoLocoJson", companion.getFbxGoGoLocoJson());
+        o.add("gogoloco", updatedGoGo.toJson());
+        o.addProperty("message", companion.getCompanionName() + " compound appearance updated ("
+                + applied.size() + " menu item(s), pose=" + (updatedGoGo.pose().isEmpty() ? "off" : updatedGoGo.pose()) + ")");
+        return o;
+    }
+
+    /**
+     * Saves {@code companion}'s current Outfit Set, menu overrides, and GoGoLoco state into a
+     * named favorite outfit slot on {@link CompanionProfile}.
+     */
+    public static JsonObject saveFavoriteOutfit(OalgoCompanionEntity companion, String slot) {
+        if (companion == null) {
+            return JsonUtil.err("NO_COMPANION", "Companion is null");
+        }
+        String normSlot = normalizeFavoriteSlot(slot);
+        String modelKey = resolveEffectiveModel(companion);
+        Map<String, Float> overrides = companion.getFbxMenuOverrides();
+        GoGoLocoState gogo = readGoGoLocoState(companion);
+        ModelCatalog catalog = modelKey.isEmpty() ? ModelCatalog.empty("") : FbxModelCatalogReader.loadCatalog(modelKey);
+        String activeSet = catalog.detectActiveOutfitSet(overrides).orElse("");
+
+        FavoriteOutfitSnapshot snapshot = new FavoriteOutfitSnapshot(
+                modelKey,
+                activeSet,
+                overrides,
+                gogo.pose(),
+                gogo.heightOffset(),
+                gogo.poseLock(),
+                gogo.autoStand()
+        );
+        companion.putFavoriteOutfit(normSlot, snapshot.toJsonString());
+        CompanionNetworking.markRosterDirty();
+
+        JsonObject o = JsonUtil.ok();
+        o.addProperty("name", companion.getCompanionName());
+        o.addProperty("uuid", companion.getStringUUID());
+        o.addProperty("slot", normSlot);
+        o.addProperty("saved", true);
+        o.add("snapshot", snapshot.toJson());
+        JsonArray slotsArr = new JsonArray();
+        companion.getFavoriteOutfits().keySet().forEach(slotsArr::add);
+        o.add("favoriteOutfits", slotsArr);
+        o.addProperty("message", companion.getCompanionName() + " saved favorite outfit '" + normSlot + "'");
+        return o;
+    }
+
+    /**
+     * Atomically restores a previously saved favorite outfit slot onto {@code companion}.
+     */
+    public static JsonObject applyFavoriteOutfit(OalgoCompanionEntity companion, String slot) {
+        if (companion == null) {
+            return JsonUtil.err("NO_COMPANION", "Companion is null");
+        }
+        String normSlot = normalizeFavoriteSlot(slot);
+        String rawJson = companion.getFavoriteOutfit(normSlot).orElse("");
+        if (rawJson == null || rawJson.isBlank()) {
+            // Case-insensitive fallback across saved slots
+            for (Map.Entry<String, String> e : companion.getFavoriteOutfits().entrySet()) {
+                if (e.getKey().equalsIgnoreCase(normSlot)) {
+                    normSlot = e.getKey();
+                    rawJson = e.getValue();
+                    break;
+                }
+            }
+        }
+        if (rawJson == null || rawJson.isBlank()) {
+            JsonObject err = JsonUtil.err("FAVORITE_NOT_FOUND", "No saved favorite outfit named '" + normSlot + "'");
+            JsonArray slotsArr = new JsonArray();
+            companion.getFavoriteOutfits().keySet().forEach(slotsArr::add);
+            err.add("availableFavorites", slotsArr);
+            return err;
+        }
+        Optional<FavoriteOutfitSnapshot> parsedOpt = FavoriteOutfitSnapshot.parse(rawJson);
+        if (parsedOpt.isEmpty()) {
+            return JsonUtil.err("INVALID_FAVORITE_SNAPSHOT", "Corrupted favorite outfit snapshot in slot '" + normSlot + "'");
+        }
+        FavoriteOutfitSnapshot snap = parsedOpt.get();
+        String modelKey = resolveEffectiveModel(companion);
+        companion.replaceFbxMenuOverrides(snap.fbxMenu());
+        if (isClientDist() && !modelKey.isEmpty()) {
+            invokeClientSetMenuBatch(companion.getUUID(), modelKey, snap.fbxMenu());
+        }
+        companion.setFbxGoGoLoco(snap.fbxPose(), snap.heightOffset(), snap.poseLock(), snap.autoStand());
+        if (isClientDist()) {
+            invokeClientSetGoGoLoco(companion.getUUID(), snap.fbxPose().isEmpty() ? "off" : snap.fbxPose(),
+                    snap.heightOffset(), snap.poseLock());
+        }
+        CompanionAutoEmoteController.notifyManualPose(companion.getUUID(), snap.fbxPose());
+        CompanionNetworking.markRosterDirty();
+
+        ModelCatalog catalog = modelKey.isEmpty() ? ModelCatalog.empty("") : FbxModelCatalogReader.loadCatalog(modelKey);
+        GoGoLocoState updatedGoGo = new GoGoLocoState(snap.fbxPose(), snap.heightOffset(), snap.poseLock(), snap.autoStand());
+
+        JsonObject o = JsonUtil.ok();
+        o.addProperty("name", companion.getCompanionName());
+        o.addProperty("uuid", companion.getStringUUID());
+        o.addProperty("slot", normSlot);
+        o.addProperty("applied", true);
+        o.addProperty("model", modelKey);
+        o.addProperty("activeOutfitSet", catalog.detectActiveOutfitSet(companion.getFbxMenuOverrides()).orElse(snap.outfitSet()));
+        o.addProperty("activeExpression", catalog.detectActiveExpression(companion.getFbxMenuOverrides()).orElse(""));
+        o.addProperty("fbxMenuJson", companion.getFbxMenuJson());
+        o.add("fbxMenu", toFloatJson(companion.getFbxMenuOverrides()));
+        o.add("gogoloco", updatedGoGo.toJson());
+        o.addProperty("message", companion.getCompanionName() + " applied favorite outfit '" + normSlot + "'");
+        return o;
+    }
+
+    /**
+     * Lists all saved favorite outfit slots on {@code companion}.
+     */
+    public static JsonObject listFavoriteOutfits(OalgoCompanionEntity companion) {
+        if (companion == null) {
+            return JsonUtil.err("NO_COMPANION", "Companion is null");
+        }
+        Map<String, String> favs = companion.getFavoriteOutfits();
+        JsonObject o = JsonUtil.ok();
+        o.addProperty("name", companion.getCompanionName());
+        o.addProperty("uuid", companion.getStringUUID());
+        o.addProperty("count", favs.size());
+        JsonArray slots = new JsonArray();
+        JsonObject details = new JsonObject();
+        for (Map.Entry<String, String> e : favs.entrySet()) {
+            slots.add(e.getKey());
+            FavoriteOutfitSnapshot.parse(e.getValue()).ifPresent(s -> details.add(e.getKey(), s.toJson()));
+        }
+        o.add("favoriteOutfits", slots);
+        o.add("details", details);
+        return o;
+    }
+
+    private static boolean isClearExpressionToken(String s) {
+        if (s == null || s.isBlank()) {
+            return false;
+        }
+        String low = s.trim().toLowerCase(Locale.ROOT);
+        return low.equals("clear") || low.equals("none") || low.equals("off")
+                || low.equals("neutral") || low.equals("reset") || low.equals("neutrale");
     }
 
     /**
@@ -459,6 +1056,7 @@ public final class CompanionAvatarBrainExecutor {
         if (isClientDist()) {
             invokeClientSetGoGoLoco(companion.getUUID(), nextPose.isEmpty() ? "off" : nextPose, nextHeight, nextLock);
         }
+        CompanionAutoEmoteController.notifyManualPose(companion.getUUID(), nextPose);
         CompanionNetworking.markRosterDirty();
 
         GoGoLocoState updated = new GoGoLocoState(nextPose, nextHeight, nextLock, nextAutoStand);
@@ -483,8 +1081,109 @@ public final class CompanionAvatarBrainExecutor {
     // -------------------------------------------------------------------------
 
     /**
+     * Parses a compound multi-action Italian or English appearance request (Outfit Set + toggle/slider
+     * overrides + facial expression + GoGoLoco pose/height/lock/autoStand) into a single
+     * {@link ParsedCompoundAppearance} suitable for atomic {@code companion.compound_appearance}.
+     */
+    public static ParsedCompoundAppearance parseCompoundAppearance(String text) {
+        if (text == null || text.isBlank()) {
+            return ParsedCompoundAppearance.empty("en");
+        }
+        String stripped = CompanionChatRouter.stripMentions(text).trim();
+        String lower = stripped.toLowerCase(Locale.ROOT);
+        String lang = detectAvatarLanguage(lower);
+
+        String[] rawClauses = CLAUSE_SPLIT_PATTERN.split(stripped);
+        String outfitSet = "";
+        Map<String, Float> toggles = new LinkedHashMap<>();
+        String expression = "";
+        Boolean expressionEnable = null;
+        String pose = null;
+        Float heightOffset = null;
+        Float heightDelta = null;
+        Boolean poseLock = null;
+        Boolean autoStand = null;
+
+        for (String rawClause : rawClauses) {
+            String clause = rawClause == null ? "" : rawClause.trim();
+            if (clause.isEmpty()) {
+                continue;
+            }
+            // Extract inline "con <mod>" / "with <mod>" / "senza <mod>" / "without <mod>" modifiers
+            List<String> positiveMods = new ArrayList<>();
+            List<String> negativeMods = new ArrayList<>();
+            String primaryClause = splitInlineModifiers(clause, positiveMods, negativeMods);
+
+            if (!primaryClause.isEmpty()) {
+                ParsedAvatarAction single = parseSingleAvatarAction(primaryClause, primaryClause.toLowerCase(Locale.ROOT), lang);
+                switch (single.kind()) {
+                    case APPLY_OUTFIT_SET -> {
+                        if (!single.target().isEmpty()) {
+                            outfitSet = single.target();
+                        }
+                    }
+                    case SET_TOGGLE -> {
+                        String t = single.target();
+                        float v = single.value() != null ? single.value() : 1.0f;
+                        if (!t.isEmpty()) {
+                            if (v > 0.5f && outfitSet.isEmpty() && looksLikeOutfitSetPhrase(t)) {
+                                outfitSet = t;
+                            } else {
+                                toggles.put(t, v);
+                            }
+                        }
+                    }
+                    case SET_SLIDER -> {
+                        if (!single.target().isEmpty() && single.value() != null) {
+                            toggles.put(single.target(), single.value());
+                        }
+                    }
+                    case SET_EXPRESSION -> {
+                        if (!single.target().isEmpty()) {
+                            expression = single.target();
+                            expressionEnable = single.value() == null || single.value() > 0.5f;
+                        }
+                    }
+                    case SET_GOGOLOCO -> {
+                        if (single.pose() != null) pose = single.pose();
+                        if (single.heightOffset() != null) heightOffset = single.heightOffset();
+                        if (single.heightDelta() != null) heightDelta = single.heightDelta();
+                        if (single.poseLock() != null) poseLock = single.poseLock();
+                        if (single.autoStand() != null) autoStand = single.autoStand();
+                    }
+                    default -> {
+                    }
+                }
+            }
+
+            for (String mod : positiveMods) {
+                if (!mod.isEmpty() && !isNonAvatarObject(mod)) {
+                    Float num = extractSignedFloat(mod);
+                    if (num != null) {
+                        String cleanName = SIGNED_FLOAT_PATTERN.matcher(mod).replaceAll("").trim();
+                        toggles.put(cleanName.isEmpty() ? mod : cleanName, num);
+                    } else {
+                        toggles.put(mod, 1.0f);
+                    }
+                }
+            }
+            for (String mod : negativeMods) {
+                if (!mod.isEmpty() && !isNonAvatarObject(mod)) {
+                    toggles.put(mod, 0.0f);
+                }
+            }
+        }
+
+        return new ParsedCompoundAppearance(
+                outfitSet, toggles, expression, expressionEnable,
+                pose, heightOffset, heightDelta, poseLock, autoStand, lang
+        );
+    }
+
+    /**
      * Parses a natural-language Italian or English chat/voice request targeting avatar outfits,
-     * toggles/sliders, facial expressions, or GoGoLoco options. Pure Java — zero MC server needed.
+     * favorite outfit memory, compound multi-action appearance, toggles/sliders, facial
+     * expressions, or GoGoLoco options. Pure Java — zero MC server needed.
      */
     public static ParsedAvatarAction parseAvatarAction(String text) {
         if (text == null || text.isBlank()) {
@@ -493,6 +1192,90 @@ public final class CompanionAvatarBrainExecutor {
         String stripped = CompanionChatRouter.stripMentions(text).trim();
         String lower = stripped.toLowerCase(Locale.ROOT);
         String lang = detectAvatarLanguage(lower);
+
+        // 0. Favorite outfit memory (IT & EN): save / apply / list
+        ParsedAvatarAction favAction = parseFavoriteOutfitAction(stripped, lower, lang);
+        if (favAction != null) {
+            return favAction;
+        }
+
+        // 0b. Compound multi-action appearance (2+ appearance actions in one turn)
+        if (hasCompoundDelimiter(stripped)) {
+            ParsedCompoundAppearance compound = parseCompoundAppearance(stripped);
+            if (compound.isCompound()) {
+                return new ParsedAvatarAction(
+                        AvatarActionKind.COMPOUND_APPEARANCE,
+                        stripped,
+                        null,
+                        compound.pose(),
+                        compound.heightOffset(),
+                        compound.heightDelta(),
+                        compound.poseLock(),
+                        compound.autoStand(),
+                        compound.language()
+                );
+            }
+        }
+
+        return parseSingleAvatarAction(stripped, lower, lang);
+    }
+
+    private static ParsedAvatarAction parseFavoriteOutfitAction(String stripped, String lower, String lang) {
+        // List favorite outfits
+        if (containsAnyPhrase(lower, "quali outfit preferiti", "lista outfit preferiti", "i tuoi outfit preferiti",
+                "list favorite outfits", "list favourite outfits", "what favorite outfits", "what favourite outfits",
+                "my favorite outfits", "your favorite outfits")) {
+            if (!containsAnyPhrase(lower, "metti", "indossa", "usa", "applica", "wear", "put on", "apply", "salva", "save")) {
+                return new ParsedAvatarAction(AvatarActionKind.LIST_FAVORITE_OUTFITS, "", null,
+                        null, null, null, null, null, lang);
+            }
+        }
+
+        // Save favorite outfit
+        if (containsAnyPhrase(lower, "salva questo outfit come preferito", "salva l'outfit come preferito",
+                "salva outfit come preferito", "salva outfit preferito", "salva come outfit preferito",
+                "salva come preferito", "save this outfit as favorite", "save this outfit as favourite",
+                "save outfit as favorite", "save outfit as favourite", "save favorite outfit",
+                "save favourite outfit", "save as favorite outfit", "save as favourite outfit")) {
+            String rawSlot = cleanAfterAny(stripped,
+                    "salva questo outfit come preferito", "salva l'outfit come preferito",
+                    "salva outfit come preferito", "salva outfit preferito",
+                    "salva come outfit preferito", "salva come preferito",
+                    "save this outfit as favorite", "save this outfit as favourite",
+                    "save outfit as favorite", "save outfit as favourite",
+                    "save favorite outfit", "save favourite outfit",
+                    "save as favorite outfit", "save as favourite outfit");
+            String slot = normalizeFavoriteSlot(stripFavoriteSlotFillers(rawSlot));
+            return new ParsedAvatarAction(AvatarActionKind.SAVE_FAVORITE_OUTFIT, slot, null,
+                    null, null, null, null, null, lang);
+        }
+
+        // Apply / wear favorite outfit
+        if (containsAnyPhrase(lower, "metti il tuo outfit preferito", "indossa il tuo outfit preferito",
+                "usa il tuo outfit preferito", "metti l'outfit preferito", "indossa l'outfit preferito",
+                "metti outfit preferito", "applica outfit preferito", "usa outfit preferito",
+                "wear your favorite outfit", "wear your favourite outfit",
+                "put on your favorite outfit", "put on your favourite outfit",
+                "apply favorite outfit", "apply favourite outfit",
+                "wear favorite outfit", "wear favourite outfit",
+                "load favorite outfit", "load favourite outfit")) {
+            String rawSlot = cleanAfterAny(stripped,
+                    "metti il tuo outfit preferito", "indossa il tuo outfit preferito",
+                    "usa il tuo outfit preferito", "metti l'outfit preferito", "indossa l'outfit preferito",
+                    "metti outfit preferito", "applica outfit preferito", "usa outfit preferito",
+                    "wear your favorite outfit", "wear your favourite outfit",
+                    "put on your favorite outfit", "put on your favourite outfit",
+                    "apply favorite outfit", "apply favourite outfit",
+                    "wear favorite outfit", "wear favourite outfit",
+                    "load favorite outfit", "load favourite outfit");
+            String slot = normalizeFavoriteSlot(stripFavoriteSlotFillers(rawSlot));
+            return new ParsedAvatarAction(AvatarActionKind.APPLY_FAVORITE_OUTFIT, slot, null,
+                    null, null, null, null, null, lang);
+        }
+        return null;
+    }
+
+    private static ParsedAvatarAction parseSingleAvatarAction(String stripped, String lower, String lang) {
 
         // 1. Reset outfit
         if (containsAnyPhrase(lower, "reset outfit", "resetta outfit", "resetta l'outfit", "ripristina outfit",
@@ -700,6 +1483,78 @@ public final class CompanionAvatarBrainExecutor {
                     reply = it ? "Non riconosco questa posa GoGoLoco." : "I don't recognize that GoGoLoco pose.";
                 }
             }
+            case COMPOUND_APPEARANCE -> {
+                ParsedCompoundAppearance c = parseCompoundAppearance(text);
+                String exprArg = c.expression().isEmpty()
+                        ? null
+                        : (Boolean.FALSE.equals(c.expressionEnable()) ? "clear" : c.expression());
+                res = compoundAppearance(
+                        companion,
+                        c.outfitSet().isEmpty() ? null : c.outfitSet(),
+                        c.toggles().isEmpty() ? null : c.toggles(),
+                        exprArg,
+                        c.pose(),
+                        c.heightOffset(),
+                        c.heightDelta(),
+                        c.poseLock(),
+                        c.autoStand()
+                );
+                if (JsonUtil.getBool(res, "ok", false)) {
+                    int n = res.has("appliedCount") ? res.get("appliedCount").getAsInt() : 0;
+                    String poseOut = res.has("fbxPose") ? res.get("fbxPose").getAsString() : "";
+                    if (it) {
+                        reply = poseOut.isEmpty()
+                                ? ("Fatto! Ho aggiornato " + n + " opzioni del look in un solo colpo!")
+                                : ("Fatto! Look aggiornato (" + n + " opzioni) e posa " + poseOut + "!");
+                    } else {
+                        reply = poseOut.isEmpty()
+                                ? ("Done! Updated " + n + " appearance items in one go!")
+                                : ("Done! Updated look (" + n + " items) and pose " + poseOut + "!");
+                    }
+                } else {
+                    reply = it ? "Non sono riuscita ad applicare le modifiche richieste al look."
+                            : "I couldn't apply those appearance changes.";
+                }
+            }
+            case SAVE_FAVORITE_OUTFIT -> {
+                res = saveFavoriteOutfit(companion, parsed.target());
+                if (JsonUtil.getBool(res, "ok", false)) {
+                    String slot = JsonUtil.getString(res, "slot", DEFAULT_FAVORITE_SLOT);
+                    reply = it ? ("Outfit salvato come preferito '" + slot + "'!")
+                            : ("Saved this outfit as favorite '" + slot + "'!");
+                } else {
+                    reply = it ? "Non sono riuscita a salvare l'outfit preferito."
+                            : "I couldn't save the favorite outfit.";
+                }
+            }
+            case APPLY_FAVORITE_OUTFIT -> {
+                res = applyFavoriteOutfit(companion, parsed.target());
+                if (JsonUtil.getBool(res, "ok", false)) {
+                    String slot = JsonUtil.getString(res, "slot", DEFAULT_FAVORITE_SLOT);
+                    reply = it ? ("Indosso il mio outfit preferito '" + slot + "'!")
+                            : ("Wearing my favorite outfit '" + slot + "'!");
+                } else {
+                    reply = it ? ("Non ho un outfit preferito salvato chiamato '" + parsed.target() + "'.")
+                            : ("I don't have a saved favorite outfit named '" + parsed.target() + "'.");
+                }
+            }
+            case LIST_FAVORITE_OUTFITS -> {
+                res = listFavoriteOutfits(companion);
+                JsonArray arr = res.has("favoriteOutfits") && res.get("favoriteOutfits").isJsonArray()
+                        ? res.getAsJsonArray("favoriteOutfits")
+                        : new JsonArray();
+                List<String> names = new ArrayList<>();
+                for (JsonElement el : arr) {
+                    if (el.isJsonPrimitive()) names.add(el.getAsString());
+                }
+                if (names.isEmpty()) {
+                    reply = it ? "Non ho ancora salvato nessun outfit preferito."
+                            : "I don't have any saved favorite outfits yet.";
+                } else {
+                    reply = it ? ("Outfit preferiti salvati: " + String.join(", ", names) + ".")
+                            : ("Saved favorite outfits: " + String.join(", ", names) + ".");
+                }
+            }
             case LIST_OPTIONS -> {
                 String modelKey = resolveEffectiveModel(companion);
                 ModelCatalog cat = FbxModelCatalogReader.loadCatalog(modelKey);
@@ -725,12 +1580,76 @@ public final class CompanionAvatarBrainExecutor {
     // Internal Parsing & Reflection Helpers
     // -------------------------------------------------------------------------
 
+    private static boolean hasCompoundDelimiter(String text) {
+        return CLAUSE_SPLIT_PATTERN.matcher(text).find() || WITH_MODIFIER_PATTERN.matcher(text).find();
+    }
+
+    private static String splitInlineModifiers(
+            String clause,
+            List<String> positiveMods,
+            List<String> negativeMods
+    ) {
+        Matcher m = WITH_MODIFIER_PATTERN.matcher(clause);
+        if (!m.find()) {
+            return clause;
+        }
+        String primary = clause.substring(0, m.start()).trim();
+        int prevEnd = m.end();
+        String prevKw = m.group(1).toLowerCase(Locale.ROOT);
+        while (m.find()) {
+            String seg = cleanModifierFragment(clause.substring(prevEnd, m.start()));
+            if (!seg.isEmpty()) {
+                if (prevKw.equals("senza") || prevKw.equals("without")) {
+                    negativeMods.add(seg);
+                } else {
+                    positiveMods.add(seg);
+                }
+            }
+            prevEnd = m.end();
+            prevKw = m.group(1).toLowerCase(Locale.ROOT);
+        }
+        String lastSeg = cleanModifierFragment(clause.substring(prevEnd));
+        if (!lastSeg.isEmpty()) {
+            if (prevKw.equals("senza") || prevKw.equals("without")) {
+                negativeMods.add(lastSeg);
+            } else {
+                positiveMods.add(lastSeg);
+            }
+        }
+        return primary;
+    }
+
+    private static String cleanModifierFragment(String raw) {
+        String s = raw == null ? "" : raw.trim();
+        s = s.replaceFirst("^(?i)(il|lo|la|le|li|gli|l'|un|una|uno|del|della|dei|delle|the|a|an|my|your)\\s+", "").trim();
+        s = s.replaceAll("[?!.,]+$", "").trim();
+        return s;
+    }
+
+    private static boolean looksLikeOutfitSetPhrase(String target) {
+        String low = target.toLowerCase(Locale.ROOT);
+        return containsAnyPhrase(low, "outfit", "set", "tuta", "catsuit", "streetwear",
+                "cyber", "rave", "punk", "cozy", "drone", "dragon", "casual", "combat");
+    }
+
+    private static String stripFavoriteSlotFillers(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "";
+        }
+        String s = raw.trim();
+        s = s.replaceFirst("^(?i)(chiamato|chiamata|nome|named|called|slot|as|come)\\s+", "").trim();
+        s = s.replaceAll("^['\"`]+|['\"`]+$", "").trim();
+        return s;
+    }
+
     private static String detectAvatarLanguage(String lower) {
         if (containsAnyPhrase(lower, "metti", "togli", "indossa", "cambia", "attiva", "disattiva",
                 "siediti", "sdraiati", "inginocchiati", "alzati", "blocca", "sblocca",
-                "abbassa", "alza", "altezza", "posa", "sorridi", "arrabbiat", "triste",
-                "tuta", "maschera", "ali", "corna", "felpa", "gonna", "blu", "viola", "rosso",
-                "quali", "che outfit", "che pose", "ripristina", "resetta")) {
+                "abbassa", "altezza", "sorridi", "arrabbiat", "triste",
+                "tuta", "maschera", "corna", "felpa", "gonna", "viola", "rosso",
+                "quali", "che outfit", "che pose", "ripristina", "resetta",
+                "preferito", "preferiti", "salva")
+                || Pattern.compile("\\b(blu|ali|posa|alza)\\b").matcher(lower).find()) {
             return "it";
         }
         return "en";
