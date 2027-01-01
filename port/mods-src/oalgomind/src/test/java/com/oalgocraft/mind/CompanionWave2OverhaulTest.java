@@ -1028,8 +1028,8 @@ class CompanionWave2OverhaulTest {
 
     @Test
     void allNineWave2RpcsRegisteredClassifiedDescribedAndOpOnlyGated() {
-        Assertions.assertEquals(84, CompanionRpcHandler.ALL_METHODS.size(),
-                "Expected 84 total companion/debug RPCs (74 Wave 2 + 8 JEI/storage/crafting/smelting/vision + 2 POV gaze/stream RPCs)");
+        Assertions.assertEquals(85, CompanionRpcHandler.ALL_METHODS.size(),
+                "Expected 85 total companion/debug RPCs (74 Wave 2 + 8 JEI/storage/crafting/smelting/vision + 2 POV gaze/stream + 1 companion.recover RPC)");
 
         Set<String> readOnlyNew = Set.of(
                 "companion.list_schematics",

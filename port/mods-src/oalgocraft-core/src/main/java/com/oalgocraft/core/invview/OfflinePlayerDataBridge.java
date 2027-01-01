@@ -4,8 +4,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -24,6 +27,8 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -59,6 +64,131 @@ public final class OfflinePlayerDataBridge {
     }
 
     public record LoadedOfflineInventory(CompoundTag rootTag, SimpleContainer container) {
+    }
+
+    public record OfflineCurioItem(String slotId, int slotIndex, boolean cosmetic, ItemStack stack) {
+    }
+
+    public record OfflinePlayerSnapshot(
+            CompoundTag rootTag,
+            SimpleContainer inventory,
+            SimpleContainer enderChest,
+            List<OfflineCurioItem> curios
+    ) {
+    }
+
+    /**
+     * Reads an offline player's {@code .dat} file once and extracts main inventory + equipment,
+     * Ender Chest, and Curios attachment items ({@code neoforge:attachments -> curios:inventory}).
+     */
+    public static Optional<OfflinePlayerSnapshot> loadOfflineSnapshot(MinecraftServer server, UUID playerUuid) {
+        Path datPath = playerDataPath(server, playerUuid);
+        if (!Files.isRegularFile(datPath)) {
+            return Optional.empty();
+        }
+        try {
+            CompoundTag root = NbtIo.readCompressed(datPath, NbtAccounter.unlimitedHeap());
+            HolderLookup.Provider registries = server.registryAccess();
+            ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, registries, root);
+
+            SimpleContainer inv = new SimpleContainer(TOTAL_INV_SLOTS);
+            for (ItemStackWithSlot entry : input.listOrEmpty("Inventory", ItemStackWithSlot.CODEC)) {
+                int slot = entry.slot();
+                if (slot >= 0 && slot < MAIN_SLOTS && !entry.stack().isEmpty()) {
+                    inv.setItem(slot, entry.stack().copy());
+                }
+            }
+            input.read("equipment", EntityEquipment.CODEC).ifPresent(eq -> {
+                setIfNonEmpty(inv, ARMOR_HELMET_IDX, eq.get(EquipmentSlot.HEAD));
+                setIfNonEmpty(inv, ARMOR_CHEST_IDX, eq.get(EquipmentSlot.CHEST));
+                setIfNonEmpty(inv, ARMOR_LEGS_IDX, eq.get(EquipmentSlot.LEGS));
+                setIfNonEmpty(inv, ARMOR_BOOTS_IDX, eq.get(EquipmentSlot.FEET));
+                setIfNonEmpty(inv, OFFHAND_IDX, eq.get(EquipmentSlot.OFFHAND));
+            });
+
+            SimpleContainer ender = new SimpleContainer(ENDER_CHEST_SLOTS);
+            for (ItemStackWithSlot entry : input.listOrEmpty("EnderItems", ItemStackWithSlot.CODEC)) {
+                int slot = entry.slot();
+                if (slot >= 0 && slot < ENDER_CHEST_SLOTS && !entry.stack().isEmpty()) {
+                    ender.setItem(slot, entry.stack().copy());
+                }
+            }
+
+            List<OfflineCurioItem> curios = parseOfflineCurios(input);
+            return Optional.of(new OfflinePlayerSnapshot(root, inv, ender, curios));
+        } catch (IOException | RuntimeException e) {
+            LOG.warn("[oalgocraft-invview] Failed to load offline snapshot for {}: {}", playerUuid, e.toString());
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Parses Curios items from an offline player's root NBT ({@code neoforge:attachments -> curios:inventory}).
+     */
+    public static List<OfflineCurioItem> loadOfflineCurios(MinecraftServer server, UUID playerUuid) {
+        Path datPath = playerDataPath(server, playerUuid);
+        if (!Files.isRegularFile(datPath)) {
+            return List.of();
+        }
+        try {
+            CompoundTag root = NbtIo.readCompressed(datPath, NbtAccounter.unlimitedHeap());
+            ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), root);
+            return parseOfflineCurios(input);
+        } catch (IOException | RuntimeException e) {
+            LOG.warn("[oalgocraft-invview] Failed to load offline curios for {}: {}", playerUuid, e.toString());
+            return List.of();
+        }
+    }
+
+    private static List<OfflineCurioItem> parseOfflineCurios(ValueInput rootInput) {
+        Optional<ValueInput> attachmentsOpt = rootInput.child("neoforge:attachments");
+        if (attachmentsOpt.isEmpty()) {
+            return List.of();
+        }
+        Optional<ValueInput> curiosInvOpt = attachmentsOpt.get().child("curios:inventory");
+        if (curiosInvOpt.isEmpty()) {
+            return List.of();
+        }
+        List<OfflineCurioItem> result = new ArrayList<>();
+        for (ValueInput entry : curiosInvOpt.get().childrenListOrEmpty("Curios")) {
+            for (String slotId : entry.keySet()) {
+                if (slotId == null || slotId.isEmpty()) {
+                    continue;
+                }
+                ValueInput slotHandlerInput = entry.childOrEmpty(slotId);
+                slotHandlerInput.child("Stacks").ifPresent(stacksIn ->
+                        readCuriosResourceHandler(slotId, false, stacksIn, result));
+                slotHandlerInput.child("Cosmetics").ifPresent(cosmeticsIn ->
+                        readCuriosResourceHandler(slotId, true, cosmeticsIn, result));
+            }
+        }
+        return result;
+    }
+
+    private static void readCuriosResourceHandler(
+            String slotId,
+            boolean cosmetic,
+            ValueInput handlerInput,
+            List<OfflineCurioItem> out
+    ) {
+        try {
+            ItemStacksResourceHandler handler = new ItemStacksResourceHandler(0);
+            handler.deserialize(handlerInput);
+            int size = handler.size();
+            for (int i = 0; i < size; i++) {
+                ItemResource resource = handler.getResource(i);
+                int amount = handler.getAmountAsInt(i);
+                if (!resource.isEmpty() && amount > 0) {
+                    ItemStack stack = resource.toStack(amount);
+                    if (!stack.isEmpty()) {
+                        out.add(new OfflineCurioItem(slotId, i, cosmetic, stack));
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            LOG.debug("[oalgocraft-invview] Skipping unreadable offline Curios handler {} (cosmetic={}): {}",
+                    slotId, cosmetic, e.toString());
+        }
     }
 
     public static Optional<LoadedOfflineInventory> loadOfflineInventory(MinecraftServer server, UUID playerUuid) {

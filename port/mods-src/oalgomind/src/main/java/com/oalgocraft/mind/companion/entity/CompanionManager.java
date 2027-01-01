@@ -21,12 +21,18 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.loading.FMLEnvironment;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,9 +59,35 @@ public final class CompanionManager {
     private static volatile Consumer<OalgoCompanionEntity> onEntityTick;
     private static volatile BiConsumer<String, JsonObject> eventPublisher;
 
+    private static final long RECLAIM_MISS_COOLDOWN_MS = 5_000L;
+
+    private record ForcedChunkTicket(ResourceKey<Level> dimension, int chunkX, int chunkZ) {
+    }
+
+    /**
+     * Pure-Java outcome classification for companion recovery lookup.
+     */
+    public enum RecoveryAction {
+        ALREADY_ACTIVE,
+        RECLAIMED_FROM_CHUNK,
+        RESPAWNED_FROM_SAVED_DATA,
+        NOT_FOUND
+    }
+
+    private final @Nullable MinecraftServer server;
     private final ConcurrentHashMap<UUID, OalgoCompanionEntity> active = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<UUID, Long> reclaimMissCooldownMs = new ConcurrentHashMap<>();
+    private final Object forcedChunkLock = new Object();
+    private final Map<UUID, ForcedChunkTicket> forcedChunksByCompanion = new ConcurrentHashMap<>();
+    private final Map<ForcedChunkTicket, Integer> forcedChunkRefCounts = new ConcurrentHashMap<>();
+    private volatile boolean reclaiming = false;
 
     public CompanionManager() {
+        this(null);
+    }
+
+    private CompanionManager(@Nullable MinecraftServer server) {
+        this.server = server;
     }
 
     // ---- Static server registry & hooks ----
@@ -65,7 +97,96 @@ public final class CompanionManager {
             return null;
         }
         synchronized (MANAGERS_LOCK) {
-            return MANAGERS.computeIfAbsent(server, s -> new CompanionManager());
+            return MANAGERS.computeIfAbsent(server, CompanionManager::new);
+        }
+    }
+
+    /**
+     * Pure-Java recovery fallback decision predicate (safe to unit test without MinecraftServer).
+     */
+    public static RecoveryAction decideRecoveryAction(
+            boolean foundInActive,
+            boolean hasSavedRecord,
+            boolean foundInLoadedChunk
+    ) {
+        if (foundInActive) {
+            return RecoveryAction.ALREADY_ACTIVE;
+        }
+        if (!hasSavedRecord) {
+            return RecoveryAction.NOT_FOUND;
+        }
+        return foundInLoadedChunk
+                ? RecoveryAction.RECLAIMED_FROM_CHUNK
+                : RecoveryAction.RESPAWNED_FROM_SAVED_DATA;
+    }
+
+    public static void updateForcedChunk(
+            @Nullable MinecraftServer server,
+            @Nullable UUID companionId,
+            @Nullable ServerLevel level,
+            int chunkX,
+            int chunkZ
+    ) {
+        if (server == null || companionId == null || level == null) {
+            return;
+        }
+        CompanionManager mgr = get(server);
+        if (mgr != null) {
+            mgr.setForcedChunkInternal(companionId, level, chunkX, chunkZ);
+        }
+    }
+
+    public static void releaseForcedChunk(@Nullable MinecraftServer server, @Nullable UUID companionId) {
+        if (server == null || companionId == null) {
+            return;
+        }
+        findManager(server).ifPresent(mgr -> mgr.releaseForcedChunkInternal(companionId));
+    }
+
+    public static void onPlayerLoggedOut(@Nullable MinecraftServer server, @Nullable UUID playerUuid) {
+        if (server == null || playerUuid == null) {
+            return;
+        }
+        findManager(server).ifPresent(mgr -> {
+            for (OalgoCompanionEntity c : mgr.active.values()) {
+                if (c != null && c.isOwner(playerUuid)) {
+                    mgr.releaseForcedChunkInternal(c.getUUID());
+                }
+            }
+        });
+    }
+
+    /**
+     * Handles {@code PlayerChangedDimensionEvent}: proactively wakes saved companions for the
+     * player and teleports {@code FOLLOW}/{@code GUARD} companions across dimensions.
+     */
+    public static void handlePlayerChangedDimension(@Nullable ServerPlayer player) {
+        if (player == null || !(player.level() instanceof ServerLevel targetLevel)) {
+            return;
+        }
+        CompanionManager mgr = get(targetLevel.getServer());
+        if (mgr == null) {
+            return;
+        }
+        for (OalgoCompanionEntity c : mgr.list(player, false)) {
+            if (c == null || c.isRemoved() || !c.isAlive()) {
+                continue;
+            }
+            if (c.level().dimension().equals(targetLevel.dimension())) {
+                continue;
+            }
+            com.oalgocraft.mind.companion.ai.CompanionActionExecutor.BehaviorState bState =
+                    com.oalgocraft.mind.companion.ai.CompanionActionExecutor.getBehavior(c.getUUID());
+            boolean shouldFollowAcross = bState != null
+                    && (bState.mode == com.oalgocraft.mind.companion.ai.CompanionActionExecutor.BehaviorMode.FOLLOW
+                    || bState.mode == com.oalgocraft.mind.companion.ai.CompanionActionExecutor.BehaviorMode.GUARD)
+                    && !com.oalgocraft.mind.companion.ai.CompanionTaskQueue.get(c).hasActiveTask();
+            if (shouldFollowAcross) {
+                com.oalgocraft.mind.companion.ai.CompanionPathNavigator.teleportNear(
+                        c, targetLevel, player.blockPosition());
+                c.setStatusText(bState.mode == com.oalgocraft.mind.companion.ai.CompanionActionExecutor.BehaviorMode.GUARD
+                        ? "Guarding owner" : "Following owner");
+            }
         }
     }
 
@@ -548,11 +669,21 @@ public final class CompanionManager {
 
     /**
      * Looks up a companion by UUID or case-insensitive name, enforcing owner or OP permissions.
+     * Proactively reclaims unloaded-to-chunk companions from {@link CompanionSavedData} if missing
+     * from {@code active}.
      */
     public Optional<OalgoCompanionEntity> find(ServerPlayer requester, String nameOrUuid) {
+        Optional<OalgoCompanionEntity> activeMatch = findInActive(requester, nameOrUuid);
+        if (activeMatch.isPresent() || server == null) {
+            return activeMatch;
+        }
+        return reclaimMatchingFromSavedChunk(requester, nameOrUuid);
+    }
+
+    private Optional<OalgoCompanionEntity> findInActive(ServerPlayer requester, String nameOrUuid) {
         pruneStale();
         if (nameOrUuid == null || nameOrUuid.isBlank()) {
-            List<OalgoCompanionEntity> owned = list(requester, false);
+            List<OalgoCompanionEntity> owned = listActiveOnly(requester, false);
             return owned.isEmpty() ? Optional.empty() : Optional.of(owned.getFirst());
         }
         String query = nameOrUuid.trim();
@@ -608,6 +739,281 @@ public final class CompanionManager {
         return Optional.ofNullable(globalPrefix);
     }
 
+    /**
+     * Recovers a companion that may have been unloaded to a chunk or lost from the world:
+     * <ol>
+     *   <li>Checks {@code active} first.</li>
+     *   <li>Queries {@link CompanionSavedData} for a matching saved record.</li>
+     *   <li>Synchronously loads the saved chunk in the saved {@link ServerLevel} and looks up the
+     *       entity by UUID; if found, re-registers it in {@code active} and teleports it to
+     *       {@code targetLevel}/{@code targetPos} (preserving inventory, equipment, HP, outfit).</li>
+     *   <li>If absent from the loaded chunk, respawns the companion from {@link CompanionSavedData}
+     *       at {@code targetPos} (or its last-known saved coordinates).</li>
+     * </ol>
+     */
+    public Optional<OalgoCompanionEntity> recallOrRestore(
+            @Nullable MinecraftServer srv,
+            @Nullable ServerPlayer requester,
+            @Nullable String nameOrUuid,
+            @Nullable ServerLevel targetLevel,
+            @Nullable Vec3 targetPos
+    ) {
+        MinecraftServer effectiveServer = srv != null ? srv : this.server;
+        Optional<OalgoCompanionEntity> inActive = findInActive(requester, nameOrUuid);
+        if (inActive.isPresent()) {
+            return inActive;
+        }
+        if (effectiveServer == null) {
+            return Optional.empty();
+        }
+        CompanionSavedData saved = CompanionSavedData.get(effectiveServer);
+        if (saved == null) {
+            return Optional.empty();
+        }
+        UUID ownerUuid = requester != null ? requester.getUUID() : null;
+        boolean restrictToOwner = requester != null && !isOp(requester) && !effectiveServer.isSingleplayer();
+        Optional<CompanionSavedData.SavedCompanionRecord> recOpt =
+                saved.findMatching(ownerUuid, nameOrUuid, restrictToOwner);
+        if (recOpt.isEmpty()) {
+            return Optional.empty();
+        }
+        CompanionSavedData.SavedCompanionRecord rec = recOpt.get();
+        ServerLevel savedLevel = resolveServerLevel(effectiveServer, rec.dimensionId());
+
+        // Step 3: Load saved chunk and attempt lossless entity reclaim by UUID.
+        OalgoCompanionEntity reclaimed = tryLoadEntityFromSavedChunk(savedLevel, rec);
+        if (reclaimed != null) {
+            active.put(reclaimed.getUUID(), reclaimed);
+            reclaimMissCooldownMs.remove(rec.uuid());
+            OalgoCompanionEntity effective = reclaimed;
+            if (targetLevel != null && targetPos != null) {
+                teleport(reclaimed, targetLevel, targetPos);
+                if (reclaimed.isRemoved()) {
+                    OalgoCompanionEntity relocated = active.get(reclaimed.getUUID());
+                    if (relocated != null && !relocated.isRemoved()) {
+                        effective = relocated;
+                    }
+                }
+            }
+            saved.upsert(CompanionSavedData.SavedCompanionRecord.fromEntity(effective));
+            LOG.info("[oalgomind] Reclaimed companion '{}' ({}) from saved chunk ({}, {}) in {}",
+                    effective.getCompanionName(), effective.getStringUUID(),
+                    rec.chunkX(), rec.chunkZ(), rec.dimensionId());
+            return Optional.of(effective);
+        }
+
+        // Step 4: Entity absent from loaded chunk — respawn from SavedCompanionRecord.
+        ServerLevel spawnLevel = targetLevel != null ? targetLevel : savedLevel;
+        if (spawnLevel == null) {
+            spawnLevel = effectiveServer.overworld();
+        }
+        if (spawnLevel == null) {
+            return Optional.empty();
+        }
+        Vec3 spawnPos = targetPos != null ? targetPos : new Vec3(rec.x(), rec.y(), rec.z());
+        CompanionProfile restoredProfile = rec.toRestoredProfile();
+        saved.remove(rec.uuid());
+        reclaimMissCooldownMs.remove(rec.uuid());
+
+        OalgoCompanionEntity entity = new OalgoCompanionEntity(CompanionRegistry.AI_COMPANION.get(), spawnLevel);
+        float yaw = requester != null ? requester.getYRot() + 180.0F : 0.0F;
+        entity.snapTo(spawnPos.x, spawnPos.y, spawnPos.z, yaw, 0.0F);
+        entity.setYHeadRot(yaw);
+        entity.setYBodyRot(yaw);
+        entity.applyProfile(restoredProfile);
+        entity.setCombatStyle(rec.restoredCombatStyle());
+
+        if (!spawnLevel.addFreshEntity(entity)) {
+            LOG.warn("[oalgomind] Failed to respawn recovered companion '{}' in {}",
+                    restoredProfile.name(), spawnLevel.dimension().identifier());
+            return Optional.empty();
+        }
+        active.put(entity.getUUID(), entity);
+        saved.upsert(CompanionSavedData.SavedCompanionRecord.fromEntity(entity));
+
+        JsonObject evt = entity.toSnapshotJson();
+        evt.addProperty("event", "recovered");
+        evt.addProperty("previousUuid", rec.uuid().toString());
+        publishEvent("companion.recovered", evt);
+        LOG.info("[oalgomind] Respawned companion '{}' ({} -> {}) from CompanionSavedData at {}, {}, {} in {}",
+                entity.getCompanionName(), rec.uuid(), entity.getStringUUID(),
+                String.format(Locale.ROOT, "%.1f", spawnPos.x),
+                String.format(Locale.ROOT, "%.1f", spawnPos.y),
+                String.format(Locale.ROOT, "%.1f", spawnPos.z),
+                spawnLevel.dimension().identifier());
+        return Optional.of(entity);
+    }
+
+    private Optional<OalgoCompanionEntity> reclaimMatchingFromSavedChunk(
+            @Nullable ServerPlayer requester,
+            @Nullable String nameOrUuid
+    ) {
+        if (server == null || reclaiming) {
+            return Optional.empty();
+        }
+        CompanionSavedData saved = CompanionSavedData.get(server);
+        if (saved == null || saved.size() == 0) {
+            return Optional.empty();
+        }
+        UUID ownerUuid = requester != null ? requester.getUUID() : null;
+        boolean restrictToOwner = requester != null && !isOp(requester) && !server.isSingleplayer();
+        Optional<CompanionSavedData.SavedCompanionRecord> recOpt =
+                saved.findMatching(ownerUuid, nameOrUuid, restrictToOwner);
+        if (recOpt.isEmpty()) {
+            return Optional.empty();
+        }
+        CompanionSavedData.SavedCompanionRecord rec = recOpt.get();
+        if (isOnReclaimCooldown(rec.uuid())) {
+            return Optional.empty();
+        }
+        reclaiming = true;
+        try {
+            ServerLevel savedLevel = resolveServerLevel(server, rec.dimensionId());
+            OalgoCompanionEntity reclaimed = tryLoadEntityFromSavedChunk(savedLevel, rec);
+            if (reclaimed != null && canControl(requester, reclaimed)) {
+                active.put(reclaimed.getUUID(), reclaimed);
+                reclaimMissCooldownMs.remove(rec.uuid());
+                return Optional.of(reclaimed);
+            }
+            reclaimMissCooldownMs.put(rec.uuid(), System.currentTimeMillis());
+            return Optional.empty();
+        } finally {
+            reclaiming = false;
+        }
+    }
+
+    private void reclaimMissingForOnlineOwners(@Nullable ServerPlayer requester, boolean includeAll) {
+        if (server == null || reclaiming) {
+            return;
+        }
+        CompanionSavedData saved = CompanionSavedData.get(server);
+        if (saved == null || saved.size() == 0) {
+            return;
+        }
+        reclaiming = true;
+        try {
+            for (CompanionSavedData.SavedCompanionRecord rec : saved.allRecords()) {
+                if (active.containsKey(rec.uuid()) || isOnReclaimCooldown(rec.uuid())) {
+                    continue;
+                }
+                Optional<UUID> ownerIdOpt = rec.ownerUuidParsed();
+                boolean ownerOnline = ownerIdOpt.isPresent()
+                        && server.getPlayerList().getPlayer(ownerIdOpt.get()) != null;
+                boolean matchesRequester = requester != null && rec.isOwnedBy(requester.getUUID());
+                if (!ownerOnline && !matchesRequester) {
+                    continue;
+                }
+                if (!includeAll && requester != null && !matchesRequester) {
+                    continue;
+                }
+                ServerLevel savedLevel = resolveServerLevel(server, rec.dimensionId());
+                OalgoCompanionEntity reclaimed = tryLoadEntityFromSavedChunk(savedLevel, rec);
+                if (reclaimed != null) {
+                    active.put(reclaimed.getUUID(), reclaimed);
+                    reclaimMissCooldownMs.remove(rec.uuid());
+                } else {
+                    reclaimMissCooldownMs.put(rec.uuid(), System.currentTimeMillis());
+                }
+            }
+        } finally {
+            reclaiming = false;
+        }
+    }
+
+    private boolean isOnReclaimCooldown(UUID uuid) {
+        Long lastMiss = reclaimMissCooldownMs.get(uuid);
+        return lastMiss != null && (System.currentTimeMillis() - lastMiss) < RECLAIM_MISS_COOLDOWN_MS;
+    }
+
+    private static @Nullable OalgoCompanionEntity tryLoadEntityFromSavedChunk(
+            @Nullable ServerLevel savedLevel,
+            CompanionSavedData.SavedCompanionRecord rec
+    ) {
+        if (savedLevel == null || rec == null) {
+            return null;
+        }
+        try {
+            savedLevel.getChunk(rec.chunkX(), rec.chunkZ());
+            Entity ent = savedLevel.getEntity(rec.uuid());
+            if (ent instanceof OalgoCompanionEntity comp && !comp.isRemoved() && comp.isAlive()) {
+                return comp;
+            }
+        } catch (Throwable t) {
+            LOG.warn("[oalgomind] Failed to load saved chunk ({}, {}) in {} for companion {}: {}",
+                    rec.chunkX(), rec.chunkZ(), rec.dimensionId(), rec.uuid(), t.toString());
+        }
+        return null;
+    }
+
+    private static @Nullable ServerLevel resolveServerLevel(MinecraftServer srv, @Nullable String dimensionId) {
+        if (srv == null) {
+            return null;
+        }
+        if (dimensionId != null && !dimensionId.isBlank()) {
+            try {
+                Identifier id = Identifier.parse(dimensionId.trim());
+                ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
+                ServerLevel level = srv.getLevel(key);
+                if (level != null) {
+                    return level;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return srv.overworld();
+    }
+
+    private void setForcedChunkInternal(UUID companionId, ServerLevel level, int chunkX, int chunkZ) {
+        ForcedChunkTicket next = new ForcedChunkTicket(level.dimension(), chunkX, chunkZ);
+        synchronized (forcedChunkLock) {
+            ForcedChunkTicket prev = forcedChunksByCompanion.get(companionId);
+            if (next.equals(prev)) {
+                return;
+            }
+            if (prev != null) {
+                decrementForcedChunkLocked(prev);
+            }
+            forcedChunksByCompanion.put(companionId, next);
+            int count = forcedChunkRefCounts.getOrDefault(next, 0) + 1;
+            forcedChunkRefCounts.put(next, count);
+            if (count == 1) {
+                try {
+                    level.setChunkForced(chunkX, chunkZ, true);
+                } catch (Throwable t) {
+                    LOG.warn("[oalgomind] Failed to force-load chunk ({}, {}) in {}: {}",
+                            chunkX, chunkZ, level.dimension().identifier(), t.toString());
+                }
+            }
+        }
+    }
+
+    private void releaseForcedChunkInternal(UUID companionId) {
+        synchronized (forcedChunkLock) {
+            ForcedChunkTicket prev = forcedChunksByCompanion.remove(companionId);
+            if (prev != null) {
+                decrementForcedChunkLocked(prev);
+            }
+        }
+    }
+
+    private void decrementForcedChunkLocked(ForcedChunkTicket ticket) {
+        int remaining = forcedChunkRefCounts.getOrDefault(ticket, 0) - 1;
+        if (remaining > 0) {
+            forcedChunkRefCounts.put(ticket, remaining);
+            return;
+        }
+        forcedChunkRefCounts.remove(ticket);
+        if (server != null) {
+            ServerLevel lvl = server.getLevel(ticket.dimension());
+            if (lvl != null) {
+                try {
+                    lvl.setChunkForced(ticket.chunkX(), ticket.chunkZ(), false);
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
     public Optional<OalgoCompanionEntity> findByUuid(UUID uuid) {
         if (uuid == null) {
             return Optional.empty();
@@ -622,11 +1028,19 @@ public final class CompanionManager {
 
     /**
      * Lists active companions visible to {@code requester}. When {@code all} is {@code true},
-     * non-OP players still only see their own companions.
+     * non-OP players still only see their own companions. Proactively wakes saved companions for
+     * online owners from their last-known chunks if missing from {@code active}.
      */
     public List<OalgoCompanionEntity> list(ServerPlayer requester, boolean all) {
         pruneStale();
         boolean includeAll = all && (requester == null || isOp(requester));
+        if (server != null) {
+            reclaimMissingForOnlineOwners(requester, includeAll);
+        }
+        return listActiveOnly(requester, includeAll);
+    }
+
+    private List<OalgoCompanionEntity> listActiveOnly(ServerPlayer requester, boolean includeAll) {
         List<OalgoCompanionEntity> result = new ArrayList<>();
         for (OalgoCompanionEntity c : active.values()) {
             if (c.isRemoved()) {
@@ -702,6 +1116,22 @@ public final class CompanionManager {
     }
 
     public void cleanup() {
+        synchronized (forcedChunkLock) {
+            if (server != null) {
+                for (ForcedChunkTicket ticket : forcedChunkRefCounts.keySet()) {
+                    ServerLevel lvl = server.getLevel(ticket.dimension());
+                    if (lvl != null) {
+                        try {
+                            lvl.setChunkForced(ticket.chunkX(), ticket.chunkZ(), false);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                }
+            }
+            forcedChunksByCompanion.clear();
+            forcedChunkRefCounts.clear();
+        }
+        reclaimMissCooldownMs.clear();
         active.clear();
     }
 

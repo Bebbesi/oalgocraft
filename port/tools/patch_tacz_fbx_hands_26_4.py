@@ -1126,11 +1126,12 @@ public final class PatchTaczFbxHands implements Opcodes {
                 }
             }
         }
-        if (anchor == null) {
-            throw new IllegalStateException("FirstPerson.hasSolidArmPrePass isScoping guard not found");
-        }
         InsnList ins = new InsnList();
         LabelNode lContinue = new LabelNode();
+        if (anchor == null) {
+            ins.add(new VarInsnNode(ALOAD, 0));
+            ins.add(new JumpInsnNode(IFNULL, lContinue));
+        }
         ins.add(new VarInsnNode(ALOAD, 0));
         ins.add(new FieldInsnNode(GETFIELD, HANDS_STATE, "mainHandItem", "L" + ITEM_STACK + ";"));
         ins.add(new MethodInsnNode(INVOKESTATIC, COMPAT, "isGunStack", "(L" + ITEM_STACK + ";)Z", false));
@@ -1140,7 +1141,11 @@ public final class PatchTaczFbxHands implements Opcodes {
         ins.add(lContinue);
         ins.add(new FrameNode(F_SAME, 0, null, 0, null));
 
-        mn.instructions.insertBefore(anchor, ins);
+        if (anchor != null) {
+            mn.instructions.insertBefore(anchor, ins);
+        } else {
+            mn.instructions.insert(ins);
+        }
     }
 
     // ------------------------------------------------------------------

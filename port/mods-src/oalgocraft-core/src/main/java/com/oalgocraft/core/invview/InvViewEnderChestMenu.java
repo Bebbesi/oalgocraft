@@ -1,10 +1,14 @@
 package com.oalgocraft.core.invview;
 
 import java.util.UUID;
+import java.util.function.BiConsumer;
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -21,6 +25,7 @@ public final class InvViewEnderChestMenu extends AbstractContainerMenu {
     private final InventoryLockManager.ViewKind lockKind;
     private final boolean readOnly;
     private final Runnable onCloseAction;
+    private final @Nullable BiConsumer<ServerPlayer, Integer> onReadOnlySlotClick;
 
     public InvViewEnderChestMenu(
             int containerId,
@@ -31,12 +36,26 @@ public final class InvViewEnderChestMenu extends AbstractContainerMenu {
             boolean readOnly,
             Runnable onCloseAction
     ) {
+        this(containerId, viewerInventory, targetUuid, backingContainer, lockKind, readOnly, onCloseAction, null);
+    }
+
+    public InvViewEnderChestMenu(
+            int containerId,
+            Inventory viewerInventory,
+            UUID targetUuid,
+            Container backingContainer,
+            InventoryLockManager.ViewKind lockKind,
+            boolean readOnly,
+            Runnable onCloseAction,
+            @Nullable BiConsumer<ServerPlayer, Integer> onReadOnlySlotClick
+    ) {
         super(MenuType.GENERIC_9x3, containerId);
         this.targetUuid = targetUuid;
         this.viewerUuid = viewerInventory.player.getUUID();
         this.lockKind = lockKind;
         this.readOnly = readOnly;
         this.onCloseAction = onCloseAction;
+        this.onReadOnlySlotClick = onReadOnlySlotClick;
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -61,6 +80,17 @@ public final class InvViewEnderChestMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             this.addSlot(new Slot(viewerInventory, col, 8 + col * 18, hotbarY, Slot.Section.HOTBAR));
         }
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ContainerInput containerInput, Player player) {
+        if (this.readOnly && slotId >= 0 && slotId < SLOT_COUNT) {
+            if (this.onReadOnlySlotClick != null && player instanceof ServerPlayer serverViewer) {
+                serverViewer.level().getServer().execute(() -> this.onReadOnlySlotClick.accept(serverViewer, slotId));
+            }
+            return;
+        }
+        super.clicked(slotId, button, containerInput, player);
     }
 
     @Override

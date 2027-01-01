@@ -112,6 +112,12 @@ public class OalgoCompanionEntity extends PathfinderMob {
     public static final double AUTO_STAND_MOVE_SPEED_SQ = 0.0025;
     /** Grace period after setting a pose so residual stopping momentum does not immediately cancel it. */
     public static final int AUTO_STAND_GRACE_TICKS = 10;
+    /** Interval (ticks) between periodic SavedData coordinate & forced-chunk syncs. */
+    public static final int SAVED_DATA_SYNC_INTERVAL_TICKS = 40;
+    /** Distance (blocks) beyond which a FOLLOW-mode companion immediately teleports near its online owner. */
+    public static final double AUTO_FOLLOW_TELEPORT_DISTANCE = 48.0;
+    /** Cooldown (ticks) after an auto-follow teleport attempt. */
+    public static final int AUTO_FOLLOW_TELEPORT_COOLDOWN_TICKS = 20;
 
     private static final EntityDataAccessor<String> DATA_COMPANION_NAME =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
@@ -219,6 +225,11 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private int hazardRescueCooldownTicks = 0;
     private int equipSyncTicks = 0;
     private int autoStandGraceTicks = 0;
+    private int savedDataSyncTicks = 0;
+    private int lastTrackedChunkX = Integer.MIN_VALUE;
+    private int lastTrackedChunkZ = Integer.MIN_VALUE;
+    private String lastTrackedDim = "";
+    private int autoFollowTeleportCooldownTicks = 0;
     private boolean wingFlying = false;
     private int wingFlightTicks = 0;
     private int safeLandingGraceTicks = 0;
@@ -480,6 +491,28 @@ public class OalgoCompanionEntity extends PathfinderMob {
         );
     }
 
+    /**
+     * Pure-Java predicate determining whether a companion in {@code FOLLOW} mode should immediately
+     * teleport near its online owner (cross-dimension or farther than {@code maxDistance} blocks).
+     */
+    public static boolean shouldAutoFollowTeleport(
+            boolean isFollowMode,
+            boolean hasActiveTask,
+            boolean sameDimension,
+            double distanceSq,
+            double maxDistance
+    ) {
+        if (!isFollowMode || hasActiveTask) {
+            return false;
+        }
+        if (!sameDimension) {
+            return true;
+        }
+        double threshold = (Double.isFinite(maxDistance) && maxDistance > 0.0)
+                ? maxDistance : AUTO_FOLLOW_TELEPORT_DISTANCE;
+        return Double.isFinite(distanceSq) && distanceSq > (threshold * threshold);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -525,6 +558,15 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (!level().isClientSide() && level() instanceof ServerLevel serverLevel) {
             ensureTankBaseAttributes();
             CompanionManager.registerLoaded(serverLevel, this);
+            CompanionSavedData saved = CompanionSavedData.get(serverLevel.getServer());
+            if (saved != null) {
+                saved.upsert(CompanionSavedData.SavedCompanionRecord.fromEntity(this));
+            }
+            if (findOnlineOwner().isPresent()) {
+                int cx = Math.floorDiv(blockPosition().getX(), 16);
+                int cz = Math.floorDiv(blockPosition().getZ(), 16);
+                CompanionManager.updateForcedChunk(serverLevel.getServer(), getUUID(), serverLevel, cx, cz);
+            }
             if (!initHooksCalled) {
                 initHooksCalled = true;
                 CompanionManager.invokeEntityInitHooks(this);
@@ -592,9 +634,20 @@ public class OalgoCompanionEntity extends PathfinderMob {
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide()) {
+            UUID id = getUUID();
+            if (level() instanceof ServerLevel sl) {
+                CompanionSavedData saved = CompanionSavedData.get(sl.getServer());
+                if (saved != null) {
+                    if (CompanionSavedData.shouldPreserveOnRemoval(reason)) {
+                        saved.upsert(CompanionSavedData.SavedCompanionRecord.fromEntity(this));
+                    } else {
+                        saved.remove(id);
+                    }
+                }
+                CompanionManager.releaseForcedChunk(sl.getServer(), id);
+            }
             CompanionManager.unregister(this);
             if (reason != null && reason.shouldDestroy()) {
-                UUID id = getUUID();
                 com.oalgocraft.mind.companion.ai.CompanionMeleeCombat.clearState(id);
                 com.oalgocraft.mind.companion.ai.CompanionRangedCombat.clearState(id);
                 com.oalgocraft.mind.companion.ai.CompanionAnimationController.clearState(id);
@@ -746,6 +799,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
         if (level() instanceof ServerLevel serverLevel) {
             tickSurvival(serverLevel);
+            tickPersistenceAndAutoFollow(serverLevel);
             if (pickupSuppressTicks > 0) {
                 pickupSuppressTicks--;
             } else {
@@ -825,6 +879,54 @@ public class OalgoCompanionEntity extends PathfinderMob {
             this.safeLandingGraceTicks = Math.max(this.safeLandingGraceTicks, 100);
             this.setNoGravity(false);
             this.resetFallDistance();
+        }
+    }
+
+    private void tickPersistenceAndAutoFollow(ServerLevel serverLevel) {
+        int cx = Math.floorDiv(blockPosition().getX(), 16);
+        int cz = Math.floorDiv(blockPosition().getZ(), 16);
+        String dim = serverLevel.dimension().identifier().toString();
+        boolean chunkChanged = cx != lastTrackedChunkX || cz != lastTrackedChunkZ || !dim.equals(lastTrackedDim);
+        if (chunkChanged || ++savedDataSyncTicks >= SAVED_DATA_SYNC_INTERVAL_TICKS) {
+            savedDataSyncTicks = 0;
+            lastTrackedChunkX = cx;
+            lastTrackedChunkZ = cz;
+            lastTrackedDim = dim;
+            CompanionSavedData saved = CompanionSavedData.get(serverLevel.getServer());
+            if (saved != null) {
+                saved.upsert(CompanionSavedData.SavedCompanionRecord.fromEntity(this));
+            }
+            if (findOnlineOwner().isPresent()) {
+                CompanionManager.updateForcedChunk(serverLevel.getServer(), getUUID(), serverLevel, cx, cz);
+            } else {
+                CompanionManager.releaseForcedChunk(serverLevel.getServer(), getUUID());
+            }
+        }
+
+        if (autoFollowTeleportCooldownTicks > 0) {
+            autoFollowTeleportCooldownTicks--;
+            return;
+        }
+        Optional<ServerPlayer> ownerOpt = findOnlineOwner();
+        if (ownerOpt.isEmpty()) {
+            return;
+        }
+        ServerPlayer owner = ownerOpt.get();
+        if (!(owner.level() instanceof ServerLevel ownerLevel)) {
+            return;
+        }
+        com.oalgocraft.mind.companion.ai.CompanionActionExecutor.BehaviorState bState =
+                com.oalgocraft.mind.companion.ai.CompanionActionExecutor.getBehavior(getUUID());
+        boolean isFollowMode = bState != null
+                && bState.mode == com.oalgocraft.mind.companion.ai.CompanionActionExecutor.BehaviorMode.FOLLOW;
+        boolean hasActiveTask = com.oalgocraft.mind.companion.ai.CompanionTaskQueue.get(this).hasActiveTask();
+        boolean sameDim = serverLevel.dimension().equals(ownerLevel.dimension());
+        double distSq = sameDim ? this.distanceToSqr(owner) : Double.POSITIVE_INFINITY;
+        if (shouldAutoFollowTeleport(isFollowMode, hasActiveTask, sameDim, distSq, AUTO_FOLLOW_TELEPORT_DISTANCE)) {
+            autoFollowTeleportCooldownTicks = AUTO_FOLLOW_TELEPORT_COOLDOWN_TICKS;
+            com.oalgocraft.mind.companion.ai.CompanionPathNavigator.teleportNear(
+                    this, ownerLevel, owner.blockPosition());
+            setStatusText("Following owner");
         }
     }
 

@@ -1313,6 +1313,9 @@ public final class PatchOptFbxTr7zw {
         MethodNode bpp = findMethod(cn, "buildPartPbr",
             "(Ldev/fbxskins/model/SkinModel;Ldev/fbxskins/model/SkinModel$Part;)Ldev/fbxskins/client/IrisPbr$Synthesized;");
         if (bpp == null) throw new IllegalStateException("Missing IrisPbr.buildPartPbr");
+        if (findMethod(cn, "oalgo$encodeRaw", "(Ljava/awt/image/BufferedImage;)[B") != null) {
+            return false;
+        }
         for (AbstractInsnNode n = bpp.instructions.getFirst(); n != null; n = n.getNext()) {
             if (n instanceof MethodInsnNode mi && "dev/fbxskins/client/OalgoIrisPbrFast".equals(mi.owner)) {
                 return false;
@@ -1369,88 +1372,103 @@ public final class PatchOptFbxTr7zw {
                 + ", normal=" + normalFast + ", spec=" + specFast + ")");
         }
 
-        // Replace PBR_BUILD_CACHE get (first GETSTATIC PBR_BUILD_CACHE ... invokevirtual get)
-        boolean getDone = false;
-        for (AbstractInsnNode n = bpp.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC
-                    && "dev/fbxskins/client/IrisPbr".equals(fi.owner)
-                    && "PBR_BUILD_CACHE".equals(fi.name)) {
-                AbstractInsnNode kLoad = nextReal(fi.getNext()); // ALOAD 4
-                AbstractInsnNode getCall = kLoad == null ? null : nextReal(kLoad.getNext()); // CHM.get
-                AbstractInsnNode cast = getCall == null ? null : nextReal(getCall.getNext()); // CHECKCAST SoftRef
-                AbstractInsnNode st5 = cast == null ? null : nextReal(cast.getNext()); // ASTORE 5
-                if (getCall instanceof MethodInsnNode g && "get".equals(g.name)
-                        && cast instanceof TypeInsnNode cc && "java/lang/ref/SoftReference".equals(cc.desc)
-                        && st5 instanceof VarInsnNode ast && ast.getOpcode() == Opcodes.ASTORE && ast.var == 5) {
-                    // Replace with: OalgoIrisPbrFast.lruGet(key) -> Synthesized; skip SoftRef unwrap block!
-                    // Keep minimal diff: store directly into local 6 via jump over SoftRef unwrap.
-                    InsnList rep = new InsnList();
-                    rep.add(new VarInsnNode(Opcodes.ALOAD, 4));
-                    rep.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/fbxskins/client/OalgoIrisPbrFast",
-                        "lruGet", "(Ljava/lang/Object;)Ljava/lang/Object;", false));
-                    rep.add(new TypeInsnNode(Opcodes.CHECKCAST, "dev/fbxskins/client/IrisPbr$Synthesized"));
-                    rep.add(new VarInsnNode(Opcodes.ASTORE, 6));
-                    // Find `ALOAD 6; IFNULL` right after SoftRef unwrap
-                    AbstractInsnNode scan = nextReal(st5.getNext());
+        // Skip PBR_BUILD_CACHE rewrite when upstream (PR #28+) already replaced ConcurrentHashMap
+        // with a synchronized access-ordered LinkedHashMap LRU (field desc Map/LinkedHashMap).
+        boolean upstreamLru = false;
+        if (cn.fields != null) {
+            for (FieldNode fn : cn.fields) {
+                if ("PBR_BUILD_CACHE".equals(fn.name)
+                        && ("Ljava/util/Map;".equals(fn.desc) || "Ljava/util/LinkedHashMap;".equals(fn.desc))) {
+                    upstreamLru = true;
+                    break;
+                }
+            }
+        }
+
+        if (!upstreamLru) {
+            // Replace PBR_BUILD_CACHE get (first GETSTATIC PBR_BUILD_CACHE ... invokevirtual get)
+            boolean getDone = false;
+            for (AbstractInsnNode n = bpp.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC
+                        && "dev/fbxskins/client/IrisPbr".equals(fi.owner)
+                        && "PBR_BUILD_CACHE".equals(fi.name)) {
+                    AbstractInsnNode kLoad = nextReal(fi.getNext()); // ALOAD 4
+                    AbstractInsnNode getCall = kLoad == null ? null : nextReal(kLoad.getNext()); // CHM.get
+                    AbstractInsnNode cast = getCall == null ? null : nextReal(getCall.getNext()); // CHECKCAST SoftRef
+                    AbstractInsnNode st5 = cast == null ? null : nextReal(cast.getNext()); // ASTORE 5
+                    if (getCall instanceof MethodInsnNode g && "get".equals(g.name)
+                            && cast instanceof TypeInsnNode cc && "java/lang/ref/SoftReference".equals(cc.desc)
+                            && st5 instanceof VarInsnNode ast && ast.getOpcode() == Opcodes.ASTORE && ast.var == 5) {
+                        // Replace with: OalgoIrisPbrFast.lruGet(key) -> Synthesized; skip SoftRef unwrap block!
+                        // Keep minimal diff: store directly into local 6 via jump over SoftRef unwrap.
+                        InsnList rep = new InsnList();
+                        rep.add(new VarInsnNode(Opcodes.ALOAD, 4));
+                        rep.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/fbxskins/client/OalgoIrisPbrFast",
+                            "lruGet", "(Ljava/lang/Object;)Ljava/lang/Object;", false));
+                        rep.add(new TypeInsnNode(Opcodes.CHECKCAST, "dev/fbxskins/client/IrisPbr$Synthesized"));
+                        rep.add(new VarInsnNode(Opcodes.ASTORE, 6));
+                        // Find `ALOAD 6; IFNULL` right after SoftRef unwrap
+                        AbstractInsnNode scan = nextReal(st5.getNext());
+                        while (scan != null) {
+                            if (scan instanceof VarInsnNode al6 && al6.getOpcode() == Opcodes.ALOAD && al6.var == 6
+                                    && nextReal(scan.getNext()) instanceof JumpInsnNode ifn && ifn.getOpcode() == Opcodes.IFNULL) {
+                                break;
+                            }
+                            scan = scan.getNext();
+                        }
+                        if (scan == null) throw new IllegalStateException("Could not find ALOAD 6 IFNULL in buildPartPbr");
+                        // Delete fi .. up to (not including) scan
+                        AbstractInsnNode del = fi;
+                        while (del != scan) {
+                            AbstractInsnNode nxt = del.getNext();
+                            bpp.instructions.remove(del);
+                            del = nxt;
+                        }
+                        bpp.instructions.insertBefore(scan, rep);
+                        getDone = true;
+                        break;
+                    }
+                }
+            }
+            // Replace PBR_BUILD_CACHE eviction + put block (`GETSTATIC PBR_BUILD_CACHE; size; ... put; POP`)
+            boolean putDone = false;
+            for (AbstractInsnNode n = bpp.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC
+                        && "dev/fbxskins/client/IrisPbr".equals(fi.owner)
+                        && "PBR_BUILD_CACHE".equals(fi.name)) {
+                    // Find the final `ConcurrentHashMap.put(...)` + `POP`
+                    AbstractInsnNode scan = fi;
+                    AbstractInsnNode endPop = null;
                     while (scan != null) {
-                        if (scan instanceof VarInsnNode al6 && al6.getOpcode() == Opcodes.ALOAD && al6.var == 6
-                                && nextReal(scan.getNext()) instanceof JumpInsnNode ifn && ifn.getOpcode() == Opcodes.IFNULL) {
+                        if (scan instanceof MethodInsnNode mi && "put".equals(mi.name)
+                                && "java/util/concurrent/ConcurrentHashMap".equals(mi.owner)) {
+                            endPop = nextReal(scan.getNext());
                             break;
                         }
                         scan = scan.getNext();
                     }
-                    if (scan == null) throw new IllegalStateException("Could not find ALOAD 6 IFNULL in buildPartPbr");
-                    // Delete fi .. up to (not including) scan
-                    AbstractInsnNode del = fi;
-                    while (del != scan) {
-                        AbstractInsnNode nxt = del.getNext();
-                        bpp.instructions.remove(del);
-                        del = nxt;
-                    }
-                    bpp.instructions.insertBefore(scan, rep);
-                    getDone = true;
-                    break;
-                }
-            }
-        }
-        // Replace PBR_BUILD_CACHE eviction + put block (`GETSTATIC PBR_BUILD_CACHE; size; ... put; POP`)
-        boolean putDone = false;
-        for (AbstractInsnNode n = bpp.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC
-                    && "dev/fbxskins/client/IrisPbr".equals(fi.owner)
-                    && "PBR_BUILD_CACHE".equals(fi.name)) {
-                // Find the final `ConcurrentHashMap.put(...)` + `POP`
-                AbstractInsnNode scan = fi;
-                AbstractInsnNode endPop = null;
-                while (scan != null) {
-                    if (scan instanceof MethodInsnNode mi && "put".equals(mi.name)
-                            && "java/util/concurrent/ConcurrentHashMap".equals(mi.owner)) {
-                        endPop = nextReal(scan.getNext());
+                    if (endPop != null && endPop.getOpcode() == Opcodes.POP) {
+                        InsnList rep = new InsnList();
+                        rep.add(new VarInsnNode(Opcodes.ALOAD, 4));
+                        rep.add(new VarInsnNode(Opcodes.ALOAD, 5));
+                        rep.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/fbxskins/client/OalgoIrisPbrFast",
+                            "lruPut", "(Ljava/lang/Object;Ljava/lang/Object;)V", false));
+                        AbstractInsnNode stop = endPop.getNext();
+                        AbstractInsnNode del = fi;
+                        while (del != stop) {
+                            AbstractInsnNode nxt = del.getNext();
+                            bpp.instructions.remove(del);
+                            del = nxt;
+                        }
+                        bpp.instructions.insertBefore(stop, rep);
+                        putDone = true;
                         break;
                     }
-                    scan = scan.getNext();
-                }
-                if (endPop != null && endPop.getOpcode() == Opcodes.POP) {
-                    InsnList rep = new InsnList();
-                    rep.add(new VarInsnNode(Opcodes.ALOAD, 4));
-                    rep.add(new VarInsnNode(Opcodes.ALOAD, 5));
-                    rep.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/fbxskins/client/OalgoIrisPbrFast",
-                        "lruPut", "(Ljava/lang/Object;Ljava/lang/Object;)V", false));
-                    AbstractInsnNode stop = endPop.getNext();
-                    AbstractInsnNode del = fi;
-                    while (del != stop) {
-                        AbstractInsnNode nxt = del.getNext();
-                        bpp.instructions.remove(del);
-                        del = nxt;
-                    }
-                    bpp.instructions.insertBefore(stop, rep);
-                    putDone = true;
-                    break;
                 }
             }
-        }
-        if (!getDone || !putDone) {
-            throw new IllegalStateException("IrisPbr LRU patch failed: get=" + getDone + " put=" + putDone);
+            if (!getDone || !putDone) {
+                throw new IllegalStateException("IrisPbr LRU patch failed: get=" + getDone + " put=" + putDone);
+            }
         }
         pruneOrphanedLocalVars(bpp);
         return true;
@@ -1603,13 +1621,22 @@ public final class PatchOptFbxTr7zw {
         if (origRange == null || origSub == null) {
             throw new IllegalStateException("Missing skinRangeToMemoryAbgr/skinSubsetToMemoryAbgr in SkinFeatureRenderer");
         }
+        boolean hasOwnSkinPool = false;
+        if (cn.fields != null) {
+            for (FieldNode fn : cn.fields) {
+                if ("SKIN_POOL".equals(fn.name) && "Ljava/util/concurrent/ForkJoinPool;".equals(fn.desc)) {
+                    hasOwnSkinPool = true;
+                    break;
+                }
+            }
+        }
         origRange.name = "oalgo$skinRangeRaw";
         origRange.access = Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC;
-        redirectSkinForkJoin(origRange);
+        if (!hasOwnSkinPool) redirectSkinForkJoin(origRange);
 
         origSub.name = "oalgo$skinSubsetRaw";
         origSub.access = Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC;
-        redirectSkinForkJoin(origSub);
+        if (!hasOwnSkinPool) redirectSkinForkJoin(origSub);
 
         cn.methods.add(buildSkinCacheWrapper(cn.name, false, "skinRangeToMemoryAbgr", "oalgo$skinRangeRaw", rangeDesc));
         cn.methods.add(buildSkinCacheWrapper(cn.name, true, "skinSubsetToMemoryAbgr", "oalgo$skinSubsetRaw", subDesc));
@@ -2147,6 +2174,13 @@ def handle_fbx(jar_path: Path, apply: bool, wd: Path, asm_cp: str, stub_out: Pat
     pending = False
     with zipfile.ZipFile(jar_path, "r") as zf:
         names = set(zf.namelist())
+        iris_anon_entry = "dev/fbxskins/client/IrisPbr$1.class"
+        for cand in sorted(n for n in names if n.startswith("dev/fbxskins/client/IrisPbr$") and n.endswith(".class")):
+            stem = cand[len("dev/fbxskins/client/IrisPbr$"):-len(".class")]
+            if stem.isdigit() and b"prepareState" in zf.read(cand):
+                iris_anon_entry = cand
+                break
+        classes["IrisPbr$1.class"] = iris_anon_entry
         for short, entry in classes.items():
             (work / short).write_bytes(zf.read(entry))
         rc, msg = run_java(wd, asm_cp, "apply" if apply else "check", work, stub_out, "fbx")
