@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "irons_spellbooks:polar_bear_timer",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:raise_dead_timer",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:summon_horse_timer",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:summon_swords_timer",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:vex_timer",
+      "required": false
+    },
+    {
+      "id": "mowziesmobs:moons_curse",
+      "required": false
+    }
+  ]
+}
