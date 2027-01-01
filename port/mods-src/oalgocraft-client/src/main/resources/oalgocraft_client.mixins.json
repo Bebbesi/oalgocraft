@@ -23,6 +23,8 @@
     "GameRendererMixin",
     "LevelRendererMixin",
     "AbstractContainerScreenMixin",
+    "AbstractRecipeBookScreenAccessor",
+    "PolymorphConflictSuppressMixin",
     "SlotGroupHitTestMixin",
     "ContainerScreenSizeAccessor",
     "WindowGuiScaleMixin",

@@ -40,6 +40,8 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String MODULAR_GUI_MIXIN = "com.oalgocraft.client.mixin.ModularGuiContainerMixin";
     private static final String REFINED_STORAGE_MIXIN = "com.oalgocraft.client.mixin.RefinedStorageScreenMixin";
     private static final String DRAWER_MIXIN = "com.oalgocraft.client.mixin.DrawerScreenMixin";
+    private static final String POLYMORPH_CONFLICT_SUPPRESS_MIXIN =
+            "com.oalgocraft.client.mixin.PolymorphConflictSuppressMixin";
     private static final String SEEDGEN_BIOME_MIXIN = "com.oalgocraft.client.mixin.SeedGenBiomeInitMixin";
     private static final Set<String> AD_ASTRA_HUD_MIXINS = Set.of(
             "com.oalgocraft.client.mixin.AdAstraParticlesMixin",
@@ -140,6 +142,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || MODULAR_GUI_MIXIN.equals(mixinClassName)
                 || REFINED_STORAGE_MIXIN.equals(mixinClassName)
                 || DRAWER_MIXIN.equals(mixinClassName)
+                || POLYMORPH_CONFLICT_SUPPRESS_MIXIN.equals(mixinClassName)
                 || SEEDGEN_BIOME_MIXIN.equals(mixinClassName)
                 || AD_ASTRA_HUD_MIXINS.contains(mixinClassName)
                 || SEEDGEN_GPU_FALLBACK_MIXIN.equals(mixinClassName)

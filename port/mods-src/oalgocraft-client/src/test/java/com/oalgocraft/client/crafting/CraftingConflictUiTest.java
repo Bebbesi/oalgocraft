@@ -4,17 +4,27 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.oalgocraft.client.crafting.CraftingConflictLayout.CyclerPlacement;
+import com.oalgocraft.client.mixin.OalgoClientMixinPlugin;
 import com.oalgocraft.client.ui.UiRect;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.lang.classfile.ClassFile;
 import java.lang.classfile.ClassModel;
 import java.lang.classfile.MethodModel;
 import java.lang.classfile.instruction.InvokeInstruction;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,6 +33,7 @@ class CraftingConflictUiTest {
     @AfterEach
     void cleanupBridge() {
         CraftingConflictBridge.clearTestBackend();
+        CraftingConflictBridge.resetResolutionForTest();
     }
 
     @Test
@@ -32,10 +43,13 @@ class CraftingConflictUiTest {
         UiRect panel = new UiRect(leftPos, topPos, 176, 166);
         List<UiRect> slots = buildInventorySlots(leftPos, topPos);
         UiRect resultSlot = new UiRect(leftPos + 154, topPos + 28, 16, 16);
-        // Recipe book button (104, 61) + Macabre EyeButton (152, 62) + side buttons.
+        // Recipe book button (104, 61) + Macabre EyeButton (152, 62) + side buttons + IPN row (y=71).
         List<UiRect> widgets = List.of(
                 new UiRect(leftPos + 104, topPos + 61, 20, 18),
                 new UiRect(leftPos + 152, topPos + 62, 16, 16),
+                new UiRect(leftPos + 135, topPos + 71, 10, 10),
+                new UiRect(leftPos + 147, topPos + 71, 10, 10),
+                new UiRect(leftPos + 159, topPos + 71, 10, 10),
                 new UiRect(leftPos + 180, topPos + 8, 16, 16));
 
         int width = CraftingConflictLayout.computeWidgetWidth(14);
@@ -44,8 +58,49 @@ class CraftingConflictUiTest {
                 resultSlot, panel, 480, 320, width, slots, widgets);
 
         assertNoOverlaps(placement.widgetRect(), slots, widgets, 480, 320);
-        // Exact audited coordinate above 2x2 ResultSlot (154, 28).
-        assertEquals(new UiRect(leftPos + 140, topPos + 12, 34, 12), placement.widgetRect());
+        // Placed cleanly below 2x2 ResultSlot (154, 28) so localized "Fabbricazione" header at (97, 8) is never covered.
+        assertEquals(new UiRect(leftPos + 140, topPos + 48, 34, 12), placement.widgetRect());
+
+        // Fallback above (140, 12) when below is blocked.
+        List<UiRect> blockedBelow = new ArrayList<>(widgets);
+        blockedBelow.add(new UiRect(leftPos + 140, topPos + 48, 34, 12));
+        CyclerPlacement fallback = CraftingConflictLayout.placeCycler(
+                resultSlot, panel, 480, 320, width, slots, blockedBelow);
+        assertNoOverlaps(fallback.widgetRect(), slots, blockedBelow, 480, 320);
+        assertEquals(new UiRect(leftPos + 140, topPos + 12, 34, 12), fallback.widgetRect());
+
+        // Real MC font widths for "1/2" (18px -> 38px), "1/10" (24px -> 44px), and "10/12" (30px -> 50px).
+        for (int counterWidth : List.of(18, 24, 30)) {
+            int w = CraftingConflictLayout.computeWidgetWidth(counterWidth);
+            CyclerPlacement wide = CraftingConflictLayout.placeCycler(
+                    resultSlot, panel, 480, 320, w, slots, widgets);
+            assertNoOverlaps(wide.widgetRect(), slots, widgets, 480, 320);
+        }
+    }
+
+    @Test
+    void curiosScreenPlacesCyclerCleanlyOn2x2GridWithLeftCuriosPanel() {
+        int leftPos = 152;
+        int topPos = 77;
+        UiRect panel = new UiRect(leftPos, topPos, 176, 166);
+        List<UiRect> slots = buildInventorySlots(leftPos, topPos);
+        // Curios left-side column slots.
+        slots.add(new UiRect(leftPos - 18, topPos + 12, 16, 16));
+        slots.add(new UiRect(leftPos - 18, topPos + 30, 16, 16));
+        UiRect resultSlot = new UiRect(leftPos + 154, topPos + 28, 16, 16);
+        List<UiRect> widgets = List.of(
+                new UiRect(leftPos + 104, topPos + 61, 20, 18),
+                new UiRect(leftPos + 77, topPos + 44, 16, 16),
+                new UiRect(leftPos + 24, topPos + 6, 10, 10),
+                new UiRect(leftPos + 27, topPos + 68, 12, 8),
+                new UiRect(leftPos + 135, topPos + 71, 10, 10));
+
+        int w = CraftingConflictLayout.computeWidgetWidth(18);
+        assertEquals(38, w);
+        CyclerPlacement placement = CraftingConflictLayout.placeCycler(
+                resultSlot, panel, 480, 320, w, slots, widgets);
+        assertNoOverlaps(placement.widgetRect(), slots, widgets, 480, 320);
+        assertEquals(new UiRect(leftPos + 136, topPos + 48, 38, 12), placement.widgetRect());
     }
 
     @Test
@@ -55,7 +110,12 @@ class CraftingConflictUiTest {
         UiRect panel = new UiRect(leftPos, topPos, 176, 166);
         List<UiRect> slots = buildCraftingTableSlots(leftPos, topPos);
         UiRect resultSlot = new UiRect(leftPos + 124, topPos + 35, 16, 16);
-        List<UiRect> widgets = List.of(new UiRect(leftPos + 5, topPos + 34, 20, 18));
+        // Recipe book toggle + CraftingTweaks left-of-grid buttons.
+        List<UiRect> widgets = List.of(
+                new UiRect(leftPos + 5, topPos + 34, 20, 18),
+                new UiRect(leftPos + 12, topPos + 17, 16, 16),
+                new UiRect(leftPos + 12, topPos + 35, 16, 16),
+                new UiRect(leftPos + 12, topPos + 53, 16, 16));
 
         int width = CraftingConflictLayout.computeWidgetWidth(14);
         CyclerPlacement placement = CraftingConflictLayout.placeCycler(
@@ -66,13 +126,43 @@ class CraftingConflictUiTest {
         assertEquals(new UiRect(leftPos + 115, topPos + 55, 34, 12), placement.widgetRect());
 
         // Fallback above (115, 19) when below is blocked.
-        List<UiRect> blockedBelow = List.of(
-                new UiRect(leftPos + 5, topPos + 34, 20, 18),
-                new UiRect(leftPos + 115, topPos + 55, 34, 12));
+        List<UiRect> blockedBelow = new ArrayList<>(widgets);
+        blockedBelow.add(new UiRect(leftPos + 115, topPos + 55, 34, 12));
         CyclerPlacement fallback = CraftingConflictLayout.placeCycler(
                 resultSlot, panel, 480, 320, width, slots, blockedBelow);
         assertNoOverlaps(fallback.widgetRect(), slots, blockedBelow, 480, 320);
         assertEquals(new UiRect(leftPos + 115, topPos + 19, 34, 12), fallback.widgetRect());
+
+        // Wide counters ("1/2" = 38px, "10/12" = 50px) also stay clear inside 3x3 panel.
+        for (int counterWidth : List.of(18, 24, 30)) {
+            int w = CraftingConflictLayout.computeWidgetWidth(counterWidth);
+            CyclerPlacement wide = CraftingConflictLayout.placeCycler(
+                    resultSlot, panel, 480, 320, w, slots, widgets);
+            assertNoOverlaps(wide.widgetRect(), slots, widgets, 480, 320);
+        }
+    }
+
+    @Test
+    void tinkersCraftingStationWithSideChestPlacesCyclerCleanly() {
+        // MultiModuleScreen renders with cornerX shifted left to accommodate the adjacent side chest.
+        int cornerX = 64;
+        int cornerY = 77;
+        int stationOffsetX = 114;
+        UiRect panel = new UiRect(cornerX, cornerY, 176 + stationOffsetX, 166);
+        List<UiRect> slots = buildCraftingTableSlots(cornerX + stationOffsetX, cornerY);
+        // Side chest module slots on the left.
+        for (int r = 0; r < 6; r++) {
+            for (int c = 0; c < 6; c++) {
+                slots.add(new UiRect(cornerX + 4 + c * 18, cornerY + 18 + r * 18, 16, 16));
+            }
+        }
+        UiRect resultSlot = new UiRect(cornerX + stationOffsetX + 124, cornerY + 35, 16, 16);
+
+        int w = CraftingConflictLayout.computeWidgetWidth(18);
+        CyclerPlacement placement = CraftingConflictLayout.placeCycler(
+                resultSlot, panel, 480, 320, w, slots, List.of());
+        assertNoOverlaps(placement.widgetRect(), slots, List.of(), 480, 320);
+        assertEquals(new UiRect(cornerX + stationOffsetX + 113, cornerY + 55, 38, 12), placement.widgetRect());
     }
 
     @Test
@@ -108,6 +198,34 @@ class CraftingConflictUiTest {
         assertNoOverlaps(placement.widgetRect(), slots, widgets, 480, 320);
         assertTrue(placement.widgetRect().y() >= resultSlot.bottom(),
                 "Expected cycler to drop cleanly below blocked Backpack result slot, got " + placement);
+    }
+
+    @Test
+    void moddedResultSlotClassificationAndOffscreenFilterCoverAllCraftingTables() {
+        // Tier 1: vanilla ResultSlot & subclasses (FastBench, RS, Tom's, SSN, IE, Ars, Curios).
+        assertEquals(CraftingConflictUiHandler.RESULT_TIER_VANILLA,
+                CraftingConflictUiHandler.classifyResultSlotTier(Object.class, true, false));
+        // Tier 2: RecipeCraftingHolder / ResultContainer (AE2 CraftingTermSlot).
+        assertEquals(CraftingConflictUiHandler.RESULT_TIER_HOLDER_OR_CONTAINER,
+                CraftingConflictUiHandler.classifyResultSlotTier(Object.class, false, true));
+        // Tier 3: named modded output slots (Tinkers PlayerSensitiveLazyResultSlot, Draconic ModularResultSlot,
+        // ExtendedCrafting TableOutputSlot).
+        assertEquals(CraftingConflictUiHandler.RESULT_TIER_NAMED_MODDED,
+                CraftingConflictUiHandler.classifyResultSlotTier(FakePlayerSensitiveLazyResultSlot.class, false, false));
+        assertTrue(CraftingConflictUiHandler.isResultOrOutputClassName("PlayerSensitiveLazyResultSlot"));
+        assertTrue(CraftingConflictUiHandler.isResultOrOutputClassName("LazyResultSlot"));
+        assertTrue(CraftingConflictUiHandler.isResultOrOutputClassName("ModularResultSlot"));
+        assertTrue(CraftingConflictUiHandler.isResultOrOutputClassName("TableOutputSlot"));
+        assertFalse(CraftingConflictUiHandler.isResultOrOutputClassName("Slot"));
+        assertFalse(CraftingConflictUiHandler.isResultOrOutputClassName("SlotCrafting"));
+        assertEquals(CraftingConflictUiHandler.RESULT_TIER_NONE,
+                CraftingConflictUiHandler.classifyResultSlotTier(Object.class, false, false));
+
+        // Hidden offscreen slots (Sophisticated / AE2 / Tinkers convention: x=-2000) must be ignored.
+        assertTrue(CraftingConflictUiHandler.isSlotOnScreen(276, 112, 480, 320));
+        assertFalse(CraftingConflictUiHandler.isSlotOnScreen(-2000, -2000, 480, 320));
+        assertFalse(CraftingConflictUiHandler.isSlotOnScreen(500, 112, 480, 320));
+        assertFalse(CraftingConflictUiHandler.isSlotOnScreen(276, 350, 480, 320));
     }
 
     @Test
@@ -200,7 +318,26 @@ class CraftingConflictUiTest {
     }
 
     @Test
-    void cyclerRendersInForegroundBeforeCarriedItemsAndTooltipFlush() throws IOException {
+    void bridgeBindsStaticTargetClassViaMethodHandlesWithJpmsFallback() {
+        FakeCoreConflictState.reset();
+        assertTrue(CraftingConflictBridge.bindClassForTest(FakeCoreConflictState.class),
+                "Bridge must bind static methods via MethodHandles (including package-private JPMS fallback)");
+        assertTrue(CraftingConflictBridge.isAvailable());
+        assertTrue(CraftingConflictBridge.hasConflict(4));
+        assertFalse(CraftingConflictBridge.hasConflict(5));
+        assertEquals(1, CraftingConflictBridge.selectedIndex(4));
+        assertEquals(3, CraftingConflictBridge.totalCount(4));
+        assertEquals("minecraft:oak_trapdoor", CraftingConflictBridge.recipeId(4));
+        assertEquals("Oak Trapdoor", CraftingConflictBridge.outputLabel(4));
+        assertEquals("Minecraft", CraftingConflictBridge.modName(4));
+
+        CraftingConflictBridge.requestCycle(4, 1);
+        assertEquals(4, FakeCoreConflictState.lastContainerId);
+        assertEquals(1, FakeCoreConflictState.lastDelta);
+    }
+
+    @Test
+    void cyclerRendersInForegroundWithNextStratumHighPriorityInputAndRenderParity() throws Exception {
         // ScreenEvent.Render.Foreground runs after slots/widgets/labels and before both
         // extractCarriedItem() and extractDeferredElements(), keeping carried items and all
         // tooltips above the cycler while letting setTooltipForNextFrame() flush normally.
@@ -228,8 +365,39 @@ class CraftingConflictUiTest {
                 .filter(inv -> inv.owner().asInternalName().equals("net/minecraft/client/gui/GuiGraphicsExtractor"))
                 .map(inv -> inv.name().stringValue())
                 .toList();
+        assertTrue(guiCalls.contains("nextStratum"),
+                "Expected nextStratum() in ScreenEvent.Render.Foreground handler so cycler clears container slots/overlays: " + guiCalls);
         assertTrue(guiCalls.contains("setTooltipForNextFrame"),
                 "Expected setTooltipForNextFrame() in ScreenEvent.Render.Foreground handler: " + guiCalls);
+        assertFalse(guiCalls.contains("verticalLine"),
+                "Dividers must use fill() rather than verticalLine() (which leaves a 1px top gap): " + guiCalls);
+        assertTrue(guiCalls.indexOf("nextStratum") < guiCalls.indexOf("fill"),
+                "nextStratum() must be called before fill(): " + guiCalls);
+
+        // Verify mouse click & scroll listeners run at EventPriority.HIGH before JEI/IPN/MouseTweaks/Polymorph.
+        Method clickMethod = CraftingConflictUiHandler.class.getDeclaredMethod(
+                "onMouseButtonPressedPre", ScreenEvent.MouseButtonPressed.Pre.class);
+        Method scrollMethod = CraftingConflictUiHandler.class.getDeclaredMethod(
+                "onMouseScrolledPre", ScreenEvent.MouseScrolled.Pre.class);
+        assertEquals(EventPriority.HIGH, clickMethod.getAnnotation(SubscribeEvent.class).priority(),
+                "Click handler must use EventPriority.HIGH so JEI/IPN/MouseTweaks/Polymorph cannot steal cycler clicks");
+        assertEquals(EventPriority.HIGH, scrollMethod.getAnnotation(SubscribeEvent.class).priority(),
+                "Scroll handler must use EventPriority.HIGH so scroll-wheel cycling works reliably");
+
+        // Verify click & scroll handlers use resolvePlacementForInput (render-vs-input parity for MultiModuleScreen).
+        for (String handlerName : List.of("onMouseButtonPressedPre", "onMouseScrolledPre")) {
+            MethodModel handler = cm.methods().stream()
+                    .filter(m -> m.methodName().stringValue().equals(handlerName))
+                    .findFirst()
+                    .orElseThrow();
+            List<String> calls = handler.code().orElseThrow().elementList().stream()
+                    .filter(InvokeInstruction.class::isInstance)
+                    .map(InvokeInstruction.class::cast)
+                    .map(inv -> inv.name().stringValue())
+                    .toList();
+            assertTrue(calls.contains("resolvePlacementForInput"),
+                    handlerName + " must use resolvePlacementForInput for MultiModuleScreen parity: " + calls);
+        }
 
         // Verify resolvePlacement hashes screen layout before allocating slot/widget box lists.
         MethodModel resolvePlacement = cm.methods().stream()
@@ -245,6 +413,31 @@ class CraftingConflictUiTest {
         int collectIdx = resolveCalls.indexOf("collectSlotBoxes");
         assertTrue(hashIdx >= 0 && collectIdx > hashIdx,
                 "resolvePlacement must compute zero-alloc layout hash before collectSlotBoxes: " + resolveCalls);
+    }
+
+    @Test
+    void conflictMixinsAreRegisteredAndPolymorphSuppressMixinIsGated() throws IOException {
+        try (var in = getClass().getClassLoader().getResourceAsStream("oalgocraft_client.mixins.json")) {
+            assertTrue(in != null, "Missing oalgocraft_client.mixins.json");
+            JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            JsonArray client = root.getAsJsonArray("client");
+            List<String> names = new ArrayList<>();
+            for (var el : client) {
+                names.add(el.getAsString());
+            }
+            assertTrue(names.contains("AbstractRecipeBookScreenAccessor"),
+                    "AbstractRecipeBookScreenAccessor must be registered in oalgocraft_client.mixins.json");
+            assertTrue(names.contains("PolymorphConflictSuppressMixin"),
+                    "PolymorphConflictSuppressMixin must be registered in oalgocraft_client.mixins.json");
+        }
+
+        String polymorphTarget = "com.illusivesoulworks.polymorph.client.PolymorphClientEvents";
+        String mixinName = "com.oalgocraft.client.mixin.PolymorphConflictSuppressMixin";
+        assertFalse(OalgoClientMixinPlugin.shouldApplyMixin(polymorphTarget, mixinName, cls -> false),
+                "PolymorphConflictSuppressMixin must be skipped when Polymorph is absent");
+        assertTrue(OalgoClientMixinPlugin.shouldApplyMixin(polymorphTarget, mixinName, polymorphTarget::equals),
+                "PolymorphConflictSuppressMixin must apply when Polymorph is installed");
     }
 
     private static void assertNoOverlaps(
@@ -296,6 +489,50 @@ class CraftingConflictUiTest {
         }
         for (int c = 0; c < 9; c++) {
             slots.add(new UiRect(startX + c * 18, startY + 58, 16, 16));
+        }
+    }
+
+    private static class FakeLazyResultSlot {}
+
+    private static final class FakePlayerSensitiveLazyResultSlot extends FakeLazyResultSlot {}
+
+    /** Package-private target mimicking {@code CraftingConflictClientState} to exercise both MethodHandle paths. */
+    static final class FakeCoreConflictState {
+        static int lastContainerId = -1;
+        static int lastDelta = 0;
+
+        static void reset() {
+            lastContainerId = -1;
+            lastDelta = 0;
+        }
+
+        public static boolean hasConflict(int containerId) {
+            return containerId == 4;
+        }
+
+        public static int selectedIndex(int containerId) {
+            return containerId == 4 ? 1 : 0;
+        }
+
+        public static int totalCount(int containerId) {
+            return containerId == 4 ? 3 : 0;
+        }
+
+        public static String recipeId(int containerId) {
+            return containerId == 4 ? "minecraft:oak_trapdoor" : "";
+        }
+
+        public static String outputLabel(int containerId) {
+            return containerId == 4 ? "Oak Trapdoor" : "";
+        }
+
+        public static String modName(int containerId) {
+            return containerId == 4 ? "Minecraft" : "";
+        }
+
+        public static void requestCycle(int containerId, int delta) {
+            lastContainerId = containerId;
+            lastDelta = delta;
         }
     }
 }
