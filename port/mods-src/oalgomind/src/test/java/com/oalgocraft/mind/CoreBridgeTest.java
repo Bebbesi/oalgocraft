@@ -112,16 +112,20 @@ class CoreBridgeTest {
         Assertions.assertEquals(28765, def.httpPort());
         Assertions.assertEquals(28766, def.tcpPort());
         Assertions.assertTrue(def.enabled());
-        Assertions.assertTrue(def.autoStart());
-        Assertions.assertTrue(def.consoleAuto());
-        Assertions.assertTrue(def.crashShield());
+        Assertions.assertFalse(def.autoStart());
+        Assertions.assertFalse(def.consoleAuto());
+        Assertions.assertFalse(def.crashShield());
+        Assertions.assertFalse(def.serverBridge());
+        Assertions.assertTrue(def.companionOpOnly());
         Assertions.assertEquals(8192, def.eventRingSize());
         Assertions.assertEquals(10000, def.logRingSize());
 
         setTempProp(OalgoMindConfig.PROP_ENABLED, "false");
+        setTempProp(OalgoMindConfig.PROP_AUTO_START, "true");
+        setTempProp(OalgoMindConfig.PROP_CRASH_SHIELD, "true");
         setTempProp(OalgoMindConfig.PROP_HTTP_PORT, "29100");
         setTempProp(OalgoMindConfig.PROP_TCP_PORT, "99999"); // out of range -> default
-        setTempProp(OalgoMindConfig.PROP_CONSOLE_AUTO, "0");
+        setTempProp(OalgoMindConfig.PROP_CONSOLE_AUTO, "1");
         setTempProp(OalgoMindConfig.PROP_SPATIAL_RADIUS_X, "99"); // clamped to 24
         setTempProp(OalgoMindConfig.PROP_SPATIAL_RADIUS_Y, "0");  // clamped to 1
         setTempProp(OalgoMindConfig.PROP_EVENT_RING_SIZE, "128");
@@ -129,10 +133,12 @@ class CoreBridgeTest {
 
         OalgoMindConfig cfg = OalgoMindConfig.loadFromSystemProperties();
         Assertions.assertFalse(cfg.enabled());
+        Assertions.assertTrue(cfg.autoStart());
+        Assertions.assertTrue(cfg.crashShield());
         Assertions.assertEquals("127.0.0.1", cfg.bindHost());
         Assertions.assertEquals(29100, cfg.httpPort());
         Assertions.assertEquals(OalgoMindConfig.DEFAULT_TCP_PORT, cfg.tcpPort());
-        Assertions.assertFalse(cfg.consoleAuto());
+        Assertions.assertTrue(cfg.consoleAuto());
         Assertions.assertEquals(24, cfg.spatialRadiusX());
         Assertions.assertEquals(1, cfg.spatialRadiusY());
         Assertions.assertEquals(128, cfg.eventRingSize());
@@ -756,9 +762,35 @@ class CoreBridgeTest {
     @Test
     void crashShieldDedupesInfersModChecksFatalAndTracksScreenClose() throws Exception {
         Assertions.assertTrue(MindMixinPlugin.parseEnabledFlag(null, true));
+        Assertions.assertFalse(MindMixinPlugin.parseEnabledFlag(null, false));
         Assertions.assertFalse(MindMixinPlugin.parseEnabledFlag("false", true));
         Assertions.assertFalse(MindMixinPlugin.parseEnabledFlag("0", true));
         Assertions.assertTrue(MindMixinPlugin.parseEnabledFlag("yes", false));
+
+        // Crash shield mixins and survival reflexes MUST be disabled by default for players
+        String prevCrashShield = System.getProperty(MindMixinPlugin.SYS_PROP_ENABLED);
+        try {
+            System.clearProperty(MindMixinPlugin.SYS_PROP_ENABLED);
+            Assertions.assertFalse(MindMixinPlugin.isCrashShieldEnabled());
+            MindMixinPlugin plugin = new MindMixinPlugin();
+            plugin.onLoad("com.oalgocraft.mind.guard.mixin");
+            Assertions.assertFalse(plugin.shouldApplyMixin(
+                    "net.minecraft.client.gui.screens.Screen",
+                    "com.oalgocraft.mind.guard.mixin.ScreenGuardMixin"));
+            System.setProperty(MindMixinPlugin.SYS_PROP_ENABLED, "true");
+            Assertions.assertTrue(MindMixinPlugin.isCrashShieldEnabled());
+            plugin.onLoad("com.oalgocraft.mind.guard.mixin");
+            Assertions.assertTrue(plugin.shouldApplyMixin(
+                    "net.minecraft.client.gui.screens.Screen",
+                    "com.oalgocraft.mind.guard.mixin.ScreenGuardMixin"));
+        } finally {
+            if (prevCrashShield == null) {
+                System.clearProperty(MindMixinPlugin.SYS_PROP_ENABLED);
+            } else {
+                System.setProperty(MindMixinPlugin.SYS_PROP_ENABLED, prevCrashShield);
+            }
+        }
+        Assertions.assertFalse(new com.oalgocraft.mind.autonomy.SurvivalReflexEngine().isEnabled());
 
         MindContext ctx = MindContext.get();
         List<String> errorEvents = new CopyOnWriteArrayList<>();

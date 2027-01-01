@@ -116,6 +116,8 @@ class OptPhaseBRegressionTest {
         MindContext ctx = MindContext.get();
         try (EventBusStream bus = new EventBusStream(64, 32, ctx)) {
             SurvivalReflexEngine engine = new SurvivalReflexEngine();
+            Assertions.assertFalse(engine.isEnabled());
+            engine.setEnabled(true);
             Method ensureSub = SurvivalReflexEngine.class.getDeclaredMethod("ensureAudioSubscription");
             ensureSub.setAccessible(true);
             ensureSub.invoke(engine);

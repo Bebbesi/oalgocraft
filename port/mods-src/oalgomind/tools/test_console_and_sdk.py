@@ -1173,6 +1173,7 @@ class StaticAndContractTests(unittest.TestCase):
             self.assertNotIn("UseStringDeduplication", full_cmd_str)
             self.assertIn("-XX:+UseG1GC", data["jvm_flags"])
             self.assertIn("-Doalgomind.enabled=true", data["jvm_flags"])
+            self.assertIn("-Doalgomind.autoStart=true", data["jvm_flags"])
 
             for bad_flag in ("-XX:+UseCompactObjectHeaders", "-XX:+UseStringDeduplication"):
                 bad = _run_py(launcher, ["--client-root", str(root), "--dry-run", f"--jvm-arg={bad_flag}"])

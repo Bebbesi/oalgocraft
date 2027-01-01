@@ -277,6 +277,7 @@ def build_jvm_flags(
     http_port: int,
     tcp_port: int,
     enabled: bool = True,
+    auto_start: bool = True,
     crash_shield: bool = True,
     extra_args: list[str] | tuple[str, ...] = (),
 ) -> list[str]:
@@ -287,6 +288,7 @@ def build_jvm_flags(
         f"-Xmx{xmx_gb}G",
         *SAFE_JDK25_GC_FLAGS,
         f"-Doalgomind.enabled={'true' if enabled else 'false'}",
+        f"-Doalgomind.autoStart={'true' if auto_start else 'false'}",
         f"-Doalgomind.httpPort={http_port}",
         f"-Doalgomind.tcpPort={tcp_port}",
         f"-Doalgomind.crashShield={'true' if crash_shield else 'false'}",

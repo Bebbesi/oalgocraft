@@ -101,6 +101,15 @@ public final class CompanionClientSetup {
         if (!(event.getTarget() instanceof OalgoCompanionEntity companion)) {
             return;
         }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && !mc.isLocalServer()) {
+            String targetUuid = companion.getUUID().toString();
+            boolean authorized = CompanionClientBridge.getRoster().stream()
+                    .anyMatch(e -> targetUuid.equals(e.uuid()));
+            if (!authorized) {
+                return;
+            }
+        }
         if (!FbxCompanionBridge.supportsEntityRadialMenu()) {
             return;
         }

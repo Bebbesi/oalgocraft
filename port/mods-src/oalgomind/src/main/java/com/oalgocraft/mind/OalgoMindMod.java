@@ -171,6 +171,17 @@ public final class OalgoMindMod {
             return;
         }
 
+        initClientCompanionSetup(modEventBus);
+        CompanionNetworking.installClientBridgeHooks();
+
+        if (!config.autoStart()) {
+            this.mainThreadExecutor = null;
+            this.sessionDiscovery = null;
+            LOG.info("[oalgomind] Loaded v{} for MC {} (companion-only client mode; QA automation bridge disabled, opt-in via -D{}=true)",
+                    MOD_VERSION, MC_VERSION, OalgoMindConfig.PROP_AUTO_START);
+            return;
+        }
+
         this.mainThreadExecutor = new MindMainThreadExecutor(config.mainThreadTimeoutMs());
         this.sessionDiscovery = new SessionDiscovery(resolveGameDir(), config);
 
@@ -178,13 +189,11 @@ public final class OalgoMindMod {
         context.registerService(SessionDiscovery.class, sessionDiscovery);
         registerCoreRpcs();
         CompanionRpcHandler.registerAll(context);
-        initClientCompanionSetup(modEventBus);
-        CompanionNetworking.installClientBridgeHooks();
 
         this.clientLifecycleHook = ClientLifecycleHook.register(this);
-        LOG.info("[oalgomind] Loaded v{} for MC {} (http={}:{}, tcp={}:{}, autoStart={})",
+        LOG.info("[oalgomind] Loaded v{} for MC {} (QA automation bridge enabled: http={}:{}, tcp={}:{}, crashShield={})",
                 MOD_VERSION, MC_VERSION, config.bindHost(), config.httpPort(),
-                config.bindHost(), config.tcpPort(), config.autoStart());
+                config.bindHost(), config.tcpPort(), config.crashShield());
     }
 
     private void registerCommonCompanionSystems(IEventBus modEventBus) {
