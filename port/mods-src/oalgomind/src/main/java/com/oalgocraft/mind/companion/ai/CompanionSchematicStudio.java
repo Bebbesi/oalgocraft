@@ -1251,23 +1251,16 @@ public final class CompanionSchematicStudio {
 
             if (cursor[0] >= total) {
                 CompanionPathNavigator.stop(companion);
-                JsonObject r = ok("build_schematic",
-                        "Built " + spec.name() + " (placed=" + placed[0]
-                                + ", matching=" + skippedMatching[0]
-                                + ", missing=" + skippedMissing[0]
-                                + ", failed=" + failed[0] + ")");
-                r.addProperty("name", spec.name());
-                r.addProperty("placed", placed[0]);
-                r.addProperty("skipped", skippedMatching[0] + skippedMissing[0]);
-                r.addProperty("skippedMatching", skippedMatching[0]);
-                r.addProperty("skippedMissing", skippedMissing[0]);
-                r.addProperty("failed", failed[0]);
-                r.addProperty("foliageCleared", foliageCleared[0]);
-                r.addProperty("total", total);
-                if (!missingRuntime.isEmpty()) {
-                    r.add("missingMaterials", toJsonIntMap(missingRuntime, 0));
-                }
-                return CompanionTaskQueue.StepOutcome.completed(r, total, total, "Build complete");
+                return buildCompletionOutcome(
+                        spec.name(),
+                        placed[0],
+                        skippedMatching[0],
+                        skippedMissing[0],
+                        failed[0],
+                        foliageCleared[0],
+                        total,
+                        missingRuntime
+                );
             }
 
             if (placeCooldown[0] > 0) {
@@ -3105,6 +3098,53 @@ public final class CompanionSchematicStudio {
             added++;
         }
         return o;
+    }
+
+    static CompanionTaskQueue.StepOutcome buildCompletionOutcome(
+            String schematicName,
+            int placed,
+            int skippedMatching,
+            int skippedMissing,
+            int failed,
+            int foliageCleared,
+            int total,
+            Map<String, Integer> missingRuntime
+    ) {
+        boolean missingAll = placed == 0 && skippedMissing > 0 && skippedMatching == 0;
+        if (missingAll) {
+            String errMsg = "MISSING_MATERIALS: placed=0, missing=" + skippedMissing + " for " + schematicName;
+            JsonObject r = err("build_schematic", errMsg);
+            r.addProperty("code", "MISSING_MATERIALS");
+            r.addProperty("name", schematicName);
+            r.addProperty("placed", 0);
+            r.addProperty("skipped", skippedMissing);
+            r.addProperty("skippedMatching", 0);
+            r.addProperty("skippedMissing", skippedMissing);
+            r.addProperty("failed", failed);
+            r.addProperty("foliageCleared", foliageCleared);
+            r.addProperty("total", total);
+            if (missingRuntime != null && !missingRuntime.isEmpty()) {
+                r.add("missingMaterials", toJsonIntMap(missingRuntime, 0));
+            }
+            return CompanionTaskQueue.StepOutcome.failed(errMsg, r, total, total, "Missing materials");
+        }
+        JsonObject r = ok("build_schematic",
+                "Built " + schematicName + " (placed=" + placed
+                        + ", matching=" + skippedMatching
+                        + ", missing=" + skippedMissing
+                        + ", failed=" + failed + ")");
+        r.addProperty("name", schematicName);
+        r.addProperty("placed", placed);
+        r.addProperty("skipped", skippedMatching + skippedMissing);
+        r.addProperty("skippedMatching", skippedMatching);
+        r.addProperty("skippedMissing", skippedMissing);
+        r.addProperty("failed", failed);
+        r.addProperty("foliageCleared", foliageCleared);
+        r.addProperty("total", total);
+        if (missingRuntime != null && !missingRuntime.isEmpty()) {
+            r.add("missingMaterials", toJsonIntMap(missingRuntime, 0));
+        }
+        return CompanionTaskQueue.StepOutcome.completed(r, total, total, "Build complete");
     }
 
     private static JsonObject ok(String action, String message) {

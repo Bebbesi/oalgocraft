@@ -826,22 +826,44 @@ public final class CompanionCraftingHelper {
         return new SimpleRecipe(recipeKey, outId, Math.max(1, outCount), req, requiresTable);
     }
 
-    private static String resolveIngredientKey(
+    static String resolveIngredientKey(
             Ingredient ing,
             Map<String, Set<String>> dynamicTags,
             int[] altCounter
     ) {
-        HolderSet<Item> values = ing.getValues();
-        if (values == null) {
+        if (ing == null || ing.isEmpty()) {
             return "";
         }
-        String tagKey = values.unwrapKey().map(k -> "#" + k.location()).orElse("");
+        String tagKey = "";
+        HolderSet<Item> values = null;
+        if (!ing.isCustom()) {
+            try {
+                values = ing.getValues();
+                if (values != null) {
+                    tagKey = values.unwrapKey().map(k -> "#" + k.location()).orElse("");
+                }
+            } catch (RuntimeException ignored) {
+                values = null;
+            }
+        }
         Set<String> ids = new LinkedHashSet<>();
-        values.stream().map(Holder::value).map(BuiltInRegistries.ITEM::getKey)
-                .filter(id -> id != null)
-                .map(Identifier::toString)
-                .limit(64)
-                .forEach(ids::add);
+        try {
+            if (values != null) {
+                values.stream().map(Holder::value).map(BuiltInRegistries.ITEM::getKey)
+                        .filter(id -> id != null)
+                        .map(Identifier::toString)
+                        .limit(64)
+                        .forEach(ids::add);
+            } else {
+                ing.items().map(Holder::value).map(BuiltInRegistries.ITEM::getKey)
+                        .filter(id -> id != null)
+                        .map(Identifier::toString)
+                        .limit(64)
+                        .forEach(ids::add);
+            }
+        } catch (RuntimeException ignored) {
+            return "";
+        }
         if (ids.isEmpty()) {
             return "";
         }
