@@ -32,7 +32,11 @@ import java.util.function.Predicate;
  * and are cleared on shutdown — never written to disk automatically.</p>
  */
 public final class CompanionVoiceManager {
-    public static final String VOLUME_CATEGORY_ID = "oalgomind_companion";
+    /**
+     * Simple Voice Chat caps {@code PlayerSoundPacket} category strings at 16 UTF-8 characters
+     * ({@code FriendlyByteBuf.writeUtf(category, 16)}). Keep {@code VOLUME_CATEGORY_ID} <= 16 chars.
+     */
+    public static final String VOLUME_CATEGORY_ID = "oalgomind_ai";
     public static final int MAX_RECENT_UTTERANCES = 20;
     public static final int MAX_CONCURRENT_UPLOADS = 8;
     public static final int MAX_QUEUE_PER_COMPANION = 16;

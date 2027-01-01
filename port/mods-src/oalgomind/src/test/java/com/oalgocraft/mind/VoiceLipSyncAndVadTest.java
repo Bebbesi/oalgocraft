@@ -33,6 +33,16 @@ class VoiceLipSyncAndVadTest {
         FbxCompanionBridge.resetForTest();
     }
 
+    @Test
+    void volumeCategoryIdFitsSimpleVoiceChat16CharWireLimit() {
+        String id = CompanionVoiceManager.VOLUME_CATEGORY_ID;
+        Assertions.assertNotNull(id);
+        Assertions.assertTrue(id.length() >= 1 && id.length() <= 16,
+                "Simple Voice Chat PlayerSoundPacket.toBytes caps category at 16 chars, got: " + id);
+        Assertions.assertTrue(id.matches("[a-z0-9_]{1,16}"),
+                "Simple Voice Chat VolumeCategory ID must match [a-z0-9_]{1,16}, got: " + id);
+    }
+
     @AfterEach
     void tearDown() {
         CompanionVoiceManager.getInstance().resetForTests();
