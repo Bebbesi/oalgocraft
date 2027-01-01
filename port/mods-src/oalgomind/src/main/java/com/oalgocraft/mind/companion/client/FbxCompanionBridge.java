@@ -894,8 +894,12 @@ public final class FbxCompanionBridge {
         return normDefault;
     }
 
+    public static final float LIPSYNC_ATTACK_ALPHA = 0.55f;
+    public static final float LIPSYNC_DECAY_ALPHA = 0.28f;
+
     /**
-     * Computes smooth speech mouth openness in {@code [0.0, 1.0]} for FBX viseme lip-sync.
+     * Computes smooth speech mouth openness in {@code [0.0, 1.0]} for FBX viseme lip-sync
+     * using the synthetic syllable fallback wave when no live audio envelope is provided.
      *
      * <p>When {@code speaking} is {@code true}, generates natural syllable-like multi-frequency
      * modulation smoothed against {@code previousMouth}. When {@code false}, smoothly decays back
@@ -919,17 +923,63 @@ public final class FbxCompanionBridge {
     }
 
     /**
-     * Updates and returns the per-entity smoothed mouth openness on the client render thread.
+     * Computes real-time audio-driven FBX mouth openness in {@code [0.0, 1.0]}.
+     *
+     * <p>When {@code speaking} is {@code true} and {@code voiceAmplitude >= 0.0f}, drives the mouth
+     * directly from live audio loudness with fast attack ({@value #LIPSYNC_ATTACK_ALPHA}) and natural
+     * decay ({@value #LIPSYNC_DECAY_ALPHA}), closing cleanly to {@code 0.0f} during mid-sentence
+     * silence pauses. Falls back to the synthetic syllable wave ONLY when {@code voiceAmplitude < 0.0f}.</p>
+     */
+    public static float computeSpeechMouthOpenness(
+            boolean speaking,
+            float voiceAmplitude,
+            float ageTicks,
+            float previousMouth
+    ) {
+        float prev = Float.isFinite(previousMouth) ? Math.max(0.0f, Math.min(1.0f, previousMouth)) : 0.0f;
+        if (!speaking) {
+            float decayed = prev * 0.72f;
+            return decayed < 0.01f ? 0.0f : decayed;
+        }
+        if (Float.isFinite(voiceAmplitude) && voiceAmplitude >= 0.0f) {
+            float target = Math.max(0.0f, Math.min(1.0f, voiceAmplitude));
+            float alpha = target >= prev ? LIPSYNC_ATTACK_ALPHA : LIPSYNC_DECAY_ALPHA;
+            float next = prev + (target - prev) * alpha;
+            if (target < 0.01f && next < 0.01f) {
+                return 0.0f;
+            }
+            return Math.max(0.0f, Math.min(1.0f, next));
+        }
+        return computeSpeechMouthOpenness(true, ageTicks, prev);
+    }
+
+    /**
+     * Updates and returns the per-entity smoothed mouth openness on the client render thread
+     * (backward-compatible 3-arg overload using synthetic syllable fallback).
      */
     public static float updateEntityMouthOpenness(UUID entityId, boolean speaking, float ageTicks) {
+        return updateEntityMouthOpenness(entityId, speaking, -1.0f, ageTicks);
+    }
+
+    /**
+     * Updates and returns the per-entity smoothed mouth openness on the client render thread,
+     * driving directly from {@code voiceAmplitude} when {@code >= 0.0f} and falling back to
+     * synthetic syllables only when {@code voiceAmplitude < 0.0f}.
+     */
+    public static float updateEntityMouthOpenness(
+            UUID entityId,
+            boolean speaking,
+            float voiceAmplitude,
+            float ageTicks
+    ) {
         if (entityId == null) {
-            return computeSpeechMouthOpenness(speaking, ageTicks, 0.0f);
+            return computeSpeechMouthOpenness(speaking, voiceAmplitude, ageTicks, 0.0f);
         }
         if (MOUTH_STATE.size() > MAX_MOUTH_CACHE_ENTRIES) {
             MOUTH_STATE.clear();
         }
         float prev = MOUTH_STATE.getOrDefault(entityId, 0.0f);
-        float next = computeSpeechMouthOpenness(speaking, ageTicks, prev);
+        float next = computeSpeechMouthOpenness(speaking, voiceAmplitude, ageTicks, prev);
         if (next <= 0.0f && !speaking) {
             MOUTH_STATE.remove(entityId);
         } else {

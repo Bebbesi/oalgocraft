@@ -516,6 +516,8 @@ public final class CommandRegistry {
         describeMethod("companion.voice_audio", "Fetch base64 WAV16k audio for a recent utterance ID (in-memory only)", "{utteranceId:string}");
         describeMethod("companion.voice_stop", "Stop active companion voice playback (one or all)", "{name?:string, uuid?:string, all?:bool}");
         describeMethod("companion.voice_config", "Update companion voice hearing, mute, radius, distance, or group chat settings", "{hearingEnabled?:bool, hearingRadius?:double, voiceDistance?:double, allowGroupChat?:bool, muted?:bool}");
+        describeMethod("companion.voice_profile", "Get or update per-companion voice identity (voiceId, lang, speed, pitch, volume, style, bargeInEnabled) and emotion prosody hints", "{name?:string, uuid?:string, voiceId?:string, voiceLang?:string, voiceSpeed?:number, voicePitch?:number, voiceVolume?:number, voiceStyle?:string, bargeInEnabled?:bool, emotion?:string}");
+        describeMethod("companion.voice_test", "Play a clean mastered two-syllable speech-envelope test clip on a companion to verify audio playback and real-time FBX lip-sync", "{name?:string, uuid?:string, emotion?:string, interrupt?:bool}");
 
         // debug.* (live co-op mod diagnostics & server perf)
         describeMethod("debug.inspect_block", "Inspect BlockState, BlockEntity NBT, capabilities, light, and redstone at coordinates", "{x:int, y:int, z:int, dimension?:string}");

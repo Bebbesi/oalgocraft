@@ -26,8 +26,8 @@ import net.minecraft.resources.Identifier;
  */
 public final class CompanionHubScreen extends Screen {
     private static final int PANEL_WIDTH = 408;
-    private static final int PANEL_HEIGHT_BASE = 246;
-    private static final int PANEL_HEIGHT_FBX = 300;
+    private static final int PANEL_HEIGHT_BASE = 266;
+    private static final int PANEL_HEIGHT_FBX = 320;
     private static final int PREVIEW_MIN_W = 112;
     private static final int PREVIEW_MAX_W = 142;
     private static final int PREVIEW_GAP = 6;
@@ -74,12 +74,16 @@ public final class CompanionHubScreen extends Screen {
     private float selectedHeightOffset = CompanionProfile.DEFAULT_GOGOLOCO_HEIGHT_OFFSET;
     private boolean selectedPoseLock = CompanionProfile.DEFAULT_GOGOLOCO_POSE_LOCK;
     private boolean selectedAutoStand = CompanionProfile.DEFAULT_GOGOLOCO_AUTO_STAND;
+    private boolean selectedBargeIn = CompanionProfile.DEFAULT_BARGE_IN_ENABLED;
     private EditBox nameBox;
 
     private Button aiModeBtn;
     private Button skinBtn;
     private Button voiceListenBtn;
     private Button muteMeBtn;
+    private Button voiceTestBtn;
+    private Button bargeInBtn;
+    private Button voiceStopBtn;
     private Button hudBtn;
     private Button fbxModelBtn;
     private Button fbxOutfitSetBtn;
@@ -108,6 +112,7 @@ public final class CompanionHubScreen extends Screen {
             this.selectedHeightOffset = gogo.heightOffset();
             this.selectedPoseLock = gogo.poseLock();
             this.selectedAutoStand = gogo.autoStand();
+            this.selectedBargeIn = first.voiceProfile().bargeInEnabled();
         } else if (this.fbxAvailable) {
             this.selectedFbxModel = FbxCompanionBridge.resolveEffectiveModel("");
         }
@@ -245,9 +250,41 @@ public final class CompanionHubScreen extends Screen {
             CompanionClientBridge.setLastFeedback("Area lag audit requested");
         }).bounds(rx, row3Y, wHalf, 20).build());
 
+        // Row 3v: Per-Companion Voice Test | Barge-In Toggle | Stop Voice
+        int row3vY = row3Y + 24;
+        int vx = panelX + 12;
+
+        this.voiceTestBtn = addRenderableWidget(Button.builder(
+                Component.translatable("gui.oalgomind.hub.btn.voice_test"),
+                btn -> {
+                    String target = currentTargetName();
+                    CompanionClientBridge.sendVoiceTest(target);
+                    CompanionClientBridge.setLastFeedback("Voice test -> " + target);
+                }
+        ).bounds(vx, row3vY, 124, 20).build());
+        vx += 128;
+
+        this.bargeInBtn = addRenderableWidget(Button.builder(bargeInLabel(), btn -> {
+            selectedBargeIn = !selectedBargeIn;
+            String target = currentTargetName();
+            CompanionClientBridge.sendVoiceBargeIn(target, selectedBargeIn);
+            btn.setMessage(bargeInLabel());
+            CompanionClientBridge.setLastFeedback("Barge-In " + (selectedBargeIn ? "ON" : "OFF"));
+        }).bounds(vx, row3vY, 126, 20).build());
+        vx += 130;
+
+        this.voiceStopBtn = addRenderableWidget(Button.builder(
+                Component.translatable("gui.oalgomind.hub.btn.voice_stop"),
+                btn -> {
+                    String target = currentTargetName();
+                    CompanionClientBridge.sendVoiceStop(target);
+                    CompanionClientBridge.setLastFeedback("Voice stop -> " + target);
+                }
+        ).bounds(vx, row3vY, 126, 20).build());
+
         // Optional Rows 3b & 3c: FBXCraft 3D Avatar / Outfit Sets / Toggles / Reset & GoGoLoco controls
         if (this.fbxAvailable) {
-            int fbxRow1Y = row3Y + 26;
+            int fbxRow1Y = row3vY + 24;
             int fx = panelX + 12;
 
             this.fbxModelBtn = addRenderableWidget(Button.builder(fbxModelLabel(), btn -> {
@@ -274,7 +311,7 @@ public final class CompanionHubScreen extends Screen {
             ).bounds(fx, fbxRow1Y, 46, 20).build());
 
             // Row 3c: GoGoLoco Pose | Height (- / 0 / +) | Pose Lock | Auto-Stand
-            int fbxRow2Y = fbxRow1Y + 26;
+            int fbxRow2Y = fbxRow1Y + 24;
             int gx = panelX + 12;
 
             this.fbxPoseBtn = addRenderableWidget(Button.builder(fbxPoseLabel(), btn -> {
@@ -365,6 +402,7 @@ public final class CompanionHubScreen extends Screen {
         if (hudBtn != null) {
             hudBtn.setMessage(hudLabel());
         }
+        syncVoiceProfileFromRoster();
         if (fbxAvailable) {
             syncGoGoLocoFromRoster();
         }
@@ -691,6 +729,25 @@ public final class CompanionHubScreen extends Screen {
     private Component muteMeLabel() {
         boolean muted = CompanionClientBridge.getVoiceStatus().mutedByMe();
         return Component.translatable(muted ? "gui.oalgomind.hub.btn.unmute_me" : "gui.oalgomind.hub.btn.mute_me");
+    }
+
+    private Component bargeInLabel() {
+        return Component.translatable(selectedBargeIn
+                ? "gui.oalgomind.hub.btn.bargein_on"
+                : "gui.oalgomind.hub.btn.bargein_off");
+    }
+
+    private void syncVoiceProfileFromRoster() {
+        String target = currentTargetName();
+        CompanionClientBridge.findByNameOrUuid(target).ifPresent(entry -> {
+            boolean synced = entry.voiceProfile().bargeInEnabled();
+            if (synced != selectedBargeIn) {
+                selectedBargeIn = synced;
+                if (bargeInBtn != null) {
+                    bargeInBtn.setMessage(bargeInLabel());
+                }
+            }
+        });
     }
 
     private Component hudLabel() {

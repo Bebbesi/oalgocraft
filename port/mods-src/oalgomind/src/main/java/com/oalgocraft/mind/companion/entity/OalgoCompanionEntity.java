@@ -2,6 +2,7 @@ package com.oalgocraft.mind.companion.entity;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -88,6 +89,8 @@ public class OalgoCompanionEntity extends PathfinderMob {
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_VOICE_HEARING =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> DATA_VOICE_AMPLITUDE =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<String> DATA_FBX_MODEL =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_FBX_POSE =
@@ -103,6 +106,8 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> DATA_IDLE_DELAY_SEC =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> DATA_FAVORITE_OUTFITS_JSON =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_VOICE_PROFILE_JSON =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
 
     private static final String KEY_PROFILE_ID = "ProfileId";
@@ -132,6 +137,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private static final String KEY_AUTO_IDLE_POSE = "AutoIdlePose";
     private static final String KEY_IDLE_DELAY_SEC = "IdleDelaySec";
     private static final String KEY_FAVORITE_OUTFITS_JSON = "FavoriteOutfitsJson";
+    private static final String KEY_VOICE_PROFILE_JSON = "VoiceProfileJson";
     private static final String KEY_INVENTORY = "CompanionInventory";
 
     private final CompanionInventory inventory = new CompanionInventory();
@@ -201,6 +207,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
         builder.define(DATA_CROUCHING, false);
         builder.define(DATA_SPEAKING, false);
         builder.define(DATA_VOICE_HEARING, false);
+        builder.define(DATA_VOICE_AMPLITUDE, -1.0F);
         builder.define(DATA_FBX_MODEL, "");
         builder.define(DATA_FBX_POSE, "");
         builder.define(DATA_FBX_MENU_JSON, CompanionProfile.EMPTY_FBX_MENU_JSON);
@@ -209,6 +216,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
         builder.define(DATA_AUTO_IDLE_POSE, CompanionProfile.DEFAULT_AUTO_IDLE_POSE);
         builder.define(DATA_IDLE_DELAY_SEC, CompanionProfile.DEFAULT_IDLE_DELAY_SEC);
         builder.define(DATA_FAVORITE_OUTFITS_JSON, CompanionProfile.EMPTY_FAVORITE_OUTFITS_JSON);
+        builder.define(DATA_VOICE_PROFILE_JSON, CompanionProfile.DEFAULT_VOICE_PROFILE_JSON);
     }
 
     @Override
@@ -310,6 +318,13 @@ public class OalgoCompanionEntity extends PathfinderMob {
             if (voiceHearingTimerTicks == 0 && isVoiceHearing()) {
                 setVoiceHearing(false);
             }
+        }
+
+        if (isSpeaking()) {
+            float liveAmplitude = CompanionVoiceManager.getInstance().getCurrentPlaybackAmplitude(getUUID());
+            setVoiceAmplitude(liveAmplitude);
+        } else if (getVoiceAmplitude() >= 0.0F) {
+            setVoiceAmplitude(-1.0F);
         }
 
         if (level() instanceof ServerLevel serverLevel) {
@@ -529,6 +544,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
         out.putBoolean(KEY_AUTO_IDLE_POSE, isAutoIdlePose());
         out.putInt(KEY_IDLE_DELAY_SEC, getIdleDelaySec());
         out.putString(KEY_FAVORITE_OUTFITS_JSON, getFavoriteOutfitsJson());
+        out.putString(KEY_VOICE_PROFILE_JSON, getVoiceProfileJson());
         inventory.save(out.child(KEY_INVENTORY));
     }
 
@@ -556,11 +572,14 @@ public class OalgoCompanionEntity extends PathfinderMob {
         Map<String, String> favoriteOutfits = CompanionProfile.parseFavoriteOutfitsJson(
                 in.getStringOr(KEY_FAVORITE_OUTFITS_JSON, CompanionProfile.EMPTY_FAVORITE_OUTFITS_JSON)
         );
+        CompanionProfile.VoiceProfile voiceProfile = CompanionProfile.VoiceProfile.parse(
+                in.getStringOr(KEY_VOICE_PROFILE_JSON, CompanionProfile.DEFAULT_VOICE_PROFILE_JSON)
+        );
 
         applyProfile(new CompanionProfile(
                 profileId, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile
         ));
 
         setStatusText(in.getStringOr(KEY_STATUS_TEXT, "Idle"));
@@ -596,6 +615,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
         setAutoIdlePose(safe.autoIdlePose());
         setIdleDelaySec(safe.idleDelaySec());
         setFavoriteOutfits(safe.favoriteOutfits());
+        setVoiceProfile(safe.voiceProfile());
         setCustomName(Component.literal(safe.name()));
         setCustomNameVisible(true);
     }
@@ -839,6 +859,22 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setSpeaking(boolean speaking) {
         entityData.set(DATA_SPEAKING, speaking);
+        if (!speaking) {
+            setVoiceAmplitude(-1.0F);
+        }
+    }
+
+    public float getVoiceAmplitude() {
+        return entityData.get(DATA_VOICE_AMPLITUDE);
+    }
+
+    public void setVoiceAmplitude(float amplitude) {
+        float safe = Float.isFinite(amplitude)
+                ? (amplitude < 0.0F ? -1.0F : Math.max(0.0F, Math.min(1.0F, amplitude)))
+                : -1.0F;
+        if (Math.abs(entityData.get(DATA_VOICE_AMPLITUDE) - safe) > 1e-4F) {
+            entityData.set(DATA_VOICE_AMPLITUDE, safe);
+        }
     }
 
     public boolean isVoiceHearing() {
@@ -1117,6 +1153,39 @@ public class OalgoCompanionEntity extends PathfinderMob {
         );
     }
 
+    // ---- Synced Per-Companion VoiceProfile ----
+
+    public String getVoiceProfileJson() {
+        return entityData.get(DATA_VOICE_PROFILE_JSON);
+    }
+
+    public void setVoiceProfileJson(String json) {
+        setVoiceProfile(CompanionProfile.VoiceProfile.parse(json));
+    }
+
+    public CompanionProfile.VoiceProfile getVoiceProfile() {
+        return CompanionProfile.VoiceProfile.parse(getVoiceProfileJson());
+    }
+
+    public void setVoiceProfile(CompanionProfile.VoiceProfile nextProfile) {
+        CompanionProfile.VoiceProfile safe = nextProfile != null
+                ? nextProfile : CompanionProfile.VoiceProfile.DEFAULT;
+        entityData.set(DATA_VOICE_PROFILE_JSON, safe.toJsonString());
+        this.profile = this.profile.withVoiceProfile(safe);
+    }
+
+    public boolean isBargeInEnabled() {
+        return getVoiceProfile().bargeInEnabled();
+    }
+
+    public void setBargeInEnabled(boolean enabled) {
+        setVoiceProfile(getVoiceProfile().withBargeInEnabled(enabled));
+    }
+
+    public float getVoiceVolume() {
+        return getVoiceProfile().voiceVolume();
+    }
+
     /**
      * Serializes full companion vitals, pose, inventory summary, task, voice flags, owner, and
      * dimension into a JSON snapshot for RPC, roster sync, HUD, and Web Console consumers.
@@ -1171,6 +1240,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
         o.addProperty("lastMessage", lastMessage);
         o.addProperty("speaking", isSpeaking());
         o.addProperty("voiceHearing", isVoiceHearing());
+        o.addProperty("voiceAmplitude", getVoiceAmplitude());
         o.addProperty("fbxModel", getFbxModel());
         o.addProperty("fbxPose", getFbxPose());
         o.addProperty("fbxMenuJson", getFbxMenuJson());
@@ -1195,6 +1265,11 @@ public class OalgoCompanionEntity extends PathfinderMob {
         }
         o.add("favoriteOutfits", favObj);
         o.add("favoriteOutfitSlots", favSlots);
+
+        CompanionProfile.VoiceProfile vp = getVoiceProfile();
+        o.addProperty("voiceProfileJson", vp.toJsonString());
+        o.add("voiceProfile", vp.toJson());
+        o.addProperty("bargeInEnabled", vp.bargeInEnabled());
 
         o.add("inventory", inventory.toSummaryJson());
         return o;

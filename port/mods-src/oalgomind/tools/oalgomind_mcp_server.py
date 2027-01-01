@@ -2,7 +2,7 @@
 """Universal MCP server (JSON-RPC 2.0 over stdio) for OalgoMind.
 
 Python 3.10+ stdlib only. Zero stdout pollution: every diagnostic log goes to stderr.
-Exposes 111 tools backed by `oalgomind_sdk.OalgoMindClient` and `tools/ai_tool_schemas.json`,
+Exposes 113 tools backed by `oalgomind_sdk.OalgoMindClient` and `tools/ai_tool_schemas.json`,
 plus live MCP resources and resource templates (including embodied companions, Simple Voice Chat
 TTS/STT, and server diagnostics). Gracefully returns informative MCP tool errors when Minecraft
 is not running instead of crashing the server.
@@ -1937,6 +1937,50 @@ class OalgoMindMcpServer:
                     "allowGroupChat": a.get("allow_group_chat"),
                     "muted": a.get("muted"),
                     "playerUuid": a.get("player_uuid"),
+                }),
+            ),
+            "mc_companion_voice_profile": lambda a: self._run_rpc_tool(
+                "companion_voice_profile",
+                _compact_dict({
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "voice_id": a.get("voice_id"),
+                    "voice_lang": a.get("voice_lang"),
+                    "voice_speed": a.get("voice_speed"),
+                    "voice_pitch": a.get("voice_pitch"),
+                    "voice_volume": a.get("voice_volume"),
+                    "voice_style": a.get("voice_style"),
+                    "barge_in_enabled": a.get("barge_in_enabled"),
+                    "emotion": a.get("emotion"),
+                }),
+                "companion.voice_profile",
+                _compact_dict({
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "voiceId": a.get("voice_id"),
+                    "voiceLang": a.get("voice_lang"),
+                    "voiceSpeed": a.get("voice_speed"),
+                    "voicePitch": a.get("voice_pitch"),
+                    "voiceVolume": a.get("voice_volume"),
+                    "voiceStyle": a.get("voice_style"),
+                    "bargeInEnabled": a.get("barge_in_enabled"),
+                    "emotion": a.get("emotion"),
+                }),
+            ),
+            "mc_companion_voice_test": lambda a: self._run_rpc_tool(
+                "companion_voice_test",
+                _compact_dict({
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "emotion": a.get("emotion"),
+                    "interrupt": a.get("interrupt"),
+                }),
+                "companion.voice_test",
+                _compact_dict({
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "emotion": a.get("emotion"),
+                    "interrupt": a.get("interrupt"),
                 }),
             ),
             # Optional FBXCraft 3D avatar / outfit / GoGoLoco / expression / favorites controls (16)

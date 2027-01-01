@@ -34,6 +34,10 @@
   "gui.oalgomind.hub.btn.voice_off": "Ascolto Voce: OFF",
   "gui.oalgomind.hub.btn.mute_me": "Muta Me",
   "gui.oalgomind.hub.btn.unmute_me": "Smuta Me",
+  "gui.oalgomind.hub.btn.voice_test": "Test Voce",
+  "gui.oalgomind.hub.btn.bargein_on": "Interruzione: ON",
+  "gui.oalgomind.hub.btn.bargein_off": "Interruzione: OFF",
+  "gui.oalgomind.hub.btn.voice_stop": "Ferma Voce",
   "gui.oalgomind.hub.btn.inspect": "Ispeziona Mirino",
   "gui.oalgomind.hub.btn.audit": "Audit Lag Area",
   "gui.oalgomind.hub.btn.hud_on": "HUD: ON",
@@ -98,5 +102,10 @@
   "msg.oalgomind.cmd.favoutfit.empty": "[AI] %s non ha outfit preferiti salvati.",
   "msg.oalgomind.cmd.favoutfit.not_found": "[AI] Slot outfit preferito '%s' non trovato per %s.",
   "msg.oalgomind.cmd.radial.opening": "[AI] Apertura menu radiale FBXCraft per %s...",
-  "msg.oalgomind.cmd.radial.no_model": "[AI] %s non ha un modello FBX attivo (usa /mind avatar <nome> <modello>)."
+  "msg.oalgomind.cmd.radial.no_model": "[AI] %s non ha un modello FBX attivo (usa /mind avatar <nome> <modello>).",
+  "msg.oalgomind.cmd.voice.status": "[Voce] %s: lingua=%s, velocita=%s, tono=%sst, vol=%s, stile=%s, interruzione=%s, id=%s",
+  "msg.oalgomind.cmd.voice.updated": "[Voce] %s %s -> %s",
+  "msg.oalgomind.cmd.voice.test_played": "[Voce] Clip di test riprodotta su %s (%sms, emozione=%s)",
+  "msg.oalgomind.cmd.voice.test_unavailable": "[Voce] Riproduzione vocale non disponibile per %s (generati %s byte WAV di test)",
+  "msg.oalgomind.cmd.voice.stopped": "[Voce] Riproduzione vocale fermata per %s"
 }

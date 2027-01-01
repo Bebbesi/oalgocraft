@@ -1,17 +1,34 @@
 #!/usr/bin/env python3
-"""Stdlib-only WAV/PCM16 codec, linear resampler, and pluggable TTS/STT backends for OalgoMind.
+"""Stdlib-only HD WAV/PCM16 codec, DSP mastering, speech sanitizer, and neural TTS/STT backends for OalgoMind.
 
 Python 3.10+ stdlib only (no mandatory pip installs). Enforces a strict 2 MiB audio cap
 (matching ``PcmWavCodec.MAX_AUDIO_BYTES`` in Java). Reads API keys strictly from environment
 variables and never logs or prints secrets.
 
-TTS backends:
-  - ``windows``: Offline Windows SAPI ``System.Speech.Synthesis.SpeechSynthesizer`` -> WAV.
-  - ``openai``: OpenAI-compatible ``POST /v1/audio/speech`` (key from env var).
-  - ``edge``: Optional ``edge-tts`` CLI (requires ``ffmpeg`` to transcode MP3 -> WAV).
+HD DSP Mastering Pipeline:
+  - Default 24 kHz HD TTS output (preserves native up to 48 kHz when under 2 MiB cap,
+    stepping 48000 -> 24000 -> 16000 -> 12000 -> 8000 only if needed).
+  - Catmull-Rom cubic interpolation resampler (eliminates metallic linear aliasing).
+  - 80 Hz 1st-order high-pass DC-blocker / rumble filter.
+  - Smart leading/trailing silence trimmer (40 ms natural breath padding).
+  - -18 dBFS RMS loudness normalizer + soft-knee ``tanh`` peak limiter (zero hard clipping).
+  - 8 ms raised-cosine fade-in/out de-clicker.
+
+Speech Sanitizer & Streaming Queue:
+  - ``sanitize_for_speech(text)`` strips markdown, fenced code blocks, URLs, raw JSON,
+    ``[AI]`` prefixes, formatting codes, and emojis so companions never read formatting aloud.
+  - ``split_into_sentences(text, max_chars=220)`` splits long replies cleanly at sentence
+    boundaries for low-latency first-sentence TTS synthesis & queuing.
+
+TTS backends (``auto`` prefers neural HD voices first):
+  - ``openai``: OpenAI-compatible ``POST /v1/audio/speech`` (``gpt-4o-mini-tts`` / ``tts-1-hd``, 24 kHz WAV).
+  - ``elevenlabs``: ElevenLabs ``POST /v1/text-to-speech/{voice_id}`` (``pcm_24000`` / WAV).
+  - ``gemini``: Google Gemini ``models/gemini-2.5-flash-preview-tts`` (PCM16 24 kHz -> WAV).
   - ``piper``: Optional local ``piper`` neural TTS binary.
+  - ``edge``: Optional ``edge-tts`` CLI with 24 kHz ffmpeg transcode and prosody flags.
+  - ``windows``: Offline Windows SAPI ``SpeechSynthesizer`` at 24 kHz with Rate & culture matching.
   - ``custom``: Command template from ``OALGOMIND_TTS_CMD`` (no shell interpolation).
-  - ``auto``: First available backend.
+  - ``auto``: ``openai`` -> ``elevenlabs`` -> ``gemini`` -> ``piper`` -> ``edge`` -> ``windows`` -> ``custom``.
 
 STT backends:
   - ``openai``: OpenAI / Groq / local Whisper ``POST /v1/audio/transcriptions`` multipart upload.
@@ -31,6 +48,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import struct
@@ -43,15 +61,22 @@ import urllib.request
 import uuid
 
 MAX_AUDIO_BYTES = 2 * 1024 * 1024  # 2 MiB strict cap (matches Java PcmWavCodec)
-DEFAULT_TTS_SAMPLE_RATE = 16000
+DEFAULT_TTS_SAMPLE_RATE = 24000
 DEFAULT_STT_SAMPLE_RATE = 16000
 MIN_SAMPLE_RATE = 8000
 MAX_SAMPLE_RATE = 96000
+MAX_NATIVE_TTS_RATE = 48000
 DEFAULT_SILENCE_RMS = 120.0
+DEFAULT_TRIM_RMS = 150.0
+DEFAULT_TRIM_PAD_MS = 40
+DEFAULT_TARGET_RMS = 4125.0  # -18.0 dBFS relative to 32767 full scale
+DEFAULT_MAX_GAIN = 6.0
+DEFAULT_FADE_MS = 8
+DEFAULT_DC_CUTOFF_HZ = 80.0
 DEFAULT_HTTP_TIMEOUT = 30.0
 DEFAULT_PLAYER2_URL = "http://127.0.0.1:4315"
 
-TTS_BACKENDS = ("auto", "windows", "openai", "edge", "piper", "custom")
+TTS_BACKENDS = ("auto", "openai", "elevenlabs", "gemini", "piper", "edge", "windows", "custom")
 STT_BACKENDS = ("auto", "openai", "whisper_cli", "windows", "player2", "custom")
 
 _SAPI_LANG_TAGS = {
@@ -66,13 +91,68 @@ _SAPI_LANG_TAGS = {
 
 _EDGE_DEFAULT_VOICES = {
     "it": "it-IT-ElsaNeural",
-    "en": "en-US-AriaNeural",
+    "en": "en-US-AvaMultilingualNeural",
     "es": "es-ES-ElviraNeural",
     "fr": "fr-FR-DeniseNeural",
     "de": "de-DE-KatjaNeural",
     "pt": "pt-BR-FranciscaNeural",
     "ja": "ja-JP-NanamiNeural",
 }
+
+_EDGE_VOICE_ALIASES = {
+    "elsa": "it-IT-ElsaNeural",
+    "isabella": "it-IT-IsabellaNeural",
+    "diego": "it-IT-DiegoNeural",
+    "ava": "en-US-AvaMultilingualNeural",
+    "aria": "en-US-AriaNeural",
+}
+
+_OPENAI_STYLE_INSTRUCTIONS = {
+    "cheerful": "Speak warmly and cheerfully with bright, natural energy.",
+    "happy": "Speak warmly and happily with friendly inflection.",
+    "excited": "Speak with lively enthusiasm and upbeat pacing.",
+    "angry": "Speak firmly and intensely with crisp articulation.",
+    "sad": "Speak softly and gently with a subdued, empathetic tone.",
+    "surprised": "Speak with expressive surprise and energetic pitch lift.",
+    "whisper": "Speak in a soft, quiet, close-mic whisper.",
+    "calm": "Speak calmly, smoothly, and steadily.",
+}
+
+# Pre-compiled speech sanitizer patterns
+_FENCED_CODE_RE = re.compile(r"```[\s\S]*?```", re.MULTILINE)
+_URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
+_MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+_RAW_JSON_OBJ_RE = re.compile(r'\{[^{}]*"[^"]+"\s*:[^{}]*\}')
+_RAW_JSON_ARR_RE = re.compile(r'\[\s*(?:"[^"]*"|\d+|\{[^{}]*\})(?:\s*,\s*(?:"[^"]*"|\d+|\{[^{}]*\}))*\s*\]')
+_LEADING_TAG_RE = re.compile(r"^(?:\[(?:AI|BOT|COMPANION|SYSTEM|VOICE)\]\s*)+", re.IGNORECASE)
+_MC_COLOR_RE = re.compile(r"§[0-9a-fk-or]", re.IGNORECASE)
+_MD_HEADING_RE = re.compile(r"(?m)^\s{0,3}#{1,6}\s+")
+_MD_QUOTE_RE = re.compile(r"(?m)^\s*>\s?")
+_MD_BULLET_RE = re.compile(r"(?m)^\s*[-*+]\s+")
+_INLINE_CODE_RE = re.compile(r"`([^`]*)`")
+_MD_EMPH_RE = re.compile(r"(\*\*\*|\*\*|\*|___|__|~~)")
+_EMOJI_RE = re.compile(
+    "["
+    "\U0001F1E0-\U0001F1FF"
+    "\U0001F300-\U0001F5FF"
+    "\U0001F600-\U0001F64F"
+    "\U0001F680-\U0001F6FF"
+    "\U0001F700-\U0001F77F"
+    "\U0001F780-\U0001F7FF"
+    "\U0001F800-\U0001F8FF"
+    "\U0001F900-\U0001F9FF"
+    "\U0001FA00-\U0001FA6F"
+    "\U0001FA70-\U0001FAFF"
+    "\u2600-\u26FF"
+    "\u2700-\u27BF"
+    "\uFE0E\uFE0F\u200D"
+    "]+",
+    flags=re.UNICODE,
+)
+_WHITESPACE_RE = re.compile(r"\s+")
+# Split after sentence-ending punctuation (. ! ? ;) followed by whitespace/end,
+# which naturally preserves decimal numbers like "20.0" or "4.5".
+_SENTENCE_SPLIT_RE = re.compile(r"(?:[.!?;]+(?:\s+|$)|\n+)")
 
 
 class VoiceIOError(RuntimeError):
@@ -88,7 +168,96 @@ class VoiceBackendUnavailableError(VoiceIOError):
 
 
 # ---------------------------------------------------------------------------
-# Pure-stdlib WAV / PCM16 codec & linear resampler
+# Speech sanitizer & streaming sentence splitter
+# ---------------------------------------------------------------------------
+
+
+def sanitize_for_speech(text: str) -> str:
+    """Strip markdown, code blocks, URLs, raw JSON, ``[AI]`` prefixes, and emojis for natural TTS."""
+    if not text:
+        return ""
+    s = str(text)
+    s = _MC_COLOR_RE.sub("", s)
+    s = _LEADING_TAG_RE.sub("", s.lstrip())
+    s = _FENCED_CODE_RE.sub(" ", s)
+    s = _MD_LINK_RE.sub(r"\1", s)
+    s = _URL_RE.sub(" ", s)
+    # Strip nested/flat raw JSON blocks iteratively
+    for _ in range(3):
+        updated = _RAW_JSON_OBJ_RE.sub(" ", s)
+        updated = _RAW_JSON_ARR_RE.sub(" ", updated)
+        if updated == s:
+            break
+        s = updated
+    s = _INLINE_CODE_RE.sub(r"\1", s)
+    s = _MD_HEADING_RE.sub("", s)
+    s = _MD_QUOTE_RE.sub("", s)
+    s = _MD_BULLET_RE.sub("", s)
+    s = _MD_EMPH_RE.sub("", s)
+    s = _EMOJI_RE.sub(" ", s)
+    s = _WHITESPACE_RE.sub(" ", s).strip()
+    s = _LEADING_TAG_RE.sub("", s).strip()
+    # Collapse leftover stray brackets/markdown artifacts
+    s = re.sub(r"\s+([,.;:!?])", r"\1", s)
+    s = _WHITESPACE_RE.sub(" ", s).strip()
+    return s
+
+
+def _split_long_clause(clause: str, max_chars: int) -> list[str]:
+    text = clause.strip()
+    if len(text) <= max_chars:
+        return [text] if text else []
+    chunks: list[str] = []
+    remaining = text
+    while len(remaining) > max_chars:
+        window = remaining[: max_chars + 1]
+        cut = -1
+        for sep in (", ", ": ", " - ", " "):
+            idx = window.rfind(sep)
+            if idx >= max_chars // 3:
+                cut = idx + len(sep)
+                break
+        if cut <= 0:
+            cut = max_chars
+        part = remaining[:cut].strip()
+        if part:
+            chunks.append(part)
+        remaining = remaining[cut:].strip()
+    if remaining:
+        chunks.append(remaining)
+    return chunks
+
+
+def split_into_sentences(text: str, max_chars: int = 220) -> list[str]:
+    """Split text cleanly at ``.`` / ``!`` / ``?`` / ``;`` boundaries for low-latency TTS queuing."""
+    clean = _WHITESPACE_RE.sub(" ", (text or "").replace("\r\n", "\n").replace("\r", "\n")).strip()
+    if not clean:
+        return []
+    limit = max(24, int(max_chars))
+
+    raw_sentences: list[str] = []
+    start = 0
+    for match in _SENTENCE_SPLIT_RE.finditer(clean):
+        end = match.end()
+        seg = clean[start:end].strip()
+        if seg:
+            raw_sentences.append(seg)
+        start = end
+    tail = clean[start:].strip()
+    if tail:
+        raw_sentences.append(tail)
+
+    out: list[str] = []
+    for seg in raw_sentences:
+        if len(seg) <= limit:
+            out.append(seg)
+        else:
+            out.extend(_split_long_clause(seg, limit))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Pure-stdlib WAV / PCM16 codec & HD DSP mastering
 # ---------------------------------------------------------------------------
 
 
@@ -271,17 +440,224 @@ def resample_linear(samples: array | Sequence[int], src_rate: int, dst_rate: int
     return out
 
 
+def resample_cubic(samples: array | Sequence[int], src_rate: int, dst_rate: int) -> array:
+    """Catmull-Rom cubic interpolation resampler for mono PCM16 samples."""
+    if src_rate < MIN_SAMPLE_RATE or src_rate > MAX_SAMPLE_RATE:
+        raise VoiceIOError(f"Unsupported source sample rate: {src_rate}")
+    if dst_rate < MIN_SAMPLE_RATE or dst_rate > MAX_SAMPLE_RATE:
+        raise VoiceIOError(f"Unsupported destination sample rate: {dst_rate}")
+    src = samples if isinstance(samples, array) else array("h", samples)
+    n = len(src)
+    if n == 0 or src_rate == dst_rate:
+        return array("h", src)
+    dst_len = max(1, int(round(n * (float(dst_rate) / float(src_rate)))))
+    if n == 1:
+        return array("h", [src[0]]) * dst_len
+    if n < 4:
+        return resample_linear(src, src_rate, dst_rate)
+
+    ratio = float(src_rate) / float(dst_rate)
+    last = n - 1
+    out = array("h", [0]) * dst_len
+    for i in range(dst_len):
+        pos = i * ratio
+        idx = int(pos)
+        if idx >= last:
+            out[i] = src[last]
+            continue
+        t = pos - idx
+        t2 = t * t
+        t3 = t2 * t
+        i0 = idx - 1 if idx > 0 else 0
+        i1 = idx
+        i2 = idx + 1 if idx + 1 <= last else last
+        i3 = idx + 2 if idx + 2 <= last else last
+        p0 = float(src[i0])
+        p1 = float(src[i1])
+        p2 = float(src[i2])
+        p3 = float(src[i3])
+        val = 0.5 * (
+            (2.0 * p1)
+            + (-p0 + p2) * t
+            + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
+            + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3
+        )
+        out[i] = _clamp_i16(val)
+    return out
+
+
+def remove_dc_and_rumble(
+    samples: array | Sequence[int],
+    sample_rate: int,
+    *,
+    cutoff_hz: float = DEFAULT_DC_CUTOFF_HZ,
+) -> array:
+    """1st-order high-pass DC-blocker and sub-80 Hz rumble filter."""
+    src = samples if isinstance(samples, array) else array("h", samples)
+    n = len(src)
+    if n == 0 or sample_rate <= 0 or cutoff_hz <= 0.0:
+        return array("h", src)
+    rc = 1.0 / (2.0 * math.pi * float(cutoff_hz))
+    dt = 1.0 / float(sample_rate)
+    alpha = rc / (rc + dt)
+    out = array("h", [0]) * n
+    prev_x = float(src[0])
+    prev_y = 0.0
+    out[0] = 0
+    for i in range(1, n):
+        x = float(src[i])
+        y = alpha * (prev_y + x - prev_x)
+        prev_x = x
+        prev_y = y
+        out[i] = _clamp_i16(y)
+    return out
+
+
+def trim_silence(
+    samples: array | Sequence[int],
+    sample_rate: int,
+    *,
+    threshold_rms: float = DEFAULT_TRIM_RMS,
+    pad_ms: int = DEFAULT_TRIM_PAD_MS,
+) -> array:
+    """Trim leading and trailing silence while preserving ``pad_ms`` natural breath padding."""
+    src = samples if isinstance(samples, array) else array("h", samples)
+    n = len(src)
+    if n == 0 or sample_rate <= 0:
+        return array("h", src)
+    win = max(1, int(round(sample_rate * 0.010)))  # 10 ms analysis window
+    thresh_sq = float(threshold_rms) * float(threshold_rms)
+
+    first_active: int | None = None
+    last_active: int | None = None
+
+    for start in range(0, n, win):
+        end = min(n, start + win)
+        acc = 0.0
+        for j in range(start, end):
+            v = float(src[j])
+            acc += v * v
+        if (acc / float(end - start)) >= thresh_sq:
+            first_active = start
+            break
+
+    if first_active is None:
+        return array("h", src)
+
+    for end in range(n, 0, -win):
+        start = max(0, end - win)
+        acc = 0.0
+        for j in range(start, end):
+            v = float(src[j])
+            acc += v * v
+        if (acc / float(end - start)) >= thresh_sq:
+            last_active = end
+            break
+
+    if last_active is None or last_active <= first_active:
+        return array("h", src)
+
+    pad_samples = max(0, int(round((sample_rate * float(pad_ms)) / 1000.0)))
+    lo = max(0, first_active - pad_samples)
+    hi = min(n, last_active + pad_samples)
+    return array("h", src[lo:hi])
+
+
+def normalize_and_limit(
+    samples: array | Sequence[int],
+    *,
+    target_rms: float = DEFAULT_TARGET_RMS,
+    max_gain: float = DEFAULT_MAX_GAIN,
+    soft_knee: float = 0.80,
+    ceiling: float = 0.96,
+) -> array:
+    """Normalize speech RMS toward ``-18 dBFS`` with a soft-knee ``tanh`` peak limiter (zero hard clipping)."""
+    src = samples if isinstance(samples, array) else array("h", samples)
+    n = len(src)
+    if n == 0:
+        return array("h", src)
+    rms = compute_rms(src)
+    if rms < 1e-3:
+        return array("h", src)
+
+    gain = min(float(max_gain), float(target_rms) / rms)
+    ceil = max(0.7, min(0.99, float(ceiling)))
+    knee = max(0.5, min(ceil - 0.05, float(soft_knee)))
+    headroom = ceil - knee
+    inv_scale = 1.0 / 32767.0
+    out = array("h", [0]) * n
+    for i in range(n):
+        x = (float(src[i]) * gain) * inv_scale
+        ax = abs(x)
+        if ax <= knee:
+            y = x
+        else:
+            limited = knee + headroom * math.tanh((ax - knee) / headroom)
+            y = limited if x >= 0.0 else -limited
+        out[i] = _clamp_i16(y * 32767.0)
+    return out
+
+
+def apply_fade_declick(
+    samples: array | Sequence[int],
+    sample_rate: int,
+    *,
+    fade_ms: int = DEFAULT_FADE_MS,
+) -> array:
+    """Apply smooth raised-cosine fade-in and fade-out de-click ramps."""
+    src = samples if isinstance(samples, array) else array("h", samples)
+    n = len(src)
+    if n < 2 or sample_rate <= 0 or fade_ms <= 0:
+        return array("h", src)
+    fade_len = min(n // 2, max(1, int(round((sample_rate * float(fade_ms)) / 1000.0))))
+    out = array("h", src)
+    if fade_len <= 1:
+        out[0] = 0
+        out[n - 1] = 0
+        return out
+    denom = float(fade_len - 1)
+    for i in range(fade_len):
+        w = 0.5 * (1.0 - math.cos((math.pi * float(i)) / denom))
+        out[i] = _clamp_i16(float(out[i]) * w)
+        tail_idx = n - 1 - i
+        out[tail_idx] = _clamp_i16(float(out[tail_idx]) * w)
+    return out
+
+
+def master_pcm(
+    samples: array | Sequence[int],
+    sample_rate: int,
+    *,
+    dc_cutoff_hz: float = DEFAULT_DC_CUTOFF_HZ,
+    trim_rms: float = DEFAULT_TRIM_RMS,
+    trim_pad_ms: int = DEFAULT_TRIM_PAD_MS,
+    target_rms: float = DEFAULT_TARGET_RMS,
+    max_gain: float = DEFAULT_MAX_GAIN,
+    fade_ms: int = DEFAULT_FADE_MS,
+) -> array:
+    """Run full broadcast mastering chain: DC-blocker -> silence trim -> -18 dBFS norm/limiter -> fade de-click."""
+    pcm = samples if isinstance(samples, array) else array("h", samples)
+    if not pcm:
+        return array("h")
+    pcm = remove_dc_and_rumble(pcm, sample_rate, cutoff_hz=dc_cutoff_hz)
+    pcm = trim_silence(pcm, sample_rate, threshold_rms=trim_rms, pad_ms=trim_pad_ms)
+    pcm = normalize_and_limit(pcm, target_rms=target_rms, max_gain=max_gain)
+    pcm = apply_fade_declick(pcm, sample_rate, fade_ms=fade_ms)
+    return pcm
+
+
 def normalize_wav(
     data: bytes,
     target_rate: int = DEFAULT_STT_SAMPLE_RATE,
     *,
     max_bytes: int = MAX_AUDIO_BYTES,
+    cubic: bool = True,
 ) -> bytes:
     """Validate, downmix to mono, resample to ``target_rate``, and enforce ``max_bytes``."""
     samples, src_rate, channels = decode_wav(data, max_bytes=max_bytes)
     mono = downmix_to_mono(samples, channels)
     if src_rate != target_rate:
-        mono = resample_linear(mono, src_rate, target_rate)
+        mono = resample_cubic(mono, src_rate, target_rate) if cubic else resample_linear(mono, src_rate, target_rate)
     return encode_wav(mono, target_rate, 1, max_bytes=max_bytes)
 
 
@@ -388,6 +764,14 @@ def _normalize_lang(lang: str | None) -> str:
     return low.split("-", 1)[0] or "en"
 
 
+def _clamp_speed(speed: float) -> float:
+    return max(0.5, min(2.0, float(speed)))
+
+
+def _clamp_pitch(pitch: float) -> float:
+    return max(-6.0, min(6.0, float(pitch)))
+
+
 def _is_loopback_url(url: str) -> bool:
     low = url.lower()
     return (
@@ -448,8 +832,34 @@ def _openai_tts_config() -> tuple[str, str, str]:
         or os.environ.get("OPENAI_API_KEY")
         or ""
     ).strip()
-    model = os.environ.get("OALGOMIND_TTS_MODEL") or os.environ.get("OPENAI_TTS_MODEL") or "tts-1"
+    model = os.environ.get("OALGOMIND_TTS_MODEL") or os.environ.get("OPENAI_TTS_MODEL") or "gpt-4o-mini-tts"
     return base_url, api_key, model
+
+
+def _gemini_tts_config() -> tuple[str, str, str, str]:
+    base_url = (
+        os.environ.get("OALGOMIND_GEMINI_BASE_URL")
+        or "https://generativelanguage.googleapis.com/v1beta"
+    ).rstrip("/")
+    api_key = (
+        os.environ.get("GEMINI_API_KEY")
+        or os.environ.get("GOOGLE_API_KEY")
+        or ""
+    ).strip()
+    model = os.environ.get("OALGOMIND_GEMINI_TTS_MODEL") or "gemini-2.5-flash-preview-tts"
+    default_voice = os.environ.get("OALGOMIND_GEMINI_TTS_VOICE") or "Kore"
+    return base_url, api_key, model, default_voice
+
+
+def _elevenlabs_tts_config() -> tuple[str, str, str, str]:
+    base_url = (
+        os.environ.get("OALGOMIND_ELEVENLABS_BASE_URL")
+        or "https://api.elevenlabs.io/v1"
+    ).rstrip("/")
+    api_key = (os.environ.get("ELEVENLABS_API_KEY") or "").strip()
+    model = os.environ.get("OALGOMIND_ELEVENLABS_MODEL") or "eleven_multilingual_v2"
+    default_voice = os.environ.get("OALGOMIND_ELEVENLABS_VOICE_ID") or "21m00Tcm4TlvDq8ikWAM"
+    return base_url, api_key, model, default_voice
 
 
 def _openai_stt_config() -> tuple[str, str, str]:
@@ -497,24 +907,73 @@ def _encode_ps_command(script: str) -> str:
     return base64.b64encode(script.encode("utf-16le")).decode("ascii")
 
 
-def _fit_wav_under_cap(wav_bytes: bytes, preferred_rate: int = DEFAULT_TTS_SAMPLE_RATE) -> bytes:
-    """Normalize synthesized WAV to mono PCM16 and step sample rate down if needed for 2 MiB cap."""
-    candidates = [preferred_rate]
-    for fallback in (16000, 12000, 8000):
-        if fallback < preferred_rate and fallback not in candidates:
+def _fit_wav_under_cap(
+    wav_bytes: bytes,
+    preferred_rate: int = DEFAULT_TTS_SAMPLE_RATE,
+    *,
+    apply_mastering: bool = True,
+) -> bytes:
+    """Normalize & master synthesized WAV to mono PCM16, keeping native up to 48 kHz under 2 MiB.
+
+    Steps down ``48000 -> 24000 -> 16000 -> 12000 -> 8000`` only if needed to fit ``MAX_AUDIO_BYTES``.
+    """
+    # Allow decoding raw TTS buffers larger than 2 MiB so rate step-down can fit them under the cap.
+    samples, src_rate, channels = decode_wav(wav_bytes, max_bytes=MAX_AUDIO_BYTES * 8)
+    mono = downmix_to_mono(samples, channels)
+    if apply_mastering:
+        mono = master_pcm(mono, src_rate)
+
+    pref = max(MIN_SAMPLE_RATE, min(MAX_NATIVE_TTS_RATE, int(preferred_rate)))
+    # Preserve native rate up to 48 kHz when >= preferred_rate; otherwise start at preferred_rate.
+    start_rate = min(src_rate, MAX_NATIVE_TTS_RATE) if src_rate >= pref else pref
+
+    candidates: list[int] = [start_rate]
+    for fallback in (48000, 24000, 16000, 12000, 8000):
+        if fallback < start_rate and fallback not in candidates:
             candidates.append(fallback)
+
     last_err: Exception | None = None
     for rate in candidates:
         try:
-            return normalize_wav(wav_bytes, target_rate=rate, max_bytes=MAX_AUDIO_BYTES)
+            resampled = resample_cubic(mono, src_rate, rate) if rate != src_rate else mono
+            return encode_wav(resampled, rate, 1, max_bytes=MAX_AUDIO_BYTES)
         except VoiceCapExceededError as exc:
             last_err = exc
     raise last_err or VoiceCapExceededError(f"Audio exceeds {MAX_AUDIO_BYTES} byte cap")
 
 
+def resolve_auto_tts_order(*, custom_cmd: str | None = None) -> list[str]:
+    """Return available TTS backends ordered by HD neural quality first.
+
+    Priority: ``openai`` -> ``elevenlabs`` -> ``gemini`` -> ``piper`` -> ``edge`` -> ``windows`` -> ``custom``.
+    """
+    order: list[str] = []
+    tts_url, tts_key, _ = _openai_tts_config()
+    if tts_key or _is_loopback_url(tts_url):
+        order.append("openai")
+    el_url, el_key, _, _ = _elevenlabs_tts_config()
+    if el_key or _is_loopback_url(el_url):
+        order.append("elevenlabs")
+    gem_url, gem_key, _, _ = _gemini_tts_config()
+    if gem_key or _is_loopback_url(gem_url):
+        order.append("gemini")
+    piper_bin, piper_model = _find_piper()
+    if piper_bin and piper_model:
+        order.append("piper")
+    if _find_edge_tts_cmd() and shutil.which("ffmpeg"):
+        order.append("edge")
+    if _find_powershell():
+        order.append("windows")
+    if os.environ.get("OALGOMIND_TTS_CMD", "").strip() or custom_cmd:
+        order.append("custom")
+    return order
+
+
 def list_backends() -> dict[str, Any]:
     """Report available TTS and STT backends on the current host (never exposes secrets)."""
     tts_url, tts_key, tts_model = _openai_tts_config()
+    el_url, el_key, el_model, _ = _elevenlabs_tts_config()
+    gem_url, gem_key, gem_model, _ = _gemini_tts_config()
     stt_url, stt_key, stt_model = _openai_stt_config()
     piper_bin, piper_model = _find_piper()
     edge_cmd = _find_edge_tts_cmd()
@@ -525,14 +984,24 @@ def list_backends() -> dict[str, Any]:
 
     return {
         "tts": {
-            "windows": {"available": bool(ps_bin)},
             "openai": {
                 "available": bool(tts_key) or _is_loopback_url(tts_url),
                 "has_api_key": bool(tts_key),
                 "model": tts_model,
             },
-            "edge": {"available": bool(edge_cmd and ffmpeg_bin), "has_edge_tts": bool(edge_cmd), "has_ffmpeg": bool(ffmpeg_bin)},
+            "elevenlabs": {
+                "available": bool(el_key) or _is_loopback_url(el_url),
+                "has_api_key": bool(el_key),
+                "model": el_model,
+            },
+            "gemini": {
+                "available": bool(gem_key) or _is_loopback_url(gem_url),
+                "has_api_key": bool(gem_key),
+                "model": gem_model,
+            },
             "piper": {"available": bool(piper_bin and piper_model), "has_bin": bool(piper_bin), "has_model": bool(piper_model)},
+            "edge": {"available": bool(edge_cmd and ffmpeg_bin), "has_edge_tts": bool(edge_cmd), "has_ffmpeg": bool(ffmpeg_bin)},
+            "windows": {"available": bool(ps_bin)},
             "custom": {"available": bool(os.environ.get("OALGOMIND_TTS_CMD", "").strip())},
         },
         "stt": {
@@ -558,12 +1027,24 @@ def list_backends() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def _tts_windows(text: str, lang: str, voice: str | None, timeout: float) -> tuple[bytes, str]:
+def _tts_windows(
+    text: str,
+    lang: str,
+    voice: str | None,
+    timeout: float,
+    *,
+    speed: float = 1.0,
+    pitch: float = 0.0,
+    style: str | None = None,
+) -> tuple[bytes, str]:
+    del pitch, style  # Windows SAPI SpeechSynthesizer exposes Rate (-10..+10) directly
     ps = _find_powershell()
     if not ps:
         raise VoiceBackendUnavailableError("Windows SAPI TTS is only available on Windows with PowerShell")
     lang_code = _normalize_lang(lang)
     preferred = list(_SAPI_LANG_TAGS.get(lang_code, (lang_code,)))
+    spd = _clamp_speed(speed)
+    sapi_rate = max(-10, min(10, int(round((spd - 1.0) * 6.0))))
 
     with tempfile.TemporaryDirectory(prefix="oalgomind_tts_") as tmp:
         cfg_path = Path(tmp) / "cfg.json"
@@ -574,6 +1055,8 @@ def _tts_windows(text: str, lang: str, voice: str | None, timeout: float) -> tup
                     "text": text,
                     "voice": voice or "",
                     "preferredCultures": preferred,
+                    "rate": sapi_rate,
+                    "sampleRate": DEFAULT_TTS_SAMPLE_RATE,
                     "outPath": str(out_path),
                 },
                 ensure_ascii=False,
@@ -598,7 +1081,8 @@ def _tts_windows(text: str, lang: str, voice: str | None, timeout: float) -> tup
             "  } "
             "} "
             "if (-not $chosen) { $chosen = $synth.Voice.Name } "
-            "$fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono); "
+            "$synth.Rate = [int]$cfg.rate; "
+            "$fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo([int]$cfg.sampleRate, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono); "
             "$synth.SetOutputToWaveFile($cfg.outPath, $fmt); "
             "$synth.Speak([string]$cfg.text); "
             "$synth.Dispose(); "
@@ -621,36 +1105,52 @@ def _tts_windows(text: str, lang: str, voice: str | None, timeout: float) -> tup
         return out_path.read_bytes(), chosen_voice
 
 
-def _tts_openai(text: str, lang: str, voice: str | None, timeout: float) -> tuple[bytes, str]:
+def _tts_openai(
+    text: str,
+    lang: str,
+    voice: str | None,
+    timeout: float,
+    *,
+    speed: float = 1.0,
+    pitch: float = 0.0,
+    style: str | None = None,
+) -> tuple[bytes, str]:
+    del lang  # OpenAI neural TTS models auto-detect language natively
     base_url, api_key, model = _openai_tts_config()
     if not api_key and not _is_loopback_url(base_url):
         raise VoiceBackendUnavailableError(
             "OpenAI TTS requires OPENAI_API_KEY or OALGOMIND_TTS_API_KEY env var (or loopback OALGOMIND_TTS_BASE_URL)"
         )
-    chosen_voice = voice or os.environ.get("OALGOMIND_TTS_VOICE") or "alloy"
+    chosen_voice = voice or os.environ.get("OALGOMIND_TTS_VOICE") or "coral"
     url = f"{base_url}/audio/speech"
-    payload = json.dumps(
-        {
-            "model": model,
-            "input": text,
-            "voice": chosen_voice,
-            "response_format": "wav",
-        }
-    ).encode("utf-8")
+    body_obj: dict[str, Any] = {
+        "model": model,
+        "input": text,
+        "voice": chosen_voice,
+        "response_format": "wav",
+        "speed": round(_clamp_speed(speed), 3),
+    }
+    style_key = (style or "").strip().lower()
+    if style_key and style_key not in ("natural", "neutral"):
+        instr = _OPENAI_STYLE_INSTRUCTIONS.get(style_key, f"Speak in a {style_key} tone.")
+        if abs(pitch) >= 1.0:
+            instr += " Slightly higher pitch." if pitch > 0 else " Slightly lower pitch."
+        if "gpt-4o" in model.lower() or "mini-tts" in model.lower():
+            body_obj["instructions"] = instr
+
+    payload = json.dumps(body_obj, ensure_ascii=False).encode("utf-8")
     headers = {"Content-Type": "application/json", "Accept": "audio/wav"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
     req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read(MAX_AUDIO_BYTES + 1)
+            raw = resp.read(MAX_AUDIO_BYTES * 4 + 1)
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")[:240]
         raise VoiceIOError(f"OpenAI TTS HTTP {exc.code}: {detail}") from exc
     except Exception as exc:
         raise VoiceIOError(f"OpenAI TTS request failed: {exc}") from exc
-    if len(raw) > MAX_AUDIO_BYTES:
-        raise VoiceCapExceededError(f"OpenAI TTS response exceeds {MAX_AUDIO_BYTES} byte cap")
     if raw[:4] != b"RIFF":
         # Treat raw linear PCM16 24 kHz mono fallback
         if len(raw) % 2 == 0 and raw:
@@ -658,13 +1158,183 @@ def _tts_openai(text: str, lang: str, voice: str | None, timeout: float) -> tupl
             samples.frombytes(raw)
             if sys.byteorder != "little":
                 samples.byteswap()
-            raw = encode_wav(samples, 24000, 1, max_bytes=MAX_AUDIO_BYTES)
+            raw = encode_wav(samples, 24000, 1, max_bytes=MAX_AUDIO_BYTES * 8)
         else:
             raise VoiceIOError("OpenAI TTS returned non-WAV audio payload")
     return raw, f"{model}:{chosen_voice}"
 
 
-def _tts_edge(text: str, lang: str, voice: str | None, timeout: float) -> tuple[bytes, str]:
+def _tts_gemini(
+    text: str,
+    lang: str,
+    voice: str | None,
+    timeout: float,
+    *,
+    speed: float = 1.0,
+    pitch: float = 0.0,
+    style: str | None = None,
+) -> tuple[bytes, str]:
+    del lang
+    base_url, api_key, model, default_voice = _gemini_tts_config()
+    if not api_key and not _is_loopback_url(base_url):
+        raise VoiceBackendUnavailableError(
+            "Gemini TTS requires GEMINI_API_KEY or GOOGLE_API_KEY env var"
+        )
+    chosen_voice = voice or default_voice
+    model_path = model if model.startswith("models/") else f"models/{model}"
+    url = f"{base_url}/{model_path}:generateContent"
+
+    cues: list[str] = []
+    style_key = (style or "").strip().lower()
+    if style_key and style_key not in ("natural", "neutral"):
+        cues.append(f"{style_key} tone")
+    if speed > 1.15:
+        cues.append("slightly faster pace")
+    elif speed < 0.85:
+        cues.append("slower pace")
+    if pitch >= 1.5:
+        cues.append("slightly higher pitch")
+    elif pitch <= -1.5:
+        cues.append("slightly lower pitch")
+    prompt_text = f"Say in a {', '.join(cues)}: {text}" if cues else text
+
+    body_obj = {
+        "contents": [{"parts": [{"text": prompt_text}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {
+                    "prebuiltVoiceConfig": {"voiceName": chosen_voice},
+                }
+            },
+        },
+    }
+    payload = json.dumps(body_obj, ensure_ascii=False).encode("utf-8")
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    if api_key:
+        headers["x-goog-api-key"] = api_key
+    req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw_json = resp.read()
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:240]
+        raise VoiceIOError(f"Gemini TTS HTTP {exc.code}: {detail}") from exc
+    except Exception as exc:
+        raise VoiceIOError(f"Gemini TTS request failed: {exc}") from exc
+
+    try:
+        parsed = json.loads(raw_json.decode("utf-8", errors="replace"))
+    except json.JSONDecodeError as exc:
+        raise VoiceIOError(f"Gemini TTS returned invalid JSON: {exc}") from exc
+
+    inline_data: dict[str, Any] | None = None
+    for cand in parsed.get("candidates") or []:
+        content = cand.get("content") or {}
+        for part in content.get("parts") or []:
+            if isinstance(part, dict) and isinstance(part.get("inlineData"), dict):
+                inline_data = part["inlineData"]
+                break
+        if inline_data:
+            break
+    if not inline_data or not inline_data.get("data"):
+        raise VoiceIOError("Gemini TTS response missing audio inlineData")
+
+    audio_bytes = base64.b64decode(str(inline_data["data"]))
+    if audio_bytes[:4] == b"RIFF":
+        return audio_bytes, f"{model}:{chosen_voice}"
+
+    mime = str(inline_data.get("mimeType") or "audio/L16;codec=pcm;rate=24000")
+    rate_match = re.search(r"rate=(\d+)", mime, flags=re.IGNORECASE)
+    pcm_rate = int(rate_match.group(1)) if rate_match else 24000
+    if len(audio_bytes) % 2 != 0:
+        audio_bytes = audio_bytes[:-1]
+    if not audio_bytes:
+        raise VoiceIOError("Gemini TTS returned empty PCM payload")
+    samples = array("h")
+    samples.frombytes(audio_bytes)
+    if sys.byteorder != "little":
+        samples.byteswap()
+    wav_bytes = encode_wav(samples, pcm_rate, 1, max_bytes=MAX_AUDIO_BYTES * 8)
+    return wav_bytes, f"{model}:{chosen_voice}"
+
+
+def _tts_elevenlabs(
+    text: str,
+    lang: str,
+    voice: str | None,
+    timeout: float,
+    *,
+    speed: float = 1.0,
+    pitch: float = 0.0,
+    style: str | None = None,
+) -> tuple[bytes, str]:
+    del lang, pitch
+    base_url, api_key, model, default_voice = _elevenlabs_tts_config()
+    if not api_key and not _is_loopback_url(base_url):
+        raise VoiceBackendUnavailableError("ElevenLabs TTS requires ELEVENLABS_API_KEY env var")
+    chosen_voice = voice or default_voice
+    url = f"{base_url}/text-to-speech/{chosen_voice}?output_format=pcm_24000"
+
+    style_key = (style or "").strip().lower()
+    stability = 0.5
+    expressiveness = 0.0
+    if style_key in ("excited", "cheerful", "happy", "angry", "surprised"):
+        stability = 0.35
+        expressiveness = 0.35
+    elif style_key in ("calm", "sad", "whisper"):
+        stability = 0.72
+        expressiveness = 0.15
+
+    el_speed = max(0.7, min(1.2, _clamp_speed(speed)))
+    body_obj = {
+        "text": text,
+        "model_id": model,
+        "voice_settings": {
+            "stability": stability,
+            "similarity_boost": 0.75,
+            "style": expressiveness,
+            "speed": round(el_speed, 3),
+        },
+    }
+    payload = json.dumps(body_obj, ensure_ascii=False).encode("utf-8")
+    headers = {"Content-Type": "application/json", "Accept": "audio/pcm, audio/wav"}
+    if api_key:
+        headers["xi-api-key"] = api_key
+    req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read(MAX_AUDIO_BYTES * 4 + 1)
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:240]
+        raise VoiceIOError(f"ElevenLabs TTS HTTP {exc.code}: {detail}") from exc
+    except Exception as exc:
+        raise VoiceIOError(f"ElevenLabs TTS request failed: {exc}") from exc
+
+    if not raw:
+        raise VoiceIOError("ElevenLabs TTS returned empty payload")
+    if raw[:4] == b"RIFF":
+        return raw, f"{model}:{chosen_voice}"
+    if len(raw) % 2 != 0:
+        raw = raw[:-1]
+    samples = array("h")
+    samples.frombytes(raw)
+    if sys.byteorder != "little":
+        samples.byteswap()
+    wav_bytes = encode_wav(samples, 24000, 1, max_bytes=MAX_AUDIO_BYTES * 8)
+    return wav_bytes, f"{model}:{chosen_voice}"
+
+
+def _tts_edge(
+    text: str,
+    lang: str,
+    voice: str | None,
+    timeout: float,
+    *,
+    speed: float = 1.0,
+    pitch: float = 0.0,
+    style: str | None = None,
+) -> tuple[bytes, str]:
     cmd = _find_edge_tts_cmd()
     if not cmd:
         raise VoiceBackendUnavailableError("edge_tts CLI is not installed (optional)")
@@ -672,14 +1342,40 @@ def _tts_edge(text: str, lang: str, voice: str | None, timeout: float) -> tuple[
     if not ffmpeg:
         raise VoiceBackendUnavailableError("edge TTS requires ffmpeg on PATH to convert MP3 to PCM16 WAV")
     lang_code = _normalize_lang(lang)
-    chosen_voice = voice or _EDGE_DEFAULT_VOICES.get(lang_code, "en-US-AriaNeural")
+    if voice:
+        chosen_voice = _EDGE_VOICE_ALIASES.get(voice.strip().lower(), voice.strip())
+    else:
+        chosen_voice = _EDGE_DEFAULT_VOICES.get(lang_code, "en-US-AvaMultilingualNeural")
+
+    spd = _clamp_speed(speed)
+    rate_pct = int(round((spd - 1.0) * 100.0))
+    rate_flag = f"{rate_pct:+d}%"
+
+    pit = _clamp_pitch(pitch)
+    pitch_hz = int(round(pit * 5.0))
+    pitch_flag = f"{pitch_hz:+d}Hz"
+
+    style_key = (style or "").strip().lower()
+    vol_flag = "-20%" if style_key == "whisper" else "+0%"
+
     with tempfile.TemporaryDirectory(prefix="oalgomind_edge_") as tmp:
         txt_path = Path(tmp) / "input.txt"
         mp3_path = Path(tmp) / "out.mp3"
         wav_path = Path(tmp) / "out.wav"
         txt_path.write_text(text, encoding="utf-8")
         proc = subprocess.run(
-            [*cmd, "--voice", chosen_voice, "--file", str(txt_path), "--write-media", str(mp3_path)],
+            [
+                *cmd,
+                "--voice",
+                chosen_voice,
+                f"--rate={rate_flag}",
+                f"--pitch={pitch_flag}",
+                f"--volume={vol_flag}",
+                "--file",
+                str(txt_path),
+                "--write-media",
+                str(mp3_path),
+            ],
             capture_output=True,
             timeout=timeout,
         )
@@ -697,17 +1393,32 @@ def _tts_edge(text: str, lang: str, voice: str | None, timeout: float) -> tuple[
         return wav_path.read_bytes(), chosen_voice
 
 
-def _tts_piper(text: str, lang: str, voice: str | None, timeout: float) -> tuple[bytes, str]:
+def _tts_piper(
+    text: str,
+    lang: str,
+    voice: str | None,
+    timeout: float,
+    *,
+    speed: float = 1.0,
+    pitch: float = 0.0,
+    style: str | None = None,
+) -> tuple[bytes, str]:
+    del lang, pitch, style
     piper_bin, env_model = _find_piper()
     if not piper_bin:
         raise VoiceBackendUnavailableError("piper binary not found on PATH (or PIPER_BIN)")
     model = voice if (voice and Path(voice).is_file()) else env_model
     if not model:
         raise VoiceBackendUnavailableError("piper requires PIPER_MODEL pointing to an .onnx voice model")
+    spd = _clamp_speed(speed)
+    length_scale = 1.0 / spd
     with tempfile.TemporaryDirectory(prefix="oalgomind_piper_") as tmp:
         wav_path = Path(tmp) / "out.wav"
+        cmd = [piper_bin, "--model", model, "--output_file", str(wav_path)]
+        if abs(spd - 1.0) >= 0.02:
+            cmd.extend(["--length_scale", f"{length_scale:.3f}"])
         proc = subprocess.run(
-            [piper_bin, "--model", model, "--output_file", str(wav_path)],
+            cmd,
             input=text.encode("utf-8"),
             capture_output=True,
             timeout=timeout,
@@ -723,6 +1434,10 @@ def _tts_custom(
     lang: str,
     voice: str | None,
     timeout: float,
+    *,
+    speed: float = 1.0,
+    pitch: float = 0.0,
+    style: str | None = None,
     custom_cmd: str | None = None,
 ) -> tuple[bytes, str]:
     template = (custom_cmd or os.environ.get("OALGOMIND_TTS_CMD") or "").strip()
@@ -740,6 +1455,9 @@ def _tts_custom(
                 "output": str(wav_path),
                 "lang": _normalize_lang(lang),
                 "voice": voice or "",
+                "speed": f"{_clamp_speed(speed):.2f}",
+                "pitch": f"{_clamp_pitch(pitch):.2f}",
+                "style": style or "natural",
             },
         )
         if not argv:
@@ -749,6 +1467,9 @@ def _tts_custom(
         env["OALGOMIND_TTS_OUTPUT"] = str(wav_path)
         env["OALGOMIND_TTS_LANG"] = _normalize_lang(lang)
         env["OALGOMIND_TTS_VOICE"] = voice or ""
+        env["OALGOMIND_TTS_SPEED"] = f"{_clamp_speed(speed):.2f}"
+        env["OALGOMIND_TTS_PITCH"] = f"{_clamp_pitch(pitch):.2f}"
+        env["OALGOMIND_TTS_STYLE"] = style or "natural"
         proc = subprocess.run(argv, capture_output=True, env=env, timeout=timeout)
         if proc.returncode != 0:
             err = proc.stderr.decode("utf-8", errors="replace").strip()
@@ -768,12 +1489,17 @@ def synthesize_speech(
     backend: str = "auto",
     lang: str = "en",
     voice: str | None = None,
+    speed: float = 1.0,
+    pitch: float = 0.0,
+    style: str | None = None,
     target_rate: int = DEFAULT_TTS_SAMPLE_RATE,
     timeout: float = DEFAULT_HTTP_TIMEOUT,
     custom_cmd: str | None = None,
+    sanitize: bool = True,
+    master: bool = True,
 ) -> dict[str, Any]:
-    """Synthesize ``text`` into normalized mono PCM16 WAV (``<= 2 MiB``)."""
-    clean_text = (text or "").strip()
+    """Synthesize ``text`` into HD mastered mono PCM16 WAV (``<= 2 MiB``)."""
+    clean_text = sanitize_for_speech(text) if sanitize else (text or "").strip()
     if not clean_text:
         return {"ok": False, "error": "EMPTY_TEXT", "message": "Text for TTS must not be empty"}
     chosen = (backend or "auto").strip().lower()
@@ -781,24 +1507,15 @@ def synthesize_speech(
         return {"ok": False, "error": "UNKNOWN_TTS_BACKEND", "message": f"Unsupported TTS backend: {chosen!r}"}
 
     if chosen == "auto":
-        order: list[str] = []
-        if os.name == "nt":
-            order.append("windows")
-        if os.environ.get("OALGOMIND_TTS_CMD", "").strip() or custom_cmd:
-            order.append("custom")
-        piper_bin, piper_model = _find_piper()
-        if piper_bin and piper_model:
-            order.append("piper")
-        if _find_edge_tts_cmd() and shutil.which("ffmpeg"):
-            order.append("edge")
-        tts_url, tts_key, _ = _openai_tts_config()
-        if tts_key or _is_loopback_url(tts_url):
-            order.append("openai")
+        order = resolve_auto_tts_order(custom_cmd=custom_cmd)
         if not order:
             return {
                 "ok": False,
                 "error": "NO_TTS_BACKEND",
-                "message": "No TTS backend available (install piper/edge-tts+ffmpeg or set OPENAI_API_KEY / OALGOMIND_TTS_CMD).",
+                "message": (
+                    "No TTS backend available (set OPENAI_API_KEY / ELEVENLABS_API_KEY / GEMINI_API_KEY, "
+                    "install piper or edge-tts+ffmpeg, or set OALGOMIND_TTS_CMD)."
+                ),
             }
     else:
         order = [chosen]
@@ -806,20 +1523,26 @@ def synthesize_speech(
     errors: list[str] = []
     for name in order:
         try:
-            if name == "windows":
-                raw, used_voice = _tts_windows(clean_text, lang, voice, timeout)
-            elif name == "openai":
-                raw, used_voice = _tts_openai(clean_text, lang, voice, timeout)
-            elif name == "edge":
-                raw, used_voice = _tts_edge(clean_text, lang, voice, timeout)
+            if name == "openai":
+                raw, used_voice = _tts_openai(clean_text, lang, voice, timeout, speed=speed, pitch=pitch, style=style)
+            elif name == "elevenlabs":
+                raw, used_voice = _tts_elevenlabs(clean_text, lang, voice, timeout, speed=speed, pitch=pitch, style=style)
+            elif name == "gemini":
+                raw, used_voice = _tts_gemini(clean_text, lang, voice, timeout, speed=speed, pitch=pitch, style=style)
             elif name == "piper":
-                raw, used_voice = _tts_piper(clean_text, lang, voice, timeout)
+                raw, used_voice = _tts_piper(clean_text, lang, voice, timeout, speed=speed, pitch=pitch, style=style)
+            elif name == "edge":
+                raw, used_voice = _tts_edge(clean_text, lang, voice, timeout, speed=speed, pitch=pitch, style=style)
+            elif name == "windows":
+                raw, used_voice = _tts_windows(clean_text, lang, voice, timeout, speed=speed, pitch=pitch, style=style)
             elif name == "custom":
-                raw, used_voice = _tts_custom(clean_text, lang, voice, timeout, custom_cmd=custom_cmd)
+                raw, used_voice = _tts_custom(
+                    clean_text, lang, voice, timeout, speed=speed, pitch=pitch, style=style, custom_cmd=custom_cmd
+                )
             else:
                 raise VoiceIOError(f"Unknown TTS backend: {name}")
 
-            wav_bytes = _fit_wav_under_cap(raw, preferred_rate=target_rate)
+            wav_bytes = _fit_wav_under_cap(raw, preferred_rate=target_rate, apply_mastering=master)
             info = wav_info(wav_bytes)
             return {
                 "ok": True,
@@ -1141,45 +1864,64 @@ def transcribe_audio(
 
 
 def run_self_test() -> int:
-    """Verify WAV codec, resampling, silence gate, safety caps, multipart & tokenization offline."""
+    """Verify WAV codec, cubic resampling, DSP mastering, sanitizer, splitter, safety caps & multipart offline."""
     checks: list[str] = []
 
-    # 1. Mono sine WAV round-trip
-    sine = generate_sine_wav(freq_hz=440.0, duration_s=0.25, sample_rate=16000, amplitude=0.3)
+    # 1. Mono sine WAV round-trip at 24 kHz HD default
+    sine = generate_sine_wav(freq_hz=440.0, duration_s=0.25, sample_rate=DEFAULT_TTS_SAMPLE_RATE, amplitude=0.3)
     samples, rate, ch = decode_wav(sine)
-    assert rate == 16000 and ch == 1 and len(samples) == 4000, (rate, ch, len(samples))
+    assert rate == 24000 and ch == 1 and len(samples) == 6000, (rate, ch, len(samples))
     info = wav_info(sine)
     assert info["duration_ms"] == 250 and info["rms"] > 5000.0, info
-    checks.append("wav_mono_roundtrip")
+    checks.append("wav_mono_24k_roundtrip")
 
     # 2. Stereo -> mono downmix + extra chunk tolerance
     stereo_src = array("h")
-    for s in samples[:1600]:
+    for s in samples[:2400]:
         stereo_src.append(s)
         stereo_src.append(s)
-    stereo_wav = encode_wav(stereo_src, 16000, 2)
-    # Insert a benign JUNK chunk before data to ensure chunk walker handles non-44B headers
+    stereo_wav = encode_wav(stereo_src, 24000, 2)
     junk = b"JUNK" + struct.pack("<I", 4) + b"TEST"
     pos_data = stereo_wav.find(b"data")
     riff_size = struct.unpack_from("<I", stereo_wav, 4)[0] + len(junk)
     chunked_wav = stereo_wav[:4] + struct.pack("<I", riff_size) + stereo_wav[8:pos_data] + junk + stereo_wav[pos_data:]
-    mono_norm = normalize_wav(chunked_wav, target_rate=16000)
+    mono_norm = normalize_wav(chunked_wav, target_rate=24000)
     m_samples, m_rate, m_ch = decode_wav(mono_norm)
-    assert m_rate == 16000 and m_ch == 1 and len(m_samples) == 1600
+    assert m_rate == 24000 and m_ch == 1 and len(m_samples) == 2400
     checks.append("stereo_downmix_and_chunk_walk")
 
-    # 3. Linear resampling 16k -> 48k -> 16k and 24k -> 16k
-    up48 = resample_linear(samples, 16000, 48000)
+    # 3. Cubic & linear resampling 24k -> 48k -> 24k and 24k -> 16k
+    up48 = resample_cubic(samples, 24000, 48000)
     assert len(up48) == 12000
-    down16 = resample_linear(up48, 48000, 16000)
+    down24 = resample_cubic(up48, 48000, 24000)
+    assert len(down24) == 6000
+    assert abs(compute_rms(down24) - compute_rms(samples)) < 250.0
+    down16 = resample_linear(samples, 24000, 16000)
     assert len(down16) == 4000
-    # Correlation sanity: resampled signal retains energy close to original
-    assert abs(compute_rms(down16) - compute_rms(samples)) < 300.0
-    down_24_16 = normalize_wav(generate_sine_wav(330.0, 0.2, 24000, 0.2), target_rate=16000)
-    assert wav_info(down_24_16)["sample_rate"] == 16000
-    checks.append("linear_resampler")
+    checks.append("cubic_and_linear_resampler")
 
-    # 4. Silence gate & empty/corrupt handling
+    # 4. DSP mastering: DC-blocker, silence trimmer, -18 dBFS norm + tanh limiter, fade de-click
+    dc_biased = array("h", (_clamp_i16(s * 0.2 + 4000.0) for s in samples))
+    dc_clean = remove_dc_and_rumble(dc_biased, 24000)
+    assert abs(sum(dc_clean[2000:]) / float(len(dc_clean) - 2000)) < 200.0
+    padded = array("h", [0] * 4800) + samples + array("h", [0] * 4800)
+    trimmed = trim_silence(padded, 24000, pad_ms=40)
+    assert len(trimmed) < len(padded) and len(trimmed) >= len(samples)
+    mastered = master_pcm(padded, 24000)
+    assert mastered[0] == 0 and mastered[-1] == 0
+    assert 2500.0 <= compute_rms(mastered) <= 5500.0
+    checks.append("dsp_mastering_chain")
+
+    # 5. Speech sanitizer & streaming sentence splitter
+    dirty = "[AI] **Ciao!** Visita https://example.com ```py\nprint(1)\n``` {\"ok\": true} 😊 TPS 20.0, MSPT 4.5. Pronto!"
+    sanitized = sanitize_for_speech(dirty)
+    assert "[AI]" not in sanitized and "**" not in sanitized and "https://" not in sanitized and "print(1)" not in sanitized
+    assert "Ciao!" in sanitized and "TPS 20.0" in sanitized and "Pronto!" in sanitized
+    parts = split_into_sentences(sanitized, max_chars=220)
+    assert len(parts) == 3, parts
+    checks.append("speech_sanitizer_and_splitter")
+
+    # 6. Silence gate & empty/corrupt handling
     silence = generate_silence_wav(0.2, 16000)
     assert is_silent(silence)
     assert not is_silent(sine)
@@ -1192,7 +1934,7 @@ def run_self_test() -> int:
     assert stt_bad["ok"] is False and stt_bad["error"] == "INVALID_WAV"
     checks.append("silence_and_error_gates")
 
-    # 5. Strict 2 MiB safety cap
+    # 7. Strict 2 MiB safety cap
     oversized = b"RIFF" + struct.pack("<I", MAX_AUDIO_BYTES + 100) + b"WAVE" + (b"\x00" * (MAX_AUDIO_BYTES + 1))
     cap_hit = False
     try:
@@ -1204,22 +1946,20 @@ def run_self_test() -> int:
     assert stt_big["ok"] is False and stt_big["error"] == "AUDIO_TOO_LARGE"
     checks.append("max_audio_2mib_cap")
 
-    # 6. Multipart form encoding
+    # 8. Multipart form encoding & safe argv tokenization
     body, ctype = build_multipart_form({"model": "whisper-1", "language": "it"}, [("file", "a.wav", "audio/wav", b"1234")])
     assert ctype.startswith("multipart/form-data; boundary=")
     assert b'name="model"' in body and b"whisper-1" in body and b"1234" in body
-    checks.append("multipart_form")
-
-    # 7. Safe argv tokenization (no shell injection)
     argv = _tokenize_template('mytool --text "{text}" --out "{output}"', {"text": "ciao & calc.exe", "output": "x.wav"})
     assert argv == ["mytool", "--text", "ciao & calc.exe", "--out", "x.wav"]
-    checks.append("safe_argv_template")
+    checks.append("multipart_and_safe_argv")
 
     print(
         json.dumps(
             {
                 "ok": True,
                 "self_test": "PASS",
+                "default_tts_sample_rate": DEFAULT_TTS_SAMPLE_RATE,
                 "checks": checks,
                 "max_audio_bytes": MAX_AUDIO_BYTES,
                 "backends": list_backends(),
@@ -1231,18 +1971,21 @@ def run_self_test() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="OalgoMind stdlib WAV/TTS/STT voice IO utility.")
-    parser.add_argument("--self-test", action="store_true", help="Run offline WAV/resampler/safety self-tests.")
+    parser = argparse.ArgumentParser(description="OalgoMind stdlib HD WAV/TTS/STT voice IO utility.")
+    parser.add_argument("--self-test", action="store_true", help="Run offline WAV/DSP/sanitizer/safety self-tests.")
     sub = parser.add_subparsers(dest="cmd")
 
     sub.add_parser("backends", help="List available TTS/STT backends.")
 
-    p_tts = sub.add_parser("tts", help="Synthesize text to a WAV file.")
+    p_tts = sub.add_parser("tts", help="Synthesize text to an HD mastered WAV file.")
     p_tts.add_argument("text")
     p_tts.add_argument("--output", required=True)
     p_tts.add_argument("--backend", choices=TTS_BACKENDS, default="auto")
     p_tts.add_argument("--lang", default="it")
     p_tts.add_argument("--voice", default=None)
+    p_tts.add_argument("--speed", type=float, default=1.0)
+    p_tts.add_argument("--pitch", type=float, default=0.0)
+    p_tts.add_argument("--style", default=None)
 
     p_stt = sub.add_parser("stt", help="Transcribe a WAV file.")
     p_stt.add_argument("input")
@@ -1256,7 +1999,15 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(list_backends(), indent=2))
         return 0
     if args.cmd == "tts":
-        res = synthesize_speech(args.text, backend=args.backend, lang=args.lang, voice=args.voice)
+        res = synthesize_speech(
+            args.text,
+            backend=args.backend,
+            lang=args.lang,
+            voice=args.voice,
+            speed=args.speed,
+            pitch=args.pitch,
+            style=args.style,
+        )
         if not res.get("ok"):
             print(json.dumps(res, ensure_ascii=False, indent=2))
             return 1

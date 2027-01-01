@@ -7,8 +7,8 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
  * <p>
  * Extends {@link AvatarRenderState} (required by MC 26.4's {@code PlayerModel}, which extends
  * {@code HumanoidModel<AvatarRenderState>}) and carries synced companion presentation metadata,
- * including FBX avatar selection, GoGoLoco pose/height/lock state, lip-sync mouth openness,
- * and nameplate Y adjustment.
+ * including FBX avatar selection, GoGoLoco pose/height/lock state, live voice amplitude,
+ * lip-sync mouth openness, and nameplate Y adjustment.
  */
 public class CompanionRenderState extends AvatarRenderState {
     public String skinId = "antigravity";
@@ -18,6 +18,7 @@ public class CompanionRenderState extends AvatarRenderState {
     public String statusText = "idle";
     public boolean speaking = false;
     public boolean voiceHearing = false;
+    public float voiceAmplitude = -1.0f;
     public String aiMode = "hybrid";
     public String fbxModel = "";
     public String fbxPose = "";

@@ -18,6 +18,7 @@ import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.net.CompanionNetworking;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
+import com.oalgocraft.mind.companion.voice.CompanionVoiceProsody;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -237,7 +238,41 @@ public final class CompanionCommands {
                                         .executes(ctx -> cmdVoiceListen(ctx, StringArgument.getString(ctx, "state")))))
                         .then(Commands.literal("mute").executes(ctx -> cmdVoiceMute(ctx, true)))
                         .then(Commands.literal("unmute").executes(ctx -> cmdVoiceMute(ctx, false)))
-                        .then(Commands.literal("stop").executes(CompanionCommands::cmdVoiceStop)))
+                        .then(Commands.literal("stop").executes(CompanionCommands::cmdVoiceStop))
+                        .then(Commands.argument("name", StringArgument.word())
+                                .then(Commands.literal("status")
+                                        .executes(ctx -> cmdVoiceCompanionStatus(ctx, StringArgument.getString(ctx, "name"))))
+                                .then(Commands.literal("test")
+                                        .executes(ctx -> cmdVoiceCompanionTest(ctx, StringArgument.getString(ctx, "name"), CompanionVoiceProsody.EMOTION_NEUTRAL))
+                                        .then(Commands.argument("emotion", StringArgument.word())
+                                                .executes(ctx -> cmdVoiceCompanionTest(
+                                                        ctx,
+                                                        StringArgument.getString(ctx, "name"),
+                                                        StringArgument.getString(ctx, "emotion")
+                                                ))))
+                                .then(Commands.literal("stop")
+                                        .executes(ctx -> cmdVoiceCompanionStop(ctx, StringArgument.getString(ctx, "name"))))
+                                .then(Commands.literal("lang")
+                                        .then(Commands.argument("value", StringArgument.word())
+                                                .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "lang", StringArgument.getString(ctx, "value")))))
+                                .then(Commands.literal("speed")
+                                        .then(Commands.argument("value", StringArgument.word())
+                                                .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "speed", StringArgument.getString(ctx, "value")))))
+                                .then(Commands.literal("pitch")
+                                        .then(Commands.argument("value", StringArgument.word())
+                                                .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "pitch", StringArgument.getString(ctx, "value")))))
+                                .then(Commands.literal("volume")
+                                        .then(Commands.argument("value", StringArgument.word())
+                                                .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "volume", StringArgument.getString(ctx, "value")))))
+                                .then(Commands.literal("style")
+                                        .then(Commands.argument("value", StringArgument.word())
+                                                .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "style", StringArgument.getString(ctx, "value")))))
+                                .then(Commands.literal("id")
+                                        .then(Commands.argument("value", StringArgument.greedyString())
+                                                .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "id", StringArgument.getString(ctx, "value")))))
+                                .then(Commands.literal("bargein")
+                                        .then(Commands.argument("value", StringArgument.word())
+                                                .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "bargein", StringArgument.getString(ctx, "value")))))))
                 .then(Commands.literal("debug")
                         .then(Commands.literal("inspect").executes(CompanionCommands::cmdDebugInspect))
                         .then(Commands.literal("area").executes(CompanionCommands::cmdDebugArea))
@@ -667,6 +702,45 @@ public final class CompanionCommands {
             return Optional.empty();
         }
         return Optional.of(new FavOutfitCommandArgs(canonicalAction, normSlot));
+    }
+
+    /**
+     * Pure-Java parser for {@code /mind voice <name> lang|speed|pitch|volume|style|id|bargein <value>}.
+     * Returns {@link Optional#empty()} when the field name or value token is invalid.
+     */
+    public static Optional<CompanionProfile.VoiceProfile> parseVoiceProfileFieldUpdate(
+            CompanionProfile.VoiceProfile current,
+            String field,
+            String rawValue
+    ) {
+        if (field == null || field.isBlank() || rawValue == null || rawValue.isBlank()) {
+            return Optional.empty();
+        }
+        CompanionProfile.VoiceProfile base = current != null ? current : CompanionProfile.VoiceProfile.DEFAULT;
+        String key = field.trim().toLowerCase(Locale.ROOT);
+        String val = stripQuotes(rawValue);
+        if (val.isEmpty()) {
+            return Optional.empty();
+        }
+        return switch (key) {
+            case "lang", "language" -> Optional.of(base.withVoiceLang(val));
+            case "speed", "rate" -> parseFiniteFloat(val).map(base::withVoiceSpeed);
+            case "pitch" -> parseFiniteFloat(val).map(base::withVoicePitch);
+            case "volume", "vol" -> parseFiniteFloat(val).map(base::withVoiceVolume);
+            case "style" -> Optional.of(base.withVoiceStyle(val));
+            case "id", "voiceid", "voice" -> Optional.of(base.withVoiceId(val));
+            case "bargein", "barge_in", "barge-in" -> parseBoolToken(val).map(base::withBargeInEnabled);
+            default -> Optional.empty();
+        };
+    }
+
+    private static Optional<Float> parseFiniteFloat(String raw) {
+        try {
+            float parsed = Float.parseFloat(raw.trim());
+            return Float.isFinite(parsed) ? Optional.of(parsed) : Optional.empty();
+        } catch (NumberFormatException ignored) {
+            return Optional.empty();
+        }
     }
 
     private static Optional<Boolean> parseIdleToggleToken(String raw) {
@@ -1229,6 +1303,117 @@ public final class CompanionCommands {
             }
         }
         src.sendSuccess(() -> Component.literal("[Voice] Stopped active companion playback."), false);
+        return 1;
+    }
+
+    private static int cmdVoiceCompanionStatus(CommandContext<CommandSourceStack> ctx, String name) {
+        CommandSourceStack src = ctx.getSource();
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        CompanionProfile.VoiceProfile vp = c.getVoiceProfile();
+        String idDisplay = vp.voiceId().isEmpty() ? "(auto)" : vp.voiceId();
+        src.sendSuccess(() -> Component.translatable(
+                "msg.oalgomind.cmd.voice.status",
+                c.getCompanionName(),
+                vp.voiceLang(),
+                String.format(Locale.ROOT, "%.2f", vp.voiceSpeed()),
+                String.format(Locale.ROOT, "%+.1f", vp.voicePitch()),
+                String.format(Locale.ROOT, "%.2f", vp.voiceVolume()),
+                vp.voiceStyle(),
+                vp.bargeInEnabled() ? "ON" : "OFF",
+                idDisplay
+        ), false);
+        return 1;
+    }
+
+    private static int cmdVoiceCompanionTest(CommandContext<CommandSourceStack> ctx, String name, String emotionArg) {
+        CommandSourceStack src = ctx.getSource();
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        String emotion = CompanionVoiceProsody.normalizeEmotion(emotionArg);
+        byte[] wav = CompanionVoiceProsody.generateTestSpeechWav(c.getVoiceProfile(), emotion);
+        JsonObject speakRes = CompanionVoiceManager.getInstance()
+                .speakWavOrPcm(c.getUUID(), wav, "wav", "voice_test:" + emotion, true);
+        if (JsonUtil.getBool(speakRes, "ok", false)) {
+            long durMs = JsonUtil.getLong(speakRes, "duration_ms", 0L);
+            src.sendSuccess(() -> Component.translatable(
+                    "msg.oalgomind.cmd.voice.test_played",
+                    c.getCompanionName(),
+                    String.valueOf(durMs),
+                    emotion
+            ), false);
+            return 1;
+        }
+        src.sendSuccess(() -> Component.translatable(
+                "msg.oalgomind.cmd.voice.test_unavailable",
+                c.getCompanionName(),
+                String.valueOf(wav.length)
+        ), false);
+        return 1;
+    }
+
+    private static int cmdVoiceCompanionStop(CommandContext<CommandSourceStack> ctx, String name) {
+        CommandSourceStack src = ctx.getSource();
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        CompanionVoiceManager.getInstance().stopSpeaking(c.getUUID());
+        src.sendSuccess(() -> Component.translatable(
+                "msg.oalgomind.cmd.voice.stopped",
+                c.getCompanionName()
+        ), false);
+        return 1;
+    }
+
+    private static int cmdVoiceCompanionField(
+            CommandContext<CommandSourceStack> ctx,
+            String name,
+            String field,
+            String rawValue
+    ) {
+        CommandSourceStack src = ctx.getSource();
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        Optional<CompanionProfile.VoiceProfile> updatedOpt =
+                parseVoiceProfileFieldUpdate(c.getVoiceProfile(), field, rawValue);
+        if (updatedOpt.isEmpty()) {
+            src.sendFailure(Component.literal(
+                    "[Voice] Invalid value for " + field + ": " + rawValue));
+            return 0;
+        }
+        CompanionProfile.VoiceProfile next = updatedOpt.get();
+        c.setVoiceProfile(next);
+        CompanionNetworking.markRosterDirty();
+        if (src.getPlayer() != null) {
+            CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+        }
+        String formattedVal = switch (field.trim().toLowerCase(Locale.ROOT)) {
+            case "lang" -> next.voiceLang();
+            case "speed" -> String.format(Locale.ROOT, "%.2f", next.voiceSpeed());
+            case "pitch" -> String.format(Locale.ROOT, "%+.1f", next.voicePitch());
+            case "volume" -> String.format(Locale.ROOT, "%.2f", next.voiceVolume());
+            case "style" -> next.voiceStyle();
+            case "id" -> next.voiceId().isEmpty() ? "(auto)" : next.voiceId();
+            case "bargein" -> next.bargeInEnabled() ? "ON" : "OFF";
+            default -> rawValue;
+        };
+        src.sendSuccess(() -> Component.translatable(
+                "msg.oalgomind.cmd.voice.updated",
+                c.getCompanionName(),
+                field,
+                formattedVal
+        ), false);
         return 1;
     }
 

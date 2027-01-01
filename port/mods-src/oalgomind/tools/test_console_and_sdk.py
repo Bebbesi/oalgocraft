@@ -518,6 +518,33 @@ class MockState:
             }, None
         if method == "companion.voice_status":
             return {"ok": True, "available": True, "hearingEnabled": True, "speaking": False}, None
+        if method == "companion.voice_profile":
+            vp = {
+                "voiceId": params.get("voiceId", ""),
+                "voiceLang": params.get("voiceLang", "it"),
+                "voiceSpeed": params.get("voiceSpeed", 1.0),
+                "voicePitch": params.get("voicePitch", 0.0),
+                "voiceVolume": params.get("voiceVolume", 1.0),
+                "voiceStyle": params.get("voiceStyle", "natural"),
+                "bargeInEnabled": params.get("bargeInEnabled", True),
+            }
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "updated": any(k in params for k in ("voiceId", "voiceLang", "voiceSpeed", "voicePitch", "voiceVolume", "voiceStyle", "bargeInEnabled")),
+                "voiceProfile": vp,
+                "prosody": {"emotion": params.get("emotion") or "neutral", "effectiveSpeed": vp["voiceSpeed"]},
+            }, None
+        if method == "companion.voice_test":
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "emotion": params.get("emotion") or "neutral",
+                "queued": True,
+                "duration_ms": 1150,
+                "wav_bytes": 55244,
+                "sink_available": True,
+            }, None
         if method == "companion.voice_recent":
             # Exact Java snake_case contract from CompanionVoiceManager.utteranceToMetaJson()
             return {
@@ -1161,11 +1188,13 @@ class StaticAndContractTests(unittest.TestCase):
         tools_names = [t["name"] for t in bundle["tools"]]
 
         self.assertEqual(len(mcp_names), len(set(mcp_names)), "Duplicate tool names in ai_tool_schemas.json")
-        self.assertEqual(len(mcp_names), 111, f"Expected 111 tools (52 core + 59 companion/voice/fbx/gogoloco/v3/debug), got {len(mcp_names)}")
-        self.assertEqual(bundle["tool_count"], 111)
+        self.assertEqual(len(mcp_names), 113, f"Expected 113 tools (52 core + 61 companion/voice/fbx/gogoloco/v3/v4/debug), got {len(mcp_names)}")
+        self.assertEqual(bundle["tool_count"], 113)
         for required_tool in (
             "mc_companion_speak",
             "mc_companion_voice_recent",
+            "mc_companion_voice_profile",
+            "mc_companion_voice_test",
             "mc_companion_pov",
             "mc_companion_set_avatar",
             "mc_companion_list_avatars",
@@ -1399,7 +1428,7 @@ class MockServerIntegrationTests(unittest.TestCase):
 
         self.assertEqual(by_id[1]["result"]["serverInfo"]["name"], "oalgomind")
         self.assertIn("result", by_id[2])
-        self.assertEqual(len(by_id[3]["result"]["tools"]), 111)
+        self.assertEqual(len(by_id[3]["result"]["tools"]), 113)
         self.assertFalse(by_id[4]["result"]["isError"])
         self.assertFalse(by_id[5]["result"]["isError"])
 
@@ -1563,6 +1592,12 @@ class MockServerIntegrationTests(unittest.TestCase):
             self.assertTrue(c.companion_voice_audio("utt-1")["ok"])
             self.assertTrue(c.companion_voice_stop(name="Kaira")["ok"])
             self.assertTrue(c.companion_voice_config(hearing_enabled=True, muted=False)["ok"])
+            vp_res = c.companion_voice_profile(name="Kaira", voice_lang="it", voice_speed=1.15, voice_pitch=1.5, voice_volume=1.1, voice_style="cheerful", barge_in_enabled=True, emotion="happy")
+            self.assertTrue(vp_res["ok"])
+            self.assertEqual(vp_res["voiceProfile"]["voiceLang"], "it")
+            vt_res = c.companion_voice_test(name="Kaira", emotion="happy", interrupt=True)
+            self.assertTrue(vt_res["ok"])
+            self.assertTrue(vt_res["queued"])
             self.assertTrue(c.companion_set_avatar("DemoAvatar", name="Kaira")["ok"])
             self.assertEqual(c.companion_list_avatars()["models"], ["DemoAvatar"])
             self.assertTrue(c.companion_set_outfit(path="Outfit/Suit", enabled=True, name="Kaira")["ok"])
@@ -1640,6 +1675,7 @@ class MockServerIntegrationTests(unittest.TestCase):
             "companion.inventory", "companion.stop", "companion.pov",
             "companion.speak_audio", "companion.voice_status", "companion.voice_recent",
             "companion.voice_audio", "companion.voice_stop", "companion.voice_config",
+            "companion.voice_profile", "companion.voice_test",
             "companion.set_avatar", "companion.list_avatars", "companion.set_outfit",
             "companion.list_outfits", "companion.set_pose",
             "companion.get_avatar_catalog", "companion.apply_outfit_set",

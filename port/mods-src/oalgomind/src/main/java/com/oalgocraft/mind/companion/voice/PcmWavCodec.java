@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * Pure-Java RIFF/WAVE PCM16 codec, stereo-to-mono downmixer, linear resampler,
+ * Pure-Java RIFF/WAVE PCM16 codec, stereo-to-mono downmixer, resampler,
  * and RMS helper with strict safety caps. Zero external or Minecraft dependencies.
  */
 public final class PcmWavCodec {
@@ -290,7 +290,8 @@ public final class PcmWavCodec {
     }
 
     /**
-     * Decodes a WAV or raw PCM16 payload (per {@code format}) and resamples it to 48 kHz mono PCM16.
+     * Decodes a WAV or raw PCM16 payload (per {@code format}) and resamples it to 48 kHz mono PCM16
+     * using Catmull-Rom cubic interpolation ({@link VoiceAudioDsp#resampleCubic}) for clean upsampling.
      */
     public static short[] decodeToMono48k(byte[] audioBytes, String format) {
         if (audioBytes == null || audioBytes.length == 0) {
@@ -306,20 +307,20 @@ public final class PcmWavCodec {
         return switch (fmt) {
             case "wav", "wave", "audio/wav", "audio/x-wav" -> {
                 WavData wav = parseWav(audioBytes);
-                yield resampleLinear(wav.monoSamples(), wav.sampleRate(), SAMPLE_RATE_SVC);
+                yield VoiceAudioDsp.resampleCubic(wav.monoSamples(), wav.sampleRate(), SAMPLE_RATE_SVC);
             }
             case "pcm", "pcm16", "pcm48k", "pcm16_48k", "s16le_48k" -> parseRawPcm16(audioBytes, 1);
             case "pcm48k_stereo", "pcm16_48k_stereo" -> parseRawPcm16(audioBytes, 2);
             case "pcm24k", "pcm16_24k", "s16le_24k" ->
-                    resampleLinear(parseRawPcm16(audioBytes, 1), 24_000, SAMPLE_RATE_SVC);
+                    VoiceAudioDsp.resampleCubic(parseRawPcm16(audioBytes, 1), 24_000, SAMPLE_RATE_SVC);
             case "pcm24k_stereo", "pcm16_24k_stereo" ->
-                    resampleLinear(parseRawPcm16(audioBytes, 2), 24_000, SAMPLE_RATE_SVC);
+                    VoiceAudioDsp.resampleCubic(parseRawPcm16(audioBytes, 2), 24_000, SAMPLE_RATE_SVC);
             case "pcm16k", "pcm16_16k", "s16le_16k" ->
-                    resampleLinear(parseRawPcm16(audioBytes, 1), SAMPLE_RATE_STT, SAMPLE_RATE_SVC);
+                    VoiceAudioDsp.resampleCubic(parseRawPcm16(audioBytes, 1), SAMPLE_RATE_STT, SAMPLE_RATE_SVC);
             case "pcm16k_stereo", "pcm16_16k_stereo" ->
-                    resampleLinear(parseRawPcm16(audioBytes, 2), SAMPLE_RATE_STT, SAMPLE_RATE_SVC);
+                    VoiceAudioDsp.resampleCubic(parseRawPcm16(audioBytes, 2), SAMPLE_RATE_STT, SAMPLE_RATE_SVC);
             case "pcm8k", "pcm16_8k", "s16le_8k" ->
-                    resampleLinear(parseRawPcm16(audioBytes, 1), MIN_SAMPLE_RATE, SAMPLE_RATE_SVC);
+                    VoiceAudioDsp.resampleCubic(parseRawPcm16(audioBytes, 1), MIN_SAMPLE_RATE, SAMPLE_RATE_SVC);
             default -> throw new IllegalArgumentException("Unsupported audio format: " + format);
         };
     }

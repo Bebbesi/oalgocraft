@@ -34,6 +34,10 @@
   "gui.oalgomind.hub.btn.voice_off": "Voice Listen: OFF",
   "gui.oalgomind.hub.btn.mute_me": "Mute Me",
   "gui.oalgomind.hub.btn.unmute_me": "Unmute Me",
+  "gui.oalgomind.hub.btn.voice_test": "Test Voice",
+  "gui.oalgomind.hub.btn.bargein_on": "Barge-In: ON",
+  "gui.oalgomind.hub.btn.bargein_off": "Barge-In: OFF",
+  "gui.oalgomind.hub.btn.voice_stop": "Stop Voice",
   "gui.oalgomind.hub.btn.inspect": "Inspect Crosshair",
   "gui.oalgomind.hub.btn.audit": "Area Lag Audit",
   "gui.oalgomind.hub.btn.hud_on": "HUD: ON",
@@ -98,5 +102,10 @@
   "msg.oalgomind.cmd.favoutfit.empty": "[AI] %s has no saved favorite outfits.",
   "msg.oalgomind.cmd.favoutfit.not_found": "[AI] Favorite outfit slot '%s' not found on %s.",
   "msg.oalgomind.cmd.radial.opening": "[AI] Opening FBXCraft radial menu for %s...",
-  "msg.oalgomind.cmd.radial.no_model": "[AI] %s has no active FBX model (use /mind avatar <name> <model>)."
+  "msg.oalgomind.cmd.radial.no_model": "[AI] %s has no active FBX model (use /mind avatar <name> <model>).",
+  "msg.oalgomind.cmd.voice.status": "[Voice] %s: lang=%s, speed=%s, pitch=%sst, vol=%s, style=%s, bargeIn=%s, id=%s",
+  "msg.oalgomind.cmd.voice.updated": "[Voice] %s %s -> %s",
+  "msg.oalgomind.cmd.voice.test_played": "[Voice] Played test clip on %s (%sms, emotion=%s)",
+  "msg.oalgomind.cmd.voice.test_unavailable": "[Voice] Playback sink unavailable for %s (generated %s bytes test WAV)",
+  "msg.oalgomind.cmd.voice.stopped": "[Voice] Stopped voice playback for %s"
 }

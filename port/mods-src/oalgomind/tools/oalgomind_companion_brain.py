@@ -1355,8 +1355,12 @@ class CompanionBrain:
         base_url: str | None = None,
         api_key_env: str = "OPENAI_API_KEY",
         stt_backend: str = "auto",
-        tts_backend: str = "windows",
+        tts_backend: str = "auto",
         voice: str | None = None,
+        speed: float = 1.0,
+        pitch: float = 0.0,
+        style: str | None = None,
+        max_sentence_chars: int = 220,
         lang: str = "it",
         companion_name: str = "Kaira",
         preset: str = "kaira",
@@ -1373,6 +1377,10 @@ class CompanionBrain:
         self.stt_backend = stt_backend.strip().lower()
         self.tts_backend = tts_backend.strip().lower()
         self.voice = voice
+        self.speed = float(speed)
+        self.pitch = float(pitch)
+        self.style = style
+        self.max_sentence_chars = max(40, int(max_sentence_chars))
         self.lang = lang.strip().lower() or "it"
         self.companion_name = companion_name
         self.preset = preset
@@ -1501,6 +1509,67 @@ class CompanionBrain:
         except Exception as exc:
             _log(f"barge-in stop failed: {exc}")
 
+    def _speak_text(
+        self,
+        text: str,
+        *,
+        companion_name: str | None = None,
+        companion_uuid: str | None = None,
+        interrupt: bool = False,
+        speed: float | None = None,
+        pitch: float | None = None,
+        style: str | None = None,
+        voice: str | None = None,
+        lang: str | None = None,
+    ) -> tuple[int, dict[str, Any] | None]:
+        """Sanitize text, split into streaming sentences, and queue first sentence immediately."""
+        sanitized = voice_io.sanitize_for_speech(text)
+        sentences = voice_io.split_into_sentences(sanitized, max_chars=self.max_sentence_chars)
+        if not sentences:
+            return 0, None
+
+        use_speed = self.speed if speed is None else float(speed)
+        use_pitch = self.pitch if pitch is None else float(pitch)
+        use_style = self.style if style is None else style
+        use_voice = self.voice if voice is None else voice
+        use_lang = self.lang if lang is None else str(lang)
+
+        sent = 0
+        last_err: dict[str, Any] | None = None
+        for idx, sentence in enumerate(sentences):
+            tts_res = self.tts_fn(
+                sentence,
+                backend=self.tts_backend,
+                lang=use_lang,
+                voice=use_voice,
+                speed=use_speed,
+                pitch=use_pitch,
+                style=use_style,
+            )
+            if tts_res.get("ok") and tts_res.get("wav_base64"):
+                try:
+                    self.client.companion_speak_audio(
+                        tts_res["wav_base64"],
+                        fmt="wav",
+                        label=sentence[:120],
+                        interrupt=(interrupt if idx == 0 else False),
+                        name=str(companion_name) if companion_name else None,
+                        uuid=str(companion_uuid) if companion_uuid else None,
+                    )
+                    self.stats["tts_sent"] += 1
+                    sent += 1
+                except Exception as exc:
+                    _log(f"companion.speak_audio failed: {exc}")
+                    last_err = {"ok": False, "error": "SPEAK_AUDIO_FAILED", "message": str(exc)}
+            elif not tts_res.get("ok"):
+                _log(f"TTS unavailable ({tts_res.get('error')}): {tts_res.get('message')}")
+                last_err = {
+                    "ok": False,
+                    "error": tts_res.get("error", "TTS_FAILED"),
+                    "message": tts_res.get("message", "TTS synthesis failed"),
+                }
+        return sent, last_err
+
     def _respond(self, text: str, *, companion_name: str | None = None, interrupt: bool = False) -> None:
         clean = (text or "").strip()
         if not clean:
@@ -1513,21 +1582,7 @@ class CompanionBrain:
             _log(f"companion.say failed: {exc}")
 
         if self.speak_enabled:
-            tts_res = self.tts_fn(clean, backend=self.tts_backend, lang=self.lang, voice=self.voice)
-            if tts_res.get("ok") and tts_res.get("wav_base64"):
-                try:
-                    self.client.companion_speak_audio(
-                        tts_res["wav_base64"],
-                        fmt="wav",
-                        label=clean[:120],
-                        interrupt=interrupt or self.barge_in,
-                        name=target,
-                    )
-                    self.stats["tts_sent"] += 1
-                except Exception as exc:
-                    _log(f"companion.speak_audio failed: {exc}")
-            elif not tts_res.get("ok"):
-                _log(f"TTS unavailable ({tts_res.get('error')}): {tts_res.get('message')}")
+            self._speak_text(clean, companion_name=target, interrupt=interrupt or self.barge_in)
 
     def _ask_openai_compat(
         self,
@@ -1755,26 +1810,20 @@ class CompanionBrain:
                 return {"ok": True, "skipped": True, "reason": "speak_disabled"}
             target_name = data.get("companionName") or data.get("name") or self.companion_name
             target_uuid = data.get("companionUuid") or data.get("uuid")
-            tts_res = self.tts_fn(text, backend=self.tts_backend, lang=self.lang, voice=self.voice)
-            if not tts_res.get("ok") or not tts_res.get("wav_base64"):
-                return {
-                    "ok": False,
-                    "error": tts_res.get("error", "TTS_FAILED"),
-                    "message": tts_res.get("message", "TTS synthesis failed"),
-                }
-            try:
-                self.client.companion_speak_audio(
-                    tts_res["wav_base64"],
-                    fmt="wav",
-                    label=text[:120],
-                    interrupt=bool(data.get("interrupt", self.barge_in)),
-                    name=str(target_name) if target_name else None,
-                    uuid=str(target_uuid) if target_uuid else None,
-                )
-                self.stats["tts_sent"] += 1
-                return {"ok": True, "tts_only": True, "companionName": target_name}
-            except Exception as exc:
-                return {"ok": False, "error": "SPEAK_AUDIO_FAILED", "message": str(exc)}
+            sent, err = self._speak_text(
+                text,
+                companion_name=str(target_name) if target_name else None,
+                companion_uuid=str(target_uuid) if target_uuid else None,
+                interrupt=bool(data.get("interrupt", self.barge_in)),
+                speed=data.get("speed"),
+                pitch=data.get("pitch"),
+                style=data.get("style"),
+                voice=data.get("voice"),
+                lang=data.get("lang"),
+            )
+            if sent == 0:
+                return err or {"ok": True, "skipped": True, "reason": "empty_after_sanitize"}
+            return {"ok": True, "tts_only": True, "companionName": target_name, "sentences": sent}
 
         if topic == "companion.voice_ptt":
             self.stats["ptt_events"] += 1
@@ -2064,6 +2113,26 @@ def run_self_test() -> int:
         assert "companion.save_favorite_outfit" in methods_after, methods_after
         assert "companion.apply_favorite_outfit" in methods_after, methods_after
 
+        # Verify speech sanitization & streaming multi-sentence queue (1st sentence interrupts, rest queue)
+        before_speak = len([m for m, _ in calls if m == "companion.speak_audio"])
+        stream_res = brain.handle_event(
+            {
+                "seq": 99,
+                "topic": "companion.tts_request",
+                "data": {
+                    "companionUuid": "comp-1",
+                    "companionName": "Kaira",
+                    "text": "[AI] **Prima frase!** https://example.com ```py\nx=1\n``` Seconda frase pronta! 😊",
+                    "interrupt": True,
+                },
+            }
+        )
+        assert stream_res.get("ok") is True and stream_res.get("sentences") == 2, stream_res
+        new_speaks = [p for m, p in calls if m == "companion.speak_audio"][before_speak:]
+        assert len(new_speaks) == 2, new_speaks
+        assert new_speaks[0]["interrupt"] is True and new_speaks[0]["label"] == "Prima frase!", new_speaks[0]
+        assert new_speaks[1]["interrupt"] is False and new_speaks[1]["label"] == "Seconda frase pronta!", new_speaks[1]
+
         print(
             json.dumps(
                 {
@@ -2092,8 +2161,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base-url", default=None, help="Base URL for OpenAI-compatible/Ollama/LM Studio/KAIRA/Player2.")
     parser.add_argument("--api-key-env", default="OPENAI_API_KEY", help="Env var holding API key (never pass secret on CLI).")
     parser.add_argument("--stt", choices=voice_io.STT_BACKENDS, default="auto")
-    parser.add_argument("--tts", choices=voice_io.TTS_BACKENDS, default="windows")
+    parser.add_argument("--tts", choices=voice_io.TTS_BACKENDS, default="auto")
     parser.add_argument("--voice", default=None, help="Preferred TTS voice name.")
+    parser.add_argument("--speed", type=float, default=1.0, help="TTS speaking rate multiplier (0.5..2.0).")
+    parser.add_argument("--pitch", type=float, default=0.0, help="TTS pitch shift in semitones (-6.0..+6.0).")
+    parser.add_argument("--style", default=None, help="Optional TTS emotion/style hint (e.g. cheerful, calm, whisper).")
+    parser.add_argument("--max-sentence-chars", type=int, default=220, help="Max chars per streamed TTS sentence.")
     parser.add_argument("--lang", choices=("it", "en"), default="it")
     parser.add_argument("--name", default="Kaira", help="Companion display name.")
     parser.add_argument("--preset", default="kaira", help="Preset used by --auto-spawn.")
@@ -2131,6 +2204,10 @@ def main(argv: list[str] | None = None) -> int:
         stt_backend=args.stt,
         tts_backend=args.tts,
         voice=args.voice,
+        speed=args.speed,
+        pitch=args.pitch,
+        style=args.style,
+        max_sentence_chars=args.max_sentence_chars,
         lang=args.lang,
         companion_name=args.name,
         preset=args.preset,

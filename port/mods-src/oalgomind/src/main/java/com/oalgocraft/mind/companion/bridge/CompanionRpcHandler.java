@@ -18,6 +18,7 @@ import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.net.CompanionNetworking;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
+import com.oalgocraft.mind.companion.voice.CompanionVoiceProsody;
 import com.oalgocraft.mind.companion.voice.PcmWavCodec;
 import com.oalgocraft.mind.companion.voice.VoiceUtteranceBuffer;
 import com.oalgocraft.mind.core.OalgoMindConfig;
@@ -123,6 +124,8 @@ public final class CompanionRpcHandler {
             "companion.voice_audio",
             "companion.voice_stop",
             "companion.voice_config",
+            "companion.voice_profile",
+            "companion.voice_test",
             "debug.inspect_block",
             "debug.inspect_entity",
             "debug.inspect_area",
@@ -714,6 +717,13 @@ public final class CompanionRpcHandler {
                     });
                 }
                 case "companion.voice_config" -> handleVoiceConfig(server, vm, requester, isSingleplayer, isOp, p);
+                case "companion.voice_profile" -> {
+                    boolean mutating = hasVoiceProfileMutation(p);
+                    yield withCompanion(manager, requester, isSingleplayer, isOp, mutating, p,
+                            c -> handleVoiceProfile(c, p, mutating));
+                }
+                case "companion.voice_test" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> handleVoiceTest(c, vm, p));
                 case "debug.inspect_block" -> {
                     ServerLevel level = resolveLevel(server, requester, null, p);
                     BlockPos defaultPos = requester != null ? requester.blockPosition().below() : level.getRespawnData().pos();
@@ -1005,6 +1015,76 @@ public final class CompanionRpcHandler {
         }
         CompanionNetworking.pushRosterToAllOwners(server);
         return CompanionNetworking.buildVoiceStatusForPlayer(requester != null ? requester.getUUID() : null);
+    }
+
+    private static boolean hasVoiceProfileMutation(JsonObject p) {
+        if (p == null) {
+            return false;
+        }
+        return p.has("voiceId") || p.has("voice_id")
+                || p.has("voiceLang") || p.has("voice_lang") || p.has("lang")
+                || p.has("voiceSpeed") || p.has("voice_speed") || p.has("speed")
+                || p.has("voicePitch") || p.has("voice_pitch") || p.has("pitch")
+                || p.has("voiceVolume") || p.has("voice_volume") || p.has("volume")
+                || p.has("voiceStyle") || p.has("voice_style") || p.has("style")
+                || p.has("bargeInEnabled") || p.has("barge_in_enabled")
+                || p.has("bargeIn") || p.has("barge_in");
+    }
+
+    private static JsonObject handleVoiceProfile(OalgoCompanionEntity c, JsonObject p, boolean mutating) {
+        CompanionProfile.VoiceProfile current = c.getVoiceProfile();
+        CompanionProfile.VoiceProfile effective = current;
+        if (mutating) {
+            effective = CompanionProfile.VoiceProfile.mergeFromJson(current, p);
+            c.setVoiceProfile(effective);
+            CompanionNetworking.markRosterDirty();
+        }
+        String emotion = JsonUtil.getString(p, "emotion", CompanionVoiceProsody.EMOTION_NEUTRAL);
+        CompanionVoiceProsody.ResolvedProsody prosody = CompanionVoiceProsody.applyToProfile(effective, emotion);
+
+        JsonObject o = JsonUtil.ok();
+        o.addProperty("name", c.getCompanionName());
+        o.addProperty("uuid", c.getStringUUID());
+        o.addProperty("updated", mutating);
+        o.addProperty("voiceProfileJson", effective.toJsonString());
+        o.add("voiceProfile", effective.toJson());
+        o.add("prosody", prosody.toJson());
+        o.addProperty("message", c.getCompanionName() + " voice profile"
+                + (mutating ? " updated" : "")
+                + " (lang=" + effective.voiceLang()
+                + ", speed=" + effective.voiceSpeed()
+                + ", pitch=" + effective.voicePitch()
+                + ", vol=" + effective.voiceVolume()
+                + ", style=" + effective.voiceStyle()
+                + ", bargeIn=" + effective.bargeInEnabled() + ")");
+        return o;
+    }
+
+    private static JsonObject handleVoiceTest(OalgoCompanionEntity c, CompanionVoiceManager vm, JsonObject p) {
+        String emotion = CompanionVoiceProsody.normalizeEmotion(
+                JsonUtil.getString(p, "emotion", CompanionVoiceProsody.EMOTION_NEUTRAL));
+        boolean interrupt = JsonUtil.getBool(p, "interrupt", true);
+        CompanionProfile.VoiceProfile vp = c.getVoiceProfile();
+        CompanionVoiceProsody.ResolvedProsody prosody = CompanionVoiceProsody.applyToProfile(vp, emotion);
+        byte[] wav = CompanionVoiceProsody.generateTestSpeechWav(vp, emotion);
+        JsonObject speakRes = vm.speakWavOrPcm(c.getUUID(), wav, "wav", "voice_test:" + emotion, interrupt);
+
+        JsonObject o = speakRes != null ? speakRes.deepCopy() : JsonUtil.ok();
+        o.addProperty("name", c.getCompanionName());
+        o.addProperty("uuid", c.getStringUUID());
+        o.addProperty("emotion", emotion);
+        o.addProperty("wav_bytes", wav.length);
+        o.add("voiceProfile", vp.toJson());
+        o.add("prosody", prosody.toJson());
+        if (JsonUtil.getBool(o, "ok", false)) {
+            o.addProperty("message", "Played voice test clip on " + c.getCompanionName()
+                    + " (" + JsonUtil.getLong(o, "duration_ms", 0L) + "ms, emotion=" + emotion + ")");
+        } else {
+            o.addProperty("sink_available", false);
+            o.addProperty("message", "Voice playback sink unavailable for " + c.getCompanionName()
+                    + " (generated " + wav.length + " bytes test WAV)");
+        }
+        return o;
     }
 
     private static JsonObject handleInspectCrosshair(

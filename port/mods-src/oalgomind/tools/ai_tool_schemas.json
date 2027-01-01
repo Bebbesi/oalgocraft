@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "server": "oalgomind",
   "description": "Universal AI tool-calling schemas for controlling Minecraft 26.4 / OalgoCraft via OalgoMind (MCP, OpenAI, Anthropic, Gemini, local LLMs).",
-  "tool_count": 111,
+  "tool_count": 113,
   "openai": [
     {
       "type": "function",
@@ -2966,6 +2966,96 @@
             },
             "player_uuid": {
               "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_voice_profile",
+        "description": "Get or update a companion's persisted voice identity (voice_id, voice_lang, voice_speed, voice_pitch, voice_volume, voice_style, barge_in_enabled) and resolve emotion prosody hints.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "uuid": {
+              "type": "string"
+            },
+            "voice_id": {
+              "type": "string"
+            },
+            "voice_lang": {
+              "type": "string"
+            },
+            "voice_speed": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2.0
+            },
+            "voice_pitch": {
+              "type": "number",
+              "minimum": -6.0,
+              "maximum": 6.0
+            },
+            "voice_volume": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 2.0
+            },
+            "voice_style": {
+              "type": "string"
+            },
+            "barge_in_enabled": {
+              "type": "boolean"
+            },
+            "emotion": {
+              "type": "string",
+              "enum": [
+                "neutral",
+                "happy",
+                "excited",
+                "angry",
+                "sad",
+                "surprised",
+                "whisper"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_voice_test",
+        "description": "Play a clean mastered speech-envelope test clip on a companion to verify spatial voice playback and real-time FBX lip-sync.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "uuid": {
+              "type": "string"
+            },
+            "emotion": {
+              "type": "string",
+              "enum": [
+                "neutral",
+                "happy",
+                "excited",
+                "angry",
+                "sad",
+                "surprised",
+                "whisper"
+              ]
+            },
+            "interrupt": {
+              "type": "boolean"
             }
           }
         }
@@ -6440,6 +6530,90 @@
       }
     },
     {
+      "name": "mc_companion_voice_profile",
+      "description": "Get or update a companion's persisted voice identity (voice_id, voice_lang, voice_speed, voice_pitch, voice_volume, voice_style, barge_in_enabled) and resolve emotion prosody hints.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "voice_id": {
+            "type": "string"
+          },
+          "voice_lang": {
+            "type": "string"
+          },
+          "voice_speed": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2.0
+          },
+          "voice_pitch": {
+            "type": "number",
+            "minimum": -6.0,
+            "maximum": 6.0
+          },
+          "voice_volume": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 2.0
+          },
+          "voice_style": {
+            "type": "string"
+          },
+          "barge_in_enabled": {
+            "type": "boolean"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "excited",
+              "angry",
+              "sad",
+              "surprised",
+              "whisper"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_test",
+      "description": "Play a clean mastered speech-envelope test clip on a companion to verify spatial voice playback and real-time FBX lip-sync.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "excited",
+              "angry",
+              "sad",
+              "surprised",
+              "whisper"
+            ]
+          },
+          "interrupt": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
       "name": "mc_debug_inspect_block",
       "description": "Inspect authoritative server-side BlockState, BlockEntity NBT (capped), capabilities, light, hardness, tags, and redstone signal.",
       "input_schema": {
@@ -9832,6 +10006,90 @@
           }
         },
         {
+          "name": "mc_companion_voice_profile",
+          "description": "Get or update a companion's persisted voice identity (voice_id, voice_lang, voice_speed, voice_pitch, voice_volume, voice_style, barge_in_enabled) and resolve emotion prosody hints.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "uuid": {
+                "type": "string"
+              },
+              "voice_id": {
+                "type": "string"
+              },
+              "voice_lang": {
+                "type": "string"
+              },
+              "voice_speed": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 2.0
+              },
+              "voice_pitch": {
+                "type": "number",
+                "minimum": -6.0,
+                "maximum": 6.0
+              },
+              "voice_volume": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 2.0
+              },
+              "voice_style": {
+                "type": "string"
+              },
+              "barge_in_enabled": {
+                "type": "boolean"
+              },
+              "emotion": {
+                "type": "string",
+                "enum": [
+                  "neutral",
+                  "happy",
+                  "excited",
+                  "angry",
+                  "sad",
+                  "surprised",
+                  "whisper"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_voice_test",
+          "description": "Play a clean mastered speech-envelope test clip on a companion to verify spatial voice playback and real-time FBX lip-sync.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "uuid": {
+                "type": "string"
+              },
+              "emotion": {
+                "type": "string",
+                "enum": [
+                  "neutral",
+                  "happy",
+                  "excited",
+                  "angry",
+                  "sad",
+                  "surprised",
+                  "whisper"
+                ]
+              },
+              "interrupt": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
           "name": "mc_debug_inspect_block",
           "description": "Inspect authoritative server-side BlockState, BlockEntity NBT (capped), capabilities, light, hardness, tags, and redstone signal.",
           "parameters": {
@@ -13219,6 +13477,90 @@
           },
           "player_uuid": {
             "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_profile",
+      "description": "Get or update a companion's persisted voice identity (voice_id, voice_lang, voice_speed, voice_pitch, voice_volume, voice_style, barge_in_enabled) and resolve emotion prosody hints.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "voice_id": {
+            "type": "string"
+          },
+          "voice_lang": {
+            "type": "string"
+          },
+          "voice_speed": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2.0
+          },
+          "voice_pitch": {
+            "type": "number",
+            "minimum": -6.0,
+            "maximum": 6.0
+          },
+          "voice_volume": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 2.0
+          },
+          "voice_style": {
+            "type": "string"
+          },
+          "barge_in_enabled": {
+            "type": "boolean"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "excited",
+              "angry",
+              "sad",
+              "surprised",
+              "whisper"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_test",
+      "description": "Play a clean mastered speech-envelope test clip on a companion to verify spatial voice playback and real-time FBX lip-sync.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "excited",
+              "angry",
+              "sad",
+              "surprised",
+              "whisper"
+            ]
+          },
+          "interrupt": {
+            "type": "boolean"
           }
         }
       }
@@ -16779,6 +17121,94 @@
           },
           "player_uuid": {
             "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_profile",
+      "category": "voice",
+      "rpc_method": "companion.voice_profile",
+      "description": "Get or update a companion's persisted voice identity (voice_id, voice_lang, voice_speed, voice_pitch, voice_volume, voice_style, barge_in_enabled) and resolve emotion prosody hints.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "voice_id": {
+            "type": "string"
+          },
+          "voice_lang": {
+            "type": "string"
+          },
+          "voice_speed": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2.0
+          },
+          "voice_pitch": {
+            "type": "number",
+            "minimum": -6.0,
+            "maximum": 6.0
+          },
+          "voice_volume": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 2.0
+          },
+          "voice_style": {
+            "type": "string"
+          },
+          "barge_in_enabled": {
+            "type": "boolean"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "excited",
+              "angry",
+              "sad",
+              "surprised",
+              "whisper"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_test",
+      "category": "voice",
+      "rpc_method": "companion.voice_test",
+      "description": "Play a clean mastered speech-envelope test clip on a companion to verify spatial voice playback and real-time FBX lip-sync.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "excited",
+              "angry",
+              "sad",
+              "surprised",
+              "whisper"
+            ]
+          },
+          "interrupt": {
+            "type": "boolean"
           }
         }
       }

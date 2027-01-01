@@ -39,7 +39,8 @@ public record CompanionProfile(
         boolean autoEmotes,
         boolean autoIdlePose,
         int idleDelaySec,
-        Map<String, String> favoriteOutfits
+        Map<String, String> favoriteOutfits,
+        VoiceProfile voiceProfile
 ) {
     public static final String FBX_MODEL_NONE = "none";
     public static final String EMPTY_FBX_MENU_JSON = "{}";
@@ -69,6 +70,24 @@ public record CompanionProfile(
     public static final int MAX_FAVORITE_OUTFITS_JSON_CHARS = 32768;
     public static final String EMPTY_FAVORITE_OUTFITS_JSON = "{}";
     public static final String DEFAULT_FAVORITE_SLOT = "default";
+
+    // Per-companion VoiceProfile defaults & bounds
+    public static final String DEFAULT_VOICE_ID = "";
+    public static final String DEFAULT_VOICE_LANG = "it";
+    public static final float DEFAULT_VOICE_SPEED = 1.0f;
+    public static final float MIN_VOICE_SPEED = 0.5f;
+    public static final float MAX_VOICE_SPEED = 2.0f;
+    public static final float DEFAULT_VOICE_PITCH = 0.0f;
+    public static final float MIN_VOICE_PITCH = -6.0f;
+    public static final float MAX_VOICE_PITCH = 6.0f;
+    public static final float DEFAULT_VOICE_VOLUME = 1.0f;
+    public static final float MIN_VOICE_VOLUME = 0.1f;
+    public static final float MAX_VOICE_VOLUME = 2.0f;
+    public static final String DEFAULT_VOICE_STYLE = "natural";
+    public static final boolean DEFAULT_BARGE_IN_ENABLED = true;
+    public static final int MAX_VOICE_PROFILE_JSON_CHARS = 512;
+    public static final String DEFAULT_VOICE_PROFILE_JSON =
+            "{\"voiceId\":\"\",\"voiceLang\":\"it\",\"voiceSpeed\":1.0,\"voicePitch\":0.0,\"voiceVolume\":1.0,\"voiceStyle\":\"natural\",\"bargeInEnabled\":true}";
 
     public static final String ROLE_ASSISTANT = "assistant";
     public static final String ROLE_TESTER = "tester";
@@ -171,6 +190,150 @@ public record CompanionProfile(
             } catch (Throwable ignored) {
                 return DEFAULT;
             }
+        }
+    }
+
+    /**
+     * Immutable per-companion voice identity and prosody settings persisted on
+     * {@link OalgoCompanionEntity} and synced via {@code DATA_VOICE_PROFILE_JSON}.
+     */
+    public record VoiceProfile(
+            String voiceId,
+            String voiceLang,
+            float voiceSpeed,
+            float voicePitch,
+            float voiceVolume,
+            String voiceStyle,
+            boolean bargeInEnabled
+    ) {
+        public static final VoiceProfile DEFAULT = new VoiceProfile(
+                DEFAULT_VOICE_ID,
+                DEFAULT_VOICE_LANG,
+                DEFAULT_VOICE_SPEED,
+                DEFAULT_VOICE_PITCH,
+                DEFAULT_VOICE_VOLUME,
+                DEFAULT_VOICE_STYLE,
+                DEFAULT_BARGE_IN_ENABLED
+        );
+
+        public VoiceProfile {
+            voiceId = normalizeVoiceId(voiceId);
+            voiceLang = normalizeVoiceLang(voiceLang);
+            voiceSpeed = clampVoiceSpeed(voiceSpeed);
+            voicePitch = clampVoicePitch(voicePitch);
+            voiceVolume = clampVoiceVolume(voiceVolume);
+            voiceStyle = normalizeVoiceStyle(voiceStyle);
+        }
+
+        public VoiceProfile withVoiceId(String next) {
+            return new VoiceProfile(next, voiceLang, voiceSpeed, voicePitch, voiceVolume, voiceStyle, bargeInEnabled);
+        }
+
+        public VoiceProfile withVoiceLang(String next) {
+            return new VoiceProfile(voiceId, next, voiceSpeed, voicePitch, voiceVolume, voiceStyle, bargeInEnabled);
+        }
+
+        public VoiceProfile withVoiceSpeed(float next) {
+            return new VoiceProfile(voiceId, voiceLang, next, voicePitch, voiceVolume, voiceStyle, bargeInEnabled);
+        }
+
+        public VoiceProfile withVoicePitch(float next) {
+            return new VoiceProfile(voiceId, voiceLang, voiceSpeed, next, voiceVolume, voiceStyle, bargeInEnabled);
+        }
+
+        public VoiceProfile withVoiceVolume(float next) {
+            return new VoiceProfile(voiceId, voiceLang, voiceSpeed, voicePitch, next, voiceStyle, bargeInEnabled);
+        }
+
+        public VoiceProfile withVoiceStyle(String next) {
+            return new VoiceProfile(voiceId, voiceLang, voiceSpeed, voicePitch, voiceVolume, next, bargeInEnabled);
+        }
+
+        public VoiceProfile withBargeInEnabled(boolean next) {
+            return new VoiceProfile(voiceId, voiceLang, voiceSpeed, voicePitch, voiceVolume, voiceStyle, next);
+        }
+
+        public JsonObject toJson() {
+            JsonObject obj = new JsonObject();
+            obj.addProperty("voiceId", voiceId);
+            obj.addProperty("voiceLang", voiceLang);
+            obj.addProperty("voiceSpeed", voiceSpeed);
+            obj.addProperty("voicePitch", voicePitch);
+            obj.addProperty("voiceVolume", voiceVolume);
+            obj.addProperty("voiceStyle", voiceStyle);
+            obj.addProperty("bargeInEnabled", bargeInEnabled);
+            return obj;
+        }
+
+        public String toJsonString() {
+            return toJson().toString();
+        }
+
+        public static VoiceProfile fromJson(JsonObject obj) {
+            return mergeFromJson(DEFAULT, obj);
+        }
+
+        public static VoiceProfile mergeFromJson(VoiceProfile base, JsonObject obj) {
+            VoiceProfile safeBase = base != null ? base : DEFAULT;
+            if (obj == null || obj.isEmpty()) {
+                return safeBase;
+            }
+            String id = readStrAny(obj, safeBase.voiceId(), "voiceId", "voice_id", "id");
+            String lang = readStrAny(obj, safeBase.voiceLang(), "voiceLang", "voice_lang", "lang");
+            float speed = (float) readDblAny(obj, safeBase.voiceSpeed(), "voiceSpeed", "voice_speed", "speed");
+            float pitch = (float) readDblAny(obj, safeBase.voicePitch(), "voicePitch", "voice_pitch", "pitch");
+            float volume = (float) readDblAny(obj, safeBase.voiceVolume(), "voiceVolume", "voice_volume", "volume");
+            String style = readStrAny(obj, safeBase.voiceStyle(), "voiceStyle", "voice_style", "style");
+            boolean bargeIn = readBoolAny(obj, safeBase.bargeInEnabled(), "bargeInEnabled", "barge_in_enabled", "bargeIn", "barge_in");
+            return new VoiceProfile(id, lang, speed, pitch, volume, style, bargeIn);
+        }
+
+        public static VoiceProfile parse(String raw) {
+            if (raw == null || raw.isBlank() || raw.length() > MAX_VOICE_PROFILE_JSON_CHARS * 2) {
+                return DEFAULT;
+            }
+            try {
+                JsonElement el = JsonParser.parseString(raw);
+                if (!el.isJsonObject()) {
+                    return DEFAULT;
+                }
+                return fromJson(el.getAsJsonObject());
+            } catch (Throwable ignored) {
+                return DEFAULT;
+            }
+        }
+
+        private static String readStrAny(JsonObject obj, String fallback, String... keys) {
+            for (String key : keys) {
+                if (obj.has(key) && !obj.get(key).isJsonNull() && obj.get(key).isJsonPrimitive()) {
+                    return obj.get(key).getAsString();
+                }
+            }
+            return fallback;
+        }
+
+        private static double readDblAny(JsonObject obj, double fallback, String... keys) {
+            for (String key : keys) {
+                if (obj.has(key) && !obj.get(key).isJsonNull() && obj.get(key).isJsonPrimitive()) {
+                    try {
+                        return obj.get(key).getAsDouble();
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            return fallback;
+        }
+
+        private static boolean readBoolAny(JsonObject obj, boolean fallback, String... keys) {
+            for (String key : keys) {
+                if (obj.has(key) && !obj.get(key).isJsonNull() && obj.get(key).isJsonPrimitive()) {
+                    try {
+                        return obj.get(key).getAsBoolean();
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            return fallback;
         }
     }
 
@@ -293,6 +456,7 @@ public record CompanionProfile(
         fbxGoGoLocoJson = normalizeFbxGoGoLocoJson(fbxGoGoLocoJson);
         idleDelaySec = clampIdleDelaySec(idleDelaySec);
         favoriteOutfits = normalizeFavoriteOutfits(favoriteOutfits);
+        voiceProfile = voiceProfile != null ? voiceProfile : VoiceProfile.DEFAULT;
     }
 
     /** Backward-compatible 11-argument constructor defaulting FBX, GoGoLoco &amp; v3 fields. */
@@ -311,10 +475,11 @@ public record CompanionProfile(
     ) {
         this(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, "", "", EMPTY_FBX_MENU_JSON, DEFAULT_FBX_GOGOLOCO_JSON,
-                DEFAULT_AUTO_EMOTES, DEFAULT_AUTO_IDLE_POSE, DEFAULT_IDLE_DELAY_SEC, Map.of());
+                DEFAULT_AUTO_EMOTES, DEFAULT_AUTO_IDLE_POSE, DEFAULT_IDLE_DELAY_SEC, Map.of(),
+                VoiceProfile.DEFAULT);
     }
 
-    /** Backward-compatible 14-argument constructor defaulting GoGoLoco &amp; v3 fields. */
+    /** Backward-compatible 14-argument constructor defaulting GoGoLoco, v3 &amp; VoiceProfile fields. */
     public CompanionProfile(
             String id,
             String name,
@@ -333,10 +498,11 @@ public record CompanionProfile(
     ) {
         this(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, DEFAULT_FBX_GOGOLOCO_JSON,
-                DEFAULT_AUTO_EMOTES, DEFAULT_AUTO_IDLE_POSE, DEFAULT_IDLE_DELAY_SEC, Map.of());
+                DEFAULT_AUTO_EMOTES, DEFAULT_AUTO_IDLE_POSE, DEFAULT_IDLE_DELAY_SEC, Map.of(),
+                VoiceProfile.DEFAULT);
     }
 
-    /** Backward-compatible 15-argument constructor defaulting autoEmotes, autoIdlePose, idleDelaySec &amp; favoriteOutfits. */
+    /** Backward-compatible 15-argument constructor defaulting autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits &amp; VoiceProfile. */
     public CompanionProfile(
             String id,
             String name,
@@ -356,7 +522,35 @@ public record CompanionProfile(
     ) {
         this(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                DEFAULT_AUTO_EMOTES, DEFAULT_AUTO_IDLE_POSE, DEFAULT_IDLE_DELAY_SEC, Map.of());
+                DEFAULT_AUTO_EMOTES, DEFAULT_AUTO_IDLE_POSE, DEFAULT_IDLE_DELAY_SEC, Map.of(),
+                VoiceProfile.DEFAULT);
+    }
+
+    /** Backward-compatible 19-argument constructor defaulting VoiceProfile. */
+    public CompanionProfile(
+            String id,
+            String name,
+            String role,
+            String skinId,
+            boolean slim,
+            String personality,
+            String aiMode,
+            boolean autoChat,
+            boolean voiceEnabled,
+            String ownerUuid,
+            String ownerName,
+            String fbxModel,
+            String fbxPose,
+            String fbxMenuJson,
+            String fbxGoGoLocoJson,
+            boolean autoEmotes,
+            boolean autoIdlePose,
+            int idleDelaySec,
+            Map<String, String> favoriteOutfits
+    ) {
+        this(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, VoiceProfile.DEFAULT);
     }
 
     public static List<CompanionProfile> presets() {
@@ -483,6 +677,80 @@ public record CompanionProfile(
      */
     public static int clampIdleDelaySec(int raw) {
         return Math.max(MIN_IDLE_DELAY_SEC, Math.min(MAX_IDLE_DELAY_SEC, raw));
+    }
+
+    public static String normalizeVoiceId(String raw) {
+        if (raw == null) {
+            return DEFAULT_VOICE_ID;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty() || "auto".equalsIgnoreCase(trimmed)
+                || "default".equalsIgnoreCase(trimmed) || "none".equalsIgnoreCase(trimmed)) {
+            return DEFAULT_VOICE_ID;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < trimmed.length() && sb.length() < 64; i++) {
+            char ch = trimmed.charAt(i);
+            if (ch >= 0x20 && ch != 0x7F) {
+                sb.append(ch);
+            }
+        }
+        return sb.toString().trim();
+    }
+
+    public static String normalizeVoiceLang(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return DEFAULT_VOICE_LANG;
+        }
+        String trimmed = raw.trim().toLowerCase(Locale.ROOT);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < trimmed.length() && sb.length() < 16; i++) {
+            char ch = trimmed.charAt(i);
+            if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-' || ch == '_') {
+                sb.append(ch);
+            }
+        }
+        return sb.isEmpty() ? DEFAULT_VOICE_LANG : sb.toString();
+    }
+
+    public static float clampVoiceSpeed(float raw) {
+        if (!Float.isFinite(raw)) {
+            return DEFAULT_VOICE_SPEED;
+        }
+        float clamped = Math.max(MIN_VOICE_SPEED, Math.min(MAX_VOICE_SPEED, raw));
+        return Math.round(clamped * 1000.0f) / 1000.0f;
+    }
+
+    public static float clampVoicePitch(float raw) {
+        if (!Float.isFinite(raw)) {
+            return DEFAULT_VOICE_PITCH;
+        }
+        float clamped = Math.max(MIN_VOICE_PITCH, Math.min(MAX_VOICE_PITCH, raw));
+        float rounded = Math.round(clamped * 1000.0f) / 1000.0f;
+        return Math.abs(rounded) < 0.0005f ? 0.0f : rounded;
+    }
+
+    public static float clampVoiceVolume(float raw) {
+        if (!Float.isFinite(raw)) {
+            return DEFAULT_VOICE_VOLUME;
+        }
+        float clamped = Math.max(MIN_VOICE_VOLUME, Math.min(MAX_VOICE_VOLUME, raw));
+        return Math.round(clamped * 1000.0f) / 1000.0f;
+    }
+
+    public static String normalizeVoiceStyle(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return DEFAULT_VOICE_STYLE;
+        }
+        String trimmed = raw.trim().toLowerCase(Locale.ROOT);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < trimmed.length() && sb.length() < 32; i++) {
+            char ch = trimmed.charAt(i);
+            if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-' || ch == '_') {
+                sb.append(ch);
+            }
+        }
+        return sb.isEmpty() ? DEFAULT_VOICE_STYLE : sb.toString();
     }
 
     /**
@@ -825,6 +1093,17 @@ public record CompanionProfile(
         return serializeFavoriteOutfitsJson(favoriteOutfits);
     }
 
+    public String voiceProfileJson() {
+        return (voiceProfile != null ? voiceProfile : VoiceProfile.DEFAULT).toJsonString();
+    }
+
+    public CompanionProfile withVoiceProfile(VoiceProfile nextVoiceProfile) {
+        return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits,
+                nextVoiceProfile != null ? nextVoiceProfile : VoiceProfile.DEFAULT);
+    }
+
     public CompanionProfile withOwner(UUID uuid, String name) {
         return withOwner(uuid != null ? uuid.toString() : "", name != null ? name : "");
     }
@@ -832,73 +1111,73 @@ public record CompanionProfile(
     public CompanionProfile withOwner(String newOwnerUuid, String newOwnerName) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 newOwnerUuid, newOwnerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withName(String newName) {
         return new CompanionProfile(id, newName, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withRole(String newRole) {
         return new CompanionProfile(id, name, newRole, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withSkin(String newSkinId, boolean newSlim) {
         return new CompanionProfile(id, name, role, newSkinId, newSlim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withPersonality(String newPersonality) {
         return new CompanionProfile(id, name, role, skinId, slim, newPersonality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withAiMode(String newAiMode) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, newAiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withAutoChat(boolean enabled) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, enabled, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withVoiceEnabled(boolean enabled) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, enabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withFbxModel(String newFbxModel) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, newFbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withFbxPose(String newFbxPose) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, newFbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withFbxMenuJson(String newFbxMenuJson) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, newFbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withFbxGoGoLocoJson(String newFbxGoGoLocoJson) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, newFbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withGoGoLoco(GoGoLocoState state) {
@@ -913,25 +1192,25 @@ public record CompanionProfile(
     public CompanionProfile withAutoEmotes(boolean enabled) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                enabled, autoIdlePose, idleDelaySec, favoriteOutfits);
+                enabled, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withAutoIdlePose(boolean enabled) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, enabled, idleDelaySec, favoriteOutfits);
+                autoEmotes, enabled, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withIdleDelaySec(int delaySec) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, delaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, delaySec, favoriteOutfits, voiceProfile);
     }
 
     public CompanionProfile withFavoriteOutfits(Map<String, String> outfits) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, outfits);
+                autoEmotes, autoIdlePose, idleDelaySec, outfits, voiceProfile);
     }
 
     public CompanionProfile withFavoriteOutfit(String slot, String snapshotJson) {
@@ -985,6 +1264,9 @@ public record CompanionProfile(
             favObj.addProperty(entry.getKey(), entry.getValue());
         }
         obj.add("favoriteOutfits", favObj);
+        VoiceProfile vp = voiceProfile != null ? voiceProfile : VoiceProfile.DEFAULT;
+        obj.addProperty("voiceProfileJson", vp.toJsonString());
+        obj.add("voiceProfile", vp.toJson());
         return obj;
     }
 
@@ -1047,9 +1329,18 @@ public record CompanionProfile(
             favoriteOutfits = parseFavoriteOutfitsJson(JsonUtil.getString(obj, "favoriteOutfitsJson", EMPTY_FAVORITE_OUTFITS_JSON));
         }
 
+        VoiceProfile voiceProfile = base.voiceProfile();
+        if (obj.has("voiceProfile") && obj.get("voiceProfile").isJsonObject()) {
+            voiceProfile = VoiceProfile.mergeFromJson(voiceProfile, obj.getAsJsonObject("voiceProfile"));
+        } else if (obj.has("voice_profile") && obj.get("voice_profile").isJsonObject()) {
+            voiceProfile = VoiceProfile.mergeFromJson(voiceProfile, obj.getAsJsonObject("voice_profile"));
+        } else if (obj.has("voiceProfileJson") && obj.get("voiceProfileJson").isJsonPrimitive()) {
+            voiceProfile = VoiceProfile.parse(JsonUtil.getString(obj, "voiceProfileJson", DEFAULT_VOICE_PROFILE_JSON));
+        }
+
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
                 ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
-                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits);
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile);
     }
 
     private static String sanitizeText(String raw, String fallback, int maxLen) {

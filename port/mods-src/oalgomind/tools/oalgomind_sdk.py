@@ -2333,6 +2333,58 @@ class OalgoMindClient:
             ),
         )
 
+    def companion_voice_profile(
+        self,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        voice_id: str | None = None,
+        voice_lang: str | None = None,
+        voice_speed: float | None = None,
+        voice_pitch: float | None = None,
+        voice_volume: float | None = None,
+        voice_style: str | None = None,
+        barge_in_enabled: bool | None = None,
+        emotion: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.voice_profile",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "voiceId": voice_id,
+                    "voiceLang": voice_lang,
+                    "voiceSpeed": voice_speed,
+                    "voicePitch": voice_pitch,
+                    "voiceVolume": voice_volume,
+                    "voiceStyle": voice_style,
+                    "bargeInEnabled": barge_in_enabled,
+                    "emotion": emotion,
+                }
+            ),
+        )
+
+    def companion_voice_test(
+        self,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        emotion: str | None = None,
+        interrupt: bool | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.voice_test",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "emotion": emotion,
+                    "interrupt": interrupt,
+                }
+            ),
+        )
+
     def companion_set_avatar(
         self,
         model: str,
