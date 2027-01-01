@@ -95,6 +95,7 @@ public final class CompanionRpcHandler {
             "companion.store",
             "companion.take",
             "companion.give",
+            "companion.drop",
             "companion.equip",
             "companion.attack",
             "companion.guard",
@@ -531,7 +532,8 @@ public final class CompanionRpcHandler {
                         });
                 case "companion.place" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
                         c -> {
-                            BlockPos pos = readBlockPos(p, c.blockPosition().relative(c.getDirection()));
+                            boolean hasCoords = p != null && (p.has("x") || p.has("y") || p.has("z"));
+                            BlockPos pos = hasCoords ? readBlockPos(p, c.blockPosition().relative(c.getDirection())) : null;
                             String item = JsonUtil.getString(p, "item", "");
                             Direction face = parseDirection(JsonUtil.getString(p, "face", "up"));
                             return CompanionActionExecutor.placeBlock(c, pos, item, face);
@@ -574,6 +576,14 @@ public final class CompanionRpcHandler {
                             String query = JsonUtil.getString(p, "query", "");
                             int count = JsonUtil.getInt(p, "count", 1);
                             return CompanionActionExecutor.giveToOwner(c, query, count);
+                        });
+                case "companion.drop" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> {
+                            String query = JsonUtil.getString(p, "query", "");
+                            int count = JsonUtil.getInt(p, "count", 0);
+                            JsonObject res = CompanionActionExecutor.dropItem(c, query, count);
+                            CompanionNetworking.markRosterDirty();
+                            return res;
                         });
                 case "companion.equip" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
                         c -> {
