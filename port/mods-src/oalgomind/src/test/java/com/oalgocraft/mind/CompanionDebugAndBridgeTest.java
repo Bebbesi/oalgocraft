@@ -2,6 +2,11 @@ package com.oalgocraft.mind;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.oalgocraft.mind.api.MindContext;
+import com.oalgocraft.mind.api.MindEvent;
+import com.oalgocraft.mind.bridge.CommandRegistry;
+import com.oalgocraft.mind.bridge.EventBusStream;
+import com.oalgocraft.mind.companion.ai.CompanionPovFrameBus;
 import com.oalgocraft.mind.companion.bridge.CompanionRpcHandler;
 import com.oalgocraft.mind.companion.bridge.CompanionRpcHandler.PermissionDecision;
 import com.oalgocraft.mind.companion.debug.DebugReportFormatter;
@@ -313,8 +318,12 @@ class CompanionDebugAndBridgeTest {
 
     @Test
     void rpcHandlerPermissionHelperAndMethodClassification() {
-        Assertions.assertEquals(74, CompanionRpcHandler.ALL_METHODS.size());
+        Assertions.assertEquals(84, CompanionRpcHandler.ALL_METHODS.size());
         Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.spawn"));
+        Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.look_around"));
+        Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.look_at"));
+        Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.pov"));
+        Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.pov_stream"));
         Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.voice_profile"));
         Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.voice_test"));
         Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.set_avatar"));
@@ -334,9 +343,13 @@ class CompanionDebugAndBridgeTest {
         Assertions.assertFalse(CompanionRpcHandler.requiresOp("debug.inspect_block"));
 
         Assertions.assertFalse(CompanionRpcHandler.isMutating("companion.list"));
+        Assertions.assertFalse(CompanionRpcHandler.isMutating("companion.look_around"));
+        Assertions.assertFalse(CompanionRpcHandler.isMutating("companion.pov"));
         Assertions.assertFalse(CompanionRpcHandler.isMutating("debug.inspect_area"));
         Assertions.assertFalse(CompanionRpcHandler.isMutating("debug.inspect_crosshair"));
         Assertions.assertFalse(CompanionRpcHandler.isMutating("debug.server_perf"));
+        Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.look_at"));
+        Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.pov_stream"));
         Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.mine"));
         Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.dismiss"));
         Assertions.assertTrue(CompanionRpcHandler.isMutating("debug.test_block"));
@@ -421,5 +434,53 @@ class CompanionDebugAndBridgeTest {
         Assertions.assertFalse(json.get("companionVoiceEnabled").getAsBoolean());
         Assertions.assertEquals(2.0, json.get("companionVoiceHearingRadius").getAsDouble(), 1e-6);
         Assertions.assertEquals(128.0, json.get("companionVoiceDistance").getAsDouble(), 1e-6);
+    }
+
+    @Test
+    void povRpcsCatalogParityAndFrameBusSseEventWiring() {
+        MindContext ctx = MindContext.get();
+        ctx.resetForTests();
+        CompanionPovFrameBus.get().resetForTests();
+        try (EventBusStream bus = new EventBusStream(64, 64, ctx)) {
+            CommandRegistry registry = new CommandRegistry(ctx);
+            for (String method : CompanionRpcHandler.ALL_METHODS) {
+                Assertions.assertTrue(registry.getDescriptor(method).isPresent(),
+                        "Missing CommandRegistry descriptor for " + method);
+            }
+
+            CompanionRpcHandler.registerAll(ctx);
+            Assertions.assertTrue(ctx.getRpc("companion.look_around").isPresent());
+            Assertions.assertTrue(ctx.getRpc("companion.look_at").isPresent());
+            Assertions.assertTrue(ctx.getRpc("companion.pov").isPresent());
+            Assertions.assertTrue(ctx.getRpc("companion.pov_stream").isPresent());
+            Assertions.assertNotNull(CompanionPovFrameBus.get().getEventPublisher());
+
+            byte[] jpeg = new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0x00, 0x10, (byte) 0xFF, (byte) 0xD9};
+            UUID compUuid = UUID.randomUUID();
+            CompanionPovFrameBus.get().acceptRawChunk(
+                    UUID.randomUUID(),
+                    "req-sse-1",
+                    compUuid.toString(),
+                    0,
+                    1,
+                    320,
+                    180,
+                    "client_textured_raymarch",
+                    12,
+                    45.0f,
+                    -10.0f,
+                    jpeg
+            );
+
+            List<MindEvent> events = bus.recent(0L, java.util.Set.of(CompanionPovFrameBus.EVENT_TOPIC), 10);
+            Assertions.assertEquals(1, events.size(), "Expected companion.pov_frame SSE event on EventBusStream");
+            JsonObject data = events.get(0).data();
+            Assertions.assertEquals(compUuid.toString(), data.get("companionUuid").getAsString());
+            Assertions.assertEquals("client_textured_raymarch", data.get("engine").getAsString());
+            Assertions.assertTrue(data.has("base64"));
+        } finally {
+            CompanionPovFrameBus.get().resetForTests();
+            ctx.resetForTests();
+        }
     }
 }

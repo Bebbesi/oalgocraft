@@ -48,7 +48,7 @@ public final class CompanionClientSetup {
     private CompanionClientSetup() {
     }
 
-    /** Idempotent client bootstrap wiring entity renderer, keybinds, HUD layer, Shift+Right-Click radial, and tick handler. */
+    /** Idempotent client bootstrap wiring entity renderer, keybinds, HUD layers, Shift+Right-Click radial, and tick handler. */
     public static void initClient(IEventBus modEventBus) {
         if (modEventBus == null || !INITIALIZED.compareAndSet(false, true)) {
             return;
@@ -57,6 +57,7 @@ public final class CompanionClientSetup {
         modEventBus.addListener(RegisterRenderStateModifiersEvent.class, CompanionClientSetup::registerRenderStateModifiers);
         modEventBus.addListener(RegisterKeyMappingsEvent.class, CompanionKeybinds::register);
         modEventBus.addListener(RegisterHudLayersEvent.class, CompanionHudOverlay::register);
+        modEventBus.addListener(RegisterHudLayersEvent.class, CompanionPovHudPreview::register);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, CompanionClientSetup::onClientTick);
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.EntityInteract.class, CompanionClientSetup::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, CompanionClientSetup::onClientLoggingOut);
@@ -71,7 +72,9 @@ public final class CompanionClientSetup {
     }
 
     public static void onClientTick(ClientTickEvent.Post event) {
-        CompanionKeybinds.onClientTick(Minecraft.getInstance());
+        Minecraft mc = Minecraft.getInstance();
+        CompanionKeybinds.onClientTick(mc);
+        CompanionClientPovStreamer.onClientTick(mc);
     }
 
     private static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
@@ -275,5 +278,8 @@ public final class CompanionClientSetup {
         CompanionKeybinds.resetState();
         CompanionClientBridge.reset();
         FbxCompanionBridge.clearClientCaches();
+        CompanionClientPovStreamer.resetClientState();
+        CompanionPovHudPreview.resetState();
+        ClientBlockAppearanceCache.get().clearCache();
     }
 }

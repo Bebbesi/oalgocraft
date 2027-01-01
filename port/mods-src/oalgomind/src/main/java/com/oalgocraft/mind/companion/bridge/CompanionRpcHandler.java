@@ -6,14 +6,20 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
+import com.oalgocraft.mind.companion.ai.AzyServerPovSynthesizer;
 import com.oalgocraft.mind.companion.ai.CompanionActionExecutor;
 import com.oalgocraft.mind.companion.ai.CompanionAnimationController;
 import com.oalgocraft.mind.companion.ai.CompanionAutoEmoteController;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter;
+import com.oalgocraft.mind.companion.ai.CompanionCraftingHelper;
+import com.oalgocraft.mind.companion.ai.CompanionGazeController;
 import com.oalgocraft.mind.companion.ai.CompanionMeleeCombat;
 import com.oalgocraft.mind.companion.ai.CompanionPathNavigator;
+import com.oalgocraft.mind.companion.ai.CompanionPovFrameBus;
 import com.oalgocraft.mind.companion.ai.CompanionRangedCombat;
+import com.oalgocraft.mind.companion.ai.CompanionSceneAnalyzer;
 import com.oalgocraft.mind.companion.ai.CompanionSchematicStudio;
+import com.oalgocraft.mind.companion.ai.CompanionStorageNetworkBridge;
 import com.oalgocraft.mind.companion.ai.CompanionTaskQueue;
 import com.oalgocraft.mind.companion.ai.CompanionWorldQuery;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader;
@@ -23,6 +29,7 @@ import com.oalgocraft.mind.companion.entity.CompanionManager;
 import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.net.CompanionNetworking;
+import com.oalgocraft.mind.companion.net.CompanionPovPayloads;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceProsody;
 import com.oalgocraft.mind.companion.voice.PcmWavCodec;
@@ -76,6 +83,11 @@ public final class CompanionRpcHandler {
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.companion.rpc");
     private static final long DEFAULT_TIMEOUT_MS = 10_000L;
     private static final double CROSSHAIR_INSPECT_RANGE = 16.0;
+    private static final double POV_CLIENT_MAX_DISTANCE = 96.0;
+    private static final long POV_DEFAULT_CACHE_MAX_AGE_MS = 1_500L;
+    private static final long POV_DEFAULT_CLIENT_TIMEOUT_MS = 1_200L;
+    private static final long POV_MIN_CLIENT_TIMEOUT_MS = 100L;
+    private static final long POV_MAX_CLIENT_TIMEOUT_MS = 10_000L;
 
     private static final AtomicReference<MinecraftServer> ACTIVE_SERVER = new AtomicReference<>();
     private static final AtomicReference<Method> CLIENT_POV_METHOD = new AtomicReference<>();
@@ -99,8 +111,15 @@ public final class CompanionRpcHandler {
             "companion.place",
             "companion.interact",
             "companion.craft",
+            "companion.smelt",
+            "companion.craft_tree",
             "companion.store",
             "companion.take",
+            "companion.scan_storage",
+            "companion.search_storage",
+            "companion.withdraw",
+            "companion.deposit",
+            "companion.terminal_autocraft",
             "companion.give",
             "companion.drop",
             "companion.equip",
@@ -114,8 +133,11 @@ public final class CompanionRpcHandler {
             "companion.inventory",
             "companion.stop",
             "companion.pov",
+            "companion.pov_stream",
             "companion.task_status",
             "companion.scan_area",
+            "companion.look_around",
+            "companion.look_at",
             "companion.lookup_recipe",
             "companion.play_animation",
             "companion.list_animations",
@@ -170,7 +192,11 @@ public final class CompanionRpcHandler {
             "companion.status",
             "companion.task_status",
             "companion.scan_area",
+            "companion.look_around",
+            "companion.scan_storage",
+            "companion.search_storage",
             "companion.lookup_recipe",
+            "companion.craft_tree",
             "companion.list_schematics",
             "companion.list_animations",
             "companion.inventory",
@@ -286,6 +312,9 @@ public final class CompanionRpcHandler {
 
     public static void setServer(MinecraftServer server) {
         ACTIVE_SERVER.set(server);
+        if (server == null) {
+            CompanionPovFrameBus.get().clearAll();
+        }
     }
 
     public static MinecraftServer getServer() {
@@ -303,6 +332,36 @@ public final class CompanionRpcHandler {
         for (String method : ALL_METHODS) {
             context.registerRpc(method, params -> dispatchRpc(method, params != null ? params : new JsonObject()));
         }
+        wirePovFrameEventPublisher(context);
+    }
+
+    /**
+     * Wires {@link CompanionPovFrameBus} so completed client POV frames publish live
+     * {@code "companion.pov_frame"} SSE events through {@link MindContext} / {@code EventBusStream}.
+     */
+    public static void wirePovFrameEventPublisher(MindContext context) {
+        if (context == null) {
+            return;
+        }
+        CompanionPovFrameBus.get().setEventPublisher((topic, payload) -> {
+            String safeTopic = (topic == null || topic.isBlank())
+                    ? CompanionPovFrameBus.EVENT_TOPIC
+                    : topic;
+            JsonObject safePayload = payload != null ? payload.deepCopy() : new JsonObject();
+            if (!safePayload.has("companionName") && !safePayload.has("name")) {
+                UUID compUuid = tryParseUuid(JsonUtil.getString(safePayload, "companionUuid", ""));
+                MinecraftServer srv = ACTIVE_SERVER.get();
+                if (compUuid != null && srv != null) {
+                    CompanionManager.findManager(srv)
+                            .flatMap(mgr -> mgr.findByUuid(compUuid))
+                            .ifPresent(c -> {
+                                safePayload.addProperty("companionName", c.getCompanionName());
+                                safePayload.addProperty("name", c.getCompanionName());
+                            });
+                }
+            }
+            context.publish(safeTopic, "INFO", safePayload);
+        });
     }
 
     /**
@@ -315,8 +374,22 @@ public final class CompanionRpcHandler {
         // Client-local camera capture when available.
         if ("companion.pov".equals(method) && isClientDist()) {
             JsonObject pov = invokeClientPovCapture(p);
-            if (pov != null) {
-                return pov;
+            if (pov != null && JsonUtil.getBool(pov, "ok", false)) {
+                MinecraftServer sp = ACTIVE_SERVER.get();
+                if (sp == null) {
+                    sp = CompanionNetworking.getClientIntegratedServer();
+                }
+                boolean hasRenderedFrame = pov.has("base64")
+                        || "client_pov".equals(JsonUtil.getString(pov, "mode", ""));
+                if (hasRenderedFrame || sp == null) {
+                    boolean includeScene = JsonUtil.getBool(p, "includeScene",
+                            JsonUtil.getBool(p, "include_scene", true));
+                    if (includeScene && !pov.has("scene") && sp != null) {
+                        ServerPlayer spActor = resolveLoopbackActor(sp, p);
+                        enrichClientPovWithScene(sp, spActor, true, p, pov);
+                    }
+                    return pov;
+                }
             }
         }
         // Client-local FBX avatar/outfit discovery works even when connected to a remote server or title screen.
@@ -351,6 +424,9 @@ public final class CompanionRpcHandler {
             boolean privilegedLoopback = true;
             if ("companion.speak_audio".equals(method)) {
                 return handleSpeakAudioDirect(serverRef, actor, privilegedLoopback, p);
+            }
+            if ("companion.pov".equals(method)) {
+                return handlePovDirect(serverRef, actor, privilegedLoopback, p);
             }
             return executeOnServerThread(serverRef, () -> handleServerActionInternal(serverRef, actor, privilegedLoopback, method, p));
         }
@@ -503,9 +579,31 @@ public final class CompanionRpcHandler {
                             List<Integer> padSizes = parseIntList(p, "padSizes");
                             return CompanionWorldQuery.scanArea(c, radius, yRange, padSizes, maxCat);
                         });
+                case "companion.look_around" -> withCompanion(manager, requester, isSingleplayer, isOp, false, p,
+                        c -> {
+                            if (!(c.level() instanceof ServerLevel level)) {
+                                return JsonUtil.err("NO_LEVEL", "Missing server level");
+                            }
+                            int range = JsonUtil.getInt(p, "range", JsonUtil.getInt(p, "radius", 40));
+                            String direction = JsonUtil.getString(p, "direction", "owner");
+                            return CompanionWorldQuery.lookAround(level, c, range, direction);
+                        });
+                case "companion.look_at" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> {
+                            if (!(c.level() instanceof ServerLevel level)) {
+                                return JsonUtil.err("NO_LEVEL", "Missing server level");
+                            }
+                            JsonObject res = CompanionGazeController.lookAt(level, c, p);
+                            if (JsonUtil.getBool(res, "ok", false)) {
+                                res.addProperty("name", c.getCompanionName());
+                                res.addProperty("uuid", c.getStringUUID());
+                                CompanionNetworking.markRosterDirty();
+                            }
+                            return res;
+                        });
                 case "companion.lookup_recipe" -> {
-                    ServerLevel level = resolveLevel(server, requester, null, p);
                     Optional<OalgoCompanionEntity> optComp = resolveCompanion(manager, requester, isOp || isSingleplayer, p);
+                    ServerLevel level = resolveLevel(server, requester, optComp.orElse(null), p);
                     String explicitInput = JsonUtil.getString(p, "input", "");
                     String query = JsonUtil.getString(p, "query",
                             JsonUtil.getString(p, "item",
@@ -517,6 +615,76 @@ public final class CompanionRpcHandler {
                     int limit = JsonUtil.getInt(p, "limit", CompanionWorldQuery.DEFAULT_RECIPE_LIMIT);
                     yield CompanionWorldQuery.lookupRecipe(level, optComp.orElse(null), query, mode, typeFilter, limit);
                 }
+                case "companion.craft_tree" -> {
+                    Optional<OalgoCompanionEntity> optComp = resolveCompanion(manager, requester, isOp || isSingleplayer, p);
+                    ServerLevel level = resolveLevel(server, requester, optComp.orElse(null), p);
+                    String item = JsonUtil.getString(p, "item", JsonUtil.getString(p, "query", ""));
+                    int count = JsonUtil.getInt(p, "count", 1);
+                    int maxDepth = JsonUtil.getInt(p, "maxDepth", JsonUtil.getInt(p, "max_depth", 4));
+                    int storageRadius = JsonUtil.getInt(p, "storageRadius",
+                            JsonUtil.getInt(p, "storage_radius", JsonUtil.getInt(p, "radius", 16)));
+                    yield CompanionWorldQuery.buildCraftTree(level, optComp.orElse(null), item, count, maxDepth, storageRadius);
+                }
+                case "companion.scan_storage" -> withCompanion(manager, requester, isSingleplayer, isOp, false, p,
+                        c -> {
+                            if (!(c.level() instanceof ServerLevel level)) {
+                                return JsonUtil.err("NO_LEVEL", "Missing server level");
+                            }
+                            int radius = JsonUtil.getInt(p, "radius", 16);
+                            String query = JsonUtil.getString(p, "query", "");
+                            int maxContainers = JsonUtil.getInt(p, "maxContainers",
+                                    JsonUtil.getInt(p, "max_containers", 24));
+                            int maxItems = JsonUtil.getInt(p, "maxItems",
+                                    JsonUtil.getInt(p, "max_items",
+                                            JsonUtil.getInt(p, "maxItemsPerContainer", 32)));
+                            return CompanionStorageNetworkBridge.scanNearbyStorage(
+                                    level, c.blockPosition(), radius, query, maxContainers, maxItems);
+                        });
+                case "companion.search_storage" -> withCompanion(manager, requester, isSingleplayer, isOp, false, p,
+                        c -> {
+                            if (!(c.level() instanceof ServerLevel level)) {
+                                return JsonUtil.err("NO_LEVEL", "Missing server level");
+                            }
+                            String query = JsonUtil.getString(p, "query", JsonUtil.getString(p, "item", ""));
+                            int radius = JsonUtil.getInt(p, "radius", 16);
+                            int limit = JsonUtil.getInt(p, "limit", 24);
+                            return CompanionStorageNetworkBridge.searchStorage(
+                                    level, c.blockPosition(), radius, query, limit);
+                        });
+                case "companion.withdraw" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> {
+                            String query = JsonUtil.getString(p, "query", JsonUtil.getString(p, "item", ""));
+                            int count = JsonUtil.getInt(p, "count", 64);
+                            int radius = JsonUtil.getInt(p, "radius", 16);
+                            BlockPos preferredPos = readOptionalBlockPos(p);
+                            return CompanionStorageNetworkBridge.withdrawFromNearbyStorage(
+                                    c, query, count, radius, preferredPos);
+                        });
+                case "companion.deposit" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> {
+                            String filter = JsonUtil.getString(p, "filter", JsonUtil.getString(p, "query", ""));
+                            int radius = JsonUtil.getInt(p, "radius", 16);
+                            BlockPos preferredPos = readOptionalBlockPos(p);
+                            return CompanionStorageNetworkBridge.depositToNearbyStorage(
+                                    c, filter, radius, preferredPos);
+                        });
+                case "companion.terminal_autocraft" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> {
+                            String item = JsonUtil.getString(p, "item", JsonUtil.getString(p, "query", ""));
+                            int count = JsonUtil.getInt(p, "count", 1);
+                            int radius = JsonUtil.getInt(p, "radius", 16);
+                            BlockPos preferredPos = readOptionalBlockPos(p);
+                            return CompanionStorageNetworkBridge.requestTerminalAutocraft(
+                                    c, item, count, radius, preferredPos);
+                        });
+                case "companion.smelt" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> {
+                            String item = JsonUtil.getString(p, "item", JsonUtil.getString(p, "query", ""));
+                            int count = JsonUtil.getInt(p, "count", 1);
+                            int storageRadius = JsonUtil.getInt(p, "storageRadius",
+                                    JsonUtil.getInt(p, "storage_radius", JsonUtil.getInt(p, "radius", 16)));
+                            return CompanionCraftingHelper.smelt(c, item, count, storageRadius);
+                        });
                 case "companion.say" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
                         c -> {
                             String text = JsonUtil.getString(p, "text", JsonUtil.getString(p, "message", ""));
@@ -636,9 +804,17 @@ public final class CompanionRpcHandler {
                         });
                 case "companion.craft" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
                         c -> {
-                            String item = JsonUtil.getString(p, "item", JsonUtil.getString(p, "recipe", ""));
+                            String item = JsonUtil.getString(p, "item",
+                                    JsonUtil.getString(p, "recipe", JsonUtil.getString(p, "query", "")));
                             int count = JsonUtil.getInt(p, "count", 1);
-                            return CompanionActionExecutor.craft(c, item, count);
+                            boolean pullFromStorage = JsonUtil.getBool(p, "pullFromStorage",
+                                    JsonUtil.getBool(p, "pull_from_storage", true));
+                            int storageRadius = JsonUtil.getInt(p, "storageRadius",
+                                    JsonUtil.getInt(p, "storage_radius", JsonUtil.getInt(p, "radius", 16)));
+                            boolean allowTerminalAutocraft = JsonUtil.getBool(p, "allowTerminalAutocraft",
+                                    JsonUtil.getBool(p, "allow_terminal_autocraft", false));
+                            return CompanionCraftingHelper.craft(
+                                    c, item, count, pullFromStorage, storageRadius, allowTerminalAutocraft);
                         });
                 case "companion.store" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
                         c -> {
@@ -764,13 +940,8 @@ public final class CompanionRpcHandler {
                             return o;
                         });
                 case "companion.stop" -> handleStop(manager, vm, requester, isSingleplayer, isOp, p);
-                case "companion.pov" -> withCompanion(manager, requester, isSingleplayer, isOp, false, p,
-                        c -> {
-                            JsonObject o = c.toSnapshotJson();
-                            o.addProperty("ok", true);
-                            o.addProperty("mode", "server_metadata");
-                            return o;
-                        });
+                case "companion.pov" -> handlePovDirect(server, requester, privilegedLoopback, p);
+                case "companion.pov_stream" -> handlePovStream(server, manager, requester, isSingleplayer, isOp, p);
                 case "companion.set_avatar" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
                         c -> {
                             String rawModel = JsonUtil.getString(p, "model",
@@ -1632,6 +1803,22 @@ public final class CompanionRpcHandler {
                 JsonUtil.getInt(p, "y", fallback.getY()),
                 JsonUtil.getInt(p, "z", fallback.getZ())
         );
+    }
+
+    private static BlockPos readOptionalBlockPos(JsonObject p) {
+        if (p == null) {
+            return null;
+        }
+        if (p.has("x") && !p.get("x").isJsonNull()
+                && p.has("y") && !p.get("y").isJsonNull()
+                && p.has("z") && !p.get("z").isJsonNull()) {
+            return new BlockPos(
+                    JsonUtil.getInt(p, "x", 0),
+                    JsonUtil.getInt(p, "y", 0),
+                    JsonUtil.getInt(p, "z", 0)
+            );
+        }
+        return null;
     }
 
     private static List<Integer> parseIntList(JsonObject p, String key) {
@@ -3764,6 +3951,637 @@ public final class CompanionRpcHandler {
         } catch (Throwable ignored) {
         }
         return Map.of();
+    }
+
+    // -------------------------------------------------------------------------
+    // True First-Person POV Vision ("Eyes of Azy") & POV Stream RPC Handlers
+    // -------------------------------------------------------------------------
+
+    private record PovPrepResult(
+            JsonObject immediateResult,
+            String requestId,
+            CompletableFuture<CompanionPovFrameBus.PovFrame> pendingFuture,
+            UUID companionUuid,
+            String companionName,
+            String dimension,
+            String clientPlayerName,
+            float effectiveYaw,
+            float effectivePitch
+    ) {
+        static PovPrepResult done(JsonObject result) {
+            return new PovPrepResult(result, "", null, null, "", "", "", 0.0f, 0.0f);
+        }
+
+        static PovPrepResult awaiting(
+                String requestId,
+                CompletableFuture<CompanionPovFrameBus.PovFrame> pendingFuture,
+                UUID companionUuid,
+                String companionName,
+                String dimension,
+                String clientPlayerName,
+                float effectiveYaw,
+                float effectivePitch
+        ) {
+            return new PovPrepResult(null, requestId, pendingFuture, companionUuid,
+                    companionName, dimension, clientPlayerName, effectiveYaw, effectivePitch);
+        }
+    }
+
+    /**
+     * Server-side {@code companion.pov} pipeline:
+     * <ol>
+     *   <li>Returns a fresh cached frame from {@link CompanionPovFrameBus} when {@code allowCached}
+     *       is true (default) and no explicit override angles are requested.</li>
+     *   <li>When called off the server thread and an online OP/owner {@link ServerPlayer} is in
+     *       the same dimension within 96 blocks, registers a pending future, sends
+     *       {@link CompanionPovPayloads.PovCaptureRequestPayload} S2C, and awaits up to
+     *       {@code timeoutMs} (default 1200ms) for the real Client Textured/GPU POV JPEG.</li>
+     *   <li>Seamlessly falls back to Engine C {@link AzyServerPovSynthesizer#synthesizePov} when
+     *       no client responds in time or no eligible player is nearby.</li>
+     *   <li>Always enriches the result with {@link CompanionSceneAnalyzer#analyzePovScene} when
+     *       {@code includeScene} is true (default).</li>
+     * </ol>
+     */
+    private static JsonObject handlePovDirect(
+            MinecraftServer server,
+            ServerPlayer requester,
+            boolean privilegedLoopback,
+            JsonObject p
+    ) {
+        JsonObject opts = p != null ? p : new JsonObject();
+        boolean hasExplicitWidth = opts.has("width") || opts.has("maxWidth") || opts.has("max_width");
+        boolean hasExplicitHeight = opts.has("height") || opts.has("maxHeight") || opts.has("max_height");
+        int rawWidth = JsonUtil.getInt(opts, "width",
+                JsonUtil.getInt(opts, "maxWidth",
+                        JsonUtil.getInt(opts, "max_width", CompanionPovPayloads.DEFAULT_WIDTH)));
+        int reqWidth = CompanionPovPayloads.clampWidth(rawWidth);
+        int rawHeight = hasExplicitHeight
+                ? JsonUtil.getInt(opts, "height",
+                        JsonUtil.getInt(opts, "maxHeight",
+                                JsonUtil.getInt(opts, "max_height", CompanionPovPayloads.DEFAULT_HEIGHT)))
+                : (hasExplicitWidth
+                        ? (int) Math.round(reqWidth * 9.0 / 16.0)
+                        : CompanionPovPayloads.DEFAULT_HEIGHT);
+        int reqHeight = CompanionPovPayloads.clampHeight(rawHeight);
+        int synthWidth = hasExplicitWidth ? reqWidth : AzyServerPovSynthesizer.DEFAULT_WIDTH;
+        int synthHeight = hasExplicitHeight ? reqHeight : AzyServerPovSynthesizer.DEFAULT_HEIGHT;
+        float quality = CompanionPovPayloads.normalizeQuality(
+                (float) JsonUtil.getDouble(opts, "quality", CompanionPovPayloads.DEFAULT_QUALITY));
+        boolean includeBase64 = JsonUtil.getBool(opts, "includeBase64",
+                JsonUtil.getBool(opts, "include_base64", true));
+        boolean includeScene = JsonUtil.getBool(opts, "includeScene",
+                JsonUtil.getBool(opts, "include_scene", true));
+        boolean force = JsonUtil.getBool(opts, "force", false);
+        boolean allowCached = !force && JsonUtil.getBool(opts, "allowCached",
+                JsonUtil.getBool(opts, "allow_cached", true));
+        long maxAgeMs = Math.max(0L, Math.min(30_000L,
+                JsonUtil.getLong(opts, "maxAgeMs",
+                        JsonUtil.getLong(opts, "max_age_ms", POV_DEFAULT_CACHE_MAX_AGE_MS))));
+        long timeoutMs = Math.max(POV_MIN_CLIENT_TIMEOUT_MS, Math.min(POV_MAX_CLIENT_TIMEOUT_MS,
+                JsonUtil.getLong(opts, "timeoutMs",
+                        JsonUtil.getLong(opts, "timeout_ms", POV_DEFAULT_CLIENT_TIMEOUT_MS))));
+        int sceneRange = JsonUtil.getInt(opts, "range",
+                JsonUtil.getInt(opts, "sceneRange",
+                        JsonUtil.getInt(opts, "scene_range", CompanionSceneAnalyzer.DEFAULT_RANGE)));
+        Float overrideYaw = extractOptionalFloat(opts, "yaw");
+        Float overridePitch = extractOptionalFloat(opts, "pitch");
+        boolean useOverrideAngles = overrideYaw != null || overridePitch != null;
+        boolean canAwaitClient = !server.isSameThread();
+
+        PovPrepResult prep = executeOnServerThreadGeneric(server, () -> {
+            boolean isSingleplayer = server.isSingleplayer() || privilegedLoopback;
+            boolean isOp = privilegedLoopback || (requester != null && CompanionManager.isOp(requester));
+            boolean opOnlyMode = CompanionManager.isOpOnly();
+            UUID reqUuid = requester != null ? requester.getUUID() : null;
+            if (!isSingleplayer && opOnlyMode && !isOp) {
+                PermissionDecision gate = checkPermission(
+                        isSingleplayer, isOp, reqUuid, null, false, false, opOnlyMode);
+                return PovPrepResult.done(JsonUtil.err(gate.code(), gate.reason()));
+            }
+
+            CompanionManager manager = CompanionManager.get(server);
+            Optional<OalgoCompanionEntity> opt = resolveCompanion(manager, requester, isOp || isSingleplayer, opts);
+            if (opt.isEmpty()) {
+                return PovPrepResult.done(JsonUtil.err("NOT_FOUND", "Companion not found"));
+            }
+            OalgoCompanionEntity c = opt.get();
+            PermissionDecision perm = checkPermission(
+                    isSingleplayer, isOp, reqUuid, c.getOwnerUuid(), false, false, opOnlyMode);
+            if (!perm.allowed()) {
+                return PovPrepResult.done(JsonUtil.err(perm.code(), perm.reason()));
+            }
+            if (!(c.level() instanceof ServerLevel level)) {
+                return PovPrepResult.done(JsonUtil.err("NO_LEVEL", "Missing server level"));
+            }
+
+            float effectiveYaw = overrideYaw != null ? overrideYaw : c.getYHeadRot();
+            float effectivePitch = overridePitch != null ? overridePitch : c.getXRot();
+            String compUuidStr = c.getStringUUID();
+            String compName = c.getCompanionName();
+            String dimId = level.dimension().identifier().toString();
+
+            // Step 1: Fresh cached client POV frame from CompanionPovFrameBus (< 1500ms default).
+            if (allowCached && !useOverrideAngles && maxAgeMs > 0L) {
+                Optional<CompanionPovFrameBus.PovFrame> cachedOpt =
+                        CompanionPovFrameBus.get().getLatestFrame(compUuidStr, maxAgeMs);
+                if (cachedOpt.isPresent()) {
+                    CompanionPovFrameBus.PovFrame cached = cachedOpt.get();
+                    JsonObject out = CompanionPovFrameBus.get().frameToJson(cached, includeBase64);
+                    out.addProperty("cached", true);
+                    out.addProperty("name", compName);
+                    out.addProperty("uuid", compUuidStr);
+                    out.addProperty("dimension", dimId);
+                    out.add("pose", buildCompanionPoseJson(c, level, cached.yaw(), cached.pitch()));
+                    if (includeScene) {
+                        out.add("scene", CompanionSceneAnalyzer.analyzePovScene(
+                                level, c, sceneRange, cached.yaw(), cached.pitch()));
+                    }
+                    return PovPrepResult.done(out);
+                }
+            }
+
+            // Step 2: Dispatch S2C PovCaptureRequestPayload to nearest eligible online OP/owner player within 96 blocks.
+            String playerHint = extractExplicitPlayerName(opts, "targetPlayer", "target_player", "player");
+            ServerPlayer preferred = playerHint != null
+                    ? findOnlinePlayerCaseInsensitive(server, playerHint)
+                    : requester;
+            ServerPlayer clientPlayer = findEligiblePovClientPlayer(
+                    server, level, c, preferred, POV_CLIENT_MAX_DISTANCE);
+            if (clientPlayer != null && canAwaitClient) {
+                String requestId = "pov-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+                CompletableFuture<CompanionPovFrameBus.PovFrame> pendingFuture =
+                        CompanionPovFrameBus.get().registerPendingRequest(requestId, timeoutMs);
+                CompanionPovPayloads.PovCaptureRequestPayload payload =
+                        new CompanionPovPayloads.PovCaptureRequestPayload(
+                                requestId,
+                                compUuidStr,
+                                compName,
+                                reqWidth,
+                                reqHeight,
+                                quality,
+                                effectiveYaw,
+                                effectivePitch,
+                                useOverrideAngles
+                        );
+                CompanionNetworking.sendPovCaptureRequest(clientPlayer, payload);
+                return PovPrepResult.awaiting(
+                        requestId,
+                        pendingFuture,
+                        c.getUUID(),
+                        compName,
+                        dimId,
+                        clientPlayer.getName().getString(),
+                        effectiveYaw,
+                        effectivePitch
+                );
+            }
+
+            // Step 3 (immediate): Engine C server 3D perspective POV synthesizer fallback.
+            String reason = clientPlayer == null ? "no_eligible_client" : "same_thread_no_wait";
+            JsonObject synth = synthesizeServerPovWithScene(
+                    level, c, synthWidth, synthHeight, quality,
+                    effectiveYaw, effectivePitch, useOverrideAngles,
+                    includeBase64, includeScene, sceneRange, reason);
+            return PovPrepResult.done(synth);
+        }, PovPrepResult.done(JsonUtil.err("SERVER_EXEC_FAILED", "Failed to prepare companion.pov")));
+
+        if (prep.immediateResult() != null) {
+            return prep.immediateResult();
+        }
+
+        // Phase 2 (off server thread): await real Client Textured/GPU POV JPEG up to timeoutMs.
+        CompanionPovFrameBus.PovFrame received = null;
+        try {
+            received = prep.pendingFuture().get(timeoutMs + 100L, TimeUnit.MILLISECONDS);
+        } catch (Throwable ignored) {
+            received = null;
+        } finally {
+            CompanionPovFrameBus.get().cancelPending(prep.requestId());
+        }
+
+        if (received != null) {
+            JsonObject out = CompanionPovFrameBus.get().frameToJson(received, includeBase64);
+            out.addProperty("cached", false);
+            out.addProperty("name", prep.companionName());
+            out.addProperty("uuid", prep.companionUuid().toString());
+            out.addProperty("dimension", prep.dimension());
+            if (!prep.clientPlayerName().isEmpty()) {
+                out.addProperty("clientPlayer", prep.clientPlayerName());
+            }
+            final float frameYaw = received.yaw();
+            final float framePitch = received.pitch();
+            if (includeScene) {
+                executeOnServerThread(server, () -> {
+                    attachSceneAndPoseOnServerThread(server, prep.companionUuid(), out, sceneRange, frameYaw, framePitch);
+                    return out;
+                });
+            }
+            return out;
+        }
+
+        // Step 3 (after client timeout): seamless fallback to Engine C server POV synthesizer.
+        return executeOnServerThread(server, () -> {
+            CompanionManager manager = CompanionManager.get(server);
+            Optional<OalgoCompanionEntity> opt = manager.findByUuid(prep.companionUuid());
+            if (opt.isEmpty()) {
+                return JsonUtil.err("NOT_FOUND", "Companion no longer present after POV timeout");
+            }
+            OalgoCompanionEntity c = opt.get();
+            if (!(c.level() instanceof ServerLevel level)) {
+                return JsonUtil.err("NO_LEVEL", "Missing server level");
+            }
+            return synthesizeServerPovWithScene(
+                    level, c, synthWidth, synthHeight, quality,
+                    prep.effectiveYaw(), prep.effectivePitch(), useOverrideAngles,
+                    includeBase64, includeScene, sceneRange, "client_timeout");
+        });
+    }
+
+    private static JsonObject handlePovStream(
+            MinecraftServer server,
+            CompanionManager manager,
+            ServerPlayer requester,
+            boolean isSingleplayer,
+            boolean isOp,
+            JsonObject p
+    ) {
+        JsonObject opts = p != null ? p : new JsonObject();
+        String rawAction = JsonUtil.getString(opts, "action", "").trim().toLowerCase(Locale.ROOT);
+        String action;
+        if (rawAction.isEmpty()) {
+            if (opts.has("enabled")) {
+                action = JsonUtil.getBool(opts, "enabled", false) ? "start" : "stop";
+            } else {
+                action = "status";
+            }
+        } else {
+            action = switch (rawAction) {
+                case "start", "on", "enable" -> "start";
+                case "stop", "off", "disable" -> "stop";
+                case "status", "info" -> "status";
+                case "latest", "frame" -> "latest";
+                default -> "";
+            };
+        }
+        if (action.isEmpty()) {
+            return JsonUtil.err("INVALID_ACTION",
+                    "Unsupported pov_stream action '" + rawAction + "' (expected start|stop|status|latest)");
+        }
+
+        if ("status".equals(action)) {
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("action", "status");
+            out.add("bus", CompanionPovFrameBus.get().statusJson());
+            Optional<OalgoCompanionEntity> optComp = resolveCompanion(manager, requester, isOp || isSingleplayer, opts);
+            out.addProperty("companionFound", optComp.isPresent());
+            if (optComp.isPresent()) {
+                OalgoCompanionEntity c = optComp.get();
+                String compUuid = c.getStringUUID();
+                out.addProperty("name", c.getCompanionName());
+                out.addProperty("uuid", compUuid);
+                Optional<CompanionPovFrameBus.PovFrame> latest = CompanionPovFrameBus.get().getLatestFrame(compUuid);
+                out.addProperty("hasLatestFrame", latest.isPresent());
+                if (latest.isPresent()) {
+                    CompanionPovFrameBus.PovFrame f = latest.get();
+                    out.addProperty("latestFrameAgeMs", Math.max(0L, System.currentTimeMillis() - f.receivedAtMs()));
+                    out.addProperty("latestEngine", f.engine());
+                    out.addProperty("latestWidth", f.width());
+                    out.addProperty("latestHeight", f.height());
+                }
+                if (c.level() instanceof ServerLevel level) {
+                    String playerHint = extractExplicitPlayerName(opts, "targetPlayer", "target_player", "player");
+                    ServerPlayer preferred = playerHint != null
+                            ? findOnlinePlayerCaseInsensitive(server, playerHint)
+                            : requester;
+                    ServerPlayer client = findEligiblePovClientPlayer(
+                            server, level, c, preferred, POV_CLIENT_MAX_DISTANCE);
+                    out.addProperty("eligibleClientOnline", client != null);
+                    if (client != null) {
+                        out.addProperty("clientPlayer", client.getName().getString());
+                        out.addProperty("clientDistance", Math.round(c.distanceTo(client) * 10.0) / 10.0);
+                    }
+                }
+            }
+            return out;
+        }
+
+        if ("latest".equals(action)) {
+            return withCompanion(manager, requester, isSingleplayer, isOp, false, opts, c -> {
+                long maxAgeMs = JsonUtil.getLong(opts, "maxAgeMs",
+                        JsonUtil.getLong(opts, "max_age_ms", 10_000L));
+                boolean includeBase64 = JsonUtil.getBool(opts, "includeBase64",
+                        JsonUtil.getBool(opts, "include_base64", true));
+                boolean includeScene = JsonUtil.getBool(opts, "includeScene",
+                        JsonUtil.getBool(opts, "include_scene", false));
+                Optional<CompanionPovFrameBus.PovFrame> frameOpt = maxAgeMs <= 0L
+                        ? CompanionPovFrameBus.get().getLatestFrame(c.getStringUUID())
+                        : CompanionPovFrameBus.get().getLatestFrame(c.getStringUUID(), maxAgeMs);
+                if (frameOpt.isEmpty()) {
+                    JsonObject err = JsonUtil.err("NO_FRAME",
+                            "No recent POV frame cached for " + c.getCompanionName());
+                    err.addProperty("action", "latest");
+                    err.addProperty("name", c.getCompanionName());
+                    err.addProperty("uuid", c.getStringUUID());
+                    err.addProperty("hasFrame", false);
+                    err.add("bus", CompanionPovFrameBus.get().statusJson());
+                    return err;
+                }
+                CompanionPovFrameBus.PovFrame frame = frameOpt.get();
+                JsonObject out = CompanionPovFrameBus.get().frameToJson(frame, includeBase64);
+                out.addProperty("action", "latest");
+                out.addProperty("cached", true);
+                out.addProperty("name", c.getCompanionName());
+                out.addProperty("uuid", c.getStringUUID());
+                if (c.level() instanceof ServerLevel level) {
+                    out.addProperty("dimension", level.dimension().identifier().toString());
+                    out.add("pose", buildCompanionPoseJson(c, level, frame.yaw(), frame.pitch()));
+                    if (includeScene) {
+                        int range = JsonUtil.getInt(opts, "range",
+                                JsonUtil.getInt(opts, "sceneRange",
+                                        JsonUtil.getInt(opts, "scene_range", CompanionSceneAnalyzer.DEFAULT_RANGE)));
+                        out.add("scene", CompanionSceneAnalyzer.analyzePovScene(
+                                level, c, range, frame.yaw(), frame.pitch()));
+                    }
+                }
+                return out;
+            });
+        }
+
+        // action == "start" | "stop"
+        return withCompanion(manager, requester, isSingleplayer, isOp, true, opts, c -> {
+            boolean enabled = "start".equals(action);
+            if (opts.has("enabled")) {
+                enabled = JsonUtil.getBool(opts, "enabled", enabled);
+            }
+            float defaultFps = enabled ? 0.8f : 0.0f;
+            float rawFps = (float) JsonUtil.getDouble(opts, "fps",
+                    JsonUtil.getDouble(opts, "targetFps",
+                            JsonUtil.getDouble(opts, "target_fps", defaultFps)));
+            float fps = enabled
+                    ? CompanionPovPayloads.normalizeTargetFps(rawFps <= 0.0f ? 0.8f : rawFps)
+                    : 0.0f;
+            int width = CompanionPovPayloads.clampWidth(
+                    JsonUtil.getInt(opts, "width", CompanionPovPayloads.DEFAULT_WIDTH));
+            int height = CompanionPovPayloads.clampHeight(
+                    JsonUtil.getInt(opts, "height", CompanionPovPayloads.DEFAULT_HEIGHT));
+            float quality = CompanionPovPayloads.normalizeQuality(
+                    (float) JsonUtil.getDouble(opts, "quality", CompanionPovPayloads.DEFAULT_QUALITY));
+
+            CompanionPovPayloads.PovStreamConfigPayload cfg = new CompanionPovPayloads.PovStreamConfigPayload(
+                    c.getStringUUID(),
+                    enabled,
+                    fps,
+                    width,
+                    height,
+                    quality
+            );
+
+            String playerHint = extractExplicitPlayerName(opts, "targetPlayer", "target_player", "player");
+            ServerPlayer preferred = playerHint != null
+                    ? findOnlinePlayerCaseInsensitive(server, playerHint)
+                    : requester;
+            ServerLevel level = (c.level() instanceof ServerLevel sl) ? sl : null;
+            ServerPlayer target = level != null
+                    ? findEligiblePovClientPlayer(server, level, c, preferred, POV_CLIENT_MAX_DISTANCE)
+                    : null;
+
+            if (enabled) {
+                if (target == null) {
+                    JsonObject err = JsonUtil.err("NO_CLIENT_PLAYER",
+                            "No online OP/owner player within 96 blocks in same dimension to stream POV");
+                    err.addProperty("action", "start");
+                    err.addProperty("enabled", false);
+                    err.addProperty("name", c.getCompanionName());
+                    err.addProperty("uuid", c.getStringUUID());
+                    err.addProperty("fallbackAvailable", true);
+                    err.add("bus", CompanionPovFrameBus.get().statusJson());
+                    return err;
+                }
+                CompanionNetworking.sendToPlayer(target, cfg);
+                JsonObject out = JsonUtil.ok();
+                out.addProperty("action", "start");
+                out.addProperty("enabled", true);
+                out.addProperty("name", c.getCompanionName());
+                out.addProperty("uuid", c.getStringUUID());
+                out.addProperty("companionUuid", c.getStringUUID());
+                out.addProperty("targetPlayer", target.getName().getString());
+                out.addProperty("distance", Math.round(c.distanceTo(target) * 10.0) / 10.0);
+                out.addProperty("fps", fps);
+                out.addProperty("width", width);
+                out.addProperty("height", height);
+                out.addProperty("quality", quality);
+                out.add("bus", CompanionPovFrameBus.get().statusJson());
+                return out;
+            }
+
+            // Stopping stream: notify nearest target if in range, else broadcast stop to all authorized online players.
+            int sentCount = 0;
+            if (target != null) {
+                CompanionNetworking.sendToPlayer(target, cfg);
+                sentCount = 1;
+            } else {
+                boolean sp = server.isSingleplayer();
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                    if (player != null && !player.isRemoved() && player.connection != null
+                            && CompanionNetworking.isAuthorizedForPovUpload(sp, CompanionManager.isOp(player))) {
+                        CompanionNetworking.sendToPlayer(player, cfg);
+                        sentCount++;
+                    }
+                }
+            }
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("action", "stop");
+            out.addProperty("enabled", false);
+            out.addProperty("name", c.getCompanionName());
+            out.addProperty("uuid", c.getStringUUID());
+            out.addProperty("companionUuid", c.getStringUUID());
+            out.addProperty("sentToPlayers", sentCount);
+            if (target != null) {
+                out.addProperty("targetPlayer", target.getName().getString());
+            }
+            out.addProperty("fps", 0.0f);
+            out.addProperty("width", width);
+            out.addProperty("height", height);
+            out.addProperty("quality", quality);
+            out.add("bus", CompanionPovFrameBus.get().statusJson());
+            return out;
+        });
+    }
+
+    private static ServerPlayer findEligiblePovClientPlayer(
+            MinecraftServer server,
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            ServerPlayer preferredPlayer,
+            double maxDistance
+    ) {
+        if (server == null || level == null || companion == null) {
+            return null;
+        }
+        boolean singleplayer = server.isSingleplayer();
+        double maxDistSq = maxDistance * maxDistance;
+        UUID ownerUuid = companion.getOwnerUuid();
+
+        if (ownerUuid != null) {
+            ServerPlayer owner = server.getPlayerList().getPlayer(ownerUuid);
+            if (isEligiblePovPlayer(owner, level, companion, singleplayer, maxDistSq)) {
+                return owner;
+            }
+        }
+        if (isEligiblePovPlayer(preferredPlayer, level, companion, singleplayer, maxDistSq)) {
+            return preferredPlayer;
+        }
+        ServerPlayer nearest = null;
+        double bestDistSq = Double.POSITIVE_INFINITY;
+        for (ServerPlayer sp : level.players()) {
+            if (!isEligiblePovPlayer(sp, level, companion, singleplayer, maxDistSq)) {
+                continue;
+            }
+            double dSq = companion.distanceToSqr(sp);
+            if (dSq < bestDistSq) {
+                bestDistSq = dSq;
+                nearest = sp;
+            }
+        }
+        return nearest;
+    }
+
+    private static boolean isEligiblePovPlayer(
+            ServerPlayer player,
+            ServerLevel companionLevel,
+            OalgoCompanionEntity companion,
+            boolean isSingleplayer,
+            double maxDistSq
+    ) {
+        if (player == null || player.isRemoved() || player.connection == null) {
+            return false;
+        }
+        if (player.level() != companionLevel) {
+            return false;
+        }
+        if (companion.distanceToSqr(player) > maxDistSq) {
+            return false;
+        }
+        return CompanionNetworking.isAuthorizedForPovUpload(isSingleplayer, CompanionManager.isOp(player));
+    }
+
+    private static JsonObject synthesizeServerPovWithScene(
+            ServerLevel level,
+            OalgoCompanionEntity c,
+            int width,
+            int height,
+            float quality,
+            float effectiveYaw,
+            float effectivePitch,
+            boolean useOverrideAngles,
+            boolean includeBase64,
+            boolean includeScene,
+            int sceneRange,
+            String fallbackReason
+    ) {
+        JsonObject out = AzyServerPovSynthesizer.synthesizePov(
+                level, c, width, height, quality,
+                effectiveYaw, effectivePitch, useOverrideAngles, includeBase64
+        );
+        if (out == null) {
+            out = JsonUtil.err("POV_SYNTHESIS_FAILED", "Server POV synthesizer returned null");
+        }
+        out.addProperty("name", c.getCompanionName());
+        out.addProperty("uuid", c.getStringUUID());
+        out.addProperty("companionUuid", c.getStringUUID());
+        out.addProperty("dimension", level.dimension().identifier().toString());
+        out.addProperty("cached", false);
+        if (fallbackReason != null && !fallbackReason.isBlank()) {
+            out.addProperty("fallbackReason", fallbackReason);
+        }
+        out.add("pose", buildCompanionPoseJson(c, level, effectiveYaw, effectivePitch));
+        if (includeScene && JsonUtil.getBool(out, "ok", false)) {
+            float sceneYaw = (float) JsonUtil.getDouble(out, "yaw", effectiveYaw);
+            float scenePitch = (float) JsonUtil.getDouble(out, "pitch", effectivePitch);
+            out.add("scene", CompanionSceneAnalyzer.analyzePovScene(level, c, sceneRange, sceneYaw, scenePitch));
+        }
+        return out;
+    }
+
+    private static void attachSceneAndPoseOnServerThread(
+            MinecraftServer server,
+            UUID companionUuid,
+            JsonObject out,
+            int sceneRange,
+            float yaw,
+            float pitch
+    ) {
+        if (server == null || companionUuid == null || out == null) {
+            return;
+        }
+        CompanionManager manager = CompanionManager.get(server);
+        if (manager == null) {
+            return;
+        }
+        manager.findByUuid(companionUuid).ifPresent(c -> {
+            if (c.level() instanceof ServerLevel level) {
+                out.add("pose", buildCompanionPoseJson(c, level, yaw, pitch));
+                out.add("scene", CompanionSceneAnalyzer.analyzePovScene(level, c, sceneRange, yaw, pitch));
+            }
+        });
+    }
+
+    private static void enrichClientPovWithScene(
+            MinecraftServer server,
+            ServerPlayer requester,
+            boolean privilegedLoopback,
+            JsonObject params,
+            JsonObject pov
+    ) {
+        executeOnServerThread(server, () -> {
+            CompanionManager manager = CompanionManager.get(server);
+            boolean allowAll = privilegedLoopback || server.isSingleplayer()
+                    || (requester != null && CompanionManager.isOp(requester));
+            resolveCompanion(manager, requester, allowAll, params).ifPresent(c -> {
+                if (c.level() instanceof ServerLevel level) {
+                    int range = JsonUtil.getInt(params, "range",
+                            JsonUtil.getInt(params, "sceneRange",
+                                    JsonUtil.getInt(params, "scene_range", CompanionSceneAnalyzer.DEFAULT_RANGE)));
+                    float yaw = (float) JsonUtil.getDouble(pov, "yaw", c.getYHeadRot());
+                    float pitch = (float) JsonUtil.getDouble(pov, "pitch", c.getXRot());
+                    pov.add("scene", CompanionSceneAnalyzer.analyzePovScene(level, c, range, yaw, pitch));
+                }
+            });
+            return pov;
+        });
+    }
+
+    private static JsonObject buildCompanionPoseJson(
+            OalgoCompanionEntity c,
+            ServerLevel level,
+            float yaw,
+            float pitch
+    ) {
+        JsonObject pose = new JsonObject();
+        pose.addProperty("uuid", c.getStringUUID());
+        pose.addProperty("name", c.getCompanionName());
+        pose.addProperty("x", Math.round(c.getX() * 100.0) / 100.0);
+        pose.addProperty("y", Math.round(c.getY() * 100.0) / 100.0);
+        pose.addProperty("z", Math.round(c.getZ() * 100.0) / 100.0);
+        pose.addProperty("yaw", Math.round(yaw * 100.0) / 100.0);
+        pose.addProperty("pitch", Math.round(pitch * 100.0) / 100.0);
+        pose.addProperty("dimension", level.dimension().identifier().toString());
+        return pose;
+    }
+
+    private static <T> T executeOnServerThreadGeneric(
+            MinecraftServer server,
+            java.util.function.Supplier<T> task,
+            T fallback
+    ) {
+        if (server.isSameThread()) {
+            return task.get();
+        }
+        try {
+            return CompletableFuture.supplyAsync(task, server).get(DEFAULT_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+        } catch (Throwable t) {
+            return fallback;
+        }
     }
 
     private static JsonObject invokeClientPovCapture(JsonObject params) {

@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
@@ -274,6 +275,21 @@ public final class OalgoCompanionRenderer
                     .withStyle(ChatFormatting.AQUA)
                     .append(Component.literal(state.displayName).withStyle(ChatFormatting.WHITE));
         }
+    }
+
+    @Override
+    public boolean shouldRender(
+            OalgoCompanionEntity entity,
+            Frustum frustum,
+            double camX,
+            double camY,
+            double camZ,
+            float partialTick
+    ) {
+        if (CompanionPovRenderGuard.shouldHideEntity(entity.getUUID())) {
+            return false;
+        }
+        return super.shouldRender(entity, frustum, camX, camY, camZ, partialTick);
     }
 
     @Override

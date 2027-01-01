@@ -23,11 +23,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -1236,6 +1238,8 @@ public final class CompanionSchematicStudio {
         long[] blockStartMs = {System.currentTimeMillis()};
         BlockPos[] standSpot = {null};
         Map<String, Integer> missingRuntime = new LinkedHashMap<>();
+        Map<String, Integer> remainingNeededByItem = new HashMap<>(bom);
+        Set<String> storageEmptyCache = new HashSet<>();
         int total = steps.size();
 
         String taskId = CompanionTaskQueue.get(companion).replace("build_schematic", 15, nowMs -> {
@@ -1287,6 +1291,8 @@ public final class CompanionSchematicStudio {
                     continue;
                 }
                 if (isAlreadyPlacedMatching(level, step.worldPos(), step.spec(), targetState)) {
+                    remainingNeededByItem.computeIfPresent(step.spec().itemId(),
+                            (k, v) -> Math.max(0, v - Math.max(1, step.spec().itemCost())));
                     cursor[0]++;
                     skippedMatching[0]++;
                     skippedFast++;
@@ -1302,17 +1308,37 @@ public final class CompanionSchematicStudio {
             BuildStep step = steps.get(cursor[0]);
             BlockPos targetPos = step.worldPos();
 
-            // Check inventory/nearby-chest availability before walking across the build site.
+            // Check inventory/nearby-storage availability before walking across the build site.
             if (autoSupplyFromInventory) {
                 BlockState preview = buildTargetBlockState(level, targetPos, step.spec(), mcRot, mcMir);
                 int need = computeRequiredItemCostForPlacement(level, targetPos, step.spec(), preview);
-                if (need > 0 && !hasOrCanSupplyItem(companion, level, step.spec().itemId(),
-                        step.spec().blockId(), need, origin)) {
-                    missingRuntime.merge(step.spec().itemId(), need, Integer::sum);
-                    skippedMissing[0]++;
-                    cursor[0]++;
-                    return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, cursor[0], total,
-                            "Missing " + step.spec().itemId() + " (" + cursor[0] + "/" + total + ")");
+                if (need > 0) {
+                    String itemId = step.spec().itemId();
+                    String blockId = step.spec().blockId();
+                    int have = countInCompanionInventory(companion.getInventory(), itemId, blockId);
+                    if (have < need && !storageEmptyCache.contains(itemId)) {
+                        int remainingNeededForItem = Math.max(need, remainingNeededByItem.getOrDefault(itemId, need));
+                        int moved = 0;
+                        try {
+                            JsonObject w = CompanionStorageNetworkBridge.withdrawFromNearbyStorage(
+                                    companion, itemId, Math.min(64, remainingNeededForItem), 16, null);
+                            moved = (w != null && w.has("moved")) ? w.get("moved").getAsInt() : 0;
+                        } catch (Throwable ignored) {
+                            moved = 0;
+                        }
+                        have = countInCompanionInventory(companion.getInventory(), itemId, blockId);
+                        if (moved <= 0 && have < need) {
+                            storageEmptyCache.add(itemId);
+                        }
+                    }
+                    if (have < need) {
+                        remainingNeededByItem.computeIfPresent(itemId, (k, v) -> Math.max(0, v - need));
+                        missingRuntime.merge(itemId, need, Integer::sum);
+                        skippedMissing[0]++;
+                        cursor[0]++;
+                        return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, cursor[0], total,
+                                "Missing " + itemId + " (" + cursor[0] + "/" + total + ")");
+                    }
                 }
             }
 
@@ -1359,6 +1385,8 @@ public final class CompanionSchematicStudio {
                     companion, level, targetPos, step.stateStr(), null,
                     mcRot, mcMir, autoSupplyFromInventory, origin);
             if (res.ok()) {
+                remainingNeededByItem.computeIfPresent(step.spec().itemId(),
+                        (k, v) -> Math.max(0, v - Math.max(1, step.spec().itemCost())));
                 if (res.alreadyMatching()) {
                     skippedMatching[0]++;
                 } else {
@@ -1366,6 +1394,8 @@ public final class CompanionSchematicStudio {
                     placeCooldown[0] = 2;
                 }
             } else if (res.error() != null && res.error().startsWith("MISSING_MATERIAL:")) {
+                remainingNeededByItem.computeIfPresent(step.spec().itemId(),
+                        (k, v) -> Math.max(0, v - Math.max(1, step.spec().itemCost())));
                 missingRuntime.merge(step.spec().itemId(), Math.max(1, step.spec().itemCost()), Integer::sum);
                 skippedMissing[0]++;
             } else {
