@@ -35,8 +35,8 @@ public static class LauncherSettings
     public const GarbageCollector DefaultGarbageCollector = GarbageCollector.G1;
 
     /// <summary>
-    /// Host-RAM-aware default heap allocation (clamped to MinMemoryGb..MaxMemoryGb):
-    /// 10 GB on >=24 GB hosts, 8 GB on >=16 GB hosts, 6 GB on smaller hosts.
+    /// Host-RAM-aware default heap allocation (clamped to MinMemoryGb..min(MaxMemoryGb, MaxRecommendedMemoryGb)):
+    /// 12 GB on >=32 GB hosts, 10 GB on >=24 GB hosts, 8 GB on >=16 GB hosts, 6 GB on smaller hosts.
     /// </summary>
     public static int DefaultMemoryGb =>
         ComputeDefaultMemoryGb(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes);
@@ -45,8 +45,8 @@ public static class LauncherSettings
     {
         var totalGb = (int)Math.Round(totalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
         var maxGb = ComputeMaxMemoryGb(totalAvailableMemoryBytes);
-        var desired = totalGb >= 24 ? 10 : totalGb >= 16 ? 8 : 6;
-        return Math.Clamp(desired, MinMemoryGb, maxGb);
+        var desired = totalGb >= 32 ? 12 : totalGb >= 24 ? 10 : totalGb >= 16 ? 8 : 6;
+        return Math.Clamp(desired, MinMemoryGb, Math.Min(maxGb, MaxRecommendedMemoryGb));
     }
 
     /// <summary>

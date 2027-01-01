@@ -16,24 +16,57 @@ public sealed class JvmFlagsTests
     [Fact]
     public void G1Flags_AvoidRemarkShrinkVsIhopThrashing()
     {
-        var flags = MinecraftLaunchService.GcFlags(GarbageCollector.G1);
+        var flags = MinecraftLaunchService.GcFlags(GarbageCollector.G1, 32 * GiB, processorCount: 16, configuredMemoryGb: 12);
 
         var maxFreeRatio = ParseIntFlag(flags, "-XX:MaxHeapFreeRatio=");
         var minFreeRatio = ParseIntFlag(flags, "-XX:MinHeapFreeRatio=");
         var ihop = ParseIntFlag(flags, "-XX:InitiatingHeapOccupancyPercent=");
         var newSize = ParseIntFlag(flags, "-XX:G1NewSizePercent=");
+        var maxNewSize = ParseIntFlag(flags, "-XX:G1MaxNewSizePercent=");
+        var reserve = ParseIntFlag(flags, "-XX:G1ReservePercent=");
+        var maxPauseMs = ParseIntFlag(flags, "-XX:MaxGCPauseMillis=");
         var shrunkOccupancy = 100 - maxFreeRatio;
 
         Assert.Equal(25, minFreeRatio);
         Assert.Equal(70, maxFreeRatio);
         Assert.Equal(15, newSize);
+        Assert.Equal(25, maxNewSize);
+        Assert.Equal(15, reserve);
+        Assert.Equal(35, ihop);
+        Assert.Equal(15, maxPauseMs);
         Assert.True(minFreeRatio < maxFreeRatio, "MinHeapFreeRatio must be strictly less than MaxHeapFreeRatio.");
         Assert.True(shrunkOccupancy < ihop,
             $"Remark-shrunk occupancy ({shrunkOccupancy}%) must stay strictly below IHOP ({ihop}%) to prevent continuous Concurrent Mark thrashing.");
         Assert.Contains("-XX:+G1UseAdaptiveIHOP", flags);
-        Assert.Contains("-XX:G1HeapRegionSize=8M", flags);
+        Assert.Contains("-XX:G1HeapRegionSize=16M", flags);
         Assert.Contains("-XX:G1PeriodicGCInterval=60000", flags);
         Assert.DoesNotContain("-XX:+AlwaysPreTouch", flags);
+        Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", flags);
+    }
+
+    [Theory]
+    [InlineData(4, "-XX:G1HeapRegionSize=8M")]
+    [InlineData(6, "-XX:G1HeapRegionSize=8M")]
+    [InlineData(7, "-XX:G1HeapRegionSize=8M")]
+    [InlineData(8, "-XX:G1HeapRegionSize=16M")]
+    [InlineData(12, "-XX:G1HeapRegionSize=16M")]
+    [InlineData(16, "-XX:G1HeapRegionSize=16M")]
+    [InlineData(30, "-XX:G1HeapRegionSize=16M")]
+    public void G1Flags_ScalesRegionSizeAndProtectsHighRamHeapsOnJava25(int configuredMemoryGb, string expectedRegionSize)
+    {
+        var flags = MinecraftLaunchService.BuildCollectorFlags(
+            GarbageCollector.G1, javaMajor: 25, totalAvailableMemoryBytes: 64 * GiB, processorCount: 16,
+            potatoMode: false, configuredMemoryGb: configuredMemoryGb);
+
+        Assert.Contains(expectedRegionSize, flags);
+        Assert.Single(flags, f => f.StartsWith("-XX:G1HeapRegionSize=", StringComparison.Ordinal));
+        Assert.Equal(15, ParseIntFlag(flags, "-XX:MaxGCPauseMillis="));
+        Assert.Equal(15, ParseIntFlag(flags, "-XX:G1NewSizePercent="));
+        Assert.Equal(25, ParseIntFlag(flags, "-XX:G1MaxNewSizePercent="));
+        Assert.Equal(15, ParseIntFlag(flags, "-XX:G1ReservePercent="));
+        Assert.Equal(35, ParseIntFlag(flags, "-XX:InitiatingHeapOccupancyPercent="));
+        Assert.True(ParseIntFlag(flags, "-XX:CICompilerCount=") >= 2);
+        Assert.Contains("-XX:-UseCompactObjectHeaders", flags);
         Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", flags);
     }
 
@@ -127,13 +160,13 @@ public sealed class JvmFlagsTests
     {
         var g1Flags = MinecraftLaunchService.GcFlags(GarbageCollector.G1, 24 * GiB, processorCount: 12, configuredMemoryGb: 10);
         Assert.Contains("-XX:MaxDirectMemorySize=2G", g1Flags);
-        Assert.Contains("-XX:G1HeapRegionSize=8M", g1Flags);
+        Assert.Contains("-XX:G1HeapRegionSize=16M", g1Flags);
         Assert.DoesNotContain("-XX:ParallelGCThreads=4", g1Flags);
 
         var zgc10Fallback = MinecraftLaunchService.GcFlags(GarbageCollector.Zgc, 64 * GiB, processorCount: 32, configuredMemoryGb: 10);
         Assert.Contains("-XX:+UseG1GC", zgc10Fallback);
         Assert.DoesNotContain("-XX:+UseZGC", zgc10Fallback);
-        Assert.Contains("-XX:G1HeapRegionSize=8M", zgc10Fallback);
+        Assert.Contains("-XX:G1HeapRegionSize=16M", zgc10Fallback);
 
         var zgc12 = MinecraftLaunchService.GcFlags(GarbageCollector.Zgc, 64 * GiB, processorCount: 32, configuredMemoryGb: 12);
         Assert.Contains("-XX:+UseZGC", zgc12);
@@ -172,7 +205,7 @@ public sealed class JvmFlagsTests
         var g132 = MinecraftLaunchService.GcFlags(GarbageCollector.G1, 64 * GiB, processorCount: 32, configuredMemoryGb: 16);
         Assert.Contains("-XX:ConcGCThreads=3", g132);
         Assert.Contains("-XX:ParallelGCThreads=12", g132);
-        Assert.Contains("-XX:G1HeapRegionSize=8M", g132);
+        Assert.Contains("-XX:G1HeapRegionSize=16M", g132);
 
         var g124 = MinecraftLaunchService.GcFlags(GarbageCollector.G1, 64 * GiB, processorCount: 32, configuredMemoryGb: 24);
         Assert.Contains("-XX:G1HeapRegionSize=16M", g124);
