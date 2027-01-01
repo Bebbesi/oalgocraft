@@ -1,6 +1,8 @@
 package com.oalgocraft.core.invview;
 
 import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -12,6 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -33,10 +36,12 @@ public final class InvViewInventoryMenu extends AbstractContainerMenu {
     public static final int EDITABLE_SLOT_COUNT = 41;
     public static final int FIRST_FILLER_SLOT = 41;
     public static final int LAST_FILLER_SLOT = 44;
+    public static final int BACKPACK_SHORTCUT_SLOT = 44;
 
     private final UUID targetUuid;
     private final UUID viewerUuid;
     private final Runnable onCloseAction;
+    private final @Nullable Runnable onOpenBackpacks;
 
     public InvViewInventoryMenu(
             int containerId,
@@ -45,10 +50,23 @@ public final class InvViewInventoryMenu extends AbstractContainerMenu {
             Container backingContainer,
             Runnable onCloseAction
     ) {
+        this(containerId, viewerInventory, targetUuid, backingContainer, onCloseAction, -1, null);
+    }
+
+    public InvViewInventoryMenu(
+            int containerId,
+            Inventory viewerInventory,
+            UUID targetUuid,
+            Container backingContainer,
+            Runnable onCloseAction,
+            int backpackCount,
+            @Nullable Runnable onOpenBackpacks
+    ) {
         super(MenuType.GENERIC_9x5, containerId);
         this.targetUuid = targetUuid;
         this.viewerUuid = viewerInventory.player.getUUID();
         this.onCloseAction = onCloseAction;
+        this.onOpenBackpacks = onOpenBackpacks;
 
         SimpleContainer filler = new SimpleContainer(4);
         Item fillerItem = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("gray_stained_glass_pane"));
@@ -59,6 +77,18 @@ public final class InvViewInventoryMenu extends AbstractContainerMenu {
         pane.set(DataComponents.CUSTOM_NAME, Component.literal(" "));
         for (int i = 0; i < 4; i++) {
             filler.setItem(i, pane.copy());
+        }
+        if (onOpenBackpacks != null && backpackCount >= 0) {
+            Item bpIconItem = BuiltInRegistries.ITEM.getValue(
+                    Identifier.fromNamespaceAndPath(SophisticatedBackpackBridge.MOD_ID, "backpack"));
+            if (bpIconItem == Items.AIR) {
+                bpIconItem = Items.CHEST;
+            }
+            ItemStack bpShortcut = new ItemStack(bpIconItem);
+            bpShortcut.set(DataComponents.CUSTOM_NAME,
+                    Component.literal("Sophisticated Backpacks (" + backpackCount + ")")
+                            .withStyle(backpackCount > 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+            filler.setItem(BACKPACK_SHORTCUT_SLOT - FIRST_FILLER_SLOT, bpShortcut);
         }
 
         // Rows 0..4 (45 slots): target inventory + armor + offhand + 4 locked fillers
@@ -109,6 +139,17 @@ public final class InvViewInventoryMenu extends AbstractContainerMenu {
 
     public static boolean isFillerSlot(int guiSlot) {
         return guiSlot >= FIRST_FILLER_SLOT && guiSlot <= LAST_FILLER_SLOT;
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ContainerInput containerInput, Player player) {
+        if (slotId == BACKPACK_SHORTCUT_SLOT && this.onOpenBackpacks != null) {
+            if (player instanceof ServerPlayer serverViewer) {
+                serverViewer.level().getServer().execute(this.onOpenBackpacks);
+            }
+            return;
+        }
+        super.clicked(slotId, button, containerInput, player);
     }
 
     @Override

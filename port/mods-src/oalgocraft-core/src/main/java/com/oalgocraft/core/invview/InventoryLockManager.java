@@ -14,7 +14,8 @@ public final class InventoryLockManager {
     public enum ViewKind {
         INVENTORY,
         ENDER_CHEST,
-        CURIOS
+        CURIOS,
+        BACKPACK
     }
 
     public record LockKey(UUID targetId, ViewKind kind) {
