@@ -163,6 +163,7 @@ public final class CompanionActionExecutor {
         state.anchorPos = companion.blockPosition();
         CompanionTaskQueue.get(companion).cancelAll();
         CompanionPathNavigator.stop(companion);
+        companion.stopWingFlying();
         companion.setTarget(null);
         companion.setStatusText("Staying here");
         return ok("stay", "Holding position at " + companion.blockPosition().toShortString());
@@ -318,6 +319,7 @@ public final class CompanionActionExecutor {
         state.mode = BehaviorMode.IDLE;
         int cancelled = CompanionTaskQueue.get(companion).cancelAll();
         CompanionPathNavigator.stop(companion);
+        companion.stopWingFlying();
         CompanionMeleeCombat.disengage(companion);
         CompanionRangedCombat.resetCombatState(companion);
         if (CompanionAnimationController.hasActiveAnimation(companion.getUUID())
@@ -596,9 +598,24 @@ public final class CompanionActionExecutor {
         int targetCount = Math.max(1, Math.min(MAX_MINE_COUNT, count > 0 ? count : 16));
         int searchRadius = Math.max(3, Math.min(MAX_MINE_RADIUS, radius > 0 ? radius : 16));
 
+        ServerPlayer onlineOwner = companion.findOnlineOwner().orElse(null);
+        boolean ownerNearby = onlineOwner != null && onlineOwner.level() == level
+                && companion.distanceToSqr(onlineOwner) <= 32.0 * 32.0;
+        BlockPos sortOrigin = ownerNearby ? onlineOwner.blockPosition() : companion.blockPosition();
+
         List<BlockPos> logs = scanMatchingBlocks(level, companion.blockPosition(), searchRadius,
                 CompanionActionExecutor::isLogBlockState, targetCount * 3 + 20, 20);
-        sortLogsBottomUp(logs, companion.blockPosition());
+        if (ownerNearby && onlineOwner.blockPosition().distSqr(companion.blockPosition()) > 36.0) {
+            List<BlockPos> ownerLogs = scanMatchingBlocks(level, onlineOwner.blockPosition(),
+                    Math.min(searchRadius, 18), CompanionActionExecutor::isLogBlockState, targetCount * 2 + 12, 20);
+            Set<BlockPos> seen = new HashSet<>(logs);
+            for (BlockPos p : ownerLogs) {
+                if (seen.add(p)) {
+                    logs.add(p);
+                }
+            }
+        }
+        sortLogsBottomUp(logs, sortOrigin);
 
         int[] chopped = {0};
         int[] replanted = {0};
@@ -612,10 +629,12 @@ public final class CompanionActionExecutor {
 
         String taskId = CompanionTaskQueue.get(companion).replace("chop", 20, nowMs -> {
             if (companion.isRemoved() || !companion.isAlive()) {
+                companion.stopWingFlying();
                 cleanupScaffoldPillar(level, companion, scaffoldPillar);
                 return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", chopped[0], targetCount, "Idle");
             }
             if (chopped[0] >= targetCount) {
+                companion.stopWingFlying();
                 cleanupScaffoldPillar(level, companion, scaffoldPillar);
                 collectNearbyDrops(level, companion, companion.blockPosition(), 6.0);
                 JsonObject r = ok("chop", "Chopped " + chopped[0] + " log(s), replanted " + replanted[0]);
@@ -634,9 +653,22 @@ public final class CompanionActionExecutor {
                 if (currentTarget[0] == null && rescans[0] < 4) {
                     rescans[0]++;
                     int expanded = Math.min(MAX_MINE_RADIUS, searchRadius + rescans[0] * 4);
+                    ServerPlayer curOwner = companion.findOnlineOwner().orElse(null);
+                    boolean curOwnerNear = curOwner != null && curOwner.level() == level
+                            && companion.distanceToSqr(curOwner) <= 32.0 * 32.0;
+                    BlockPos rescanOrigin = curOwnerNear ? curOwner.blockPosition() : companion.blockPosition();
                     List<BlockPos> fresh = scanMatchingBlocks(level, companion.blockPosition(), expanded,
                             CompanionActionExecutor::isLogBlockState, targetCount * 3 + 20, 20);
-                    sortLogsBottomUp(fresh, companion.blockPosition());
+                    if (curOwnerNear && curOwner.blockPosition().distSqr(companion.blockPosition()) > 36.0) {
+                        Set<BlockPos> seenFresh = new HashSet<>(fresh);
+                        for (BlockPos p : scanMatchingBlocks(level, curOwner.blockPosition(),
+                                Math.min(expanded, 20), CompanionActionExecutor::isLogBlockState, targetCount * 2 + 12, 20)) {
+                            if (seenFresh.add(p)) {
+                                fresh.add(p);
+                            }
+                        }
+                    }
+                    sortLogsBottomUp(fresh, rescanOrigin);
                     for (BlockPos p : fresh) {
                         if (!failedLogs.contains(p)) {
                             logs.add(p);
@@ -645,6 +677,7 @@ public final class CompanionActionExecutor {
                     pickNextLog(level, companion, logs, failedLogs, currentTarget, standTarget);
                 }
                 if (currentTarget[0] == null) {
+                    companion.stopWingFlying();
                     cleanupScaffoldPillar(level, companion, scaffoldPillar);
                     collectNearbyDrops(level, companion, companion.blockPosition(), 6.0);
                     if (chopped[0] == 0) {
@@ -684,13 +717,56 @@ public final class CompanionActionExecutor {
             if (!scaffoldPillar.isEmpty() && (horizDistSq > 4.5 * 4.5 || dy <= 1)) {
                 cleanupScaffoldPillar(level, companion, scaffoldPillar);
             }
+            if (companion.isWingFlying() && dy <= 1 && horizDistSq > 4.5 * 4.5) {
+                companion.stopWingFlying();
+            }
 
             double eyeDistSq = companion.getEyePosition().distanceToSqr(Vec3.atCenterOf(target));
             boolean allowOverheadFell = false;
             if (eyeDistSq > INTERACT_REACH_SQ) {
-                if (dy >= 4 && dy <= 20 && horizDistSq <= 4.5 * 4.5) {
-                    // Tall tree trunk directly overhead: pillar up with cheap scaffold blocks (torn down afterwards!),
-                    // or cleanly fell connected upper trunk if obstructed/out of scaffold blocks.
+                if (dy >= 3 && dy <= 24 && companion.hasWingsEnabled()) {
+                    // Use dragon wings to fly smoothly up to tall/floating treetops.
+                    CompanionPathNavigator.stop(companion);
+                    companion.keepWingFlying(35);
+                    companion.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
+                    double goalX = target.getX() + 0.5;
+                    double goalY = target.getY() - 1.0;
+                    double goalZ = target.getZ() + 0.5;
+                    Vec3 curPos = companion.position();
+                    Vec3 delta = new Vec3(goalX - curPos.x, goalY - curPos.y, goalZ - curPos.z);
+                    double dist = delta.length();
+                    if (dist > 0.05) {
+                        double stepLen = Math.min(0.55, dist);
+                        Vec3 step = delta.scale(stepLen / dist);
+                        Vec3 nextVec = curPos.add(step);
+                        BlockPos nextFeet = BlockPos.containing(nextVec.x, nextVec.y, nextVec.z);
+                        BlockPos nextHead = nextFeet.above();
+                        // Clear obstructing leaves along the flight path.
+                        for (BlockPos check : List.of(companion.blockPosition().above(), nextFeet, nextHead)) {
+                            if (level.isLoaded(check) && level.getBlockState(check).is(BlockTags.LEAVES)) {
+                                companion.getFakePlayerBridge().breakBlock(companion, check);
+                            }
+                        }
+                        boolean feetPassable = !level.isLoaded(nextFeet)
+                                || level.getBlockState(nextFeet).isAir()
+                                || level.getBlockState(nextFeet).canBeReplaced();
+                        boolean headPassable = !level.isLoaded(nextHead)
+                                || level.getBlockState(nextHead).isAir()
+                                || level.getBlockState(nextHead).canBeReplaced();
+                        if (feetPassable && headPassable) {
+                            companion.setPos(nextVec.x, nextVec.y, nextVec.z);
+                            companion.setDeltaMovement(step);
+                        } else if (horizDistSq <= 4.5 * 4.5) {
+                            allowOverheadFell = true;
+                        }
+                    }
+                    if (!allowOverheadFell) {
+                        return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
+                                "Flying to treetop (" + chopped[0] + "/" + targetCount + ")");
+                    }
+                } else if (dy >= 4 && dy <= 20 && horizDistSq <= 4.5 * 4.5) {
+                    // Tall tree trunk directly overhead (wings disabled): pillar up with cheap scaffold blocks
+                    // (torn down afterwards), or cleanly fell connected upper trunk if obstructed/out of scaffold.
                     if (horizDistSq <= 4.0 * 4.0 && tryPillarUpOneBlock(level, companion, scaffoldPillar)) {
                         lastMs[0] = nowMs;
                         breakCooldownTicks[0] = 2;
@@ -1544,7 +1620,7 @@ public final class CompanionActionExecutor {
 
     // ---- Internal Helpers ----
 
-    private static boolean isLogBlockState(BlockState state) {
+    public static boolean isLogBlockState(BlockState state) {
         if (state == null || state.isAir()) {
             return false;
         }

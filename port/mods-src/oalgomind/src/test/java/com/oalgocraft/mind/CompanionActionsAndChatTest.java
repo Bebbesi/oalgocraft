@@ -2,6 +2,7 @@ package com.oalgocraft.mind;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.oalgocraft.mind.companion.ai.CompanionActionExecutor;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter.Intent;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter.ParsedIntent;
@@ -295,6 +296,16 @@ class CompanionActionsAndChatTest {
         Assertions.assertEquals("scout", json.get("mention").getAsString());
         Assertions.assertEquals(16, json.get("count").getAsInt());
         Assertions.assertEquals("it", json.get("language").getAsString());
+    }
+
+    @Test
+    void moddedLogIdRejectsMushroomsAndAcceptsWoodLogs() {
+        Assertions.assertFalse(CompanionActionExecutor.isModdedLogId("latexcraft:giant_rose_mushroom_stem"));
+        Assertions.assertFalse(CompanionActionExecutor.isModdedLogId("minecraft:mushroom_stem"));
+        Assertions.assertFalse(CompanionActionExecutor.isModdedLogId("biomesoplenty:glowshroom_fungus"));
+        Assertions.assertTrue(CompanionActionExecutor.isModdedLogId("latexcraft:crimson_resin_log"));
+        Assertions.assertTrue(CompanionActionExecutor.isModdedLogId("minecraft:crimson_stem"));
+        Assertions.assertTrue(CompanionActionExecutor.isModdedLogId("minecraft:oak_log"));
     }
 
     private static void assertIntent(String input, Intent expected, String expectedMention, String expectedLang) {

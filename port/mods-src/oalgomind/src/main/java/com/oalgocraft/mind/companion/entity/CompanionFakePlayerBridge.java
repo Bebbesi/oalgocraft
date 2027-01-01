@@ -2,6 +2,7 @@ package com.oalgocraft.mind.companion.entity;
 
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
+import com.oalgocraft.mind.companion.ai.CompanionActionExecutor;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -11,12 +12,16 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -175,12 +180,40 @@ public final class CompanionFakePlayerBridge {
         }
 
         try {
+            boolean isWoodLog = CompanionActionExecutor.isLogBlockState(before);
+            Item logItem = isWoodLog ? before.getBlock().asItem() : Items.AIR;
+            int dropsBefore = 0;
+            int invBefore = 0;
+            if (isWoodLog && logItem != Items.AIR) {
+                AABB dropBox = new AABB(pos).inflate(4.5, 4.5, 4.5);
+                dropsBefore = level.getEntitiesOfClass(ItemEntity.class, dropBox,
+                        ie -> ie.isAlive() && !ie.getItem().isEmpty()).size();
+                invBefore = countItemInInventory(companion.getInventory(), logItem);
+            }
+
             companion.getInventory().selectBestToolFor(before);
             companion.syncEquipmentFromInventory();
             FakePlayer fp = getOrCreate(level);
             syncFrom(companion, fp);
             boolean destroyed = fp.gameMode.destroyBlock(pos);
             syncBackTo(fp, companion);
+            if (destroyed && isWoodLog && logItem != Items.AIR) {
+                AABB dropBox = new AABB(pos).inflate(4.5, 4.5, 4.5);
+                int dropsAfter = level.getEntitiesOfClass(ItemEntity.class, dropBox,
+                        ie -> ie.isAlive() && !ie.getItem().isEmpty()).size();
+                int invAfter = countItemInInventory(companion.getInventory(), logItem);
+                if (dropsAfter <= dropsBefore && invAfter <= invBefore) {
+                    // NoTreePunching / bare-hand zero-drop guard: grant 1x log when felling wood.
+                    ItemStack granted = new ItemStack(logItem, 1);
+                    ItemStack leftover = companion.getInventory().addItem(granted);
+                    if (!leftover.isEmpty()) {
+                        ItemEntity drop = new ItemEntity(
+                                level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, leftover);
+                        level.addFreshEntity(drop);
+                    }
+                    companion.syncEquipmentFromInventory();
+                }
+            }
             companion.swingForAttack(InteractionHand.MAIN_HAND);
 
             JsonObject data = new JsonObject();
@@ -195,6 +228,24 @@ public final class CompanionFakePlayerBridge {
             LOG.warn("[oalgomind] FakePlayer breakBlock failed at {}: {}", pos.toShortString(), t.toString());
             return ActionResult.fail("break_block", "Mod exception during block break", describeError(t));
         }
+    }
+
+    private static int countItemInInventory(CompanionInventory inv, Item item) {
+        if (inv == null || item == null || item == Items.AIR) {
+            return 0;
+        }
+        int total = 0;
+        for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
+            ItemStack st = inv.getItem(i);
+            if (!st.isEmpty() && st.is(item)) {
+                total += st.getCount();
+            }
+        }
+        ItemStack off = inv.getOffHand();
+        if (!off.isEmpty() && off.is(item)) {
+            total += off.getCount();
+        }
+        return total;
     }
 
     /**
