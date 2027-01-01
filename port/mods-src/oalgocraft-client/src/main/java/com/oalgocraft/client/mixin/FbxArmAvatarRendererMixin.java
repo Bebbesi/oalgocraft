@@ -1,6 +1,7 @@
 package com.oalgocraft.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.oalgocraft.client.fbx.CarryOnFbxCompat;
 import com.oalgocraft.client.fbx.FbxArms;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
@@ -18,6 +19,10 @@ public abstract class FbxArmAvatarRendererMixin {
     @Inject(method = "submitHand", at = @At("HEAD"), cancellable = true)
     private void oalgocraft$avatarArm(PoseStack poseStack, SubmitNodeCollector collector, int light, Identifier skin,
             ModelPart arm, boolean sleeve, CallbackInfo ci) {
+        if (CarryOnFbxCompat.shouldCancelDirectAvatarHand()) {
+            ci.cancel();
+            return;
+        }
         boolean right = arm == ((PlayerModel) ((AvatarRenderer<?>) (Object) this).getModel()).rightArm;
         if (FbxArms.draw(poseStack, collector, light, right)) ci.cancel();
     }

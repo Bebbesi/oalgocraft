@@ -102,6 +102,13 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
             "com.oalgocraft.client.mixin.FbxArmJegGunMixin",
             "com.oalgocraft.client.mixin.FbxArmJegRepairToolMixin",
             "com.oalgocraft.client.mixin.FbxArmPointBlankMixin");
+    private static final String FBX_CARRYON_POSE_MIXIN =
+            "com.oalgocraft.client.mixin.FbxCarryOnThirdPersonPoseMixin";
+    private static final String CARRYON_LAYER_POSE_GUARD_MIXIN =
+            "com.oalgocraft.client.mixin.CarryOnLayerPoseGuardMixin";
+    private static final Set<String> MTS_RIDER_POSE_MIXINS = Set.of(
+            "com.oalgocraft.client.mixin.MtsRiderPoseStackPreMixin",
+            "com.oalgocraft.client.mixin.MtsRiderPoseStackPostMixin");
 
     @Override
     public void onLoad(String mixinPackage) {}
@@ -134,6 +141,18 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
             return classProbe.test(targetClassName)
                     && classProbe.test("dev.ryanhcode.sable.Sable")
                     && classProbe.test("dev.ryanhcode.sable.util.SublevelRenderOffsetHelper");
+        }
+        if (FBX_CARRYON_POSE_MIXIN.equals(mixinClassName)) {
+            return classProbe.test("dev.fbxskins.client.SkinRenderer")
+                    && classProbe.test("dev.fbxskins.model.SkinPose$Input")
+                    && classProbe.test("tschipp.carryon.client.render.ICarryOnRenderState");
+        }
+        if (CARRYON_LAYER_POSE_GUARD_MIXIN.equals(mixinClassName)) {
+            return classProbe.test("tschipp.carryon.client.render.CarryingItemRenderLayer")
+                    && classProbe.test("tschipp.carryon.client.render.CarriedObjectRender");
+        }
+        if (MTS_RIDER_POSE_MIXINS.contains(mixinClassName)) {
+            return classProbe.test("mcinterface261.MtsRiderRenderState");
         }
         if (DH_NEAR_RING_MIXIN.equals(mixinClassName)
                 || DH_DYNAMIC_NEAR_CLIP_MIXIN.equals(mixinClassName)

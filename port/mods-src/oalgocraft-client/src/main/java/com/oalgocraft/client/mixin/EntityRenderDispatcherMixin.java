@@ -3,6 +3,7 @@ package com.oalgocraft.client.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.oalgocraft.client.render.MtsRiderPoseStackGuard;
 import com.oalgocraft.client.util.PoseStackGuard;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -53,9 +54,11 @@ public abstract class EntityRenderDispatcherMixin {
             CameraRenderState camera,
             Operation<Void> original) {
         int savedDepth = PoseStackGuard.depth(poseStack);
+        int savedMtsDepth = MtsRiderPoseStackGuard.currentDepth();
         try {
             original.call(renderer, renderState, poseStack, collector, camera);
         } finally {
+            MtsRiderPoseStackGuard.unwindTo(savedMtsDepth);
             if (PoseStackGuard.depth(poseStack) > savedDepth) {
                 String detail = renderState == null
                         ? "null"

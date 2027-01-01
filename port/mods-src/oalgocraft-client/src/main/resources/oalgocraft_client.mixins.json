@@ -132,7 +132,12 @@
     "FbxArmGunStackMixin",
     "FbxArmJegGunMixin",
     "FbxArmJegRepairToolMixin",
-    "FbxArmPointBlankMixin"
+    "FbxArmPointBlankMixin",
+    "FbxFirstPersonCarryHandsMixin",
+    "FbxCarryOnThirdPersonPoseMixin",
+    "CarryOnLayerPoseGuardMixin",
+    "MtsRiderPoseStackPreMixin",
+    "MtsRiderPoseStackPostMixin"
   ],
   "injectors": {
     "defaultRequire": 1
