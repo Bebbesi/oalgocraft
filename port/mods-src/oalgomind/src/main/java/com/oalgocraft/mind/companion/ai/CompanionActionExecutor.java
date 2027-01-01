@@ -869,8 +869,16 @@ public final class CompanionActionExecutor {
             }
             swapToSelectedHotbar(companion, slot);
             companion.syncEquipmentFromInventory();
-        } else if (companion.getInventory().getMainHand().isEmpty()) {
-            return err("place_block", "No block in main hand to place");
+        } else {
+            ItemStack held = companion.getInventory().getMainHand();
+            if (held.isEmpty() || !(held.getItem() instanceof BlockItem)) {
+                int blockSlot = findAutoPlaceBlockSlot(companion.getInventory());
+                if (blockSlot < 0) {
+                    return err("place_block", "No placeable block in main hand or inventory");
+                }
+                swapToSelectedHotbar(companion, blockSlot);
+                companion.syncEquipmentFromInventory();
+            }
         }
         BlockPos targetPos = pos != null ? pos : findBestPlacePos(level, companion);
         if (targetPos == null) {
@@ -881,6 +889,35 @@ public final class CompanionActionExecutor {
                 .toJson();
         companion.syncEquipmentFromInventory();
         return res;
+    }
+
+    private static int findAutoPlaceBlockSlot(CompanionInventory inv) {
+        if (inv == null) {
+            return -1;
+        }
+        int scaffold = findScaffoldBlockSlot(inv);
+        if (scaffold >= 0) {
+            return scaffold;
+        }
+        int fallback = -1;
+        for (int slot = 0; slot < CompanionInventory.MAIN_SIZE; slot++) {
+            ItemStack st = inv.getItem(slot);
+            if (st.isEmpty() || !(st.getItem() instanceof BlockItem bi)) {
+                continue;
+            }
+            if (bi.getBlock().defaultBlockState().isAir()) {
+                continue;
+            }
+            Identifier id = BuiltInRegistries.ITEM.getKey(st.getItem());
+            String p = id != null ? id.getPath().toLowerCase(Locale.ROOT) : "";
+            if (p.contains("basalt") || p.contains("planks") || p.contains("cobble") || p.contains("stone") || p.contains("dirt")) {
+                return slot;
+            }
+            if (fallback < 0) {
+                fallback = slot;
+            }
+        }
+        return fallback;
     }
 
     private static BlockPos findBestPlacePos(ServerLevel level, OalgoCompanionEntity companion) {
@@ -896,24 +933,32 @@ public final class CompanionActionExecutor {
                 base.relative(facing).below()
         );
         AABB selfBox = companion.getBoundingBox();
+        BlockPos firstOpen = null;
         for (BlockPos cand : candidates) {
             if (!level.isLoaded(cand)) {
                 continue;
             }
             BlockState atCand = level.getBlockState(cand);
-            if (!atCand.canBeReplaced()) {
-                continue;
-            }
-            BlockState below = level.getBlockState(cand.below());
-            if (below.isAir() || below.canBeReplaced()) {
+            boolean isFluid = !level.getFluidState(cand).isEmpty();
+            if (!atCand.canBeReplaced() && !isFluid) {
                 continue;
             }
             if (selfBox.intersects(new AABB(cand))) {
                 continue;
             }
-            return cand;
+            // Prioritize plugging an adjacent fluid block (e.g. liquid pool next to Azy).
+            if (isFluid) {
+                return cand;
+            }
+            BlockState below = level.getBlockState(cand.below());
+            if (below.isAir() || below.canBeReplaced()) {
+                continue;
+            }
+            if (firstOpen == null) {
+                firstOpen = cand;
+            }
         }
-        return null;
+        return firstOpen;
     }
 
     public static JsonObject dropItem(OalgoCompanionEntity companion, String query, int count) {
@@ -1320,7 +1365,24 @@ public final class CompanionActionExecutor {
     ) {
         return CompanionSchematicStudio.buildSchematic(
                 companion, nameOrPath, originPos, dryRun,
-                paletteOverrides, autoSupplyFromInventory, rotationName, mirrorName
+                paletteOverrides, autoSupplyFromInventory, rotationName, mirrorName, true
+        );
+    }
+
+    public static JsonObject buildSchematic(
+            OalgoCompanionEntity companion,
+            String nameOrPath,
+            BlockPos originPos,
+            boolean dryRun,
+            Map<String, String> paletteOverrides,
+            boolean autoSupplyFromInventory,
+            String rotationName,
+            String mirrorName,
+            boolean allowMaterialSubstitution
+    ) {
+        return CompanionSchematicStudio.buildSchematic(
+                companion, nameOrPath, originPos, dryRun,
+                paletteOverrides, autoSupplyFromInventory, rotationName, mirrorName, allowMaterialSubstitution
         );
     }
 

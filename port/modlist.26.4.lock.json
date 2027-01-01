@@ -1506,6 +1506,24 @@
       "modrinth_dependencies": []
     },
     {
+      "slug": "mezzconfiggui",
+      "title": "MezzConfig GUI",
+      "role": "In-game config GUI for JEI & NeoForge mods",
+      "explicit": true,
+      "version": "mc26.4-0.6.7",
+      "version_id": "veRJnl6H",
+      "version_type": "release",
+      "channel": "release",
+      "client_side": "required",
+      "server_side": "optional",
+      "license": "MIT",
+      "filename": "mezz_config_gui-26.4-neoforge-mc26.4-0.6.7.jar",
+      "url": "https://cdn.modrinth.com/data/BOHUKqOz/versions/veRJnl6H/mezz_config_gui-26.4-neoforge-mc26.4-0.6.7.jar",
+      "sha512": "aa1bd867a0c641973eec27fc0dc315cac57a3390159ce87d9fe7d7af4829cbd73bed54f086bbf2b6e2bd1e0113844a1681472001cc7cc2ed65782b9e6d5085b3",
+      "size": 867310,
+      "modrinth_dependencies": []
+    },
+    {
       "slug": "modonomicon",
       "title": "Modonomicon",
       "role": "dependency of nourished",

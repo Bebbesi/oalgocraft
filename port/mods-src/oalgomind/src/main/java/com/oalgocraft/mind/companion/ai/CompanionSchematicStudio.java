@@ -1137,6 +1137,22 @@ public final class CompanionSchematicStudio {
             String rotationName,
             String mirrorName
     ) {
+        return buildSchematic(
+                companion, nameOrPath, originPos, dryRun,
+                paletteOverrides, autoSupplyFromInventory, rotationName, mirrorName, true);
+    }
+
+    public static JsonObject buildSchematic(
+            OalgoCompanionEntity companion,
+            String nameOrPath,
+            BlockPos originPos,
+            boolean dryRun,
+            Map<String, String> paletteOverrides,
+            boolean autoSupplyFromInventory,
+            String rotationName,
+            String mirrorName,
+            boolean allowMaterialSubstitution
+    ) {
         if (companion == null || !(companion.level() instanceof ServerLevel level)) {
             return err("build_schematic", "Missing companion or server level");
         }
@@ -1212,6 +1228,7 @@ public final class CompanionSchematicStudio {
         summary.addProperty("rotation", normRot);
         summary.addProperty("mirror", normMir);
         summary.addProperty("autoSupplyFromInventory", autoSupplyFromInventory);
+        summary.addProperty("allowMaterialSubstitution", allowMaterialSubstitution);
         summary.addProperty("ordering", "bottom_up_outside_in");
         summary.add("bom", toJsonIntMap(bom, 0));
         summary.add("materials", toJsonIntMap(bom, 0));
@@ -1238,6 +1255,7 @@ public final class CompanionSchematicStudio {
         long[] blockStartMs = {System.currentTimeMillis()};
         BlockPos[] standSpot = {null};
         Map<String, Integer> missingRuntime = new LinkedHashMap<>();
+        Map<String, String> substitutionsUsed = new LinkedHashMap<>();
         Map<String, Integer> remainingNeededByItem = new HashMap<>(bom);
         Set<String> storageEmptyCache = new HashSet<>();
         int total = steps.size();
@@ -1307,6 +1325,7 @@ public final class CompanionSchematicStudio {
 
             BuildStep step = steps.get(cursor[0]);
             BlockPos targetPos = step.worldPos();
+            String effectiveStateStr = step.stateStr();
 
             // Check inventory/nearby-storage availability before walking across the build site.
             if (autoSupplyFromInventory) {
@@ -1329,6 +1348,14 @@ public final class CompanionSchematicStudio {
                         have = countInCompanionInventory(companion.getInventory(), itemId, blockId);
                         if (moved <= 0 && have < need) {
                             storageEmptyCache.add(itemId);
+                        }
+                    }
+                    if (have < need && allowMaterialSubstitution) {
+                        String subBlockId = findBestSubstituteBlockId(companion.getInventory(), blockId, true);
+                        if (subBlockId != null) {
+                            effectiveStateStr = adaptStateForSubstitute(step.spec(), subBlockId);
+                            substitutionsUsed.putIfAbsent(blockId, subBlockId);
+                            have = countInCompanionInventory(companion.getInventory(), subBlockId, subBlockId);
                         }
                     }
                     if (have < need) {
@@ -1382,7 +1409,7 @@ public final class CompanionSchematicStudio {
 
             CompanionPathNavigator.stop(companion);
             PlacementResult res = placeOrientedBlock(
-                    companion, level, targetPos, step.stateStr(), null,
+                    companion, level, targetPos, effectiveStateStr, null,
                     mcRot, mcMir, autoSupplyFromInventory, origin);
             if (res.ok()) {
                 remainingNeededByItem.computeIfPresent(step.spec().itemId(),
@@ -1413,6 +1440,187 @@ public final class CompanionSchematicStudio {
     // =========================================================================
     // 5. Pure-Java Helpers (100% Unit-Testable Offline Without Booting MC)
     // =========================================================================
+
+    private static final Set<String> INTERCHANGEABLE_STONE_PATHS = Set.of(
+            "cobblestone", "stone", "stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks",
+            "smooth_stone", "cobbled_deepslate", "deepslate", "deepslate_bricks", "deepslate_tiles",
+            "polished_deepslate", "basalt", "smooth_basalt", "polished_basalt", "vulcanized_basalt",
+            "citadel_slate_block", "citadel_slate_tiles", "andesite", "polished_andesite",
+            "diorite", "polished_diorite", "granite", "polished_granite", "tuff",
+            "blackstone", "polished_blackstone", "polished_blackstone_bricks",
+            "sandstone", "smooth_sandstone", "cut_sandstone", "bricks", "mud_bricks",
+            "quartz_block", "smooth_quartz", "quartz_bricks", "quartz_pillar",
+            "black_latex_block", "glossy_latex_tile", "latex_tiles", "latex_panel",
+            "basalt_casing", "hyperflux_alloy_casing", "obsidianic_steel_block",
+            "andesite_casing", "brass_casing", "copper_casing"
+    );
+
+    private static final Set<String> INTERCHANGEABLE_LIGHT_PATHS = Set.of(
+            "torch", "wall_torch", "soul_torch", "soul_wall_torch",
+            "lantern", "soul_lantern", "sea_lantern", "glowstone", "shroomlight", "redstone_lamp"
+    );
+
+    private static final Set<String> DOWNGRADE_STRIP_PROPS = Set.of(
+            "facing", "half", "shape", "type", "axis", "north", "south", "east", "west",
+            "open", "hinge", "in_wall", "up"
+    );
+
+    /**
+     * Classifies a block ID into its interchangeable architectural material family,
+     * or {@code null} for non-interchangeable / air / mushroom blocks.
+     */
+    public static String classifyMaterialFamily(String rawBlockId) {
+        String bid = normalizeBlockId(rawBlockId);
+        if (bid.isEmpty() || SchematicData.isAir(bid)) {
+            return null;
+        }
+        int colon = bid.indexOf(':');
+        String path = colon >= 0 ? bid.substring(colon + 1) : bid;
+        if (path.contains("mushroom") || path.contains("fungus")) {
+            return null;
+        }
+        if (path.endsWith("_planks") || path.equals("planks")) {
+            return "planks";
+        }
+        if (path.endsWith("_log") || path.endsWith("_stem") || path.endsWith("_wood") || path.endsWith("_hyphae")) {
+            return "log";
+        }
+        if (path.endsWith("_stairs")) {
+            return "stairs";
+        }
+        if (path.endsWith("_slab")) {
+            return "slab";
+        }
+        if (path.endsWith("_fence_gate")) {
+            return "fence_gate";
+        }
+        if (path.endsWith("_fence")) {
+            return "fence";
+        }
+        if (path.endsWith("_wall")) {
+            return "wall";
+        }
+        if (path.endsWith("_trapdoor")) {
+            return "trapdoor";
+        }
+        if (path.endsWith("_door")) {
+            return "door";
+        }
+        if (path.contains("glass_pane")) {
+            return "glass_pane";
+        }
+        if (path.contains("glass") && !path.contains("bottle")) {
+            return "glass_full";
+        }
+        if (path.endsWith("_bed")) {
+            return "bed";
+        }
+        if (path.endsWith("_carpet")) {
+            return "carpet";
+        }
+        if (INTERCHANGEABLE_LIGHT_PATHS.contains(path) || path.endsWith("_lamp")) {
+            return "light";
+        }
+        if (INTERCHANGEABLE_STONE_PATHS.contains(path)
+                || path.endsWith("_bricks") || path.endsWith("_tiles")
+                || path.endsWith("_basalt") || path.endsWith("_stone")
+                || path.endsWith("_concrete") || path.endsWith("_terracotta")
+                || path.endsWith("_casing")) {
+            return "stone_solid";
+        }
+        return null;
+    }
+
+    /**
+     * Returns {@code true} if {@code candidateBlockId} can cleanly substitute {@code requiredBlockId}.
+     */
+    public static boolean areMaterialsInterchangeable(
+            String requiredBlockId,
+            String candidateBlockId,
+            boolean allowStructuralFallback
+    ) {
+        String reqFam = classifyMaterialFamily(requiredBlockId);
+        String candFam = classifyMaterialFamily(candidateBlockId);
+        if (reqFam == null || candFam == null) {
+            return false;
+        }
+        if (reqFam.equals(candFam)) {
+            return true;
+        }
+        if (!allowStructuralFallback) {
+            return false;
+        }
+        return switch (reqFam) {
+            case "stone_solid" -> candFam.equals("planks") || candFam.equals("log");
+            case "planks" -> candFam.equals("stone_solid") || candFam.equals("log");
+            case "log" -> candFam.equals("planks") || candFam.equals("stone_solid");
+            case "stairs", "slab", "wall", "fence" -> candFam.equals("planks") || candFam.equals("stone_solid");
+            case "glass_pane" -> candFam.equals("glass_full");
+            default -> false;
+        };
+    }
+
+    private static String findBestSubstituteBlockId(
+            CompanionInventory inv,
+            String requiredBlockId,
+            boolean allowStructuralFallback
+    ) {
+        if (inv == null) {
+            return null;
+        }
+        String reqFam = classifyMaterialFamily(requiredBlockId);
+        if (reqFam == null) {
+            return null;
+        }
+        Map<String, Integer> sameFamilyCounts = new HashMap<>();
+        Map<String, Integer> fallbackCounts = new HashMap<>();
+        for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
+            ItemStack st = inv.getItem(i);
+            if (st.isEmpty() || !(st.getItem() instanceof net.minecraft.world.item.BlockItem bi)) {
+                continue;
+            }
+            if (bi.getBlock() == Blocks.AIR) {
+                continue;
+            }
+            Identifier bidKey = BuiltInRegistries.BLOCK.getKey(bi.getBlock());
+            if (bidKey == null) {
+                continue;
+            }
+            String candId = bidKey.toString();
+            String candFam = classifyMaterialFamily(candId);
+            if (candFam == null) {
+                continue;
+            }
+            if (reqFam.equals(candFam)) {
+                sameFamilyCounts.merge(candId, st.getCount(), Integer::sum);
+            } else if (allowStructuralFallback && areMaterialsInterchangeable(requiredBlockId, candId, true)) {
+                fallbackCounts.merge(candId, st.getCount(), Integer::sum);
+            }
+        }
+        Map<String, Integer> chosen = !sameFamilyCounts.isEmpty() ? sameFamilyCounts : fallbackCounts;
+        String bestId = null;
+        int bestCount = 0;
+        for (Map.Entry<String, Integer> e : chosen.entrySet()) {
+            if (e.getValue() > bestCount) {
+                bestCount = e.getValue();
+                bestId = e.getKey();
+            }
+        }
+        return bestId;
+    }
+
+    private static String adaptStateForSubstitute(OrientedBlockSpec origSpec, String subBlockId) {
+        String reqFam = classifyMaterialFamily(origSpec.blockId());
+        String subFam = classifyMaterialFamily(subBlockId);
+        Map<String, String> props = new TreeMap<>(origSpec.properties());
+        props.remove("waterlogged");
+        if (reqFam == null || !reqFam.equals(subFam)) {
+            for (String strip : DOWNGRADE_STRIP_PROPS) {
+                props.remove(strip);
+            }
+        }
+        return formatBlockState(subBlockId, props);
+    }
 
     /**
      * Sanitizes a schematic name into a safe lowercase filename stem (no traversal or OS-illegal chars).

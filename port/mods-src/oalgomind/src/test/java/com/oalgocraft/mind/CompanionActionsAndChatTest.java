@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.oalgocraft.mind.companion.ai.CompanionActionExecutor;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter;
+import com.oalgocraft.mind.companion.ai.CompanionSchematicStudio;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter.Intent;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter.ParsedIntent;
 import com.oalgocraft.mind.companion.ai.CompanionTaskQueue;
@@ -306,6 +307,25 @@ class CompanionActionsAndChatTest {
         Assertions.assertTrue(CompanionActionExecutor.isModdedLogId("latexcraft:crimson_resin_log"));
         Assertions.assertTrue(CompanionActionExecutor.isModdedLogId("minecraft:crimson_stem"));
         Assertions.assertTrue(CompanionActionExecutor.isModdedLogId("minecraft:oak_log"));
+    }
+
+    @Test
+    void interchangeableSchematicMaterialsClassifyAndMatchCrossMod() {
+        Assertions.assertEquals("planks", CompanionSchematicStudio.classifyMaterialFamily("latexcraft:crimson_resin_planks"));
+        Assertions.assertEquals("stone_solid", CompanionSchematicStudio.classifyMaterialFamily("latexcraft:vulcanized_basalt"));
+        Assertions.assertEquals("stairs", CompanionSchematicStudio.classifyMaterialFamily("minecraft:deepslate_brick_stairs"));
+        Assertions.assertNull(CompanionSchematicStudio.classifyMaterialFamily("latexcraft:giant_rose_mushroom_stem"));
+
+        Assertions.assertTrue(CompanionSchematicStudio.areMaterialsInterchangeable(
+                "minecraft:spruce_planks", "latexcraft:crimson_resin_planks", false));
+        Assertions.assertTrue(CompanionSchematicStudio.areMaterialsInterchangeable(
+                "minecraft:cobblestone", "latexcraft:vulcanized_basalt", false));
+        Assertions.assertTrue(CompanionSchematicStudio.areMaterialsInterchangeable(
+                "minecraft:deepslate_brick_stairs", "latexcraft:crimson_resin_planks", true));
+        Assertions.assertFalse(CompanionSchematicStudio.areMaterialsInterchangeable(
+                "minecraft:deepslate_brick_stairs", "latexcraft:crimson_resin_planks", false));
+        Assertions.assertFalse(CompanionSchematicStudio.areMaterialsInterchangeable(
+                "minecraft:oak_door", "latexcraft:crimson_resin_planks", true));
     }
 
     private static void assertIntent(String input, Intent expected, String expectedMention, String expectedLang) {
