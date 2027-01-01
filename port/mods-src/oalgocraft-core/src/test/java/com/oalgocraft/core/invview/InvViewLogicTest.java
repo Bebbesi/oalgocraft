@@ -1,6 +1,12 @@
 package com.oalgocraft.core.invview;
 
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
+import com.mojang.brigadier.tree.CommandNode;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.SerializableArgument;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -160,5 +166,29 @@ class InvViewLogicTest {
         Assertions.assertEquals("[Curios: back (cosmetic)]", SophisticatedBackpackBridge.formatCuriosLabel("back", 0, true));
         Assertions.assertEquals("[Hotbar #1]", SophisticatedBackpackBridge.formatInventoryLabel(0));
         Assertions.assertEquals("[Inv #12]", SophisticatedBackpackBridge.formatInventoryLabel(12));
+    }
+
+    @Test
+    void registeredInvViewCommandsUseMc264SerializableArguments() {
+        CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
+        InvViewCommands.register(dispatcher);
+
+        AtomicInteger argumentNodesChecked = new AtomicInteger();
+        verifySerializableArguments(dispatcher.getRoot(), argumentNodesChecked);
+        // 5 /view subcommands (target) + 2 /view bp/backpack (index) + 4 top-level aliases (target)
+        // + 2 bp aliases (target + index) = 15 argument nodes
+        Assertions.assertTrue(argumentNodesChecked.get() >= 15,
+                "Expected at least 15 argument nodes registered, got " + argumentNodesChecked.get());
+    }
+
+    private static void verifySerializableArguments(CommandNode<CommandSourceStack> node, AtomicInteger count) {
+        if (node instanceof ArgumentCommandNode<?, ?> argNode) {
+            Assertions.assertNotNull(SerializableArgument.castOrThrow(argNode.getType()),
+                    "Argument node '" + argNode.getName() + "' must be an MC 26.4 SerializableArgument");
+            count.incrementAndGet();
+        }
+        for (CommandNode<CommandSourceStack> child : node.getChildren()) {
+            verifySerializableArguments(child, count);
+        }
     }
 }

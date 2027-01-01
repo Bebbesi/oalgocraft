@@ -1,6 +1,6 @@
 package com.oalgocraft.core.invview;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.oalgocraft.core.compat.CuriosCompat;
@@ -14,6 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,8 +51,10 @@ public final class InvViewCommands {
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        var dispatcher = event.getDispatcher();
+        register(event.getDispatcher());
+    }
 
+    static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("view")
                 .requires(GAMEMASTER)
                 .then(Commands.literal("inv")
@@ -66,15 +69,15 @@ public final class InvViewCommands {
                 .then(Commands.literal("backpack")
                         .then(Commands.argument("target", GameProfileArgument.gameProfile())
                                 .executes(ctx -> openBackpackCommand(ctx, resolveTarget(ctx), null))
-                                .then(Commands.argument("index", IntegerArgumentType.integer(1))
+                                .then(Commands.argument("index", IntegerArgument.integer(1))
                                         .executes(ctx -> openBackpackCommand(
-                                                ctx, resolveTarget(ctx), IntegerArgumentType.getInteger(ctx, "index"))))))
+                                                ctx, resolveTarget(ctx), IntegerArgument.getInteger(ctx, "index"))))))
                 .then(Commands.literal("bp")
                         .then(Commands.argument("target", GameProfileArgument.gameProfile())
                                 .executes(ctx -> openBackpackCommand(ctx, resolveTarget(ctx), null))
-                                .then(Commands.argument("index", IntegerArgumentType.integer(1))
+                                .then(Commands.argument("index", IntegerArgument.integer(1))
                                         .executes(ctx -> openBackpackCommand(
-                                                ctx, resolveTarget(ctx), IntegerArgumentType.getInteger(ctx, "index")))))));
+                                                ctx, resolveTarget(ctx), IntegerArgument.getInteger(ctx, "index")))))));
 
         for (String alias : List.of("inv", "invsee", "invview")) {
             dispatcher.register(Commands.literal(alias)
@@ -93,9 +96,9 @@ public final class InvViewCommands {
                     .requires(GAMEMASTER)
                     .then(Commands.argument("target", GameProfileArgument.gameProfile())
                             .executes(ctx -> openBackpackCommand(ctx, resolveTarget(ctx), null))
-                            .then(Commands.argument("index", IntegerArgumentType.integer(1))
+                            .then(Commands.argument("index", IntegerArgument.integer(1))
                                     .executes(ctx -> openBackpackCommand(
-                                            ctx, resolveTarget(ctx), IntegerArgumentType.getInteger(ctx, "index"))))));
+                                            ctx, resolveTarget(ctx), IntegerArgument.getInteger(ctx, "index"))))));
         }
     }
 
