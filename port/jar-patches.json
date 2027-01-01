@@ -18510,6 +18510,20 @@
         "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar",
         "{mods}/TaCZ-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_xenoflux_multiblock_render_opt_26_4.py",
+      "jars": [
+        "TechPower-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TechPower-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TechPower-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
