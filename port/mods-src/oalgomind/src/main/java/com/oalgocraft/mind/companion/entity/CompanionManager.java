@@ -21,7 +21,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -29,6 +35,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -70,8 +78,19 @@ public final class CompanionManager {
     public enum RecoveryAction {
         ALREADY_ACTIVE,
         RECLAIMED_FROM_CHUNK,
+        DEFERRED_ENTITIES_UNLOADED,
+        BLOCKED_CARRIED_BY_PLAYER,
         RESPAWNED_FROM_SAVED_DATA,
         NOT_FOUND
+    }
+
+    /**
+     * Pure-Java outcome for anti-duplication guard when two distinct companion entities share
+     * the same {@code (ownerUuid, companionName)}.
+     */
+    public enum DuplicateResolution {
+        KEEP_EXISTING_DISCARD_INCOMING,
+        KEEP_INCOMING_DISCARD_EXISTING
     }
 
     private final @Nullable MinecraftServer server;
@@ -102,12 +121,27 @@ public final class CompanionManager {
     }
 
     /**
-     * Pure-Java recovery fallback decision predicate (safe to unit test without MinecraftServer).
+     * Pure-Java recovery fallback decision predicate (legacy 3-arg overload).
      */
     public static RecoveryAction decideRecoveryAction(
             boolean foundInActive,
             boolean hasSavedRecord,
             boolean foundInLoadedChunk
+    ) {
+        return decideRecoveryAction(foundInActive, hasSavedRecord, foundInLoadedChunk, true, false, true);
+    }
+
+    /**
+     * Pure-Java recovery fallback decision predicate enforcing non-destructive poll reclaim,
+     * entity-section load verification, and CarryOn player-carry refusal before any respawn.
+     */
+    public static RecoveryAction decideRecoveryAction(
+            boolean foundInActive,
+            boolean hasSavedRecord,
+            boolean foundInLoadedChunk,
+            boolean entitiesLoadedInChunk,
+            boolean carriedByPlayer,
+            boolean allowRespawn
     ) {
         if (foundInActive) {
             return RecoveryAction.ALREADY_ACTIVE;
@@ -115,9 +149,113 @@ public final class CompanionManager {
         if (!hasSavedRecord) {
             return RecoveryAction.NOT_FOUND;
         }
-        return foundInLoadedChunk
-                ? RecoveryAction.RECLAIMED_FROM_CHUNK
-                : RecoveryAction.RESPAWNED_FROM_SAVED_DATA;
+        if (foundInLoadedChunk) {
+            return RecoveryAction.RECLAIMED_FROM_CHUNK;
+        }
+        if (!allowRespawn) {
+            return RecoveryAction.NOT_FOUND;
+        }
+        if (!entitiesLoadedInChunk) {
+            return RecoveryAction.DEFERRED_ENTITIES_UNLOADED;
+        }
+        if (carriedByPlayer) {
+            return RecoveryAction.BLOCKED_CARRIED_BY_PLAYER;
+        }
+        return RecoveryAction.RESPAWNED_FROM_SAVED_DATA;
+    }
+
+    /**
+     * Pure-Java anti-duplication tie-breaker: preserves whichever companion has more non-empty
+     * inventory slots (preserving the already-active entity on ties).
+     */
+    public static DuplicateResolution resolveDuplicate(int existingInventorySlots, int incomingInventorySlots) {
+        return incomingInventorySlots > existingInventorySlots
+                ? DuplicateResolution.KEEP_INCOMING_DISCARD_EXISTING
+                : DuplicateResolution.KEEP_EXISTING_DISCARD_INCOMING;
+    }
+
+    /**
+     * Pure-Java identity check matching two companions with the same {@code (ownerUuid, companionName)}.
+     */
+    public static boolean isSameCompanionIdentity(
+            @Nullable String ownerUuidA,
+            @Nullable String nameA,
+            @Nullable String ownerUuidB,
+            @Nullable String nameB
+    ) {
+        String nA = nameA == null ? "" : nameA.trim();
+        String nB = nameB == null ? "" : nameB.trim();
+        if (nA.isEmpty() || nB.isEmpty() || !nA.equalsIgnoreCase(nB)) {
+            return false;
+        }
+        String oA = ownerUuidA == null ? "" : ownerUuidA.trim();
+        String oB = ownerUuidB == null ? "" : ownerUuidB.trim();
+        return oA.equalsIgnoreCase(oB);
+    }
+
+    /**
+     * Pure-Java NBT scanner detecting whether a CarryOn or player-persistent tag references
+     * {@code oalgomind:ai_companion} or the specific {@code companionUuid}.
+     */
+    public static boolean nbtContainsCompanion(@Nullable Tag tag, @Nullable UUID companionUuid) {
+        if (tag == null) {
+            return false;
+        }
+        String uuidLower = companionUuid != null ? companionUuid.toString().toLowerCase(Locale.ROOT) : null;
+        int[] uuidInts = companionUuid != null ? UUIDUtil.uuidToIntArray(companionUuid) : null;
+        return nbtContainsCompanionRecursive(tag, uuidLower, uuidInts, 0);
+    }
+
+    private static boolean nbtContainsCompanionRecursive(
+            @Nullable Tag tag,
+            @Nullable String uuidLower,
+            int @Nullable [] uuidInts,
+            int depth
+    ) {
+        if (tag == null || depth > 16) {
+            return false;
+        }
+        if (tag instanceof StringTag st) {
+            return stringContainsCompanion(st.value(), uuidLower);
+        }
+        if (tag instanceof IntArrayTag iat && uuidInts != null) {
+            int[] arr = iat.getAsIntArray();
+            if (arr.length == 4
+                    && arr[0] == uuidInts[0]
+                    && arr[1] == uuidInts[1]
+                    && arr[2] == uuidInts[2]
+                    && arr[3] == uuidInts[3]) {
+                return true;
+            }
+            return false;
+        }
+        if (tag instanceof CompoundTag ct) {
+            for (String key : ct.keySet()) {
+                if (nbtContainsCompanionRecursive(ct.get(key), uuidLower, uuidInts, depth + 1)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (tag instanceof ListTag lt) {
+            for (int i = 0; i < lt.size(); i++) {
+                if (nbtContainsCompanionRecursive(lt.get(i), uuidLower, uuidInts, depth + 1)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean stringContainsCompanion(@Nullable String raw, @Nullable String uuidLower) {
+        if (raw == null || raw.isEmpty()) {
+            return false;
+        }
+        String lower = raw.toLowerCase(Locale.ROOT);
+        if (lower.contains("oalgomind:ai_companion")) {
+            return true;
+        }
+        return uuidLower != null && lower.contains(uuidLower);
     }
 
     public static void updateForcedChunk(
@@ -310,14 +448,89 @@ public final class CompanionManager {
         }
     }
 
-    static void registerLoaded(ServerLevel level, OalgoCompanionEntity entity) {
-        if (level == null || entity == null) {
-            return;
+    /**
+     * Anti-duplication guard invoked on {@code EntityJoinLevelEvent} and entity registration.
+     * If a live, non-removed {@link OalgoCompanionEntity} with the same
+     * {@code (ownerUuid, companionName)} and a different UUID is already active, preserves
+     * whichever has more non-empty inventory slots and cleanly discards the duplicate (1 INFO log).
+     *
+     * @return {@code true} if {@code incoming} should remain active/join; {@code false} if
+     *         {@code incoming} was discarded as a duplicate.
+     */
+    public static boolean checkAndDeduplicateOnJoin(
+            @Nullable ServerLevel level,
+            @Nullable OalgoCompanionEntity incoming
+    ) {
+        if (level == null || incoming == null || incoming.isRemoved()) {
+            return true;
         }
         CompanionManager mgr = get(level.getServer());
-        if (mgr != null) {
-            mgr.active.put(entity.getUUID(), entity);
+        if (mgr == null) {
+            return true;
         }
+        return mgr.deduplicateIncoming(level, incoming);
+    }
+
+    private boolean deduplicateIncoming(ServerLevel level, OalgoCompanionEntity incoming) {
+        OalgoCompanionEntity existing = null;
+        for (OalgoCompanionEntity candidate : active.values()) {
+            if (candidate == null || candidate == incoming || candidate.isRemoved() || !candidate.isAlive()) {
+                continue;
+            }
+            if (candidate.getUUID().equals(incoming.getUUID())) {
+                continue;
+            }
+            if (isSameCompanionIdentity(
+                    candidate.getOwnerUuidStr(), candidate.getCompanionName(),
+                    incoming.getOwnerUuidStr(), incoming.getCompanionName())) {
+                existing = candidate;
+                break;
+            }
+        }
+        if (existing == null) {
+            return true;
+        }
+
+        int existingSlots = existing.getInventory().totalNonEmptySlotCount();
+        int incomingSlots = incoming.getInventory().totalNonEmptySlotCount();
+        DuplicateResolution resolution = resolveDuplicate(existingSlots, incomingSlots);
+        CompanionSavedData saved = CompanionSavedData.get(level.getServer());
+
+        if (resolution == DuplicateResolution.KEEP_EXISTING_DISCARD_INCOMING) {
+            LOG.info("[oalgomind] Anti-duplication guard: discarding incoming duplicate companion '{}' (uuid={}, items={}) in favor of active '{}' (uuid={}, items={})",
+                    incoming.getCompanionName(), incoming.getStringUUID(), incomingSlots,
+                    existing.getCompanionName(), existing.getStringUUID(), existingSlots);
+            if (saved != null) {
+                saved.remove(incoming.getUUID());
+            }
+            incoming.discard();
+            return false;
+        }
+
+        LOG.info("[oalgomind] Anti-duplication guard: replacing active duplicate companion '{}' (uuid={}, items={}) with incoming '{}' (uuid={}, items={})",
+                existing.getCompanionName(), existing.getStringUUID(), existingSlots,
+                incoming.getCompanionName(), incoming.getStringUUID(), incomingSlots);
+        active.remove(existing.getUUID(), existing);
+        if (saved != null) {
+            saved.remove(existing.getUUID());
+        }
+        existing.discard();
+        return true;
+    }
+
+    static boolean registerLoaded(ServerLevel level, OalgoCompanionEntity entity) {
+        if (level == null || entity == null) {
+            return false;
+        }
+        CompanionManager mgr = get(level.getServer());
+        if (mgr == null) {
+            return false;
+        }
+        if (!mgr.deduplicateIncoming(level, entity)) {
+            return false;
+        }
+        mgr.active.put(entity.getUUID(), entity);
+        return true;
     }
 
     static void unregister(OalgoCompanionEntity entity) {
@@ -802,7 +1015,28 @@ public final class CompanionManager {
             return Optional.of(effective);
         }
 
-        // Step 4: Entity absent from loaded chunk — respawn from SavedCompanionRecord.
+        // Step 4: Entity absent from loaded chunk — verify safety guards before respawning.
+        // Guard (a): Ensure entity sections are actually loaded in the saved chunk (chunk block
+        // loading is synchronous, but entity section loading can be async).
+        if (savedLevel != null) {
+            long chunkLong = ChunkPos.pack(rec.chunkX(), rec.chunkZ());
+            if (!savedLevel.areEntitiesLoaded(chunkLong)) {
+                try {
+                    savedLevel.getChunk(rec.chunkX(), rec.chunkZ());
+                } catch (Throwable ignored) {
+                }
+                LOG.info("[oalgomind] Deferring respawn of companion '{}' ({}): entity section not loaded at chunk ({}, {}) in {}",
+                        rec.name(), rec.uuid(), rec.chunkX(), rec.chunkZ(), rec.dimensionId());
+                return Optional.empty();
+            }
+        }
+        // Guard (b): Refuse respawn if any online player is currently carrying this companion via CarryOn.
+        if (isCarriedByAnyOnlinePlayer(effectiveServer, rec.uuid())) {
+            LOG.info("[oalgomind] Refusing respawn of companion '{}' ({}): currently carried by an online player",
+                    rec.name(), rec.uuid());
+            return Optional.empty();
+        }
+
         ServerLevel spawnLevel = targetLevel != null ? targetLevel : savedLevel;
         if (spawnLevel == null) {
             spawnLevel = effectiveServer.overworld();
@@ -822,6 +1056,10 @@ public final class CompanionManager {
         entity.setYBodyRot(yaw);
         entity.applyProfile(restoredProfile);
         entity.setCombatStyle(rec.restoredCombatStyle());
+        if (rec.inventory() != null && !rec.inventory().isEmpty()) {
+            entity.getInventory().restoreFromSavedSnapshot(rec.inventory());
+            entity.syncEquipmentFromInventory();
+        }
 
         if (!spawnLevel.addFreshEntity(entity)) {
             LOG.warn("[oalgomind] Failed to respawn recovered companion '{}' in {}",
@@ -835,8 +1073,9 @@ public final class CompanionManager {
         evt.addProperty("event", "recovered");
         evt.addProperty("previousUuid", rec.uuid().toString());
         publishEvent("companion.recovered", evt);
-        LOG.info("[oalgomind] Respawned companion '{}' ({} -> {}) from CompanionSavedData at {}, {}, {} in {}",
+        LOG.info("[oalgomind] Respawned companion '{}' ({} -> {}) from CompanionSavedData (restored {} inventory slots) at {}, {}, {} in {}",
                 entity.getCompanionName(), rec.uuid(), entity.getStringUUID(),
+                entity.getInventory().totalNonEmptySlotCount(),
                 String.format(Locale.ROOT, "%.1f", spawnPos.x),
                 String.format(Locale.ROOT, "%.1f", spawnPos.y),
                 String.format(Locale.ROOT, "%.1f", spawnPos.z),
@@ -844,7 +1083,80 @@ public final class CompanionManager {
         return Optional.of(entity);
     }
 
-    private Optional<OalgoCompanionEntity> reclaimMatchingFromSavedChunk(
+    /**
+     * Scans all online {@link ServerPlayer}s for CarryOn entity NBT (via CarryOn's
+     * {@code CarryOnDataManager} reflection bridge and {@code player.getPersistentData()})
+     * referencing {@code companionUuid} or {@code oalgomind:ai_companion}.
+     */
+    public static boolean isCarriedByAnyOnlinePlayer(
+            @Nullable MinecraftServer srv,
+            @Nullable UUID companionUuid
+    ) {
+        if (srv == null) {
+            return false;
+        }
+        List<ServerPlayer> players = srv.getPlayerList().getPlayers();
+        if (players == null || players.isEmpty()) {
+            return false;
+        }
+        for (ServerPlayer player : players) {
+            if (player == null) {
+                continue;
+            }
+            try {
+                if (nbtContainsCompanion(player.getPersistentData(), companionUuid)) {
+                    return true;
+                }
+            } catch (Throwable ignored) {
+            }
+            if (isPlayerCarryingCompanionViaCarryOn(player, companionUuid)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isPlayerCarryingCompanionViaCarryOn(
+            ServerPlayer player,
+            @Nullable UUID companionUuid
+    ) {
+        try {
+            Class<?> mgrCls = Class.forName("tschipp.carryon.common.carry.CarryOnDataManager");
+            Method getCarryData = mgrCls.getMethod("getCarryData", Player.class);
+            Object carryData = getCarryData.invoke(null, player);
+            if (carryData == null) {
+                return false;
+            }
+            Method isCarryingM = carryData.getClass().getMethod("isCarrying");
+            Object carryingObj = isCarryingM.invoke(carryData);
+            if (!(carryingObj instanceof Boolean carrying) || !carrying) {
+                return false;
+            }
+            for (String nbtGetter : new String[]{"getNbt", "getContentNbt"}) {
+                try {
+                    Method m = carryData.getClass().getMethod(nbtGetter);
+                    Object res = m.invoke(carryData);
+                    if (res instanceof Tag tag && nbtContainsCompanion(tag, companionUuid)) {
+                        return true;
+                    }
+                } catch (NoSuchMethodException ignored) {
+                }
+            }
+            String uuidLower = companionUuid != null ? companionUuid.toString().toLowerCase(Locale.ROOT) : null;
+            return stringContainsCompanion(carryData.toString(), uuidLower);
+        } catch (ClassNotFoundException | LinkageError ignored) {
+            return false;
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] CarryOn player inspection failed: {}", t.toString());
+            return false;
+        }
+    }
+
+    /**
+     * Non-destructive chunk reclaim ONLY: attempts to load the saved chunk and reclaim an
+     * existing companion entity by UUID without ever respawning a new entity.
+     */
+    public Optional<OalgoCompanionEntity> reclaimMatchingFromSavedChunk(
             @Nullable ServerPlayer requester,
             @Nullable String nameOrUuid
     ) {

@@ -14,6 +14,7 @@ import com.oalgocraft.mind.companion.command.CompanionCommands;
 import com.oalgocraft.mind.companion.debug.CompanionDebugEngine;
 import com.oalgocraft.mind.companion.entity.CompanionManager;
 import com.oalgocraft.mind.companion.entity.CompanionRegistry;
+import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.net.CompanionNetworking;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import com.oalgocraft.mind.core.MindMainThreadExecutor;
@@ -42,6 +43,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -248,6 +250,16 @@ public final class OalgoMindMod {
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, this::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, this::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, this::onPlayerChangedDimension);
+        NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, this::onEntityJoinLevel);
+    }
+
+    private void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (event.getEntity() instanceof OalgoCompanionEntity companion
+                && event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            if (!CompanionManager.checkAndDeduplicateOnJoin(serverLevel, companion)) {
+                event.setCanceled(true);
+            }
+        }
     }
 
     private void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
