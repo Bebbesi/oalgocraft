@@ -2,7 +2,6 @@ package com.oalgocraft.mind.companion.voice;
 
 import com.oalgocraft.mind.companion.entity.CompanionManager;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
-import com.oalgocraft.mind.companion.voice.VoiceUtteranceBuffer.CompletedUtterance;
 import de.maxhenkel.voicechat.api.ForgeVoicechatPlugin;
 import de.maxhenkel.voicechat.api.Group;
 import de.maxhenkel.voicechat.api.VoicechatConnection;
@@ -92,6 +91,9 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
         CompanionVoiceManager manager = CompanionVoiceManager.getInstance();
         manager.setPlaybackSink(new SvcPlaybackSink());
         manager.setConfigChangedListener(this::refreshChannelDistances);
+        manager.setBargeInPredicate(this::isCompanionBargeInEnabled);
+        manager.setVolumeScaleProvider(this::resolveCompanionVolumeScale);
+        manager.getUtteranceBuffer().setSpeechOnsetListener(manager::handleSpeechOnset);
 
         stopFlusher();
         ScheduledExecutorService exec = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -113,6 +115,8 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
 
         CompanionVoiceManager manager = CompanionVoiceManager.getInstance();
         manager.setConfigChangedListener(null);
+        manager.setBargeInPredicate(null);
+        manager.setVolumeScaleProvider(null);
         stopAllActivePlaybacks();
         manager.clearPlaybackSink();
         manager.clearSessionState();
@@ -156,6 +160,9 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
                 return;
             }
             if (!(vcPlayer.getPlayer() instanceof ServerPlayer mcPlayer)) {
+                return;
+            }
+            if (!CompanionManager.isAuthorizedForAi(mcPlayer)) {
                 return;
             }
 
@@ -204,14 +211,14 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
                 companionIds.add(companion.getUUID());
             }
 
+            VoiceUtteranceBuffer buffer = manager.getUtteranceBuffer();
             double rms = PcmWavCodec.computeRms(pcm48k);
-            if (rms >= manager.getUtteranceBuffer().rmsThreshold()) {
+            if (rms >= buffer.getOnsetThreshold(speakerUuid)) {
                 pulseHearingCompanions(level.getServer(), listeners, nowMs);
             }
 
             String speakerName = mcPlayer.getName().getString();
-            manager.getUtteranceBuffer()
-                    .pushFrame(speakerUuid, speakerName, pcm48k, packet.isWhispering(), companionIds, nowMs)
+            buffer.pushFrame(speakerUuid, speakerName, pcm48k, packet.isWhispering(), companionIds, nowMs)
                     .ifPresent(manager::recordUtterance);
         } catch (Exception ignored) {
             // Protect voice thread from unexpected plugin/entity state races
@@ -227,8 +234,31 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
         manager.getUtteranceBuffer()
                 .flushPlayer(playerUuid, System.currentTimeMillis())
                 .ifPresent(manager::recordUtterance);
+        manager.getUtteranceBuffer().removePlayer(playerUuid);
         OpusDecoder decoder = decoders.remove(playerUuid);
         closeDecoderSafely(decoder);
+    }
+
+    private boolean isCompanionBargeInEnabled(UUID companionId) {
+        if (companionId == null) {
+            return false;
+        }
+        OalgoCompanionEntity companion = CompanionManager.findEntityAcrossServers(companionId).orElse(null);
+        if (companion == null || !companion.isAlive() || companion.isRemoved()) {
+            return false;
+        }
+        return companion.isBargeInEnabled();
+    }
+
+    private float resolveCompanionVolumeScale(UUID companionId) {
+        if (companionId == null) {
+            return 1.0f;
+        }
+        OalgoCompanionEntity companion = CompanionManager.findEntityAcrossServers(companionId).orElse(null);
+        if (companion == null || !companion.isAlive() || companion.isRemoved()) {
+            return 1.0f;
+        }
+        return companion.getVoiceVolume();
     }
 
     private List<OalgoCompanionEntity> resolveListeningCompanions(
@@ -238,6 +268,9 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
             ServerPlayer speaker,
             ServerLevel level
     ) {
+        if (!CompanionManager.isAuthorizedForAi(speaker)) {
+            return List.of();
+        }
         CompanionManager companionManager = CompanionManager.findManager(level.getServer()).orElse(null);
         if (companionManager == null) {
             return List.of();

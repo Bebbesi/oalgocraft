@@ -1,7 +1,10 @@
 package com.oalgocraft.mind.companion.entity;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -43,8 +46,9 @@ import org.slf4j.LoggerFactory;
  * Embodied server-side AI companion entity (clean-room, zero client/voicechat dependencies).
  * <p>
  * Never despawns, persists full profile &amp; inventory via MC 26.4 {@link ValueInput}/{@link ValueOutput},
- * syncs display/voice state via {@link SynchedEntityData}, performs gentle survival upkeep (food,
- * natural regen, auto-eat, item pickup), and exposes clean hooks for AI task/goal wiring.
+ * syncs display/voice/FBX/GoGoLoco/auto-emote/favorite-outfit state via {@link SynchedEntityData},
+ * performs gentle survival upkeep (food, natural regen, auto-eat, item pickup), supports GoGoLoco
+ * auto-stand on movement, and exposes clean hooks for AI task/goal wiring.
  */
 public class OalgoCompanionEntity extends PathfinderMob {
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind");
@@ -56,6 +60,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
     public static final int MIN_IDLE_FOOD_LEVEL = 4;
     public static final double ITEM_PICKUP_RANGE = 1.75;
     public static final double SAY_BROADCAST_RADIUS = 32.0;
+    /** Horizontal squared speed threshold (~0.05 blocks/tick) triggering GoGoLoco auto-stand. */
+    public static final double AUTO_STAND_MOVE_SPEED_SQ = 0.0025;
+    /** Grace period after setting a pose so residual stopping momentum does not immediately cancel it. */
+    public static final int AUTO_STAND_GRACE_TICKS = 10;
 
     private static final EntityDataAccessor<String> DATA_COMPANION_NAME =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
@@ -81,6 +89,26 @@ public class OalgoCompanionEntity extends PathfinderMob {
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_VOICE_HEARING =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> DATA_VOICE_AMPLITUDE =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<String> DATA_FBX_MODEL =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_FBX_POSE =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_FBX_MENU_JSON =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_FBX_GOGOLOCO_JSON =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> DATA_AUTO_EMOTES =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_AUTO_IDLE_POSE =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_IDLE_DELAY_SEC =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<String> DATA_FAVORITE_OUTFITS_JSON =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_VOICE_PROFILE_JSON =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
 
     private static final String KEY_PROFILE_ID = "ProfileId";
     private static final String KEY_NAME = "CompanionName";
@@ -101,6 +129,15 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private static final String KEY_EXHAUSTION = "Exhaustion";
     private static final String KEY_CROUCHING = "Crouching";
     private static final String KEY_MUTED = "Muted";
+    private static final String KEY_FBX_MODEL = "FbxModel";
+    private static final String KEY_FBX_POSE = "FbxPose";
+    private static final String KEY_FBX_MENU_JSON = "FbxMenuJson";
+    private static final String KEY_FBX_GOGOLOCO_JSON = "FbxGoGoLocoJson";
+    private static final String KEY_AUTO_EMOTES = "AutoEmotes";
+    private static final String KEY_AUTO_IDLE_POSE = "AutoIdlePose";
+    private static final String KEY_IDLE_DELAY_SEC = "IdleDelaySec";
+    private static final String KEY_FAVORITE_OUTFITS_JSON = "FavoriteOutfitsJson";
+    private static final String KEY_VOICE_PROFILE_JSON = "VoiceProfileJson";
     private static final String KEY_INVENTORY = "CompanionInventory";
 
     private final CompanionInventory inventory = new CompanionInventory();
@@ -114,7 +151,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private int voiceHearingTimerTicks = 0;
     private int pickupScanTicks = 0;
     private int equipSyncTicks = 0;
+    private int autoStandGraceTicks = 0;
     private volatile String lastMessage = "";
+    private volatile long lastGiftTimeMs = 0L;
     private volatile boolean muted = false;
     private volatile boolean initHooksCalled = false;
     private volatile Consumer<OalgoCompanionEntity> tickHook;
@@ -137,6 +176,22 @@ public class OalgoCompanionEntity extends PathfinderMob {
                 .add(Attributes.ENTITY_INTERACTION_RANGE, 3.5);
     }
 
+    /**
+     * Pure-Java predicate determining whether an active GoGoLoco pose should automatically stand up
+     * when the companion begins walking or pathfinding.
+     */
+    public static boolean shouldAutoStandOnMove(
+            String fbxPose,
+            boolean autoStand,
+            boolean poseLock,
+            double horizontalSpeedSq,
+            boolean hasActiveNavigationPath
+    ) {
+        return CompanionProfile.shouldAutoStandOnMove(
+                fbxPose, autoStand, poseLock, horizontalSpeedSq, hasActiveNavigationPath
+        );
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -152,6 +207,16 @@ public class OalgoCompanionEntity extends PathfinderMob {
         builder.define(DATA_CROUCHING, false);
         builder.define(DATA_SPEAKING, false);
         builder.define(DATA_VOICE_HEARING, false);
+        builder.define(DATA_VOICE_AMPLITUDE, -1.0F);
+        builder.define(DATA_FBX_MODEL, "");
+        builder.define(DATA_FBX_POSE, "");
+        builder.define(DATA_FBX_MENU_JSON, CompanionProfile.EMPTY_FBX_MENU_JSON);
+        builder.define(DATA_FBX_GOGOLOCO_JSON, CompanionProfile.DEFAULT_FBX_GOGOLOCO_JSON);
+        builder.define(DATA_AUTO_EMOTES, CompanionProfile.DEFAULT_AUTO_EMOTES);
+        builder.define(DATA_AUTO_IDLE_POSE, CompanionProfile.DEFAULT_AUTO_IDLE_POSE);
+        builder.define(DATA_IDLE_DELAY_SEC, CompanionProfile.DEFAULT_IDLE_DELAY_SEC);
+        builder.define(DATA_FAVORITE_OUTFITS_JSON, CompanionProfile.EMPTY_FAVORITE_OUTFITS_JSON);
+        builder.define(DATA_VOICE_PROFILE_JSON, CompanionProfile.DEFAULT_VOICE_PROFILE_JSON);
     }
 
     @Override
@@ -233,11 +298,33 @@ public class OalgoCompanionEntity extends PathfinderMob {
             setPose(crouch ? Pose.CROUCHING : Pose.STANDING);
         }
 
+        // GoGoLoco auto-stand: smoothly exit sit/lay/pose when walking or pathfinding unless poseLock is ON.
+        if (autoStandGraceTicks > 0) {
+            autoStandGraceTicks--;
+        } else {
+            String activePose = getFbxPose();
+            if (!activePose.isEmpty()) {
+                CompanionProfile.GoGoLocoState gogo = getFbxGoGoLocoState();
+                boolean navigating = getNavigation() != null && !getNavigation().isDone();
+                double horizSpeedSq = getDeltaMovement().horizontalDistanceSqr();
+                if (shouldAutoStandOnMove(activePose, gogo.autoStand(), gogo.poseLock(), horizSpeedSq, navigating)) {
+                    setFbxPose("");
+                }
+            }
+        }
+
         if (voiceHearingTimerTicks > 0) {
             voiceHearingTimerTicks--;
             if (voiceHearingTimerTicks == 0 && isVoiceHearing()) {
                 setVoiceHearing(false);
             }
+        }
+
+        if (isSpeaking()) {
+            float liveAmplitude = CompanionVoiceManager.getInstance().getCurrentPlaybackAmplitude(getUUID());
+            setVoiceAmplitude(liveAmplitude);
+        } else if (getVoiceAmplitude() >= 0.0F) {
+            setVoiceAmplitude(-1.0F);
         }
 
         if (level() instanceof ServerLevel serverLevel) {
@@ -354,6 +441,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;
         }
+        if (!CompanionManager.isAuthorizedForAi(serverPlayer)) {
+            return InteractionResult.PASS;
+        }
 
         getLookControl().setLookAt(serverPlayer, 30.0F, 30.0F);
 
@@ -394,6 +484,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
                         SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.35F, 1.3F);
                 String thanks = "Grazie per " + accepted + "x " + itemName + "!";
                 lastMessage = thanks;
+                this.lastGiftTimeMs = System.currentTimeMillis();
                 serverPlayer.sendSystemMessage(Component.literal("[" + getCompanionName() + "] " + thanks));
                 emitInteractEvent(serverPlayer, "gift", itemId + "x" + accepted);
                 return InteractionResult.SUCCESS_SERVER;
@@ -448,6 +539,15 @@ public class OalgoCompanionEntity extends PathfinderMob {
         out.putFloat(KEY_EXHAUSTION, exhaustion);
         out.putBoolean(KEY_CROUCHING, isCrouchingFlag());
         out.putBoolean(KEY_MUTED, muted);
+        out.putString(KEY_FBX_MODEL, getFbxModel());
+        out.putString(KEY_FBX_POSE, getFbxPose());
+        out.putString(KEY_FBX_MENU_JSON, getFbxMenuJson());
+        out.putString(KEY_FBX_GOGOLOCO_JSON, getFbxGoGoLocoJson());
+        out.putBoolean(KEY_AUTO_EMOTES, isAutoEmotes());
+        out.putBoolean(KEY_AUTO_IDLE_POSE, isAutoIdlePose());
+        out.putInt(KEY_IDLE_DELAY_SEC, getIdleDelaySec());
+        out.putString(KEY_FAVORITE_OUTFITS_JSON, getFavoriteOutfitsJson());
+        out.putString(KEY_VOICE_PROFILE_JSON, getVoiceProfileJson());
         inventory.save(out.child(KEY_INVENTORY));
     }
 
@@ -465,9 +565,24 @@ public class OalgoCompanionEntity extends PathfinderMob {
         boolean voiceEnabled = in.getBooleanOr(KEY_VOICE_ENABLED, true);
         String ownerUuid = in.getStringOr(KEY_OWNER_UUID, "");
         String ownerName = in.getStringOr(KEY_OWNER_NAME, "");
+        String fbxModel = in.getStringOr(KEY_FBX_MODEL, "");
+        String fbxPose = in.getStringOr(KEY_FBX_POSE, "");
+        String fbxMenuJson = in.getStringOr(KEY_FBX_MENU_JSON, CompanionProfile.EMPTY_FBX_MENU_JSON);
+        String fbxGoGoLocoJson = in.getStringOr(KEY_FBX_GOGOLOCO_JSON, CompanionProfile.DEFAULT_FBX_GOGOLOCO_JSON);
+        boolean autoEmotes = in.getBooleanOr(KEY_AUTO_EMOTES, CompanionProfile.DEFAULT_AUTO_EMOTES);
+        boolean autoIdlePose = in.getBooleanOr(KEY_AUTO_IDLE_POSE, CompanionProfile.DEFAULT_AUTO_IDLE_POSE);
+        int idleDelaySec = in.getIntOr(KEY_IDLE_DELAY_SEC, CompanionProfile.DEFAULT_IDLE_DELAY_SEC);
+        Map<String, String> favoriteOutfits = CompanionProfile.parseFavoriteOutfitsJson(
+                in.getStringOr(KEY_FAVORITE_OUTFITS_JSON, CompanionProfile.EMPTY_FAVORITE_OUTFITS_JSON)
+        );
+        CompanionProfile.VoiceProfile voiceProfile = CompanionProfile.VoiceProfile.parse(
+                in.getStringOr(KEY_VOICE_PROFILE_JSON, CompanionProfile.DEFAULT_VOICE_PROFILE_JSON)
+        );
 
         applyProfile(new CompanionProfile(
-                profileId, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled, ownerUuid, ownerName
+                profileId, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson,
+                autoEmotes, autoIdlePose, idleDelaySec, favoriteOutfits, voiceProfile
         ));
 
         setStatusText(in.getStringOr(KEY_STATUS_TEXT, "Idle"));
@@ -495,6 +610,15 @@ public class OalgoCompanionEntity extends PathfinderMob {
         setSlim(safe.slim());
         setAiMode(safe.aiMode());
         setOwnerUuidStr(safe.ownerUuid());
+        setFbxModel(safe.fbxModel());
+        setFbxPose(safe.fbxPose());
+        setFbxMenuJson(safe.fbxMenuJson());
+        setFbxGoGoLocoJson(safe.fbxGoGoLocoJson());
+        setAutoEmotes(safe.autoEmotes());
+        setAutoIdlePose(safe.autoIdlePose());
+        setIdleDelaySec(safe.idleDelaySec());
+        setFavoriteOutfits(safe.favoriteOutfits());
+        setVoiceProfile(safe.voiceProfile());
         setCustomName(Component.literal(safe.name()));
         setCustomNameVisible(true);
     }
@@ -588,6 +712,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public String getCompanionName() {
         return entityData.get(DATA_COMPANION_NAME);
+    }
+
+    public long getLastGiftTimeMs() {
+        return lastGiftTimeMs;
     }
 
     public void setCompanionName(String name) {
@@ -721,7 +849,11 @@ public class OalgoCompanionEntity extends PathfinderMob {
     public void setCrouchingFlag(boolean crouching) {
         entityData.set(DATA_CROUCHING, crouching);
         setShiftKeyDown(crouching);
-        setPose(crouching ? Pose.CROUCHING : Pose.STANDING);
+        setPose(crouchPose(crouching));
+    }
+
+    private static Pose crouchPose(boolean crouching) {
+        return crouching ? Pose.CROUCHING : Pose.STANDING;
     }
 
     public boolean isSpeaking() {
@@ -730,6 +862,22 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setSpeaking(boolean speaking) {
         entityData.set(DATA_SPEAKING, speaking);
+        if (!speaking) {
+            setVoiceAmplitude(-1.0F);
+        }
+    }
+
+    public float getVoiceAmplitude() {
+        return entityData.get(DATA_VOICE_AMPLITUDE);
+    }
+
+    public void setVoiceAmplitude(float amplitude) {
+        float safe = Float.isFinite(amplitude)
+                ? (amplitude < 0.0F ? -1.0F : Math.max(0.0F, Math.min(1.0F, amplitude)))
+                : -1.0F;
+        if (Math.abs(entityData.get(DATA_VOICE_AMPLITUDE) - safe) > 1e-4F) {
+            entityData.set(DATA_VOICE_AMPLITUDE, safe);
+        }
     }
 
     public boolean isVoiceHearing() {
@@ -766,6 +914,279 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setMuted(boolean muted) {
         this.muted = muted;
+    }
+
+    public String getFbxModel() {
+        return entityData.get(DATA_FBX_MODEL);
+    }
+
+    public void setFbxModel(String fbxModel) {
+        String norm = CompanionProfile.normalizeFbxModel(fbxModel);
+        entityData.set(DATA_FBX_MODEL, norm);
+        this.profile = this.profile.withFbxModel(norm);
+    }
+
+    public String getFbxPose() {
+        return entityData.get(DATA_FBX_POSE);
+    }
+
+    public void setFbxPose(String fbxPose) {
+        String norm = CompanionProfile.normalizeFbxPose(fbxPose);
+        entityData.set(DATA_FBX_POSE, norm);
+        this.profile = this.profile.withFbxPose(norm);
+        if (!norm.isEmpty()) {
+            this.autoStandGraceTicks = AUTO_STAND_GRACE_TICKS;
+        }
+    }
+
+    public String getFbxMenuJson() {
+        return entityData.get(DATA_FBX_MENU_JSON);
+    }
+
+    public void setFbxMenuJson(String fbxMenuJson) {
+        String norm = CompanionProfile.normalizeFbxMenuJson(fbxMenuJson);
+        entityData.set(DATA_FBX_MENU_JSON, norm);
+        this.profile = this.profile.withFbxMenuJson(norm);
+    }
+
+    public void setFbxMenuValue(String togglePath, float value) {
+        String updated = CompanionProfile.withFbxMenuOverride(getFbxMenuJson(), togglePath, value);
+        setFbxMenuJson(updated);
+    }
+
+    public void setFbxMenuOverridesBatch(Map<String, Float> overrides) {
+        String updated = CompanionProfile.withFbxMenuOverridesBatch(getFbxMenuJson(), overrides);
+        setFbxMenuJson(updated);
+    }
+
+    public void replaceFbxMenuOverrides(Map<String, Float> overrides) {
+        setFbxMenuJson(CompanionProfile.serializeFbxMenuOverrides(overrides));
+    }
+
+    public void clearFbxMenuOverrides() {
+        setFbxMenuJson(CompanionProfile.EMPTY_FBX_MENU_JSON);
+    }
+
+    public Map<String, Float> getFbxMenuOverrides() {
+        return CompanionProfile.parseFbxMenuOverrides(getFbxMenuJson());
+    }
+
+    // ---- Synced GoGoLoco state ----
+
+    public String getFbxGoGoLocoJson() {
+        return entityData.get(DATA_FBX_GOGOLOCO_JSON);
+    }
+
+    public void setFbxGoGoLocoJson(String fbxGoGoLocoJson) {
+        String norm = CompanionProfile.normalizeFbxGoGoLocoJson(fbxGoGoLocoJson);
+        entityData.set(DATA_FBX_GOGOLOCO_JSON, norm);
+        this.profile = this.profile.withFbxGoGoLocoJson(norm);
+    }
+
+    public CompanionProfile.GoGoLocoState getFbxGoGoLocoState() {
+        return CompanionProfile.GoGoLocoState.parse(getFbxGoGoLocoJson());
+    }
+
+    public void setFbxGoGoLocoState(CompanionProfile.GoGoLocoState state) {
+        CompanionProfile.GoGoLocoState safe = state != null ? state : CompanionProfile.GoGoLocoState.DEFAULT;
+        setFbxGoGoLocoJson(safe.toJsonString());
+    }
+
+    public void setFbxGoGoLoco(String pose, float heightOffset, boolean poseLock, boolean autoStand) {
+        setFbxPose(pose != null ? pose : "");
+        setFbxGoGoLocoState(new CompanionProfile.GoGoLocoState(heightOffset, poseLock, autoStand));
+    }
+
+    /**
+     * Atomically updates GoGoLoco pose and options. Any {@code null} argument preserves the
+     * companion's existing value for that field.
+     */
+    public void setFbxGoGoLoco(String pose, Float heightOffset, Boolean poseLock, Boolean autoStand) {
+        if (pose != null) {
+            setFbxPose(pose);
+        }
+        CompanionProfile.GoGoLocoState cur = getFbxGoGoLocoState();
+        float nextHeight = heightOffset != null ? heightOffset : cur.heightOffset();
+        boolean nextLock = poseLock != null ? poseLock : cur.poseLock();
+        boolean nextAutoStand = autoStand != null ? autoStand : cur.autoStand();
+        setFbxGoGoLocoState(new CompanionProfile.GoGoLocoState(nextHeight, nextLock, nextAutoStand));
+    }
+
+    public float getFbxGoGoLocoHeightOffset() {
+        return getFbxGoGoLocoState().heightOffset();
+    }
+
+    public float getFbxHeightOffset() {
+        return getFbxGoGoLocoHeightOffset();
+    }
+
+    public void setFbxGoGoLocoHeightOffset(float heightOffset) {
+        setFbxGoGoLocoState(getFbxGoGoLocoState().withHeightOffset(heightOffset));
+    }
+
+    public void setFbxHeightOffset(float heightOffset) {
+        setFbxGoGoLocoHeightOffset(heightOffset);
+    }
+
+    public boolean isFbxGoGoLocoPoseLock() {
+        return getFbxGoGoLocoState().poseLock();
+    }
+
+    public boolean isFbxPoseLock() {
+        return isFbxGoGoLocoPoseLock();
+    }
+
+    public void setFbxGoGoLocoPoseLock(boolean poseLock) {
+        setFbxGoGoLocoState(getFbxGoGoLocoState().withPoseLock(poseLock));
+    }
+
+    public void setFbxPoseLock(boolean poseLock) {
+        setFbxGoGoLocoPoseLock(poseLock);
+    }
+
+    public boolean isFbxGoGoLocoAutoStand() {
+        return getFbxGoGoLocoState().autoStand();
+    }
+
+    public boolean isFbxAutoStand() {
+        return isFbxGoGoLocoAutoStand();
+    }
+
+    public void setFbxGoGoLocoAutoStand(boolean autoStand) {
+        setFbxGoGoLocoState(getFbxGoGoLocoState().withAutoStand(autoStand));
+    }
+
+    public void setFbxAutoStand(boolean autoStand) {
+        setFbxGoGoLocoAutoStand(autoStand);
+    }
+
+    // ---- Synced Auto-Emote, Auto-Idle Pose & Favorite Outfits ----
+
+    public boolean isAutoEmotes() {
+        return entityData.get(DATA_AUTO_EMOTES);
+    }
+
+    public void setAutoEmotes(boolean enabled) {
+        entityData.set(DATA_AUTO_EMOTES, enabled);
+        this.profile = this.profile.withAutoEmotes(enabled);
+    }
+
+    public boolean isAutoIdlePose() {
+        return entityData.get(DATA_AUTO_IDLE_POSE);
+    }
+
+    public void setAutoIdlePose(boolean enabled) {
+        entityData.set(DATA_AUTO_IDLE_POSE, enabled);
+        this.profile = this.profile.withAutoIdlePose(enabled);
+    }
+
+    public int getIdleDelaySec() {
+        return entityData.get(DATA_IDLE_DELAY_SEC);
+    }
+
+    public void setIdleDelaySec(int delaySec) {
+        int clamped = CompanionProfile.clampIdleDelaySec(delaySec);
+        entityData.set(DATA_IDLE_DELAY_SEC, clamped);
+        this.profile = this.profile.withIdleDelaySec(clamped);
+    }
+
+    public String getFavoriteOutfitsJson() {
+        return entityData.get(DATA_FAVORITE_OUTFITS_JSON);
+    }
+
+    public void setFavoriteOutfitsJson(String json) {
+        Map<String, String> parsed = CompanionProfile.parseFavoriteOutfitsJson(json);
+        setFavoriteOutfits(parsed);
+    }
+
+    public Map<String, String> getFavoriteOutfits() {
+        return CompanionProfile.parseFavoriteOutfitsJson(getFavoriteOutfitsJson());
+    }
+
+    public void setFavoriteOutfits(Map<String, String> outfits) {
+        Map<String, String> norm = CompanionProfile.normalizeFavoriteOutfits(outfits);
+        String serialized = CompanionProfile.serializeFavoriteOutfitsJson(norm);
+        entityData.set(DATA_FAVORITE_OUTFITS_JSON, serialized);
+        this.profile = this.profile.withFavoriteOutfits(norm);
+    }
+
+    public Optional<String> getFavoriteOutfit(String slot) {
+        String normSlot = CompanionProfile.normalizeFavoriteSlot(slot);
+        if (normSlot.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(getFavoriteOutfits().get(normSlot));
+    }
+
+    public boolean putFavoriteOutfit(String slot, String snapshotJson) {
+        String normSlot = CompanionProfile.normalizeFavoriteSlot(slot);
+        String normSnap = CompanionProfile.normalizeFavoriteSnapshotJson(snapshotJson);
+        if (normSlot.isEmpty() || normSnap.isEmpty()) {
+            return false;
+        }
+        CompanionProfile updated = this.profile.withFavoriteOutfit(normSlot, normSnap);
+        if (!updated.favoriteOutfits().containsKey(normSlot)) {
+            return false;
+        }
+        setFavoriteOutfits(updated.favoriteOutfits());
+        return true;
+    }
+
+    public boolean removeFavoriteOutfit(String slot) {
+        String normSlot = CompanionProfile.normalizeFavoriteSlot(slot);
+        if (normSlot.isEmpty() || !getFavoriteOutfits().containsKey(normSlot)) {
+            return false;
+        }
+        CompanionProfile updated = this.profile.withoutFavoriteOutfit(normSlot);
+        setFavoriteOutfits(updated.favoriteOutfits());
+        return true;
+    }
+
+    /**
+     * Serializes this companion's current FBX model, Outfit Set, menu overrides, pose, and GoGoLoco
+     * state into a canonical favorite outfit snapshot JSON string.
+     */
+    public String buildCurrentFavoriteOutfitSnapshotJson(String activeOutfitSet) {
+        return CompanionProfile.buildFavoriteOutfitSnapshotJson(
+                getFbxModel(),
+                activeOutfitSet,
+                getFbxMenuOverrides(),
+                getFbxPose(),
+                getFbxGoGoLocoState()
+        );
+    }
+
+    // ---- Synced Per-Companion VoiceProfile ----
+
+    public String getVoiceProfileJson() {
+        return entityData.get(DATA_VOICE_PROFILE_JSON);
+    }
+
+    public void setVoiceProfileJson(String json) {
+        setVoiceProfile(CompanionProfile.VoiceProfile.parse(json));
+    }
+
+    public CompanionProfile.VoiceProfile getVoiceProfile() {
+        return CompanionProfile.VoiceProfile.parse(getVoiceProfileJson());
+    }
+
+    public void setVoiceProfile(CompanionProfile.VoiceProfile nextProfile) {
+        CompanionProfile.VoiceProfile safe = nextProfile != null
+                ? nextProfile : CompanionProfile.VoiceProfile.DEFAULT;
+        entityData.set(DATA_VOICE_PROFILE_JSON, safe.toJsonString());
+        this.profile = this.profile.withVoiceProfile(safe);
+    }
+
+    public boolean isBargeInEnabled() {
+        return getVoiceProfile().bargeInEnabled();
+    }
+
+    public void setBargeInEnabled(boolean enabled) {
+        setVoiceProfile(getVoiceProfile().withBargeInEnabled(enabled));
+    }
+
+    public float getVoiceVolume() {
+        return getVoiceProfile().voiceVolume();
     }
 
     /**
@@ -822,6 +1243,36 @@ public class OalgoCompanionEntity extends PathfinderMob {
         o.addProperty("lastMessage", lastMessage);
         o.addProperty("speaking", isSpeaking());
         o.addProperty("voiceHearing", isVoiceHearing());
+        o.addProperty("voiceAmplitude", getVoiceAmplitude());
+        o.addProperty("fbxModel", getFbxModel());
+        o.addProperty("fbxPose", getFbxPose());
+        o.addProperty("fbxMenuJson", getFbxMenuJson());
+        JsonObject fbxMenuObj = new JsonObject();
+        for (Map.Entry<String, Float> entry : getFbxMenuOverrides().entrySet()) {
+            fbxMenuObj.addProperty(entry.getKey(), entry.getValue());
+        }
+        o.add("fbxMenu", fbxMenuObj);
+        o.addProperty("fbxGoGoLocoJson", getFbxGoGoLocoJson());
+        o.add("fbxGoGoLoco", getFbxGoGoLocoState().toJson());
+
+        o.addProperty("autoEmotes", isAutoEmotes());
+        o.addProperty("autoIdlePose", isAutoIdlePose());
+        o.addProperty("idleDelaySec", getIdleDelaySec());
+        o.addProperty("favoriteOutfitsJson", getFavoriteOutfitsJson());
+        Map<String, String> favs = getFavoriteOutfits();
+        JsonObject favObj = new JsonObject();
+        JsonArray favSlots = new JsonArray();
+        for (Map.Entry<String, String> entry : favs.entrySet()) {
+            favObj.addProperty(entry.getKey(), entry.getValue());
+            favSlots.add(entry.getKey());
+        }
+        o.add("favoriteOutfits", favObj);
+        o.add("favoriteOutfitSlots", favSlots);
+
+        CompanionProfile.VoiceProfile vp = getVoiceProfile();
+        o.addProperty("voiceProfileJson", vp.toJsonString());
+        o.add("voiceProfile", vp.toJson());
+        o.addProperty("bargeInEnabled", vp.bargeInEnabled());
 
         o.add("inventory", inventory.toSummaryJson());
         return o;

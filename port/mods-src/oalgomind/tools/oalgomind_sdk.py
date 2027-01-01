@@ -2333,6 +2333,330 @@ class OalgoMindClient:
             ),
         )
 
+    def companion_voice_profile(
+        self,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        voice_id: str | None = None,
+        voice_lang: str | None = None,
+        voice_speed: float | None = None,
+        voice_pitch: float | None = None,
+        voice_volume: float | None = None,
+        voice_style: str | None = None,
+        barge_in_enabled: bool | None = None,
+        emotion: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.voice_profile",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "voiceId": voice_id,
+                    "voiceLang": voice_lang,
+                    "voiceSpeed": voice_speed,
+                    "voicePitch": voice_pitch,
+                    "voiceVolume": voice_volume,
+                    "voiceStyle": voice_style,
+                    "bargeInEnabled": barge_in_enabled,
+                    "emotion": emotion,
+                }
+            ),
+        )
+
+    def companion_voice_test(
+        self,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+        emotion: str | None = None,
+        interrupt: bool | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.voice_test",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "emotion": emotion,
+                    "interrupt": interrupt,
+                }
+            ),
+        )
+
+    def companion_set_avatar(
+        self,
+        model: str,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_avatar",
+            _compact_dict({"name": name, "uuid": uuid, "model": model}),
+        )
+
+    def companion_list_avatars(self) -> dict[str, Any]:
+        return self.rpc("companion.list_avatars")
+
+    def companion_set_outfit(
+        self,
+        *,
+        path: str | None = None,
+        value: float | str | None = None,
+        enabled: bool | None = None,
+        reset: bool = False,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_outfit",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "path": path,
+                    "value": value,
+                    "enabled": enabled,
+                    "reset": True if reset else None,
+                }
+            ),
+        )
+
+    def companion_list_outfits(
+        self,
+        *,
+        model: str | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.list_outfits",
+            _compact_dict({"name": name, "uuid": uuid, "model": model}),
+        )
+
+    def companion_set_pose(
+        self,
+        pose: str,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_pose",
+            _compact_dict({"name": name, "uuid": uuid, "pose": pose}),
+        )
+
+    def companion_get_avatar_catalog(
+        self,
+        *,
+        model: str | None = None,
+        include_raw: bool = False,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.get_avatar_catalog",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "model": model,
+                    "includeRaw": True if include_raw else None,
+                }
+            ),
+        )
+
+    def companion_apply_outfit_set(
+        self,
+        preset: str,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.apply_outfit_set",
+            _compact_dict({"name": name, "uuid": uuid, "preset": preset}),
+        )
+
+    def companion_set_outfit_batch(
+        self,
+        values: dict[str, Any],
+        *,
+        reset_first: bool = False,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_outfit_batch",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "values": dict(values),
+                    "resetFirst": True if reset_first else None,
+                }
+            ),
+        )
+
+    def companion_reset_outfit(
+        self,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.reset_outfit",
+            _compact_dict({"name": name, "uuid": uuid}),
+        )
+
+    def companion_set_gogoloco(
+        self,
+        *,
+        pose: str | None = None,
+        height_offset: float | None = None,
+        pose_lock: bool | None = None,
+        auto_stand: bool | None = None,
+        reset: bool = False,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_gogoloco",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "pose": pose,
+                    "height_offset": height_offset,
+                    "pose_lock": pose_lock,
+                    "auto_stand": auto_stand,
+                    "reset": True if reset else None,
+                }
+            ),
+        )
+
+    def companion_list_gogoloco(
+        self,
+        *,
+        category: str | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.list_gogoloco",
+            _compact_dict({"name": name, "uuid": uuid, "category": category}),
+        )
+
+    def companion_compound_appearance(
+        self,
+        *,
+        outfit_set: str | None = None,
+        toggles: Mapping[str, Any] | None = None,
+        reset_first: bool = False,
+        expression: str | None = None,
+        duration_sec: float | None = None,
+        pose: str | None = None,
+        height_offset: float | None = None,
+        pose_lock: bool | None = None,
+        auto_stand: bool | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.compound_appearance",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "outfit_set": outfit_set,
+                    "toggles": dict(toggles) if toggles is not None else None,
+                    "reset_first": True if reset_first else None,
+                    "expression": expression,
+                    "duration_sec": duration_sec,
+                    "pose": pose,
+                    "height_offset": height_offset,
+                    "pose_lock": pose_lock,
+                    "auto_stand": auto_stand,
+                }
+            ),
+        )
+
+    def companion_set_expression(
+        self,
+        expression: str,
+        *,
+        duration_sec: float | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_expression",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "expression": expression,
+                    "duration_sec": duration_sec,
+                }
+            ),
+        )
+
+    def companion_set_auto_emote(
+        self,
+        *,
+        auto_emotes: bool | None = None,
+        auto_idle_pose: bool | None = None,
+        idle_delay_sec: int | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_auto_emote",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "auto_emotes": auto_emotes,
+                    "auto_idle_pose": auto_idle_pose,
+                    "idle_delay_sec": idle_delay_sec,
+                }
+            ),
+        )
+
+    def companion_save_favorite_outfit(
+        self,
+        slot: str,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.save_favorite_outfit",
+            _compact_dict({"name": name, "uuid": uuid, "slot": slot}),
+        )
+
+    def companion_apply_favorite_outfit(
+        self,
+        slot: str,
+        *,
+        include_pose: bool = True,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.apply_favorite_outfit",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "slot": slot,
+                    "include_pose": include_pose,
+                }
+            ),
+        )
+
     # ------------------------------------------------------------------
     # In-Game Mod Debugging, Inspection & Server Diagnostics
     # ------------------------------------------------------------------

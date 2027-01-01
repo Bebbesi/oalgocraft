@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "server": "oalgomind",
   "description": "Universal AI tool-calling schemas for controlling Minecraft 26.4 / OalgoCraft via OalgoMind (MCP, OpenAI, Anthropic, Gemini, local LLMs).",
-  "tool_count": 95,
+  "tool_count": 113,
   "openai": [
     {
       "type": "function",
@@ -2974,6 +2974,96 @@
     {
       "type": "function",
       "function": {
+        "name": "mc_companion_voice_profile",
+        "description": "Get or update a companion's persisted voice identity (voice_id, voice_lang, voice_speed, voice_pitch, voice_volume, voice_style, barge_in_enabled) and resolve emotion prosody hints.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "uuid": {
+              "type": "string"
+            },
+            "voice_id": {
+              "type": "string"
+            },
+            "voice_lang": {
+              "type": "string"
+            },
+            "voice_speed": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2.0
+            },
+            "voice_pitch": {
+              "type": "number",
+              "minimum": -6.0,
+              "maximum": 6.0
+            },
+            "voice_volume": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 2.0
+            },
+            "voice_style": {
+              "type": "string"
+            },
+            "barge_in_enabled": {
+              "type": "boolean"
+            },
+            "emotion": {
+              "type": "string",
+              "enum": [
+                "neutral",
+                "happy",
+                "excited",
+                "angry",
+                "sad",
+                "surprised",
+                "whisper"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_voice_test",
+        "description": "Play a clean mastered speech-envelope test clip on a companion to verify spatial voice playback and real-time FBX lip-sync.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "uuid": {
+              "type": "string"
+            },
+            "emotion": {
+              "type": "string",
+              "enum": [
+                "neutral",
+                "happy",
+                "excited",
+                "angry",
+                "sad",
+                "surprised",
+                "whisper"
+              ]
+            },
+            "interrupt": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
         "name": "mc_debug_inspect_block",
         "description": "Inspect authoritative server-side BlockState, BlockEntity NBT (capped), capabilities, light, hardness, tags, and redstone signal.",
         "parameters": {
@@ -3230,6 +3320,498 @@
               "type": "string"
             }
           }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_set_avatar",
+        "description": "Assign an optional FBXCraft 3D avatar model key to a companion, or 'none' to revert to the 64x64 PNG skin.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "model": {
+              "type": "string",
+              "description": "FBX model key from config/fbxskins/ (or 'none' to use vanilla PNG skin)."
+            }
+          },
+          "required": [
+            "model"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_list_avatars",
+        "description": "List available FBXCraft 3D avatar models, supported poses, FBX availability, and configured default model.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_set_outfit",
+        "description": "Toggle or set a numeric FBXCraft outfit/menu/expression/slider parameter on a companion (supports case-insensitive & partial path matching and exclusive radio groups), or reset all outfit overrides.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "path": {
+              "type": "string",
+              "description": "FBXCraft menu item path (e.g. 'Outfit/Suit')."
+            },
+            "value": {
+              "type": "number",
+              "description": "Numeric menu value (0.0 = off, 1.0 = on, or slider float)."
+            },
+            "enabled": {
+              "type": "boolean",
+              "description": "Convenience boolean toggle (true=1.0, false=0.0)."
+            },
+            "reset": {
+              "type": "boolean",
+              "description": "If true, clears all outfit overrides back to model defaults."
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_list_outfits",
+        "description": "List available FBXCraft outfit sets, toggles, sliders, expressions, and active overrides for a companion or model (works server-side via disk catalog and client-side via FBXCraft).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "model": {
+              "type": "string",
+              "description": "Optional FBX model key to inspect directly."
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_set_pose",
+        "description": "Set an optional FBXCraft GoGoLoco pose on a companion with fuzzy/case-insensitive matching (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'none'/'stand' to clear), preserving existing GoGoLoco height/lock options.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "pose": {
+              "type": "string",
+              "description": "Pose identifier (e.g. 'sit_crossed', 'lay', 'none')."
+            }
+          },
+          "required": [
+            "pose"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_get_avatar_catalog",
+        "description": "Return the full structured FBXCraft avatar catalog for a companion or model, including Outfit Sets (with active status), Toggles, Sliders, Expressions, Material Swaps, Exclusive Groups, current effective values, and active GoGoLoco state.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "model": {
+              "type": "string",
+              "description": "Optional FBX model key to inspect directly (defaults to companion's active model)."
+            },
+            "include_raw": {
+              "type": "boolean",
+              "description": "Optional: if true, include the full flat menu items array alongside structured categories."
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_apply_outfit_set",
+        "description": "Atomically apply a named FBXCraft Outfit Set (preset) on a companion with case-insensitive and partial name matching, leaving individual toggles editable afterward.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "preset": {
+              "type": "string",
+              "description": "Outfit Set name or path (e.g. 'Outfit Sets/Streetwear' or 'streetwear'; supports case-insensitive and partial matching)."
+            }
+          },
+          "required": [
+            "preset"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_set_outfit_batch",
+        "description": "Atomically apply a map of FBXCraft menu toggle/slider/expression values ({togglePath: value}) on a companion in a single update.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "values": {
+              "type": "object",
+              "description": "Map of FBXCraft menu item paths to target values (float, boolean, or 'on'/'off'; supports case-insensitive and partial path matching, e.g. {\"Outfit/Jacket\": 1.0, \"Outfit/Mask\": 0.0})."
+            },
+            "reset_first": {
+              "type": "boolean",
+              "description": "Optional: if true, clears all existing outfit overrides before applying the batch."
+            }
+          },
+          "required": [
+            "values"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_reset_outfit",
+        "description": "Reset all FBXCraft outfit toggles, sliders, and expressions on a companion back to model defaults.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_set_gogoloco",
+        "description": "Configure FBXCraft GoGoLoco pose, vertical height offset (-1.0 to 1.5), pose lock, and auto-stand behavior on a companion.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "pose": {
+              "type": "string",
+              "description": "Optional GoGoLoco pose ID or fuzzy name (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'off'/'stand')."
+            },
+            "height_offset": {
+              "type": "number",
+              "description": "Optional vertical height/float offset in blocks, clamped to [-1.0, 1.5] (0.0 = default)."
+            },
+            "pose_lock": {
+              "type": "boolean",
+              "description": "Optional: if true, locks the GoGoLoco pose so movement does not clear it."
+            },
+            "auto_stand": {
+              "type": "boolean",
+              "description": "Optional: if true (default), companion stands up automatically when walking unless pose_lock is true."
+            },
+            "reset": {
+              "type": "boolean",
+              "description": "Optional: if true, resets pose to 'off', height_offset to 0.0, pose_lock to false, and auto_stand to true."
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_list_gogoloco",
+        "description": "List all supported FBXCraft GoGoLoco poses grouped by category, option ranges (height_offset, pose_lock, auto_stand), and a companion's current GoGoLoco state.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name to include current GoGoLoco state."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID to include current GoGoLoco state."
+            },
+            "category": {
+              "type": "string",
+              "description": "Optional pose category filter ('stand', 'sit', 'crouch', 'lay', 'float', 'dance', 'afk')."
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_compound_appearance",
+        "description": "Atomically apply an FBXCraft Outfit Set, individual toggle/slider/material overrides, a named facial expression, and GoGoLoco pose/height/lock/auto-stand options in one single call.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "outfit_set": {
+              "type": "string",
+              "description": "Optional Outfit Set preset name or path to apply first (case-insensitive/partial match, e.g. 'Cyber Suit', 'Streetwear', 'Outfit Sets/Cyber Suit')."
+            },
+            "toggles": {
+              "type": "object",
+              "description": "Optional map of FBXCraft toggle/slider/material-swap paths to values (float, boolean, or 'on'/'off') applied on top of outfit_set.",
+              "additionalProperties": true
+            },
+            "reset_first": {
+              "type": "boolean",
+              "description": "If true, reset existing outfit overrides to model defaults before applying updates.",
+              "default": false
+            },
+            "expression": {
+              "type": "string",
+              "description": "Optional named facial expression to apply (fuzzy match, e.g. 'Smile', 'Angry', 'Heart Eyes'), or 'clear'/'none' to return to neutral."
+            },
+            "duration_sec": {
+              "type": "number",
+              "description": "Optional duration in seconds for the facial expression before auto-emote decay (0 or omitted = hold until changed).",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "pose": {
+              "type": "string",
+              "description": "Optional GoGoLoco pose ID or fuzzy name (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'off'/'stand')."
+            },
+            "height_offset": {
+              "type": "number",
+              "description": "Optional GoGoLoco vertical height/float offset in blocks, clamped to [-1.0, 1.5].",
+              "minimum": -1.0,
+              "maximum": 1.5
+            },
+            "pose_lock": {
+              "type": "boolean",
+              "description": "Optional: if true, locks the GoGoLoco pose so movement does not clear it."
+            },
+            "auto_stand": {
+              "type": "boolean",
+              "description": "Optional: if true (default), companion stands up automatically when walking unless pose_lock is true."
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_set_expression",
+        "description": "Set a named FBXCraft facial expression on a companion with optional duration in seconds, or pass 'clear'/'none' to return to neutral.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "expression": {
+              "type": "string",
+              "description": "Facial expression name or path (fuzzy match, e.g. 'Smile', 'Happy', 'Angry', 'Sad', 'Surprised', 'Blush', 'Smirk', 'Blep', 'Heart Eyes', 'Sleepy'), or 'clear'/'none' to clear active expression."
+            },
+            "duration_sec": {
+              "type": "number",
+              "description": "Optional duration in seconds before automatically clearing the expression (0 or omitted = hold until changed).",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          },
+          "required": [
+            "expression"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_set_auto_emote",
+        "description": "Configure autonomous emotion-to-expression reactions and contextual idle GoGoLoco posing on a companion (auto_emotes, auto_idle_pose, idle_delay_sec).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "auto_emotes": {
+              "type": "boolean",
+              "description": "Enable or disable automatic facial expressions reacting to combat, health, gifts, and mood."
+            },
+            "auto_idle_pose": {
+              "type": "boolean",
+              "description": "Enable or disable automatic contextual GoGoLoco idle posing when staying still (respects pose_lock)."
+            },
+            "idle_delay_sec": {
+              "type": "integer",
+              "description": "Seconds of staying idle before entering an automatic idle GoGoLoco pose (3-600, default 20).",
+              "minimum": 3,
+              "maximum": 600
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_save_favorite_outfit",
+        "description": "Save a companion's current FBXCraft Outfit Set, menu toggles/sliders/expressions, and GoGoLoco state into a named favorite slot (e.g. 'default', 'combat', 'party') on its profile.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "slot": {
+              "type": "string",
+              "description": "Named favorite outfit slot (e.g. 'default', 'combat', 'party', 'cozy')."
+            }
+          },
+          "required": [
+            "slot"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_apply_favorite_outfit",
+        "description": "Atomically restore a previously saved favorite outfit slot (Outfit Set, toggles/sliders/expressions, and optional GoGoLoco pose/options) on a companion.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "slot": {
+              "type": "string",
+              "description": "Saved favorite outfit slot name to restore (e.g. 'default', 'combat', 'party')."
+            },
+            "include_pose": {
+              "type": "boolean",
+              "description": "If true (default), also restore saved GoGoLoco pose, height_offset, pose_lock, and auto_stand.",
+              "default": true
+            }
+          },
+          "required": [
+            "slot"
+          ]
         }
       }
     }
@@ -5948,6 +6530,90 @@
       }
     },
     {
+      "name": "mc_companion_voice_profile",
+      "description": "Get or update a companion's persisted voice identity (voice_id, voice_lang, voice_speed, voice_pitch, voice_volume, voice_style, barge_in_enabled) and resolve emotion prosody hints.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "voice_id": {
+            "type": "string"
+          },
+          "voice_lang": {
+            "type": "string"
+          },
+          "voice_speed": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2.0
+          },
+          "voice_pitch": {
+            "type": "number",
+            "minimum": -6.0,
+            "maximum": 6.0
+          },
+          "voice_volume": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 2.0
+          },
+          "voice_style": {
+            "type": "string"
+          },
+          "barge_in_enabled": {
+            "type": "boolean"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "excited",
+              "angry",
+              "sad",
+              "surprised",
+              "whisper"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_test",
+      "description": "Play a clean mastered speech-envelope test clip on a companion to verify spatial voice playback and real-time FBX lip-sync.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "excited",
+              "angry",
+              "sad",
+              "surprised",
+              "whisper"
+            ]
+          },
+          "interrupt": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
       "name": "mc_debug_inspect_block",
       "description": "Inspect authoritative server-side BlockState, BlockEntity NBT (capped), capabilities, light, hardness, tags, and redstone signal.",
       "input_schema": {
@@ -6177,6 +6843,450 @@
             "type": "string"
           }
         }
+      }
+    },
+    {
+      "name": "mc_companion_set_avatar",
+      "description": "Assign an optional FBXCraft 3D avatar model key to a companion, or 'none' to revert to the 64x64 PNG skin.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "FBX model key from config/fbxskins/ (or 'none' to use vanilla PNG skin)."
+          }
+        },
+        "required": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_list_avatars",
+      "description": "List available FBXCraft 3D avatar models, supported poses, FBX availability, and configured default model.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_outfit",
+      "description": "Toggle or set a numeric FBXCraft outfit/menu/expression/slider parameter on a companion (supports case-insensitive & partial path matching and exclusive radio groups), or reset all outfit overrides.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "path": {
+            "type": "string",
+            "description": "FBXCraft menu item path (e.g. 'Outfit/Suit')."
+          },
+          "value": {
+            "type": "number",
+            "description": "Numeric menu value (0.0 = off, 1.0 = on, or slider float)."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Convenience boolean toggle (true=1.0, false=0.0)."
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "If true, clears all outfit overrides back to model defaults."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_list_outfits",
+      "description": "List available FBXCraft outfit sets, toggles, sliders, expressions, and active overrides for a companion or model (works server-side via disk catalog and client-side via FBXCraft).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional FBX model key to inspect directly."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_pose",
+      "description": "Set an optional FBXCraft GoGoLoco pose on a companion with fuzzy/case-insensitive matching (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'none'/'stand' to clear), preserving existing GoGoLoco height/lock options.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "pose": {
+            "type": "string",
+            "description": "Pose identifier (e.g. 'sit_crossed', 'lay', 'none')."
+          }
+        },
+        "required": [
+          "pose"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_get_avatar_catalog",
+      "description": "Return the full structured FBXCraft avatar catalog for a companion or model, including Outfit Sets (with active status), Toggles, Sliders, Expressions, Material Swaps, Exclusive Groups, current effective values, and active GoGoLoco state.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional FBX model key to inspect directly (defaults to companion's active model)."
+          },
+          "include_raw": {
+            "type": "boolean",
+            "description": "Optional: if true, include the full flat menu items array alongside structured categories."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_apply_outfit_set",
+      "description": "Atomically apply a named FBXCraft Outfit Set (preset) on a companion with case-insensitive and partial name matching, leaving individual toggles editable afterward.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "preset": {
+            "type": "string",
+            "description": "Outfit Set name or path (e.g. 'Outfit Sets/Streetwear' or 'streetwear'; supports case-insensitive and partial matching)."
+          }
+        },
+        "required": [
+          "preset"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_set_outfit_batch",
+      "description": "Atomically apply a map of FBXCraft menu toggle/slider/expression values ({togglePath: value}) on a companion in a single update.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "values": {
+            "type": "object",
+            "description": "Map of FBXCraft menu item paths to target values (float, boolean, or 'on'/'off'; supports case-insensitive and partial path matching, e.g. {\"Outfit/Jacket\": 1.0, \"Outfit/Mask\": 0.0})."
+          },
+          "reset_first": {
+            "type": "boolean",
+            "description": "Optional: if true, clears all existing outfit overrides before applying the batch."
+          }
+        },
+        "required": [
+          "values"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_reset_outfit",
+      "description": "Reset all FBXCraft outfit toggles, sliders, and expressions on a companion back to model defaults.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_gogoloco",
+      "description": "Configure FBXCraft GoGoLoco pose, vertical height offset (-1.0 to 1.5), pose lock, and auto-stand behavior on a companion.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "pose": {
+            "type": "string",
+            "description": "Optional GoGoLoco pose ID or fuzzy name (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'off'/'stand')."
+          },
+          "height_offset": {
+            "type": "number",
+            "description": "Optional vertical height/float offset in blocks, clamped to [-1.0, 1.5] (0.0 = default)."
+          },
+          "pose_lock": {
+            "type": "boolean",
+            "description": "Optional: if true, locks the GoGoLoco pose so movement does not clear it."
+          },
+          "auto_stand": {
+            "type": "boolean",
+            "description": "Optional: if true (default), companion stands up automatically when walking unless pose_lock is true."
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "Optional: if true, resets pose to 'off', height_offset to 0.0, pose_lock to false, and auto_stand to true."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_list_gogoloco",
+      "description": "List all supported FBXCraft GoGoLoco poses grouped by category, option ranges (height_offset, pose_lock, auto_stand), and a companion's current GoGoLoco state.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name to include current GoGoLoco state."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID to include current GoGoLoco state."
+          },
+          "category": {
+            "type": "string",
+            "description": "Optional pose category filter ('stand', 'sit', 'crouch', 'lay', 'float', 'dance', 'afk')."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_compound_appearance",
+      "description": "Atomically apply an FBXCraft Outfit Set, individual toggle/slider/material overrides, a named facial expression, and GoGoLoco pose/height/lock/auto-stand options in one single call.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "outfit_set": {
+            "type": "string",
+            "description": "Optional Outfit Set preset name or path to apply first (case-insensitive/partial match, e.g. 'Cyber Suit', 'Streetwear', 'Outfit Sets/Cyber Suit')."
+          },
+          "toggles": {
+            "type": "object",
+            "description": "Optional map of FBXCraft toggle/slider/material-swap paths to values (float, boolean, or 'on'/'off') applied on top of outfit_set.",
+            "additionalProperties": true
+          },
+          "reset_first": {
+            "type": "boolean",
+            "description": "If true, reset existing outfit overrides to model defaults before applying updates.",
+            "default": false
+          },
+          "expression": {
+            "type": "string",
+            "description": "Optional named facial expression to apply (fuzzy match, e.g. 'Smile', 'Angry', 'Heart Eyes'), or 'clear'/'none' to return to neutral."
+          },
+          "duration_sec": {
+            "type": "number",
+            "description": "Optional duration in seconds for the facial expression before auto-emote decay (0 or omitted = hold until changed).",
+            "minimum": 0,
+            "maximum": 3600
+          },
+          "pose": {
+            "type": "string",
+            "description": "Optional GoGoLoco pose ID or fuzzy name (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'off'/'stand')."
+          },
+          "height_offset": {
+            "type": "number",
+            "description": "Optional GoGoLoco vertical height/float offset in blocks, clamped to [-1.0, 1.5].",
+            "minimum": -1.0,
+            "maximum": 1.5
+          },
+          "pose_lock": {
+            "type": "boolean",
+            "description": "Optional: if true, locks the GoGoLoco pose so movement does not clear it."
+          },
+          "auto_stand": {
+            "type": "boolean",
+            "description": "Optional: if true (default), companion stands up automatically when walking unless pose_lock is true."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_expression",
+      "description": "Set a named FBXCraft facial expression on a companion with optional duration in seconds, or pass 'clear'/'none' to return to neutral.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "expression": {
+            "type": "string",
+            "description": "Facial expression name or path (fuzzy match, e.g. 'Smile', 'Happy', 'Angry', 'Sad', 'Surprised', 'Blush', 'Smirk', 'Blep', 'Heart Eyes', 'Sleepy'), or 'clear'/'none' to clear active expression."
+          },
+          "duration_sec": {
+            "type": "number",
+            "description": "Optional duration in seconds before automatically clearing the expression (0 or omitted = hold until changed).",
+            "minimum": 0,
+            "maximum": 3600
+          }
+        },
+        "required": [
+          "expression"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_set_auto_emote",
+      "description": "Configure autonomous emotion-to-expression reactions and contextual idle GoGoLoco posing on a companion (auto_emotes, auto_idle_pose, idle_delay_sec).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "auto_emotes": {
+            "type": "boolean",
+            "description": "Enable or disable automatic facial expressions reacting to combat, health, gifts, and mood."
+          },
+          "auto_idle_pose": {
+            "type": "boolean",
+            "description": "Enable or disable automatic contextual GoGoLoco idle posing when staying still (respects pose_lock)."
+          },
+          "idle_delay_sec": {
+            "type": "integer",
+            "description": "Seconds of staying idle before entering an automatic idle GoGoLoco pose (3-600, default 20).",
+            "minimum": 3,
+            "maximum": 600
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_save_favorite_outfit",
+      "description": "Save a companion's current FBXCraft Outfit Set, menu toggles/sliders/expressions, and GoGoLoco state into a named favorite slot (e.g. 'default', 'combat', 'party') on its profile.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "slot": {
+            "type": "string",
+            "description": "Named favorite outfit slot (e.g. 'default', 'combat', 'party', 'cozy')."
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_apply_favorite_outfit",
+      "description": "Atomically restore a previously saved favorite outfit slot (Outfit Set, toggles/sliders/expressions, and optional GoGoLoco pose/options) on a companion.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "slot": {
+            "type": "string",
+            "description": "Saved favorite outfit slot name to restore (e.g. 'default', 'combat', 'party')."
+          },
+          "include_pose": {
+            "type": "boolean",
+            "description": "If true (default), also restore saved GoGoLoco pose, height_offset, pose_lock, and auto_stand.",
+            "default": true
+          }
+        },
+        "required": [
+          "slot"
+        ]
       }
     }
   ],
@@ -8896,6 +10006,90 @@
           }
         },
         {
+          "name": "mc_companion_voice_profile",
+          "description": "Get or update a companion's persisted voice identity (voice_id, voice_lang, voice_speed, voice_pitch, voice_volume, voice_style, barge_in_enabled) and resolve emotion prosody hints.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "uuid": {
+                "type": "string"
+              },
+              "voice_id": {
+                "type": "string"
+              },
+              "voice_lang": {
+                "type": "string"
+              },
+              "voice_speed": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 2.0
+              },
+              "voice_pitch": {
+                "type": "number",
+                "minimum": -6.0,
+                "maximum": 6.0
+              },
+              "voice_volume": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 2.0
+              },
+              "voice_style": {
+                "type": "string"
+              },
+              "barge_in_enabled": {
+                "type": "boolean"
+              },
+              "emotion": {
+                "type": "string",
+                "enum": [
+                  "neutral",
+                  "happy",
+                  "excited",
+                  "angry",
+                  "sad",
+                  "surprised",
+                  "whisper"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "mc_companion_voice_test",
+          "description": "Play a clean mastered speech-envelope test clip on a companion to verify spatial voice playback and real-time FBX lip-sync.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "uuid": {
+                "type": "string"
+              },
+              "emotion": {
+                "type": "string",
+                "enum": [
+                  "neutral",
+                  "happy",
+                  "excited",
+                  "angry",
+                  "sad",
+                  "surprised",
+                  "whisper"
+                ]
+              },
+              "interrupt": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
           "name": "mc_debug_inspect_block",
           "description": "Inspect authoritative server-side BlockState, BlockEntity NBT (capped), capabilities, light, hardness, tags, and redstone signal.",
           "parameters": {
@@ -9125,6 +10319,450 @@
                 "type": "string"
               }
             }
+          }
+        },
+        {
+          "name": "mc_companion_set_avatar",
+          "description": "Assign an optional FBXCraft 3D avatar model key to a companion, or 'none' to revert to the 64x64 PNG skin.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "model": {
+                "type": "string",
+                "description": "FBX model key from config/fbxskins/ (or 'none' to use vanilla PNG skin)."
+              }
+            },
+            "required": [
+              "model"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_list_avatars",
+          "description": "List available FBXCraft 3D avatar models, supported poses, FBX availability, and configured default model.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "mc_companion_set_outfit",
+          "description": "Toggle or set a numeric FBXCraft outfit/menu/expression/slider parameter on a companion (supports case-insensitive & partial path matching and exclusive radio groups), or reset all outfit overrides.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "path": {
+                "type": "string",
+                "description": "FBXCraft menu item path (e.g. 'Outfit/Suit')."
+              },
+              "value": {
+                "type": "number",
+                "description": "Numeric menu value (0.0 = off, 1.0 = on, or slider float)."
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "Convenience boolean toggle (true=1.0, false=0.0)."
+              },
+              "reset": {
+                "type": "boolean",
+                "description": "If true, clears all outfit overrides back to model defaults."
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "mc_companion_list_outfits",
+          "description": "List available FBXCraft outfit sets, toggles, sliders, expressions, and active overrides for a companion or model (works server-side via disk catalog and client-side via FBXCraft).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "model": {
+                "type": "string",
+                "description": "Optional FBX model key to inspect directly."
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "mc_companion_set_pose",
+          "description": "Set an optional FBXCraft GoGoLoco pose on a companion with fuzzy/case-insensitive matching (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'none'/'stand' to clear), preserving existing GoGoLoco height/lock options.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "pose": {
+                "type": "string",
+                "description": "Pose identifier (e.g. 'sit_crossed', 'lay', 'none')."
+              }
+            },
+            "required": [
+              "pose"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_get_avatar_catalog",
+          "description": "Return the full structured FBXCraft avatar catalog for a companion or model, including Outfit Sets (with active status), Toggles, Sliders, Expressions, Material Swaps, Exclusive Groups, current effective values, and active GoGoLoco state.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "model": {
+                "type": "string",
+                "description": "Optional FBX model key to inspect directly (defaults to companion's active model)."
+              },
+              "include_raw": {
+                "type": "boolean",
+                "description": "Optional: if true, include the full flat menu items array alongside structured categories."
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "mc_companion_apply_outfit_set",
+          "description": "Atomically apply a named FBXCraft Outfit Set (preset) on a companion with case-insensitive and partial name matching, leaving individual toggles editable afterward.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "preset": {
+                "type": "string",
+                "description": "Outfit Set name or path (e.g. 'Outfit Sets/Streetwear' or 'streetwear'; supports case-insensitive and partial matching)."
+              }
+            },
+            "required": [
+              "preset"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_set_outfit_batch",
+          "description": "Atomically apply a map of FBXCraft menu toggle/slider/expression values ({togglePath: value}) on a companion in a single update.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "values": {
+                "type": "object",
+                "description": "Map of FBXCraft menu item paths to target values (float, boolean, or 'on'/'off'; supports case-insensitive and partial path matching, e.g. {\"Outfit/Jacket\": 1.0, \"Outfit/Mask\": 0.0})."
+              },
+              "reset_first": {
+                "type": "boolean",
+                "description": "Optional: if true, clears all existing outfit overrides before applying the batch."
+              }
+            },
+            "required": [
+              "values"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_reset_outfit",
+          "description": "Reset all FBXCraft outfit toggles, sliders, and expressions on a companion back to model defaults.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "mc_companion_set_gogoloco",
+          "description": "Configure FBXCraft GoGoLoco pose, vertical height offset (-1.0 to 1.5), pose lock, and auto-stand behavior on a companion.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "pose": {
+                "type": "string",
+                "description": "Optional GoGoLoco pose ID or fuzzy name (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'off'/'stand')."
+              },
+              "height_offset": {
+                "type": "number",
+                "description": "Optional vertical height/float offset in blocks, clamped to [-1.0, 1.5] (0.0 = default)."
+              },
+              "pose_lock": {
+                "type": "boolean",
+                "description": "Optional: if true, locks the GoGoLoco pose so movement does not clear it."
+              },
+              "auto_stand": {
+                "type": "boolean",
+                "description": "Optional: if true (default), companion stands up automatically when walking unless pose_lock is true."
+              },
+              "reset": {
+                "type": "boolean",
+                "description": "Optional: if true, resets pose to 'off', height_offset to 0.0, pose_lock to false, and auto_stand to true."
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "mc_companion_list_gogoloco",
+          "description": "List all supported FBXCraft GoGoLoco poses grouped by category, option ranges (height_offset, pose_lock, auto_stand), and a companion's current GoGoLoco state.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name to include current GoGoLoco state."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID to include current GoGoLoco state."
+              },
+              "category": {
+                "type": "string",
+                "description": "Optional pose category filter ('stand', 'sit', 'crouch', 'lay', 'float', 'dance', 'afk')."
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "mc_companion_compound_appearance",
+          "description": "Atomically apply an FBXCraft Outfit Set, individual toggle/slider/material overrides, a named facial expression, and GoGoLoco pose/height/lock/auto-stand options in one single call.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "outfit_set": {
+                "type": "string",
+                "description": "Optional Outfit Set preset name or path to apply first (case-insensitive/partial match, e.g. 'Cyber Suit', 'Streetwear', 'Outfit Sets/Cyber Suit')."
+              },
+              "toggles": {
+                "type": "object",
+                "description": "Optional map of FBXCraft toggle/slider/material-swap paths to values (float, boolean, or 'on'/'off') applied on top of outfit_set.",
+                "additionalProperties": true
+              },
+              "reset_first": {
+                "type": "boolean",
+                "description": "If true, reset existing outfit overrides to model defaults before applying updates.",
+                "default": false
+              },
+              "expression": {
+                "type": "string",
+                "description": "Optional named facial expression to apply (fuzzy match, e.g. 'Smile', 'Angry', 'Heart Eyes'), or 'clear'/'none' to return to neutral."
+              },
+              "duration_sec": {
+                "type": "number",
+                "description": "Optional duration in seconds for the facial expression before auto-emote decay (0 or omitted = hold until changed).",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "pose": {
+                "type": "string",
+                "description": "Optional GoGoLoco pose ID or fuzzy name (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'off'/'stand')."
+              },
+              "height_offset": {
+                "type": "number",
+                "description": "Optional GoGoLoco vertical height/float offset in blocks, clamped to [-1.0, 1.5].",
+                "minimum": -1.0,
+                "maximum": 1.5
+              },
+              "pose_lock": {
+                "type": "boolean",
+                "description": "Optional: if true, locks the GoGoLoco pose so movement does not clear it."
+              },
+              "auto_stand": {
+                "type": "boolean",
+                "description": "Optional: if true (default), companion stands up automatically when walking unless pose_lock is true."
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "mc_companion_set_expression",
+          "description": "Set a named FBXCraft facial expression on a companion with optional duration in seconds, or pass 'clear'/'none' to return to neutral.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "expression": {
+                "type": "string",
+                "description": "Facial expression name or path (fuzzy match, e.g. 'Smile', 'Happy', 'Angry', 'Sad', 'Surprised', 'Blush', 'Smirk', 'Blep', 'Heart Eyes', 'Sleepy'), or 'clear'/'none' to clear active expression."
+              },
+              "duration_sec": {
+                "type": "number",
+                "description": "Optional duration in seconds before automatically clearing the expression (0 or omitted = hold until changed).",
+                "minimum": 0,
+                "maximum": 3600
+              }
+            },
+            "required": [
+              "expression"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_set_auto_emote",
+          "description": "Configure autonomous emotion-to-expression reactions and contextual idle GoGoLoco posing on a companion (auto_emotes, auto_idle_pose, idle_delay_sec).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "auto_emotes": {
+                "type": "boolean",
+                "description": "Enable or disable automatic facial expressions reacting to combat, health, gifts, and mood."
+              },
+              "auto_idle_pose": {
+                "type": "boolean",
+                "description": "Enable or disable automatic contextual GoGoLoco idle posing when staying still (respects pose_lock)."
+              },
+              "idle_delay_sec": {
+                "type": "integer",
+                "description": "Seconds of staying idle before entering an automatic idle GoGoLoco pose (3-600, default 20).",
+                "minimum": 3,
+                "maximum": 600
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "mc_companion_save_favorite_outfit",
+          "description": "Save a companion's current FBXCraft Outfit Set, menu toggles/sliders/expressions, and GoGoLoco state into a named favorite slot (e.g. 'default', 'combat', 'party') on its profile.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "slot": {
+                "type": "string",
+                "description": "Named favorite outfit slot (e.g. 'default', 'combat', 'party', 'cozy')."
+              }
+            },
+            "required": [
+              "slot"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_apply_favorite_outfit",
+          "description": "Atomically restore a previously saved favorite outfit slot (Outfit Set, toggles/sliders/expressions, and optional GoGoLoco pose/options) on a companion.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "slot": {
+                "type": "string",
+                "description": "Saved favorite outfit slot name to restore (e.g. 'default', 'combat', 'party')."
+              },
+              "include_pose": {
+                "type": "boolean",
+                "description": "If true (default), also restore saved GoGoLoco pose, height_offset, pose_lock, and auto_stand.",
+                "default": true
+              }
+            },
+            "required": [
+              "slot"
+            ]
           }
         }
       ]
@@ -11844,6 +13482,90 @@
       }
     },
     {
+      "name": "mc_companion_voice_profile",
+      "description": "Get or update a companion's persisted voice identity (voice_id, voice_lang, voice_speed, voice_pitch, voice_volume, voice_style, barge_in_enabled) and resolve emotion prosody hints.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "voice_id": {
+            "type": "string"
+          },
+          "voice_lang": {
+            "type": "string"
+          },
+          "voice_speed": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2.0
+          },
+          "voice_pitch": {
+            "type": "number",
+            "minimum": -6.0,
+            "maximum": 6.0
+          },
+          "voice_volume": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 2.0
+          },
+          "voice_style": {
+            "type": "string"
+          },
+          "barge_in_enabled": {
+            "type": "boolean"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "excited",
+              "angry",
+              "sad",
+              "surprised",
+              "whisper"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_test",
+      "description": "Play a clean mastered speech-envelope test clip on a companion to verify spatial voice playback and real-time FBX lip-sync.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "excited",
+              "angry",
+              "sad",
+              "surprised",
+              "whisper"
+            ]
+          },
+          "interrupt": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
       "name": "mc_debug_inspect_block",
       "description": "Inspect authoritative server-side BlockState, BlockEntity NBT (capped), capabilities, light, hardness, tags, and redstone signal.",
       "inputSchema": {
@@ -12073,6 +13795,450 @@
             "type": "string"
           }
         }
+      }
+    },
+    {
+      "name": "mc_companion_set_avatar",
+      "description": "Assign an optional FBXCraft 3D avatar model key to a companion, or 'none' to revert to the 64x64 PNG skin.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "FBX model key from config/fbxskins/ (or 'none' to use vanilla PNG skin)."
+          }
+        },
+        "required": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_list_avatars",
+      "description": "List available FBXCraft 3D avatar models, supported poses, FBX availability, and configured default model.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_outfit",
+      "description": "Toggle or set a numeric FBXCraft outfit/menu/expression/slider parameter on a companion (supports case-insensitive & partial path matching and exclusive radio groups), or reset all outfit overrides.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "path": {
+            "type": "string",
+            "description": "FBXCraft menu item path (e.g. 'Outfit/Suit')."
+          },
+          "value": {
+            "type": "number",
+            "description": "Numeric menu value (0.0 = off, 1.0 = on, or slider float)."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Convenience boolean toggle (true=1.0, false=0.0)."
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "If true, clears all outfit overrides back to model defaults."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_list_outfits",
+      "description": "List available FBXCraft outfit sets, toggles, sliders, expressions, and active overrides for a companion or model (works server-side via disk catalog and client-side via FBXCraft).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional FBX model key to inspect directly."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_pose",
+      "description": "Set an optional FBXCraft GoGoLoco pose on a companion with fuzzy/case-insensitive matching (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'none'/'stand' to clear), preserving existing GoGoLoco height/lock options.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "pose": {
+            "type": "string",
+            "description": "Pose identifier (e.g. 'sit_crossed', 'lay', 'none')."
+          }
+        },
+        "required": [
+          "pose"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_get_avatar_catalog",
+      "description": "Return the full structured FBXCraft avatar catalog for a companion or model, including Outfit Sets (with active status), Toggles, Sliders, Expressions, Material Swaps, Exclusive Groups, current effective values, and active GoGoLoco state.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional FBX model key to inspect directly (defaults to companion's active model)."
+          },
+          "include_raw": {
+            "type": "boolean",
+            "description": "Optional: if true, include the full flat menu items array alongside structured categories."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_apply_outfit_set",
+      "description": "Atomically apply a named FBXCraft Outfit Set (preset) on a companion with case-insensitive and partial name matching, leaving individual toggles editable afterward.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "preset": {
+            "type": "string",
+            "description": "Outfit Set name or path (e.g. 'Outfit Sets/Streetwear' or 'streetwear'; supports case-insensitive and partial matching)."
+          }
+        },
+        "required": [
+          "preset"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_set_outfit_batch",
+      "description": "Atomically apply a map of FBXCraft menu toggle/slider/expression values ({togglePath: value}) on a companion in a single update.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "values": {
+            "type": "object",
+            "description": "Map of FBXCraft menu item paths to target values (float, boolean, or 'on'/'off'; supports case-insensitive and partial path matching, e.g. {\"Outfit/Jacket\": 1.0, \"Outfit/Mask\": 0.0})."
+          },
+          "reset_first": {
+            "type": "boolean",
+            "description": "Optional: if true, clears all existing outfit overrides before applying the batch."
+          }
+        },
+        "required": [
+          "values"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_reset_outfit",
+      "description": "Reset all FBXCraft outfit toggles, sliders, and expressions on a companion back to model defaults.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_gogoloco",
+      "description": "Configure FBXCraft GoGoLoco pose, vertical height offset (-1.0 to 1.5), pose lock, and auto-stand behavior on a companion.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "pose": {
+            "type": "string",
+            "description": "Optional GoGoLoco pose ID or fuzzy name (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'off'/'stand')."
+          },
+          "height_offset": {
+            "type": "number",
+            "description": "Optional vertical height/float offset in blocks, clamped to [-1.0, 1.5] (0.0 = default)."
+          },
+          "pose_lock": {
+            "type": "boolean",
+            "description": "Optional: if true, locks the GoGoLoco pose so movement does not clear it."
+          },
+          "auto_stand": {
+            "type": "boolean",
+            "description": "Optional: if true (default), companion stands up automatically when walking unless pose_lock is true."
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "Optional: if true, resets pose to 'off', height_offset to 0.0, pose_lock to false, and auto_stand to true."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_list_gogoloco",
+      "description": "List all supported FBXCraft GoGoLoco poses grouped by category, option ranges (height_offset, pose_lock, auto_stand), and a companion's current GoGoLoco state.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name to include current GoGoLoco state."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID to include current GoGoLoco state."
+          },
+          "category": {
+            "type": "string",
+            "description": "Optional pose category filter ('stand', 'sit', 'crouch', 'lay', 'float', 'dance', 'afk')."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_compound_appearance",
+      "description": "Atomically apply an FBXCraft Outfit Set, individual toggle/slider/material overrides, a named facial expression, and GoGoLoco pose/height/lock/auto-stand options in one single call.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "outfit_set": {
+            "type": "string",
+            "description": "Optional Outfit Set preset name or path to apply first (case-insensitive/partial match, e.g. 'Cyber Suit', 'Streetwear', 'Outfit Sets/Cyber Suit')."
+          },
+          "toggles": {
+            "type": "object",
+            "description": "Optional map of FBXCraft toggle/slider/material-swap paths to values (float, boolean, or 'on'/'off') applied on top of outfit_set.",
+            "additionalProperties": true
+          },
+          "reset_first": {
+            "type": "boolean",
+            "description": "If true, reset existing outfit overrides to model defaults before applying updates.",
+            "default": false
+          },
+          "expression": {
+            "type": "string",
+            "description": "Optional named facial expression to apply (fuzzy match, e.g. 'Smile', 'Angry', 'Heart Eyes'), or 'clear'/'none' to return to neutral."
+          },
+          "duration_sec": {
+            "type": "number",
+            "description": "Optional duration in seconds for the facial expression before auto-emote decay (0 or omitted = hold until changed).",
+            "minimum": 0,
+            "maximum": 3600
+          },
+          "pose": {
+            "type": "string",
+            "description": "Optional GoGoLoco pose ID or fuzzy name (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'off'/'stand')."
+          },
+          "height_offset": {
+            "type": "number",
+            "description": "Optional GoGoLoco vertical height/float offset in blocks, clamped to [-1.0, 1.5].",
+            "minimum": -1.0,
+            "maximum": 1.5
+          },
+          "pose_lock": {
+            "type": "boolean",
+            "description": "Optional: if true, locks the GoGoLoco pose so movement does not clear it."
+          },
+          "auto_stand": {
+            "type": "boolean",
+            "description": "Optional: if true (default), companion stands up automatically when walking unless pose_lock is true."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_expression",
+      "description": "Set a named FBXCraft facial expression on a companion with optional duration in seconds, or pass 'clear'/'none' to return to neutral.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "expression": {
+            "type": "string",
+            "description": "Facial expression name or path (fuzzy match, e.g. 'Smile', 'Happy', 'Angry', 'Sad', 'Surprised', 'Blush', 'Smirk', 'Blep', 'Heart Eyes', 'Sleepy'), or 'clear'/'none' to clear active expression."
+          },
+          "duration_sec": {
+            "type": "number",
+            "description": "Optional duration in seconds before automatically clearing the expression (0 or omitted = hold until changed).",
+            "minimum": 0,
+            "maximum": 3600
+          }
+        },
+        "required": [
+          "expression"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_set_auto_emote",
+      "description": "Configure autonomous emotion-to-expression reactions and contextual idle GoGoLoco posing on a companion (auto_emotes, auto_idle_pose, idle_delay_sec).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "auto_emotes": {
+            "type": "boolean",
+            "description": "Enable or disable automatic facial expressions reacting to combat, health, gifts, and mood."
+          },
+          "auto_idle_pose": {
+            "type": "boolean",
+            "description": "Enable or disable automatic contextual GoGoLoco idle posing when staying still (respects pose_lock)."
+          },
+          "idle_delay_sec": {
+            "type": "integer",
+            "description": "Seconds of staying idle before entering an automatic idle GoGoLoco pose (3-600, default 20).",
+            "minimum": 3,
+            "maximum": 600
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_save_favorite_outfit",
+      "description": "Save a companion's current FBXCraft Outfit Set, menu toggles/sliders/expressions, and GoGoLoco state into a named favorite slot (e.g. 'default', 'combat', 'party') on its profile.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "slot": {
+            "type": "string",
+            "description": "Named favorite outfit slot (e.g. 'default', 'combat', 'party', 'cozy')."
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_apply_favorite_outfit",
+      "description": "Atomically restore a previously saved favorite outfit slot (Outfit Set, toggles/sliders/expressions, and optional GoGoLoco pose/options) on a companion.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "slot": {
+            "type": "string",
+            "description": "Saved favorite outfit slot name to restore (e.g. 'default', 'combat', 'party')."
+          },
+          "include_pose": {
+            "type": "boolean",
+            "description": "If true (default), also restore saved GoGoLoco pose, height_offset, pose_lock, and auto_stand.",
+            "default": true
+          }
+        },
+        "required": [
+          "slot"
+        ]
       }
     }
   ],
@@ -14960,6 +17126,94 @@
       }
     },
     {
+      "name": "mc_companion_voice_profile",
+      "category": "voice",
+      "rpc_method": "companion.voice_profile",
+      "description": "Get or update a companion's persisted voice identity (voice_id, voice_lang, voice_speed, voice_pitch, voice_volume, voice_style, barge_in_enabled) and resolve emotion prosody hints.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "voice_id": {
+            "type": "string"
+          },
+          "voice_lang": {
+            "type": "string"
+          },
+          "voice_speed": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2.0
+          },
+          "voice_pitch": {
+            "type": "number",
+            "minimum": -6.0,
+            "maximum": 6.0
+          },
+          "voice_volume": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 2.0
+          },
+          "voice_style": {
+            "type": "string"
+          },
+          "barge_in_enabled": {
+            "type": "boolean"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "excited",
+              "angry",
+              "sad",
+              "surprised",
+              "whisper"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mc_companion_voice_test",
+      "category": "voice",
+      "rpc_method": "companion.voice_test",
+      "description": "Play a clean mastered speech-envelope test clip on a companion to verify spatial voice playback and real-time FBX lip-sync.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "happy",
+              "excited",
+              "angry",
+              "sad",
+              "surprised",
+              "whisper"
+            ]
+          },
+          "interrupt": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
       "name": "mc_debug_inspect_block",
       "category": "debug",
       "rpc_method": "debug.inspect_block",
@@ -15209,6 +17463,482 @@
             "type": "string"
           }
         }
+      }
+    },
+    {
+      "name": "mc_companion_set_avatar",
+      "category": "companion",
+      "rpc_method": "companion.set_avatar",
+      "description": "Assign an optional FBXCraft 3D avatar model key to a companion, or 'none' to revert to the 64x64 PNG skin.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "FBX model key from config/fbxskins/ (or 'none' to use vanilla PNG skin)."
+          }
+        },
+        "required": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_list_avatars",
+      "category": "companion",
+      "rpc_method": "companion.list_avatars",
+      "description": "List available FBXCraft 3D avatar models, supported poses, FBX availability, and configured default model.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_outfit",
+      "category": "companion",
+      "rpc_method": "companion.set_outfit",
+      "description": "Toggle or set a numeric FBXCraft outfit/menu/expression/slider parameter on a companion (supports case-insensitive & partial path matching and exclusive radio groups), or reset all outfit overrides.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "path": {
+            "type": "string",
+            "description": "FBXCraft menu item path (e.g. 'Outfit/Suit')."
+          },
+          "value": {
+            "type": "number",
+            "description": "Numeric menu value (0.0 = off, 1.0 = on, or slider float)."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Convenience boolean toggle (true=1.0, false=0.0)."
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "If true, clears all outfit overrides back to model defaults."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_list_outfits",
+      "category": "companion",
+      "rpc_method": "companion.list_outfits",
+      "description": "List available FBXCraft outfit sets, toggles, sliders, expressions, and active overrides for a companion or model (works server-side via disk catalog and client-side via FBXCraft).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional FBX model key to inspect directly."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_pose",
+      "category": "companion",
+      "rpc_method": "companion.set_pose",
+      "description": "Set an optional FBXCraft GoGoLoco pose on a companion with fuzzy/case-insensitive matching (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'none'/'stand' to clear), preserving existing GoGoLoco height/lock options.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "pose": {
+            "type": "string",
+            "description": "Pose identifier (e.g. 'sit_crossed', 'lay', 'none')."
+          }
+        },
+        "required": [
+          "pose"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_get_avatar_catalog",
+      "category": "companion",
+      "rpc_method": "companion.get_avatar_catalog",
+      "description": "Return the full structured FBXCraft avatar catalog for a companion or model, including Outfit Sets (with active status), Toggles, Sliders, Expressions, Material Swaps, Exclusive Groups, current effective values, and active GoGoLoco state.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional FBX model key to inspect directly (defaults to companion's active model)."
+          },
+          "include_raw": {
+            "type": "boolean",
+            "description": "Optional: if true, include the full flat menu items array alongside structured categories."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_apply_outfit_set",
+      "category": "companion",
+      "rpc_method": "companion.apply_outfit_set",
+      "description": "Atomically apply a named FBXCraft Outfit Set (preset) on a companion with case-insensitive and partial name matching, leaving individual toggles editable afterward.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "preset": {
+            "type": "string",
+            "description": "Outfit Set name or path (e.g. 'Outfit Sets/Streetwear' or 'streetwear'; supports case-insensitive and partial matching)."
+          }
+        },
+        "required": [
+          "preset"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_set_outfit_batch",
+      "category": "companion",
+      "rpc_method": "companion.set_outfit_batch",
+      "description": "Atomically apply a map of FBXCraft menu toggle/slider/expression values ({togglePath: value}) on a companion in a single update.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "values": {
+            "type": "object",
+            "description": "Map of FBXCraft menu item paths to target values (float, boolean, or 'on'/'off'; supports case-insensitive and partial path matching, e.g. {\"Outfit/Jacket\": 1.0, \"Outfit/Mask\": 0.0})."
+          },
+          "reset_first": {
+            "type": "boolean",
+            "description": "Optional: if true, clears all existing outfit overrides before applying the batch."
+          }
+        },
+        "required": [
+          "values"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_reset_outfit",
+      "category": "companion",
+      "rpc_method": "companion.reset_outfit",
+      "description": "Reset all FBXCraft outfit toggles, sliders, and expressions on a companion back to model defaults.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_gogoloco",
+      "category": "companion",
+      "rpc_method": "companion.set_gogoloco",
+      "description": "Configure FBXCraft GoGoLoco pose, vertical height offset (-1.0 to 1.5), pose lock, and auto-stand behavior on a companion.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "pose": {
+            "type": "string",
+            "description": "Optional GoGoLoco pose ID or fuzzy name (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'off'/'stand')."
+          },
+          "height_offset": {
+            "type": "number",
+            "description": "Optional vertical height/float offset in blocks, clamped to [-1.0, 1.5] (0.0 = default)."
+          },
+          "pose_lock": {
+            "type": "boolean",
+            "description": "Optional: if true, locks the GoGoLoco pose so movement does not clear it."
+          },
+          "auto_stand": {
+            "type": "boolean",
+            "description": "Optional: if true (default), companion stands up automatically when walking unless pose_lock is true."
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "Optional: if true, resets pose to 'off', height_offset to 0.0, pose_lock to false, and auto_stand to true."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_list_gogoloco",
+      "category": "companion",
+      "rpc_method": "companion.list_gogoloco",
+      "description": "List all supported FBXCraft GoGoLoco poses grouped by category, option ranges (height_offset, pose_lock, auto_stand), and a companion's current GoGoLoco state.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name to include current GoGoLoco state."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID to include current GoGoLoco state."
+          },
+          "category": {
+            "type": "string",
+            "description": "Optional pose category filter ('stand', 'sit', 'crouch', 'lay', 'float', 'dance', 'afk')."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_compound_appearance",
+      "category": "companion",
+      "rpc_method": "companion.compound_appearance",
+      "description": "Atomically apply an FBXCraft Outfit Set, individual toggle/slider/material overrides, a named facial expression, and GoGoLoco pose/height/lock/auto-stand options in one single call.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "outfit_set": {
+            "type": "string",
+            "description": "Optional Outfit Set preset name or path to apply first (case-insensitive/partial match, e.g. 'Cyber Suit', 'Streetwear', 'Outfit Sets/Cyber Suit')."
+          },
+          "toggles": {
+            "type": "object",
+            "description": "Optional map of FBXCraft toggle/slider/material-swap paths to values (float, boolean, or 'on'/'off') applied on top of outfit_set.",
+            "additionalProperties": true
+          },
+          "reset_first": {
+            "type": "boolean",
+            "description": "If true, reset existing outfit overrides to model defaults before applying updates.",
+            "default": false
+          },
+          "expression": {
+            "type": "string",
+            "description": "Optional named facial expression to apply (fuzzy match, e.g. 'Smile', 'Angry', 'Heart Eyes'), or 'clear'/'none' to return to neutral."
+          },
+          "duration_sec": {
+            "type": "number",
+            "description": "Optional duration in seconds for the facial expression before auto-emote decay (0 or omitted = hold until changed).",
+            "minimum": 0,
+            "maximum": 3600
+          },
+          "pose": {
+            "type": "string",
+            "description": "Optional GoGoLoco pose ID or fuzzy name (e.g. 'sit_crossed', 'lay_cozy', 'float_meditate', 'afk_sit', or 'off'/'stand')."
+          },
+          "height_offset": {
+            "type": "number",
+            "description": "Optional GoGoLoco vertical height/float offset in blocks, clamped to [-1.0, 1.5].",
+            "minimum": -1.0,
+            "maximum": 1.5
+          },
+          "pose_lock": {
+            "type": "boolean",
+            "description": "Optional: if true, locks the GoGoLoco pose so movement does not clear it."
+          },
+          "auto_stand": {
+            "type": "boolean",
+            "description": "Optional: if true (default), companion stands up automatically when walking unless pose_lock is true."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_expression",
+      "category": "companion",
+      "rpc_method": "companion.set_expression",
+      "description": "Set a named FBXCraft facial expression on a companion with optional duration in seconds, or pass 'clear'/'none' to return to neutral.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "expression": {
+            "type": "string",
+            "description": "Facial expression name or path (fuzzy match, e.g. 'Smile', 'Happy', 'Angry', 'Sad', 'Surprised', 'Blush', 'Smirk', 'Blep', 'Heart Eyes', 'Sleepy'), or 'clear'/'none' to clear active expression."
+          },
+          "duration_sec": {
+            "type": "number",
+            "description": "Optional duration in seconds before automatically clearing the expression (0 or omitted = hold until changed).",
+            "minimum": 0,
+            "maximum": 3600
+          }
+        },
+        "required": [
+          "expression"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_set_auto_emote",
+      "category": "companion",
+      "rpc_method": "companion.set_auto_emote",
+      "description": "Configure autonomous emotion-to-expression reactions and contextual idle GoGoLoco posing on a companion (auto_emotes, auto_idle_pose, idle_delay_sec).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "auto_emotes": {
+            "type": "boolean",
+            "description": "Enable or disable automatic facial expressions reacting to combat, health, gifts, and mood."
+          },
+          "auto_idle_pose": {
+            "type": "boolean",
+            "description": "Enable or disable automatic contextual GoGoLoco idle posing when staying still (respects pose_lock)."
+          },
+          "idle_delay_sec": {
+            "type": "integer",
+            "description": "Seconds of staying idle before entering an automatic idle GoGoLoco pose (3-600, default 20).",
+            "minimum": 3,
+            "maximum": 600
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_save_favorite_outfit",
+      "category": "companion",
+      "rpc_method": "companion.save_favorite_outfit",
+      "description": "Save a companion's current FBXCraft Outfit Set, menu toggles/sliders/expressions, and GoGoLoco state into a named favorite slot (e.g. 'default', 'combat', 'party') on its profile.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "slot": {
+            "type": "string",
+            "description": "Named favorite outfit slot (e.g. 'default', 'combat', 'party', 'cozy')."
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_apply_favorite_outfit",
+      "category": "companion",
+      "rpc_method": "companion.apply_favorite_outfit",
+      "description": "Atomically restore a previously saved favorite outfit slot (Outfit Set, toggles/sliders/expressions, and optional GoGoLoco pose/options) on a companion.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "slot": {
+            "type": "string",
+            "description": "Saved favorite outfit slot name to restore (e.g. 'default', 'combat', 'party')."
+          },
+          "include_pose": {
+            "type": "boolean",
+            "description": "If true (default), also restore saved GoGoLoco pose, height_offset, pose_lock, and auto_stand.",
+            "default": true
+          }
+        },
+        "required": [
+          "slot"
+        ]
       }
     }
   ]

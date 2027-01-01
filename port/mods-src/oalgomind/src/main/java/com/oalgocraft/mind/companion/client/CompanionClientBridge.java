@@ -4,10 +4,14 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader;
+import com.oalgocraft.mind.companion.entity.CompanionProfile;
+import com.oalgocraft.mind.companion.net.CompanionPayloads;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.resources.Identifier;
@@ -31,6 +35,8 @@ public final class CompanionClientBridge {
     private static final AtomicBoolean HUD_VISIBLE = new AtomicBoolean(true);
     private static final AtomicBoolean PTT_ACTIVE = new AtomicBoolean(false);
     private static final AtomicReference<Long> LAST_SYNC_MS = new AtomicReference<>(0L);
+    private static final ConcurrentHashMap<String, String> SYNCED_CATALOG_JSON_BY_MODEL =
+            new ConcurrentHashMap<>();
 
     private CompanionClientBridge() {
     }
@@ -42,6 +48,9 @@ public final class CompanionClientBridge {
         void publishLocalEvent(String topic, JsonObject payload);
 
         default void requestRosterRefresh() {
+        }
+
+        default void sendFbxCatalogSync(String modelKey, String catalogJson) {
         }
     }
 
@@ -68,8 +77,121 @@ public final class CompanionClientBridge {
             boolean speaking,
             boolean voiceHearing,
             String lastMessage,
-            String ownerName
+            String ownerName,
+            String fbxModel,
+            String fbxPose,
+            String fbxMenuJson,
+            String fbxGoGoLocoJson,
+            String voiceProfileJson
     ) {
+        /** Backward-compatible 22-argument constructor. */
+        public CompanionRosterEntry(
+                String uuid,
+                String name,
+                String role,
+                String skinId,
+                boolean slim,
+                String aiMode,
+                String statusText,
+                String activeTask,
+                float health,
+                float maxHealth,
+                int foodLevel,
+                double distance,
+                double x,
+                double y,
+                double z,
+                float yaw,
+                float pitch,
+                String dimension,
+                boolean speaking,
+                boolean voiceHearing,
+                String lastMessage,
+                String ownerName
+        ) {
+            this(uuid, name, role, skinId, slim, aiMode, statusText, activeTask,
+                    health, maxHealth, foodLevel, distance, x, y, z, yaw, pitch, dimension,
+                    speaking, voiceHearing, lastMessage, ownerName, "", "", "{}",
+                    CompanionProfile.DEFAULT_FBX_GOGOLOCO_JSON, CompanionProfile.DEFAULT_VOICE_PROFILE_JSON);
+        }
+
+        /** Backward-compatible 25-argument constructor. */
+        public CompanionRosterEntry(
+                String uuid,
+                String name,
+                String role,
+                String skinId,
+                boolean slim,
+                String aiMode,
+                String statusText,
+                String activeTask,
+                float health,
+                float maxHealth,
+                int foodLevel,
+                double distance,
+                double x,
+                double y,
+                double z,
+                float yaw,
+                float pitch,
+                String dimension,
+                boolean speaking,
+                boolean voiceHearing,
+                String lastMessage,
+                String ownerName,
+                String fbxModel,
+                String fbxPose,
+                String fbxMenuJson
+        ) {
+            this(uuid, name, role, skinId, slim, aiMode, statusText, activeTask,
+                    health, maxHealth, foodLevel, distance, x, y, z, yaw, pitch, dimension,
+                    speaking, voiceHearing, lastMessage, ownerName, fbxModel, fbxPose, fbxMenuJson,
+                    CompanionProfile.DEFAULT_FBX_GOGOLOCO_JSON, CompanionProfile.DEFAULT_VOICE_PROFILE_JSON);
+        }
+
+        /** Backward-compatible 26-argument constructor. */
+        public CompanionRosterEntry(
+                String uuid,
+                String name,
+                String role,
+                String skinId,
+                boolean slim,
+                String aiMode,
+                String statusText,
+                String activeTask,
+                float health,
+                float maxHealth,
+                int foodLevel,
+                double distance,
+                double x,
+                double y,
+                double z,
+                float yaw,
+                float pitch,
+                String dimension,
+                boolean speaking,
+                boolean voiceHearing,
+                String lastMessage,
+                String ownerName,
+                String fbxModel,
+                String fbxPose,
+                String fbxMenuJson,
+                String fbxGoGoLocoJson
+        ) {
+            this(uuid, name, role, skinId, slim, aiMode, statusText, activeTask,
+                    health, maxHealth, foodLevel, distance, x, y, z, yaw, pitch, dimension,
+                    speaking, voiceHearing, lastMessage, ownerName, fbxModel, fbxPose, fbxMenuJson,
+                    fbxGoGoLocoJson, CompanionProfile.DEFAULT_VOICE_PROFILE_JSON);
+        }
+
+        public CompanionProfile.GoGoLocoState goGoLocoState() {
+            return CompanionProfile.GoGoLocoState.parse(fbxGoGoLocoJson);
+        }
+
+        public CompanionProfile.VoiceProfile voiceProfile() {
+            return CompanionProfile.VoiceProfile.parse(voiceProfileJson);
+        }
+
         public static CompanionRosterEntry fromJson(JsonObject o) {
             if (o == null) {
                 return null;
@@ -102,10 +224,28 @@ public final class CompanionClientBridge {
             boolean voiceHearing = bool(o, "voiceHearing", bool(o, "hearing", false));
             String lastMessage = str(o, "lastMessage", "");
             String ownerName = str(o, "ownerName", str(o, "owner", ""));
+            String fbxModel = str(o, "fbxModel", "");
+            String fbxPose = str(o, "fbxPose", "");
+            String fbxMenuJson = str(o, "fbxMenuJson", "{}");
+            String fbxGoGoLocoJson = CompanionProfile.DEFAULT_FBX_GOGOLOCO_JSON;
+            if (o.has("fbxGoGoLocoJson") && o.get("fbxGoGoLocoJson").isJsonPrimitive()) {
+                fbxGoGoLocoJson = CompanionProfile.normalizeFbxGoGoLocoJson(str(o, "fbxGoGoLocoJson", fbxGoGoLocoJson));
+            } else if (o.has("fbxGoGoLoco") && o.get("fbxGoGoLoco").isJsonObject()) {
+                fbxGoGoLocoJson = CompanionProfile.GoGoLocoState.fromJson(o.getAsJsonObject("fbxGoGoLoco")).toJsonString();
+            }
+            String voiceProfileJson = CompanionProfile.DEFAULT_VOICE_PROFILE_JSON;
+            if (o.has("voiceProfileJson") && o.get("voiceProfileJson").isJsonPrimitive()) {
+                voiceProfileJson = CompanionProfile.VoiceProfile.parse(
+                        str(o, "voiceProfileJson", voiceProfileJson)).toJsonString();
+            } else if (o.has("voiceProfile") && o.get("voiceProfile").isJsonObject()) {
+                voiceProfileJson = CompanionProfile.VoiceProfile.fromJson(
+                        o.getAsJsonObject("voiceProfile")).toJsonString();
+            }
             return new CompanionRosterEntry(
                     uuid, name, role, skinId, slim, aiMode, statusText, activeTask,
                     health, maxHealth, foodLevel, distance, x, y, z, yaw, pitch, dimension,
-                    speaking, voiceHearing, lastMessage, ownerName
+                    speaking, voiceHearing, lastMessage, ownerName, fbxModel, fbxPose, fbxMenuJson,
+                    fbxGoGoLocoJson, voiceProfileJson
             );
         }
     }
@@ -217,6 +357,11 @@ public final class CompanionClientBridge {
                     }
                 }
                 updateRoster(parsed);
+                for (CompanionRosterEntry entry : parsed) {
+                    if (entry != null && entry.fbxModel() != null && !entry.fbxModel().isBlank()) {
+                        ensureFbxCatalogSynced(entry.fbxModel());
+                    }
+                }
             } catch (Throwable ignored) {
                 // Ignore malformed sync packets safely on client
             }
@@ -258,6 +403,51 @@ public final class CompanionClientBridge {
         }
     }
 
+    /**
+     * Sends a compact, sanitized C2S catalog summary ({@code <= 32 KiB}) for {@code modelKey} once
+     * per client session so dedicated servers without local {@code config/fbxskins/<model>/} files
+     * still know every Outfit Set, toggle, slider, expression, and exclusive group.
+     */
+    public static boolean ensureFbxCatalogSynced(String modelKey) {
+        String norm = CompanionProfile.normalizeFbxModel(modelKey);
+        if (norm.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(norm)) {
+            return false;
+        }
+        String cacheKey = norm.toLowerCase(Locale.ROOT);
+        if (SYNCED_CATALOG_JSON_BY_MODEL.containsKey(cacheKey)) {
+            return false;
+        }
+        CompanionClientHooks h = HOOKS.get();
+        if (h == null) {
+            return false;
+        }
+        FbxModelCatalogReader.ModelCatalog catalog = FbxModelCatalogReader.loadCatalog(norm);
+        if (catalog.isEmpty()) {
+            String rawMenuArray = FbxCompanionBridge.getMenuCatalogJson(norm);
+            if (rawMenuArray != null && !rawMenuArray.isBlank() && !"[]".equals(rawMenuArray.trim())) {
+                catalog = FbxModelCatalogReader.parseCatalog(norm, "{\"menu\":" + rawMenuArray + "}", null);
+            }
+        }
+        if (catalog.isEmpty()) {
+            if (SYNCED_CATALOG_JSON_BY_MODEL.size() < 128) {
+                SYNCED_CATALOG_JSON_BY_MODEL.put(cacheKey, "");
+            }
+            return false;
+        }
+        String compact = FbxModelCatalogReader.buildCompactSyncJson(catalog);
+        if (compact.isEmpty()
+                || compact.getBytes(java.nio.charset.StandardCharsets.UTF_8).length
+                        > CompanionPayloads.MAX_CATALOG_JSON_BYTES) {
+            return false;
+        }
+        if (SYNCED_CATALOG_JSON_BY_MODEL.size() >= 128) {
+            SYNCED_CATALOG_JSON_BY_MODEL.clear();
+        }
+        SYNCED_CATALOG_JSON_BY_MODEL.put(cacheKey, compact);
+        h.sendFbxCatalogSync(norm, compact);
+        return true;
+    }
+
     public static boolean isHudVisible() {
         return HUD_VISIBLE.get();
     }
@@ -297,6 +487,8 @@ public final class CompanionClientBridge {
         LAST_FEEDBACK.set("");
         PTT_ACTIVE.set(false);
         LAST_SYNC_MS.set(0L);
+        SYNCED_CATALOG_JSON_BY_MODEL.clear();
+        FbxCompanionBridge.clearClientCaches();
     }
 
     public static void sendSimpleAction(String actionName, String targetName) {
@@ -309,6 +501,16 @@ public final class CompanionClientBridge {
     }
 
     public static void sendSummon(String preset, String customName, String skinId, String aiMode) {
+        sendSummon(preset, customName, skinId, aiMode, "");
+    }
+
+    public static void sendSummon(
+            String preset,
+            String customName,
+            String skinId,
+            String aiMode,
+            String fbxModel
+    ) {
         JsonObject o = new JsonObject();
         o.addProperty("action", "companion.spawn");
         o.addProperty("preset", normalizeSkinId(preset));
@@ -319,7 +521,124 @@ public final class CompanionClientBridge {
         o.addProperty("skinId", normSkin);
         o.addProperty("slim", isDefaultSlim(normSkin));
         o.addProperty("aiMode", normalizeAiMode(aiMode));
+        if (fbxModel != null && !fbxModel.isBlank()) {
+            o.addProperty("fbxModel", fbxModel.trim());
+            ensureFbxCatalogSynced(fbxModel);
+        }
         sendAction(o);
+    }
+
+    public static void sendSetAvatar(String targetName, String modelKey) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.set_avatar");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        o.addProperty("model", modelKey != null ? modelKey.trim() : "none");
+        if (modelKey != null && !modelKey.isBlank()) {
+            ensureFbxCatalogSynced(modelKey);
+        }
+        sendAction(o);
+    }
+
+    public static void sendSetOutfit(String targetName, String togglePath, float value) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.set_outfit");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        o.addProperty("path", togglePath != null ? togglePath.trim() : "");
+        o.addProperty("value", value);
+        sendAction(o);
+    }
+
+    public static void sendApplyOutfitSet(String targetName, String presetPath) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.apply_outfit_set");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        o.addProperty("preset", presetPath != null ? presetPath.trim() : "");
+        sendAction(o);
+    }
+
+    public static void sendResetOutfit(String targetName) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.reset_outfit");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        sendAction(o);
+    }
+
+    public static void sendSetPose(String targetName, String poseName) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.set_pose");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        o.addProperty("pose", poseName != null ? poseName.trim() : "none");
+        sendAction(o);
+    }
+
+    public static void sendSetGoGoLoco(
+            String targetName,
+            String poseName,
+            float heightOffset,
+            boolean poseLock,
+            boolean autoStand
+    ) {
+        float clampedHeight = CompanionProfile.clampGoGoLocoHeightOffset(heightOffset);
+        String safePose = (poseName == null || poseName.isBlank()) ? "none" : poseName.trim();
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.set_gogoloco");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        o.addProperty("pose", safePose);
+        o.addProperty("heightOffset", clampedHeight);
+        o.addProperty("height_offset", clampedHeight);
+        o.addProperty("poseLock", poseLock);
+        o.addProperty("pose_lock", poseLock);
+        o.addProperty("autoStand", autoStand);
+        o.addProperty("auto_stand", autoStand);
+        sendAction(o);
+    }
+
+    /**
+     * Parses a canonical GoGoLoco callback JSON string emitted by FBXCraft's companion radial wheel
+     * ({@code {"pose":...,"heightOffset":...,"poseLock":...,"autoStand":...}}) and forwards it to
+     * {@link #sendSetGoGoLoco(String, String, float, boolean, boolean)}.
+     */
+    public static void sendSetGoGoLocoFromJson(
+            String targetName,
+            String goGoLocoJson,
+            boolean fallbackAutoStand
+    ) {
+        String pose = "none";
+        float heightOffset = CompanionProfile.DEFAULT_GOGOLOCO_HEIGHT_OFFSET;
+        boolean poseLock = CompanionProfile.DEFAULT_GOGOLOCO_POSE_LOCK;
+        boolean autoStand = fallbackAutoStand;
+
+        if (goGoLocoJson != null && !goGoLocoJson.isBlank()) {
+            try {
+                JsonElement root = JsonParser.parseString(goGoLocoJson);
+                if (root.isJsonObject()) {
+                    JsonObject o = root.getAsJsonObject();
+                    String rawPose = str(o, "pose", "");
+                    String normPose = CompanionProfile.normalizeFbxPose(rawPose);
+                    pose = normPose.isEmpty() ? "none" : normPose;
+                    heightOffset = (float) dbl(o, "heightOffset", dbl(o, "height_offset", heightOffset));
+                    poseLock = bool(o, "poseLock", bool(o, "pose_lock", poseLock));
+                    if (o.has("autoStand") || o.has("auto_stand")) {
+                        autoStand = bool(o, "autoStand", bool(o, "auto_stand", fallbackAutoStand));
+                    }
+                }
+            } catch (Throwable ignored) {
+                // Fall back to safe defaults on malformed callback JSON.
+            }
+        }
+        sendSetGoGoLoco(targetName, pose, heightOffset, poseLock, autoStand);
     }
 
     public static void sendDismiss(String targetNameOrAll) {
@@ -360,6 +679,37 @@ public final class CompanionClientBridge {
         JsonObject o = new JsonObject();
         o.addProperty("action", "companion.voice_config");
         o.addProperty("mutedByMe", muted);
+        sendAction(o);
+    }
+
+    public static void sendVoiceTest(String targetName) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.voice_test");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        o.addProperty("emotion", "neutral");
+        o.addProperty("interrupt", true);
+        sendAction(o);
+    }
+
+    public static void sendVoiceBargeIn(String targetName, boolean enabled) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.voice_profile");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        o.addProperty("bargeInEnabled", enabled);
+        o.addProperty("barge_in_enabled", enabled);
+        sendAction(o);
+    }
+
+    public static void sendVoiceStop(String targetName) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.voice_stop");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
         sendAction(o);
     }
 

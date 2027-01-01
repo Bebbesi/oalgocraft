@@ -518,6 +518,33 @@ class MockState:
             }, None
         if method == "companion.voice_status":
             return {"ok": True, "available": True, "hearingEnabled": True, "speaking": False}, None
+        if method == "companion.voice_profile":
+            vp = {
+                "voiceId": params.get("voiceId", ""),
+                "voiceLang": params.get("voiceLang", "it"),
+                "voiceSpeed": params.get("voiceSpeed", 1.0),
+                "voicePitch": params.get("voicePitch", 0.0),
+                "voiceVolume": params.get("voiceVolume", 1.0),
+                "voiceStyle": params.get("voiceStyle", "natural"),
+                "bargeInEnabled": params.get("bargeInEnabled", True),
+            }
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "updated": any(k in params for k in ("voiceId", "voiceLang", "voiceSpeed", "voicePitch", "voiceVolume", "voiceStyle", "bargeInEnabled")),
+                "voiceProfile": vp,
+                "prosody": {"emotion": params.get("emotion") or "neutral", "effectiveSpeed": vp["voiceSpeed"]},
+            }, None
+        if method == "companion.voice_test":
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "emotion": params.get("emotion") or "neutral",
+                "queued": True,
+                "duration_ms": 1150,
+                "wav_bytes": 55244,
+                "sink_available": True,
+            }, None
         if method == "companion.voice_recent":
             # Exact Java snake_case contract from CompanionVoiceManager.utteranceToMetaJson()
             return {
@@ -557,6 +584,198 @@ class MockState:
                 "label": params.get("label"),
                 "interrupt": bool(params.get("interrupt", False)),
                 "b64Len": len(str(params.get("audioBase64") or "")),
+            }, None
+        if method == "companion.list_avatars":
+            return {
+                "ok": True,
+                "fbxAvailable": True,
+                "defaultFbxModel": "",
+                "models": ["DemoAvatar"],
+                "count": 1,
+                "poses": ["off", "sit_crossed"],
+            }, None
+        if method == "companion.list_outfits":
+            return {
+                "ok": True,
+                "fbxAvailable": True,
+                "model": params.get("model") or "DemoAvatar",
+                "items": ["Outfit Sets/Streetwear", "Outfit Sets/Cyber Suit", "Outfit/Suit", "Outfit/Mask", "Expressions/Smile"],
+                "count": 5,
+                "outfitSets": [
+                    {"path": "Outfit Sets/Streetwear", "label": "Streetwear", "active": False},
+                    {"path": "Outfit Sets/Cyber Suit", "label": "Cyber Suit", "active": True},
+                ],
+                "activeOutfitSet": "Outfit Sets/Cyber Suit",
+                "activeOverrides": {"Outfit/Suit": 1.0},
+            }, None
+        if method == "companion.get_avatar_catalog":
+            return {
+                "ok": True,
+                "model": params.get("model") or "DemoAvatar",
+                "name": params.get("name") or "Kaira",
+                "activeOutfitSet": "Outfit Sets/Cyber Suit",
+                "outfitSets": [
+                    {"path": "Outfit Sets/Streetwear", "label": "Streetwear", "active": False, "setValues": {"Outfit/Suit": 0.0}},
+                    {"path": "Outfit Sets/Cyber Suit", "label": "Cyber Suit", "active": True, "setValues": {"Outfit/Suit": 1.0}},
+                ],
+                "toggles": [{"path": "Outfit/Suit", "value": 1.0, "defaultOn": False, "group": "suit"}],
+                "sliders": [{"path": "Colors/Hue", "value": 0.0, "min": 0.0, "max": 1.0}],
+                "expressions": [{"path": "Expressions/Smile", "value": 0.0, "defaultOn": False}],
+                "materialSwaps": [{"path": "Materials/Glossy", "value": 1.0, "group": "finish"}],
+                "groups": {"suit": ["Outfit/Suit"], "finish": ["Materials/Glossy"]},
+                "gogoloco": {"pose": "sit_crossed", "heightOffset": 0.25, "poseLock": True, "autoStand": True},
+                "includeRaw": bool(params.get("includeRaw", False)),
+            }, None
+        if method == "companion.apply_outfit_set":
+            preset = str(params.get("preset") or "")
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "requestedPreset": preset,
+                "preset": "Outfit Sets/Cyber Suit" if "cyber" in preset.lower() else preset,
+                "activeOutfitSet": "Outfit Sets/Cyber Suit" if "cyber" in preset.lower() else preset,
+                "applied": {"Outfit/Suit": 1.0, "Outfit/Mask": 0.0},
+                "fbxMenu": {"Outfit/Suit": 1.0, "Outfit/Mask": 0.0},
+            }, None
+        if method == "companion.set_outfit_batch":
+            vals = params.get("values") if isinstance(params.get("values"), dict) else {}
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "resetFirst": bool(params.get("resetFirst", False)),
+                "applied": dict(vals),
+                "unresolved": [],
+                "fbxMenu": dict(vals),
+            }, None
+        if method == "companion.reset_outfit":
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "reset": True,
+                "fbxMenuJson": "{}",
+                "fbxMenu": {},
+            }, None
+        if method == "companion.set_gogoloco":
+            reset = bool(params.get("reset", False))
+            raw_h = params.get("height_offset", params.get("heightOffset", 0.0))
+            h = 0.0 if reset else max(-1.0, min(1.5, float(raw_h if raw_h is not None else 0.0)))
+            lock = False if reset else bool(params.get("pose_lock", params.get("poseLock", False)))
+            auto_stand = True if reset else bool(params.get("auto_stand", params.get("autoStand", True)))
+            pose = "" if reset else str(params.get("pose") or "sit_crossed")
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "fbxPose": pose,
+                "pose": pose or "off",
+                "heightOffset": h,
+                "poseLock": lock,
+                "autoStand": auto_stand,
+                "gogoloco": {"pose": pose or "off", "heightOffset": h, "poseLock": lock, "autoStand": auto_stand},
+            }, None
+        if method == "companion.list_gogoloco":
+            cat = params.get("category")
+            poses_by_cat = {
+                "stand": [{"id": "stand_relaxed", "label": "Stand Relaxed"}],
+                "sit": [{"id": "sit_crossed", "label": "Sit Crossed"}],
+                "crouch": [{"id": "kneel", "label": "Kneel"}],
+                "lay": [{"id": "lay_cozy", "label": "Lay Cozy"}],
+                "float": [{"id": "float_meditate", "label": "Float Meditate"}],
+                "dance": [{"id": "dance_1", "label": "Dance 1"}],
+                "afk": [{"id": "afk_sit", "label": "AFK Sit"}],
+            }
+            if cat and str(cat).lower() in poses_by_cat:
+                poses_by_cat = {str(cat).lower(): poses_by_cat[str(cat).lower()]}
+            return {
+                "ok": True,
+                "categories": list(poses_by_cat.keys()),
+                "posesByCategory": poses_by_cat,
+                "options": {"heightOffset": {"min": -1.0, "max": 1.5, "default": 0.0}, "poseLock": {"default": False}, "autoStand": {"default": True}},
+                "current": {"pose": "sit_crossed", "heightOffset": 0.25, "poseLock": True, "autoStand": True},
+            }, None
+        if method == "companion.compound_appearance":
+            toggles = params.get("toggles") if isinstance(params.get("toggles"), dict) else {}
+            expr = str(params.get("expression") or "")
+            pose = str(params.get("pose") or "off")
+            h = float(params.get("height_offset", params.get("heightOffset", 0.0)) or 0.0)
+            lock = bool(params.get("pose_lock", params.get("poseLock", False)))
+            auto_stand = bool(params.get("auto_stand", params.get("autoStand", True)))
+            preset = str(params.get("outfit_set") or params.get("outfitSet") or "")
+            active_set = "Outfit Sets/Cyber Suit" if "cyber" in preset.lower() else preset
+            active_expr = "" if expr.lower() in ("", "clear", "none") else f"Expressions/{expr.title()}"
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "activeOutfitSet": active_set,
+                "activeExpression": active_expr,
+                "applied": dict(toggles),
+                "unresolved": [],
+                "fbxPose": "" if pose == "off" else pose,
+                "pose": pose,
+                "heightOffset": h,
+                "poseLock": lock,
+                "autoStand": auto_stand,
+                "gogoloco": {"pose": pose, "heightOffset": h, "poseLock": lock, "autoStand": auto_stand},
+                "fbxMenu": dict(toggles),
+            }, None
+        if method == "companion.set_expression":
+            expr = str(params.get("expression") or "")
+            cleared = expr.lower() in ("", "clear", "none", "off", "neutral")
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "requestedExpression": expr,
+                "expression": "" if cleared else expr,
+                "activeExpression": "" if cleared else f"Expressions/{expr}",
+                "cleared": cleared,
+                "durationSec": 0 if cleared else int(params.get("duration_sec", params.get("durationSec", 0)) or 0),
+            }, None
+        if method == "companion.set_auto_emote":
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "autoEmotes": bool(params.get("auto_emotes", params.get("autoEmotes", True))),
+                "autoIdlePose": bool(params.get("auto_idle_pose", params.get("autoIdlePose", True))),
+                "idleDelaySec": int(params.get("idle_delay_sec", params.get("idleDelaySec", 20)) or 20),
+            }, None
+        if method == "companion.save_favorite_outfit":
+            slot = str(params.get("slot") or "default").strip().lower()
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "slot": slot,
+                "saved": True,
+                "favoriteSlots": [slot],
+                "count": 1,
+            }, None
+        if method == "companion.apply_favorite_outfit":
+            slot = str(params.get("slot") or "default").strip().lower()
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "slot": slot,
+                "restored": True,
+                "includePose": bool(params.get("include_pose", params.get("includePose", True))),
+                "activeOutfitSet": "Outfit Sets/Cyber Suit",
+                "gogoloco": {"pose": "sit_crossed", "heightOffset": 0.25, "poseLock": True, "autoStand": True},
+            }, None
+        if method == "companion.set_outfit":
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "requestedPath": params.get("path"),
+                "path": "Outfit/Suit" if params.get("path") else "",
+                "value": 1.0 if params.get("enabled") else float(params.get("value") or 0.0),
+                "fbxMenu": {"Outfit/Suit": 1.0},
+            }, None
+        if method == "companion.set_pose":
+            pose = str(params.get("pose") or "")
+            return {
+                "ok": True,
+                "name": params.get("name") or "Kaira",
+                "requestedPose": pose,
+                "fbxPose": pose,
+                "pose": pose or "off",
+                "gogoloco": {"pose": pose or "off", "heightOffset": 0.0, "poseLock": False, "autoStand": True},
             }, None
         if method.startswith("companion."):
             return {"ok": True, "method": method, "params": params}, None
@@ -969,14 +1188,51 @@ class StaticAndContractTests(unittest.TestCase):
         tools_names = [t["name"] for t in bundle["tools"]]
 
         self.assertEqual(len(mcp_names), len(set(mcp_names)), "Duplicate tool names in ai_tool_schemas.json")
-        self.assertEqual(len(mcp_names), 95, f"Expected 95 tools (52 core + 43 companion/voice/debug), got {len(mcp_names)}")
-        self.assertEqual(bundle["tool_count"], 95)
-        for required_tool in ("mc_companion_speak", "mc_companion_voice_recent", "mc_companion_pov", "mc_debug_server_perf"):
+        self.assertEqual(len(mcp_names), 113, f"Expected 113 tools (52 core + 61 companion/voice/fbx/gogoloco/v3/v4/debug), got {len(mcp_names)}")
+        self.assertEqual(bundle["tool_count"], 113)
+        for required_tool in (
+            "mc_companion_speak",
+            "mc_companion_voice_recent",
+            "mc_companion_voice_profile",
+            "mc_companion_voice_test",
+            "mc_companion_pov",
+            "mc_companion_set_avatar",
+            "mc_companion_list_avatars",
+            "mc_companion_set_outfit",
+            "mc_companion_list_outfits",
+            "mc_companion_set_pose",
+            "mc_companion_get_avatar_catalog",
+            "mc_companion_apply_outfit_set",
+            "mc_companion_set_outfit_batch",
+            "mc_companion_reset_outfit",
+            "mc_companion_set_gogoloco",
+            "mc_companion_list_gogoloco",
+            "mc_companion_compound_appearance",
+            "mc_companion_set_expression",
+            "mc_companion_set_auto_emote",
+            "mc_companion_save_favorite_outfit",
+            "mc_companion_apply_favorite_outfit",
+            "mc_debug_server_perf",
+        ):
             self.assertIn(required_tool, mcp_names)
-        self.assertEqual(set(mcp_names), set(openai_names))
-        self.assertEqual(set(mcp_names), set(anth_names))
-        self.assertEqual(set(mcp_names), set(gem_names))
-        self.assertEqual(set(mcp_names), set(tools_names))
+        self.assertEqual(mcp_names, openai_names)
+        self.assertEqual(mcp_names, anth_names)
+        self.assertEqual(mcp_names, gem_names)
+        self.assertEqual(mcp_names, tools_names)
+        # Strict 1:1 deep parameter & description parity across openai, anthropic, gemini, mcp, tools.
+        for idx, tool_entry in enumerate(bundle["tools"]):
+            oa_fn = bundle["openai"][idx]["function"]
+            an_fn = bundle["anthropic"][idx]
+            gm_fn = bundle["gemini"][0]["function_declarations"][idx]
+            mc_fn = bundle["mcp"][idx]
+            self.assertEqual(oa_fn["description"], tool_entry["description"], f"openai desc mismatch on {tool_entry['name']}")
+            self.assertEqual(an_fn["description"], tool_entry["description"], f"anthropic desc mismatch on {tool_entry['name']}")
+            self.assertEqual(gm_fn["description"], tool_entry["description"], f"gemini desc mismatch on {tool_entry['name']}")
+            self.assertEqual(mc_fn["description"], tool_entry["description"], f"mcp desc mismatch on {tool_entry['name']}")
+            self.assertEqual(oa_fn["parameters"], tool_entry["parameters"], f"openai params mismatch on {tool_entry['name']}")
+            self.assertEqual(an_fn["input_schema"], tool_entry["parameters"], f"anthropic params mismatch on {tool_entry['name']}")
+            self.assertEqual(gm_fn["parameters"], tool_entry["parameters"], f"gemini params mismatch on {tool_entry['name']}")
+            self.assertEqual(mc_fn["inputSchema"], tool_entry["parameters"], f"mcp params mismatch on {tool_entry['name']}")
 
         import oalgomind_mcp_server as mcp_mod
         srv = mcp_mod.OalgoMindMcpServer(mcp_mod.SessionBridge())
@@ -1172,7 +1428,7 @@ class MockServerIntegrationTests(unittest.TestCase):
 
         self.assertEqual(by_id[1]["result"]["serverInfo"]["name"], "oalgomind")
         self.assertIn("result", by_id[2])
-        self.assertEqual(len(by_id[3]["result"]["tools"]), 95)
+        self.assertEqual(len(by_id[3]["result"]["tools"]), 113)
         self.assertFalse(by_id[4]["result"]["isError"])
         self.assertFalse(by_id[5]["result"]["isError"])
 
@@ -1336,6 +1592,65 @@ class MockServerIntegrationTests(unittest.TestCase):
             self.assertTrue(c.companion_voice_audio("utt-1")["ok"])
             self.assertTrue(c.companion_voice_stop(name="Kaira")["ok"])
             self.assertTrue(c.companion_voice_config(hearing_enabled=True, muted=False)["ok"])
+            vp_res = c.companion_voice_profile(name="Kaira", voice_lang="it", voice_speed=1.15, voice_pitch=1.5, voice_volume=1.1, voice_style="cheerful", barge_in_enabled=True, emotion="happy")
+            self.assertTrue(vp_res["ok"])
+            self.assertEqual(vp_res["voiceProfile"]["voiceLang"], "it")
+            vt_res = c.companion_voice_test(name="Kaira", emotion="happy", interrupt=True)
+            self.assertTrue(vt_res["ok"])
+            self.assertTrue(vt_res["queued"])
+            self.assertTrue(c.companion_set_avatar("DemoAvatar", name="Kaira")["ok"])
+            self.assertEqual(c.companion_list_avatars()["models"], ["DemoAvatar"])
+            self.assertTrue(c.companion_set_outfit(path="Outfit/Suit", enabled=True, name="Kaira")["ok"])
+            self.assertEqual(c.companion_list_outfits(name="Kaira")["count"], 5)
+            self.assertTrue(c.companion_set_pose("sit_crossed", name="Kaira")["ok"])
+            cat = c.companion_get_avatar_catalog(name="Kaira", include_raw=True)
+            self.assertTrue(cat["ok"])
+            self.assertEqual(cat["activeOutfitSet"], "Outfit Sets/Cyber Suit")
+            self.assertTrue(cat["includeRaw"])
+            applied_set = c.companion_apply_outfit_set("cyber", name="Kaira")
+            self.assertTrue(applied_set["ok"])
+            self.assertEqual(applied_set["preset"], "Outfit Sets/Cyber Suit")
+            batch_res = c.companion_set_outfit_batch({"Outfit/Suit": 1.0, "Outfit/Mask": 0.0}, reset_first=True, name="Kaira")
+            self.assertTrue(batch_res["ok"])
+            self.assertTrue(batch_res["resetFirst"])
+            self.assertTrue(c.companion_reset_outfit(name="Kaira")["ok"])
+            gogo_set = c.companion_set_gogoloco(pose="sit_crossed", height_offset=0.25, pose_lock=True, auto_stand=False, name="Kaira")
+            self.assertTrue(gogo_set["ok"])
+            self.assertEqual(gogo_set["heightOffset"], 0.25)
+            self.assertTrue(gogo_set["poseLock"])
+            self.assertFalse(gogo_set["autoStand"])
+            gogo_list = c.companion_list_gogoloco(category="sit", name="Kaira")
+            self.assertTrue(gogo_list["ok"])
+            self.assertEqual(gogo_list["categories"], ["sit"])
+            comp_app = c.companion_compound_appearance(
+                outfit_set="cyber",
+                toggles={"Outfit/Suit": 1.0},
+                expression="Smile",
+                duration_sec=15,
+                pose="sit_crossed",
+                height_offset=0.25,
+                pose_lock=True,
+                auto_stand=False,
+                name="Kaira",
+            )
+            self.assertTrue(comp_app["ok"])
+            self.assertEqual(comp_app["activeOutfitSet"], "Outfit Sets/Cyber Suit")
+            self.assertEqual(comp_app["activeExpression"], "Expressions/Smile")
+            expr_res = c.companion_set_expression("Angry", duration_sec=10, name="Kaira")
+            self.assertTrue(expr_res["ok"])
+            self.assertEqual(expr_res["durationSec"], 10)
+            expr_clr = c.companion_set_expression("clear", name="Kaira")
+            self.assertTrue(expr_clr["cleared"])
+            auto_em = c.companion_set_auto_emote(auto_emotes=True, auto_idle_pose=False, idle_delay_sec=30, name="Kaira")
+            self.assertTrue(auto_em["ok"])
+            self.assertFalse(auto_em["autoIdlePose"])
+            self.assertEqual(auto_em["idleDelaySec"], 30)
+            fav_save = c.companion_save_favorite_outfit("combat", name="Kaira")
+            self.assertTrue(fav_save["saved"])
+            self.assertEqual(fav_save["slot"], "combat")
+            fav_apply = c.companion_apply_favorite_outfit("combat", include_pose=True, name="Kaira")
+            self.assertTrue(fav_apply["restored"])
+            self.assertEqual(fav_apply["slot"], "combat")
             self.assertTrue(c.companion_dismiss(name="Kaira")["ok"])
 
             self.assertTrue(c.debug_inspect_block(0, 64, 0)["ok"])
@@ -1360,6 +1675,15 @@ class MockServerIntegrationTests(unittest.TestCase):
             "companion.inventory", "companion.stop", "companion.pov",
             "companion.speak_audio", "companion.voice_status", "companion.voice_recent",
             "companion.voice_audio", "companion.voice_stop", "companion.voice_config",
+            "companion.voice_profile", "companion.voice_test",
+            "companion.set_avatar", "companion.list_avatars", "companion.set_outfit",
+            "companion.list_outfits", "companion.set_pose",
+            "companion.get_avatar_catalog", "companion.apply_outfit_set",
+            "companion.set_outfit_batch", "companion.reset_outfit",
+            "companion.set_gogoloco", "companion.list_gogoloco",
+            "companion.compound_appearance", "companion.set_expression",
+            "companion.set_auto_emote", "companion.save_favorite_outfit",
+            "companion.apply_favorite_outfit",
             "debug.inspect_block", "debug.inspect_entity", "debug.inspect_area",
             "debug.test_block", "debug.test_item", "debug.test_recipe", "debug.test_entity",
             "debug.audit_mod", "debug.server_perf", "debug.server_logs",
@@ -1450,6 +1774,52 @@ class MockServerIntegrationTests(unittest.TestCase):
         res_comp = srv.handle_request({"jsonrpc": "2.0", "id": 13, "method": "resources/read", "params": {"uri": "oalgomind://companions"}})
         assert res_comp is not None
         self.assertIn("Kaira", res_comp["result"]["contents"][0]["text"])
+
+        # 5. New avatar catalog, outfit set, batch, reset, and GoGoLoco MCP tools + resources
+        avatar_calls = [
+            (14, "mc_companion_get_avatar_catalog", {"name": "Kaira", "include_raw": True}),
+            (15, "mc_companion_apply_outfit_set", {"name": "Kaira", "preset": "cyber"}),
+            (16, "mc_companion_set_outfit_batch", {"name": "Kaira", "values": {"Outfit/Suit": 1.0, "Outfit/Mask": 0.0}, "reset_first": True}),
+            (17, "mc_companion_reset_outfit", {"name": "Kaira"}),
+            (18, "mc_companion_set_gogoloco", {"name": "Kaira", "pose": "sit_crossed", "height_offset": 0.5, "pose_lock": True, "auto_stand": False}),
+            (19, "mc_companion_list_gogoloco", {"name": "Kaira", "category": "sit"}),
+            (22, "mc_companion_compound_appearance", {"name": "Kaira", "outfit_set": "cyber", "toggles": {"Outfit/Suit": 1.0}, "expression": "Smile", "pose": "sit_crossed", "height_offset": 0.25, "pose_lock": True, "auto_stand": False}),
+            (23, "mc_companion_set_expression", {"name": "Kaira", "expression": "Smile", "duration_sec": 12}),
+            (24, "mc_companion_set_auto_emote", {"name": "Kaira", "auto_emotes": True, "auto_idle_pose": True, "idle_delay_sec": 25}),
+            (25, "mc_companion_save_favorite_outfit", {"name": "Kaira", "slot": "party"}),
+            (26, "mc_companion_apply_favorite_outfit", {"name": "Kaira", "slot": "party", "include_pose": True}),
+        ]
+        for req_id, tool_name, tool_args in avatar_calls:
+            r = srv.handle_request({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "method": "tools/call",
+                "params": {"name": tool_name, "arguments": tool_args},
+            })
+            assert r is not None
+            self.assertFalse(r["result"]["isError"], f"{tool_name} failed: {r}")
+            body = json.loads(r["result"]["content"][0]["text"])
+            self.assertTrue(body["ok"], f"{tool_name} returned ok=False: {body}")
+
+        # Verify required-argument validation on new tools
+        for req_id, tool_name in (
+            (20, "mc_companion_apply_outfit_set"),
+            (27, "mc_companion_set_expression"),
+            (28, "mc_companion_save_favorite_outfit"),
+            (29, "mc_companion_apply_favorite_outfit"),
+        ):
+            missing_req = srv.handle_request({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "method": "tools/call",
+                "params": {"name": tool_name, "arguments": {"name": "Kaira"}},
+            })
+            assert missing_req is not None
+            self.assertTrue(missing_req["result"]["isError"], f"{tool_name} should reject missing required args")
+
+        res_gogo = srv.handle_request({"jsonrpc": "2.0", "id": 21, "method": "resources/read", "params": {"uri": "oalgomind://companion/gogoloco"}})
+        assert res_gogo is not None
+        self.assertIn("posesByCategory", res_gogo["result"]["contents"][0]["text"])
 
     def test_voice_io_and_brain_self_tests_and_live_mock(self) -> None:
         r_vio = _run_py(TOOLS_DIR / "oalgomind_voice_io.py", ["--self-test"])

@@ -1,6 +1,8 @@
 package com.oalgocraft.mind.companion.net;
 
+import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.core.OalgoMindConfig;
+import java.nio.charset.StandardCharsets;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -15,6 +17,7 @@ import net.minecraft.resources.Identifier;
 public final class CompanionPayloads {
     public static final String PROTOCOL_VERSION = "1";
     public static final int MAX_VOICE_CHUNK_BYTES = 32 * 1024;
+    public static final int MAX_CATALOG_JSON_BYTES = 32 * 1024;
     public static final int MAX_JSON_CHARS = 262_144;
     public static final int MAX_SHORT_CHARS = 256;
     public static final int MAX_TOPIC_CHARS = 128;
@@ -218,6 +221,47 @@ public final class CompanionPayloads {
 
         public CompanionVoiceUtteranceS2CPayload {
             data = copyCapped(data, MAX_VOICE_CHUNK_BYTES, "voiceUtterance");
+        }
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * Client-to-server compact, sanitized FBX avatar catalog summary ({@code <= 32 KiB} UTF-8)
+     * populating {@code FbxModelCatalogReader}'s server-side in-memory cache so dedicated servers
+     * without local {@code config/fbxskins/<model>/<model>.json} files still resolve Outfit Sets,
+     * toggles, sliders, expressions, and exclusive radio groups for AI LLM prompts and RPCs.
+     */
+    public record FbxCatalogSyncPayload(String modelKey, String catalogJson) implements CustomPacketPayload {
+        public static final Type<FbxCatalogSyncPayload> TYPE = new Type<>(id("fbx_catalog_sync_c2s"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, FbxCatalogSyncPayload> CODEC =
+                StreamCodec.of(
+                        (buf, msg) -> {
+                            buf.writeUtf(safeString(msg.modelKey(), 64), 64);
+                            byte[] utf8 = (msg.catalogJson() != null ? msg.catalogJson() : "")
+                                    .getBytes(StandardCharsets.UTF_8);
+                            buf.writeByteArray(copyCapped(utf8, MAX_CATALOG_JSON_BYTES, "catalogJson"));
+                        },
+                        buf -> new FbxCatalogSyncPayload(
+                                buf.readUtf(64),
+                                new String(buf.readByteArray(MAX_CATALOG_JSON_BYTES), StandardCharsets.UTF_8)
+                        )
+                );
+
+        public FbxCatalogSyncPayload {
+            modelKey = CompanionProfile.normalizeFbxModel(modelKey);
+            if (modelKey.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(modelKey)) {
+                throw new IllegalArgumentException("FbxCatalogSyncPayload requires a valid non-empty modelKey");
+            }
+            catalogJson = catalogJson == null ? "" : catalogJson;
+            int byteLen = catalogJson.getBytes(StandardCharsets.UTF_8).length;
+            if (byteLen > MAX_CATALOG_JSON_BYTES) {
+                throw new IllegalArgumentException(
+                        "catalogJson exceeds cap (" + byteLen + " > " + MAX_CATALOG_JSON_BYTES + ")");
+            }
         }
 
         @Override

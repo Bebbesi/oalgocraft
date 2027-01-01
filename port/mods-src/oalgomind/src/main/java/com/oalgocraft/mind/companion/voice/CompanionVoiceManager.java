@@ -18,11 +18,15 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.LongSupplier;
+import java.util.function.Predicate;
 
 /**
  * Pure-Java, Simple-Voice-Chat-independent manager for companion speech playback,
- * bounded in-memory heard utterance storage, per-player privacy mutes, voice config,
- * and bounded chunked audio upload reassembly.
+ * DSP mastering &amp; real-time 50 ms lip-sync amplitude envelopes, instant barge-in
+ * interruption, bounded in-memory heard utterance storage, per-player privacy mutes,
+ * voice config, and bounded chunked audio upload reassembly.
  *
  * <p>Audio utterances stay strictly in memory (ring buffer capped at {@value #MAX_RECENT_UTTERANCES})
  * and are cleared on shutdown — never written to disk automatically.</p>
@@ -33,11 +37,13 @@ public final class CompanionVoiceManager {
     public static final int MAX_CONCURRENT_UPLOADS = 8;
     public static final int MAX_QUEUE_PER_COMPANION = 16;
     public static final long UPLOAD_TTL_MS = 30_000L;
+    public static final int LIPSYNC_ENVELOPE_FRAME_MS = 50;
 
     public static final boolean DEFAULT_HEARING_ENABLED = true;
     public static final double DEFAULT_HEARING_RADIUS = 28.0;
     public static final double DEFAULT_VOICE_DISTANCE = 32.0;
     public static final boolean DEFAULT_ALLOW_GROUP_CHAT = true;
+    public static final boolean DEFAULT_BARGE_IN_ENABLED = true;
 
     private static final CompanionVoiceManager INSTANCE = new CompanionVoiceManager();
 
@@ -51,10 +57,14 @@ public final class CompanionVoiceManager {
     private volatile double hearingRadius = DEFAULT_HEARING_RADIUS;
     private volatile double voiceDistance = DEFAULT_VOICE_DISTANCE;
     private volatile boolean allowGroupChat = DEFAULT_ALLOW_GROUP_CHAT;
+    private volatile boolean bargeInEnabled = DEFAULT_BARGE_IN_ENABLED;
     private volatile VoicePlaybackSink playbackSink;
     private volatile Consumer<CompletedUtterance> utteranceListener;
     private volatile Runnable configChangedListener;
-    private VoiceUtteranceBuffer utteranceBuffer = new VoiceUtteranceBuffer();
+    private volatile Predicate<UUID> bargeInPredicate = id -> true;
+    private volatile Function<UUID, Float> volumeScaleProvider = id -> 1.0f;
+    private volatile LongSupplier clockMs = System::currentTimeMillis;
+    private VoiceUtteranceBuffer utteranceBuffer;
 
     /**
      * Pluggable playback backend (implemented by {@code OalgoMindVoicechatPlugin} when SVC is present).
@@ -74,6 +84,13 @@ public final class CompanionVoiceManager {
     }
 
     private CompanionVoiceManager() {
+        this.utteranceBuffer = createDefaultUtteranceBuffer();
+    }
+
+    private VoiceUtteranceBuffer createDefaultUtteranceBuffer() {
+        VoiceUtteranceBuffer buf = new VoiceUtteranceBuffer();
+        buf.setSpeechOnsetListener(this::handleSpeechOnset);
+        return buf;
     }
 
     public static CompanionVoiceManager getInstance() {
@@ -122,6 +139,39 @@ public final class CompanionVoiceManager {
     public void setAllowGroupChat(boolean allow) {
         this.allowGroupChat = allow;
         notifyConfigChanged();
+    }
+
+    public boolean isBargeInEnabled() {
+        return bargeInEnabled;
+    }
+
+    public void setBargeInEnabled(boolean enabled) {
+        this.bargeInEnabled = enabled;
+        notifyConfigChanged();
+    }
+
+    /**
+     * Registers an optional per-companion barge-in predicate (e.g. checking
+     * {@code OalgoCompanionEntity#isBargeInEnabled()}). Passing {@code null} restores the
+     * default predicate ({@code id -> true}).
+     */
+    public void setBargeInPredicate(Predicate<UUID> predicate) {
+        this.bargeInPredicate = predicate != null ? predicate : id -> true;
+    }
+
+    /**
+     * Registers an optional per-companion playback volume scale provider (e.g. reading
+     * {@code VoiceProfile#voiceVolume()}). Passing {@code null} restores {@code 1.0f}.
+     */
+    public void setVolumeScaleProvider(Function<UUID, Float> provider) {
+        this.volumeScaleProvider = provider != null ? provider : id -> 1.0f;
+    }
+
+    /**
+     * Overrides the millisecond clock used for live amplitude envelope indexing (unit tests only).
+     */
+    public void setClockForTests(LongSupplier clock) {
+        this.clockMs = clock != null ? clock : System::currentTimeMillis;
     }
 
     public void setMuted(UUID playerUuid, boolean muted) {
@@ -173,6 +223,9 @@ public final class CompanionVoiceManager {
             if (hasAny(config, "allow_group_chat", "allowGroupChat")) {
                 allowGroupChat = getBoolAny(config, allowGroupChat, "allow_group_chat", "allowGroupChat");
             }
+            if (hasAny(config, "barge_in_enabled", "bargeInEnabled")) {
+                bargeInEnabled = getBoolAny(config, bargeInEnabled, "barge_in_enabled", "bargeInEnabled");
+            }
             if (hasAny(config, "player_uuid", "playerUuid") && config.has("muted")) {
                 String uuidStr = getStringAny(config, "", "player_uuid", "playerUuid");
                 try {
@@ -221,6 +274,28 @@ public final class CompanionVoiceManager {
 
     public VoiceUtteranceBuffer getUtteranceBuffer() {
         return utteranceBuffer;
+    }
+
+    /**
+     * Barge-in speech-onset callback wired into {@link VoiceUtteranceBuffer}.
+     * Immediately interrupts any targeted speaking companion whose barge-in flag is enabled.
+     */
+    public void handleSpeechOnset(UUID speakerUuid, List<UUID> companionIds) {
+        if (!bargeInEnabled || companionIds == null || companionIds.isEmpty()) {
+            return;
+        }
+        if (speakerUuid != null && isMuted(speakerUuid)) {
+            return;
+        }
+        Predicate<UUID> predicate = this.bargeInPredicate;
+        for (UUID companionId : companionIds) {
+            if (companionId == null) {
+                continue;
+            }
+            if (isSpeaking(companionId) && (predicate == null || predicate.test(companionId))) {
+                stopCompanion(companionId);
+            }
+        }
     }
 
     /**
@@ -292,13 +367,30 @@ public final class CompanionVoiceManager {
         return completed;
     }
 
-    // ---- Speech queue & barge-in ----
+    // ---- Speech queue, DSP mastering, envelope lip-sync & barge-in ----
 
     /**
-     * Decodes WAV or raw PCM16 audio (max 2 MiB) into 48 kHz mono PCM and queues or interrupts
-     * sequential playback for the given companion.
+     * Decodes WAV or raw PCM16 audio (max 2 MiB) into 48 kHz mono PCM, masters it via
+     * {@link VoiceAudioDsp#masterForPlayback(short[], float)}, extracts the 50 ms amplitude
+     * envelope for real-time lip-sync, and queues or interrupts sequential playback.
      */
     public JsonObject speakWavOrPcm(UUID companionId, byte[] audioBytes, String format, String textLabel, boolean interrupt) {
+        return speakWavOrPcm(companionId, audioBytes, format, textLabel, interrupt, resolveVolumeScale(companionId));
+    }
+
+    /**
+     * Decodes WAV or raw PCM16 audio (max 2 MiB) into 48 kHz mono PCM, applies DSP mastering
+     * with the given {@code volumeScale}, extracts the 50 ms amplitude envelope, and queues or
+     * interrupts sequential playback for the given companion.
+     */
+    public JsonObject speakWavOrPcm(
+            UUID companionId,
+            byte[] audioBytes,
+            String format,
+            String textLabel,
+            boolean interrupt,
+            float volumeScale
+    ) {
         if (companionId == null) {
             return JsonUtil.err("INVALID_COMPANION", "companionId must not be null");
         }
@@ -314,19 +406,28 @@ public final class CompanionVoiceManager {
             return JsonUtil.err("VOICE_UNAVAILABLE", "Simple Voice Chat playback sink is not available");
         }
 
-        short[] pcm48k;
+        short[] decodedPcm48k;
         try {
-            pcm48k = PcmWavCodec.decodeToMono48k(audioBytes, format);
+            decodedPcm48k = PcmWavCodec.decodeToMono48k(audioBytes, format);
         } catch (IllegalArgumentException e) {
             return JsonUtil.err("INVALID_AUDIO", e.getMessage());
         }
-        if (pcm48k.length == 0) {
+        if (decodedPcm48k.length == 0) {
             return JsonUtil.err("EMPTY_AUDIO", "Decoded audio contains zero samples");
         }
 
-        long durationMs = Math.round((pcm48k.length * 1000.0) / PcmWavCodec.SAMPLE_RATE_SVC);
+        float safeVolume = Float.isFinite(volumeScale)
+                ? Math.max(0.1f, Math.min(2.0f, volumeScale))
+                : 1.0f;
+        short[] masteredPcm = VoiceAudioDsp.masterForPlayback(decodedPcm48k, safeVolume);
+        if (masteredPcm == null || masteredPcm.length == 0) {
+            masteredPcm = decodedPcm48k;
+        }
+        float[] amplitudeEnvelope = VoiceAudioDsp.extractAmplitudeEnvelope(masteredPcm, LIPSYNC_ENVELOPE_FRAME_MS);
+
+        long durationMs = Math.round((masteredPcm.length * 1000.0) / PcmWavCodec.SAMPLE_RATE_SVC);
         String safeLabel = textLabel == null ? "" : textLabel;
-        QueuedClip clip = new QueuedClip(pcm48k, safeLabel, durationMs);
+        QueuedClip clip = new QueuedClip(masteredPcm, amplitudeEnvelope, safeLabel, durationMs);
 
         boolean needStopSink = false;
         int queueDepth;
@@ -357,7 +458,8 @@ public final class CompanionVoiceManager {
         res.addProperty("queued", true);
         res.addProperty("interrupted", interrupt);
         res.addProperty("duration_ms", durationMs);
-        res.addProperty("samples_48k", pcm48k.length);
+        res.addProperty("samples_48k", masteredPcm.length);
+        res.addProperty("envelope_frames", amplitudeEnvelope == null ? 0 : amplitudeEnvelope.length);
         res.addProperty("queue_depth", queueDepth);
         res.addProperty("sink_available", true);
         return res;
@@ -388,6 +490,13 @@ public final class CompanionVoiceManager {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    /**
+     * Alias for {@link #stopSpeaking(UUID)} used by barge-in onset hooks and voice commands.
+     */
+    public void stopCompanion(UUID companionId) {
+        stopSpeaking(companionId);
     }
 
     /**
@@ -429,6 +538,35 @@ public final class CompanionVoiceManager {
         }
     }
 
+    /**
+     * Returns the live normalized playback loudness in {@code [0.0..1.0]} from the active
+     * 50 ms amplitude envelope for {@code companionId}, or {@code -1.0f} when the companion
+     * is not currently speaking or has no envelope.
+     */
+    public float getCurrentPlaybackAmplitude(UUID companionId) {
+        if (companionId == null) {
+            return -1.0f;
+        }
+        float[] envelope;
+        long startedAt;
+        synchronized (lock) {
+            CompanionQueueState state = queues.get(companionId);
+            if (state == null || !state.speaking || state.currentEnvelope == null
+                    || state.currentEnvelope.length == 0 || state.playbackStartedAtMs <= 0L) {
+                return -1.0f;
+            }
+            envelope = state.currentEnvelope;
+            startedAt = state.playbackStartedAtMs;
+        }
+        long elapsedMs = Math.max(0L, clockMs.getAsLong() - startedAt);
+        int frameIdx = (int) (elapsedMs / LIPSYNC_ENVELOPE_FRAME_MS);
+        if (frameIdx >= envelope.length) {
+            return 0.0f;
+        }
+        float amp = envelope[frameIdx];
+        return Float.isFinite(amp) ? Math.max(0.0f, Math.min(1.0f, amp)) : 0.0f;
+    }
+
     // ---- Chunked upload assembler ----
 
     /**
@@ -463,7 +601,7 @@ public final class CompanionVoiceManager {
                     "Chunk exceeds max size of " + PcmWavCodec.MAX_AUDIO_BYTES + " bytes");
         }
 
-        long nowMs = System.currentTimeMillis();
+        long nowMs = clockMs.getAsLong();
         byte[] assembled = null;
         String finalFormat;
         String finalLabel;
@@ -549,10 +687,11 @@ public final class CompanionVoiceManager {
         out.addProperty("hearing_radius", hearingRadius);
         out.addProperty("voice_distance", voiceDistance);
         out.addProperty("allow_group_chat", allowGroupChat);
+        out.addProperty("barge_in_enabled", bargeInEnabled);
         out.addProperty("max_audio_bytes", PcmWavCodec.MAX_AUDIO_BYTES);
 
         synchronized (lock) {
-            evictExpiredUploads(System.currentTimeMillis());
+            evictExpiredUploads(clockMs.getAsLong());
             JsonArray muted = new JsonArray();
             for (UUID id : mutedPlayers) {
                 muted.add(id.toString());
@@ -631,11 +770,15 @@ public final class CompanionVoiceManager {
         this.playbackSink = null;
         this.utteranceListener = null;
         this.configChangedListener = null;
+        this.bargeInPredicate = id -> true;
+        this.volumeScaleProvider = id -> 1.0f;
+        this.clockMs = System::currentTimeMillis;
         this.hearingEnabled = DEFAULT_HEARING_ENABLED;
         this.hearingRadius = DEFAULT_HEARING_RADIUS;
         this.voiceDistance = DEFAULT_VOICE_DISTANCE;
         this.allowGroupChat = DEFAULT_ALLOW_GROUP_CHAT;
-        this.utteranceBuffer = new VoiceUtteranceBuffer();
+        this.bargeInEnabled = DEFAULT_BARGE_IN_ENABLED;
+        this.utteranceBuffer = createDefaultUtteranceBuffer();
         synchronized (lock) {
             recentUtterances.clear();
             mutedPlayers.clear();
@@ -645,6 +788,21 @@ public final class CompanionVoiceManager {
     }
 
     // ---- Internal queue dispatch ----
+
+    private float resolveVolumeScale(UUID companionId) {
+        Function<UUID, Float> provider = this.volumeScaleProvider;
+        if (provider == null || companionId == null) {
+            return 1.0f;
+        }
+        try {
+            Float v = provider.apply(companionId);
+            if (v != null && Float.isFinite(v)) {
+                return Math.max(0.1f, Math.min(2.0f, v));
+            }
+        } catch (Exception ignored) {
+        }
+        return 1.0f;
+    }
 
     private void startIfIdle(UUID companionId, VoicePlaybackSink sink) {
         while (true) {
@@ -699,12 +857,14 @@ public final class CompanionVoiceManager {
     }
 
     private void handleStarted(UUID companionId, long generation) {
+        long nowMs = clockMs.getAsLong();
         synchronized (lock) {
             CompanionQueueState state = queues.get(companionId);
             if (state == null || state.generation != generation || !state.active) {
                 return;
             }
             state.speaking = true;
+            state.playbackStartedAtMs = nowMs;
         }
     }
 
@@ -717,6 +877,8 @@ public final class CompanionVoiceManager {
             state.active = false;
             state.speaking = false;
             state.currentLabel = "";
+            state.currentEnvelope = null;
+            state.playbackStartedAtMs = 0L;
             if (state.pending.isEmpty()) {
                 queues.remove(companionId);
             }
@@ -783,7 +945,7 @@ public final class CompanionVoiceManager {
         return fallback;
     }
 
-    private record QueuedClip(short[] pcm48k, String label, long durationMs) {
+    private record QueuedClip(short[] pcm48k, float[] amplitudeEnvelope, String label, long durationMs) {
     }
 
     private record DispatchItem(long generation, QueuedClip clip) {
@@ -795,6 +957,8 @@ public final class CompanionVoiceManager {
         boolean active;
         boolean speaking;
         String currentLabel = "";
+        float[] currentEnvelope;
+        long playbackStartedAtMs;
 
         DispatchItem startNext() {
             QueuedClip clip = pending.removeFirst();
@@ -802,6 +966,8 @@ public final class CompanionVoiceManager {
             active = true;
             speaking = false;
             currentLabel = clip.label();
+            currentEnvelope = clip.amplitudeEnvelope();
+            playbackStartedAtMs = 0L;
             return new DispatchItem(generation, clip);
         }
 
@@ -811,6 +977,8 @@ public final class CompanionVoiceManager {
             active = false;
             speaking = false;
             currentLabel = "";
+            currentEnvelope = null;
+            playbackStartedAtMs = 0L;
         }
     }
 

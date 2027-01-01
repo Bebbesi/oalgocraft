@@ -73,7 +73,6 @@ RUNTIME_STATE = ("config/jei/world/", "config/ars_nouveau/search_index/", "confi
 CLIENT_ONLY_PREFIXES = (
     "oalgocraft-client",
     "oalgoneuraltex",
-    "_oalgomind",
     "iris-neoforge",
     "sodium-suite",
     "sodium-neoforge",

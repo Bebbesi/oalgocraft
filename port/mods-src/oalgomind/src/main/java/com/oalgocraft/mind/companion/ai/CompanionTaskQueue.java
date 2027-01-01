@@ -188,6 +188,7 @@ public final class CompanionTaskQueue {
             return;
         }
         CompanionTaskQueue removed = QUEUES.remove(companionId);
+        CompanionAutoEmoteController.clearState(companionId);
         if (removed != null) {
             removed.cancelAll();
         }
@@ -480,6 +481,9 @@ public final class CompanionTaskQueue {
         }
         if (latestFinished != null && (before != null && before.id().equals(latestFinished.id()))) {
             emitTaskEvent(companion, latestFinished);
+            if (latestFinished.status() == Status.COMPLETED) {
+                CompanionAutoEmoteController.notifyTaskCompleted(companion);
+            }
         }
     }
 

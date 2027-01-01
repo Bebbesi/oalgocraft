@@ -28,10 +28,12 @@ public final class OalgoMindConfig {
     public static final boolean DEFAULT_SERVER_BRIDGE = false;
     public static final int DEFAULT_MAX_COMPANIONS_PER_PLAYER = 4;
     public static final boolean DEFAULT_COMPANION_AUTO_CHAT = true;
+    public static final boolean DEFAULT_COMPANION_OP_ONLY = true;
     public static final long DEFAULT_COMPANION_EXTERNAL_REPLY_GRACE_MS = 4000L;
     public static final boolean DEFAULT_COMPANION_VOICE_ENABLED = true;
     public static final double DEFAULT_COMPANION_VOICE_HEARING_RADIUS = 28.0;
     public static final double DEFAULT_COMPANION_VOICE_DISTANCE = 32.0;
+    public static final String DEFAULT_COMPANION_FBX_MODEL = "";
 
     public static final int DEFAULT_EVENT_RING_SIZE = 8192;
     public static final int DEFAULT_LOG_RING_SIZE = 10000;
@@ -63,10 +65,12 @@ public final class OalgoMindConfig {
     public static final String PROP_SERVER_HTTP_PORT = "oalgomind.serverHttpPort";
     public static final String PROP_MAX_COMPANIONS_PER_PLAYER = "oalgomind.maxCompanionsPerPlayer";
     public static final String PROP_COMPANION_AUTO_CHAT = "oalgomind.companionAutoChat";
+    public static final String PROP_COMPANION_OP_ONLY = "oalgomind.opOnly";
     public static final String PROP_COMPANION_EXTERNAL_REPLY_GRACE_MS = "oalgomind.companionExternalReplyGraceMs";
     public static final String PROP_COMPANION_VOICE_ENABLED = "oalgomind.companionVoiceEnabled";
     public static final String PROP_COMPANION_VOICE_HEARING_RADIUS = "oalgomind.companionVoiceHearingRadius";
     public static final String PROP_COMPANION_VOICE_DISTANCE = "oalgomind.companionVoiceDistance";
+    public static final String PROP_DEFAULT_FBX_MODEL = "oalgomind.defaultFbxModel";
 
     private final boolean enabled;
     private final boolean autoStart;
@@ -87,10 +91,12 @@ public final class OalgoMindConfig {
     private final int serverHttpPort;
     private final int maxCompanionsPerPlayer;
     private final boolean companionAutoChat;
+    private final boolean companionOpOnly;
     private final long companionExternalReplyGraceMs;
     private final boolean companionVoiceEnabled;
     private final double companionVoiceHearingRadius;
     private final double companionVoiceDistance;
+    private final String defaultFbxModel;
 
     private OalgoMindConfig(Builder builder) {
         this.enabled = builder.enabled;
@@ -112,10 +118,12 @@ public final class OalgoMindConfig {
         this.serverHttpPort = validatePort(builder.serverHttpPort, DEFAULT_SERVER_HTTP_PORT, PROP_SERVER_HTTP_PORT);
         this.maxCompanionsPerPlayer = clamp(builder.maxCompanionsPerPlayer, 1, 16);
         this.companionAutoChat = builder.companionAutoChat;
+        this.companionOpOnly = builder.companionOpOnly;
         this.companionExternalReplyGraceMs = clampLong(builder.companionExternalReplyGraceMs, 0L, 60_000L);
         this.companionVoiceEnabled = builder.companionVoiceEnabled;
         this.companionVoiceHearingRadius = clampDouble(builder.companionVoiceHearingRadius, 2.0, 96.0);
         this.companionVoiceDistance = clampDouble(builder.companionVoiceDistance, 4.0, 128.0);
+        this.defaultFbxModel = sanitizeModelKey(builder.defaultFbxModel);
     }
 
     public static OalgoMindConfig defaults() {
@@ -143,10 +151,12 @@ public final class OalgoMindConfig {
                 .serverHttpPort(parsePort(PROP_SERVER_HTTP_PORT, DEFAULT_SERVER_HTTP_PORT))
                 .maxCompanionsPerPlayer(parseInt(PROP_MAX_COMPANIONS_PER_PLAYER, DEFAULT_MAX_COMPANIONS_PER_PLAYER, 1, 16))
                 .companionAutoChat(parseBool(PROP_COMPANION_AUTO_CHAT, DEFAULT_COMPANION_AUTO_CHAT))
+                .companionOpOnly(parseBool(PROP_COMPANION_OP_ONLY, DEFAULT_COMPANION_OP_ONLY))
                 .companionExternalReplyGraceMs(parseLong(PROP_COMPANION_EXTERNAL_REPLY_GRACE_MS, DEFAULT_COMPANION_EXTERNAL_REPLY_GRACE_MS, 0L, 60_000L))
                 .companionVoiceEnabled(parseBool(PROP_COMPANION_VOICE_ENABLED, DEFAULT_COMPANION_VOICE_ENABLED))
                 .companionVoiceHearingRadius(parseDouble(PROP_COMPANION_VOICE_HEARING_RADIUS, DEFAULT_COMPANION_VOICE_HEARING_RADIUS, 2.0, 96.0))
                 .companionVoiceDistance(parseDouble(PROP_COMPANION_VOICE_DISTANCE, DEFAULT_COMPANION_VOICE_DISTANCE, 4.0, 128.0))
+                .defaultFbxModel(parseString(PROP_DEFAULT_FBX_MODEL, DEFAULT_COMPANION_FBX_MODEL))
                 .build();
     }
 
@@ -234,6 +244,10 @@ public final class OalgoMindConfig {
         return companionAutoChat;
     }
 
+    public boolean companionOpOnly() {
+        return companionOpOnly;
+    }
+
     public long companionExternalReplyGraceMs() {
         return companionExternalReplyGraceMs;
     }
@@ -248,6 +262,10 @@ public final class OalgoMindConfig {
 
     public double companionVoiceDistance() {
         return companionVoiceDistance;
+    }
+
+    public String defaultFbxModel() {
+        return defaultFbxModel;
     }
 
     public JsonObject toJson() {
@@ -272,10 +290,12 @@ public final class OalgoMindConfig {
         o.addProperty("mainThreadTimeoutMs", mainThreadTimeoutMs);
         o.addProperty("maxCompanionsPerPlayer", maxCompanionsPerPlayer);
         o.addProperty("companionAutoChat", companionAutoChat);
+        o.addProperty("companionOpOnly", companionOpOnly);
         o.addProperty("companionExternalReplyGraceMs", companionExternalReplyGraceMs);
         o.addProperty("companionVoiceEnabled", companionVoiceEnabled);
         o.addProperty("companionVoiceHearingRadius", companionVoiceHearingRadius);
         o.addProperty("companionVoiceDistance", companionVoiceDistance);
+        o.addProperty("defaultFbxModel", defaultFbxModel);
         return o;
     }
 
@@ -296,10 +316,12 @@ public final class OalgoMindConfig {
                 + ", mainThreadTimeoutMs=" + mainThreadTimeoutMs
                 + ", maxCompanionsPerPlayer=" + maxCompanionsPerPlayer
                 + ", companionAutoChat=" + companionAutoChat
+                + ", companionOpOnly=" + companionOpOnly
                 + ", companionExternalReplyGraceMs=" + companionExternalReplyGraceMs
                 + ", companionVoiceEnabled=" + companionVoiceEnabled
                 + ", companionVoiceHearingRadius=" + companionVoiceHearingRadius
-                + ", companionVoiceDistance=" + companionVoiceDistance + "}";
+                + ", companionVoiceDistance=" + companionVoiceDistance
+                + ", defaultFbxModel=" + defaultFbxModel + "}";
     }
 
     private static boolean parseBool(String key, boolean fallback) {
@@ -392,6 +414,29 @@ public final class OalgoMindConfig {
         return Math.max(min, Math.min(max, value));
     }
 
+    private static String parseString(String key, String fallback) {
+        String raw = System.getProperty(key);
+        if (raw == null) {
+            return fallback;
+        }
+        return raw.trim();
+    }
+
+    private static String sanitizeModelKey(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty()
+                || trimmed.contains("..")
+                || trimmed.contains("/")
+                || trimmed.contains("\\")
+                || trimmed.indexOf('\0') >= 0) {
+            return "";
+        }
+        return trimmed.length() > 64 ? trimmed.substring(0, 64) : trimmed;
+    }
+
     private static double clampDouble(double value, double min, double max) {
         return Math.max(min, Math.min(max, value));
     }
@@ -416,10 +461,12 @@ public final class OalgoMindConfig {
         private int serverHttpPort = DEFAULT_SERVER_HTTP_PORT;
         private int maxCompanionsPerPlayer = DEFAULT_MAX_COMPANIONS_PER_PLAYER;
         private boolean companionAutoChat = DEFAULT_COMPANION_AUTO_CHAT;
+        private boolean companionOpOnly = DEFAULT_COMPANION_OP_ONLY;
         private long companionExternalReplyGraceMs = DEFAULT_COMPANION_EXTERNAL_REPLY_GRACE_MS;
         private boolean companionVoiceEnabled = DEFAULT_COMPANION_VOICE_ENABLED;
         private double companionVoiceHearingRadius = DEFAULT_COMPANION_VOICE_HEARING_RADIUS;
         private double companionVoiceDistance = DEFAULT_COMPANION_VOICE_DISTANCE;
+        private String defaultFbxModel = DEFAULT_COMPANION_FBX_MODEL;
 
         public Builder enabled(boolean enabled) {
             this.enabled = enabled;
@@ -516,6 +563,11 @@ public final class OalgoMindConfig {
             return this;
         }
 
+        public Builder companionOpOnly(boolean companionOpOnly) {
+            this.companionOpOnly = companionOpOnly;
+            return this;
+        }
+
         public Builder companionExternalReplyGraceMs(long companionExternalReplyGraceMs) {
             this.companionExternalReplyGraceMs = companionExternalReplyGraceMs;
             return this;
@@ -533,6 +585,11 @@ public final class OalgoMindConfig {
 
         public Builder companionVoiceDistance(double companionVoiceDistance) {
             this.companionVoiceDistance = companionVoiceDistance;
+            return this;
+        }
+
+        public Builder defaultFbxModel(String defaultFbxModel) {
+            this.defaultFbxModel = defaultFbxModel;
             return this;
         }
 

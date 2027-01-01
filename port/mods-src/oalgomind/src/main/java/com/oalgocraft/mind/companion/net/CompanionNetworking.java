@@ -5,8 +5,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
+import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader;
 import com.oalgocraft.mind.companion.bridge.CompanionRpcHandler;
 import com.oalgocraft.mind.companion.entity.CompanionManager;
+import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import com.oalgocraft.mind.companion.voice.PcmWavCodec;
@@ -55,15 +57,20 @@ public final class CompanionNetworking {
     public static final int MAX_CONCURRENT_UTTERANCE_ASSEMBLIES = 8;
     public static final long UTTERANCE_ASSEMBLY_TTL_MS = 30_000L;
     public static final long DEFAULT_RPC_TIMEOUT_MS = 10_000L;
+    public static final int MAX_CATALOG_SYNCS_PER_MINUTE = 12;
+    private static final long CATALOG_SYNC_WINDOW_MS = 60_000L;
 
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.companion.net");
     private static final ConcurrentHashMap<String, CompletableFuture<JsonObject>> PENDING_REQUESTS =
+            new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, CatalogSyncRateState> CATALOG_SYNC_RATES =
             new ConcurrentHashMap<>();
     private static final Map<String, UtteranceAssembly> CLIENT_UTTERANCES = new LinkedHashMap<>();
     private static final AtomicBoolean ROSTER_DIRTY = new AtomicBoolean(false);
     private static final AtomicReference<Method> CLIENT_SEND_TO_SERVER = new AtomicReference<>();
     private static final AtomicReference<Method> CLIENT_UPDATE_FROM_JSON = new AtomicReference<>();
     private static final AtomicReference<Method> CLIENT_OPEN_HUB = new AtomicReference<>();
+    private static final AtomicReference<Method> CLIENT_OPEN_RADIAL = new AtomicReference<>();
     private static final AtomicReference<Method> CLIENT_MINECRAFT_GET = new AtomicReference<>();
     private static final AtomicReference<Method> CLIENT_GET_SINGLEPLAYER = new AtomicReference<>();
     private static final AtomicReference<Method> CLIENT_GET_CONNECTION = new AtomicReference<>();
@@ -78,7 +85,7 @@ public final class CompanionNetworking {
     }
 
     /**
-     * Registers all 6 custom companion payloads on the NeoForge mod event bus.
+     * Registers all 7 custom companion payloads on the NeoForge mod event bus.
      */
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(CompanionPayloads.PROTOCOL_VERSION).optional();
@@ -91,6 +98,11 @@ public final class CompanionNetworking {
                 CompanionPayloads.CompanionVoiceChunkC2SPayload.TYPE,
                 CompanionPayloads.CompanionVoiceChunkC2SPayload.CODEC,
                 CompanionNetworking::handleVoiceChunkC2S
+        );
+        registrar.playToServer(
+                CompanionPayloads.FbxCatalogSyncPayload.TYPE,
+                CompanionPayloads.FbxCatalogSyncPayload.CODEC,
+                CompanionNetworking::handleFbxCatalogSyncC2S
         );
         registrar.playToClient(
                 CompanionPayloads.CompanionResponseS2CPayload.TYPE,
@@ -157,6 +169,10 @@ public final class CompanionNetworking {
                 return;
             }
             String reqId = payload.requestId() != null ? payload.requestId() : "";
+            if (!CompanionManager.isAuthorizedForAi(player)) {
+                sendVoiceError(player, reqId, "OP_REQUIRED", "OP permission required to use OalgoMind");
+                return;
+            }
             MinecraftServer server = player.level().getServer();
             UUID companionUuid = tryParseUuid(payload.companionUuid());
             if (companionUuid == null) {
@@ -177,7 +193,8 @@ public final class CompanionNetworking {
                     player.getUUID(),
                     companion.getOwnerUuid(),
                     false,
-                    true
+                    true,
+                    CompanionManager.isOpOnly()
             );
             if (!perm.allowed()) {
                 sendVoiceError(player, reqId, perm.code(), perm.reason());
@@ -208,6 +225,124 @@ public final class CompanionNetworking {
         sendToPlayer(player, new CompanionPayloads.CompanionResponseS2CPayload(reqId, err.toString()));
     }
 
+    private static void handleFbxCatalogSyncC2S(CompanionPayloads.FbxCatalogSyncPayload payload, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (!(ctx.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            if (!CompanionManager.isAuthorizedForAi(player)) {
+                return;
+            }
+            MinecraftServer server = player.level().getServer();
+            boolean isOp = CompanionManager.isOp(player);
+            boolean singleplayer = server != null && server.isSingleplayer();
+            String normModel = CompanionProfile.normalizeFbxModel(payload.modelKey());
+            boolean ownsModel = singleplayer;
+            if (!ownsModel && server != null) {
+                CompanionManager manager = CompanionManager.get(server);
+                if (manager != null) {
+                    for (OalgoCompanionEntity comp : manager.list(player, false)) {
+                        if (normModel.equalsIgnoreCase(comp.getFbxModel())) {
+                            ownsModel = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            Optional<FbxModelCatalogReader.SyncedCatalog> existing =
+                    FbxModelCatalogReader.getSyncedCatalogEntry(normModel);
+            boolean existingUploaderOnline = existing.isPresent()
+                    && existing.get().uploaderUuid() != null
+                    && !existing.get().uploaderUuid().equals(player.getUUID())
+                    && server != null
+                    && server.getPlayerList().getPlayer(existing.get().uploaderUuid()) != null;
+
+            boolean accepted = acceptCatalogSync(
+                    player.getUUID(),
+                    isOp,
+                    ownsModel,
+                    existingUploaderOnline,
+                    normModel,
+                    payload.catalogJson(),
+                    System.currentTimeMillis()
+            );
+            if (accepted) {
+                FbxModelCatalogReader.getSyncedCatalog(normModel).ifPresent(cat ->
+                        LOG.debug("[oalgomind] Synced C2S FBX catalog for '{}' from {} (items={}, sets={})",
+                                normModel, player.getName().getString(), cat.items().size(), cat.outfitSets().size()));
+            }
+        });
+    }
+
+    /**
+     * Pure-Java server-side admission gate for {@link CompanionPayloads.FbxCatalogSyncPayload}.
+     * Enforces model normalization, 32 KiB UTF-8 cap, per-player rate limiting, authoritative disk
+     * precedence, and anti-poisoning ownership checks.
+     */
+    public static boolean acceptCatalogSync(
+            UUID playerUuid,
+            boolean isOp,
+            boolean ownsModel,
+            boolean existingUploaderOnline,
+            String modelKey,
+            String catalogJson,
+            long nowMs
+    ) {
+        if (playerUuid == null || catalogJson == null || catalogJson.isBlank()) {
+            return false;
+        }
+        String normModel = CompanionProfile.normalizeFbxModel(modelKey);
+        if (normModel.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(normModel)) {
+            return false;
+        }
+        if (catalogJson.getBytes(StandardCharsets.UTF_8).length > CompanionPayloads.MAX_CATALOG_JSON_BYTES) {
+            return false;
+        }
+        if (!allowCatalogSyncRate(playerUuid, nowMs)) {
+            return false;
+        }
+        // Server-local disk catalog is always authoritative when present.
+        if (FbxModelCatalogReader.resolveSettingsFile(normModel).isPresent()) {
+            return false;
+        }
+        // Anti-poisoning: do not let a third party overwrite another online player's synced catalog
+        // unless the sender is OP or owns an active companion using this model.
+        if (existingUploaderOnline && !isOp && !ownsModel) {
+            return false;
+        }
+        return FbxModelCatalogReader.putSyncedCatalog(normModel, catalogJson, playerUuid);
+    }
+
+    private static boolean allowCatalogSyncRate(UUID playerUuid, long nowMs) {
+        if (CATALOG_SYNC_RATES.size() > 512) {
+            CATALOG_SYNC_RATES.entrySet().removeIf(e -> nowMs - e.getValue().windowStartMs > CATALOG_SYNC_WINDOW_MS);
+        }
+        CatalogSyncRateState state = CATALOG_SYNC_RATES.computeIfAbsent(
+                playerUuid, k -> new CatalogSyncRateState(nowMs));
+        synchronized (state) {
+            if (nowMs - state.windowStartMs >= CATALOG_SYNC_WINDOW_MS) {
+                state.windowStartMs = nowMs;
+                state.count = 0;
+            }
+            if (state.count >= MAX_CATALOG_SYNCS_PER_MINUTE) {
+                return false;
+            }
+            state.count++;
+            return true;
+        }
+    }
+
+    public static void sendFbxCatalogSync(String modelKey, String catalogJson) {
+        if (!isClientDist() || modelKey == null || modelKey.isBlank() || catalogJson == null || catalogJson.isBlank()) {
+            return;
+        }
+        try {
+            sendToServer(new CompanionPayloads.FbxCatalogSyncPayload(modelKey, catalogJson));
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] Failed to send FbxCatalogSyncPayload for {}: {}", modelKey, t.getMessage());
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Server -> Client push helpers
     // -------------------------------------------------------------------------
@@ -225,11 +360,14 @@ public final class CompanionNetworking {
     }
 
     public static void pushOpenHub(ServerPlayer player) {
+        if (!CompanionManager.isAuthorizedForAi(player)) {
+            return;
+        }
         sendToPlayer(player, new CompanionPayloads.CompanionEventS2CPayload("companion.open_hub", "{}"));
     }
 
     public static void pushRosterToPlayer(ServerPlayer player) {
-        if (player == null) {
+        if (player == null || !CompanionManager.isAuthorizedForAi(player)) {
             return;
         }
         MinecraftServer server = player.level().getServer();
@@ -252,6 +390,18 @@ public final class CompanionNetworking {
         ));
     }
 
+    public static void pushOpenRadial(ServerPlayer player, OalgoCompanionEntity companion) {
+        if (player == null || companion == null || !CompanionManager.isAuthorizedForAi(player)) {
+            return;
+        }
+        JsonObject payload = new JsonObject();
+        payload.addProperty("target", companion.getStringUUID());
+        payload.addProperty("uuid", companion.getStringUUID());
+        payload.addProperty("name", companion.getCompanionName());
+        payload.addProperty("fbxModel", companion.getFbxModel());
+        sendToPlayer(player, new CompanionPayloads.CompanionEventS2CPayload("companion.open_radial", payload.toString()));
+    }
+
     public static void pushRosterToAllOwners(MinecraftServer server) {
         if (server == null) {
             return;
@@ -261,6 +411,9 @@ public final class CompanionNetworking {
             return;
         }
         for (ServerPlayer player : players) {
+            if (!CompanionManager.isAuthorizedForAi(player)) {
+                continue;
+            }
             pushRosterToPlayer(player);
         }
     }
@@ -278,6 +431,9 @@ public final class CompanionNetworking {
         CompanionPayloads.CompanionEventS2CPayload payload =
                 new CompanionPayloads.CompanionEventS2CPayload(topic, serialized);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!CompanionManager.isAuthorizedForAi(player)) {
+                continue;
+            }
             if (ownerUuid == null || ownerUuid.equals(player.getUUID()) || CompanionManager.isOp(player)) {
                 sendToPlayer(player, payload);
             }
@@ -325,6 +481,9 @@ public final class CompanionNetworking {
         }
         List<ServerPlayer> targets = new ArrayList<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!CompanionManager.isAuthorizedForAi(player)) {
+                continue;
+            }
             if (recipientUuids.contains(player.getUUID()) || CompanionManager.isOp(player)) {
                 targets.add(player);
             }
@@ -429,6 +588,13 @@ public final class CompanionNetworking {
             String topic = payload.topic() != null ? payload.topic() : "companion.event";
             if ("companion.open_hub".equals(topic)) {
                 invokeClientOpenHub();
+                return;
+            }
+            if ("companion.open_radial".equals(topic)) {
+                JsonObject json = parseJsonObject(payload.eventJson());
+                String target = JsonUtil.getString(json, "target",
+                        JsonUtil.getString(json, "uuid", JsonUtil.getString(json, "name", "")));
+                invokeClientOpenRadial(target);
                 return;
             }
             JsonObject json = parseJsonObject(payload.eventJson());
@@ -674,6 +840,11 @@ public final class CompanionNetworking {
                             });
                             return null;
                         }
+                        if ("sendFbxCatalogSync".equals(name) && args != null && args.length == 2
+                                && args[0] instanceof String modelKey && args[1] instanceof String catalogJson) {
+                            sendFbxCatalogSync(modelKey, catalogJson);
+                            return null;
+                        }
                         if ("toString".equals(name)) {
                             return "OalgoMindClientBridgeHooks";
                         }
@@ -773,6 +944,20 @@ public final class CompanionNetworking {
         }
     }
 
+    private static void invokeClientOpenRadial(String targetNameOrUuid) {
+        try {
+            Method m = CLIENT_OPEN_RADIAL.get();
+            if (m == null) {
+                Class<?> cls = Class.forName("com.oalgocraft.mind.companion.client.CompanionClientSetup");
+                m = cls.getMethod("openCompanionRadialByNameOrUuid", String.class);
+                CLIENT_OPEN_RADIAL.set(m);
+            }
+            m.invoke(null, targetNameOrUuid != null ? targetNameOrUuid : "");
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] openCompanionRadialByNameOrUuid invoke failed: {}", t.getMessage());
+        }
+    }
+
     private static void setClientFeedback(String feedback) {
         try {
             Method m = CLIENT_SET_FEEDBACK.get();
@@ -788,6 +973,8 @@ public final class CompanionNetworking {
 
     public static void cleanupServer() {
         ROSTER_DIRTY.set(false);
+        CATALOG_SYNC_RATES.clear();
+        FbxModelCatalogReader.clearSyncedCatalogs();
     }
 
     public static void cleanupClient() {
@@ -826,6 +1013,15 @@ public final class CompanionNetworking {
             return UUID.fromString(raw.trim());
         } catch (IllegalArgumentException ignored) {
             return null;
+        }
+    }
+
+    private static final class CatalogSyncRateState {
+        long windowStartMs;
+        int count;
+
+        CatalogSyncRateState(long windowStartMs) {
+            this.windowStartMs = windowStartMs;
         }
     }
 

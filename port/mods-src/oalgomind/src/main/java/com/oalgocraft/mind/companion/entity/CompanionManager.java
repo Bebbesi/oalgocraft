@@ -2,8 +2,14 @@ package com.oalgocraft.mind.companion.entity;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.oalgocraft.mind.api.MindContext;
+import com.oalgocraft.mind.core.OalgoMindConfig;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -14,11 +20,13 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,11 +42,13 @@ public final class CompanionManager {
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind");
     private static final int MIN_PER_OWNER = 1;
     private static final int MAX_PER_OWNER_HARD_CAP = 32;
+    private static final String FBX_BRIDGE_CLASS = "com.oalgocraft.mind.companion.client.FbxCompanionBridge";
 
     private static final Object MANAGERS_LOCK = new Object();
     private static final Map<MinecraftServer, CompanionManager> MANAGERS = new WeakHashMap<>();
 
     private static volatile int maxPerOwner = 4;
+    private static volatile boolean opOnly = OalgoMindConfig.DEFAULT_COMPANION_OP_ONLY;
     private static volatile Consumer<OalgoCompanionEntity> onEntityInit;
     private static volatile Consumer<OalgoCompanionEntity> onEntityTick;
     private static volatile BiConsumer<String, JsonObject> eventPublisher;
@@ -98,6 +108,35 @@ public final class CompanionManager {
 
     public static void setMaxPerOwner(int max) {
         maxPerOwner = Math.max(MIN_PER_OWNER, Math.min(MAX_PER_OWNER_HARD_CAP, max));
+    }
+
+    public static boolean isOpOnly() {
+        return opOnly;
+    }
+
+    public static void setOpOnly(boolean enabled) {
+        opOnly = enabled;
+    }
+
+    /**
+     * Pure-Java policy check controlling whether AI companions listen to or accept commands from a player.
+     * Singleplayer always allows access so offline QA works seamlessly.
+     */
+    public static boolean canListenTo(boolean isSingleplayer, boolean isOp, boolean opOnlyMode) {
+        return isSingleplayer || !opOnlyMode || isOp;
+    }
+
+    /**
+     * Returns whether {@code player} is authorized to interact with, talk to, or control OalgoMind AI.
+     * Console/automation callers ({@code player == null}) are always authorized.
+     */
+    public static boolean isAuthorizedForAi(ServerPlayer player) {
+        if (player == null) {
+            return true;
+        }
+        MinecraftServer server = player.level() != null ? player.level().getServer() : null;
+        boolean isSingleplayer = server != null && server.isSingleplayer();
+        return canListenTo(isSingleplayer, isOp(player), opOnly);
     }
 
     public static void setOnEntityInit(Consumer<OalgoCompanionEntity> hook) {
@@ -192,6 +231,9 @@ public final class CompanionManager {
         if (companion == null) {
             return false;
         }
+        if (requester != null && !isAuthorizedForAi(requester)) {
+            return false;
+        }
         if (requester == null || isOp(requester)) {
             return true;
         }
@@ -211,11 +253,167 @@ public final class CompanionManager {
         return arr;
     }
 
+    // ---- Smart Default FBX Model Auto-Selection (pure Java, zero optional-mod imports) ----
+
+    /**
+     * Pure-Java resolver for smart default FBX model auto-selection on companion summon.
+     * <ul>
+     *   <li>If {@code requestedModel} is explicitly {@code "none"} (or alias {@code off}/{@code png}/{@code vanilla}),
+     *       returns {@code "none"} and NEVER auto-selects an FBX model.</li>
+     *   <li>If {@code requestedModel} is explicitly non-blank, returns it unchanged.</li>
+     *   <li>If {@code requestedModel} is blank, checks {@code configuredDefault} first (respecting {@code "none"} if set).</li>
+     *   <li>Otherwise picks the first valid model from {@code availableModels}, or {@code ""} if none exist.</li>
+     * </ul>
+     */
+    public static String resolveSmartDefaultFbxModel(
+            String requestedModel,
+            String configuredDefault,
+            List<String> availableModels
+    ) {
+        String normReq = CompanionProfile.normalizeFbxModel(requestedModel);
+        if (CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(normReq)) {
+            return CompanionProfile.FBX_MODEL_NONE;
+        }
+        if (!normReq.isEmpty()) {
+            return normReq;
+        }
+        String normCfg = CompanionProfile.normalizeFbxModel(configuredDefault);
+        if (CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(normCfg)) {
+            return CompanionProfile.FBX_MODEL_NONE;
+        }
+        if (!normCfg.isEmpty()) {
+            return normCfg;
+        }
+        if (availableModels != null) {
+            for (String candidate : availableModels) {
+                String normCand = CompanionProfile.normalizeFbxModel(candidate);
+                if (!normCand.isEmpty() && !CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(normCand)) {
+                    return normCand;
+                }
+            }
+        }
+        return "";
+    }
+
+    /**
+     * Discovers available FBX models from the local game directory ({@code config/fbxskins/} and
+     * {@code fbxskins/}) and, on client/integrated-server distributions, via reflection against
+     * {@code FbxCompanionBridge.listAvailableModels()}. Never throws and never imports client or
+     * optional FBXCraft classes.
+     */
+    public static List<String> discoverAvailableFbxModels() {
+        Set<String> found = new LinkedHashSet<>();
+        if (isClientDistSafe()) {
+            for (String m : queryClientFbxModelsSafe()) {
+                String norm = CompanionProfile.normalizeFbxModel(m);
+                if (!norm.isEmpty() && !CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(norm)) {
+                    found.add(norm);
+                }
+            }
+        }
+        Path gameDir = resolveGameDirSafe();
+        scanFbxModelDir(gameDir.resolve("config").resolve("fbxskins"), found);
+        scanFbxModelDir(gameDir.resolve("fbxskins"), found);
+        List<String> sorted = new ArrayList<>(found);
+        sorted.sort(String.CASE_INSENSITIVE_ORDER);
+        return sorted;
+    }
+
+    private static String resolveDefaultFbxModelFromConfig() {
+        return MindContext.get()
+                .findService(OalgoMindConfig.class)
+                .map(OalgoMindConfig::defaultFbxModel)
+                .orElse("");
+    }
+
+    private static boolean isClientDistSafe() {
+        try {
+            return FMLEnvironment.getDist().isClient();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> queryClientFbxModelsSafe() {
+        try {
+            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
+            Method m = cls.getMethod("listAvailableModels");
+            Object res = m.invoke(null);
+            if (res instanceof List<?> raw) {
+                List<String> out = new ArrayList<>(raw.size());
+                for (Object item : raw) {
+                    if (item instanceof String s && !s.isBlank()) {
+                        out.add(s);
+                    }
+                }
+                return out;
+            }
+        } catch (Throwable ignored) {
+        }
+        return List.of();
+    }
+
+    private static Path resolveGameDirSafe() {
+        try {
+            Class<?> fmlPaths = Class.forName("net.neoforged.fml.loading.FMLPaths");
+            Object gp = fmlPaths.getField("GAMEDIR").get(null);
+            Method getM = gp.getClass().getMethod("get");
+            Object res = getM.invoke(gp);
+            if (res instanceof Path p) {
+                return p.toAbsolutePath().normalize();
+            }
+        } catch (Throwable ignored) {
+        }
+        return Path.of(".").toAbsolutePath().normalize();
+    }
+
+    private static void scanFbxModelDir(Path dir, Set<String> out) {
+        if (dir == null || !Files.isDirectory(dir)) {
+            return;
+        }
+        try (Stream<Path> stream = Files.list(dir)) {
+            stream.forEach(entry -> {
+                String name = entry.getFileName().toString();
+                if (Files.isDirectory(entry)) {
+                    try (Stream<Path> inner = Files.list(entry)) {
+                        boolean hasModel = inner.anyMatch(p -> Files.isRegularFile(p)
+                                && isFbxModelFile(p.getFileName().toString()));
+                        if (hasModel) {
+                            String clean = CompanionProfile.normalizeFbxModel(name);
+                            if (!clean.isEmpty() && !CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(clean)) {
+                                out.add(clean);
+                            }
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                } else if (Files.isRegularFile(entry) && isFbxModelFile(name)) {
+                    int dot = name.lastIndexOf('.');
+                    String stem = dot > 0 ? name.substring(0, dot) : name;
+                    String clean = CompanionProfile.normalizeFbxModel(stem);
+                    if (!clean.isEmpty() && !CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(clean)) {
+                        out.add(clean);
+                    }
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static boolean isFbxModelFile(String filename) {
+        if (filename == null) {
+            return false;
+        }
+        String lower = filename.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".fbx") || lower.endsWith(".bfx");
+    }
+
     // ---- Instance operations ----
 
     /**
      * Spawns a new AI companion in {@code level} owned by {@code owner} (nullable for console/OP
-     * spawns). Enforces {@link #getMaxPerOwner()} per owner UUID.
+     * spawns). Enforces {@link #getMaxPerOwner()} per owner UUID and performs smart default FBX
+     * model auto-selection when {@code profile.fbxModel()} is blank (unless explicitly {@code "none"}).
      */
     public OalgoCompanionEntity spawn(
             ServerLevel level,
@@ -230,6 +428,18 @@ public final class CompanionManager {
         CompanionProfile effective = owner != null
                 ? base.withOwner(owner.getUUID(), owner.getName().getString())
                 : base;
+
+        // Smart default FBX model auto-selection when fbxModel is blank (never overrides explicit "none").
+        if (effective.fbxModel().isEmpty()) {
+            String autoModel = resolveSmartDefaultFbxModel(
+                    effective.fbxModel(),
+                    resolveDefaultFbxModelFromConfig(),
+                    discoverAvailableFbxModels()
+            );
+            if (!autoModel.isEmpty() && !CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(autoModel)) {
+                effective = effective.withFbxModel(autoModel);
+            }
+        }
 
         if (owner != null) {
             int currentCount = countForOwner(owner.getUUID());
@@ -315,10 +525,18 @@ public final class CompanionManager {
         boolean ok = companion.teleportTo(
                 targetLevel, pos.x, pos.y, pos.z, Set.of(), companion.getYRot(), companion.getXRot(), false);
         if (ok) {
-            active.put(companion.getUUID(), companion);
+            OalgoCompanionEntity effective = companion;
+            if (companion.isRemoved()) {
+                OalgoCompanionEntity relocated = active.get(companion.getUUID());
+                if (relocated != null && !relocated.isRemoved()) {
+                    effective = relocated;
+                }
+            } else {
+                active.put(companion.getUUID(), companion);
+            }
             JsonObject evt = new JsonObject();
-            evt.addProperty("uuid", companion.getStringUUID());
-            evt.addProperty("name", companion.getCompanionName());
+            evt.addProperty("uuid", effective.getStringUUID());
+            evt.addProperty("name", effective.getCompanionName());
             evt.addProperty("dimension", targetLevel.dimension().identifier().toString());
             evt.addProperty("x", pos.x);
             evt.addProperty("y", pos.y);

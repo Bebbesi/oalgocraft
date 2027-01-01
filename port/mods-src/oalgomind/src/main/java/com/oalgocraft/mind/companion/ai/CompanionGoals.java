@@ -70,6 +70,7 @@ public final class CompanionGoals {
         if (companion == null || !(companion.level() instanceof ServerLevel level)) {
             return;
         }
+        CompanionAutoEmoteController.tick(companion);
         // Throttle pending hybrid chat fallback checks to once per server tick.
         long gameTime = level.getServer().getTickCount();
         if (gameTime != lastFallbackCheckTick) {
@@ -191,6 +192,7 @@ public final class CompanionGoals {
                 } else if (guardAttackCooldown <= 0) {
                     companion.getLookControl().setLookAt(threat, 35.0F, 35.0F);
                     companion.getFakePlayerBridge().attackEntity(companion, threat);
+                    CompanionAutoEmoteController.notifyCombatAction(companion);
                     guardAttackCooldown = 14;
                 }
                 return;
