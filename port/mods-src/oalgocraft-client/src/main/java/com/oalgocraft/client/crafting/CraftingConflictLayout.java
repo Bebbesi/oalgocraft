@@ -108,6 +108,7 @@ public final class CraftingConflictLayout {
         int rcx = resultSlot.centerX();
         int centeredX = clamp(rcx - w / 2, minX, maxX - w);
         int panelRightAlignedX = clamp(panelRect.right() - w - 2, minX, maxX - w);
+        int panelRightFlushX = clamp(panelRect.right() - w, minX, maxX - w);
         int rightAlignedX = clamp(resultSlot.right() - w, minX, maxX - w);
         int leftAlignedX = clamp(rx, minX, maxX - w);
         int sideRightX = clamp(resultSlot.right() + RESULT_GAP_BIG, minX, maxX - w);
@@ -119,10 +120,23 @@ public final class CraftingConflictLayout {
         boolean resultInsidePanel = resultSlot.x() >= panelRect.x() && resultSlot.right() <= panelRect.right();
         boolean centeredFitsInPanel = centeredX >= panelRect.x() + 2 && centeredX + w <= panelRect.right() - 2;
         if (resultInsidePanel && !centeredFitsInPanel) {
-            // InventoryScreen (2x2 ResultSlot at 154,28): (leftPos + 140, topPos + 12, 34, 12).
+            // InventoryScreen & CuriosScreen (2x2 ResultSlot at 154,28):
+            // 1. Directly below ResultSlot (140,48 / 136,48) when clear (CuriosScreen / no IPN).
+            // 2. Centered under the 2x2 crafting area (112,56) when IPN's Continuous Crafting [check]
+            //    occupies (135,43..54) and RecipeBookToggleButton is hidden (FastBench default).
+            // 3. Above the panel's top-right edge (136,-14) when both IPN [check] and RecipeBook
+            //    are visible, avoiding localized "Fabbricazione" header at (97,6..18).
+            // 4. Directly above ResultSlot (140,12) as final in-panel fallback.
+            int belowCraftMidX = clamp(rx - w - RESULT_GAP_SMALL, minX, maxX - w);
+            candidates.add(new Candidate(panelRightAlignedX, resultSlot.bottom() + RESULT_GAP_SMALL, "below_panel_right"));
+            candidates.add(new Candidate(panelRightFlushX, resultSlot.bottom() + RESULT_GAP_SMALL, "below_panel_flush_right"));
+            candidates.add(new Candidate(belowCraftMidX, resultSlot.bottom() + 12, "below_craft_mid"));
+            candidates.add(new Candidate(panelRightAlignedX, panelRect.y() - h - 2, "above_panel_right_edge"));
             candidates.add(new Candidate(panelRightAlignedX, ry - h - RESULT_GAP_SMALL, "above_panel_right"));
+            candidates.add(new Candidate(panelRightFlushX, ry - h - RESULT_GAP_SMALL, "above_panel_flush_right"));
         } else if (resultInsidePanel) {
-            // CraftingScreen (3x3 ResultSlot at 124,35): (leftPos + 115, topPos + 55, 34, 12), fallback (115, 19).
+            // CraftingScreen / Tinkers CraftingStation (3x3 ResultSlot at 124,35):
+            // (leftPos + 115, topPos + 55, 34, 12), fallback above (115, 19).
             candidates.add(new Candidate(centeredX, resultSlot.bottom() + RESULT_GAP_SMALL, "below_center"));
             candidates.add(new Candidate(centeredX, ry - h - RESULT_GAP_SMALL, "above_center"));
         }
@@ -132,6 +146,9 @@ public final class CraftingConflictLayout {
         candidates.add(new Candidate(centeredX, resultSlot.bottom() + RESULT_GAP_SMALL, "below_center"));
         if (resultInsidePanel) {
             candidates.add(new Candidate(panelRightAlignedX, resultSlot.bottom() + RESULT_GAP_SMALL, "below_panel_right"));
+            candidates.add(new Candidate(panelRightFlushX, resultSlot.bottom() + RESULT_GAP_SMALL, "below_panel_flush_right"));
+            candidates.add(new Candidate(panelRightAlignedX, ry - h - RESULT_GAP_SMALL, "above_panel_right"));
+            candidates.add(new Candidate(panelRightFlushX, ry - h - RESULT_GAP_SMALL, "above_panel_flush_right"));
         }
         candidates.add(new Candidate(rightAlignedX, ry - h - RESULT_GAP_SMALL, "above_right"));
         candidates.add(new Candidate(leftAlignedX, ry - h - RESULT_GAP_SMALL, "above_left"));

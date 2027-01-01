@@ -4,6 +4,11 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.oalgocraft.client.crafting.CraftingConflictLayout.CyclerPlacement;
+import com.oalgocraft.client.crafting.CraftingConflictUiHandler;
+import com.oalgocraft.client.crafting.CraftingConflictUiHandler.ConflictDiagnostic;
+import com.oalgocraft.client.crafting.CraftingConflictUiHandler.ResultSlotSnapshot;
+import com.oalgocraft.client.ui.UiRect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -17,6 +22,8 @@ import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
+import net.neoforged.neoforge.client.ClientHooks;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.GameShuttingDownEvent;
 
@@ -215,7 +222,15 @@ public final class ControlCommands {
 
         if (screen instanceof AbstractContainerScreen<?> cs && cs.getMenu() != null) {
             o.addProperty("menuClass", cs.getMenu().getClass().getName());
+            o.addProperty("containerId", cs.getMenu().containerId);
             o.addProperty("slotCount", cs.getMenu().slots != null ? cs.getMenu().slots.size() : 0);
+            o.addProperty("leftPos", cs.getLeftPos());
+            o.addProperty("topPos", cs.getTopPos());
+            o.addProperty("imageWidth", cs.getImageWidth());
+            o.addProperty("imageHeight", cs.getImageHeight());
+            o.addProperty("guiWidth", cs.width);
+            o.addProperty("guiHeight", cs.height);
+            o.add("craftingConflict", serializeConflictDiagnostic(CraftingConflictUiHandler.describeActiveConflict(cs)));
         }
 
         JsonArray widgets = new JsonArray();
@@ -293,6 +308,54 @@ public final class ControlCommands {
                     boolean handled = target.mouseClicked(
                             new MouseButtonEvent(cx, cy, new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
                     result.addProperty("clicked", target.getMessage() != null ? target.getMessage().getString() : "");
+                    result.addProperty("handled", handled);
+                }
+                case "mouse_click" -> {
+                    Screen cur = currentScreen(mc);
+                    if (cur == null) {
+                        throw new ClientNotReadyException("No active screen");
+                    }
+                    double x = requireDoubleArg(args, "x");
+                    double y = requireDoubleArg(args, "y");
+                    int button = optionalIntArg(args, "button", InputConstants.MOUSE_BUTTON_LEFT);
+                    int modifiers = optionalIntArg(args, "modifiers", 0);
+                    boolean doubleClick = args.has("doubleClick") && args.get("doubleClick").isJsonPrimitive()
+                            && args.get("doubleClick").getAsBoolean();
+                    MouseButtonEvent ev = new MouseButtonEvent(x, y, new MouseButtonInfo(button, modifiers));
+                    boolean canceledPre = ClientHooks.onScreenMouseClickedPre(cur, ev, doubleClick);
+                    boolean handled = canceledPre;
+                    if (!canceledPre) {
+                        handled = cur.mouseClicked(ev, doubleClick);
+                        handled = ClientHooks.onScreenMouseClickedPost(cur, ev, doubleClick, handled);
+                    }
+                    result.addProperty("x", x);
+                    result.addProperty("y", y);
+                    result.addProperty("button", button);
+                    result.addProperty("canceledPre", canceledPre);
+                    result.addProperty("handled", handled);
+                }
+                case "mouse_scroll" -> {
+                    Screen cur = currentScreen(mc);
+                    if (cur == null) {
+                        throw new ClientNotReadyException("No active screen");
+                    }
+                    double x = requireDoubleArg(args, "x");
+                    double y = requireDoubleArg(args, "y");
+                    double deltaX = optionalDoubleArg(args, "deltaX", 0.0);
+                    double deltaY = requireDoubleArg(args, "deltaY");
+                    var pre = new ScreenEvent.MouseScrolled.Pre(cur, x, y, deltaX, deltaY);
+                    boolean canceledPre = NeoForge.EVENT_BUS.post(pre).isCanceled();
+                    boolean handled = canceledPre;
+                    if (!canceledPre) {
+                        handled = cur.mouseScrolled(x, y, deltaX, deltaY);
+                        if (!handled) {
+                            NeoForge.EVENT_BUS.post(new ScreenEvent.MouseScrolled.Post(cur, x, y, deltaX, deltaY));
+                        }
+                    }
+                    result.addProperty("x", x);
+                    result.addProperty("y", y);
+                    result.addProperty("deltaY", deltaY);
+                    result.addProperty("canceledPre", canceledPre);
                     result.addProperty("handled", handled);
                 }
                 case "key_press" -> {
@@ -407,6 +470,79 @@ public final class ControlCommands {
             future.cancel(false);
             throw e;
         }
+    }
+
+    private static JsonObject serializeConflictDiagnostic(ConflictDiagnostic diag) {
+        JsonObject cc = new JsonObject();
+        cc.addProperty("bridgeAvailable", diag.bridgeAvailable());
+        cc.addProperty("containerId", diag.containerId());
+        cc.addProperty("hasConflict", diag.hasConflict());
+        cc.addProperty("selectedIndex", diag.selectedIndex());
+        cc.addProperty("totalCount", diag.totalCount());
+        cc.addProperty("recipeId", diag.recipeId());
+        cc.addProperty("outputLabel", diag.outputLabel());
+        cc.addProperty("modName", diag.modName());
+        cc.addProperty("suppressedByRecipeBook", diag.suppressedByRecipeBook());
+        cc.addProperty("suppressedByNativeSelector", diag.suppressedByNativeSelector());
+        ResultSlotSnapshot rs = diag.resultSlot();
+        if (rs != null) {
+            JsonObject rso = new JsonObject();
+            rso.addProperty("index", rs.index());
+            rso.addProperty("x", rs.x());
+            rso.addProperty("y", rs.y());
+            rso.addProperty("itemId", rs.itemId());
+            rso.addProperty("count", rs.count());
+            cc.add("resultSlot", rso);
+        }
+        CyclerPlacement p = diag.placement();
+        if (p != null) {
+            JsonObject po = new JsonObject();
+            po.addProperty("tag", p.placementTag());
+            po.add("widget", rectToJson(p.widgetRect()));
+            po.add("prev", rectToJson(p.prevButtonRect()));
+            po.add("next", rectToJson(p.nextButtonRect()));
+            po.add("label", rectToJson(p.labelRect()));
+            cc.add("cycler", po);
+        }
+        return cc;
+    }
+
+    private static JsonObject rectToJson(UiRect rect) {
+        JsonObject o = new JsonObject();
+        o.addProperty("x", rect.x());
+        o.addProperty("y", rect.y());
+        o.addProperty("w", rect.width());
+        o.addProperty("h", rect.height());
+        o.addProperty("cx", rect.centerX());
+        o.addProperty("cy", rect.centerY());
+        return o;
+    }
+
+    private static double requireDoubleArg(JsonObject args, String key) {
+        if (!args.has(key) || !args.get(key).isJsonPrimitive() || !args.get(key).getAsJsonPrimitive().isNumber()) {
+            throw new IllegalArgumentException("Missing or non-numeric 'args." + key + "'");
+        }
+        return args.get(key).getAsDouble();
+    }
+
+    private static double optionalDoubleArg(JsonObject args, String key, double fallback) {
+        if (!args.has(key) || args.get(key).isJsonNull()) {
+            return fallback;
+        }
+        if (!args.get(key).isJsonPrimitive() || !args.get(key).getAsJsonPrimitive().isNumber()) {
+            throw new IllegalArgumentException("Invalid 'args." + key + "': expected number");
+        }
+        return args.get(key).getAsDouble();
+    }
+
+    private static int optionalIntArg(JsonObject args, String key, int fallback) {
+        if (!args.has(key) || args.get(key).isJsonNull()) {
+            return fallback;
+        }
+        if (!args.get(key).isJsonPrimitive() || !args.get(key).getAsJsonPrimitive().isNumber()) {
+            throw new IllegalArgumentException("Invalid 'args." + key + "': expected integer");
+        }
+        return args.get(key).getAsInt();
     }
 
     private static Screen currentScreen(Minecraft mc) {
