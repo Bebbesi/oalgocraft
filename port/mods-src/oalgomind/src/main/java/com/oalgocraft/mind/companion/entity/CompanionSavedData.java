@@ -52,8 +52,26 @@ public final class CompanionSavedData extends SavedData {
             double y,
             double z,
             long lastSeenMs,
-            String outfitJson
+            String outfitJson,
+            CompanionInventory.SavedSnapshot inventory
     ) {
+        public SavedCompanionRecord(
+                UUID uuid,
+                String profileId,
+                String name,
+                String ownerUuid,
+                String ownerName,
+                String dimensionId,
+                double x,
+                double y,
+                double z,
+                long lastSeenMs,
+                String outfitJson
+        ) {
+            this(uuid, profileId, name, ownerUuid, ownerName, dimensionId, x, y, z, lastSeenMs, outfitJson,
+                    CompanionInventory.SavedSnapshot.EMPTY);
+        }
+
         public SavedCompanionRecord {
             profileId = profileId == null ? CompanionProfile.defaultPreset().id() : profileId;
             name = (name == null || name.isBlank()) ? "Companion" : name.trim();
@@ -66,6 +84,7 @@ public final class CompanionSavedData extends SavedData {
             z = Double.isFinite(z) ? z : 0.0;
             lastSeenMs = Math.max(0L, lastSeenMs);
             outfitJson = outfitJson == null ? "{}" : outfitJson;
+            inventory = inventory == null ? CompanionInventory.SavedSnapshot.EMPTY : inventory;
         }
 
         public static final Codec<SavedCompanionRecord> CODEC = RecordCodecBuilder.create(inst -> inst.group(
@@ -81,8 +100,11 @@ public final class CompanionSavedData extends SavedData {
                 Codec.DOUBLE.optionalFieldOf("y", 64.0).forGetter(SavedCompanionRecord::y),
                 Codec.DOUBLE.optionalFieldOf("z", 0.0).forGetter(SavedCompanionRecord::z),
                 Codec.LONG.optionalFieldOf("last_seen_ms", 0L).forGetter(SavedCompanionRecord::lastSeenMs),
-                Codec.STRING.optionalFieldOf("outfit_json", "{}").forGetter(SavedCompanionRecord::outfitJson)
-        ).apply(inst, (uuidStr, profileId, name, ownerUuid, ownerName, dimId, x, y, z, lastSeenMs, outfitJson) -> {
+                Codec.STRING.optionalFieldOf("outfit_json", "{}").forGetter(SavedCompanionRecord::outfitJson),
+                CompanionInventory.SavedSnapshot.CODEC
+                        .optionalFieldOf("inventory", CompanionInventory.SavedSnapshot.EMPTY)
+                        .forGetter(SavedCompanionRecord::inventory)
+        ).apply(inst, (uuidStr, profileId, name, ownerUuid, ownerName, dimId, x, y, z, lastSeenMs, outfitJson, inv) -> {
             UUID parsed;
             try {
                 parsed = UUID.fromString(uuidStr);
@@ -90,7 +112,7 @@ public final class CompanionSavedData extends SavedData {
                 parsed = UUID.randomUUID();
             }
             return new SavedCompanionRecord(
-                    parsed, profileId, name, ownerUuid, ownerName, dimId, x, y, z, lastSeenMs, outfitJson);
+                    parsed, profileId, name, ownerUuid, ownerName, dimId, x, y, z, lastSeenMs, outfitJson, inv);
         }));
 
         public Optional<UUID> ownerUuidParsed() {
@@ -114,11 +136,12 @@ public final class CompanionSavedData extends SavedData {
 
         public SavedCompanionRecord withLocation(String nextDim, double nx, double ny, double nz, long nowMs) {
             return new SavedCompanionRecord(
-                    uuid, profileId, name, ownerUuid, ownerName, nextDim, nx, ny, nz, nowMs, outfitJson);
+                    uuid, profileId, name, ownerUuid, ownerName, nextDim, nx, ny, nz, nowMs, outfitJson, inventory);
         }
 
         /**
-         * Captures a persistent record from a live {@link OalgoCompanionEntity}.
+         * Captures a persistent record from a live {@link OalgoCompanionEntity}, including its
+         * full 36-slot main + 4-slot armor + offhand inventory snapshot.
          */
         public static SavedCompanionRecord fromEntity(OalgoCompanionEntity entity) {
             CompanionProfile p = entity.getProfile();
@@ -136,7 +159,8 @@ public final class CompanionSavedData extends SavedData {
                     entity.getY(),
                     entity.getZ(),
                     System.currentTimeMillis(),
-                    serializeOutfitJson(p, entity.getCombatStyle())
+                    serializeOutfitJson(p, entity.getCombatStyle()),
+                    entity.getInventory().toSavedSnapshot()
             );
         }
 

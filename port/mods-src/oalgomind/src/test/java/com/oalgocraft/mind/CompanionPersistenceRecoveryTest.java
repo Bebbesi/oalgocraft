@@ -1,15 +1,22 @@
 package com.oalgocraft.mind;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import com.oalgocraft.mind.companion.bridge.CompanionRpcHandler;
+import com.oalgocraft.mind.companion.entity.CompanionInventory;
 import com.oalgocraft.mind.companion.entity.CompanionManager;
 import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.companion.entity.CompanionSavedData;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.world.entity.Entity;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -182,5 +189,142 @@ class CompanionPersistenceRecoveryTest {
                 CompanionManager.decideRecoveryAction(false, false, false));
 
         Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.recover"));
+    }
+
+    @Test
+    void nonDestructivePollNeverRespawnsOnlyExplicitRecoverMayRespawn() {
+        Assertions.assertTrue(CompanionRpcHandler.allowsDestructiveRespawn("companion.recover"));
+        Assertions.assertTrue(CompanionRpcHandler.allowsDestructiveRespawn("COMPANION.RECOVER"));
+        Assertions.assertFalse(CompanionRpcHandler.allowsDestructiveRespawn("companion.status"));
+        Assertions.assertFalse(CompanionRpcHandler.allowsDestructiveRespawn("companion.list"));
+        Assertions.assertFalse(CompanionRpcHandler.allowsDestructiveRespawn("companion.teleport"));
+        Assertions.assertFalse(CompanionRpcHandler.allowsDestructiveRespawn("companion.follow"));
+        Assertions.assertFalse(CompanionRpcHandler.allowsDestructiveRespawn("companion.speak_audio"));
+        Assertions.assertFalse(CompanionRpcHandler.allowsDestructiveRespawn(null));
+
+        // Background poll (allowRespawn=false) reclaims from loaded chunk, but NEVER respawns if missing.
+        Assertions.assertEquals(CompanionManager.RecoveryAction.RECLAIMED_FROM_CHUNK,
+                CompanionManager.decideRecoveryAction(false, true, true, true, false, false));
+        Assertions.assertEquals(CompanionManager.RecoveryAction.NOT_FOUND,
+                CompanionManager.decideRecoveryAction(false, true, false, true, false, false));
+    }
+
+    @Test
+    void recoveryGuardsBlockRespawnWhenEntitiesUnloadedOrCarriedByPlayer() {
+        // Unloaded entity section -> defer respawn instead of duplicating.
+        Assertions.assertEquals(CompanionManager.RecoveryAction.DEFERRED_ENTITIES_UNLOADED,
+                CompanionManager.decideRecoveryAction(false, true, false, false, false, true));
+
+        // Entity carried by an online player via CarryOn -> refuse respawn.
+        Assertions.assertEquals(CompanionManager.RecoveryAction.BLOCKED_CARRIED_BY_PLAYER,
+                CompanionManager.decideRecoveryAction(false, true, false, true, true, true));
+
+        // Only when entities ARE loaded in the saved chunk, NOT carried, and explicit recover -> respawn.
+        Assertions.assertEquals(CompanionManager.RecoveryAction.RESPAWNED_FROM_SAVED_DATA,
+                CompanionManager.decideRecoveryAction(false, true, false, true, false, true));
+    }
+
+    @Test
+    void carryOnNbtDetectionMatchesEntityIdAndUuidForms() {
+        UUID targetId = UUID.randomUUID();
+        UUID otherId = UUID.randomUUID();
+
+        // CarryOn nested entity compound with id="oalgomind:ai_companion".
+        CompoundTag carryTagById = new CompoundTag();
+        CompoundTag entitySub = new CompoundTag();
+        entitySub.putString("id", "oalgomind:ai_companion");
+        carryTagById.put("entity", entitySub);
+        Assertions.assertTrue(CompanionManager.nbtContainsCompanion(carryTagById, targetId));
+
+        // CarryOn compound referencing companion UUID as IntArrayTag (standard MC 1.16+ UUID storage).
+        CompoundTag carryTagByIntUuid = new CompoundTag();
+        CompoundTag entitySub2 = new CompoundTag();
+        entitySub2.putIntArray("UUID", UUIDUtil.uuidToIntArray(targetId));
+        carryTagByIntUuid.put("CarryOnData", entitySub2);
+        Assertions.assertTrue(CompanionManager.nbtContainsCompanion(carryTagByIntUuid, targetId));
+
+        // Nested ListTag containing string UUID.
+        CompoundTag carryTagByList = new CompoundTag();
+        ListTag list = new ListTag();
+        CompoundTag entry = new CompoundTag();
+        entry.putString("CompanionUuid", targetId.toString());
+        list.add(entry);
+        carryTagByList.put("CarriedEntities", list);
+        Assertions.assertTrue(CompanionManager.nbtContainsCompanion(carryTagByList, targetId));
+
+        // Unrelated mob (pig with different UUID) must NOT block respawn.
+        CompoundTag pigCarry = new CompoundTag();
+        CompoundTag pigEntity = new CompoundTag();
+        pigEntity.putString("id", "minecraft:pig");
+        pigEntity.putIntArray("UUID", UUIDUtil.uuidToIntArray(otherId));
+        pigCarry.put("entity", pigEntity);
+        Assertions.assertFalse(CompanionManager.nbtContainsCompanion(pigCarry, targetId));
+        Assertions.assertFalse(CompanionManager.nbtContainsCompanion(null, targetId));
+    }
+
+    @Test
+    void antiDuplicationGuardPreservesRicherInventoryAndMatchesIdentity() {
+        // Existing has 18 items, incoming duplicate has 0 -> keep existing, discard incoming.
+        Assertions.assertEquals(CompanionManager.DuplicateResolution.KEEP_EXISTING_DISCARD_INCOMING,
+                CompanionManager.resolveDuplicate(18, 0));
+        // Existing duplicate has 0 items, incoming original has 18 -> keep incoming, discard existing.
+        Assertions.assertEquals(CompanionManager.DuplicateResolution.KEEP_INCOMING_DISCARD_EXISTING,
+                CompanionManager.resolveDuplicate(0, 18));
+        // Tie -> preserve already-active entity.
+        Assertions.assertEquals(CompanionManager.DuplicateResolution.KEEP_EXISTING_DISCARD_INCOMING,
+                CompanionManager.resolveDuplicate(5, 5));
+
+        UUID ownerA = UUID.randomUUID();
+        UUID ownerB = UUID.randomUUID();
+        Assertions.assertTrue(CompanionManager.isSameCompanionIdentity(
+                ownerA.toString(), "CompanionOne", ownerA.toString(), "companionone"));
+        Assertions.assertFalse(CompanionManager.isSameCompanionIdentity(
+                ownerA.toString(), "CompanionOne", ownerB.toString(), "CompanionOne"));
+        Assertions.assertFalse(CompanionManager.isSameCompanionIdentity(
+                ownerA.toString(), "CompanionOne", ownerA.toString(), "CompanionTwo"));
+        Assertions.assertFalse(CompanionManager.isSameCompanionIdentity(
+                ownerA.toString(), "", ownerA.toString(), ""));
+    }
+
+    @Test
+    void savedDataInventorySnapshotAndLegacyBackwardCompatAndItalianUtf8() {
+        // SavedSnapshot hotbar clamping & empty checks.
+        CompanionInventory.SavedSnapshot snap = new CompanionInventory.SavedSnapshot(42, List.of(), List.of(), List.of());
+        Assertions.assertEquals(CompanionInventory.HOTBAR_SIZE - 1, snap.selectedHotbar());
+        Assertions.assertTrue(snap.isEmpty());
+        Assertions.assertEquals(0, snap.totalNonEmptySlots());
+
+        // Legacy SavedCompanionRecord JSON (without "inventory" field) decodes cleanly with EMPTY snapshot.
+        UUID compId = UUID.randomUUID();
+        UUID ownerId = UUID.randomUUID();
+        JsonObject legacyJson = new JsonObject();
+        legacyJson.addProperty("uuid", compId.toString());
+        legacyJson.addProperty("profile_id", "kaira");
+        legacyJson.addProperty("name", "Compagna");
+        legacyJson.addProperty("owner_uuid", ownerId.toString());
+        legacyJson.addProperty("owner_name", "PlayerOne");
+        legacyJson.addProperty("dimension_id", "minecraft:overworld");
+        legacyJson.addProperty("x", 12.0);
+        legacyJson.addProperty("y", 64.0);
+        legacyJson.addProperty("z", -8.0);
+        legacyJson.addProperty("last_seen_ms", 5000L);
+        String italianText = "Perché così è più bello, sì!";
+        JsonObject outfit = new JsonObject();
+        outfit.addProperty("personality", italianText);
+        legacyJson.addProperty("outfit_json", outfit.toString());
+
+        CompanionSavedData.SavedCompanionRecord decoded = CompanionSavedData.SavedCompanionRecord.CODEC
+                .parse(JsonOps.INSTANCE, legacyJson)
+                .getOrThrow(IllegalStateException::new);
+        Assertions.assertNotNull(decoded.inventory());
+        Assertions.assertTrue(decoded.inventory().isEmpty());
+
+        // Italian UTF-8 characters survive JSON + UTF-8 byte round-trip with zero replacement chars.
+        String restoredPersonality = decoded.toRestoredProfile().personality();
+        Assertions.assertEquals(italianText, restoredPersonality);
+        byte[] utf8Bytes = restoredPersonality.getBytes(StandardCharsets.UTF_8);
+        String redecoded = new String(utf8Bytes, StandardCharsets.UTF_8);
+        Assertions.assertEquals(italianText, redecoded);
+        Assertions.assertFalse(redecoded.contains("\uFFFD"));
     }
 }

@@ -557,7 +557,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
         super.onAddedToLevel();
         if (!level().isClientSide() && level() instanceof ServerLevel serverLevel) {
             ensureTankBaseAttributes();
-            CompanionManager.registerLoaded(serverLevel, this);
+            if (!CompanionManager.registerLoaded(serverLevel, this)) {
+                return;
+            }
             CompanionSavedData saved = CompanionSavedData.get(serverLevel.getServer());
             if (saved != null) {
                 saved.upsert(CompanionSavedData.SavedCompanionRecord.fromEntity(this));

@@ -2,8 +2,12 @@ package com.oalgocraft.mind.companion.entity;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -489,6 +493,122 @@ public final class CompanionInventory {
                 }
             }
             return used;
+        }
+    }
+
+    /**
+     * Counts all non-empty slots across main (36), armor (4), and offhand (1).
+     */
+    public int totalNonEmptySlotCount() {
+        synchronized (lock) {
+            int used = 0;
+            for (int i = 0; i < MAIN_SIZE; i++) {
+                if (!main.getItem(i).isEmpty()) {
+                    used++;
+                }
+            }
+            for (int i = 0; i < ARMOR_SIZE; i++) {
+                if (!armor.getItem(i).isEmpty()) {
+                    used++;
+                }
+            }
+            if (!offhand.getItem(0).isEmpty()) {
+                used++;
+            }
+            return used;
+        }
+    }
+
+    /**
+     * Immutable Codec-serializable inventory snapshot persisted in {@link CompanionSavedData}
+     * so explicit companion recovery never loses main, armor, or offhand items.
+     */
+    public record SavedSnapshot(
+            int selectedHotbar,
+            List<ItemStackWithSlot> main,
+            List<ItemStackWithSlot> armor,
+            List<ItemStackWithSlot> offhand
+    ) {
+        public static final SavedSnapshot EMPTY = new SavedSnapshot(0, List.of(), List.of(), List.of());
+
+        public SavedSnapshot {
+            selectedHotbar = normalizeHotbarSlot(selectedHotbar);
+            main = main == null ? List.of() : List.copyOf(main);
+            armor = armor == null ? List.of() : List.copyOf(armor);
+            offhand = offhand == null ? List.of() : List.copyOf(offhand);
+        }
+
+        public static final Codec<SavedSnapshot> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+                Codec.INT.optionalFieldOf("selected_hotbar", 0).forGetter(SavedSnapshot::selectedHotbar),
+                ItemStackWithSlot.CODEC.listOf().optionalFieldOf("main", List.of()).forGetter(SavedSnapshot::main),
+                ItemStackWithSlot.CODEC.listOf().optionalFieldOf("armor", List.of()).forGetter(SavedSnapshot::armor),
+                ItemStackWithSlot.CODEC.listOf().optionalFieldOf("offhand", List.of()).forGetter(SavedSnapshot::offhand)
+        ).apply(inst, SavedSnapshot::new));
+
+        public boolean isEmpty() {
+            return main.isEmpty() && armor.isEmpty() && offhand.isEmpty();
+        }
+
+        public int totalNonEmptySlots() {
+            return main.size() + armor.size() + offhand.size();
+        }
+    }
+
+    /**
+     * Captures a defensive deep-copy snapshot of all 36 main slots, 4 armor slots, offhand,
+     * and selected hotbar index for {@link CompanionSavedData} persistence.
+     */
+    public SavedSnapshot toSavedSnapshot() {
+        synchronized (lock) {
+            return new SavedSnapshot(
+                    selectedHotbar,
+                    snapshotContainer(main),
+                    snapshotContainer(armor),
+                    snapshotContainer(offhand)
+            );
+        }
+    }
+
+    /**
+     * Restores all 36 main slots, 4 armor slots, offhand, and selected hotbar index from a
+     * persisted {@link SavedSnapshot}.
+     */
+    public void restoreFromSavedSnapshot(@Nullable SavedSnapshot snapshot) {
+        synchronized (lock) {
+            main.clearContent();
+            armor.clearContent();
+            offhand.clearContent();
+            if (snapshot == null) {
+                selectedHotbar = 0;
+                return;
+            }
+            selectedHotbar = normalizeHotbarSlot(snapshot.selectedHotbar());
+            restoreContainer(snapshot.main(), main);
+            restoreContainer(snapshot.armor(), armor);
+            restoreContainer(snapshot.offhand(), offhand);
+        }
+    }
+
+    private static List<ItemStackWithSlot> snapshotContainer(SimpleContainer container) {
+        List<ItemStackWithSlot> out = new ArrayList<>();
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
+            if (!stack.isEmpty()) {
+                out.add(new ItemStackWithSlot(i, stack.copy()));
+            }
+        }
+        return out;
+    }
+
+    private static void restoreContainer(List<ItemStackWithSlot> entries, SimpleContainer container) {
+        if (entries == null) {
+            return;
+        }
+        int size = container.getContainerSize();
+        for (ItemStackWithSlot entry : entries) {
+            if (entry != null && entry.isValidInContainer(size) && !entry.stack().isEmpty()) {
+                container.setItem(entry.slot(), entry.stack().copy());
+            }
         }
     }
 

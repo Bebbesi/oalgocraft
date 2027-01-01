@@ -8,6 +8,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.companion.ai.CompanionActionExecutor;
+import com.oalgocraft.mind.companion.ai.CompanionPathNavigator;
 import com.oalgocraft.mind.companion.ai.CompanionAvatarBrainExecutor;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader;
@@ -75,6 +76,10 @@ public final class CompanionCommands {
                         .executes(ctx -> cmdDismiss(ctx, "all"))
                         .then(Commands.argument("target", StringArgument.greedyString())
                                 .executes(ctx -> cmdDismiss(ctx, StringArgument.getString(ctx, "target")))))
+                .then(Commands.literal("recover")
+                        .executes(ctx -> cmdRecover(ctx, ""))
+                        .then(Commands.argument("name", StringArgument.greedyString())
+                                .executes(ctx -> cmdRecover(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("list").executes(CompanionCommands::cmdList))
                 .then(Commands.literal("tp")
                         .then(Commands.argument("name", StringArgument.word())
@@ -393,6 +398,34 @@ public final class CompanionCommands {
             src.sendFailure(Component.literal("[AI] Companion not found or not owned: " + name));
         }
         return opt;
+    }
+
+    private static int cmdRecover(CommandContext<CommandSourceStack> ctx, String name) {
+        CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
+        ServerPlayer player = src.getPlayer();
+        ServerLevel targetLevel = player != null && player.level() instanceof ServerLevel sl ? sl : null;
+        Vec3 targetPos = (player != null && targetLevel != null)
+                ? CompanionPathNavigator.findSafeLandingPos(targetLevel, player.blockPosition())
+                : null;
+        Optional<OalgoCompanionEntity> recovered = CompanionManager.get(src.getServer())
+                .recallOrRestore(src.getServer(), player, name, targetLevel, targetPos);
+        if (recovered.isEmpty()) {
+            src.sendFailure(Component.literal(
+                    "[AI] Unable to recover companion (not found, chunk entities still loading, or currently carried)"));
+            return 0;
+        }
+        OalgoCompanionEntity c = recovered.get();
+        if (player != null) {
+            CompanionNetworking.pushRosterToPlayer(player);
+        } else {
+            CompanionNetworking.markRosterDirty();
+        }
+        src.sendSuccess(() -> Component.literal("[AI] Recovered " + c.getCompanionName()
+                + " (" + c.getInventory().totalNonEmptySlotCount() + " inventory slots)"), false);
+        return 1;
     }
 
     private static int cmdTp(CommandContext<CommandSourceStack> ctx, String name) {

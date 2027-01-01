@@ -311,6 +311,19 @@ public final class CompanionRpcHandler {
         return !READ_ONLY_ACTIONS.contains(norm);
     }
 
+    /**
+     * Pure-Java policy check: ONLY explicit {@code companion.recover} may trigger a destructive
+     * respawn from {@code CompanionSavedData}. Background polls and normal RPCs
+     * ({@code companion.status}, {@code companion.teleport}, {@code companion.follow}, etc.)
+     * MUST ONLY perform non-destructive chunk reclaim.
+     */
+    public static boolean allowsDestructiveRespawn(String method) {
+        if (method == null) {
+            return false;
+        }
+        return "companion.recover".equals(method.trim().toLowerCase(Locale.ROOT));
+    }
+
     public static void setServer(MinecraftServer server) {
         ACTIVE_SERVER.set(server);
         if (server == null) {
@@ -1687,12 +1700,9 @@ public final class CompanionRpcHandler {
                                 JsonUtil.getString(p, "name", ""))));
         ServerPlayer targetPlayer = resolveRecoveryTargetPlayer(server, requester, p);
         ServerPlayer effectiveRequester = requester != null ? requester : targetPlayer;
-        ServerLevel targetLevel = (targetPlayer != null && targetPlayer.level() instanceof ServerLevel sl)
-                ? sl : null;
-        Vec3 targetPos = (targetPlayer != null && targetLevel != null)
-                ? CompanionPathNavigator.findSafeLandingPos(targetLevel, targetPlayer.blockPosition())
-                : null;
-        return manager.recallOrRestore(server, effectiveRequester, key, targetLevel, targetPos);
+        // NON-DESTRUCTIVE chunk reclaim ONLY: never respawn from background polls or read/normal RPCs.
+        // Only explicit `companion.recover` (or `/ai recover`) may respawn from CompanionSavedData.
+        return manager.reclaimMatchingFromSavedChunk(effectiveRequester, key);
     }
 
     private static boolean canAccessUtterance(
