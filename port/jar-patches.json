@@ -18524,6 +18524,20 @@
         "--apply",
         "{mods}/TechPower-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_goety_bag_screens_26_4.py",
+      "jars": [
+        "Magic-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Magic-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Magic-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
