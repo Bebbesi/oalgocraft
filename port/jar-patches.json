@@ -18278,6 +18278,20 @@
         "--apply",
         "{mods}/JEI-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_create_chain_texture_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
