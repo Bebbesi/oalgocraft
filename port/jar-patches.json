@@ -18250,6 +18250,34 @@
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_fd_item_ability_cache_26_4.py",
+      "jars": [
+        "FarmersDelight-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_jei_startup_perf_and_dim_26_4.py",
+      "jars": [
+        "JEI-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JEI-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JEI-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
