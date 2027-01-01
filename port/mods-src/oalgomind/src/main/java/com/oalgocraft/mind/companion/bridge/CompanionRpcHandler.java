@@ -4121,7 +4121,7 @@ public final class CompanionRpcHandler {
                                 quality,
                                 effectiveYaw,
                                 effectivePitch,
-                                useOverrideAngles
+                                true
                         );
                 CompanionNetworking.sendPovCaptureRequest(clientPlayer, payload);
                 return PovPrepResult.awaiting(

@@ -58,9 +58,9 @@ public final class CompanionSceneAnalyzer {
     public static final int GRID_ROWS = 5;
     public static final float HORIZONTAL_FOV_DEG = 78.0F;
     public static final float VERTICAL_FOV_DEG = 50.0F;
-    public static final int DEFAULT_RANGE = 40;
+    public static final int DEFAULT_RANGE = 80;
     public static final int MIN_RANGE = 8;
-    public static final int MAX_RANGE = 48;
+    public static final int MAX_RANGE = 112;
 
     private static final int MAX_TREE_CLUSTERS = 10;
     private static final int MAX_VISIBLE_MACHINES = 16;
@@ -1162,7 +1162,20 @@ public final class CompanionSceneAnalyzer {
         );
         List<Entity> nearby = level.getEntities(
                 companion, box,
-                e -> e != null && e.isAlive() && !e.isRemoved() && e != companion
+                e -> {
+                    if (e == null || !e.isAlive() || e.isRemoved() || e == companion || e.isInvisible() || e.isSpectator()) {
+                        return false;
+                    }
+                    Identifier ek = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+                    if (ek != null) {
+                        String eid = ek.toString().toLowerCase(Locale.ROOT);
+                        if (eid.contains("mts:builder_") || eid.endsWith(":marker") || eid.endsWith(":interaction")
+                                || eid.endsWith("_display") || eid.endsWith(":area_effect_cloud")) {
+                            return false;
+                        }
+                    }
+                    return true;
+                }
         );
         nearby.sort(Comparator.comparingDouble(e -> eyePos.distanceToSqr(e.getEyePosition())));
 

@@ -353,7 +353,7 @@ public final class ClientBlockAppearanceCache {
         float blockIntensity = blNorm * blNorm * 0.65f + blNorm * 0.35f;
 
         float slNorm = clampedSky / 15.0f;
-        float skyScale = 1.0f - 0.80f * darken;
+        float skyScale = 1.0f - 0.65f * darken;
         float skyIntensity = (slNorm * slNorm * 0.60f + slNorm * 0.40f) * skyScale;
 
         // Warm torch light vs crisp daylight / subtle blue-white moonlight
@@ -365,8 +365,8 @@ public final class ClientBlockAppearanceCache {
         float skyG = skyIntensity * (1.0f - 0.05f * darken);
         float skyB = skyIntensity * (1.0f + 0.06f * darken);
 
-        // Soft screen-like combination + subtle ambient floor so dark interiors remain readable
-        float ambientFloor = 0.06f;
+        // Soft screen-like combination + readable ambient floor so night/dim interiors stay legible to Vision
+        float ambientFloor = 0.11f;
         float lightR = Math.min(1.0f, Math.max(ambientFloor, combineLight(skyR, blockR)));
         float lightG = Math.min(1.0f, Math.max(ambientFloor, combineLight(skyG, blockG)));
         float lightB = Math.min(1.0f, Math.max(ambientFloor, combineLight(skyB, blockB)));
