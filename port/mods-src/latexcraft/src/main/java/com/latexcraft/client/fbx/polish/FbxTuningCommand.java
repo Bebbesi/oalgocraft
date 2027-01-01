@@ -1,5 +1,8 @@
 package com.latexcraft.client.fbx.polish;
 
+import com.latexcraft.client.fbx.FbxAvatarProfile;
+import com.latexcraft.client.fbx.FbxAvatarProfileDetector;
+import com.latexcraft.client.fbx.FbxSkinsBridge;
 import com.latexcraft.client.fbx.FbxWearableManager;
 import com.latexcraft.config.LatexClientConfig;
 import com.latexcraft.config.LatexClientConfig.PieceKey;
@@ -16,6 +19,8 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.suggestions.SerializableCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 
@@ -82,25 +87,50 @@ public final class FbxTuningCommand {
             "fluff"
     );
 
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_PIECES =
-            (ctx, builder) -> suggestPrefix(PIECE_SUGGESTIONS, builder);
+    private static final List<String> PROFILE_SUGGESTIONS = List.of(
+            LatexClientConfig.PROFILE_AUTO,
+            LatexClientConfig.PROFILE_DEFAULT,
+            LatexClientConfig.PROFILE_HUMANOID_SLIM
+    );
 
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_TOGGLES =
-            (ctx, builder) -> suggestPrefix(TOGGLE_SUGGESTIONS, builder);
+    private enum StaticSuggestion implements SerializableCustomSuggestion {
+        PIECES(PIECE_SUGGESTIONS),
+        TOGGLES(TOGGLE_SUGGESTIONS),
+        PROFILES(PROFILE_SUGGESTIONS);
 
-    private static CompletableFuture<Suggestions> suggestPrefix(
-            List<String> candidates,
-            SuggestionsBuilder builder
-    ) {
-        String remaining = builder.getRemainingLowerCase();
-        for (int i = 0; i < candidates.size(); i++) {
-            String candidate = candidates.get(i);
-            if (candidate.startsWith(remaining)) {
-                builder.suggest(candidate);
-            }
+        private final List<String> candidates;
+        private final SerializableCustomSuggestion.Type<StaticSuggestion> type;
+
+        StaticSuggestion(List<String> candidates) {
+            this.candidates = candidates;
+            this.type = SerializableCustomSuggestion.singletonType(this);
         }
-        return builder.buildFuture();
+
+        @Override
+        public SerializableCustomSuggestion.Type<StaticSuggestion> type() {
+            return type;
+        }
+
+        @Override
+        public CompletableFuture<Suggestions> generate(
+                CommandContext<? extends SuggestionContext> ctx,
+                SuggestionsBuilder builder
+        ) {
+            return SuggestionContext.suggest(candidates, builder);
+        }
     }
+
+    @SuppressWarnings("unchecked")
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_PIECES =
+            (SuggestionProvider<CommandSourceStack>) (SuggestionProvider<?>) StaticSuggestion.PIECES.toBrigadier();
+
+    @SuppressWarnings("unchecked")
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_TOGGLES =
+            (SuggestionProvider<CommandSourceStack>) (SuggestionProvider<?>) StaticSuggestion.TOGGLES.toBrigadier();
+
+    @SuppressWarnings("unchecked")
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_PROFILES =
+            (SuggestionProvider<CommandSourceStack>) (SuggestionProvider<?>) StaticSuggestion.PROFILES.toBrigadier();
 
     private FbxTuningCommand() {}
 
@@ -148,6 +178,11 @@ public final class FbxTuningCommand {
                                                         (float) LatexClientConfig.MIN_GLOSS_SPECULAR_BOOST,
                                                         (float) LatexClientConfig.MAX_GLOSS_SPECULAR_BOOST))
                                                 .executes(FbxTuningCommand::executeGloss)))
+                                .then(Commands.literal("profile")
+                                        .executes(FbxTuningCommand::executeProfileStatus)
+                                        .then(Commands.argument("mode", StringArgumentType.word())
+                                                .suggests(SUGGEST_PROFILES)
+                                                .executes(FbxTuningCommand::executeProfileSet)))
                                 .then(Commands.literal("reset")
                                         .executes(FbxTuningCommand::executeResetAll)
                                         .then(Commands.argument("piece", StringArgumentType.word())
@@ -176,10 +211,18 @@ public final class FbxTuningCommand {
         CommandSourceStack source = ctx.getSource();
         FbxMaterialPolisher.refreshFrameState();
 
+        String override = LatexClientConfig.avatarProfileOverride();
+        FbxAvatarProfile detected = FbxSkinsBridge.lastLocalDetectedProfile();
+        FbxAvatarProfile effective = FbxAvatarProfileDetector.resolveEffectiveProfile(detected, override);
+        String profileSummary = detected != null
+                ? String.format(Locale.ROOT, "%s (detected=%s, effective=%s)", override, detected.id(), effective.id())
+                : String.format(Locale.ROOT, "%s (effective=%s)", override, effective.id());
+
         String header = String.format(
                 Locale.ROOT,
-                "[LatexCraft FBX] enabled=%s | glossBoost=%.2f | fpHideHead=%s | irisSafeShadow=%s | fluff=%s | iris=%s(shaders=%s)",
+                "[LatexCraft FBX] enabled=%s | profile=%s | glossBoost=%.2f | fpHideHead=%s | irisSafeShadow=%s | fluff=%s | iris=%s(shaders=%s)",
                 onOff(LatexClientConfig.enableFbxWearables()),
+                profileSummary,
                 LatexClientConfig.glossSpecularBoost(),
                 onOff(LatexClientConfig.firstPersonHideHeadWearables()),
                 onOff(LatexClientConfig.irisSafeShadowPass()),
@@ -405,6 +448,47 @@ public final class FbxTuningCommand {
         sendSuccess(
                 ctx.getSource(),
                 String.format(Locale.ROOT, "Set FBX gloss specular boost to %.2f and saved.", saved),
+                ChatFormatting.GREEN
+        );
+        return 1;
+    }
+
+    private static int executeProfileStatus(CommandContext<CommandSourceStack> ctx) {
+        String override = LatexClientConfig.avatarProfileOverride();
+        FbxAvatarProfile detected = FbxSkinsBridge.lastLocalDetectedProfile();
+        FbxAvatarProfile effective = FbxAvatarProfileDetector.resolveEffectiveProfile(detected, override);
+        String msg = String.format(
+                Locale.ROOT,
+                "FBX avatar profile: override=%s | detected=%s | effective=%s",
+                override,
+                detected != null ? detected.id() : "none",
+                effective.id()
+        );
+        sendSuccess(ctx.getSource(), msg, ChatFormatting.AQUA);
+        return 1;
+    }
+
+    private static int executeProfileSet(CommandContext<CommandSourceStack> ctx) {
+        String raw = StringArgumentType.getString(ctx, "mode");
+        String parsed = LatexClientConfig.parseAvatarProfileOverride(raw);
+        if (parsed == null) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "Unknown FBX avatar profile '" + raw + "'. Valid modes: "
+                            + String.join(", ", PROFILE_SUGGESTIONS)
+            ));
+            return 0;
+        }
+        String saved = LatexClientConfig.setAvatarProfileOverride(parsed);
+        FbxAvatarProfile detected = FbxSkinsBridge.lastLocalDetectedProfile();
+        FbxAvatarProfile effective = FbxAvatarProfileDetector.resolveEffectiveProfile(detected, saved);
+        sendSuccess(
+                ctx.getSource(),
+                String.format(
+                        Locale.ROOT,
+                        "Set FBX avatar profile override to '%s' (effective=%s) and saved.",
+                        saved,
+                        effective.id()
+                ),
                 ChatFormatting.GREEN
         );
         return 1;

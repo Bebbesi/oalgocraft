@@ -106,6 +106,8 @@ final class FbxSkinsRuntime {
     private static final SkinModel[] FAST_FLUFF_MODELS = new SkinModel[FAST_CACHE_SLOTS];
     private static final FbxFluffMaskMath.PartFluffPlan[][] FAST_FLUFF_PLANS =
             new FbxFluffMaskMath.PartFluffPlan[FAST_CACHE_SLOTS][];
+    private static final SkinModel[] FAST_PROFILE_MODELS = new SkinModel[FAST_CACHE_SLOTS];
+    private static final FbxAvatarProfile[] FAST_PROFILES = new FbxAvatarProfile[FAST_CACHE_SLOTS];
 
     // Pooled per-frame custom geometry draw callbacks (reset in beginFrame(), zero per-part lambda alloc)
     private static final java.util.ArrayList<WearableDrawCall> DRAW_CALL_POOL = new java.util.ArrayList<>(32);
@@ -277,6 +279,9 @@ final class FbxSkinsRuntime {
         Arrays.fill(FAST_RIG_DESCS, null);
         Arrays.fill(FAST_FLUFF_MODELS, null);
         Arrays.fill(FAST_FLUFF_PLANS, null);
+        Arrays.fill(FAST_PROFILE_MODELS, null);
+        Arrays.fill(FAST_PROFILES, null);
+        FbxAvatarProfileDetector.clearCache();
         DRAW_CALL_POOL.clear();
         drawCallPoolCursor = 0;
         lastArmMaskPlayerId = Integer.MIN_VALUE;
@@ -566,6 +571,7 @@ final class FbxSkinsRuntime {
             }
 
             FbxRetargeter.RigDescriptor rig = rigDescriptorFor(targetModel, null);
+            FbxAvatarProfile detectedProfile = detectProfileFor(targetModel, rig);
             return new FbxSkinsBridge.PlayerFbxPose(
                     rig,
                     pose.matrices,
@@ -574,7 +580,8 @@ final class FbxSkinsRuntime {
                     pose.hasLeftHand,
                     pose.hasRightHand,
                     worn.replacesBody(),
-                    fpAnimated
+                    fpAnimated,
+                    detectedProfile
             );
         } catch (Throwable t) {
             LatexCraft.LOGGER.debug("extractPlayerPose reflective access failed: {}", t.toString());
@@ -582,13 +589,29 @@ final class FbxSkinsRuntime {
         }
     }
 
+    private static FbxAvatarProfile detectProfileFor(SkinModel model, FbxRetargeter.RigDescriptor rig) {
+        int slot = System.identityHashCode(model) & FAST_CACHE_MASK;
+        if (FAST_PROFILE_MODELS[slot] == model && FAST_PROFILES[slot] != null) {
+            return FAST_PROFILES[slot];
+        }
+        FbxAvatarProfile detected = FbxAvatarProfileDetector.getOrDetect(
+                model,
+                () -> FbxAvatarProfileDetector.detect(rig, model.vertices, model.boneIndices, model.boneWeights)
+        );
+        FAST_PROFILE_MODELS[slot] = model;
+        FAST_PROFILES[slot] = detected;
+        return detected;
+    }
+
     static @Nullable FbxWearableAsset bakeWearable(
+            FbxAvatarProfile profile,
             FbxWearableSlot slot,
             byte[] fbxBytes,
             @Nullable byte[] basePng,
             @Nullable byte[] normalPng,
             @Nullable byte[] specularPng
     ) throws IOException {
+        FbxAvatarProfile effectiveProfile = profile != null ? profile : FbxAvatarProfile.DEFAULT;
         ModelSettings settings = new ModelSettings();
         settings.hideBody = "no";
         settings.scale = 1.0f;
@@ -597,7 +620,7 @@ final class FbxSkinsRuntime {
         SkinBaker.Result result = SkinBaker.bake(fbxBytes, settings, images, MAX_TEXTURE_SIZE);
         SkinModel model = result.model();
         if (model == null || model.vertexCount() <= 0 || model.boneCount() <= 0) {
-            LatexCraft.LOGGER.warn("SkinBaker returned empty model for '{}'", slot.pieceName());
+            LatexCraft.LOGGER.warn("SkinBaker returned empty model for '{}' (profile={})", slot.pieceName(), effectiveProfile.id());
             return null;
         }
 
@@ -625,7 +648,7 @@ final class FbxSkinsRuntime {
             partDyeable[i] = FbxMaterialPolisher.shouldTintPart(name, part.translucent());
         }
 
-        Vector3f collarAnchor = slot.isCollarSlot() ? computeCollarFrontDRing(model, slot) : null;
+        Vector3f collarAnchor = slot.isCollarSlot() ? computeCollarFrontDRing(model, effectiveProfile, slot) : null;
         int[][] upperQuads = null;
         int[][] lowerQuads = null;
         if (slot == FbxWearableSlot.CATSUIT) {
@@ -636,9 +659,10 @@ final class FbxSkinsRuntime {
         boolean hasPbr = normalPng != null && normalPng.length > 0 && specularPng != null && specularPng.length > 0;
         // Texture registration is finalized on the client render thread by FbxWearableManager;
         // default to baseTexturePath until GPU upload runs.
-        Identifier initialTexId = slot.baseTexturePath();
+        Identifier initialTexId = slot.baseTexturePath(effectiveProfile);
 
         return new FbxWearableAsset(
+                effectiveProfile,
                 slot,
                 model,
                 rig,
@@ -656,16 +680,18 @@ final class FbxSkinsRuntime {
     }
 
     static Identifier registerWearableTexture(
+            FbxAvatarProfile profile,
             FbxWearableSlot slot,
             byte[] basePng,
             @Nullable byte[] normalPng,
             @Nullable byte[] specularPng
     ) {
+        FbxAvatarProfile effectiveProfile = profile != null ? profile : FbxAvatarProfile.DEFAULT;
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.getTextureManager() == null) {
-            return slot.baseTexturePath();
+            return slot.baseTexturePath(effectiveProfile);
         }
-        Identifier texId = slot.registeredTextureId();
+        Identifier texId = slot.registeredTextureId(effectiveProfile);
         IrisPbr.PbrKey pbrKey = (normalPng != null && normalPng.length > 0
                 && specularPng != null && specularPng.length > 0)
                 ? new IrisPbr.PbrKey(normalPng, specularPng)
@@ -1079,8 +1105,13 @@ final class FbxSkinsRuntime {
      * (sub-micrometer accuracy) and scales it proportionally on every custom player avatar. Falls
      * back to the anterior-most {@code -Z} vertex cluster if humanoid roles are absent.
      */
-    private static Vector3f computeCollarFrontDRing(SkinModel model, FbxWearableSlot slot) {
-        Vector3f calibrated = FbxWearableLayer.getDefaultCollarDRingOffset(slot, new Vector3f());
+    private static Vector3f computeCollarFrontDRing(
+            SkinModel model,
+            FbxAvatarProfile profile,
+            FbxWearableSlot slot
+    ) {
+        Vector3f calibrated = FbxWearableLayer.getDefaultCollarDRingOffset(profile, slot, new Vector3f());
+        float refHipsToHead = FbxWearableLayer.referenceHipsToHead(profile);
         int neck = model.bone(Role.NECK);
         int hips = model.bone(Role.HIPS);
         int head = model.bone(Role.HEAD);
@@ -1089,7 +1120,7 @@ final class FbxSkinsRuntime {
             Vector3f pHead = model.pivot(head, new Vector3f());
             float hipsToHead = pHips.distance(pHead);
             if (Float.isFinite(hipsToHead) && hipsToHead > 1.0e-3f) {
-                float scaleToCollar = hipsToHead / FbxWearableLayer.CALLIE_REF_HIPS_TO_HEAD;
+                float scaleToCollar = hipsToHead / refHipsToHead;
                 Vector3f pNeck = model.pivot(neck, new Vector3f());
                 return pNeck.add(
                         calibrated.x * scaleToCollar,

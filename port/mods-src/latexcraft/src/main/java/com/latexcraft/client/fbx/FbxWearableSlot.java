@@ -124,11 +124,11 @@ public enum FbxWearableSlot {
     private final boolean hideInLocalFirstPerson;
     private final int renderOrder;
     private final List<String> itemIds;
-    private volatile @Nullable Identifier modelPath;
-    private volatile @Nullable Identifier baseTexturePath;
-    private volatile @Nullable Identifier normalTexturePath;
-    private volatile @Nullable Identifier specularTexturePath;
-    private volatile @Nullable Identifier registeredTextureId;
+    private final Identifier[] modelPaths = new Identifier[FbxAvatarProfile.all().length];
+    private final Identifier[] baseTexturePaths = new Identifier[FbxAvatarProfile.all().length];
+    private final Identifier[] normalTexturePaths = new Identifier[FbxAvatarProfile.all().length];
+    private final Identifier[] specularTexturePaths = new Identifier[FbxAvatarProfile.all().length];
+    private final Identifier[] registeredTextureIds = new Identifier[FbxAvatarProfile.all().length];
 
     FbxWearableSlot(
             String pieceName,
@@ -205,52 +205,107 @@ public enum FbxWearableSlot {
         return RENDER_ORDERED;
     }
 
-    /** {@code latexcraft:models/fbx/<piece>.fbx} */
+    /** {@code latexcraft:models/fbx/<piece>.fbx} (default profile). */
     public Identifier modelPath() {
-        Identifier id = modelPath;
+        return modelPath(FbxAvatarProfile.DEFAULT);
+    }
+
+    /** Profile-aware FBX model path ({@code models/fbx/[<subdir>/]<piece>.fbx}). */
+    public Identifier modelPath(@Nullable FbxAvatarProfile profile) {
+        FbxAvatarProfile p = profile != null ? profile : FbxAvatarProfile.DEFAULT;
+        int ord = p.ordinal();
+        Identifier id = modelPaths[ord];
         if (id == null) {
-            id = ModIds.id("models/fbx/" + pieceName + ".fbx");
-            modelPath = id;
+            String subdir = p.resourceSubdir();
+            String path = subdir.isEmpty()
+                    ? "models/fbx/" + pieceName + ".fbx"
+                    : "models/fbx/" + subdir + "/" + pieceName + ".fbx";
+            id = ModIds.id(path);
+            modelPaths[ord] = id;
         }
         return id;
     }
 
-    /** {@code latexcraft:textures/fbx/<piece>_base.png} */
+    /** {@code latexcraft:textures/fbx/<piece>_base.png} (default profile). */
     public Identifier baseTexturePath() {
-        Identifier id = baseTexturePath;
+        return baseTexturePath(FbxAvatarProfile.DEFAULT);
+    }
+
+    /** Profile-aware base albedo texture path ({@code textures/fbx/[<subdir>/]<piece>_base.png}). */
+    public Identifier baseTexturePath(@Nullable FbxAvatarProfile profile) {
+        FbxAvatarProfile p = profile != null ? profile : FbxAvatarProfile.DEFAULT;
+        int ord = p.ordinal();
+        Identifier id = baseTexturePaths[ord];
         if (id == null) {
-            id = ModIds.id("textures/fbx/" + pieceName + "_base.png");
-            baseTexturePath = id;
+            String subdir = p.resourceSubdir();
+            String path = subdir.isEmpty()
+                    ? "textures/fbx/" + pieceName + "_base.png"
+                    : "textures/fbx/" + subdir + "/" + pieceName + "_base.png";
+            id = ModIds.id(path);
+            baseTexturePaths[ord] = id;
         }
         return id;
     }
 
-    /** {@code latexcraft:textures/fbx/<piece>_n.png} */
+    /** {@code latexcraft:textures/fbx/<piece>_n.png} (default profile). */
     public Identifier normalTexturePath() {
-        Identifier id = normalTexturePath;
+        return normalTexturePath(FbxAvatarProfile.DEFAULT);
+    }
+
+    /** Profile-aware LabPBR normal texture path ({@code textures/fbx/[<subdir>/]<piece>_n.png}). */
+    public Identifier normalTexturePath(@Nullable FbxAvatarProfile profile) {
+        FbxAvatarProfile p = profile != null ? profile : FbxAvatarProfile.DEFAULT;
+        int ord = p.ordinal();
+        Identifier id = normalTexturePaths[ord];
         if (id == null) {
-            id = ModIds.id("textures/fbx/" + pieceName + "_n.png");
-            normalTexturePath = id;
+            String subdir = p.resourceSubdir();
+            String path = subdir.isEmpty()
+                    ? "textures/fbx/" + pieceName + "_n.png"
+                    : "textures/fbx/" + subdir + "/" + pieceName + "_n.png";
+            id = ModIds.id(path);
+            normalTexturePaths[ord] = id;
         }
         return id;
     }
 
-    /** {@code latexcraft:textures/fbx/<piece>_s.png} */
+    /** {@code latexcraft:textures/fbx/<piece>_s.png} (default profile). */
     public Identifier specularTexturePath() {
-        Identifier id = specularTexturePath;
+        return specularTexturePath(FbxAvatarProfile.DEFAULT);
+    }
+
+    /** Profile-aware LabPBR specular texture path ({@code textures/fbx/[<subdir>/]<piece>_s.png}). */
+    public Identifier specularTexturePath(@Nullable FbxAvatarProfile profile) {
+        FbxAvatarProfile p = profile != null ? profile : FbxAvatarProfile.DEFAULT;
+        int ord = p.ordinal();
+        Identifier id = specularTexturePaths[ord];
         if (id == null) {
-            id = ModIds.id("textures/fbx/" + pieceName + "_s.png");
-            specularTexturePath = id;
+            String subdir = p.resourceSubdir();
+            String path = subdir.isEmpty()
+                    ? "textures/fbx/" + pieceName + "_s.png"
+                    : "textures/fbx/" + subdir + "/" + pieceName + "_s.png";
+            id = ModIds.id(path);
+            specularTexturePaths[ord] = id;
         }
         return id;
     }
 
     /** Dynamic GPU texture identifier registered with {@code TextureManager} (+ Iris LabPBR). */
     public Identifier registeredTextureId() {
-        Identifier id = registeredTextureId;
+        return registeredTextureId(FbxAvatarProfile.DEFAULT);
+    }
+
+    /** Profile-aware dynamic GPU texture identifier ({@code fbx_wearable/[<subdir>/]<piece>}). */
+    public Identifier registeredTextureId(@Nullable FbxAvatarProfile profile) {
+        FbxAvatarProfile p = profile != null ? profile : FbxAvatarProfile.DEFAULT;
+        int ord = p.ordinal();
+        Identifier id = registeredTextureIds[ord];
         if (id == null) {
-            id = ModIds.id("fbx_wearable/" + pieceName);
-            registeredTextureId = id;
+            String subdir = p.resourceSubdir();
+            String path = subdir.isEmpty()
+                    ? "fbx_wearable/" + pieceName
+                    : "fbx_wearable/" + subdir + "/" + pieceName;
+            id = ModIds.id(path);
+            registeredTextureIds[ord] = id;
         }
         return id;
     }

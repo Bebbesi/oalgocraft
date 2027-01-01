@@ -41,6 +41,9 @@ public final class FbxSkinsBridge {
     private static final List<float[]> FRAME_MATRIX_POOL = new ArrayList<>(32);
     private static int framePoolCursor = 0;
 
+    private static volatile @Nullable FbxAvatarProfile lastLocalDetectedProfile;
+    private static volatile @Nullable FbxAvatarProfile lastLocalEffectiveProfile;
+
     private FbxSkinsBridge() {}
 
     /**
@@ -54,8 +57,25 @@ public final class FbxSkinsBridge {
             boolean hasLeftHand,
             boolean hasRightHand,
             boolean replacesBody,
-            boolean isFirstPersonAnimated
+            boolean isFirstPersonAnimated,
+            FbxAvatarProfile detectedProfile
     ) {}
+
+    /** Records the local player's most recently observed detected &amp; effective avatar profiles. */
+    static void recordLocalPlayerProfile(FbxAvatarProfile detected, FbxAvatarProfile effective) {
+        lastLocalDetectedProfile = detected;
+        lastLocalEffectiveProfile = effective;
+    }
+
+    /** Returns the local player's last auto-detected {@link FbxAvatarProfile}, or {@code null} if unseen. */
+    public static @Nullable FbxAvatarProfile lastLocalDetectedProfile() {
+        return lastLocalDetectedProfile;
+    }
+
+    /** Returns the local player's last effective {@link FbxAvatarProfile}, or {@code null} if unseen. */
+    public static @Nullable FbxAvatarProfile lastLocalEffectiveProfile() {
+        return lastLocalEffectiveProfile;
+    }
 
     /**
      * Returns {@code true} iff {@code fbxskins} is loaded in NeoForge and its runtime bridge
@@ -96,6 +116,9 @@ public final class FbxSkinsBridge {
     public static void clearRuntimeCaches() {
         framePoolCursor = 0;
         FRAME_MATRIX_POOL.clear();
+        lastLocalDetectedProfile = null;
+        lastLocalEffectiveProfile = null;
+        FbxAvatarProfileDetector.clearCache();
         FbxRetargeter.clearPlanCache();
         if (Boolean.TRUE.equals(fbxAvailable)) {
             try {
@@ -155,10 +178,26 @@ public final class FbxSkinsBridge {
     }
 
     /**
-     * Bakes a single FBX wearable asset using {@code dev.fbxskins.model.SkinBaker.bake(...)}.
-     * Returns {@code null} if {@code fbxskins} is absent or baking fails.
+     * Bakes a single FBX wearable asset using {@code dev.fbxskins.model.SkinBaker.bake(...)}
+     * under {@link FbxAvatarProfile#DEFAULT}.
      */
     public static @Nullable FbxWearableAsset bakeWearable(
+            FbxWearableSlot slot,
+            byte[] fbxBytes,
+            @Nullable byte[] basePng,
+            @Nullable byte[] normalPng,
+            @Nullable byte[] specularPng
+    ) {
+        return bakeWearable(FbxAvatarProfile.DEFAULT, slot, fbxBytes, basePng, normalPng, specularPng);
+    }
+
+    /**
+     * Bakes a single profile-specific FBX wearable asset using
+     * {@code dev.fbxskins.model.SkinBaker.bake(...)}. Returns {@code null} if {@code fbxskins} is
+     * absent or baking fails.
+     */
+    public static @Nullable FbxWearableAsset bakeWearable(
+            FbxAvatarProfile profile,
             FbxWearableSlot slot,
             byte[] fbxBytes,
             @Nullable byte[] basePng,
@@ -168,17 +207,22 @@ public final class FbxSkinsBridge {
         if (!isAvailable()) {
             return null;
         }
+        FbxAvatarProfile p = profile != null ? profile : FbxAvatarProfile.DEFAULT;
         try {
-            return FbxSkinsRuntime.bakeWearable(slot, fbxBytes, basePng, normalPng, specularPng);
+            return FbxSkinsRuntime.bakeWearable(p, slot, fbxBytes, basePng, normalPng, specularPng);
         } catch (Throwable t) {
-            LatexCraft.LOGGER.error("Failed to bake FBX wearable '{}': {}", slot.pieceName(), t.toString());
+            LatexCraft.LOGGER.error(
+                    "Failed to bake FBX wearable '{}' (profile={}): {}",
+                    slot.pieceName(),
+                    p.id(),
+                    t.toString()
+            );
             return null;
         }
     }
 
     /**
-     * Registers crisp mipped PNG textures (with LabPBR normal & specular tracking under Iris when
-     * {@code fbxskins} is present). Must be invoked on the client render thread.
+     * Registers crisp mipped PNG textures under {@link FbxAvatarProfile#DEFAULT}.
      */
     public static Identifier registerWearableTexture(
             FbxWearableSlot slot,
@@ -186,14 +230,35 @@ public final class FbxSkinsBridge {
             @Nullable byte[] normalPng,
             @Nullable byte[] specularPng
     ) {
+        return registerWearableTexture(FbxAvatarProfile.DEFAULT, slot, basePng, normalPng, specularPng);
+    }
+
+    /**
+     * Registers crisp mipped PNG textures (with LabPBR normal &amp; specular tracking under Iris when
+     * {@code fbxskins} is present) for {@code (profile, slot)}. Must be invoked on the client
+     * render thread.
+     */
+    public static Identifier registerWearableTexture(
+            FbxAvatarProfile profile,
+            FbxWearableSlot slot,
+            @Nullable byte[] basePng,
+            @Nullable byte[] normalPng,
+            @Nullable byte[] specularPng
+    ) {
+        FbxAvatarProfile p = profile != null ? profile : FbxAvatarProfile.DEFAULT;
         if (!isAvailable() || basePng == null || basePng.length == 0) {
-            return slot.baseTexturePath();
+            return slot.baseTexturePath(p);
         }
         try {
-            return FbxSkinsRuntime.registerWearableTexture(slot, basePng, normalPng, specularPng);
+            return FbxSkinsRuntime.registerWearableTexture(p, slot, basePng, normalPng, specularPng);
         } catch (Throwable t) {
-            LatexCraft.LOGGER.warn("Falling back to vanilla resource texture for '{}': {}", slot.pieceName(), t.toString());
-            return slot.baseTexturePath();
+            LatexCraft.LOGGER.warn(
+                    "Falling back to vanilla resource texture for '{}' (profile={}): {}",
+                    slot.pieceName(),
+                    p.id(),
+                    t.toString()
+            );
+            return slot.baseTexturePath(p);
         }
     }
 
