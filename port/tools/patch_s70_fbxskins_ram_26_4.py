@@ -80,9 +80,8 @@ STUB_SOURCES: dict[str, str] = {
         "package dev.fbxskins.client;\n"
         "import java.lang.reflect.Field;\n"
         "import java.util.Map;\n"
-        "import java.util.concurrent.ConcurrentHashMap;\n"
         "public final class IrisPbr {\n"
-        "    private static final ConcurrentHashMap<Object, Object> PBR_BUILD_CACHE = new ConcurrentHashMap<>();\n"
+        "    private static final Map<Object, Object> PBR_BUILD_CACHE = new java.util.HashMap<>();\n"
         "    private static final Map<byte[], byte[]> TEXTURE_SHA256 = new java.util.WeakHashMap<>();\n"
         "    public static void oalgo$clearCaches() {\n"
         "        PBR_BUILD_CACHE.clear();\n"
@@ -196,16 +195,15 @@ public class PatchS70FbxSkinsRam {
 
         if ("check".equals(mode)) {
             boolean ok = hasMarker(irisRaw) && hasMarker(imgRaw) && hasMarker(meshRaw) && hasMarker(csRaw)
+                && hasValidIrisClearCaches(irisRaw)
                 && hasDisconnectHook(csRaw) && hasReplaceOwnHook(csRaw);
             System.out.println(ok ? "PATCHED" : "UNPATCHED");
             return;
         }
 
-        byte[] outIris = patchSimpleHelper(
+        byte[] outIris = patchIrisPbr(
             irisRaw,
-            Files.readAllBytes(stubDir.resolve(IRIS_PBR + ".class")),
-            "oalgo$clearCaches", "()V",
-            Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC
+            Files.readAllBytes(stubDir.resolve(IRIS_PBR + ".class"))
         );
         byte[] outImg = patchSimpleHelper(
             imgRaw,
@@ -263,6 +261,85 @@ public class PatchS70FbxSkinsRam {
             }
         }
         return false;
+    }
+
+    static String findFieldDesc(ClassNode cn, String name) {
+        for (FieldNode f : cn.fields) {
+            if (name.equals(f.name)) {
+                return f.desc;
+            }
+        }
+        return null;
+    }
+
+    static boolean hasValidIrisClearCaches(byte[] irisRaw) {
+        ClassNode cn = readCn(irisRaw);
+        String pbrDesc = findFieldDesc(cn, "PBR_BUILD_CACHE");
+        if (!"Ljava/util/Map;".equals(pbrDesc) && !"Ljava/util/concurrent/ConcurrentHashMap;".equals(pbrDesc)) {
+            return false;
+        }
+        MethodNode mn = findMethod(cn, "oalgo$clearCaches", "()V");
+        if (mn == null) {
+            return false;
+        }
+        int pbrReads = 0;
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FieldInsnNode fi
+                && fi.getOpcode() == Opcodes.GETSTATIC
+                && IRIS_PBR.equals(fi.owner)
+                && "PBR_BUILD_CACHE".equals(fi.name)) {
+                if (!pbrDesc.equals(fi.desc)) {
+                    return false;
+                }
+                pbrReads++;
+            } else if ("Ljava/util/Map;".equals(pbrDesc)
+                && n instanceof MethodInsnNode mi
+                && "java/util/concurrent/ConcurrentHashMap".equals(mi.owner)
+                && "clear".equals(mi.name)
+                && "()V".equals(mi.desc)) {
+                return false;
+            }
+        }
+        return pbrReads > 0;
+    }
+
+    static byte[] patchIrisPbr(byte[] raw, byte[] stubRaw) throws Exception {
+        ClassNode cn = readCn(raw);
+        ClassNode stub = readCn(stubRaw);
+        String pbrDesc = findFieldDesc(cn, "PBR_BUILD_CACHE");
+        if (!"Ljava/util/Map;".equals(pbrDesc) && !"Ljava/util/concurrent/ConcurrentHashMap;".equals(pbrDesc)) {
+            throw new IllegalStateException("Unexpected IrisPbr.PBR_BUILD_CACHE desc: " + pbrDesc);
+        }
+        cn.methods.removeIf(m -> "oalgo$clearCaches".equals(m.name) && "()V".equals(m.desc));
+        copyMethod(cn, stub, "oalgo$clearCaches", "()V",
+            Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC);
+        if ("Ljava/util/concurrent/ConcurrentHashMap;".equals(pbrDesc)) {
+            MethodNode mn = findMethod(cn, "oalgo$clearCaches", "()V");
+            if (mn == null) {
+                throw new IllegalStateException("Missing copied IrisPbr.oalgo$clearCaches()V");
+            }
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FieldInsnNode fi
+                    && fi.getOpcode() == Opcodes.GETSTATIC
+                    && IRIS_PBR.equals(fi.owner)
+                    && "PBR_BUILD_CACHE".equals(fi.name)
+                    && "Ljava/util/Map;".equals(fi.desc)) {
+                    fi.desc = "Ljava/util/concurrent/ConcurrentHashMap;";
+                    AbstractInsnNode next = fi.getNext();
+                    if (next instanceof MethodInsnNode mi
+                        && mi.getOpcode() == Opcodes.INVOKEINTERFACE
+                        && "java/util/Map".equals(mi.owner)
+                        && "clear".equals(mi.name)
+                        && "()V".equals(mi.desc)) {
+                        mi.setOpcode(Opcodes.INVOKEVIRTUAL);
+                        mi.owner = "java/util/concurrent/ConcurrentHashMap";
+                        mi.itf = false;
+                    }
+                }
+            }
+        }
+        addMarker(cn);
+        return emitAndVerify(raw, cn);
     }
 
     static boolean hasDisconnectHook(byte[] csRaw) {
