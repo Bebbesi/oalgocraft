@@ -907,10 +907,12 @@ public final class CompanionRpcHandler {
                             }
                             String rotation = JsonUtil.getString(p, "rotation", "NONE");
                             String mirror = JsonUtil.getString(p, "mirror", "NONE");
+                            boolean allowSubstitution = JsonUtil.getBool(p, "allowSubstitution",
+                                    JsonUtil.getBool(p, "interchangeableMaterials", true));
                             CompanionNetworking.markRosterDirty();
                             return CompanionActionExecutor.buildSchematic(
                                     c, schematic, new BlockPos(ox, oy, oz), dryRun,
-                                    paletteOverrides, autoSupply, rotation, mirror);
+                                    paletteOverrides, autoSupply, rotation, mirror, allowSubstitution);
                         });
                 case "companion.create_schematic" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
                         c -> handleCreateSchematic(server, requester, c, p));
@@ -1726,7 +1728,14 @@ public final class CompanionRpcHandler {
                 String who = !toPlayer.playerName().isEmpty() ? toPlayer.playerName() : "owner";
                 return JsonUtil.err("PLAYER_OFFLINE", "Target player is not online: " + who);
             }
+            CompanionTaskQueue.get(c).cancelAll();
+            CompanionPathNavigator.stop(c);
+            c.stopWingFlying();
             boolean ok = CompanionPathNavigator.teleportNear(c, targetLevel, targetPlayer.blockPosition());
+            if (!ok && c.level() == targetLevel) {
+                c.teleportTo(targetPlayer.getX(), targetPlayer.getY(), targetPlayer.getZ());
+                ok = true;
+            }
             CompanionNetworking.markRosterDirty();
             if (!ok) {
                 return JsonUtil.err("TP_FAILED", "Failed to teleport " + c.getCompanionName() + " to " + targetPlayer.getName().getString());

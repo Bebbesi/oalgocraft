@@ -1299,3 +1299,10 @@ La pack 1.21.1 resta completamente invariata.
 - Aggiunti manifest, catalogo triage (463/463), report compatibilita, report ottimizzazioni Java 25/RenderPearl e guida/template di porting in [port/docs/CREATE_AERONAUTICS_ADDONS_26_4.md](../port/docs/CREATE_AERONAUTICS_ADDONS_26_4.md) e [port/docs/UNIFIED_ADDONS_MANIFEST.md](../port/docs/UNIFIED_ADDONS_MANIFEST.md).
 - Nessun .jar committato (archivio esterno CRC-verificato: create-aeronautics-addons-26.4-jars.zip, 102,580,126 B, SHA-256 101dfe37afb926c6cb525467164895a3fb024435829e94594f47e45d0a21cbf8).
 - Verifica E2E **58/58 mod**: server dedicato Done 13.8s (EXIT=0), client Vulkan RTX 3070 Ti in-world 23.8s (EXIT=0, MaterialBaker|ModelManager=0, ModelDiscovery=0, missing .ogg=0, addon warnings=0).
+
+## Inv View (oalgocraft-core) + MezzConfig GUI (`0.6.7`) + OalgoMind Interchangeable Schematics (2027-01-01)
+
+- **Inv View (MC 26.4 / NeoForge port in `oalgocraft-core`):** Implementati `/view inv <player>` (alias `/inv`, `/invsee`, `/invview`), `/view echest <player>` (alias `/echest`) e `/view curios <player>` (via `CuriosCompat`) con supporto player online e offline (`<world>/playerdata/<uuid>.dat` via `TagValueInput`/`TagValueOutput` + `ItemStackWithSlot.CODEC` + `EntityEquipment.CODEC` con salvataggio atomico), lock anti-conflitto (`InventoryLockManager`) e test JUnit 5 (`InvViewLogicTest`).
+- **MezzConfig GUI (`mezz_config_gui-26.4-neoforge-mc26.4-0.6.7.jar`):** Integrata la build ufficiale MC 26.4 / NeoForge (MIT, `867,310` B, Java 25 classfile `<= 69`) compatibile con `mezz_config-26.4-neoforge-0.7.4.jar` già presente in `JEI-Suite-26.4.jar` (`[0.6.6,0.7)`), registrata in `port/modlist.26.4.lock.json`.
+- **OalgoMind (`_oalgomind-1.0.0-mc26.4.jar`):** Supporto materiali intercambiabili in `CompanionSchematicStudio` (`classifyMaterialFamily`, `areMaterialsInterchangeable`, sostituzione automatica con fallback strutturale), fix `companion.teleport` (cancella task attivi prima del teletrasporto con fallback diretto) e `companion.place` (auto-selezione blocco solido e chiusura fluidi adiacenti).
+
