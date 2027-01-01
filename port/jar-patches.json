@@ -17437,6 +17437,20 @@
       ]
     },
     {
+      "script": "patch_er_lone_port_kick_26_4.py",
+      "jars": [
+        "ExtremeReactors-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/ExtremeReactors-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/ExtremeReactors-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_s70_opt4_ftbultimine_26_4.py",
       "jars": [
         "ftb-ultimine-neoforge-26.4.0.6.jar"
