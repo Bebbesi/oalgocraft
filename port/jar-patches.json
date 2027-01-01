@@ -18479,6 +18479,20 @@
         "--apply",
         "{mods}/QoL-Bundle-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_kairavk_shadow_sort_skip_26_4.py",
+      "jars": [
+        "kaira-fractal-vulkan-26.4-1.0.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/kaira-fractal-vulkan-26.4-1.0.0.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/kaira-fractal-vulkan-26.4-1.0.0.jar"
+      ]
     }
   ],
   "old": [
