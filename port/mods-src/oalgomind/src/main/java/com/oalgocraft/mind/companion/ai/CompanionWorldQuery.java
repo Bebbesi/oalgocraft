@@ -566,7 +566,10 @@ public final class CompanionWorldQuery {
         // Choose origin & forward look vector.
         Vec3 eyePos = companion.getEyePosition();
         Vec3 forward = companion.getLookAngle();
-        if (dirArg.isEmpty() || "owner".equals(dirArg)) {
+        if (dirArg.isEmpty() || "owner".equals(dirArg) || "owner_gaze".equals(dirArg)
+                || "out".equals(dirArg) || "outside".equals(dirArg) || "fuori".equals(dirArg)
+                || "window".equals(dirArg) || "finestra".equals(dirArg)
+                || "all".equals(dirArg) || "around".equals(dirArg) || "attorno".equals(dirArg)) {
             Optional<ServerPlayer> ownerOpt = companion.findOnlineOwner();
             if (ownerOpt.isPresent()) {
                 ServerPlayer owner = ownerOpt.get();

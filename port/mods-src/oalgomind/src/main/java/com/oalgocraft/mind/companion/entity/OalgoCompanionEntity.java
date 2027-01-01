@@ -219,6 +219,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private int hazardRescueCooldownTicks = 0;
     private int equipSyncTicks = 0;
     private int autoStandGraceTicks = 0;
+    private boolean wingFlying = false;
+    private int wingFlightTicks = 0;
+    private int safeLandingGraceTicks = 0;
     private volatile String lastMessage = "";
     private volatile long lastGiftTimeMs = 0L;
     private volatile boolean muted = false;
@@ -686,6 +689,32 @@ public class OalgoCompanionEntity extends PathfinderMob {
             setPose(crouch ? Pose.CROUCHING : Pose.STANDING);
         }
 
+        // Dragon wing flight hover damping & smooth glide landing with zero fall damage.
+        if (wingFlying) {
+            if (wingFlightTicks > 0) {
+                wingFlightTicks--;
+                if (!isNoGravity()) {
+                    setNoGravity(true);
+                }
+                resetFallDistance();
+                Vec3 v = getDeltaMovement();
+                setDeltaMovement(v.x * 0.82, v.y * 0.72, v.z * 0.82);
+            } else {
+                stopWingFlying();
+            }
+        } else if (safeLandingGraceTicks > 0) {
+            safeLandingGraceTicks--;
+            resetFallDistance();
+            if (onGround()) {
+                safeLandingGraceTicks = 0;
+            } else {
+                Vec3 v = getDeltaMovement();
+                if (v.y < -0.22) {
+                    setDeltaMovement(v.x, -0.22, v.z);
+                }
+            }
+        }
+
         // GoGoLoco auto-stand: smoothly exit sit/lay/pose when walking or pathfinding unless poseLock is ON.
         if (autoStandGraceTicks > 0) {
             autoStandGraceTicks--;
@@ -750,6 +779,53 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public boolean isItemPickupSuppressed() {
         return this.pickupSuppressTicks > 0;
+    }
+
+    public boolean isWingFlying() {
+        return this.wingFlying && this.wingFlightTicks > 0;
+    }
+
+    /**
+     * Returns {@code true} if the companion's dragon wings are enabled (default {@code true} unless
+     * explicitly toggled off via an FBX menu override containing {@code "wing"}).
+     */
+    public boolean hasWingsEnabled() {
+        Map<String, Float> overrides = getFbxMenuOverrides();
+        for (Map.Entry<String, Float> entry : overrides.entrySet()) {
+            String key = entry.getKey() == null ? "" : entry.getKey().toLowerCase(Locale.ROOT);
+            if (key.contains("wing")) {
+                Float val = entry.getValue();
+                return val != null && val > 0.05F;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Activates or refreshes short-range dragon wing flight for reaching elevated treetops/ledges.
+     */
+    public void keepWingFlying(int ticks) {
+        if (!hasWingsEnabled()) {
+            return;
+        }
+        this.wingFlying = true;
+        this.wingFlightTicks = Math.max(this.wingFlightTicks, Math.max(1, ticks));
+        this.safeLandingGraceTicks = Math.max(this.safeLandingGraceTicks, 120);
+        this.setNoGravity(true);
+        this.resetFallDistance();
+    }
+
+    /**
+     * Ends active wing flight and transitions into a gentle glide landing with fall-damage immunity.
+     */
+    public void stopWingFlying() {
+        if (this.wingFlying || this.wingFlightTicks > 0) {
+            this.wingFlying = false;
+            this.wingFlightTicks = 0;
+            this.safeLandingGraceTicks = Math.max(this.safeLandingGraceTicks, 100);
+            this.setNoGravity(false);
+            this.resetFallDistance();
+        }
     }
 
     private void tickSurvival(ServerLevel level) {
