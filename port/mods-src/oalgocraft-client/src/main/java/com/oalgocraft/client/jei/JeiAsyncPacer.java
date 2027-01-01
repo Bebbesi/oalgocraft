@@ -15,14 +15,14 @@ import org.slf4j.LoggerFactory;
 /**
  * Lowers {@code JEI-AsyncStart} worker thread priority to {@link Thread#MIN_PRIORITY},
  * aborts plugin callbacks immediately on client disconnect / cancellation (all core counts),
- * and paces heavy plugin indexing callbacks on low-core PCs (&lt;= 8 logical cores) so
+ * and paces heavy plugin indexing callbacks on low-core PCs (&lt;= 4 logical cores) so
  * world-join chunk meshing and the integrated server thread are never starved.
  */
 public final class JeiAsyncPacer {
     private static final Logger LOGGER = LoggerFactory.getLogger(JeiAsyncPacer.class);
     public static final String ASYNC_THREAD_NAME = "JEI-AsyncStart";
     private static final String OALGO_JEI_ASYNC_START_CLASS = "mezz.jei.library.startup.OalgoJeiAsyncStart";
-    private static final int DEFAULT_PACE_CORES = 8;
+    private static final int DEFAULT_PACE_CORES = 4;
     private static final long DEFAULT_PACE_MS = 25L;
     private static final long DEFAULT_SLOW_PLUGIN_MS = 50L;
     private static volatile BooleanSupplier worldActiveSupplier = JeiAsyncPacer::isClientWorldActive;
@@ -210,12 +210,23 @@ public final class JeiAsyncPacer {
         return thread != null && ASYNC_THREAD_NAME.equals(thread.getName());
     }
 
+    public static int targetAsyncPriority(int availableProcessors, int paceCoreThreshold) {
+        if (shouldPace(availableProcessors, paceCoreThreshold, true)) {
+            return Thread.MIN_PRIORITY;
+        }
+        return Math.max(Thread.MIN_PRIORITY, Thread.NORM_PRIORITY - 1);
+    }
+
     public static void lowerCurrentThreadPriorityIfAsync() {
         Thread cur = Thread.currentThread();
-        if (isAsyncJeiThread(cur) && cur.getPriority() != Thread.MIN_PRIORITY) {
-            cur.setPriority(Thread.MIN_PRIORITY);
-            LOGGER.info("[OalgoCraft] Lowered {} worker thread priority to Thread.MIN_PRIORITY ({})",
-                    cur.getName(), Thread.MIN_PRIORITY);
+        if (!isAsyncJeiThread(cur)) {
+            return;
+        }
+        int target = targetAsyncPriority(Runtime.getRuntime().availableProcessors(), configuredPaceCores());
+        if (cur.getPriority() != target) {
+            cur.setPriority(target);
+            LOGGER.info("[OalgoCraft] Set {} worker thread priority to {} (cores={}, paceCores={})",
+                    cur.getName(), target, Runtime.getRuntime().availableProcessors(), configuredPaceCores());
         }
     }
 

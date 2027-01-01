@@ -48,20 +48,52 @@ class JeiAsyncPacerTest {
     }
 
     @Test
-    void lowersPriorityOnlyOnAsyncJeiThread() throws InterruptedException {
-        AtomicInteger observedPriority = new AtomicInteger(-1);
-        Thread worker = new Thread(() -> {
-            JeiAsyncPacer.lowerCurrentThreadPriorityIfAsync();
-            observedPriority.set(Thread.currentThread().getPriority());
-        }, JeiAsyncPacer.ASYNC_THREAD_NAME);
-        worker.setPriority(Thread.NORM_PRIORITY);
-        worker.start();
-        worker.join(2000L);
-        assertEquals(Thread.MIN_PRIORITY, observedPriority.get());
+    void targetAsyncPriorityMatchesCoreThreshold() {
+        assertEquals(4, JeiAsyncPacer.configuredPaceCores());
+        assertEquals(Thread.MIN_PRIORITY, JeiAsyncPacer.targetAsyncPriority(4, 4));
+        assertEquals(Thread.NORM_PRIORITY - 1, JeiAsyncPacer.targetAsyncPriority(8, 4));
+        assertEquals(Thread.NORM_PRIORITY - 1, JeiAsyncPacer.targetAsyncPriority(16, 4));
+        assertEquals(Thread.NORM_PRIORITY - 1, JeiAsyncPacer.targetAsyncPriority(4, 0));
+    }
 
-        int before = Thread.currentThread().getPriority();
-        JeiAsyncPacer.lowerCurrentThreadPriorityIfAsync();
-        assertEquals(before, Thread.currentThread().getPriority());
+    @Test
+    void lowersPriorityOnlyOnAsyncJeiThread() throws InterruptedException {
+        String prevPaceCores = System.getProperty("oalgocraft.jei.paceCores");
+        try {
+            // Low-core threshold: drops to Thread.MIN_PRIORITY (1) on JEI-AsyncStart.
+            System.setProperty("oalgocraft.jei.paceCores", String.valueOf(Runtime.getRuntime().availableProcessors()));
+            AtomicInteger lowCorePriority = new AtomicInteger(-1);
+            Thread lowCoreWorker = new Thread(() -> {
+                JeiAsyncPacer.lowerCurrentThreadPriorityIfAsync();
+                lowCorePriority.set(Thread.currentThread().getPriority());
+            }, JeiAsyncPacer.ASYNC_THREAD_NAME);
+            lowCoreWorker.setPriority(Thread.NORM_PRIORITY);
+            lowCoreWorker.start();
+            lowCoreWorker.join(2000L);
+            assertEquals(Thread.MIN_PRIORITY, lowCorePriority.get());
+
+            // High-core PC (> threshold): keeps Thread.NORM_PRIORITY - 1 (4), never MIN_PRIORITY.
+            System.setProperty("oalgocraft.jei.paceCores", "0");
+            AtomicInteger highCorePriority = new AtomicInteger(-1);
+            Thread highCoreWorker = new Thread(() -> {
+                JeiAsyncPacer.lowerCurrentThreadPriorityIfAsync();
+                highCorePriority.set(Thread.currentThread().getPriority());
+            }, JeiAsyncPacer.ASYNC_THREAD_NAME);
+            highCoreWorker.setPriority(Thread.NORM_PRIORITY);
+            highCoreWorker.start();
+            highCoreWorker.join(2000L);
+            assertEquals(Thread.NORM_PRIORITY - 1, highCorePriority.get());
+
+            int before = Thread.currentThread().getPriority();
+            JeiAsyncPacer.lowerCurrentThreadPriorityIfAsync();
+            assertEquals(before, Thread.currentThread().getPriority());
+        } finally {
+            if (prevPaceCores == null) {
+                System.clearProperty("oalgocraft.jei.paceCores");
+            } else {
+                System.setProperty("oalgocraft.jei.paceCores", prevPaceCores);
+            }
+        }
     }
 
     @Test
