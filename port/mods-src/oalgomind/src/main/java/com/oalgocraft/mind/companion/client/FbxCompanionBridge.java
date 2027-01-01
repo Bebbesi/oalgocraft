@@ -46,8 +46,23 @@ public final class FbxCompanionBridge {
     public static final String DEFAULT_API_CLASS = "dev.fbxskins.client.FbxEntityApi";
     public static final String DEFAULT_ENTITY_GOGOLOCO_JSON =
             "{\"pose\":\"off\",\"heightOffset\":0.0,\"poseLock\":false}";
+    public static final String DEFAULT_ANIMATIONS_CATALOG_JSON =
+            "{\"count\":0,\"totalCount\":0,\"packCount\":0,\"categories\":[],\"clips\":[]}";
+    public static final String DEFAULT_ENTITY_ANIMATION_STATE_JSON =
+            "{\"active\":false,\"explicitBase\":false,\"explicitOverlay\":false,"
+                    + "\"blending\":false,\"baseWeight\":0.0,\"overlayWeight\":0.0}";
     public static final float MIN_GOGOLOCO_HEIGHT_OFFSET = -1.0f;
     public static final float MAX_GOGOLOCO_HEIGHT_OFFSET = 1.5f;
+    public static final float DEFAULT_ANIMATION_SPEED = 1.0f;
+    public static final float MIN_ANIMATION_SPEED = 0.1f;
+    public static final float MAX_ANIMATION_SPEED = 4.0f;
+    public static final float DEFAULT_ANIMATION_BLEND_SEC = 0.30f;
+    public static final float MIN_ANIMATION_BLEND_SEC = 0.0f;
+    public static final float MAX_ANIMATION_BLEND_SEC = 3.0f;
+    public static final float MAX_LOOK_YAW_DEG = 75.0f;
+    public static final float MAX_LOOK_PITCH_DEG = 45.0f;
+    public static final double DEFAULT_OWNER_LOOK_RANGE = 12.0;
+    public static final double EXPLICIT_TARGET_LOOK_RANGE = 18.0;
 
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.fbx");
     private static final int MAX_MOUTH_CACHE_ENTRIES = 256;
@@ -55,9 +70,27 @@ public final class FbxCompanionBridge {
     private static final ConcurrentHashMap<UUID, Float> MOUTH_STATE = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, SyncedMenuSnapshot> LAST_SYNCED_MENU_STATE =
             new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, SyncedAnimationSnapshot> LAST_SYNCED_ANIM_STATE =
+            new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, SmoothLookSnapshot> SMOOTH_LOOK_STATE =
+            new ConcurrentHashMap<>();
     private static final Object INIT_LOCK = new Object();
 
     private record SyncedMenuSnapshot(String modelKey, String menuJson) {
+    }
+
+    private record SyncedAnimationSnapshot(
+            String animId,
+            float speed,
+            float blendSec,
+            boolean loop,
+            String layer,
+            long startedAtTick,
+            boolean active
+    ) {
+    }
+
+    private record SmoothLookSnapshot(float yawDeg, float pitchDeg, float lastAgeTicks) {
     }
 
     private static volatile String apiClassName = DEFAULT_API_CLASS;
@@ -76,6 +109,77 @@ public final class FbxCompanionBridge {
 
         public GoGoLocoRenderParams {
             heightOffset = clampGoGoLocoHeightOffset(heightOffset);
+        }
+    }
+
+    /**
+     * Parsed client-side Wave 2 v4 skeletal animation parameters extracted from the entity's
+     * synced {@code animationJson}.
+     */
+    public record AnimationRenderParams(
+            String animId,
+            float speed,
+            float blendSec,
+            boolean loop,
+            String layer,
+            long startedAtTick,
+            float durationSec,
+            String expressionHint,
+            String targetUuid,
+            Float targetYaw,
+            Float targetPitch
+    ) {
+        public static final AnimationRenderParams EMPTY = new AnimationRenderParams(
+                "",
+                DEFAULT_ANIMATION_SPEED,
+                DEFAULT_ANIMATION_BLEND_SEC,
+                false,
+                "FULL_BODY",
+                0L,
+                0.0f,
+                "",
+                "",
+                null,
+                null
+        );
+
+        public AnimationRenderParams {
+            animId = animId == null ? "" : animId.trim();
+            speed = clampAnimationSpeed(speed);
+            blendSec = clampAnimationBlendSec(blendSec);
+            layer = (layer == null || layer.isBlank()) ? "FULL_BODY" : layer.trim().toUpperCase(Locale.ROOT);
+            startedAtTick = Math.max(0L, startedAtTick);
+            durationSec = (Float.isFinite(durationSec) && durationSec > 0.0f) ? durationSec : 0.0f;
+            expressionHint = expressionHint == null ? "" : expressionHint.trim();
+            targetUuid = targetUuid == null ? "" : targetUuid.trim();
+            targetYaw = (targetYaw != null && Float.isFinite(targetYaw)) ? wrapDegrees(targetYaw) : null;
+            targetPitch = (targetPitch != null && Float.isFinite(targetPitch))
+                    ? Math.max(-85.0f, Math.min(85.0f, targetPitch)) : null;
+        }
+
+        public boolean isClearToken() {
+            return isClearAnimationToken(animId);
+        }
+
+        public boolean hasActiveAnimation() {
+            return !animId.isEmpty() && !isClearToken();
+        }
+
+        public boolean hasLookTarget() {
+            return targetYaw != null || targetPitch != null;
+        }
+    }
+
+    /**
+     * Smoothed relative head/eye gaze target in Minecraft degrees ({@code +relYawDeg} = entity's right,
+     * {@code +relPitchDeg} = down).
+     */
+    public record LookTargetAngles(float relYawDeg, float relPitchDeg, boolean active) {
+        public static final LookTargetAngles INACTIVE = new LookTargetAngles(0.0f, 0.0f, false);
+
+        public LookTargetAngles {
+            relYawDeg = clampLookYawDeg(relYawDeg);
+            relPitchDeg = clampLookPitchDeg(relPitchDeg);
         }
     }
 
@@ -102,7 +206,13 @@ public final class FbxCompanionBridge {
             MethodHandle getEntityGoGoLocoJson,
             // Optional v3 FbxEntityApi extensions (gracefully null on v1/v2 fbxskins builds)
             MethodHandle openEntityRadialMenu,
-            MethodHandle renderEntityPreview
+            MethodHandle renderEntityPreview,
+            // Optional v4 FbxEntityApi extensions (gracefully null on v1/v2/v3 fbxskins builds)
+            MethodHandle setEntityAnimation,
+            MethodHandle clearEntityAnimation,
+            MethodHandle listAnimationsJson,
+            MethodHandle getEntityAnimationStateJson,
+            MethodHandle setEntityLookTarget
     ) {
     }
 
@@ -200,11 +310,30 @@ public final class FbxCompanionBridge {
                             String.class,
                             Map.class));
 
-            LOG.info("[oalgomind] Optional FBXCraft bridge bound to {} (v2={}, v3Radial={}, v3Preview={})",
+            // Optional v4 FbxEntityApi methods (null-safe on v1/v2/v3 fbxskins builds)
+            MethodHandle setEntityAnimation = findOptionalStatic(lookup, apiClass, "setEntityAnimation",
+                    MethodType.methodType(boolean.class,
+                            UUID.class,
+                            String.class,
+                            float.class,
+                            float.class,
+                            boolean.class,
+                            String.class));
+            MethodHandle clearEntityAnimation = findOptionalStatic(lookup, apiClass, "clearEntityAnimation",
+                    MethodType.methodType(boolean.class, UUID.class, String.class, float.class));
+            MethodHandle listAnimationsJson = findOptionalStatic(lookup, apiClass, "listAnimationsJson",
+                    MethodType.methodType(String.class));
+            MethodHandle getEntityAnimationStateJson = findOptionalStatic(lookup, apiClass, "getEntityAnimationStateJson",
+                    MethodType.methodType(String.class, UUID.class));
+            MethodHandle setEntityLookTarget = findOptionalStatic(lookup, apiClass, "setEntityLookTarget",
+                    MethodType.methodType(boolean.class, UUID.class, float.class, float.class));
+
+            LOG.info("[oalgomind] Optional FBXCraft bridge bound to {} (v2={}, v3Radial={}, v3Preview={}, v4Anim={})",
                     className,
                     setEntityGoGoLoco != null && applyEntityPreset != null,
                     openEntityRadialMenu != null,
-                    renderEntityPreview != null);
+                    renderEntityPreview != null,
+                    setEntityAnimation != null && clearEntityAnimation != null && setEntityLookTarget != null);
             return new ApiHandles(
                     isAvailable,
                     registerExternalModel,
@@ -226,7 +355,12 @@ public final class FbxCompanionBridge {
                     setEntityGoGoLoco,
                     getEntityGoGoLocoJson,
                     openEntityRadialMenu,
-                    renderEntityPreview
+                    renderEntityPreview,
+                    setEntityAnimation,
+                    clearEntityAnimation,
+                    listAnimationsJson,
+                    getEntityAnimationStateJson,
+                    setEntityLookTarget
             );
         } catch (ClassNotFoundException | NoClassDefFoundError ignored) {
             LOG.debug("[oalgomind] Optional FBXCraft API ({}) not present; using 64x64 PNG companion skins", className);
@@ -460,6 +594,8 @@ public final class FbxCompanionBridge {
         }
         MOUTH_STATE.remove(entityId);
         LAST_SYNCED_MENU_STATE.remove(entityId);
+        LAST_SYNCED_ANIM_STATE.remove(entityId);
+        SMOOTH_LOOK_STATE.remove(entityId);
         ApiHandles h = resolveHandles();
         if (h == null || h.clearEntityState == null) {
             return;
@@ -479,7 +615,10 @@ public final class FbxCompanionBridge {
         if (entityId == null) {
             return;
         }
-        if (LAST_SYNCED_MENU_STATE.containsKey(entityId) || MOUTH_STATE.containsKey(entityId)) {
+        if (LAST_SYNCED_MENU_STATE.containsKey(entityId)
+                || MOUTH_STATE.containsKey(entityId)
+                || LAST_SYNCED_ANIM_STATE.containsKey(entityId)
+                || SMOOTH_LOOK_STATE.containsKey(entityId)) {
             clearEntityState(entityId);
         }
     }
@@ -773,7 +912,195 @@ public final class FbxCompanionBridge {
     }
 
     // -------------------------------------------------------------------------
-    // Model Resolution, GoGoLoco Helpers, Speech Lip-Sync & Disk Fallback (pure Java)
+    // Public Bridge API (v4 optional extensions — Skeletal Animation & Look Target)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Returns {@code true} when FBXCraft v4's skeletal animation playback MethodHandles
+     * ({@code setEntityAnimation} and {@code clearEntityAnimation}) are bound and FBXCraft is active.
+     */
+    public static boolean supportsEntityAnimations() {
+        ApiHandles h = resolveHandles();
+        if (h == null || h.setEntityAnimation == null || h.clearEntityAnimation == null) {
+            return false;
+        }
+        return isAvailable();
+    }
+
+    /**
+     * Returns {@code true} when FBXCraft v4's {@code setEntityLookTarget} MethodHandle is bound
+     * and FBXCraft is active.
+     */
+    public static boolean supportsEntityLookTarget() {
+        ApiHandles h = resolveHandles();
+        if (h == null || h.setEntityLookTarget == null) {
+            return false;
+        }
+        return isAvailable();
+    }
+
+    /**
+     * Plays a smooth cross-faded skeletal animation clip (or bilingual IT/EN alias) on {@code entityId}.
+     * Gracefully returns {@code false} (no-op) when {@code fbxskins} is absent, older than v4, or
+     * inputs are null/blank/non-finite.
+     */
+    public static boolean setEntityAnimation(
+            UUID entityId,
+            String animId,
+            float speed,
+            float blendSec,
+            boolean loop,
+            String layer
+    ) {
+        if (entityId == null || animId == null || animId.isBlank()
+                || !Float.isFinite(speed) || !Float.isFinite(blendSec)) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.setEntityAnimation == null) {
+            return false;
+        }
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return false;
+            }
+            String safeAnim = animId.trim();
+            float safeSpeed = clampAnimationSpeed(speed);
+            float safeBlend = clampAnimationBlendSec(blendSec);
+            String safeLayer = (layer == null || layer.isBlank()) ? null : layer.trim();
+            boolean ok = (boolean) h.setEntityAnimation.invokeExact(
+                    entityId, safeAnim, safeSpeed, safeBlend, loop, safeLayer);
+            if (ok) {
+                if (isClearAnimationToken(safeAnim)) {
+                    LAST_SYNCED_ANIM_STATE.remove(entityId);
+                } else {
+                    recordSyncedAnimState(entityId, new SyncedAnimationSnapshot(
+                            safeAnim,
+                            safeSpeed,
+                            safeBlend,
+                            loop,
+                            safeLayer == null ? "FULL_BODY" : safeLayer.toUpperCase(Locale.ROOT),
+                            -1L,
+                            true
+                    ));
+                }
+            }
+            return ok;
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.setEntityAnimation({}) failed: {}", animId, t.toString());
+            return false;
+        }
+    }
+
+    /**
+     * Smoothly clears explicit animation playback on {@code entityId}'s {@code layer}
+     * ({@code "FULL_BODY"}/{@code "BASE"}, {@code "UPPER_BODY"}/{@code "OVERLAY"}, or {@code null}/{@code "all"})
+     * over {@code blendSec} seconds back to automatic locomotion/idle.
+     * Gracefully returns {@code false} when {@code fbxskins} is absent or older than v4.
+     */
+    public static boolean clearEntityAnimation(UUID entityId, String layer, float blendSec) {
+        if (entityId == null || !Float.isFinite(blendSec)) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.clearEntityAnimation == null) {
+            return false;
+        }
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return false;
+            }
+            String safeLayer = normalizeClearLayer(layer);
+            float safeBlend = clampAnimationBlendSec(blendSec);
+            boolean cleared = (boolean) h.clearEntityAnimation.invokeExact(entityId, safeLayer, safeBlend);
+            if (safeLayer == null || "all".equalsIgnoreCase(safeLayer) || "both".equalsIgnoreCase(safeLayer)) {
+                LAST_SYNCED_ANIM_STATE.remove(entityId);
+            } else {
+                SyncedAnimationSnapshot prev = LAST_SYNCED_ANIM_STATE.get(entityId);
+                if (prev != null && prev.active() && isSameAnimationLayerBucket(prev.layer(), safeLayer)) {
+                    LAST_SYNCED_ANIM_STATE.remove(entityId);
+                }
+            }
+            return cleared;
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.clearEntityAnimation failed: {}", t.toString());
+            return false;
+        }
+    }
+
+    /**
+     * Returns the cached v4 skeletal animation catalog JSON from FBXCraft, or
+     * {@link #DEFAULT_ANIMATIONS_CATALOG_JSON} when {@code fbxskins} is absent or older than v4.
+     */
+    public static String listAnimationsJson() {
+        ApiHandles h = resolveHandles();
+        if (h == null || h.listAnimationsJson == null) {
+            return DEFAULT_ANIMATIONS_CATALOG_JSON;
+        }
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return DEFAULT_ANIMATIONS_CATALOG_JSON;
+            }
+            String raw = (String) h.listAnimationsJson.invokeExact();
+            return (raw == null || raw.isBlank()) ? DEFAULT_ANIMATIONS_CATALOG_JSON : raw;
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.listAnimationsJson failed: {}", t.toString());
+            return DEFAULT_ANIMATIONS_CATALOG_JSON;
+        }
+    }
+
+    /**
+     * Returns the current per-entity v4 animation playback and gaze-target JSON from FBXCraft, or
+     * {@link #DEFAULT_ENTITY_ANIMATION_STATE_JSON} when {@code fbxskins} is absent or older than v4.
+     */
+    public static String getEntityAnimationStateJson(UUID entityId) {
+        if (entityId == null) {
+            return DEFAULT_ENTITY_ANIMATION_STATE_JSON;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.getEntityAnimationStateJson == null) {
+            return DEFAULT_ENTITY_ANIMATION_STATE_JSON;
+        }
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return DEFAULT_ENTITY_ANIMATION_STATE_JSON;
+            }
+            String raw = (String) h.getEntityAnimationStateJson.invokeExact(entityId);
+            return (raw == null || raw.isBlank()) ? DEFAULT_ENTITY_ANIMATION_STATE_JSON : raw;
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.getEntityAnimationStateJson failed: {}", t.toString());
+            return DEFAULT_ENTITY_ANIMATION_STATE_JSON;
+        }
+    }
+
+    /**
+     * Forwards a relative head/neck/eye gaze target in Minecraft degrees ({@code +relYaw} = entity's right,
+     * {@code +relPitch} = down, clamped to {@code [-75, 75]} and {@code [-45, 45]}) to FBXCraft v4.
+     * Gracefully returns {@code false} when {@code fbxskins} is absent, older than v4, or inputs are non-finite.
+     */
+    public static boolean setEntityLookTarget(UUID entityId, float relYaw, float relPitch) {
+        if (entityId == null || !Float.isFinite(relYaw) || !Float.isFinite(relPitch)) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.setEntityLookTarget == null) {
+            return false;
+        }
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return false;
+            }
+            float safeYaw = clampLookYawDeg(relYaw);
+            float safePitch = clampLookPitchDeg(relPitch);
+            return (boolean) h.setEntityLookTarget.invokeExact(entityId, safeYaw, safePitch);
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.setEntityLookTarget failed: {}", t.toString());
+            return false;
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Model Resolution, GoGoLoco Helpers, Animation/Gaze Helpers, Speech Lip-Sync & Disk Fallback
     // -------------------------------------------------------------------------
 
     /** Clamps a GoGoLoco vertical height offset to {@code [-1.0f, 1.5f]}, mapping non-finite to {@code 0.0f}. */
@@ -862,6 +1189,441 @@ public final class FbxCompanionBridge {
             }
         }
         return defaultVal;
+    }
+
+    private static String readStringField(JsonObject obj, String primary, String fallback, String defaultVal) {
+        JsonElement el = obj.has(primary) ? obj.get(primary) : obj.get(fallback);
+        if (el != null && el.isJsonPrimitive() && el.getAsJsonPrimitive().isString()) {
+            try {
+                String s = el.getAsString();
+                return s != null ? s : defaultVal;
+            } catch (RuntimeException ignored) {
+                return defaultVal;
+            }
+        }
+        return defaultVal;
+    }
+
+    private static long readLongField(JsonObject obj, String primary, String fallback, long defaultVal) {
+        JsonElement el = obj.has(primary) ? obj.get(primary) : obj.get(fallback);
+        if (el != null && el.isJsonPrimitive() && el.getAsJsonPrimitive().isNumber()) {
+            try {
+                return el.getAsLong();
+            } catch (RuntimeException ignored) {
+                return defaultVal;
+            }
+        }
+        return defaultVal;
+    }
+
+    private static Float readOptionalFloatField(JsonObject obj, String primary, String fallback) {
+        JsonElement el = obj.has(primary) ? obj.get(primary) : obj.get(fallback);
+        if (el != null && el.isJsonPrimitive() && el.getAsJsonPrimitive().isNumber()) {
+            try {
+                float v = el.getAsFloat();
+                return Float.isFinite(v) ? v : null;
+            } catch (RuntimeException ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /** Clamps animation playback speed to {@code [0.1f, 4.0f]}, mapping non-finite values to {@code 1.0f}. */
+    public static float clampAnimationSpeed(float speed) {
+        if (!Float.isFinite(speed) || speed <= 0.0f) {
+            return DEFAULT_ANIMATION_SPEED;
+        }
+        return Math.max(MIN_ANIMATION_SPEED, Math.min(MAX_ANIMATION_SPEED, speed));
+    }
+
+    /** Clamps animation cross-fade duration to {@code [0.0f, 3.0f]}, mapping non-finite values to {@code 0.30f}. */
+    public static float clampAnimationBlendSec(float blendSec) {
+        if (!Float.isFinite(blendSec)) {
+            return DEFAULT_ANIMATION_BLEND_SEC;
+        }
+        float clamped = Math.max(MIN_ANIMATION_BLEND_SEC, Math.min(MAX_ANIMATION_BLEND_SEC, blendSec));
+        return clamped == -0.0f ? 0.0f : clamped;
+    }
+
+    /** Clamps relative gaze yaw in Minecraft degrees to {@code [-75.0f, 75.0f]}. */
+    public static float clampLookYawDeg(float relYawDeg) {
+        if (!Float.isFinite(relYawDeg)) {
+            return 0.0f;
+        }
+        float wrapped = wrapDegrees(relYawDeg);
+        float clamped = Math.max(-MAX_LOOK_YAW_DEG, Math.min(MAX_LOOK_YAW_DEG, wrapped));
+        return clamped == -0.0f ? 0.0f : clamped;
+    }
+
+    /** Clamps relative gaze pitch in Minecraft degrees to {@code [-45.0f, 45.0f]}. */
+    public static float clampLookPitchDeg(float relPitchDeg) {
+        if (!Float.isFinite(relPitchDeg)) {
+            return 0.0f;
+        }
+        float clamped = Math.max(-MAX_LOOK_PITCH_DEG, Math.min(MAX_LOOK_PITCH_DEG, relPitchDeg));
+        return clamped == -0.0f ? 0.0f : clamped;
+    }
+
+    /** Wraps an angle in degrees cleanly into {@code [-180.0f, 180.0f)}. */
+    public static float wrapDegrees(float deg) {
+        if (!Float.isFinite(deg)) {
+            return 0.0f;
+        }
+        float v = deg % 360.0f;
+        if (v >= 180.0f) {
+            v -= 360.0f;
+        }
+        if (v < -180.0f) {
+            v += 360.0f;
+        }
+        return v == -0.0f ? 0.0f : v;
+    }
+
+    /** Returns {@code true} if {@code animId} is a return-to-auto/clear token ({@code auto/off/none/clear/stop}). */
+    public static boolean isClearAnimationToken(String animId) {
+        if (animId == null || animId.isBlank()) {
+            return false;
+        }
+        String low = animId.trim().toLowerCase(Locale.ROOT);
+        return "auto".equals(low) || "off".equals(low) || "none".equals(low)
+                || "clear".equals(low) || "stop".equals(low);
+    }
+
+    /**
+     * Parses a synced {@code OalgoCompanionEntity.getAnimationJson()} payload safely without throwing
+     * on null, blank, or malformed JSON.
+     */
+    public static AnimationRenderParams parseAnimationJson(String json) {
+        if (json == null || json.isBlank()) {
+            return AnimationRenderParams.EMPTY;
+        }
+        String trimmed = json.trim();
+        if ("{}".equals(trimmed)) {
+            return AnimationRenderParams.EMPTY;
+        }
+        try {
+            JsonElement parsed = JsonParser.parseString(trimmed);
+            if (parsed == null || !parsed.isJsonObject()) {
+                return AnimationRenderParams.EMPTY;
+            }
+            JsonObject obj = parsed.getAsJsonObject();
+            if (obj.isEmpty()) {
+                return AnimationRenderParams.EMPTY;
+            }
+            String animId = readStringField(obj, "animId", "anim_id", "").trim();
+            float speed = readFloatField(obj, "speed", "playback_speed", DEFAULT_ANIMATION_SPEED);
+            float blendSec = readFloatField(obj, "blendSec", "blend_sec", DEFAULT_ANIMATION_BLEND_SEC);
+            boolean loop = readBooleanField(obj, "loop", "looping", false);
+            String layer = readStringField(obj, "layer", "mask", "FULL_BODY");
+            long startedAtTick = readLongField(obj, "startedAtTick", "started_at_tick", 0L);
+            float durationSec = readFloatField(obj, "durationSec", "duration_sec", 0.0f);
+            String expressionHint = readStringField(obj, "expressionHint", "expression_hint", "");
+            String targetUuid = readStringField(obj, "targetUuid", "target_uuid", "");
+            Float targetYaw = readOptionalFloatField(obj, "targetYaw", "target_yaw");
+            Float targetPitch = readOptionalFloatField(obj, "targetPitch", "target_pitch");
+            if (animId.isEmpty() && targetUuid.isEmpty() && targetYaw == null && targetPitch == null) {
+                return AnimationRenderParams.EMPTY;
+            }
+            return new AnimationRenderParams(
+                    animId,
+                    speed,
+                    blendSec,
+                    loop,
+                    layer,
+                    startedAtTick,
+                    durationSec,
+                    expressionHint,
+                    targetUuid,
+                    targetYaw,
+                    targetPitch
+            );
+        } catch (Throwable ignored) {
+            return AnimationRenderParams.EMPTY;
+        }
+    }
+
+    /**
+     * Synchronizes a companion's parsed {@link AnimationRenderParams} with FBXCraft v4's per-entity
+     * {@code MotionBlender} with zero per-frame MethodHandle churn when unchanged, clean layer switching
+     * between {@code FULL_BODY} and {@code UPPER_BODY} overlays, and smooth fade-out via
+     * {@link #clearEntityAnimation} when cleared or switched to {@code "auto"}.
+     */
+    public static boolean syncEntityAnimationState(UUID entityId, AnimationRenderParams params) {
+        if (entityId == null) {
+            return false;
+        }
+        AnimationRenderParams safe = params == null ? AnimationRenderParams.EMPTY : params;
+        SyncedAnimationSnapshot prev = LAST_SYNCED_ANIM_STATE.get(entityId);
+
+        if (safe.hasActiveAnimation()) {
+            boolean sameRequest = prev != null
+                    && prev.animId().equalsIgnoreCase(safe.animId())
+                    && Math.abs(prev.speed() - safe.speed()) <= 1e-3f
+                    && Math.abs(prev.blendSec() - safe.blendSec()) <= 1e-3f
+                    && prev.loop() == safe.loop()
+                    && prev.layer().equalsIgnoreCase(safe.layer())
+                    && prev.startedAtTick() == safe.startedAtTick();
+            if (sameRequest) {
+                return prev.active();
+            }
+            if (!supportsEntityAnimations()) {
+                return false;
+            }
+            if (prev != null && prev.active() && !isSameAnimationLayerBucket(prev.layer(), safe.layer())) {
+                clearEntityAnimation(entityId, prev.layer(), safe.blendSec());
+            }
+            boolean ok = setEntityAnimation(
+                    entityId,
+                    safe.animId(),
+                    safe.speed(),
+                    safe.blendSec(),
+                    safe.loop(),
+                    safe.layer()
+            );
+            recordSyncedAnimState(entityId, new SyncedAnimationSnapshot(
+                    safe.animId(),
+                    safe.speed(),
+                    safe.blendSec(),
+                    safe.loop(),
+                    safe.layer(),
+                    safe.startedAtTick(),
+                    ok
+            ));
+            return ok;
+        }
+
+        if (safe.isClearToken()) {
+            boolean alreadyCleared = prev != null
+                    && !prev.active()
+                    && prev.animId().equalsIgnoreCase(safe.animId())
+                    && prev.startedAtTick() == safe.startedAtTick();
+            if (alreadyCleared) {
+                return false;
+            }
+            String clearLayer;
+            if (prev != null && prev.active() && !isSameAnimationLayerBucket(prev.layer(), safe.layer())) {
+                clearLayer = null;
+            } else if (prev == null && "FULL_BODY".equalsIgnoreCase(safe.layer())) {
+                clearLayer = null;
+            } else {
+                clearLayer = safe.layer();
+            }
+            boolean cleared = clearEntityAnimation(entityId, clearLayer, safe.blendSec());
+            recordSyncedAnimState(entityId, new SyncedAnimationSnapshot(
+                    safe.animId(),
+                    safe.speed(),
+                    safe.blendSec(),
+                    false,
+                    safe.layer(),
+                    safe.startedAtTick(),
+                    false
+            ));
+            return cleared;
+        }
+
+        if (prev != null && prev.active()) {
+            boolean cleared = clearEntityAnimation(entityId, null, DEFAULT_ANIMATION_BLEND_SEC);
+            LAST_SYNCED_ANIM_STATE.remove(entityId);
+            return cleared;
+        }
+        if (prev != null) {
+            LAST_SYNCED_ANIM_STATE.remove(entityId);
+        }
+        return false;
+    }
+
+    private static void recordSyncedAnimState(UUID entityId, SyncedAnimationSnapshot snapshot) {
+        if (LAST_SYNCED_ANIM_STATE.size() > MAX_MOUTH_CACHE_ENTRIES) {
+            LAST_SYNCED_ANIM_STATE.clear();
+        }
+        LAST_SYNCED_ANIM_STATE.put(entityId, snapshot);
+    }
+
+    private static boolean isSameAnimationLayerBucket(String layerA, String layerB) {
+        return isOverlayLayerName(layerA) == isOverlayLayerName(layerB);
+    }
+
+    private static String normalizeClearLayer(String layer) {
+        if (layer == null || layer.isBlank()) {
+            return null;
+        }
+        String trimmed = layer.trim();
+        String norm = trimmed.toLowerCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
+        return switch (norm) {
+            case "left_arm_only" -> "left_arm";
+            case "right_arm_only" -> "right_arm";
+            case "tail_ears_only" -> "tail_ears";
+            default -> trimmed;
+        };
+    }
+
+    private static boolean isOverlayLayerName(String layer) {
+        if (layer == null || layer.isBlank()) {
+            return false;
+        }
+        String norm = layer.trim().toLowerCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
+        return switch (norm) {
+            case "overlay", "upper", "upper_body", "action", "arms", "arms_only",
+                    "left_arm", "left_arm_only", "right_arm", "right_arm_only",
+                    "head", "head_only", "hands", "hands_only",
+                    "tail", "tail_ears", "tail_ears_only", "additive" -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * Pure-Java predicate determining whether the companion should naturally track her owner's
+     * (or nearest player's) eyes when no explicit look target is present in {@code animationJson}.
+     * Yields to choreography, combat aiming, work actions, and sleeping/laying poses.
+     */
+    public static boolean shouldAutoTrackOwnerLook(
+            String animId,
+            String fbxPose,
+            boolean sleeping,
+            boolean usingItem,
+            boolean swinging,
+            String activeTask
+    ) {
+        if (sleeping || usingItem || swinging) {
+            return false;
+        }
+        if (animId != null && !animId.isBlank()) {
+            String a = animId.trim().toLowerCase(Locale.ROOT);
+            if (a.startsWith("dance_") || a.startsWith("combat_") || a.startsWith("work_")
+                    || a.startsWith("pose_lay_") || "surv_sleep_breathe".equals(a)) {
+                return false;
+            }
+        }
+        if (fbxPose != null && !fbxPose.isBlank()) {
+            String p = fbxPose.trim().toLowerCase(Locale.ROOT);
+            if (p.startsWith("dance_") || p.startsWith("lay_") || p.startsWith("prone_")
+                    || "lay".equals(p) || "lie".equals(p) || "afk_lay".equals(p)) {
+                return false;
+            }
+        }
+        if (activeTask != null && !activeTask.isBlank()) {
+            String t = activeTask.trim().toLowerCase(Locale.ROOT);
+            if (t.contains("attack") || t.contains("combat") || t.contains("shoot")
+                    || t.contains("mine") || t.contains("dig") || t.contains("build")
+                    || t.contains("schematic") || t.contains("chop") || t.contains("farm")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Computes relative Minecraft gaze angles ({@code +relYawDeg} right, {@code +relPitchDeg} down)
+     * from a companion's eyes to a world-space focus point, with smooth peripheral attenuation
+     * between {@code 75°} and {@code 110°} so walking behind the companion never snaps her head.
+     */
+    public static LookTargetAngles computeRelativeLookAngles(
+            double fromX,
+            double fromEyeY,
+            double fromZ,
+            float bodyYawDeg,
+            double toX,
+            double toAimY,
+            double toZ,
+            double maxRangeBlocks
+    ) {
+        if (!Double.isFinite(fromX) || !Double.isFinite(fromEyeY) || !Double.isFinite(fromZ)
+                || !Float.isFinite(bodyYawDeg)
+                || !Double.isFinite(toX) || !Double.isFinite(toAimY) || !Double.isFinite(toZ)
+                || !Double.isFinite(maxRangeBlocks) || maxRangeBlocks <= 0.0) {
+            return LookTargetAngles.INACTIVE;
+        }
+        double dx = toX - fromX;
+        double dy = toAimY - fromEyeY;
+        double dz = toZ - fromZ;
+        double distSq = dx * dx + dy * dy + dz * dz;
+        if (distSq < 1e-4 || distSq > maxRangeBlocks * maxRangeBlocks) {
+            return LookTargetAngles.INACTIVE;
+        }
+        double horiz = Math.hypot(dx, dz);
+        float worldYaw = horiz > 1e-5 ? (float) Math.toDegrees(Math.atan2(-dx, dz)) : bodyYawDeg;
+        float rawRelYaw = wrapDegrees(worldYaw - bodyYawDeg);
+        float rawPitch = (float) -Math.toDegrees(Math.atan2(dy, Math.max(1e-4, horiz)));
+        float absYaw = Math.abs(rawRelYaw);
+
+        if (absYaw > 110.0f) {
+            return LookTargetAngles.INACTIVE;
+        }
+        float clampedPitch = clampLookPitchDeg(rawPitch);
+        if (absYaw <= MAX_LOOK_YAW_DEG) {
+            return new LookTargetAngles(rawRelYaw, clampedPitch, true);
+        }
+        // Smooth peripheral falloff [75° .. 110°] back toward forward neutral -> zero ±180° flip snapping
+        float u = (absYaw - MAX_LOOK_YAW_DEG) / (110.0f - MAX_LOOK_YAW_DEG);
+        float smooth = u * u * (3.0f - 2.0f * u);
+        float fade = Math.max(0.0f, Math.min(1.0f, 1.0f - smooth));
+        float fadedYaw = Math.copySign(MAX_LOOK_YAW_DEG * fade, rawRelYaw);
+        float fadedPitch = clampedPitch * fade;
+        return new LookTargetAngles(fadedYaw, fadedPitch, true);
+    }
+
+    /**
+     * Frame-rate-independent per-entity exponential gaze smoother ensuring zero head/eye snapping
+     * when acquiring, tracking, or releasing a look target.
+     */
+    public static LookTargetAngles updateEntitySmoothLookTarget(
+            UUID entityId,
+            boolean hasTarget,
+            float targetRelYawDeg,
+            float targetRelPitchDeg,
+            float ageTicks
+    ) {
+        float safeAge = Float.isFinite(ageTicks) ? Math.max(0.0f, ageTicks) : 0.0f;
+        float safeTargetYaw = clampLookYawDeg(targetRelYawDeg);
+        float safeTargetPitch = clampLookPitchDeg(targetRelPitchDeg);
+
+        if (entityId == null) {
+            return hasTarget
+                    ? new LookTargetAngles(safeTargetYaw, safeTargetPitch, true)
+                    : LookTargetAngles.INACTIVE;
+        }
+        if (SMOOTH_LOOK_STATE.size() > MAX_MOUTH_CACHE_ENTRIES) {
+            SMOOTH_LOOK_STATE.clear();
+        }
+        SmoothLookSnapshot prev = SMOOTH_LOOK_STATE.get(entityId);
+
+        if (!hasTarget) {
+            if (prev == null) {
+                return LookTargetAngles.INACTIVE;
+            }
+            float dtSec = computeLookDtSec(prev.lastAgeTicks(), safeAge);
+            float alpha = dtSec <= 0.0f ? 0.0f : (1.0f - (float) Math.exp(-7.0 * dtSec));
+            float nextYaw = prev.yawDeg() * (1.0f - alpha);
+            float nextPitch = prev.pitchDeg() * (1.0f - alpha);
+            if (Math.abs(nextYaw) < 0.25f && Math.abs(nextPitch) < 0.25f) {
+                SMOOTH_LOOK_STATE.remove(entityId);
+                return LookTargetAngles.INACTIVE;
+            }
+            SMOOTH_LOOK_STATE.put(entityId, new SmoothLookSnapshot(nextYaw, nextPitch, safeAge));
+            return new LookTargetAngles(nextYaw, nextPitch, true);
+        }
+
+        float curYaw = prev != null ? prev.yawDeg() : 0.0f;
+        float curPitch = prev != null ? prev.pitchDeg() : 0.0f;
+        float dtSec = prev == null ? 0.05f : computeLookDtSec(prev.lastAgeTicks(), safeAge);
+        float alpha = dtSec <= 0.0f ? 0.0f : (1.0f - (float) Math.exp(-12.0 * dtSec));
+        float nextYaw = clampLookYawDeg(curYaw + (safeTargetYaw - curYaw) * alpha);
+        float nextPitch = clampLookPitchDeg(curPitch + (safeTargetPitch - curPitch) * alpha);
+        SMOOTH_LOOK_STATE.put(entityId, new SmoothLookSnapshot(nextYaw, nextPitch, safeAge));
+        return new LookTargetAngles(nextYaw, nextPitch, true);
+    }
+
+    private static float computeLookDtSec(float prevAgeTicks, float currentAgeTicks) {
+        if (!Float.isFinite(prevAgeTicks) || !Float.isFinite(currentAgeTicks)) {
+            return 0.05f;
+        }
+        float deltaTicks = currentAgeTicks - prevAgeTicks;
+        if (deltaTicks < 0.0f) {
+            return 0.05f;
+        }
+        float clampedTicks = Math.min(4.0f, deltaTicks);
+        return clampedTicks / 20.0f;
     }
 
     /**
@@ -1064,6 +1826,8 @@ public final class FbxCompanionBridge {
     public static void clearClientCaches() {
         MOUTH_STATE.clear();
         LAST_SYNCED_MENU_STATE.clear();
+        LAST_SYNCED_ANIM_STATE.clear();
+        SMOOTH_LOOK_STATE.clear();
     }
 
     /**
@@ -1158,5 +1922,7 @@ public final class FbxCompanionBridge {
         }
         MOUTH_STATE.clear();
         LAST_SYNCED_MENU_STATE.clear();
+        LAST_SYNCED_ANIM_STATE.clear();
+        SMOOTH_LOOK_STATE.clear();
     }
 }

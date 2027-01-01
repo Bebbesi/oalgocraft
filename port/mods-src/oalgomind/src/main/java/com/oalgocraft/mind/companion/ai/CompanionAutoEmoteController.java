@@ -56,6 +56,14 @@ public final class CompanionAutoEmoteController {
             List.of("Heart Eyes", "Happy", "Smile", "Blush", "Soft Smile");
     private static final List<String> HAPPY_CANDIDATES =
             List.of("Smile", "Happy", "Soft Smile", "Laugh");
+    private static final List<String> WARM_BLUSH_CANDIDATES =
+            List.of("Blush", "Heart Eyes", "Soft Smile", "Smile", "Happy");
+    private static final List<String> SOFT_SMILE_CANDIDATES =
+            List.of("Soft Smile", "Smile", "Happy", "Blush");
+    private static final List<String> SMIRK_CANDIDATES =
+            List.of("Smirk", "Smile", "Happy", "Blep");
+    private static final List<String> SLEEPY_CANDIDATES =
+            List.of("Sleepy", "Half-Lidded", "Soft Smile", "Sad");
 
     private static final List<String> IDLE_POSES_DEFAULT =
             List.of("sit_crossed", "stand_relaxed", "sit_floor");
@@ -150,6 +158,8 @@ public final class CompanionAutoEmoteController {
         long manualExpiresAtMs = 0L;
 
         String autoAppliedExpression = "";
+        String interactionExpressionPath = "";
+        long interactionExpressionUntilMs = 0L;
         Mood lastMood = Mood.NEUTRAL;
 
         long stayIdleSinceMs = 0L;
@@ -216,6 +226,51 @@ public final class CompanionAutoEmoteController {
     }
 
     /**
+     * Generically resolves a preferred expression hint (such as {@code "Blush"},
+     * {@code "Heart Eyes"}, {@code "Soft Smile"}, {@code "Happy"}, {@code "Smile"},
+     * {@code "Smirk"}, {@code "Sleepy"}) against {@code catalog} with warm fallback chains so it
+     * adapts cleanly to any installed FBX avatar.
+     */
+    public static Optional<CatalogItem> resolveExpressionHint(ModelCatalog catalog, String hint) {
+        if (catalog == null || catalog.isEmpty() || hint == null || hint.isBlank()) {
+            return Optional.empty();
+        }
+        String trimmed = hint.trim();
+        Optional<CatalogItem> direct = catalog.findExpression(trimmed);
+        if (direct.isPresent()) {
+            return direct;
+        }
+        String low = trimmed.toLowerCase(Locale.ROOT);
+        List<String> fallbacks;
+        if (low.contains("blush") || low.contains("shy")) {
+            fallbacks = WARM_BLUSH_CANDIDATES;
+        } else if (low.contains("heart") || low.contains("love") || low.contains("kiss")) {
+            fallbacks = DELIGHTED_CANDIDATES;
+        } else if (low.contains("soft")) {
+            fallbacks = SOFT_SMILE_CANDIDATES;
+        } else if (low.contains("smirk") || low.contains("proud")) {
+            fallbacks = SMIRK_CANDIDATES;
+        } else if (low.contains("sleep") || low.contains("yawn")) {
+            fallbacks = SLEEPY_CANDIDATES;
+        } else if (low.contains("angry") || low.contains("fierce")) {
+            fallbacks = COMBAT_CANDIDATES;
+        } else if (low.contains("sad") || low.contains("cry") || low.contains("pout")) {
+            fallbacks = SAD_CANDIDATES;
+        } else if (low.contains("surpris") || low.contains("shock") || low.contains("scared")) {
+            fallbacks = SURPRISED_CANDIDATES;
+        } else {
+            fallbacks = HAPPY_CANDIDATES;
+        }
+        for (String candidate : fallbacks) {
+            Optional<CatalogItem> found = catalog.findExpression(candidate);
+            if (found.isPresent()) {
+                return found;
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
      * Picks a contextual idle GoGoLoco pose ({@code sit_crossed}, {@code stand_relaxed}, or
      * {@code sit_floor}) deterministically based on companion role and idle cycle.
      */
@@ -265,6 +320,8 @@ public final class CompanionAutoEmoteController {
             state.manualExpressionPath = trimmed;
             state.manualExpiresAtMs = durationSec > 0 ? (nowMs + durationSec * 1000L) : 0L;
             state.autoAppliedExpression = "";
+            state.interactionExpressionPath = "";
+            state.interactionExpressionUntilMs = 0L;
         }
     }
 
@@ -284,6 +341,8 @@ public final class CompanionAutoEmoteController {
             state.manualExpressionPath = "";
             state.manualExpiresAtMs = 0L;
             state.autoAppliedExpression = "";
+            state.interactionExpressionPath = "";
+            state.interactionExpressionUntilMs = 0L;
         }
     }
 
@@ -401,6 +460,175 @@ public final class CompanionAutoEmoteController {
         }
     }
 
+    /**
+     * Triggers a timed, non-sticky facial expression hint for an interactive animation (such as a
+     * hug's {@code Blush}/{@code Heart Eyes}, caress's {@code Soft Smile}, or dance's {@code Happy})
+     * without permanently locking manual expressions or stomping player-locked expressions.
+     */
+    public static boolean triggerInteractionExpression(
+            OalgoCompanionEntity companion,
+            String expressionHint,
+            int durationSec
+    ) {
+        if (companion == null || companion.level().isClientSide() || !companion.isAlive()) {
+            return false;
+        }
+        if (expressionHint == null || expressionHint.isBlank() || !companion.isAutoEmotes()) {
+            return false;
+        }
+        UUID id = companion.getUUID();
+        long nowMs = System.currentTimeMillis();
+        if (isManualExpressionLocked(id, nowMs)) {
+            return false;
+        }
+        String modelKey = CompanionAvatarBrainExecutor.resolveEffectiveModel(companion);
+        if (modelKey.isEmpty()) {
+            return false;
+        }
+        ModelCatalog catalog = FbxModelCatalogReader.loadCatalog(modelKey);
+        Optional<CatalogItem> resolved = resolveExpressionHint(catalog, expressionHint);
+        if (resolved.isEmpty()) {
+            return false;
+        }
+        String targetPath = resolved.get().path();
+        String prevToClear = "";
+        CompanionEmoteState state = stateOf(id);
+        synchronized (state) {
+            if (state.manualLocked && (state.manualExpiresAtMs <= 0L || nowMs < state.manualExpiresAtMs)) {
+                return false;
+            }
+            if (hasExternalActiveExpression(catalog, companion.getFbxMenuOverrides(), state.autoAppliedExpression)) {
+                return false;
+            }
+            if (!state.autoAppliedExpression.isEmpty() && !state.autoAppliedExpression.equals(targetPath)) {
+                prevToClear = state.autoAppliedExpression;
+            }
+            int safeDurSec = Math.max(2, Math.min(300, durationSec > 0 ? durationSec : 4));
+            state.interactionExpressionPath = targetPath;
+            state.interactionExpressionUntilMs = nowMs + safeDurSec * 1000L;
+            state.autoAppliedExpression = targetPath;
+        }
+
+        APPLYING_AUTO_EXPRESSION.set(Boolean.TRUE);
+        try {
+            if (!prevToClear.isEmpty()) {
+                CompanionAvatarBrainExecutor.setOutfitItem(companion, prevToClear, 0.0f);
+            }
+            CompanionAvatarBrainExecutor.setOutfitItem(companion, targetPath, 1.0f);
+        } finally {
+            APPLYING_AUTO_EXPRESSION.set(Boolean.FALSE);
+        }
+        return true;
+    }
+
+    /**
+     * Returns {@code true} if {@code statusText} represents an active guard combat engagement
+     * (melee defending, ranged shooting, or shield blocking).
+     */
+    public static boolean isGuardCombatStatus(String statusText) {
+        if (statusText == null || statusText.isEmpty()) {
+            return false;
+        }
+        return statusText.startsWith("Defending")
+                || statusText.startsWith("Shooting ")
+                || statusText.startsWith("Blocking ");
+    }
+
+    /**
+     * Releases any temporary hug/caress/dance interaction expression lock so live mood evaluation
+     * resumes immediately instead of holding the interaction expression until its timeout.
+     */
+    public static void clearInteractionExpression(UUID companionId) {
+        if (companionId == null) {
+            return;
+        }
+        CompanionEmoteState state = STATES.get(companionId);
+        if (state == null) {
+            return;
+        }
+        synchronized (state) {
+            state.interactionExpressionPath = "";
+            state.interactionExpressionUntilMs = 0L;
+        }
+    }
+
+    /**
+     * Immediately releases and clears an active temporary interaction expression on
+     * {@code companion} (respecting any manual player expression lock).
+     */
+    public static void clearInteractionExpression(OalgoCompanionEntity companion) {
+        if (companion == null) {
+            return;
+        }
+        UUID id = companion.getUUID();
+        CompanionEmoteState state = STATES.get(id);
+        if (state == null) {
+            return;
+        }
+        String pathToClear = "";
+        synchronized (state) {
+            String prevInteraction = state.interactionExpressionPath;
+            state.interactionExpressionPath = "";
+            state.interactionExpressionUntilMs = 0L;
+            if (!prevInteraction.isEmpty() && !state.manualLocked
+                    && prevInteraction.equals(state.autoAppliedExpression)) {
+                pathToClear = prevInteraction;
+                state.autoAppliedExpression = "";
+            }
+        }
+        if (!pathToClear.isEmpty() && !companion.level().isClientSide()) {
+            APPLYING_AUTO_EXPRESSION.set(Boolean.TRUE);
+            try {
+                CompanionAvatarBrainExecutor.setOutfitItem(companion, pathToClear, 0.0f);
+            } finally {
+                APPLYING_AUTO_EXPRESSION.set(Boolean.FALSE);
+            }
+        }
+    }
+
+    /**
+     * Releases any temporary hug/caress/dance interaction expression and pulses a gentle warm
+     * {@code Smile} ({@link Mood#HAPPY}) that decays naturally back to neutral.
+     */
+    public static void notifyWarmReturn(OalgoCompanionEntity companion) {
+        if (companion != null) {
+            notifyWarmReturn(companion.getUUID(), System.currentTimeMillis());
+        }
+    }
+
+    public static void notifyWarmReturn(UUID companionId, long nowMs) {
+        if (companionId == null) {
+            return;
+        }
+        CompanionEmoteState state = stateOf(companionId);
+        synchronized (state) {
+            state.interactionExpressionPath = "";
+            state.interactionExpressionUntilMs = 0L;
+            state.happyUntilMs = Math.max(state.happyUntilMs, nowMs + HAPPY_DECAY_MS);
+        }
+    }
+
+    /**
+     * Signals a combat victory so lingering combat anger yields immediately to a warm
+     * {@link Mood#HAPPY} victory expression.
+     */
+    public static void notifyCombatVictory(OalgoCompanionEntity companion) {
+        if (companion != null) {
+            notifyCombatVictory(companion.getUUID(), System.currentTimeMillis());
+        }
+    }
+
+    public static void notifyCombatVictory(UUID companionId, long nowMs) {
+        if (companionId == null) {
+            return;
+        }
+        CompanionEmoteState state = stateOf(companionId);
+        synchronized (state) {
+            state.combatUntilMs = 0L;
+            state.happyUntilMs = Math.max(state.happyUntilMs, nowMs + HAPPY_DECAY_MS);
+        }
+    }
+
     public static boolean isManualExpressionLocked(UUID companionId) {
         return isManualExpressionLocked(companionId, System.currentTimeMillis());
     }
@@ -476,6 +704,10 @@ public final class CompanionAutoEmoteController {
         if (companion == null || companion.level().isClientSide() || !companion.isAlive()) {
             return;
         }
+        // Keep server-side animation transitions, social alignment, and micro-life triggers in sync
+        // (idempotent per server tick via gameTime deduplication).
+        CompanionAnimationController.tick(companion);
+
         UUID id = companion.getUUID();
         CompanionEmoteState state = stateOf(id);
         long nowMs = System.currentTimeMillis();
@@ -548,7 +780,7 @@ public final class CompanionAutoEmoteController {
 
         LivingEntity target = companion.getTarget();
         boolean guardingThreat = mode == CompanionActionExecutor.BehaviorMode.GUARD
-                && companion.getStatusText().startsWith("Defending");
+                && isGuardCombatStatus(companion.getStatusText());
         boolean inCombat = (target != null && target.isAlive()) || guardingThreat || companion.isAggressive();
 
         boolean isStay = mode == CompanionActionExecutor.BehaviorMode.STAY;
@@ -559,8 +791,9 @@ public final class CompanionAutoEmoteController {
         boolean navigating = companion.getNavigation() != null && !companion.getNavigation().isDone();
         boolean moving = companion.getDeltaMovement().horizontalDistanceSqr()
                 > CompanionProfile.AUTO_STAND_MOVE_SPEED_SQ;
-        boolean hasTask = CompanionTaskQueue.get(companion).hasActiveTask()
-                && !CompanionTaskQueue.get(companion).isPaused();
+        boolean hasTask = (CompanionTaskQueue.get(companion).hasActiveTask()
+                && !CompanionTaskQueue.get(companion).isPaused())
+                || CompanionAnimationController.hasActiveAnimation(id);
 
         GoGoLocoState gogo = CompanionAvatarBrainExecutor.readGoGoLocoState(companion);
 
@@ -630,14 +863,23 @@ public final class CompanionAutoEmoteController {
                 boolean externalManualExprActive = hasExternalActiveExpression(
                         catalog, snapshot.currentMenuOverrides(), state.autoAppliedExpression);
 
+                boolean interactionHolding = !state.interactionExpressionPath.isEmpty()
+                        && nowMs < state.interactionExpressionUntilMs;
+                if (!interactionHolding && !state.interactionExpressionPath.isEmpty()) {
+                    state.interactionExpressionPath = "";
+                    state.interactionExpressionUntilMs = 0L;
+                }
+
                 if (!snapshot.autoEmotes()) {
                     // Auto-emotes disabled: clear any previously auto-applied expression once, never add new ones.
+                    state.interactionExpressionPath = "";
+                    state.interactionExpressionUntilMs = 0L;
                     if (!state.autoAppliedExpression.isEmpty()) {
                         exprToClear = state.autoAppliedExpression;
                         exprChanged = true;
                         state.autoAppliedExpression = "";
                     }
-                } else if (!externalManualExprActive) {
+                } else if (!externalManualExprActive && !interactionHolding) {
                     Optional<CatalogItem> desired = resolveExpressionForMood(catalog, mood);
                     String desiredPath = desired.map(CatalogItem::path).orElse("");
 

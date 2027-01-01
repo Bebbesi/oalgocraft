@@ -8,18 +8,15 @@ import com.oalgocraft.mind.api.SchematicSpec.BlockEntry;
 import com.oalgocraft.mind.companion.entity.CompanionFakePlayerBridge;
 import com.oalgocraft.mind.companion.entity.CompanionInventory;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
-import com.oalgocraft.mind.schematic.NbtSchematicParser;
 import com.oalgocraft.mind.schematic.SchematicData;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -62,7 +59,9 @@ import org.slf4j.LoggerFactory;
  * Embodied server-side world actions for {@link OalgoCompanionEntity}.
  * <p>
  * Pure server-safe class (no client rendering or optional voice-chat imports).
- * Reuses {@link NbtSchematicParser} and {@link SchematicData} for blueprint building.
+ * Delegates combat to {@link CompanionMeleeCombat} / {@link CompanionRangedCombat}
+ * (including {@link TaczCompanionBridge}) and blueprint studio operations to
+ * {@link CompanionSchematicStudio}.
  */
 public final class CompanionActionExecutor {
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind");
@@ -71,6 +70,10 @@ public final class CompanionActionExecutor {
     private static final int MAX_MINE_COUNT = 128;
 
     private static final ConcurrentHashMap<UUID, BehaviorState> BEHAVIORS = new ConcurrentHashMap<>();
+
+    public static final Set<String> VALID_COMBAT_STYLES = Set.of(
+            "auto", "melee", "ranged", "defensive", "passive"
+    );
 
     public enum BehaviorMode {
         IDLE,
@@ -104,7 +107,22 @@ public final class CompanionActionExecutor {
     public static void clearBehavior(UUID companionId) {
         if (companionId != null) {
             BEHAVIORS.remove(companionId);
+            CompanionMeleeCombat.clearState(companionId);
+            CompanionRangedCombat.clearState(companionId);
+            CompanionAnimationController.clearState(companionId);
         }
+    }
+
+    public static boolean isValidCombatStyle(String raw) {
+        return raw != null && VALID_COMBAT_STYLES.contains(raw.trim().toLowerCase(Locale.ROOT));
+    }
+
+    public static String normalizeCombatStyle(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "auto";
+        }
+        String norm = raw.trim().toLowerCase(Locale.ROOT);
+        return VALID_COMBAT_STYLES.contains(norm) ? norm : "auto";
     }
 
     // ---- Movement & Behavior Modes ----
@@ -179,26 +197,52 @@ public final class CompanionActionExecutor {
         BehaviorState state = getBehavior(companion.getUUID());
         state.mode = BehaviorMode.IDLE;
         companion.setTarget(null);
+        double initialDist = Math.max(1.0, Math.sqrt(CompanionPathNavigator.distanceSq3D(
+                companion.getX(), companion.getY(), companion.getZ(), x, y, z)));
+        int targetMeters = Math.max(1, (int) Math.round(initialDist));
         long[] startMs = {0L};
+        long[] lastProgressMs = {0L};
+        double[] bestDist = {initialDist};
+        int[] failedAttempts = {0};
+
         String taskId = CompanionTaskQueue.get(companion).replace("goto", 10, nowMs -> {
+            if (companion.isRemoved() || !companion.isAlive()) {
+                return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", "Idle");
+            }
             if (startMs[0] == 0L) {
                 startMs[0] = nowMs;
+                lastProgressMs[0] = nowMs;
             }
-            if (nowMs - startMs[0] > 45_000L) {
-                return CompanionTaskQueue.StepOutcome.failed("Navigation timed out", "Idle");
-            }
-            CompanionPathNavigator.NavResult res = CompanionPathNavigator.moveTo(companion, x, y, z, 1.2, 2.0);
-            if (res == CompanionPathNavigator.NavResult.ARRIVED) {
-                JsonObject r = ok("goto", "Arrived at " + String.format(Locale.ROOT, "%.1f, %.1f, %.1f", x, y, z));
-                return CompanionTaskQueue.StepOutcome.completed(r, "Arrived");
-            }
-            if (res == CompanionPathNavigator.NavResult.FAILED) {
-                return CompanionTaskQueue.StepOutcome.failed("Path blocked or unreachable", "Path blocked");
+            if (nowMs - startMs[0] > 180_000L || nowMs - lastProgressMs[0] > 60_000L) {
+                CompanionPathNavigator.stop(companion);
+                return CompanionTaskQueue.StepOutcome.failed("Navigation timed out", 0, targetMeters, "Idle");
             }
             double dist = Math.sqrt(CompanionPathNavigator.distanceSq3D(
                     companion.getX(), companion.getY(), companion.getZ(), x, y, z));
-            double prog = Math.max(0.05, Math.min(0.95, 1.0 - dist / 48.0));
-            return CompanionTaskQueue.StepOutcome.running(prog, "Going to target (" + (int) dist + "m)");
+            if (dist < bestDist[0] - 0.75) {
+                bestDist[0] = dist;
+                lastProgressMs[0] = nowMs;
+                failedAttempts[0] = 0;
+            }
+            CompanionPathNavigator.NavResult res = CompanionPathNavigator.moveTo(companion, x, y, z, 1.22, 2.0);
+            if (res == CompanionPathNavigator.NavResult.ARRIVED) {
+                JsonObject r = ok("goto", "Arrived at " + String.format(Locale.ROOT, "%.1f, %.1f, %.1f", x, y, z));
+                return CompanionTaskQueue.StepOutcome.completed(r, targetMeters, targetMeters, "Arrived");
+            }
+            if (res == CompanionPathNavigator.NavResult.FAILED) {
+                failedAttempts[0]++;
+                if (failedAttempts[0] >= 2) {
+                    CompanionPathNavigator.stop(companion);
+                    return CompanionTaskQueue.StepOutcome.failed("Path blocked or unreachable",
+                            Math.max(0, targetMeters - (int) Math.round(dist)), targetMeters, "Path blocked");
+                }
+                // Give one fresh navigation retry after clearing stale NavState.
+                CompanionPathNavigator.clearState(companion.getUUID());
+            }
+            int covered = Math.max(0, Math.min(targetMeters, targetMeters - (int) Math.round(dist)));
+            double prog = Math.max(0.05, Math.min(0.95, (double) covered / targetMeters));
+            return CompanionTaskQueue.StepOutcome.running(prog, covered, targetMeters,
+                    "Going to target (" + (int) Math.round(dist) + "m)");
         });
         JsonObject o = ok("goto", "Navigating to target");
         o.addProperty("taskId", taskId);
@@ -240,10 +284,26 @@ public final class CompanionActionExecutor {
         state.minDist = 2.5;
         state.maxDist = 5.0;
         CompanionTaskQueue.get(companion).cancelAll();
-        companion.setStatusText("Guarding owner");
-        JsonObject o = ok("guard", "Guarding radius " + state.radius);
+
+        // Proactively gear up for owner defense (armor + shield + preferred weapon class).
+        String combatStyle = companion.getCombatStyle();
+        companion.getInventory().autoEquipBestArmor();
+        CompanionMeleeCombat.LoadoutResult meleeLoadout = CompanionMeleeCombat.equipBestMeleeLoadout(companion);
+        CompanionRangedCombat.RangedLoadout rangedLoadout = CompanionRangedCombat.inspectRangedLoadout(companion, "auto");
+        if (OalgoCompanionEntity.COMBAT_STYLE_RANGED.equals(combatStyle) && rangedLoadout.isUsable()) {
+            rangedLoadout = CompanionRangedCombat.equipBestRangedWeapon(companion, "auto");
+        }
+        companion.syncEquipmentFromInventory();
+
+        String targetName = player != null ? player.getName().getString() : "owner";
+        companion.setStatusText("Guarding " + targetName);
+        JsonObject o = ok("guard", "Guarding " + targetName + " (radius " + state.radius + ", style=" + combatStyle + ")");
         o.addProperty("playerUuid", targetId.toString());
+        o.addProperty("targetPlayer", targetName);
         o.addProperty("radius", state.radius);
+        o.addProperty("combatStyle", combatStyle);
+        o.add("meleeLoadout", meleeLoadout.toJson());
+        o.add("rangedLoadout", rangedLoadout.toJson());
         return o;
     }
 
@@ -255,11 +315,142 @@ public final class CompanionActionExecutor {
         state.mode = BehaviorMode.IDLE;
         int cancelled = CompanionTaskQueue.get(companion).cancelAll();
         CompanionPathNavigator.stop(companion);
+        CompanionMeleeCombat.disengage(companion);
+        CompanionRangedCombat.resetCombatState(companion);
+        if (CompanionAnimationController.hasActiveAnimation(companion.getUUID())
+                || companion.hasActiveAnimation()) {
+            CompanionAnimationController.stopAnimation(companion, null);
+        }
         companion.setTarget(null);
         companion.setActiveTask("");
         companion.setStatusText("Idle");
         JsonObject o = ok("stop", "Stopped all actions");
         o.addProperty("cancelledTasks", cancelled);
+        return o;
+    }
+
+    public static JsonObject setCombatStyle(OalgoCompanionEntity companion, String rawStyle) {
+        if (companion == null) {
+            return err("combat_style", "Companion is null");
+        }
+        if (rawStyle == null || rawStyle.isBlank()) {
+            JsonObject e = JsonUtil.err("MISSING_STYLE",
+                    "Missing 'style' (valid: auto, melee, ranged, defensive, passive)");
+            e.addProperty("action", "combat_style");
+            return e;
+        }
+        if (!isValidCombatStyle(rawStyle)) {
+            JsonObject e = JsonUtil.err("INVALID_STYLE",
+                    "Invalid combat style '" + rawStyle + "' (valid: auto, melee, ranged, defensive, passive)");
+            e.addProperty("action", "combat_style");
+            JsonArray valid = new JsonArray();
+            for (String s : List.of("auto", "melee", "ranged", "defensive", "passive")) {
+                valid.add(s);
+            }
+            e.add("validStyles", valid);
+            return e;
+        }
+        String previousStyle = companion.getCombatStyle();
+        String style = normalizeCombatStyle(rawStyle);
+        companion.setCombatStyle(style);
+
+        if (OalgoCompanionEntity.COMBAT_STYLE_PASSIVE.equals(style)) {
+            CompanionMeleeCombat.disengage(companion);
+            CompanionRangedCombat.resetCombatState(companion);
+            companion.setTarget(null);
+        } else if (OalgoCompanionEntity.COMBAT_STYLE_MELEE.equals(style)
+                || OalgoCompanionEntity.COMBAT_STYLE_DEFENSIVE.equals(style)) {
+            CompanionMeleeCombat.equipBestMeleeLoadout(companion);
+        } else if (OalgoCompanionEntity.COMBAT_STYLE_RANGED.equals(style)) {
+            CompanionRangedCombat.equipBestRangedWeapon(companion, "auto");
+        }
+
+        CompanionRangedCombat.RangedLoadout rangedLoadout = CompanionRangedCombat.inspectRangedLoadout(companion, "auto");
+        JsonArray valid = new JsonArray();
+        for (String s : List.of("auto", "melee", "ranged", "defensive", "passive")) {
+            valid.add(s);
+        }
+        JsonObject o = ok("combat_style", companion.getCompanionName() + " combat style -> " + style);
+        o.addProperty("name", companion.getCompanionName());
+        o.addProperty("uuid", companion.getStringUUID());
+        o.addProperty("style", style);
+        o.addProperty("combatStyle", style);
+        o.addProperty("previousStyle", previousStyle);
+        o.add("validStyles", valid);
+        o.addProperty("rangedAvailable", rangedLoadout.isUsable());
+        o.addProperty("taczLoaded", TaczCompanionBridge.isTaczLoaded());
+        o.add("rangedLoadout", rangedLoadout.toJson());
+        return o;
+    }
+
+    public static JsonObject shoot(
+            OalgoCompanionEntity companion,
+            String targetUuid,
+            String entityType,
+            String weapon
+    ) {
+        if (companion == null || !(companion.level() instanceof ServerLevel level)) {
+            return err("shoot", "Missing companion or server level");
+        }
+        String combatStyle = companion.getCombatStyle();
+        if (OalgoCompanionEntity.COMBAT_STYLE_PASSIVE.equals(combatStyle)) {
+            JsonObject e = JsonUtil.err("PASSIVE_MODE",
+                    "Combat style is 'passive'; change combat_style before shooting");
+            e.addProperty("action", "shoot");
+            e.addProperty("status", CompanionRangedCombat.StepStatus.PASSIVE_MODE.name());
+            e.addProperty("combatStyle", combatStyle);
+            return e;
+        }
+
+        String cleanUuid = targetUuid != null ? targetUuid.trim() : "";
+        String cleanType = entityType != null ? entityType.trim() : "";
+        if (!cleanUuid.isEmpty()) {
+            try {
+                UUID parsed = UUID.fromString(cleanUuid);
+                Entity explicit = level.getEntity(parsed);
+                if (explicit != null && CompanionRangedCombat.isProtectedTarget(companion, explicit)) {
+                    JsonObject e = JsonUtil.err("PROTECTED_TARGET",
+                            "Refused to shoot protected target " + explicit.getName().getString());
+                    e.addProperty("action", "shoot");
+                    e.addProperty("status", CompanionRangedCombat.StepStatus.PROTECTED_TARGET.name());
+                    return e;
+                }
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+
+        LivingEntity target = resolveRangedTarget(level, companion, cleanUuid, cleanType);
+        if (target == null) {
+            String desc = !cleanUuid.isEmpty() ? cleanUuid : (!cleanType.isEmpty() ? cleanType : "hostile");
+            JsonObject e = JsonUtil.err("NO_TARGET", "No valid ranged target found matching '" + desc + "'");
+            e.addProperty("action", "shoot");
+            e.addProperty("status", "NO_TARGET");
+            e.addProperty("combatStyle", combatStyle);
+            e.addProperty("taczLoaded", TaczCompanionBridge.isTaczLoaded());
+            return e;
+        }
+
+        companion.getInventory().autoEquipBestArmor();
+        String weaponPref = (weapon == null || weapon.isBlank()) ? "auto" : weapon.trim();
+        CompanionRangedCombat.RangedStepResult res =
+                CompanionRangedCombat.fireSingleShot(level, companion, target, weaponPref);
+        if (!target.isAlive()) {
+            CompanionAutoEmoteController.notifyCombatVictory(companion);
+        }
+
+        JsonObject o = res.toJson();
+        o.addProperty("action", "shoot");
+        o.addProperty("name", companion.getCompanionName());
+        o.addProperty("uuid", companion.getStringUUID());
+        o.addProperty("targetUuid", target.getStringUUID());
+        o.addProperty("targetName", target.getName().getString());
+        o.addProperty("distance", Math.round(companion.distanceTo(target) * 100.0) / 100.0);
+        o.addProperty("combatStyle", combatStyle);
+        o.addProperty("taczLoaded", TaczCompanionBridge.isTaczLoaded());
+        if (!res.ok()) {
+            o.addProperty("code", res.status().name());
+            o.addProperty("error", res.message());
+        }
         return o;
     }
 
@@ -275,69 +466,115 @@ public final class CompanionActionExecutor {
 
         int[] mined = {0};
         int[] skippedUnsafe = {0};
+        int[] rescans = {0};
+        int[] breakCooldownTicks = {0};
         BlockPos[] currentTarget = {null};
+        BlockPos[] standTarget = {null};
         long[] lastProgressMs = {System.currentTimeMillis()};
+        Set<BlockPos> failedPositions = new HashSet<>();
         List<BlockPos> candidates = scanMatchingBlocks(level, companion.blockPosition(), searchRadius,
-                state -> matchesBlockQuery(state, query), targetCount * 3 + 12);
+                state -> matchesBlockQuery(state, query), targetCount * 3 + 16);
 
         String taskId = CompanionTaskQueue.get(companion).replace("mine", 20, nowMs -> {
+            if (companion.isRemoved() || !companion.isAlive()) {
+                return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", mined[0], targetCount, "Idle");
+            }
             if (mined[0] >= targetCount) {
+                collectNearbyDrops(level, companion, companion.blockPosition(), 3.5);
                 JsonObject r = ok("mine", "Mined " + mined[0] + " block(s) matching '" + query + "'");
                 r.addProperty("mined", mined[0]);
+                r.addProperty("target", targetCount);
                 r.addProperty("skippedUnsafe", skippedUnsafe[0]);
-                return CompanionTaskQueue.StepOutcome.completed(r, "Mined " + mined[0]);
+                return CompanionTaskQueue.StepOutcome.completed(r, mined[0], targetCount, "Mined " + mined[0]);
+            }
+            if (breakCooldownTicks[0] > 0) {
+                breakCooldownTicks[0]--;
+                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
+                        "Mining " + query + " (" + mined[0] + "/" + targetCount + ")");
             }
             if (currentTarget[0] == null) {
-                while (!candidates.isEmpty()) {
-                    BlockPos cand = candidates.removeFirst();
-                    if (!level.isLoaded(cand)) {
-                        continue;
+                pickNextCandidate(level, companion, candidates, failedPositions, query, skippedUnsafe, currentTarget, standTarget);
+                if (currentTarget[0] == null && rescans[0] < 4) {
+                    rescans[0]++;
+                    int expanded = Math.min(MAX_MINE_RADIUS, searchRadius + rescans[0] * 4);
+                    List<BlockPos> fresh = scanMatchingBlocks(level, companion.blockPosition(), expanded,
+                            state -> matchesBlockQuery(state, query), targetCount * 3 + 16);
+                    for (BlockPos p : fresh) {
+                        if (!failedPositions.contains(p)) {
+                            candidates.add(p);
+                        }
                     }
-                    BlockState st = level.getBlockState(cand);
-                    if (st.isAir() || !matchesBlockQuery(st, query)) {
-                        continue;
-                    }
-                    if (!isBlockSafeToMine(level, cand)) {
-                        skippedUnsafe[0]++;
-                        continue;
-                    }
-                    currentTarget[0] = cand;
-                    lastProgressMs[0] = nowMs;
-                    break;
+                    pickNextCandidate(level, companion, candidates, failedPositions, query, skippedUnsafe, currentTarget, standTarget);
                 }
                 if (currentTarget[0] == null) {
-                    JsonObject r = ok("mine", "No more safe blocks matching '" + query + "' (mined " + mined[0] + ")");
+                    collectNearbyDrops(level, companion, companion.blockPosition(), 3.5);
+                    if (mined[0] == 0) {
+                        return CompanionTaskQueue.StepOutcome.failed(
+                                "No safe blocks matching '" + query + "' found within radius " + searchRadius,
+                                0, targetCount, "No blocks found");
+                    }
+                    JsonObject r = ok("mine", "No more safe blocks matching '" + query + "' (mined " + mined[0] + "/" + targetCount + ")");
                     r.addProperty("mined", mined[0]);
+                    r.addProperty("target", targetCount);
                     r.addProperty("skippedUnsafe", skippedUnsafe[0]);
-                    return CompanionTaskQueue.StepOutcome.completed(r, "Idle");
+                    return CompanionTaskQueue.StepOutcome.completed(r, mined[0], targetCount, "Mined " + mined[0]);
                 }
+                lastProgressMs[0] = nowMs;
             }
 
             BlockPos target = currentTarget[0];
-            if (nowMs - lastProgressMs[0] > 15_000L) {
+            if (!level.isLoaded(target) || level.getBlockState(target).isAir()
+                    || !matchesBlockQuery(level.getBlockState(target), query)) {
                 currentTarget[0] = null;
-                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, "Skipping unreachable block");
+                standTarget[0] = null;
+                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
+                        "Scanning next " + query + " (" + mined[0] + "/" + targetCount + ")");
             }
-            double distSq = companion.distanceToSqr(Vec3.atCenterOf(target));
-            if (distSq > INTERACT_REACH_SQ) {
-                CompanionPathNavigator.moveTo(companion, target, 1.25);
-                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount,
+            if (nowMs - lastProgressMs[0] > 18_000L) {
+                failedPositions.add(target);
+                currentTarget[0] = null;
+                standTarget[0] = null;
+                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
+                        "Skipping unreachable block (" + mined[0] + "/" + targetCount + ")");
+            }
+            double eyeDistSq = companion.getEyePosition().distanceToSqr(Vec3.atCenterOf(target));
+            if (eyeDistSq > INTERACT_REACH_SQ) {
+                BlockPos navGoal = standTarget[0] != null ? standTarget[0] : target;
+                CompanionPathNavigator.NavResult navRes = CompanionPathNavigator.moveTo(
+                        companion, navGoal.getX() + 0.5, navGoal.getY(), navGoal.getZ() + 0.5, 1.25, 1.6);
+                if (navRes == CompanionPathNavigator.NavResult.FAILED) {
+                    failedPositions.add(target);
+                    currentTarget[0] = null;
+                    standTarget[0] = null;
+                    return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
+                            "Rerouting to next " + query + " (" + mined[0] + "/" + targetCount + ")");
+                }
+                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
                         "Approaching " + query + " (" + mined[0] + "/" + targetCount + ")");
             }
+
             CompanionPathNavigator.stop(companion);
             companion.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
-            if (!isBlockSafeToMine(level, target)) {
+            if (!isBlockSafeToMine(level, target, companion.blockPosition())) {
                 skippedUnsafe[0]++;
+                failedPositions.add(target);
                 currentTarget[0] = null;
-                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, "Avoided hazard");
+                standTarget[0] = null;
+                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
+                        "Avoided hazard");
             }
             CompanionFakePlayerBridge.ActionResult br = companion.getFakePlayerBridge().breakBlock(companion, target);
             if (br.ok()) {
                 mined[0]++;
                 lastProgressMs[0] = nowMs;
+                breakCooldownTicks[0] = 4;
+                collectNearbyDrops(level, companion, target, 3.2);
+            } else {
+                failedPositions.add(target);
             }
             currentTarget[0] = null;
-            return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount,
+            standTarget[0] = null;
+            return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
                     "Mining " + query + " (" + mined[0] + "/" + targetCount + ")");
         });
 
@@ -357,58 +594,109 @@ public final class CompanionActionExecutor {
         int searchRadius = Math.max(3, Math.min(MAX_MINE_RADIUS, radius > 0 ? radius : 16));
 
         List<BlockPos> logs = scanMatchingBlocks(level, companion.blockPosition(), searchRadius,
-                state -> state.is(BlockTags.LOGS), targetCount * 2 + 16);
-        // Sort bottom-up within nearby groups so trunks fall cleanly and stumps are known.
-        logs.sort(Comparator.comparingInt((BlockPos p) -> (int) Math.round(p.distSqr(companion.blockPosition()) / 9.0))
-                .thenComparingInt(BlockPos::getY));
+                CompanionActionExecutor::isLogBlockState, targetCount * 3 + 20);
+        sortLogsBottomUp(logs, companion.blockPosition());
 
         int[] chopped = {0};
         int[] replanted = {0};
+        int[] rescans = {0};
+        int[] breakCooldownTicks = {0};
         BlockPos[] currentTarget = {null};
+        BlockPos[] standTarget = {null};
         long[] lastMs = {System.currentTimeMillis()};
+        Set<BlockPos> failedLogs = new HashSet<>();
 
         String taskId = CompanionTaskQueue.get(companion).replace("chop", 20, nowMs -> {
+            if (companion.isRemoved() || !companion.isAlive()) {
+                return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", chopped[0], targetCount, "Idle");
+            }
             if (chopped[0] >= targetCount) {
+                collectNearbyDrops(level, companion, companion.blockPosition(), 4.0);
                 JsonObject r = ok("chop", "Chopped " + chopped[0] + " log(s), replanted " + replanted[0]);
                 r.addProperty("chopped", chopped[0]);
+                r.addProperty("target", targetCount);
                 r.addProperty("replanted", replanted[0]);
-                return CompanionTaskQueue.StepOutcome.completed(r, "Chopped " + chopped[0]);
+                return CompanionTaskQueue.StepOutcome.completed(r, chopped[0], targetCount, "Chopped " + chopped[0]);
+            }
+            if (breakCooldownTicks[0] > 0) {
+                breakCooldownTicks[0]--;
+                return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
+                        "Chopping wood (" + chopped[0] + "/" + targetCount + ")");
             }
             if (currentTarget[0] == null) {
-                while (!logs.isEmpty()) {
-                    BlockPos cand = logs.removeFirst();
-                    if (level.isLoaded(cand) && level.getBlockState(cand).is(BlockTags.LOGS)) {
-                        currentTarget[0] = cand;
-                        lastMs[0] = nowMs;
-                        break;
+                pickNextLog(level, companion, logs, failedLogs, currentTarget, standTarget);
+                if (currentTarget[0] == null && rescans[0] < 4) {
+                    rescans[0]++;
+                    int expanded = Math.min(MAX_MINE_RADIUS, searchRadius + rescans[0] * 4);
+                    List<BlockPos> fresh = scanMatchingBlocks(level, companion.blockPosition(), expanded,
+                            CompanionActionExecutor::isLogBlockState, targetCount * 3 + 20);
+                    sortLogsBottomUp(fresh, companion.blockPosition());
+                    for (BlockPos p : fresh) {
+                        if (!failedLogs.contains(p)) {
+                            logs.add(p);
+                        }
                     }
+                    pickNextLog(level, companion, logs, failedLogs, currentTarget, standTarget);
                 }
                 if (currentTarget[0] == null) {
+                    collectNearbyDrops(level, companion, companion.blockPosition(), 4.0);
+                    if (chopped[0] == 0) {
+                        return CompanionTaskQueue.StepOutcome.failed(
+                                "No reachable logs/trees found within radius " + searchRadius,
+                                0, targetCount, "No trees found");
+                    }
                     JsonObject r = ok("chop", "Finished chopping " + chopped[0] + " log(s), replanted " + replanted[0]);
                     r.addProperty("chopped", chopped[0]);
+                    r.addProperty("target", targetCount);
                     r.addProperty("replanted", replanted[0]);
-                    return CompanionTaskQueue.StepOutcome.completed(r, "Idle");
+                    return CompanionTaskQueue.StepOutcome.completed(r, chopped[0], targetCount, "Chopped " + chopped[0]);
                 }
+                lastMs[0] = nowMs;
             }
+
             BlockPos target = currentTarget[0];
-            if (nowMs - lastMs[0] > 15_000L) {
+            if (!level.isLoaded(target) || !isLogBlockState(level.getBlockState(target))) {
                 currentTarget[0] = null;
-                return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, "Skipping unreachable log");
+                standTarget[0] = null;
+                return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
+                        "Next log (" + chopped[0] + "/" + targetCount + ")");
             }
-            if (companion.distanceToSqr(Vec3.atCenterOf(target)) > INTERACT_REACH_SQ) {
-                CompanionPathNavigator.moveTo(companion, target, 1.25);
-                return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount,
+            if (nowMs - lastMs[0] > 18_000L) {
+                failedLogs.add(target);
+                currentTarget[0] = null;
+                standTarget[0] = null;
+                return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
+                        "Skipping unreachable log (" + chopped[0] + "/" + targetCount + ")");
+            }
+            double eyeDistSq = companion.getEyePosition().distanceToSqr(Vec3.atCenterOf(target));
+            if (eyeDistSq > INTERACT_REACH_SQ) {
+                BlockPos navGoal = standTarget[0] != null ? standTarget[0] : target;
+                CompanionPathNavigator.NavResult navRes = CompanionPathNavigator.moveTo(
+                        companion, navGoal.getX() + 0.5, navGoal.getY(), navGoal.getZ() + 0.5, 1.25, 1.6);
+                if (navRes == CompanionPathNavigator.NavResult.FAILED) {
+                    failedLogs.add(target);
+                    currentTarget[0] = null;
+                    standTarget[0] = null;
+                    return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
+                            "Rerouting to next tree (" + chopped[0] + "/" + targetCount + ")");
+                }
+                return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
                         "Moving to tree (" + chopped[0] + "/" + targetCount + ")");
             }
+
+            CompanionPathNavigator.stop(companion);
+            companion.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
             BlockState below = level.getBlockState(target.below());
-            boolean isStump = below.is(Blocks.DIRT) || below.is(Blocks.GRASS_BLOCK)
-                    || below.is(Blocks.PODZOL) || below.is(Blocks.COARSE_DIRT)
-                    || below.is(Blocks.ROOTED_DIRT) || below.is(Blocks.MOSS_BLOCK);
+            boolean isStump = isPlantableSoil(below);
             String saplingId = saplingForLog(level.getBlockState(target));
             CompanionFakePlayerBridge.ActionResult br = companion.getFakePlayerBridge().breakBlock(companion, target);
             if (br.ok()) {
                 chopped[0]++;
                 lastMs[0] = nowMs;
+                breakCooldownTicks[0] = 4;
+                collectNearbyDrops(level, companion, target, 3.8);
+                // Discover connected upper trunk logs so the entire tree is chopped cleanly before moving on.
+                enqueueConnectedTrunkLogs(level, target, logs, failedLogs);
                 if (replant && isStump && saplingId != null) {
                     int slot = companion.getInventory().findItem(saplingId);
                     if (slot < 0) {
@@ -416,6 +704,7 @@ public final class CompanionActionExecutor {
                     }
                     if (slot >= 0) {
                         swapToSelectedHotbar(companion, slot);
+                        companion.syncEquipmentFromInventory();
                         CompanionFakePlayerBridge.ActionResult pr = companion.getFakePlayerBridge()
                                 .placeBlock(companion, target, Direction.UP, InteractionHand.MAIN_HAND);
                         if (pr.ok()) {
@@ -423,14 +712,18 @@ public final class CompanionActionExecutor {
                         }
                     }
                 }
+            } else {
+                failedLogs.add(target);
             }
             currentTarget[0] = null;
-            return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount,
+            standTarget[0] = null;
+            return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
                     "Chopping wood (" + chopped[0] + "/" + targetCount + ")");
         });
 
         JsonObject o = ok("chop", "Chopping up to " + targetCount + " log(s)");
         o.addProperty("taskId", taskId);
+        o.addProperty("count", targetCount);
         o.addProperty("foundLogs", logs.size());
         o.addProperty("replant", replant);
         return o;
@@ -902,45 +1195,132 @@ public final class CompanionActionExecutor {
         if (companion == null || !(companion.level() instanceof ServerLevel level)) {
             return err("attack", "Missing companion or server level");
         }
+        String combatStyle = companion.getCombatStyle();
+        if (OalgoCompanionEntity.COMBAT_STYLE_PASSIVE.equals(combatStyle)) {
+            JsonObject e = JsonUtil.err("PASSIVE_MODE",
+                    "Combat style is 'passive'; change combat_style before attacking");
+            e.addProperty("action", "attack");
+            e.addProperty("combatStyle", combatStyle);
+            return e;
+        }
         String query = uuidOrType == null ? "" : uuidOrType.trim();
-        LivingEntity target = resolveAttackTarget(level, companion, query);
+        ServerPlayer ownerNow = companion.findOnlineOwner().orElse(null);
+        LivingEntity target = resolveCombatAttackTarget(level, companion, ownerNow, query);
         if (target == null) {
             return err("attack", "No valid target found matching '" + query + "'");
         }
-        companion.getInventory().selectBestWeapon();
+        companion.getInventory().autoEquipBestArmor();
+        boolean initialRanged = CompanionRangedCombat.shouldUseRanged(level, companion, target);
+        if (initialRanged) {
+            CompanionRangedCombat.equipBestRangedWeapon(companion, "auto");
+        } else {
+            CompanionMeleeCombat.equipBestMeleeLoadout(companion);
+        }
         companion.syncEquipmentFromInventory();
         companion.setTarget(target);
-        companion.setStatusText("Attacking " + target.getName().getString());
+        companion.setStatusText((initialRanged ? "Shooting " : "Attacking ") + target.getName().getString());
 
         UUID targetUuid = target.getUUID();
+        float initialHp = Math.max(1.0F, target.getHealth());
         long[] startMs = {System.currentTimeMillis()};
+        long[] lastProgressMs = {startMs[0]};
         String taskId = CompanionTaskQueue.get(companion).replace("attack", 30, nowMs -> {
+            if (companion.isRemoved() || !companion.isAlive()) {
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
+                return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", "Idle");
+            }
+            String liveStyle = companion.getCombatStyle();
+            if (OalgoCompanionEntity.COMBAT_STYLE_PASSIVE.equals(liveStyle)) {
+                companion.setTarget(null);
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
+                return CompanionTaskQueue.StepOutcome.failed("Combat style switched to passive", 0, 1, "Idle");
+            }
             Entity found = level.getEntity(targetUuid);
             if (!(found instanceof LivingEntity living) || !living.isAlive()) {
                 companion.setTarget(null);
-                return CompanionTaskQueue.StepOutcome.completed(ok("attack", "Target defeated"), "Idle");
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
+                CompanionAutoEmoteController.notifyCombatVictory(companion);
+                return CompanionTaskQueue.StepOutcome.completed(ok("attack", "Target defeated"), 1, 1, "Idle");
             }
-            if (companion.isOwner(living) || living == companion || living instanceof OalgoCompanionEntity) {
+            if (CompanionMeleeCombat.isProtectedTarget(companion, living)
+                    || CompanionRangedCombat.isProtectedTarget(companion, living)) {
                 companion.setTarget(null);
-                return CompanionTaskQueue.StepOutcome.failed("Protected target", "Idle");
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
+                return CompanionTaskQueue.StepOutcome.failed("Protected target", 0, 1, "Idle");
             }
-            if (nowMs - startMs[0] > 30_000L) {
+            if (nowMs - startMs[0] > 180_000L || nowMs - lastProgressMs[0] > 45_000L) {
                 companion.setTarget(null);
-                return CompanionTaskQueue.StepOutcome.failed("Attack timed out", "Idle");
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
+                return CompanionTaskQueue.StepOutcome.failed("Attack timed out", 0, 1, "Idle");
             }
-            double distSq = companion.distanceToSqr(living);
-            if (distSq > 9.0) {
-                CompanionPathNavigator.moveToEntity(companion, living, 1.35);
+
+            ServerPlayer owner = companion.findOnlineOwner().orElse(null);
+            boolean useRanged = CompanionRangedCombat.shouldUseRanged(level, companion, living);
+            String phaseLabel;
+            if (useRanged) {
+                CompanionRangedCombat.RangedStepResult ranged =
+                        CompanionRangedCombat.executeRangedStep(level, companion, living);
+                if (ranged.fired()
+                        || ranged.status() == CompanionRangedCombat.StepStatus.DRAWING
+                        || ranged.status() == CompanionRangedCombat.StepStatus.AIMING
+                        || ranged.status() == CompanionRangedCombat.StepStatus.LOADING
+                        || ranged.status() == CompanionRangedCombat.StepStatus.RELOADING
+                        || ranged.status() == CompanionRangedCombat.StepStatus.BOLTING
+                        || ranged.status() == CompanionRangedCombat.StepStatus.COOLDOWN) {
+                    lastProgressMs[0] = nowMs;
+                }
+                if (ranged.shouldFallbackToMelee()
+                        && !OalgoCompanionEntity.COMBAT_STYLE_RANGED.equals(liveStyle)) {
+                    CompanionMeleeCombat.MeleeStepResult melee =
+                            CompanionMeleeCombat.executeMeleeStep(companion, living, owner);
+                    if (melee.isActionTaken()
+                            || melee.status() == CompanionMeleeCombat.StepStatus.APPROACHING
+                            || melee.status() == CompanionMeleeCombat.StepStatus.STRAFING
+                            || melee.status() == CompanionMeleeCombat.StepStatus.BLOCKING
+                            || melee.status() == CompanionMeleeCombat.StepStatus.RETREATING_CREEPER) {
+                        lastProgressMs[0] = nowMs;
+                    }
+                    phaseLabel = "Attacking " + living.getName().getString();
+                } else {
+                    phaseLabel = "Shooting " + living.getName().getString();
+                }
             } else {
-                companion.getLookControl().setLookAt(living, 35.0F, 35.0F);
-                companion.getFakePlayerBridge().attackEntity(companion, living);
+                CompanionMeleeCombat.MeleeStepResult melee =
+                        CompanionMeleeCombat.executeMeleeStep(companion, living, owner);
+                if (melee.isActionTaken()
+                        || melee.status() == CompanionMeleeCombat.StepStatus.APPROACHING
+                        || melee.status() == CompanionMeleeCombat.StepStatus.STRAFING
+                        || melee.status() == CompanionMeleeCombat.StepStatus.BLOCKING
+                        || melee.status() == CompanionMeleeCombat.StepStatus.RETREATING_CREEPER) {
+                    lastProgressMs[0] = nowMs;
+                }
+                phaseLabel = melee.shieldBlocking()
+                        ? "Blocking vs " + living.getName().getString()
+                        : "Attacking " + living.getName().getString();
             }
-            return CompanionTaskQueue.StepOutcome.running(0.5, "Attacking " + living.getName().getString());
+
+            if (!living.isAlive()) {
+                companion.setTarget(null);
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
+                CompanionAutoEmoteController.notifyCombatVictory(companion);
+                return CompanionTaskQueue.StepOutcome.completed(ok("attack", "Target defeated"), 1, 1, "Idle");
+            }
+            double hpFrac = Math.max(0.05, Math.min(0.95, 1.0 - (living.getHealth() / initialHp)));
+            return CompanionTaskQueue.StepOutcome.running(hpFrac, 0, 1, phaseLabel);
         });
 
         JsonObject o = ok("attack", "Engaging " + target.getName().getString());
         o.addProperty("taskId", taskId);
         o.addProperty("targetUuid", targetUuid.toString());
+        o.addProperty("targetName", target.getName().getString());
+        o.addProperty("combatStyle", combatStyle);
+        o.addProperty("initialMode", initialRanged ? "ranged" : "melee");
         return o;
     }
 
@@ -950,101 +1330,76 @@ public final class CompanionActionExecutor {
             BlockPos originPos,
             boolean dryRun
     ) {
+        return CompanionSchematicStudio.buildSchematic(companion, nameOrPath, originPos, dryRun);
+    }
+
+    public static JsonObject buildSchematic(
+            OalgoCompanionEntity companion,
+            String nameOrPath,
+            BlockPos originPos,
+            boolean dryRun,
+            Map<String, String> paletteOverrides,
+            boolean autoSupplyFromInventory,
+            String rotationName,
+            String mirrorName
+    ) {
+        return CompanionSchematicStudio.buildSchematic(
+                companion, nameOrPath, originPos, dryRun,
+                paletteOverrides, autoSupplyFromInventory, rotationName, mirrorName
+        );
+    }
+
+    public static JsonObject createSchematic(
+            OalgoCompanionEntity companion,
+            String schematicName,
+            BlockPos pos1,
+            BlockPos pos2
+    ) {
         if (companion == null || !(companion.level() instanceof ServerLevel level)) {
-            return err("build_schematic", "Missing companion or server level");
+            return err("create_schematic", "Missing companion or server level");
         }
-        if (nameOrPath == null || nameOrPath.isBlank()) {
-            return err("build_schematic", "Missing schematic name or path");
+        JsonObject res = createSchematic(level, schematicName, pos1, pos2);
+        if (JsonUtil.getBool(res, "ok", false)) {
+            res.addProperty("companionName", companion.getCompanionName());
+            res.addProperty("companionUuid", companion.getStringUUID());
         }
-        SchematicSpec spec;
-        try {
-            Path resolved = resolveSchematicPath(nameOrPath.trim());
-            spec = NbtSchematicParser.parse(resolved);
-        } catch (IOException e) {
-            return err("build_schematic", "Failed to load schematic '" + nameOrPath + "': " + e.getMessage());
+        return res;
+    }
+
+    public static JsonObject createSchematic(
+            ServerLevel level,
+            String schematicName,
+            BlockPos pos1,
+            BlockPos pos2
+    ) {
+        if (level == null || pos1 == null || pos2 == null) {
+            return err("create_schematic", "Missing server level or corner coordinates");
         }
-
-        BlockPos origin = originPos != null ? originPos : companion.blockPosition().offset(2, 0, 2);
-        Map<String, Integer> bom = SchematicData.computeBom(spec);
-        Map<String, Integer> missing = computeMissingBom(companion.getInventory(), bom);
-        List<BlockEntry> ordered = orderSchematicBlocks(spec);
-
-        JsonObject summary = ok("build_schematic", dryRun
-                ? "Dry-run plan ready (" + ordered.size() + " blocks)"
-                : "Queued schematic build (" + ordered.size() + " blocks)");
-        summary.addProperty("name", spec.name());
-        summary.addProperty("dryRun", dryRun);
-        summary.addProperty("totalBlocks", ordered.size());
-        summary.addProperty("originX", origin.getX());
-        summary.addProperty("originY", origin.getY());
-        summary.addProperty("originZ", origin.getZ());
-        summary.add("bom", toJsonIntMap(bom));
-        summary.add("missing", toJsonIntMap(missing));
-        if (dryRun) {
-            return summary;
+        if (schematicName == null || schematicName.isBlank()) {
+            JsonObject e = JsonUtil.err("MISSING_SCHEMATIC_NAME", "Missing 'schematicName'");
+            e.addProperty("action", "create_schematic");
+            return e;
         }
+        Path saveDir = CompanionSchematicStudio.resolveDefaultSaveDir(level);
+        JsonObject res = CompanionSchematicStudio.createSchematic(level, pos1, pos2, schematicName.trim(), saveDir);
+        res.addProperty("action", "create_schematic");
+        return res;
+    }
 
-        int[] cursor = {0};
-        int[] placed = {0};
-        int[] skipped = {0};
-        int total = ordered.size();
-        List<String> palette = spec.palette();
+    public static JsonObject listSchematics(ServerLevel level) {
+        if (level == null) {
+            return CompanionSchematicStudio.listSchematics((Path) null);
+        }
+        Path serverSchemDir = CompanionSchematicStudio.resolveDefaultSaveDir(level);
+        Path fallbackDir = Path.of("schematics").toAbsolutePath().normalize();
+        if (serverSchemDir.equals(fallbackDir)) {
+            return CompanionSchematicStudio.listSchematics(serverSchemDir);
+        }
+        return CompanionSchematicStudio.listSchematics(serverSchemDir, fallbackDir);
+    }
 
-        String taskId = CompanionTaskQueue.get(companion).replace("build_schematic", 15, nowMs -> {
-            if (cursor[0] >= total) {
-                JsonObject r = ok("build_schematic",
-                        "Built " + spec.name() + " (placed=" + placed[0] + ", skipped=" + skipped[0] + ")");
-                r.addProperty("placed", placed[0]);
-                r.addProperty("skipped", skipped[0]);
-                return CompanionTaskQueue.StepOutcome.completed(r, "Build complete");
-            }
-            BlockEntry entry = ordered.get(cursor[0]);
-            String stateStr = palette.get(entry.paletteIndex());
-            String baseId = SchematicData.stripProperties(stateStr);
-            BlockPos targetPos = origin.offset(entry.x(), entry.y(), entry.z());
-
-            if (!level.isLoaded(targetPos)) {
-                cursor[0]++;
-                skipped[0]++;
-                return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, "Skipping unloaded block");
-            }
-            BlockState existing = level.getBlockState(targetPos);
-            Identifier existingId = BuiltInRegistries.BLOCK.getKey(existing.getBlock());
-            if (existingId != null && existingId.toString().equals(baseId)) {
-                cursor[0]++;
-                skipped[0]++;
-                return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, "Building " + spec.name());
-            }
-
-            double distSq = companion.distanceToSqr(Vec3.atCenterOf(targetPos));
-            if (distSq > INTERACT_REACH_SQ) {
-                CompanionPathNavigator.moveTo(companion, targetPos.offset(0, 1, 2), 1.25);
-                return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total,
-                        "Moving to layer y=" + entry.y());
-            }
-
-            int slot = companion.getInventory().findItem(baseId);
-            if (slot < 0) {
-                skipped[0]++;
-                cursor[0]++;
-                return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, "Missing " + baseId);
-            }
-            swapToSelectedHotbar(companion, slot);
-            companion.syncEquipmentFromInventory();
-            CompanionFakePlayerBridge.ActionResult pr = companion.getFakePlayerBridge()
-                    .placeBlock(companion, targetPos, Direction.UP, InteractionHand.MAIN_HAND);
-            if (pr.ok()) {
-                placed[0]++;
-            } else {
-                skipped[0]++;
-            }
-            cursor[0]++;
-            return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total,
-                    "Building " + spec.name() + " (" + cursor[0] + "/" + total + ")");
-        });
-
-        summary.addProperty("taskId", taskId);
-        return summary;
+    public static JsonObject listSchematics(Path saveDir) {
+        return CompanionSchematicStudio.listSchematics(saveDir);
     }
 
     // ---- Pure-Java Helpers ----
@@ -1080,9 +1435,14 @@ public final class CompanionActionExecutor {
 
     /**
      * Evaluates server-side pre-break safety: checks all 6 adjacent faces for lava/fire,
-     * 3 blocks overhead for lava/falling blocks, and 4 blocks underfoot for void/open lava.
+     * 3 blocks overhead for lava/falling blocks, and guards against void/open-lava drops
+     * when breaking blocks at or below the companion's feet.
      */
     public static boolean isBlockSafeToMine(ServerLevel level, BlockPos pos) {
+        return isBlockSafeToMine(level, pos, null);
+    }
+
+    public static boolean isBlockSafeToMine(ServerLevel level, BlockPos pos, BlockPos companionPos) {
         if (level == null || pos == null || !level.isLoaded(pos)) {
             return false;
         }
@@ -1110,22 +1470,31 @@ public final class CompanionActionExecutor {
                 return false;
             }
         }
-        int drop = 0;
-        for (int dy = 1; dy <= 4; dy++) {
-            BlockPos below = pos.below(dy);
-            if (below.getY() < level.getMinY()) {
-                return false;
+        // Only check underfoot void/open drop if the target block is near the world floor OR directly underfoot.
+        boolean underfoot = companionPos != null
+                && pos.getY() < companionPos.getY()
+                && Math.abs(pos.getX() - companionPos.getX()) <= 1
+                && Math.abs(pos.getZ() - companionPos.getZ()) <= 1;
+        boolean nearWorldFloor = pos.getY() <= level.getMinY() + 4;
+        if (underfoot || nearWorldFloor) {
+            int drop = 0;
+            for (int dy = 1; dy <= 4; dy++) {
+                BlockPos below = pos.below(dy);
+                if (below.getY() < level.getMinY()) {
+                    return false;
+                }
+                if (isLavaFluid(level.getFluidState(below))) {
+                    return false;
+                }
+                BlockState st = level.getBlockState(below);
+                if (!st.isAir() && !st.getCollisionShape(level, below).isEmpty()) {
+                    return true;
+                }
+                drop++;
             }
-            if (isLavaFluid(level.getFluidState(below))) {
-                return false;
-            }
-            BlockState st = level.getBlockState(below);
-            if (!st.isAir() && !st.getCollisionShape(level, below).isEmpty()) {
-                return true;
-            }
-            drop++;
+            return drop < 4;
         }
-        return drop < 4;
+        return true;
     }
 
     private static boolean isLavaFluid(FluidState state) {
@@ -1134,7 +1503,268 @@ public final class CompanionActionExecutor {
                 || state.getType().getFogType() == net.minecraft.world.level.material.FogType.LAVA);
     }
 
+    // ---- Pure-Java Modded Log / Ore / Block Query Matchers ----
+
+    /**
+     * Pure-Java classifier detecting vanilla and modded log/stem/wood blocks even when a mod
+     * (e.g. {@code latexcraft:latex_tree_log}, {@code latexcraft:crimson_resin_log}) omits
+     * {@code #minecraft:logs}. Excludes false positives such as {@code catalog}, {@code analog},
+     * or {@code waterlogged}.
+     */
+    public static boolean isModdedLogId(String blockId) {
+        if (blockId == null || blockId.isBlank()) {
+            return false;
+        }
+        String lower = blockId.trim().toLowerCase(Locale.ROOT);
+        int colon = lower.indexOf(':');
+        String path = colon >= 0 ? lower.substring(colon + 1) : lower;
+        if (path.contains("catalog") || path.contains("analog") || path.contains("dialog")
+                || path.contains("waterlogged") || path.contains("slab") || path.contains("stairs")
+                || path.contains("fence") || path.contains("door") || path.contains("planks")
+                || path.contains("sapling") || path.contains("leaves")) {
+            return false;
+        }
+        return path.equals("log")
+                || path.endsWith("_log")
+                || path.contains("_log_")
+                || path.endsWith("_stem")
+                || path.endsWith("_hyphae")
+                || path.endsWith("_wood");
+    }
+
+    /**
+     * Pure-Java classifier detecting vanilla and modded ore blocks (including {@code *_ore},
+     * {@code *_ore_*}, {@code ore_*}, {@code ancient_debris}).
+     */
+    public static boolean isModdedOreId(String blockId) {
+        if (blockId == null || blockId.isBlank()) {
+            return false;
+        }
+        String lower = blockId.trim().toLowerCase(Locale.ROOT);
+        int colon = lower.indexOf(':');
+        String path = colon >= 0 ? lower.substring(colon + 1) : lower;
+        if (path.contains("storage") || path.contains("core") || path.contains("shore")
+                || path.contains("store") || path.contains("spore") || path.contains("fore")) {
+            if (!path.endsWith("_ore") && !path.contains("_ore_") && !path.startsWith("ore_")) {
+                return false;
+            }
+        }
+        return path.endsWith("_ore")
+                || path.contains("_ore_")
+                || path.startsWith("ore_")
+                || path.equals("ancient_debris");
+    }
+
+    /**
+     * Pure-Java block matcher supporting tags ({@code #minecraft:logs}, {@code #c:ores}, etc.),
+     * bilingual Italian/English aliases, modded logs/ores, and substring matching.
+     */
+    public static boolean matchesBlockQuery(
+            String blockId,
+            boolean hasLogsTag,
+            boolean hasOresTag,
+            Set<String> blockTags,
+            String rawQuery
+    ) {
+        if (blockId == null || blockId.isBlank() || rawQuery == null || rawQuery.isBlank()) {
+            return false;
+        }
+        String full = blockId.trim().toLowerCase(Locale.ROOT);
+        int colon = full.indexOf(':');
+        String path = colon >= 0 ? full.substring(colon + 1) : full;
+        String q = rawQuery.trim().toLowerCase(Locale.ROOT);
+
+        if (q.equals("#minecraft:logs") || q.equals("log") || q.equals("logs") || q.equals("wood")
+                || q.equals("tree") || q.equals("legno") || q.equals("legna") || q.equals("tronco") || q.equals("tronchi")) {
+            return hasLogsTag || isModdedLogId(full);
+        }
+        if (q.equals("#minecraft:ores") || q.equals("#c:ores") || q.equals("ore") || q.equals("ores") || q.equals("minerale")) {
+            return hasOresTag || isModdedOreId(full);
+        }
+        if (q.startsWith("#")) {
+            String tagTarget = q.substring(1);
+            if (blockTags != null) {
+                for (String t : blockTags) {
+                    if (t != null && (t.equalsIgnoreCase(tagTarget) || t.equalsIgnoreCase(q)
+                            || t.toLowerCase(Locale.ROOT).endsWith(":" + tagTarget))) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        // Bilingual aliases for common resources.
+        String aliased = switch (q) {
+            case "pietra", "cobble" -> "stone";
+            case "ferro" -> "iron_ore";
+            case "carbone" -> "coal_ore";
+            case "oro" -> "gold_ore";
+            case "diamante", "diamanti" -> "diamond_ore";
+            case "rame" -> "copper_ore";
+            case "smeraldo" -> "emerald_ore";
+            case "terra" -> "dirt";
+            case "sabbia" -> "sand";
+            case "ghiaia" -> "gravel";
+            case "basalto" -> "basalt";
+            default -> q;
+        };
+
+        if (aliased.equals("stone")) {
+            return path.equals("stone") || path.equals("cobblestone") || path.equals("deepslate")
+                    || path.equals("cobbled_deepslate") || path.endsWith("_stone") || path.equals("andesite")
+                    || path.equals("diorite") || path.equals("granite");
+        }
+        return full.equals(aliased) || path.equals(aliased)
+                || path.contains(aliased) || full.contains(aliased);
+    }
+
     // ---- Internal Helpers ----
+
+    private static boolean isLogBlockState(BlockState state) {
+        if (state == null || state.isAir()) {
+            return false;
+        }
+        if (state.is(BlockTags.LOGS)) {
+            return true;
+        }
+        Identifier id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return id != null && isModdedLogId(id.toString());
+    }
+
+    private static boolean isPlantableSoil(BlockState below) {
+        if (below == null || below.isAir()) {
+            return false;
+        }
+        if (below.is(BlockTags.DIRT) || below.is(Blocks.DIRT) || below.is(Blocks.GRASS_BLOCK)
+                || below.is(Blocks.PODZOL) || below.is(Blocks.COARSE_DIRT)
+                || below.is(Blocks.ROOTED_DIRT) || below.is(Blocks.MOSS_BLOCK) || below.is(Blocks.MUD)) {
+            return true;
+        }
+        Identifier id = BuiltInRegistries.BLOCK.getKey(below.getBlock());
+        if (id == null) {
+            return false;
+        }
+        String p = id.getPath().toLowerCase(Locale.ROOT);
+        return p.contains("dirt") || p.contains("grass") || p.contains("soil") || p.contains("turf") || p.contains("moss");
+    }
+
+    private static void sortLogsBottomUp(List<BlockPos> logs, BlockPos origin) {
+        logs.sort(Comparator.comparingInt((BlockPos p) -> (int) Math.round(p.distSqr(origin) / 16.0))
+                .thenComparingInt(BlockPos::getY));
+    }
+
+    private static void pickNextCandidate(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            List<BlockPos> candidates,
+            Set<BlockPos> failedPositions,
+            String query,
+            int[] skippedUnsafe,
+            BlockPos[] currentTarget,
+            BlockPos[] standTarget
+    ) {
+        while (!candidates.isEmpty()) {
+            BlockPos cand = candidates.removeFirst();
+            if (failedPositions.contains(cand) || !level.isLoaded(cand)) {
+                continue;
+            }
+            BlockState st = level.getBlockState(cand);
+            if (st.isAir() || !matchesBlockQuery(st, query)) {
+                continue;
+            }
+            if (!isBlockSafeToMine(level, cand, companion.blockPosition())) {
+                skippedUnsafe[0]++;
+                continue;
+            }
+            currentTarget[0] = cand;
+            standTarget[0] = CompanionPathNavigator.findBestStandPosNear(level, cand, companion.blockPosition(), 4.8);
+            break;
+        }
+    }
+
+    private static void pickNextLog(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            List<BlockPos> logs,
+            Set<BlockPos> failedLogs,
+            BlockPos[] currentTarget,
+            BlockPos[] standTarget
+    ) {
+        while (!logs.isEmpty()) {
+            BlockPos cand = logs.removeFirst();
+            if (failedLogs.contains(cand) || !level.isLoaded(cand)) {
+                continue;
+            }
+            if (!isLogBlockState(level.getBlockState(cand))) {
+                continue;
+            }
+            currentTarget[0] = cand;
+            standTarget[0] = CompanionPathNavigator.findBestStandPosNear(level, cand, companion.blockPosition(), 4.8);
+            break;
+        }
+    }
+
+    private static void enqueueConnectedTrunkLogs(
+            ServerLevel level,
+            BlockPos brokenPos,
+            List<BlockPos> logs,
+            Set<BlockPos> failedLogs
+    ) {
+        List<BlockPos> trunkAbove = new ArrayList<>();
+        for (int dy = 1; dy <= 7; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos p = brokenPos.offset(dx, dy, dz);
+                    if (failedLogs.contains(p) || logs.contains(p) || !level.isLoaded(p)) {
+                        continue;
+                    }
+                    if (isLogBlockState(level.getBlockState(p))) {
+                        trunkAbove.add(p);
+                    }
+                }
+            }
+        }
+        // Prioritize lower connected trunk logs first right at the front of the queue.
+        for (int i = trunkAbove.size() - 1; i >= 0; i--) {
+            logs.addFirst(trunkAbove.get(i));
+        }
+    }
+
+    /**
+     * Collects dropped {@link ItemEntity} stacks spawned near a freshly broken block into the
+     * companion's inventory (respecting {@link OalgoCompanionEntity#isItemPickupSuppressed()}).
+     */
+    private static void collectNearbyDrops(ServerLevel level, OalgoCompanionEntity companion, BlockPos nearPos, double range) {
+        if (level == null || companion == null || nearPos == null || companion.isItemPickupSuppressed()) {
+            return;
+        }
+        AABB box = new AABB(nearPos).inflate(range, range, range);
+        List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, box,
+                item -> item.isAlive() && !item.getItem().isEmpty());
+        if (drops.isEmpty()) {
+            return;
+        }
+        boolean changed = false;
+        CompanionInventory inv = companion.getInventory();
+        for (ItemEntity itemEntity : drops) {
+            ItemStack before = itemEntity.getItem();
+            int prevCount = before.getCount();
+            ItemStack leftover = inv.addItem(before);
+            if (leftover.getCount() < prevCount) {
+                changed = true;
+                if (leftover.isEmpty()) {
+                    itemEntity.discard();
+                } else {
+                    itemEntity.setItem(leftover);
+                }
+            }
+        }
+        if (changed) {
+            inv.autoEquipBestArmor();
+            companion.syncEquipmentFromInventory();
+        }
+    }
 
     private static List<BlockPos> scanMatchingBlocks(
             ServerLevel level,
@@ -1145,7 +1775,7 @@ public final class CompanionActionExecutor {
     ) {
         List<BlockPos> matches = new ArrayList<>();
         int maxY = Math.min(level.getMaxY() - 1, center.getY() + Math.min(radius, 12));
-        int minY = Math.max(level.getMinY(), center.getY() - Math.min(radius, 12));
+        int minY = Math.max(level.getMinY(), center.getY() - Math.min(radius, 10));
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 for (int y = minY; y <= maxY; y++) {
@@ -1168,21 +1798,22 @@ public final class CompanionActionExecutor {
         if (state == null || state.isAir()) {
             return false;
         }
-        if (queryLower.equals("#minecraft:ores") || queryLower.equals("ore") || queryLower.equals("ores")) {
-            return state.is(BlockTags.ORES);
-        }
-        if (queryLower.equals("#minecraft:logs") || queryLower.equals("log") || queryLower.equals("wood")) {
-            return state.is(BlockTags.LOGS);
-        }
         Block block = state.getBlock();
         Identifier id = BuiltInRegistries.BLOCK.getKey(block);
         if (id == null) {
             return false;
         }
-        String full = id.toString().toLowerCase(Locale.ROOT);
-        String path = id.getPath().toLowerCase(Locale.ROOT);
-        return full.equals(queryLower) || path.equals(queryLower)
-                || path.contains(queryLower) || full.contains(queryLower);
+        Set<String> tags = null;
+        if (queryLower != null && queryLower.startsWith("#")
+                && !queryLower.equals("#minecraft:logs") && !queryLower.equals("#minecraft:ores")) {
+            Set<String> collectedTags = new HashSet<>();
+            try {
+                state.tags().forEach(t -> collectedTags.add(t.location().toString()));
+            } catch (Throwable ignored) {
+            }
+            tags = collectedTags;
+        }
+        return matchesBlockQuery(id.toString(), state.is(BlockTags.LOGS), state.is(BlockTags.ORES), tags, queryLower);
     }
 
     private static String saplingForLog(BlockState logState) {
@@ -1198,23 +1829,77 @@ public final class CompanionActionExecutor {
         return null;
     }
 
-    private static LivingEntity resolveAttackTarget(ServerLevel level, OalgoCompanionEntity companion, String query) {
-        if (!query.isEmpty()) {
+    private static LivingEntity resolveCombatAttackTarget(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            LivingEntity owner,
+            String query
+    ) {
+        String qLower = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        if (qLower.isEmpty() || qLower.equals("hostile") || qLower.equals("monster") || qLower.equals("enemy")) {
+            LivingEntity best = CompanionMeleeCombat.selectBestTarget(companion, owner, 24.0);
+            if (best != null) {
+                return best;
+            }
+        }
+        return resolveAttackTarget(level, companion, query, 24.0);
+    }
+
+    private static LivingEntity resolveRangedTarget(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            String targetUuid,
+            String entityType
+    ) {
+        if (targetUuid != null && !targetUuid.isBlank()) {
             try {
-                UUID uuid = UUID.fromString(query);
+                UUID uuid = UUID.fromString(targetUuid.trim());
                 Entity e = level.getEntity(uuid);
                 if (e instanceof LivingEntity living && living.isAlive()
-                        && !companion.isOwner(living) && living != companion && !(living instanceof OalgoCompanionEntity)) {
+                        && !CompanionRangedCombat.isProtectedTarget(companion, living)) {
+                    return living;
+                }
+            } catch (IllegalArgumentException ignored) {
+            }
+            return null;
+        }
+        String qLower = entityType == null ? "" : entityType.trim().toLowerCase(Locale.ROOT);
+        if (qLower.isEmpty() || qLower.equals("hostile") || qLower.equals("monster") || qLower.equals("enemy")) {
+            ServerPlayer owner = companion.findOnlineOwner().orElse(null);
+            LivingEntity best = CompanionMeleeCombat.selectBestTarget(
+                    companion, owner, CompanionRangedCombat.MAX_RANGED_DISTANCE);
+            if (best != null && !CompanionRangedCombat.isProtectedTarget(companion, best)) {
+                return best;
+            }
+        }
+        return resolveAttackTarget(level, companion, entityType != null ? entityType : "",
+                CompanionRangedCombat.MAX_RANGED_DISTANCE);
+    }
+
+    private static LivingEntity resolveAttackTarget(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            String query,
+            double maxRange
+    ) {
+        if (query != null && !query.isBlank()) {
+            try {
+                UUID uuid = UUID.fromString(query.trim());
+                Entity e = level.getEntity(uuid);
+                if (e instanceof LivingEntity living && living.isAlive()
+                        && !CompanionMeleeCombat.isProtectedTarget(companion, living)
+                        && !CompanionRangedCombat.isProtectedTarget(companion, living)) {
                     return living;
                 }
             } catch (IllegalArgumentException ignored) {
             }
         }
-        AABB box = companion.getBoundingBox().inflate(24.0, 12.0, 24.0);
-        String qLower = query.toLowerCase(Locale.ROOT);
+        AABB box = companion.getBoundingBox().inflate(maxRange, Math.min(20.0, maxRange * 0.5), maxRange);
+        String qLower = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class, box, entity -> {
-            if (!entity.isAlive() || entity == companion || companion.isOwner(entity)
-                    || entity instanceof OalgoCompanionEntity) {
+            if (!entity.isAlive()
+                    || CompanionMeleeCombat.isProtectedTarget(companion, entity)
+                    || CompanionRangedCombat.isProtectedTarget(companion, entity)) {
                 return false;
             }
             if (qLower.isEmpty() || qLower.equals("hostile") || qLower.equals("monster") || qLower.equals("enemy")) {
@@ -1272,37 +1957,6 @@ public final class CompanionActionExecutor {
         inv.setItem(hotbar, target);
         inv.setItem(slot, prev);
         return hotbar;
-    }
-
-    private static Path resolveSchematicPath(String nameOrPath) throws IOException {
-        Path direct = Path.of(nameOrPath);
-        if (Files.isRegularFile(direct)) {
-            return direct.toAbsolutePath().normalize();
-        }
-        SchematicData data = new SchematicData();
-        data.addSearchDir(Path.of("schematics"));
-        data.addSearchDir(Path.of("config", "oalgomind", "schematics"));
-        return data.resolve(nameOrPath);
-    }
-
-    private static Map<String, Integer> computeMissingBom(CompanionInventory inv, Map<String, Integer> bom) {
-        Map<String, Integer> missing = new LinkedHashMap<>();
-        for (Map.Entry<String, Integer> e : bom.entrySet()) {
-            int have = inv.countItem(e.getKey());
-            int diff = e.getValue() - have;
-            if (diff > 0) {
-                missing.put(e.getKey(), diff);
-            }
-        }
-        return missing;
-    }
-
-    private static JsonObject toJsonIntMap(Map<String, Integer> map) {
-        JsonObject o = new JsonObject();
-        for (Map.Entry<String, Integer> e : map.entrySet()) {
-            o.addProperty(e.getKey(), e.getValue());
-        }
-        return o;
     }
 
     private static JsonObject ok(String action, String message) {

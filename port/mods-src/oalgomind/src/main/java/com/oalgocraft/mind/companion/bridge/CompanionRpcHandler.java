@@ -7,9 +7,15 @@ import com.google.gson.JsonParser;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.companion.ai.CompanionActionExecutor;
+import com.oalgocraft.mind.companion.ai.CompanionAnimationController;
 import com.oalgocraft.mind.companion.ai.CompanionAutoEmoteController;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter;
+import com.oalgocraft.mind.companion.ai.CompanionMeleeCombat;
+import com.oalgocraft.mind.companion.ai.CompanionPathNavigator;
+import com.oalgocraft.mind.companion.ai.CompanionRangedCombat;
+import com.oalgocraft.mind.companion.ai.CompanionSchematicStudio;
 import com.oalgocraft.mind.companion.ai.CompanionTaskQueue;
+import com.oalgocraft.mind.companion.ai.CompanionWorldQuery;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader;
 import com.oalgocraft.mind.companion.debug.CompanionDebugEngine;
 import com.oalgocraft.mind.companion.debug.DebugReportFormatter;
@@ -46,6 +52,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -98,11 +105,23 @@ public final class CompanionRpcHandler {
             "companion.drop",
             "companion.equip",
             "companion.attack",
+            "companion.shoot",
+            "companion.combat_style",
             "companion.guard",
             "companion.build_schematic",
+            "companion.create_schematic",
+            "companion.list_schematics",
             "companion.inventory",
             "companion.stop",
             "companion.pov",
+            "companion.task_status",
+            "companion.scan_area",
+            "companion.lookup_recipe",
+            "companion.play_animation",
+            "companion.list_animations",
+            "companion.hug",
+            "companion.caress",
+            "companion.dance",
             "companion.set_avatar",
             "companion.list_avatars",
             "companion.set_outfit",
@@ -149,6 +168,11 @@ public final class CompanionRpcHandler {
     private static final Set<String> READ_ONLY_ACTIONS = Set.of(
             "companion.list",
             "companion.status",
+            "companion.task_status",
+            "companion.scan_area",
+            "companion.lookup_recipe",
+            "companion.list_schematics",
+            "companion.list_animations",
             "companion.inventory",
             "companion.list_avatars",
             "companion.list_outfits",
@@ -226,6 +250,23 @@ public final class CompanionRpcHandler {
             return PermissionDecision.allow();
         }
         return PermissionDecision.deny("NOT_OWNER", "Only the companion owner or an OP may perform this action");
+    }
+
+    /**
+     * Pure static permission guard for {@code companion.build_schematic}'s
+     * {@code autoSupplyFromInventory=false} (creative free-block placement) option: strictly
+     * requires OP or singleplayer even when server-wide {@code opOnlyMode} is disabled.
+     */
+    public static PermissionDecision checkBuildSchematicAutoSupplyPermission(
+            boolean isSingleplayer,
+            boolean isOp,
+            boolean autoSupplyFromInventory
+    ) {
+        if (autoSupplyFromInventory || isSingleplayer || isOp) {
+            return PermissionDecision.allow();
+        }
+        return PermissionDecision.deny("OP_REQUIRED",
+                "OP permission required to disable autoSupplyFromInventory (creative placement)");
     }
 
     public static boolean requiresOp(String method) {
@@ -365,6 +406,14 @@ public final class CompanionRpcHandler {
             String category = JsonUtil.getString(p, "category", "");
             return buildListGoGoLocoResult((OalgoCompanionEntity) null, category);
         }
+        if ("companion.list_animations".equals(method)) {
+            String category = JsonUtil.getString(p, "category", JsonUtil.getString(p, "cat", ""));
+            String query = JsonUtil.getString(p, "query", JsonUtil.getString(p, "q", ""));
+            return CompanionAnimationController.listAnimationsJson(category, query);
+        }
+        if ("companion.list_schematics".equals(method)) {
+            return CompanionSchematicStudio.listSchematics((Path) null);
+        }
         return JsonUtil.err("NO_SERVER", "No integrated, dedicated, or remote server is currently active");
     }
 
@@ -430,6 +479,44 @@ public final class CompanionRpcHandler {
                             o.add("taskQueue", CompanionTaskQueue.get(c).statusJson());
                             return o;
                         });
+                case "companion.task_status" -> withCompanion(manager, requester, isSingleplayer, isOp, false, p,
+                        c -> {
+                            int histLimit = JsonUtil.getInt(p, "historyLimit", 8);
+                            CompanionActionExecutor.BehaviorState bState = CompanionActionExecutor.getBehavior(c.getUUID());
+                            String modeStr = (bState != null && bState.mode != null) ? bState.mode.name() : "IDLE";
+                            return CompanionTaskQueue.get(c).taskStatusJson(
+                                    c.getCompanionName(),
+                                    c.level().dimension().identifier().toString(),
+                                    modeStr,
+                                    c.getStatusText(),
+                                    c.getActiveTask(),
+                                    histLimit,
+                                    System.currentTimeMillis()
+                            );
+                        });
+                case "companion.scan_area" -> withCompanion(manager, requester, isSingleplayer, isOp, false, p,
+                        c -> {
+                            int radius = JsonUtil.getInt(p, "radius", CompanionWorldQuery.DEFAULT_SCAN_RADIUS);
+                            int yRange = JsonUtil.getInt(p, "yRange", CompanionWorldQuery.DEFAULT_Y_RANGE);
+                            int maxCat = JsonUtil.getInt(p, "maxTargetsPerCategory",
+                                    CompanionWorldQuery.DEFAULT_MAX_PER_CATEGORY);
+                            List<Integer> padSizes = parseIntList(p, "padSizes");
+                            return CompanionWorldQuery.scanArea(c, radius, yRange, padSizes, maxCat);
+                        });
+                case "companion.lookup_recipe" -> {
+                    ServerLevel level = resolveLevel(server, requester, null, p);
+                    Optional<OalgoCompanionEntity> optComp = resolveCompanion(manager, requester, isOp || isSingleplayer, p);
+                    String explicitInput = JsonUtil.getString(p, "input", "");
+                    String query = JsonUtil.getString(p, "query",
+                            JsonUtil.getString(p, "item",
+                                    JsonUtil.getString(p, "output", explicitInput)));
+                    String defaultMode = (!explicitInput.isBlank() && !p.has("query")
+                            && !p.has("item") && !p.has("output")) ? "input" : "output";
+                    String mode = JsonUtil.getString(p, "mode", defaultMode);
+                    String typeFilter = JsonUtil.getString(p, "type", "");
+                    int limit = JsonUtil.getInt(p, "limit", CompanionWorldQuery.DEFAULT_RECIPE_LIMIT);
+                    yield CompanionWorldQuery.lookupRecipe(level, optComp.orElse(null), query, mode, typeFilter, limit);
+                }
                 case "companion.say" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
                         c -> {
                             String text = JsonUtil.getString(p, "text", JsonUtil.getString(p, "message", ""));
@@ -476,20 +563,15 @@ public final class CompanionRpcHandler {
                             return o;
                         });
                 case "companion.teleport" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
-                        c -> {
-                            ServerLevel level = resolveLevel(server, requester, c, p);
-                            Vec3 pos = resolvePos(requester, c, p);
-                            boolean ok = manager.teleport(c, level, pos);
-                            CompanionNetworking.markRosterDirty();
-                            JsonObject o = ok ? JsonUtil.ok() : JsonUtil.err("TP_FAILED", "Teleport failed");
-                            o.addProperty("name", c.getCompanionName());
-                            return o;
-                        });
+                        c -> handleTeleport(server, manager, requester, c, p));
                 case "companion.follow" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
                         c -> {
-                            ServerPlayer target = requester != null ? requester : c.findOnlineOwner().orElse(null);
+                            String requestedName = extractExplicitPlayerName(p, "target", "targetPlayer", "player", "toPlayer");
+                            ServerPlayer target = resolveNamedOrDefaultPlayer(server, requester, c, requestedName);
                             if (target == null) {
-                                return JsonUtil.err("NO_PLAYER", "No target player to follow");
+                                return requestedName != null
+                                        ? JsonUtil.err("PLAYER_OFFLINE", "Target player is not online: " + requestedName)
+                                        : JsonUtil.err("NO_PLAYER", "No target player to follow");
                             }
                             double minDist = JsonUtil.getDouble(p, "minDist", 2.5);
                             double maxDist = JsonUtil.getDouble(p, "maxDist", 6.0);
@@ -592,15 +674,37 @@ public final class CompanionRpcHandler {
                         });
                 case "companion.attack" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
                         c -> {
-                            String target = JsonUtil.getString(p, "targetUuid", JsonUtil.getString(p, "type", ""));
+                            String target = JsonUtil.getString(p, "targetUuid",
+                                    JsonUtil.getString(p, "entityType", JsonUtil.getString(p, "type", "")));
                             CompanionNetworking.markRosterDirty();
                             return CompanionActionExecutor.attack(c, target);
                         });
+                case "companion.shoot" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> {
+                            String targetUuid = JsonUtil.getString(p, "targetUuid",
+                                    JsonUtil.getString(p, "target_uuid", ""));
+                            String entityType = JsonUtil.getString(p, "entityType",
+                                    JsonUtil.getString(p, "entity_type", JsonUtil.getString(p, "type", "")));
+                            String weapon = JsonUtil.getString(p, "weapon", "auto");
+                            CompanionNetworking.markRosterDirty();
+                            return CompanionActionExecutor.shoot(c, targetUuid, entityType, weapon);
+                        });
+                case "companion.combat_style" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> {
+                            String style = JsonUtil.getString(p, "style",
+                                    JsonUtil.getString(p, "combatStyle",
+                                            JsonUtil.getString(p, "combat_style", "")));
+                            CompanionNetworking.markRosterDirty();
+                            return CompanionActionExecutor.setCombatStyle(c, style);
+                        });
                 case "companion.guard" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
                         c -> {
-                            ServerPlayer target = requester != null ? requester : c.findOnlineOwner().orElse(null);
+                            String requestedName = extractExplicitPlayerName(p, "target", "targetPlayer", "player", "toPlayer");
+                            ServerPlayer target = resolveNamedOrDefaultPlayer(server, requester, c, requestedName);
                             if (target == null) {
-                                return JsonUtil.err("NO_PLAYER", "No player to guard");
+                                return requestedName != null
+                                        ? JsonUtil.err("PLAYER_OFFLINE", "Target player is not online: " + requestedName)
+                                        : JsonUtil.err("NO_PLAYER", "No player to guard");
                             }
                             double radius = JsonUtil.getDouble(p, "radius", 12.0);
                             CompanionNetworking.markRosterDirty();
@@ -608,13 +712,50 @@ public final class CompanionRpcHandler {
                         });
                 case "companion.build_schematic" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
                         c -> {
-                            String schematic = JsonUtil.getString(p, "schematic", JsonUtil.getString(p, "name", ""));
+                            String schematic = JsonUtil.getString(p, "schematic",
+                                    JsonUtil.getString(p, "schematicName",
+                                            JsonUtil.getString(p, "schematic_name",
+                                                    JsonUtil.getString(p, "path",
+                                                            JsonUtil.getString(p, "name", "")))));
                             int ox = JsonUtil.getInt(p, "originX", JsonUtil.getInt(p, "x", c.blockPosition().getX()));
                             int oy = JsonUtil.getInt(p, "originY", JsonUtil.getInt(p, "y", c.blockPosition().getY()));
                             int oz = JsonUtil.getInt(p, "originZ", JsonUtil.getInt(p, "z", c.blockPosition().getZ()));
-                            boolean dryRun = JsonUtil.getBool(p, "dryRun", false);
-                            return CompanionActionExecutor.buildSchematic(c, schematic, new BlockPos(ox, oy, oz), dryRun);
+                            boolean dryRun = JsonUtil.getBool(p, "dryRun", JsonUtil.getBool(p, "dry_run", false));
+                            Map<String, String> paletteOverrides = extractStringMap(p, "palette");
+                            boolean autoSupply = JsonUtil.getBool(p, "autoSupplyFromInventory",
+                                    JsonUtil.getBool(p, "auto_supply", JsonUtil.getBool(p, "autoSupply", true)));
+                            PermissionDecision supplyPerm = checkBuildSchematicAutoSupplyPermission(
+                                    isSingleplayer, isOp, autoSupply);
+                            if (!supplyPerm.allowed()) {
+                                return JsonUtil.err(supplyPerm.code(), supplyPerm.reason());
+                            }
+                            String rotation = JsonUtil.getString(p, "rotation", "NONE");
+                            String mirror = JsonUtil.getString(p, "mirror", "NONE");
+                            CompanionNetworking.markRosterDirty();
+                            return CompanionActionExecutor.buildSchematic(
+                                    c, schematic, new BlockPos(ox, oy, oz), dryRun,
+                                    paletteOverrides, autoSupply, rotation, mirror);
                         });
+                case "companion.create_schematic" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> handleCreateSchematic(server, requester, c, p));
+                case "companion.list_schematics" -> {
+                    ServerLevel level = resolveLevel(server, requester, null, p);
+                    yield CompanionActionExecutor.listSchematics(level);
+                }
+                case "companion.play_animation" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> handlePlayAnimation(c, p));
+                case "companion.list_animations" -> {
+                    String category = JsonUtil.getString(p, "category", JsonUtil.getString(p, "cat", ""));
+                    String query = JsonUtil.getString(p, "query",
+                            JsonUtil.getString(p, "q", JsonUtil.getString(p, "search", "")));
+                    yield CompanionAnimationController.listAnimationsJson(category, query);
+                }
+                case "companion.hug" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> handleSocialAffection(server, requester, c, p, true));
+                case "companion.caress" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> handleSocialAffection(server, requester, c, p, false));
+                case "companion.dance" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> handleDance(c, p));
                 case "companion.inventory" -> withCompanion(manager, requester, isSingleplayer, isOp, false, p,
                         c -> {
                             JsonObject o = JsonUtil.ok();
@@ -1321,6 +1462,135 @@ public final class CompanionRpcHandler {
         return players.isEmpty() ? null : players.get(0);
     }
 
+    /**
+     * Pure-Java parser for {@code companion.teleport}'s {@code toPlayer}/{@code to_player} parameter:
+     * returns {@code requested=true} with optional explicit player name when caller passed a player
+     * name string or {@code true}; {@code requested=false} when omitted or {@code false}.
+     */
+    public record ToPlayerSpec(boolean requested, String playerName) {
+    }
+
+    public static ToPlayerSpec parseToPlayerSpec(JsonObject p) {
+        if (p == null) {
+            return new ToPlayerSpec(false, "");
+        }
+        JsonElement el = p.has("toPlayer") ? p.get("toPlayer")
+                : (p.has("to_player") ? p.get("to_player") : null);
+        if (el == null || el.isJsonNull() || !el.isJsonPrimitive()) {
+            return new ToPlayerSpec(false, "");
+        }
+        var prim = el.getAsJsonPrimitive();
+        if (prim.isBoolean()) {
+            return new ToPlayerSpec(prim.getAsBoolean(), "");
+        }
+        String raw = prim.getAsString().trim();
+        if (raw.isEmpty() || raw.equalsIgnoreCase("false") || raw.equals("0")) {
+            return new ToPlayerSpec(false, "");
+        }
+        if (raw.equalsIgnoreCase("true") || raw.equals("1")) {
+            return new ToPlayerSpec(true, "");
+        }
+        return new ToPlayerSpec(true, raw);
+    }
+
+    public static String extractExplicitPlayerName(JsonObject p, String... keys) {
+        if (p == null || keys == null) {
+            return null;
+        }
+        for (String key : keys) {
+            if (p.has(key) && p.get(key).isJsonPrimitive() && p.get(key).getAsJsonPrimitive().isString()) {
+                String s = p.get(key).getAsString().trim();
+                if (!s.isEmpty() && !s.equalsIgnoreCase("true") && !s.equalsIgnoreCase("false")) {
+                    return s;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static ServerPlayer findOnlinePlayerCaseInsensitive(MinecraftServer server, String name) {
+        if (server == null || name == null || name.isBlank()) {
+            return null;
+        }
+        ServerPlayer exact = server.getPlayerList().getPlayerByName(name);
+        if (exact != null) {
+            return exact;
+        }
+        for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+            if (sp.getName().getString().equalsIgnoreCase(name)) {
+                return sp;
+            }
+        }
+        return null;
+    }
+
+    private static ServerPlayer resolveNamedOrDefaultPlayer(
+            MinecraftServer server,
+            ServerPlayer requester,
+            OalgoCompanionEntity companion,
+            String explicitName
+    ) {
+        if (explicitName != null && !explicitName.isBlank()) {
+            return findOnlinePlayerCaseInsensitive(server, explicitName);
+        }
+        if (requester != null) {
+            return requester;
+        }
+        return companion != null ? companion.findOnlineOwner().orElse(null) : null;
+    }
+
+    private static JsonObject handleTeleport(
+            MinecraftServer server,
+            CompanionManager manager,
+            ServerPlayer requester,
+            OalgoCompanionEntity c,
+            JsonObject p
+    ) {
+        ToPlayerSpec toPlayer = parseToPlayerSpec(p);
+        if (toPlayer.requested()) {
+            ServerPlayer targetPlayer = !toPlayer.playerName().isEmpty()
+                    ? findOnlinePlayerCaseInsensitive(server, toPlayer.playerName())
+                    : (requester != null ? requester : c.findOnlineOwner().orElse(null));
+            if (targetPlayer == null || !(targetPlayer.level() instanceof ServerLevel targetLevel)) {
+                String who = !toPlayer.playerName().isEmpty() ? toPlayer.playerName() : "owner";
+                return JsonUtil.err("PLAYER_OFFLINE", "Target player is not online: " + who);
+            }
+            boolean ok = CompanionPathNavigator.teleportNear(c, targetLevel, targetPlayer.blockPosition());
+            CompanionNetworking.markRosterDirty();
+            if (!ok) {
+                return JsonUtil.err("TP_FAILED", "Failed to teleport " + c.getCompanionName() + " to " + targetPlayer.getName().getString());
+            }
+            OalgoCompanionEntity effective = manager.findByUuid(c.getUUID()).orElse(c);
+            JsonObject o = JsonUtil.ok();
+            o.addProperty("name", effective.getCompanionName());
+            o.addProperty("uuid", effective.getStringUUID());
+            o.addProperty("toPlayer", targetPlayer.getName().getString());
+            o.addProperty("dimension", targetLevel.dimension().identifier().toString());
+            o.addProperty("x", effective.getX());
+            o.addProperty("y", effective.getY());
+            o.addProperty("z", effective.getZ());
+            o.addProperty("message", "Teleported " + effective.getCompanionName() + " to " + targetPlayer.getName().getString());
+            return o;
+        }
+
+        ServerLevel level = resolveLevel(server, requester, c, p);
+        Vec3 pos = resolvePos(requester, c, p);
+        boolean ok = manager.teleport(c, level, pos);
+        CompanionNetworking.markRosterDirty();
+        if (!ok) {
+            return JsonUtil.err("TP_FAILED", "Teleport failed");
+        }
+        OalgoCompanionEntity effective = manager.findByUuid(c.getUUID()).orElse(c);
+        JsonObject o = JsonUtil.ok();
+        o.addProperty("name", effective.getCompanionName());
+        o.addProperty("uuid", effective.getStringUUID());
+        o.addProperty("dimension", level.dimension().identifier().toString());
+        o.addProperty("x", effective.getX());
+        o.addProperty("y", effective.getY());
+        o.addProperty("z", effective.getZ());
+        return o;
+    }
+
     private static ServerLevel resolveLevel(
             MinecraftServer server,
             ServerPlayer requester,
@@ -1362,6 +1632,19 @@ public final class CompanionRpcHandler {
                 JsonUtil.getInt(p, "y", fallback.getY()),
                 JsonUtil.getInt(p, "z", fallback.getZ())
         );
+    }
+
+    private static List<Integer> parseIntList(JsonObject p, String key) {
+        if (p == null || !p.has(key) || !p.get(key).isJsonArray()) {
+            return List.of();
+        }
+        List<Integer> out = new ArrayList<>();
+        for (JsonElement el : p.getAsJsonArray(key)) {
+            if (el != null && el.isJsonPrimitive() && el.getAsJsonPrimitive().isNumber()) {
+                out.add(el.getAsInt());
+            }
+        }
+        return out;
     }
 
     private static Direction parseDirection(String raw) {
@@ -1448,6 +1731,201 @@ public final class CompanionRpcHandler {
             o.addProperty("name", name);
         }
         return o;
+    }
+
+    // -------------------------------------------------------------------------
+    // Wave 2 Schematic Studio & Next-Gen Animation RPC Handlers
+    // -------------------------------------------------------------------------
+
+    private static JsonObject handleCreateSchematic(
+            MinecraftServer server,
+            ServerPlayer requester,
+            OalgoCompanionEntity c,
+            JsonObject p
+    ) {
+        String schematicName = JsonUtil.getString(p, "schematicName",
+                JsonUtil.getString(p, "schematic_name",
+                        JsonUtil.getString(p, "schematic", ""))).trim();
+        if (schematicName.isEmpty()) {
+            return JsonUtil.err("MISSING_SCHEMATIC_NAME", "Missing 'schematicName'");
+        }
+        Integer x1 = extractOptionalInt(p, "x1", "minX", "min_x");
+        Integer y1 = extractOptionalInt(p, "y1", "minY", "min_y");
+        Integer z1 = extractOptionalInt(p, "z1", "minZ", "min_z");
+        Integer x2 = extractOptionalInt(p, "x2", "maxX", "max_x");
+        Integer y2 = extractOptionalInt(p, "y2", "maxY", "max_y");
+        Integer z2 = extractOptionalInt(p, "z2", "maxZ", "max_z");
+        if (x1 == null || y1 == null || z1 == null || x2 == null || y2 == null || z2 == null) {
+            return JsonUtil.err("MISSING_COORDS",
+                    "Missing required integer corner coordinates: x1, y1, z1, x2, y2, z2");
+        }
+        ServerLevel level = (p != null && p.has("dimension"))
+                ? resolveLevel(server, requester, c, p)
+                : (c.level() instanceof ServerLevel sl ? sl : resolveLevel(server, requester, c, p));
+        JsonObject res = CompanionActionExecutor.createSchematic(
+                level, schematicName, new BlockPos(x1, y1, z1), new BlockPos(x2, y2, z2));
+        if (JsonUtil.getBool(res, "ok", false)) {
+            res.addProperty("companionName", c.getCompanionName());
+            res.addProperty("companionUuid", c.getStringUUID());
+        }
+        return res;
+    }
+
+    private static JsonObject handlePlayAnimation(OalgoCompanionEntity c, JsonObject p) {
+        String animation = JsonUtil.getString(p, "animation",
+                JsonUtil.getString(p, "animId",
+                        JsonUtil.getString(p, "anim_id",
+                                JsonUtil.getString(p, "anim",
+                                        JsonUtil.getString(p, "clip", ""))))).trim();
+        if (animation.isEmpty()) {
+            return JsonUtil.err("MISSING_ANIMATION", "Missing 'animation' ID or bilingual alias");
+        }
+        Float speed = extractOptionalFloat(p, "speed");
+        Float blendSec = extractOptionalFloat(p, "blendSec", "blend_sec", "blend");
+        Boolean loop = extractOptionalBool(p, "loop");
+        String layer = p != null && (p.has("layer") || p.has("mask"))
+                ? JsonUtil.getString(p, "layer", JsonUtil.getString(p, "mask", ""))
+                : null;
+        Float durationSec = extractOptionalFloat(p, "durationSec", "duration_sec", "duration");
+        CompanionNetworking.markRosterDirty();
+        return CompanionAnimationController.playAnimation(c, animation, speed, blendSec, loop, layer, durationSec);
+    }
+
+    private static JsonObject handleSocialAffection(
+            MinecraftServer server,
+            ServerPlayer requester,
+            OalgoCompanionEntity c,
+            JsonObject p,
+            boolean isHug
+    ) {
+        String targetName = extractExplicitPlayerName(p, "target", "targetPlayer", "player");
+        String style = JsonUtil.getString(p, "style",
+                JsonUtil.getString(p, "animation", "")).trim();
+        Float durationSec = extractOptionalFloat(p, "durationSec", "duration_sec", "duration");
+
+        // Validate target BEFORE cancelling active tasks or disengaging combat so a bad target name
+        // never aborts an ongoing build/mine task.
+        LivingEntity resolvedTarget = resolveSocialInteractionTarget(server, requester, c, targetName);
+        if (resolvedTarget == null) {
+            return JsonUtil.err("TARGET_NOT_FOUND",
+                    "No online player or target found for " + (isHug ? "hug" : "caress")
+                            + (targetName != null && !targetName.isBlank() ? ": " + targetName : ""));
+        }
+
+        CompanionTaskQueue.get(c).cancelAll();
+        CompanionMeleeCombat.disengage(c);
+        CompanionRangedCombat.resetCombatState(c);
+        CompanionNetworking.markRosterDirty();
+
+        return isHug
+                ? CompanionAnimationController.performHug(c, resolvedTarget, style, durationSec)
+                : CompanionAnimationController.performCaress(c, resolvedTarget, style, durationSec);
+    }
+
+    private static LivingEntity resolveSocialInteractionTarget(
+            MinecraftServer server,
+            ServerPlayer requester,
+            OalgoCompanionEntity c,
+            String targetName
+    ) {
+        if (targetName != null && !targetName.isBlank()) {
+            String trimmed = targetName.trim();
+            UUID targetUuid = tryParseUuid(trimmed);
+            if (targetUuid != null) {
+                ServerPlayer playerByUuid = server.getPlayerList().getPlayer(targetUuid);
+                if (playerByUuid != null && playerByUuid.isAlive()) {
+                    return playerByUuid;
+                }
+                if (c.level() instanceof ServerLevel sl) {
+                    Entity byUuid = sl.getEntity(targetUuid);
+                    if (byUuid instanceof LivingEntity living && living.isAlive() && living != c) {
+                        return living;
+                    }
+                }
+            }
+            ServerPlayer online = findOnlinePlayerCaseInsensitive(server, trimmed);
+            if (online != null && online.isAlive()) {
+                return online;
+            }
+            return null;
+        }
+        if (requester != null && requester.isAlive()) {
+            return requester;
+        }
+        Optional<ServerPlayer> owner = c.findOnlineOwner();
+        if (owner.isPresent() && owner.get().isAlive()) {
+            return owner.get();
+        }
+        if (c.level() instanceof ServerLevel sl) {
+            ServerPlayer nearest = null;
+            double bestDistSq = 24.0 * 24.0;
+            for (ServerPlayer player : sl.players()) {
+                if (!player.isAlive()) {
+                    continue;
+                }
+                double dSq = c.distanceToSqr(player);
+                if (dSq < bestDistSq) {
+                    bestDistSq = dSq;
+                    nearest = player;
+                }
+            }
+            return nearest;
+        }
+        return null;
+    }
+
+    private static JsonObject handleDance(OalgoCompanionEntity c, JsonObject p) {
+        String style = JsonUtil.getString(p, "style",
+                JsonUtil.getString(p, "dance",
+                        JsonUtil.getString(p, "category",
+                                JsonUtil.getString(p, "animation", "")))).trim();
+        Float durationSec = extractOptionalFloat(p, "durationSec", "duration_sec", "duration");
+
+        CompanionTaskQueue.get(c).cancelAll();
+        CompanionMeleeCombat.disengage(c);
+        CompanionRangedCombat.resetCombatState(c);
+        CompanionNetworking.markRosterDirty();
+        return CompanionAnimationController.performDance(c, style, durationSec);
+    }
+
+    private static Integer extractOptionalInt(JsonObject p, String... keys) {
+        if (p == null || keys == null) {
+            return null;
+        }
+        for (String k : keys) {
+            if (p.has(k) && p.get(k).isJsonPrimitive()) {
+                var prim = p.get(k).getAsJsonPrimitive();
+                try {
+                    if (prim.isNumber()) {
+                        return (int) Math.round(prim.getAsDouble());
+                    }
+                    return Integer.parseInt(prim.getAsString().trim());
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Map<String, String> extractStringMap(JsonObject p, String key) {
+        if (p == null || key == null || !p.has(key) || !p.get(key).isJsonObject()) {
+            return null;
+        }
+        JsonObject obj = p.getAsJsonObject(key);
+        if (obj.size() == 0) {
+            return null;
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> e : obj.entrySet()) {
+            if (e.getKey() != null && !e.getKey().isBlank()
+                    && e.getValue() != null && e.getValue().isJsonPrimitive()) {
+                String val = e.getValue().getAsString().trim();
+                if (!val.isEmpty()) {
+                    out.put(e.getKey().trim(), val);
+                }
+            }
+        }
+        return out.isEmpty() ? null : out;
     }
 
     // -------------------------------------------------------------------------

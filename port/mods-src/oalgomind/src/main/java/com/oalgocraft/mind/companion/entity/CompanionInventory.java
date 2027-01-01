@@ -166,6 +166,37 @@ public final class CompanionInventory {
     }
 
     /**
+     * Removes up to {@code maxCount} items whose exact normalized registry ID equals
+     * {@code exactItemId} (never substring-matching unrelated items such as {@code sticky_piston}
+     * when removing {@code minecraft:stick}).
+     *
+     * @return the total number of items removed.
+     */
+    public int removeExactItem(String exactItemId, int maxCount) {
+        if (maxCount <= 0 || exactItemId == null || exactItemId.isBlank()) {
+            return 0;
+        }
+        String norm = exactItemId.trim().toLowerCase(Locale.ROOT);
+        if (!norm.contains(":")) {
+            norm = "minecraft:" + norm;
+        }
+        synchronized (lock) {
+            int remaining = maxCount;
+            int removed = 0;
+            for (int i = 0; i < MAIN_SIZE && remaining > 0; i++) {
+                ItemStack stack = main.getItem(i);
+                if (!stack.isEmpty() && itemIdOf(stack).equalsIgnoreCase(norm)) {
+                    int take = Math.min(remaining, stack.getCount());
+                    ItemStack taken = main.removeItem(i, take);
+                    removed += taken.getCount();
+                    remaining -= taken.getCount();
+                }
+            }
+            return removed;
+        }
+    }
+
+    /**
      * Removes up to {@code maxCount} items matching {@code query} from main inventory slots.
      *
      * @return the total number of items removed.
@@ -293,6 +324,8 @@ public final class CompanionInventory {
     /**
      * Selects the best mining tool for {@code state} across all 36 main slots. If the best tool
      * lives in slots 9..35, it is swapped into the currently selected hotbar slot.
+     * Falls back to modded-block tool category hints (axe for logs/wood, pickaxe for ores/stone,
+     * shovel for dirt/sand/gravel) when a modded block lacks vanilla mineable tags.
      *
      * @return the active hotbar slot (0..8), or {@code -1} if no tool improves on bare hands.
      */
@@ -300,6 +333,8 @@ public final class CompanionInventory {
         if (state == null) {
             return -1;
         }
+        Identifier blockKey = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        String toolHint = classifyBlockToolHint(blockKey != null ? blockKey.toString() : "");
         synchronized (lock) {
             double[] scores = new double[MAIN_SIZE];
             for (int i = 0; i < MAIN_SIZE; i++) {
@@ -311,12 +346,18 @@ public final class CompanionInventory {
                 Tool tool = stack.get(DataComponents.TOOL);
                 float destroySpeed = stack.getDestroySpeed(state);
                 boolean correct = stack.isCorrectToolForDrops(state);
+                double durability = durabilityRatio(stack);
                 if (tool == null && destroySpeed <= 1.0F && !correct) {
                     scores[i] = 0.0;
                     continue;
                 }
-                double durability = durabilityRatio(stack);
-                scores[i] = computeToolScore(correct, destroySpeed, durability);
+                double score = computeToolScore(correct, destroySpeed, durability);
+                if (score <= 0.0 && !toolHint.isEmpty() && matchesToolHint(itemIdOf(stack), toolHint)) {
+                    // Modded block without vanilla mineable tag: prefer matching tool tier by speed/durability.
+                    float baseSpeed = tool != null ? Math.max(2.0F, tool.defaultMiningSpeed()) : 2.0F;
+                    score = 25.0 + baseSpeed * 5.0 + durability;
+                }
+                scores[i] = score;
             }
             int bestIdx = selectBestPositiveScoreIndex(scores);
             if (bestIdx < 0) {
@@ -718,6 +759,59 @@ public final class CompanionInventory {
             return true;
         }
         return idLower.contains(q) || path.contains(q) || nameLower.contains(q);
+    }
+
+    /**
+     * Classifies a block ID into a preferred tool category ({@code "axe"}, {@code "pickaxe"},
+     * {@code "shovel"}, {@code "shears"}, or {@code ""}) for modded blocks that may omit vanilla
+     * {@code #minecraft:mineable/*} tags.
+     */
+    public static String classifyBlockToolHint(String blockId) {
+        if (blockId == null || blockId.isBlank()) {
+            return "";
+        }
+        String lower = blockId.trim().toLowerCase(Locale.ROOT);
+        int colon = lower.indexOf(':');
+        String path = colon >= 0 ? lower.substring(colon + 1) : lower;
+        if (path.endsWith("_log") || path.endsWith("_wood") || path.endsWith("_stem")
+                || path.endsWith("_hyphae") || path.endsWith("_planks") || path.contains("chest")
+                || path.contains("barrel") || path.contains("crafting_table") || path.endsWith("_fence")
+                || path.endsWith("_door")) {
+            return "axe";
+        }
+        if (path.endsWith("_ore") || path.contains("_ore_") || path.startsWith("ore_")
+                || path.contains("stone") || path.contains("deepslate") || path.contains("basalt")
+                || path.contains("obsidian") || path.contains("brick") || path.contains("granite")
+                || path.contains("diorite") || path.contains("andesite") || path.contains("terracotta")
+                || path.contains("concrete") || path.contains("iron_block") || path.contains("copper")
+                || path.contains("furnace") || path.contains("casing")) {
+            return "pickaxe";
+        }
+        if (path.contains("dirt") || path.contains("grass_block") || path.contains("sand")
+                || path.contains("gravel") || path.contains("clay") || path.contains("mud")
+                || path.contains("podzol") || path.contains("mycelium") || path.contains("snow")) {
+            return "shovel";
+        }
+        if (path.endsWith("_leaves") || path.endsWith("_wool")) {
+            return "shears";
+        }
+        return "";
+    }
+
+    public static boolean matchesToolHint(String itemId, String toolHint) {
+        if (itemId == null || itemId.isBlank() || toolHint == null || toolHint.isBlank()) {
+            return false;
+        }
+        String lower = itemId.toLowerCase(Locale.ROOT);
+        int colon = lower.indexOf(':');
+        String path = colon >= 0 ? lower.substring(colon + 1) : lower;
+        return switch (toolHint) {
+            case "axe" -> path.contains("axe") && !path.contains("pickaxe");
+            case "pickaxe" -> path.contains("pickaxe") || path.contains("drill") || path.contains("paxel") || path.contains("aiot");
+            case "shovel" -> path.contains("shovel") || path.contains("spade") || path.contains("paxel") || path.contains("aiot");
+            case "shears" -> path.contains("shears");
+            default -> false;
+        };
     }
 
     public static double computeToolScore(boolean correctForDrops, float destroySpeed, double durabilityRatio) {

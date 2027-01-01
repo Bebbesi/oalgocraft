@@ -17,6 +17,8 @@ import net.minecraft.resources.Identifier;
 public final class CompanionPayloads {
     public static final String PROTOCOL_VERSION = "1";
     public static final int MAX_VOICE_CHUNK_BYTES = 32 * 1024;
+    /** Hard upper bound on chunked voice transfers (4x headroom over 2 MiB / 32 KiB = 64 chunks). */
+    public static final int MAX_VOICE_CHUNKS = 256;
     public static final int MAX_CATALOG_JSON_BYTES = 32 * 1024;
     public static final int MAX_JSON_CHARS = 262_144;
     public static final int MAX_SHORT_CHARS = 256;
@@ -37,6 +39,23 @@ public final class CompanionPayloads {
             throw new IllegalArgumentException(field + " exceeds cap (" + src.length + " > " + maxLen + ")");
         }
         return src.clone();
+    }
+
+    public static boolean isValidVoiceChunkRange(int chunkIndex, int totalChunks) {
+        return totalChunks >= 1
+                && totalChunks <= MAX_VOICE_CHUNKS
+                && chunkIndex >= 0
+                && chunkIndex < totalChunks;
+    }
+
+    private static void validateVoiceChunkBounds(int chunkIndex, int totalChunks, String field) {
+        if (!isValidVoiceChunkRange(chunkIndex, totalChunks)) {
+            throw new IllegalArgumentException(
+                    field + " chunk bounds invalid (chunkIndex=" + chunkIndex
+                            + ", totalChunks=" + totalChunks
+                            + ", maxChunks=" + MAX_VOICE_CHUNKS + ")"
+            );
+        }
     }
 
     private static String safeString(String s, int maxLen) {
@@ -167,19 +186,27 @@ public final class CompanionPayloads {
                             buf.writeBoolean(msg.interrupt());
                             buf.writeByteArray(copyCapped(msg.data(), MAX_VOICE_CHUNK_BYTES, "voiceChunk"));
                         },
-                        buf -> new CompanionVoiceChunkC2SPayload(
-                                buf.readUtf(MAX_SHORT_CHARS),
-                                buf.readUtf(MAX_SHORT_CHARS),
-                                buf.readVarInt(),
-                                buf.readVarInt(),
-                                buf.readUtf(32),
-                                buf.readUtf(MAX_SHORT_CHARS),
-                                buf.readBoolean(),
-                                buf.readByteArray(MAX_VOICE_CHUNK_BYTES)
-                        )
+                        buf -> {
+                            String reqId = buf.readUtf(MAX_SHORT_CHARS);
+                            String compUuid = buf.readUtf(MAX_SHORT_CHARS);
+                            int chunkIndex = buf.readVarInt();
+                            int totalChunks = buf.readVarInt();
+                            validateVoiceChunkBounds(chunkIndex, totalChunks, "voiceChunk");
+                            return new CompanionVoiceChunkC2SPayload(
+                                    reqId,
+                                    compUuid,
+                                    chunkIndex,
+                                    totalChunks,
+                                    buf.readUtf(32),
+                                    buf.readUtf(MAX_SHORT_CHARS),
+                                    buf.readBoolean(),
+                                    buf.readByteArray(MAX_VOICE_CHUNK_BYTES)
+                            );
+                        }
                 );
 
         public CompanionVoiceChunkC2SPayload {
+            validateVoiceChunkBounds(chunkIndex, totalChunks, "voiceChunk");
             data = copyCapped(data, MAX_VOICE_CHUNK_BYTES, "voiceChunk");
         }
 
@@ -210,16 +237,23 @@ public final class CompanionPayloads {
                             buf.writeUtf(safeString(msg.metaJson(), MAX_JSON_CHARS), MAX_JSON_CHARS);
                             buf.writeByteArray(copyCapped(msg.data(), MAX_VOICE_CHUNK_BYTES, "voiceUtterance"));
                         },
-                        buf -> new CompanionVoiceUtteranceS2CPayload(
-                                buf.readUtf(MAX_SHORT_CHARS),
-                                buf.readVarInt(),
-                                buf.readVarInt(),
-                                buf.readUtf(MAX_JSON_CHARS),
-                                buf.readByteArray(MAX_VOICE_CHUNK_BYTES)
-                        )
+                        buf -> {
+                            String utteranceId = buf.readUtf(MAX_SHORT_CHARS);
+                            int chunkIndex = buf.readVarInt();
+                            int totalChunks = buf.readVarInt();
+                            validateVoiceChunkBounds(chunkIndex, totalChunks, "voiceUtterance");
+                            return new CompanionVoiceUtteranceS2CPayload(
+                                    utteranceId,
+                                    chunkIndex,
+                                    totalChunks,
+                                    buf.readUtf(MAX_JSON_CHARS),
+                                    buf.readByteArray(MAX_VOICE_CHUNK_BYTES)
+                            );
+                        }
                 );
 
         public CompanionVoiceUtteranceS2CPayload {
+            validateVoiceChunkBounds(chunkIndex, totalChunks, "voiceUtterance");
             data = copyCapped(data, MAX_VOICE_CHUNK_BYTES, "voiceUtterance");
         }
 
