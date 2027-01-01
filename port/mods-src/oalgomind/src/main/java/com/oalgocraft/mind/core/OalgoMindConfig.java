@@ -22,9 +22,9 @@ public final class OalgoMindConfig {
     public static final int DEFAULT_TCP_PORT = 28766;
     public static final int DEFAULT_SERVER_HTTP_PORT = 28767;
     public static final boolean DEFAULT_ENABLED = true;
-    public static final boolean DEFAULT_AUTO_START = true;
-    public static final boolean DEFAULT_CONSOLE_AUTO = true;
-    public static final boolean DEFAULT_CRASH_SHIELD = true;
+    public static final boolean DEFAULT_AUTO_START = false;
+    public static final boolean DEFAULT_CONSOLE_AUTO = false;
+    public static final boolean DEFAULT_CRASH_SHIELD = false;
     public static final boolean DEFAULT_SERVER_BRIDGE = false;
     public static final int DEFAULT_MAX_COMPANIONS_PER_PLAYER = 4;
     public static final boolean DEFAULT_COMPANION_AUTO_CHAT = true;

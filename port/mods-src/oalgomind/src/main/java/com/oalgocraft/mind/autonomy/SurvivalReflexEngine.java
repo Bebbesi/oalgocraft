@@ -168,7 +168,7 @@ public final class SurvivalReflexEngine {
 
     // Mutable configuration (volatile / synchronized via configLock for RPC thread safety)
     private final Object configLock = new Object();
-    private volatile boolean enabled = true;
+    private volatile boolean enabled = false;
     private volatile boolean autoEat = true;
     private volatile int foodThreshold = DEFAULT_FOOD_THRESHOLD;
     private volatile float healthEatRatio = DEFAULT_HEALTH_EAT_RATIO;

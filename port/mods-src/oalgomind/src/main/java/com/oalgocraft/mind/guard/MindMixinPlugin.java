@@ -8,14 +8,14 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * Gates OalgoMind Crash Shield mixins behind {@code -Doalgomind.crashShield=true} (default: enabled).
- * Setting {@code -Doalgomind.crashShield=false} disables all mixin transformations cleanly.
+ * Gates OalgoMind Crash Shield mixins behind {@code -Doalgomind.crashShield=true} (default: disabled; opt-in for QA sessions).
+ * Setting {@code -Doalgomind.crashShield=true} enables all crash-shield mixin transformations.
  */
 public final class MindMixinPlugin implements IMixinConfigPlugin {
     public static final String SYS_PROP_ENABLED = "oalgomind.crashShield";
     private static final String MIXIN_PACKAGE_PREFIX = "com.oalgocraft.mind.guard.mixin.";
 
-    private boolean crashShieldEnabled = true;
+    private boolean crashShieldEnabled = false;
 
     @Override
     public void onLoad(String mixinPackage) {
@@ -24,7 +24,7 @@ public final class MindMixinPlugin implements IMixinConfigPlugin {
 
     public static boolean isCrashShieldEnabled() {
         String raw = System.getProperty(SYS_PROP_ENABLED);
-        return parseEnabledFlag(raw, true);
+        return parseEnabledFlag(raw, false);
     }
 
     public static boolean parseEnabledFlag(String raw, boolean defaultValue) {
