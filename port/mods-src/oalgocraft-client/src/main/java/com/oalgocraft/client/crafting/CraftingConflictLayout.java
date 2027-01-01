@@ -121,11 +121,17 @@ public final class CraftingConflictLayout {
         boolean centeredFitsInPanel = centeredX >= panelRect.x() + 2 && centeredX + w <= panelRect.right() - 2;
         if (resultInsidePanel && !centeredFitsInPanel) {
             // InventoryScreen & CuriosScreen (2x2 ResultSlot at 154,28):
-            // Prefer cleanly below ResultSlot (140,48 / 136,48 for 38px "1/2") so localized
-            // "Crafting"/"Fabbricazione" titles at (97,8) are never overlapped; fall back above
-            // when below is occupied, with flush-right variants for wide 2-digit counters ("10/12").
+            // 1. Directly below ResultSlot (140,48 / 136,48) when clear (CuriosScreen / no IPN).
+            // 2. Centered under the 2x2 crafting area (112,56) when IPN's Continuous Crafting [check]
+            //    occupies (135,43..54) and RecipeBookToggleButton is hidden (FastBench default).
+            // 3. Above the panel's top-right edge (136,-14) when both IPN [check] and RecipeBook
+            //    are visible, avoiding localized "Fabbricazione" header at (97,6..18).
+            // 4. Directly above ResultSlot (140,12) as final in-panel fallback.
+            int belowCraftMidX = clamp(rx - w - RESULT_GAP_SMALL, minX, maxX - w);
             candidates.add(new Candidate(panelRightAlignedX, resultSlot.bottom() + RESULT_GAP_SMALL, "below_panel_right"));
             candidates.add(new Candidate(panelRightFlushX, resultSlot.bottom() + RESULT_GAP_SMALL, "below_panel_flush_right"));
+            candidates.add(new Candidate(belowCraftMidX, resultSlot.bottom() + 12, "below_craft_mid"));
+            candidates.add(new Candidate(panelRightAlignedX, panelRect.y() - h - 2, "above_panel_right_edge"));
             candidates.add(new Candidate(panelRightAlignedX, ry - h - RESULT_GAP_SMALL, "above_panel_right"));
             candidates.add(new Candidate(panelRightFlushX, ry - h - RESULT_GAP_SMALL, "above_panel_flush_right"));
         } else if (resultInsidePanel) {

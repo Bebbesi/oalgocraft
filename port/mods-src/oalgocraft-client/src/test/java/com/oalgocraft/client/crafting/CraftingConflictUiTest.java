@@ -61,9 +61,10 @@ class CraftingConflictUiTest {
         // Placed cleanly below 2x2 ResultSlot (154, 28) so localized "Fabbricazione" header at (97, 8) is never covered.
         assertEquals(new UiRect(leftPos + 140, topPos + 48, 34, 12), placement.widgetRect());
 
-        // Fallback above (140, 12) when below is blocked.
+        // Fallback above (140, 12) when below, below_craft_mid, and above_panel_right_edge are blocked.
         List<UiRect> blockedBelow = new ArrayList<>(widgets);
         blockedBelow.add(new UiRect(leftPos + 140, topPos + 48, 34, 12));
+        blockedBelow.add(new UiRect(leftPos + 140, topPos - 14, 34, 12));
         CyclerPlacement fallback = CraftingConflictLayout.placeCycler(
                 resultSlot, panel, 480, 320, width, slots, blockedBelow);
         assertNoOverlaps(fallback.widgetRect(), slots, blockedBelow, 480, 320);
@@ -76,6 +77,46 @@ class CraftingConflictUiTest {
                     resultSlot, panel, 480, 320, w, slots, widgets);
             assertNoOverlaps(wide.widgetRect(), slots, widgets, 480, 320);
         }
+    }
+
+    @Test
+    void inventoryScreenAvoidsIpnContinuousCraftingCheckboxAndItalianTitle() {
+        int leftPos = 392;
+        int topPos = 187;
+        UiRect panel = new UiRect(leftPos, topPos, 176, 166);
+        List<UiRect> slots = buildInventorySlots(leftPos, topPos);
+        UiRect resultSlot = new UiRect(leftPos + 154, topPos + 28, 16, 16);
+
+        // Live OalgoCraft pack on InventoryScreen (FastBench hides RecipeBookToggleButton):
+        // IPN overlay obstacles ([check], [up], [Z][||][=]) + Italian "Fabbricazione" header (70px wide) + Macabre Eye.
+        List<UiRect> ipnAndTitle = new ArrayList<>(
+                CraftingConflictUiHandler.buildInventoryOverlayObstacles(leftPos, topPos, 70, 12, true));
+        ipnAndTitle.add(new UiRect(leftPos + 77, topPos + 44, 16, 16));
+
+        int w38 = CraftingConflictLayout.computeWidgetWidth(18);
+        assertEquals(38, w38);
+        CyclerPlacement placed = CraftingConflictLayout.placeCycler(
+                resultSlot, panel, 960, 540, w38, slots, ipnAndTitle);
+        assertNoOverlaps(placed.widgetRect(), slots, ipnAndTitle, 960, 540);
+        assertEquals(new UiRect(leftPos + 112, topPos + 56, 38, 12), placed.widgetRect());
+        assertEquals("below_craft_mid", placed.placementTag());
+
+        // Even wide 2-digit counters ("1/10" = 44px, "10/12" = 50px) clear IPN and "Fabbricazione".
+        for (int counterWidth : List.of(24, 30)) {
+            int w = CraftingConflictLayout.computeWidgetWidth(counterWidth);
+            CyclerPlacement wide = CraftingConflictLayout.placeCycler(
+                    resultSlot, panel, 960, 540, w, slots, ipnAndTitle);
+            assertNoOverlaps(wide.widgetRect(), slots, ipnAndTitle, 960, 540);
+        }
+
+        // If RecipeBookToggleButton is ALSO visible alongside IPN, cycler moves cleanly above top-right panel edge.
+        List<UiRect> withRecipeBook = new ArrayList<>(ipnAndTitle);
+        withRecipeBook.add(new UiRect(leftPos + 104, topPos + 61, 20, 18));
+        CyclerPlacement withBook = CraftingConflictLayout.placeCycler(
+                resultSlot, panel, 960, 540, w38, slots, withRecipeBook);
+        assertNoOverlaps(withBook.widgetRect(), slots, withRecipeBook, 960, 540);
+        assertEquals(new UiRect(leftPos + 136, topPos - 14, 38, 12), withBook.widgetRect());
+        assertEquals("above_panel_right_edge", withBook.placementTag());
     }
 
     @Test

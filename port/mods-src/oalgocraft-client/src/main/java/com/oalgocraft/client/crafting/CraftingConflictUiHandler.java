@@ -22,6 +22,7 @@ import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,6 +37,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
@@ -64,6 +66,9 @@ public final class CraftingConflictUiHandler {
     static final int RESULT_TIER_VANILLA = 1;
     static final int RESULT_TIER_HOLDER_OR_CONTAINER = 2;
     static final int RESULT_TIER_NAMED_MODDED = 3;
+
+    private static final String CURIOS_SCREEN_CLASS = "top.theillusivec4.curios.client.screen.CuriosScreen";
+    private static volatile int ipnLoadedState = -1; // -1=unknown, 0=absent, 1=loaded
 
     private static @Nullable WeakReference<Screen> cachedScreenRef;
     private static int cachedLayoutHash;
@@ -415,7 +420,7 @@ public final class CraftingConflictUiHandler {
         }
 
         List<UiRect> slotBoxes = ContainerUiLayoutGuard.collectSlotBoxes(screen, leftPos, topPos);
-        List<UiRect> widgetBoxes = collectWidgetBoxes(screen);
+        List<UiRect> widgetBoxes = collectWidgetBoxes(screen, leftPos, topPos);
         UiRect resultBox = new UiRect(leftPos + resultSlot.x, topPos + resultSlot.y, 16, 16);
         UiRect panelBox = new UiRect(leftPos, topPos, imageWidth, imageHeight);
         CyclerPlacement placement = CraftingConflictLayout.placeCycler(
@@ -525,7 +530,7 @@ public final class CraftingConflictUiHandler {
         return SophisticatedNativeSelectorProbe.isActiveOn(screen);
     }
 
-    private static List<UiRect> collectWidgetBoxes(AbstractContainerScreen<?> screen) {
+    private static List<UiRect> collectWidgetBoxes(AbstractContainerScreen<?> screen, int leftPos, int topPos) {
         List<UiRect> boxes = new ArrayList<>();
         for (GuiEventListener child : screen.children()) {
             if (!(child instanceof AbstractWidget widget)) {
@@ -544,7 +549,63 @@ public final class CraftingConflictUiHandler {
             }
             boxes.add(new UiRect(widget.getX(), widget.getY(), w, h));
         }
+        addKnownNonWidgetObstacles(screen, leftPos, topPos, boxes);
         return boxes;
+    }
+
+    /**
+     * Adds known screen-drawn labels and mod overlay buttons that are NOT vanilla
+     * {@link AbstractWidget} children of {@code screen} (notably localized 2x2 "Crafting"/
+     * "Fabbricazione" titles and InventoryProfilesNext's Continuous Crafting / Sort overlays
+     * on {@link InventoryScreen}).
+     */
+    private static void addKnownNonWidgetObstacles(
+            AbstractContainerScreen<?> screen, int leftPos, int topPos, List<UiRect> out) {
+        boolean isInv = screen instanceof InventoryScreen;
+        boolean isCurios = !isInv && CURIOS_SCREEN_CLASS.equals(screen.getClass().getName());
+        if (!isInv && !isCurios) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        int titleWidth = (mc != null && mc.font != null && screen.getTitle() != null)
+                ? Math.max(44, mc.font.width(screen.getTitle()))
+                : 72;
+        int titleHeight = (mc != null && mc.font != null) ? mc.font.lineHeight + 3 : 12;
+        out.addAll(buildInventoryOverlayObstacles(leftPos, topPos, titleWidth, titleHeight, isInv && isIpnLoaded()));
+    }
+
+    static List<UiRect> buildInventoryOverlayObstacles(
+            int leftPos, int topPos, int titleWidth, int titleHeight, boolean includeIpnOverlays) {
+        List<UiRect> obstacles = new ArrayList<>(includeIpnOverlays ? 4 : 1);
+        // Protect "Crafting" / "Fabbricazione" header at (leftPos + 97, topPos + 8).
+        obstacles.add(new UiRect(leftPos + 97, topPos + 6, Math.max(40, titleWidth), Math.max(10, titleHeight)));
+        if (includeIpnOverlays) {
+            // IPN Continuous Crafting [check] button rendered via overlay at (135..145, 43..53).
+            obstacles.add(new UiRect(leftPos + 134, topPos + 43, 12, 11));
+            // IPN Move-to-container [up] button at (159..169, 58..68).
+            obstacles.add(new UiRect(leftPos + 158, topPos + 57, 13, 13));
+            // IPN Sort row [Z][||][=] at (135..169, 71..81).
+            obstacles.add(new UiRect(leftPos + 134, topPos + 70, 38, 13));
+        }
+        return obstacles;
+    }
+
+    private static boolean isIpnLoaded() {
+        int state = ipnLoadedState;
+        if (state >= 0) {
+            return state == 1;
+        }
+        try {
+            ModList list = ModList.get();
+            if (list == null) {
+                return false;
+            }
+            boolean loaded = list.isLoaded("inventoryprofilesnext");
+            ipnLoadedState = loaded ? 1 : 0;
+            return loaded;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private static int computeLayoutHashZeroAlloc(
