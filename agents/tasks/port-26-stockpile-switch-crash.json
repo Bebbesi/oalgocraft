@@ -1,0 +1,11 @@
+{
+  "id": "port-26-stockpile-switch-crash",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the crash at a Stockpile Switch without a target",
+  "description": "Opening a Stockpile Switch of Create that has no container or tank behind it no longer closes the game.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched Create-Suite-26.4.jar still has to be published."
+}
