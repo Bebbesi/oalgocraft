@@ -16519,6 +16519,20 @@
       ]
     },
     {
+      "script": "patch_jeg_render_state_crash_26_4.py",
+      "jars": [
+        "Firearms-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Firearms-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Firearms-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_opt_create_26_4.py",
       "jars": [
         "Create-Suite-26.4.jar"
@@ -18224,17 +18238,31 @@
       ]
     },
     {
-      "script": "patch_jeg_render_state_crash_26_4.py",
+      "script": "patch_xenoflux_multiblock_cap_proxy_26_4.py",
       "jars": [
-        "Firearms-Suite-26.4.jar"
+        "TechPower-Suite-26.4.jar"
       ],
       "check": [
         "--check",
-        "{mods}/Firearms-Suite-26.4.jar"
+        "{mods}/TechPower-Suite-26.4.jar"
       ],
       "apply": [
         "--apply",
-        "{mods}/Firearms-Suite-26.4.jar"
+        "{mods}/TechPower-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_create_block_fluid_cap_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
       ]
     }
   ],
