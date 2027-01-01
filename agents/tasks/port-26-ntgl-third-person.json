@@ -1,0 +1,11 @@
+{
+  "id": "port-26-ntgl-third-person",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Show NTGL's guns correctly in third person",
+  "description": "GeckoLib passes an outline colour where NTGL expected the light, so guns were black in third person and as icons. The hand layer of 26.4 gets a copy of the stack, so NTGL never placed its guns itself. Most guns have no third person animation, so the muzzle flash was always visible.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched Firearms-Suite-26.4.jar and the new oalgocraft-client jar still have to be published."
+}

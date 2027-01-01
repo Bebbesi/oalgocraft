@@ -17824,6 +17824,20 @@
       ]
     },
     {
+      "script": "patch_ntgl_third_person_26_4.py",
+      "jars": [
+        "Firearms-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Firearms-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Firearms-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_trashslot_position_26_4.py",
       "jars": [
         "QoL-Bundle-26.4.jar"

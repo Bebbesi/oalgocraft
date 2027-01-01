@@ -124,6 +124,7 @@
     "ZombieCreateEngineerModelMixin",
     "VillagerCreateEngineerModelMixin",
     "PillagerEngineerModelMixin",
+    "NtglMuzzleFlashMixin",
     "TextureAtlasBaseImageReleaseMixin",
     "SodiumAbstractBlockRenderContextAccessor",
     "SodiumBlockRendererMixin",
