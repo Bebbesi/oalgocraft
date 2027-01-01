@@ -233,10 +233,13 @@ class VoiceLipSyncAndVadTest {
         RecordingSink sink = new RecordingSink();
         mgr.setPlaybackSink(sink);
 
+        AtomicLong fakeClock = new AtomicLong(10_000L);
+        mgr.setClockForTests(fakeClock::get);
+
         UUID compBargeOn = UUID.randomUUID();
         UUID compBargeOff = UUID.randomUUID();
         UUID player = UUID.randomUUID();
-        byte[] wav = PcmWavCodec.encodeWavMono16(sineWave(16_000, 300, 440.0, 9_000.0), 16_000);
+        byte[] wav = PcmWavCodec.encodeWavMono16(sineWave(16_000, 1_500, 440.0, 9_000.0), 16_000);
 
         mgr.setBargeInPredicate(id -> id.equals(compBargeOn));
         Assertions.assertTrue(mgr.speakWavOrPcm(compBargeOn, wav, "wav", "speaking-A", false).get("ok").getAsBoolean());
@@ -244,27 +247,171 @@ class VoiceLipSyncAndVadTest {
         Assertions.assertTrue(mgr.isSpeaking(compBargeOn));
         Assertions.assertTrue(mgr.isSpeaking(compBargeOff));
 
-        // Player starts speaking -> onset fires immediately and stops ONLY compBargeOn.
-        short[] loud = sineWave(48_000, 20, 350.0, 3_000.0);
-        mgr.getUtteranceBuffer().pushFrame(player, "Player1", loud, false, List.of(compBargeOn, compBargeOff), 2_000L);
+        // Advance past the 700 ms opening grace window.
+        fakeClock.set(10_800L);
 
-        Assertions.assertFalse(mgr.isSpeaking(compBargeOn), "Barge-in enabled companion must stop immediately");
+        // Sustained >= 140 ms (7 consecutive 20 ms frames) strong speech stops ONLY compBargeOn.
+        short[] loud = sineWave(48_000, 20, 350.0, 3_000.0);
+        long t = 10_800L;
+        for (int i = 0; i < VoiceUtteranceBuffer.DEFAULT_BARGE_IN_MIN_FRAMES; i++) {
+            fakeClock.set(t);
+            mgr.getUtteranceBuffer().pushFrame(player, "Player1", loud, false, List.of(compBargeOn, compBargeOff), t);
+            t += 20L;
+        }
+
+        Assertions.assertFalse(mgr.isSpeaking(compBargeOn), "Barge-in enabled companion must stop after sustained speech");
         Assertions.assertTrue(sink.stoppedCompanions.contains(compBargeOn));
         Assertions.assertTrue(mgr.isSpeaking(compBargeOff), "Barge-in disabled companion must continue speaking");
         Assertions.assertFalse(sink.stoppedCompanions.contains(compBargeOff));
 
-        // Muted player must NOT trigger barge-in.
+        // Muted player must NOT trigger barge-in even with sustained speech past the grace window.
         UUID mutedPlayer = UUID.randomUUID();
         mgr.setMuted(mutedPlayer, true);
+        fakeClock.set(20_000L);
         Assertions.assertTrue(mgr.speakWavOrPcm(compBargeOn, wav, "wav", "speaking-A2", false).get("ok").getAsBoolean());
-        mgr.getUtteranceBuffer().pushFrame(mutedPlayer, "Muted", loud, false, List.of(compBargeOn), 3_000L);
+        t = 20_800L;
+        for (int i = 0; i < VoiceUtteranceBuffer.DEFAULT_BARGE_IN_MIN_FRAMES; i++) {
+            fakeClock.set(t);
+            mgr.getUtteranceBuffer().pushFrame(mutedPlayer, "Muted", loud, false, List.of(compBargeOn), t);
+            t += 20L;
+        }
         Assertions.assertTrue(mgr.isSpeaking(compBargeOn), "Muted player must not barge-in");
 
         // Global barge-in disabled prevents interruption.
         mgr.setBargeInEnabled(false);
         UUID player2 = UUID.randomUUID();
-        mgr.getUtteranceBuffer().pushFrame(player2, "Player2", loud, false, List.of(compBargeOn), 4_000L);
+        t = 22_000L;
+        for (int i = 0; i < VoiceUtteranceBuffer.DEFAULT_BARGE_IN_MIN_FRAMES; i++) {
+            fakeClock.set(t);
+            mgr.getUtteranceBuffer().pushFrame(player2, "Player2", loud, false, List.of(compBargeOn), t);
+            t += 20L;
+        }
         Assertions.assertTrue(mgr.isSpeaking(compBargeOn), "Global bargeInEnabled=false must not interrupt");
+    }
+
+    @Test
+    void shortClicksAndEchoesDoNotTriggerBargeInWhileSustainedSpeechFiresOnce() {
+        VoiceUtteranceBuffer buf = new VoiceUtteranceBuffer();
+        Assertions.assertEquals(7, buf.getBargeInMinFrames());
+
+        AtomicInteger onsetCalls = new AtomicInteger();
+        buf.setSpeechOnsetListener((speaker, targets) -> onsetCalls.incrementAndGet());
+
+        UUID speaker = UUID.randomUUID();
+        List<UUID> targets = List.of(UUID.randomUUID());
+        short[] loudClick = sineWave(48_000, 20, 350.0, 3_000.0);
+        // Weak speech (~380 RMS): above 320 base onset threshold, but below max(320*1.4, 420) = 448.
+        short[] weakSpeech = sineWave(48_000, 20, 350.0, 537.0);
+        short[] silence = new short[960];
+
+        // 1. Short 20ms-80ms bursts (1, 2, 4 frames) must NEVER trigger barge-in.
+        long t = 1_000L;
+        for (int burstFrames : new int[]{1, 2, 4}) {
+            for (int i = 0; i < burstFrames; i++) {
+                buf.pushFrame(speaker, "Kaira", loudClick, false, targets, t);
+                t += 20L;
+            }
+            // Silence gap resets consecutive frame counter and ends utterance.
+            for (int i = 0; i < 40; i++) {
+                buf.pushFrame(speaker, "Kaira", silence, false, targets, t);
+                t += 20L;
+            }
+            Assertions.assertEquals(0, onsetCalls.get(),
+                    "Short " + (burstFrames * 20) + " ms click/echo must not fire barge-in");
+        }
+
+        // 2. Weak speech below barge-in RMS threshold (even for 10 frames) must NOT fire barge-in.
+        for (int i = 0; i < 10; i++) {
+            buf.pushFrame(speaker, "Kaira", weakSpeech, false, targets, t);
+            t += 20L;
+        }
+        Assertions.assertEquals(0, onsetCalls.get(), "Weak speech below barge-in RMS threshold must not fire barge-in");
+        buf.flushPlayer(speaker, t);
+        t += 1_000L;
+
+        // 3. Sustained >= 140 ms (7 consecutive frames) strong speech fires onset ONCE, and never repeats in same utterance.
+        for (int i = 0; i < 6; i++) {
+            buf.pushFrame(speaker, "Kaira", loudClick, false, targets, t);
+            t += 20L;
+        }
+        Assertions.assertEquals(0, onsetCalls.get(), "6 frames (120 ms) should not fire barge-in yet");
+        buf.pushFrame(speaker, "Kaira", loudClick, false, targets, t);
+        t += 20L;
+        Assertions.assertEquals(1, onsetCalls.get(), "7th consecutive strong frame (140 ms) must fire barge-in");
+
+        // Additional strong frames in the same utterance must NOT fire a second time.
+        for (int i = 0; i < 15; i++) {
+            buf.pushFrame(speaker, "Kaira", loudClick, false, targets, t);
+            t += 20L;
+        }
+        Assertions.assertEquals(1, onsetCalls.get(), "Barge-in must fire at most once per utterance");
+        buf.flushPlayer(speaker, t);
+
+        // 4. Custom setBargeInMinFrames(int) (clamped to min 1) is respected.
+        buf.setBargeInMinFrames(0);
+        Assertions.assertEquals(1, buf.getBargeInMinFrames(), "setBargeInMinFrames must clamp to min 1");
+        t += 1_000L;
+        buf.pushFrame(speaker, "Kaira", loudClick, false, targets, t);
+        Assertions.assertEquals(2, onsetCalls.get(), "With bargeInMinFrames=1, single strong frame should fire");
+    }
+
+    @Test
+    void bargeInGraceWindowProtectsOpeningWordsWhileExplicitStopInterruptsImmediately() {
+        CompanionVoiceManager mgr = CompanionVoiceManager.getInstance();
+        RecordingSink sink = new RecordingSink();
+        mgr.setPlaybackSink(sink);
+
+        AtomicLong fakeClock = new AtomicLong(50_000L);
+        mgr.setClockForTests(fakeClock::get);
+
+        Assertions.assertEquals(CompanionVoiceManager.DEFAULT_BARGE_IN_GRACE_MS, mgr.getBargeInGraceMs());
+
+        UUID compId = UUID.randomUUID();
+        UUID player = UUID.randomUUID();
+        byte[] wav = PcmWavCodec.encodeWavMono16(sineWave(16_000, 2_000, 440.0, 9_000.0), 16_000);
+        short[] loud = sineWave(48_000, 20, 350.0, 3_000.0);
+
+        Assertions.assertTrue(mgr.speakWavOrPcm(compId, wav, "wav", "Ciao Kaira, eccomi!", false).get("ok").getAsBoolean());
+        Assertions.assertTrue(mgr.isSpeaking(compId));
+
+        // Sustained >= 140 ms strong speech during the first 700 ms grace window (at +100 ms .. +220 ms)
+        // must NOT cut off Azy's opening words.
+        long t = 50_100L;
+        for (int i = 0; i < VoiceUtteranceBuffer.DEFAULT_BARGE_IN_MIN_FRAMES; i++) {
+            fakeClock.set(t);
+            mgr.getUtteranceBuffer().pushFrame(player, "Kaira", loud, false, List.of(compId), t);
+            t += 20L;
+        }
+        Assertions.assertTrue(mgr.isSpeaking(compId),
+                "Passive barge-in within first 700 ms grace window must not cut off opening words");
+        Assertions.assertEquals(0, sink.stopCalls.get());
+
+        // Still protected at +699 ms via direct onset callback.
+        fakeClock.set(50_699L);
+        mgr.handleSpeechOnset(player, List.of(compId));
+        Assertions.assertTrue(mgr.isSpeaking(compId), "Still within 700 ms grace window at +699 ms");
+
+        // Flush previous utterance so a new utterance starts after the grace window (+700 ms).
+        mgr.getUtteranceBuffer().flushPlayer(player, 50_700L);
+        t = 50_700L;
+        for (int i = 0; i < VoiceUtteranceBuffer.DEFAULT_BARGE_IN_MIN_FRAMES; i++) {
+            fakeClock.set(t);
+            mgr.getUtteranceBuffer().pushFrame(player, "Kaira", loud, false, List.of(compId), t);
+            t += 20L;
+        }
+        Assertions.assertFalse(mgr.isSpeaking(compId),
+                "Sustained speech after 700 ms grace window must trigger barge-in");
+        Assertions.assertEquals(1, sink.stopCalls.get());
+
+        // Explicit stopSpeaking must still abort immediately EVEN during the 700 ms grace window (+50 ms).
+        fakeClock.set(60_000L);
+        Assertions.assertTrue(mgr.speakWavOrPcm(compId, wav, "wav", "Second clip", false).get("ok").getAsBoolean());
+        Assertions.assertTrue(mgr.isSpeaking(compId));
+        fakeClock.set(60_050L);
+        mgr.stopSpeaking(compId);
+        Assertions.assertFalse(mgr.isSpeaking(compId),
+                "Explicit stopSpeaking must interrupt immediately regardless of grace window");
+        Assertions.assertEquals(2, sink.stopCalls.get());
     }
 
     @Test

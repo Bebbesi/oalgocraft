@@ -48,6 +48,8 @@ public final class CompanionVoiceManager {
     public static final double DEFAULT_VOICE_DISTANCE = 32.0;
     public static final boolean DEFAULT_ALLOW_GROUP_CHAT = true;
     public static final boolean DEFAULT_BARGE_IN_ENABLED = true;
+    /** Grace window after a clip begins playing during which passive barge-in cannot interrupt speech. */
+    public static final long DEFAULT_BARGE_IN_GRACE_MS = 700L;
 
     private static final CompanionVoiceManager INSTANCE = new CompanionVoiceManager();
 
@@ -62,6 +64,7 @@ public final class CompanionVoiceManager {
     private volatile double voiceDistance = DEFAULT_VOICE_DISTANCE;
     private volatile boolean allowGroupChat = DEFAULT_ALLOW_GROUP_CHAT;
     private volatile boolean bargeInEnabled = DEFAULT_BARGE_IN_ENABLED;
+    private volatile long bargeInGraceMs = DEFAULT_BARGE_IN_GRACE_MS;
     private volatile VoicePlaybackSink playbackSink;
     private volatile Consumer<CompletedUtterance> utteranceListener;
     private volatile Runnable configChangedListener;
@@ -152,6 +155,18 @@ public final class CompanionVoiceManager {
     public void setBargeInEnabled(boolean enabled) {
         this.bargeInEnabled = enabled;
         notifyConfigChanged();
+    }
+
+    public long getBargeInGraceMs() {
+        return bargeInGraceMs;
+    }
+
+    /**
+     * Sets the post-playback-start grace window (in ms, clamped to {@code >= 0}) during which
+     * passive {@link #handleSpeechOnset(UUID, List)} barge-in cannot interrupt a newly started clip.
+     */
+    public void setBargeInGraceMs(long graceMs) {
+        this.bargeInGraceMs = Math.max(0L, graceMs);
     }
 
     /**
@@ -282,7 +297,8 @@ public final class CompanionVoiceManager {
 
     /**
      * Barge-in speech-onset callback wired into {@link VoiceUtteranceBuffer}.
-     * Immediately interrupts any targeted speaking companion whose barge-in flag is enabled.
+     * Interrupts targeted speaking companions whose barge-in flag is enabled once the
+     * opening {@link #bargeInGraceMs} protection window has elapsed.
      */
     public void handleSpeechOnset(UUID speakerUuid, List<UUID> companionIds) {
         if (!bargeInEnabled || companionIds == null || companionIds.isEmpty()) {
@@ -292,13 +308,30 @@ public final class CompanionVoiceManager {
             return;
         }
         Predicate<UUID> predicate = this.bargeInPredicate;
+        long graceMs = this.bargeInGraceMs;
+        long nowMs = clockMs.getAsLong();
         for (UUID companionId : companionIds) {
             if (companionId == null) {
                 continue;
             }
-            if (isSpeaking(companionId) && (predicate == null || predicate.test(companionId))) {
+            if (isSpeaking(companionId)
+                    && !isWithinBargeInGraceWindow(companionId, nowMs, graceMs)
+                    && (predicate == null || predicate.test(companionId))) {
                 stopCompanion(companionId);
             }
+        }
+    }
+
+    private boolean isWithinBargeInGraceWindow(UUID companionId, long nowMs, long graceMs) {
+        if (graceMs <= 0L || companionId == null) {
+            return false;
+        }
+        synchronized (lock) {
+            CompanionQueueState state = queues.get(companionId);
+            if (state == null || !state.speaking || state.playbackStartedAtMs <= 0L) {
+                return false;
+            }
+            return (nowMs - state.playbackStartedAtMs) < graceMs;
         }
     }
 
@@ -692,6 +725,7 @@ public final class CompanionVoiceManager {
         out.addProperty("voice_distance", voiceDistance);
         out.addProperty("allow_group_chat", allowGroupChat);
         out.addProperty("barge_in_enabled", bargeInEnabled);
+        out.addProperty("barge_in_grace_ms", bargeInGraceMs);
         out.addProperty("max_audio_bytes", PcmWavCodec.MAX_AUDIO_BYTES);
 
         synchronized (lock) {
@@ -782,6 +816,7 @@ public final class CompanionVoiceManager {
         this.voiceDistance = DEFAULT_VOICE_DISTANCE;
         this.allowGroupChat = DEFAULT_ALLOW_GROUP_CHAT;
         this.bargeInEnabled = DEFAULT_BARGE_IN_ENABLED;
+        this.bargeInGraceMs = DEFAULT_BARGE_IN_GRACE_MS;
         this.utteranceBuffer = createDefaultUtteranceBuffer();
         synchronized (lock) {
             recentUtterances.clear();

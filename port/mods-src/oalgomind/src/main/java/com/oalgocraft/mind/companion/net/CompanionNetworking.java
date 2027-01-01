@@ -75,6 +75,10 @@ public final class CompanionNetworking {
     private static final AtomicReference<Method> CLIENT_GET_SINGLEPLAYER = new AtomicReference<>();
     private static final AtomicReference<Method> CLIENT_GET_CONNECTION = new AtomicReference<>();
     private static final AtomicReference<Method> CLIENT_SET_FEEDBACK = new AtomicReference<>();
+    private static final AtomicReference<Method> CLIENT_POV_CAPTURE_REQUEST = new AtomicReference<>();
+    private static final AtomicReference<Method> CLIENT_POV_STREAM_CONFIG = new AtomicReference<>();
+    private static final AtomicReference<Method> POV_FRAME_BUS_GET = new AtomicReference<>();
+    private static final AtomicReference<Method> POV_FRAME_BUS_ACCEPT_CHUNK = new AtomicReference<>();
     private static final ScheduledExecutorService TIMEOUT_SCHEDULER = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "oalgomind-companion-rpc-timeout");
         t.setDaemon(true);
@@ -85,7 +89,8 @@ public final class CompanionNetworking {
     }
 
     /**
-     * Registers all 7 custom companion payloads on the NeoForge mod event bus.
+     * Registers all 10 custom companion payloads (including 3 POV capture/stream payloads) on the
+     * NeoForge mod event bus.
      */
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(CompanionPayloads.PROTOCOL_VERSION).optional();
@@ -103,6 +108,11 @@ public final class CompanionNetworking {
                 CompanionPayloads.FbxCatalogSyncPayload.TYPE,
                 CompanionPayloads.FbxCatalogSyncPayload.CODEC,
                 CompanionNetworking::handleFbxCatalogSyncC2S
+        );
+        registrar.playToServer(
+                CompanionPovPayloads.PovFrameChunkPayload.TYPE,
+                CompanionPovPayloads.PovFrameChunkPayload.CODEC,
+                CompanionNetworking::handlePovFrameChunkC2S
         );
         registrar.playToClient(
                 CompanionPayloads.CompanionResponseS2CPayload.TYPE,
@@ -123,6 +133,16 @@ public final class CompanionNetworking {
                 CompanionPayloads.CompanionVoiceUtteranceS2CPayload.TYPE,
                 CompanionPayloads.CompanionVoiceUtteranceS2CPayload.CODEC,
                 CompanionNetworking::handleVoiceUtteranceS2C
+        );
+        registrar.playToClient(
+                CompanionPovPayloads.PovCaptureRequestPayload.TYPE,
+                CompanionPovPayloads.PovCaptureRequestPayload.CODEC,
+                CompanionNetworking::handlePovCaptureRequestS2C
+        );
+        registrar.playToClient(
+                CompanionPovPayloads.PovStreamConfigPayload.TYPE,
+                CompanionPovPayloads.PovStreamConfigPayload.CODEC,
+                CompanionNetworking::handlePovStreamConfigS2C
         );
         LOG.info("[oalgomind] Registered companion network payloads (protocol v{})",
                 CompanionPayloads.PROTOCOL_VERSION);
@@ -348,6 +368,48 @@ public final class CompanionNetworking {
         }
     }
 
+    /**
+     * Pure-Java OP/singleplayer admission policy for C2S POV frame chunk uploads.
+     */
+    public static boolean isAuthorizedForPovUpload(boolean isSingleplayer, boolean isOp) {
+        return isSingleplayer || isOp;
+    }
+
+    private static void handlePovFrameChunkC2S(
+            CompanionPovPayloads.PovFrameChunkPayload payload,
+            IPayloadContext ctx
+    ) {
+        ctx.enqueueWork(() -> {
+            if (!(ctx.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            MinecraftServer server = player.level() != null ? player.level().getServer() : null;
+            boolean isSingleplayer = server != null && server.isSingleplayer();
+            boolean isOp = CompanionManager.isOp(player);
+            if (!isAuthorizedForPovUpload(isSingleplayer, isOp)) {
+                LOG.debug("[oalgomind] Rejected C2S POV frame chunk from non-OP player {}",
+                        player.getName().getString());
+                return;
+            }
+            if (!CompanionPovPayloads.isValidChunkRange(payload.chunkIndex(), payload.totalChunks())
+                    || payload.data().length > CompanionPovPayloads.MAX_CHUNK_BYTES) {
+                return;
+            }
+            invokeFrameBusAcceptChunk(player.getUUID(), payload);
+        });
+    }
+
+    public static void sendPovFrameChunk(CompanionPovPayloads.PovFrameChunkPayload chunk) {
+        if (!isClientDist() || chunk == null) {
+            return;
+        }
+        try {
+            sendToServer(chunk);
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] Failed to send PovFrameChunkPayload: {}", t.getMessage());
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Server -> Client push helpers
     // -------------------------------------------------------------------------
@@ -362,6 +424,26 @@ public final class CompanionNetworking {
             LOG.debug("[oalgomind] Failed to send {} to {}: {}",
                     payload.type().id(), player.getName().getString(), t.getMessage());
         }
+    }
+
+    public static void sendPovCaptureRequest(
+            ServerPlayer player,
+            CompanionPovPayloads.PovCaptureRequestPayload request
+    ) {
+        if (player == null || request == null) {
+            return;
+        }
+        sendToPlayer(player, request);
+    }
+
+    public static void sendPovStreamConfig(
+            ServerPlayer player,
+            CompanionPovPayloads.PovStreamConfigPayload config
+    ) {
+        if (player == null || config == null) {
+            return;
+        }
+        sendToPlayer(player, config);
     }
 
     public static void pushOpenHub(ServerPlayer player) {
@@ -605,6 +687,26 @@ public final class CompanionNetworking {
             JsonObject json = parseJsonObject(payload.eventJson());
             MindContext.get().publish(topic, "INFO", json);
         });
+    }
+
+    private static void handlePovCaptureRequestS2C(
+            CompanionPovPayloads.PovCaptureRequestPayload payload,
+            IPayloadContext ctx
+    ) {
+        if (!isClientDist() || payload == null) {
+            return;
+        }
+        ctx.enqueueWork(() -> invokeClientPovCaptureRequest(payload));
+    }
+
+    private static void handlePovStreamConfigS2C(
+            CompanionPovPayloads.PovStreamConfigPayload payload,
+            IPayloadContext ctx
+    ) {
+        if (!isClientDist() || payload == null) {
+            return;
+        }
+        ctx.enqueueWork(() -> invokeClientPovStreamConfig(payload));
     }
 
     private static void handleVoiceUtteranceS2C(
@@ -979,6 +1081,61 @@ public final class CompanionNetworking {
             }
             m.invoke(null, feedback);
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static void invokeClientPovCaptureRequest(CompanionPovPayloads.PovCaptureRequestPayload payload) {
+        try {
+            Method m = CLIENT_POV_CAPTURE_REQUEST.get();
+            if (m == null) {
+                Class<?> cls = Class.forName("com.oalgocraft.mind.companion.client.CompanionClientPovStreamer");
+                m = cls.getMethod("handleCaptureRequest", CompanionPovPayloads.PovCaptureRequestPayload.class);
+                CLIENT_POV_CAPTURE_REQUEST.set(m);
+            }
+            m.invoke(null, payload);
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] CompanionClientPovStreamer.handleCaptureRequest invoke failed: {}", t.getMessage());
+        }
+    }
+
+    private static void invokeClientPovStreamConfig(CompanionPovPayloads.PovStreamConfigPayload payload) {
+        try {
+            Method m = CLIENT_POV_STREAM_CONFIG.get();
+            if (m == null) {
+                Class<?> cls = Class.forName("com.oalgocraft.mind.companion.client.CompanionClientPovStreamer");
+                m = cls.getMethod("handleStreamConfig", CompanionPovPayloads.PovStreamConfigPayload.class);
+                CLIENT_POV_STREAM_CONFIG.set(m);
+            }
+            m.invoke(null, payload);
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] CompanionClientPovStreamer.handleStreamConfig invoke failed: {}", t.getMessage());
+        }
+    }
+
+    private static void invokeFrameBusAcceptChunk(
+            UUID senderUuid,
+            CompanionPovPayloads.PovFrameChunkPayload payload
+    ) {
+        try {
+            Method getMethod = POV_FRAME_BUS_GET.get();
+            Method acceptMethod = POV_FRAME_BUS_ACCEPT_CHUNK.get();
+            if (getMethod == null || acceptMethod == null) {
+                Class<?> cls = Class.forName("com.oalgocraft.mind.companion.ai.CompanionPovFrameBus");
+                getMethod = cls.getMethod("get");
+                acceptMethod = cls.getMethod(
+                        "acceptChunk",
+                        UUID.class,
+                        CompanionPovPayloads.PovFrameChunkPayload.class
+                );
+                POV_FRAME_BUS_GET.set(getMethod);
+                POV_FRAME_BUS_ACCEPT_CHUNK.set(acceptMethod);
+            }
+            Object bus = getMethod.invoke(null);
+            if (bus != null) {
+                acceptMethod.invoke(bus, senderUuid, payload);
+            }
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] CompanionPovFrameBus.acceptChunk invoke failed: {}", t.getMessage());
         }
     }
 

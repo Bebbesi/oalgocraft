@@ -34,6 +34,12 @@ public final class VoiceUtteranceBuffer {
     public static final double RELEASE_BASE_MULTIPLIER = 0.65;
     /** Release hysteresis multiplier over the tracked noise floor. */
     public static final double RELEASE_NOISE_MULTIPLIER = 1.5;
+    /** Minimum consecutive strong speech frames (7 x 20 ms = 140 ms) required before firing barge-in onset. */
+    public static final int DEFAULT_BARGE_IN_MIN_FRAMES = 7;
+    /** Multiplier over the adaptive onset threshold required for a frame to count toward barge-in. */
+    public static final double BARGE_IN_ONSET_MULTIPLIER = 1.4;
+    /** Absolute minimum RMS floor required for a frame to count toward barge-in. */
+    public static final double BARGE_IN_MIN_RMS = 420.0;
 
     private final Object lock = new Object();
     private final long silenceEndMs;
@@ -47,6 +53,7 @@ public final class VoiceUtteranceBuffer {
     private final Map<UUID, SpeakerVadState> vadStates = new HashMap<>();
 
     private volatile SpeechOnsetListener speechOnsetListener;
+    private volatile int bargeInMinFrames = DEFAULT_BARGE_IN_MIN_FRAMES;
 
     /**
      * Lightweight barge-in callback fired immediately when a speaker transitions from silence
@@ -159,10 +166,25 @@ public final class VoiceUtteranceBuffer {
     }
 
     /**
-     * Registers (or clears when {@code null}) the lightweight barge-in callback fired on speech onset.
+     * Registers (or clears when {@code null}) the lightweight barge-in callback fired on sustained speech onset.
      */
     public void setSpeechOnsetListener(SpeechOnsetListener listener) {
         this.speechOnsetListener = listener;
+    }
+
+    /**
+     * Returns the minimum number of consecutive strong speech frames required before firing barge-in onset.
+     */
+    public int getBargeInMinFrames() {
+        return bargeInMinFrames;
+    }
+
+    /**
+     * Sets the minimum number of consecutive strong speech frames (clamped to {@code >= 1})
+     * required before firing {@link SpeechOnsetListener#onSpeechOnset(UUID, List)}.
+     */
+    public void setBargeInMinFrames(int minFrames) {
+        this.bargeInMinFrames = Math.max(1, minFrames);
     }
 
     /**
@@ -224,6 +246,8 @@ public final class VoiceUtteranceBuffer {
 
             double onsetThreshold = computeOnsetThreshold(vad.noiseFloor);
             double releaseThreshold = computeReleaseThreshold(vad.noiseFloor);
+            double bargeInThreshold = computeBargeInThreshold(onsetThreshold);
+            int minBargeInFrames = this.bargeInMinFrames;
 
             if (acc == null) {
                 if (frameRms >= onsetThreshold) {
@@ -242,8 +266,17 @@ public final class VoiceUtteranceBuffer {
                     acc.lastSpeechMs = nowMs;
                     acc.append(pcm48k, maxSamples, true);
 
-                    fireOnset = true;
-                    onsetTargets = copyValidIds(companionIds);
+                    if (frameRms >= bargeInThreshold) {
+                        acc.consecutiveBargeInFrames = 1;
+                        if (acc.consecutiveBargeInFrames >= minBargeInFrames) {
+                            acc.bargeInFired = true;
+                            fireOnset = true;
+                            List<UUID> frameTargets = copyValidIds(companionIds);
+                            onsetTargets = frameTargets.isEmpty() ? List.copyOf(acc.companionIds) : frameTargets;
+                        }
+                    } else {
+                        acc.consecutiveBargeInFrames = 0;
+                    }
 
                     long elapsedMs = nowMs - acc.startedAtMs;
                     if (acc.size >= maxSamples || elapsedMs >= maxUtteranceMs) {
@@ -267,6 +300,20 @@ public final class VoiceUtteranceBuffer {
                     acc.lastSpeechMs = nowMs;
                     acc.append(pcm48k, maxSamples, true);
 
+                    if (!acc.bargeInFired) {
+                        if (frameRms >= bargeInThreshold) {
+                            acc.consecutiveBargeInFrames++;
+                            if (acc.consecutiveBargeInFrames >= minBargeInFrames) {
+                                acc.bargeInFired = true;
+                                fireOnset = true;
+                                List<UUID> frameTargets = copyValidIds(companionIds);
+                                onsetTargets = frameTargets.isEmpty() ? List.copyOf(acc.companionIds) : frameTargets;
+                            }
+                        } else {
+                            acc.consecutiveBargeInFrames = 0;
+                        }
+                    }
+
                     long elapsedMs = nowMs - acc.startedAtMs;
                     if (acc.size >= maxSamples || elapsedMs >= maxUtteranceMs) {
                         active.remove(speakerUuid);
@@ -275,6 +322,7 @@ public final class VoiceUtteranceBuffer {
                         result = Optional.empty();
                     }
                 } else {
+                    acc.consecutiveBargeInFrames = 0;
                     // Gently track background noise floor during intra/post-utterance silence frames.
                     vad.updateNoiseFloor(frameRms, noiseEmaAlpha * 0.5);
 
@@ -416,6 +464,10 @@ public final class VoiceUtteranceBuffer {
         return Math.max(rmsThreshold * RELEASE_BASE_MULTIPLIER, noiseFloor * RELEASE_NOISE_MULTIPLIER);
     }
 
+    private static double computeBargeInThreshold(double onsetThreshold) {
+        return Math.max(onsetThreshold * BARGE_IN_ONSET_MULTIPLIER, BARGE_IN_MIN_RMS);
+    }
+
     private static List<UUID> copyValidIds(List<UUID> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();
@@ -494,6 +546,8 @@ public final class VoiceUtteranceBuffer {
         int size;
         int speechSamples;
         double sumSquares;
+        int consecutiveBargeInFrames;
+        boolean bargeInFired;
 
         SpeakerAccumulator(UUID speakerUuid, String speakerName, long startedAtMs) {
             this.speakerUuid = speakerUuid;

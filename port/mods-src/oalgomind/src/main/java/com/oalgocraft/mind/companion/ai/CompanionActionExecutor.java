@@ -927,166 +927,22 @@ public final class CompanionActionExecutor {
         return CompanionCraftingHelper.craft(companion, recipeOrItemId, count);
     }
 
-    // ---- Container Transfer (Vanilla Container + NeoForge Transfer API) ----
+    // ---- Container Transfer (Unified Storage Network Bridge: Double Chests, Capabilities, AE2, RS2, SSN, Drawers) ----
 
     public static JsonObject storeToContainer(OalgoCompanionEntity companion, BlockPos pos, String filter) {
-        if (companion == null || pos == null || !(companion.level() instanceof ServerLevel level)) {
-            return err("store", "Missing companion, level, or pos");
+        JsonObject res = CompanionStorageNetworkBridge.depositToPos(companion, pos, filter);
+        if (res != null && !res.has("action")) {
+            res.addProperty("action", "store");
         }
-        if (!level.isLoaded(pos)) {
-            return err("store", "Chunk not loaded at " + pos.toShortString());
-        }
-        String query = filter == null ? "" : filter.trim();
-        CompanionInventory inv = companion.getInventory();
-        int moved = 0;
-
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof Container container) {
-            for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
-                ItemStack stack = inv.getItem(i);
-                if (stack.isEmpty() || (!query.isEmpty() && !matchesStackQuery(stack, query))) {
-                    continue;
-                }
-                int before = stack.getCount();
-                ItemStack leftover = insertIntoVanillaContainer(container, stack.copy());
-                int inserted = before - leftover.getCount();
-                if (inserted > 0) {
-                    inv.setItem(i, leftover);
-                    moved += inserted;
-                }
-            }
-            if (moved > 0) {
-                container.setChanged();
-                companion.syncEquipmentFromInventory();
-            }
-            JsonObject o = ok("store", "Stored " + moved + " item(s) in container");
-            o.addProperty("moved", moved);
-            o.addProperty("backend", "vanilla_container");
-            return o;
-        }
-
-        ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, pos, Direction.UP);
-        if (handler == null) {
-            handler = level.getCapability(Capabilities.Item.BLOCK, pos, null);
-        }
-        if (handler != null) {
-            for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
-                ItemStack stack = inv.getItem(i);
-                if (stack.isEmpty() || (!query.isEmpty() && !matchesStackQuery(stack, query))) {
-                    continue;
-                }
-                ItemResource res = ItemResource.of(stack);
-                int inserted;
-                try (Transaction tx = Transaction.openRoot()) {
-                    inserted = handler.insert(res, stack.getCount(), tx);
-                    if (inserted > 0) {
-                        tx.commit();
-                    }
-                }
-                if (inserted > 0) {
-                    stack.shrink(inserted);
-                    inv.setItem(i, stack.isEmpty() ? ItemStack.EMPTY : stack);
-                    moved += inserted;
-                }
-            }
-            if (moved > 0) {
-                companion.syncEquipmentFromInventory();
-            }
-            JsonObject o = ok("store", "Stored " + moved + " item(s) via item capability");
-            o.addProperty("moved", moved);
-            o.addProperty("backend", "neoforge_transfer");
-            return o;
-        }
-
-        return err("store", "No container or item capability at " + pos.toShortString());
+        return res;
     }
 
     public static JsonObject takeFromContainer(OalgoCompanionEntity companion, BlockPos pos, String query, int count) {
-        if (companion == null || pos == null || !(companion.level() instanceof ServerLevel level)) {
-            return err("take", "Missing companion, level, or pos");
+        JsonObject res = CompanionStorageNetworkBridge.withdrawFromPos(companion, pos, query, count);
+        if (res != null && !res.has("action")) {
+            res.addProperty("action", "take");
         }
-        if (!level.isLoaded(pos)) {
-            return err("take", "Chunk not loaded at " + pos.toShortString());
-        }
-        int remaining = count > 0 ? Math.min(count, 2304) : 64;
-        String filter = query == null ? "" : query.trim();
-        CompanionInventory inv = companion.getInventory();
-        int moved = 0;
-
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof Container container) {
-            for (int i = 0; i < container.getContainerSize() && remaining > 0; i++) {
-                ItemStack stack = container.getItem(i);
-                if (stack.isEmpty() || (!filter.isEmpty() && !matchesStackQuery(stack, filter))) {
-                    continue;
-                }
-                int want = Math.min(remaining, stack.getCount());
-                ItemStack extracted = stack.copyWithCount(want);
-                ItemStack leftover = inv.addItem(extracted);
-                int accepted = want - leftover.getCount();
-                if (accepted > 0) {
-                    stack.shrink(accepted);
-                    container.setItem(i, stack.isEmpty() ? ItemStack.EMPTY : stack);
-                    moved += accepted;
-                    remaining -= accepted;
-                }
-            }
-            if (moved > 0) {
-                container.setChanged();
-                companion.syncEquipmentFromInventory();
-            }
-            JsonObject o = ok("take", "Took " + moved + " item(s) from container");
-            o.addProperty("moved", moved);
-            o.addProperty("backend", "vanilla_container");
-            return o;
-        }
-
-        ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, pos, Direction.UP);
-        if (handler == null) {
-            handler = level.getCapability(Capabilities.Item.BLOCK, pos, null);
-        }
-        if (handler != null) {
-            for (int slot = 0; slot < handler.size() && remaining > 0; slot++) {
-                ItemResource res = handler.getResource(slot);
-                if (res.isEmpty()) {
-                    continue;
-                }
-                int available = handler.getAmountAsInt(slot);
-                if (available <= 0) {
-                    continue;
-                }
-                ItemStack preview = res.toStack(Math.min(available, Math.max(1, res.getMaxStackSize())));
-                if (!filter.isEmpty() && !matchesStackQuery(preview, filter)) {
-                    continue;
-                }
-                int want = Math.min(remaining, available);
-                int accepted = 0;
-                try (Transaction tx = Transaction.openRoot()) {
-                    int got = handler.extract(slot, res, want, tx);
-                    if (got > 0) {
-                        ItemStack stack = res.toStack(got);
-                        ItemStack leftover = inv.addItem(stack);
-                        accepted = got - leftover.getCount();
-                        if (accepted == got) {
-                            tx.commit();
-                        }
-                    }
-                }
-                if (accepted > 0) {
-                    moved += accepted;
-                    remaining -= accepted;
-                }
-            }
-            if (moved > 0) {
-                companion.syncEquipmentFromInventory();
-            }
-            JsonObject o = ok("take", "Took " + moved + " item(s) via item capability");
-            o.addProperty("moved", moved);
-            o.addProperty("backend", "neoforge_transfer");
-            return o;
-        }
-
-        return err("take", "No container or item capability at " + pos.toShortString());
+        return res;
     }
 
     public static JsonObject giveToOwner(OalgoCompanionEntity companion, String query, int count) {
