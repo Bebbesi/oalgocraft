@@ -28,6 +28,7 @@ public final class OalgoMindConfig {
     public static final boolean DEFAULT_SERVER_BRIDGE = false;
     public static final int DEFAULT_MAX_COMPANIONS_PER_PLAYER = 4;
     public static final boolean DEFAULT_COMPANION_AUTO_CHAT = true;
+    public static final boolean DEFAULT_COMPANION_OP_ONLY = true;
     public static final long DEFAULT_COMPANION_EXTERNAL_REPLY_GRACE_MS = 4000L;
     public static final boolean DEFAULT_COMPANION_VOICE_ENABLED = true;
     public static final double DEFAULT_COMPANION_VOICE_HEARING_RADIUS = 28.0;
@@ -64,6 +65,7 @@ public final class OalgoMindConfig {
     public static final String PROP_SERVER_HTTP_PORT = "oalgomind.serverHttpPort";
     public static final String PROP_MAX_COMPANIONS_PER_PLAYER = "oalgomind.maxCompanionsPerPlayer";
     public static final String PROP_COMPANION_AUTO_CHAT = "oalgomind.companionAutoChat";
+    public static final String PROP_COMPANION_OP_ONLY = "oalgomind.opOnly";
     public static final String PROP_COMPANION_EXTERNAL_REPLY_GRACE_MS = "oalgomind.companionExternalReplyGraceMs";
     public static final String PROP_COMPANION_VOICE_ENABLED = "oalgomind.companionVoiceEnabled";
     public static final String PROP_COMPANION_VOICE_HEARING_RADIUS = "oalgomind.companionVoiceHearingRadius";
@@ -89,6 +91,7 @@ public final class OalgoMindConfig {
     private final int serverHttpPort;
     private final int maxCompanionsPerPlayer;
     private final boolean companionAutoChat;
+    private final boolean companionOpOnly;
     private final long companionExternalReplyGraceMs;
     private final boolean companionVoiceEnabled;
     private final double companionVoiceHearingRadius;
@@ -115,6 +118,7 @@ public final class OalgoMindConfig {
         this.serverHttpPort = validatePort(builder.serverHttpPort, DEFAULT_SERVER_HTTP_PORT, PROP_SERVER_HTTP_PORT);
         this.maxCompanionsPerPlayer = clamp(builder.maxCompanionsPerPlayer, 1, 16);
         this.companionAutoChat = builder.companionAutoChat;
+        this.companionOpOnly = builder.companionOpOnly;
         this.companionExternalReplyGraceMs = clampLong(builder.companionExternalReplyGraceMs, 0L, 60_000L);
         this.companionVoiceEnabled = builder.companionVoiceEnabled;
         this.companionVoiceHearingRadius = clampDouble(builder.companionVoiceHearingRadius, 2.0, 96.0);
@@ -147,6 +151,7 @@ public final class OalgoMindConfig {
                 .serverHttpPort(parsePort(PROP_SERVER_HTTP_PORT, DEFAULT_SERVER_HTTP_PORT))
                 .maxCompanionsPerPlayer(parseInt(PROP_MAX_COMPANIONS_PER_PLAYER, DEFAULT_MAX_COMPANIONS_PER_PLAYER, 1, 16))
                 .companionAutoChat(parseBool(PROP_COMPANION_AUTO_CHAT, DEFAULT_COMPANION_AUTO_CHAT))
+                .companionOpOnly(parseBool(PROP_COMPANION_OP_ONLY, DEFAULT_COMPANION_OP_ONLY))
                 .companionExternalReplyGraceMs(parseLong(PROP_COMPANION_EXTERNAL_REPLY_GRACE_MS, DEFAULT_COMPANION_EXTERNAL_REPLY_GRACE_MS, 0L, 60_000L))
                 .companionVoiceEnabled(parseBool(PROP_COMPANION_VOICE_ENABLED, DEFAULT_COMPANION_VOICE_ENABLED))
                 .companionVoiceHearingRadius(parseDouble(PROP_COMPANION_VOICE_HEARING_RADIUS, DEFAULT_COMPANION_VOICE_HEARING_RADIUS, 2.0, 96.0))
@@ -239,6 +244,10 @@ public final class OalgoMindConfig {
         return companionAutoChat;
     }
 
+    public boolean companionOpOnly() {
+        return companionOpOnly;
+    }
+
     public long companionExternalReplyGraceMs() {
         return companionExternalReplyGraceMs;
     }
@@ -281,6 +290,7 @@ public final class OalgoMindConfig {
         o.addProperty("mainThreadTimeoutMs", mainThreadTimeoutMs);
         o.addProperty("maxCompanionsPerPlayer", maxCompanionsPerPlayer);
         o.addProperty("companionAutoChat", companionAutoChat);
+        o.addProperty("companionOpOnly", companionOpOnly);
         o.addProperty("companionExternalReplyGraceMs", companionExternalReplyGraceMs);
         o.addProperty("companionVoiceEnabled", companionVoiceEnabled);
         o.addProperty("companionVoiceHearingRadius", companionVoiceHearingRadius);
@@ -306,6 +316,7 @@ public final class OalgoMindConfig {
                 + ", mainThreadTimeoutMs=" + mainThreadTimeoutMs
                 + ", maxCompanionsPerPlayer=" + maxCompanionsPerPlayer
                 + ", companionAutoChat=" + companionAutoChat
+                + ", companionOpOnly=" + companionOpOnly
                 + ", companionExternalReplyGraceMs=" + companionExternalReplyGraceMs
                 + ", companionVoiceEnabled=" + companionVoiceEnabled
                 + ", companionVoiceHearingRadius=" + companionVoiceHearingRadius
@@ -450,6 +461,7 @@ public final class OalgoMindConfig {
         private int serverHttpPort = DEFAULT_SERVER_HTTP_PORT;
         private int maxCompanionsPerPlayer = DEFAULT_MAX_COMPANIONS_PER_PLAYER;
         private boolean companionAutoChat = DEFAULT_COMPANION_AUTO_CHAT;
+        private boolean companionOpOnly = DEFAULT_COMPANION_OP_ONLY;
         private long companionExternalReplyGraceMs = DEFAULT_COMPANION_EXTERNAL_REPLY_GRACE_MS;
         private boolean companionVoiceEnabled = DEFAULT_COMPANION_VOICE_ENABLED;
         private double companionVoiceHearingRadius = DEFAULT_COMPANION_VOICE_HEARING_RADIUS;
@@ -548,6 +560,11 @@ public final class OalgoMindConfig {
 
         public Builder companionAutoChat(boolean companionAutoChat) {
             this.companionAutoChat = companionAutoChat;
+            return this;
+        }
+
+        public Builder companionOpOnly(boolean companionOpOnly) {
+            this.companionOpOnly = companionOpOnly;
             return this;
         }
 

@@ -162,6 +162,9 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
             if (!(vcPlayer.getPlayer() instanceof ServerPlayer mcPlayer)) {
                 return;
             }
+            if (!CompanionManager.isAuthorizedForAi(mcPlayer)) {
+                return;
+            }
 
             MicrophonePacket packet = event.getPacket();
             if (packet == null) {
@@ -265,6 +268,9 @@ public final class OalgoMindVoicechatPlugin implements VoicechatPlugin {
             ServerPlayer speaker,
             ServerLevel level
     ) {
+        if (!CompanionManager.isAuthorizedForAi(speaker)) {
+            return List.of();
+        }
         CompanionManager companionManager = CompanionManager.findManager(level.getServer()).orElse(null);
         if (companionManager == null) {
             return List.of();

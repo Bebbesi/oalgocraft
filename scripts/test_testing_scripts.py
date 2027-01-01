@@ -285,7 +285,6 @@ class BenchmarkHelperTests(unittest.TestCase):
             "Ixeris-4.7.1+26.4-neoforge.jar",
             "Sodium-Suite-26.4.jar",
             "TR7ZW-Suite-26.4.jar",
-            "_oalgomind-1.0.0-mc26.4.jar",
             "iris-neoforge-1.12.5+mc26.4.1.jar",
             "libIPN-neoforge-26.4-6.10.0.jar",
             "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
@@ -304,6 +303,7 @@ class BenchmarkHelperTests(unittest.TestCase):
 
         # Legitimate dual-sided / server-only mods must NEVER be filtered out.
         kept = [
+            "_oalgomind-1.0.0-mc26.4.jar",
             "fbxskins-1.3.0.jar",
             "gpucraft-2.0.6.jar",
             "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
@@ -473,7 +473,6 @@ class BenchmarkHelperTests(unittest.TestCase):
             "Ixeris-4.7.1+26.4-neoforge.jar",
             "Sodium-Suite-26.4.jar",
             "TR7ZW-Suite-26.4.jar",
-            "_oalgomind-1.0.0-mc26.4.jar",
             "iris-neoforge-1.12.5+mc26.4.1.jar",
             "libIPN-neoforge-26.4-6.10.0.jar",
             "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
@@ -488,6 +487,7 @@ class BenchmarkHelperTests(unittest.TestCase):
             self.assertFalse(package.is_server_jar(jar), jar)
         self.assertTrue(package.is_server_jar("Create-Suite-26.4.jar"))
         self.assertTrue(package.is_server_jar("DistantHorizons-Suite-26.4.jar"))
+        self.assertTrue(package.is_server_jar("_oalgomind-1.0.0-mc26.4.jar"))
         for shared in (
             "asynclogger-2.2.3+26.3-neoforge.jar",
             "cerulean-2.0.0+26.4-neoforge.jar",

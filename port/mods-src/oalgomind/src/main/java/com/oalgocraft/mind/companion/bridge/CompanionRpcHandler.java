@@ -181,7 +181,7 @@ public final class CompanionRpcHandler {
     }
 
     /**
-     * Pure static owner/OP permission checker (unit-testable without a running server).
+     * Pure static owner/OP permission checker (legacy 6-arg overload kept for existing callers/tests).
      */
     public static PermissionDecision checkPermission(
             boolean isSingleplayer,
@@ -191,8 +191,26 @@ public final class CompanionRpcHandler {
             boolean requiresOp,
             boolean isMutating
     ) {
+        return checkPermission(isSingleplayer, isOp, requesterUuid, ownerUuid, requiresOp, isMutating, false);
+    }
+
+    /**
+     * Pure static owner/OP permission checker with server-wide {@code opOnlyMode} enforcement.
+     */
+    public static PermissionDecision checkPermission(
+            boolean isSingleplayer,
+            boolean isOp,
+            UUID requesterUuid,
+            UUID ownerUuid,
+            boolean requiresOp,
+            boolean isMutating,
+            boolean opOnlyMode
+    ) {
         if (isSingleplayer || isOp) {
             return PermissionDecision.allow();
+        }
+        if (opOnlyMode) {
+            return PermissionDecision.deny("OP_REQUIRED", "OP permission required to use OalgoMind");
         }
         if (requiresOp) {
             return PermissionDecision.deny("OP_REQUIRED", "OP permission required for this action");
@@ -378,14 +396,22 @@ public final class CompanionRpcHandler {
     ) {
         boolean isSingleplayer = server.isSingleplayer() || privilegedLoopback;
         boolean isOp = privilegedLoopback || (requester != null && CompanionManager.isOp(requester));
+        boolean opOnlyMode = CompanionManager.isOpOnly();
         UUID reqUuid = requester != null ? requester.getUUID() : null;
         CompanionManager manager = CompanionManager.get(server);
         CompanionVoiceManager vm = CompanionVoiceManager.getInstance();
         CompanionDebugEngine dbg = CompanionDebugEngine.getInstance();
 
+        // Enforce server-wide OP-only gate on ALL companion/debug RPCs when enabled.
+        if (!isSingleplayer && opOnlyMode && !isOp) {
+            PermissionDecision opOnlyGate = checkPermission(
+                    isSingleplayer, isOp, reqUuid, null, false, isMutating(method), opOnlyMode);
+            return JsonUtil.err(opOnlyGate.code(), opOnlyGate.reason());
+        }
+
         // Check global OP gate for dangerous debug mutations first.
         if (requiresOp(method)) {
-            PermissionDecision opGate = checkPermission(isSingleplayer, isOp, reqUuid, null, true, true);
+            PermissionDecision opGate = checkPermission(isSingleplayer, isOp, reqUuid, null, true, true, opOnlyMode);
             if (!opGate.allowed()) {
                 return JsonUtil.err(opGate.code(), opGate.reason());
             }
@@ -916,7 +942,8 @@ public final class CompanionRpcHandler {
             if (found.isPresent()) {
                 OalgoCompanionEntity c = found.get();
                 PermissionDecision perm = checkPermission(isSingleplayer, isOp,
-                        requester != null ? requester.getUUID() : null, c.getOwnerUuid(), false, true);
+                        requester != null ? requester.getUUID() : null, c.getOwnerUuid(), false, true,
+                        CompanionManager.isOpOnly());
                 if (!perm.allowed()) {
                     return JsonUtil.err(perm.code(), perm.reason());
                 }
@@ -1007,7 +1034,8 @@ public final class CompanionRpcHandler {
                 || p.has("allowGroupChat") || p.has("allow_group_chat");
         if (hasGlobalChange) {
             PermissionDecision perm = checkPermission(isSingleplayer, isOp,
-                    requester != null ? requester.getUUID() : null, null, true, true);
+                    requester != null ? requester.getUUID() : null, null, true, true,
+                    CompanionManager.isOpOnly());
             if (!perm.allowed()) {
                 return JsonUtil.err(perm.code(), perm.reason());
             }
@@ -1131,7 +1159,8 @@ public final class CompanionRpcHandler {
         boolean isSingleplayer = server.isSingleplayer() || privilegedLoopback;
         boolean isOp = privilegedLoopback || (requester != null && CompanionManager.isOp(requester));
         PermissionDecision perm = checkPermission(isSingleplayer, isOp,
-                requester != null ? requester.getUUID() : null, c.getOwnerUuid(), false, true);
+                requester != null ? requester.getUUID() : null, c.getOwnerUuid(), false, true,
+                CompanionManager.isOpOnly());
         if (!perm.allowed()) {
             return JsonUtil.err(perm.code(), perm.reason());
         }
@@ -1203,7 +1232,8 @@ public final class CompanionRpcHandler {
                 requester != null ? requester.getUUID() : null,
                 c.getOwnerUuid(),
                 false,
-                isMutating
+                isMutating,
+                CompanionManager.isOpOnly()
         );
         if (!perm.allowed()) {
             return JsonUtil.err(perm.code(), perm.reason());

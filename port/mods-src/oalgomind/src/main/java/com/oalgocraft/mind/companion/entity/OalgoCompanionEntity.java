@@ -441,6 +441,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;
         }
+        if (!CompanionManager.isAuthorizedForAi(serverPlayer)) {
+            return InteractionResult.PASS;
+        }
 
         getLookControl().setLookAt(serverPlayer, 30.0F, 30.0F);
 

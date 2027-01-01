@@ -178,6 +178,9 @@ public final class CompanionChatRouter {
             if (pf.companion().isRemoved() || !pf.companion().isAlive()) {
                 continue;
             }
+            if (pf.sender() != null && !CompanionManager.isAuthorizedForAi(pf.sender())) {
+                continue;
+            }
             executeLocalIntent(pf.companion(), pf.sender(), pf.cleanText());
             executed++;
         }
@@ -192,6 +195,13 @@ public final class CompanionChatRouter {
             JsonObject err = new JsonObject();
             err.addProperty("ok", false);
             err.addProperty("error", "Missing companion or order text");
+            return err;
+        }
+        if (sender != null && !CompanionManager.isAuthorizedForAi(sender)) {
+            JsonObject err = new JsonObject();
+            err.addProperty("ok", false);
+            err.addProperty("code", "OP_REQUIRED");
+            err.addProperty("error", "OP permission required to use OalgoMind");
             return err;
         }
         publishChatEvent(companion, sender, text, "order");
@@ -220,6 +230,9 @@ public final class CompanionChatRouter {
         ServerPlayer sender = event.getPlayer();
         String raw = event.getRawText();
         if (sender == null || raw == null || raw.isBlank()) {
+            return;
+        }
+        if (!CompanionManager.isAuthorizedForAi(sender)) {
             return;
         }
         if (!(sender.level() instanceof ServerLevel level)) {
@@ -267,6 +280,9 @@ public final class CompanionChatRouter {
             ServerLevel level,
             String mention
     ) {
+        if (sender != null && !CompanionManager.isAuthorizedForAi(sender)) {
+            return List.of();
+        }
         List<OalgoCompanionEntity> out = new ArrayList<>();
         double maxDistSq = PROXIMITY_CHAT_RADIUS * PROXIMITY_CHAT_RADIUS;
         if (!mention.isEmpty()) {

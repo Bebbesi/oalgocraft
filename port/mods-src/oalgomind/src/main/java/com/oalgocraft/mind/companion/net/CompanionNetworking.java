@@ -169,6 +169,10 @@ public final class CompanionNetworking {
                 return;
             }
             String reqId = payload.requestId() != null ? payload.requestId() : "";
+            if (!CompanionManager.isAuthorizedForAi(player)) {
+                sendVoiceError(player, reqId, "OP_REQUIRED", "OP permission required to use OalgoMind");
+                return;
+            }
             MinecraftServer server = player.level().getServer();
             UUID companionUuid = tryParseUuid(payload.companionUuid());
             if (companionUuid == null) {
@@ -189,7 +193,8 @@ public final class CompanionNetworking {
                     player.getUUID(),
                     companion.getOwnerUuid(),
                     false,
-                    true
+                    true,
+                    CompanionManager.isOpOnly()
             );
             if (!perm.allowed()) {
                 sendVoiceError(player, reqId, perm.code(), perm.reason());
@@ -223,6 +228,9 @@ public final class CompanionNetworking {
     private static void handleFbxCatalogSyncC2S(CompanionPayloads.FbxCatalogSyncPayload payload, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            if (!CompanionManager.isAuthorizedForAi(player)) {
                 return;
             }
             MinecraftServer server = player.level().getServer();
@@ -352,11 +360,14 @@ public final class CompanionNetworking {
     }
 
     public static void pushOpenHub(ServerPlayer player) {
+        if (!CompanionManager.isAuthorizedForAi(player)) {
+            return;
+        }
         sendToPlayer(player, new CompanionPayloads.CompanionEventS2CPayload("companion.open_hub", "{}"));
     }
 
     public static void pushRosterToPlayer(ServerPlayer player) {
-        if (player == null) {
+        if (player == null || !CompanionManager.isAuthorizedForAi(player)) {
             return;
         }
         MinecraftServer server = player.level().getServer();
@@ -380,7 +391,7 @@ public final class CompanionNetworking {
     }
 
     public static void pushOpenRadial(ServerPlayer player, OalgoCompanionEntity companion) {
-        if (player == null || companion == null) {
+        if (player == null || companion == null || !CompanionManager.isAuthorizedForAi(player)) {
             return;
         }
         JsonObject payload = new JsonObject();
@@ -400,6 +411,9 @@ public final class CompanionNetworking {
             return;
         }
         for (ServerPlayer player : players) {
+            if (!CompanionManager.isAuthorizedForAi(player)) {
+                continue;
+            }
             pushRosterToPlayer(player);
         }
     }
@@ -417,6 +431,9 @@ public final class CompanionNetworking {
         CompanionPayloads.CompanionEventS2CPayload payload =
                 new CompanionPayloads.CompanionEventS2CPayload(topic, serialized);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!CompanionManager.isAuthorizedForAi(player)) {
+                continue;
+            }
             if (ownerUuid == null || ownerUuid.equals(player.getUUID()) || CompanionManager.isOp(player)) {
                 sendToPlayer(player, payload);
             }
@@ -464,6 +481,9 @@ public final class CompanionNetworking {
         }
         List<ServerPlayer> targets = new ArrayList<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!CompanionManager.isAuthorizedForAi(player)) {
+                continue;
+            }
             if (recipientUuids.contains(player.getUUID()) || CompanionManager.isOp(player)) {
                 targets.add(player);
             }

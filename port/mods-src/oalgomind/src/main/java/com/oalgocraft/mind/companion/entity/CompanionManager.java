@@ -48,6 +48,7 @@ public final class CompanionManager {
     private static final Map<MinecraftServer, CompanionManager> MANAGERS = new WeakHashMap<>();
 
     private static volatile int maxPerOwner = 4;
+    private static volatile boolean opOnly = OalgoMindConfig.DEFAULT_COMPANION_OP_ONLY;
     private static volatile Consumer<OalgoCompanionEntity> onEntityInit;
     private static volatile Consumer<OalgoCompanionEntity> onEntityTick;
     private static volatile BiConsumer<String, JsonObject> eventPublisher;
@@ -107,6 +108,35 @@ public final class CompanionManager {
 
     public static void setMaxPerOwner(int max) {
         maxPerOwner = Math.max(MIN_PER_OWNER, Math.min(MAX_PER_OWNER_HARD_CAP, max));
+    }
+
+    public static boolean isOpOnly() {
+        return opOnly;
+    }
+
+    public static void setOpOnly(boolean enabled) {
+        opOnly = enabled;
+    }
+
+    /**
+     * Pure-Java policy check controlling whether AI companions listen to or accept commands from a player.
+     * Singleplayer always allows access so offline QA works seamlessly.
+     */
+    public static boolean canListenTo(boolean isSingleplayer, boolean isOp, boolean opOnlyMode) {
+        return isSingleplayer || !opOnlyMode || isOp;
+    }
+
+    /**
+     * Returns whether {@code player} is authorized to interact with, talk to, or control OalgoMind AI.
+     * Console/automation callers ({@code player == null}) are always authorized.
+     */
+    public static boolean isAuthorizedForAi(ServerPlayer player) {
+        if (player == null) {
+            return true;
+        }
+        MinecraftServer server = player.level() != null ? player.level().getServer() : null;
+        boolean isSingleplayer = server != null && server.isSingleplayer();
+        return canListenTo(isSingleplayer, isOp(player), opOnly);
     }
 
     public static void setOnEntityInit(Consumer<OalgoCompanionEntity> hook) {
@@ -199,6 +229,9 @@ public final class CompanionManager {
 
     public static boolean canControl(ServerPlayer requester, OalgoCompanionEntity companion) {
         if (companion == null) {
+            return false;
+        }
+        if (requester != null && !isAuthorizedForAi(requester)) {
             return false;
         }
         if (requester == null || isOp(requester)) {

@@ -295,6 +295,15 @@ public final class CompanionCommands {
                 .then(Commands.literal("hub").executes(CompanionCommands::cmdHub));
     }
 
+    private static boolean requireAuthorized(CommandSourceStack src) {
+        ServerPlayer player = src.getPlayer();
+        if (player == null || CompanionManager.isAuthorizedForAi(player)) {
+            return true;
+        }
+        src.sendFailure(Component.literal("[AI] Only server OPs can use OalgoMind."));
+        return false;
+    }
+
     private static boolean isOpOrSingleplayer(CommandSourceStack src) {
         MinecraftServer server = src.getServer();
         if (server != null && server.isSingleplayer()) {
@@ -305,6 +314,9 @@ public final class CompanionCommands {
 
     private static int cmdSpawn(CommandContext<CommandSourceStack> ctx, String presetArg) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         if (player == null) {
             src.sendFailure(Component.literal("[OalgoMind] /mind spawn requires a player"));
@@ -331,6 +343,9 @@ public final class CompanionCommands {
 
     private static int cmdDismiss(CommandContext<CommandSourceStack> ctx, String target) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         CompanionManager manager = CompanionManager.get(src.getServer());
         int count = manager.dismissByName(player, target);
@@ -344,6 +359,9 @@ public final class CompanionCommands {
 
     private static int cmdList(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         boolean all = player == null || CompanionManager.isOp(player);
         List<OalgoCompanionEntity> list = CompanionManager.get(src.getServer()).list(player, all);
@@ -379,6 +397,9 @@ public final class CompanionCommands {
 
     private static int cmdTp(CommandContext<CommandSourceStack> ctx, String name) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         if (player == null) {
             src.sendFailure(Component.literal("[AI] /mind tp requires a player"));
@@ -397,6 +418,9 @@ public final class CompanionCommands {
 
     private static int cmdFollow(CommandContext<CommandSourceStack> ctx, String name) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         if (player == null) {
             src.sendFailure(Component.literal("[AI] /mind follow requires a player"));
@@ -412,6 +436,9 @@ public final class CompanionCommands {
     }
 
     private static int cmdStay(CommandContext<CommandSourceStack> ctx, String name) {
+        if (!requireAuthorized(ctx.getSource())) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -425,6 +452,9 @@ public final class CompanionCommands {
 
     private static int cmdGuard(CommandContext<CommandSourceStack> ctx, String name) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         if (player == null) {
             src.sendFailure(Component.literal("[AI] /mind guard requires a player"));
@@ -441,6 +471,9 @@ public final class CompanionCommands {
 
     private static int cmdOrder(CommandContext<CommandSourceStack> ctx, String name, String text) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
@@ -454,6 +487,9 @@ public final class CompanionCommands {
     }
 
     private static int cmdMode(CommandContext<CommandSourceStack> ctx, String name, String aiMode) {
+        if (!requireAuthorized(ctx.getSource())) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -470,6 +506,9 @@ public final class CompanionCommands {
     }
 
     private static int cmdSay(CommandContext<CommandSourceStack> ctx, String name, String text) {
+        if (!requireAuthorized(ctx.getSource())) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -791,6 +830,9 @@ public final class CompanionCommands {
     // -------------------------------------------------------------------------
 
     private static int cmdAvatar(CommandContext<CommandSourceStack> ctx, String name, String modelArg) {
+        if (!requireAuthorized(ctx.getSource())) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -810,6 +852,9 @@ public final class CompanionCommands {
     }
 
     private static int cmdOutfit(CommandContext<CommandSourceStack> ctx, String name, String rawArgs) {
+        if (!requireAuthorized(ctx.getSource())) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -837,6 +882,9 @@ public final class CompanionCommands {
 
     private static int cmdOutfitSet(CommandContext<CommandSourceStack> ctx, String name, String presetArg) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -866,6 +914,9 @@ public final class CompanionCommands {
 
     private static int cmdToggles(CommandContext<CommandSourceStack> ctx, String name) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -906,6 +957,9 @@ public final class CompanionCommands {
 
     private static int cmdResetOutfit(CommandContext<CommandSourceStack> ctx, String name) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -930,6 +984,9 @@ public final class CompanionCommands {
     }
 
     private static int cmdPose(CommandContext<CommandSourceStack> ctx, String name, String poseArg) {
+        if (!requireAuthorized(ctx.getSource())) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -956,6 +1013,9 @@ public final class CompanionCommands {
             String autoStandArg
     ) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -1003,6 +1063,9 @@ public final class CompanionCommands {
 
     private static int cmdEmote(CommandContext<CommandSourceStack> ctx, String name, String expressionArg) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -1053,6 +1116,9 @@ public final class CompanionCommands {
             String idleArg
     ) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -1101,6 +1167,9 @@ public final class CompanionCommands {
             String slotArg
     ) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -1228,6 +1297,9 @@ public final class CompanionCommands {
 
     private static int cmdRadial(CommandContext<CommandSourceStack> ctx, String name) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         if (player == null) {
             src.sendFailure(Component.literal("[AI] /mind radial requires a player."));
@@ -1255,6 +1327,9 @@ public final class CompanionCommands {
 
     private static int cmdVoiceStatus(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         JsonObject st = CompanionNetworking.buildVoiceStatusForPlayer(player != null ? player.getUUID() : null);
         String msg = "[Voice] svc=" + JsonUtil.getBool(st, "available", false)
@@ -1267,6 +1342,9 @@ public final class CompanionCommands {
 
     private static int cmdVoiceListen(CommandContext<CommandSourceStack> ctx, String state) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         if (!isOpOrSingleplayer(src)) {
             src.sendFailure(Component.literal("[Voice] OP required to toggle server voice hearing."));
             return 0;
@@ -1281,6 +1359,9 @@ public final class CompanionCommands {
 
     private static int cmdVoiceMute(CommandContext<CommandSourceStack> ctx, boolean muted) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         if (player == null) {
             src.sendFailure(Component.literal("[Voice] Mute requires a player."));
@@ -1294,6 +1375,9 @@ public final class CompanionCommands {
 
     private static int cmdVoiceStop(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         if (player == null || isOpOrSingleplayer(src)) {
             CompanionVoiceManager.getInstance().stopAll();
@@ -1308,6 +1392,9 @@ public final class CompanionCommands {
 
     private static int cmdVoiceCompanionStatus(CommandContext<CommandSourceStack> ctx, String name) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -1331,6 +1418,9 @@ public final class CompanionCommands {
 
     private static int cmdVoiceCompanionTest(CommandContext<CommandSourceStack> ctx, String name, String emotionArg) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -1360,6 +1450,9 @@ public final class CompanionCommands {
 
     private static int cmdVoiceCompanionStop(CommandContext<CommandSourceStack> ctx, String name) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -1380,6 +1473,9 @@ public final class CompanionCommands {
             String rawValue
     ) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
@@ -1419,6 +1515,9 @@ public final class CompanionCommands {
 
     private static int cmdDebugInspect(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         if (player == null) {
             src.sendFailure(Component.literal("[Debug] inspect requires a player."));
@@ -1432,6 +1531,9 @@ public final class CompanionCommands {
 
     private static int cmdDebugArea(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerLevel level = src.getLevel();
         BlockPos pos = BlockPos.containing(src.getPosition());
         String msg = CompanionDebugEngine.getInstance().inspectAreaChat(level, pos, 24, "en");
@@ -1441,6 +1543,9 @@ public final class CompanionCommands {
 
     private static int cmdDebugPerf(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         String msg = CompanionDebugEngine.getInstance().serverPerfChat(src.getServer(), "en");
         src.sendSuccess(() -> Component.literal(msg), false);
         return 1;
@@ -1448,6 +1553,9 @@ public final class CompanionCommands {
 
     private static int cmdDebugTestBlock(CommandContext<CommandSourceStack> ctx, String blockId) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         if (!isOpOrSingleplayer(src)) {
             src.sendFailure(Component.literal("[Debug] OP required for test_block."));
             return 0;
@@ -1470,6 +1578,9 @@ public final class CompanionCommands {
 
     private static int cmdDebugTestItem(CommandContext<CommandSourceStack> ctx, String itemId) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         if (!isOpOrSingleplayer(src)) {
             src.sendFailure(Component.literal("[Debug] OP required for test_item."));
             return 0;
@@ -1491,6 +1602,9 @@ public final class CompanionCommands {
 
     private static int cmdDebugTestRecipe(CommandContext<CommandSourceStack> ctx, String output) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         String msg = CompanionDebugEngine.getInstance().testRecipeChat(src.getLevel(), output.trim(), "en");
         src.sendSuccess(() -> Component.literal(msg), false);
         return 1;
@@ -1498,6 +1612,9 @@ public final class CompanionCommands {
 
     private static int cmdDebugTestEntity(CommandContext<CommandSourceStack> ctx, String entityTypeId) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         if (!isOpOrSingleplayer(src)) {
             src.sendFailure(Component.literal("[Debug] OP required for test_entity."));
             return 0;
@@ -1519,6 +1636,9 @@ public final class CompanionCommands {
 
     private static int cmdDebugAuditMod(CommandContext<CommandSourceStack> ctx, String modId) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         String msg = CompanionDebugEngine.getInstance().auditModChat(src.getLevel(), modId.trim(), "en");
         src.sendSuccess(() -> Component.literal(msg), false);
         return 1;
@@ -1526,6 +1646,9 @@ public final class CompanionCommands {
 
     private static int cmdHub(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
         ServerPlayer player = src.getPlayer();
         if (player == null) {
             src.sendFailure(Component.literal("[AI] /mind hub requires a player."));

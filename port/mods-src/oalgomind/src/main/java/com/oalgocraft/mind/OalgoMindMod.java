@@ -192,6 +192,7 @@ public final class OalgoMindMod {
         modEventBus.addListener(CompanionNetworking::registerPayloads);
 
         CompanionManager.setMaxPerOwner(config.maxCompanionsPerPlayer());
+        CompanionManager.setOpOnly(config.companionOpOnly());
         CompanionGoals.installHooks();
         CompanionCommands.register();
 
