@@ -18493,6 +18493,23 @@
         "--apply",
         "{mods}/kaira-fractal-vulkan-26.4-1.0.0.jar"
       ]
+    },
+    {
+      "script": "patch_iris_shadow_be_cull_26_4.py",
+      "jars": [
+        "iris-neoforge-1.12.5+mc26.4.1.jar",
+        "TaCZ-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
