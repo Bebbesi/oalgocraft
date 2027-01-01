@@ -83,6 +83,8 @@
     "JeiPluginCallerPaceMixin",
     "JeiAnvilRecipeAbortMixin",
     "JeiCraftingStationsMixin",
+    "JeedEffectFilterMixin",
+    "FtbPinnedQuestsHideOnScreenMixin",
     "CatnipAbstractRenderElementMixin",
     "CatnipGuiRenderBuilderMixin",
     "CatnipGuiBlockModelRenderBuilderMixin",

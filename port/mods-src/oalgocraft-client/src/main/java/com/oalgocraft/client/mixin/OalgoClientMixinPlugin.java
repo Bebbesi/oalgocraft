@@ -56,6 +56,9 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String JEI_PLUGIN_PACE_MIXIN = "com.oalgocraft.client.mixin.JeiPluginCallerPaceMixin";
     private static final String JEI_ANVIL_ABORT_MIXIN = "com.oalgocraft.client.mixin.JeiAnvilRecipeAbortMixin";
     private static final String JEI_STATIONS_MIXIN = "com.oalgocraft.client.mixin.JeiCraftingStationsMixin";
+    private static final String JEED_EFFECT_FILTER_MIXIN = "com.oalgocraft.client.mixin.JeedEffectFilterMixin";
+    private static final String FTB_PINNED_QUESTS_HIDE_MIXIN =
+            "com.oalgocraft.client.mixin.FtbPinnedQuestsHideOnScreenMixin";
     private static final String ESSENCE_VESSEL_MIXIN = "com.oalgocraft.client.mixin.EssenceVesselRendererMixin";
     private static final String AD_ASTRA_ENTITIES_MIXIN = "com.oalgocraft.client.mixin.AdAstraEntityRenderersMixin";
     private static final String AD_ASTRA_BLOCKS_MIXIN = "com.oalgocraft.client.mixin.AdAstraBlockRenderersMixin";
@@ -175,6 +178,8 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || JEI_PLUGIN_PACE_MIXIN.equals(mixinClassName)
                 || JEI_ANVIL_ABORT_MIXIN.equals(mixinClassName)
                 || JEI_STATIONS_MIXIN.equals(mixinClassName)
+                || JEED_EFFECT_FILTER_MIXIN.equals(mixinClassName)
+                || FTB_PINNED_QUESTS_HIDE_MIXIN.equals(mixinClassName)
                 || ESSENCE_VESSEL_MIXIN.equals(mixinClassName)
                 || AD_ASTRA_ENTITIES_MIXIN.equals(mixinClassName)
                 || AD_ASTRA_BLOCKS_MIXIN.equals(mixinClassName)
