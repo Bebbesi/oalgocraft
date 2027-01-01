@@ -558,6 +558,24 @@ class MockState:
                 "interrupt": bool(params.get("interrupt", False)),
                 "b64Len": len(str(params.get("audioBase64") or "")),
             }, None
+        if method == "companion.list_avatars":
+            return {
+                "ok": True,
+                "fbxAvailable": True,
+                "defaultFbxModel": "",
+                "models": ["DemoAvatar"],
+                "count": 1,
+                "poses": ["off", "sit_crossed"],
+            }, None
+        if method == "companion.list_outfits":
+            return {
+                "ok": True,
+                "fbxAvailable": True,
+                "model": params.get("model") or "DemoAvatar",
+                "items": ["Outfit/Suit", "Outfit/Mask"],
+                "count": 2,
+                "activeOverrides": {"Outfit/Suit": 1.0},
+            }, None
         if method.startswith("companion."):
             return {"ok": True, "method": method, "params": params}, None
         if method == "debug.server_perf":
@@ -969,9 +987,19 @@ class StaticAndContractTests(unittest.TestCase):
         tools_names = [t["name"] for t in bundle["tools"]]
 
         self.assertEqual(len(mcp_names), len(set(mcp_names)), "Duplicate tool names in ai_tool_schemas.json")
-        self.assertEqual(len(mcp_names), 95, f"Expected 95 tools (52 core + 43 companion/voice/debug), got {len(mcp_names)}")
-        self.assertEqual(bundle["tool_count"], 95)
-        for required_tool in ("mc_companion_speak", "mc_companion_voice_recent", "mc_companion_pov", "mc_debug_server_perf"):
+        self.assertEqual(len(mcp_names), 100, f"Expected 100 tools (52 core + 48 companion/voice/fbx/debug), got {len(mcp_names)}")
+        self.assertEqual(bundle["tool_count"], 100)
+        for required_tool in (
+            "mc_companion_speak",
+            "mc_companion_voice_recent",
+            "mc_companion_pov",
+            "mc_companion_set_avatar",
+            "mc_companion_list_avatars",
+            "mc_companion_set_outfit",
+            "mc_companion_list_outfits",
+            "mc_companion_set_pose",
+            "mc_debug_server_perf",
+        ):
             self.assertIn(required_tool, mcp_names)
         self.assertEqual(set(mcp_names), set(openai_names))
         self.assertEqual(set(mcp_names), set(anth_names))
@@ -1172,7 +1200,7 @@ class MockServerIntegrationTests(unittest.TestCase):
 
         self.assertEqual(by_id[1]["result"]["serverInfo"]["name"], "oalgomind")
         self.assertIn("result", by_id[2])
-        self.assertEqual(len(by_id[3]["result"]["tools"]), 95)
+        self.assertEqual(len(by_id[3]["result"]["tools"]), 100)
         self.assertFalse(by_id[4]["result"]["isError"])
         self.assertFalse(by_id[5]["result"]["isError"])
 
@@ -1336,6 +1364,11 @@ class MockServerIntegrationTests(unittest.TestCase):
             self.assertTrue(c.companion_voice_audio("utt-1")["ok"])
             self.assertTrue(c.companion_voice_stop(name="Kaira")["ok"])
             self.assertTrue(c.companion_voice_config(hearing_enabled=True, muted=False)["ok"])
+            self.assertTrue(c.companion_set_avatar("DemoAvatar", name="Kaira")["ok"])
+            self.assertEqual(c.companion_list_avatars()["models"], ["DemoAvatar"])
+            self.assertTrue(c.companion_set_outfit(path="Outfit/Suit", enabled=True, name="Kaira")["ok"])
+            self.assertEqual(c.companion_list_outfits(name="Kaira")["count"], 2)
+            self.assertTrue(c.companion_set_pose("sit_crossed", name="Kaira")["ok"])
             self.assertTrue(c.companion_dismiss(name="Kaira")["ok"])
 
             self.assertTrue(c.debug_inspect_block(0, 64, 0)["ok"])
@@ -1360,6 +1393,8 @@ class MockServerIntegrationTests(unittest.TestCase):
             "companion.inventory", "companion.stop", "companion.pov",
             "companion.speak_audio", "companion.voice_status", "companion.voice_recent",
             "companion.voice_audio", "companion.voice_stop", "companion.voice_config",
+            "companion.set_avatar", "companion.list_avatars", "companion.set_outfit",
+            "companion.list_outfits", "companion.set_pose",
             "debug.inspect_block", "debug.inspect_entity", "debug.inspect_area",
             "debug.test_block", "debug.test_item", "debug.test_recipe", "debug.test_entity",
             "debug.audit_mod", "debug.server_perf", "debug.server_logs",

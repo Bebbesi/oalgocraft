@@ -2333,6 +2333,69 @@ class OalgoMindClient:
             ),
         )
 
+    def companion_set_avatar(
+        self,
+        model: str,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_avatar",
+            _compact_dict({"name": name, "uuid": uuid, "model": model}),
+        )
+
+    def companion_list_avatars(self) -> dict[str, Any]:
+        return self.rpc("companion.list_avatars")
+
+    def companion_set_outfit(
+        self,
+        *,
+        path: str | None = None,
+        value: float | str | None = None,
+        enabled: bool | None = None,
+        reset: bool = False,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_outfit",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "path": path,
+                    "value": value,
+                    "enabled": enabled,
+                    "reset": True if reset else None,
+                }
+            ),
+        )
+
+    def companion_list_outfits(
+        self,
+        *,
+        model: str | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.list_outfits",
+            _compact_dict({"name": name, "uuid": uuid, "model": model}),
+        )
+
+    def companion_set_pose(
+        self,
+        pose: str,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_pose",
+            _compact_dict({"name": name, "uuid": uuid, "pose": pose}),
+        )
+
     # ------------------------------------------------------------------
     # In-Game Mod Debugging, Inspection & Server Diagnostics
     # ------------------------------------------------------------------

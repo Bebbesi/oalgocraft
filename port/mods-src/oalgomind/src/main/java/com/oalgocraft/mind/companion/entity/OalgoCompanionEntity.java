@@ -2,6 +2,7 @@ package com.oalgocraft.mind.companion.entity;
 
 import com.google.gson.JsonObject;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -81,6 +82,12 @@ public class OalgoCompanionEntity extends PathfinderMob {
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_VOICE_HEARING =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<String> DATA_FBX_MODEL =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_FBX_POSE =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_FBX_MENU_JSON =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
 
     private static final String KEY_PROFILE_ID = "ProfileId";
     private static final String KEY_NAME = "CompanionName";
@@ -101,6 +108,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private static final String KEY_EXHAUSTION = "Exhaustion";
     private static final String KEY_CROUCHING = "Crouching";
     private static final String KEY_MUTED = "Muted";
+    private static final String KEY_FBX_MODEL = "FbxModel";
+    private static final String KEY_FBX_POSE = "FbxPose";
+    private static final String KEY_FBX_MENU_JSON = "FbxMenuJson";
     private static final String KEY_INVENTORY = "CompanionInventory";
 
     private final CompanionInventory inventory = new CompanionInventory();
@@ -152,6 +162,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
         builder.define(DATA_CROUCHING, false);
         builder.define(DATA_SPEAKING, false);
         builder.define(DATA_VOICE_HEARING, false);
+        builder.define(DATA_FBX_MODEL, "");
+        builder.define(DATA_FBX_POSE, "");
+        builder.define(DATA_FBX_MENU_JSON, CompanionProfile.EMPTY_FBX_MENU_JSON);
     }
 
     @Override
@@ -448,6 +461,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
         out.putFloat(KEY_EXHAUSTION, exhaustion);
         out.putBoolean(KEY_CROUCHING, isCrouchingFlag());
         out.putBoolean(KEY_MUTED, muted);
+        out.putString(KEY_FBX_MODEL, getFbxModel());
+        out.putString(KEY_FBX_POSE, getFbxPose());
+        out.putString(KEY_FBX_MENU_JSON, getFbxMenuJson());
         inventory.save(out.child(KEY_INVENTORY));
     }
 
@@ -465,9 +481,13 @@ public class OalgoCompanionEntity extends PathfinderMob {
         boolean voiceEnabled = in.getBooleanOr(KEY_VOICE_ENABLED, true);
         String ownerUuid = in.getStringOr(KEY_OWNER_UUID, "");
         String ownerName = in.getStringOr(KEY_OWNER_NAME, "");
+        String fbxModel = in.getStringOr(KEY_FBX_MODEL, "");
+        String fbxPose = in.getStringOr(KEY_FBX_POSE, "");
+        String fbxMenuJson = in.getStringOr(KEY_FBX_MENU_JSON, CompanionProfile.EMPTY_FBX_MENU_JSON);
 
         applyProfile(new CompanionProfile(
-                profileId, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled, ownerUuid, ownerName
+                profileId, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson
         ));
 
         setStatusText(in.getStringOr(KEY_STATUS_TEXT, "Idle"));
@@ -495,6 +515,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
         setSlim(safe.slim());
         setAiMode(safe.aiMode());
         setOwnerUuidStr(safe.ownerUuid());
+        setFbxModel(safe.fbxModel());
+        setFbxPose(safe.fbxPose());
+        setFbxMenuJson(safe.fbxMenuJson());
         setCustomName(Component.literal(safe.name()));
         setCustomNameVisible(true);
     }
@@ -768,6 +791,49 @@ public class OalgoCompanionEntity extends PathfinderMob {
         this.muted = muted;
     }
 
+    public String getFbxModel() {
+        return entityData.get(DATA_FBX_MODEL);
+    }
+
+    public void setFbxModel(String fbxModel) {
+        String norm = CompanionProfile.normalizeFbxModel(fbxModel);
+        entityData.set(DATA_FBX_MODEL, norm);
+        this.profile = this.profile.withFbxModel(norm);
+    }
+
+    public String getFbxPose() {
+        return entityData.get(DATA_FBX_POSE);
+    }
+
+    public void setFbxPose(String fbxPose) {
+        String norm = CompanionProfile.normalizeFbxPose(fbxPose);
+        entityData.set(DATA_FBX_POSE, norm);
+        this.profile = this.profile.withFbxPose(norm);
+    }
+
+    public String getFbxMenuJson() {
+        return entityData.get(DATA_FBX_MENU_JSON);
+    }
+
+    public void setFbxMenuJson(String fbxMenuJson) {
+        String norm = CompanionProfile.normalizeFbxMenuJson(fbxMenuJson);
+        entityData.set(DATA_FBX_MENU_JSON, norm);
+        this.profile = this.profile.withFbxMenuJson(norm);
+    }
+
+    public void setFbxMenuValue(String togglePath, float value) {
+        String updated = CompanionProfile.withFbxMenuOverride(getFbxMenuJson(), togglePath, value);
+        setFbxMenuJson(updated);
+    }
+
+    public void clearFbxMenuOverrides() {
+        setFbxMenuJson(CompanionProfile.EMPTY_FBX_MENU_JSON);
+    }
+
+    public Map<String, Float> getFbxMenuOverrides() {
+        return CompanionProfile.parseFbxMenuOverrides(getFbxMenuJson());
+    }
+
     /**
      * Serializes full companion vitals, pose, inventory summary, task, voice flags, owner, and
      * dimension into a JSON snapshot for RPC, roster sync, HUD, and Web Console consumers.
@@ -822,6 +888,14 @@ public class OalgoCompanionEntity extends PathfinderMob {
         o.addProperty("lastMessage", lastMessage);
         o.addProperty("speaking", isSpeaking());
         o.addProperty("voiceHearing", isVoiceHearing());
+        o.addProperty("fbxModel", getFbxModel());
+        o.addProperty("fbxPose", getFbxPose());
+        o.addProperty("fbxMenuJson", getFbxMenuJson());
+        JsonObject fbxMenuObj = new JsonObject();
+        for (Map.Entry<String, Float> entry : getFbxMenuOverrides().entrySet()) {
+            fbxMenuObj.addProperty(entry.getKey(), entry.getValue());
+        }
+        o.add("fbxMenu", fbxMenuObj);
 
         o.add("inventory", inventory.toSummaryJson());
         return o;

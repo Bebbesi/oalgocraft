@@ -2,6 +2,7 @@ package com.oalgocraft.mind.companion.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
+import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.ClientAsset;
@@ -54,6 +56,12 @@ public final class OalgoCompanionRenderer
         );
         this.addLayer(new HumanoidArmorLayer<>(this, armorModels, ctx.getEquipmentRenderer()));
         this.addLayer(new PlayerItemInHandLayer<>(this));
+        if (FbxCompanionBridge.isAvailable()) {
+            RenderLayer<AvatarRenderState, PlayerModel> fbxLayer = FbxCompanionBridge.createLayer(this);
+            if (fbxLayer != null) {
+                this.addLayer(fbxLayer);
+            }
+        }
     }
 
     @Override
@@ -102,6 +110,25 @@ public final class OalgoCompanionRenderer
             state.voiceHearing = entity.isVoiceHearing();
             state.aiMode = entity.getAiMode();
 
+            String effectiveModel = FbxCompanionBridge.resolveEffectiveModel(entity.getFbxModel());
+            String fbxPose = entity.getFbxPose();
+            String fbxMenuJson = entity.getFbxMenuJson();
+            float ageTicks = entity.tickCount + partialTick;
+            float mouth = FbxCompanionBridge.updateEntityMouthOpenness(entity.getUUID(), state.speaking, ageTicks);
+
+            state.fbxModel = effectiveModel;
+            state.fbxPose = fbxPose;
+            state.fbxMenuJson = fbxMenuJson;
+            state.mouthOpenness = mouth;
+            if (!effectiveModel.isEmpty() && FbxCompanionBridge.isAvailable()) {
+                Map<String, Float> menuOverrides = entity.getFbxMenuOverrides();
+                state.fbxActive = FbxCompanionBridge.attach(
+                        entity, rawState, effectiveModel, mouth, fbxPose, menuOverrides);
+            } else {
+                state.fbxActive = false;
+            }
+
+            // Ensure [AI] Name nameplate + Speaking/Listening/Task badge stay cleanly visible above FBX avatars.
             rawState.nameTag = Component.literal("[AI] ")
                     .withStyle(ChatFormatting.AQUA)
                     .append(Component.literal(state.displayName).withStyle(ChatFormatting.WHITE));

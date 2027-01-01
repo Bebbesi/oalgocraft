@@ -2,8 +2,11 @@ package com.oalgocraft.mind.companion.client;
 
 import com.oalgocraft.mind.companion.client.CompanionClientBridge.CompanionRosterEntry;
 import com.oalgocraft.mind.companion.client.CompanionClientBridge.VoiceStatus;
+import com.oalgocraft.mind.companion.entity.CompanionProfile;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -17,18 +20,28 @@ import net.minecraft.resources.Identifier;
  */
 public final class CompanionHubScreen extends Screen {
     private static final int PANEL_WIDTH = 408;
-    private static final int PANEL_HEIGHT = 246;
+    private static final int PANEL_HEIGHT_BASE = 246;
+    private static final int PANEL_HEIGHT_FBX = 274;
     private static final int CARD_W = 60;
     private static final int CARD_H = 66;
     private static final int CARD_GAP = 6;
 
     private int panelX;
     private int panelY;
+    private int panelHeight = PANEL_HEIGHT_BASE;
     private int cardsY;
 
     private String selectedPreset = "kaira";
     private String selectedSkin = "kaira";
     private String selectedAiMode = "hybrid";
+    private boolean fbxAvailable = false;
+    private List<String> availableFbxModels = List.of();
+    private List<String> availableFbxOutfits = List.of();
+    private List<String> availableFbxPoses = List.of();
+    private String selectedFbxModel = "";
+    private int selectedOutfitIndex = 0;
+    private boolean selectedOutfitOn = true;
+    private String selectedFbxPose = "";
     private EditBox nameBox;
 
     private Button aiModeBtn;
@@ -36,24 +49,38 @@ public final class CompanionHubScreen extends Screen {
     private Button voiceListenBtn;
     private Button muteMeBtn;
     private Button hudBtn;
+    private Button fbxModelBtn;
+    private Button fbxOutfitBtn;
+    private Button fbxPoseBtn;
 
     public CompanionHubScreen() {
         super(Component.translatable("gui.oalgomind.hub.title"));
+        this.fbxAvailable = FbxCompanionBridge.isAvailable();
         List<CompanionRosterEntry> roster = CompanionClientBridge.getRoster();
         if (!roster.isEmpty()) {
             CompanionRosterEntry first = roster.get(0);
             this.selectedPreset = CompanionClientBridge.normalizeSkinId(first.skinId());
             this.selectedSkin = CompanionClientBridge.normalizeSkinId(first.skinId());
             this.selectedAiMode = CompanionClientBridge.normalizeAiMode(first.aiMode());
+            this.selectedFbxModel = FbxCompanionBridge.resolveEffectiveModel(first.fbxModel());
+            this.selectedFbxPose = CompanionProfile.normalizeFbxPose(first.fbxPose());
+        } else if (this.fbxAvailable) {
+            this.selectedFbxModel = FbxCompanionBridge.resolveEffectiveModel("");
         }
     }
 
     @Override
     protected void init() {
         super.init();
+        this.fbxAvailable = FbxCompanionBridge.isAvailable();
+        this.panelHeight = this.fbxAvailable ? PANEL_HEIGHT_FBX : PANEL_HEIGHT_BASE;
         this.panelX = (this.width - PANEL_WIDTH) / 2;
-        this.panelY = Math.max(8, (this.height - PANEL_HEIGHT) / 2);
+        this.panelY = Math.max(8, (this.height - this.panelHeight) / 2);
         this.cardsY = this.panelY + 38;
+
+        if (this.fbxAvailable) {
+            refreshFbxLists();
+        }
 
         int row1Y = this.cardsY + CARD_H + 10;
         this.nameBox = new EditBox(this.font, panelX + 12, row1Y, 134, 20,
@@ -84,7 +111,8 @@ public final class CompanionHubScreen extends Screen {
         int bx = panelX + 12;
 
         addRenderableWidget(Button.builder(Component.translatable("gui.oalgomind.hub.btn.summon"), btn -> {
-            CompanionClientBridge.sendSummon(selectedPreset, nameBox.getValue(), selectedSkin, selectedAiMode);
+            String fbxArg = fbxAvailable ? (selectedFbxModel.isEmpty() ? CompanionProfile.FBX_MODEL_NONE : selectedFbxModel) : "";
+            CompanionClientBridge.sendSummon(selectedPreset, nameBox.getValue(), selectedSkin, selectedAiMode, fbxArg);
             CompanionClientBridge.setLastFeedback("Summon " + effectiveName());
         }).bounds(bx, row2Y, btnW6, 20).build());
         bx += btnW6 + gap;
@@ -153,8 +181,39 @@ public final class CompanionHubScreen extends Screen {
             CompanionClientBridge.setLastFeedback("Area lag audit requested");
         }).bounds(rx, row3Y, wHalf, 20).build());
 
+        // Optional Row 3b: FBXCraft 3D Avatar / Outfit / Pose controls (only when fbxskins is installed)
+        if (this.fbxAvailable) {
+            int fbxY = row3Y + 26;
+            int w3 = 125;
+            int fx = panelX + 12;
+
+            this.fbxModelBtn = addRenderableWidget(Button.builder(fbxModelLabel(), btn -> {
+                cycleFbxModel();
+                btn.setMessage(fbxModelLabel());
+                if (this.fbxOutfitBtn != null) {
+                    this.fbxOutfitBtn.setMessage(fbxOutfitLabel());
+                }
+            }).bounds(fx, fbxY, w3, 20).build());
+            fx += w3 + 4;
+
+            this.fbxOutfitBtn = addRenderableWidget(Button.builder(fbxOutfitLabel(), btn -> {
+                cycleOrToggleFbxOutfit();
+                btn.setMessage(fbxOutfitLabel());
+            }).bounds(fx, fbxY, w3, 20).build());
+            fx += w3 + 4;
+
+            this.fbxPoseBtn = addRenderableWidget(Button.builder(fbxPoseLabel(), btn -> {
+                cycleFbxPose();
+                btn.setMessage(fbxPoseLabel());
+            }).bounds(fx, fbxY, w3 + 1, 20).build());
+        } else {
+            this.fbxModelBtn = null;
+            this.fbxOutfitBtn = null;
+            this.fbxPoseBtn = null;
+        }
+
         // Row 4: HUD toggle + Close
-        int row4Y = panelY + PANEL_HEIGHT - 28;
+        int row4Y = panelY + panelHeight - 28;
         this.hudBtn = addRenderableWidget(Button.builder(hudLabel(), btn -> {
             CompanionClientBridge.toggleHudVisible();
             btn.setMessage(hudLabel());
@@ -188,8 +247,8 @@ public final class CompanionHubScreen extends Screen {
         extractBackground(gui);
 
         // Main outer deck panel
-        gui.fill(panelX, panelY, panelX + PANEL_WIDTH, panelY + PANEL_HEIGHT, 0xEE0F172A);
-        gui.outline(panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT, 0xFF334155);
+        gui.fill(panelX, panelY, panelX + PANEL_WIDTH, panelY + panelHeight, 0xEE0F172A);
+        gui.outline(panelX, panelY, PANEL_WIDTH, panelHeight, 0xFF334155);
         gui.fill(panelX, panelY, panelX + PANEL_WIDTH, panelY + 3, 0xFF00E5FF);
 
         // Header title & live badges
@@ -250,7 +309,7 @@ public final class CompanionHubScreen extends Screen {
         super.extractRenderState(gui);
 
         // Footer status / feedback line between HUD and Close buttons
-        int row4Y = panelY + PANEL_HEIGHT - 28;
+        int row4Y = panelY + panelHeight - 28;
         String feedback = CompanionClientBridge.getLastFeedback();
         if (feedback == null || feedback.isBlank()) {
             feedback = voice.lastHeardSnippet();
@@ -351,6 +410,128 @@ public final class CompanionHubScreen extends Screen {
     private Component hudLabel() {
         boolean on = CompanionClientBridge.isHudVisible();
         return Component.translatable(on ? "gui.oalgomind.hub.btn.hud_on" : "gui.oalgomind.hub.btn.hud_off");
+    }
+
+    private void refreshFbxLists() {
+        this.availableFbxModels = FbxCompanionBridge.listAvailableModels();
+        List<String> poses = new ArrayList<>();
+        poses.add("");
+        for (String p : FbxCompanionBridge.listPoses()) {
+            String norm = CompanionProfile.normalizeFbxPose(p);
+            if (!norm.isEmpty() && !poses.contains(norm)) {
+                poses.add(norm);
+            }
+        }
+        this.availableFbxPoses = List.copyOf(poses);
+        refreshFbxOutfits();
+    }
+
+    private void refreshFbxOutfits() {
+        if (selectedFbxModel == null || selectedFbxModel.isBlank()) {
+            this.availableFbxOutfits = List.of();
+            this.selectedOutfitIndex = 0;
+            return;
+        }
+        this.availableFbxOutfits = FbxCompanionBridge.listMenuItems(selectedFbxModel);
+        if (this.selectedOutfitIndex >= this.availableFbxOutfits.size()) {
+            this.selectedOutfitIndex = 0;
+        }
+    }
+
+    private void cycleFbxModel() {
+        List<String> options = new ArrayList<>();
+        options.add("");
+        options.addAll(availableFbxModels);
+        int idx = options.indexOf(selectedFbxModel);
+        selectedFbxModel = options.get((idx + 1) % options.size());
+        refreshFbxOutfits();
+        if (!selectedFbxModel.isEmpty()) {
+            FbxCompanionBridge.preloadModel(selectedFbxModel);
+        }
+        String target = currentTargetName();
+        if (!CompanionClientBridge.getRoster().isEmpty() && !target.isBlank()) {
+            String sendVal = selectedFbxModel.isEmpty() ? CompanionProfile.FBX_MODEL_NONE : selectedFbxModel;
+            CompanionClientBridge.sendSetAvatar(target, sendVal);
+            CompanionClientBridge.setLastFeedback("Avatar -> " + (selectedFbxModel.isEmpty() ? "PNG" : selectedFbxModel));
+        }
+    }
+
+    private void cycleOrToggleFbxOutfit() {
+        if (availableFbxOutfits.isEmpty()) {
+            refreshFbxOutfits();
+        }
+        if (availableFbxOutfits.isEmpty()) {
+            CompanionClientBridge.setLastFeedback("No FBX outfits for model");
+            return;
+        }
+        String path = availableFbxOutfits.get(selectedOutfitIndex % availableFbxOutfits.size());
+        String target = currentTargetName();
+        float nextVal = selectedOutfitOn ? 1.0f : 0.0f;
+        // Check synced roster state if available to toggle cleanly.
+        CompanionClientBridge.findByNameOrUuid(target).ifPresent(entry -> {
+            Map<String, Float> current = CompanionProfile.parseFbxMenuOverrides(entry.fbxMenuJson());
+            if (current.containsKey(path)) {
+                selectedOutfitOn = current.get(path) < 0.5f;
+            }
+        });
+        nextVal = selectedOutfitOn ? 1.0f : 0.0f;
+        selectedOutfitOn = !selectedOutfitOn;
+        if (!selectedOutfitOn) {
+            // Keep same item once so user can toggle ON then OFF, then advance on next click.
+        } else {
+            selectedOutfitIndex = (selectedOutfitIndex + 1) % availableFbxOutfits.size();
+        }
+        if (!CompanionClientBridge.getRoster().isEmpty() && !target.isBlank()) {
+            CompanionClientBridge.sendSetOutfit(target, path, nextVal);
+            CompanionClientBridge.setLastFeedback("Outfit " + shortPath(path) + " -> " + (nextVal >= 0.5f ? "ON" : "OFF"));
+        }
+    }
+
+    private void cycleFbxPose() {
+        if (availableFbxPoses.isEmpty()) {
+            refreshFbxLists();
+        }
+        if (availableFbxPoses.isEmpty()) {
+            return;
+        }
+        int idx = availableFbxPoses.indexOf(selectedFbxPose);
+        selectedFbxPose = availableFbxPoses.get((idx + 1) % availableFbxPoses.size());
+        String target = currentTargetName();
+        if (!CompanionClientBridge.getRoster().isEmpty() && !target.isBlank()) {
+            String sendVal = selectedFbxPose.isEmpty() ? "none" : selectedFbxPose;
+            CompanionClientBridge.sendSetPose(target, sendVal);
+            CompanionClientBridge.setLastFeedback("Pose -> " + (selectedFbxPose.isEmpty() ? "Stand" : selectedFbxPose));
+        }
+    }
+
+    private Component fbxModelLabel() {
+        String label = selectedFbxModel.isEmpty()
+                ? Component.translatable("gui.oalgomind.hub.fbx.none").getString()
+                : truncate(selectedFbxModel, 82);
+        return Component.translatable("gui.oalgomind.hub.fbx.avatar", label);
+    }
+
+    private Component fbxOutfitLabel() {
+        if (availableFbxOutfits.isEmpty()) {
+            return Component.translatable("gui.oalgomind.hub.fbx.outfit_none");
+        }
+        String path = availableFbxOutfits.get(selectedOutfitIndex % availableFbxOutfits.size());
+        return Component.translatable("gui.oalgomind.hub.fbx.outfit", truncate(shortPath(path), 74));
+    }
+
+    private Component fbxPoseLabel() {
+        String label = selectedFbxPose.isEmpty()
+                ? Component.translatable("gui.oalgomind.hub.fbx.pose_stand").getString()
+                : truncate(selectedFbxPose, 76);
+        return Component.translatable("gui.oalgomind.hub.fbx.pose", label);
+    }
+
+    private static String shortPath(String path) {
+        if (path == null) {
+            return "";
+        }
+        int slash = path.lastIndexOf('/');
+        return slash >= 0 && slash + 1 < path.length() ? path.substring(slash + 1) : path;
     }
 
     private static String nextSkin(String current) {

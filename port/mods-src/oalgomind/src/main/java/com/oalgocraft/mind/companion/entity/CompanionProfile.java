@@ -1,6 +1,8 @@
 package com.oalgocraft.mind.companion.entity;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.oalgocraft.mind.api.JsonUtil;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -29,8 +31,15 @@ public record CompanionProfile(
         boolean autoChat,
         boolean voiceEnabled,
         String ownerUuid,
-        String ownerName
+        String ownerName,
+        String fbxModel,
+        String fbxPose,
+        String fbxMenuJson
 ) {
+    public static final String FBX_MODEL_NONE = "none";
+    public static final String EMPTY_FBX_MENU_JSON = "{}";
+    public static final int MAX_FBX_MENU_ENTRIES = 128;
+    public static final int MAX_FBX_MENU_JSON_CHARS = 8192;
     public static final String ROLE_ASSISTANT = "assistant";
     public static final String ROLE_TESTER = "tester";
     public static final String ROLE_MINER = "miner";
@@ -172,6 +181,27 @@ public record CompanionProfile(
         aiMode = normalizeAiMode(aiMode);
         ownerUuid = ownerUuid == null ? "" : ownerUuid.trim();
         ownerName = ownerName == null ? "" : sanitizeText(ownerName, "", 64);
+        fbxModel = normalizeFbxModel(fbxModel);
+        fbxPose = normalizeFbxPose(fbxPose);
+        fbxMenuJson = normalizeFbxMenuJson(fbxMenuJson);
+    }
+
+    /** Backward-compatible 11-argument constructor defaulting FBX fields to empty/inherit. */
+    public CompanionProfile(
+            String id,
+            String name,
+            String role,
+            String skinId,
+            boolean slim,
+            String personality,
+            String aiMode,
+            boolean autoChat,
+            boolean voiceEnabled,
+            String ownerUuid,
+            String ownerName
+    ) {
+        this(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, "", "", EMPTY_FBX_MENU_JSON);
     }
 
     public static List<CompanionProfile> presets() {
@@ -226,48 +256,238 @@ public record CompanionProfile(
         return VALID_AI_MODES.contains(lower) ? lower : AI_MODE_HYBRID;
     }
 
+    /**
+     * Normalizes an optional FBX model key. Returns {@code ""} (inherit default), {@code "none"}
+     * (explicitly disable FBX and use 64x64 PNG skin), or a sanitized single path segment.
+     */
+    public static String normalizeFbxModel(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        if ("none".equals(lower) || "off".equals(lower) || "vanilla".equals(lower) || "png".equals(lower)
+                || "default_png".equals(lower)) {
+            return FBX_MODEL_NONE;
+        }
+        if ("default".equals(lower) || "auto".equals(lower) || "inherit".equals(lower)) {
+            return "";
+        }
+        if (trimmed.contains("..") || trimmed.contains("/") || trimmed.contains("\\") || trimmed.indexOf('\0') >= 0) {
+            return "";
+        }
+        return trimmed.length() > 64 ? trimmed.substring(0, 64) : trimmed;
+    }
+
+    public static boolean isFbxExplicitlyDisabled(String modelKey) {
+        return FBX_MODEL_NONE.equalsIgnoreCase(normalizeFbxModel(modelKey));
+    }
+
+    /**
+     * Normalizes an optional FBX pose name (e.g. {@code "sit"}, {@code "lay"}, {@code "kneel"}).
+     * {@code "none"}/{@code "off"}/{@code "stand"}/{@code "reset"} map to {@code ""}.
+     */
+    public static String normalizeFbxPose(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String trimmed = raw.trim().toLowerCase(Locale.ROOT);
+        if (trimmed.isEmpty() || "none".equals(trimmed) || "off".equals(trimmed)
+                || "stand".equals(trimmed) || "standing".equals(trimmed)
+                || "reset".equals(trimmed) || "clear".equals(trimmed)) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < trimmed.length() && sb.length() < 32; i++) {
+            char ch = trimmed.charAt(i);
+            if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-') {
+                sb.append(ch);
+            }
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Canonicalizes a JSON object mapping FBX menu toggle/slider paths to finite float values.
+     */
+    public static String normalizeFbxMenuJson(String raw) {
+        Map<String, Float> parsed = parseFbxMenuOverrides(raw);
+        return serializeFbxMenuOverrides(parsed);
+    }
+
+    public static Map<String, Float> parseFbxMenuOverrides(String raw) {
+        if (raw == null || raw.isBlank() || raw.length() > MAX_FBX_MENU_JSON_CHARS * 2) {
+            return Collections.emptyMap();
+        }
+        try {
+            JsonElement el = JsonParser.parseString(raw);
+            if (!el.isJsonObject()) {
+                return Collections.emptyMap();
+            }
+            return parseFbxMenuOverrides(el.getAsJsonObject());
+        } catch (Throwable ignored) {
+            return Collections.emptyMap();
+        }
+    }
+
+    public static Map<String, Float> parseFbxMenuOverrides(JsonObject obj) {
+        if (obj == null || obj.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<String, Float> out = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : obj.entrySet()) {
+            if (out.size() >= MAX_FBX_MENU_ENTRIES) {
+                break;
+            }
+            String key = sanitizeMenuPath(entry.getKey());
+            JsonElement valEl = entry.getValue();
+            if (key.isEmpty() || valEl == null || !valEl.isJsonPrimitive()) {
+                continue;
+            }
+            try {
+                float v;
+                if (valEl.getAsJsonPrimitive().isBoolean()) {
+                    v = valEl.getAsBoolean() ? 1.0f : 0.0f;
+                } else {
+                    v = valEl.getAsFloat();
+                }
+                if (Float.isFinite(v)) {
+                    out.put(key, Math.max(0.0f, Math.min(10.0f, v)));
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return out.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(out);
+    }
+
+    public static String serializeFbxMenuOverrides(Map<String, Float> overrides) {
+        if (overrides == null || overrides.isEmpty()) {
+            return EMPTY_FBX_MENU_JSON;
+        }
+        JsonObject o = new JsonObject();
+        int count = 0;
+        for (Map.Entry<String, Float> entry : overrides.entrySet()) {
+            if (count >= MAX_FBX_MENU_ENTRIES) {
+                break;
+            }
+            String key = sanitizeMenuPath(entry.getKey());
+            Float val = entry.getValue();
+            if (!key.isEmpty() && val != null && Float.isFinite(val)) {
+                o.addProperty(key, Math.max(0.0f, Math.min(10.0f, val)));
+                count++;
+            }
+        }
+        String json = o.toString();
+        return json.length() <= MAX_FBX_MENU_JSON_CHARS ? json : EMPTY_FBX_MENU_JSON;
+    }
+
+    public static String withFbxMenuOverride(String currentJson, String path, float value) {
+        String key = sanitizeMenuPath(path);
+        if (key.isEmpty() || !Float.isFinite(value)) {
+            return normalizeFbxMenuJson(currentJson);
+        }
+        Map<String, Float> next = new LinkedHashMap<>(parseFbxMenuOverrides(currentJson));
+        next.put(key, Math.max(0.0f, Math.min(10.0f, value)));
+        return serializeFbxMenuOverrides(next);
+    }
+
+    public static String sanitizeMenuPath(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty() || trimmed.indexOf('\0') >= 0) {
+            return "";
+        }
+        return trimmed.length() > 128 ? trimmed.substring(0, 128) : trimmed;
+    }
+
+    /**
+     * Parses a user/command outfit value string ({@code on}/{@code true} -> 1.0,
+     * {@code off}/{@code false} -> 0.0, or numeric float).
+     */
+    public static Optional<Float> parseOutfitValue(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return Optional.empty();
+        }
+        String lower = raw.trim().toLowerCase(Locale.ROOT);
+        if ("on".equals(lower) || "true".equals(lower) || "yes".equals(lower) || "enable".equals(lower)) {
+            return Optional.of(1.0f);
+        }
+        if ("off".equals(lower) || "false".equals(lower) || "no".equals(lower) || "disable".equals(lower)) {
+            return Optional.of(0.0f);
+        }
+        try {
+            float parsed = Float.parseFloat(lower);
+            if (!Float.isFinite(parsed)) {
+                return Optional.empty();
+            }
+            return Optional.of(Math.max(0.0f, Math.min(10.0f, parsed)));
+        } catch (NumberFormatException ignored) {
+            return Optional.empty();
+        }
+    }
+
     public CompanionProfile withOwner(UUID uuid, String name) {
         return withOwner(uuid != null ? uuid.toString() : "", name != null ? name : "");
     }
 
     public CompanionProfile withOwner(String newOwnerUuid, String newOwnerName) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                newOwnerUuid, newOwnerName);
+                newOwnerUuid, newOwnerName, fbxModel, fbxPose, fbxMenuJson);
     }
 
     public CompanionProfile withName(String newName) {
         return new CompanionProfile(id, newName, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
     }
 
     public CompanionProfile withRole(String newRole) {
         return new CompanionProfile(id, name, newRole, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
     }
 
     public CompanionProfile withSkin(String newSkinId, boolean newSlim) {
         return new CompanionProfile(id, name, role, newSkinId, newSlim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
     }
 
     public CompanionProfile withPersonality(String newPersonality) {
         return new CompanionProfile(id, name, role, skinId, slim, newPersonality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
     }
 
     public CompanionProfile withAiMode(String newAiMode) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, newAiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
     }
 
     public CompanionProfile withAutoChat(boolean enabled) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, enabled, voiceEnabled,
-                ownerUuid, ownerName);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
     }
 
     public CompanionProfile withVoiceEnabled(boolean enabled) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, enabled,
-                ownerUuid, ownerName);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
+    }
+
+    public CompanionProfile withFbxModel(String newFbxModel) {
+        return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, newFbxModel, fbxPose, fbxMenuJson);
+    }
+
+    public CompanionProfile withFbxPose(String newFbxPose) {
+        return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, newFbxPose, fbxMenuJson);
+    }
+
+    public CompanionProfile withFbxMenuJson(String newFbxMenuJson) {
+        return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, newFbxMenuJson);
     }
 
     public JsonObject toJson() {
@@ -283,6 +503,9 @@ public record CompanionProfile(
         obj.addProperty("voiceEnabled", voiceEnabled);
         obj.addProperty("ownerUuid", ownerUuid);
         obj.addProperty("ownerName", ownerName);
+        obj.addProperty("fbxModel", fbxModel);
+        obj.addProperty("fbxPose", fbxPose);
+        obj.addProperty("fbxMenuJson", fbxMenuJson);
         return obj;
     }
 
@@ -311,9 +534,17 @@ public record CompanionProfile(
         boolean voiceEnabled = JsonUtil.getBool(obj, "voiceEnabled", base.voiceEnabled());
         String ownerUuid = JsonUtil.getString(obj, "ownerUuid", base.ownerUuid());
         String ownerName = JsonUtil.getString(obj, "ownerName", base.ownerName());
+        String fbxModel = JsonUtil.getString(obj, "fbxModel", base.fbxModel());
+        String fbxPose = JsonUtil.getString(obj, "fbxPose", base.fbxPose());
+        String fbxMenuJson = base.fbxMenuJson();
+        if (obj.has("fbxMenuJson") && obj.get("fbxMenuJson").isJsonPrimitive()) {
+            fbxMenuJson = JsonUtil.getString(obj, "fbxMenuJson", base.fbxMenuJson());
+        } else if (obj.has("fbxMenu") && obj.get("fbxMenu").isJsonObject()) {
+            fbxMenuJson = serializeFbxMenuOverrides(parseFbxMenuOverrides(obj.getAsJsonObject("fbxMenu")));
+        }
 
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
     }
 
     private static String sanitizeText(String raw, String fallback, int maxLen) {

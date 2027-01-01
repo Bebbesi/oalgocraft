@@ -32,6 +32,7 @@ public final class OalgoMindConfig {
     public static final boolean DEFAULT_COMPANION_VOICE_ENABLED = true;
     public static final double DEFAULT_COMPANION_VOICE_HEARING_RADIUS = 28.0;
     public static final double DEFAULT_COMPANION_VOICE_DISTANCE = 32.0;
+    public static final String DEFAULT_COMPANION_FBX_MODEL = "";
 
     public static final int DEFAULT_EVENT_RING_SIZE = 8192;
     public static final int DEFAULT_LOG_RING_SIZE = 10000;
@@ -67,6 +68,7 @@ public final class OalgoMindConfig {
     public static final String PROP_COMPANION_VOICE_ENABLED = "oalgomind.companionVoiceEnabled";
     public static final String PROP_COMPANION_VOICE_HEARING_RADIUS = "oalgomind.companionVoiceHearingRadius";
     public static final String PROP_COMPANION_VOICE_DISTANCE = "oalgomind.companionVoiceDistance";
+    public static final String PROP_DEFAULT_FBX_MODEL = "oalgomind.defaultFbxModel";
 
     private final boolean enabled;
     private final boolean autoStart;
@@ -91,6 +93,7 @@ public final class OalgoMindConfig {
     private final boolean companionVoiceEnabled;
     private final double companionVoiceHearingRadius;
     private final double companionVoiceDistance;
+    private final String defaultFbxModel;
 
     private OalgoMindConfig(Builder builder) {
         this.enabled = builder.enabled;
@@ -116,6 +119,7 @@ public final class OalgoMindConfig {
         this.companionVoiceEnabled = builder.companionVoiceEnabled;
         this.companionVoiceHearingRadius = clampDouble(builder.companionVoiceHearingRadius, 2.0, 96.0);
         this.companionVoiceDistance = clampDouble(builder.companionVoiceDistance, 4.0, 128.0);
+        this.defaultFbxModel = sanitizeModelKey(builder.defaultFbxModel);
     }
 
     public static OalgoMindConfig defaults() {
@@ -147,6 +151,7 @@ public final class OalgoMindConfig {
                 .companionVoiceEnabled(parseBool(PROP_COMPANION_VOICE_ENABLED, DEFAULT_COMPANION_VOICE_ENABLED))
                 .companionVoiceHearingRadius(parseDouble(PROP_COMPANION_VOICE_HEARING_RADIUS, DEFAULT_COMPANION_VOICE_HEARING_RADIUS, 2.0, 96.0))
                 .companionVoiceDistance(parseDouble(PROP_COMPANION_VOICE_DISTANCE, DEFAULT_COMPANION_VOICE_DISTANCE, 4.0, 128.0))
+                .defaultFbxModel(parseString(PROP_DEFAULT_FBX_MODEL, DEFAULT_COMPANION_FBX_MODEL))
                 .build();
     }
 
@@ -250,6 +255,10 @@ public final class OalgoMindConfig {
         return companionVoiceDistance;
     }
 
+    public String defaultFbxModel() {
+        return defaultFbxModel;
+    }
+
     public JsonObject toJson() {
         JsonObject o = new JsonObject();
         o.addProperty("enabled", enabled);
@@ -276,6 +285,7 @@ public final class OalgoMindConfig {
         o.addProperty("companionVoiceEnabled", companionVoiceEnabled);
         o.addProperty("companionVoiceHearingRadius", companionVoiceHearingRadius);
         o.addProperty("companionVoiceDistance", companionVoiceDistance);
+        o.addProperty("defaultFbxModel", defaultFbxModel);
         return o;
     }
 
@@ -299,7 +309,8 @@ public final class OalgoMindConfig {
                 + ", companionExternalReplyGraceMs=" + companionExternalReplyGraceMs
                 + ", companionVoiceEnabled=" + companionVoiceEnabled
                 + ", companionVoiceHearingRadius=" + companionVoiceHearingRadius
-                + ", companionVoiceDistance=" + companionVoiceDistance + "}";
+                + ", companionVoiceDistance=" + companionVoiceDistance
+                + ", defaultFbxModel=" + defaultFbxModel + "}";
     }
 
     private static boolean parseBool(String key, boolean fallback) {
@@ -392,6 +403,29 @@ public final class OalgoMindConfig {
         return Math.max(min, Math.min(max, value));
     }
 
+    private static String parseString(String key, String fallback) {
+        String raw = System.getProperty(key);
+        if (raw == null) {
+            return fallback;
+        }
+        return raw.trim();
+    }
+
+    private static String sanitizeModelKey(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty()
+                || trimmed.contains("..")
+                || trimmed.contains("/")
+                || trimmed.contains("\\")
+                || trimmed.indexOf('\0') >= 0) {
+            return "";
+        }
+        return trimmed.length() > 64 ? trimmed.substring(0, 64) : trimmed;
+    }
+
     private static double clampDouble(double value, double min, double max) {
         return Math.max(min, Math.min(max, value));
     }
@@ -420,6 +454,7 @@ public final class OalgoMindConfig {
         private boolean companionVoiceEnabled = DEFAULT_COMPANION_VOICE_ENABLED;
         private double companionVoiceHearingRadius = DEFAULT_COMPANION_VOICE_HEARING_RADIUS;
         private double companionVoiceDistance = DEFAULT_COMPANION_VOICE_DISTANCE;
+        private String defaultFbxModel = DEFAULT_COMPANION_FBX_MODEL;
 
         public Builder enabled(boolean enabled) {
             this.enabled = enabled;
@@ -533,6 +568,11 @@ public final class OalgoMindConfig {
 
         public Builder companionVoiceDistance(double companionVoiceDistance) {
             this.companionVoiceDistance = companionVoiceDistance;
+            return this;
+        }
+
+        public Builder defaultFbxModel(String defaultFbxModel) {
+            this.defaultFbxModel = defaultFbxModel;
             return this;
         }
 

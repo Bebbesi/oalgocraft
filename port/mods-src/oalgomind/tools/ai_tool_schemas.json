@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "server": "oalgomind",
   "description": "Universal AI tool-calling schemas for controlling Minecraft 26.4 / OalgoCraft via OalgoMind (MCP, OpenAI, Anthropic, Gemini, local LLMs).",
-  "tool_count": 95,
+  "tool_count": 100,
   "openai": [
     {
       "type": "function",
@@ -3232,6 +3232,134 @@
           }
         }
       }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_set_avatar",
+        "description": "Assign an optional FBXCraft 3D avatar model key to a companion, or 'none' to revert to the 64x64 PNG skin.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "model": {
+              "type": "string",
+              "description": "FBX model key from config/fbxskins/ (or 'none' to use vanilla PNG skin)."
+            }
+          },
+          "required": [
+            "model"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_list_avatars",
+        "description": "List available FBXCraft 3D avatar models, supported poses, FBX availability, and configured default model.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_set_outfit",
+        "description": "Toggle or set a numeric FBXCraft outfit/menu parameter on a companion, or reset all outfit overrides.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "path": {
+              "type": "string",
+              "description": "FBXCraft menu item path (e.g. 'Outfit/Suit')."
+            },
+            "value": {
+              "type": "number",
+              "description": "Numeric menu value (0.0 = off, 1.0 = on, or slider float)."
+            },
+            "enabled": {
+              "type": "boolean",
+              "description": "Convenience boolean toggle (true=1.0, false=0.0)."
+            },
+            "reset": {
+              "type": "boolean",
+              "description": "If true, clears all outfit overrides back to model defaults."
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_list_outfits",
+        "description": "List available FBXCraft outfit toggles/sliders for a model along with the companion's active overrides.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "model": {
+              "type": "string",
+              "description": "Optional FBX model key to inspect directly."
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "mc_companion_set_pose",
+        "description": "Set an optional FBXCraft GoGoLoco pose on a companion, or 'none'/'stand' to return to normal standing.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Optional companion display name."
+            },
+            "uuid": {
+              "type": "string",
+              "description": "Optional companion entity UUID."
+            },
+            "pose": {
+              "type": "string",
+              "description": "Pose identifier (e.g. 'sit_crossed', 'lay', 'none')."
+            }
+          },
+          "required": [
+            "pose"
+          ]
+        }
+      }
     }
   ],
   "anthropic": [
@@ -6177,6 +6305,119 @@
             "type": "string"
           }
         }
+      }
+    },
+    {
+      "name": "mc_companion_set_avatar",
+      "description": "Assign an optional FBXCraft 3D avatar model key to a companion, or 'none' to revert to the 64x64 PNG skin.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "FBX model key from config/fbxskins/ (or 'none' to use vanilla PNG skin)."
+          }
+        },
+        "required": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_list_avatars",
+      "description": "List available FBXCraft 3D avatar models, supported poses, FBX availability, and configured default model.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_outfit",
+      "description": "Toggle or set a numeric FBXCraft outfit/menu parameter on a companion, or reset all outfit overrides.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "path": {
+            "type": "string",
+            "description": "FBXCraft menu item path (e.g. 'Outfit/Suit')."
+          },
+          "value": {
+            "type": "number",
+            "description": "Numeric menu value (0.0 = off, 1.0 = on, or slider float)."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Convenience boolean toggle (true=1.0, false=0.0)."
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "If true, clears all outfit overrides back to model defaults."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_list_outfits",
+      "description": "List available FBXCraft outfit toggles/sliders for a model along with the companion's active overrides.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional FBX model key to inspect directly."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_pose",
+      "description": "Set an optional FBXCraft GoGoLoco pose on a companion, or 'none'/'stand' to return to normal standing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "pose": {
+            "type": "string",
+            "description": "Pose identifier (e.g. 'sit_crossed', 'lay', 'none')."
+          }
+        },
+        "required": [
+          "pose"
+        ]
       }
     }
   ],
@@ -9126,6 +9367,119 @@
               }
             }
           }
+        },
+        {
+          "name": "mc_companion_set_avatar",
+          "description": "Assign an optional FBXCraft 3D avatar model key to a companion, or 'none' to revert to the 64x64 PNG skin.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "model": {
+                "type": "string",
+                "description": "FBX model key from config/fbxskins/ (or 'none' to use vanilla PNG skin)."
+              }
+            },
+            "required": [
+              "model"
+            ]
+          }
+        },
+        {
+          "name": "mc_companion_list_avatars",
+          "description": "List available FBXCraft 3D avatar models, supported poses, FBX availability, and configured default model.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "mc_companion_set_outfit",
+          "description": "Toggle or set a numeric FBXCraft outfit/menu parameter on a companion, or reset all outfit overrides.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "path": {
+                "type": "string",
+                "description": "FBXCraft menu item path (e.g. 'Outfit/Suit')."
+              },
+              "value": {
+                "type": "number",
+                "description": "Numeric menu value (0.0 = off, 1.0 = on, or slider float)."
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "Convenience boolean toggle (true=1.0, false=0.0)."
+              },
+              "reset": {
+                "type": "boolean",
+                "description": "If true, clears all outfit overrides back to model defaults."
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "mc_companion_list_outfits",
+          "description": "List available FBXCraft outfit toggles/sliders for a model along with the companion's active overrides.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "model": {
+                "type": "string",
+                "description": "Optional FBX model key to inspect directly."
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "mc_companion_set_pose",
+          "description": "Set an optional FBXCraft GoGoLoco pose on a companion, or 'none'/'stand' to return to normal standing.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional companion display name."
+              },
+              "uuid": {
+                "type": "string",
+                "description": "Optional companion entity UUID."
+              },
+              "pose": {
+                "type": "string",
+                "description": "Pose identifier (e.g. 'sit_crossed', 'lay', 'none')."
+              }
+            },
+            "required": [
+              "pose"
+            ]
+          }
         }
       ]
     }
@@ -12073,6 +12427,119 @@
             "type": "string"
           }
         }
+      }
+    },
+    {
+      "name": "mc_companion_set_avatar",
+      "description": "Assign an optional FBXCraft 3D avatar model key to a companion, or 'none' to revert to the 64x64 PNG skin.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "FBX model key from config/fbxskins/ (or 'none' to use vanilla PNG skin)."
+          }
+        },
+        "required": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_list_avatars",
+      "description": "List available FBXCraft 3D avatar models, supported poses, FBX availability, and configured default model.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_outfit",
+      "description": "Toggle or set a numeric FBXCraft outfit/menu parameter on a companion, or reset all outfit overrides.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "path": {
+            "type": "string",
+            "description": "FBXCraft menu item path (e.g. 'Outfit/Suit')."
+          },
+          "value": {
+            "type": "number",
+            "description": "Numeric menu value (0.0 = off, 1.0 = on, or slider float)."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Convenience boolean toggle (true=1.0, false=0.0)."
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "If true, clears all outfit overrides back to model defaults."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_list_outfits",
+      "description": "List available FBXCraft outfit toggles/sliders for a model along with the companion's active overrides.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional FBX model key to inspect directly."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_pose",
+      "description": "Set an optional FBXCraft GoGoLoco pose on a companion, or 'none'/'stand' to return to normal standing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "pose": {
+            "type": "string",
+            "description": "Pose identifier (e.g. 'sit_crossed', 'lay', 'none')."
+          }
+        },
+        "required": [
+          "pose"
+        ]
       }
     }
   ],
@@ -15209,6 +15676,129 @@
             "type": "string"
           }
         }
+      }
+    },
+    {
+      "name": "mc_companion_set_avatar",
+      "category": "companion",
+      "rpc_method": "companion.set_avatar",
+      "description": "Assign an optional FBXCraft 3D avatar model key to a companion, or 'none' to revert to the 64x64 PNG skin.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "FBX model key from config/fbxskins/ (or 'none' to use vanilla PNG skin)."
+          }
+        },
+        "required": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "mc_companion_list_avatars",
+      "category": "companion",
+      "rpc_method": "companion.list_avatars",
+      "description": "List available FBXCraft 3D avatar models, supported poses, FBX availability, and configured default model.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_outfit",
+      "category": "companion",
+      "rpc_method": "companion.set_outfit",
+      "description": "Toggle or set a numeric FBXCraft outfit/menu parameter on a companion, or reset all outfit overrides.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "path": {
+            "type": "string",
+            "description": "FBXCraft menu item path (e.g. 'Outfit/Suit')."
+          },
+          "value": {
+            "type": "number",
+            "description": "Numeric menu value (0.0 = off, 1.0 = on, or slider float)."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Convenience boolean toggle (true=1.0, false=0.0)."
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "If true, clears all outfit overrides back to model defaults."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_list_outfits",
+      "category": "companion",
+      "rpc_method": "companion.list_outfits",
+      "description": "List available FBXCraft outfit toggles/sliders for a model along with the companion's active overrides.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional FBX model key to inspect directly."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "mc_companion_set_pose",
+      "category": "companion",
+      "rpc_method": "companion.set_pose",
+      "description": "Set an optional FBXCraft GoGoLoco pose on a companion, or 'none'/'stand' to return to normal standing.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional companion display name."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Optional companion entity UUID."
+          },
+          "pose": {
+            "type": "string",
+            "description": "Pose identifier (e.g. 'sit_crossed', 'lay', 'none')."
+          }
+        },
+        "required": [
+          "pose"
+        ]
       }
     }
   ]

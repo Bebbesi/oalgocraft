@@ -17,4 +17,9 @@ public class CompanionRenderState extends AvatarRenderState {
     public boolean speaking = false;
     public boolean voiceHearing = false;
     public String aiMode = "hybrid";
+    public String fbxModel = "";
+    public String fbxPose = "";
+    public String fbxMenuJson = "{}";
+    public float mouthOpenness = 0.0f;
+    public boolean fbxActive = false;
 }

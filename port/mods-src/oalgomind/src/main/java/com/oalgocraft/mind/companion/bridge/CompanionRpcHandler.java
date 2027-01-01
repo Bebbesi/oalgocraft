@@ -16,16 +16,23 @@ import com.oalgocraft.mind.companion.net.CompanionNetworking;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import com.oalgocraft.mind.companion.voice.PcmWavCodec;
 import com.oalgocraft.mind.companion.voice.VoiceUtteranceBuffer;
+import com.oalgocraft.mind.core.OalgoMindConfig;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
@@ -58,6 +65,7 @@ public final class CompanionRpcHandler {
 
     private static final AtomicReference<MinecraftServer> ACTIVE_SERVER = new AtomicReference<>();
     private static final AtomicReference<Method> CLIENT_POV_METHOD = new AtomicReference<>();
+    private static final String FBX_BRIDGE_CLASS = "com.oalgocraft.mind.companion.client.FbxCompanionBridge";
 
     public static final Set<String> ALL_METHODS = Set.of(
             "companion.spawn",
@@ -87,6 +95,11 @@ public final class CompanionRpcHandler {
             "companion.inventory",
             "companion.stop",
             "companion.pov",
+            "companion.set_avatar",
+            "companion.list_avatars",
+            "companion.set_outfit",
+            "companion.list_outfits",
+            "companion.set_pose",
             "companion.speak_audio",
             "companion.voice_status",
             "companion.voice_recent",
@@ -116,6 +129,8 @@ public final class CompanionRpcHandler {
             "companion.list",
             "companion.status",
             "companion.inventory",
+            "companion.list_avatars",
+            "companion.list_outfits",
             "companion.voice_status",
             "companion.voice_recent",
             "companion.voice_audio",
@@ -222,6 +237,16 @@ public final class CompanionRpcHandler {
                 return pov;
             }
         }
+        // Client-local FBX avatar/outfit discovery works even when connected to a remote server or title screen.
+        if ("companion.list_avatars".equals(method)) {
+            return buildListAvatarsResult();
+        }
+        if ("companion.list_outfits".equals(method) && isClientDist()) {
+            String explicitModel = JsonUtil.getString(p, "model", JsonUtil.getString(p, "fbxModel", ""));
+            if (!explicitModel.isBlank()) {
+                return buildListOutfitsResult(explicitModel, null);
+            }
+        }
 
         // Check local dedicated server or integrated singleplayer server first.
         MinecraftServer localServer = ACTIVE_SERVER.get();
@@ -276,6 +301,10 @@ public final class CompanionRpcHandler {
         if ("companion.voice_recent".equals(method)) {
             return CompanionVoiceManager.getInstance().recentJson(
                     JsonUtil.getInt(p, "limit", CompanionVoiceManager.MAX_RECENT_UTTERANCES));
+        }
+        if ("companion.list_outfits".equals(method)) {
+            String modelKey = JsonUtil.getString(p, "model", JsonUtil.getString(p, "fbxModel", defaultFbxModelFromConfig()));
+            return buildListOutfitsResult(modelKey, null);
         }
         return JsonUtil.err("NO_SERVER", "No integrated, dedicated, or remote server is currently active");
     }
@@ -525,6 +554,92 @@ public final class CompanionRpcHandler {
                             o.addProperty("mode", "server_metadata");
                             return o;
                         });
+                case "companion.set_avatar" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> {
+                            String rawModel = JsonUtil.getString(p, "model",
+                                    JsonUtil.getString(p, "fbxModel", ""));
+                            String norm = CompanionProfile.normalizeFbxModel(rawModel);
+                            c.setFbxModel(norm);
+                            CompanionNetworking.markRosterDirty();
+                            JsonObject o = JsonUtil.ok();
+                            o.addProperty("name", c.getCompanionName());
+                            o.addProperty("uuid", c.getStringUUID());
+                            o.addProperty("fbxModel", c.getFbxModel());
+                            String display = (norm.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equals(norm))
+                                    ? "none (PNG)" : norm;
+                            o.addProperty("message", c.getCompanionName() + " avatar -> " + display);
+                            return o;
+                        });
+                case "companion.list_avatars" -> buildListAvatarsResult();
+                case "companion.set_outfit" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> {
+                            boolean reset = JsonUtil.getBool(p, "reset", false);
+                            if (reset) {
+                                c.clearFbxMenuOverrides();
+                                CompanionNetworking.markRosterDirty();
+                                JsonObject o = JsonUtil.ok();
+                                o.addProperty("name", c.getCompanionName());
+                                o.addProperty("uuid", c.getStringUUID());
+                                o.addProperty("reset", true);
+                                o.addProperty("fbxMenuJson", c.getFbxMenuJson());
+                                o.add("fbxMenu", new JsonObject());
+                                o.addProperty("message", c.getCompanionName() + " outfit overrides cleared");
+                                return o;
+                            }
+                            String path = CompanionProfile.sanitizeMenuPath(
+                                    JsonUtil.getString(p, "path",
+                                            JsonUtil.getString(p, "togglePath", "")));
+                            if (path.isEmpty()) {
+                                return JsonUtil.err("MISSING_PATH", "Missing 'path' (toggle/slider path)");
+                            }
+                            Float val = extractOutfitFloat(p);
+                            if (val == null) {
+                                return JsonUtil.err("INVALID_VALUE", "Provide 'value' (float or on/off) or 'enabled' (bool)");
+                            }
+                            c.setFbxMenuValue(path, val);
+                            if (isClientDist()) {
+                                String effModel = effectiveModelFor(c.getFbxModel());
+                                if (!effModel.isEmpty()) {
+                                    invokeClientFbxSetMenuValue(c.getUUID(), effModel, path, val);
+                                }
+                            }
+                            CompanionNetworking.markRosterDirty();
+                            JsonObject o = JsonUtil.ok();
+                            o.addProperty("name", c.getCompanionName());
+                            o.addProperty("uuid", c.getStringUUID());
+                            o.addProperty("path", path);
+                            o.addProperty("value", val);
+                            o.addProperty("fbxMenuJson", c.getFbxMenuJson());
+                            JsonObject menuObj = new JsonObject();
+                            for (Map.Entry<String, Float> entry : c.getFbxMenuOverrides().entrySet()) {
+                                menuObj.addProperty(entry.getKey(), entry.getValue());
+                            }
+                            o.add("fbxMenu", menuObj);
+                            o.addProperty("message", c.getCompanionName() + " outfit " + path + " -> " + val);
+                            return o;
+                        });
+                case "companion.list_outfits" -> {
+                    Optional<OalgoCompanionEntity> target = resolveCompanion(manager, requester, isOp || isSingleplayer, p);
+                    String explicitModel = JsonUtil.getString(p, "model", JsonUtil.getString(p, "fbxModel", ""));
+                    String resolvedModel = !explicitModel.isBlank()
+                            ? CompanionProfile.normalizeFbxModel(explicitModel)
+                            : target.map(c -> effectiveModelFor(c.getFbxModel())).orElse(defaultFbxModelFromConfig());
+                    yield buildListOutfitsResult(resolvedModel, target.orElse(null));
+                }
+                case "companion.set_pose" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                        c -> {
+                            String rawPose = JsonUtil.getString(p, "pose",
+                                    JsonUtil.getString(p, "fbxPose", ""));
+                            String norm = CompanionProfile.normalizeFbxPose(rawPose);
+                            c.setFbxPose(norm);
+                            CompanionNetworking.markRosterDirty();
+                            JsonObject o = JsonUtil.ok();
+                            o.addProperty("name", c.getCompanionName());
+                            o.addProperty("uuid", c.getStringUUID());
+                            o.addProperty("fbxPose", c.getFbxPose());
+                            o.addProperty("message", c.getCompanionName() + " pose -> " + (norm.isEmpty() ? "stand" : norm));
+                            return o;
+                        });
                 case "companion.speak_audio" -> handleSpeakAudioDirect(server, requester, privilegedLoopback, p);
                 case "companion.voice_status" -> CompanionNetworking.buildVoiceStatusForPlayer(reqUuid);
                 case "companion.voice_recent" -> {
@@ -719,6 +834,20 @@ public final class CompanionRpcHandler {
         }
         if (p.has("voiceEnabled")) {
             base = base.withVoiceEnabled(JsonUtil.getBool(p, "voiceEnabled", base.voiceEnabled()));
+        }
+        if (p.has("fbxModel") || p.has("model")) {
+            String rawModel = JsonUtil.getString(p, "fbxModel", JsonUtil.getString(p, "model", ""));
+            base = base.withFbxModel(rawModel);
+        }
+        if (p.has("fbxPose") || p.has("pose")) {
+            String rawPose = JsonUtil.getString(p, "fbxPose", JsonUtil.getString(p, "pose", ""));
+            base = base.withFbxPose(rawPose);
+        }
+        if (p.has("fbxMenuJson") && p.get("fbxMenuJson").isJsonPrimitive()) {
+            base = base.withFbxMenuJson(JsonUtil.getString(p, "fbxMenuJson", CompanionProfile.EMPTY_FBX_MENU_JSON));
+        } else if (p.has("fbxMenu") && p.get("fbxMenu").isJsonObject()) {
+            base = base.withFbxMenuJson(CompanionProfile.serializeFbxMenuOverrides(
+                    CompanionProfile.parseFbxMenuOverrides(p.getAsJsonObject("fbxMenu"))));
         }
         if (requester != null) {
             base = base.withOwner(requester.getUUID(), requester.getName().getString());
@@ -1171,6 +1300,211 @@ public final class CompanionRpcHandler {
             o.addProperty("name", name);
         }
         return o;
+    }
+
+    private static JsonObject buildListAvatarsResult() {
+        boolean available = isClientDist() && invokeClientFbxBoolean("isAvailable");
+        Set<String> models = new LinkedHashSet<>();
+        if (available) {
+            models.addAll(invokeClientFbxStringList("listAvailableModels", null));
+        }
+        models.addAll(scanModelsOnDiskSafe());
+        List<String> sortedModels = new ArrayList<>(models);
+        sortedModels.sort(String.CASE_INSENSITIVE_ORDER);
+
+        JsonArray modelsArr = new JsonArray();
+        for (String m : sortedModels) {
+            modelsArr.add(m);
+        }
+        JsonArray posesArr = new JsonArray();
+        if (available) {
+            for (String pose : invokeClientFbxStringList("listPoses", null)) {
+                posesArr.add(pose);
+            }
+        }
+        JsonObject o = JsonUtil.ok();
+        o.addProperty("fbxAvailable", available);
+        o.addProperty("defaultFbxModel", defaultFbxModelFromConfig());
+        o.add("models", modelsArr);
+        o.addProperty("count", modelsArr.size());
+        o.add("poses", posesArr);
+        return o;
+    }
+
+    private static JsonObject buildListOutfitsResult(String modelKey, OalgoCompanionEntity companion) {
+        String normModel = CompanionProfile.normalizeFbxModel(modelKey);
+        if (CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(normModel)) {
+            normModel = "";
+        }
+        boolean available = isClientDist() && invokeClientFbxBoolean("isAvailable");
+        List<String> items = (available && !normModel.isEmpty())
+                ? invokeClientFbxStringList("listMenuItems", normModel)
+                : List.of();
+        JsonArray itemsArr = new JsonArray();
+        for (String item : items) {
+            itemsArr.add(item);
+        }
+        JsonObject active = new JsonObject();
+        if (companion != null) {
+            for (Map.Entry<String, Float> entry : companion.getFbxMenuOverrides().entrySet()) {
+                active.addProperty(entry.getKey(), entry.getValue());
+            }
+        }
+        JsonObject o = JsonUtil.ok();
+        o.addProperty("fbxAvailable", available);
+        o.addProperty("model", normModel);
+        if (companion != null) {
+            o.addProperty("name", companion.getCompanionName());
+            o.addProperty("uuid", companion.getStringUUID());
+            o.addProperty("fbxMenuJson", companion.getFbxMenuJson());
+        }
+        o.add("items", itemsArr);
+        o.addProperty("count", itemsArr.size());
+        o.add("activeOverrides", active);
+        return o;
+    }
+
+    private static Float extractOutfitFloat(JsonObject p) {
+        if (p == null) {
+            return null;
+        }
+        if (p.has("value") && p.get("value").isJsonPrimitive()) {
+            var prim = p.get("value").getAsJsonPrimitive();
+            if (prim.isBoolean()) {
+                return prim.getAsBoolean() ? 1.0f : 0.0f;
+            }
+            if (prim.isNumber()) {
+                float v = prim.getAsFloat();
+                return Float.isFinite(v) ? Math.max(0.0f, Math.min(10.0f, v)) : null;
+            }
+            if (prim.isString()) {
+                return CompanionProfile.parseOutfitValue(prim.getAsString()).orElse(null);
+            }
+        }
+        if (p.has("enabled") && p.get("enabled").isJsonPrimitive()) {
+            return JsonUtil.getBool(p, "enabled", false) ? 1.0f : 0.0f;
+        }
+        if (p.has("state") && p.get("state").isJsonPrimitive()) {
+            return CompanionProfile.parseOutfitValue(JsonUtil.getString(p, "state", "")).orElse(null);
+        }
+        return null;
+    }
+
+    private static String defaultFbxModelFromConfig() {
+        return MindContext.get()
+                .findService(OalgoMindConfig.class)
+                .map(OalgoMindConfig::defaultFbxModel)
+                .orElse("");
+    }
+
+    private static String effectiveModelFor(String entityFbxModel) {
+        String normEntity = CompanionProfile.normalizeFbxModel(entityFbxModel);
+        if (CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(normEntity)) {
+            return "";
+        }
+        if (!normEntity.isEmpty()) {
+            return normEntity;
+        }
+        String def = CompanionProfile.normalizeFbxModel(defaultFbxModelFromConfig());
+        return CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(def) ? "" : def;
+    }
+
+    private static List<String> scanModelsOnDiskSafe() {
+        Path gameDir = Path.of(".").toAbsolutePath().normalize();
+        try {
+            Class<?> fmlPaths = Class.forName("net.neoforged.fml.loading.FMLPaths");
+            Object gp = fmlPaths.getField("GAMEDIR").get(null);
+            Method getM = gp.getClass().getMethod("get");
+            Object res = getM.invoke(gp);
+            if (res instanceof Path p) {
+                gameDir = p;
+            }
+        } catch (Throwable ignored) {
+        }
+        Set<String> found = new LinkedHashSet<>();
+        scanModelDir(gameDir.resolve("config").resolve("fbxskins"), found);
+        scanModelDir(gameDir.resolve("fbxskins"), found);
+        return new ArrayList<>(found);
+    }
+
+    private static void scanModelDir(Path dir, Set<String> out) {
+        if (dir == null || !Files.isDirectory(dir)) {
+            return;
+        }
+        try (Stream<Path> stream = Files.list(dir)) {
+            stream.forEach(entry -> {
+                String name = entry.getFileName().toString();
+                if (Files.isDirectory(entry)) {
+                    try (Stream<Path> inner = Files.list(entry)) {
+                        boolean hasModel = inner.anyMatch(p -> Files.isRegularFile(p) && isFbxFile(p.getFileName().toString()));
+                        if (hasModel) {
+                            String clean = CompanionProfile.normalizeFbxModel(name);
+                            if (!clean.isEmpty() && !CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(clean)) {
+                                out.add(clean);
+                            }
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                } else if (Files.isRegularFile(entry) && isFbxFile(name)) {
+                    int dot = name.lastIndexOf('.');
+                    String stem = dot > 0 ? name.substring(0, dot) : name;
+                    String clean = CompanionProfile.normalizeFbxModel(stem);
+                    if (!clean.isEmpty() && !CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(clean)) {
+                        out.add(clean);
+                    }
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static boolean isFbxFile(String name) {
+        if (name == null) {
+            return false;
+        }
+        String lower = name.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".fbx") || lower.endsWith(".bfx");
+    }
+
+    private static boolean invokeClientFbxBoolean(String methodName) {
+        try {
+            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
+            Method m = cls.getMethod(methodName);
+            Object res = m.invoke(null);
+            return Boolean.TRUE.equals(res);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static List<String> invokeClientFbxStringList(String methodName, String singleArg) {
+        try {
+            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
+            Method m = singleArg == null
+                    ? cls.getMethod(methodName)
+                    : cls.getMethod(methodName, String.class);
+            Object res = singleArg == null ? m.invoke(null) : m.invoke(null, singleArg);
+            if (res instanceof List<?> list) {
+                List<String> out = new ArrayList<>(list.size());
+                for (Object item : list) {
+                    if (item instanceof String s && !s.isBlank()) {
+                        out.add(s);
+                    }
+                }
+                return out;
+            }
+        } catch (Throwable ignored) {
+        }
+        return List.of();
+    }
+
+    private static void invokeClientFbxSetMenuValue(UUID entityId, String modelKey, String path, float value) {
+        try {
+            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
+            Method m = cls.getMethod("setEntityMenuValue", UUID.class, String.class, String.class, float.class);
+            m.invoke(null, entityId, modelKey, path, value);
+        } catch (Throwable ignored) {
+        }
     }
 
     private static JsonObject invokeClientPovCapture(JsonObject params) {

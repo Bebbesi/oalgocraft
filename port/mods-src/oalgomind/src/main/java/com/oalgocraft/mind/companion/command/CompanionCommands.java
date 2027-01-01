@@ -101,6 +101,30 @@ public final class CompanionCommands {
                                                 StringArgumentType.getString(ctx, "name"),
                                                 StringArgumentType.getString(ctx, "text")
                                         )))))
+                .then(Commands.literal("avatar")
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .then(Commands.argument("model", StringArgumentType.greedyString())
+                                        .executes(ctx -> cmdAvatar(
+                                                ctx,
+                                                StringArgumentType.getString(ctx, "name"),
+                                                StringArgumentType.getString(ctx, "model")
+                                        )))))
+                .then(Commands.literal("outfit")
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .then(Commands.argument("args", StringArgumentType.greedyString())
+                                        .executes(ctx -> cmdOutfit(
+                                                ctx,
+                                                StringArgumentType.getString(ctx, "name"),
+                                                StringArgumentType.getString(ctx, "args")
+                                        )))))
+                .then(Commands.literal("pose")
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .then(Commands.argument("pose", StringArgumentType.word())
+                                        .executes(ctx -> cmdPose(
+                                                ctx,
+                                                StringArgumentType.getString(ctx, "name"),
+                                                StringArgumentType.getString(ctx, "pose")
+                                        )))))
                 .then(Commands.literal("voice")
                         .then(Commands.literal("status").executes(CompanionCommands::cmdVoiceStatus))
                         .then(Commands.literal("listen")
@@ -319,6 +343,112 @@ public final class CompanionCommands {
         if (ctx.getSource().getPlayer() != null) {
             CompanionNetworking.pushRosterToPlayer(ctx.getSource().getPlayer());
         }
+        return 1;
+    }
+
+    /** Parsed representation of {@code /mind outfit <name> <togglePath> <on|off|value>} or {@code reset}. */
+    public record OutfitCommandArgs(boolean reset, String togglePath, float value) {
+    }
+
+    /**
+     * Pure-Java parser for {@code /mind outfit <name> <togglePath> <on|off|value>} arguments.
+     * Supports unquoted paths with slashes ({@code Outfit/Suit on}), quoted paths with spaces
+     * ({@code "Outfit/Head Mask" off}), numeric slider values ({@code Hair/Length 0.75}), and
+     * {@code reset}/{@code clear}.
+     */
+    public static Optional<OutfitCommandArgs> parseOutfitCommandArgs(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return Optional.empty();
+        }
+        String trimmed = raw.trim();
+        if ("reset".equalsIgnoreCase(trimmed) || "clear".equalsIgnoreCase(trimmed)) {
+            return Optional.of(new OutfitCommandArgs(true, "", 0.0f));
+        }
+        int lastSpace = trimmed.lastIndexOf(' ');
+        if (lastSpace <= 0 || lastSpace >= trimmed.length() - 1) {
+            return Optional.empty();
+        }
+        String pathPart = trimmed.substring(0, lastSpace).trim();
+        String valPart = trimmed.substring(lastSpace + 1).trim();
+        if (pathPart.length() >= 2
+                && ((pathPart.startsWith("\"") && pathPart.endsWith("\""))
+                || (pathPart.startsWith("'") && pathPart.endsWith("'")))) {
+            pathPart = pathPart.substring(1, pathPart.length() - 1).trim();
+        }
+        String safePath = CompanionProfile.sanitizeMenuPath(pathPart);
+        Optional<Float> parsedVal = CompanionProfile.parseOutfitValue(valPart);
+        if (safePath.isEmpty() || parsedVal.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new OutfitCommandArgs(false, safePath, parsedVal.get()));
+    }
+
+    private static int cmdAvatar(CommandContext<CommandSourceStack> ctx, String name, String modelArg) {
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        String raw = modelArg != null ? modelArg.trim() : "";
+        if (raw.length() >= 2 && raw.startsWith("\"") && raw.endsWith("\"")) {
+            raw = raw.substring(1, raw.length() - 1).trim();
+        }
+        String norm = CompanionProfile.normalizeFbxModel(raw);
+        OalgoCompanionEntity c = opt.get();
+        c.setFbxModel(norm);
+        CompanionNetworking.markRosterDirty();
+        if (ctx.getSource().getPlayer() != null) {
+            CompanionNetworking.pushRosterToPlayer(ctx.getSource().getPlayer());
+        }
+        String display = (norm.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equals(norm)) ? "none (PNG)" : norm;
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "[AI] " + c.getCompanionName() + " avatar -> " + display), false);
+        return 1;
+    }
+
+    private static int cmdOutfit(CommandContext<CommandSourceStack> ctx, String name, String rawArgs) {
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        Optional<OutfitCommandArgs> parsedOpt = parseOutfitCommandArgs(rawArgs);
+        if (parsedOpt.isEmpty()) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "[AI] Usage: /mind outfit <name> <togglePath> <on|off|0..1> (or reset)"));
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        OutfitCommandArgs parsed = parsedOpt.get();
+        if (parsed.reset()) {
+            c.clearFbxMenuOverrides();
+        } else {
+            c.setFbxMenuValue(parsed.togglePath(), parsed.value());
+        }
+        CompanionNetworking.markRosterDirty();
+        if (ctx.getSource().getPlayer() != null) {
+            CompanionNetworking.pushRosterToPlayer(ctx.getSource().getPlayer());
+        }
+        String msg = parsed.reset()
+                ? "[AI] " + c.getCompanionName() + " outfit overrides cleared"
+                : "[AI] " + c.getCompanionName() + " outfit " + parsed.togglePath() + " -> " + parsed.value();
+        ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
+        return 1;
+    }
+
+    private static int cmdPose(CommandContext<CommandSourceStack> ctx, String name, String poseArg) {
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        String norm = CompanionProfile.normalizeFbxPose(poseArg);
+        OalgoCompanionEntity c = opt.get();
+        c.setFbxPose(norm);
+        CompanionNetworking.markRosterDirty();
+        if (ctx.getSource().getPlayer() != null) {
+            CompanionNetworking.pushRosterToPlayer(ctx.getSource().getPlayer());
+        }
+        String display = norm.isEmpty() ? "stand (none)" : norm;
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "[AI] " + c.getCompanionName() + " pose -> " + display), false);
         return 1;
     }
 

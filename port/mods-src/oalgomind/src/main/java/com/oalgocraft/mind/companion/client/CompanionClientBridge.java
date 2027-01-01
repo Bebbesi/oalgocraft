@@ -68,8 +68,40 @@ public final class CompanionClientBridge {
             boolean speaking,
             boolean voiceHearing,
             String lastMessage,
-            String ownerName
+            String ownerName,
+            String fbxModel,
+            String fbxPose,
+            String fbxMenuJson
     ) {
+        public CompanionRosterEntry(
+                String uuid,
+                String name,
+                String role,
+                String skinId,
+                boolean slim,
+                String aiMode,
+                String statusText,
+                String activeTask,
+                float health,
+                float maxHealth,
+                int foodLevel,
+                double distance,
+                double x,
+                double y,
+                double z,
+                float yaw,
+                float pitch,
+                String dimension,
+                boolean speaking,
+                boolean voiceHearing,
+                String lastMessage,
+                String ownerName
+        ) {
+            this(uuid, name, role, skinId, slim, aiMode, statusText, activeTask,
+                    health, maxHealth, foodLevel, distance, x, y, z, yaw, pitch, dimension,
+                    speaking, voiceHearing, lastMessage, ownerName, "", "", "{}");
+        }
+
         public static CompanionRosterEntry fromJson(JsonObject o) {
             if (o == null) {
                 return null;
@@ -102,10 +134,13 @@ public final class CompanionClientBridge {
             boolean voiceHearing = bool(o, "voiceHearing", bool(o, "hearing", false));
             String lastMessage = str(o, "lastMessage", "");
             String ownerName = str(o, "ownerName", str(o, "owner", ""));
+            String fbxModel = str(o, "fbxModel", "");
+            String fbxPose = str(o, "fbxPose", "");
+            String fbxMenuJson = str(o, "fbxMenuJson", "{}");
             return new CompanionRosterEntry(
                     uuid, name, role, skinId, slim, aiMode, statusText, activeTask,
                     health, maxHealth, foodLevel, distance, x, y, z, yaw, pitch, dimension,
-                    speaking, voiceHearing, lastMessage, ownerName
+                    speaking, voiceHearing, lastMessage, ownerName, fbxModel, fbxPose, fbxMenuJson
             );
         }
     }
@@ -297,6 +332,7 @@ public final class CompanionClientBridge {
         LAST_FEEDBACK.set("");
         PTT_ACTIVE.set(false);
         LAST_SYNC_MS.set(0L);
+        FbxCompanionBridge.clearClientCaches();
     }
 
     public static void sendSimpleAction(String actionName, String targetName) {
@@ -309,6 +345,16 @@ public final class CompanionClientBridge {
     }
 
     public static void sendSummon(String preset, String customName, String skinId, String aiMode) {
+        sendSummon(preset, customName, skinId, aiMode, "");
+    }
+
+    public static void sendSummon(
+            String preset,
+            String customName,
+            String skinId,
+            String aiMode,
+            String fbxModel
+    ) {
         JsonObject o = new JsonObject();
         o.addProperty("action", "companion.spawn");
         o.addProperty("preset", normalizeSkinId(preset));
@@ -319,6 +365,40 @@ public final class CompanionClientBridge {
         o.addProperty("skinId", normSkin);
         o.addProperty("slim", isDefaultSlim(normSkin));
         o.addProperty("aiMode", normalizeAiMode(aiMode));
+        if (fbxModel != null && !fbxModel.isBlank()) {
+            o.addProperty("fbxModel", fbxModel.trim());
+        }
+        sendAction(o);
+    }
+
+    public static void sendSetAvatar(String targetName, String modelKey) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.set_avatar");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        o.addProperty("model", modelKey != null ? modelKey.trim() : "none");
+        sendAction(o);
+    }
+
+    public static void sendSetOutfit(String targetName, String togglePath, float value) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.set_outfit");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        o.addProperty("path", togglePath != null ? togglePath.trim() : "");
+        o.addProperty("value", value);
+        sendAction(o);
+    }
+
+    public static void sendSetPose(String targetName, String poseName) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.set_pose");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        o.addProperty("pose", poseName != null ? poseName.trim() : "none");
         sendAction(o);
     }
 

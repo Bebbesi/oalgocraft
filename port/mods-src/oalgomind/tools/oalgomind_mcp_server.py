@@ -2,7 +2,7 @@
 """Universal MCP server (JSON-RPC 2.0 over stdio) for OalgoMind.
 
 Python 3.10+ stdlib only. Zero stdout pollution: every diagnostic log goes to stderr.
-Exposes 95 tools backed by `oalgomind_sdk.OalgoMindClient` and `tools/ai_tool_schemas.json`,
+Exposes 100 tools backed by `oalgomind_sdk.OalgoMindClient` and `tools/ai_tool_schemas.json`,
 plus live MCP resources and resource templates (including embodied companions, Simple Voice Chat
 TTS/STT, and server diagnostics). Gracefully returns informative MCP tool errors when Minecraft
 is not running instead of crashing the server.
@@ -1938,6 +1938,48 @@ class OalgoMindMcpServer:
                     "muted": a.get("muted"),
                     "playerUuid": a.get("player_uuid"),
                 }),
+            ),
+            # Optional FBXCraft 3D avatar / outfit / pose controls (5)
+            "mc_companion_set_avatar": lambda a: self._run_rpc_tool(
+                "companion_set_avatar",
+                _compact_dict({"model": a["model"], "name": a.get("name"), "uuid": a.get("uuid")}),
+                "companion.set_avatar",
+                _compact_dict({"model": a["model"], "name": a.get("name"), "uuid": a.get("uuid")}),
+            ),
+            "mc_companion_list_avatars": lambda a: self._run_rpc_tool(
+                "companion_list_avatars", {}, "companion.list_avatars", {}
+            ),
+            "mc_companion_set_outfit": lambda a: self._run_rpc_tool(
+                "companion_set_outfit",
+                _compact_dict({
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "path": a.get("path"),
+                    "value": a.get("value"),
+                    "enabled": a.get("enabled"),
+                    "reset": bool(a.get("reset", False)),
+                }),
+                "companion.set_outfit",
+                _compact_dict({
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                    "path": a.get("path"),
+                    "value": a.get("value"),
+                    "enabled": a.get("enabled"),
+                    "reset": True if a.get("reset") else None,
+                }),
+            ),
+            "mc_companion_list_outfits": lambda a: self._run_rpc_tool(
+                "companion_list_outfits",
+                _compact_dict({"model": a.get("model"), "name": a.get("name"), "uuid": a.get("uuid")}),
+                "companion.list_outfits",
+                _compact_dict({"model": a.get("model"), "name": a.get("name"), "uuid": a.get("uuid")}),
+            ),
+            "mc_companion_set_pose": lambda a: self._run_rpc_tool(
+                "companion_set_pose",
+                _compact_dict({"pose": a["pose"], "name": a.get("name"), "uuid": a.get("uuid")}),
+                "companion.set_pose",
+                _compact_dict({"pose": a["pose"], "name": a.get("name"), "uuid": a.get("uuid")}),
             ),
             # Debug & diagnostics (10)
             "mc_debug_inspect_block": lambda a: self._run_rpc_tool(
