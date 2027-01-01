@@ -3,8 +3,11 @@ package com.oalgocraft.mind;
 import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
+import com.oalgocraft.mind.companion.ai.CompanionActionExecutor;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter;
 import com.oalgocraft.mind.companion.ai.CompanionGoals;
+import com.oalgocraft.mind.companion.ai.CompanionPathNavigator;
+import com.oalgocraft.mind.companion.ai.CompanionTaskQueue;
 import com.oalgocraft.mind.companion.bridge.CompanionRpcHandler;
 import com.oalgocraft.mind.companion.bridge.ServerBridgeBootstrap;
 import com.oalgocraft.mind.companion.command.CompanionCommands;
@@ -254,6 +257,29 @@ public final class OalgoMindMod {
 
     private void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            if (player.level() instanceof net.minecraft.server.level.ServerLevel targetLevel) {
+                CompanionManager mgr = CompanionManager.get(targetLevel.getServer());
+                if (mgr != null) {
+                    for (com.oalgocraft.mind.companion.entity.OalgoCompanionEntity c : mgr.list(player, false)) {
+                        if (c == null || c.isRemoved() || !c.isAlive()) {
+                            continue;
+                        }
+                        if (c.level().dimension().equals(targetLevel.dimension())) {
+                            continue;
+                        }
+                        CompanionActionExecutor.BehaviorState bState = CompanionActionExecutor.getBehavior(c.getUUID());
+                        boolean shouldFollowAcross = bState != null
+                                && (bState.mode == CompanionActionExecutor.BehaviorMode.FOLLOW
+                                || bState.mode == CompanionActionExecutor.BehaviorMode.GUARD)
+                                && !CompanionTaskQueue.get(c).hasActiveTask();
+                        if (shouldFollowAcross) {
+                            CompanionPathNavigator.teleportNear(c, targetLevel, player.blockPosition());
+                            c.setStatusText(bState.mode == CompanionActionExecutor.BehaviorMode.GUARD
+                                    ? "Guarding owner" : "Following owner");
+                        }
+                    }
+                }
+            }
             CompanionNetworking.pushRosterToPlayer(player);
         }
     }

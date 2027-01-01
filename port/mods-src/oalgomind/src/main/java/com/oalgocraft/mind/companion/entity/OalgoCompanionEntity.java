@@ -58,8 +58,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
     public static final float EYE_HEIGHT = 1.62F;
     public static final int MAX_FOOD_LEVEL = 20;
     public static final int MIN_IDLE_FOOD_LEVEL = 4;
-    public static final double ITEM_PICKUP_RANGE = 1.75;
+    public static final double ITEM_PICKUP_RANGE = 2.6;
     public static final double SAY_BROADCAST_RADIUS = 32.0;
+    public static final int LOW_AIR_SWIM_THRESHOLD = 160;
+    public static final int EMERGENCY_AIR_RESCUE_THRESHOLD = 60;
     /** Horizontal squared speed threshold (~0.05 blocks/tick) triggering GoGoLoco auto-stand. */
     public static final double AUTO_STAND_MOVE_SPEED_SQ = 0.0025;
     /** Grace period after setting a pose so residual stopping momentum does not immediately cancel it. */
@@ -151,6 +153,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private int voiceHearingTimerTicks = 0;
     private int pickupScanTicks = 0;
     private int pickupSuppressTicks = 0;
+    private int hazardRescueCooldownTicks = 0;
     private int equipSyncTicks = 0;
     private int autoStandGraceTicks = 0;
     private volatile String lastMessage = "";
@@ -173,8 +176,30 @@ public class OalgoCompanionEntity extends PathfinderMob {
                 .add(Attributes.ATTACK_DAMAGE, 2.0)
                 .add(Attributes.FOLLOW_RANGE, 48.0)
                 .add(Attributes.ARMOR, 0.0)
-                .add(Attributes.BLOCK_INTERACTION_RANGE, 5.0)
+                .add(Attributes.STEP_HEIGHT, 1.05)
+                .add(Attributes.BLOCK_INTERACTION_RANGE, 5.5)
                 .add(Attributes.ENTITY_INTERACTION_RANGE, 3.5);
+    }
+
+    /**
+     * Pure-Java anti-drown &amp; hazard rescue predicate: returns {@code true} when the companion
+     * must immediately escape to safe dry land (touching lava, falling into void, or critically
+     * low oxygen while submerged in water/modded fluid).
+     */
+    public static boolean shouldTriggerHazardRescue(
+            boolean inLava,
+            boolean submergedOrInFluid,
+            int airSupply,
+            double y,
+            int worldMinY
+    ) {
+        if (inLava) {
+            return true;
+        }
+        if (Double.isFinite(y) && y < worldMinY + 2.0) {
+            return true;
+        }
+        return submergedOrInFluid && airSupply <= EMERGENCY_AIR_RESCUE_THRESHOLD;
     }
 
     /**
@@ -332,9 +357,12 @@ public class OalgoCompanionEntity extends PathfinderMob {
             tickSurvival(serverLevel);
             if (pickupSuppressTicks > 0) {
                 pickupSuppressTicks--;
-            } else if (++pickupScanTicks >= 10) {
-                pickupScanTicks = 0;
-                pickupNearbyItems(serverLevel);
+            } else {
+                int pickupInterval = getActiveTask().isEmpty() ? 10 : 5;
+                if (++pickupScanTicks >= pickupInterval) {
+                    pickupScanTicks = 0;
+                    pickupNearbyItems(serverLevel);
+                }
             }
         }
 
@@ -402,11 +430,47 @@ public class OalgoCompanionEntity extends PathfinderMob {
                 autoEatCooldownTicks = 100;
             }
         }
-        // Keep oxygen checked strictly by vanilla LivingEntity.baseTick; avoid warning unused param.
-        if (isUnderWater() && getAirSupply() < 40 && getStatusText().equals("Idle")) {
-            setStatusText("Low oxygen");
+        if (hazardRescueCooldownTicks > 0) {
+            hazardRescueCooldownTicks--;
         }
-        if (level.getGameTime() % 40L == 0L && getStatusText().equals("Low oxygen") && !isUnderWater()) {
+        boolean inFluid = isInWater() || isUnderWater() || isInLava()
+                || (level.isLoaded(blockPosition()) && (!level.getFluidState(blockPosition()).isEmpty()
+                || !level.getFluidState(blockPosition().above()).isEmpty()));
+        if (inFluid) {
+            // Active upward swim assist even in modded fluids (e.g. liquid latex) that vanilla FloatGoal ignores.
+            getJumpControl().jump();
+            Vec3 v = getDeltaMovement();
+            double minUp = (isUnderWater() || isInLava() || getAirSupply() < LOW_AIR_SWIM_THRESHOLD) ? 0.16 : 0.09;
+            if (v.y < minUp) {
+                setDeltaMovement(v.x, minUp, v.z);
+            }
+        }
+        if (shouldTriggerHazardRescue(isInLava(), inFluid && (isUnderWater() || getAirSupply() < getMaxAirSupply()),
+                getAirSupply(), getY(), level.getMinY()) && hazardRescueCooldownTicks <= 0) {
+            hazardRescueCooldownTicks = 40;
+            net.minecraft.core.BlockPos safeSpot =
+                    com.oalgocraft.mind.companion.ai.CompanionPathNavigator.findNearestDryBank(level, blockPosition(), 16);
+            if (safeSpot != null) {
+                teleportTo(safeSpot.getX() + 0.5, safeSpot.getY(), safeSpot.getZ() + 0.5);
+                resetFallDistance();
+                setDeltaMovement(Vec3.ZERO);
+                setAirSupply(Math.max(getAirSupply(), LOW_AIR_SWIM_THRESHOLD));
+                setStatusText("Escaped hazard");
+            } else {
+                findOnlineOwner().ifPresent(owner -> {
+                    if (owner.level() instanceof ServerLevel ownerLevel) {
+                        com.oalgocraft.mind.companion.ai.CompanionPathNavigator.teleportNear(
+                                this, ownerLevel, owner.blockPosition());
+                        setStatusText("Escaped hazard");
+                    }
+                });
+            }
+        } else if (inFluid && getAirSupply() < LOW_AIR_SWIM_THRESHOLD && getStatusText().equals("Idle")) {
+            setStatusText("Swimming to safety");
+        } else if (level.getGameTime() % 40L == 0L
+                && (getStatusText().equals("Low oxygen") || getStatusText().equals("Swimming to safety")
+                || getStatusText().equals("Escaped hazard"))
+                && !inFluid) {
             setStatusText("Idle");
         }
     }

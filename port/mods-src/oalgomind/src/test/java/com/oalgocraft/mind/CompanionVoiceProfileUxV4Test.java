@@ -248,7 +248,7 @@ class CompanionVoiceProfileUxV4Test {
 
     @Test
     void newVoiceRpcsRegisteredAndDescribed() {
-        Assertions.assertEquals(62, CompanionRpcHandler.ALL_METHODS.size());
+        Assertions.assertEquals(65, CompanionRpcHandler.ALL_METHODS.size());
         Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.voice_profile"));
         Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.voice_test"));
         Assertions.assertFalse(CompanionRpcHandler.requiresOp("companion.voice_profile"));

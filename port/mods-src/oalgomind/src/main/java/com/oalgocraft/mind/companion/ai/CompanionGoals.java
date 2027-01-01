@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
@@ -21,11 +20,13 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Lightweight vanilla {@link Goal} wiring for {@link OalgoCompanionEntity}:
- * floating, door opening, budgeted task queue ticking, follow/guard/patrol behavior,
- * owner defense against hostile attackers, and looking at nearby players.
+ * Server-safe vanilla {@link Goal} wiring for {@link OalgoCompanionEntity}:
+ * fluid/lava upward swim &amp; dry-bank safety (Priority 0), door opening (Priority 1),
+ * exclusive MOVE+LOOK budgeted task queue execution (Priority 2), follow/guard/patrol behavior
+ * (Priority 3), and ambient looking at nearby players (Priorities 5-6).
  */
 public final class CompanionGoals {
     public static final int TASK_TICK_BUDGET_MS = 2;
@@ -58,7 +59,7 @@ public final class CompanionGoals {
             return;
         }
         CompanionPathNavigator.configure(companion);
-        companion.goalSelector.addGoal(0, new FloatGoal(companion));
+        companion.goalSelector.addGoal(0, new CompanionHazardSafetyGoal(companion));
         companion.goalSelector.addGoal(1, new OpenDoorGoal(companion, true));
         companion.goalSelector.addGoal(2, new CompanionTaskTickGoal(companion));
         companion.goalSelector.addGoal(3, new CompanionBehaviorGoal(companion));
@@ -80,20 +81,85 @@ public final class CompanionGoals {
     }
 
     /**
+     * Priority-0 fluid &amp; hazard escape goal: detects vanilla water, lava, AND modded fluids
+     * (e.g. LatexCraft liquid latex), swims upward immediately every tick when submerged, and
+     * steers toward the nearest dry bank so the companion never drowns or stalls in fluid pools.
+     */
+    private static final class CompanionHazardSafetyGoal extends Goal {
+        private final OalgoCompanionEntity companion;
+        private int bankRepathCooldown = 0;
+
+        CompanionHazardSafetyGoal(OalgoCompanionEntity companion) {
+            this.companion = companion;
+            // Only claims JUMP (not MOVE unless actively rescuing) so active tasks aren't killed by shallow puddles.
+            setFlags(EnumSet.of(Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return companion.isAlive() && CompanionPathNavigator.isInAnyFluid(companion);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            companion.getJumpControl().jump();
+            Vec3 v = companion.getDeltaMovement();
+            double targetVy = (companion.isUnderWater() || companion.isInLava() || companion.getAirSupply() < 180)
+                    ? 0.16
+                    : 0.10;
+            if (v.y < targetVy) {
+                companion.setDeltaMovement(v.x, targetVy, v.z);
+            }
+            if (bankRepathCooldown > 0) {
+                bankRepathCooldown--;
+            }
+            boolean urgentFluidEscape = companion.isInLava()
+                    || companion.isUnderWater()
+                    || companion.getAirSupply() < 200;
+            if (urgentFluidEscape && bankRepathCooldown <= 0
+                    && companion.level() instanceof ServerLevel level) {
+                BlockPos dryBank = CompanionPathNavigator.findNearestDryBank(level, companion.blockPosition(), 10);
+                if (dryBank != null) {
+                    companion.getMoveControl().setWantedPosition(
+                            dryBank.getX() + 0.5, dryBank.getY() + 0.6, dryBank.getZ() + 0.5, 1.35);
+                }
+                bankRepathCooldown = 10;
+            }
+        }
+    }
+
+    /**
      * Runs {@link CompanionTaskQueue#tick(OalgoCompanionEntity, int)} capped at
      * {@link #TASK_TICK_BUDGET_MS} ms so server TPS remains 20.0.
+     * Claims {@link Flag#MOVE} and {@link Flag#LOOK} while an unpaused task is active so
+     * {@link CompanionBehaviorGoal}, {@link LookAtPlayerGoal}, and {@link RandomLookAroundGoal}
+     * NEVER interrupt, override movement, or steal aim mid-task!
      */
     private static final class CompanionTaskTickGoal extends Goal {
         private final OalgoCompanionEntity companion;
 
         CompanionTaskTickGoal(OalgoCompanionEntity companion) {
             this.companion = companion;
-            setFlags(EnumSet.noneOf(Flag.class));
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
 
         @Override
         public boolean canUse() {
-            return companion.isAlive() && CompanionTaskQueue.get(companion).hasActiveTask();
+            if (!companion.isAlive()) {
+                return false;
+            }
+            CompanionTaskQueue q = CompanionTaskQueue.get(companion);
+            return q.hasActiveTask() && !q.isPaused();
         }
 
         @Override
@@ -173,13 +239,23 @@ public final class CompanionGoals {
             if (owner == null) {
                 return;
             }
-            CompanionPathNavigator.followEntity(companion, owner, state.minDist, state.maxDist,
+            CompanionPathNavigator.NavResult res = CompanionPathNavigator.followEntity(
+                    companion, owner, state.minDist, state.maxDist,
                     CompanionPathNavigator.DEFAULT_TELEPORT_DISTANCE);
+            if (res == CompanionPathNavigator.NavResult.TELEPORTED) {
+                companion.setStatusText("Following owner");
+            }
         }
 
         private void tickGuard(ServerLevel level, CompanionActionExecutor.BehaviorState state) {
             ServerPlayer protectedPlayer = resolvePlayer(level, state.targetPlayerUuid, companion.getOwnerUuid());
             if (protectedPlayer == null) {
+                return;
+            }
+            // Cross-dimension owner jump: follow owner across portals before scanning local threats.
+            if (!protectedPlayer.level().dimension().equals(level.dimension())) {
+                CompanionPathNavigator.followEntity(companion, protectedPlayer, state.minDist, state.maxDist,
+                        CompanionPathNavigator.DEFAULT_TELEPORT_DISTANCE);
                 return;
             }
             LivingEntity threat = findGuardThreat(level, protectedPlayer, state.radius);
@@ -230,6 +306,7 @@ public final class CompanionGoals {
             if (lastHurtBy != null && lastHurtBy.isAlive()
                     && lastHurtBy != companion && !companion.isOwner(lastHurtBy)
                     && !(lastHurtBy instanceof OalgoCompanionEntity)
+                    && lastHurtBy.level().dimension().equals(level.dimension())
                     && lastHurtBy.distanceToSqr(player) <= (radius + 6.0) * (radius + 6.0)) {
                 return lastHurtBy;
             }
