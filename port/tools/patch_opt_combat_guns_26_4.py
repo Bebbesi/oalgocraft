@@ -748,7 +748,10 @@ public final class OptCombatGunsPatcher {
         for (AbstractInsnNode n = clinit.instructions.getFirst(); n != null; n = n.getNext()) {
             if (n instanceof FieldInsnNode fin && fin.getOpcode() == Opcodes.PUTSTATIC && cn.name.equals(fin.owner) && "FIELD".equals(fin.name)) {
                 InsnList ins = new InsnList();
+                // The field is private and added by GeckoLib's mixin; a VarHandle ignores setAccessible(true).
+                ins.add(new LdcInsnNode(Type.getObjectType("net/minecraft/client/renderer/entity/state/EntityRenderState")));
                 ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MHS, "lookup", "()" + LOOKUP_DESC, false));
+                ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MHS, "privateLookupIn", "(Ljava/lang/Class;" + LOOKUP_DESC + ")" + LOOKUP_DESC, false));
                 ins.add(new FieldInsnNode(Opcodes.GETSTATIC, cn.name, "FIELD", FIELD_DESC));
                 ins.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, LOOKUP, "unreflectVarHandle", "(" + FIELD_DESC + ")" + VH_DESC, false));
                 ins.add(new FieldInsnNode(Opcodes.PUTSTATIC, cn.name, "OALGO_VH", VH_DESC));

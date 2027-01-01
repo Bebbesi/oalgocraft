@@ -1,0 +1,11 @@
+{
+  "id": "port-26-jeg-phantom-crash",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the crash when a Terror Phantom appears",
+  "description": "An optimization replaced Field.get by a VarHandle in four entity renderers of Just Enough Guns. The VarHandle had no access to the private field geckolib$data, so the client crashed with IllegalAccessException as soon as one of these entities was drawn.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched Firearms-Suite-26.4.jar still has to be published."
+}
