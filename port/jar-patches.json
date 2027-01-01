@@ -18364,6 +18364,20 @@
       ]
     },
     {
+      "script": "patch_create_menu_player_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_xenoflux_jei_transfer_26_4.py",
       "jars": [
         "TechPower-Suite-26.4.jar"
