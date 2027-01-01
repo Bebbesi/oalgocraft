@@ -21,13 +21,15 @@ public sealed class LauncherSettingsTests
     [InlineData(16, 8)]
     [InlineData(20, 8)]
     [InlineData(24, 10)]
-    [InlineData(32, 10)]
-    [InlineData(64, 10)]
+    [InlineData(32, 12)]
+    [InlineData(64, 12)]
+    [InlineData(128, 12)]
     public void ComputeDefaultMemoryGb_ScalesWithHostRamAndLeavesHeadroom(int hostRamGb, int expectedGb)
     {
         var actual = LauncherSettings.ComputeDefaultMemoryGb(hostRamGb * GiB);
         Assert.Equal(expectedGb, actual);
         Assert.InRange(actual, LauncherSettings.MinMemoryGb, LauncherSettings.ComputeMaxMemoryGb(hostRamGb * GiB));
+        Assert.True(actual <= LauncherSettings.MaxRecommendedMemoryGb);
     }
 
     [Theory]

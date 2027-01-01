@@ -54,19 +54,19 @@ public sealed partial class MinecraftLaunchService
         "-XX:+UseZGC", "-XX:ZAllocationSpikeTolerance=6", "-XX:+UseStringDeduplication"
     };
 
-    // G1 tuned for the client (scripts/jvm_flags.py client_args); measured in documentation/PERFORMANCE.md.
-    // On MC 26.4 / Temurin 25, MaxHeapFreeRatio=60 trapped committed heap near ~5.0-6.5/12 GB right at IHOP=65,
-    // causing continuous Concurrent Mark thrashing; MaxHeapFreeRatio=70 (30% Remark-shrunk occupancy, Temurin 25
-    // default) + MinHeapFreeRatio=25 keeps 35 points of headroom below IHOP=65 (+ Adaptive IHOP) while shrinking
-    // idle heap far more aggressively than 80 (3.33x vs 5.0x live). AlwaysPreTouch stays OFF on clients.
+    // G1 tuned for the client: tight pause target (15 ms) and bounded young gen (15-25%) prevent high-RAM hosts
+    // (up to -Xmx30G) from growing an 8 GB Eden and suffering 40+ ms Young GC freezes during heavy allocation bursts.
+    // IHOP=35 (+ Adaptive IHOP) starts concurrent marking early while staying strictly above Remark-shrunk occupancy
+    // (100 - MaxHeapFreeRatio = 30%), preventing continuous Concurrent Mark thrashing; G1ReservePercent=15 cushions
+    // sudden allocation spikes against to-space exhaustion. AlwaysPreTouch stays OFF on clients.
     private static readonly string[] G1Flags =
     {
         "-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:+UnlockExperimentalVMOptions",
-        "-XX:G1NewSizePercent=15", "-XX:G1MaxNewSizePercent=40", "-XX:G1ReservePercent=12",
+        "-XX:G1NewSizePercent=15", "-XX:G1MaxNewSizePercent=25", "-XX:G1ReservePercent=15",
         "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
-        "-XX:InitiatingHeapOccupancyPercent=65", "-XX:+G1UseAdaptiveIHOP",
+        "-XX:InitiatingHeapOccupancyPercent=35", "-XX:+G1UseAdaptiveIHOP",
         "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=16",
-        "-XX:MaxTenuringThreshold=4", "-XX:MaxGCPauseMillis=50", "-XX:+UseStringDeduplication",
+        "-XX:MaxTenuringThreshold=4", "-XX:MaxGCPauseMillis=15", "-XX:+UseStringDeduplication",
         "-XX:MinHeapFreeRatio=25", "-XX:MaxHeapFreeRatio=70",
         "-XX:G1PeriodicGCInterval=60000" // give idle heap back to Windows in menus/idle without thrashing
     };
@@ -242,12 +242,13 @@ public sealed partial class MinecraftLaunchService
         flags.AddRange(collectorFlags);
         if (collector == GarbageCollector.G1)
         {
-            // 8M regions stay inside G1's optimal <=2048-region envelope up to 16 GB heaps and halve humongous waste.
+            // 16M regions for >=8 GB heaps raise the humongous threshold to 8 MiB and keep region counts in G1's
+            // 512-1920 sweet spot up to 30 GB; smaller (<8 GB) heaps keep 8M regions.
             var effectiveMemoryGb = configuredMemoryGb > 0
                 ? configuredMemoryGb
                 : LauncherSettings.ComputeDefaultMemoryGb(totalAvailableMemoryBytes);
-            var useSmallRegions = effectiveMemoryGb <= 16;
-            flags.Add(useSmallRegions ? "-XX:G1HeapRegionSize=8M" : "-XX:G1HeapRegionSize=16M");
+            var useLargeRegions = effectiveMemoryGb >= 8;
+            flags.Add(useLargeRegions ? "-XX:G1HeapRegionSize=16M" : "-XX:G1HeapRegionSize=8M");
         }
         else if (collector == GarbageCollector.Zgc)
         {
