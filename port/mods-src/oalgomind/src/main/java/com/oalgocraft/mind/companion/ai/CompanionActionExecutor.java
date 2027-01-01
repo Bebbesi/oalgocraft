@@ -1596,7 +1596,7 @@ public final class CompanionActionExecutor {
 
         // Bilingual aliases for common resources.
         String aliased = switch (q) {
-            case "pietra", "cobble" -> "stone";
+            case "pietra", "cobble", "roccia" -> "stone";
             case "ferro" -> "iron_ore";
             case "carbone" -> "coal_ore";
             case "oro" -> "gold_ore";
@@ -1611,9 +1611,32 @@ public final class CompanionActionExecutor {
         };
 
         if (aliased.equals("stone")) {
+            if (path.contains("redstone") || path.contains("glowstone")
+                    || path.contains("grindstone") || path.contains("lodestone")) {
+                return false;
+            }
+            if (blockTags != null) {
+                for (String t : blockTags) {
+                    if (t == null) {
+                        continue;
+                    }
+                    String tl = t.trim().toLowerCase(Locale.ROOT);
+                    if (tl.startsWith("#")) {
+                        tl = tl.substring(1);
+                    }
+                    if (tl.equals("c:stones") || tl.equals("c:cobblestones")
+                            || tl.equals("minecraft:base_stone_overworld")
+                            || tl.equals("minecraft:base_stone_nether")) {
+                        return true;
+                    }
+                }
+            }
             return path.equals("stone") || path.equals("cobblestone") || path.equals("deepslate")
-                    || path.equals("cobbled_deepslate") || path.endsWith("_stone") || path.equals("andesite")
-                    || path.equals("diorite") || path.equals("granite");
+                    || path.equals("cobbled_deepslate") || path.endsWith("_stone") || path.contains("stone")
+                    || path.equals("andesite") || path.equals("diorite") || path.equals("granite")
+                    || path.equals("basalt") || path.equals("smooth_basalt") || path.equals("blackstone")
+                    || path.equals("tuff") || path.equals("calcite")
+                    || path.contains("slate") || path.contains("rock") || path.contains("marble");
         }
         return full.equals(aliased) || path.equals(aliased)
                 || path.contains(aliased) || full.contains(aliased);

@@ -103,9 +103,19 @@ public final class CompanionTaskQueue {
         }
 
         public static StepOutcome failed(String error, int doneCount, int targetCount, String statusText) {
+            return failed(error, null, doneCount, targetCount, statusText);
+        }
+
+        public static StepOutcome failed(
+                String error,
+                JsonObject resultJson,
+                int doneCount,
+                int targetCount,
+                String statusText
+        ) {
             double prog = targetCount > 0 ? Math.max(0.0, Math.min(1.0, (double) Math.max(0, doneCount) / targetCount)) : 0.0;
             return new StepOutcome(true, false, prog, Math.max(0, doneCount), Math.max(0, targetCount),
-                    null, error, statusText);
+                    resultJson, error, statusText);
         }
     }
 
