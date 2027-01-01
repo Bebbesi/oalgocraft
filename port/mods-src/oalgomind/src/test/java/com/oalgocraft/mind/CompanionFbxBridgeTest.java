@@ -13,6 +13,7 @@ import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.core.OalgoMindConfig;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,6 +25,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
+import com.mojang.brigadier.tree.CommandNode;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -321,6 +326,29 @@ class CompanionFbxBridgeTest {
         Assertions.assertTrue(CompanionCommands.parseOutfitCommandArgs("").isEmpty());
         Assertions.assertTrue(CompanionCommands.parseOutfitCommandArgs("OnlyOneToken").isEmpty());
         Assertions.assertTrue(CompanionCommands.parseOutfitCommandArgs("Outfit/Jacket invalid").isEmpty());
+    }
+
+    @Test
+    void companionCommandTreeUsesMc264SerializableArgumentsOnly() throws Exception {
+        Method buildRoot = CompanionCommands.class.getDeclaredMethod("buildRoot", String.class);
+        buildRoot.setAccessible(true);
+        LiteralArgumentBuilder<?> root = (LiteralArgumentBuilder<?>) buildRoot.invoke(null, "mind");
+        int[] argNodes = {0};
+        assertSerializableRecursive(root.build(), argNodes);
+        Assertions.assertTrue(argNodes[0] >= 18, "Expected >= 18 argument nodes on /mind, got " + argNodes[0]);
+    }
+
+    private static void assertSerializableRecursive(CommandNode<?> node, int[] argNodes) {
+        if (node instanceof ArgumentCommandNode<?, ?> arg) {
+            argNodes[0]++;
+            Assertions.assertNotNull(
+                    SerializableArgument.castOrThrow(arg.getType()),
+                    "MC 26.4 SerializableArgument.castOrThrow failed on '" + arg.getName() + "'"
+            );
+        }
+        for (CommandNode<?> child : node.getChildren()) {
+            assertSerializableRecursive(child, argNodes);
+        }
     }
 
     @Test

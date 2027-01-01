@@ -2,7 +2,6 @@ package com.oalgocraft.mind.companion.command;
 
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.oalgocraft.mind.api.JsonUtil;
@@ -20,6 +19,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -58,78 +58,78 @@ public final class CompanionCommands {
         return Commands.literal(rootName)
                 .then(Commands.literal("spawn")
                         .executes(ctx -> cmdSpawn(ctx, "Antigravity"))
-                        .then(Commands.argument("preset", StringArgumentType.word())
-                                .executes(ctx -> cmdSpawn(ctx, StringArgumentType.getString(ctx, "preset")))))
+                        .then(Commands.argument("preset", StringArgument.word())
+                                .executes(ctx -> cmdSpawn(ctx, StringArgument.getString(ctx, "preset")))))
                 .then(Commands.literal("dismiss")
                         .executes(ctx -> cmdDismiss(ctx, "all"))
-                        .then(Commands.argument("target", StringArgumentType.greedyString())
-                                .executes(ctx -> cmdDismiss(ctx, StringArgumentType.getString(ctx, "target")))))
+                        .then(Commands.argument("target", StringArgument.greedyString())
+                                .executes(ctx -> cmdDismiss(ctx, StringArgument.getString(ctx, "target")))))
                 .then(Commands.literal("list").executes(CompanionCommands::cmdList))
                 .then(Commands.literal("tp")
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .executes(ctx -> cmdTp(ctx, StringArgumentType.getString(ctx, "name")))))
+                        .then(Commands.argument("name", StringArgument.word())
+                                .executes(ctx -> cmdTp(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("follow")
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .executes(ctx -> cmdFollow(ctx, StringArgumentType.getString(ctx, "name")))))
+                        .then(Commands.argument("name", StringArgument.word())
+                                .executes(ctx -> cmdFollow(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("stay")
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .executes(ctx -> cmdStay(ctx, StringArgumentType.getString(ctx, "name")))))
+                        .then(Commands.argument("name", StringArgument.word())
+                                .executes(ctx -> cmdStay(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("guard")
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .executes(ctx -> cmdGuard(ctx, StringArgumentType.getString(ctx, "name")))))
+                        .then(Commands.argument("name", StringArgument.word())
+                                .executes(ctx -> cmdGuard(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("order")
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .then(Commands.argument("text", StringArgumentType.greedyString())
+                        .then(Commands.argument("name", StringArgument.word())
+                                .then(Commands.argument("text", StringArgument.greedyString())
                                         .executes(ctx -> cmdOrder(
                                                 ctx,
-                                                StringArgumentType.getString(ctx, "name"),
-                                                StringArgumentType.getString(ctx, "text")
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "text")
                                         )))))
                 .then(Commands.literal("mode")
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .then(Commands.argument("aiMode", StringArgumentType.word())
+                        .then(Commands.argument("name", StringArgument.word())
+                                .then(Commands.argument("aiMode", StringArgument.word())
                                         .executes(ctx -> cmdMode(
                                                 ctx,
-                                                StringArgumentType.getString(ctx, "name"),
-                                                StringArgumentType.getString(ctx, "aiMode")
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "aiMode")
                                         )))))
                 .then(Commands.literal("say")
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .then(Commands.argument("text", StringArgumentType.greedyString())
+                        .then(Commands.argument("name", StringArgument.word())
+                                .then(Commands.argument("text", StringArgument.greedyString())
                                         .executes(ctx -> cmdSay(
                                                 ctx,
-                                                StringArgumentType.getString(ctx, "name"),
-                                                StringArgumentType.getString(ctx, "text")
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "text")
                                         )))))
                 .then(Commands.literal("avatar")
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .then(Commands.argument("model", StringArgumentType.greedyString())
+                        .then(Commands.argument("name", StringArgument.word())
+                                .then(Commands.argument("model", StringArgument.greedyString())
                                         .executes(ctx -> cmdAvatar(
                                                 ctx,
-                                                StringArgumentType.getString(ctx, "name"),
-                                                StringArgumentType.getString(ctx, "model")
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "model")
                                         )))))
                 .then(Commands.literal("outfit")
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .then(Commands.argument("args", StringArgumentType.greedyString())
+                        .then(Commands.argument("name", StringArgument.word())
+                                .then(Commands.argument("args", StringArgument.greedyString())
                                         .executes(ctx -> cmdOutfit(
                                                 ctx,
-                                                StringArgumentType.getString(ctx, "name"),
-                                                StringArgumentType.getString(ctx, "args")
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "args")
                                         )))))
                 .then(Commands.literal("pose")
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .then(Commands.argument("pose", StringArgumentType.word())
+                        .then(Commands.argument("name", StringArgument.word())
+                                .then(Commands.argument("pose", StringArgument.word())
                                         .executes(ctx -> cmdPose(
                                                 ctx,
-                                                StringArgumentType.getString(ctx, "name"),
-                                                StringArgumentType.getString(ctx, "pose")
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "pose")
                                         )))))
                 .then(Commands.literal("voice")
                         .then(Commands.literal("status").executes(CompanionCommands::cmdVoiceStatus))
                         .then(Commands.literal("listen")
-                                .then(Commands.argument("state", StringArgumentType.word())
-                                        .executes(ctx -> cmdVoiceListen(ctx, StringArgumentType.getString(ctx, "state")))))
+                                .then(Commands.argument("state", StringArgument.word())
+                                        .executes(ctx -> cmdVoiceListen(ctx, StringArgument.getString(ctx, "state")))))
                         .then(Commands.literal("mute").executes(ctx -> cmdVoiceMute(ctx, true)))
                         .then(Commands.literal("unmute").executes(ctx -> cmdVoiceMute(ctx, false)))
                         .then(Commands.literal("stop").executes(CompanionCommands::cmdVoiceStop)))
@@ -139,22 +139,22 @@ public final class CompanionCommands {
                         .then(Commands.literal("perf").executes(CompanionCommands::cmdDebugPerf))
                         .then(Commands.literal("test_block")
                                 .requires(src -> isOpOrSingleplayer(src))
-                                .then(Commands.argument("blockId", StringArgumentType.greedyString())
-                                        .executes(ctx -> cmdDebugTestBlock(ctx, StringArgumentType.getString(ctx, "blockId")))))
+                                .then(Commands.argument("blockId", StringArgument.greedyString())
+                                        .executes(ctx -> cmdDebugTestBlock(ctx, StringArgument.getString(ctx, "blockId")))))
                         .then(Commands.literal("test_item")
                                 .requires(src -> isOpOrSingleplayer(src))
-                                .then(Commands.argument("itemId", StringArgumentType.greedyString())
-                                        .executes(ctx -> cmdDebugTestItem(ctx, StringArgumentType.getString(ctx, "itemId")))))
+                                .then(Commands.argument("itemId", StringArgument.greedyString())
+                                        .executes(ctx -> cmdDebugTestItem(ctx, StringArgument.getString(ctx, "itemId")))))
                         .then(Commands.literal("test_recipe")
-                                .then(Commands.argument("output", StringArgumentType.greedyString())
-                                        .executes(ctx -> cmdDebugTestRecipe(ctx, StringArgumentType.getString(ctx, "output")))))
+                                .then(Commands.argument("output", StringArgument.greedyString())
+                                        .executes(ctx -> cmdDebugTestRecipe(ctx, StringArgument.getString(ctx, "output")))))
                         .then(Commands.literal("test_entity")
                                 .requires(src -> isOpOrSingleplayer(src))
-                                .then(Commands.argument("entityTypeId", StringArgumentType.greedyString())
-                                        .executes(ctx -> cmdDebugTestEntity(ctx, StringArgumentType.getString(ctx, "entityTypeId")))))
+                                .then(Commands.argument("entityTypeId", StringArgument.greedyString())
+                                        .executes(ctx -> cmdDebugTestEntity(ctx, StringArgument.getString(ctx, "entityTypeId")))))
                         .then(Commands.literal("audit_mod")
-                                .then(Commands.argument("modId", StringArgumentType.word())
-                                        .executes(ctx -> cmdDebugAuditMod(ctx, StringArgumentType.getString(ctx, "modId"))))))
+                                .then(Commands.argument("modId", StringArgument.word())
+                                        .executes(ctx -> cmdDebugAuditMod(ctx, StringArgument.getString(ctx, "modId"))))))
                 .then(Commands.literal("hub").executes(CompanionCommands::cmdHub));
     }
 
