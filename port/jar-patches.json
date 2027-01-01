@@ -18222,6 +18222,34 @@
         "--apply",
         "{mods}/TechPower-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_xenoflux_multiblock_cap_proxy_26_4.py",
+      "jars": [
+        "TechPower-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TechPower-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TechPower-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_create_block_fluid_cap_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
