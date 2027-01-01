@@ -318,7 +318,7 @@ class CompanionDebugAndBridgeTest {
 
     @Test
     void rpcHandlerPermissionHelperAndMethodClassification() {
-        Assertions.assertEquals(84, CompanionRpcHandler.ALL_METHODS.size());
+        Assertions.assertEquals(85, CompanionRpcHandler.ALL_METHODS.size());
         Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.spawn"));
         Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.look_around"));
         Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.look_at"));

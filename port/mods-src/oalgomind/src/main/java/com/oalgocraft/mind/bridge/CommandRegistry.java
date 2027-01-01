@@ -469,6 +469,7 @@ public final class CommandRegistry {
         // companion.* (embodied AI companions + optional Simple Voice Chat + optional FBXCraft 3D avatars)
         describeMethod("companion.spawn", "Summon an AI companion from preset or custom profile", "{preset?:string, name?:string, role?:string, skinId?:string, aiMode?:string, slim?:bool, autoChat?:bool, voiceEnabled?:bool, fbxModel?:string, fbxPose?:string, heightOffset?:float, poseLock?:bool, autoStand?:bool, x?:double, y?:double, z?:double}");
         describeMethod("companion.dismiss", "Dismiss a companion by name/UUID or all owned companions", "{name?:string, uuid?:string, all?:bool}");
+        describeMethod("companion.recover", "Reclaim an unloaded companion from its saved chunk or restore it from CompanionSavedData near an online owner", "{name?:string, companion_id?:string, uuid?:string, player?:string, owner?:string}");
         describeMethod("companion.list", "List active AI companions visible to the requester", "{all?:bool}");
         describeMethod("companion.status", "Return full vitals, pose, task queue, inventory summary, and voice state for a companion", "{name?:string, uuid?:string}");
         describeMethod("companion.say", "Send an in-game chat message spoken by a companion (cancels pending hybrid fallback)", "{name?:string, uuid?:string, text:string}");

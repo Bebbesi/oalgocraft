@@ -246,6 +246,7 @@ public final class OalgoMindMod {
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, this::onServerTickPost);
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, this::onServerStopping);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, this::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, this::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, this::onPlayerChangedDimension);
     }
 
@@ -255,31 +256,15 @@ public final class OalgoMindMod {
         }
     }
 
+    private void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            CompanionManager.onPlayerLoggedOut(sl.getServer(), player.getUUID());
+        }
+    }
+
     private void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            if (player.level() instanceof net.minecraft.server.level.ServerLevel targetLevel) {
-                CompanionManager mgr = CompanionManager.get(targetLevel.getServer());
-                if (mgr != null) {
-                    for (com.oalgocraft.mind.companion.entity.OalgoCompanionEntity c : mgr.list(player, false)) {
-                        if (c == null || c.isRemoved() || !c.isAlive()) {
-                            continue;
-                        }
-                        if (c.level().dimension().equals(targetLevel.dimension())) {
-                            continue;
-                        }
-                        CompanionActionExecutor.BehaviorState bState = CompanionActionExecutor.getBehavior(c.getUUID());
-                        boolean shouldFollowAcross = bState != null
-                                && (bState.mode == CompanionActionExecutor.BehaviorMode.FOLLOW
-                                || bState.mode == CompanionActionExecutor.BehaviorMode.GUARD)
-                                && !CompanionTaskQueue.get(c).hasActiveTask();
-                        if (shouldFollowAcross) {
-                            CompanionPathNavigator.teleportNear(c, targetLevel, player.blockPosition());
-                            c.setStatusText(bState.mode == CompanionActionExecutor.BehaviorMode.GUARD
-                                    ? "Guarding owner" : "Following owner");
-                        }
-                    }
-                }
-            }
+            CompanionManager.handlePlayerChangedDimension(player);
             CompanionNetworking.pushRosterToPlayer(player);
         }
     }

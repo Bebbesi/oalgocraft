@@ -96,6 +96,7 @@ public final class CompanionRpcHandler {
     public static final Set<String> ALL_METHODS = Set.of(
             "companion.spawn",
             "companion.dismiss",
+            "companion.recover",
             "companion.list",
             "companion.status",
             "companion.say",
@@ -547,8 +548,9 @@ public final class CompanionRpcHandler {
             return switch (method) {
                 case "companion.spawn" -> handleSpawn(server, manager, requester, p);
                 case "companion.dismiss" -> handleDismiss(manager, requester, isSingleplayer, isOp, p);
+                case "companion.recover" -> handleRecover(server, manager, requester, isSingleplayer, isOp, p);
                 case "companion.list" -> handleList(manager, requester, isOp || isSingleplayer, p);
-                case "companion.status" -> withCompanion(manager, requester, isSingleplayer, isOp, false, p,
+                case "companion.status" -> withCompanionOrRecover(server, manager, requester, isSingleplayer, isOp, false, p,
                         c -> {
                             JsonObject o = c.toSnapshotJson();
                             o.addProperty("ok", true);
@@ -730,9 +732,9 @@ public final class CompanionRpcHandler {
                             o.addProperty("message", c.getCompanionName() + " mode -> " + norm);
                             return o;
                         });
-                case "companion.teleport" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                case "companion.teleport" -> withCompanionOrRecover(server, manager, requester, isSingleplayer, isOp, true, p,
                         c -> handleTeleport(server, manager, requester, c, p));
-                case "companion.follow" -> withCompanion(manager, requester, isSingleplayer, isOp, true, p,
+                case "companion.follow" -> withCompanionOrRecover(server, manager, requester, isSingleplayer, isOp, true, p,
                         c -> {
                             String requestedName = extractExplicitPlayerName(p, "target", "targetPlayer", "player", "toPlayer");
                             ServerPlayer target = resolveNamedOrDefaultPlayer(server, requester, c, requestedName);
@@ -1287,6 +1289,80 @@ public final class CompanionRpcHandler {
         return o;
     }
 
+    private static JsonObject handleRecover(
+            MinecraftServer server,
+            CompanionManager manager,
+            ServerPlayer requester,
+            boolean isSingleplayer,
+            boolean isOp,
+            JsonObject p
+    ) {
+        String key = JsonUtil.getString(p, "companion_id",
+                JsonUtil.getString(p, "uuid",
+                        JsonUtil.getString(p, "companion",
+                                JsonUtil.getString(p, "name", ""))));
+        ServerPlayer targetPlayer = resolveRecoveryTargetPlayer(server, requester, p);
+        ServerPlayer effectiveRequester = requester != null ? requester : targetPlayer;
+        ServerLevel targetLevel = (targetPlayer != null && targetPlayer.level() instanceof ServerLevel sl)
+                ? sl : null;
+        Vec3 targetPos = (targetPlayer != null && targetLevel != null)
+                ? CompanionPathNavigator.findSafeLandingPos(targetLevel, targetPlayer.blockPosition())
+                : null;
+
+        Optional<OalgoCompanionEntity> recoveredOpt =
+                manager.recallOrRestore(server, effectiveRequester, key, targetLevel, targetPos);
+        if (recoveredOpt.isEmpty()) {
+            return JsonUtil.err("NOT_FOUND", "Companion not found in active registry or saved data");
+        }
+        OalgoCompanionEntity c = recoveredOpt.get();
+        PermissionDecision perm = checkPermission(
+                isSingleplayer,
+                isOp,
+                requester != null ? requester.getUUID() : null,
+                c.getOwnerUuid(),
+                false,
+                true,
+                CompanionManager.isOpOnly()
+        );
+        if (!perm.allowed()) {
+            return JsonUtil.err(perm.code(), perm.reason());
+        }
+        CompanionNetworking.markRosterDirty();
+        JsonObject o = JsonUtil.ok();
+        o.addProperty("recovered", true);
+        o.addProperty("uuid", c.getStringUUID());
+        o.addProperty("name", c.getCompanionName());
+        o.add("companion", c.toSnapshotJson());
+        return o;
+    }
+
+    private static ServerPlayer resolveRecoveryTargetPlayer(
+            MinecraftServer server,
+            ServerPlayer requester,
+            JsonObject p
+    ) {
+        if (server == null) {
+            return requester;
+        }
+        String explicit = JsonUtil.getString(p, "player", JsonUtil.getString(p, "owner", "")).trim();
+        if (!explicit.isEmpty()) {
+            ServerPlayer byName = server.getPlayerList().getPlayerByName(explicit);
+            if (byName != null) {
+                return byName;
+            }
+        }
+        if (requester != null) {
+            return requester;
+        }
+        for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+            if (CompanionManager.isOp(sp)) {
+                return sp;
+            }
+        }
+        List<ServerPlayer> all = server.getPlayerList().getPlayers();
+        return all.isEmpty() ? null : all.getFirst();
+    }
+
     private static JsonObject handleList(
             CompanionManager manager,
             ServerPlayer requester,
@@ -1475,7 +1551,8 @@ public final class CompanionRpcHandler {
         }
         CompanionManager manager = CompanionManager.get(server);
         Optional<OalgoCompanionEntity> targetOpt = executeOnServerThreadOpt(server,
-                () -> resolveCompanion(manager, requester, privilegedLoopback || (requester != null && CompanionManager.isOp(requester)), p));
+                () -> resolveCompanionOrRecover(server, manager, requester,
+                        privilegedLoopback || (requester != null && CompanionManager.isOp(requester)), p));
         if (targetOpt.isEmpty()) {
             return JsonUtil.err("NOT_FOUND", "Companion not found");
         }
@@ -1549,7 +1626,35 @@ public final class CompanionRpcHandler {
         if (opt.isEmpty()) {
             return JsonUtil.err("NOT_FOUND", "Companion not found");
         }
-        OalgoCompanionEntity c = opt.get();
+        return invokeWithPermission(opt.get(), requester, isSingleplayer, isOp, isMutating, action);
+    }
+
+    private static JsonObject withCompanionOrRecover(
+            MinecraftServer server,
+            CompanionManager manager,
+            ServerPlayer requester,
+            boolean isSingleplayer,
+            boolean isOp,
+            boolean isMutating,
+            JsonObject p,
+            CompanionAction action
+    ) {
+        Optional<OalgoCompanionEntity> opt =
+                resolveCompanionOrRecover(server, manager, requester, isOp || isSingleplayer, p);
+        if (opt.isEmpty()) {
+            return JsonUtil.err("NOT_FOUND", "Companion not found");
+        }
+        return invokeWithPermission(opt.get(), requester, isSingleplayer, isOp, isMutating, action);
+    }
+
+    private static JsonObject invokeWithPermission(
+            OalgoCompanionEntity c,
+            ServerPlayer requester,
+            boolean isSingleplayer,
+            boolean isOp,
+            boolean isMutating,
+            CompanionAction action
+    ) {
         PermissionDecision perm = checkPermission(
                 isSingleplayer,
                 isOp,
@@ -1563,6 +1668,31 @@ public final class CompanionRpcHandler {
             return JsonUtil.err(perm.code(), perm.reason());
         }
         return action.apply(c);
+    }
+
+    private static Optional<OalgoCompanionEntity> resolveCompanionOrRecover(
+            MinecraftServer server,
+            CompanionManager manager,
+            ServerPlayer requester,
+            boolean allowAll,
+            JsonObject p
+    ) {
+        Optional<OalgoCompanionEntity> activeOpt = resolveCompanion(manager, requester, allowAll, p);
+        if (activeOpt.isPresent()) {
+            return activeOpt;
+        }
+        String key = JsonUtil.getString(p, "companion_id",
+                JsonUtil.getString(p, "uuid",
+                        JsonUtil.getString(p, "companion",
+                                JsonUtil.getString(p, "name", ""))));
+        ServerPlayer targetPlayer = resolveRecoveryTargetPlayer(server, requester, p);
+        ServerPlayer effectiveRequester = requester != null ? requester : targetPlayer;
+        ServerLevel targetLevel = (targetPlayer != null && targetPlayer.level() instanceof ServerLevel sl)
+                ? sl : null;
+        Vec3 targetPos = (targetPlayer != null && targetLevel != null)
+                ? CompanionPathNavigator.findSafeLandingPos(targetLevel, targetPlayer.blockPosition())
+                : null;
+        return manager.recallOrRestore(server, effectiveRequester, key, targetLevel, targetPos);
     }
 
     private static boolean canAccessUtterance(
@@ -1596,9 +1726,10 @@ public final class CompanionRpcHandler {
             boolean allowAll,
             JsonObject p
     ) {
-        String key = JsonUtil.getString(p, "uuid",
-                JsonUtil.getString(p, "companion",
-                        JsonUtil.getString(p, "name", "")));
+        String key = JsonUtil.getString(p, "companion_id",
+                JsonUtil.getString(p, "uuid",
+                        JsonUtil.getString(p, "companion",
+                                JsonUtil.getString(p, "name", ""))));
         if (!key.isBlank()) {
             Optional<OalgoCompanionEntity> found = manager.find(requester, key);
             if (found.isPresent()) {

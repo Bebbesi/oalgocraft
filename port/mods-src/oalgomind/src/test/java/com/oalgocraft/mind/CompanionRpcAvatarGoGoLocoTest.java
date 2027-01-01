@@ -93,8 +93,8 @@ class CompanionRpcAvatarGoGoLocoTest {
 
     @Test
     void allElevenNewRpcsRegisteredClassifiedAndDescribed() {
-        Assertions.assertEquals(84, CompanionRpcHandler.ALL_METHODS.size(),
-                "Expected 84 companion/debug RPC methods (74 Wave 2 + 8 JEI/storage/crafting/smelting/vision + 2 POV gaze/stream RPCs)");
+        Assertions.assertEquals(85, CompanionRpcHandler.ALL_METHODS.size(),
+                "Expected 85 companion/debug RPC methods (74 Wave 2 + 8 JEI/storage/crafting/smelting/vision + 2 POV gaze/stream + 1 companion.recover RPC)");
 
         Set<String> newMethods = Set.of(
                 "companion.get_avatar_catalog",
