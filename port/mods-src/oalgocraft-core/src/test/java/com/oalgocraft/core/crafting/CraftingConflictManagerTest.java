@@ -332,6 +332,147 @@ class CraftingConflictManagerTest {
         assertEquals(0, CraftingConflictManager.trackedSelectionCount());
     }
 
+    @Test
+    void clearOnCloseReturnsPreviousAndSignalsClientClearForInventoryAndTables() {
+        UUID player = UUID.randomUUID();
+        CraftingConflictPayload activeInv =
+                new CraftingConflictPayload(0, 1, 3, "mod:alt", "Alt Item", "Mod");
+        CraftingConflictManager.setSelectedRecipe(player, 0, "mod:alt");
+        CraftingConflictManager.recordLastSentForTest(player, 0, activeInv);
+
+        CraftingConflictPayload previous = CraftingConflictManager.clearContainerAndReturnPrevious(player, 0);
+        assertEquals(activeInv, previous);
+        assertTrue(CraftingConflictManager.shouldSendClearOnClose(previous),
+                "Closing a container with an active conflict (including InventoryMenu containerId=0) must send empty payload to client");
+        assertNull(CraftingConflictManager.getSelectedRecipe(player, 0));
+        assertEquals(0, CraftingConflictManager.trackedSnapshotCount());
+
+        // Second close or single-option snapshot must not spam redundant empty packets.
+        assertFalse(CraftingConflictManager.shouldSendClearOnClose(null));
+        assertFalse(CraftingConflictManager.shouldSendClearOnClose(CraftingConflictPayload.empty(0)));
+        assertFalse(CraftingConflictManager.shouldSendClearOnClose(
+                new CraftingConflictPayload(0, 0, 1, "mod:only", "Only", "Mod")));
+    }
+
+    @Test
+    void genericMenuBindingsTrackValidateAndCleanUpSafely() {
+        UUID player = UUID.randomUUID();
+        ResultContainer resultSlots = new ResultContainer();
+        net.minecraft.world.inventory.TransientCraftingContainer grid =
+                new net.minecraft.world.inventory.TransientCraftingContainer(null, 3, 3);
+        AbstractContainerMenu menuA = new AbstractContainerMenu(null, 12) {
+            @Override
+            public ItemStack quickMoveStack(Player p, int index) {
+                return ItemStack.EMPTY;
+            }
+
+            @Override
+            public boolean stillValid(Player p) {
+                return true;
+            }
+        };
+        AbstractContainerMenu menuB = new AbstractContainerMenu(null, 12) {
+            @Override
+            public ItemStack quickMoveStack(Player p, int index) {
+                return ItemStack.EMPTY;
+            }
+
+            @Override
+            public boolean stillValid(Player p) {
+                return true;
+            }
+        };
+
+        CraftingConflictManager.registerGenericBinding(player, 12, menuA, grid, resultSlots);
+        assertEquals(1, CraftingConflictManager.trackedGenericBindingCount());
+        assertTrue(CraftingConflictManager.getGenericBinding(player, 12, menuA) != null);
+
+        // If containerId 12 is now backed by a different menu instance, stale binding is evicted.
+        assertNull(CraftingConflictManager.getGenericBinding(player, 12, menuB));
+        assertEquals(0, CraftingConflictManager.trackedGenericBindingCount());
+
+        // Player cleanup clears generic bindings too.
+        CraftingConflictManager.registerGenericBinding(player, 12, menuB, grid, resultSlots);
+        assertEquals(1, CraftingConflictManager.trackedGenericBindingCount());
+        CraftingConflictManager.clearPlayer(player);
+        assertEquals(0, CraftingConflictManager.trackedGenericBindingCount());
+    }
+
+    @Test
+    void multiLoaderLookupAndSafeBridgeNoOpsWorkWithoutOptionalMods() {
+        assertEquals(CraftingConflictClientState.class,
+                CraftingConflictManager.loadClassMultiLoader(
+                        "com.oalgocraft.core.crafting.CraftingConflictClientState", "oalgocraft"));
+        assertNull(CraftingConflictManager.loadClassMultiLoader("com.nonexistent.FakeModClass", "fakemod"));
+        assertNull(CraftingConflictManager.resolveSelectedCraftingRecipe(null));
+        assertNull(CraftingConflictManager.resolveResultSlotRemainingItems(null, null, null));
+        assertFalse(CraftingConflictManager.onAbstractCraftingMenuSlotsChanged(null, null));
+        assertNull(CraftingConflictManager.onTinkersCalcResult(null, null));
+        assertFalse(CraftingConflictManager.onRefinedStorageUpdateResult(null, null));
+        CraftingConflictManager.onTinkersSlotUpdated(null);
+        CraftingConflictManager.onPolymorphRecipeSelected(null, null);
+    }
+
+    @Test
+    void allCraftingConflictMixinsAreRegisteredAndFreeOfOverwrite() throws Exception {
+        List<String> expectedMixins = List.of(
+                "AbstractCraftingMenuAccessor",
+                "AbstractCraftingMenuHintMixin",
+                "CraftingMenuConflictMixin",
+                "CraftingMenuHintMixin",
+                "CuriosMenuConflictMixin",
+                "CuttingBoardMenuConflictMixin",
+                "FastBenchUtilConflictMixin",
+                "IeCraftingTableMenuConflictMixin",
+                "PolymorphSelectionConflictMixin",
+                "RefinedStorageRecipeMatrixConflictMixin",
+                "ResultSlotConflictMixin",
+                "StorageNetworkConflictMixin",
+                "TinkersCraftingStationConflictMixin",
+                "TransientCraftingContainerAccessor");
+
+        java.util.Set<String> registered = new java.util.HashSet<>();
+        try (var in = CraftingConflictManagerTest.class.getClassLoader().getResourceAsStream("oalgocraft.mixins.json")) {
+            assertTrue(in != null);
+            var root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (var el : root.getAsJsonArray("mixins")) {
+                registered.add(el.getAsString());
+            }
+        }
+        for (String mixin : expectedMixins) {
+            assertTrue(registered.contains(mixin), "Missing mixin in oalgocraft.mixins.json: " + mixin);
+            assertFalse(hasOverwriteAnnotation("com/oalgocraft/core/mixin/" + mixin + ".class"),
+                    "Mixin must not use @Overwrite: " + mixin);
+        }
+
+        // Verify vanilla targets load cleanly with new mixins applied.
+        assertEquals("AbstractCraftingMenu", net.minecraft.world.inventory.AbstractCraftingMenu.class.getSimpleName());
+        assertEquals("ResultSlot", net.minecraft.world.inventory.ResultSlot.class.getSimpleName());
+    }
+
+    private static boolean hasOverwriteAnnotation(String classResource) throws Exception {
+        try (var in = CraftingConflictManagerTest.class.getClassLoader().getResourceAsStream(classResource)) {
+            assertTrue(in != null, "Missing class resource " + classResource);
+            java.util.concurrent.atomic.AtomicBoolean found = new java.util.concurrent.atomic.AtomicBoolean(false);
+            new ClassReader(in.readAllBytes()).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(
+                        int access, String name, String descriptor, String signature, String[] exceptions) {
+                    return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public AnnotationVisitor visitAnnotation(String desc, boolean visible) {
+                            if ("Lorg/spongepowered/asm/mixin/Overwrite;".equals(desc)) {
+                                found.set(true);
+                            }
+                            return null;
+                        }
+                    };
+                }
+            }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            return found.get();
+        }
+    }
+
     private static int readMixinPriority(String classResource) throws Exception {
         try (var in = CraftingConflictManagerTest.class.getClassLoader().getResourceAsStream(classResource)) {
             assertTrue(in != null, "Missing class resource " + classResource);
