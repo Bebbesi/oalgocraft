@@ -389,7 +389,7 @@ class CompanionLongHorizonOverhaulTest {
 
     @Test
     void newRpcsRegisteredReadOnlyOpGatedAndDescribedInCommandRegistry() {
-        Assertions.assertEquals(65, CompanionRpcHandler.ALL_METHODS.size());
+        Assertions.assertEquals(74, CompanionRpcHandler.ALL_METHODS.size());
         List<String> newRpcs = List.of(
                 "companion.task_status",
                 "companion.scan_area",

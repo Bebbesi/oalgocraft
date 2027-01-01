@@ -3,9 +3,7 @@ package com.oalgocraft.mind.companion.ai;
 import com.oalgocraft.mind.companion.entity.CompanionManager;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -17,9 +15,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -72,6 +68,8 @@ public final class CompanionGoals {
             return;
         }
         CompanionAutoEmoteController.tick(companion);
+        CompanionAnimationController.tick(companion);
+        CompanionRangedCombat.tickIdleReloads(level, companion);
         // Throttle pending hybrid chat fallback checks to once per server tick.
         long gameTime = level.getServer().getTickCount();
         if (gameTime != lastFallbackCheckTick) {
@@ -183,8 +181,11 @@ public final class CompanionGoals {
      * {@code PATROL}, and {@code STAY} modes whenever no higher-priority task queue job is running.
      */
     private static final class CompanionBehaviorGoal extends Goal {
+        private static final int GUARD_SCAN_INTERVAL_TICKS = 4;
+
         private final OalgoCompanionEntity companion;
-        private int guardAttackCooldown = 0;
+        private boolean hadGuardThreat = false;
+        private int guardScanCooldown = 0;
 
         CompanionBehaviorGoal(OalgoCompanionEntity companion) {
             this.companion = companion;
@@ -221,9 +222,6 @@ public final class CompanionGoals {
                 return;
             }
             CompanionActionExecutor.BehaviorState state = CompanionActionExecutor.getBehavior(companion.getUUID());
-            if (guardAttackCooldown > 0) {
-                guardAttackCooldown--;
-            }
 
             switch (state.mode) {
                 case FOLLOW -> tickFollow(level, state);
@@ -235,6 +233,9 @@ public final class CompanionGoals {
         }
 
         private void tickFollow(ServerLevel level, CompanionActionExecutor.BehaviorState state) {
+            if (CompanionAnimationController.isSocialInteractionActive(companion.getUUID())) {
+                return;
+            }
             ServerPlayer owner = resolvePlayer(level, state.targetPlayerUuid, companion.getOwnerUuid());
             if (owner == null) {
                 return;
@@ -254,34 +255,107 @@ public final class CompanionGoals {
             }
             // Cross-dimension owner jump: follow owner across portals before scanning local threats.
             if (!protectedPlayer.level().dimension().equals(level.dimension())) {
+                guardScanCooldown = 0;
+                if (hadGuardThreat) {
+                    hadGuardThreat = false;
+                    CompanionMeleeCombat.disengage(companion);
+                    CompanionRangedCombat.resetCombatState(companion);
+                }
+                companion.setTarget(null);
                 CompanionPathNavigator.followEntity(companion, protectedPlayer, state.minDist, state.maxDist,
                         CompanionPathNavigator.DEFAULT_TELEPORT_DISTANCE);
                 return;
             }
-            LivingEntity threat = findGuardThreat(level, protectedPlayer, state.radius);
-            if (threat != null) {
-                companion.setTarget(threat);
-                companion.setStatusText("Defending vs " + threat.getName().getString());
-                double distSq = companion.distanceToSqr(threat);
-                if (distSq > 8.5) {
-                    CompanionPathNavigator.moveToEntity(companion, threat, 1.35);
-                } else if (guardAttackCooldown <= 0) {
-                    companion.getLookControl().setLookAt(threat, 35.0F, 35.0F);
-                    companion.getFakePlayerBridge().attackEntity(companion, threat);
-                    CompanionAutoEmoteController.notifyCombatAction(companion);
-                    guardAttackCooldown = 14;
+
+            String combatStyle = companion.getCombatStyle();
+            if (OalgoCompanionEntity.COMBAT_STYLE_PASSIVE.equals(combatStyle)) {
+                guardScanCooldown = 0;
+                if (hadGuardThreat) {
+                    hadGuardThreat = false;
+                    CompanionMeleeCombat.disengage(companion);
+                    CompanionRangedCombat.resetCombatState(companion);
+                }
+                companion.setTarget(null);
+                if (!CompanionAnimationController.isSocialInteractionActive(companion.getUUID())) {
+                    CompanionPathNavigator.followEntity(companion, protectedPlayer, state.minDist, state.maxDist,
+                            CompanionPathNavigator.DEFAULT_TELEPORT_DISTANCE);
+                }
+                if (companion.getStatusText().startsWith("Defending")
+                        || companion.getStatusText().startsWith("Shooting")) {
+                    companion.setStatusText("Guarding owner");
                 }
                 return;
             }
+
+            double effectiveRadius = switch (combatStyle) {
+                case OalgoCompanionEntity.COMBAT_STYLE_DEFENSIVE -> Math.min(state.radius, 9.0);
+                case OalgoCompanionEntity.COMBAT_STYLE_RANGED -> Math.max(state.radius, 18.0);
+                default -> state.radius;
+            };
+
+            LivingEntity threat = resolveGuardThreat(level, protectedPlayer, effectiveRadius);
+            if (threat != null) {
+                hadGuardThreat = true;
+                companion.setTarget(threat);
+
+                boolean useRanged = CompanionRangedCombat.shouldUseRanged(level, companion, threat);
+                if (useRanged) {
+                    companion.setStatusText("Shooting " + threat.getName().getString());
+                    CompanionRangedCombat.RangedStepResult ranged =
+                            CompanionRangedCombat.executeRangedStep(level, companion, threat);
+                    if (ranged.shouldFallbackToMelee()
+                            && !OalgoCompanionEntity.COMBAT_STYLE_RANGED.equals(combatStyle)) {
+                        companion.setStatusText("Defending vs " + threat.getName().getString());
+                        CompanionMeleeCombat.MeleeStepResult fallback =
+                                CompanionMeleeCombat.executeMeleeStep(companion, threat, protectedPlayer);
+                        if (fallback.isTargetDead() || !threat.isAlive()) {
+                            companion.setTarget(null);
+                            guardScanCooldown = 0;
+                            CompanionAutoEmoteController.notifyCombatVictory(companion);
+                        }
+                    } else if (!threat.isAlive()) {
+                        companion.setTarget(null);
+                        guardScanCooldown = 0;
+                        CompanionAutoEmoteController.notifyCombatVictory(companion);
+                    }
+                    return;
+                }
+
+                CompanionMeleeCombat.MeleeStepResult melee =
+                        CompanionMeleeCombat.executeMeleeStep(companion, threat, protectedPlayer);
+                companion.setStatusText(melee.shieldBlocking()
+                        ? "Blocking vs " + threat.getName().getString()
+                        : "Defending vs " + threat.getName().getString());
+                if (melee.isTargetDead() || !threat.isAlive()) {
+                    companion.setTarget(null);
+                    guardScanCooldown = 0;
+                    CompanionAutoEmoteController.notifyCombatVictory(companion);
+                }
+                return;
+            }
+
+            if (hadGuardThreat) {
+                hadGuardThreat = false;
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
+                CompanionAutoEmoteController.notifyCombatVictory(companion);
+            }
             companion.setTarget(null);
-            CompanionPathNavigator.followEntity(companion, protectedPlayer, state.minDist, state.maxDist,
-                    CompanionPathNavigator.DEFAULT_TELEPORT_DISTANCE);
-            if (companion.getStatusText().startsWith("Defending")) {
+            if (!CompanionAnimationController.isSocialInteractionActive(companion.getUUID())) {
+                CompanionPathNavigator.followEntity(companion, protectedPlayer, state.minDist, state.maxDist,
+                        CompanionPathNavigator.DEFAULT_TELEPORT_DISTANCE);
+            }
+            if (companion.getStatusText().startsWith("Defending")
+                    || companion.getStatusText().startsWith("Shooting")
+                    || companion.getStatusText().startsWith("Blocking")) {
                 companion.setStatusText("Guarding owner");
             }
         }
 
         private void tickPatrol(CompanionActionExecutor.BehaviorState state) {
+            if (CompanionAnimationController.isSocialInteractionActive(companion.getUUID())) {
+                return;
+            }
             BlockPos anchor = state.anchorPos;
             if (anchor == null) {
                 return;
@@ -301,21 +375,43 @@ public final class CompanionGoals {
             }
         }
 
-        private LivingEntity findGuardThreat(ServerLevel level, ServerPlayer player, double radius) {
-            LivingEntity lastHurtBy = player.getLastHurtByMob();
-            if (lastHurtBy != null && lastHurtBy.isAlive()
-                    && lastHurtBy != companion && !companion.isOwner(lastHurtBy)
-                    && !(lastHurtBy instanceof OalgoCompanionEntity)
-                    && lastHurtBy.level().dimension().equals(level.dimension())
-                    && lastHurtBy.distanceToSqr(player) <= (radius + 6.0) * (radius + 6.0)) {
-                return lastHurtBy;
+        private LivingEntity resolveGuardThreat(ServerLevel level, ServerPlayer protectedPlayer, double effectiveRadius) {
+            double maxKeepDistSq = (effectiveRadius + 6.0) * (effectiveRadius + 6.0);
+
+            // O(1) immediate owner-protection fast-path (zero AABB scan when owner was just hurt).
+            LivingEntity ownerAttacker = protectedPlayer.getLastHurtByMob();
+            if (isValidGuardTarget(level, protectedPlayer, ownerAttacker, maxKeepDistSq)) {
+                return ownerAttacker;
             }
-            AABB box = player.getBoundingBox().inflate(radius, 6.0, radius);
-            List<LivingEntity> hostiles = level.getEntitiesOfClass(LivingEntity.class, box, e ->
-                    e.isAlive() && e != companion && !(e instanceof OalgoCompanionEntity)
-                            && !companion.isOwner(e) && e instanceof Enemy);
-            hostiles.sort(Comparator.comparingDouble(e -> e.distanceToSqr(player)));
-            return hostiles.isEmpty() ? null : hostiles.getFirst();
+
+            if (guardScanCooldown > 0) {
+                guardScanCooldown--;
+                LivingEntity locked = companion.getTarget();
+                if (isValidGuardTarget(level, protectedPlayer, locked, maxKeepDistSq)) {
+                    return locked;
+                }
+                LivingEntity selfAttacker = companion.getLastHurtByMob();
+                if (isValidGuardTarget(level, protectedPlayer, selfAttacker, maxKeepDistSq)) {
+                    return selfAttacker;
+                }
+                return null;
+            }
+
+            guardScanCooldown = GUARD_SCAN_INTERVAL_TICKS - 1;
+            return CompanionMeleeCombat.selectBestTarget(companion, protectedPlayer, effectiveRadius);
+        }
+
+        private boolean isValidGuardTarget(
+                ServerLevel level,
+                ServerPlayer protectedPlayer,
+                LivingEntity candidate,
+                double maxDistSq
+        ) {
+            return candidate != null
+                    && candidate.isAlive()
+                    && !CompanionMeleeCombat.isProtectedTarget(companion, candidate)
+                    && candidate.level().dimension().equals(level.dimension())
+                    && candidate.distanceToSqr(protectedPlayer) <= maxDistSq;
         }
 
         private static ServerPlayer resolvePlayer(ServerLevel level, UUID preferred, UUID fallback) {

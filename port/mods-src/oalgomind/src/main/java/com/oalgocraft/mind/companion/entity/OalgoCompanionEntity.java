@@ -1,13 +1,18 @@
 package com.oalgocraft.mind.companion.entity;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -28,6 +33,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -56,6 +63,45 @@ public class OalgoCompanionEntity extends PathfinderMob {
     public static final float WIDTH = 0.6F;
     public static final float HEIGHT = 1.8F;
     public static final float EYE_HEIGHT = 1.62F;
+
+    // Tank survivability base attribute baselines (Wave 2)
+    public static final int TANK_STATS_VERSION = 2;
+    public static final double LEGACY_BASE_MAX_HEALTH = 20.0;
+    public static final double BASE_MAX_HEALTH = 200.0;
+    public static final double BASE_ARMOR = 20.0;
+    public static final double BASE_ARMOR_TOUGHNESS = 12.0;
+    public static final double BASE_KNOCKBACK_RESISTANCE = 0.65;
+    public static final double BASE_ATTACK_DAMAGE = 10.0;
+    public static final double BASE_MOVEMENT_SPEED = 0.36;
+    public static final double BASE_STEP_HEIGHT = 1.05;
+    public static final double BASE_FOLLOW_RANGE = 48.0;
+    public static final double BASE_BLOCK_INTERACTION_RANGE = 5.5;
+    public static final double BASE_ENTITY_INTERACTION_RANGE = 3.5;
+
+    // Passive regeneration & combat survival tuning
+    public static final int FED_REGEN_MIN_FOOD = 14;
+    public static final float FED_REGEN_AMOUNT = 1.0F;
+    public static final int FED_REGEN_INTERVAL_TICKS = 20;
+    public static final float COMBAT_REGEN_AMOUNT = 0.5F;
+    public static final int COMBAT_REGEN_INTERVAL_TICKS = 40;
+    public static final int RECENT_COMBAT_WINDOW_TICKS = 100;
+
+    // Synced Wave 2 animation & combat style constants
+    public static final String EMPTY_ANIMATION_JSON = "";
+    public static final int MAX_ANIMATION_JSON_CHARS = 2048;
+    public static final String COMBAT_STYLE_AUTO = "auto";
+    public static final String COMBAT_STYLE_MELEE = "melee";
+    public static final String COMBAT_STYLE_RANGED = "ranged";
+    public static final String COMBAT_STYLE_DEFENSIVE = "defensive";
+    public static final String COMBAT_STYLE_PASSIVE = "passive";
+    public static final Set<String> VALID_COMBAT_STYLES = Set.of(
+            COMBAT_STYLE_AUTO,
+            COMBAT_STYLE_MELEE,
+            COMBAT_STYLE_RANGED,
+            COMBAT_STYLE_DEFENSIVE,
+            COMBAT_STYLE_PASSIVE
+    );
+
     public static final int MAX_FOOD_LEVEL = 20;
     public static final int MIN_IDLE_FOOD_LEVEL = 4;
     public static final double ITEM_PICKUP_RANGE = 2.6;
@@ -111,6 +157,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_VOICE_PROFILE_JSON =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_ANIMATION_JSON =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_COMBAT_STYLE =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
 
     private static final String KEY_PROFILE_ID = "ProfileId";
     private static final String KEY_NAME = "CompanionName";
@@ -140,6 +190,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private static final String KEY_IDLE_DELAY_SEC = "IdleDelaySec";
     private static final String KEY_FAVORITE_OUTFITS_JSON = "FavoriteOutfitsJson";
     private static final String KEY_VOICE_PROFILE_JSON = "VoiceProfileJson";
+    private static final String KEY_FBX_ANIM_JSON = "FbxAnimJson";
+    private static final String KEY_COMBAT_STYLE = "CombatStyle";
+    private static final String KEY_TANK_STATS_VERSION = "TankStatsVersion";
     private static final String KEY_INVENTORY = "CompanionInventory";
 
     private final CompanionInventory inventory = new CompanionInventory();
@@ -150,6 +203,16 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private float exhaustion = 0.0F;
     private int regenCooldownTicks = 0;
     private int autoEatCooldownTicks = 0;
+    private int recentCombatTicks = 0;
+    private int tankStatsVersion = TANK_STATS_VERSION;
+    private volatile CachedGoGoLoco cachedGoGoLoco;
+    private volatile CachedAnimationActive cachedAnimationActive;
+
+    private record CachedGoGoLoco(String raw, CompanionProfile.GoGoLocoState state) {
+    }
+
+    private record CachedAnimationActive(String raw, boolean active) {
+    }
     private int voiceHearingTimerTicks = 0;
     private int pickupScanTicks = 0;
     private int pickupSuppressTicks = 0;
@@ -171,14 +234,210 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public static AttributeSupplier.Builder createAttributes() {
         return PathfinderMob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0)
-                .add(Attributes.MOVEMENT_SPEED, 0.30)
-                .add(Attributes.ATTACK_DAMAGE, 2.0)
-                .add(Attributes.FOLLOW_RANGE, 48.0)
-                .add(Attributes.ARMOR, 0.0)
-                .add(Attributes.STEP_HEIGHT, 1.05)
-                .add(Attributes.BLOCK_INTERACTION_RANGE, 5.5)
-                .add(Attributes.ENTITY_INTERACTION_RANGE, 3.5);
+                .add(Attributes.MAX_HEALTH, BASE_MAX_HEALTH)
+                .add(Attributes.ARMOR, BASE_ARMOR)
+                .add(Attributes.ARMOR_TOUGHNESS, BASE_ARMOR_TOUGHNESS)
+                .add(Attributes.KNOCKBACK_RESISTANCE, BASE_KNOCKBACK_RESISTANCE)
+                .add(Attributes.ATTACK_DAMAGE, BASE_ATTACK_DAMAGE)
+                .add(Attributes.MOVEMENT_SPEED, BASE_MOVEMENT_SPEED)
+                .add(Attributes.STEP_HEIGHT, BASE_STEP_HEIGHT)
+                .add(Attributes.FOLLOW_RANGE, BASE_FOLLOW_RANGE)
+                .add(Attributes.BLOCK_INTERACTION_RANGE, BASE_BLOCK_INTERACTION_RANGE)
+                .add(Attributes.ENTITY_INTERACTION_RANGE, BASE_ENTITY_INTERACTION_RANGE);
+    }
+
+    /**
+     * Pure-Java passive regeneration decision computed on each survival tick.
+     */
+    public record PassiveRegenDecision(float healAmount, int cooldownTicks, float exhaustionCost) {
+        public static final PassiveRegenDecision NONE = new PassiveRegenDecision(0.0F, 0, 0.0F);
+    }
+
+    /**
+     * Computes proportional HP when a saved legacy companion's max health is upgraded (e.g. 20 -> 200).
+     * Preserves zero/dead health, never reduces current health, and clamps cleanly to {@code newMaxHealth}.
+     */
+    public static float computeProportionalUpgradedHealth(
+            float currentHealth,
+            double oldMaxHealth,
+            double newMaxHealth
+    ) {
+        if (!Float.isFinite(currentHealth) || !Double.isFinite(oldMaxHealth) || !Double.isFinite(newMaxHealth)) {
+            return Math.max(0.0F, Float.isFinite(currentHealth) ? currentHealth : 0.0F);
+        }
+        if (currentHealth <= 0.0F || oldMaxHealth <= 0.0 || newMaxHealth <= oldMaxHealth) {
+            return currentHealth;
+        }
+        double ratio = Math.max(0.0, Math.min(1.0, currentHealth / oldMaxHealth));
+        double scaled = ratio * newMaxHealth;
+        return (float) Math.max(currentHealth, Math.min(newMaxHealth, scaled));
+    }
+
+    /**
+     * Pure-Java passive regeneration schedule:
+     * <ul>
+     *   <li>Fed ({@code foodLevel >= 14}) outside tough combat: {@code +1.0 HP} every 20 ticks.</li>
+     *   <li>During tough fights or when hungry: resilient {@code +0.5 HP} every 40 ticks.</li>
+     * </ul>
+     */
+    public static PassiveRegenDecision computePassiveRegen(
+            float currentHealth,
+            float maxHealth,
+            int foodLevel,
+            boolean inToughFight,
+            int currentCooldownTicks
+    ) {
+        if (!Float.isFinite(currentHealth) || !Float.isFinite(maxHealth)
+                || currentHealth <= 0.0F || currentHealth >= maxHealth || currentCooldownTicks > 0) {
+            return PassiveRegenDecision.NONE;
+        }
+        if (foodLevel >= FED_REGEN_MIN_FOOD && !inToughFight) {
+            return new PassiveRegenDecision(FED_REGEN_AMOUNT, FED_REGEN_INTERVAL_TICKS, 0.35F);
+        }
+        return new PassiveRegenDecision(COMBAT_REGEN_AMOUNT, COMBAT_REGEN_INTERVAL_TICKS, 0.15F);
+    }
+
+    /**
+     * Pure-Java auto-eat predicate: triggers when hungry ({@code food <= 14}), when injured with
+     * room in the hunger bar ({@code hp < 85% && food < 20}), or as an emergency vitality snack
+     * during heavy damage ({@code hp < 60%} in combat, {@code hp < 40%} out of combat).
+     */
+    public static boolean shouldAutoEat(
+            float currentHealth,
+            float maxHealth,
+            int foodLevel,
+            boolean inCombat
+    ) {
+        if (!Float.isFinite(currentHealth) || !Float.isFinite(maxHealth)
+                || currentHealth <= 0.0F || maxHealth <= 0.0F) {
+            return false;
+        }
+        if (foodLevel <= 14) {
+            return true;
+        }
+        double hpRatio = currentHealth / maxHealth;
+        if (hpRatio < 0.85 && foodLevel < MAX_FOOD_LEVEL) {
+            return true;
+        }
+        return hpRatio < (inCombat ? 0.60 : 0.40);
+    }
+
+    /**
+     * Computes immediate vitality HP restored when eating food from inventory while injured.
+     */
+    public static float computeFoodHealAmount(int nutrition, String itemId) {
+        if (nutrition <= 0) {
+            return 0.0F;
+        }
+        float base = Math.max(2.0F, nutrition * 1.5F);
+        if ("minecraft:enchanted_golden_apple".equals(itemId)) {
+            return base + 40.0F;
+        }
+        if ("minecraft:golden_apple".equals(itemId)) {
+            return base + 20.0F;
+        }
+        return base;
+    }
+
+    /**
+     * Returns {@code true} when {@code raw} matches one of the 5 supported combat styles
+     * ({@code auto}, {@code melee}, {@code ranged}, {@code defensive}, {@code passive}).
+     */
+    public static boolean isValidCombatStyle(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return false;
+        }
+        return VALID_COMBAT_STYLES.contains(raw.trim().toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * Normalizes a combat style string to one of {@link #VALID_COMBAT_STYLES}, defaulting to {@code "auto"}.
+     */
+    public static String normalizeCombatStyle(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return COMBAT_STYLE_AUTO;
+        }
+        String lower = raw.trim().toLowerCase(Locale.ROOT);
+        return VALID_COMBAT_STYLES.contains(lower) ? lower : COMBAT_STYLE_AUTO;
+    }
+
+    /**
+     * Validates and canonicalizes a synced FBX animation payload JSON string.
+     * Preserves all valid fields (such as {@code animId}, {@code speed}, {@code blendSec},
+     * {@code loop}, {@code layer}, {@code durationSec}, {@code startedAtTick},
+     * {@code expressionHint}, {@code targetUuid}, {@code targetYaw}, {@code targetPitch}),
+     * returning {@code ""} when blank, cleared, malformed, or exceeding {@link #MAX_ANIMATION_JSON_CHARS}.
+     */
+    public static String normalizeAnimationJson(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return EMPTY_ANIMATION_JSON;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.length() > MAX_ANIMATION_JSON_CHARS * 2
+                || "{}".equals(trimmed)
+                || "none".equalsIgnoreCase(trimmed)
+                || "clear".equalsIgnoreCase(trimmed)) {
+            return EMPTY_ANIMATION_JSON;
+        }
+        try {
+            JsonElement el = JsonParser.parseString(trimmed);
+            if (el == null || !el.isJsonObject()) {
+                return EMPTY_ANIMATION_JSON;
+            }
+            JsonObject obj = el.getAsJsonObject();
+            if (obj.isEmpty()) {
+                return EMPTY_ANIMATION_JSON;
+            }
+            if (obj.has("animId") && obj.get("animId").isJsonPrimitive()) {
+                String animId = obj.get("animId").getAsString().trim();
+                boolean hasLookTarget = obj.has("targetYaw") || obj.has("targetPitch");
+                if (animId.isEmpty() && !hasLookTarget) {
+                    return EMPTY_ANIMATION_JSON;
+                }
+            }
+            String compact = obj.toString();
+            return compact.length() <= MAX_ANIMATION_JSON_CHARS ? compact : EMPTY_ANIMATION_JSON;
+        } catch (Throwable ignored) {
+            return EMPTY_ANIMATION_JSON;
+        }
+    }
+
+    /**
+     * Builds a canonical compact animation JSON payload for {@link #setAnimationJson(String)}.
+     */
+    public static String buildAnimationJson(
+            String animId,
+            float speed,
+            float blendSec,
+            boolean loop,
+            String layer,
+            long startedAtTick,
+            Float targetYaw,
+            Float targetPitch
+    ) {
+        String safeAnim = animId == null ? "" : animId.trim();
+        boolean hasYaw = targetYaw != null && Float.isFinite(targetYaw);
+        boolean hasPitch = targetPitch != null && Float.isFinite(targetPitch);
+        if (safeAnim.isEmpty() && !hasYaw && !hasPitch) {
+            return EMPTY_ANIMATION_JSON;
+        }
+        float safeSpeed = Float.isFinite(speed) ? Math.max(0.1F, Math.min(4.0F, speed)) : 1.0F;
+        float safeBlend = Float.isFinite(blendSec) ? Math.max(0.0F, Math.min(3.0F, blendSec)) : 0.25F;
+        String safeLayer = (layer == null || layer.isBlank()) ? "FULL_BODY" : layer.trim().toUpperCase(Locale.ROOT);
+        JsonObject obj = new JsonObject();
+        obj.addProperty("animId", safeAnim);
+        obj.addProperty("speed", Math.round(safeSpeed * 1000.0F) / 1000.0F);
+        obj.addProperty("blendSec", Math.round(safeBlend * 1000.0F) / 1000.0F);
+        obj.addProperty("loop", loop);
+        obj.addProperty("layer", safeLayer);
+        obj.addProperty("startedAtTick", Math.max(0L, startedAtTick));
+        if (hasYaw) {
+            obj.addProperty("targetYaw", Math.round(targetYaw * 100.0F) / 100.0F);
+        }
+        if (hasPitch) {
+            obj.addProperty("targetPitch", Math.round(targetPitch * 100.0F) / 100.0F);
+        }
+        return normalizeAnimationJson(obj.toString());
     }
 
     /**
@@ -243,6 +502,8 @@ public class OalgoCompanionEntity extends PathfinderMob {
         builder.define(DATA_IDLE_DELAY_SEC, CompanionProfile.DEFAULT_IDLE_DELAY_SEC);
         builder.define(DATA_FAVORITE_OUTFITS_JSON, CompanionProfile.EMPTY_FAVORITE_OUTFITS_JSON);
         builder.define(DATA_VOICE_PROFILE_JSON, CompanionProfile.DEFAULT_VOICE_PROFILE_JSON);
+        builder.define(DATA_ANIMATION_JSON, EMPTY_ANIMATION_JSON);
+        builder.define(DATA_COMBAT_STYLE, COMBAT_STYLE_AUTO);
     }
 
     @Override
@@ -259,6 +520,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
     public void onAddedToLevel() {
         super.onAddedToLevel();
         if (!level().isClientSide() && level() instanceof ServerLevel serverLevel) {
+            ensureTankBaseAttributes();
             CompanionManager.registerLoaded(serverLevel, this);
             if (!initHooksCalled) {
                 initHooksCalled = true;
@@ -268,17 +530,105 @@ public class OalgoCompanionEntity extends PathfinderMob {
         }
     }
 
+    /**
+     * Upgrades already-spawned/saved or newly spawned companions to at least the Wave 2 tank base
+     * attribute floor ({@code MAX_HEALTH >= 200.0}, {@code ARMOR >= 20.0}, {@code ARMOR_TOUGHNESS >= 12.0},
+     * {@code KNOCKBACK_RESISTANCE >= 0.65}, {@code ATTACK_DAMAGE >= 10.0}, {@code MOVEMENT_SPEED >= 0.36},
+     * {@code STEP_HEIGHT >= 1.05}), proportionally healing current HP when {@code MAX_HEALTH} increases.
+     * Never downgrades higher attribute values.
+     *
+     * @return {@code true} if any base attribute was upgraded
+     */
+    public boolean ensureTankBaseAttributes() {
+        boolean upgraded = false;
+        AttributeInstance maxHpAttr = getAttribute(Attributes.MAX_HEALTH);
+        if (maxHpAttr != null && maxHpAttr.getBaseValue() < BASE_MAX_HEALTH) {
+            double oldMaxHp = getMaxHealth();
+            float oldHp = getHealth();
+            maxHpAttr.setBaseValue(BASE_MAX_HEALTH);
+            double newMaxHp = getMaxHealth();
+            if (oldHp > 0.0F && newMaxHp > oldMaxHp) {
+                setHealth(computeProportionalUpgradedHealth(oldHp, oldMaxHp, newMaxHp));
+            }
+            upgraded = true;
+        } else if (tankStatsVersion < TANK_STATS_VERSION) {
+            // Legacy NBT may omit default max_health (20.0) while preserving Health <= 20.0.
+            float oldHp = getHealth();
+            double newMaxHp = getMaxHealth();
+            if (oldHp > 0.0F && oldHp <= (float) LEGACY_BASE_MAX_HEALTH && newMaxHp > LEGACY_BASE_MAX_HEALTH) {
+                setHealth(computeProportionalUpgradedHealth(oldHp, LEGACY_BASE_MAX_HEALTH, newMaxHp));
+                upgraded = true;
+            }
+        }
+        upgraded |= ensureAttributeFloor(Attributes.ARMOR, BASE_ARMOR);
+        upgraded |= ensureAttributeFloor(Attributes.ARMOR_TOUGHNESS, BASE_ARMOR_TOUGHNESS);
+        upgraded |= ensureAttributeFloor(Attributes.KNOCKBACK_RESISTANCE, BASE_KNOCKBACK_RESISTANCE);
+        upgraded |= ensureAttributeFloor(Attributes.ATTACK_DAMAGE, BASE_ATTACK_DAMAGE);
+        upgraded |= ensureAttributeFloor(Attributes.MOVEMENT_SPEED, BASE_MOVEMENT_SPEED);
+        upgraded |= ensureAttributeFloor(Attributes.STEP_HEIGHT, BASE_STEP_HEIGHT);
+        if (tankStatsVersion < TANK_STATS_VERSION) {
+            tankStatsVersion = TANK_STATS_VERSION;
+        }
+        return upgraded;
+    }
+
+    private boolean ensureAttributeFloor(Holder<Attribute> attribute, double minBaseValue) {
+        AttributeInstance inst = getAttribute(attribute);
+        if (inst != null && inst.getBaseValue() < minBaseValue) {
+            inst.setBaseValue(minBaseValue);
+            return true;
+        }
+        return false;
+    }
+
+    private double safeAttributeValue(Holder<Attribute> attribute, double fallback) {
+        AttributeInstance inst = getAttribute(attribute);
+        return inst != null ? inst.getValue() : fallback;
+    }
+
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide()) {
             CompanionManager.unregister(this);
+            if (reason != null && reason.shouldDestroy()) {
+                UUID id = getUUID();
+                com.oalgocraft.mind.companion.ai.CompanionMeleeCombat.clearState(id);
+                com.oalgocraft.mind.companion.ai.CompanionRangedCombat.clearState(id);
+                com.oalgocraft.mind.companion.ai.CompanionAnimationController.clearState(id);
+            }
         }
         super.remove(reason);
     }
 
+    /**
+     * Pure-Java helper returning {@code true} when {@code attackerUuid} belongs to this companion
+     * itself or to this companion's {@link CompanionFakePlayerBridge} {@code FakePlayer}.
+     */
+    public static boolean isSelfOrOwnFakePlayerUuid(UUID selfUuid, UUID fakePlayerUuid, UUID attackerUuid) {
+        if (attackerUuid == null) {
+            return false;
+        }
+        if (selfUuid != null && selfUuid.equals(attackerUuid)) {
+            return true;
+        }
+        return fakePlayerUuid != null && fakePlayerUuid.equals(attackerUuid);
+    }
+
+    private boolean isSelfOrOwnFakePlayer(Entity entity) {
+        if (entity == null) {
+            return false;
+        }
+        if (entity == this) {
+            return true;
+        }
+        CompanionFakePlayerBridge bridge = this.fakePlayerBridge;
+        UUID fpUuid = bridge != null ? bridge.fakePlayerUuid() : null;
+        return isSelfOrOwnFakePlayerUuid(getUUID(), fpUuid, entity.getUUID());
+    }
+
     @Override
     public void setTarget(LivingEntity target) {
-        if (target != null && (isOwner(target) || target == this || target instanceof OalgoCompanionEntity)) {
+        if (target != null && (isOwner(target) || isSelfOrOwnFakePlayer(target) || target instanceof OalgoCompanionEntity)) {
             return;
         }
         super.setTarget(target);
@@ -286,7 +636,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        if (target == null || isOwner(target) || target == this || target instanceof OalgoCompanionEntity) {
+        if (target == null || isOwner(target) || isSelfOrOwnFakePlayer(target) || target instanceof OalgoCompanionEntity) {
             return false;
         }
         return super.canAttack(target);
@@ -294,7 +644,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
-        if (target == null || isOwner(target) || target == this || target instanceof OalgoCompanionEntity) {
+        if (target == null || isOwner(target) || isSelfOrOwnFakePlayer(target) || target instanceof OalgoCompanionEntity) {
             return false;
         }
         return super.doHurtTarget(level, target);
@@ -303,11 +653,23 @@ public class OalgoCompanionEntity extends PathfinderMob {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         Entity attacker = source != null ? source.getEntity() : null;
+        Entity direct = source != null ? source.getDirectEntity() : null;
+        if (isSelfOrOwnFakePlayer(attacker) || isSelfOrOwnFakePlayer(direct)) {
+            return false;
+        }
         if (attacker instanceof OalgoCompanionEntity other && other.getOwnerUuidStr().equals(getOwnerUuidStr())
                 && !getOwnerUuidStr().isEmpty()) {
             return false;
         }
-        return super.hurtServer(level, source, amount);
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && amount > 0.0F) {
+            this.recentCombatTicks = Math.max(this.recentCombatTicks, RECENT_COMBAT_WINDOW_TICKS);
+        }
+        return hurt;
+    }
+
+    public boolean isRecentlyInCombat() {
+        return recentCombatTicks > 0 || getTarget() != null;
     }
 
     @Override
@@ -409,6 +771,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
             }
         }
 
+        if (recentCombatTicks > 0) {
+            recentCombatTicks--;
+        }
         if (regenCooldownTicks > 0) {
             regenCooldownTicks--;
         }
@@ -416,18 +781,20 @@ public class OalgoCompanionEntity extends PathfinderMob {
             autoEatCooldownTicks--;
         }
 
-        if (food >= 18 && getHealth() < getMaxHealth() && regenCooldownTicks <= 0) {
-            heal(1.0F);
-            exhaustion += 1.5F;
-            regenCooldownTicks = 60;
+        boolean inToughFight = recentCombatTicks > 0 || getTarget() != null;
+        PassiveRegenDecision regen = computePassiveRegen(
+                getHealth(), getMaxHealth(), food, inToughFight, regenCooldownTicks);
+        if (regen.healAmount() > 0.0F) {
+            heal(regen.healAmount());
+            exhaustion += regen.exhaustionCost();
+            regenCooldownTicks = regen.cooldownTicks();
         }
 
-        boolean needsFood = food <= 14 || (getHealth() < getMaxHealth() * 0.7F && food < MAX_FOOD_LEVEL);
-        if (needsFood && autoEatCooldownTicks <= 0) {
+        if (shouldAutoEat(getHealth(), getMaxHealth(), food, inToughFight) && autoEatCooldownTicks <= 0) {
             if (tryAutoEat()) {
-                autoEatCooldownTicks = 40;
+                autoEatCooldownTicks = inToughFight ? 30 : 40;
             } else {
-                autoEatCooldownTicks = 100;
+                autoEatCooldownTicks = 80;
             }
         }
         if (hazardRescueCooldownTicks > 0) {
@@ -526,16 +893,18 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (serverPlayer.isShiftKeyDown()) {
             String task = getActiveTask().isEmpty() ? getStatusText() : getActiveTask();
             String msg = String.format(
-                    "[AI %s] %s | HP %.1f/%.1f | Food %d/%d | Inv %d/%d | Mode %s | Voice %s",
+                    "[AI %s] %s | HP %.1f/%.1f | Armor %.0f | Food %d/%d | Inv %d/%d | Mode %s | Combat %s | Voice %s",
                     getCompanionName(),
                     task,
                     getHealth(),
                     getMaxHealth(),
+                    safeAttributeValue(Attributes.ARMOR, BASE_ARMOR),
                     getFoodLevel(),
                     MAX_FOOD_LEVEL,
                     inventory.usedSlotCount(),
                     CompanionInventory.MAIN_SIZE,
                     getAiMode(),
+                    getCombatStyle(),
                     (profile.voiceEnabled() && !muted) ? "on" : "muted"
             );
             serverPlayer.sendSystemMessage(Component.literal(msg));
@@ -623,12 +992,17 @@ public class OalgoCompanionEntity extends PathfinderMob {
         out.putInt(KEY_IDLE_DELAY_SEC, getIdleDelaySec());
         out.putString(KEY_FAVORITE_OUTFITS_JSON, getFavoriteOutfitsJson());
         out.putString(KEY_VOICE_PROFILE_JSON, getVoiceProfileJson());
+        out.putString(KEY_FBX_ANIM_JSON, getAnimationJson());
+        out.putString(KEY_COMBAT_STYLE, getCombatStyle());
+        out.putInt(KEY_TANK_STATS_VERSION, tankStatsVersion);
         inventory.save(out.child(KEY_INVENTORY));
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
+        this.tankStatsVersion = in.getIntOr(KEY_TANK_STATS_VERSION, 0);
+        ensureTankBaseAttributes();
         String profileId = in.getStringOr(KEY_PROFILE_ID, CompanionProfile.defaultPreset().id());
         String name = in.getStringOr(KEY_NAME, "Antigravity");
         String role = in.getStringOr(KEY_ROLE, CompanionProfile.ROLE_ASSISTANT);
@@ -668,6 +1042,8 @@ public class OalgoCompanionEntity extends PathfinderMob {
         this.exhaustion = Math.max(0.0F, in.getFloatOr(KEY_EXHAUSTION, 0.0F));
         setCrouchingFlag(in.getBooleanOr(KEY_CROUCHING, false));
         this.muted = in.getBooleanOr(KEY_MUTED, false);
+        setAnimationJson(in.getStringOr(KEY_FBX_ANIM_JSON, EMPTY_ANIMATION_JSON));
+        setCombatStyle(in.getStringOr(KEY_COMBAT_STYLE, COMBAT_STYLE_AUTO));
 
         in.child(KEY_INVENTORY).ifPresent(inventory::load);
         syncEquipmentFromInventory();
@@ -738,7 +1114,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
     }
 
     public boolean tryAutoEat() {
-        int slot = inventory.findFoodSlot();
+        int slot = selectBestAutoEatSlot();
         if (slot < 0) {
             return false;
         }
@@ -747,15 +1123,50 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (food == null || food.nutrition() <= 0) {
             return false;
         }
+        String itemId = itemIdOf(stack);
         int newFood = Math.min(MAX_FOOD_LEVEL, getFoodLevel() + food.nutrition());
         float newSat = Math.min((float) newFood, saturation + food.nutrition() * food.saturation() * 2.0F);
         setFoodLevel(newFood);
         this.saturation = newSat;
+        if (getHealth() < getMaxHealth()) {
+            float bonusHeal = computeFoodHealAmount(food.nutrition(), itemId);
+            if (bonusHeal > 0.0F) {
+                heal(bonusHeal);
+            }
+        }
         inventory.removeItem(slot, 1);
         syncEquipmentFromInventory();
         level().playSound(null, getX(), getY(), getZ(),
                 SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, 0.6F, 1.0F);
         return true;
+    }
+
+    private int selectBestAutoEatSlot() {
+        if (getHealth() < getMaxHealth() * 0.35F) {
+            int enchantedAppleSlot = -1;
+            int goldenAppleSlot = -1;
+            for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
+                ItemStack st = inventory.getItem(i);
+                if (st.isEmpty() || st.get(DataComponents.FOOD) == null) {
+                    continue;
+                }
+                String id = itemIdOf(st);
+                if ("minecraft:enchanted_golden_apple".equals(id)) {
+                    enchantedAppleSlot = i;
+                    break;
+                }
+                if ("minecraft:golden_apple".equals(id) && goldenAppleSlot < 0) {
+                    goldenAppleSlot = i;
+                }
+            }
+            if (enchantedAppleSlot >= 0) {
+                return enchantedAppleSlot;
+            }
+            if (goldenAppleSlot >= 0) {
+                return goldenAppleSlot;
+            }
+        }
+        return inventory.findFoodSlot();
     }
 
     public void sayToNearby(String message) {
@@ -1056,15 +1467,26 @@ public class OalgoCompanionEntity extends PathfinderMob {
         String norm = CompanionProfile.normalizeFbxGoGoLocoJson(fbxGoGoLocoJson);
         entityData.set(DATA_FBX_GOGOLOCO_JSON, norm);
         this.profile = this.profile.withFbxGoGoLocoJson(norm);
+        this.cachedGoGoLoco = new CachedGoGoLoco(norm, CompanionProfile.GoGoLocoState.parse(norm));
     }
 
     public CompanionProfile.GoGoLocoState getFbxGoGoLocoState() {
-        return CompanionProfile.GoGoLocoState.parse(getFbxGoGoLocoJson());
+        String raw = getFbxGoGoLocoJson();
+        CachedGoGoLoco cached = this.cachedGoGoLoco;
+        if (cached != null && raw.equals(cached.raw())) {
+            return cached.state();
+        }
+        CompanionProfile.GoGoLocoState parsed = CompanionProfile.GoGoLocoState.parse(raw);
+        this.cachedGoGoLoco = new CachedGoGoLoco(raw, parsed);
+        return parsed;
     }
 
     public void setFbxGoGoLocoState(CompanionProfile.GoGoLocoState state) {
         CompanionProfile.GoGoLocoState safe = state != null ? state : CompanionProfile.GoGoLocoState.DEFAULT;
-        setFbxGoGoLocoJson(safe.toJsonString());
+        String json = safe.toJsonString();
+        entityData.set(DATA_FBX_GOGOLOCO_JSON, json);
+        this.profile = this.profile.withFbxGoGoLocoJson(json);
+        this.cachedGoGoLoco = new CachedGoGoLoco(json, safe);
     }
 
     public void setFbxGoGoLoco(String pose, float heightOffset, boolean poseLock, boolean autoStand) {
@@ -1264,6 +1686,122 @@ public class OalgoCompanionEntity extends PathfinderMob {
         return getVoiceProfile().voiceVolume();
     }
 
+    // ---- Synced Wave 2 Animation & Combat Style ----
+
+    /**
+     * Returns the currently synced FBX animation payload JSON string, or {@code ""} when idle/auto.
+     */
+    public String getAnimationJson() {
+        return entityData.get(DATA_ANIMATION_JSON);
+    }
+
+    /**
+     * Updates the synced FBX animation payload JSON string (validated/canonicalized; blank clears).
+     */
+    public void setAnimationJson(String animationJson) {
+        String norm = normalizeAnimationJson(animationJson);
+        if (!norm.equals(entityData.get(DATA_ANIMATION_JSON))) {
+            entityData.set(DATA_ANIMATION_JSON, norm);
+            this.cachedAnimationActive = null;
+        }
+    }
+
+    /**
+     * Clears any active synced FBX animation override, returning the avatar to natural locomotion/idle.
+     */
+    public void clearAnimation() {
+        if (!entityData.get(DATA_ANIMATION_JSON).isEmpty()) {
+            entityData.set(DATA_ANIMATION_JSON, EMPTY_ANIMATION_JSON);
+            this.cachedAnimationActive = null;
+        }
+    }
+
+    /**
+     * Returns {@code true} when a synced FBX animation payload is currently active (non-empty and
+     * not an {@code "auto"} return-to-idle fade state). Cached per raw JSON string for 0-alloc O(1)/tick checks.
+     */
+    public boolean hasActiveAnimation() {
+        String raw = getAnimationJson();
+        if (raw == null || raw.isEmpty()) {
+            return false;
+        }
+        CachedAnimationActive cached = this.cachedAnimationActive;
+        if (cached != null && raw.equals(cached.raw())) {
+            return cached.active();
+        }
+        JsonObject obj = parseAnimationJsonObject(raw);
+        boolean active;
+        if (obj.isEmpty()) {
+            active = false;
+        } else if (obj.has("animId") && obj.get("animId").isJsonPrimitive()) {
+            String animId = obj.get("animId").getAsString().trim();
+            active = !animId.isEmpty() && !"auto".equalsIgnoreCase(animId);
+        } else {
+            active = true;
+        }
+        this.cachedAnimationActive = new CachedAnimationActive(raw, active);
+        return active;
+    }
+
+    /**
+     * Convenience helper building and syncing a structured animation payload without look-target overrides.
+     */
+    public void playSyncedAnimation(
+            String animId,
+            float speed,
+            float blendSec,
+            boolean loop,
+            String layer
+    ) {
+        playSyncedAnimation(animId, speed, blendSec, loop, layer, null, null);
+    }
+
+    /**
+     * Convenience helper building and syncing a structured animation payload with optional look target.
+     */
+    public void playSyncedAnimation(
+            String animId,
+            float speed,
+            float blendSec,
+            boolean loop,
+            String layer,
+            Float targetYaw,
+            Float targetPitch
+    ) {
+        long tick = level() != null ? level().getGameTime() : (long) this.tickCount;
+        setAnimationJson(buildAnimationJson(animId, speed, blendSec, loop, layer, tick, targetYaw, targetPitch));
+    }
+
+    /**
+     * Returns the companion's synced combat style ({@code auto}, {@code melee}, {@code ranged},
+     * {@code defensive}, or {@code passive}).
+     */
+    public String getCombatStyle() {
+        return entityData.get(DATA_COMBAT_STYLE);
+    }
+
+    /**
+     * Sets the companion's synced combat style. Switching to {@code "passive"} immediately clears
+     * any active attack target.
+     */
+    public void setCombatStyle(String combatStyle) {
+        String norm = normalizeCombatStyle(combatStyle);
+        if (!norm.equals(entityData.get(DATA_COMBAT_STYLE))) {
+            entityData.set(DATA_COMBAT_STYLE, norm);
+        }
+        if (COMBAT_STYLE_PASSIVE.equals(norm) && getTarget() != null) {
+            setTarget(null);
+        }
+    }
+
+    /**
+     * Alias for {@link #toSnapshotJson()} exposing full companion status including tank stats
+     * ({@code maxHp}, {@code armor}, {@code armorToughness}), {@code combatStyle}, and {@code animationJson}.
+     */
+    public JsonObject toStatusJson() {
+        return toSnapshotJson();
+    }
+
     /**
      * Serializes full companion vitals, pose, inventory summary, task, voice flags, owner, and
      * dimension into a JSON snapshot for RPC, roster sync, HUD, and Web Console consumers.
@@ -1302,6 +1840,11 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
         o.addProperty("hp", getHealth());
         o.addProperty("maxHp", getMaxHealth());
+        o.addProperty("armor", safeAttributeValue(Attributes.ARMOR, BASE_ARMOR));
+        o.addProperty("armorToughness", safeAttributeValue(Attributes.ARMOR_TOUGHNESS, BASE_ARMOR_TOUGHNESS));
+        o.addProperty("knockbackResistance", safeAttributeValue(Attributes.KNOCKBACK_RESISTANCE, BASE_KNOCKBACK_RESISTANCE));
+        o.addProperty("attackDamage", safeAttributeValue(Attributes.ATTACK_DAMAGE, BASE_ATTACK_DAMAGE));
+        o.addProperty("combatStyle", getCombatStyle());
         o.addProperty("food", getFoodLevel());
         o.addProperty("maxFood", MAX_FOOD_LEVEL);
         o.addProperty("saturation", saturation);
@@ -1329,6 +1872,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
         o.add("fbxMenu", fbxMenuObj);
         o.addProperty("fbxGoGoLocoJson", getFbxGoGoLocoJson());
         o.add("fbxGoGoLoco", getFbxGoGoLocoState().toJson());
+        String animJson = getAnimationJson();
+        o.addProperty("animationJson", animJson);
+        o.add("animation", parseAnimationJsonObject(animJson));
 
         o.addProperty("autoEmotes", isAutoEmotes());
         o.addProperty("autoIdlePose", isAutoIdlePose());
@@ -1351,6 +1897,18 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
         o.add("inventory", inventory.toSummaryJson());
         return o;
+    }
+
+    private static JsonObject parseAnimationJsonObject(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return new JsonObject();
+        }
+        try {
+            JsonElement el = JsonParser.parseString(raw);
+            return el != null && el.isJsonObject() ? el.getAsJsonObject() : new JsonObject();
+        } catch (Throwable ignored) {
+            return new JsonObject();
+        }
     }
 
     private static String itemIdOf(ItemStack stack) {

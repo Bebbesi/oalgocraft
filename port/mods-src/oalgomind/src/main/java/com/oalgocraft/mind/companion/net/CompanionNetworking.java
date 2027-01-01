@@ -200,6 +200,11 @@ public final class CompanionNetworking {
                 sendVoiceError(player, reqId, perm.code(), perm.reason());
                 return;
             }
+            if (!CompanionPayloads.isValidVoiceChunkRange(payload.chunkIndex(), payload.totalChunks())) {
+                sendVoiceError(player, reqId, "INVALID_CHUNK_RANGE",
+                        "Voice chunk bounds invalid (max " + CompanionPayloads.MAX_VOICE_CHUNKS + " chunks)");
+                return;
+            }
             if (payload.data().length > CompanionPayloads.MAX_VOICE_CHUNK_BYTES) {
                 sendVoiceError(player, reqId, "CHUNK_TOO_LARGE", "Voice chunk exceeds 32 KiB limit");
                 return;
@@ -613,7 +618,8 @@ public final class CompanionNetworking {
         int idx = payload.chunkIndex();
         int total = payload.totalChunks();
         byte[] data = payload.data();
-        if (utteranceId == null || utteranceId.isBlank() || total <= 0 || idx < 0 || idx >= total
+        if (utteranceId == null || utteranceId.isBlank()
+                || !CompanionPayloads.isValidVoiceChunkRange(idx, total)
                 || data.length > CompanionPayloads.MAX_VOICE_CHUNK_BYTES) {
             return;
         }
@@ -637,6 +643,11 @@ public final class CompanionNetworking {
             String metaJson,
             byte[] data
     ) {
+        if (utteranceId == null || utteranceId.isBlank()
+                || !CompanionPayloads.isValidVoiceChunkRange(idx, total)
+                || data == null || data.length > CompanionPayloads.MAX_VOICE_CHUNK_BYTES) {
+            return null;
+        }
         long now = System.currentTimeMillis();
         synchronized (CLIENT_UTTERANCES) {
             CLIENT_UTTERANCES.entrySet().removeIf(e -> now - e.getValue().createdAtMs > UTTERANCE_ASSEMBLY_TTL_MS);

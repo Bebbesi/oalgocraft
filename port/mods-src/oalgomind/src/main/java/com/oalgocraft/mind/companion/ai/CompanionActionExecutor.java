@@ -8,16 +8,11 @@ import com.oalgocraft.mind.api.SchematicSpec.BlockEntry;
 import com.oalgocraft.mind.companion.entity.CompanionFakePlayerBridge;
 import com.oalgocraft.mind.companion.entity.CompanionInventory;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
-import com.oalgocraft.mind.schematic.NbtSchematicParser;
 import com.oalgocraft.mind.schematic.SchematicData;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -64,7 +59,9 @@ import org.slf4j.LoggerFactory;
  * Embodied server-side world actions for {@link OalgoCompanionEntity}.
  * <p>
  * Pure server-safe class (no client rendering or optional voice-chat imports).
- * Reuses {@link NbtSchematicParser} and {@link SchematicData} for blueprint building.
+ * Delegates combat to {@link CompanionMeleeCombat} / {@link CompanionRangedCombat}
+ * (including {@link TaczCompanionBridge}) and blueprint studio operations to
+ * {@link CompanionSchematicStudio}.
  */
 public final class CompanionActionExecutor {
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind");
@@ -73,6 +70,10 @@ public final class CompanionActionExecutor {
     private static final int MAX_MINE_COUNT = 128;
 
     private static final ConcurrentHashMap<UUID, BehaviorState> BEHAVIORS = new ConcurrentHashMap<>();
+
+    public static final Set<String> VALID_COMBAT_STYLES = Set.of(
+            "auto", "melee", "ranged", "defensive", "passive"
+    );
 
     public enum BehaviorMode {
         IDLE,
@@ -106,7 +107,22 @@ public final class CompanionActionExecutor {
     public static void clearBehavior(UUID companionId) {
         if (companionId != null) {
             BEHAVIORS.remove(companionId);
+            CompanionMeleeCombat.clearState(companionId);
+            CompanionRangedCombat.clearState(companionId);
+            CompanionAnimationController.clearState(companionId);
         }
+    }
+
+    public static boolean isValidCombatStyle(String raw) {
+        return raw != null && VALID_COMBAT_STYLES.contains(raw.trim().toLowerCase(Locale.ROOT));
+    }
+
+    public static String normalizeCombatStyle(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "auto";
+        }
+        String norm = raw.trim().toLowerCase(Locale.ROOT);
+        return VALID_COMBAT_STYLES.contains(norm) ? norm : "auto";
     }
 
     // ---- Movement & Behavior Modes ----
@@ -268,10 +284,26 @@ public final class CompanionActionExecutor {
         state.minDist = 2.5;
         state.maxDist = 5.0;
         CompanionTaskQueue.get(companion).cancelAll();
-        companion.setStatusText("Guarding owner");
-        JsonObject o = ok("guard", "Guarding radius " + state.radius);
+
+        // Proactively gear up for owner defense (armor + shield + preferred weapon class).
+        String combatStyle = companion.getCombatStyle();
+        companion.getInventory().autoEquipBestArmor();
+        CompanionMeleeCombat.LoadoutResult meleeLoadout = CompanionMeleeCombat.equipBestMeleeLoadout(companion);
+        CompanionRangedCombat.RangedLoadout rangedLoadout = CompanionRangedCombat.inspectRangedLoadout(companion, "auto");
+        if (OalgoCompanionEntity.COMBAT_STYLE_RANGED.equals(combatStyle) && rangedLoadout.isUsable()) {
+            rangedLoadout = CompanionRangedCombat.equipBestRangedWeapon(companion, "auto");
+        }
+        companion.syncEquipmentFromInventory();
+
+        String targetName = player != null ? player.getName().getString() : "owner";
+        companion.setStatusText("Guarding " + targetName);
+        JsonObject o = ok("guard", "Guarding " + targetName + " (radius " + state.radius + ", style=" + combatStyle + ")");
         o.addProperty("playerUuid", targetId.toString());
+        o.addProperty("targetPlayer", targetName);
         o.addProperty("radius", state.radius);
+        o.addProperty("combatStyle", combatStyle);
+        o.add("meleeLoadout", meleeLoadout.toJson());
+        o.add("rangedLoadout", rangedLoadout.toJson());
         return o;
     }
 
@@ -283,11 +315,142 @@ public final class CompanionActionExecutor {
         state.mode = BehaviorMode.IDLE;
         int cancelled = CompanionTaskQueue.get(companion).cancelAll();
         CompanionPathNavigator.stop(companion);
+        CompanionMeleeCombat.disengage(companion);
+        CompanionRangedCombat.resetCombatState(companion);
+        if (CompanionAnimationController.hasActiveAnimation(companion.getUUID())
+                || companion.hasActiveAnimation()) {
+            CompanionAnimationController.stopAnimation(companion, null);
+        }
         companion.setTarget(null);
         companion.setActiveTask("");
         companion.setStatusText("Idle");
         JsonObject o = ok("stop", "Stopped all actions");
         o.addProperty("cancelledTasks", cancelled);
+        return o;
+    }
+
+    public static JsonObject setCombatStyle(OalgoCompanionEntity companion, String rawStyle) {
+        if (companion == null) {
+            return err("combat_style", "Companion is null");
+        }
+        if (rawStyle == null || rawStyle.isBlank()) {
+            JsonObject e = JsonUtil.err("MISSING_STYLE",
+                    "Missing 'style' (valid: auto, melee, ranged, defensive, passive)");
+            e.addProperty("action", "combat_style");
+            return e;
+        }
+        if (!isValidCombatStyle(rawStyle)) {
+            JsonObject e = JsonUtil.err("INVALID_STYLE",
+                    "Invalid combat style '" + rawStyle + "' (valid: auto, melee, ranged, defensive, passive)");
+            e.addProperty("action", "combat_style");
+            JsonArray valid = new JsonArray();
+            for (String s : List.of("auto", "melee", "ranged", "defensive", "passive")) {
+                valid.add(s);
+            }
+            e.add("validStyles", valid);
+            return e;
+        }
+        String previousStyle = companion.getCombatStyle();
+        String style = normalizeCombatStyle(rawStyle);
+        companion.setCombatStyle(style);
+
+        if (OalgoCompanionEntity.COMBAT_STYLE_PASSIVE.equals(style)) {
+            CompanionMeleeCombat.disengage(companion);
+            CompanionRangedCombat.resetCombatState(companion);
+            companion.setTarget(null);
+        } else if (OalgoCompanionEntity.COMBAT_STYLE_MELEE.equals(style)
+                || OalgoCompanionEntity.COMBAT_STYLE_DEFENSIVE.equals(style)) {
+            CompanionMeleeCombat.equipBestMeleeLoadout(companion);
+        } else if (OalgoCompanionEntity.COMBAT_STYLE_RANGED.equals(style)) {
+            CompanionRangedCombat.equipBestRangedWeapon(companion, "auto");
+        }
+
+        CompanionRangedCombat.RangedLoadout rangedLoadout = CompanionRangedCombat.inspectRangedLoadout(companion, "auto");
+        JsonArray valid = new JsonArray();
+        for (String s : List.of("auto", "melee", "ranged", "defensive", "passive")) {
+            valid.add(s);
+        }
+        JsonObject o = ok("combat_style", companion.getCompanionName() + " combat style -> " + style);
+        o.addProperty("name", companion.getCompanionName());
+        o.addProperty("uuid", companion.getStringUUID());
+        o.addProperty("style", style);
+        o.addProperty("combatStyle", style);
+        o.addProperty("previousStyle", previousStyle);
+        o.add("validStyles", valid);
+        o.addProperty("rangedAvailable", rangedLoadout.isUsable());
+        o.addProperty("taczLoaded", TaczCompanionBridge.isTaczLoaded());
+        o.add("rangedLoadout", rangedLoadout.toJson());
+        return o;
+    }
+
+    public static JsonObject shoot(
+            OalgoCompanionEntity companion,
+            String targetUuid,
+            String entityType,
+            String weapon
+    ) {
+        if (companion == null || !(companion.level() instanceof ServerLevel level)) {
+            return err("shoot", "Missing companion or server level");
+        }
+        String combatStyle = companion.getCombatStyle();
+        if (OalgoCompanionEntity.COMBAT_STYLE_PASSIVE.equals(combatStyle)) {
+            JsonObject e = JsonUtil.err("PASSIVE_MODE",
+                    "Combat style is 'passive'; change combat_style before shooting");
+            e.addProperty("action", "shoot");
+            e.addProperty("status", CompanionRangedCombat.StepStatus.PASSIVE_MODE.name());
+            e.addProperty("combatStyle", combatStyle);
+            return e;
+        }
+
+        String cleanUuid = targetUuid != null ? targetUuid.trim() : "";
+        String cleanType = entityType != null ? entityType.trim() : "";
+        if (!cleanUuid.isEmpty()) {
+            try {
+                UUID parsed = UUID.fromString(cleanUuid);
+                Entity explicit = level.getEntity(parsed);
+                if (explicit != null && CompanionRangedCombat.isProtectedTarget(companion, explicit)) {
+                    JsonObject e = JsonUtil.err("PROTECTED_TARGET",
+                            "Refused to shoot protected target " + explicit.getName().getString());
+                    e.addProperty("action", "shoot");
+                    e.addProperty("status", CompanionRangedCombat.StepStatus.PROTECTED_TARGET.name());
+                    return e;
+                }
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+
+        LivingEntity target = resolveRangedTarget(level, companion, cleanUuid, cleanType);
+        if (target == null) {
+            String desc = !cleanUuid.isEmpty() ? cleanUuid : (!cleanType.isEmpty() ? cleanType : "hostile");
+            JsonObject e = JsonUtil.err("NO_TARGET", "No valid ranged target found matching '" + desc + "'");
+            e.addProperty("action", "shoot");
+            e.addProperty("status", "NO_TARGET");
+            e.addProperty("combatStyle", combatStyle);
+            e.addProperty("taczLoaded", TaczCompanionBridge.isTaczLoaded());
+            return e;
+        }
+
+        companion.getInventory().autoEquipBestArmor();
+        String weaponPref = (weapon == null || weapon.isBlank()) ? "auto" : weapon.trim();
+        CompanionRangedCombat.RangedStepResult res =
+                CompanionRangedCombat.fireSingleShot(level, companion, target, weaponPref);
+        if (!target.isAlive()) {
+            CompanionAutoEmoteController.notifyCombatVictory(companion);
+        }
+
+        JsonObject o = res.toJson();
+        o.addProperty("action", "shoot");
+        o.addProperty("name", companion.getCompanionName());
+        o.addProperty("uuid", companion.getStringUUID());
+        o.addProperty("targetUuid", target.getStringUUID());
+        o.addProperty("targetName", target.getName().getString());
+        o.addProperty("distance", Math.round(companion.distanceTo(target) * 100.0) / 100.0);
+        o.addProperty("combatStyle", combatStyle);
+        o.addProperty("taczLoaded", TaczCompanionBridge.isTaczLoaded());
+        if (!res.ok()) {
+            o.addProperty("code", res.status().name());
+            o.addProperty("error", res.message());
+        }
         return o;
     }
 
@@ -1032,62 +1195,132 @@ public final class CompanionActionExecutor {
         if (companion == null || !(companion.level() instanceof ServerLevel level)) {
             return err("attack", "Missing companion or server level");
         }
+        String combatStyle = companion.getCombatStyle();
+        if (OalgoCompanionEntity.COMBAT_STYLE_PASSIVE.equals(combatStyle)) {
+            JsonObject e = JsonUtil.err("PASSIVE_MODE",
+                    "Combat style is 'passive'; change combat_style before attacking");
+            e.addProperty("action", "attack");
+            e.addProperty("combatStyle", combatStyle);
+            return e;
+        }
         String query = uuidOrType == null ? "" : uuidOrType.trim();
-        LivingEntity target = resolveAttackTarget(level, companion, query);
+        ServerPlayer ownerNow = companion.findOnlineOwner().orElse(null);
+        LivingEntity target = resolveCombatAttackTarget(level, companion, ownerNow, query);
         if (target == null) {
             return err("attack", "No valid target found matching '" + query + "'");
         }
         companion.getInventory().autoEquipBestArmor();
-        companion.getInventory().selectBestWeapon();
+        boolean initialRanged = CompanionRangedCombat.shouldUseRanged(level, companion, target);
+        if (initialRanged) {
+            CompanionRangedCombat.equipBestRangedWeapon(companion, "auto");
+        } else {
+            CompanionMeleeCombat.equipBestMeleeLoadout(companion);
+        }
         companion.syncEquipmentFromInventory();
         companion.setTarget(target);
-        companion.setStatusText("Attacking " + target.getName().getString());
+        companion.setStatusText((initialRanged ? "Shooting " : "Attacking ") + target.getName().getString());
 
         UUID targetUuid = target.getUUID();
         float initialHp = Math.max(1.0F, target.getHealth());
         long[] startMs = {System.currentTimeMillis()};
         long[] lastProgressMs = {startMs[0]};
-        int[] attackCooldown = {0};
         String taskId = CompanionTaskQueue.get(companion).replace("attack", 30, nowMs -> {
             if (companion.isRemoved() || !companion.isAlive()) {
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
                 return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", "Idle");
+            }
+            String liveStyle = companion.getCombatStyle();
+            if (OalgoCompanionEntity.COMBAT_STYLE_PASSIVE.equals(liveStyle)) {
+                companion.setTarget(null);
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
+                return CompanionTaskQueue.StepOutcome.failed("Combat style switched to passive", 0, 1, "Idle");
             }
             Entity found = level.getEntity(targetUuid);
             if (!(found instanceof LivingEntity living) || !living.isAlive()) {
                 companion.setTarget(null);
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
+                CompanionAutoEmoteController.notifyCombatVictory(companion);
                 return CompanionTaskQueue.StepOutcome.completed(ok("attack", "Target defeated"), 1, 1, "Idle");
             }
-            if (companion.isOwner(living) || living == companion || living instanceof OalgoCompanionEntity) {
+            if (CompanionMeleeCombat.isProtectedTarget(companion, living)
+                    || CompanionRangedCombat.isProtectedTarget(companion, living)) {
                 companion.setTarget(null);
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
                 return CompanionTaskQueue.StepOutcome.failed("Protected target", 0, 1, "Idle");
             }
             if (nowMs - startMs[0] > 180_000L || nowMs - lastProgressMs[0] > 45_000L) {
                 companion.setTarget(null);
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
                 return CompanionTaskQueue.StepOutcome.failed("Attack timed out", 0, 1, "Idle");
             }
-            if (attackCooldown[0] > 0) {
-                attackCooldown[0]--;
-            }
-            double distSq = companion.distanceToSqr(living);
-            if (distSq > 9.0) {
-                CompanionPathNavigator.NavResult navRes = CompanionPathNavigator.moveToEntity(companion, living, 1.35);
-                if (navRes != CompanionPathNavigator.NavResult.FAILED) {
+
+            ServerPlayer owner = companion.findOnlineOwner().orElse(null);
+            boolean useRanged = CompanionRangedCombat.shouldUseRanged(level, companion, living);
+            String phaseLabel;
+            if (useRanged) {
+                CompanionRangedCombat.RangedStepResult ranged =
+                        CompanionRangedCombat.executeRangedStep(level, companion, living);
+                if (ranged.fired()
+                        || ranged.status() == CompanionRangedCombat.StepStatus.DRAWING
+                        || ranged.status() == CompanionRangedCombat.StepStatus.AIMING
+                        || ranged.status() == CompanionRangedCombat.StepStatus.LOADING
+                        || ranged.status() == CompanionRangedCombat.StepStatus.RELOADING
+                        || ranged.status() == CompanionRangedCombat.StepStatus.BOLTING
+                        || ranged.status() == CompanionRangedCombat.StepStatus.COOLDOWN) {
                     lastProgressMs[0] = nowMs;
                 }
-            } else if (attackCooldown[0] <= 0) {
-                companion.getLookControl().setLookAt(living, 35.0F, 35.0F);
-                companion.getFakePlayerBridge().attackEntity(companion, living);
-                CompanionAutoEmoteController.notifyCombatAction(companion);
-                attackCooldown[0] = 10;
-                lastProgressMs[0] = nowMs;
+                if (ranged.shouldFallbackToMelee()
+                        && !OalgoCompanionEntity.COMBAT_STYLE_RANGED.equals(liveStyle)) {
+                    CompanionMeleeCombat.MeleeStepResult melee =
+                            CompanionMeleeCombat.executeMeleeStep(companion, living, owner);
+                    if (melee.isActionTaken()
+                            || melee.status() == CompanionMeleeCombat.StepStatus.APPROACHING
+                            || melee.status() == CompanionMeleeCombat.StepStatus.STRAFING
+                            || melee.status() == CompanionMeleeCombat.StepStatus.BLOCKING
+                            || melee.status() == CompanionMeleeCombat.StepStatus.RETREATING_CREEPER) {
+                        lastProgressMs[0] = nowMs;
+                    }
+                    phaseLabel = "Attacking " + living.getName().getString();
+                } else {
+                    phaseLabel = "Shooting " + living.getName().getString();
+                }
+            } else {
+                CompanionMeleeCombat.MeleeStepResult melee =
+                        CompanionMeleeCombat.executeMeleeStep(companion, living, owner);
+                if (melee.isActionTaken()
+                        || melee.status() == CompanionMeleeCombat.StepStatus.APPROACHING
+                        || melee.status() == CompanionMeleeCombat.StepStatus.STRAFING
+                        || melee.status() == CompanionMeleeCombat.StepStatus.BLOCKING
+                        || melee.status() == CompanionMeleeCombat.StepStatus.RETREATING_CREEPER) {
+                    lastProgressMs[0] = nowMs;
+                }
+                phaseLabel = melee.shieldBlocking()
+                        ? "Blocking vs " + living.getName().getString()
+                        : "Attacking " + living.getName().getString();
+            }
+
+            if (!living.isAlive()) {
+                companion.setTarget(null);
+                CompanionMeleeCombat.disengage(companion);
+                CompanionRangedCombat.resetCombatState(companion);
+                CompanionAutoEmoteController.notifyCombatVictory(companion);
+                return CompanionTaskQueue.StepOutcome.completed(ok("attack", "Target defeated"), 1, 1, "Idle");
             }
             double hpFrac = Math.max(0.05, Math.min(0.95, 1.0 - (living.getHealth() / initialHp)));
-            return CompanionTaskQueue.StepOutcome.running(hpFrac, 0, 1, "Attacking " + living.getName().getString());
+            return CompanionTaskQueue.StepOutcome.running(hpFrac, 0, 1, phaseLabel);
         });
 
         JsonObject o = ok("attack", "Engaging " + target.getName().getString());
         o.addProperty("taskId", taskId);
         o.addProperty("targetUuid", targetUuid.toString());
+        o.addProperty("targetName", target.getName().getString());
+        o.addProperty("combatStyle", combatStyle);
+        o.addProperty("initialMode", initialRanged ? "ranged" : "melee");
         return o;
     }
 
@@ -1097,142 +1330,76 @@ public final class CompanionActionExecutor {
             BlockPos originPos,
             boolean dryRun
     ) {
+        return CompanionSchematicStudio.buildSchematic(companion, nameOrPath, originPos, dryRun);
+    }
+
+    public static JsonObject buildSchematic(
+            OalgoCompanionEntity companion,
+            String nameOrPath,
+            BlockPos originPos,
+            boolean dryRun,
+            Map<String, String> paletteOverrides,
+            boolean autoSupplyFromInventory,
+            String rotationName,
+            String mirrorName
+    ) {
+        return CompanionSchematicStudio.buildSchematic(
+                companion, nameOrPath, originPos, dryRun,
+                paletteOverrides, autoSupplyFromInventory, rotationName, mirrorName
+        );
+    }
+
+    public static JsonObject createSchematic(
+            OalgoCompanionEntity companion,
+            String schematicName,
+            BlockPos pos1,
+            BlockPos pos2
+    ) {
         if (companion == null || !(companion.level() instanceof ServerLevel level)) {
-            return err("build_schematic", "Missing companion or server level");
+            return err("create_schematic", "Missing companion or server level");
         }
-        if (nameOrPath == null || nameOrPath.isBlank()) {
-            return err("build_schematic", "Missing schematic name or path");
+        JsonObject res = createSchematic(level, schematicName, pos1, pos2);
+        if (JsonUtil.getBool(res, "ok", false)) {
+            res.addProperty("companionName", companion.getCompanionName());
+            res.addProperty("companionUuid", companion.getStringUUID());
         }
-        SchematicSpec spec;
-        try {
-            Path resolved = resolveSchematicPath(nameOrPath.trim());
-            spec = NbtSchematicParser.parse(resolved);
-        } catch (IOException e) {
-            return err("build_schematic", "Failed to load schematic '" + nameOrPath + "': " + e.getMessage());
+        return res;
+    }
+
+    public static JsonObject createSchematic(
+            ServerLevel level,
+            String schematicName,
+            BlockPos pos1,
+            BlockPos pos2
+    ) {
+        if (level == null || pos1 == null || pos2 == null) {
+            return err("create_schematic", "Missing server level or corner coordinates");
         }
-
-        BlockPos origin = originPos != null ? originPos : companion.blockPosition().offset(2, 0, 2);
-        Map<String, Integer> bom = SchematicData.computeBom(spec);
-        Map<String, Integer> missing = computeMissingBom(companion.getInventory(), bom);
-        List<BlockEntry> ordered = orderSchematicBlocks(spec);
-
-        JsonObject summary = ok("build_schematic", dryRun
-                ? "Dry-run plan ready (" + ordered.size() + " blocks)"
-                : "Queued schematic build (" + ordered.size() + " blocks)");
-        summary.addProperty("name", spec.name());
-        summary.addProperty("dryRun", dryRun);
-        summary.addProperty("totalBlocks", ordered.size());
-        summary.addProperty("originX", origin.getX());
-        summary.addProperty("originY", origin.getY());
-        summary.addProperty("originZ", origin.getZ());
-        summary.add("bom", toJsonIntMap(bom));
-        summary.add("missing", toJsonIntMap(missing));
-        if (dryRun) {
-            return summary;
+        if (schematicName == null || schematicName.isBlank()) {
+            JsonObject e = JsonUtil.err("MISSING_SCHEMATIC_NAME", "Missing 'schematicName'");
+            e.addProperty("action", "create_schematic");
+            return e;
         }
+        Path saveDir = CompanionSchematicStudio.resolveDefaultSaveDir(level);
+        JsonObject res = CompanionSchematicStudio.createSchematic(level, pos1, pos2, schematicName.trim(), saveDir);
+        res.addProperty("action", "create_schematic");
+        return res;
+    }
 
-        int[] cursor = {0};
-        int[] placed = {0};
-        int[] skipped = {0};
-        int[] placeCooldown = {0};
-        int[] lastCursorForTimer = {-1};
-        long[] blockStartMs = {System.currentTimeMillis()};
-        BlockPos[] standSpot = {null};
-        int total = ordered.size();
-        List<String> palette = spec.palette();
+    public static JsonObject listSchematics(ServerLevel level) {
+        if (level == null) {
+            return CompanionSchematicStudio.listSchematics((Path) null);
+        }
+        Path serverSchemDir = CompanionSchematicStudio.resolveDefaultSaveDir(level);
+        Path fallbackDir = Path.of("schematics").toAbsolutePath().normalize();
+        if (serverSchemDir.equals(fallbackDir)) {
+            return CompanionSchematicStudio.listSchematics(serverSchemDir);
+        }
+        return CompanionSchematicStudio.listSchematics(serverSchemDir, fallbackDir);
+    }
 
-        String taskId = CompanionTaskQueue.get(companion).replace("build_schematic", 15, nowMs -> {
-            if (companion.isRemoved() || !companion.isAlive()) {
-                return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", cursor[0], total, "Idle");
-            }
-            if (cursor[0] >= total) {
-                JsonObject r = ok("build_schematic",
-                        "Built " + spec.name() + " (placed=" + placed[0] + ", skipped=" + skipped[0] + ")");
-                r.addProperty("placed", placed[0]);
-                r.addProperty("skipped", skipped[0]);
-                r.addProperty("total", total);
-                return CompanionTaskQueue.StepOutcome.completed(r, total, total, "Build complete");
-            }
-            if (placeCooldown[0] > 0) {
-                placeCooldown[0]--;
-                return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, cursor[0], total,
-                        "Building " + spec.name() + " (" + cursor[0] + "/" + total + ")");
-            }
-            BlockEntry entry = ordered.get(cursor[0]);
-            String stateStr = palette.get(entry.paletteIndex());
-            String baseId = SchematicData.stripProperties(stateStr);
-            BlockPos targetPos = origin.offset(entry.x(), entry.y(), entry.z());
-
-            if (lastCursorForTimer[0] != cursor[0]) {
-                lastCursorForTimer[0] = cursor[0];
-                blockStartMs[0] = nowMs;
-                standSpot[0] = CompanionPathNavigator.findBestStandPosNear(level, targetPos, companion.blockPosition(), 4.6);
-            }
-
-            if (!level.isLoaded(targetPos)) {
-                cursor[0]++;
-                skipped[0]++;
-                return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, cursor[0], total,
-                        "Skipping unloaded block");
-            }
-            BlockState existing = level.getBlockState(targetPos);
-            Identifier existingId = BuiltInRegistries.BLOCK.getKey(existing.getBlock());
-            if (existingId != null && existingId.toString().equals(baseId)) {
-                cursor[0]++;
-                skipped[0]++;
-                return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, cursor[0], total,
-                        "Building " + spec.name() + " (" + cursor[0] + "/" + total + ")");
-            }
-
-            if (nowMs - blockStartMs[0] > 14_000L) {
-                skipped[0]++;
-                cursor[0]++;
-                return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, cursor[0], total,
-                        "Skipping unreachable block (" + cursor[0] + "/" + total + ")");
-            }
-
-            double eyeDistSq = companion.getEyePosition().distanceToSqr(Vec3.atCenterOf(targetPos));
-            if (eyeDistSq > INTERACT_REACH_SQ) {
-                BlockPos navGoal = standSpot[0] != null ? standSpot[0] : targetPos;
-                CompanionPathNavigator.NavResult navRes = CompanionPathNavigator.moveTo(
-                        companion, navGoal.getX() + 0.5, navGoal.getY(), navGoal.getZ() + 0.5, 1.25, 1.6);
-                if (navRes == CompanionPathNavigator.NavResult.FAILED) {
-                    skipped[0]++;
-                    cursor[0]++;
-                    return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, cursor[0], total,
-                            "Skipping blocked spot (" + cursor[0] + "/" + total + ")");
-                }
-                return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, cursor[0], total,
-                        "Moving to layer y=" + entry.y() + " (" + cursor[0] + "/" + total + ")");
-            }
-
-            int slot = companion.getInventory().findItem(baseId);
-            if (slot < 0) {
-                skipped[0]++;
-                cursor[0]++;
-                return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, cursor[0], total,
-                        "Missing " + baseId + " (" + cursor[0] + "/" + total + ")");
-            }
-            if (!existing.isAir() && existing.canBeReplaced() && existing.getFluidState().isEmpty()) {
-                level.destroyBlock(targetPos, true, companion);
-            }
-            swapToSelectedHotbar(companion, slot);
-            companion.syncEquipmentFromInventory();
-            CompanionFakePlayerBridge.ActionResult pr = companion.getFakePlayerBridge()
-                    .placeBlock(companion, targetPos, Direction.UP, InteractionHand.MAIN_HAND);
-            if (pr.ok()) {
-                placed[0]++;
-                placeCooldown[0] = 2;
-            } else {
-                skipped[0]++;
-            }
-            cursor[0]++;
-            return CompanionTaskQueue.StepOutcome.running((double) cursor[0] / total, cursor[0], total,
-                    "Building " + spec.name() + " (" + cursor[0] + "/" + total + ")");
-        });
-
-        summary.addProperty("taskId", taskId);
-        return summary;
+    public static JsonObject listSchematics(Path saveDir) {
+        return CompanionSchematicStudio.listSchematics(saveDir);
     }
 
     // ---- Pure-Java Helpers ----
@@ -1662,23 +1829,77 @@ public final class CompanionActionExecutor {
         return null;
     }
 
-    private static LivingEntity resolveAttackTarget(ServerLevel level, OalgoCompanionEntity companion, String query) {
-        if (!query.isEmpty()) {
+    private static LivingEntity resolveCombatAttackTarget(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            LivingEntity owner,
+            String query
+    ) {
+        String qLower = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        if (qLower.isEmpty() || qLower.equals("hostile") || qLower.equals("monster") || qLower.equals("enemy")) {
+            LivingEntity best = CompanionMeleeCombat.selectBestTarget(companion, owner, 24.0);
+            if (best != null) {
+                return best;
+            }
+        }
+        return resolveAttackTarget(level, companion, query, 24.0);
+    }
+
+    private static LivingEntity resolveRangedTarget(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            String targetUuid,
+            String entityType
+    ) {
+        if (targetUuid != null && !targetUuid.isBlank()) {
             try {
-                UUID uuid = UUID.fromString(query);
+                UUID uuid = UUID.fromString(targetUuid.trim());
                 Entity e = level.getEntity(uuid);
                 if (e instanceof LivingEntity living && living.isAlive()
-                        && !companion.isOwner(living) && living != companion && !(living instanceof OalgoCompanionEntity)) {
+                        && !CompanionRangedCombat.isProtectedTarget(companion, living)) {
+                    return living;
+                }
+            } catch (IllegalArgumentException ignored) {
+            }
+            return null;
+        }
+        String qLower = entityType == null ? "" : entityType.trim().toLowerCase(Locale.ROOT);
+        if (qLower.isEmpty() || qLower.equals("hostile") || qLower.equals("monster") || qLower.equals("enemy")) {
+            ServerPlayer owner = companion.findOnlineOwner().orElse(null);
+            LivingEntity best = CompanionMeleeCombat.selectBestTarget(
+                    companion, owner, CompanionRangedCombat.MAX_RANGED_DISTANCE);
+            if (best != null && !CompanionRangedCombat.isProtectedTarget(companion, best)) {
+                return best;
+            }
+        }
+        return resolveAttackTarget(level, companion, entityType != null ? entityType : "",
+                CompanionRangedCombat.MAX_RANGED_DISTANCE);
+    }
+
+    private static LivingEntity resolveAttackTarget(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            String query,
+            double maxRange
+    ) {
+        if (query != null && !query.isBlank()) {
+            try {
+                UUID uuid = UUID.fromString(query.trim());
+                Entity e = level.getEntity(uuid);
+                if (e instanceof LivingEntity living && living.isAlive()
+                        && !CompanionMeleeCombat.isProtectedTarget(companion, living)
+                        && !CompanionRangedCombat.isProtectedTarget(companion, living)) {
                     return living;
                 }
             } catch (IllegalArgumentException ignored) {
             }
         }
-        AABB box = companion.getBoundingBox().inflate(24.0, 12.0, 24.0);
-        String qLower = query.toLowerCase(Locale.ROOT);
+        AABB box = companion.getBoundingBox().inflate(maxRange, Math.min(20.0, maxRange * 0.5), maxRange);
+        String qLower = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class, box, entity -> {
-            if (!entity.isAlive() || entity == companion || companion.isOwner(entity)
-                    || entity instanceof OalgoCompanionEntity) {
+            if (!entity.isAlive()
+                    || CompanionMeleeCombat.isProtectedTarget(companion, entity)
+                    || CompanionRangedCombat.isProtectedTarget(companion, entity)) {
                 return false;
             }
             if (qLower.isEmpty() || qLower.equals("hostile") || qLower.equals("monster") || qLower.equals("enemy")) {
@@ -1736,37 +1957,6 @@ public final class CompanionActionExecutor {
         inv.setItem(hotbar, target);
         inv.setItem(slot, prev);
         return hotbar;
-    }
-
-    private static Path resolveSchematicPath(String nameOrPath) throws IOException {
-        Path direct = Path.of(nameOrPath);
-        if (Files.isRegularFile(direct)) {
-            return direct.toAbsolutePath().normalize();
-        }
-        SchematicData data = new SchematicData();
-        data.addSearchDir(Path.of("schematics"));
-        data.addSearchDir(Path.of("config", "oalgomind", "schematics"));
-        return data.resolve(nameOrPath);
-    }
-
-    private static Map<String, Integer> computeMissingBom(CompanionInventory inv, Map<String, Integer> bom) {
-        Map<String, Integer> missing = new LinkedHashMap<>();
-        for (Map.Entry<String, Integer> e : bom.entrySet()) {
-            int have = inv.countItem(e.getKey());
-            int diff = e.getValue() - have;
-            if (diff > 0) {
-                missing.put(e.getKey(), diff);
-            }
-        }
-        return missing;
-    }
-
-    private static JsonObject toJsonIntMap(Map<String, Integer> map) {
-        JsonObject o = new JsonObject();
-        for (Map.Entry<String, Integer> e : map.entrySet()) {
-            o.addProperty(e.getKey(), e.getValue());
-        }
-        return o;
     }
 
     private static JsonObject ok(String action, String message) {

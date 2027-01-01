@@ -7,8 +7,9 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
  * <p>
  * Extends {@link AvatarRenderState} (required by MC 26.4's {@code PlayerModel}, which extends
  * {@code HumanoidModel<AvatarRenderState>}) and carries synced companion presentation metadata,
- * including FBX avatar selection, GoGoLoco pose/height/lock state, live voice amplitude,
- * lip-sync mouth openness, and nameplate Y adjustment.
+ * including FBX avatar selection, GoGoLoco pose/height/lock state, Wave 2 v4 skeletal animation
+ * playback and smooth look-target gaze angles, live voice amplitude, lip-sync mouth openness,
+ * and nameplate Y adjustment.
  */
 public class CompanionRenderState extends AvatarRenderState {
     public String skinId = "antigravity";
@@ -27,6 +28,18 @@ public class CompanionRenderState extends AvatarRenderState {
     public float fbxHeightOffset = 0.0f;
     public boolean fbxPoseLock = false;
     public boolean fbxAutoStand = true;
+    public String fbxAnimationJson = "";
+    public FbxCompanionBridge.AnimationRenderParams fbxAnimationParams =
+            FbxCompanionBridge.AnimationRenderParams.EMPTY;
+    public String fbxAnimId = "";
+    public float fbxAnimSpeed = FbxCompanionBridge.DEFAULT_ANIMATION_SPEED;
+    public float fbxAnimBlendSec = FbxCompanionBridge.DEFAULT_ANIMATION_BLEND_SEC;
+    public boolean fbxAnimLoop = false;
+    public String fbxAnimLayer = "FULL_BODY";
+    public long fbxAnimStartedAtTick = 0L;
+    public boolean fbxLookTargetActive = false;
+    public float fbxLookTargetYaw = 0.0f;
+    public float fbxLookTargetPitch = 0.0f;
     public float fbxNameplateOffsetY = 0.0f;
     public float mouthOpenness = 0.0f;
     public boolean fbxActive = false;

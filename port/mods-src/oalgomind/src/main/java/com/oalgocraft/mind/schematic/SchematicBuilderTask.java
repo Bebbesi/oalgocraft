@@ -10,6 +10,7 @@ import com.oalgocraft.mind.api.MindTask;
 import com.oalgocraft.mind.api.RpcHandler;
 import com.oalgocraft.mind.api.SchematicSpec;
 import com.oalgocraft.mind.api.SchematicSpec.BlockEntry;
+import com.oalgocraft.mind.companion.ai.CompanionSchematicStudio;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.lang.reflect.Method;
@@ -208,7 +209,8 @@ public final class SchematicBuilderTask implements MindTask {
             int commandsPerTick,
             double placeReach,
             String templateId,
-            List<String> postPlaceCmds
+            List<String> postPlaceCmds,
+            Map<String, String> paletteOverrides
     ) {
     }
 
@@ -244,6 +246,7 @@ public final class SchematicBuilderTask implements MindTask {
     private final Path schematicPath;
     private final SchematicSpec spec;
     private final BuildOptions options;
+    private final Bounds buildBounds;
     private final List<PlacedStep> buildPlan;
     private final Map<String, Integer> requiredBom;
     private final long createdAtMs = System.currentTimeMillis();
@@ -293,10 +296,13 @@ public final class SchematicBuilderTask implements MindTask {
         this.context = context != null ? context : MindContext.get();
         this.id = "schem-" + UUID.randomUUID().toString().substring(0, 8);
         this.schematicPath = schematicPath;
-        this.spec = spec;
         this.options = options;
-        this.requiredBom = SchematicData.computeBom(spec);
-        this.buildPlan = compileBuildPlan(spec, options);
+        this.spec = (options != null && options.paletteOverrides() != null && !options.paletteOverrides().isEmpty())
+                ? CompanionSchematicStudio.applyPaletteOverrides(spec, options.paletteOverrides())
+                : spec;
+        this.buildBounds = computeWorldBounds(this.spec, options);
+        this.requiredBom = CompanionSchematicStudio.computeMaterialBom(this.spec);
+        this.buildPlan = compileBuildPlan(this.spec, options);
         refreshResultSnapshot();
     }
 
@@ -575,46 +581,41 @@ public final class SchematicBuilderTask implements MindTask {
     }
 
     /**
-     * Filters out air/structure_void entries and orders blocks bottom-up by layer
-     * ({@code y=0..sizeY-1}), snake-ordered across {@code z} and {@code x} to minimize player travel.
+     * Filters out air/structure_void entries and orders blocks strictly bottom-up ({@code y} ascending)
+     * and outside-in (perimeter ring 0 first, structural blocks before doors/panes before torches)
+     * so builders never trap themselves inside walls.
      */
     public static List<BlockEntry> orderBuildLayers(SchematicSpec spec) {
-        if (spec == null || spec.palette() == null || spec.blocks() == null) {
-            return Collections.emptyList();
-        }
-        List<String> palette = spec.palette();
-        List<BlockEntry> filtered = new ArrayList<>();
-        for (BlockEntry entry : spec.blocks()) {
-            if (entry == null) {
-                continue;
-            }
-            int idx = entry.paletteIndex();
-            if (idx < 0 || idx >= palette.size()) {
-                continue;
-            }
-            if (SchematicData.isAir(palette.get(idx))) {
-                continue;
-            }
-            filtered.add(entry);
-        }
-        filtered.sort((a, b) -> {
-            int cmpY = Integer.compare(a.y(), b.y());
-            if (cmpY != 0) {
-                return cmpY;
-            }
-            int cmpZ = Integer.compare(a.z(), b.z());
-            if (cmpZ != 0) {
-                return cmpZ;
-            }
-            // Serpentine X traversal on alternating rows reduces backtracking.
-            return (a.z() & 1) == 0 ? Integer.compare(a.x(), b.x()) : Integer.compare(b.x(), a.x());
-        });
-        return filtered;
+        return CompanionSchematicStudio.orderBuildLayersOutsideIn(spec);
+    }
+
+    /**
+     * Explicit alias for bottom-up, outside-in build layer ordering.
+     */
+    public static List<BlockEntry> orderBuildLayersOutsideIn(SchematicSpec spec) {
+        return CompanionSchematicStudio.orderBuildLayersOutsideIn(spec);
+    }
+
+    /**
+     * Server-level master oriented-block placement supporting stairs, slabs, 2-block doors, 2-block
+     * beds, chests/furnaces/barrels, wall torches/lanterns, logs/pillars, glass panes/fences, and trapdoors.
+     */
+    public static CompanionSchematicStudio.PlacementResult placeOrientedBlock(
+            ServerLevel level,
+            BlockPos pos,
+            String blockStateSpec,
+            Map<String, String> extraProps,
+            Rotation rotation,
+            Mirror mirror
+    ) {
+        return CompanionSchematicStudio.placeOrientedBlock(
+                level, pos, blockStateSpec, extraProps, rotation, mirror, true);
     }
 
     /**
      * Infers the preferred support/click face name ({@code up|down|north|south|east|west}) from
-     * blockstate orientation properties such as {@code facing}, {@code axis}, or {@code half}.
+     * blockstate orientation properties such as {@code facing}, {@code axis}, {@code half},
+     * {@code type} (slabs), or {@code hanging} (lanterns).
      */
     public static String inferPlacementFace(Map<String, String> props) {
         if (props == null || props.isEmpty()) {
@@ -630,6 +631,20 @@ public final class SchematicBuilderTask implements MindTask {
         String verticalDir = props.get("vertical_direction");
         if ("up".equals(verticalDir) || "down".equals(verticalDir)) {
             return verticalDir;
+        }
+        String hanging = props.get("hanging");
+        if ("true".equals(hanging)) {
+            return "down";
+        }
+        if ("false".equals(hanging)) {
+            return "up";
+        }
+        String type = props.get("type");
+        if ("top".equals(type)) {
+            return "down";
+        }
+        if ("bottom".equals(type)) {
+            return "up";
         }
         String half = props.get("half");
         if ("top".equals(half)) {
@@ -1226,35 +1241,62 @@ public final class SchematicBuilderTask implements MindTask {
     private int[] chooseStandPosition(LocalPlayer player, ClientLevel level, PlacedStep step) {
         BlockPos target = new BlockPos(step.worldX(), step.worldY(), step.worldZ());
         String preferred = inferPlacementFace(step.properties());
-        int bestX = step.worldX();
-        int bestY = step.worldY();
-        int bestZ = step.worldZ() + 2;
-        double bestDistSq = Double.MAX_VALUE;
+        int bestOutX = step.worldX();
+        int bestOutY = step.worldY();
+        int bestOutZ = step.worldZ() + 2;
+        double bestOutDistSq = Double.MAX_VALUE;
+        boolean foundOutside = false;
+
+        int bestInX = bestOutX;
+        int bestInY = bestOutY;
+        int bestInZ = bestOutZ;
+        double bestInDistSq = Double.MAX_VALUE;
 
         Direction[] horiz = {Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.WEST};
         for (Direction d : horiz) {
             for (int dist = 2; dist <= 3; dist++) {
-                BlockPos cand = target.relative(d, dist);
-                if (!isChunkLoaded(level, cand)) {
-                    continue;
-                }
-                if (level.getBlockState(cand).isAir()
-                        && level.getBlockState(cand.above()).isAir()
-                        && !level.getBlockState(cand.below()).isAir()) {
-                    double dSq = player.position().distanceToSqr(Vec3.atCenterOf(cand));
-                    if (d.getName().equalsIgnoreCase(preferred)) {
-                        dSq *= 0.85;
+                for (int dy = -2; dy <= 1; dy++) {
+                    BlockPos cand = target.relative(d, dist).offset(0, dy, 0);
+                    if (!isChunkLoaded(level, cand)) {
+                        continue;
                     }
-                    if (dSq < bestDistSq) {
-                        bestDistSq = dSq;
-                        bestX = cand.getX();
-                        bestY = cand.getY();
-                        bestZ = cand.getZ();
+                    BlockState feet = level.getBlockState(cand);
+                    BlockState head = level.getBlockState(cand.above());
+                    BlockState floor = level.getBlockState(cand.below());
+                    if ((feet.isAir() || feet.canBeReplaced())
+                            && feet.getFluidState().isEmpty()
+                            && (head.isAir() || head.canBeReplaced())
+                            && head.getFluidState().isEmpty()
+                            && !floor.isAir()
+                            && floor.getFluidState().isEmpty()) {
+                        double dSq = player.position().distanceToSqr(Vec3.atCenterOf(cand));
+                        if (d.getName().equalsIgnoreCase(preferred)) {
+                            dSq *= 0.85;
+                        }
+                        boolean outsideBounds = buildBounds == null
+                                || cand.getX() < buildBounds.minX() || cand.getX() > buildBounds.maxX()
+                                || cand.getZ() < buildBounds.minZ() || cand.getZ() > buildBounds.maxZ();
+                        if (outsideBounds) {
+                            if (dSq < bestOutDistSq) {
+                                bestOutDistSq = dSq;
+                                bestOutX = cand.getX();
+                                bestOutY = cand.getY();
+                                bestOutZ = cand.getZ();
+                                foundOutside = true;
+                            }
+                        } else if (dSq < bestInDistSq) {
+                            bestInDistSq = dSq;
+                            bestInX = cand.getX();
+                            bestInY = cand.getY();
+                            bestInZ = cand.getZ();
+                        }
                     }
                 }
             }
         }
-        return new int[]{bestX, bestY, bestZ};
+        return foundOutside
+                ? new int[]{bestOutX, bestOutY, bestOutZ}
+                : new int[]{bestInX, bestInY, bestInZ};
     }
 
     private void stopActiveNavigation() {
@@ -1353,9 +1395,19 @@ public final class SchematicBuilderTask implements MindTask {
                 continue;
             }
             Direction clickFace = neighborDir.getOpposite();
+            double yAdjust = 0.0;
+            if (clickFace.getAxis().isHorizontal() && step.properties() != null) {
+                String halfProp = step.properties().get("half");
+                String typeProp = step.properties().get("type");
+                if ("top".equals(halfProp) || "top".equals(typeProp)) {
+                    yAdjust = 0.3; // Click upper half of neighbor face for top stairs/slabs/trapdoors.
+                } else if ("bottom".equals(halfProp) || "bottom".equals(typeProp)) {
+                    yAdjust = -0.3; // Click lower half of neighbor face for bottom stairs/slabs/trapdoors.
+                }
+            }
             Vec3 hitVec = Vec3.atCenterOf(neighbor).add(
                     clickFace.getStepX() * 0.5,
-                    clickFace.getStepY() * 0.5,
+                    clickFace.getStepY() * 0.5 + yAdjust,
                     clickFace.getStepZ() * 0.5
             );
             BlockHitResult hit = new BlockHitResult(hitVec, clickFace, neighbor, false);
@@ -1400,6 +1452,7 @@ public final class SchematicBuilderTask implements MindTask {
 
     private static int findInventorySlotInRange(Inventory inv, String blockId, int start, int end) {
         String normalized = normalizeBlockId(blockId);
+        String mappedItem = CompanionSchematicStudio.mapBlockIdToItemId(normalized);
         var items = inv.getNonEquipmentItems();
         int max = Math.min(end, items.size());
         for (int i = start; i < max; i++) {
@@ -1408,7 +1461,7 @@ public final class SchematicBuilderTask implements MindTask {
                 continue;
             }
             String itemId = resolveItemId(stack.getItem());
-            if (itemId.equals(normalized)) {
+            if (itemId.equals(normalized) || itemId.equals(mappedItem)) {
                 return i;
             }
         }
@@ -1633,6 +1686,7 @@ public final class SchematicBuilderTask implements MindTask {
 
         // Preferred fast path for .nbt: vanilla StructureTemplate.load + placeInWorld.
         if (!options.preferDirectSpec()
+                && (options.paletteOverrides() == null || options.paletteOverrides().isEmpty())
                 && schematicPath != null
                 && schematicPath.getFileName() != null
                 && schematicPath.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".nbt")) {
@@ -1669,15 +1723,16 @@ public final class SchematicBuilderTask implements MindTask {
             }
         }
 
-        // Spec-driven placement (.schem, .litematic, .json, or .nbt fallback).
+        // Spec-driven placement (.schem, .litematic, .json, or .nbt fallback) using master oriented placer.
+        // Callers (constructor / handleBuildRpc) have already applied paletteOverrides once to `spec`.
         if (!placedOk) {
             engine = "schematic_spec";
-            HolderLookup<Block> blockLookup = serverLevel.holderLookup(Registries.BLOCK);
-            Map<Integer, BlockState> stateCache = new HashMap<>();
             List<String> palette = spec.palette() != null ? spec.palette() : Collections.emptyList();
-            Map<String, String> blockEntities = spec.blockEntities() != null ? spec.blockEntities() : Collections.emptyMap();
+            Map<String, String> blockEntities = spec.blockEntities() != null
+                    ? spec.blockEntities() : Collections.emptyMap();
+            List<BlockEntry> ordered = CompanionSchematicStudio.orderBuildLayersOutsideIn(spec);
 
-            for (BlockEntry entry : spec.blocks()) {
+            for (BlockEntry entry : ordered) {
                 if (entry == null) {
                     continue;
                 }
@@ -1689,19 +1744,25 @@ public final class SchematicBuilderTask implements MindTask {
                 if (SchematicData.isAir(stateStr)) {
                     continue;
                 }
-                BlockState state = stateCache.computeIfAbsent(pIdx, idx ->
-                        resolveBlockState(blockLookup, stateStr, rotation, mirror, warnings));
-                if (state == null || state.isAir()) {
-                    continue;
-                }
                 int[] rel = transformRelativePos(entry.x(), entry.y(), entry.z(), options.rotation(), options.mirror());
                 BlockPos worldPos = new BlockPos(
                         options.originX() + rel[0],
                         options.originY() + rel[1],
                         options.originZ() + rel[2]
                 );
-                serverLevel.setBlock(worldPos, state, specPlaceFlags);
-                blocksPlaced++;
+                CompanionSchematicStudio.PlacementResult pr = CompanionSchematicStudio.placeOrientedBlock(
+                        serverLevel, worldPos, stateStr, null, rotation, mirror, true);
+                if (!pr.ok()) {
+                    // Fallback to direct BlockStateParser resolution for exotic modded blocks if needed.
+                    HolderLookup<Block> blockLookup = serverLevel.holderLookup(Registries.BLOCK);
+                    BlockState fallbackState = resolveBlockState(blockLookup, stateStr, rotation, mirror, warnings);
+                    if (fallbackState != null && !fallbackState.isAir()) {
+                        serverLevel.setBlock(worldPos, fallbackState, specPlaceFlags);
+                        blocksPlaced++;
+                    }
+                } else if (!pr.alreadyMatching()) {
+                    blocksPlaced++;
+                }
 
                 String beSnbt = blockEntities.get(entry.x() + "," + entry.y() + "," + entry.z());
                 if (beSnbt != null && !beSnbt.isBlank()) {
@@ -2406,7 +2467,7 @@ public final class SchematicBuilderTask implements MindTask {
         try {
             SchematicData service = getOrCreateSchematicData(ctx, mc);
             resolved = service.resolve(ref);
-            spec = service.parseCached(resolved);
+            spec = loadSpecUnified(service, resolved);
         } catch (FileNotFoundException e) {
             return JsonUtil.err("NOT_FOUND", e.getMessage());
         } catch (IOException e) {
@@ -2414,6 +2475,9 @@ public final class SchematicBuilderTask implements MindTask {
         }
 
         BuildOptions options = parseBuildOptions(params, mc.player.blockPosition());
+        SchematicSpec effectiveSpec = (options.paletteOverrides() != null && !options.paletteOverrides().isEmpty())
+                ? CompanionSchematicStudio.applyPaletteOverrides(spec, options.paletteOverrides())
+                : spec;
         boolean asyncExplicit = params != null && params.has("async") && !params.get("async").isJsonNull();
         boolean async = asyncExplicit ? JsonUtil.getBool(params, "async", true) : MODE_PLAYER.equals(options.mode());
 
@@ -2428,14 +2492,14 @@ public final class SchematicBuilderTask implements MindTask {
             long timeoutMs = Math.max(5_000L, JsonUtil.getLong(params, "timeoutMs", DEFAULT_SERVER_TIMEOUT_MS));
             try {
                 CompletableFuture<JsonObject> fut = server.submit(() -> {
-                    JsonObject placed = executeServerTestBuild(server, mc, resolved, spec, options);
+                    JsonObject placed = executeServerTestBuild(server, mc, resolved, effectiveSpec, options);
                     if (!JsonUtil.getBool(placed, "ok", false)) {
                         return placed;
                     }
                     if (options.verify()) {
                         ServerLevel sl = resolveServerLevel(server, mc, options.dimension());
                         JsonObject audit = verifyAgainstLevel(
-                                sl, spec, options, options.maxMissingListed(), DEFAULT_MAX_MISMATCHED_LISTED);
+                                sl, effectiveSpec, options, options.maxMissingListed(), DEFAULT_MAX_MISMATCHED_LISTED);
                         placed.add("verification", audit);
                         placed.addProperty("matched", JsonUtil.getInt(audit, "matched", 0));
                         placed.addProperty("total", JsonUtil.getInt(audit, "total", 0));
@@ -2447,8 +2511,8 @@ public final class SchematicBuilderTask implements MindTask {
                         }
                     }
                     placed.addProperty("mode", MODE_TEST);
-                    placed.addProperty("name", spec.name());
-                    placed.addProperty("path", spec.path());
+                    placed.addProperty("name", effectiveSpec.name());
+                    placed.addProperty("path", effectiveSpec.path());
                     placed.addProperty("originX", options.originX());
                     placed.addProperty("originY", options.originY());
                     placed.addProperty("originZ", options.originZ());
@@ -2456,7 +2520,7 @@ public final class SchematicBuilderTask implements MindTask {
                 });
                 JsonObject res = fut.get(timeoutMs, TimeUnit.MILLISECONDS);
                 ctx.publish("schematic", JsonUtil.getBool(res, "ok", false) ? "INFO" : "ERROR",
-                        buildEventPayload("build_finished", spec.name(), options, res));
+                        buildEventPayload("build_finished", effectiveSpec.name(), options, res));
                 return res;
             } catch (TimeoutException e) {
                 return JsonUtil.err("TIMEOUT", "Integrated server placement timed out after " + timeoutMs + "ms");
@@ -2499,7 +2563,7 @@ public final class SchematicBuilderTask implements MindTask {
         try {
             SchematicData service = getOrCreateSchematicData(ctx, mc);
             Path resolved = service.resolve(ref);
-            spec = service.parseCached(resolved);
+            spec = loadSpecUnified(service, resolved);
         } catch (FileNotFoundException e) {
             return JsonUtil.err("NOT_FOUND", e.getMessage());
         } catch (IOException e) {
@@ -2507,6 +2571,9 @@ public final class SchematicBuilderTask implements MindTask {
         }
 
         BuildOptions options = parseBuildOptions(params, mc.player.blockPosition());
+        SchematicSpec effectiveSpec = (options.paletteOverrides() != null && !options.paletteOverrides().isEmpty())
+                ? CompanionSchematicStudio.applyPaletteOverrides(spec, options.paletteOverrides())
+                : spec;
         int maxMissing = Math.max(1, JsonUtil.getInt(params, "maxMissingListed", DEFAULT_MAX_MISSING_LISTED));
         int maxMismatch = Math.max(1, JsonUtil.getInt(params, "maxMismatchedListed", DEFAULT_MAX_MISMATCHED_LISTED));
 
@@ -2516,16 +2583,16 @@ public final class SchematicBuilderTask implements MindTask {
                 return server.submit(() -> {
                     ServerLevel sl = resolveServerLevel(server, mc, options.dimension());
                     if (options.forceload()) {
-                        forceLoadBounds(sl, computeWorldBounds(spec, options));
+                        forceLoadBounds(sl, computeWorldBounds(effectiveSpec, options));
                     }
-                    return verifyAgainstLevel(sl, spec, options, maxMissing, maxMismatch);
+                    return verifyAgainstLevel(sl, effectiveSpec, options, maxMissing, maxMismatch);
                 }).get(30_000L, TimeUnit.MILLISECONDS);
             } catch (Exception e) {
                 Throwable cause = e.getCause() != null ? e.getCause() : e;
                 return JsonUtil.err("VERIFY_ERROR", cause.getMessage() != null ? cause.getMessage() : cause.toString());
             }
         }
-        return verifyAgainstLevel(mc.level, spec, options, maxMissing, maxMismatch);
+        return verifyAgainstLevel(mc.level, effectiveSpec, options, maxMissing, maxMismatch);
     }
 
     private static JsonObject handleClearRegionRpc(MindContext ctx, JsonObject params) {
@@ -2541,7 +2608,7 @@ public final class SchematicBuilderTask implements MindTask {
             try {
                 SchematicData service = getOrCreateSchematicData(ctx, mc);
                 Path resolved = service.resolve(ref);
-                SchematicSpec spec = service.parseCached(resolved);
+                SchematicSpec spec = loadSpecUnified(service, resolved);
                 schematicName = spec.name();
                 BuildOptions opts = parseBuildOptions(params, mc.player.blockPosition());
                 bounds = computeWorldBounds(spec, opts);
@@ -2896,12 +2963,24 @@ public final class SchematicBuilderTask implements MindTask {
         return server.overworld();
     }
 
+    private static SchematicSpec loadSpecUnified(SchematicData service, Path resolved) throws IOException {
+        if (resolved != null && resolved.getFileName() != null
+                && resolved.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".json")) {
+            return CompanionSchematicStudio.loadSchematic(resolved);
+        }
+        return service.parseCached(resolved);
+    }
+
     private static SchematicData getOrCreateSchematicData(MindContext ctx, Minecraft mc) {
         SchematicData service = ctx.findService(SchematicData.class).orElseGet(() -> SchematicData.register(ctx));
         if (mc != null && mc.gameDirectory != null) {
             Path gameSchemDir = mc.gameDirectory.toPath().resolve("schematics");
             if (Files.isDirectory(gameSchemDir)) {
                 service.addSearchDir(gameSchemDir);
+            }
+            Path studioSchemDir = mc.gameDirectory.toPath().resolve("config").resolve("oalgomind").resolve("schematics");
+            if (Files.isDirectory(studioSchemDir)) {
+                service.addSearchDir(studioSchemDir);
             }
         }
         return service;
@@ -2931,6 +3010,7 @@ public final class SchematicBuilderTask implements MindTask {
         String rotation = normalizeRotationKey(JsonUtil.getString(params, "rotation", "NONE"));
         String mirror = normalizeMirrorKey(JsonUtil.getString(params, "mirror", "NONE"));
         List<String> postCmds = readStringList(params, "postPlaceCmds", "post_place_cmds");
+        Map<String, String> paletteOverrides = readStringMap(params, "palette", "paletteOverrides");
         return new BuildOptions(
                 mode,
                 origin[0],
@@ -2959,8 +3039,30 @@ public final class SchematicBuilderTask implements MindTask {
                 Math.max(1, JsonUtil.getInt(params, "commandsPerTick", DEFAULT_COMMANDS_PER_TICK)),
                 Math.max(2.0, Math.min(5.0, JsonUtil.getDouble(params, "placeReach", DEFAULT_PLACE_REACH))),
                 JsonUtil.getString(params, "templateId", ""),
-                postCmds
+                postCmds,
+                paletteOverrides
         );
+    }
+
+    private static Map<String, String> readStringMap(JsonObject params, String key1, String key2) {
+        if (params == null) {
+            return Collections.emptyMap();
+        }
+        JsonElement el = params.has(key1) ? params.get(key1) : params.get(key2);
+        if (el == null || !el.isJsonObject()) {
+            return Collections.emptyMap();
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> e : el.getAsJsonObject().entrySet()) {
+            if (e.getKey() != null && !e.getKey().isBlank()
+                    && e.getValue() != null && e.getValue().isJsonPrimitive()) {
+                String val = e.getValue().getAsString().trim();
+                if (!val.isEmpty()) {
+                    out.put(e.getKey().trim(), val);
+                }
+            }
+        }
+        return out.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(out);
     }
 
     private static int[] readOrigin(JsonObject params, BlockPos fallback) {
