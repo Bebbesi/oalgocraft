@@ -120,15 +120,37 @@ public final class OalgoCompanionRenderer
             state.fbxPose = fbxPose;
             state.fbxMenuJson = fbxMenuJson;
             state.mouthOpenness = mouth;
-            if (!effectiveModel.isEmpty() && FbxCompanionBridge.isAvailable()) {
-                Map<String, Float> menuOverrides = entity.getFbxMenuOverrides();
-                state.fbxActive = FbxCompanionBridge.attach(
-                        entity, rawState, effectiveModel, mouth, fbxPose, menuOverrides);
-            } else {
-                state.fbxActive = false;
-            }
+            state.fbxActive = false;
 
             // Ensure [AI] Name nameplate + Speaking/Listening/Task badge stay cleanly visible above FBX avatars.
+            rawState.nameTag = Component.literal("[AI] ")
+                    .withStyle(ChatFormatting.AQUA)
+                    .append(Component.literal(state.displayName).withStyle(ChatFormatting.WHITE));
+        }
+    }
+
+    /**
+     * NeoForge 26.4 {@code RegisterRenderStateModifiersEvent} callback running <em>after</em>
+     * {@code EntityRenderState.resetRenderData()} so {@code FbxCompanionBridge.attach(...)}'s
+     * custom render data survives into {@code submit(...)}.
+     */
+    public static void applyFbxRenderStateModifier(OalgoCompanionEntity entity, AvatarRenderState rawState) {
+        if (!(rawState instanceof CompanionRenderState state)) {
+            return;
+        }
+        String effectiveModel = state.fbxModel;
+        if (effectiveModel == null || effectiveModel.isBlank()) {
+            effectiveModel = FbxCompanionBridge.resolveEffectiveModel(entity.getFbxModel());
+            state.fbxModel = effectiveModel;
+        }
+        if (!effectiveModel.isEmpty() && FbxCompanionBridge.isAvailable()) {
+            Map<String, Float> menuOverrides = entity.getFbxMenuOverrides();
+            state.fbxActive = FbxCompanionBridge.attach(
+                    entity, rawState, effectiveModel, state.mouthOpenness, state.fbxPose, menuOverrides);
+        } else {
+            state.fbxActive = false;
+        }
+        if (rawState.nameTag == null && state.displayName != null && !state.displayName.isBlank()) {
             rawState.nameTag = Component.literal("[AI] ")
                     .withStyle(ChatFormatting.AQUA)
                     .append(Component.literal(state.displayName).withStyle(ChatFormatting.WHITE));

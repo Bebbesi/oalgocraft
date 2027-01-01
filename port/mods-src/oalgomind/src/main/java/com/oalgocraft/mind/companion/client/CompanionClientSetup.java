@@ -11,6 +11,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -42,9 +43,17 @@ public final class CompanionClientSetup {
             return;
         }
         ENTITY_RENDERERS.register(modEventBus);
+        modEventBus.addListener(RegisterRenderStateModifiersEvent.class, CompanionClientSetup::registerRenderStateModifiers);
         modEventBus.addListener(RegisterKeyMappingsEvent.class, CompanionKeybinds::register);
         modEventBus.addListener(RegisterHudLayersEvent.class, CompanionHudOverlay::register);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, CompanionClientSetup::onClientTick);
+    }
+
+    private static void registerRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
+        event.registerEntityModifier(
+                OalgoCompanionRenderer.class,
+                OalgoCompanionRenderer::applyFbxRenderStateModifier
+        );
     }
 
     public static void onClientTick(ClientTickEvent.Post event) {
