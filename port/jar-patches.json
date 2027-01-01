@@ -18378,6 +18378,20 @@
       ]
     },
     {
+      "script": "patch_nc_valid_fluids_null_26_4.py",
+      "jars": [
+        "TechPower-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TechPower-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TechPower-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_enderio_conduit_model_26_4.py",
       "jars": [
         "EnderIO-Suite-26.4.jar"
