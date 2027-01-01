@@ -18294,6 +18294,20 @@
       ]
     },
     {
+      "script": "patch_fd_feast_no_container_26_4.py",
+      "jars": [
+        "FarmersDelight-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_jei_startup_perf_and_dim_26_4.py",
       "jars": [
         "JEI-Suite-26.4.jar"
