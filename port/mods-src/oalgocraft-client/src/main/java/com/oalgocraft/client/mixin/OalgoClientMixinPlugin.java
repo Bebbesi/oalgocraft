@@ -94,6 +94,11 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final Set<String> SODIUM_XENO_SHELL_MIXINS = Set.of(
             "com.oalgocraft.client.mixin.SodiumAbstractBlockRenderContextAccessor",
             "com.oalgocraft.client.mixin.SodiumBlockRendererMixin");
+    private static final Set<String> FBX_ARM_MIXINS = Set.of(
+            "com.oalgocraft.client.mixin.FbxArmGunStackMixin",
+            "com.oalgocraft.client.mixin.FbxArmJegGunMixin",
+            "com.oalgocraft.client.mixin.FbxArmJegRepairToolMixin",
+            "com.oalgocraft.client.mixin.FbxArmPointBlankMixin");
 
     @Override
     public void onLoad(String mixinPackage) {}
@@ -162,7 +167,8 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || SABLE_LIGHTING_MIXINS.contains(mixinClassName)
                 || TOOLTIP_MIXINS.contains(mixinClassName)
                 || CREATE_ENGINEER_MODEL_MIXINS.contains(mixinClassName)
-                || SODIUM_XENO_SHELL_MIXINS.contains(mixinClassName)) {
+                || SODIUM_XENO_SHELL_MIXINS.contains(mixinClassName)
+                || FBX_ARM_MIXINS.contains(mixinClassName)) {
             return classProbe.test(targetClassName);
         }
         return true;
