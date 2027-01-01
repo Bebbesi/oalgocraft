@@ -91,6 +91,9 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
             "com.oalgocraft.client.mixin.ZombieCreateEngineerModelMixin",
             "com.oalgocraft.client.mixin.VillagerCreateEngineerModelMixin",
             "com.oalgocraft.client.mixin.PillagerEngineerModelMixin");
+    private static final Set<String> SODIUM_XENO_SHELL_MIXINS = Set.of(
+            "com.oalgocraft.client.mixin.SodiumAbstractBlockRenderContextAccessor",
+            "com.oalgocraft.client.mixin.SodiumBlockRendererMixin");
 
     @Override
     public void onLoad(String mixinPackage) {}
@@ -158,7 +161,8 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || CREATE_GUI_MODEL_MIXINS.contains(mixinClassName)
                 || SABLE_LIGHTING_MIXINS.contains(mixinClassName)
                 || TOOLTIP_MIXINS.contains(mixinClassName)
-                || CREATE_ENGINEER_MODEL_MIXINS.contains(mixinClassName)) {
+                || CREATE_ENGINEER_MODEL_MIXINS.contains(mixinClassName)
+                || SODIUM_XENO_SHELL_MIXINS.contains(mixinClassName)) {
             return classProbe.test(targetClassName);
         }
         return true;

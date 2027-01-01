@@ -18208,6 +18208,20 @@
         "--apply",
         "{mods}/TechPower-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_xenoflux_multiblock_fullsize_26_4.py",
+      "jars": [
+        "TechPower-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TechPower-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TechPower-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
