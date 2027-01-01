@@ -40,9 +40,9 @@ import net.minecraft.world.phys.Vec3;
 public final class CompanionGazeController {
     public static final float MIN_PITCH = -89.0F;
     public static final float MAX_PITCH = 89.0F;
-    public static final double DEFAULT_OWNER_GAZE_RANGE = 48.0;
+    public static final double DEFAULT_OWNER_GAZE_RANGE = 96.0;
     public static final double MIN_GAZE_RANGE = 4.0;
-    public static final double MAX_GAZE_RANGE = 96.0;
+    public static final double MAX_GAZE_RANGE = 128.0;
     public static final double DEFAULT_DIRECTION_PROJECTION_DIST = 16.0;
     public static final double ENTITY_SEARCH_RADIUS = 48.0;
     private static final int MAX_GLASS_PASSTHROUGH_STEPS = 8;

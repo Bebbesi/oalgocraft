@@ -109,10 +109,10 @@ public final class AzyClientTexturedPovRenderer {
     public static final float MIN_QUALITY = 0.35f;
     public static final float MAX_QUALITY = 0.95f;
 
-    public static final float DEFAULT_FOV_DEG = 78.0f;
-    public static final double MAX_VIEW_DISTANCE = 56.0;
+    public static final float DEFAULT_FOV_DEG = 86.0f;
+    public static final double MAX_VIEW_DISTANCE = 112.0;
 
-    private static final int MAX_DDA_STEPS = 180;
+    private static final int MAX_DDA_STEPS = 360;
     private static final int PARALLEL_PIXEL_THRESHOLD = 16_384;
     private static final int MAX_SHAPE_CACHE_ENTRIES = 4096;
     private static final float MIN_TRANSMITTANCE = 0.04f;
@@ -1378,8 +1378,16 @@ public final class AzyClientTexturedPovRenderer {
         double maxDistSq = (maxDist + 2.0) * (maxDist + 2.0);
 
         for (Entity e : level.entitiesForRendering()) {
-            if (e == null || e == companion || e.isRemoved() || !e.isAlive() || e.isInvisible()) {
+            if (e == null || e == companion || e.isRemoved() || !e.isAlive() || e.isInvisible() || e.isSpectator()) {
                 continue;
+            }
+            Identifier eKey = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+            if (eKey != null) {
+                String eId = eKey.toString().toLowerCase(Locale.ROOT);
+                if (eId.contains("mts:builder_") || eId.endsWith(":marker") || eId.endsWith(":interaction")
+                        || eId.endsWith("_display") || eId.endsWith(":area_effect_cloud")) {
+                    continue;
+                }
             }
             UUID uuid = e.getUUID();
             if (companionUuid.equals(uuid) || CompanionPovRenderGuard.shouldHideEntity(uuid)) {
@@ -1395,7 +1403,7 @@ public final class AzyClientTexturedPovRenderer {
             double toY = cy - eyePos.y;
             double toZ = cz - eyePos.z;
             double distSq = toX * toX + toY * toY + toZ * toZ;
-            if (distSq > maxDistSq || distSq < 0.04) {
+            if (distSq > maxDistSq || distSq < 0.49) {
                 continue;
             }
 

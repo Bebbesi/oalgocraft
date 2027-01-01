@@ -419,7 +419,20 @@ public final class CompanionWorldQuery {
                 cx + radius + 1, Math.min(level.getMaxY() + 1, cy + yRange + 3), cz + radius + 1);
         JsonArray entitiesArr = new JsonArray();
         JsonArray playersArr = new JsonArray();
-        List<Entity> nearby = level.getEntities(companion, entBox, e -> e != null && e.isAlive() && !e.isRemoved());
+        List<Entity> nearby = level.getEntities(companion, entBox, e -> {
+            if (e == null || !e.isAlive() || e.isRemoved() || e.isInvisible() || e.isSpectator()) {
+                return false;
+            }
+            Identifier ek = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+            if (ek != null) {
+                String eid = ek.toString().toLowerCase(Locale.ROOT);
+                if (eid.contains("mts:builder_") || eid.endsWith(":marker") || eid.endsWith(":interaction")
+                        || eid.endsWith("_display") || eid.endsWith(":area_effect_cloud")) {
+                    return false;
+                }
+            }
+            return true;
+        });
         nearby.sort(Comparator.comparingDouble(companion::distanceToSqr));
         for (Entity e : nearby) {
             double dist = Math.sqrt(companion.distanceToSqr(e));
@@ -547,7 +560,7 @@ public final class CompanionWorldQuery {
         if (level == null || companion == null) {
             return JsonUtil.err("NO_LEVEL", "ServerLevel and companion are required");
         }
-        int range = clamp(rawRange <= 0 ? 40 : rawRange, 8, 48);
+        int range = clamp(rawRange <= 0 ? 64 : rawRange, 8, 96);
         String dirArg = rawDirection == null ? "" : rawDirection.trim().toLowerCase(Locale.ROOT);
 
         // Choose origin & forward look vector.
@@ -583,9 +596,9 @@ public final class CompanionWorldQuery {
         Set<Long> visited = new HashSet<>(512);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
-        // 1. Forward view cone (-50..+50 deg yaw, -15..+30 deg pitch)
+        // 1. Forward view cone (-50..+50 deg yaw, -28..+24 deg pitch so elevated windows see valleys/trees below)
         double[] coneYaws = {-50, -35, -20, -10, 0, 10, 20, 35, 50};
-        double[] conePitches = {-15, 0, 15, 30};
+        double[] conePitches = {-28, -16, -6, 0, 12, 24};
         for (double dyDeg : coneYaws) {
             double yaw = baseYawRad + Math.toRadians(dyDeg);
             for (double pDeg : conePitches) {
@@ -642,7 +655,20 @@ public final class CompanionWorldQuery {
         AABB entBox = new AABB(
                 originBlock.getX() - entRange, Math.max(level.getMinY(), originBlock.getY() - 12), originBlock.getZ() - entRange,
                 originBlock.getX() + entRange + 1, Math.min(level.getMaxY() + 1, originBlock.getY() + 12), originBlock.getZ() + entRange + 1);
-        List<Entity> nearby = level.getEntities(companion, entBox, e -> e != null && e.isAlive() && !e.isRemoved());
+        List<Entity> nearby = level.getEntities(companion, entBox, e -> {
+            if (e == null || !e.isAlive() || e.isRemoved() || e.isInvisible() || e.isSpectator()) {
+                return false;
+            }
+            Identifier ek = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+            if (ek != null) {
+                String eid = ek.toString().toLowerCase(Locale.ROOT);
+                if (eid.contains("mts:builder_") || eid.endsWith(":marker") || eid.endsWith(":interaction")
+                        || eid.endsWith("_display") || eid.endsWith(":area_effect_cloud")) {
+                    return false;
+                }
+            }
+            return true;
+        });
         nearby.sort(Comparator.comparingDouble(companion::distanceToSqr));
         JsonArray visibleEntsArr = new JsonArray();
         for (Entity e : nearby) {
@@ -745,9 +771,12 @@ public final class CompanionWorldQuery {
             Block block = state.getBlock();
             Identifier key = BuiltInRegistries.BLOCK.getKey(block);
             String blockId = key != null ? key.toString() : "unknown";
-            boolean isLeavesOrLog = state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS)
-                    || blockId.contains("leaves") || blockId.contains("foliage")
-                    || CompanionActionExecutor.isModdedLogId(blockId);
+            boolean isLeaves = state.is(BlockTags.LEAVES)
+                    || blockId.contains("leaves") || blockId.contains("foliage") || blockId.contains("blossom");
+            boolean isLog = !isLeaves && (state.is(BlockTags.LOGS) || CompanionActionExecutor.isModdedLogId(blockId));
+            boolean isOutdoorTree = isLeaves
+                    || (isLog && !blockId.startsWith("latexcraft:") && level.canSeeSky(cursor.above(4)));
+            boolean isWindowGlass = CompanionGazeController.isTransparentWindowBlockId(blockId);
 
             if (firstVisit) {
                 int rgbHex = 0;
@@ -756,17 +785,17 @@ public final class CompanionWorldQuery {
                 } catch (Throwable ignored) {
                 }
                 String color = describeBlockColorIt(blockId, rgbHex);
-                if (isLeavesOrLog) {
+                if (isOutdoorTree) {
                     String bKey = blockId + "|" + color;
                     treeBuckets.computeIfAbsent(bKey, k -> new SceneryBucket(blockId, color)).record(step, relDir);
-                } else if (isNotableSceneryBlock(state, blockId)) {
+                } else if (isLog || isNotableSceneryBlock(state, blockId)) {
                     String bKey = blockId + "|" + color;
                     notableBuckets.computeIfAbsent(bKey, k -> new SceneryBucket(blockId, color)).record(step, relDir);
                 }
             }
 
-            // Stop ray on solid opaque non-leaf obstacles; let rays pass one step into leaves.
-            if (!isLeavesOrLog && !state.getCollisionShape(level, cursor).isEmpty()) {
+            // Stop ray on solid opaque non-leaf, non-glass obstacles; pass cleanly through glass windows & leaves.
+            if (!isLeaves && !isWindowGlass && !state.getCollisionShape(level, cursor).isEmpty()) {
                 break;
             }
         }
