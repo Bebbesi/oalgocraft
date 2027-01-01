@@ -111,6 +111,7 @@ import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.LineNumberNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TryCatchBlockNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.tree.analysis.Analyzer;
@@ -156,6 +157,7 @@ public final class CreateFluidTransferPatcher implements Opcodes {
     static final String FR = "net/neoforged/neoforge/transfer/fluid/FluidResource";
     static final String RH = "net/neoforged/neoforge/transfer/ResourceHandler";
     static final String TC = "net/neoforged/neoforge/transfer/transaction/TransactionContext";
+    static final String TX = "net/neoforged/neoforge/transfer/transaction/Transaction";
     static final String SJ = "net/neoforged/neoforge/transfer/transaction/SnapshotJournal";
     static final String IA = "net/neoforged/neoforge/transfer/access/ItemAccess";
     static final String VCW = "net/neoforged/neoforge/transfer/item/VanillaContainerWrapper";
@@ -201,7 +203,10 @@ public final class CreateFluidTransferPatcher implements Opcodes {
 
         boolean thDone = hasField(cTh, MARKER, "Z");
         boolean fhDone = hasField(cFh, MARKER, "Z");
-        boolean oefhDone = hasField(cOefh, MARKER, "Z") && Files.isRegularFile(pJournal) && Files.isRegularFile(pAction);
+        boolean oefhDone = hasField(cOefh, MARKER, "Z")
+                && findMethod(cOefh, "oalgo$superFill", "(L" + FS + ";Z)I") != null
+                && Files.isRegularFile(pJournal)
+                && Files.isRegularFile(pAction);
         boolean ifhDone = hasField(cIfh, MARKER, "Z");
         boolean fdbDone = hasField(cFdb, MARKER, "Z");
         boolean hpfhDone = hasField(cHpfh, MARKER, "Z");
@@ -1248,15 +1253,84 @@ public final class CreateFluidTransferPatcher implements Opcodes {
         }
         cn.methods.add(mInsert);
 
+        // Keep legacy fill(FluidStack, boolean) body & locals intact so Create: Dragons Plus
+        // OpenEndFluidHandlerMixin (@WrapOperation/@Inject on copyStackWithAmount, getFluidAmount,
+        // provideFluidToSpace) applies cleanly, replacing ONLY `invokespecial CreateFluidTank.fill`
+        // with `invokespecial OpenEndFluidHandler.oalgo$superFill` to avoid recursing into insert().
+        MethodNode mSuperFill = new MethodNode(ACC_PRIVATE | ACC_SYNTHETIC, "oalgo$superFill", "(L" + FS + ";Z)I", null, null);
+        {
+            InsnList il = mSuperFill.instructions;
+            LabelNode lTryStart = new LabelNode();
+            LabelNode lSkipCommit = new LabelNode();
+            LabelNode lTryEnd = new LabelNode();
+            LabelNode lCatch = new LabelNode();
+            LabelNode lRetZero = new LabelNode();
+            mSuperFill.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatch, null));
+
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new JumpInsnNode(IFNULL, lRetZero));
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, FS, "isEmpty", "()Z", false));
+            il.add(new JumpInsnNode(IFNE, lRetZero));
+
+            il.add(new MethodInsnNode(INVOKESTATIC, TX, "getCurrentOpenedTransaction", "()L" + TC + ";", false));
+            il.add(new MethodInsnNode(INVOKESTATIC, TX, "open", "(L" + TC + ";)L" + TX + ";", false));
+            il.add(new VarInsnNode(ASTORE, 3));
+
+            il.add(lTryStart);
+            il.add(new VarInsnNode(ALOAD, 0));
+            il.add(new InsnNode(ICONST_0));
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new MethodInsnNode(INVOKESTATIC, FR, "of", "(L" + FS + ";)L" + FR + ";", false));
+            il.add(new VarInsnNode(ALOAD, 1));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, FS, "getAmount", "()I", false));
+            il.add(new VarInsnNode(ALOAD, 3));
+            il.add(new MethodInsnNode(INVOKESPECIAL, CFT, "insert", DESC_INS_EXT_4_ERASED, false));
+            il.add(new VarInsnNode(ISTORE, 4));
+            il.add(new VarInsnNode(ILOAD, 2));
+            il.add(new JumpInsnNode(IFNE, lSkipCommit));
+            il.add(new VarInsnNode(ALOAD, 3));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, TX, "commit", "()V", false));
+
+            il.add(lSkipCommit);
+            il.add(new FrameNode(F_FULL, 5, new Object[] { OEFH, FS, INTEGER, TX, INTEGER }, 0, new Object[0]));
+            il.add(lTryEnd);
+            il.add(new VarInsnNode(ALOAD, 3));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, TX, "close", "()V", false));
+            il.add(new VarInsnNode(ILOAD, 4));
+            il.add(new InsnNode(IRETURN));
+
+            il.add(lCatch);
+            il.add(new FrameNode(F_FULL, 4, new Object[] { OEFH, FS, INTEGER, TX }, 1, new Object[] { "java/lang/Throwable" }));
+            il.add(new VarInsnNode(ASTORE, 5));
+            il.add(new VarInsnNode(ALOAD, 3));
+            il.add(new MethodInsnNode(INVOKEVIRTUAL, TX, "close", "()V", false));
+            il.add(new VarInsnNode(ALOAD, 5));
+            il.add(new InsnNode(ATHROW));
+
+            il.add(lRetZero);
+            il.add(new FrameNode(F_FULL, 3, new Object[] { OEFH, FS, INTEGER }, 0, new Object[0]));
+            il.add(new InsnNode(ICONST_0));
+            il.add(new InsnNode(IRETURN));
+        }
+        cn.methods.add(mSuperFill);
+
         MethodNode mFill = findMethod(cn, "fill", "(L" + FS + ";Z)I");
-        mFill.instructions.clear();
-        mFill.tryCatchBlocks.clear();
-        mFill.localVariables = null;
-        mFill.instructions.add(new VarInsnNode(ALOAD, 0));
-        mFill.instructions.add(new VarInsnNode(ALOAD, 1));
-        mFill.instructions.add(new VarInsnNode(ILOAD, 2));
-        mFill.instructions.add(new MethodInsnNode(INVOKESTATIC, TH, "fill", "(L" + RH + ";L" + FS + ";Z)I", false));
-        mFill.instructions.add(new InsnNode(IRETURN));
+        int superFillReplaced = 0;
+        for (AbstractInsnNode n = mFill.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof MethodInsnNode mi
+                    && mi.getOpcode() == INVOKESPECIAL
+                    && CFT.equals(mi.owner)
+                    && "fill".equals(mi.name)
+                    && ("(L" + FS + ";Z)I").equals(mi.desc)) {
+                mi.owner = OEFH;
+                mi.name = "oalgo$superFill";
+                superFillReplaced++;
+            }
+        }
+        if (superFillReplaced != 1) {
+            throw new IllegalStateException("Expected 1 invokespecial CreateFluidTank.fill in OpenEndFluidHandler.fill, found=" + superFillReplaced);
+        }
 
         MethodNode mDrainFs = findMethod(cn, "drain", "(L" + FS + ";Z)L" + FS + ";");
         mDrainFs.instructions.clear();
