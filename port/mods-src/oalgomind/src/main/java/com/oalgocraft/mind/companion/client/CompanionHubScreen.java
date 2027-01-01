@@ -16,15 +16,16 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Sleek MC 26.4 Companion Selection &amp; Control Hub (inspired by Player2NPC's Character Hub
- * combined with OalgoMind's Debug Deck).
+ * combined with OalgoMind's Debug Deck, plus FBX Outfit Set / Toggle / Reset &amp; GoGoLoco controls).
  */
 public final class CompanionHubScreen extends Screen {
     private static final int PANEL_WIDTH = 408;
     private static final int PANEL_HEIGHT_BASE = 246;
-    private static final int PANEL_HEIGHT_FBX = 274;
+    private static final int PANEL_HEIGHT_FBX = 300;
     private static final int CARD_W = 60;
     private static final int CARD_H = 66;
     private static final int CARD_GAP = 6;
+    private static final float GOGOLOCO_HEIGHT_STEP = 0.1f;
 
     private int panelX;
     private int panelY;
@@ -36,12 +37,17 @@ public final class CompanionHubScreen extends Screen {
     private String selectedAiMode = "hybrid";
     private boolean fbxAvailable = false;
     private List<String> availableFbxModels = List.of();
+    private List<String> availableFbxOutfitSets = List.of();
     private List<String> availableFbxOutfits = List.of();
     private List<String> availableFbxPoses = List.of();
     private String selectedFbxModel = "";
+    private int selectedOutfitSetIndex = 0;
     private int selectedOutfitIndex = 0;
     private boolean selectedOutfitOn = true;
     private String selectedFbxPose = "";
+    private float selectedHeightOffset = CompanionProfile.DEFAULT_GOGOLOCO_HEIGHT_OFFSET;
+    private boolean selectedPoseLock = CompanionProfile.DEFAULT_GOGOLOCO_POSE_LOCK;
+    private boolean selectedAutoStand = CompanionProfile.DEFAULT_GOGOLOCO_AUTO_STAND;
     private EditBox nameBox;
 
     private Button aiModeBtn;
@@ -50,8 +56,15 @@ public final class CompanionHubScreen extends Screen {
     private Button muteMeBtn;
     private Button hudBtn;
     private Button fbxModelBtn;
+    private Button fbxOutfitSetBtn;
     private Button fbxOutfitBtn;
+    private Button fbxResetOutfitBtn;
     private Button fbxPoseBtn;
+    private Button gogoHeightDownBtn;
+    private Button gogoHeightResetBtn;
+    private Button gogoHeightUpBtn;
+    private Button gogoPoseLockBtn;
+    private Button gogoAutoStandBtn;
 
     public CompanionHubScreen() {
         super(Component.translatable("gui.oalgomind.hub.title"));
@@ -64,6 +77,10 @@ public final class CompanionHubScreen extends Screen {
             this.selectedAiMode = CompanionClientBridge.normalizeAiMode(first.aiMode());
             this.selectedFbxModel = FbxCompanionBridge.resolveEffectiveModel(first.fbxModel());
             this.selectedFbxPose = CompanionProfile.normalizeFbxPose(first.fbxPose());
+            CompanionProfile.GoGoLocoState gogo = first.goGoLocoState();
+            this.selectedHeightOffset = gogo.heightOffset();
+            this.selectedPoseLock = gogo.poseLock();
+            this.selectedAutoStand = gogo.autoStand();
         } else if (this.fbxAvailable) {
             this.selectedFbxModel = FbxCompanionBridge.resolveEffectiveModel("");
         }
@@ -181,35 +198,84 @@ public final class CompanionHubScreen extends Screen {
             CompanionClientBridge.setLastFeedback("Area lag audit requested");
         }).bounds(rx, row3Y, wHalf, 20).build());
 
-        // Optional Row 3b: FBXCraft 3D Avatar / Outfit / Pose controls (only when fbxskins is installed)
+        // Optional Rows 3b & 3c: FBXCraft 3D Avatar / Outfit Sets / Toggles / Reset & GoGoLoco controls
         if (this.fbxAvailable) {
-            int fbxY = row3Y + 26;
-            int w3 = 125;
+            int fbxRow1Y = row3Y + 26;
             int fx = panelX + 12;
 
             this.fbxModelBtn = addRenderableWidget(Button.builder(fbxModelLabel(), btn -> {
                 cycleFbxModel();
-                btn.setMessage(fbxModelLabel());
-                if (this.fbxOutfitBtn != null) {
-                    this.fbxOutfitBtn.setMessage(fbxOutfitLabel());
-                }
-            }).bounds(fx, fbxY, w3, 20).build());
-            fx += w3 + 4;
+                updateFbxButtonLabels();
+            }).bounds(fx, fbxRow1Y, 104, 20).build());
+            fx += 108;
+
+            this.fbxOutfitSetBtn = addRenderableWidget(Button.builder(fbxOutfitSetLabel(), btn -> {
+                cycleAndApplyOutfitSet();
+                btn.setMessage(fbxOutfitSetLabel());
+            }).bounds(fx, fbxRow1Y, 114, 20).build());
+            fx += 118;
 
             this.fbxOutfitBtn = addRenderableWidget(Button.builder(fbxOutfitLabel(), btn -> {
                 cycleOrToggleFbxOutfit();
                 btn.setMessage(fbxOutfitLabel());
-            }).bounds(fx, fbxY, w3, 20).build());
-            fx += w3 + 4;
+            }).bounds(fx, fbxRow1Y, 108, 20).build());
+            fx += 112;
+
+            this.fbxResetOutfitBtn = addRenderableWidget(Button.builder(
+                    Component.translatable("gui.oalgomind.hub.fbx.reset"),
+                    btn -> resetFbxOutfit()
+            ).bounds(fx, fbxRow1Y, 46, 20).build());
+
+            // Row 3c: GoGoLoco Pose | Height (- / 0 / +) | Pose Lock | Auto-Stand
+            int fbxRow2Y = fbxRow1Y + 26;
+            int gx = panelX + 12;
 
             this.fbxPoseBtn = addRenderableWidget(Button.builder(fbxPoseLabel(), btn -> {
                 cycleFbxPose();
                 btn.setMessage(fbxPoseLabel());
-            }).bounds(fx, fbxY, w3 + 1, 20).build());
+            }).bounds(gx, fbxRow2Y, 136, 20).build());
+            gx += 140;
+
+            this.gogoHeightDownBtn = addRenderableWidget(Button.builder(
+                    Component.translatable("gui.oalgomind.hub.gogoloco.height_down"),
+                    btn -> adjustGoGoHeight(-GOGOLOCO_HEIGHT_STEP)
+            ).bounds(gx, fbxRow2Y, 24, 20).build());
+            gx += 26;
+
+            this.gogoHeightResetBtn = addRenderableWidget(Button.builder(gogoHeightLabel(), btn -> {
+                setGoGoHeight(CompanionProfile.DEFAULT_GOGOLOCO_HEIGHT_OFFSET);
+            }).bounds(gx, fbxRow2Y, 62, 20).build());
+            gx += 64;
+
+            this.gogoHeightUpBtn = addRenderableWidget(Button.builder(
+                    Component.translatable("gui.oalgomind.hub.gogoloco.height_up"),
+                    btn -> adjustGoGoHeight(GOGOLOCO_HEIGHT_STEP)
+            ).bounds(gx, fbxRow2Y, 24, 20).build());
+            gx += 28;
+
+            this.gogoPoseLockBtn = addRenderableWidget(Button.builder(gogoPoseLockLabel(), btn -> {
+                selectedPoseLock = !selectedPoseLock;
+                pushGoGoLocoState();
+                btn.setMessage(gogoPoseLockLabel());
+            }).bounds(gx, fbxRow2Y, 66, 20).build());
+            gx += 70;
+
+            this.gogoAutoStandBtn = addRenderableWidget(Button.builder(gogoAutoStandLabel(), btn -> {
+                selectedAutoStand = !selectedAutoStand;
+                pushGoGoLocoState();
+                btn.setMessage(gogoAutoStandLabel());
+            }).bounds(gx, fbxRow2Y, 56, 20).build());
         } else {
             this.fbxModelBtn = null;
+            this.fbxOutfitSetBtn = null;
             this.fbxOutfitBtn = null;
+            this.fbxResetOutfitBtn = null;
             this.fbxPoseBtn = null;
+            this.gogoHeightDownBtn = null;
+            this.gogoHeightResetBtn = null;
+            this.gogoHeightUpBtn = null;
+            this.gogoPoseLockBtn = null;
+            this.gogoAutoStandBtn = null;
         }
 
         // Row 4: HUD toggle + Close
@@ -234,6 +300,9 @@ public final class CompanionHubScreen extends Screen {
         }
         if (hudBtn != null) {
             hudBtn.setMessage(hudLabel());
+        }
+        if (fbxAvailable) {
+            syncGoGoLocoFromRoster();
         }
     }
 
@@ -428,14 +497,83 @@ public final class CompanionHubScreen extends Screen {
 
     private void refreshFbxOutfits() {
         if (selectedFbxModel == null || selectedFbxModel.isBlank()) {
+            this.availableFbxOutfitSets = List.of();
             this.availableFbxOutfits = List.of();
+            this.selectedOutfitSetIndex = 0;
             this.selectedOutfitIndex = 0;
             return;
         }
-        this.availableFbxOutfits = FbxCompanionBridge.listMenuItems(selectedFbxModel);
+        List<String> allItems = FbxCompanionBridge.listMenuItems(selectedFbxModel);
+        List<String> sets = new ArrayList<>();
+        List<String> toggles = new ArrayList<>();
+        for (String path : allItems) {
+            if (isOutfitSetPath(path)) {
+                sets.add(path);
+            } else {
+                toggles.add(path);
+            }
+        }
+        this.availableFbxOutfitSets = List.copyOf(sets);
+        this.availableFbxOutfits = List.copyOf(toggles);
+        if (this.selectedOutfitSetIndex >= this.availableFbxOutfitSets.size()) {
+            this.selectedOutfitSetIndex = 0;
+        }
         if (this.selectedOutfitIndex >= this.availableFbxOutfits.size()) {
             this.selectedOutfitIndex = 0;
         }
+    }
+
+    private static boolean isOutfitSetPath(String path) {
+        if (path == null) {
+            return false;
+        }
+        String lower = path.trim().toLowerCase(Locale.ROOT);
+        return lower.startsWith("outfit sets/")
+                || lower.startsWith("outfitsets/")
+                || lower.startsWith("presets/");
+    }
+
+    private void updateFbxButtonLabels() {
+        if (this.fbxModelBtn != null) {
+            this.fbxModelBtn.setMessage(fbxModelLabel());
+        }
+        if (this.fbxOutfitSetBtn != null) {
+            this.fbxOutfitSetBtn.setMessage(fbxOutfitSetLabel());
+        }
+        if (this.fbxOutfitBtn != null) {
+            this.fbxOutfitBtn.setMessage(fbxOutfitLabel());
+        }
+        if (this.fbxPoseBtn != null) {
+            this.fbxPoseBtn.setMessage(fbxPoseLabel());
+        }
+        if (this.gogoHeightResetBtn != null) {
+            this.gogoHeightResetBtn.setMessage(gogoHeightLabel());
+        }
+        if (this.gogoPoseLockBtn != null) {
+            this.gogoPoseLockBtn.setMessage(gogoPoseLockLabel());
+        }
+        if (this.gogoAutoStandBtn != null) {
+            this.gogoAutoStandBtn.setMessage(gogoAutoStandLabel());
+        }
+    }
+
+    private void syncGoGoLocoFromRoster() {
+        String target = currentTargetName();
+        CompanionClientBridge.findByNameOrUuid(target).ifPresent(entry -> {
+            String syncedPose = CompanionProfile.normalizeFbxPose(entry.fbxPose());
+            CompanionProfile.GoGoLocoState gogo = entry.goGoLocoState();
+            boolean changed = !syncedPose.equals(selectedFbxPose)
+                    || Math.abs(gogo.heightOffset() - selectedHeightOffset) > 0.001f
+                    || gogo.poseLock() != selectedPoseLock
+                    || gogo.autoStand() != selectedAutoStand;
+            if (changed) {
+                selectedFbxPose = syncedPose;
+                selectedHeightOffset = gogo.heightOffset();
+                selectedPoseLock = gogo.poseLock();
+                selectedAutoStand = gogo.autoStand();
+                updateFbxButtonLabels();
+            }
+        });
     }
 
     private void cycleFbxModel() {
@@ -456,17 +594,33 @@ public final class CompanionHubScreen extends Screen {
         }
     }
 
+    private void cycleAndApplyOutfitSet() {
+        if (availableFbxOutfitSets.isEmpty()) {
+            refreshFbxOutfits();
+        }
+        if (availableFbxOutfitSets.isEmpty()) {
+            CompanionClientBridge.setLastFeedback("No Outfit Sets for model");
+            return;
+        }
+        String presetPath = availableFbxOutfitSets.get(selectedOutfitSetIndex % availableFbxOutfitSets.size());
+        selectedOutfitSetIndex = (selectedOutfitSetIndex + 1) % availableFbxOutfitSets.size();
+        String target = currentTargetName();
+        if (!CompanionClientBridge.getRoster().isEmpty() && !target.isBlank()) {
+            CompanionClientBridge.sendApplyOutfitSet(target, presetPath);
+            CompanionClientBridge.setLastFeedback("Set -> " + shortPath(presetPath));
+        }
+    }
+
     private void cycleOrToggleFbxOutfit() {
         if (availableFbxOutfits.isEmpty()) {
             refreshFbxOutfits();
         }
         if (availableFbxOutfits.isEmpty()) {
-            CompanionClientBridge.setLastFeedback("No FBX outfits for model");
+            CompanionClientBridge.setLastFeedback("No FBX toggles for model");
             return;
         }
         String path = availableFbxOutfits.get(selectedOutfitIndex % availableFbxOutfits.size());
         String target = currentTargetName();
-        float nextVal = selectedOutfitOn ? 1.0f : 0.0f;
         // Check synced roster state if available to toggle cleanly.
         CompanionClientBridge.findByNameOrUuid(target).ifPresent(entry -> {
             Map<String, Float> current = CompanionProfile.parseFbxMenuOverrides(entry.fbxMenuJson());
@@ -474,16 +628,22 @@ public final class CompanionHubScreen extends Screen {
                 selectedOutfitOn = current.get(path) < 0.5f;
             }
         });
-        nextVal = selectedOutfitOn ? 1.0f : 0.0f;
+        float nextVal = selectedOutfitOn ? 1.0f : 0.0f;
         selectedOutfitOn = !selectedOutfitOn;
-        if (!selectedOutfitOn) {
-            // Keep same item once so user can toggle ON then OFF, then advance on next click.
-        } else {
+        if (selectedOutfitOn) {
             selectedOutfitIndex = (selectedOutfitIndex + 1) % availableFbxOutfits.size();
         }
         if (!CompanionClientBridge.getRoster().isEmpty() && !target.isBlank()) {
             CompanionClientBridge.sendSetOutfit(target, path, nextVal);
             CompanionClientBridge.setLastFeedback("Outfit " + shortPath(path) + " -> " + (nextVal >= 0.5f ? "ON" : "OFF"));
+        }
+    }
+
+    private void resetFbxOutfit() {
+        String target = currentTargetName();
+        if (!CompanionClientBridge.getRoster().isEmpty() && !target.isBlank()) {
+            CompanionClientBridge.sendResetOutfit(target);
+            CompanionClientBridge.setLastFeedback("Outfit reset -> defaults");
         }
     }
 
@@ -496,19 +656,51 @@ public final class CompanionHubScreen extends Screen {
         }
         int idx = availableFbxPoses.indexOf(selectedFbxPose);
         selectedFbxPose = availableFbxPoses.get((idx + 1) % availableFbxPoses.size());
+        pushGoGoLocoState();
+    }
+
+    private void adjustGoGoHeight(float delta) {
+        setGoGoHeight(selectedHeightOffset + delta);
+    }
+
+    private void setGoGoHeight(float nextHeight) {
+        selectedHeightOffset = CompanionProfile.clampGoGoLocoHeightOffset(nextHeight);
+        pushGoGoLocoState();
+        if (this.gogoHeightResetBtn != null) {
+            this.gogoHeightResetBtn.setMessage(gogoHeightLabel());
+        }
+    }
+
+    private void pushGoGoLocoState() {
         String target = currentTargetName();
         if (!CompanionClientBridge.getRoster().isEmpty() && !target.isBlank()) {
-            String sendVal = selectedFbxPose.isEmpty() ? "none" : selectedFbxPose;
-            CompanionClientBridge.sendSetPose(target, sendVal);
-            CompanionClientBridge.setLastFeedback("Pose -> " + (selectedFbxPose.isEmpty() ? "Stand" : selectedFbxPose));
+            String sendPose = selectedFbxPose.isEmpty() ? "none" : selectedFbxPose;
+            CompanionClientBridge.sendSetGoGoLoco(
+                    target, sendPose, selectedHeightOffset, selectedPoseLock, selectedAutoStand
+            );
+            CompanionClientBridge.setLastFeedback(String.format(
+                    Locale.ROOT,
+                    "GoGoLoco %s | H:%+.1f | Lock:%s",
+                    selectedFbxPose.isEmpty() ? "Stand" : selectedFbxPose,
+                    selectedHeightOffset,
+                    selectedPoseLock ? "ON" : "OFF"
+            ));
         }
     }
 
     private Component fbxModelLabel() {
         String label = selectedFbxModel.isEmpty()
                 ? Component.translatable("gui.oalgomind.hub.fbx.none").getString()
-                : truncate(selectedFbxModel, 82);
+                : truncate(selectedFbxModel, 68);
         return Component.translatable("gui.oalgomind.hub.fbx.avatar", label);
+    }
+
+    private Component fbxOutfitSetLabel() {
+        if (availableFbxOutfitSets.isEmpty()) {
+            return Component.translatable("gui.oalgomind.hub.fbx.set_none");
+        }
+        String path = availableFbxOutfitSets.get(selectedOutfitSetIndex % availableFbxOutfitSets.size());
+        return Component.translatable("gui.oalgomind.hub.fbx.set", truncate(shortPath(path), 76));
     }
 
     private Component fbxOutfitLabel() {
@@ -516,14 +708,31 @@ public final class CompanionHubScreen extends Screen {
             return Component.translatable("gui.oalgomind.hub.fbx.outfit_none");
         }
         String path = availableFbxOutfits.get(selectedOutfitIndex % availableFbxOutfits.size());
-        return Component.translatable("gui.oalgomind.hub.fbx.outfit", truncate(shortPath(path), 74));
+        return Component.translatable("gui.oalgomind.hub.fbx.outfit", truncate(shortPath(path), 66));
     }
 
     private Component fbxPoseLabel() {
         String label = selectedFbxPose.isEmpty()
                 ? Component.translatable("gui.oalgomind.hub.fbx.pose_stand").getString()
-                : truncate(selectedFbxPose, 76);
+                : truncate(selectedFbxPose, 84);
         return Component.translatable("gui.oalgomind.hub.fbx.pose", label);
+    }
+
+    private Component gogoHeightLabel() {
+        String formatted = String.format(Locale.ROOT, "%+.1f", selectedHeightOffset);
+        return Component.translatable("gui.oalgomind.hub.gogoloco.height", formatted);
+    }
+
+    private Component gogoPoseLockLabel() {
+        return Component.translatable(selectedPoseLock
+                ? "gui.oalgomind.hub.gogoloco.lock_on"
+                : "gui.oalgomind.hub.gogoloco.lock_off");
+    }
+
+    private Component gogoAutoStandLabel() {
+        return Component.translatable(selectedAutoStand
+                ? "gui.oalgomind.hub.gogoloco.autostand_on"
+                : "gui.oalgomind.hub.gogoloco.autostand_off");
     }
 
     private static String shortPath(String path) {

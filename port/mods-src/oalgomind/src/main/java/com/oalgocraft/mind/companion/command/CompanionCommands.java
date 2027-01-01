@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.companion.ai.CompanionActionExecutor;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter;
+import com.oalgocraft.mind.companion.bridge.CompanionRpcHandler;
 import com.oalgocraft.mind.companion.debug.CompanionDebugEngine;
 import com.oalgocraft.mind.companion.entity.CompanionManager;
 import com.oalgocraft.mind.companion.entity.CompanionProfile;
@@ -15,6 +16,7 @@ import com.oalgocraft.mind.companion.net.CompanionNetworking;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.commands.CommandSourceStack;
@@ -32,9 +34,10 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * Brigadier {@code /mind} (and {@code /ai} alias) command tree for AI companions,
- * optional Simple Voice Chat controls, and live co-op mod diagnostics.
+ * optional Simple Voice Chat controls, FBX Outfit/GoGoLoco controls, and live co-op mod diagnostics.
  *
- * <p>Strictly free of client-side and optional voicechat-mod imports.
+ * <p>Strictly MC 26.4 clean: uses {@link StringArgument} and permission checks without raw
+ * requirement lambdas, and zero client-side or optional mod imports.
  */
 public final class CompanionCommands {
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
@@ -117,6 +120,20 @@ public final class CompanionCommands {
                                                 StringArgument.getString(ctx, "name"),
                                                 StringArgument.getString(ctx, "args")
                                         )))))
+                .then(Commands.literal("outfitset")
+                        .then(Commands.argument("name", StringArgument.word())
+                                .then(Commands.argument("preset", StringArgument.greedyString())
+                                        .executes(ctx -> cmdOutfitSet(
+                                                ctx,
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "preset")
+                                        )))))
+                .then(Commands.literal("toggles")
+                        .then(Commands.argument("name", StringArgument.word())
+                                .executes(ctx -> cmdToggles(ctx, StringArgument.getString(ctx, "name")))))
+                .then(Commands.literal("resetoutfit")
+                        .then(Commands.argument("name", StringArgument.word())
+                                .executes(ctx -> cmdResetOutfit(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("pose")
                         .then(Commands.argument("name", StringArgument.word())
                                 .then(Commands.argument("pose", StringArgument.word())
@@ -125,6 +142,44 @@ public final class CompanionCommands {
                                                 StringArgument.getString(ctx, "name"),
                                                 StringArgument.getString(ctx, "pose")
                                         )))))
+                .then(Commands.literal("gogoloco")
+                        .then(Commands.argument("name", StringArgument.word())
+                                .then(Commands.argument("pose", StringArgument.word())
+                                        .executes(ctx -> cmdGoGoLoco(
+                                                ctx,
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "pose"),
+                                                null,
+                                                null,
+                                                null
+                                        ))
+                                        .then(Commands.argument("height", StringArgument.word())
+                                                .executes(ctx -> cmdGoGoLoco(
+                                                        ctx,
+                                                        StringArgument.getString(ctx, "name"),
+                                                        StringArgument.getString(ctx, "pose"),
+                                                        StringArgument.getString(ctx, "height"),
+                                                        null,
+                                                        null
+                                                ))
+                                                .then(Commands.argument("lock", StringArgument.word())
+                                                        .executes(ctx -> cmdGoGoLoco(
+                                                                ctx,
+                                                                StringArgument.getString(ctx, "name"),
+                                                                StringArgument.getString(ctx, "pose"),
+                                                                StringArgument.getString(ctx, "height"),
+                                                                StringArgument.getString(ctx, "lock"),
+                                                                null
+                                                        ))
+                                                        .then(Commands.argument("autoStand", StringArgument.word())
+                                                                .executes(ctx -> cmdGoGoLoco(
+                                                                        ctx,
+                                                                        StringArgument.getString(ctx, "name"),
+                                                                        StringArgument.getString(ctx, "pose"),
+                                                                        StringArgument.getString(ctx, "height"),
+                                                                        StringArgument.getString(ctx, "lock"),
+                                                                        StringArgument.getString(ctx, "autoStand")
+                                                                ))))))))
                 .then(Commands.literal("voice")
                         .then(Commands.literal("status").executes(CompanionCommands::cmdVoiceStatus))
                         .then(Commands.literal("listen")
@@ -380,15 +435,123 @@ public final class CompanionCommands {
         return Optional.of(new OutfitCommandArgs(false, safePath, parsedVal.get()));
     }
 
+    /**
+     * Parsed representation of {@code /mind gogoloco <name> <pose> [height] [lock] [autoStand]}.
+     */
+    public record GoGoLocoCommandArgs(
+            boolean reset,
+            boolean status,
+            String pose,
+            Float heightOffset,
+            Boolean poseLock,
+            Boolean autoStand
+    ) {
+    }
+
+    /**
+     * Pure-Java parser for {@code /mind gogoloco <name> <pose> [height] [lock] [autoStand]}.
+     */
+    public static Optional<GoGoLocoCommandArgs> parseGoGoLocoCommandArgs(
+            String poseArg,
+            String heightArg,
+            String lockArg,
+            String autoStandArg
+    ) {
+        if (poseArg == null || poseArg.isBlank()) {
+            return Optional.empty();
+        }
+        String poseTrim = poseArg.trim();
+        String poseLower = poseTrim.toLowerCase(Locale.ROOT);
+        if ("status".equals(poseLower) && heightArg == null && lockArg == null && autoStandArg == null) {
+            return Optional.of(new GoGoLocoCommandArgs(false, true, "", null, null, null));
+        }
+        if ("reset".equals(poseLower) && heightArg == null && lockArg == null && autoStandArg == null) {
+            return Optional.of(new GoGoLocoCommandArgs(
+                    true,
+                    false,
+                    "",
+                    CompanionProfile.DEFAULT_GOGOLOCO_HEIGHT_OFFSET,
+                    CompanionProfile.DEFAULT_GOGOLOCO_POSE_LOCK,
+                    CompanionProfile.DEFAULT_GOGOLOCO_AUTO_STAND
+            ));
+        }
+
+        String normPose = "keep".equals(poseLower) || "_".equals(poseLower)
+                ? null
+                : CompanionProfile.normalizeFbxPose(poseTrim);
+
+        Float height = null;
+        if (heightArg != null && !heightArg.isBlank() && !"_".equals(heightArg.trim())
+                && !"keep".equalsIgnoreCase(heightArg.trim())) {
+            try {
+                float parsed = Float.parseFloat(heightArg.trim());
+                if (!Float.isFinite(parsed)) {
+                    return Optional.empty();
+                }
+                height = CompanionProfile.clampGoGoLocoHeightOffset(parsed);
+            } catch (NumberFormatException ignored) {
+                return Optional.empty();
+            }
+        }
+
+        Boolean lock = null;
+        if (lockArg != null && !lockArg.isBlank() && !"_".equals(lockArg.trim())
+                && !"keep".equalsIgnoreCase(lockArg.trim())) {
+            Optional<Boolean> parsedLock = parseBoolToken(lockArg);
+            if (parsedLock.isEmpty()) {
+                return Optional.empty();
+            }
+            lock = parsedLock.get();
+        }
+
+        Boolean autoStand = null;
+        if (autoStandArg != null && !autoStandArg.isBlank() && !"_".equals(autoStandArg.trim())
+                && !"keep".equalsIgnoreCase(autoStandArg.trim())) {
+            Optional<Boolean> parsedAuto = parseBoolToken(autoStandArg);
+            if (parsedAuto.isEmpty()) {
+                return Optional.empty();
+            }
+            autoStand = parsedAuto.get();
+        }
+
+        return Optional.of(new GoGoLocoCommandArgs(false, false, normPose, height, lock, autoStand));
+    }
+
+    private static Optional<Boolean> parseBoolToken(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return Optional.empty();
+        }
+        String lower = raw.trim().toLowerCase(Locale.ROOT);
+        if ("true".equals(lower) || "on".equals(lower) || "yes".equals(lower)
+                || "1".equals(lower) || "lock".equals(lower) || "locked".equals(lower)) {
+            return Optional.of(true);
+        }
+        if ("false".equals(lower) || "off".equals(lower) || "no".equals(lower)
+                || "0".equals(lower) || "unlock".equals(lower) || "unlocked".equals(lower)) {
+            return Optional.of(false);
+        }
+        return Optional.empty();
+    }
+
+    private static String stripQuotes(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String trimmed = raw.trim();
+        if (trimmed.length() >= 2
+                && ((trimmed.startsWith("\"") && trimmed.endsWith("\""))
+                || (trimmed.startsWith("'") && trimmed.endsWith("'")))) {
+            return trimmed.substring(1, trimmed.length() - 1).trim();
+        }
+        return trimmed;
+    }
+
     private static int cmdAvatar(CommandContext<CommandSourceStack> ctx, String name, String modelArg) {
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
             return 0;
         }
-        String raw = modelArg != null ? modelArg.trim() : "";
-        if (raw.length() >= 2 && raw.startsWith("\"") && raw.endsWith("\"")) {
-            raw = raw.substring(1, raw.length() - 1).trim();
-        }
+        String raw = stripQuotes(modelArg);
         String norm = CompanionProfile.normalizeFbxModel(raw);
         OalgoCompanionEntity c = opt.get();
         c.setFbxModel(norm);
@@ -431,6 +594,92 @@ public final class CompanionCommands {
         return 1;
     }
 
+    private static int cmdOutfitSet(CommandContext<CommandSourceStack> ctx, String name, String presetArg) {
+        CommandSourceStack src = ctx.getSource();
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        String cleanPreset = stripQuotes(presetArg);
+        if (cleanPreset.isBlank()) {
+            src.sendFailure(Component.literal("[AI] Usage: /mind outfitset <name> <preset>"));
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        JsonObject req = new JsonObject();
+        req.addProperty("action", "companion.apply_outfit_set");
+        req.addProperty("name", c.getCompanionName());
+        req.addProperty("uuid", c.getStringUUID());
+        req.addProperty("preset", cleanPreset);
+
+        ServerPlayer player = src.getPlayer();
+        JsonObject res = player != null
+                ? CompanionRpcHandler.handleServerAction(player, req)
+                : CompanionRpcHandler.dispatchRpc("companion.apply_outfit_set", req);
+        CompanionNetworking.markRosterDirty();
+        if (player != null) {
+            CompanionNetworking.pushRosterToPlayer(player);
+        }
+        return replyJsonResult(src, res);
+    }
+
+    private static int cmdToggles(CommandContext<CommandSourceStack> ctx, String name) {
+        CommandSourceStack src = ctx.getSource();
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        Map<String, Float> overrides = c.getFbxMenuOverrides();
+        CompanionProfile.GoGoLocoState gogo = c.getFbxGoGoLocoState();
+        String model = c.getFbxModel().isEmpty() ? "(default)" : c.getFbxModel();
+        String pose = c.getFbxPose().isEmpty() ? "stand" : c.getFbxPose();
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("[AI] ").append(c.getCompanionName())
+                .append(" | model=").append(model)
+                .append(" | pose=").append(pose)
+                .append(String.format(Locale.ROOT, " | H=%+.2f lock=%s autoStand=%s",
+                        gogo.heightOffset(), gogo.poseLock(), gogo.autoStand()));
+        if (overrides.isEmpty()) {
+            sb.append(" | overrides=(none/defaults)");
+        } else {
+            sb.append(" | overrides(").append(overrides.size()).append("): ");
+            int shown = 0;
+            for (Map.Entry<String, Float> entry : overrides.entrySet()) {
+                if (shown > 0) {
+                    sb.append(", ");
+                }
+                if (shown >= 12) {
+                    sb.append("...(+").append(overrides.size() - shown).append(" more)");
+                    break;
+                }
+                sb.append(entry.getKey()).append("=").append(entry.getValue());
+                shown++;
+            }
+        }
+        String text = sb.toString();
+        src.sendSuccess(() -> Component.literal(text), false);
+        return 1;
+    }
+
+    private static int cmdResetOutfit(CommandContext<CommandSourceStack> ctx, String name) {
+        CommandSourceStack src = ctx.getSource();
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        c.clearFbxMenuOverrides();
+        CompanionNetworking.markRosterDirty();
+        if (src.getPlayer() != null) {
+            CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+        }
+        src.sendSuccess(() -> Component.literal(
+                "[AI] " + c.getCompanionName() + " outfit overrides reset to defaults."), false);
+        return 1;
+    }
+
     private static int cmdPose(CommandContext<CommandSourceStack> ctx, String name, String poseArg) {
         Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
         if (opt.isEmpty()) {
@@ -446,6 +695,60 @@ public final class CompanionCommands {
         String display = norm.isEmpty() ? "stand (none)" : norm;
         ctx.getSource().sendSuccess(() -> Component.literal(
                 "[AI] " + c.getCompanionName() + " pose -> " + display), false);
+        return 1;
+    }
+
+    private static int cmdGoGoLoco(
+            CommandContext<CommandSourceStack> ctx,
+            String name,
+            String poseArg,
+            String heightArg,
+            String lockArg,
+            String autoStandArg
+    ) {
+        CommandSourceStack src = ctx.getSource();
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        Optional<GoGoLocoCommandArgs> parsedOpt = parseGoGoLocoCommandArgs(poseArg, heightArg, lockArg, autoStandArg);
+        if (parsedOpt.isEmpty()) {
+            src.sendFailure(Component.literal(
+                    "[AI] Usage: /mind gogoloco <name> <pose|reset|status> [height -1.0..1.5] [lock true|false] [autoStand true|false]"));
+            return 0;
+        }
+        OalgoCompanionEntity c = opt.get();
+        GoGoLocoCommandArgs parsed = parsedOpt.get();
+        if (parsed.status()) {
+            CompanionProfile.GoGoLocoState cur = c.getFbxGoGoLocoState();
+            String poseLabel = c.getFbxPose().isEmpty() ? "stand" : c.getFbxPose();
+            String statusMsg = String.format(
+                    Locale.ROOT,
+                    "[AI] %s GoGoLoco: pose=%s, height=%+.2f, lock=%s, autoStand=%s",
+                    c.getCompanionName(), poseLabel, cur.heightOffset(), cur.poseLock(), cur.autoStand()
+            );
+            src.sendSuccess(() -> Component.literal(statusMsg), false);
+            return 1;
+        }
+
+        if (parsed.reset()) {
+            c.setFbxGoGoLoco("", CompanionProfile.DEFAULT_GOGOLOCO_HEIGHT_OFFSET,
+                    CompanionProfile.DEFAULT_GOGOLOCO_POSE_LOCK, CompanionProfile.DEFAULT_GOGOLOCO_AUTO_STAND);
+        } else {
+            c.setFbxGoGoLoco(parsed.pose(), parsed.heightOffset(), parsed.poseLock(), parsed.autoStand());
+        }
+        CompanionNetworking.markRosterDirty();
+        if (src.getPlayer() != null) {
+            CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+        }
+        CompanionProfile.GoGoLocoState updated = c.getFbxGoGoLocoState();
+        String poseLabel = c.getFbxPose().isEmpty() ? "stand" : c.getFbxPose();
+        String msg = String.format(
+                Locale.ROOT,
+                "[AI] %s GoGoLoco -> pose=%s, height=%+.2f, lock=%s, autoStand=%s",
+                c.getCompanionName(), poseLabel, updated.heightOffset(), updated.poseLock(), updated.autoStand()
+        );
+        src.sendSuccess(() -> Component.literal(msg), false);
         return 1;
     }
 

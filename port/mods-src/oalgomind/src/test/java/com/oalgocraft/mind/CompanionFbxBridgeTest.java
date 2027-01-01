@@ -1,13 +1,21 @@
 package com.oalgocraft.mind;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
+import com.mojang.brigadier.tree.CommandNode;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.bridge.CommandRegistry;
 import com.oalgocraft.mind.companion.bridge.CompanionRpcHandler;
 import com.oalgocraft.mind.companion.client.CompanionClientBridge;
 import com.oalgocraft.mind.companion.client.CompanionClientBridge.CompanionRosterEntry;
+import com.oalgocraft.mind.companion.client.CompanionClientSetup;
+import com.oalgocraft.mind.companion.client.CompanionRenderState;
 import com.oalgocraft.mind.companion.client.FbxCompanionBridge;
+import com.oalgocraft.mind.companion.client.OalgoCompanionRenderer;
 import com.oalgocraft.mind.companion.command.CompanionCommands;
 import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.core.OalgoMindConfig;
@@ -20,22 +28,19 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.tree.ArgumentCommandNode;
-import com.mojang.brigadier.tree.CommandNode;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SuggestionBox;
-import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.SuggestionBox;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.world.entity.LivingEntity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -44,29 +49,46 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Pure-Java JUnit 5 tests for {@link FbxCompanionBridge}, FBX fields on {@link CompanionProfile},
- * {@link OalgoMindConfig#defaultFbxModel()}, {@link CompanionCommands#parseOutfitCommandArgs},
- * {@link CompanionRpcHandler} FBX RPC registration/permissions, and bilingual lang key parity.
+ * Pure-Java JUnit 5 tests for {@link FbxCompanionBridge} (v1 + v2 optional MethodHandle bindings,
+ * graceful fallback when {@code fbxskins} is absent or older, GoGoLoco JSON parsing, nameplate
+ * Y-offset tracking, lip-sync decay, zero {@code dev/fbxskins} bytecode leaks), FBX fields on
+ * {@link CompanionProfile}, {@link OalgoMindConfig#defaultFbxModel()},
+ * {@link CompanionCommands#parseOutfitCommandArgs}, {@link CompanionRpcHandler} FBX RPC
+ * registration/permissions, and bilingual lang key parity.
  */
 class CompanionFbxBridgeTest {
 
     /**
-     * Public static stub mirroring the exact {@code dev.fbxskins.client.FbxEntityApi} signature
-     * contract so {@link FbxCompanionBridge}'s real {@code MethodHandle} lookup is tested end-to-end
-     * with zero compile-time dependency on {@code fbxskins}.
+     * Public static stub mirroring the exact v2 {@code dev.fbxskins.client.FbxEntityApi} signature
+     * contract (all 12 v1 + 7 v2 methods) so {@link FbxCompanionBridge}'s real {@code MethodHandle}
+     * lookup is tested end-to-end with zero compile-time dependency on {@code fbxskins}.
      */
     public static final class FakeFbxEntityApi {
         static volatile boolean available = true;
         static final Map<String, Path> EXTERNAL_MODELS = new ConcurrentHashMap<>();
         static final List<String> PRELOADED = new ArrayList<>();
         static final Map<UUID, Map<String, Float>> ENTITY_MENUS = new ConcurrentHashMap<>();
+        static final Map<UUID, FakeGoGoState> ENTITY_GOGO = new ConcurrentHashMap<>();
         static volatile int attachCalls = 0;
+
+        record FakeGoGoState(String pose, float heightOffset, boolean poseLock) {
+            String toJson() {
+                return "{\"pose\":\"" + pose + "\",\"heightOffset\":" + heightOffset
+                        + ",\"poseLock\":" + poseLock + "}";
+            }
+        }
+
+        static final Set<String> VALID_POSES = Set.of(
+                "off", "stand_relaxed", "sit_floor", "sit_crossed", "crouch_low",
+                "lay_back", "float_zerog", "dance_1", "afk_sit"
+        );
 
         static void reset() {
             available = true;
             EXTERNAL_MODELS.clear();
             PRELOADED.clear();
             ENTITY_MENUS.clear();
+            ENTITY_GOGO.clear();
             attachCalls = 0;
         }
 
@@ -117,13 +139,13 @@ class CompanionFbxBridgeTest {
 
         public static List<String> listMenuItems(String modelKey) {
             if ("DemoAvatar".equals(modelKey)) {
-                return List.of("Outfit/Jacket", "Outfit/Visor", "Hair/Length");
+                return List.of("Outfit Sets/Default", "Outfit Sets/Rave", "Outfit/Jacket", "Outfit/Visor", "Hair/Length");
             }
             return List.of();
         }
 
         public static List<String> listPoses() {
-            return List.of("off", "sit_crossed", "lay", "dance_1");
+            return List.of("off", "sit_crossed", "lay_back", "float_zerog", "dance_1");
         }
 
         public static boolean setEntityMenuValue(UUID entityId, String modelKey, String path, float value) {
@@ -142,7 +164,118 @@ class CompanionFbxBridgeTest {
         public static void clearEntityState(UUID entityId) {
             if (entityId != null) {
                 ENTITY_MENUS.remove(entityId);
+                ENTITY_GOGO.remove(entityId);
             }
+        }
+
+        // --- v2 FbxEntityApi extensions ---
+
+        public static String getMenuCatalogJson(String modelKey) {
+            if (!"DemoAvatar".equals(modelKey)) {
+                return "[]";
+            }
+            return "["
+                    + "{\"path\":\"Outfit Sets/Rave\",\"kind\":\"preset\",\"setValues\":{\"Outfit/Jacket\":0.0,\"Outfit/Visor\":1.0}},"
+                    + "{\"path\":\"Outfit/Jacket\",\"kind\":\"toggle\",\"defaultOn\":true,\"forceHide\":[]},"
+                    + "{\"path\":\"Outfit/Visor\",\"kind\":\"toggle\",\"defaultOn\":false,\"forceHide\":[]},"
+                    + "{\"path\":\"Hair/Length\",\"kind\":\"slider\",\"defaultValue\":0.5,\"min\":0.0,\"max\":1.0}"
+                    + "]";
+        }
+
+        public static boolean applyEntityPreset(UUID entityId, String modelKey, String presetPath) {
+            if (entityId == null || !"DemoAvatar".equals(modelKey) || presetPath == null) {
+                return false;
+            }
+            if ("Outfit Sets/Rave".equalsIgnoreCase(presetPath) || "Rave".equalsIgnoreCase(presetPath)) {
+                Map<String, Float> state = ENTITY_MENUS.computeIfAbsent(entityId, k -> new LinkedHashMap<>());
+                state.put("Outfit/Jacket", 0.0f);
+                state.put("Outfit/Visor", 1.0f);
+                return true;
+            }
+            return false;
+        }
+
+        public static boolean setEntityMenuBatch(UUID entityId, String modelKey, Map<String, Float> values) {
+            if (entityId == null || !"DemoAvatar".equals(modelKey) || values == null || values.isEmpty()) {
+                return false;
+            }
+            Set<String> known = Set.of("Outfit/Jacket", "Outfit/Visor", "Hair/Length");
+            for (Map.Entry<String, Float> e : values.entrySet()) {
+                if (e.getKey() == null || !known.contains(e.getKey())
+                        || e.getValue() == null || !Float.isFinite(e.getValue())) {
+                    return false;
+                }
+            }
+            Map<String, Float> state = ENTITY_MENUS.computeIfAbsent(entityId, k -> new LinkedHashMap<>());
+            state.putAll(values);
+            return true;
+        }
+
+        public static boolean resetEntityMenu(UUID entityId, String modelKey) {
+            if (entityId == null || !"DemoAvatar".equals(modelKey)) {
+                return false;
+            }
+            ENTITY_MENUS.remove(entityId);
+            return true;
+        }
+
+        public static String getGoGoLocoOptionsJson() {
+            return "{\"poses\":[{\"id\":\"off\",\"category\":\"stand\",\"label\":\"Off\"},"
+                    + "{\"id\":\"sit_crossed\",\"category\":\"sit\",\"label\":\"Sit Crossed\"}],"
+                    + "\"heightOffset\":{\"min\":-1.0,\"max\":1.5,\"default\":0.0,\"step\":0.1},"
+                    + "\"poseLock\":{\"default\":false}}";
+        }
+
+        public static boolean setEntityGoGoLoco(UUID entityId, String pose, float heightOffset, boolean poseLock) {
+            if (entityId == null || !Float.isFinite(heightOffset)) {
+                return false;
+            }
+            String norm = (pose == null || pose.isBlank()) ? "off" : pose.trim().toLowerCase(Locale.ROOT);
+            if (!VALID_POSES.contains(norm)) {
+                return false;
+            }
+            float clamped = Math.max(-1.0f, Math.min(1.5f, heightOffset));
+            ENTITY_GOGO.put(entityId, new FakeGoGoState(norm, clamped, poseLock));
+            return true;
+        }
+
+        public static String getEntityGoGoLocoJson(UUID entityId) {
+            if (entityId == null) {
+                return "{\"pose\":\"off\",\"heightOffset\":0.0,\"poseLock\":false}";
+            }
+            FakeGoGoState s = ENTITY_GOGO.get(entityId);
+            return s == null ? "{\"pose\":\"off\",\"heightOffset\":0.0,\"poseLock\":false}" : s.toJson();
+        }
+    }
+
+    /**
+     * Minimal v1-only stub exposing only the original 12 methods (no v2 preset/batch/GoGoLoco
+     * extensions) to verify graceful degradation when an older {@code fbxskins} build is installed.
+     */
+    public static final class LegacyV1FbxEntityApi {
+        public static boolean isAvailable() {
+            return true;
+        }
+
+        public static boolean hasModel(String modelKey) {
+            return "DemoAvatar".equals(modelKey);
+        }
+
+        public static boolean attach(
+                LivingEntity entity,
+                AvatarRenderState state,
+                String modelKey,
+                float mouthOpenness,
+                String poseName,
+                Map<String, Float> menuOverrides
+        ) {
+            return hasModel(modelKey);
+        }
+
+        public static RenderLayer<AvatarRenderState, PlayerModel> createLayer(
+                RenderLayerParent<AvatarRenderState, PlayerModel> parent
+        ) {
+            return null;
         }
     }
 
@@ -163,6 +296,7 @@ class CompanionFbxBridgeTest {
         // Point to a non-existent class (default dev.fbxskins.client.FbxEntityApi is absent in unit tests too).
         FbxCompanionBridge.setApiClassNameForTest("dev.fbxskins.client.FbxEntityApi");
 
+        UUID entityId = UUID.randomUUID();
         Assertions.assertFalse(FbxCompanionBridge.isAvailable());
         Assertions.assertFalse(FbxCompanionBridge.hasModel("DemoAvatar"));
         Assertions.assertTrue(FbxCompanionBridge.listAvailableModels().isEmpty());
@@ -170,11 +304,43 @@ class CompanionFbxBridgeTest {
         Assertions.assertTrue(FbxCompanionBridge.listPoses().isEmpty());
         Assertions.assertNull(FbxCompanionBridge.createLayer(null));
         Assertions.assertFalse(FbxCompanionBridge.attach(null, null, "DemoAvatar", 0.5f, "sit_crossed", Map.of()));
-        Assertions.assertFalse(FbxCompanionBridge.setEntityMenuValue(UUID.randomUUID(), "DemoAvatar", "Outfit/Jacket", 1.0f));
-        Assertions.assertTrue(FbxCompanionBridge.getEntityMenuState(UUID.randomUUID()).isEmpty());
+        Assertions.assertFalse(FbxCompanionBridge.setEntityMenuValue(entityId, "DemoAvatar", "Outfit/Jacket", 1.0f));
+        Assertions.assertTrue(FbxCompanionBridge.getEntityMenuState(entityId).isEmpty());
         Assertions.assertDoesNotThrow(() -> FbxCompanionBridge.preloadModel("DemoAvatar"));
         Assertions.assertDoesNotThrow(() -> FbxCompanionBridge.registerExternalModel("DemoAvatar", Path.of(".")));
-        Assertions.assertDoesNotThrow(() -> FbxCompanionBridge.clearEntityState(UUID.randomUUID()));
+        Assertions.assertDoesNotThrow(() -> FbxCompanionBridge.clearEntityState(entityId));
+
+        // v2 optional methods also fall back cleanly when fbxskins is absent.
+        Assertions.assertEquals("[]", FbxCompanionBridge.getMenuCatalogJson("DemoAvatar"));
+        Assertions.assertFalse(FbxCompanionBridge.applyEntityPreset(entityId, "DemoAvatar", "Outfit Sets/Rave"));
+        Assertions.assertFalse(FbxCompanionBridge.setEntityMenuBatch(
+                entityId, "DemoAvatar", Map.of("Outfit/Jacket", 1.0f)));
+        Assertions.assertFalse(FbxCompanionBridge.resetEntityMenu(entityId, "DemoAvatar"));
+        Assertions.assertEquals("{}", FbxCompanionBridge.getGoGoLocoOptionsJson());
+        Assertions.assertFalse(FbxCompanionBridge.setEntityGoGoLoco(entityId, "sit_crossed", 0.25f, true));
+        Assertions.assertEquals(FbxCompanionBridge.DEFAULT_ENTITY_GOGOLOCO_JSON,
+                FbxCompanionBridge.getEntityGoGoLocoJson(entityId));
+    }
+
+    @Test
+    void legacyV1FbxEntityApiFallsBackGracefullyForV2Methods() {
+        FbxCompanionBridge.setApiClassNameForTest(LegacyV1FbxEntityApi.class.getName());
+
+        UUID entityId = UUID.randomUUID();
+        Assertions.assertTrue(FbxCompanionBridge.isAvailable());
+        Assertions.assertTrue(FbxCompanionBridge.hasModel("DemoAvatar"));
+        Assertions.assertFalse(FbxCompanionBridge.hasModel("OtherModel"));
+
+        // All 7 v2 methods must gracefully return safe defaults without throwing.
+        Assertions.assertEquals("[]", FbxCompanionBridge.getMenuCatalogJson("DemoAvatar"));
+        Assertions.assertFalse(FbxCompanionBridge.applyEntityPreset(entityId, "DemoAvatar", "Outfit Sets/Rave"));
+        Assertions.assertFalse(FbxCompanionBridge.setEntityMenuBatch(
+                entityId, "DemoAvatar", Map.of("Outfit/Jacket", 1.0f)));
+        Assertions.assertFalse(FbxCompanionBridge.resetEntityMenu(entityId, "DemoAvatar"));
+        Assertions.assertEquals("{}", FbxCompanionBridge.getGoGoLocoOptionsJson());
+        Assertions.assertFalse(FbxCompanionBridge.setEntityGoGoLoco(entityId, "sit_crossed", 0.5f, true));
+        Assertions.assertEquals(FbxCompanionBridge.DEFAULT_ENTITY_GOGOLOCO_JSON,
+                FbxCompanionBridge.getEntityGoGoLocoJson(entityId));
     }
 
     @Test
@@ -193,11 +359,9 @@ class CompanionFbxBridgeTest {
         FbxCompanionBridge.preloadModel("DemoAvatar");
         Assertions.assertEquals(List.of("DemoAvatar"), FakeFbxEntityApi.PRELOADED);
 
-        Assertions.assertEquals(List.of("Outfit/Jacket", "Outfit/Visor", "Hair/Length"),
-                FbxCompanionBridge.listMenuItems("DemoAvatar"));
+        Assertions.assertTrue(FbxCompanionBridge.listMenuItems("DemoAvatar").contains("Outfit/Jacket"));
         Assertions.assertTrue(FbxCompanionBridge.listMenuItems("none").isEmpty());
-        Assertions.assertEquals(List.of("off", "sit_crossed", "lay", "dance_1"),
-                FbxCompanionBridge.listPoses());
+        Assertions.assertTrue(FbxCompanionBridge.listPoses().contains("sit_crossed"));
 
         UUID entityId = UUID.randomUUID();
         Assertions.assertTrue(FbxCompanionBridge.setEntityMenuValue(entityId, "DemoAvatar", "Outfit/Jacket", 1.0f));
@@ -212,6 +376,150 @@ class CompanionFbxBridgeTest {
         // When backend reports unavailable, bridge mirrors false.
         FakeFbxEntityApi.available = false;
         Assertions.assertFalse(FbxCompanionBridge.isAvailable());
+    }
+
+    @Test
+    void v2MethodHandleBindingsForPresetsBatchResetAndGoGoLoco() {
+        FbxCompanionBridge.setApiClassNameForTest(FakeFbxEntityApi.class.getName());
+        UUID entityId = UUID.randomUUID();
+
+        // 1. getMenuCatalogJson
+        String catalogJson = FbxCompanionBridge.getMenuCatalogJson("DemoAvatar");
+        JsonArray catalog = JsonParser.parseString(catalogJson).getAsJsonArray();
+        Assertions.assertEquals(4, catalog.size());
+        Assertions.assertEquals("[]", FbxCompanionBridge.getMenuCatalogJson("none"));
+        Assertions.assertEquals("[]", FbxCompanionBridge.getMenuCatalogJson(""));
+
+        // 2. applyEntityPreset
+        Assertions.assertTrue(FbxCompanionBridge.applyEntityPreset(entityId, "DemoAvatar", "Outfit Sets/Rave"));
+        Assertions.assertEquals(Map.of("Outfit/Jacket", 0.0f, "Outfit/Visor", 1.0f),
+                FbxCompanionBridge.getEntityMenuState(entityId));
+        Assertions.assertFalse(FbxCompanionBridge.applyEntityPreset(entityId, "DemoAvatar", "Outfit Sets/Missing"));
+        Assertions.assertFalse(FbxCompanionBridge.applyEntityPreset(null, "DemoAvatar", "Outfit Sets/Rave"));
+
+        // 3. setEntityMenuBatch (atomic success + atomic rejection on NaN / unknown path)
+        Assertions.assertTrue(FbxCompanionBridge.setEntityMenuBatch(
+                entityId, "DemoAvatar", Map.of("Outfit/Jacket", 1.0f, "Hair/Length", 0.75f)));
+        Assertions.assertEquals(1.0f, FbxCompanionBridge.getEntityMenuState(entityId).get("Outfit/Jacket"), 1e-6f);
+        Assertions.assertEquals(0.75f, FbxCompanionBridge.getEntityMenuState(entityId).get("Hair/Length"), 1e-6f);
+
+        Assertions.assertFalse(FbxCompanionBridge.setEntityMenuBatch(
+                entityId, "DemoAvatar", Map.of("Outfit/Jacket", Float.NaN)));
+        Assertions.assertFalse(FbxCompanionBridge.setEntityMenuBatch(
+                entityId, "DemoAvatar", Map.of("Outfit/Jacket", 0.0f, "Unknown/Item", 1.0f)));
+        // Confirm Outfit/Jacket was NOT partially mutated by the failed atomic batch.
+        Assertions.assertEquals(1.0f, FbxCompanionBridge.getEntityMenuState(entityId).get("Outfit/Jacket"), 1e-6f);
+
+        // 4. getGoGoLocoOptionsJson + setEntityGoGoLoco + getEntityGoGoLocoJson
+        JsonObject opts = JsonParser.parseString(FbxCompanionBridge.getGoGoLocoOptionsJson()).getAsJsonObject();
+        Assertions.assertTrue(opts.has("poses"));
+        Assertions.assertTrue(opts.has("heightOffset"));
+
+        Assertions.assertTrue(FbxCompanionBridge.setEntityGoGoLoco(entityId, "sit_crossed", 0.75f, true));
+        JsonObject gogoState = JsonParser.parseString(FbxCompanionBridge.getEntityGoGoLocoJson(entityId))
+                .getAsJsonObject();
+        Assertions.assertEquals("sit_crossed", gogoState.get("pose").getAsString());
+        Assertions.assertEquals(0.75f, gogoState.get("heightOffset").getAsFloat(), 1e-6f);
+        Assertions.assertTrue(gogoState.get("poseLock").getAsBoolean());
+
+        // Height clamping & blank pose normalization
+        Assertions.assertTrue(FbxCompanionBridge.setEntityGoGoLoco(entityId, "", 5.0f, false));
+        JsonObject clampedHigh = JsonParser.parseString(FbxCompanionBridge.getEntityGoGoLocoJson(entityId))
+                .getAsJsonObject();
+        Assertions.assertEquals("off", clampedHigh.get("pose").getAsString());
+        Assertions.assertEquals(1.5f, clampedHigh.get("heightOffset").getAsFloat(), 1e-6f);
+
+        Assertions.assertTrue(FbxCompanionBridge.setEntityGoGoLoco(entityId, "float_zerog", -9.0f, true));
+        JsonObject clampedLow = JsonParser.parseString(FbxCompanionBridge.getEntityGoGoLocoJson(entityId))
+                .getAsJsonObject();
+        Assertions.assertEquals(-1.0f, clampedLow.get("heightOffset").getAsFloat(), 1e-6f);
+
+        // Unknown pose rejected cleanly
+        Assertions.assertFalse(FbxCompanionBridge.setEntityGoGoLoco(entityId, "not_a_pose", 0.0f, false));
+
+        // 5. resetEntityMenu clears menu overrides while preserving GoGoLoco state
+        Assertions.assertTrue(FbxCompanionBridge.resetEntityMenu(entityId, "DemoAvatar"));
+        Assertions.assertTrue(FbxCompanionBridge.getEntityMenuState(entityId).isEmpty());
+        JsonObject preservedGogo = JsonParser.parseString(FbxCompanionBridge.getEntityGoGoLocoJson(entityId))
+                .getAsJsonObject();
+        Assertions.assertEquals("float_zerog", preservedGogo.get("pose").getAsString());
+
+        // clearEntityState clears both menu & GoGoLoco state
+        FbxCompanionBridge.clearEntityState(entityId);
+        Assertions.assertEquals(FbxCompanionBridge.DEFAULT_ENTITY_GOGOLOCO_JSON,
+                FbxCompanionBridge.getEntityGoGoLocoJson(entityId));
+    }
+
+    @Test
+    void goGoLocoJsonParsingAndNameplateOffsetCalculation() {
+        // CamelCase parsing
+        FbxCompanionBridge.GoGoLocoRenderParams p1 = FbxCompanionBridge.parseGoGoLocoJson(
+                "{\"heightOffset\":0.45,\"poseLock\":true,\"autoStand\":false}");
+        Assertions.assertEquals(0.45f, p1.heightOffset(), 1e-6f);
+        Assertions.assertTrue(p1.poseLock());
+        Assertions.assertFalse(p1.autoStand());
+
+        // Snake_case + clamping
+        FbxCompanionBridge.GoGoLocoRenderParams p2 = FbxCompanionBridge.parseGoGoLocoJson(
+                "{\"height_offset\":-3.5,\"pose_lock\":true,\"auto_stand\":true}");
+        Assertions.assertEquals(-1.0f, p2.heightOffset(), 1e-6f);
+        Assertions.assertTrue(p2.poseLock());
+        Assertions.assertTrue(p2.autoStand());
+
+        // Malformed / null / blank -> safe defaults
+        Assertions.assertEquals(FbxCompanionBridge.GoGoLocoRenderParams.DEFAULT,
+                FbxCompanionBridge.parseGoGoLocoJson(null));
+        Assertions.assertEquals(FbxCompanionBridge.GoGoLocoRenderParams.DEFAULT,
+                FbxCompanionBridge.parseGoGoLocoJson(""));
+        Assertions.assertEquals(FbxCompanionBridge.GoGoLocoRenderParams.DEFAULT,
+                FbxCompanionBridge.parseGoGoLocoJson("{broken"));
+
+        // Nameplate Y offset across pose categories & heightOffset
+        Assertions.assertEquals(0.0f, FbxCompanionBridge.computeNameplateOffsetY("", 0.0f), 1e-6f);
+        Assertions.assertEquals(0.0f, FbxCompanionBridge.computeNameplateOffsetY("stand_relaxed", 0.0f), 1e-6f);
+        Assertions.assertEquals(0.0f, FbxCompanionBridge.computeNameplateOffsetY("dance_1", 0.0f), 1e-6f);
+        Assertions.assertEquals(-0.65f, FbxCompanionBridge.computeNameplateOffsetY("sit_crossed", 0.0f), 1e-6f);
+        Assertions.assertEquals(-0.40f, FbxCompanionBridge.computeNameplateOffsetY("sit_ledge", 0.0f), 1e-6f);
+        Assertions.assertEquals(-0.45f, FbxCompanionBridge.computeNameplateOffsetY("crouch_low", 0.0f), 1e-6f);
+        Assertions.assertEquals(-1.10f, FbxCompanionBridge.computeNameplateOffsetY("lay_back", 0.0f), 1e-6f);
+        Assertions.assertEquals(0.42f, FbxCompanionBridge.computeNameplateOffsetY("float_zerog", 0.0f), 1e-6f);
+        Assertions.assertEquals(-0.65f, FbxCompanionBridge.computeNameplateOffsetY("afk_sit", 0.0f), 1e-6f);
+        Assertions.assertEquals(-1.10f, FbxCompanionBridge.computeNameplateOffsetY("afk_lay", 0.0f), 1e-6f);
+        Assertions.assertEquals(0.42f, FbxCompanionBridge.computeNameplateOffsetY("afk_float", 0.0f), 1e-6f);
+
+        // Pose + heightOffset composition & safety bounds
+        Assertions.assertEquals(-0.15f, FbxCompanionBridge.computeNameplateOffsetY("sit_crossed", 0.5f), 1e-6f);
+        Assertions.assertEquals(1.92f, FbxCompanionBridge.computeNameplateOffsetY("float_zerog", 1.5f), 1e-6f);
+        Assertions.assertEquals(-1.45f, FbxCompanionBridge.computeNameplateOffsetY("lay_back", -1.0f), 1e-6f);
+    }
+
+    @Test
+    void zeroHardFbxSkinsBytecodeReferenceInClientBridgeClasses() throws Exception {
+        Class<?>[] clientClasses = {
+                FbxCompanionBridge.class,
+                OalgoCompanionRenderer.class,
+                CompanionRenderState.class,
+                CompanionClientSetup.class
+        };
+        for (Class<?> cls : clientClasses) {
+            String resource = cls.getName().replace('.', '/') + ".class";
+            try (InputStream in = cls.getClassLoader().getResourceAsStream(resource)) {
+                Assertions.assertNotNull(in, "Missing compiled class bytecode: " + resource);
+                byte[] bytes = in.readAllBytes();
+                String raw = new String(bytes, StandardCharsets.ISO_8859_1);
+                Assertions.assertFalse(
+                        raw.contains("dev/fbxskins"),
+                        "Hard bytecode reference 'dev/fbxskins' leaked into " + cls.getName()
+                );
+                if (cls != FbxCompanionBridge.class) {
+                    Assertions.assertFalse(
+                            raw.contains("dev.fbxskins"),
+                            "String reference 'dev.fbxskins' should be isolated to FbxCompanionBridge, found in "
+                                    + cls.getName()
+                    );
+                }
+            }
+        }
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.oalgocraft.mind.companion.ai;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.oalgocraft.mind.companion.ai.CompanionAvatarBrainExecutor.ParsedAvatarAction;
 import com.oalgocraft.mind.companion.entity.CompanionManager;
 import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
@@ -30,9 +31,10 @@ import org.slf4j.LoggerFactory;
  * <p>
  * Detects mentions ({@code @<name>}, {@code @ai}, {@code @mind}, {@code @kaira}, {@code @antigravity})
  * or proximity chat ({@code < 16} blocks when {@code autoChat=true}), publishes structured
- * {@code companion.chat} events to an injected event sink, and runs a local bilingual intent parser
- * immediately in {@code local} mode or after {@code externalReplyGraceMs} (default 4000 ms) in
- * {@code hybrid} mode unless cancelled via {@link #notifyExternalReply(UUID)}.
+ * {@code companion.chat} events (including live 3D FBX avatar &amp; GoGoLoco state) to an injected
+ * event sink, and runs a local bilingual intent parser immediately in {@code local} mode or after
+ * {@code externalReplyGraceMs} (default 4000 ms) in {@code hybrid} mode unless cancelled via
+ * {@link #notifyExternalReply(UUID)}.
  */
 public final class CompanionChatRouter {
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind");
@@ -66,6 +68,12 @@ public final class CompanionChatRouter {
         STOP,
         MUTE,
         UNMUTE,
+        APPLY_OUTFIT_SET,
+        SET_OUTFIT,
+        RESET_OUTFIT,
+        SET_EXPRESSION,
+        SET_GOGOLOCO,
+        LIST_AVATAR_OPTIONS,
         UNKNOWN
     }
 
@@ -312,6 +320,9 @@ public final class CompanionChatRouter {
         ctx.addProperty("food", companion.getFoodLevel());
         ctx.addProperty("activeTask", companion.getActiveTask());
         ctx.addProperty("statusText", companion.getStatusText());
+        ctx.addProperty("fbxModel", CompanionAvatarBrainExecutor.resolveEffectiveModel(companion));
+        ctx.addProperty("fbxPose", companion.getFbxPose());
+        ctx.addProperty("fbxGoGoLocoJson", companion.getFbxGoGoLocoJson());
         if (companion.level() instanceof ServerLevel level) {
             JsonArray nearby = new JsonArray();
             AABB box = companion.getBoundingBox().inflate(12.0, 6.0, 12.0);
@@ -325,6 +336,7 @@ public final class CompanionChatRouter {
             ctx.add("nearbyEntities", nearby);
         }
         evt.add("nearbyContext", ctx);
+        evt.add("avatarContext", CompanionAvatarBrainExecutor.buildAvatarContextJson(companion));
 
         try {
             eventSink.accept("companion.chat", evt);
@@ -439,13 +451,18 @@ public final class CompanionChatRouter {
                 res.addProperty("muted", false);
                 reply = it ? "Voce riattivata! Eccomi." : "Voice unmuted! Ready to talk.";
             }
+            case APPLY_OUTFIT_SET, SET_OUTFIT, RESET_OUTFIT, SET_EXPRESSION, SET_GOGOLOCO, LIST_AVATAR_OPTIONS -> {
+                res = CompanionAvatarBrainExecutor.executeNaturalRequest(companion, text);
+                reply = res.has("reply") ? res.get("reply").getAsString()
+                        : (it ? "Fatto!" : "Done!");
+            }
             default -> {
                 res = new JsonObject();
                 res.addProperty("ok", true);
                 res.addProperty("action", "unknown");
                 reply = it
-                        ? "Non ho capito il comando. Prova: seguimi, fermati, scava ferro, taglia legna, difendimi, stato, basta."
-                        : "Unknown command. Try: follow, stay, mine iron, chop, guard, status, stop.";
+                        ? "Non ho capito il comando. Prova: seguimi, fermati, cambia outfit, siediti, sorridi, scava ferro, stato, basta."
+                        : "Unknown command. Try: follow, stay, change outfit, sit down, smile, mine iron, status, stop.";
             }
         }
         if (reply != null && !reply.isBlank()) {
@@ -469,6 +486,25 @@ public final class CompanionChatRouter {
         String lower = stripped.toLowerCase(Locale.ROOT);
         int count = extractCount(lower);
         String lang = detectLanguage(lower);
+
+        // Check avatar / outfit / expression / GoGoLoco commands first when unambiguous
+        ParsedAvatarAction avatarAction = CompanionAvatarBrainExecutor.parseAvatarAction(stripped);
+        if (avatarAction.isMatched()) {
+            Intent mapped = switch (avatarAction.kind()) {
+                case APPLY_OUTFIT_SET -> Intent.APPLY_OUTFIT_SET;
+                case SET_TOGGLE, SET_SLIDER -> Intent.SET_OUTFIT;
+                case RESET_OUTFIT -> Intent.RESET_OUTFIT;
+                case SET_EXPRESSION -> Intent.SET_EXPRESSION;
+                case SET_GOGOLOCO -> Intent.SET_GOGOLOCO;
+                case LIST_OPTIONS -> Intent.LIST_AVATAR_OPTIONS;
+                default -> Intent.UNKNOWN;
+            };
+            String target = avatarAction.target();
+            if (target.isEmpty() && avatarAction.pose() != null) {
+                target = avatarAction.pose();
+            }
+            return new ParsedIntent(mapped, target, count, text, mention, avatarAction.language());
+        }
 
         // Order matters: more specific phrases before shorter keywords.
         if (containsAny(lower, "ferma tutto", "stop", "basta", "annulla", "cancel", "halt")) {
@@ -572,7 +608,8 @@ public final class CompanionChatRouter {
         if (containsAny(lower, "seguimi", "fermati", "vieni", "scava", "taglia", "legna", "difendimi", "proteggimi",
                 "attacca", "crafta", "dammi", "passami", "ispeziona", "testa", "verifica", "diagnostica",
                 "prestazioni", "stato", "come stai", "inventario", "zaino", "basta", "zitto", "silenzio",
-                "parla", "ferro", "diamante", "diamanti", "carbone", "oro", "pietra", "torce", "cassa")) {
+                "parla", "ferro", "diamante", "diamanti", "carbone", "oro", "pietra", "torce", "cassa",
+                "metti", "togli", "cambia", "siediti", "sdraiati", "sorridi", "altezza", "posa", "blocca", "ali")) {
             return "it";
         }
         return "en";

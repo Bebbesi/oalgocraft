@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -71,8 +72,10 @@ public final class CompanionClientBridge {
             String ownerName,
             String fbxModel,
             String fbxPose,
-            String fbxMenuJson
+            String fbxMenuJson,
+            String fbxGoGoLocoJson
     ) {
+        /** Backward-compatible 22-argument constructor. */
         public CompanionRosterEntry(
                 String uuid,
                 String name,
@@ -99,7 +102,46 @@ public final class CompanionClientBridge {
         ) {
             this(uuid, name, role, skinId, slim, aiMode, statusText, activeTask,
                     health, maxHealth, foodLevel, distance, x, y, z, yaw, pitch, dimension,
-                    speaking, voiceHearing, lastMessage, ownerName, "", "", "{}");
+                    speaking, voiceHearing, lastMessage, ownerName, "", "", "{}",
+                    CompanionProfile.DEFAULT_FBX_GOGOLOCO_JSON);
+        }
+
+        /** Backward-compatible 25-argument constructor. */
+        public CompanionRosterEntry(
+                String uuid,
+                String name,
+                String role,
+                String skinId,
+                boolean slim,
+                String aiMode,
+                String statusText,
+                String activeTask,
+                float health,
+                float maxHealth,
+                int foodLevel,
+                double distance,
+                double x,
+                double y,
+                double z,
+                float yaw,
+                float pitch,
+                String dimension,
+                boolean speaking,
+                boolean voiceHearing,
+                String lastMessage,
+                String ownerName,
+                String fbxModel,
+                String fbxPose,
+                String fbxMenuJson
+        ) {
+            this(uuid, name, role, skinId, slim, aiMode, statusText, activeTask,
+                    health, maxHealth, foodLevel, distance, x, y, z, yaw, pitch, dimension,
+                    speaking, voiceHearing, lastMessage, ownerName, fbxModel, fbxPose, fbxMenuJson,
+                    CompanionProfile.DEFAULT_FBX_GOGOLOCO_JSON);
+        }
+
+        public CompanionProfile.GoGoLocoState goGoLocoState() {
+            return CompanionProfile.GoGoLocoState.parse(fbxGoGoLocoJson);
         }
 
         public static CompanionRosterEntry fromJson(JsonObject o) {
@@ -137,10 +179,17 @@ public final class CompanionClientBridge {
             String fbxModel = str(o, "fbxModel", "");
             String fbxPose = str(o, "fbxPose", "");
             String fbxMenuJson = str(o, "fbxMenuJson", "{}");
+            String fbxGoGoLocoJson = CompanionProfile.DEFAULT_FBX_GOGOLOCO_JSON;
+            if (o.has("fbxGoGoLocoJson") && o.get("fbxGoGoLocoJson").isJsonPrimitive()) {
+                fbxGoGoLocoJson = CompanionProfile.normalizeFbxGoGoLocoJson(str(o, "fbxGoGoLocoJson", fbxGoGoLocoJson));
+            } else if (o.has("fbxGoGoLoco") && o.get("fbxGoGoLoco").isJsonObject()) {
+                fbxGoGoLocoJson = CompanionProfile.GoGoLocoState.fromJson(o.getAsJsonObject("fbxGoGoLoco")).toJsonString();
+            }
             return new CompanionRosterEntry(
                     uuid, name, role, skinId, slim, aiMode, statusText, activeTask,
                     health, maxHealth, foodLevel, distance, x, y, z, yaw, pitch, dimension,
-                    speaking, voiceHearing, lastMessage, ownerName, fbxModel, fbxPose, fbxMenuJson
+                    speaking, voiceHearing, lastMessage, ownerName, fbxModel, fbxPose, fbxMenuJson,
+                    fbxGoGoLocoJson
             );
         }
     }
@@ -392,6 +441,25 @@ public final class CompanionClientBridge {
         sendAction(o);
     }
 
+    public static void sendApplyOutfitSet(String targetName, String presetPath) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.apply_outfit_set");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        o.addProperty("preset", presetPath != null ? presetPath.trim() : "");
+        sendAction(o);
+    }
+
+    public static void sendResetOutfit(String targetName) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.reset_outfit");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        sendAction(o);
+    }
+
     public static void sendSetPose(String targetName, String poseName) {
         JsonObject o = new JsonObject();
         o.addProperty("action", "companion.set_pose");
@@ -399,6 +467,30 @@ public final class CompanionClientBridge {
             o.addProperty("name", targetName.trim());
         }
         o.addProperty("pose", poseName != null ? poseName.trim() : "none");
+        sendAction(o);
+    }
+
+    public static void sendSetGoGoLoco(
+            String targetName,
+            String poseName,
+            float heightOffset,
+            boolean poseLock,
+            boolean autoStand
+    ) {
+        float clampedHeight = CompanionProfile.clampGoGoLocoHeightOffset(heightOffset);
+        String safePose = (poseName == null || poseName.isBlank()) ? "none" : poseName.trim();
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.set_gogoloco");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        o.addProperty("pose", safePose);
+        o.addProperty("heightOffset", clampedHeight);
+        o.addProperty("height_offset", clampedHeight);
+        o.addProperty("poseLock", poseLock);
+        o.addProperty("pose_lock", poseLock);
+        o.addProperty("autoStand", autoStand);
+        o.addProperty("auto_stand", autoStand);
         sendAction(o);
     }
 

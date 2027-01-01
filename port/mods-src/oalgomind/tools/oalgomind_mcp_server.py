@@ -2,7 +2,7 @@
 """Universal MCP server (JSON-RPC 2.0 over stdio) for OalgoMind.
 
 Python 3.10+ stdlib only. Zero stdout pollution: every diagnostic log goes to stderr.
-Exposes 100 tools backed by `oalgomind_sdk.OalgoMindClient` and `tools/ai_tool_schemas.json`,
+Exposes 106 tools backed by `oalgomind_sdk.OalgoMindClient` and `tools/ai_tool_schemas.json`,
 plus live MCP resources and resource templates (including embodied companions, Simple Voice Chat
 TTS/STT, and server diagnostics). Gracefully returns informative MCP tool errors when Minecraft
 is not running instead of crashing the server.
@@ -1939,7 +1939,7 @@ class OalgoMindMcpServer:
                     "playerUuid": a.get("player_uuid"),
                 }),
             ),
-            # Optional FBXCraft 3D avatar / outfit / pose controls (5)
+            # Optional FBXCraft 3D avatar / outfit / GoGoLoco controls (11)
             "mc_companion_set_avatar": lambda a: self._run_rpc_tool(
                 "companion_set_avatar",
                 _compact_dict({"model": a["model"], "name": a.get("name"), "uuid": a.get("uuid")}),
@@ -1980,6 +1980,86 @@ class OalgoMindMcpServer:
                 _compact_dict({"pose": a["pose"], "name": a.get("name"), "uuid": a.get("uuid")}),
                 "companion.set_pose",
                 _compact_dict({"pose": a["pose"], "name": a.get("name"), "uuid": a.get("uuid")}),
+            ),
+            "mc_companion_get_avatar_catalog": lambda a: self._run_rpc_tool(
+                "companion_get_avatar_catalog",
+                _compact_dict({
+                    "model": a.get("model"),
+                    "include_raw": bool(a.get("include_raw", False)),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.get_avatar_catalog",
+                _compact_dict({
+                    "model": a.get("model"),
+                    "includeRaw": True if a.get("include_raw") else None,
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_apply_outfit_set": lambda a: self._run_rpc_tool(
+                "companion_apply_outfit_set",
+                _compact_dict({"preset": a["preset"], "name": a.get("name"), "uuid": a.get("uuid")}),
+                "companion.apply_outfit_set",
+                _compact_dict({"preset": a["preset"], "name": a.get("name"), "uuid": a.get("uuid")}),
+            ),
+            "mc_companion_set_outfit_batch": lambda a: self._run_rpc_tool(
+                "companion_set_outfit_batch",
+                _compact_dict({
+                    "values": a["values"],
+                    "reset_first": bool(a.get("reset_first", False)),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.set_outfit_batch",
+                _compact_dict({
+                    "values": a["values"],
+                    "resetFirst": True if a.get("reset_first") else None,
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_reset_outfit": lambda a: self._run_rpc_tool(
+                "companion_reset_outfit",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid")}),
+                "companion.reset_outfit",
+                _compact_dict({"name": a.get("name"), "uuid": a.get("uuid")}),
+            ),
+            "mc_companion_set_gogoloco": lambda a: self._run_rpc_tool(
+                "companion_set_gogoloco",
+                _compact_dict({
+                    "pose": a.get("pose"),
+                    "height_offset": a.get("height_offset"),
+                    "pose_lock": a.get("pose_lock"),
+                    "auto_stand": a.get("auto_stand"),
+                    "reset": bool(a.get("reset", False)),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.set_gogoloco",
+                _compact_dict({
+                    "pose": a.get("pose"),
+                    "height_offset": a.get("height_offset"),
+                    "pose_lock": a.get("pose_lock"),
+                    "auto_stand": a.get("auto_stand"),
+                    "reset": True if a.get("reset") else None,
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+            ),
+            "mc_companion_list_gogoloco": lambda a: self._run_rpc_tool(
+                "companion_list_gogoloco",
+                _compact_dict({
+                    "category": a.get("category"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
+                "companion.list_gogoloco",
+                _compact_dict({
+                    "category": a.get("category"),
+                    "name": a.get("name"),
+                    "uuid": a.get("uuid"),
+                }),
             ),
             # Debug & diagnostics (10)
             "mc_debug_inspect_block": lambda a: self._run_rpc_tool(
@@ -2099,6 +2179,8 @@ class OalgoMindMcpServer:
             {"uri": "oalgomind://world", "name": "World Session Status", "description": "Current title/singleplayer/multiplayer world state.", "mimeType": "application/json"},
             {"uri": "oalgomind://companions", "name": "Active AI Companions", "description": "Active embodied AI companions roster and vitals.", "mimeType": "application/json"},
             {"uri": "oalgomind://companion/voice", "name": "Companion Voice Status", "description": "Simple Voice Chat plugin status, hearing state, and mute flags.", "mimeType": "application/json"},
+            {"uri": "oalgomind://companion/avatars", "name": "Companion FBX Avatars", "description": "Available FBXCraft 3D avatar models and poses.", "mimeType": "application/json"},
+            {"uri": "oalgomind://companion/gogoloco", "name": "Companion GoGoLoco Catalog", "description": "Supported GoGoLoco poses by category and option ranges.", "mimeType": "application/json"},
             {"uri": "oalgomind://server/perf", "name": "Server Performance", "description": "Rolling server TPS, MSPT p95/max, heap, and chunk/entity load.", "mimeType": "application/json"},
             {"uri": "oalgomind://playbook/index", "name": "Playbook Topics", "description": "Index of vanilla and OalgoCraft modpack playbooks.", "mimeType": "application/json"},
             {"uri": "oalgomind://frame/latest.png", "name": "Latest Frame (PNG)", "description": "Live screenshot from Minecraft render target.", "mimeType": "image/png"},
@@ -2162,6 +2244,8 @@ class OalgoMindMcpServer:
             "oalgomind://world": ("world_status", "world.status", {}),
             "oalgomind://companions": ("companion_list", "companion.list", {}),
             "oalgomind://companion/voice": ("companion_voice_status", "companion.voice_status", {}),
+            "oalgomind://companion/avatars": ("companion_list_avatars", "companion.list_avatars", {}),
+            "oalgomind://companion/gogoloco": ("companion_list_gogoloco", "companion.list_gogoloco", {}),
             "oalgomind://server/perf": ("debug_server_perf", "debug.server_perf", {}),
             "oalgomind://playbook/index": (None, "knowledge.topics", {}),
         }

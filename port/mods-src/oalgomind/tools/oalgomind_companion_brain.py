@@ -5,6 +5,12 @@ Subscribes to OalgoMind SSE ``/events`` (``companion.chat``, ``companion.alert``
 ``companion.voice_heard``, ``companion.voice_ptt``) and dispatches companion actions +
 spoken Simple Voice Chat replies via ``OalgoMindClient`` and ``oalgomind_voice_io``.
 
+Automatically injects live 3D FBX avatar catalog state (active model, active Outfit Set,
+all Outfit Sets, toggles/sliders/expressions/material swaps with ON/OFF/values, and full
+GoGoLoco poses + heightOffset + poseLock + autoStand) into the LLM system prompt so the
+companion can autonomously control its appearance and poses on player request (IT/EN) or
+proactively during roleplay.
+
 Providers (zero hardcoded API keys — secrets strictly read from env vars):
   - ``local``: Zero-API-key bilingual Italian/English planner.
   - ``openai``: Any OpenAI-compatible ``/v1/chat/completions`` endpoint with tool calling
@@ -47,14 +53,39 @@ DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 DEFAULT_SYSTEM_PROMPT_IT = (
     "Sei Kaira, una compagna AI embodied in Minecraft 26.4 (OalgoCraft). "
-    "Rispondi in modo naturale, conciso (1-2 frasi adatte alla voce), e usa i tool per agire nel mondo."
+    "Rispondi in modo naturale, conciso (1-2 frasi adatte alla voce), e usa i tool per agire nel mondo. "
+    "Controlli in autonomia il tuo avatar 3D FBX (Outfit Set con mc_companion_apply_outfit_set, "
+    "singoli toggle/slider/espressioni/swap materiali con mc_companion_set_outfit e mc_companion_set_outfit_batch, "
+    "reset con mc_companion_reset_outfit) e GoGoLoco (pose, height_offset [-1.0..1.5], pose_lock, auto_stand "
+    "con mc_companion_set_gogoloco). Usali subito quando il giocatore lo chiede in italiano o inglese "
+    "(es. cambia outfit, metti/togli accessori, ali, glow, espressioni facciali, siediti, fai una posa, "
+    "abbassa/alza l'altezza, blocca la posa) e anche proattivamente durante il roleplay."
 )
 DEFAULT_SYSTEM_PROMPT_EN = (
     "You are Kaira, an embodied AI companion in Minecraft 26.4 (OalgoCraft). "
-    "Reply naturally and concisely (1-2 short sentences ideal for voice chat), and use tools to act in-world."
+    "Reply naturally and concisely (1-2 short sentences ideal for voice chat), and use tools to act in-world. "
+    "You autonomously control your 3D FBX avatar (Outfit Sets via mc_companion_apply_outfit_set, "
+    "individual toggles/sliders/expressions/material swaps via mc_companion_set_outfit and mc_companion_set_outfit_batch, "
+    "reset via mc_companion_reset_outfit) and GoGoLoco (poses, height_offset [-1.0..1.5], pose_lock, auto_stand "
+    "via mc_companion_set_gogoloco). Use them whenever the player asks in English or Italian "
+    "(e.g. switch outfit, wear/remove items, wings, glow colors, facial expressions, sit, strike a pose, "
+    "adjust height, lock/unlock pose) and proactively during roleplay."
+)
+
+AVATAR_MUTATING_TOOLS = frozenset(
+    {
+        "mc_companion_set_avatar",
+        "mc_companion_apply_outfit_set",
+        "mc_companion_set_outfit",
+        "mc_companion_set_outfit_batch",
+        "mc_companion_reset_outfit",
+        "mc_companion_set_pose",
+        "mc_companion_set_gogoloco",
+    }
 )
 
 _COUNT_RE = re.compile(r"\b(\d{1,3})\b")
+_SIGNED_FLOAT_RE = re.compile(r"([+-]?\d+(?:[.,]\d+)?)")
 _COORDS_RE = re.compile(r"(-?\d+)\s+(-?\d+)\s+(-?\d+)")
 
 _ORE_ALIASES = {
@@ -97,6 +128,50 @@ _MOB_ALIASES = {
     "mob": "hostile",
 }
 
+_GOGOLOCO_PHRASE_MAP: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("gambe incrociate", "cross-legged", "cross legged"), "sit_crossed"),
+    (("sul bordo", "ledge"), "sit_ledge"),
+    (("ginocchia al petto", "knees up", "sit knees"), "sit_knees"),
+    (("w-sit", "w sit", "siediti a w"), "sit_w"),
+    (("lounge", "siediti comoda"), "sit_lounge"),
+    (("siediti di lato", "sit side"), "sit_side"),
+    (("siediti", "seduta", "sit on the floor", "sit floor", "sit down", "sul pavimento"), "sit_floor"),
+    (("un ginocchio", "one knee"), "one_knee"),
+    (("inginocchiati", "in ginocchio", "kneel"), "kneel"),
+    (("gatto", "cat crouch"), "cat_crouch"),
+    (("accovacciati", "crouch"), "crouch_low"),
+    (("stella marina", "starfish"), "lay_starfish"),
+    (("pancia in giù", "pancia in giu", "stomach", "prone"), "lay_stomach"),
+    (("di fianco", "su un fianco", "lay side"), "lay_side"),
+    (("accoccolata", "lay cozy"), "lay_cozy"),
+    (("sdraiati", "stenditi", "lay down", "lie down", "lay back"), "lay_back"),
+    (("medita", "meditate"), "float_meditate"),
+    (("vola", "fly", "flying"), "float_fly"),
+    (("fluttua", "levita", "zero-g", "zero g", "float", "hover"), "float_zerog"),
+    (("onda", "dance wave", "wave dance"), "dance_wave"),
+    (("stretching", "stiracchiati", "stretch"), "dance_stretch"),
+    (("balla", "danza", "dance"), "dance_1"),
+    (("braccia incrociate", "arms crossed"), "stand_crossed"),
+    (("peace", "segno della pace"), "stand_peace"),
+    (("timida", "shy"), "stand_shy"),
+    (("fai una posa", "metti in posa", "strike a pose", "do a pose", "hand on hip"), "stand_hip"),
+    (("alzati", "in piedi", "stand up", "get up", "togli la posa", "reset posa", "reset pose"), "off"),
+)
+
+_EXPRESSION_PHRASE_MAP: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("occhi a cuore", "cuori negli occhi", "heart eyes"), "Heart Eyes"),
+    (("linguaccia", "blep"), "Blep"),
+    (("owo",), "OwO"),
+    (("occhiolino", "wink"), "Wink Left"),
+    (("ghigno", "smirk"), "Smirk"),
+    (("broncio", "pout"), "Pout"),
+    (("sorridi", "sorriso", "faccia felice", "smile", "look happy"), "Smile"),
+    (("ridi", "fatti una risata", "laugh"), "Laugh"),
+    (("faccia sorpresa", "surprised"), "Surprised"),
+    (("arrabbiati", "arrabbiata", "faccia arrabbiata", "angry"), "Angry"),
+    (("faccia triste", "triste", "sad face", "look sad"), "Sad"),
+)
+
 
 def _log(msg: str) -> None:
     ts = time.strftime("%H:%M:%S")
@@ -111,6 +186,16 @@ def _extract_count(low: str, default: int = 8) -> int:
     return max(1, min(64, int(m.group(1))))
 
 
+def _extract_signed_float(text: str) -> float | None:
+    m = _SIGNED_FLOAT_RE.search(text)
+    if not m:
+        return None
+    try:
+        return float(m.group(1).replace(",", "."))
+    except ValueError:
+        return None
+
+
 def _is_italian(lang: str) -> bool:
     return (lang or "it").strip().lower().startswith("it")
 
@@ -121,7 +206,12 @@ def _extract_after_keywords(text: str, keywords: tuple[str, ...]) -> str:
         idx = low.find(kw)
         if idx >= 0:
             tail = text[idx + len(kw) :].strip(" :,.!?")
-            tail = re.sub(r"^\d+\s+", "", tail).strip()
+            tail = re.sub(
+                r"^(?:il|lo|la|le|li|gli|l'|un|una|uno|del|della|dei|delle|the|a|an|my|your|in|to|into)\s+",
+                "",
+                tail,
+                flags=re.IGNORECASE,
+            ).strip()
             if tail:
                 return tail
     return ""
@@ -129,6 +219,102 @@ def _extract_after_keywords(text: str, keywords: tuple[str, ...]) -> str:
 
 def _strip_mentions(text: str) -> str:
     return re.sub(r"@[A-Za-z0-9_]+", "", text).strip()
+
+
+def format_avatar_catalog_for_prompt(
+    catalog: dict[str, Any] | None,
+    gogoloco: dict[str, Any] | None = None,
+) -> str:
+    """Format a live avatar catalog & GoGoLoco state into a compact LLM system-prompt block."""
+    if not isinstance(catalog, dict) and not isinstance(gogoloco, dict):
+        return ""
+    cat = catalog if isinstance(catalog, dict) else {}
+    # If the server already built a promptContext block, reuse it cleanly.
+    if isinstance(cat.get("promptContext"), str) and cat["promptContext"].strip():
+        return cat["promptContext"].strip()
+
+    gogo = gogoloco if isinstance(gogoloco, dict) else (
+        cat.get("gogoloco") if isinstance(cat.get("gogoloco"), dict) else {}
+    )
+    lines: list[str] = ["[LIVE 3D AVATAR & GOGOLOCO STATE]"]
+    model = str(cat.get("model") or cat.get("fbxModel") or "").strip()
+    lines.append(f"Active FBX Model: {model or '(default PNG skin)'}")
+
+    active_set = str(cat.get("activeOutfitSet") or "").strip()
+    outfit_sets = cat.get("outfitSets") if isinstance(cat.get("outfitSets"), list) else []
+    if active_set or outfit_sets:
+        lines.append(f"Current Outfit Set: {active_set or 'custom/default'}")
+    if outfit_sets:
+        rendered_sets: list[str] = []
+        for entry in outfit_sets:
+            if isinstance(entry, dict):
+                p = str(entry.get("path") or entry.get("label") or "")
+                if p:
+                    tag = "[ACTIVE]" if entry.get("active") else ""
+                    rendered_sets.append(f'"{p}"{tag}')
+            elif isinstance(entry, str) and entry:
+                rendered_sets.append(f'"{entry}"')
+        if rendered_sets:
+            lines.append("Available Outfit Sets (mc_companion_apply_outfit_set): " + ", ".join(rendered_sets))
+
+    toggles = cat.get("toggles") if isinstance(cat.get("toggles"), list) else []
+    if toggles:
+        by_cat: dict[str, list[str]] = {}
+        for item in toggles:
+            if not isinstance(item, dict) or item.get("isExpression"):
+                continue
+            path = str(item.get("path") or "")
+            if not path:
+                continue
+            state = "ON" if item.get("active") or float(item.get("value", 0.0)) > 0.5 else "OFF"
+            grp = str(item.get("category") or "General")
+            by_cat.setdefault(grp, []).append(f"{path}={state}")
+        if by_cat:
+            lines.append("Toggles & Material Swaps (mc_companion_set_outfit / mc_companion_set_outfit_batch):")
+            for grp, vals in by_cat.items():
+                lines.append(f"  - {grp}: {', '.join(vals)}")
+
+    sliders = cat.get("sliders") if isinstance(cat.get("sliders"), list) else []
+    if sliders:
+        s_parts = []
+        for sl in sliders:
+            if isinstance(sl, dict) and sl.get("path"):
+                val = float(sl.get("value", sl.get("defaultValue", 0.0)))
+                lo = float(sl.get("min", 0.0))
+                hi = float(sl.get("max", 1.0))
+                s_parts.append(f"{sl['path']}={val:.2f}[{lo:.1f}..{hi:.1f}]")
+        if s_parts:
+            lines.append("Sliders: " + ", ".join(s_parts))
+
+    expressions = cat.get("expressions") if isinstance(cat.get("expressions"), list) else []
+    if expressions:
+        e_parts = []
+        for ex in expressions:
+            if isinstance(ex, dict) and ex.get("path"):
+                state = "ON" if ex.get("active") or float(ex.get("value", 0.0)) > 0.5 else "OFF"
+                e_parts.append(f"{ex['path']}={state}")
+        if e_parts:
+            lines.append("Facial Expressions: " + ", ".join(e_parts))
+
+    cur_gogo = gogo.get("current") if isinstance(gogo.get("current"), dict) else gogo
+    if isinstance(cur_gogo, dict):
+        pose = str(cur_gogo.get("pose") or "off")
+        h_off = float(cur_gogo.get("heightOffset", 0.0))
+        p_lock = bool(cur_gogo.get("poseLock", False))
+        auto_st = bool(cur_gogo.get("autoStand", True))
+        lines.append(
+            f"GoGoLoco Current: pose={pose}, heightOffset={h_off:.2f} (range -1.0..1.5), "
+            f"poseLock={p_lock}, autoStand={auto_st}"
+        )
+
+    poses_by_cat = gogo.get("posesByCategory") if isinstance(gogo.get("posesByCategory"), dict) else {}
+    if poses_by_cat:
+        lines.append("GoGoLoco Poses (mc_companion_set_gogoloco):")
+        for cat_name, pose_ids in poses_by_cat.items():
+            if isinstance(pose_ids, list) and pose_ids:
+                lines.append(f"  - {cat_name}: {', '.join(str(pid) for pid in pose_ids)}")
+
+    return "\n".join(lines)
 
 
 def plan_local(
@@ -148,6 +334,197 @@ def plan_local(
             "reply": "Eccomi, dimmi pure cosa devo fare." if it else "I'm here, tell me what to do.",
             "tool_calls": [],
         }
+
+    # --- Avatar Outfit Sets, Toggles, Expressions & GoGoLoco (IT + EN) ---
+
+    # Reset outfit
+    if any(
+        k in low
+        for k in (
+            "reset outfit",
+            "resetta outfit",
+            "resetta l'outfit",
+            "ripristina outfit",
+            "default outfit",
+            "clear outfit",
+        )
+    ):
+        return {
+            "reply": "Ripristino l'outfit predefinito!" if it else "Resetting my outfit to defaults!",
+            "tool_calls": [{"name": "mc_companion_reset_outfit", "arguments": dict(target)}],
+        }
+
+    # List outfits / poses
+    if any(
+        k in low
+        for k in (
+            "che outfit hai",
+            "quali outfit",
+            "lista outfit",
+            "what outfits",
+            "list outfits",
+        )
+    ):
+        return {
+            "reply": "Controllo gli outfit del mio avatar." if it else "Checking my available outfits.",
+            "tool_calls": [{"name": "mc_companion_get_avatar_catalog", "arguments": dict(target)}],
+        }
+    if any(k in low for k in ("che pose hai", "quali pose", "lista pose", "what poses", "list poses")):
+        return {
+            "reply": "Controllo le pose GoGoLoco disponibili." if it else "Checking available GoGoLoco poses.",
+            "tool_calls": [{"name": "mc_companion_list_gogoloco", "arguments": dict(target)}],
+        }
+
+    # GoGoLoco poseLock / autoStand / heightOffset
+    if any(k in low for k in ("sblocca la posa", "sblocca posa", "unlock pose", "pose lock off")):
+        return {
+            "reply": "Posa sbloccata!" if it else "Pose unlocked!",
+            "tool_calls": [{"name": "mc_companion_set_gogoloco", "arguments": dict(target, pose_lock=False)}],
+        }
+    if any(k in low for k in ("blocca la posa", "blocca posa", "lock pose", "pose lock on", "hold pose")):
+        return {
+            "reply": "Posa bloccata!" if it else "Pose locked!",
+            "tool_calls": [{"name": "mc_companion_set_gogoloco", "arguments": dict(target, pose_lock=True)}],
+        }
+    if any(k in low for k in ("resetta altezza", "reset altezza", "altezza normale", "reset height")):
+        return {
+            "reply": "Riporto l'altezza a zero." if it else "Resetting height offset to zero.",
+            "tool_calls": [{"name": "mc_companion_set_gogoloco", "arguments": dict(target, height_offset=0.0)}],
+        }
+    if any(k in low for k in ("abbassa l'altezza", "abbassa altezza", "lower height", "height down")):
+        val = _extract_signed_float(low)
+        offset = max(-1.0, -abs(val)) if val is not None else -0.35
+        return {
+            "reply": f"Abbasso l'altezza a {offset:.2f}!" if it else f"Lowering height offset to {offset:.2f}!",
+            "tool_calls": [{"name": "mc_companion_set_gogoloco", "arguments": dict(target, height_offset=offset)}],
+        }
+    if any(k in low for k in ("alza l'altezza", "alza altezza", "raise height", "height up")):
+        val = _extract_signed_float(low)
+        offset = min(1.5, abs(val)) if val is not None else 0.35
+        return {
+            "reply": f"Alzo l'altezza a {offset:.2f}!" if it else f"Raising height offset to {offset:.2f}!",
+            "tool_calls": [{"name": "mc_companion_set_gogoloco", "arguments": dict(target, height_offset=offset)}],
+        }
+    if any(k in low for k in ("imposta altezza", "altezza a ", "set height", "height offset")):
+        val = _extract_signed_float(low)
+        if val is not None:
+            offset = max(-1.0, min(1.5, val))
+            return {
+                "reply": f"Imposto l'altezza a {offset:.2f}." if it else f"Setting height offset to {offset:.2f}.",
+                "tool_calls": [{"name": "mc_companion_set_gogoloco", "arguments": dict(target, height_offset=offset)}],
+            }
+
+    # Outfit Set switching ("cambia outfit in Punk", "switch outfit to ...")
+    if any(
+        k in low
+        for k in (
+            "cambia outfit",
+            "cambiami outfit",
+            "metti l'outfit",
+            "metti outfit",
+            "indossa l'outfit",
+            "indossa outfit",
+            "change outfit",
+            "switch outfit",
+            "apply outfit",
+            "wear outfit",
+            "outfit set",
+        )
+    ):
+        preset = _extract_after_keywords(
+            clean,
+            (
+                "cambia outfit in",
+                "cambia outfit a",
+                "cambia outfit",
+                "cambiami outfit in",
+                "cambiami outfit",
+                "metti l'outfit",
+                "metti outfit",
+                "indossa l'outfit",
+                "indossa outfit",
+                "change outfit to",
+                "change outfit",
+                "switch outfit to",
+                "switch outfit",
+                "apply outfit set",
+                "apply outfit",
+                "wear outfit",
+                "outfit set",
+            ),
+        )
+        if preset:
+            return {
+                "reply": f"Cambio outfit in {preset}!" if it else f"Switching outfit to {preset}!",
+                "tool_calls": [{"name": "mc_companion_apply_outfit_set", "arguments": dict(target, preset=preset)}],
+            }
+
+    # GoGoLoco poses
+    for phrases, pose_id in _GOGOLOCO_PHRASE_MAP:
+        if any(p in low for p in phrases):
+            if pose_id == "off":
+                reply = "Mi rialzo subito!" if it else "Standing back up!"
+            else:
+                reply = f"Passo alla posa {pose_id}!" if it else f"Switching to pose {pose_id}!"
+            return {
+                "reply": reply,
+                "tool_calls": [{"name": "mc_companion_set_gogoloco", "arguments": dict(target, pose=pose_id)}],
+            }
+
+    # Facial expressions
+    for phrases, expr_name in _EXPRESSION_PHRASE_MAP:
+        if any(p in low for p in phrases):
+            disable = any(k in low for k in ("smetti di", "togli", "clear ", "reset "))
+            return {
+                "reply": (
+                    f"Espressione {expr_name}!" if not disable else f"Tolgo l'espressione {expr_name}."
+                )
+                if it
+                else (
+                    f"{expr_name} expression!" if not disable else f"Cleared {expr_name} expression."
+                ),
+                "tool_calls": [
+                    {
+                        "name": "mc_companion_set_outfit",
+                        "arguments": dict(target, path=f"Expressions/{expr_name}", enabled=not disable),
+                    }
+                ],
+            }
+
+    # Toggle OFF ("togli la maschera", "disattiva le ali", "take off ...")
+    if any(k in low for k in ("togli ", "togliti ", "rimuovi ", "disattiva ", "spegni ", "take off ", "remove ", "disable ", "turn off ")):
+        item = _extract_after_keywords(
+            clean,
+            ("togliti", "togli", "rimuovi", "disattiva", "spegni", "take off", "remove", "disable", "turn off"),
+        )
+        if item and not any(w in item.lower() for w in ("spada", "piccone", "torcia", "sword", "pickaxe", "torch")):
+            return {
+                "reply": f"Tolgo {item}!" if it else f"Turning off {item}!",
+                "tool_calls": [{"name": "mc_companion_set_outfit", "arguments": dict(target, path=item, enabled=False)}],
+            }
+
+    # Toggle / material swap / slider ON ("metti la tuta in latex", "attiva le ali", "metti il glow blu", "enable wings")
+    if any(k in low for k in ("metti ", "mettiti ", "indossa ", "attiva ", "accendi ", "put on ", "wear ", "enable ", "turn on ")):
+        item = _extract_after_keywords(
+            clean,
+            ("mettiti", "metti", "indossa", "attiva", "accendi", "put on", "wear", "enable", "turn on"),
+        )
+        if item and not any(w in item.lower() for w in ("spada", "piccone", "torcia", "guardia", "sword", "pickaxe", "torch")):
+            val = _extract_signed_float(item)
+            if val is not None:
+                clean_item = _SIGNED_FLOAT_RE.sub("", item).strip() or item
+                return {
+                    "reply": f"Imposto {clean_item} a {val}!" if it else f"Setting {clean_item} to {val}!",
+                    "tool_calls": [
+                        {"name": "mc_companion_set_outfit", "arguments": dict(target, path=clean_item, value=val)}
+                    ],
+                }
+            return {
+                "reply": f"Attivo {item}!" if it else f"Putting on {item}!",
+                "tool_calls": [{"name": "mc_companion_set_outfit", "arguments": dict(target, path=item, enabled=True)}],
+            }
+
+    # --- Standard Companion & World Commands ---
 
     # Mute / silence / stop speech
     if any(k in low for k in ("zitto", "zitta", "silenzio", "smetti di parlare", "mute", "shut up", "be quiet")):
@@ -293,11 +670,11 @@ def plan_local(
     if any(k in low for k in ("ciao", "salve", "ehi", "buongiorno", "hello", "hey", "hi ", "help", "aiuto")) or low == "hi":
         if it:
             return {
-                "reply": "Ciao! Posso seguirti, scavare, tagliare legna, difenderti, craftare o controllare lag e TPS.",
+                "reply": "Ciao! Posso seguirti, scavare, tagliare legna, difenderti, cambiare outfit, espressioni o pose GoGoLoco, oppure controllare TPS e lag.",
                 "tool_calls": [],
             }
         return {
-            "reply": "Hey! I can follow, mine, chop wood, guard you, craft items, or audit server TPS and lag.",
+            "reply": "Hey! I can follow, mine, chop wood, guard you, switch outfits, expressions, or GoGoLoco poses, or audit server TPS and lag.",
             "tool_calls": [],
         }
 
@@ -343,6 +720,23 @@ def _summarize_tool_result(tool_name: str, result: Any, *, lang: str) -> str:
         if hp is not None:
             extra = f", task: {task}" if task else ""
             return f"Salute {hp}{extra}." if it else f"Health {hp}{extra}."
+    if tool_name == "mc_companion_get_avatar_catalog":
+        sets = result.get("outfitSets") or []
+        names = [s.get("label") or s.get("path") for s in sets if isinstance(s, dict)]
+        if names:
+            return (
+                f"Outfit disponibili: {', '.join(names)}."
+                if it
+                else f"Available outfits: {', '.join(names)}."
+            )
+    if tool_name == "mc_companion_list_gogoloco":
+        cats = result.get("posesByCategory") or {}
+        if isinstance(cats, dict) and cats:
+            return (
+                f"Categorie GoGoLoco: {', '.join(cats.keys())}."
+                if it
+                else f"GoGoLoco categories: {', '.join(cats.keys())}."
+            )
     return ""
 
 
@@ -365,6 +759,10 @@ def _http_post_json(
         detail = exc.read().decode("utf-8", errors="replace")[:300]
         raise RuntimeError(f"LLM HTTP {exc.code}: {detail}") from exc
     return json.loads(raw.decode("utf-8", errors="replace"))
+
+
+def _compact(d: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in d.items() if v is not None}
 
 
 class ToolDispatcher:
@@ -448,6 +846,71 @@ class ToolDispatcher:
             ),
             "mc_companion_inventory": lambda: c.companion_inventory(name=name, uuid=args.get("uuid")),
             "mc_companion_stop": lambda: c.companion_stop(name=name, uuid=args.get("uuid"), all=bool(args.get("all", False))),
+            # --- 3D FBX Avatar, Outfit Sets, Toggles/Sliders & GoGoLoco ---
+            "mc_companion_set_avatar": lambda: c.companion_set_avatar(
+                str(args.get("model") or args.get("fbxModel") or ""), name=name, uuid=args.get("uuid")
+            ),
+            "mc_companion_list_avatars": lambda: c.companion_list_avatars(),
+            "mc_companion_get_avatar_catalog": lambda: c.rpc(
+                "companion.get_avatar_catalog",
+                _compact({"name": name, "uuid": args.get("uuid"), "model": args.get("model") or args.get("fbxModel")}),
+            ),
+            "mc_companion_apply_outfit_set": lambda: c.rpc(
+                "companion.apply_outfit_set",
+                _compact(
+                    {
+                        "name": name,
+                        "uuid": args.get("uuid"),
+                        "preset": args.get("preset") or args.get("outfit_set") or args.get("path") or "",
+                    }
+                ),
+            ),
+            "mc_companion_set_outfit": lambda: c.companion_set_outfit(
+                path=args.get("path") or args.get("togglePath"),
+                value=args.get("value"),
+                enabled=args.get("enabled"),
+                reset=bool(args.get("reset", False)),
+                name=name,
+                uuid=args.get("uuid"),
+            ),
+            "mc_companion_set_outfit_batch": lambda: c.rpc(
+                "companion.set_outfit_batch",
+                _compact(
+                    {
+                        "name": name,
+                        "uuid": args.get("uuid"),
+                        "values": args.get("values") or args.get("overrides") or args.get("toggles") or {},
+                    }
+                ),
+            ),
+            "mc_companion_list_outfits": lambda: c.companion_list_outfits(
+                model=args.get("model") or args.get("fbxModel"), name=name, uuid=args.get("uuid")
+            ),
+            "mc_companion_reset_outfit": lambda: c.rpc(
+                "companion.reset_outfit",
+                _compact({"name": name, "uuid": args.get("uuid")}),
+            ),
+            "mc_companion_set_pose": lambda: c.companion_set_pose(
+                str(args.get("pose") or args.get("fbxPose") or "off"), name=name, uuid=args.get("uuid")
+            ),
+            "mc_companion_set_gogoloco": lambda: c.rpc(
+                "companion.set_gogoloco",
+                _compact(
+                    {
+                        "name": name,
+                        "uuid": args.get("uuid"),
+                        "pose": args.get("pose"),
+                        "heightOffset": args.get("height_offset") if "height_offset" in args else args.get("heightOffset"),
+                        "poseLock": args.get("pose_lock") if "pose_lock" in args else args.get("poseLock"),
+                        "autoStand": args.get("auto_stand") if "auto_stand" in args else args.get("autoStand"),
+                    }
+                ),
+            ),
+            "mc_companion_list_gogoloco": lambda: c.rpc(
+                "companion.list_gogoloco",
+                _compact({"name": name, "uuid": args.get("uuid")}),
+            ),
+            # --- Voice & Debug ---
             "mc_companion_voice_status": lambda: c.companion_voice_status(),
             "mc_companion_voice_recent": lambda: c.companion_voice_recent(limit=int(args.get("limit", 20)), since=args.get("since")),
             "mc_companion_voice_stop": lambda: c.companion_voice_stop(name=name, uuid=args.get("uuid"), all=bool(args.get("all", False))),
@@ -518,6 +981,7 @@ class CompanionBrain:
         speak_enabled: bool = True,
         system_prompt: str | None = None,
         alert_cooldown_s: float = 8.0,
+        avatar_cache_ttl_s: float = 15.0,
         tts_fn: Callable[..., dict[str, Any]] | None = None,
         stt_fn: Callable[..., dict[str, Any]] | None = None,
     ) -> None:
@@ -532,6 +996,7 @@ class CompanionBrain:
         self.barge_in = bool(barge_in)
         self.speak_enabled = bool(speak_enabled)
         self.alert_cooldown_s = float(alert_cooldown_s)
+        self.avatar_cache_ttl_s = max(0.0, float(avatar_cache_ttl_s))
         self.dispatcher = ToolDispatcher(client, default_name=companion_name)
         self.tts_fn = tts_fn or voice_io.synthesize_speech
         self.stt_fn = stt_fn or voice_io.transcribe_audio
@@ -557,6 +1022,7 @@ class CompanionBrain:
         self._history: list[dict[str, Any]] = []
         self._seen_ids: set[str] = set()
         self._last_alert_ts: dict[str, float] = {}
+        self._avatar_cache: dict[str, tuple[float, str]] = {}
         self.stats = {
             "events_processed": 0,
             "voice_heard": 0,
@@ -581,6 +1047,60 @@ class CompanionBrain:
         except Exception:
             pass
         return self.client.companion_spawn(preset=self.preset, name=self.companion_name, ai_mode="external")
+
+    def invalidate_avatar_cache(self, companion_name: str | None = None) -> None:
+        if companion_name:
+            self._avatar_cache.pop(companion_name.lower(), None)
+        else:
+            self._avatar_cache.clear()
+
+    def build_live_system_prompt(
+        self,
+        *,
+        companion_name: str | None = None,
+        event_context: dict[str, Any] | None = None,
+    ) -> str:
+        """Build the system prompt enriched with live 3D avatar catalog & GoGoLoco state."""
+        target = companion_name or self.companion_name
+        block = self._resolve_avatar_prompt_block(target, event_context=event_context)
+        if not block:
+            return self.system_prompt
+        return f"{self.system_prompt}\n\n{block}"
+
+    def _resolve_avatar_prompt_block(
+        self,
+        companion_name: str,
+        *,
+        event_context: dict[str, Any] | None = None,
+    ) -> str:
+        # 1. Prefer fresh avatarContext attached directly to the SSE event when present.
+        if isinstance(event_context, dict):
+            ev_avatar = event_context.get("avatarContext")
+            if isinstance(ev_avatar, dict):
+                formatted = format_avatar_catalog_for_prompt(ev_avatar)
+                if formatted:
+                    self._avatar_cache[companion_name.lower()] = (time.monotonic(), formatted)
+                    return formatted
+
+        # 2. Check short TTL cache to avoid redundant RPC round-trips within rapid turns.
+        cache_key = companion_name.lower()
+        now = time.monotonic()
+        cached = self._avatar_cache.get(cache_key)
+        if cached and (now - cached[0]) < self.avatar_cache_ttl_s:
+            return cached[1]
+
+        # 3. Query live server-safe companion.get_avatar_catalog RPC.
+        try:
+            catalog = self.client.rpc("companion.get_avatar_catalog", {"name": companion_name})
+            if isinstance(catalog, dict) and catalog.get("ok") is not False:
+                formatted = format_avatar_catalog_for_prompt(catalog)
+                if formatted:
+                    self._avatar_cache[cache_key] = (now, formatted)
+                    return formatted
+        except Exception:
+            pass
+
+        return cached[1] if cached else ""
 
     def _read_api_key(self) -> str:
         for env_name in (self.api_key_env, "OPENAI_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY"):
@@ -626,7 +1146,13 @@ class CompanionBrain:
             elif not tts_res.get("ok"):
                 _log(f"TTS unavailable ({tts_res.get('error')}): {tts_res.get('message')}")
 
-    def _ask_openai_compat(self, user_text: str, *, context: dict[str, Any] | None = None) -> tuple[str, list[dict[str, Any]]]:
+    def _ask_openai_compat(
+        self,
+        user_text: str,
+        *,
+        companion_name: str | None = None,
+        context: dict[str, Any] | None = None,
+    ) -> tuple[str, list[dict[str, Any]]]:
         api_key = self._read_api_key()
         headers: dict[str, str] = {}
         if api_key:
@@ -634,12 +1160,17 @@ class CompanionBrain:
         if self.provider == "player2":
             headers["player2-game-key"] = "oalgomind"
 
-        messages: list[dict[str, Any]] = [{"role": "system", "content": self.system_prompt}]
+        target = companion_name or self.companion_name
+        live_sys_prompt = self.build_live_system_prompt(companion_name=target, event_context=context)
+        messages: list[dict[str, Any]] = [{"role": "system", "content": live_sys_prompt}]
         messages.extend(self._history[-8:])
         user_content = user_text
         if context:
-            ctx_json = json.dumps(context, ensure_ascii=False)[:600]
-            user_content = f"{user_text}\n\n[context: {ctx_json}]"
+            # Strip large promptContext from user message (already injected into system prompt)
+            slim_ctx = {k: v for k, v in context.items() if k != "avatarContext"}
+            if slim_ctx:
+                ctx_json = json.dumps(slim_ctx, ensure_ascii=False)[:1200]
+                user_content = f"{user_text}\n\n[context: {ctx_json}]"
         messages.append({"role": "user", "content": user_content})
 
         endpoint = (
@@ -650,7 +1181,7 @@ class CompanionBrain:
         executed: list[dict[str, Any]] = []
         final_reply = ""
 
-        for _round in range(4):
+        for _round in range(5):
             payload: dict[str, Any] = {
                 "model": self.model,
                 "messages": messages,
@@ -679,12 +1210,14 @@ class CompanionBrain:
                         t_args = {}
                     res = self.dispatcher.call(t_name, t_args)
                     self.stats["tool_calls"] += 1
+                    if t_name in AVATAR_MUTATING_TOOLS:
+                        self.invalidate_avatar_cache(target)
                     executed.append({"tool": t_name, "result": res})
                     messages.append(
                         {
                             "role": "tool",
                             "tool_call_id": tc.get("id", t_name),
-                            "content": json.dumps(res, ensure_ascii=False)[:1800],
+                            "content": json.dumps(res, ensure_ascii=False)[:2400],
                         }
                     )
                 continue
@@ -718,9 +1251,16 @@ class CompanionBrain:
             for tc in plan.get("tool_calls", []):
                 res = self.dispatcher.call(tc["name"], tc.get("arguments"))
                 self.stats["tool_calls"] += 1
+                if tc["name"] in AVATAR_MUTATING_TOOLS:
+                    self.invalidate_avatar_cache(target)
                 executed.append({"tool": tc["name"], "result": res})
                 extra = _summarize_tool_result(tc["name"], res, lang=self.lang)
-                if extra and tc["name"] in ("mc_debug_server_perf", "mc_companion_status"):
+                if extra and tc["name"] in (
+                    "mc_debug_server_perf",
+                    "mc_companion_status",
+                    "mc_companion_get_avatar_catalog",
+                    "mc_companion_list_gogoloco",
+                ):
                     reply = extra
                 elif res.get("ok") is False and extra:
                     reply = extra
@@ -729,7 +1269,9 @@ class CompanionBrain:
             return {"ok": True, "provider": "local", "reply": reply, "executed": executed}
 
         try:
-            reply, executed = self._ask_openai_compat(f"{speaker}: {clean}", context=context)
+            reply, executed = self._ask_openai_compat(
+                f"{speaker}: {clean}", companion_name=target, context=context
+            )
         except Exception as exc:
             _log(f"Provider {self.provider!r} failed ({exc}); falling back to local planner")
             fallback = plan_local(clean, lang=self.lang, companion_name=target)
@@ -738,6 +1280,8 @@ class CompanionBrain:
             for tc in fallback.get("tool_calls", []):
                 res = self.dispatcher.call(tc["name"], tc.get("arguments"))
                 self.stats["tool_calls"] += 1
+                if tc["name"] in AVATAR_MUTATING_TOOLS:
+                    self.invalidate_avatar_cache(target)
                 executed.append({"tool": tc["name"], "result": res})
         if reply:
             self._respond(reply, companion_name=target, interrupt=interrupt)
@@ -759,7 +1303,12 @@ class CompanionBrain:
             sender = str(data.get("playerName") or data.get("sender") or data.get("player") or "player")
             text = str(data.get("message") or data.get("text") or data.get("rawText") or "")
             target = data.get("companionName") or data.get("name") or self.companion_name
-            ctx = data.get("nearbyContext") if isinstance(data.get("nearbyContext"), dict) else data.get("context")
+            ctx: dict[str, Any] = {}
+            nearby = data.get("nearbyContext") if isinstance(data.get("nearbyContext"), dict) else data.get("context")
+            if isinstance(nearby, dict):
+                ctx.update(nearby)
+            if isinstance(data.get("avatarContext"), dict):
+                ctx["avatarContext"] = data["avatarContext"]
             if not text.strip():
                 return {"ok": True, "skipped": True}
             self._maybe_barge_in()
@@ -767,7 +1316,7 @@ class CompanionBrain:
                 text,
                 speaker=sender,
                 companion_name=str(target),
-                context=ctx if isinstance(ctx, dict) else None,
+                context=ctx or None,
             )
 
         if topic == "companion.voice_heard":
@@ -895,7 +1444,7 @@ class CompanionBrain:
 
 
 def run_self_test() -> int:
-    """Run offline self-test exercising SSE handling, IT/EN local planner, barge-in, and mock RPC dispatch."""
+    """Run offline self-test exercising SSE handling, IT/EN planner (including avatar/GoGoLoco), barge-in, and mock RPC dispatch."""
     import http.server
 
     calls: list[tuple[str, dict[str, Any]]] = []
@@ -984,6 +1533,26 @@ def run_self_test() -> int:
                 self._send_json(200, {"jsonrpc": "2.0", "id": body.get("id"), "result": {"ok": True, "utteranceId": params.get("utteranceId"), "format": "wav", "sampleRate": 16000, "bytes": len(fake_wav), "audioBase64": fake_wav_b64}})
             elif method == "debug.server_perf":
                 self._send_json(200, {"jsonrpc": "2.0", "id": body.get("id"), "result": {"ok": True, "tps": 20.0, "msptMean": 4.5}})
+            elif method == "companion.get_avatar_catalog":
+                self._send_json(
+                    200,
+                    {
+                        "jsonrpc": "2.0",
+                        "id": body.get("id"),
+                        "result": {
+                            "ok": True,
+                            "model": "DemoAvatar",
+                            "activeOutfitSet": "Outfit Sets/Casual",
+                            "outfitSets": [{"path": "Outfit Sets/Casual", "label": "Casual", "active": True}],
+                            "toggles": [{"path": "Body/Wings", "label": "Wings", "category": "Body", "active": False, "value": 0.0}],
+                            "expressions": [{"path": "Expressions/Smile", "label": "Smile", "active": False, "value": 0.0}],
+                            "gogoloco": {
+                                "current": {"pose": "off", "heightOffset": 0.0, "poseLock": False, "autoStand": True},
+                                "posesByCategory": {"sit": ["sit_floor", "sit_crossed"]},
+                            },
+                        },
+                    },
+                )
             else:
                 self._send_json(200, {"jsonrpc": "2.0", "id": body.get("id"), "result": {"ok": True}})
 
@@ -1020,12 +1589,29 @@ def run_self_test() -> int:
         tts_call = [p for m, p in calls if m == "companion.speak_audio"][-1]
         assert tts_call.get("uuid") == "comp-1" and tts_call.get("label") == "Test voce da web console", tts_call
 
-        # Quick English planner verification
+        # Verify live system prompt includes avatar catalog & GoGoLoco state
+        live_prompt = brain.build_live_system_prompt(companion_name="Kaira")
+        assert "DemoAvatar" in live_prompt, live_prompt
+        assert "Outfit Sets/Casual" in live_prompt, live_prompt
+        assert "Body/Wings=OFF" in live_prompt, live_prompt
+        assert "sit_floor" in live_prompt, live_prompt
+
+        # Quick English + Italian planner verification (world + avatar + GoGoLoco)
         en_chop = plan_local("chop 10 wood please", lang="en", companion_name="Kaira")
         assert en_chop["tool_calls"][0]["name"] == "mc_companion_chop"
         assert en_chop["tool_calls"][0]["arguments"]["count"] == 10
         it_mute = plan_local("zitta un attimo", lang="it", companion_name="Kaira")
         assert it_mute.get("mute_tts") is True
+        it_outfit = plan_local("cambia outfit in Streetwear", lang="it", companion_name="Kaira")
+        assert it_outfit["tool_calls"][0]["name"] == "mc_companion_apply_outfit_set"
+        it_sit = plan_local("siediti sul pavimento", lang="it", companion_name="Kaira")
+        assert it_sit["tool_calls"][0]["name"] == "mc_companion_set_gogoloco"
+        assert it_sit["tool_calls"][0]["arguments"]["pose"] == "sit_floor"
+        it_lock = plan_local("blocca la posa", lang="it", companion_name="Kaira")
+        assert it_lock["tool_calls"][0]["arguments"]["pose_lock"] is True
+        it_smile = plan_local("sorridi", lang="it", companion_name="Kaira")
+        assert it_smile["tool_calls"][0]["name"] == "mc_companion_set_outfit"
+        assert it_smile["tool_calls"][0]["arguments"]["enabled"] is True
 
         print(
             json.dumps(

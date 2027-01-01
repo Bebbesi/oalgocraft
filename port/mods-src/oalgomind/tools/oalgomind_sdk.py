@@ -2396,6 +2396,107 @@ class OalgoMindClient:
             _compact_dict({"name": name, "uuid": uuid, "pose": pose}),
         )
 
+    def companion_get_avatar_catalog(
+        self,
+        *,
+        model: str | None = None,
+        include_raw: bool = False,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.get_avatar_catalog",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "model": model,
+                    "includeRaw": True if include_raw else None,
+                }
+            ),
+        )
+
+    def companion_apply_outfit_set(
+        self,
+        preset: str,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.apply_outfit_set",
+            _compact_dict({"name": name, "uuid": uuid, "preset": preset}),
+        )
+
+    def companion_set_outfit_batch(
+        self,
+        values: dict[str, Any],
+        *,
+        reset_first: bool = False,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_outfit_batch",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "values": dict(values),
+                    "resetFirst": True if reset_first else None,
+                }
+            ),
+        )
+
+    def companion_reset_outfit(
+        self,
+        *,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.reset_outfit",
+            _compact_dict({"name": name, "uuid": uuid}),
+        )
+
+    def companion_set_gogoloco(
+        self,
+        *,
+        pose: str | None = None,
+        height_offset: float | None = None,
+        pose_lock: bool | None = None,
+        auto_stand: bool | None = None,
+        reset: bool = False,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.set_gogoloco",
+            _compact_dict(
+                {
+                    "name": name,
+                    "uuid": uuid,
+                    "pose": pose,
+                    "height_offset": height_offset,
+                    "pose_lock": pose_lock,
+                    "auto_stand": auto_stand,
+                    "reset": True if reset else None,
+                }
+            ),
+        )
+
+    def companion_list_gogoloco(
+        self,
+        *,
+        category: str | None = None,
+        name: str | None = None,
+        uuid: str | None = None,
+    ) -> dict[str, Any]:
+        return self.rpc(
+            "companion.list_gogoloco",
+            _compact_dict({"name": name, "uuid": uuid, "category": category}),
+        )
+
     # ------------------------------------------------------------------
     # In-Game Mod Debugging, Inspection & Server Diagnostics
     # ------------------------------------------------------------------

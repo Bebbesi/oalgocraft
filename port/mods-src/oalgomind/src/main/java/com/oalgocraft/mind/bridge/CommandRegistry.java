@@ -467,7 +467,7 @@ public final class CommandRegistry {
         describeMethod("raycast.capabilities", "Query NeoForge Transfer API item/fluid/energy capabilities on all 6 faces", "{x:int, y:int, z:int}");
 
         // companion.* (embodied AI companions + optional Simple Voice Chat + optional FBXCraft 3D avatars)
-        describeMethod("companion.spawn", "Summon an AI companion from preset or custom profile", "{preset?:string, name?:string, role?:string, skinId?:string, aiMode?:string, slim?:bool, autoChat?:bool, voiceEnabled?:bool, fbxModel?:string, fbxPose?:string, x?:double, y?:double, z?:double}");
+        describeMethod("companion.spawn", "Summon an AI companion from preset or custom profile", "{preset?:string, name?:string, role?:string, skinId?:string, aiMode?:string, slim?:bool, autoChat?:bool, voiceEnabled?:bool, fbxModel?:string, fbxPose?:string, heightOffset?:float, poseLock?:bool, autoStand?:bool, x?:double, y?:double, z?:double}");
         describeMethod("companion.dismiss", "Dismiss a companion by name/UUID or all owned companions", "{name?:string, uuid?:string, all?:bool}");
         describeMethod("companion.list", "List active AI companions visible to the requester", "{all?:bool}");
         describeMethod("companion.status", "Return full vitals, pose, task queue, inventory summary, and voice state for a companion", "{name?:string, uuid?:string}");
@@ -496,9 +496,15 @@ public final class CommandRegistry {
         describeMethod("companion.pov", "Capture or inspect companion point-of-view camera snapshot", "{name?:string, uuid?:string, width?:int, height?:int, format?:string}");
         describeMethod("companion.set_avatar", "Assign an optional FBXCraft 3D avatar model key to a companion (or 'none' for 64x64 PNG)", "{name?:string, uuid?:string, model:string}");
         describeMethod("companion.list_avatars", "List available FBXCraft 3D avatar models, poses, and configured default model", "{}");
-        describeMethod("companion.set_outfit", "Toggle or set a numeric FBXCraft outfit/menu value on a companion (or reset all overrides)", "{name?:string, uuid?:string, path?:string, value?:float, enabled?:bool, reset?:bool}");
-        describeMethod("companion.list_outfits", "List available FBXCraft outfit toggles/sliders for a model and active overrides for a companion", "{name?:string, uuid?:string, model?:string}");
-        describeMethod("companion.set_pose", "Set an optional FBXCraft GoGoLoco pose on a companion (or 'none' to stand)", "{name?:string, uuid?:string, pose:string}");
+        describeMethod("companion.set_outfit", "Toggle or set a numeric FBXCraft outfit/menu/expression value on a companion with fuzzy matching (or reset all overrides)", "{name?:string, uuid?:string, path?:string, value?:float, enabled?:bool, reset?:bool}");
+        describeMethod("companion.list_outfits", "List available FBXCraft outfit sets, toggles, sliders, expressions, and active overrides for a companion or model", "{name?:string, uuid?:string, model?:string}");
+        describeMethod("companion.set_pose", "Set an optional FBXCraft GoGoLoco pose on a companion with fuzzy matching (preserving height/lock options)", "{name?:string, uuid?:string, pose:string}");
+        describeMethod("companion.get_avatar_catalog", "Return full structured FBXCraft avatar catalog (Outfit Sets, Toggles, Sliders, Expressions, Material Swaps, Groups, current values, GoGoLoco state)", "{name?:string, uuid?:string, model?:string, includeRaw?:bool}");
+        describeMethod("companion.apply_outfit_set", "Atomically apply a named FBXCraft Outfit Set (preset) on a companion with case-insensitive/partial name matching", "{name?:string, uuid?:string, preset:string}");
+        describeMethod("companion.set_outfit_batch", "Atomically apply a map of FBXCraft menu paths to values ({togglePath: value}) in one call", "{name?:string, uuid?:string, values:object, resetFirst?:bool}");
+        describeMethod("companion.reset_outfit", "Reset all FBXCraft outfit toggles, sliders, and expressions on a companion to model defaults", "{name?:string, uuid?:string}");
+        describeMethod("companion.set_gogoloco", "Set GoGoLoco pose, height_offset (-1.0..1.5), pose_lock, and auto_stand options on a companion", "{name?:string, uuid?:string, pose?:string, height_offset?:float, pose_lock?:bool, auto_stand?:bool, reset?:bool}");
+        describeMethod("companion.list_gogoloco", "List all GoGoLoco poses by category, option ranges, and companion's current GoGoLoco state", "{name?:string, uuid?:string, category?:string}");
         describeMethod("companion.speak_audio", "Stream WAV/PCM16 audio (base64, <=2 MiB) for companion playback over Simple Voice Chat", "{name?:string, uuid?:string, audioBase64:string, format?:string, label?:string, interrupt?:bool}");
         describeMethod("companion.voice_status", "Return Simple Voice Chat availability, hearing config, and speaking status", "{}");
         describeMethod("companion.voice_recent", "List recent in-memory heard player voice utterance metadata", "{limit?:int}");

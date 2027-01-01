@@ -1,5 +1,8 @@
 package com.oalgocraft.mind.companion.client;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.core.OalgoMindConfig;
@@ -10,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -32,10 +36,15 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Contains ZERO compile-time {@code dev.fbxskins.*} imports or bytecode references so
  * OalgoMind compiles, boots, renders 64x64 PNG companion skins, and passes 100% of unit tests
- * even when {@code fbxskins} is not installed.
+ * even when {@code fbxskins} is not installed or an older version is present.
  */
 public final class FbxCompanionBridge {
     public static final String DEFAULT_API_CLASS = "dev.fbxskins.client.FbxEntityApi";
+    public static final String DEFAULT_ENTITY_GOGOLOCO_JSON =
+            "{\"pose\":\"off\",\"heightOffset\":0.0,\"poseLock\":false}";
+    public static final float MIN_GOGOLOCO_HEIGHT_OFFSET = -1.0f;
+    public static final float MAX_GOGOLOCO_HEIGHT_OFFSET = 1.5f;
+
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.fbx");
     private static final int MAX_MOUTH_CACHE_ENTRIES = 256;
 
@@ -47,6 +56,18 @@ public final class FbxCompanionBridge {
     private static volatile ApiHandles handles = null;
 
     private FbxCompanionBridge() {
+    }
+
+    /**
+     * Parsed client-side GoGoLoco render parameters extracted from the entity's synced
+     * {@code fbxGoGoLocoJson}.
+     */
+    public record GoGoLocoRenderParams(float heightOffset, boolean poseLock, boolean autoStand) {
+        public static final GoGoLocoRenderParams DEFAULT = new GoGoLocoRenderParams(0.0f, false, true);
+
+        public GoGoLocoRenderParams {
+            heightOffset = clampGoGoLocoHeightOffset(heightOffset);
+        }
     }
 
     private record ApiHandles(
@@ -61,7 +82,15 @@ public final class FbxCompanionBridge {
             MethodHandle listPoses,
             MethodHandle setEntityMenuValue,
             MethodHandle getEntityMenuState,
-            MethodHandle clearEntityState
+            MethodHandle clearEntityState,
+            // Optional v2 FbxEntityApi extensions (gracefully null on older fbxskins builds)
+            MethodHandle getMenuCatalogJson,
+            MethodHandle applyEntityPreset,
+            MethodHandle setEntityMenuBatch,
+            MethodHandle resetEntityMenu,
+            MethodHandle getGoGoLocoOptionsJson,
+            MethodHandle setEntityGoGoLoco,
+            MethodHandle getEntityGoGoLocoJson
     ) {
     }
 
@@ -119,7 +148,24 @@ public final class FbxCompanionBridge {
             MethodHandle clearEntityState = findOptionalStatic(lookup, apiClass, "clearEntityState",
                     MethodType.methodType(void.class, UUID.class));
 
-            LOG.info("[oalgomind] Optional FBXCraft bridge bound to {}", className);
+            // Optional v2 FbxEntityApi methods (null-safe on older fbxskins versions)
+            MethodHandle getMenuCatalogJson = findOptionalStatic(lookup, apiClass, "getMenuCatalogJson",
+                    MethodType.methodType(String.class, String.class));
+            MethodHandle applyEntityPreset = findOptionalStatic(lookup, apiClass, "applyEntityPreset",
+                    MethodType.methodType(boolean.class, UUID.class, String.class, String.class));
+            MethodHandle setEntityMenuBatch = findOptionalStatic(lookup, apiClass, "setEntityMenuBatch",
+                    MethodType.methodType(boolean.class, UUID.class, String.class, Map.class));
+            MethodHandle resetEntityMenu = findOptionalStatic(lookup, apiClass, "resetEntityMenu",
+                    MethodType.methodType(boolean.class, UUID.class, String.class));
+            MethodHandle getGoGoLocoOptionsJson = findOptionalStatic(lookup, apiClass, "getGoGoLocoOptionsJson",
+                    MethodType.methodType(String.class));
+            MethodHandle setEntityGoGoLoco = findOptionalStatic(lookup, apiClass, "setEntityGoGoLoco",
+                    MethodType.methodType(boolean.class, UUID.class, String.class, float.class, boolean.class));
+            MethodHandle getEntityGoGoLocoJson = findOptionalStatic(lookup, apiClass, "getEntityGoGoLocoJson",
+                    MethodType.methodType(String.class, UUID.class));
+
+            LOG.info("[oalgomind] Optional FBXCraft bridge bound to {} (v2={})",
+                    className, setEntityGoGoLoco != null && applyEntityPreset != null);
             return new ApiHandles(
                     isAvailable,
                     registerExternalModel,
@@ -132,7 +178,14 @@ public final class FbxCompanionBridge {
                     listPoses,
                     setEntityMenuValue,
                     getEntityMenuState,
-                    clearEntityState
+                    clearEntityState,
+                    getMenuCatalogJson,
+                    applyEntityPreset,
+                    setEntityMenuBatch,
+                    resetEntityMenu,
+                    getGoGoLocoOptionsJson,
+                    setEntityGoGoLoco,
+                    getEntityGoGoLocoJson
             );
         } catch (ClassNotFoundException | NoClassDefFoundError ignored) {
             LOG.debug("[oalgomind] Optional FBXCraft API ({}) not present; using 64x64 PNG companion skins", className);
@@ -157,7 +210,7 @@ public final class FbxCompanionBridge {
     }
 
     // -------------------------------------------------------------------------
-    // Public Bridge API
+    // Public Bridge API (v1 core)
     // -------------------------------------------------------------------------
 
     /** Returns {@code true} when FBXCraft's {@code FbxEntityApi} is installed and active. */
@@ -236,6 +289,7 @@ public final class FbxCompanionBridge {
      * {@code modelKey} resolves cleanly; returns {@code false} to fall back gracefully to the
      * 64x64 PNG companion skin.
      */
+    @SuppressWarnings("rawtypes")
     public static boolean attach(
             LivingEntity entity,
             AvatarRenderState state,
@@ -343,7 +397,7 @@ public final class FbxCompanionBridge {
             if (raw == null || raw.isEmpty()) {
                 return Map.of();
             }
-            Map<String, Float> copy = new java.util.LinkedHashMap<>();
+            Map<String, Float> copy = new LinkedHashMap<>();
             for (Map.Entry<?, ?> e : raw.entrySet()) {
                 if (e.getKey() instanceof String k && e.getValue() instanceof Number n) {
                     float f = n.floatValue();
@@ -376,8 +430,256 @@ public final class FbxCompanionBridge {
     }
 
     // -------------------------------------------------------------------------
-    // Model Resolution, Speech Lip-Sync & Disk Fallback Helpers (pure Java)
+    // Public Bridge API (v2 optional extensions — safe fallback on older builds)
     // -------------------------------------------------------------------------
+
+    /**
+     * Returns the rich menu catalog JSON array for {@code modelKey}, or {@code "[]"} if FBXCraft
+     * is absent, older than v2, or {@code modelKey} is unavailable.
+     */
+    public static String getMenuCatalogJson(String modelKey) {
+        if (modelKey == null || modelKey.isBlank() || CompanionProfile.isFbxExplicitlyDisabled(modelKey)) {
+            return "[]";
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.getMenuCatalogJson == null) {
+            return "[]";
+        }
+        try {
+            String raw = (String) h.getMenuCatalogJson.invokeExact(modelKey);
+            return (raw == null || raw.isBlank()) ? "[]" : raw;
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.getMenuCatalogJson({}) failed: {}", modelKey, t.toString());
+            return "[]";
+        }
+    }
+
+    /**
+     * Atomically applies an Outfit Set preset on {@code entityId}; returns {@code false} if
+     * FBXCraft is absent, older than v2, or the preset could not be matched.
+     */
+    public static boolean applyEntityPreset(UUID entityId, String modelKey, String presetPath) {
+        if (entityId == null || modelKey == null || modelKey.isBlank()
+                || CompanionProfile.isFbxExplicitlyDisabled(modelKey)
+                || presetPath == null || presetPath.isBlank()) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.applyEntityPreset == null) {
+            return false;
+        }
+        try {
+            return (boolean) h.applyEntityPreset.invokeExact(entityId, modelKey, presetPath);
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.applyEntityPreset({}, {}) failed: {}",
+                    modelKey, presetPath, t.toString());
+            return false;
+        }
+    }
+
+    /**
+     * Atomically applies multiple menu overrides to {@code entityId} in a single async bake;
+     * returns {@code false} if any entry is invalid or if FBXCraft is absent / older than v2.
+     */
+    @SuppressWarnings("rawtypes")
+    public static boolean setEntityMenuBatch(UUID entityId, String modelKey, Map<String, Float> values) {
+        if (entityId == null || modelKey == null || modelKey.isBlank()
+                || CompanionProfile.isFbxExplicitlyDisabled(modelKey)
+                || values == null || values.isEmpty()) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.setEntityMenuBatch == null) {
+            return false;
+        }
+        Map<String, Float> sanitized = new LinkedHashMap<>(values.size());
+        for (Map.Entry<String, Float> e : values.entrySet()) {
+            String k = e.getKey();
+            Float v = e.getValue();
+            if (k == null || k.isBlank() || v == null || !Float.isFinite(v)) {
+                return false;
+            }
+            sanitized.put(k.trim(), Math.max(0.0f, Math.min(10.0f, v)));
+        }
+        try {
+            return (boolean) h.setEntityMenuBatch.invokeExact(entityId, modelKey, (Map) sanitized);
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.setEntityMenuBatch({}) failed: {}", modelKey, t.toString());
+            return false;
+        }
+    }
+
+    /**
+     * Resets all stored menu overrides on {@code entityId} back to {@code modelKey}'s defaults
+     * while preserving GoGoLoco state; returns {@code false} when unavailable.
+     */
+    public static boolean resetEntityMenu(UUID entityId, String modelKey) {
+        if (entityId == null || modelKey == null || modelKey.isBlank()
+                || CompanionProfile.isFbxExplicitlyDisabled(modelKey)) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.resetEntityMenu == null) {
+            return false;
+        }
+        try {
+            return (boolean) h.resetEntityMenu.invokeExact(entityId, modelKey);
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.resetEntityMenu({}) failed: {}", modelKey, t.toString());
+            return false;
+        }
+    }
+
+    /**
+     * Returns the JSON descriptor of all GoGoLoco poses, height offset bounds, and poseLock support,
+     * or {@code "{}"} if FBXCraft is absent or older than v2.
+     */
+    public static String getGoGoLocoOptionsJson() {
+        ApiHandles h = resolveHandles();
+        if (h == null || h.getGoGoLocoOptionsJson == null) {
+            return "{}";
+        }
+        try {
+            String raw = (String) h.getGoGoLocoOptionsJson.invokeExact();
+            return (raw == null || raw.isBlank()) ? "{}" : raw;
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.getGoGoLocoOptionsJson failed: {}", t.toString());
+            return "{}";
+        }
+    }
+
+    /**
+     * Updates per-entity GoGoLoco state ({@code pose}, {@code heightOffset} clamped to
+     * {@code [-1.0, 1.5]}, and {@code poseLock}) in FBXCraft before {@link #attach}.
+     * Returns {@code false} gracefully when FBXCraft is absent or older than v2.
+     */
+    public static boolean setEntityGoGoLoco(UUID entityId, String pose, float heightOffset, boolean poseLock) {
+        if (entityId == null) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.setEntityGoGoLoco == null) {
+            return false;
+        }
+        try {
+            String safePose = (pose == null || pose.isBlank()) ? "off" : pose.trim();
+            float clampedHeight = clampGoGoLocoHeightOffset(heightOffset);
+            return (boolean) h.setEntityGoGoLoco.invokeExact(entityId, safePose, clampedHeight, poseLock);
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.setEntityGoGoLoco failed: {}", t.toString());
+            return false;
+        }
+    }
+
+    /**
+     * Returns the current per-entity GoGoLoco state JSON from FBXCraft, or
+     * {@link #DEFAULT_ENTITY_GOGOLOCO_JSON} when unavailable.
+     */
+    public static String getEntityGoGoLocoJson(UUID entityId) {
+        if (entityId == null) {
+            return DEFAULT_ENTITY_GOGOLOCO_JSON;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.getEntityGoGoLocoJson == null) {
+            return DEFAULT_ENTITY_GOGOLOCO_JSON;
+        }
+        try {
+            String raw = (String) h.getEntityGoGoLocoJson.invokeExact(entityId);
+            return (raw == null || raw.isBlank()) ? DEFAULT_ENTITY_GOGOLOCO_JSON : raw;
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.getEntityGoGoLocoJson failed: {}", t.toString());
+            return DEFAULT_ENTITY_GOGOLOCO_JSON;
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Model Resolution, GoGoLoco Helpers, Speech Lip-Sync & Disk Fallback (pure Java)
+    // -------------------------------------------------------------------------
+
+    /** Clamps a GoGoLoco vertical height offset to {@code [-1.0f, 1.5f]}, mapping non-finite to {@code 0.0f}. */
+    public static float clampGoGoLocoHeightOffset(float heightOffset) {
+        if (!Float.isFinite(heightOffset)) {
+            return 0.0f;
+        }
+        float clamped = Math.max(MIN_GOGOLOCO_HEIGHT_OFFSET, Math.min(MAX_GOGOLOCO_HEIGHT_OFFSET, heightOffset));
+        return clamped == -0.0f ? 0.0f : clamped;
+    }
+
+    /**
+     * Parses a synced {@code fbxGoGoLocoJson} blob ({@code {"heightOffset":0.0,"poseLock":false,"autoStand":true}})
+     * cleanly without throwing on null, blank, or malformed input.
+     */
+    public static GoGoLocoRenderParams parseGoGoLocoJson(String json) {
+        if (json == null || json.isBlank()) {
+            return GoGoLocoRenderParams.DEFAULT;
+        }
+        try {
+            JsonElement parsed = JsonParser.parseString(json);
+            if (!parsed.isJsonObject()) {
+                return GoGoLocoRenderParams.DEFAULT;
+            }
+            JsonObject obj = parsed.getAsJsonObject();
+            float height = readFloatField(obj, "heightOffset", "height_offset", 0.0f);
+            boolean poseLock = readBooleanField(obj, "poseLock", "pose_lock", false);
+            boolean autoStand = readBooleanField(obj, "autoStand", "auto_stand", true);
+            return new GoGoLocoRenderParams(height, poseLock, autoStand);
+        } catch (Throwable ignored) {
+            return GoGoLocoRenderParams.DEFAULT;
+        }
+    }
+
+    /**
+     * Computes the world-space Y adjustment (in blocks) for the companion's {@code [AI] Name}
+     * nameplate and Speaking/Listening/Task badge so they track the avatar cleanly while sitting,
+     * crouching, laying, floating, or shifted via GoGoLoco {@code heightOffset}.
+     */
+    public static float computeNameplateOffsetY(String fbxPose, float heightOffset) {
+        float poseDelta = 0.0f;
+        if (fbxPose != null && !fbxPose.isBlank()) {
+            String p = fbxPose.trim().toLowerCase(Locale.ROOT);
+            if (p.equals("sit_ledge")) {
+                poseDelta = -0.40f;
+            } else if (p.startsWith("sit_") || p.equals("sit") || p.equals("afk_sit")) {
+                poseDelta = -0.65f;
+            } else if (p.startsWith("crouch_") || p.equals("crouch")
+                    || p.equals("kneel") || p.equals("one_knee") || p.equals("cat_crouch")) {
+                poseDelta = -0.45f;
+            } else if (p.startsWith("lay_") || p.equals("lay") || p.equals("lie")
+                    || p.startsWith("prone_") || p.equals("afk_lay")) {
+                poseDelta = -1.10f;
+            } else if (p.startsWith("float_") || p.equals("float") || p.equals("afk_float")) {
+                poseDelta = 0.42f;
+            }
+        }
+        float total = poseDelta + clampGoGoLocoHeightOffset(heightOffset);
+        float clamped = Math.max(-1.45f, Math.min(2.0f, total));
+        return clamped == -0.0f ? 0.0f : clamped;
+    }
+
+    private static float readFloatField(JsonObject obj, String primary, String fallback, float defaultVal) {
+        JsonElement el = obj.has(primary) ? obj.get(primary) : obj.get(fallback);
+        if (el != null && el.isJsonPrimitive() && el.getAsJsonPrimitive().isNumber()) {
+            try {
+                float v = el.getAsFloat();
+                return Float.isFinite(v) ? v : defaultVal;
+            } catch (RuntimeException ignored) {
+                return defaultVal;
+            }
+        }
+        return defaultVal;
+    }
+
+    private static boolean readBooleanField(JsonObject obj, String primary, String fallback, boolean defaultVal) {
+        JsonElement el = obj.has(primary) ? obj.get(primary) : obj.get(fallback);
+        if (el != null && el.isJsonPrimitive() && el.getAsJsonPrimitive().isBoolean()) {
+            try {
+                return el.getAsBoolean();
+            } catch (RuntimeException ignored) {
+                return defaultVal;
+            }
+        }
+        return defaultVal;
+    }
 
     /**
      * Resolves the effective FBX model key for a companion from its synced {@code entityFbxModel}

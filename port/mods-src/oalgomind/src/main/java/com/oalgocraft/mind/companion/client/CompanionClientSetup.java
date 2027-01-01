@@ -77,5 +77,6 @@ public final class CompanionClientSetup {
     public static void resetClientState() {
         CompanionKeybinds.resetState();
         CompanionClientBridge.reset();
+        FbxCompanionBridge.clearClientCaches();
     }
 }

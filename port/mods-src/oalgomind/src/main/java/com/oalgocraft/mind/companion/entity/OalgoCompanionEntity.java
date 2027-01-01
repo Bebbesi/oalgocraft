@@ -44,8 +44,9 @@ import org.slf4j.LoggerFactory;
  * Embodied server-side AI companion entity (clean-room, zero client/voicechat dependencies).
  * <p>
  * Never despawns, persists full profile &amp; inventory via MC 26.4 {@link ValueInput}/{@link ValueOutput},
- * syncs display/voice state via {@link SynchedEntityData}, performs gentle survival upkeep (food,
- * natural regen, auto-eat, item pickup), and exposes clean hooks for AI task/goal wiring.
+ * syncs display/voice/FBX/GoGoLoco state via {@link SynchedEntityData}, performs gentle survival upkeep
+ * (food, natural regen, auto-eat, item pickup), supports GoGoLoco auto-stand on movement, and exposes
+ * clean hooks for AI task/goal wiring.
  */
 public class OalgoCompanionEntity extends PathfinderMob {
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind");
@@ -57,6 +58,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
     public static final int MIN_IDLE_FOOD_LEVEL = 4;
     public static final double ITEM_PICKUP_RANGE = 1.75;
     public static final double SAY_BROADCAST_RADIUS = 32.0;
+    /** Horizontal squared speed threshold (~0.05 blocks/tick) triggering GoGoLoco auto-stand. */
+    public static final double AUTO_STAND_MOVE_SPEED_SQ = 0.0025;
+    /** Grace period after setting a pose so residual stopping momentum does not immediately cancel it. */
+    public static final int AUTO_STAND_GRACE_TICKS = 10;
 
     private static final EntityDataAccessor<String> DATA_COMPANION_NAME =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
@@ -88,6 +93,8 @@ public class OalgoCompanionEntity extends PathfinderMob {
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_FBX_MENU_JSON =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_FBX_GOGOLOCO_JSON =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
 
     private static final String KEY_PROFILE_ID = "ProfileId";
     private static final String KEY_NAME = "CompanionName";
@@ -111,6 +118,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private static final String KEY_FBX_MODEL = "FbxModel";
     private static final String KEY_FBX_POSE = "FbxPose";
     private static final String KEY_FBX_MENU_JSON = "FbxMenuJson";
+    private static final String KEY_FBX_GOGOLOCO_JSON = "FbxGoGoLocoJson";
     private static final String KEY_INVENTORY = "CompanionInventory";
 
     private final CompanionInventory inventory = new CompanionInventory();
@@ -124,6 +132,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private int voiceHearingTimerTicks = 0;
     private int pickupScanTicks = 0;
     private int equipSyncTicks = 0;
+    private int autoStandGraceTicks = 0;
     private volatile String lastMessage = "";
     private volatile boolean muted = false;
     private volatile boolean initHooksCalled = false;
@@ -147,6 +156,22 @@ public class OalgoCompanionEntity extends PathfinderMob {
                 .add(Attributes.ENTITY_INTERACTION_RANGE, 3.5);
     }
 
+    /**
+     * Pure-Java predicate determining whether an active GoGoLoco pose should automatically stand up
+     * when the companion begins walking or pathfinding.
+     */
+    public static boolean shouldAutoStandOnMove(
+            String fbxPose,
+            boolean autoStand,
+            boolean poseLock,
+            double horizontalSpeedSq,
+            boolean hasActiveNavigationPath
+    ) {
+        return CompanionProfile.shouldAutoStandOnMove(
+                fbxPose, autoStand, poseLock, horizontalSpeedSq, hasActiveNavigationPath
+        );
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -165,6 +190,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
         builder.define(DATA_FBX_MODEL, "");
         builder.define(DATA_FBX_POSE, "");
         builder.define(DATA_FBX_MENU_JSON, CompanionProfile.EMPTY_FBX_MENU_JSON);
+        builder.define(DATA_FBX_GOGOLOCO_JSON, CompanionProfile.DEFAULT_FBX_GOGOLOCO_JSON);
     }
 
     @Override
@@ -244,6 +270,21 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (isShiftKeyDown() != crouch) {
             setShiftKeyDown(crouch);
             setPose(crouch ? Pose.CROUCHING : Pose.STANDING);
+        }
+
+        // GoGoLoco auto-stand: smoothly exit sit/lay/pose when walking or pathfinding unless poseLock is ON.
+        if (autoStandGraceTicks > 0) {
+            autoStandGraceTicks--;
+        } else {
+            String activePose = getFbxPose();
+            if (!activePose.isEmpty()) {
+                CompanionProfile.GoGoLocoState gogo = getFbxGoGoLocoState();
+                boolean navigating = getNavigation() != null && !getNavigation().isDone();
+                double horizSpeedSq = getDeltaMovement().horizontalDistanceSqr();
+                if (shouldAutoStandOnMove(activePose, gogo.autoStand(), gogo.poseLock(), horizSpeedSq, navigating)) {
+                    setFbxPose("");
+                }
+            }
         }
 
         if (voiceHearingTimerTicks > 0) {
@@ -464,6 +505,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
         out.putString(KEY_FBX_MODEL, getFbxModel());
         out.putString(KEY_FBX_POSE, getFbxPose());
         out.putString(KEY_FBX_MENU_JSON, getFbxMenuJson());
+        out.putString(KEY_FBX_GOGOLOCO_JSON, getFbxGoGoLocoJson());
         inventory.save(out.child(KEY_INVENTORY));
     }
 
@@ -484,10 +526,11 @@ public class OalgoCompanionEntity extends PathfinderMob {
         String fbxModel = in.getStringOr(KEY_FBX_MODEL, "");
         String fbxPose = in.getStringOr(KEY_FBX_POSE, "");
         String fbxMenuJson = in.getStringOr(KEY_FBX_MENU_JSON, CompanionProfile.EMPTY_FBX_MENU_JSON);
+        String fbxGoGoLocoJson = in.getStringOr(KEY_FBX_GOGOLOCO_JSON, CompanionProfile.DEFAULT_FBX_GOGOLOCO_JSON);
 
         applyProfile(new CompanionProfile(
                 profileId, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson
         ));
 
         setStatusText(in.getStringOr(KEY_STATUS_TEXT, "Idle"));
@@ -518,6 +561,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
         setFbxModel(safe.fbxModel());
         setFbxPose(safe.fbxPose());
         setFbxMenuJson(safe.fbxMenuJson());
+        setFbxGoGoLocoJson(safe.fbxGoGoLocoJson());
         setCustomName(Component.literal(safe.name()));
         setCustomNameVisible(true);
     }
@@ -744,7 +788,11 @@ public class OalgoCompanionEntity extends PathfinderMob {
     public void setCrouchingFlag(boolean crouching) {
         entityData.set(DATA_CROUCHING, crouching);
         setShiftKeyDown(crouching);
-        setPose(crouching ? Pose.CROUCHING : Pose.STANDING);
+        setPose(crouchPose(crouching));
+    }
+
+    private static Pose crouchPose(boolean crouching) {
+        return crouching ? Pose.CROUCHING : Pose.STANDING;
     }
 
     public boolean isSpeaking() {
@@ -809,6 +857,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
         String norm = CompanionProfile.normalizeFbxPose(fbxPose);
         entityData.set(DATA_FBX_POSE, norm);
         this.profile = this.profile.withFbxPose(norm);
+        if (!norm.isEmpty()) {
+            this.autoStandGraceTicks = AUTO_STAND_GRACE_TICKS;
+        }
     }
 
     public String getFbxMenuJson() {
@@ -826,12 +877,110 @@ public class OalgoCompanionEntity extends PathfinderMob {
         setFbxMenuJson(updated);
     }
 
+    public void setFbxMenuOverridesBatch(Map<String, Float> overrides) {
+        String updated = CompanionProfile.withFbxMenuOverridesBatch(getFbxMenuJson(), overrides);
+        setFbxMenuJson(updated);
+    }
+
+    public void replaceFbxMenuOverrides(Map<String, Float> overrides) {
+        setFbxMenuJson(CompanionProfile.serializeFbxMenuOverrides(overrides));
+    }
+
     public void clearFbxMenuOverrides() {
         setFbxMenuJson(CompanionProfile.EMPTY_FBX_MENU_JSON);
     }
 
     public Map<String, Float> getFbxMenuOverrides() {
         return CompanionProfile.parseFbxMenuOverrides(getFbxMenuJson());
+    }
+
+    // ---- Synced GoGoLoco state ----
+
+    public String getFbxGoGoLocoJson() {
+        return entityData.get(DATA_FBX_GOGOLOCO_JSON);
+    }
+
+    public void setFbxGoGoLocoJson(String fbxGoGoLocoJson) {
+        String norm = CompanionProfile.normalizeFbxGoGoLocoJson(fbxGoGoLocoJson);
+        entityData.set(DATA_FBX_GOGOLOCO_JSON, norm);
+        this.profile = this.profile.withFbxGoGoLocoJson(norm);
+    }
+
+    public CompanionProfile.GoGoLocoState getFbxGoGoLocoState() {
+        return CompanionProfile.GoGoLocoState.parse(getFbxGoGoLocoJson());
+    }
+
+    public void setFbxGoGoLocoState(CompanionProfile.GoGoLocoState state) {
+        CompanionProfile.GoGoLocoState safe = state != null ? state : CompanionProfile.GoGoLocoState.DEFAULT;
+        setFbxGoGoLocoJson(safe.toJsonString());
+    }
+
+    public void setFbxGoGoLoco(String pose, float heightOffset, boolean poseLock, boolean autoStand) {
+        setFbxPose(pose != null ? pose : "");
+        setFbxGoGoLocoState(new CompanionProfile.GoGoLocoState(heightOffset, poseLock, autoStand));
+    }
+
+    /**
+     * Atomically updates GoGoLoco pose and options. Any {@code null} argument preserves the
+     * companion's existing value for that field.
+     */
+    public void setFbxGoGoLoco(String pose, Float heightOffset, Boolean poseLock, Boolean autoStand) {
+        if (pose != null) {
+            setFbxPose(pose);
+        }
+        CompanionProfile.GoGoLocoState cur = getFbxGoGoLocoState();
+        float nextHeight = heightOffset != null ? heightOffset : cur.heightOffset();
+        boolean nextLock = poseLock != null ? poseLock : cur.poseLock();
+        boolean nextAutoStand = autoStand != null ? autoStand : cur.autoStand();
+        setFbxGoGoLocoState(new CompanionProfile.GoGoLocoState(nextHeight, nextLock, nextAutoStand));
+    }
+
+    public float getFbxGoGoLocoHeightOffset() {
+        return getFbxGoGoLocoState().heightOffset();
+    }
+
+    public float getFbxHeightOffset() {
+        return getFbxGoGoLocoHeightOffset();
+    }
+
+    public void setFbxGoGoLocoHeightOffset(float heightOffset) {
+        setFbxGoGoLocoState(getFbxGoGoLocoState().withHeightOffset(heightOffset));
+    }
+
+    public void setFbxHeightOffset(float heightOffset) {
+        setFbxGoGoLocoHeightOffset(heightOffset);
+    }
+
+    public boolean isFbxGoGoLocoPoseLock() {
+        return getFbxGoGoLocoState().poseLock();
+    }
+
+    public boolean isFbxPoseLock() {
+        return isFbxGoGoLocoPoseLock();
+    }
+
+    public void setFbxGoGoLocoPoseLock(boolean poseLock) {
+        setFbxGoGoLocoState(getFbxGoGoLocoState().withPoseLock(poseLock));
+    }
+
+    public void setFbxPoseLock(boolean poseLock) {
+        setFbxGoGoLocoPoseLock(poseLock);
+    }
+
+    public boolean isFbxGoGoLocoAutoStand() {
+        return getFbxGoGoLocoState().autoStand();
+    }
+
+    public boolean isFbxAutoStand() {
+        return isFbxGoGoLocoAutoStand();
+    }
+
+    public void setFbxGoGoLocoAutoStand(boolean autoStand) {
+        setFbxGoGoLocoState(getFbxGoGoLocoState().withAutoStand(autoStand));
+    }
+
+    public void setFbxAutoStand(boolean autoStand) {
+        setFbxGoGoLocoAutoStand(autoStand);
     }
 
     /**
@@ -896,6 +1045,8 @@ public class OalgoCompanionEntity extends PathfinderMob {
             fbxMenuObj.addProperty(entry.getKey(), entry.getValue());
         }
         o.add("fbxMenu", fbxMenuObj);
+        o.addProperty("fbxGoGoLocoJson", getFbxGoGoLocoJson());
+        o.add("fbxGoGoLoco", getFbxGoGoLocoState().toJson());
 
         o.add("inventory", inventory.toSummaryJson());
         return o;

@@ -34,12 +34,25 @@ public record CompanionProfile(
         String ownerName,
         String fbxModel,
         String fbxPose,
-        String fbxMenuJson
+        String fbxMenuJson,
+        String fbxGoGoLocoJson
 ) {
     public static final String FBX_MODEL_NONE = "none";
     public static final String EMPTY_FBX_MENU_JSON = "{}";
     public static final int MAX_FBX_MENU_ENTRIES = 128;
     public static final int MAX_FBX_MENU_JSON_CHARS = 8192;
+
+    public static final float MIN_GOGOLOCO_HEIGHT_OFFSET = -1.0f;
+    public static final float MAX_GOGOLOCO_HEIGHT_OFFSET = 1.5f;
+    public static final float DEFAULT_GOGOLOCO_HEIGHT_OFFSET = 0.0f;
+    public static final boolean DEFAULT_GOGOLOCO_POSE_LOCK = false;
+    public static final boolean DEFAULT_GOGOLOCO_AUTO_STAND = true;
+    public static final int MAX_FBX_GOGOLOCO_JSON_CHARS = 512;
+    public static final String DEFAULT_FBX_GOGOLOCO_JSON =
+            "{\"heightOffset\":0.0,\"poseLock\":false,\"autoStand\":true}";
+    /** Horizontal squared speed threshold (~0.05 blocks/tick) triggering GoGoLoco auto-stand. */
+    public static final double AUTO_STAND_MOVE_SPEED_SQ = 0.0025;
+
     public static final String ROLE_ASSISTANT = "assistant";
     public static final String ROLE_TESTER = "tester";
     public static final String ROLE_MINER = "miner";
@@ -67,6 +80,82 @@ public record CompanionProfile(
     public static final Set<String> VALID_AI_MODES = Set.of(
             AI_MODE_EXTERNAL, AI_MODE_LOCAL, AI_MODE_HYBRID
     );
+
+    /**
+     * Immutable GoGoLoco state synced via {@code DATA_FBX_GOGOLOCO_JSON} and persisted on
+     * {@link OalgoCompanionEntity}.
+     */
+    public record GoGoLocoState(float heightOffset, boolean poseLock, boolean autoStand) {
+        public static final GoGoLocoState DEFAULT = new GoGoLocoState(
+                DEFAULT_GOGOLOCO_HEIGHT_OFFSET,
+                DEFAULT_GOGOLOCO_POSE_LOCK,
+                DEFAULT_GOGOLOCO_AUTO_STAND
+        );
+
+        public GoGoLocoState {
+            heightOffset = clampGoGoLocoHeightOffset(heightOffset);
+        }
+
+        public GoGoLocoState withHeightOffset(float nextHeightOffset) {
+            return new GoGoLocoState(nextHeightOffset, poseLock, autoStand);
+        }
+
+        public GoGoLocoState withPoseLock(boolean nextPoseLock) {
+            return new GoGoLocoState(heightOffset, nextPoseLock, autoStand);
+        }
+
+        public GoGoLocoState withAutoStand(boolean nextAutoStand) {
+            return new GoGoLocoState(heightOffset, poseLock, nextAutoStand);
+        }
+
+        public JsonObject toJson() {
+            JsonObject obj = new JsonObject();
+            obj.addProperty("heightOffset", heightOffset);
+            obj.addProperty("poseLock", poseLock);
+            obj.addProperty("autoStand", autoStand);
+            return obj;
+        }
+
+        public String toJsonString() {
+            return toJson().toString();
+        }
+
+        public static GoGoLocoState fromJson(JsonObject obj) {
+            if (obj == null || obj.isEmpty()) {
+                return DEFAULT;
+            }
+            float h = DEFAULT_GOGOLOCO_HEIGHT_OFFSET;
+            if (obj.has("heightOffset")) {
+                h = (float) JsonUtil.getDouble(obj, "heightOffset", DEFAULT_GOGOLOCO_HEIGHT_OFFSET);
+            } else if (obj.has("height_offset")) {
+                h = (float) JsonUtil.getDouble(obj, "height_offset", DEFAULT_GOGOLOCO_HEIGHT_OFFSET);
+            } else if (obj.has("height")) {
+                h = (float) JsonUtil.getDouble(obj, "height", DEFAULT_GOGOLOCO_HEIGHT_OFFSET);
+            }
+            boolean lock = obj.has("poseLock")
+                    ? JsonUtil.getBool(obj, "poseLock", DEFAULT_GOGOLOCO_POSE_LOCK)
+                    : JsonUtil.getBool(obj, "pose_lock", DEFAULT_GOGOLOCO_POSE_LOCK);
+            boolean autoStand = obj.has("autoStand")
+                    ? JsonUtil.getBool(obj, "autoStand", DEFAULT_GOGOLOCO_AUTO_STAND)
+                    : JsonUtil.getBool(obj, "auto_stand", DEFAULT_GOGOLOCO_AUTO_STAND);
+            return new GoGoLocoState(h, lock, autoStand);
+        }
+
+        public static GoGoLocoState parse(String raw) {
+            if (raw == null || raw.isBlank() || raw.length() > MAX_FBX_GOGOLOCO_JSON_CHARS * 2) {
+                return DEFAULT;
+            }
+            try {
+                JsonElement el = JsonParser.parseString(raw);
+                if (!el.isJsonObject()) {
+                    return DEFAULT;
+                }
+                return fromJson(el.getAsJsonObject());
+            } catch (Throwable ignored) {
+                return DEFAULT;
+            }
+        }
+    }
 
     public static final CompanionProfile PRESET_ANTIGRAVITY = new CompanionProfile(
             "antigravity",
@@ -184,9 +273,10 @@ public record CompanionProfile(
         fbxModel = normalizeFbxModel(fbxModel);
         fbxPose = normalizeFbxPose(fbxPose);
         fbxMenuJson = normalizeFbxMenuJson(fbxMenuJson);
+        fbxGoGoLocoJson = normalizeFbxGoGoLocoJson(fbxGoGoLocoJson);
     }
 
-    /** Backward-compatible 11-argument constructor defaulting FBX fields to empty/inherit. */
+    /** Backward-compatible 11-argument constructor defaulting FBX &amp; GoGoLoco fields. */
     public CompanionProfile(
             String id,
             String name,
@@ -201,7 +291,28 @@ public record CompanionProfile(
             String ownerName
     ) {
         this(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, "", "", EMPTY_FBX_MENU_JSON);
+                ownerUuid, ownerName, "", "", EMPTY_FBX_MENU_JSON, DEFAULT_FBX_GOGOLOCO_JSON);
+    }
+
+    /** Backward-compatible 14-argument constructor defaulting GoGoLoco JSON to defaults. */
+    public CompanionProfile(
+            String id,
+            String name,
+            String role,
+            String skinId,
+            boolean slim,
+            String personality,
+            String aiMode,
+            boolean autoChat,
+            boolean voiceEnabled,
+            String ownerUuid,
+            String ownerName,
+            String fbxModel,
+            String fbxPose,
+            String fbxMenuJson
+    ) {
+        this(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, DEFAULT_FBX_GOGOLOCO_JSON);
     }
 
     public static List<CompanionProfile> presets() {
@@ -287,7 +398,7 @@ public record CompanionProfile(
     }
 
     /**
-     * Normalizes an optional FBX pose name (e.g. {@code "sit"}, {@code "lay"}, {@code "kneel"}).
+     * Normalizes an optional FBX pose name (e.g. {@code "sit"}, {@code "sit_cross"}, {@code "lay"}).
      * {@code "none"}/{@code "off"}/{@code "stand"}/{@code "reset"} map to {@code ""}.
      */
     public static String normalizeFbxPose(String raw) {
@@ -308,6 +419,50 @@ public record CompanionProfile(
             }
         }
         return sb.toString();
+    }
+
+    /**
+     * Clamps GoGoLoco vertical height offset to {@code [-1.0, 1.5]} and rounds to 3 decimals
+     * (snapping near-zero values to {@code 0.0f} to avoid {@code -0.0f} noise).
+     */
+    public static float clampGoGoLocoHeightOffset(float raw) {
+        if (!Float.isFinite(raw)) {
+            return DEFAULT_GOGOLOCO_HEIGHT_OFFSET;
+        }
+        float clamped = Math.max(MIN_GOGOLOCO_HEIGHT_OFFSET, Math.min(MAX_GOGOLOCO_HEIGHT_OFFSET, raw));
+        float rounded = Math.round(clamped * 1000.0f) / 1000.0f;
+        return Math.abs(rounded) < 0.0005f ? 0.0f : rounded;
+    }
+
+    /**
+     * Canonicalizes a GoGoLoco state JSON string into
+     * {@code {"heightOffset":<float>,"poseLock":<bool>,"autoStand":<bool>}}.
+     */
+    public static String normalizeFbxGoGoLocoJson(String raw) {
+        return GoGoLocoState.parse(raw).toJsonString();
+    }
+
+    /**
+     * Pure-Java predicate determining whether an active GoGoLoco pose should automatically stand up
+     * when the companion begins walking or pathfinding (unless {@code poseLock} is ON or
+     * {@code autoStand} is OFF).
+     */
+    public static boolean shouldAutoStandOnMove(
+            String fbxPose,
+            boolean autoStand,
+            boolean poseLock,
+            double horizontalSpeedSq,
+            boolean hasActiveNavigationPath
+    ) {
+        if (!autoStand || poseLock) {
+            return false;
+        }
+        String normPose = normalizeFbxPose(fbxPose);
+        if (normPose.isEmpty()) {
+            return false;
+        }
+        return hasActiveNavigationPath
+                || (Double.isFinite(horizontalSpeedSq) && horizontalSpeedSq > AUTO_STAND_MOVE_SPEED_SQ);
     }
 
     /**
@@ -394,6 +549,27 @@ public record CompanionProfile(
         return serializeFbxMenuOverrides(next);
     }
 
+    /**
+     * Atomically merges a batch of menu overrides onto {@code currentJson}.
+     */
+    public static String withFbxMenuOverridesBatch(String currentJson, Map<String, Float> overrides) {
+        if (overrides == null || overrides.isEmpty()) {
+            return normalizeFbxMenuJson(currentJson);
+        }
+        Map<String, Float> next = new LinkedHashMap<>(parseFbxMenuOverrides(currentJson));
+        for (Map.Entry<String, Float> entry : overrides.entrySet()) {
+            if (next.size() >= MAX_FBX_MENU_ENTRIES && !next.containsKey(entry.getKey())) {
+                break;
+            }
+            String key = sanitizeMenuPath(entry.getKey());
+            Float val = entry.getValue();
+            if (!key.isEmpty() && val != null && Float.isFinite(val)) {
+                next.put(key, Math.max(0.0f, Math.min(10.0f, val)));
+            }
+        }
+        return serializeFbxMenuOverrides(next);
+    }
+
     public static String sanitizeMenuPath(String raw) {
         if (raw == null) {
             return "";
@@ -431,63 +607,81 @@ public record CompanionProfile(
         }
     }
 
+    public GoGoLocoState goGoLocoState() {
+        return GoGoLocoState.parse(fbxGoGoLocoJson);
+    }
+
     public CompanionProfile withOwner(UUID uuid, String name) {
         return withOwner(uuid != null ? uuid.toString() : "", name != null ? name : "");
     }
 
     public CompanionProfile withOwner(String newOwnerUuid, String newOwnerName) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                newOwnerUuid, newOwnerName, fbxModel, fbxPose, fbxMenuJson);
+                newOwnerUuid, newOwnerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
     }
 
     public CompanionProfile withName(String newName) {
         return new CompanionProfile(id, newName, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
     }
 
     public CompanionProfile withRole(String newRole) {
         return new CompanionProfile(id, name, newRole, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
     }
 
     public CompanionProfile withSkin(String newSkinId, boolean newSlim) {
         return new CompanionProfile(id, name, role, newSkinId, newSlim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
     }
 
     public CompanionProfile withPersonality(String newPersonality) {
         return new CompanionProfile(id, name, role, skinId, slim, newPersonality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
     }
 
     public CompanionProfile withAiMode(String newAiMode) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, newAiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
     }
 
     public CompanionProfile withAutoChat(boolean enabled) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, enabled, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
     }
 
     public CompanionProfile withVoiceEnabled(boolean enabled) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, enabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
     }
 
     public CompanionProfile withFbxModel(String newFbxModel) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, newFbxModel, fbxPose, fbxMenuJson);
+                ownerUuid, ownerName, newFbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
     }
 
     public CompanionProfile withFbxPose(String newFbxPose) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, newFbxPose, fbxMenuJson);
+                ownerUuid, ownerName, fbxModel, newFbxPose, fbxMenuJson, fbxGoGoLocoJson);
     }
 
     public CompanionProfile withFbxMenuJson(String newFbxMenuJson) {
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, newFbxMenuJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, newFbxMenuJson, fbxGoGoLocoJson);
+    }
+
+    public CompanionProfile withFbxGoGoLocoJson(String newFbxGoGoLocoJson) {
+        return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, newFbxGoGoLocoJson);
+    }
+
+    public CompanionProfile withGoGoLoco(GoGoLocoState state) {
+        GoGoLocoState safe = state != null ? state : GoGoLocoState.DEFAULT;
+        return withFbxGoGoLocoJson(safe.toJsonString());
+    }
+
+    public CompanionProfile withGoGoLoco(float heightOffset, boolean poseLock, boolean autoStand) {
+        return withGoGoLoco(new GoGoLocoState(heightOffset, poseLock, autoStand));
     }
 
     public JsonObject toJson() {
@@ -506,6 +700,8 @@ public record CompanionProfile(
         obj.addProperty("fbxModel", fbxModel);
         obj.addProperty("fbxPose", fbxPose);
         obj.addProperty("fbxMenuJson", fbxMenuJson);
+        obj.addProperty("fbxGoGoLocoJson", fbxGoGoLocoJson);
+        obj.add("fbxGoGoLoco", goGoLocoState().toJson());
         return obj;
     }
 
@@ -542,9 +738,15 @@ public record CompanionProfile(
         } else if (obj.has("fbxMenu") && obj.get("fbxMenu").isJsonObject()) {
             fbxMenuJson = serializeFbxMenuOverrides(parseFbxMenuOverrides(obj.getAsJsonObject("fbxMenu")));
         }
+        String fbxGoGoLocoJson = base.fbxGoGoLocoJson();
+        if (obj.has("fbxGoGoLocoJson") && obj.get("fbxGoGoLocoJson").isJsonPrimitive()) {
+            fbxGoGoLocoJson = JsonUtil.getString(obj, "fbxGoGoLocoJson", base.fbxGoGoLocoJson());
+        } else if (obj.has("fbxGoGoLoco") && obj.get("fbxGoGoLoco").isJsonObject()) {
+            fbxGoGoLocoJson = GoGoLocoState.fromJson(obj.getAsJsonObject("fbxGoGoLoco")).toJsonString();
+        }
 
         return new CompanionProfile(id, name, role, skinId, slim, personality, aiMode, autoChat, voiceEnabled,
-                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson);
+                ownerUuid, ownerName, fbxModel, fbxPose, fbxMenuJson, fbxGoGoLocoJson);
     }
 
     private static String sanitizeText(String raw, String fallback, int maxLen) {

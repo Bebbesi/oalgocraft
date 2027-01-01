@@ -26,8 +26,9 @@ import net.minecraft.world.entity.player.PlayerSkin;
  * <p>
  * Uses {@link PlayerModel} (supporting both wide 4px and slim 3px skins seamlessly),
  * {@link HumanoidArmorLayer}, {@link PlayerItemInHandLayer}, crouch/swing/use animations,
- * dynamic skin texture selection by {@code skinId}, and a crisp {@code [AI] Name} nameplate
- * with a subtle speaking/listening/task badge above it.
+ * dynamic skin texture selection by {@code skinId}, optional FBXCraft 3D avatar rendering
+ * with GoGoLoco pose/height/lock sync and smooth speech lip-sync, and a crisp {@code [AI] Name}
+ * nameplate with a subtle speaking/listening/task badge that tracks sitting/laying/floating poses.
  */
 public final class OalgoCompanionRenderer
         extends HumanoidMobRenderer<OalgoCompanionEntity, AvatarRenderState, PlayerModel> {
@@ -113,12 +114,20 @@ public final class OalgoCompanionRenderer
             String effectiveModel = FbxCompanionBridge.resolveEffectiveModel(entity.getFbxModel());
             String fbxPose = entity.getFbxPose();
             String fbxMenuJson = entity.getFbxMenuJson();
+            String fbxGoGoLocoJson = entity.getFbxGoGoLocoJson();
+            FbxCompanionBridge.GoGoLocoRenderParams gogo =
+                    FbxCompanionBridge.parseGoGoLocoJson(fbxGoGoLocoJson);
             float ageTicks = entity.tickCount + partialTick;
             float mouth = FbxCompanionBridge.updateEntityMouthOpenness(entity.getUUID(), state.speaking, ageTicks);
 
             state.fbxModel = effectiveModel;
             state.fbxPose = fbxPose;
             state.fbxMenuJson = fbxMenuJson;
+            state.fbxGoGoLocoJson = fbxGoGoLocoJson;
+            state.fbxHeightOffset = gogo.heightOffset();
+            state.fbxPoseLock = gogo.poseLock();
+            state.fbxAutoStand = gogo.autoStand();
+            state.fbxNameplateOffsetY = 0.0f;
             state.mouthOpenness = mouth;
             state.fbxActive = false;
 
@@ -133,6 +142,10 @@ public final class OalgoCompanionRenderer
      * NeoForge 26.4 {@code RegisterRenderStateModifiersEvent} callback running <em>after</em>
      * {@code EntityRenderState.resetRenderData()} so {@code FbxCompanionBridge.attach(...)}'s
      * custom render data survives into {@code submit(...)}.
+     *
+     * <p>Also forwards synced GoGoLoco state ({@code heightOffset}, {@code poseLock}) to FBXCraft
+     * prior to {@code attach(...)} and adjusts {@code rawState.nameTagAttachment} Y cleanly when
+     * the companion is sitting, crouching, laying, floating, or vertically offset.
      */
     public static void applyFbxRenderStateModifier(OalgoCompanionEntity entity, AvatarRenderState rawState) {
         if (!(rawState instanceof CompanionRenderState state)) {
@@ -144,11 +157,40 @@ public final class OalgoCompanionRenderer
             state.fbxModel = effectiveModel;
         }
         if (!effectiveModel.isEmpty() && FbxCompanionBridge.isAvailable()) {
+            if (state.fbxGoGoLocoJson == null || state.fbxGoGoLocoJson.isBlank()) {
+                String gogoJson = entity.getFbxGoGoLocoJson();
+                FbxCompanionBridge.GoGoLocoRenderParams gogo =
+                        FbxCompanionBridge.parseGoGoLocoJson(gogoJson);
+                state.fbxGoGoLocoJson = gogoJson;
+                state.fbxHeightOffset = gogo.heightOffset();
+                state.fbxPoseLock = gogo.poseLock();
+                state.fbxAutoStand = gogo.autoStand();
+            }
+
+            // Forward GoGoLoco heightOffset + poseLock before attach() (no-op on older v1 fbxskins builds).
+            FbxCompanionBridge.setEntityGoGoLoco(
+                    entity.getUUID(),
+                    state.fbxPose,
+                    state.fbxHeightOffset,
+                    state.fbxPoseLock
+            );
+
             Map<String, Float> menuOverrides = entity.getFbxMenuOverrides();
             state.fbxActive = FbxCompanionBridge.attach(
                     entity, rawState, effectiveModel, state.mouthOpenness, state.fbxPose, menuOverrides);
+
+            if (state.fbxActive) {
+                float deltaY = FbxCompanionBridge.computeNameplateOffsetY(state.fbxPose, state.fbxHeightOffset);
+                state.fbxNameplateOffsetY = deltaY;
+                if (rawState.nameTagAttachment != null && Math.abs(deltaY) > 1e-4f) {
+                    rawState.nameTagAttachment = rawState.nameTagAttachment.add(0.0, deltaY, 0.0);
+                }
+            } else {
+                state.fbxNameplateOffsetY = 0.0f;
+            }
         } else {
             state.fbxActive = false;
+            state.fbxNameplateOffsetY = 0.0f;
         }
         if (rawState.nameTag == null && state.displayName != null && !state.displayName.isBlank()) {
             rawState.nameTag = Component.literal("[AI] ")
