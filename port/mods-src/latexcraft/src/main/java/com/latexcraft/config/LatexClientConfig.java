@@ -41,6 +41,10 @@ public final class LatexClientConfig {
     public static final boolean DEFAULT_FIRST_PERSON_HIDE_HEAD_WEARABLES = true;
     public static final boolean DEFAULT_IRIS_SAFE_SHADOW_PASS = true;
     public static final boolean DEFAULT_AUTO_HIDE_AVATAR_FLUFF = true;
+    public static final String PROFILE_AUTO = "auto";
+    public static final String PROFILE_DEFAULT = "default";
+    public static final String PROFILE_HUMANOID_SLIM = "humanoid_slim";
+    public static final String DEFAULT_AVATAR_PROFILE_OVERRIDE = PROFILE_AUTO;
 
     /**
      * Canonical FBX wearable piece keys (pure Java, zero client-class dependency).
@@ -143,6 +147,7 @@ public final class LatexClientConfig {
     private static volatile boolean cachedFirstPersonHideHead = DEFAULT_FIRST_PERSON_HIDE_HEAD_WEARABLES;
     private static volatile boolean cachedIrisSafeShadowPass = DEFAULT_IRIS_SAFE_SHADOW_PASS;
     private static volatile boolean cachedAutoHideAvatarFluff = DEFAULT_AUTO_HIDE_AVATAR_FLUFF;
+    private static volatile String cachedAvatarProfileOverride = DEFAULT_AVATAR_PROFILE_OVERRIDE;
 
     private static final boolean[] CACHED_PIECE_VISIBLE = new boolean[PIECE_COUNT];
     private static final float[] CACHED_OFFSET_X = new float[PIECE_COUNT];
@@ -190,6 +195,7 @@ public final class LatexClientConfig {
         cachedFirstPersonHideHead = VALUES.firstPersonHideHeadWearables.get();
         cachedIrisSafeShadowPass = VALUES.irisSafeShadowPass.get();
         cachedAutoHideAvatarFluff = VALUES.autoHideAvatarFluff.get();
+        cachedAvatarProfileOverride = normalizeAvatarProfileOverride(VALUES.avatarProfileOverride.get());
 
         CACHED_PIECE_VISIBLE[PieceKey.GAS_MASK.ordinal()] = VALUES.showGasMask.get();
         CACHED_PIECE_VISIBLE[PieceKey.TACTICAL_GAS_MASK.ordinal()] = VALUES.showTacticalGasMask.get();
@@ -322,6 +328,14 @@ public final class LatexClientConfig {
         return cachedAutoHideAvatarFluff;
     }
 
+    /**
+     * Returns the configured wearable avatar profile override: {@code "auto"}, {@code "default"},
+     * or {@code "humanoid_slim"}.
+     */
+    public static String avatarProfileOverride() {
+        return cachedAvatarProfileOverride;
+    }
+
     // -------------------------------------------------------------------------
     // Live-tuning mutators (safe in-game and in headless JUnit 5)
     // -------------------------------------------------------------------------
@@ -356,6 +370,16 @@ public final class LatexClientConfig {
             VALUES.autoHideAvatarFluff.set(hide);
             saveQuietly();
         }
+    }
+
+    public static synchronized String setAvatarProfileOverride(@Nullable String mode) {
+        String normalized = normalizeAvatarProfileOverride(mode);
+        cachedAvatarProfileOverride = normalized;
+        if (SPEC.isLoaded()) {
+            VALUES.avatarProfileOverride.set(normalized);
+            saveQuietly();
+        }
+        return normalized;
     }
 
     public static synchronized float setGlossSpecularBoost(double boost) {
@@ -488,6 +512,7 @@ public final class LatexClientConfig {
             VALUES.firstPersonHideHeadWearables.set(DEFAULT_FIRST_PERSON_HIDE_HEAD_WEARABLES);
             VALUES.irisSafeShadowPass.set(DEFAULT_IRIS_SAFE_SHADOW_PASS);
             VALUES.autoHideAvatarFluff.set(DEFAULT_AUTO_HIDE_AVATAR_FLUFF);
+            VALUES.avatarProfileOverride.set(DEFAULT_AVATAR_PROFILE_OVERRIDE);
             for (PieceTuning tuning : VALUES.pieceTuning) {
                 tuning.offsetX.set(DEFAULT_OFFSET);
                 tuning.offsetY.set(DEFAULT_OFFSET);
@@ -523,6 +548,28 @@ public final class LatexClientConfig {
         return (float) Math.max(MIN_GLOSS_SPECULAR_BOOST, Math.min(MAX_GLOSS_SPECULAR_BOOST, value));
     }
 
+    /**
+     * Parses a user-facing avatar profile override token ({@code "auto"}, {@code "default"},
+     * {@code "humanoid_slim"}), or returns {@code null} if unrecognized.
+     */
+    public static @Nullable String parseAvatarProfileOverride(@Nullable String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        return switch (raw.trim().toLowerCase(Locale.ROOT)) {
+            case PROFILE_AUTO -> PROFILE_AUTO;
+            case PROFILE_DEFAULT -> PROFILE_DEFAULT;
+            case PROFILE_HUMANOID_SLIM, "humanoid-slim", "slim" -> PROFILE_HUMANOID_SLIM;
+            default -> null;
+        };
+    }
+
+    /** Normalizes any config string into {@code "auto"}, {@code "default"}, or {@code "humanoid_slim"}. */
+    public static String normalizeAvatarProfileOverride(@Nullable String raw) {
+        String parsed = parseAvatarProfileOverride(raw);
+        return parsed != null ? parsed : DEFAULT_AVATAR_PROFILE_OVERRIDE;
+    }
+
     private static void initDefaultCache() {
         cachedEnableFbxWearables = DEFAULT_ENABLE_FBX_WEARABLES;
         cachedShowBootsHeels = DEFAULT_SHOW_PIECE;
@@ -530,6 +577,7 @@ public final class LatexClientConfig {
         cachedFirstPersonHideHead = DEFAULT_FIRST_PERSON_HIDE_HEAD_WEARABLES;
         cachedIrisSafeShadowPass = DEFAULT_IRIS_SAFE_SHADOW_PASS;
         cachedAutoHideAvatarFluff = DEFAULT_AUTO_HIDE_AVATAR_FLUFF;
+        cachedAvatarProfileOverride = DEFAULT_AVATAR_PROFILE_OVERRIDE;
         for (int i = 0; i < PIECE_COUNT; i++) {
             CACHED_PIECE_VISIBLE[i] = DEFAULT_SHOW_PIECE;
             CACHED_OFFSET_X[i] = (float) DEFAULT_OFFSET;
@@ -597,6 +645,7 @@ public final class LatexClientConfig {
         public final ModConfigSpec.BooleanValue firstPersonHideHeadWearables;
         public final ModConfigSpec.BooleanValue irisSafeShadowPass;
         public final ModConfigSpec.BooleanValue autoHideAvatarFluff;
+        public final ModConfigSpec.ConfigValue<String> avatarProfileOverride;
 
         public final ModConfigSpec.BooleanValue showGasMask;
         public final ModConfigSpec.BooleanValue showTacticalGasMask;
@@ -635,8 +684,15 @@ public final class LatexClientConfig {
                     .comment("Detect Iris/Oculus shadow passes and skip redundant 3D wearable specular/draw work during shadow rendering.")
                     .define("irisSafeShadowPass", DEFAULT_IRIS_SAFE_SHADOW_PASS);
             autoHideAvatarFluff = builder
-                    .comment("Automatically hide avatar elbow and leg/calf fluff (e.g. Callie Body_ExtraFluff) when covered by catsuit, gloves, boots, or rubber-steel legs/boots.")
+                    .comment("Automatically hide avatar elbow and leg/calf fluff when covered by catsuit, gloves, boots, or rubber-steel legs/boots.")
                     .define("autoHideAvatarFluff", DEFAULT_AUTO_HIDE_AVATAR_FLUFF);
+            avatarProfileOverride = builder
+                    .comment("Wearable avatar fit profile override: 'auto' (geometry-detected), 'default' (standard anthro/muzzled), or 'humanoid_slim' (human-proportioned non-muzzle humanoid).")
+                    .define(
+                            "avatarProfileOverride",
+                            DEFAULT_AVATAR_PROFILE_OVERRIDE,
+                            v -> v instanceof String s && parseAvatarProfileOverride(s) != null
+                    );
             builder.pop();
 
             builder.push("visibility");

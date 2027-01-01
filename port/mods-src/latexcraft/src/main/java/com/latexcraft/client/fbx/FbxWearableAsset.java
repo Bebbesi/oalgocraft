@@ -23,6 +23,7 @@ public final class FbxWearableAsset {
     private static final String[] EMPTY_PART_NAMES = new String[0];
     private static final boolean[] EMPTY_FLAGS = new boolean[0];
 
+    private final FbxAvatarProfile profile;
     private final FbxWearableSlot slot;
     private final Object bakedSkinModel;
     private final FbxRetargeter.RigDescriptor rigDescriptor;
@@ -93,6 +94,41 @@ public final class FbxWearableAsset {
             @Nullable boolean[] partDyeable,
             @Nullable boolean[] partEmissive
     ) {
+        this(
+                FbxAvatarProfile.DEFAULT,
+                slot,
+                bakedSkinModel,
+                rigDescriptor,
+                vertexCount,
+                quadCount,
+                activeTextureId,
+                hasPbrMaps,
+                collarDRingRestLocal,
+                catsuitUpperQuads,
+                catsuitLowerQuads,
+                partNames,
+                partDyeable,
+                partEmissive
+        );
+    }
+
+    public FbxWearableAsset(
+            @Nullable FbxAvatarProfile profile,
+            FbxWearableSlot slot,
+            Object bakedSkinModel,
+            FbxRetargeter.RigDescriptor rigDescriptor,
+            int vertexCount,
+            int quadCount,
+            Identifier activeTextureId,
+            boolean hasPbrMaps,
+            @Nullable Vector3f collarDRingRestLocal,
+            @Nullable int[][] catsuitUpperQuads,
+            @Nullable int[][] catsuitLowerQuads,
+            @Nullable String[] partNames,
+            @Nullable boolean[] partDyeable,
+            @Nullable boolean[] partEmissive
+    ) {
+        this.profile = profile != null ? profile : FbxAvatarProfile.DEFAULT;
         this.slot = slot;
         this.bakedSkinModel = bakedSkinModel;
         this.rigDescriptor = rigDescriptor;
@@ -102,9 +138,9 @@ public final class FbxWearableAsset {
         this.quadCount = quadCount;
         this.boneCount = rigDescriptor.boneCount();
         this.mappedRoleCount = rigDescriptor.mappedRoleCount();
-        this.baseTexture = slot.baseTexturePath();
-        this.normalTexture = slot.normalTexturePath();
-        this.specularTexture = slot.specularTexturePath();
+        this.baseTexture = slot.baseTexturePath(this.profile);
+        this.normalTexture = slot.normalTexturePath(this.profile);
+        this.specularTexture = slot.specularTexturePath(this.profile);
         this.activeTextureId = activeTextureId;
         this.hasPbrMaps = hasPbrMaps;
         this.collarDRingRestLocal = collarDRingRestLocal != null ? new Vector3f(collarDRingRestLocal) : null;
@@ -119,6 +155,7 @@ public final class FbxWearableAsset {
             FbxWearableAsset src,
             Identifier newActiveTextureId
     ) {
+        this.profile = src.profile;
         this.slot = src.slot;
         this.bakedSkinModel = src.bakedSkinModel;
         this.rigDescriptor = src.rigDescriptor;
@@ -144,6 +181,10 @@ public final class FbxWearableAsset {
     /** Creates a GPU-promoted copy bound to {@code newActiveTextureId} preserving all part flags and cached bind math. */
     FbxWearableAsset withActiveTextureId(Identifier newActiveTextureId) {
         return new FbxWearableAsset(this, newActiveTextureId);
+    }
+
+    public FbxAvatarProfile profile() {
+        return profile;
     }
 
     public FbxWearableSlot slot() {

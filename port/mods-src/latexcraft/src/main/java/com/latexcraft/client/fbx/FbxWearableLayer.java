@@ -3,6 +3,7 @@ package com.latexcraft.client.fbx;
 import com.latexcraft.LatexCraft;
 import com.latexcraft.ModConfig;
 import com.latexcraft.client.fbx.polish.FbxPolishHooks;
+import com.latexcraft.config.LatexClientConfig;
 import com.latexcraft.leash.LeashClientCache;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -60,6 +61,21 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
     public static final float DEFAULT_REINFORCED_NECK_DRING_OFFSET_Z = -0.06146f;
 
     static final float CALLIE_REF_HIPS_TO_HEAD = 0.621577f;
+
+    /**
+     * Calibrated front chrome D-ring bottom-wire offsets relative to {@code Role.NECK} in
+     * {@code SkinModel} coordinates ({@code -Z} forward, {@code +Y} down; ref
+     * {@code HIPS->HEAD = 0.59346}) for {@link FbxAvatarProfile#HUMANOID_SLIM}.
+     */
+    public static final float HUMANOID_SLIM_NECK_DRING_OFFSET_X = 0.00000f;
+    public static final float HUMANOID_SLIM_NECK_DRING_OFFSET_Y = -0.00110f;
+    public static final float HUMANOID_SLIM_NECK_DRING_OFFSET_Z = -0.06720f;
+
+    public static final float HUMANOID_SLIM_REINFORCED_NECK_DRING_OFFSET_X = 0.00000f;
+    public static final float HUMANOID_SLIM_REINFORCED_NECK_DRING_OFFSET_Y = 0.00573f;
+    public static final float HUMANOID_SLIM_REINFORCED_NECK_DRING_OFFSET_Z = -0.07244f;
+
+    static final float HUMANOID_SLIM_REF_HIPS_TO_HEAD = 0.59346f;
 
     /** Optional Wave-2/Wave-3 polish/tuning hook (installed by {@code FbxPolishHooks}). */
     private static volatile @Nullable TuningHook tuningHook;
@@ -143,8 +159,38 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
         reinforcedCollarDRingOffsetOverride = offset != null ? new Vector3f(offset) : null;
     }
 
-    /** Writes the default calibrated NECK front D-ring offset for {@code slot} into {@code dest}. */
+    /** Returns the reference {@code HIPS -> HEAD} span for {@code profile}. */
+    public static float referenceHipsToHead(@Nullable FbxAvatarProfile profile) {
+        return profile == FbxAvatarProfile.HUMANOID_SLIM
+                ? HUMANOID_SLIM_REF_HIPS_TO_HEAD
+                : CALLIE_REF_HIPS_TO_HEAD;
+    }
+
+    /** Writes the default calibrated NECK front D-ring offset for {@code slot} (default profile) into {@code dest}. */
     public static Vector3f getDefaultCollarDRingOffset(@Nullable FbxWearableSlot slot, Vector3f dest) {
+        return getDefaultCollarDRingOffset(FbxAvatarProfile.DEFAULT, slot, dest);
+    }
+
+    /** Writes the default calibrated NECK front D-ring offset for {@code (profile, slot)} into {@code dest}. */
+    public static Vector3f getDefaultCollarDRingOffset(
+            @Nullable FbxAvatarProfile profile,
+            @Nullable FbxWearableSlot slot,
+            Vector3f dest
+    ) {
+        if (profile == FbxAvatarProfile.HUMANOID_SLIM) {
+            if (slot == FbxWearableSlot.REINFORCED_COLLAR) {
+                return dest.set(
+                        HUMANOID_SLIM_REINFORCED_NECK_DRING_OFFSET_X,
+                        HUMANOID_SLIM_REINFORCED_NECK_DRING_OFFSET_Y,
+                        HUMANOID_SLIM_REINFORCED_NECK_DRING_OFFSET_Z
+                );
+            }
+            return dest.set(
+                    HUMANOID_SLIM_NECK_DRING_OFFSET_X,
+                    HUMANOID_SLIM_NECK_DRING_OFFSET_Y,
+                    HUMANOID_SLIM_NECK_DRING_OFFSET_Z
+            );
+        }
         if (slot == FbxWearableSlot.REINFORCED_COLLAR) {
             return dest.set(
                     DEFAULT_REINFORCED_NECK_DRING_OFFSET_X,
@@ -164,13 +210,25 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
      * otherwise calibrated default) into {@code dest}.
      */
     public static Vector3f getCollarDRingOffset(@Nullable FbxWearableSlot slot, Vector3f dest) {
+        return getCollarDRingOffset(FbxAvatarProfile.DEFAULT, slot, dest);
+    }
+
+    /**
+     * Writes the active NECK front D-ring offset for {@code (profile, slot)} (override if
+     * configured, otherwise profile-calibrated default) into {@code dest}.
+     */
+    public static Vector3f getCollarDRingOffset(
+            @Nullable FbxAvatarProfile profile,
+            @Nullable FbxWearableSlot slot,
+            Vector3f dest
+    ) {
         Vector3f ov = slot == FbxWearableSlot.REINFORCED_COLLAR
                 ? reinforcedCollarDRingOffsetOverride
                 : collarDRingOffsetOverride;
         if (ov != null) {
             return dest.set(ov);
         }
-        return getDefaultCollarDRingOffset(slot, dest);
+        return getDefaultCollarDRingOffset(profile, slot, dest);
     }
 
     /**
@@ -271,12 +329,21 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
             @Nullable FbxRetargeter.RigDescriptor avatarRig,
             Vector3f offsetInOut
     ) {
+        return scaleCollarOffsetForRig(FbxAvatarProfile.DEFAULT, avatarRig, offsetInOut);
+    }
+
+    public static Vector3f scaleCollarOffsetForRig(
+            @Nullable FbxAvatarProfile profile,
+            @Nullable FbxRetargeter.RigDescriptor avatarRig,
+            Vector3f offsetInOut
+    ) {
         if (avatarRig == null || offsetInOut == null) {
             return offsetInOut;
         }
         float hipsToHead = avatarRig.segmentLength(FbxRetargeter.BoneRole.HIPS, FbxRetargeter.BoneRole.HEAD);
         if (Float.isFinite(hipsToHead) && hipsToHead > 1.0e-3f) {
-            float ratio = Math.max(0.25f, Math.min(4.0f, hipsToHead / CALLIE_REF_HIPS_TO_HEAD));
+            float refSpan = referenceHipsToHead(profile);
+            float ratio = Math.max(0.25f, Math.min(4.0f, hipsToHead / refSpan));
             offsetInOut.mul(ratio);
         }
         return offsetInOut;
@@ -317,6 +384,17 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
             return;
         }
 
+        FbxAvatarProfile detectedProfile = playerPose.detectedProfile() != null
+                ? playerPose.detectedProfile()
+                : FbxAvatarProfile.DEFAULT;
+        FbxAvatarProfile activeProfile = FbxAvatarProfileDetector.resolveEffectiveProfile(
+                detectedProfile,
+                LatexClientConfig.avatarProfileOverride()
+        );
+        if (isLocalPlayer(state)) {
+            FbxSkinsBridge.recordLocalPlayerProfile(detectedProfile, activeProfile);
+        }
+
         boolean guiPaperdoll = isGuiPaperdoll(state);
 
         // Read equipped LatexCraft wearables (armor + Curios + offhand fallback)
@@ -346,7 +424,7 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
                     continue;
                 }
 
-                FbxWearableAsset asset = manager.getOrRequest(slot);
+                FbxWearableAsset asset = manager.getOrRequest(activeProfile, slot);
                 if (asset == null) {
                     continue;
                 }
@@ -432,8 +510,9 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
 
                 if (submitted && LOGGED_FIRST_SUBMIT.compareAndSet(false, true)) {
                     LatexCraft.LOGGER.info(
-                            "[LatexCraft] FbxWearableLayer.submit first FBX wearable rendered on fbxskins avatar (slot={}, parts={}, verts={}, irisShaders={}, guiPaperdoll={})",
+                            "[LatexCraft] FbxWearableLayer.submit first FBX wearable rendered on fbxskins avatar (slot={}, profile={}, parts={}, verts={}, irisShaders={}, guiPaperdoll={})",
                             slot.pieceName(),
+                            asset.profile().id(),
                             asset.partCount(),
                             asset.vertexCount(),
                             FbxSkinsBridge.isIrisShaderPackInUse(),
@@ -451,7 +530,7 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
         if (!guiPaperdoll && !shadowPass && LeashClientCache.isParticipant(state.id)) {
             boolean reinforcedCollarEquipped = equipped != null
                     && equipped.isEquipped(FbxWearableSlot.REINFORCED_COLLAR);
-            publishLiveWorldAnchors(state, poseStack, playerPose, collarDRingModelPos, reinforcedCollarEquipped);
+            publishLiveWorldAnchors(state, poseStack, playerPose, activeProfile, collarDRingModelPos, reinforcedCollarEquipped);
         }
     }
 
@@ -572,6 +651,7 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
             AvatarRenderState state,
             PoseStack poseStack,
             FbxSkinsBridge.PlayerFbxPose playerPose,
+            FbxAvatarProfile activeProfile,
             @Nullable Vector3f collarDRingModelPos,
             boolean reinforcedCollarEquipped
     ) {
@@ -591,9 +671,9 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
             boolean hasExplicitOverride = (collarSlot == FbxWearableSlot.REINFORCED_COLLAR
                     ? reinforcedCollarDRingOffsetOverride
                     : collarDRingOffsetOverride) != null;
-            getCollarDRingOffset(collarSlot, tmpCollarRest);
+            getCollarDRingOffset(activeProfile, collarSlot, tmpCollarRest);
             if (!hasExplicitOverride) {
-                scaleCollarOffsetForRig(playerPose.avatarRig(), tmpCollarRest);
+                scaleCollarOffsetForRig(activeProfile, playerPose.avatarRig(), tmpCollarRest);
             }
             float ox = tmpCollarRest.x;
             float oy = tmpCollarRest.y;
@@ -659,6 +739,11 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
             return true;
         }
         return state.x == 0.0 && state.y == 0.0 && state.z == 0.0 && state.distanceToCameraSq == 0.0;
+    }
+
+    private static boolean isLocalPlayer(AvatarRenderState state) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc != null && mc.player != null && state.id == mc.player.getId();
     }
 
     private static boolean isLocalPlayerFirstPerson(AvatarRenderState state, FbxSkinsBridge.PlayerFbxPose pose) {
