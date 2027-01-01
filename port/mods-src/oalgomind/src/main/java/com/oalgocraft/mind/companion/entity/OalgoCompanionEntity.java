@@ -150,6 +150,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private int autoEatCooldownTicks = 0;
     private int voiceHearingTimerTicks = 0;
     private int pickupScanTicks = 0;
+    private int pickupSuppressTicks = 0;
     private int equipSyncTicks = 0;
     private int autoStandGraceTicks = 0;
     private volatile String lastMessage = "";
@@ -329,7 +330,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
         if (level() instanceof ServerLevel serverLevel) {
             tickSurvival(serverLevel);
-            if (++pickupScanTicks >= 10) {
+            if (pickupSuppressTicks > 0) {
+                pickupSuppressTicks--;
+            } else if (++pickupScanTicks >= 10) {
                 pickupScanTicks = 0;
                 pickupNearbyItems(serverLevel);
             }
@@ -349,6 +352,14 @@ public class OalgoCompanionEntity extends PathfinderMob {
             }
         }
         CompanionManager.invokeEntityTickHooks(this);
+    }
+
+    public void suppressItemPickup(int ticks) {
+        this.pickupSuppressTicks = Math.max(this.pickupSuppressTicks, Math.max(0, ticks));
+    }
+
+    public boolean isItemPickupSuppressed() {
+        return this.pickupSuppressTicks > 0;
     }
 
     private void tickSurvival(ServerLevel level) {

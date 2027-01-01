@@ -39,6 +39,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -446,8 +447,8 @@ public final class CompanionActionExecutor {
     }
 
     public static JsonObject placeBlock(OalgoCompanionEntity companion, BlockPos pos, String itemId, Direction face) {
-        if (companion == null || pos == null) {
-            return err("place_block", "Missing companion or pos");
+        if (companion == null || !(companion.level() instanceof ServerLevel level)) {
+            return err("place_block", "Missing companion or server level");
         }
         if (itemId != null && !itemId.isBlank()) {
             int slot = companion.getInventory().findItem(itemId);
@@ -456,10 +457,135 @@ public final class CompanionActionExecutor {
             }
             swapToSelectedHotbar(companion, slot);
             companion.syncEquipmentFromInventory();
+        } else if (companion.getInventory().getMainHand().isEmpty()) {
+            return err("place_block", "No block in main hand to place");
         }
-        return companion.getFakePlayerBridge()
-                .placeBlock(companion, pos, face != null ? face : Direction.UP, InteractionHand.MAIN_HAND)
+        BlockPos targetPos = pos != null ? pos : findBestPlacePos(level, companion);
+        if (targetPos == null) {
+            return err("place_block", "No open ground spot next to companion to place block");
+        }
+        JsonObject res = companion.getFakePlayerBridge()
+                .placeBlock(companion, targetPos, face != null ? face : Direction.UP, InteractionHand.MAIN_HAND)
                 .toJson();
+        companion.syncEquipmentFromInventory();
+        return res;
+    }
+
+    private static BlockPos findBestPlacePos(ServerLevel level, OalgoCompanionEntity companion) {
+        BlockPos base = companion.blockPosition();
+        Direction facing = companion.getDirection();
+        List<BlockPos> candidates = List.of(
+                base.relative(facing),
+                base.relative(facing.getClockWise()),
+                base.relative(facing.getCounterClockWise()),
+                base.relative(facing.getOpposite()),
+                base.relative(facing, 2),
+                base.relative(facing).above(),
+                base.relative(facing).below()
+        );
+        AABB selfBox = companion.getBoundingBox();
+        for (BlockPos cand : candidates) {
+            if (!level.isLoaded(cand)) {
+                continue;
+            }
+            BlockState atCand = level.getBlockState(cand);
+            if (!atCand.canBeReplaced()) {
+                continue;
+            }
+            BlockState below = level.getBlockState(cand.below());
+            if (below.isAir() || below.canBeReplaced()) {
+                continue;
+            }
+            if (selfBox.intersects(new AABB(cand))) {
+                continue;
+            }
+            return cand;
+        }
+        return null;
+    }
+
+    public static JsonObject dropItem(OalgoCompanionEntity companion, String query, int count) {
+        if (companion == null || !(companion.level() instanceof ServerLevel level)) {
+            return err("drop", "Missing companion or server level");
+        }
+        CompanionInventory inv = companion.getInventory();
+        String filter = query == null ? "" : query.trim();
+        String lower = filter.toLowerCase(Locale.ROOT);
+        boolean dropAll = lower.equals("all") || lower.equals("tutto") || lower.equals("everything");
+        boolean dropHand = filter.isEmpty() || lower.equals("hand") || lower.equals("held")
+                || lower.equals("mano") || lower.equals("mainhand");
+
+        int remaining = count > 0 ? Math.min(count, 2304) : (dropAll ? 2304 : 64);
+        int dropped = 0;
+        String lastItemId = "";
+        String lastItemName = "";
+        Vec3 look = companion.getLookAngle();
+        double dropX = companion.getX() + look.x * 0.45;
+        double dropY = companion.getEyeY() - 0.3;
+        double dropZ = companion.getZ() + look.z * 0.45;
+
+        if (dropHand) {
+            int slot = inv.getSelectedHotbar();
+            ItemStack handStack = inv.getItem(slot);
+            if (handStack.isEmpty()) {
+                slot = -1;
+                for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
+                    if (!inv.getItem(i).isEmpty()) {
+                        slot = i;
+                        handStack = inv.getItem(i);
+                        break;
+                    }
+                }
+            }
+            if (slot < 0 || handStack.isEmpty()) {
+                return err("drop", "Companion has no items to drop");
+            }
+            int take = count > 0 ? Math.min(remaining, handStack.getCount()) : handStack.getCount();
+            lastItemId = BuiltInRegistries.ITEM.getKey(handStack.getItem()).toString();
+            lastItemName = handStack.getHoverName().getString();
+            ItemStack tossed = inv.removeItem(slot, take);
+            if (!tossed.isEmpty()) {
+                ItemEntity entity = new ItemEntity(level, dropX, dropY, dropZ, tossed);
+                entity.setDeltaMovement(look.x * 0.25, 0.15, look.z * 0.25);
+                entity.setPickUpDelay(20);
+                level.addFreshEntity(entity);
+                dropped += tossed.getCount();
+            }
+        } else {
+            for (int i = 0; i < CompanionInventory.MAIN_SIZE && remaining > 0; i++) {
+                ItemStack stack = inv.getItem(i);
+                if (stack.isEmpty() || (!dropAll && !matchesStackQuery(stack, filter))) {
+                    continue;
+                }
+                int take = Math.min(remaining, stack.getCount());
+                lastItemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+                lastItemName = stack.getHoverName().getString();
+                ItemStack tossed = inv.removeItem(i, take);
+                if (!tossed.isEmpty()) {
+                    ItemEntity entity = new ItemEntity(level, dropX, dropY, dropZ, tossed);
+                    entity.setDeltaMovement(look.x * 0.25, 0.15, look.z * 0.25);
+                    entity.setPickUpDelay(20);
+                    level.addFreshEntity(entity);
+                    dropped += tossed.getCount();
+                    remaining -= tossed.getCount();
+                }
+            }
+        }
+
+        if (dropped > 0) {
+            companion.suppressItemPickup(100);
+            companion.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+            companion.syncEquipmentFromInventory();
+        }
+
+        JsonObject o = ok("drop", dropped > 0
+                ? "Dropped " + dropped + "x " + (lastItemName.isEmpty() ? lastItemId : lastItemName)
+                : "Item not found in inventory: " + filter);
+        o.addProperty("ok", dropped > 0);
+        o.addProperty("dropped", dropped);
+        o.addProperty("itemId", lastItemId);
+        o.addProperty("itemName", lastItemName);
+        return o;
     }
 
     public static JsonObject interactBlock(OalgoCompanionEntity companion, BlockPos pos, Direction face) {
@@ -679,11 +805,25 @@ public final class CompanionActionExecutor {
             return err("give", "Owner is not online");
         }
         String filter = query == null ? "" : query.trim();
-        if (filter.isEmpty()) {
-            return err("give", "Missing item query to give");
+        String lowerFilter = filter.toLowerCase(Locale.ROOT);
+        CompanionInventory inv = companion.getInventory();
+        if (filter.isEmpty() || lowerFilter.equals("hand") || lowerFilter.equals("held")
+                || lowerFilter.equals("mano") || lowerFilter.equals("mainhand")) {
+            ItemStack hand = inv.getMainHand();
+            if (hand.isEmpty()) {
+                for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
+                    if (!inv.getItem(i).isEmpty()) {
+                        hand = inv.getItem(i);
+                        break;
+                    }
+                }
+            }
+            if (hand.isEmpty()) {
+                return err("give", "Companion inventory is empty");
+            }
+            filter = BuiltInRegistries.ITEM.getKey(hand.getItem()).toString();
         }
         int remaining = count > 0 ? Math.min(count, 2304) : 1;
-        CompanionInventory inv = companion.getInventory();
         int given = 0;
         for (int i = 0; i < CompanionInventory.MAIN_SIZE && remaining > 0; i++) {
             ItemStack stack = inv.getItem(i);

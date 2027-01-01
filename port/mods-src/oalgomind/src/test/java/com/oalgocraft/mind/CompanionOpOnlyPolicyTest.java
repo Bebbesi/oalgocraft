@@ -171,4 +171,20 @@ class CompanionOpOnlyPolicyTest {
             Assertions.assertTrue(Files.readString(modSrc, StandardCharsets.UTF_8).contains("CompanionManager.setOpOnly"));
         }
     }
+
+    @Test
+    void companionDropIsRegisteredMutatingAndOpOnlyGated() {
+        Assertions.assertTrue(CompanionRpcHandler.ALL_METHODS.contains("companion.drop"),
+                "companion.drop must be registered in ALL_METHODS");
+        Assertions.assertTrue(CompanionRpcHandler.isMutating("companion.drop"),
+                "companion.drop must be classified as mutating");
+        UUID owner = UUID.randomUUID();
+        var denied = CompanionRpcHandler.checkPermission(
+                false, false, owner, owner, false, CompanionRpcHandler.isMutating("companion.drop"), true);
+        Assertions.assertFalse(denied.allowed());
+        Assertions.assertEquals("OP_REQUIRED", denied.code());
+        var allowed = CompanionRpcHandler.checkPermission(
+                false, true, owner, owner, false, CompanionRpcHandler.isMutating("companion.drop"), true);
+        Assertions.assertTrue(allowed.allowed());
+    }
 }
