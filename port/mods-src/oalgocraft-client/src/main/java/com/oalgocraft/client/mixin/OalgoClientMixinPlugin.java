@@ -63,6 +63,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String POTATO_VEIL_BLOOM_MIXIN = "com.oalgocraft.client.mixin.PotatoVeilBloomMixin";
     private static final String VULKAN_COMMAND_ENCODER_MIXIN = "com.oalgocraft.client.mixin.VulkanCommandEncoderMixin";
     private static final String VULKAN_VMA_BLOCK_SIZE_MIXIN = "com.oalgocraft.client.mixin.VulkanVmaBlockSizeMixin";
+    private static final String NTGL_MUZZLE_FLASH_MIXIN = "com.oalgocraft.client.mixin.NtglMuzzleFlashMixin";
     private static final String CATNIP_GUI_FLUID_MIXIN = "com.oalgocraft.client.mixin.CatnipGuiFluidMixin";
     private static final String CATNIP_NBT_BLOCKPOS_MIXIN = "com.oalgocraft.client.mixin.CatnipNbtBlockPosMixin";
     private static final String SABLE_CLIENT_CLIP_MIXIN = "com.oalgocraft.client.mixin.SableClientLevelClipMixin";
@@ -156,6 +157,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || POTATO_VEIL_BLOOM_MIXIN.equals(mixinClassName)
                 || VULKAN_COMMAND_ENCODER_MIXIN.equals(mixinClassName)
                 || VULKAN_VMA_BLOCK_SIZE_MIXIN.equals(mixinClassName)
+                || NTGL_MUZZLE_FLASH_MIXIN.equals(mixinClassName)
                 || CATNIP_GUI_FLUID_MIXIN.equals(mixinClassName)
                 || CATNIP_NBT_BLOCKPOS_MIXIN.equals(mixinClassName)
                 || CREATE_GUI_MODEL_MIXINS.contains(mixinClassName)
