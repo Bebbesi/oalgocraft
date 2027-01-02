@@ -9,10 +9,12 @@ import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -22,12 +24,15 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -48,6 +53,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -120,6 +126,12 @@ public class OalgoCompanionEntity extends PathfinderMob {
     public static final double AUTO_FOLLOW_TELEPORT_DISTANCE = 48.0;
     /** Cooldown (ticks) after an auto-follow teleport attempt. */
     public static final int AUTO_FOLLOW_TELEPORT_COOLDOWN_TICKS = 20;
+    /** Revalidation interval (ticks) for the cached online owner {@link ServerPlayer} reference. */
+    private static final long OWNER_CACHE_REVALIDATE_TICKS = 10L;
+    /** Squared displacement threshold (0.1 blocks) triggering a periodic SavedData coordinate update. */
+    private static final double SAVED_DATA_POS_CHANGE_SQ = 0.01;
+    private static final Predicate<ItemEntity> PICKUPABLE_ITEM_PREDICATE =
+            item -> item.isAlive() && !item.hasPickUpDelay() && !item.getItem().isEmpty();
 
     private static final EntityDataAccessor<String> DATA_COMPANION_NAME =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
@@ -216,6 +228,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private final CompanionInventory inventory = new CompanionInventory();
     private volatile CompanionFakePlayerBridge fakePlayerBridge;
     private volatile CompanionProfile profile = CompanionProfile.defaultPreset();
+    private final CompanionProfile.NbtDirtyTracker profileNbtTracker = new CompanionProfile.NbtDirtyTracker();
 
     private float saturation = 5.0F;
     private float exhaustion = 0.0F;
@@ -224,8 +237,19 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private int recentCombatTicks = 0;
     private int tankStatsVersion = TANK_STATS_VERSION;
     private volatile CachedGoGoLoco cachedGoGoLoco;
+    private volatile CachedFbxMenuOverrides cachedFbxMenu;
+    private volatile CachedFavoriteOutfits cachedFavoriteOutfits;
+    private volatile CachedVoiceProfile cachedVoiceProfile;
     private volatile CachedAnimationActive cachedAnimationActive;
     private volatile CachedAnimationMeta cachedAnimationMeta;
+    private volatile String cachedOwnerUuidRaw = "";
+    private volatile @Nullable UUID cachedOwnerUuid;
+    private @Nullable ServerPlayer cachedOnlineOwner;
+    private @Nullable UUID cachedOnlineOwnerUuid;
+    private Optional<ServerPlayer> cachedOnlineOwnerOpt = Optional.empty();
+    private long cachedOnlineOwnerCheckTick = Long.MIN_VALUE;
+    private @Nullable ResourceKey<Level> cachedDimKey;
+    private @Nullable String cachedDimId;
     private final CompanionGazeTracker gazeTracker = new CompanionGazeTracker();
     private volatile BlockPos activeBlockFocus;
     private int activeBlockFocusTicks = 0;
@@ -238,7 +262,19 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private CompanionGazeTracker.GazePriority clientGazePriority = CompanionGazeTracker.GazePriority.NONE;
     private boolean clientGazeActive = false;
 
+    private static final CachedAnimationMeta EMPTY_ANIMATION_META =
+            new CachedAnimationMeta("", "", null, "", null, null);
+
     private record CachedGoGoLoco(String raw, CompanionProfile.GoGoLocoState state) {
+    }
+
+    private record CachedFbxMenuOverrides(String raw, Map<String, Float> overrides, boolean wingsEnabled) {
+    }
+
+    private record CachedFavoriteOutfits(String raw, Map<String, String> outfits) {
+    }
+
+    private record CachedVoiceProfile(String raw, CompanionProfile.VoiceProfile profile) {
     }
 
     private record CachedAnimationActive(String raw, boolean active) {
@@ -248,6 +284,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
             String raw,
             String animId,
             UUID targetUuid,
+            String targetUuidStr,
             Float targetYaw,
             Float targetPitch
     ) {
@@ -261,7 +298,24 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private int savedDataSyncTicks = 0;
     private int lastTrackedChunkX = Integer.MIN_VALUE;
     private int lastTrackedChunkZ = Integer.MIN_VALUE;
-    private String lastTrackedDim = "";
+    private @Nullable ResourceKey<Level> lastTrackedDimKey;
+    private boolean lastForcedChunkOwnerOnline = false;
+    private boolean savedDataDirty = true;
+    private boolean hasSyncedSavedData = false;
+    private @Nullable ResourceKey<Level> lastSyncedDimKey;
+    private double lastSyncedX = Double.NaN;
+    private double lastSyncedY = Double.NaN;
+    private double lastSyncedZ = Double.NaN;
+    private @Nullable CompanionProfile lastSyncedProfile;
+    private String lastSyncedCombatStyle = COMBAT_STYLE_AUTO;
+    private String lastSyncedName = "";
+    private String lastSyncedOwnerUuid = "";
+    private @Nullable CompanionInventory.SavedSnapshot cachedInventorySnapshot;
+    private final BlockPos.MutableBlockPos reusableFluidPos = new BlockPos.MutableBlockPos();
+    private float lastSyncedVoiceAmplitude = -1.0F;
+    private float lastSyncedGazeYaw = 0.0F;
+    private float lastSyncedGazePitch = 0.0F;
+    private int lastSyncedGazePriority = 0;
     private int autoFollowTeleportCooldownTicks = 0;
     private boolean wingFlying = false;
     private int wingFlightTicks = 0;
@@ -298,6 +352,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
      */
     public record PassiveRegenDecision(float healAmount, int cooldownTicks, float exhaustionCost) {
         public static final PassiveRegenDecision NONE = new PassiveRegenDecision(0.0F, 0, 0.0F);
+        public static final PassiveRegenDecision FED_REGEN =
+                new PassiveRegenDecision(FED_REGEN_AMOUNT, FED_REGEN_INTERVAL_TICKS, 0.35F);
+        public static final PassiveRegenDecision COMBAT_REGEN =
+                new PassiveRegenDecision(COMBAT_REGEN_AMOUNT, COMBAT_REGEN_INTERVAL_TICKS, 0.15F);
     }
 
     /**
@@ -339,9 +397,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
             return PassiveRegenDecision.NONE;
         }
         if (foodLevel >= FED_REGEN_MIN_FOOD && !inToughFight) {
-            return new PassiveRegenDecision(FED_REGEN_AMOUNT, FED_REGEN_INTERVAL_TICKS, 0.35F);
+            return PassiveRegenDecision.FED_REGEN;
         }
-        return new PassiveRegenDecision(COMBAT_REGEN_AMOUNT, COMBAT_REGEN_INTERVAL_TICKS, 0.15F);
+        return PassiveRegenDecision.COMBAT_REGEN;
     }
 
     /**
@@ -394,6 +452,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (raw == null || raw.isBlank()) {
             return false;
         }
+        if (VALID_COMBAT_STYLES.contains(raw)) {
+            return true;
+        }
         return VALID_COMBAT_STYLES.contains(raw.trim().toLowerCase(Locale.ROOT));
     }
 
@@ -403,6 +464,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
     public static String normalizeCombatStyle(String raw) {
         if (raw == null || raw.isBlank()) {
             return COMBAT_STYLE_AUTO;
+        }
+        if (VALID_COMBAT_STYLES.contains(raw)) {
+            return raw;
         }
         String lower = raw.trim().toLowerCase(Locale.ROOT);
         return VALID_COMBAT_STYLES.contains(lower) ? lower : COMBAT_STYLE_AUTO;
@@ -597,13 +661,15 @@ public class OalgoCompanionEntity extends PathfinderMob {
             if (!CompanionManager.registerLoaded(serverLevel, this)) {
                 return;
             }
-            CompanionSavedData saved = CompanionSavedData.get(serverLevel.getServer());
-            if (saved != null) {
-                saved.upsert(CompanionSavedData.SavedCompanionRecord.fromEntity(this));
-            }
-            if (findOnlineOwner().isPresent()) {
-                int cx = Math.floorDiv(blockPosition().getX(), 16);
-                int cz = Math.floorDiv(blockPosition().getZ(), 16);
+            syncSavedDataNow(serverLevel, true);
+            int cx = getBlockX() >> 4;
+            int cz = getBlockZ() >> 4;
+            lastTrackedChunkX = cx;
+            lastTrackedChunkZ = cz;
+            lastTrackedDimKey = serverLevel.dimension();
+            boolean ownerOnline = findOnlineOwnerFast(serverLevel) != null;
+            lastForcedChunkOwnerOnline = ownerOnline;
+            if (ownerOnline) {
                 CompanionManager.updateForcedChunk(serverLevel.getServer(), getUUID(), serverLevel, cx, cz);
             }
             if (!initHooksCalled) {
@@ -674,12 +740,13 @@ public class OalgoCompanionEntity extends PathfinderMob {
     public void remove(RemovalReason reason) {
         if (!level().isClientSide()) {
             UUID id = getUUID();
+            invalidateCachedOwner();
             if (level() instanceof ServerLevel sl) {
-                CompanionSavedData saved = CompanionSavedData.get(sl.getServer());
-                if (saved != null) {
-                    if (CompanionSavedData.shouldPreserveOnRemoval(reason)) {
-                        saved.upsert(CompanionSavedData.SavedCompanionRecord.fromEntity(this));
-                    } else {
+                if (CompanionSavedData.shouldPreserveOnRemoval(reason)) {
+                    syncSavedDataNow(sl, true);
+                } else {
+                    CompanionSavedData saved = CompanionSavedData.get(sl.getServer());
+                    if (saved != null) {
                         saved.remove(id);
                     }
                 }
@@ -752,9 +819,11 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (isSelfOrOwnFakePlayer(attacker) || isSelfOrOwnFakePlayer(direct)) {
             return false;
         }
-        if (attacker instanceof OalgoCompanionEntity other && other.getOwnerUuidStr().equals(getOwnerUuidStr())
-                && !getOwnerUuidStr().isEmpty()) {
-            return false;
+        if (attacker instanceof OalgoCompanionEntity other) {
+            UUID myOwner = getOwnerUuid();
+            if (myOwner != null && myOwner.equals(other.getOwnerUuid())) {
+                return false;
+            }
         }
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && amount > 0.0F) {
@@ -837,7 +906,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
             float liveAmplitude = resolveLiveSpeakingAmplitude(
                     CompanionVoiceManager.getInstance(), getUUID(), true);
             setVoiceAmplitude(liveAmplitude);
-        } else if (getVoiceAmplitude() >= 0.0F) {
+        } else if (lastSyncedVoiceAmplitude >= 0.0F) {
             setVoiceAmplitude(-1.0F);
         }
 
@@ -1083,13 +1152,12 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     private void tickClientGaze() {
         CachedAnimationMeta meta = getAnimationMetaFast();
-        String targetUuidStr = meta.targetUuid() != null ? meta.targetUuid().toString() : "";
         CompanionGazeTracker.GazeResult raw = CompanionGazeTracker.evaluateClientFrame(
                 this,
                 this.yBodyRot,
                 1.0F,
                 meta.animId(),
-                targetUuidStr,
+                meta.targetUuidStr(),
                 meta.targetYaw(),
                 meta.targetPitch(),
                 getFbxPose()
@@ -1116,13 +1184,16 @@ public class OalgoCompanionEntity extends PathfinderMob {
                 ? result.priority().id()
                 : CompanionGazeTracker.GazePriority.NONE.id();
 
-        if (entityData.get(DATA_GAZE_PRIORITY) != targetPriorityId) {
+        if (lastSyncedGazePriority != targetPriorityId) {
+            lastSyncedGazePriority = targetPriorityId;
             entityData.set(DATA_GAZE_PRIORITY, targetPriorityId);
         }
-        if (Math.abs(entityData.get(DATA_GAZE_YAW) - targetYaw) >= 0.25F) {
+        if (Math.abs(lastSyncedGazeYaw - targetYaw) >= 0.25F) {
+            lastSyncedGazeYaw = targetYaw;
             entityData.set(DATA_GAZE_YAW, targetYaw);
         }
-        if (Math.abs(entityData.get(DATA_GAZE_PITCH) - targetPitch) >= 0.25F) {
+        if (Math.abs(lastSyncedGazePitch - targetPitch) >= 0.25F) {
+            lastSyncedGazePitch = targetPitch;
             entityData.set(DATA_GAZE_PITCH, targetPitch);
         }
     }
@@ -1130,10 +1201,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private CachedAnimationMeta getAnimationMetaFast() {
         String raw = getAnimationJson();
         if (raw == null || raw.isEmpty()) {
-            return new CachedAnimationMeta("", "", null, null, null);
+            return EMPTY_ANIMATION_META;
         }
         CachedAnimationMeta cached = this.cachedAnimationMeta;
-        if (cached != null && raw.equals(cached.raw())) {
+        if (cached != null && (raw == cached.raw() || raw.equals(cached.raw()))) {
             return cached;
         }
         JsonObject obj = parseAnimationJsonObject(raw);
@@ -1144,6 +1215,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
             animId = obj.get("anim_id").getAsString().trim();
         }
         UUID targetUuid = null;
+        String targetUuidStr = "";
         String uuidRaw = "";
         if (obj.has("targetUuid") && obj.get("targetUuid").isJsonPrimitive()) {
             uuidRaw = obj.get("targetUuid").getAsString().trim();
@@ -1151,14 +1223,15 @@ public class OalgoCompanionEntity extends PathfinderMob {
             uuidRaw = obj.get("target_uuid").getAsString().trim();
         }
         if (!uuidRaw.isEmpty()) {
-            try {
-                targetUuid = UUID.fromString(uuidRaw);
-            } catch (IllegalArgumentException ignored) {
+            targetUuid = CompanionProfile.parseUuidFast(uuidRaw);
+            if (targetUuid != null) {
+                targetUuidStr = targetUuid.toString();
             }
         }
         Float targetYaw = readOptionalAnimFloat(obj, "targetYaw", "target_yaw");
         Float targetPitch = readOptionalAnimFloat(obj, "targetPitch", "target_pitch");
-        CachedAnimationMeta fresh = new CachedAnimationMeta(raw, animId, targetUuid, targetYaw, targetPitch);
+        CachedAnimationMeta fresh = new CachedAnimationMeta(
+                raw, animId, targetUuid, targetUuidStr, targetYaw, targetPitch);
         this.cachedAnimationMeta = fresh;
         return fresh;
     }
@@ -1193,15 +1266,38 @@ public class OalgoCompanionEntity extends PathfinderMob {
      * explicitly toggled off via an FBX menu override containing {@code "wing"}).
      */
     public boolean hasWingsEnabled() {
-        Map<String, Float> overrides = getFbxMenuOverrides();
+        return getCachedFbxMenu().wingsEnabled();
+    }
+
+    private static boolean computeWingsEnabled(Map<String, Float> overrides) {
+        if (overrides == null || overrides.isEmpty()) {
+            return true;
+        }
         for (Map.Entry<String, Float> entry : overrides.entrySet()) {
-            String key = entry.getKey() == null ? "" : entry.getKey().toLowerCase(Locale.ROOT);
-            if (key.contains("wing")) {
+            String key = entry.getKey();
+            if (key != null && containsIgnoreCaseAscii(key, "wing")) {
                 Float val = entry.getValue();
                 return val != null && val > 0.05F;
             }
         }
         return true;
+    }
+
+    private static boolean containsIgnoreCaseAscii(String haystack, String needle) {
+        int nLen = needle.length();
+        int max = haystack.length() - nLen;
+        if (max < 0) {
+            return false;
+        }
+        char firstLo = needle.charAt(0);
+        char firstHi = Character.toUpperCase(firstLo);
+        for (int i = 0; i <= max; i++) {
+            char c = haystack.charAt(i);
+            if ((c == firstLo || c == firstHi) && haystack.regionMatches(true, i, needle, 0, nLen)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1231,24 +1327,174 @@ public class OalgoCompanionEntity extends PathfinderMob {
         }
     }
 
+    public CompanionProfile.NbtDirtyTracker getProfileNbtTracker() {
+        return profileNbtTracker;
+    }
+
+    public String getCachedDimensionId() {
+        Level lvl = level();
+        if (lvl == null) {
+            return "minecraft:overworld";
+        }
+        ResourceKey<Level> key = lvl.dimension();
+        if (key == this.cachedDimKey && this.cachedDimId != null) {
+            return this.cachedDimId;
+        }
+        String id = key.identifier().toString();
+        this.cachedDimKey = key;
+        this.cachedDimId = id;
+        return id;
+    }
+
+    public String getCachedOutfitJson() {
+        return profileNbtTracker.getOrSerializeOutfitJson(this.profile, getCombatStyle());
+    }
+
+    public CompanionInventory.SavedSnapshot getOrRefreshInventorySnapshot() {
+        CompanionInventory.SavedSnapshot prev = this.cachedInventorySnapshot;
+        if (prev != null && !hasInventoryChangedSinceSnapshot(prev)) {
+            return prev;
+        }
+        CompanionInventory.SavedSnapshot fresh = inventory.toSavedSnapshot();
+        this.cachedInventorySnapshot = fresh;
+        return fresh;
+    }
+
+    private boolean hasInventoryChangedSinceSnapshot(CompanionInventory.SavedSnapshot snap) {
+        if (inventory.getSelectedHotbar() != snap.selectedHotbar()) {
+            return true;
+        }
+        List<ItemStackWithSlot> snapMain = snap.main();
+        int idx = 0;
+        int mainSnapSize = snapMain.size();
+        for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
+            ItemStack live = inventory.getItem(i);
+            if (!live.isEmpty()) {
+                if (idx >= mainSnapSize) {
+                    return true;
+                }
+                ItemStackWithSlot entry = snapMain.get(idx++);
+                if (entry.slot() != i
+                        || entry.stack().getCount() != live.getCount()
+                        || !ItemStack.isSameItemSameComponents(entry.stack(), live)) {
+                    return true;
+                }
+            }
+        }
+        if (idx != mainSnapSize) {
+            return true;
+        }
+        List<ItemStackWithSlot> snapArmor = snap.armor();
+        idx = 0;
+        int armorSnapSize = snapArmor.size();
+        for (int i = 0; i < CompanionInventory.ARMOR_SIZE; i++) {
+            EquipmentSlot slot = CompanionInventory.slotForArmorIndex(i);
+            ItemStack live = slot != null ? inventory.getArmor(slot) : ItemStack.EMPTY;
+            if (!live.isEmpty()) {
+                if (idx >= armorSnapSize) {
+                    return true;
+                }
+                ItemStackWithSlot entry = snapArmor.get(idx++);
+                if (entry.slot() != i
+                        || entry.stack().getCount() != live.getCount()
+                        || !ItemStack.isSameItemSameComponents(entry.stack(), live)) {
+                    return true;
+                }
+            }
+        }
+        if (idx != armorSnapSize) {
+            return true;
+        }
+        List<ItemStackWithSlot> snapOff = snap.offhand();
+        ItemStack liveOff = inventory.getOffHand();
+        if (liveOff.isEmpty()) {
+            return !snapOff.isEmpty();
+        }
+        if (snapOff.size() != 1) {
+            return true;
+        }
+        ItemStackWithSlot offEntry = snapOff.get(0);
+        return offEntry.slot() != 0
+                || offEntry.stack().getCount() != liveOff.getCount()
+                || !ItemStack.isSameItemSameComponents(offEntry.stack(), liveOff);
+    }
+
+    private boolean hasSavedDataChangedSinceLastSync(ServerLevel serverLevel) {
+        if (!hasSyncedSavedData || savedDataDirty) {
+            return true;
+        }
+        if (serverLevel.dimension() != lastSyncedDimKey) {
+            return true;
+        }
+        double dx = getX() - lastSyncedX;
+        double dy = getY() - lastSyncedY;
+        double dz = getZ() - lastSyncedZ;
+        if ((dx * dx + dy * dy + dz * dz) > SAVED_DATA_POS_CHANGE_SQ) {
+            return true;
+        }
+        CompanionProfile currentProfile = this.profile;
+        if (currentProfile != lastSyncedProfile && !Objects.equals(currentProfile, lastSyncedProfile)) {
+            return true;
+        }
+        if (!getCombatStyle().equals(lastSyncedCombatStyle)) {
+            return true;
+        }
+        if (!getCompanionName().equals(lastSyncedName)) {
+            return true;
+        }
+        if (!getOwnerUuidStr().equals(lastSyncedOwnerUuid)) {
+            return true;
+        }
+        CompanionInventory.SavedSnapshot prevInv = this.cachedInventorySnapshot;
+        return prevInv == null || hasInventoryChangedSinceSnapshot(prevInv);
+    }
+
+    private void syncSavedDataNow(ServerLevel serverLevel, boolean force) {
+        CompanionSavedData saved = CompanionSavedData.get(serverLevel.getServer());
+        if (saved == null) {
+            return;
+        }
+        if (!force && saved.contains(getUUID()) && !hasSavedDataChangedSinceLastSync(serverLevel)) {
+            return;
+        }
+        CompanionSavedData.SavedCompanionRecord record = CompanionSavedData.SavedCompanionRecord.fromEntity(this);
+        if (force) {
+            saved.upsert(record);
+        } else {
+            saved.upsertIfChanged(record);
+        }
+        this.hasSyncedSavedData = true;
+        this.savedDataDirty = false;
+        this.lastSyncedDimKey = serverLevel.dimension();
+        this.lastSyncedX = getX();
+        this.lastSyncedY = getY();
+        this.lastSyncedZ = getZ();
+        this.lastSyncedProfile = this.profile;
+        this.lastSyncedCombatStyle = getCombatStyle();
+        this.lastSyncedName = getCompanionName();
+        this.lastSyncedOwnerUuid = getOwnerUuidStr();
+    }
+
     private void tickPersistenceAndAutoFollow(ServerLevel serverLevel) {
-        int cx = Math.floorDiv(blockPosition().getX(), 16);
-        int cz = Math.floorDiv(blockPosition().getZ(), 16);
-        String dim = serverLevel.dimension().identifier().toString();
-        boolean chunkChanged = cx != lastTrackedChunkX || cz != lastTrackedChunkZ || !dim.equals(lastTrackedDim);
+        int cx = getBlockX() >> 4;
+        int cz = getBlockZ() >> 4;
+        ResourceKey<Level> dimKey = serverLevel.dimension();
+        boolean chunkChanged = cx != lastTrackedChunkX || cz != lastTrackedChunkZ || dimKey != lastTrackedDimKey;
+        ServerPlayer onlineOwner = findOnlineOwnerFast(serverLevel);
+        boolean ownerOnline = onlineOwner != null;
         if (chunkChanged || ++savedDataSyncTicks >= SAVED_DATA_SYNC_INTERVAL_TICKS) {
             savedDataSyncTicks = 0;
             lastTrackedChunkX = cx;
             lastTrackedChunkZ = cz;
-            lastTrackedDim = dim;
-            CompanionSavedData saved = CompanionSavedData.get(serverLevel.getServer());
-            if (saved != null) {
-                saved.upsert(CompanionSavedData.SavedCompanionRecord.fromEntity(this));
-            }
-            if (findOnlineOwner().isPresent()) {
-                CompanionManager.updateForcedChunk(serverLevel.getServer(), getUUID(), serverLevel, cx, cz);
-            } else {
-                CompanionManager.releaseForcedChunk(serverLevel.getServer(), getUUID());
+            lastTrackedDimKey = dimKey;
+            syncSavedDataNow(serverLevel, chunkChanged);
+            if (chunkChanged || ownerOnline != lastForcedChunkOwnerOnline) {
+                lastForcedChunkOwnerOnline = ownerOnline;
+                if (ownerOnline) {
+                    CompanionManager.updateForcedChunk(serverLevel.getServer(), getUUID(), serverLevel, cx, cz);
+                } else {
+                    CompanionManager.releaseForcedChunk(serverLevel.getServer(), getUUID());
+                }
             }
         }
 
@@ -1256,12 +1502,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
             autoFollowTeleportCooldownTicks--;
             return;
         }
-        Optional<ServerPlayer> ownerOpt = findOnlineOwner();
-        if (ownerOpt.isEmpty()) {
+        if (onlineOwner == null) {
             return;
         }
-        ServerPlayer owner = ownerOpt.get();
-        if (!(owner.level() instanceof ServerLevel ownerLevel)) {
+        if (!(onlineOwner.level() instanceof ServerLevel ownerLevel)) {
             return;
         }
         com.oalgocraft.mind.companion.ai.CompanionActionExecutor.BehaviorState bState =
@@ -1269,12 +1513,12 @@ public class OalgoCompanionEntity extends PathfinderMob {
         boolean isFollowMode = bState != null
                 && bState.mode == com.oalgocraft.mind.companion.ai.CompanionActionExecutor.BehaviorMode.FOLLOW;
         boolean hasActiveTask = com.oalgocraft.mind.companion.ai.CompanionTaskQueue.get(this).hasActiveTask();
-        boolean sameDim = serverLevel.dimension().equals(ownerLevel.dimension());
-        double distSq = sameDim ? this.distanceToSqr(owner) : Double.POSITIVE_INFINITY;
+        boolean sameDim = dimKey == ownerLevel.dimension();
+        double distSq = sameDim ? this.distanceToSqr(onlineOwner) : Double.POSITIVE_INFINITY;
         if (shouldAutoFollowTeleport(isFollowMode, hasActiveTask, sameDim, distSq, AUTO_FOLLOW_TELEPORT_DISTANCE)) {
             autoFollowTeleportCooldownTicks = AUTO_FOLLOW_TELEPORT_COOLDOWN_TICKS;
             com.oalgocraft.mind.companion.ai.CompanionPathNavigator.teleportNear(
-                    this, ownerLevel, owner.blockPosition());
+                    this, ownerLevel, onlineOwner.blockPosition());
             setStatusText("Following owner");
         }
     }
@@ -1327,9 +1571,17 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (hazardRescueCooldownTicks > 0) {
             hazardRescueCooldownTicks--;
         }
-        boolean inFluid = isInWater() || isUnderWater() || isInLava()
-                || (level.isLoaded(blockPosition()) && (!level.getFluidState(blockPosition()).isEmpty()
-                || !level.getFluidState(blockPosition().above()).isEmpty()));
+        boolean inFluid = isInWater() || isUnderWater() || isInLava();
+        if (!inFluid) {
+            BlockPos bp = blockPosition();
+            if (level.isLoaded(bp)) {
+                inFluid = !level.getFluidState(bp).isEmpty();
+                if (!inFluid) {
+                    reusableFluidPos.set(bp.getX(), bp.getY() + 1, bp.getZ());
+                    inFluid = !level.getFluidState(reusableFluidPos).isEmpty();
+                }
+            }
+        }
         if (inFluid) {
             // Active upward swim assist even in modded fluids (e.g. liquid latex) that vanilla FloatGoal ignores.
             getJumpControl().jump();
@@ -1351,33 +1603,33 @@ public class OalgoCompanionEntity extends PathfinderMob {
                 setAirSupply(Math.max(getAirSupply(), LOW_AIR_SWIM_THRESHOLD));
                 setStatusText("Escaped hazard");
             } else {
-                findOnlineOwner().ifPresent(owner -> {
-                    if (owner.level() instanceof ServerLevel ownerLevel) {
-                        com.oalgocraft.mind.companion.ai.CompanionPathNavigator.teleportNear(
-                                this, ownerLevel, owner.blockPosition());
-                        setStatusText("Escaped hazard");
-                    }
-                });
+                ServerPlayer owner = findOnlineOwnerFast(level);
+                if (owner != null && owner.level() instanceof ServerLevel ownerLevel) {
+                    com.oalgocraft.mind.companion.ai.CompanionPathNavigator.teleportNear(
+                            this, ownerLevel, owner.blockPosition());
+                    setStatusText("Escaped hazard");
+                }
             }
         } else if (inFluid && getAirSupply() < LOW_AIR_SWIM_THRESHOLD && getStatusText().equals("Idle")) {
             setStatusText("Swimming to safety");
-        } else if (level.getGameTime() % 40L == 0L
-                && (getStatusText().equals("Low oxygen") || getStatusText().equals("Swimming to safety")
-                || getStatusText().equals("Escaped hazard"))
-                && !inFluid) {
-            setStatusText("Idle");
+        } else if (!inFluid && level.getGameTime() % 40L == 0L) {
+            String status = getStatusText();
+            if ("Low oxygen".equals(status) || "Swimming to safety".equals(status)
+                    || "Escaped hazard".equals(status)) {
+                setStatusText("Idle");
+            }
         }
     }
 
     private void pickupNearbyItems(ServerLevel level) {
         AABB box = getBoundingBox().inflate(ITEM_PICKUP_RANGE, 1.0, ITEM_PICKUP_RANGE);
-        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, box,
-                item -> item.isAlive() && !item.hasPickUpDelay() && !item.getItem().isEmpty());
+        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, box, PICKUPABLE_ITEM_PREDICATE);
         if (items.isEmpty()) {
             return;
         }
         boolean changed = false;
-        for (ItemEntity itemEntity : items) {
+        for (int i = 0; i < items.size(); i++) {
+            ItemEntity itemEntity = items.get(i);
             ItemStack before = itemEntity.getItem();
             int prevCount = before.getCount();
             ItemStack leftover = inventory.addItem(before);
@@ -1394,6 +1646,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
             }
         }
         if (changed) {
+            this.savedDataDirty = true;
             inventory.autoEquipBestArmor();
             syncEquipmentFromInventory();
         }
@@ -1448,6 +1701,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
             ItemStack leftover = inventory.addItem(held);
             int accepted = countBefore - leftover.getCount();
             if (accepted > 0) {
+                this.savedDataDirty = true;
                 serverPlayer.setItemInHand(hand, leftover);
                 inventory.autoEquipBestArmor();
                 syncEquipmentFromInventory();
@@ -1573,6 +1827,8 @@ public class OalgoCompanionEntity extends PathfinderMob {
         setCombatStyle(in.getStringOr(KEY_COMBAT_STYLE, COMBAT_STYLE_AUTO));
 
         in.child(KEY_INVENTORY).ifPresent(inventory::load);
+        this.cachedInventorySnapshot = null;
+        this.savedDataDirty = true;
         syncEquipmentFromInventory();
     }
 
@@ -1581,24 +1837,50 @@ public class OalgoCompanionEntity extends PathfinderMob {
      */
     public void applyProfile(CompanionProfile newProfile) {
         CompanionProfile safe = newProfile != null ? newProfile : CompanionProfile.defaultPreset();
+        String prevName = entityData.get(DATA_COMPANION_NAME);
         this.profile = safe;
-        setCompanionName(safe.name());
-        setRole(safe.role());
-        setSkinId(safe.skinId());
-        setSlim(safe.slim());
-        setAiMode(safe.aiMode());
-        setOwnerUuidStr(safe.ownerUuid());
-        setFbxModel(safe.fbxModel());
-        setFbxPose(safe.fbxPose());
-        setFbxMenuJson(safe.fbxMenuJson());
-        setFbxGoGoLocoJson(safe.fbxGoGoLocoJson());
-        setAutoEmotes(safe.autoEmotes());
-        setAutoIdlePose(safe.autoIdlePose());
-        setIdleDelaySec(safe.idleDelaySec());
-        setFavoriteOutfits(safe.favoriteOutfits());
-        setVoiceProfile(safe.voiceProfile());
-        setCustomName(Component.literal(safe.name()));
+        setEntityDataIfChanged(DATA_COMPANION_NAME, safe.name());
+        setEntityDataIfChanged(DATA_ROLE, safe.role());
+        setEntityDataIfChanged(DATA_SKIN_ID, safe.skinId());
+        setEntityDataIfChanged(DATA_SLIM, safe.slim());
+        setEntityDataIfChanged(DATA_AI_MODE, safe.aiMode());
+        setEntityDataIfChanged(DATA_OWNER_UUID, safe.ownerUuid());
+        this.cachedOwnerUuidRaw = safe.ownerUuid();
+        this.cachedOwnerUuid = CompanionProfile.parseUuidFast(safe.ownerUuid());
+        invalidateCachedOwner();
+
+        setEntityDataIfChanged(DATA_FBX_MODEL, safe.fbxModel());
+        setEntityDataIfChanged(DATA_FBX_POSE, safe.fbxPose());
+        if (!safe.fbxPose().isEmpty()) {
+            this.autoStandGraceTicks = AUTO_STAND_GRACE_TICKS;
+        }
+        setEntityDataIfChanged(DATA_FBX_MENU_JSON, safe.fbxMenuJson());
+        Map<String, Float> parsedMenu = safe.fbxMenuOverrides();
+        this.cachedFbxMenu = new CachedFbxMenuOverrides(
+                safe.fbxMenuJson(), parsedMenu, computeWingsEnabled(parsedMenu));
+        setEntityDataIfChanged(DATA_FBX_GOGOLOCO_JSON, safe.fbxGoGoLocoJson());
+        this.cachedGoGoLoco = new CachedGoGoLoco(safe.fbxGoGoLocoJson(), safe.goGoLocoState());
+        setEntityDataIfChanged(DATA_AUTO_EMOTES, safe.autoEmotes());
+        setEntityDataIfChanged(DATA_AUTO_IDLE_POSE, safe.autoIdlePose());
+        setEntityDataIfChanged(DATA_IDLE_DELAY_SEC, safe.idleDelaySec());
+        String favJson = safe.favoriteOutfitsJson();
+        setEntityDataIfChanged(DATA_FAVORITE_OUTFITS_JSON, favJson);
+        this.cachedFavoriteOutfits = new CachedFavoriteOutfits(favJson, safe.favoriteOutfits());
+        CompanionProfile.VoiceProfile vp = safe.voiceProfile();
+        String vpJson = safe.voiceProfileJson();
+        setEntityDataIfChanged(DATA_VOICE_PROFILE_JSON, vpJson);
+        this.cachedVoiceProfile = new CachedVoiceProfile(vpJson, vp);
+        if (!hasCustomName() || !safe.name().equals(prevName)) {
+            setCustomName(Component.literal(safe.name()));
+        }
         setCustomNameVisible(true);
+        this.savedDataDirty = true;
+    }
+
+    private <T> void setEntityDataIfChanged(EntityDataAccessor<T> accessor, T value) {
+        if (!Objects.equals(entityData.get(accessor), value)) {
+            entityData.set(accessor, value);
+        }
     }
 
     public CompanionProfile getProfile() {
@@ -1625,15 +1907,30 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     /**
      * Mirrors mainhand, offhand, and armor from {@link CompanionInventory} onto entity equipment
-     * slots so vanilla rendering and protection calculations stay in sync.
+     * slots so vanilla rendering and protection calculations stay in sync without redundant copies.
      */
     public void syncEquipmentFromInventory() {
-        setItemSlot(EquipmentSlot.MAINHAND, inventory.getMainHand().copy());
-        setItemSlot(EquipmentSlot.OFFHAND, inventory.getOffHand().copy());
-        setItemSlot(EquipmentSlot.HEAD, inventory.getArmor(EquipmentSlot.HEAD).copy());
-        setItemSlot(EquipmentSlot.CHEST, inventory.getArmor(EquipmentSlot.CHEST).copy());
-        setItemSlot(EquipmentSlot.LEGS, inventory.getArmor(EquipmentSlot.LEGS).copy());
-        setItemSlot(EquipmentSlot.FEET, inventory.getArmor(EquipmentSlot.FEET).copy());
+        syncSlotIfChanged(EquipmentSlot.MAINHAND, inventory.getMainHand());
+        syncSlotIfChanged(EquipmentSlot.OFFHAND, inventory.getOffHand());
+        syncSlotIfChanged(EquipmentSlot.HEAD, inventory.getArmor(EquipmentSlot.HEAD));
+        syncSlotIfChanged(EquipmentSlot.CHEST, inventory.getArmor(EquipmentSlot.CHEST));
+        syncSlotIfChanged(EquipmentSlot.LEGS, inventory.getArmor(EquipmentSlot.LEGS));
+        syncSlotIfChanged(EquipmentSlot.FEET, inventory.getArmor(EquipmentSlot.FEET));
+    }
+
+    private void syncSlotIfChanged(EquipmentSlot slot, ItemStack desired) {
+        ItemStack current = getItemBySlot(slot);
+        if (desired == null || desired.isEmpty()) {
+            if (!current.isEmpty()) {
+                setItemSlot(slot, ItemStack.EMPTY);
+            }
+            return;
+        }
+        if (current.getCount() == desired.getCount()
+                && ItemStack.isSameItemSameComponents(current, desired)) {
+            return;
+        }
+        setItemSlot(slot, desired.copy());
     }
 
     public void setTickHook(Consumer<OalgoCompanionEntity> hook) {
@@ -1662,6 +1959,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
             }
         }
         inventory.removeItem(slot, 1);
+        this.savedDataDirty = true;
         syncEquipmentFromInventory();
         level().playSound(null, getX(), getY(), getZ(),
                 SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, 0.6F, 1.0F);
@@ -1736,9 +2034,15 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (safe.length() > 32) {
             safe = safe.substring(0, 32);
         }
-        entityData.set(DATA_COMPANION_NAME, safe);
-        this.profile = this.profile.withName(safe);
-        setCustomName(Component.literal(safe));
+        if (!safe.equals(entityData.get(DATA_COMPANION_NAME))) {
+            entityData.set(DATA_COMPANION_NAME, safe);
+            this.profile = this.profile.withName(safe);
+            setCustomName(Component.literal(safe));
+            this.savedDataDirty = true;
+        } else if (!safe.equals(this.profile.name())) {
+            this.profile = this.profile.withName(safe);
+            this.savedDataDirty = true;
+        }
     }
 
     public String getRole() {
@@ -1747,7 +2051,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setRole(String role) {
         String norm = CompanionProfile.normalizeRole(role);
-        entityData.set(DATA_ROLE, norm);
+        if (!norm.equals(entityData.get(DATA_ROLE))) {
+            entityData.set(DATA_ROLE, norm);
+            this.savedDataDirty = true;
+        }
         this.profile = this.profile.withRole(norm);
     }
 
@@ -1757,7 +2064,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setSkinId(String skinId) {
         String norm = CompanionProfile.normalizeSkinId(skinId);
-        entityData.set(DATA_SKIN_ID, norm);
+        if (!norm.equals(entityData.get(DATA_SKIN_ID))) {
+            entityData.set(DATA_SKIN_ID, norm);
+            this.savedDataDirty = true;
+        }
         this.profile = this.profile.withSkin(norm, isSlim());
     }
 
@@ -1766,7 +2076,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
     }
 
     public void setSlim(boolean slim) {
-        entityData.set(DATA_SLIM, slim);
+        if (entityData.get(DATA_SLIM) != slim) {
+            entityData.set(DATA_SLIM, slim);
+            this.savedDataDirty = true;
+        }
         this.profile = this.profile.withSkin(getSkinId(), slim);
     }
 
@@ -1779,7 +2092,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (safe.length() > 80) {
             safe = safe.substring(0, 80);
         }
-        entityData.set(DATA_STATUS_TEXT, safe);
+        if (!safe.equals(entityData.get(DATA_STATUS_TEXT))) {
+            entityData.set(DATA_STATUS_TEXT, safe);
+        }
     }
 
     public String getActiveTask() {
@@ -1791,7 +2106,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (safe.length() > 80) {
             safe = safe.substring(0, 80);
         }
-        entityData.set(DATA_ACTIVE_TASK, safe);
+        if (!safe.equals(entityData.get(DATA_ACTIVE_TASK))) {
+            entityData.set(DATA_ACTIVE_TASK, safe);
+        }
     }
 
     public String getAiMode() {
@@ -1800,7 +2117,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setAiMode(String aiMode) {
         String norm = CompanionProfile.normalizeAiMode(aiMode);
-        entityData.set(DATA_AI_MODE, norm);
+        if (!norm.equals(entityData.get(DATA_AI_MODE))) {
+            entityData.set(DATA_AI_MODE, norm);
+            this.savedDataDirty = true;
+        }
         this.profile = this.profile.withAiMode(norm);
     }
 
@@ -1810,20 +2130,86 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setOwnerUuidStr(String ownerUuid) {
         String safe = ownerUuid == null ? "" : ownerUuid.trim();
-        entityData.set(DATA_OWNER_UUID, safe);
+        if (!safe.equals(entityData.get(DATA_OWNER_UUID))) {
+            entityData.set(DATA_OWNER_UUID, safe);
+            this.savedDataDirty = true;
+            invalidateCachedOwner();
+        }
+        this.cachedOwnerUuidRaw = safe;
+        this.cachedOwnerUuid = CompanionProfile.parseUuidFast(safe);
         this.profile = this.profile.withOwner(safe, this.profile.ownerName());
     }
 
     public UUID getOwnerUuid() {
-        return CompanionProfile.parseOwnerUuid(getOwnerUuidStr()).orElse(null);
+        String raw = getOwnerUuidStr();
+        if (raw == null || raw.isEmpty()) {
+            return null;
+        }
+        String prevRaw = this.cachedOwnerUuidRaw;
+        if (raw == prevRaw || raw.equals(prevRaw)) {
+            return this.cachedOwnerUuid;
+        }
+        UUID parsed = CompanionProfile.parseUuidFast(raw);
+        this.cachedOwnerUuid = parsed;
+        this.cachedOwnerUuidRaw = raw;
+        return parsed;
+    }
+
+    void invalidateCachedOwner() {
+        this.cachedOnlineOwner = null;
+        this.cachedOnlineOwnerOpt = Optional.empty();
+        this.cachedOnlineOwnerCheckTick = Long.MIN_VALUE;
+    }
+
+    /**
+     * Zero-allocation cached lookup of the online owner {@link ServerPlayer}, revalidating
+     * against {@code PlayerList} every {@value #OWNER_CACHE_REVALIDATE_TICKS} ticks or immediately
+     * on player removal/disconnect/logout.
+     */
+    public @Nullable ServerPlayer findOnlineOwnerFast(@Nullable ServerLevel sl) {
+        UUID owner = getOwnerUuid();
+        if (owner == null || sl == null) {
+            if (this.cachedOnlineOwner != null) {
+                invalidateCachedOwner();
+            }
+            return null;
+        }
+        MinecraftServer srv = sl.getServer();
+        if (srv == null) {
+            return null;
+        }
+        long nowTick = sl.getGameTime();
+        ServerPlayer cached = this.cachedOnlineOwner;
+        if (cached != null
+                && owner.equals(this.cachedOnlineOwnerUuid)
+                && !cached.isRemoved()
+                && cached.connection != null
+                && cached.level() != null
+                && cached.level().getServer() == srv
+                && (nowTick - this.cachedOnlineOwnerCheckTick) < OWNER_CACHE_REVALIDATE_TICKS) {
+            return cached;
+        }
+        if (cached == null
+                && owner.equals(this.cachedOnlineOwnerUuid)
+                && nowTick == this.cachedOnlineOwnerCheckTick) {
+            return null;
+        }
+        ServerPlayer fresh = srv.getPlayerList().getPlayer(owner);
+        this.cachedOnlineOwnerUuid = owner;
+        this.cachedOnlineOwnerCheckTick = nowTick;
+        if (fresh != this.cachedOnlineOwner) {
+            this.cachedOnlineOwner = fresh;
+            this.cachedOnlineOwnerOpt = fresh != null ? Optional.of(fresh) : Optional.empty();
+        }
+        return fresh;
     }
 
     public Optional<ServerPlayer> findOnlineOwner() {
-        UUID owner = getOwnerUuid();
-        if (owner == null || !(level() instanceof ServerLevel sl)) {
+        if (!(level() instanceof ServerLevel sl)) {
             return Optional.empty();
         }
-        return Optional.ofNullable(sl.getServer().getPlayerList().getPlayer(owner));
+        ServerPlayer owner = findOnlineOwnerFast(sl);
+        return owner == null ? Optional.empty() : this.cachedOnlineOwnerOpt;
     }
 
     public boolean isOwner(Entity entity) {
@@ -1844,7 +2230,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setFoodLevel(int level) {
         int clamped = Math.max(0, Math.min(MAX_FOOD_LEVEL, level));
-        entityData.set(DATA_FOOD_LEVEL, clamped);
+        if (entityData.get(DATA_FOOD_LEVEL) != clamped) {
+            entityData.set(DATA_FOOD_LEVEL, clamped);
+        }
     }
 
     public float getSaturation() {
@@ -1860,9 +2248,13 @@ public class OalgoCompanionEntity extends PathfinderMob {
     }
 
     public void setCrouchingFlag(boolean crouching) {
-        entityData.set(DATA_CROUCHING, crouching);
-        setShiftKeyDown(crouching);
-        setPose(crouchPose(crouching));
+        if (entityData.get(DATA_CROUCHING) != crouching) {
+            entityData.set(DATA_CROUCHING, crouching);
+        }
+        if (isShiftKeyDown() != crouching) {
+            setShiftKeyDown(crouching);
+            setPose(crouchPose(crouching));
+        }
     }
 
     private static Pose crouchPose(boolean crouching) {
@@ -1874,7 +2266,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
     }
 
     public void setSpeaking(boolean speaking) {
-        entityData.set(DATA_SPEAKING, speaking);
+        if (entityData.get(DATA_SPEAKING) != speaking) {
+            entityData.set(DATA_SPEAKING, speaking);
+        }
         if (!speaking) {
             setVoiceAmplitude(-1.0F);
         }
@@ -1909,7 +2303,8 @@ public class OalgoCompanionEntity extends PathfinderMob {
         float safe = Float.isFinite(amplitude)
                 ? (amplitude < 0.0F ? -1.0F : Math.max(0.0F, Math.min(1.0F, amplitude)))
                 : -1.0F;
-        if (Math.abs(entityData.get(DATA_VOICE_AMPLITUDE) - safe) > 1e-4F) {
+        if (Math.abs(lastSyncedVoiceAmplitude - safe) > 1e-4F) {
+            lastSyncedVoiceAmplitude = safe;
             entityData.set(DATA_VOICE_AMPLITUDE, safe);
         }
     }
@@ -1978,7 +2373,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setFbxModel(String fbxModel) {
         String norm = CompanionProfile.normalizeFbxModel(fbxModel);
-        entityData.set(DATA_FBX_MODEL, norm);
+        if (!norm.equals(entityData.get(DATA_FBX_MODEL))) {
+            entityData.set(DATA_FBX_MODEL, norm);
+            this.savedDataDirty = true;
+        }
         this.profile = this.profile.withFbxModel(norm);
     }
 
@@ -1988,8 +2386,11 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setFbxPose(String fbxPose) {
         String norm = CompanionProfile.normalizeFbxPose(fbxPose);
-        entityData.set(DATA_FBX_POSE, norm);
-        this.profile = this.profile.withFbxPose(norm);
+        if (!norm.equals(entityData.get(DATA_FBX_POSE))) {
+            entityData.set(DATA_FBX_POSE, norm);
+            this.profile = this.profile.withFbxPose(norm);
+            this.savedDataDirty = true;
+        }
         if (!norm.isEmpty()) {
             this.autoStandGraceTicks = AUTO_STAND_GRACE_TICKS;
         }
@@ -2001,8 +2402,13 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setFbxMenuJson(String fbxMenuJson) {
         String norm = CompanionProfile.normalizeFbxMenuJson(fbxMenuJson);
-        entityData.set(DATA_FBX_MENU_JSON, norm);
-        this.profile = this.profile.withFbxMenuJson(norm);
+        if (!norm.equals(entityData.get(DATA_FBX_MENU_JSON))) {
+            entityData.set(DATA_FBX_MENU_JSON, norm);
+            this.profile = this.profile.withFbxMenuJson(norm);
+            Map<String, Float> parsed = CompanionProfile.parseFbxMenuOverrides(norm);
+            this.cachedFbxMenu = new CachedFbxMenuOverrides(norm, parsed, computeWingsEnabled(parsed));
+            this.savedDataDirty = true;
+        }
     }
 
     public void setFbxMenuValue(String togglePath, float value) {
@@ -2023,8 +2429,20 @@ public class OalgoCompanionEntity extends PathfinderMob {
         setFbxMenuJson(CompanionProfile.EMPTY_FBX_MENU_JSON);
     }
 
+    private CachedFbxMenuOverrides getCachedFbxMenu() {
+        String raw = getFbxMenuJson();
+        CachedFbxMenuOverrides cached = this.cachedFbxMenu;
+        if (cached != null && (raw == cached.raw() || raw.equals(cached.raw()))) {
+            return cached;
+        }
+        Map<String, Float> parsed = CompanionProfile.parseFbxMenuOverrides(raw);
+        CachedFbxMenuOverrides fresh = new CachedFbxMenuOverrides(raw, parsed, computeWingsEnabled(parsed));
+        this.cachedFbxMenu = fresh;
+        return fresh;
+    }
+
     public Map<String, Float> getFbxMenuOverrides() {
-        return CompanionProfile.parseFbxMenuOverrides(getFbxMenuJson());
+        return getCachedFbxMenu().overrides();
     }
 
     // ---- Synced GoGoLoco state ----
@@ -2035,15 +2453,18 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setFbxGoGoLocoJson(String fbxGoGoLocoJson) {
         String norm = CompanionProfile.normalizeFbxGoGoLocoJson(fbxGoGoLocoJson);
-        entityData.set(DATA_FBX_GOGOLOCO_JSON, norm);
-        this.profile = this.profile.withFbxGoGoLocoJson(norm);
-        this.cachedGoGoLoco = new CachedGoGoLoco(norm, CompanionProfile.GoGoLocoState.parse(norm));
+        if (!norm.equals(entityData.get(DATA_FBX_GOGOLOCO_JSON))) {
+            entityData.set(DATA_FBX_GOGOLOCO_JSON, norm);
+            this.profile = this.profile.withFbxGoGoLocoJson(norm);
+            this.cachedGoGoLoco = new CachedGoGoLoco(norm, CompanionProfile.GoGoLocoState.parse(norm));
+            this.savedDataDirty = true;
+        }
     }
 
     public CompanionProfile.GoGoLocoState getFbxGoGoLocoState() {
         String raw = getFbxGoGoLocoJson();
         CachedGoGoLoco cached = this.cachedGoGoLoco;
-        if (cached != null && raw.equals(cached.raw())) {
+        if (cached != null && (raw == cached.raw() || raw.equals(cached.raw()))) {
             return cached.state();
         }
         CompanionProfile.GoGoLocoState parsed = CompanionProfile.GoGoLocoState.parse(raw);
@@ -2054,9 +2475,12 @@ public class OalgoCompanionEntity extends PathfinderMob {
     public void setFbxGoGoLocoState(CompanionProfile.GoGoLocoState state) {
         CompanionProfile.GoGoLocoState safe = state != null ? state : CompanionProfile.GoGoLocoState.DEFAULT;
         String json = safe.toJsonString();
-        entityData.set(DATA_FBX_GOGOLOCO_JSON, json);
-        this.profile = this.profile.withFbxGoGoLocoJson(json);
-        this.cachedGoGoLoco = new CachedGoGoLoco(json, safe);
+        if (!json.equals(entityData.get(DATA_FBX_GOGOLOCO_JSON))) {
+            entityData.set(DATA_FBX_GOGOLOCO_JSON, json);
+            this.profile = this.profile.withFbxGoGoLocoJson(json);
+            this.cachedGoGoLoco = new CachedGoGoLoco(json, safe);
+            this.savedDataDirty = true;
+        }
     }
 
     public void setFbxGoGoLoco(String pose, float heightOffset, boolean poseLock, boolean autoStand) {
@@ -2134,7 +2558,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
     }
 
     public void setAutoEmotes(boolean enabled) {
-        entityData.set(DATA_AUTO_EMOTES, enabled);
+        if (entityData.get(DATA_AUTO_EMOTES) != enabled) {
+            entityData.set(DATA_AUTO_EMOTES, enabled);
+            this.savedDataDirty = true;
+        }
         this.profile = this.profile.withAutoEmotes(enabled);
     }
 
@@ -2143,7 +2570,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
     }
 
     public void setAutoIdlePose(boolean enabled) {
-        entityData.set(DATA_AUTO_IDLE_POSE, enabled);
+        if (entityData.get(DATA_AUTO_IDLE_POSE) != enabled) {
+            entityData.set(DATA_AUTO_IDLE_POSE, enabled);
+            this.savedDataDirty = true;
+        }
         this.profile = this.profile.withAutoIdlePose(enabled);
     }
 
@@ -2153,7 +2583,10 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
     public void setIdleDelaySec(int delaySec) {
         int clamped = CompanionProfile.clampIdleDelaySec(delaySec);
-        entityData.set(DATA_IDLE_DELAY_SEC, clamped);
+        if (entityData.get(DATA_IDLE_DELAY_SEC) != clamped) {
+            entityData.set(DATA_IDLE_DELAY_SEC, clamped);
+            this.savedDataDirty = true;
+        }
         this.profile = this.profile.withIdleDelaySec(clamped);
     }
 
@@ -2167,13 +2600,24 @@ public class OalgoCompanionEntity extends PathfinderMob {
     }
 
     public Map<String, String> getFavoriteOutfits() {
-        return CompanionProfile.parseFavoriteOutfitsJson(getFavoriteOutfitsJson());
+        String raw = getFavoriteOutfitsJson();
+        CachedFavoriteOutfits cached = this.cachedFavoriteOutfits;
+        if (cached != null && (raw == cached.raw() || raw.equals(cached.raw()))) {
+            return cached.outfits();
+        }
+        Map<String, String> parsed = CompanionProfile.parseFavoriteOutfitsJson(raw);
+        this.cachedFavoriteOutfits = new CachedFavoriteOutfits(raw, parsed);
+        return parsed;
     }
 
     public void setFavoriteOutfits(Map<String, String> outfits) {
         Map<String, String> norm = CompanionProfile.normalizeFavoriteOutfits(outfits);
         String serialized = CompanionProfile.serializeFavoriteOutfitsJson(norm);
-        entityData.set(DATA_FAVORITE_OUTFITS_JSON, serialized);
+        if (!serialized.equals(entityData.get(DATA_FAVORITE_OUTFITS_JSON))) {
+            entityData.set(DATA_FAVORITE_OUTFITS_JSON, serialized);
+            this.savedDataDirty = true;
+        }
+        this.cachedFavoriteOutfits = new CachedFavoriteOutfits(serialized, norm);
         this.profile = this.profile.withFavoriteOutfits(norm);
     }
 
@@ -2234,13 +2678,25 @@ public class OalgoCompanionEntity extends PathfinderMob {
     }
 
     public CompanionProfile.VoiceProfile getVoiceProfile() {
-        return CompanionProfile.VoiceProfile.parse(getVoiceProfileJson());
+        String raw = getVoiceProfileJson();
+        CachedVoiceProfile cached = this.cachedVoiceProfile;
+        if (cached != null && (raw == cached.raw() || raw.equals(cached.raw()))) {
+            return cached.profile();
+        }
+        CompanionProfile.VoiceProfile parsed = CompanionProfile.VoiceProfile.parse(raw);
+        this.cachedVoiceProfile = new CachedVoiceProfile(raw, parsed);
+        return parsed;
     }
 
     public void setVoiceProfile(CompanionProfile.VoiceProfile nextProfile) {
         CompanionProfile.VoiceProfile safe = nextProfile != null
                 ? nextProfile : CompanionProfile.VoiceProfile.DEFAULT;
-        entityData.set(DATA_VOICE_PROFILE_JSON, safe.toJsonString());
+        String json = safe.toJsonString();
+        if (!json.equals(entityData.get(DATA_VOICE_PROFILE_JSON))) {
+            entityData.set(DATA_VOICE_PROFILE_JSON, json);
+            this.savedDataDirty = true;
+        }
+        this.cachedVoiceProfile = new CachedVoiceProfile(json, safe);
         this.profile = this.profile.withVoiceProfile(safe);
     }
 
@@ -2360,6 +2816,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
         String norm = normalizeCombatStyle(combatStyle);
         if (!norm.equals(entityData.get(DATA_COMBAT_STYLE))) {
             entityData.set(DATA_COMBAT_STYLE, norm);
+            this.savedDataDirty = true;
         }
         if (COMBAT_STYLE_PASSIVE.equals(norm) && getTarget() != null) {
             setTarget(null);
@@ -2394,7 +2851,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
 
         o.addProperty("ownerUuid", getOwnerUuidStr());
         o.addProperty("ownerName", profile.ownerName());
-        o.addProperty("dimension", level().dimension().identifier().toString());
+        o.addProperty("dimension", getCachedDimensionId());
 
         o.addProperty("x", getX());
         o.addProperty("y", getY());
