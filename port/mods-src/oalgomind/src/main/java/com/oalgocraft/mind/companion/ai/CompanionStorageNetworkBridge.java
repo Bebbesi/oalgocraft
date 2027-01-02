@@ -38,13 +38,23 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
+import net.minecraft.world.level.block.entity.BrushableBlockEntity;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
+import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
+import net.minecraft.world.level.block.entity.CrafterBlockEntity;
+import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
+import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -2876,7 +2886,7 @@ public final class CompanionStorageNetworkBridge {
                     boolean isCraftingTerm = isCraftingTerminalBlock(blockId, be);
 
                     capDirOut[0] = null;
-                    boolean hasStorage = isStorageBlockEntity(level, pos, state, be, capDirOut);
+                    boolean hasStorage = isStorageBlockEntity(level, pos, state, be, blockId, capDirOut);
                     if (hasStorage || isCraftingTerm) {
                         found.add(new CachedStorageBlock(
                                 pos.immutable(), state, blockId, isCraftingTerm, capDirOut[0]));
@@ -2902,16 +2912,317 @@ public final class CompanionStorageNetworkBridge {
         return Ae2ReflectBackend.hasCraftingTerminalPart(be);
     }
 
+    /**
+     * Pure-Java zero-allocation guard rejecting non-storage functional, farming, processing,
+     * automation, display, and trash blocks (including Botany Pots / Botany Pots Tiers, furnaces,
+     * sifters, pipes, chutes, depots, deployers, smelters, generators, and trash cans) from being
+     * treated as general storage chests.
+     */
+    public static boolean isProtectedNonStorageBlockId(String blockId) {
+        if (blockId == null || blockId.isEmpty()) {
+            return false;
+        }
+        int start = trimStart(blockId);
+        int end = trimEnd(blockId, start);
+        if (start >= end) {
+            return false;
+        }
+        int colon = blockId.indexOf(':', start);
+        int nsStart = start;
+        int nsEnd = (colon >= start && colon < end) ? colon : start;
+        int pStart = (colon >= start && colon < end) ? (colon + 1) : start;
+        int pEnd = end;
+        if (pStart >= pEnd) {
+            return false;
+        }
+
+        // 1. Hard-blocked namespaces whose block entities are functional devices/farms/pipes/trash,
+        //    never general player storage chests (checked before any storage-keyword allowlist so
+        //    e.g. botanypotstiers:*_hopper_botany_pot is always protected).
+        if (nsEnd > nsStart) {
+            if (equalsLower(blockId, nsStart, nsEnd, "botanypots")
+                    || equalsLower(blockId, nsStart, nsEnd, "botanypotstiers")
+                    || equalsLower(blockId, nsStart, nsEnd, "botanytrees")
+                    || equalsLower(blockId, nsStart, nsEnd, "pipez")
+                    || equalsLower(blockId, nsStart, nsEnd, "laserio")
+                    || equalsLower(blockId, nsStart, nsEnd, "xnet")
+                    || equalsLower(blockId, nsStart, nsEnd, "prettypipes")
+                    || equalsLower(blockId, nsStart, nsEnd, "createsifter")
+                    || equalsLower(blockId, nsStart, nsEnd, "ironfurnaces")
+                    || equalsLower(blockId, nsStart, nsEnd, "waystones")
+                    || equalsLower(blockId, nsStart, nsEnd, "productivebees")
+                    || equalsLower(blockId, nsStart, nsEnd, "mysticalagriculture")
+                    || equalsLower(blockId, nsStart, nsEnd, "trashcans")) {
+                return true;
+            }
+        }
+
+        // 2. Always protect any botany_pot / trash_can regardless of mod namespace.
+        if (containsLower(blockId, pStart, pEnd, "botany_pot")
+                || containsLower(blockId, pStart, pEnd, "trash_can")
+                || containsLower(blockId, pStart, pEnd, "trashcan")) {
+            return true;
+        }
+
+        // 3. Explicit genuine storage containers are never rejected by machine/workstation keywords.
+        if (hasPathToken(blockId, pStart, pEnd, "chest")
+                || hasPathToken(blockId, pStart, pEnd, "barrel")
+                || hasPathToken(blockId, pStart, pEnd, "shulker")
+                || containsLower(blockId, pStart, pEnd, "item_vault")
+                || hasPathToken(blockId, pStart, pEnd, "crate")
+                || hasPathToken(blockId, pStart, pEnd, "drawer")
+                || hasPathToken(blockId, pStart, pEnd, "drawers")
+                || hasPathToken(blockId, pStart, pEnd, "cabinet")
+                || hasPathToken(blockId, pStart, pEnd, "fridge")
+                || hasPathToken(blockId, pStart, pEnd, "pantry")
+                || hasPathToken(blockId, pStart, pEnd, "strongbox")
+                || hasPathToken(blockId, pStart, pEnd, "toolbox")
+                || hasPathToken(blockId, pStart, pEnd, "repository")
+                || containsLower(blockId, pStart, pEnd, "storage_lectern")
+                || hasPathToken(blockId, pStart, pEnd, "backpack")
+                || hasPathToken(blockId, pStart, pEnd, "bin")
+                || hasPathToken(blockId, pStart, pEnd, "silo")) {
+            return false;
+        }
+
+        // 4. Non-storage functional, farming, cooking, processing, automation, and display blocks.
+        return hasPathToken(blockId, pStart, pEnd, "furnace")
+                || hasPathToken(blockId, pStart, pEnd, "smoker")
+                || hasPathToken(blockId, pStart, pEnd, "smelter")
+                || hasPathToken(blockId, pStart, pEnd, "foundry")
+                || hasPathToken(blockId, pStart, pEnd, "kiln")
+                || hasPathToken(blockId, pStart, pEnd, "oven")
+                || containsLower(blockId, pStart, pEnd, "brewing_stand")
+                || containsLower(blockId, pStart, pEnd, "cooking_pot")
+                || containsLower(blockId, pStart, pEnd, "cutting_board")
+                || hasPathToken(blockId, pStart, pEnd, "skillet")
+                || hasPathToken(blockId, pStart, pEnd, "stove")
+                || hasPathToken(blockId, pStart, pEnd, "campfire")
+                || hasPathToken(blockId, pStart, pEnd, "jukebox")
+                || containsLower(blockId, pStart, pEnd, "chiseled_bookshelf")
+                || hasPathToken(blockId, pStart, pEnd, "lectern")
+                || containsLower(blockId, pStart, pEnd, "decorated_pot")
+                || containsLower(blockId, pStart, pEnd, "flower_pot")
+                || hasPathToken(blockId, pStart, pEnd, "planter")
+                || hasPathToken(blockId, pStart, pEnd, "cloche")
+                || hasPathToken(blockId, pStart, pEnd, "phytogenic")
+                || hasPathToken(blockId, pStart, pEnd, "beehive")
+                || containsLower(blockId, pStart, pEnd, "bee_nest")
+                || hasPathToken(blockId, pStart, pEnd, "centrifuge")
+                || hasPathToken(blockId, pStart, pEnd, "incubator")
+                || hasPathToken(blockId, pStart, pEnd, "crafter")
+                || hasPathToken(blockId, pStart, pEnd, "beacon")
+                || hasPathToken(blockId, pStart, pEnd, "composter")
+                || containsLower(blockId, pStart, pEnd, "respawn_anchor")
+                || containsLower(blockId, pStart, pEnd, "suspicious_sand")
+                || containsLower(blockId, pStart, pEnd, "suspicious_gravel")
+                || hasPathToken(blockId, pStart, pEnd, "brushable")
+                || hasPathToken(blockId, pStart, pEnd, "dispenser")
+                || hasPathToken(blockId, pStart, pEnd, "dropper")
+                || hasPathToken(blockId, pStart, pEnd, "hopper")
+                || hasPathToken(blockId, pStart, pEnd, "chute")
+                || hasPathToken(blockId, pStart, pEnd, "funnel")
+                || hasPathToken(blockId, pStart, pEnd, "depot")
+                || hasPathToken(blockId, pStart, pEnd, "basin")
+                || hasPathToken(blockId, pStart, pEnd, "deployer")
+                || hasPathToken(blockId, pStart, pEnd, "belt")
+                || hasPathToken(blockId, pStart, pEnd, "millstone")
+                || hasPathToken(blockId, pStart, pEnd, "crusher")
+                || containsLower(blockId, pStart, pEnd, "crushing_wheel")
+                || hasPathToken(blockId, pStart, pEnd, "pulverizer")
+                || hasPathToken(blockId, pStart, pEnd, "macerator")
+                || hasPathToken(blockId, pStart, pEnd, "compressor")
+                || hasPathToken(blockId, pStart, pEnd, "combiner")
+                || hasPathToken(blockId, pStart, pEnd, "extruder")
+                || hasPathToken(blockId, pStart, pEnd, "sifter")
+                || hasPathToken(blockId, pStart, pEnd, "sawmill")
+                || hasPathToken(blockId, pStart, pEnd, "assembler")
+                || hasPathToken(blockId, pStart, pEnd, "inscriber")
+                || hasPathToken(blockId, pStart, pEnd, "charger")
+                || containsLower(blockId, pStart, pEnd, "enrichment_chamber")
+                || containsLower(blockId, pStart, pEnd, "metallurgic_infuser")
+                || containsLower(blockId, pStart, pEnd, "purification_chamber")
+                || containsLower(blockId, pStart, pEnd, "mechanical_press")
+                || containsLower(blockId, pStart, pEnd, "mechanical_mixer")
+                || containsLower(blockId, pStart, pEnd, "mechanical_saw")
+                || hasPathToken(blockId, pStart, pEnd, "compactor")
+                || hasPathToken(blockId, pStart, pEnd, "electrolyzer")
+                || hasPathToken(blockId, pStart, pEnd, "separator")
+                || hasPathToken(blockId, pStart, pEnd, "distiller")
+                || hasPathToken(blockId, pStart, pEnd, "reactor")
+                || hasPathToken(blockId, pStart, pEnd, "generator")
+                || hasPathToken(blockId, pStart, pEnd, "dynamo")
+                || hasPathToken(blockId, pStart, pEnd, "turbine")
+                || hasPathToken(blockId, pStart, pEnd, "capacitor")
+                || containsLower(blockId, pStart, pEnd, "sag_mill")
+                || containsLower(blockId, pStart, pEnd, "slice_and_splice")
+                || containsLower(blockId, pStart, pEnd, "soul_binder")
+                || containsLower(blockId, pStart, pEnd, "painting_machine")
+                || containsLower(blockId, pStart, pEnd, "imbuement_chamber")
+                || containsLower(blockId, pStart, pEnd, "enchanting_apparatus")
+                || hasPathToken(blockId, pStart, pEnd, "pedestal")
+                || hasPathToken(blockId, pStart, pEnd, "altar")
+                || hasPathToken(blockId, pStart, pEnd, "spawner")
+                || hasPathToken(blockId, pStart, pEnd, "waystone")
+                || hasPathToken(blockId, pStart, pEnd, "pipe")
+                || hasPathToken(blockId, pStart, pEnd, "conduit")
+                || hasPathToken(blockId, pStart, pEnd, "duct");
+    }
+
+    private static boolean hasPathToken(String s, int start, int end, String lowerToken) {
+        int tLen = lowerToken.length();
+        if (tLen == 0 || (end - start) < tLen) {
+            return false;
+        }
+        int pos = start;
+        while (pos < end) {
+            int sep = s.indexOf('_', pos);
+            int tokEnd = (sep >= pos && sep < end) ? sep : end;
+            if ((tokEnd - pos) == tLen && equalsLower(s, pos, tokEnd, lowerToken)) {
+                return true;
+            }
+            if (tokEnd >= end) {
+                break;
+            }
+            pos = tokEnd + 1;
+        }
+        return false;
+    }
+
+    /**
+     * Runtime guard combining {@link #isProtectedNonStorageBlockId(String)} with vanilla functional
+     * {@link BlockEntity} superclass checks and zero-dependency BotanyPots class-name checks.
+     */
+    public static boolean isProtectedNonStorageContainer(BlockState state, BlockEntity be, String blockId) {
+        if (isProtectedNonStorageBlockId(blockId)) {
+            return true;
+        }
+        if (be != null) {
+            if (be instanceof AbstractFurnaceBlockEntity
+                    || be instanceof BrewingStandBlockEntity
+                    || be instanceof JukeboxBlockEntity
+                    || be instanceof ChiseledBookShelfBlockEntity
+                    || be instanceof LecternBlockEntity
+                    || be instanceof DecoratedPotBlockEntity
+                    || be instanceof CampfireBlockEntity
+                    || be instanceof CrafterBlockEntity
+                    || be instanceof BrushableBlockEntity) {
+                return true;
+            }
+            String clsName = be.getClass().getName();
+            if (containsLower(clsName, 0, clsName.length(), "botanypot")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static final Direction[] ALL_DIRECTIONS = Direction.values();
+
+    /**
+     * Defense-in-depth {@link WorldlyContainer} slot guard: for a plain {@link Container} all slots
+     * are accessible; for a {@link WorldlyContainer} (such as Shulker Boxes, Botany Pots, or modded
+     * sided machines), a slot may only be listed or extracted if at least one face exposes it via
+     * {@link WorldlyContainer#getSlotsForFace(Direction)} AND permits extraction via
+     * {@link WorldlyContainer#canTakeItemThroughFace(int, ItemStack, Direction)}.
+     */
+    public static boolean canSafelyReadOrExtractSlot(Container container, int slot, ItemStack stack) {
+        if (container == null || stack == null || stack.isEmpty()) {
+            return false;
+        }
+        if (!(container instanceof WorldlyContainer wc)) {
+            return true;
+        }
+        return canTakeThroughAnyFace(wc, slot, stack);
+    }
+
+    static boolean canTakeThroughAnyFace(WorldlyContainer wc, int slot, ItemStack stack) {
+        if (wc == null || stack == null) {
+            return false;
+        }
+        for (int d = 0; d < ALL_DIRECTIONS.length; d++) {
+            Direction dir = ALL_DIRECTIONS[d];
+            int[] faceSlots = wc.getSlotsForFace(dir);
+            if (faceSlots == null || faceSlots.length == 0) {
+                continue;
+            }
+            for (int k = 0; k < faceSlots.length; k++) {
+                if (faceSlots[k] == slot) {
+                    if (wc.canTakeItemThroughFace(slot, stack, dir)) {
+                        return true;
+                    }
+                    break;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Defense-in-depth {@link WorldlyContainer} insertion guard: verifies both
+     * {@link Container#canPlaceItem(int, ItemStack)} and, when {@code container} implements
+     * {@link WorldlyContainer}, that at least one face exposes {@code slot} via
+     * {@link WorldlyContainer#getSlotsForFace(Direction)} AND permits insertion via
+     * {@link WorldlyContainer#canPlaceItemThroughFace(int, ItemStack, Direction)}.
+     */
+    public static boolean canSafelyInsertSlot(Container container, int slot, ItemStack stack) {
+        if (container == null || stack == null || stack.isEmpty()) {
+            return false;
+        }
+        if (!container.canPlaceItem(slot, stack)) {
+            return false;
+        }
+        if (!(container instanceof WorldlyContainer wc)) {
+            return true;
+        }
+        return canPlaceThroughAnyFace(wc, slot, stack);
+    }
+
+    static boolean canPlaceThroughAnyFace(WorldlyContainer wc, int slot, ItemStack stack) {
+        if (wc == null || stack == null) {
+            return false;
+        }
+        for (int d = 0; d < ALL_DIRECTIONS.length; d++) {
+            Direction dir = ALL_DIRECTIONS[d];
+            int[] faceSlots = wc.getSlotsForFace(dir);
+            if (faceSlots == null || faceSlots.length == 0) {
+                continue;
+            }
+            for (int k = 0; k < faceSlots.length; k++) {
+                if (faceSlots[k] == slot) {
+                    if (wc.canPlaceItemThroughFace(slot, stack, dir)) {
+                        return true;
+                    }
+                    break;
+                }
+            }
+        }
+        return false;
+    }
+
+    static boolean isSlotExposedOnAnyFace(WorldlyContainer wc, int slot) {
+        for (int d = 0; d < ALL_DIRECTIONS.length; d++) {
+            int[] faceSlots = wc.getSlotsForFace(ALL_DIRECTIONS[d]);
+            if (faceSlots == null) {
+                continue;
+            }
+            for (int k = 0; k < faceSlots.length; k++) {
+                if (faceSlots[k] == slot) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static boolean isStorageBlockEntity(
             ServerLevel level,
             BlockPos pos,
             BlockState state,
             BlockEntity be,
+            String blockId,
             Direction[] preferredCapDirOut
     ) {
-        if (be instanceof Container || state.getBlock() instanceof ChestBlock) {
-            return true;
-        }
         if (Ae2ReflectBackend.tryCreate(level, pos, be, null) != null) {
             return true;
         }
@@ -2919,6 +3230,12 @@ public final class CompanionStorageNetworkBridge {
             return true;
         }
         if (SsnReflectBackend.tryCreate(level, pos, be, null) != null) {
+            return true;
+        }
+        if (isProtectedNonStorageContainer(state, be, blockId)) {
+            return false;
+        }
+        if (be instanceof Container || state.getBlock() instanceof ChestBlock) {
             return true;
         }
         if (probeItemCapability(level, pos, null, preferredCapDirOut) != null) {
@@ -3023,6 +3340,13 @@ public final class CompanionStorageNetworkBridge {
         StorageAdapter ssn = SsnReflectBackend.tryCreate(level, pos, be, dedupe);
         if (ssn != null) {
             return ssn;
+        }
+
+        // Guard: never treat Botany Pots, furnaces, processing machines, pipes, or trash cans as storage.
+        Identifier bid = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        String blockId = bid != null ? bid.toString() : "";
+        if (isProtectedNonStorageContainer(state, be, blockId)) {
+            return null;
         }
 
         // 4. Double Chest (ChestBlock.getContainer) with half deduplication
@@ -3196,7 +3520,8 @@ public final class CompanionStorageNetworkBridge {
             int size = container.getContainerSize();
             for (int i = 0; i < size; i++) {
                 ItemStack st = container.getItem(i);
-                if (st.isEmpty() || !matchesStackQuery(st, queryFilter)) {
+                if (st.isEmpty() || !canSafelyReadOrExtractSlot(container, i, st)
+                        || !matchesStackQuery(st, queryFilter)) {
                     continue;
                 }
                 String id = itemIdOf(st);
@@ -3221,7 +3546,8 @@ public final class CompanionStorageNetworkBridge {
             int size = container.getContainerSize();
             for (int i = 0; i < size; i++) {
                 ItemStack st = container.getItem(i);
-                if (!st.isEmpty() && matchesStackQuery(st, queryFilter)) {
+                if (!st.isEmpty() && canSafelyReadOrExtractSlot(container, i, st)
+                        && matchesStackQuery(st, queryFilter)) {
                     total = safeAdd(total, st.getCount());
                 }
             }
@@ -3233,7 +3559,8 @@ public final class CompanionStorageNetworkBridge {
             int size = container.getContainerSize();
             for (int i = 0; i < size; i++) {
                 ItemStack st = container.getItem(i);
-                if (!st.isEmpty() && itemIds.contains(itemIdOf(st))) {
+                if (!st.isEmpty() && canSafelyReadOrExtractSlot(container, i, st)
+                        && itemIds.contains(itemIdOf(st))) {
                     return true;
                 }
             }
@@ -3247,7 +3574,8 @@ public final class CompanionStorageNetworkBridge {
             int size = container.getContainerSize();
             for (int i = 0; i < size && remaining > 0; i++) {
                 ItemStack stack = container.getItem(i);
-                if (stack.isEmpty() || !matchesStackQuery(stack, queryFilter)) {
+                if (stack.isEmpty() || !canSafelyReadOrExtractSlot(container, i, stack)
+                        || !matchesStackQuery(stack, queryFilter)) {
                     continue;
                 }
                 int want = Math.min(remaining, stack.getCount());
@@ -3277,7 +3605,7 @@ public final class CompanionStorageNetworkBridge {
             int size = container.getContainerSize();
             for (int i = 0; i < size; i++) {
                 ItemStack stack = container.getItem(i);
-                if (stack.isEmpty()) {
+                if (stack.isEmpty() || !canSafelyReadOrExtractSlot(container, i, stack)) {
                     continue;
                 }
                 boolean anyOpen = false;
@@ -3342,7 +3670,11 @@ public final class CompanionStorageNetworkBridge {
         @Override
         public boolean hasSpaceHint() {
             int size = container.getContainerSize();
+            WorldlyContainer wc = (container instanceof WorldlyContainer w) ? w : null;
             for (int i = 0; i < size; i++) {
+                if (wc != null && !isSlotExposedOnAnyFace(wc, i)) {
+                    continue;
+                }
                 ItemStack st = container.getItem(i);
                 if (st.isEmpty() || st.getCount() < Math.min(st.getMaxStackSize(), container.getMaxStackSize())) {
                     return true;
@@ -6277,12 +6609,13 @@ public final class CompanionStorageNetworkBridge {
         return shouldDepositOffhandAny(filters, inv.getOffHand());
     }
 
-    private static ItemStack insertIntoVanillaContainer(Container container, ItemStack stack) {
+    static ItemStack insertIntoVanillaContainer(Container container, ItemStack stack) {
         ItemStack remaining = stack.copy();
         int size = container.getContainerSize();
         for (int i = 0; i < size && !remaining.isEmpty(); i++) {
             ItemStack cur = container.getItem(i);
-            if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, remaining)) {
+            if (!cur.isEmpty() && canSafelyInsertSlot(container, i, remaining)
+                    && ItemStack.isSameItemSameComponents(cur, remaining)) {
                 int space = Math.min(cur.getMaxStackSize(), container.getMaxStackSize()) - cur.getCount();
                 if (space > 0) {
                     int move = Math.min(space, remaining.getCount());
@@ -6293,7 +6626,7 @@ public final class CompanionStorageNetworkBridge {
             }
         }
         for (int i = 0; i < size && !remaining.isEmpty(); i++) {
-            if (container.getItem(i).isEmpty() && container.canPlaceItem(i, remaining)) {
+            if (container.getItem(i).isEmpty() && canSafelyInsertSlot(container, i, remaining)) {
                 int move = Math.min(remaining.getMaxStackSize(), container.getMaxStackSize());
                 move = Math.min(move, remaining.getCount());
                 container.setItem(i, remaining.copyWithCount(move));
