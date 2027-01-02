@@ -2,7 +2,6 @@ package com.oalgocraft.mind.companion.ai;
 
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -94,6 +93,19 @@ public final class CompanionGazeTracker {
     public static final float PARTNER_PITCH_DAMP_RATE = 7.5F;
     public static final float MAX_PARTNER_TURN_DEG_PER_TICK = 12.0F;
     public static final float MAX_PARTNER_PITCH_DEG_PER_TICK = 8.0F;
+
+    /** Sentinel packed (NaN, NaN) yaw/pitch pair representing an out-of-range / behind-back miss. */
+    private static final long PACKED_MISS = 0x7FC00000_7FC00000L;
+    private static final double DEG_TO_RAD = Math.PI / 180.0;
+    private static final double RAD_TO_DEG = 180.0 / Math.PI;
+    private static final String[] WORK_KEYWORDS = {
+            "mine", "dig", "chop", "place", "build", "schematic", "farm",
+            "harvest", "craft", "smelt", "chest", "interact", "use_block", "break"
+    };
+    private record CachedUuid(String raw, UUID uuid) {
+    }
+
+    private static volatile CachedUuid lastParsedUuid = null;
 
     /**
      * Explicit gaze target priority tiers, ordered from highest priority (1) to lowest (5).
@@ -283,6 +295,12 @@ public final class CompanionGazeTracker {
     private GazePriority currentPriority = GazePriority.NONE;
     private boolean active = false;
     private double lastAgeTicks = Double.NaN;
+    private GazeResult cachedResult = GazeResult.NEUTRAL;
+    // Reusable scratch fields for zero-alloc raw evaluation inside stateful update()
+    private float rawScratchYawDeg = 0.0F;
+    private float rawScratchPitchDeg = 0.0F;
+    private GazePriority rawScratchPriority = GazePriority.NONE;
+    private boolean rawScratchActive = false;
 
     public CompanionGazeTracker() {
     }
@@ -299,16 +317,18 @@ public final class CompanionGazeTracker {
     /**
      * Evaluates priority gaze candidates from {@code input} and smoothly integrates them over
      * {@code dtSec} seconds using priority-tuned exponential damping and slew limiting.
+     * Zero-alloc on steady-state and neutral ticks.
      */
     public GazeResult update(GazeInput input, float dtSec) {
-        GazeResult raw = evaluateRaw(input);
-        return smoothToward(raw, dtSec);
+        evaluateRawIntoScratch(input);
+        return smoothTowardPrimitive(
+                rawScratchYawDeg, rawScratchPitchDeg, rawScratchPriority, rawScratchActive, dtSec);
     }
 
     /**
      * Frame-rate-independent update keyed by monotonic {@code ageTicks} ({@code tickCount + partialTick}).
      * Safe to invoke from both 20 TPS entity ticks and 60–500 FPS render passes without tug-of-war:
-     * non-advancing timestamps return the already-current smoothed state cleanly.
+     * non-advancing timestamps return the already-current smoothed state cleanly with zero allocations.
      */
     public GazeResult updateAtAge(GazeInput input, double ageTicks) {
         double safeAge = Double.isFinite(ageTicks) ? Math.max(0.0, ageTicks) : 0.0;
@@ -321,7 +341,7 @@ public final class CompanionGazeTracker {
             }
             if (deltaTicks <= 1e-4) {
                 // Render pass already advanced past current integer tick; preserve C1 continuity.
-                return currentResult();
+                return this.cachedResult;
             }
             float dtSec = (float) Math.min(0.25, deltaTicks / 20.0);
             this.lastAgeTicks = safeAge;
@@ -336,16 +356,30 @@ public final class CompanionGazeTracker {
      * {@code dtSec} seconds, strictly clamping output angles to {@code [-75, +75]} / {@code [-45, +45]}.
      */
     public GazeResult smoothToward(GazeResult target, float dtSec) {
-        GazeResult safeTarget = target != null ? target : GazeResult.NEUTRAL;
+        if (target == null || !target.active()) {
+            return smoothTowardPrimitive(0.0F, 0.0F, GazePriority.NONE, false, dtSec);
+        }
+        return smoothTowardPrimitive(
+                target.relYawDeg(), target.relPitchDeg(), target.priority(), true, dtSec);
+    }
+
+    private GazeResult smoothTowardPrimitive(
+            float targetYawDeg,
+            float targetPitchDeg,
+            GazePriority targetPriority,
+            boolean targetActive,
+            float dtSec
+    ) {
         float dt = (Float.isFinite(dtSec) && dtSec > 0.0F)
                 ? Math.max(0.001F, Math.min(0.25F, dtSec))
                 : DEFAULT_DT_SEC;
 
-        if (!safeTarget.active()) {
+        if (!targetActive) {
             if (!this.active && Math.abs(this.smoothedYawDeg) < 0.01F && Math.abs(this.smoothedPitchDeg) < 0.01F) {
                 this.smoothedYawDeg = 0.0F;
                 this.smoothedPitchDeg = 0.0F;
                 this.currentPriority = GazePriority.NONE;
+                this.cachedResult = GazeResult.NEUTRAL;
                 return GazeResult.NEUTRAL;
             }
             float alpha = 1.0F - (float) Math.exp(-RATE_RELEASE * dt);
@@ -357,22 +391,40 @@ public final class CompanionGazeTracker {
                 this.smoothedPitchDeg = 0.0F;
                 this.currentPriority = GazePriority.NONE;
                 this.active = false;
+                this.cachedResult = GazeResult.NEUTRAL;
                 return GazeResult.NEUTRAL;
             }
             this.currentPriority = GazePriority.NONE;
             this.active = true;
-            return new GazeResult(this.smoothedYawDeg, this.smoothedPitchDeg, GazePriority.NONE, true);
+            return updateCachedResult();
         }
 
-        float rate = smoothingRateFor(safeTarget.priority());
-        float maxStep = slewLimitFor(safeTarget.priority()) * dt;
+        GazePriority prio = targetPriority != null ? targetPriority : GazePriority.NONE;
+        float rate = smoothingRateFor(prio);
+        float maxStep = slewLimitFor(prio) * dt;
         float alpha = 1.0F - (float) Math.exp(-rate * dt);
 
-        this.smoothedYawDeg = clampYawDeg(stepDamped(this.smoothedYawDeg, safeTarget.relYawDeg(), alpha, maxStep));
-        this.smoothedPitchDeg = clampPitchDeg(stepDamped(this.smoothedPitchDeg, safeTarget.relPitchDeg(), alpha, maxStep));
-        this.currentPriority = safeTarget.priority();
+        this.smoothedYawDeg = clampYawDeg(stepDamped(this.smoothedYawDeg, targetYawDeg, alpha, maxStep));
+        this.smoothedPitchDeg = clampPitchDeg(stepDamped(this.smoothedPitchDeg, targetPitchDeg, alpha, maxStep));
+        this.currentPriority = prio;
         this.active = true;
-        return new GazeResult(this.smoothedYawDeg, this.smoothedPitchDeg, this.currentPriority, true);
+        return updateCachedResult();
+    }
+
+    private GazeResult updateCachedResult() {
+        GazeResult cur = this.cachedResult;
+        if (cur != null
+                && cur.active() == this.active
+                && cur.priority() == this.currentPriority
+                && cur.relYawDeg() == this.smoothedYawDeg
+                && cur.relPitchDeg() == this.smoothedPitchDeg) {
+            return cur;
+        }
+        GazeResult next = this.active
+                ? new GazeResult(this.smoothedYawDeg, this.smoothedPitchDeg, this.currentPriority, true)
+                : GazeResult.NEUTRAL;
+        this.cachedResult = next;
+        return next;
     }
 
     /**
@@ -387,7 +439,7 @@ public final class CompanionGazeTracker {
                 return smoothToward(target, DEFAULT_DT_SEC);
             }
             if (deltaTicks <= 1e-4) {
-                return currentResult();
+                return this.cachedResult;
             }
             float dtSec = (float) Math.min(0.25, deltaTicks / 20.0);
             this.lastAgeTicks = safeAge;
@@ -398,9 +450,7 @@ public final class CompanionGazeTracker {
     }
 
     public GazeResult currentResult() {
-        return active
-                ? new GazeResult(smoothedYawDeg, smoothedPitchDeg, currentPriority, true)
-                : GazeResult.NEUTRAL;
+        return this.cachedResult;
     }
 
     public float currentYawDeg() {
@@ -425,11 +475,91 @@ public final class CompanionGazeTracker {
         this.currentPriority = GazePriority.NONE;
         this.active = false;
         this.lastAgeTicks = Double.NaN;
+        this.cachedResult = GazeResult.NEUTRAL;
     }
 
     // -------------------------------------------------------------------------
     // Pure-Java Priority Evaluation & Gaze Math
     // -------------------------------------------------------------------------
+
+    private void evaluateRawIntoScratch(GazeInput input) {
+        if (input == null || !isFiniteVec(input.companionEyePos()) || !Float.isFinite(input.bodyYawDeg())
+                || input.gazeSuppressed()) {
+            this.rawScratchYawDeg = 0.0F;
+            this.rawScratchPitchDeg = 0.0F;
+            this.rawScratchPriority = GazePriority.NONE;
+            this.rawScratchActive = false;
+            return;
+        }
+
+        Vec3 eye = input.companionEyePos();
+        double ex = eye.x;
+        double ey = eye.y;
+        double ez = eye.z;
+        float bodyYaw = input.bodyYawDeg();
+        double safeAge = Double.isFinite(input.ageTicks()) ? Math.max(0.0, input.ageTicks()) : 0.0;
+
+        Vec3 partner = input.partnerEyePos();
+        if (isFiniteVec(partner)) {
+            long packed = computeRelativeAnglesPacked(
+                    ex, ey, ez, bodyYaw, partner.x, partner.y, partner.z, PARTNER_LOOK_RANGE, true);
+            if (packed != PACKED_MISS) {
+                double tSec = safeAge * 0.05;
+                float microYaw = (float) (Math.sin(tSec * 0.85 + seedPhase(input.seedHash(), 11L)) * 1.1);
+                float microPitch = (float) (Math.sin(tSec * 0.62 + seedPhase(input.seedHash(), 23L)) * 0.7);
+                this.rawScratchYawDeg = clampYawDeg(unpackYaw(packed) + microYaw);
+                this.rawScratchPitchDeg = clampPitchDeg(unpackPitch(packed) + microPitch);
+                this.rawScratchPriority = GazePriority.HUG_CARESS_PARTNER;
+                this.rawScratchActive = true;
+                return;
+            }
+        }
+
+        Vec3 combat = input.combatTargetEyePos();
+        if (isFiniteVec(combat)) {
+            long packed = computeRelativeAnglesPacked(
+                    ex, ey, ez, bodyYaw, combat.x, combat.y, combat.z, COMBAT_LOOK_RANGE, true);
+            if (packed != PACKED_MISS) {
+                this.rawScratchYawDeg = unpackYaw(packed);
+                this.rawScratchPitchDeg = unpackPitch(packed);
+                this.rawScratchPriority = GazePriority.COMBAT_HOSTILE;
+                this.rawScratchActive = true;
+                return;
+            }
+        }
+
+        Vec3 block = input.activeBlockPos();
+        if (isFiniteVec(block)) {
+            long packed = computeRelativeAnglesPacked(
+                    ex, ey, ez, bodyYaw, block.x, block.y, block.z, BLOCK_LOOK_RANGE, true);
+            if (packed != PACKED_MISS) {
+                this.rawScratchYawDeg = unpackYaw(packed);
+                this.rawScratchPitchDeg = unpackPitch(packed);
+                this.rawScratchPriority = GazePriority.ACTIVE_BLOCK;
+                this.rawScratchActive = true;
+                return;
+            }
+        }
+
+        Vec3 player = input.speakingOwnerOrPlayerEyePos();
+        if (isFiniteVec(player)) {
+            long packed = computeRelativeAnglesPacked(
+                    ex, ey, ez, bodyYaw, player.x, player.y, player.z, PLAYER_LOOK_RANGE, false);
+            if (packed != PACKED_MISS) {
+                this.rawScratchYawDeg = unpackYaw(packed);
+                this.rawScratchPitchDeg = unpackPitch(packed);
+                this.rawScratchPriority = GazePriority.SPEAKING_OWNER_OR_PLAYER;
+                this.rawScratchActive = true;
+                return;
+            }
+        }
+
+        long idlePacked = computeIdleGlancePacked(safeAge, input.seedHash());
+        this.rawScratchYawDeg = unpackYaw(idlePacked);
+        this.rawScratchPitchDeg = unpackPitch(idlePacked);
+        this.rawScratchPriority = GazePriority.IDLE_GLANCE;
+        this.rawScratchActive = true;
+    }
 
     /**
      * Evaluates the instantaneous (unsmoothed) target gaze according to the 5-tier priority order:
@@ -450,20 +580,25 @@ public final class CompanionGazeTracker {
         }
 
         Vec3 eye = input.companionEyePos();
+        double ex = eye.x;
+        double ey = eye.y;
+        double ez = eye.z;
         float bodyYaw = input.bodyYawDeg();
         double safeAge = Double.isFinite(input.ageTicks()) ? Math.max(0.0, input.ageTicks()) : 0.0;
 
         // Priority 1: Active hug/caress partner's eye position (soft eye contact)
-        if (isFiniteVec(input.partnerEyePos())) {
-            float[] rel = computeRelativeAngles(eye, bodyYaw, input.partnerEyePos(), PARTNER_LOOK_RANGE, true);
-            if (rel != null) {
+        Vec3 partner = input.partnerEyePos();
+        if (isFiniteVec(partner)) {
+            long packed = computeRelativeAnglesPacked(
+                    ex, ey, ez, bodyYaw, partner.x, partner.y, partner.z, PARTNER_LOOK_RANGE, true);
+            if (packed != PACKED_MISS) {
                 // Subtle warm eye-contact micro-sway so close affection feels tender rather than rigid
                 double tSec = safeAge * 0.05;
                 float microYaw = (float) (Math.sin(tSec * 0.85 + seedPhase(input.seedHash(), 11L)) * 1.1);
                 float microPitch = (float) (Math.sin(tSec * 0.62 + seedPhase(input.seedHash(), 23L)) * 0.7);
                 return new GazeResult(
-                        clampYawDeg(rel[0] + microYaw),
-                        clampPitchDeg(rel[1] + microPitch),
+                        clampYawDeg(unpackYaw(packed) + microYaw),
+                        clampPitchDeg(unpackPitch(packed) + microPitch),
                         GazePriority.HUG_CARESS_PARTNER,
                         true
                 );
@@ -471,27 +606,32 @@ public final class CompanionGazeTracker {
         }
 
         // Priority 2: Active combat hostile target
-        if (isFiniteVec(input.combatTargetEyePos())) {
-            float[] rel = computeRelativeAngles(eye, bodyYaw, input.combatTargetEyePos(), COMBAT_LOOK_RANGE, true);
-            if (rel != null) {
-                return new GazeResult(rel[0], rel[1], GazePriority.COMBAT_HOSTILE, true);
+        Vec3 combat = input.combatTargetEyePos();
+        if (isFiniteVec(combat)) {
+            long packed = computeRelativeAnglesPacked(
+                    ex, ey, ez, bodyYaw, combat.x, combat.y, combat.z, COMBAT_LOOK_RANGE, true);
+            if (packed != PACKED_MISS) {
+                return new GazeResult(unpackYaw(packed), unpackPitch(packed), GazePriority.COMBAT_HOSTILE, true);
             }
         }
 
         // Priority 3: Active block being mined, placed, or interacted with
-        if (isFiniteVec(input.activeBlockPos())) {
-            float[] rel = computeRelativeAngles(eye, bodyYaw, input.activeBlockPos(), BLOCK_LOOK_RANGE, true);
-            if (rel != null) {
-                return new GazeResult(rel[0], rel[1], GazePriority.ACTIVE_BLOCK, true);
+        Vec3 block = input.activeBlockPos();
+        if (isFiniteVec(block)) {
+            long packed = computeRelativeAnglesPacked(
+                    ex, ey, ez, bodyYaw, block.x, block.y, block.z, BLOCK_LOOK_RANGE, true);
+            if (packed != PACKED_MISS) {
+                return new GazeResult(unpackYaw(packed), unpackPitch(packed), GazePriority.ACTIVE_BLOCK, true);
             }
         }
 
         // Priority 4: Speaking owner / nearby player looking at companion
-        if (isFiniteVec(input.speakingOwnerOrPlayerEyePos())) {
-            float[] rel = computeRelativeAngles(eye, bodyYaw, input.speakingOwnerOrPlayerEyePos(),
-                    PLAYER_LOOK_RANGE, false);
-            if (rel != null) {
-                return new GazeResult(rel[0], rel[1], GazePriority.SPEAKING_OWNER_OR_PLAYER, true);
+        Vec3 player = input.speakingOwnerOrPlayerEyePos();
+        if (isFiniteVec(player)) {
+            long packed = computeRelativeAnglesPacked(
+                    ex, ey, ez, bodyYaw, player.x, player.y, player.z, PLAYER_LOOK_RANGE, false);
+            if (packed != PACKED_MISS) {
+                return new GazeResult(unpackYaw(packed), unpackPitch(packed), GazePriority.SPEAKING_OWNER_OR_PLAYER, true);
             }
         }
 
@@ -514,32 +654,53 @@ public final class CompanionGazeTracker {
             double maxRangeBlocks,
             boolean wideLock
     ) {
-        if (!isFiniteVec(fromEye) || !isFiniteVec(targetPoint) || !Float.isFinite(bodyYawDeg)
-                || !Double.isFinite(maxRangeBlocks) || maxRangeBlocks <= 0.0) {
+        if (!isFiniteVec(fromEye) || !isFiniteVec(targetPoint)) {
             return null;
         }
-        double dx = targetPoint.x - fromEye.x;
-        double dy = targetPoint.y - fromEye.y;
-        double dz = targetPoint.z - fromEye.z;
+        long packed = computeRelativeAnglesPacked(
+                fromEye.x, fromEye.y, fromEye.z, bodyYawDeg,
+                targetPoint.x, targetPoint.y, targetPoint.z, maxRangeBlocks, wideLock);
+        if (packed == PACKED_MISS) {
+            return null;
+        }
+        return new float[]{unpackYaw(packed), unpackPitch(packed)};
+    }
+
+    private static long computeRelativeAnglesPacked(
+            double fx, double fy, double fz,
+            float bodyYawDeg,
+            double tx, double ty, double tz,
+            double maxRangeBlocks,
+            boolean wideLock
+    ) {
+        if (!Double.isFinite(fx) || !Double.isFinite(fy) || !Double.isFinite(fz)
+                || !Double.isFinite(tx) || !Double.isFinite(ty) || !Double.isFinite(tz)
+                || !Float.isFinite(bodyYawDeg)
+                || !Double.isFinite(maxRangeBlocks) || maxRangeBlocks <= 0.0) {
+            return PACKED_MISS;
+        }
+        double dx = tx - fx;
+        double dy = ty - fy;
+        double dz = tz - fz;
         double distSq = dx * dx + dy * dy + dz * dz;
         if (distSq < 1e-4 || distSq > maxRangeBlocks * maxRangeBlocks) {
-            return null;
+            return PACKED_MISS;
         }
         double horiz = Math.hypot(dx, dz);
-        float worldYaw = horiz > 1e-5 ? (float) Math.toDegrees(Math.atan2(-dx, dz)) : bodyYawDeg;
+        float worldYaw = horiz > 1e-5 ? (float) (Math.atan2(-dx, dz) * RAD_TO_DEG) : bodyYawDeg;
         float rawRelYaw = wrapDegrees(worldYaw - bodyYawDeg);
-        float rawPitch = (float) -Math.toDegrees(Math.atan2(dy, Math.max(1e-4, horiz)));
+        float rawPitch = (float) -(Math.atan2(dy, Math.max(1e-4, horiz)) * RAD_TO_DEG);
         float absYaw = Math.abs(rawRelYaw);
 
         float fadeStart = wideLock ? WIDE_LOCK_FADE_START_DEG : PERIPHERAL_FADE_START_DEG;
         float fadeEnd = wideLock ? WIDE_LOCK_FADE_END_DEG : PERIPHERAL_FADE_END_DEG;
         if (absYaw > fadeEnd) {
-            return null;
+            return PACKED_MISS;
         }
 
         float clampedPitch = clampPitchDeg(rawPitch);
         if (absYaw <= fadeStart) {
-            return new float[]{clampYawDeg(rawRelYaw), clampedPitch};
+            return packYawPitch(clampYawDeg(rawRelYaw), clampedPitch);
         }
 
         // Smoothstep peripheral falloff back toward forward neutral -> zero ±180° flip snapping
@@ -548,7 +709,20 @@ public final class CompanionGazeTracker {
         float fade = Math.max(0.0F, Math.min(1.0F, 1.0F - smooth));
         float fadedYaw = Math.copySign(MAX_YAW_DEG * fade, rawRelYaw);
         float fadedPitch = clampedPitch * fade;
-        return new float[]{clampYawDeg(fadedYaw), clampPitchDeg(fadedPitch)};
+        return packYawPitch(clampYawDeg(fadedYaw), clampPitchDeg(fadedPitch));
+    }
+
+    private static long packYawPitch(float yaw, float pitch) {
+        return ((long) Float.floatToRawIntBits(yaw) << 32)
+                | (Float.floatToRawIntBits(pitch) & 0xFFFFFFFFL);
+    }
+
+    private static float unpackYaw(long packed) {
+        return Float.intBitsToFloat((int) (packed >>> 32));
+    }
+
+    private static float unpackPitch(long packed) {
+        return Float.intBitsToFloat((int) packed);
     }
 
     /**
@@ -563,6 +737,11 @@ public final class CompanionGazeTracker {
      * shifts her eyes and head around her surroundings instead of maintaining a dead straight stare.
      */
     public static GazeResult computeIdleGlance(double ageTicks, long seedHash) {
+        long packed = computeIdleGlancePacked(ageTicks, seedHash);
+        return new GazeResult(unpackYaw(packed), unpackPitch(packed), GazePriority.IDLE_GLANCE, true);
+    }
+
+    private static long computeIdleGlancePacked(double ageTicks, long seedHash) {
         double safeTicks = Double.isFinite(ageTicks) ? Math.max(0.0, ageTicks) : 0.0;
         double tSec = safeTicks * 0.05;
         double phaseSec = seedPhase(seedHash, 7L) * 2.5;
@@ -594,13 +773,13 @@ public final class CompanionGazeTracker {
 
         float finalYaw = Math.max(-IDLE_GLANCE_MAX_YAW_DEG, Math.min(IDLE_GLANCE_MAX_YAW_DEG, baseYaw + driftYaw));
         float finalPitch = Math.max(-IDLE_GLANCE_MAX_PITCH_DEG, Math.min(IDLE_GLANCE_MAX_PITCH_DEG, basePitch + driftPitch));
-        return new GazeResult(finalYaw, finalPitch, GazePriority.IDLE_GLANCE, true);
+        return packYawPitch(clampYawDeg(finalYaw), clampPitchDeg(finalPitch));
     }
 
     /**
      * Pure-Java detector returning {@code true} when a player at {@code playerEyePos} looking along
      * {@code playerLookDir} is within {@code maxRangeBlocks} and visually oriented toward
-     * {@code companionEyePos}.
+     * {@code companionEyePos}. Zero-allocation primitive math.
      */
     public static boolean isPlayerLookingAtCompanion(
             Vec3 playerEyePos,
@@ -612,38 +791,67 @@ public final class CompanionGazeTracker {
                 || !Double.isFinite(maxRangeBlocks) || maxRangeBlocks <= 0.0) {
             return false;
         }
-        Vec3 toComp = companionEyePos.subtract(playerEyePos);
-        double distSq = toComp.lengthSqr();
-        if (distSq < 0.0025 || distSq > maxRangeBlocks * maxRangeBlocks) {
+        return isPlayerLookingAtCompanion(
+                playerEyePos.x, playerEyePos.y, playerEyePos.z,
+                playerLookDir.x, playerLookDir.y, playerLookDir.z,
+                companionEyePos.x, companionEyePos.y, companionEyePos.z,
+                maxRangeBlocks * maxRangeBlocks
+        );
+    }
+
+    private static boolean isPlayerLookingAtCompanion(
+            double px, double py, double pz,
+            double lx, double ly, double lz,
+            double cx, double cy, double cz,
+            double maxRangeSq
+    ) {
+        double dx = cx - px;
+        double dy = cy - py;
+        double dz = cz - pz;
+        double distSq = dx * dx + dy * dy + dz * dz;
+        if (distSq < 0.0025 || distSq > maxRangeSq) {
             return false;
         }
-        double lookLenSq = playerLookDir.lengthSqr();
+        double lookLenSq = lx * lx + ly * ly + lz * lz;
         if (lookLenSq < 1e-8) {
             return false;
         }
-        double dot = toComp.dot(playerLookDir) / Math.sqrt(distSq * lookLenSq);
+        double dot = (dx * lx + dy * ly + dz * lz) / Math.sqrt(distSq * lookLenSq);
         return dot >= PLAYER_LOOKING_AT_DOT_THRESHOLD;
     }
 
     /**
      * Returns {@code true} when gaze should relax to neutral (e.g. sleeping, laying/prone poses,
      * or full-body dance choreography). Does NOT suppress combat, work, hugs, caresses, or idle.
+     * Zero-allocation ASCII scan.
      */
     public static boolean shouldSuppressGaze(String animId, String fbxPose, boolean sleeping) {
         if (sleeping) {
             return true;
         }
-        if (animId != null && !animId.isBlank()) {
-            String a = animId.trim().toLowerCase(Locale.ROOT);
-            if (a.startsWith("dance_") || a.startsWith("pose_lay_") || "surv_sleep_breathe".equals(a)) {
-                return true;
+        if (animId != null && !animId.isEmpty()) {
+            int s = trimStart(animId);
+            int e = trimEnd(animId, s);
+            if (e > s) {
+                if (startsWithIgnoreCase(animId, s, e, "dance_")
+                        || startsWithIgnoreCase(animId, s, e, "pose_lay_")
+                        || equalsIgnoreCaseSlice(animId, s, e, "surv_sleep_breathe")) {
+                    return true;
+                }
             }
         }
-        if (fbxPose != null && !fbxPose.isBlank()) {
-            String p = fbxPose.trim().toLowerCase(Locale.ROOT);
-            if (p.startsWith("dance_") || p.startsWith("lay_") || p.startsWith("prone_")
-                    || "lay".equals(p) || "lie".equals(p) || "afk_lay".equals(p)) {
-                return true;
+        if (fbxPose != null && !fbxPose.isEmpty()) {
+            int s = trimStart(fbxPose);
+            int e = trimEnd(fbxPose, s);
+            if (e > s) {
+                if (startsWithIgnoreCase(fbxPose, s, e, "dance_")
+                        || startsWithIgnoreCase(fbxPose, s, e, "lay_")
+                        || startsWithIgnoreCase(fbxPose, s, e, "prone_")
+                        || equalsIgnoreCaseSlice(fbxPose, s, e, "lay")
+                        || equalsIgnoreCaseSlice(fbxPose, s, e, "lie")
+                        || equalsIgnoreCaseSlice(fbxPose, s, e, "afk_lay")) {
+                    return true;
+                }
             }
         }
         return false;
@@ -651,13 +859,22 @@ public final class CompanionGazeTracker {
 
     /** Returns {@code true} when {@code animId} is an interactive hug/caress/affection clip. */
     public static boolean isAffectionClipId(String animId) {
-        if (animId == null || animId.isBlank()) {
+        if (animId == null || animId.isEmpty()) {
             return false;
         }
-        String a = animId.trim().toLowerCase(Locale.ROOT);
-        return a.startsWith("hug_") || a.startsWith("caress_") || a.startsWith("headpat_")
-                || a.startsWith("cuddle_") || a.startsWith("nuzzle_")
-                || a.startsWith("hold_hands_") || a.startsWith("kiss_") || a.startsWith("lean_on_");
+        int s = trimStart(animId);
+        int e = trimEnd(animId, s);
+        if (e <= s) {
+            return false;
+        }
+        return startsWithIgnoreCase(animId, s, e, "hug_")
+                || startsWithIgnoreCase(animId, s, e, "caress_")
+                || startsWithIgnoreCase(animId, s, e, "headpat_")
+                || startsWithIgnoreCase(animId, s, e, "cuddle_")
+                || startsWithIgnoreCase(animId, s, e, "nuzzle_")
+                || startsWithIgnoreCase(animId, s, e, "hold_hands_")
+                || startsWithIgnoreCase(animId, s, e, "kiss_")
+                || startsWithIgnoreCase(animId, s, e, "lean_on_");
     }
 
     /**
@@ -665,9 +882,12 @@ public final class CompanionGazeTracker {
      * hold-hands clips and {@code 0.72m} for hug/cuddle/nuzzle/kiss clips.
      */
     public static double desiredAffectionDistance(String animId) {
-        if (animId != null && !animId.isBlank()) {
-            String a = animId.trim().toLowerCase(Locale.ROOT);
-            if (a.startsWith("caress_") || a.startsWith("headpat_") || a.startsWith("hold_hands_")) {
+        if (animId != null && !animId.isEmpty()) {
+            int s = trimStart(animId);
+            int e = trimEnd(animId, s);
+            if (e > s && (startsWithIgnoreCase(animId, s, e, "caress_")
+                    || startsWithIgnoreCase(animId, s, e, "headpat_")
+                    || startsWithIgnoreCase(animId, s, e, "hold_hands_"))) {
                 return CARESS_DISTANCE_BLOCKS;
             }
         }
@@ -676,7 +896,12 @@ public final class CompanionGazeTracker {
 
     /** Returns {@code true} when {@code animId} aligns behind the partner (e.g. {@code hug_from_behind}). */
     public static boolean isBehindPartnerClipId(String animId) {
-        return animId != null && "hug_from_behind".equalsIgnoreCase(animId.trim());
+        if (animId == null || animId.isEmpty()) {
+            return false;
+        }
+        int s = trimStart(animId);
+        int e = trimEnd(animId, s);
+        return equalsIgnoreCaseSlice(animId, s, e, "hug_from_behind");
     }
 
     /**
@@ -688,15 +913,23 @@ public final class CompanionGazeTracker {
     }
 
     private static boolean matchesWorkKeyword(String text) {
-        if (text == null || text.isBlank()) {
+        if (text == null || text.isEmpty()) {
             return false;
         }
-        String low = text.trim().toLowerCase(Locale.ROOT);
-        return low.contains("mine") || low.contains("mining") || low.contains("dig")
-                || low.contains("chop") || low.contains("place") || low.contains("build")
-                || low.contains("schematic") || low.contains("farm") || low.contains("harvest")
-                || low.contains("craft") || low.contains("smelt") || low.contains("chest")
-                || low.contains("interact") || low.contains("use_block") || low.contains("break");
+        int s = trimStart(text);
+        int e = trimEnd(text, s);
+        if (e <= s) {
+            return false;
+        }
+        if (containsIgnoreCaseAscii(text, s, e, "mining")) {
+            return true;
+        }
+        for (String kw : WORK_KEYWORDS) {
+            if (containsIgnoreCaseAscii(text, s, e, kw)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // -------------------------------------------------------------------------
@@ -879,35 +1112,36 @@ public final class CompanionGazeTracker {
      * block, speaking owner or player looking at companion, and organic idle glance).
      */
     public static GazeInput buildServerInput(OalgoCompanionEntity companion, ServerLevel level) {
-        Vec3 compEye = companion.getEyePosition();
+        double compX = companion.getX();
+        double compEyeY = companion.getEyeY();
+        double compZ = companion.getZ();
+        Vec3 compEye = new Vec3(compX, compEyeY, compZ);
         float bodyYaw = companion.yBodyRot;
+        double ageTicks = Math.max(0L, companion.tickCount);
         long seedHash = seedHashFor(companion.getUUID());
         String animId = companion.getActiveAnimationIdFast();
         boolean suppressed = shouldSuppressGaze(animId, companion.getFbxPose(), companion.isSleeping());
 
-        GazeInput.Builder builder = GazeInput.builder(compEye, bodyYaw)
-                .ageTicks(companion.tickCount)
-                .seedHash(seedHash)
-                .gazeSuppressed(suppressed);
-
         if (suppressed) {
-            return builder.build();
+            return new GazeInput(compEye, bodyYaw, ageTicks, seedHash, true, null, null, null, null, false);
         }
 
         // Priority 1: Active hug/caress partner eye position
+        Vec3 partnerEyePos = null;
         UUID partnerUuid = companion.resolveActiveGazePartnerUuid();
         if (partnerUuid != null) {
             Entity partner = resolveEntityInLevel(level, partnerUuid);
             if (partner instanceof LivingEntity living && living.isAlive() && living != companion) {
-                builder.partnerEyePos(new Vec3(
+                partnerEyePos = new Vec3(
                         living.getX(),
                         living.getY() + living.getEyeHeight() * 0.94,
                         living.getZ()
-                ));
+                );
             }
         }
 
         // Priority 2: Active combat hostile target
+        Vec3 combatEyePos = null;
         LivingEntity hostile = companion.getTarget();
         if (hostile == null && companion.isRecentlyInCombat()) {
             LivingEntity attacker = companion.getLastHurtByMob();
@@ -917,40 +1151,60 @@ public final class CompanionGazeTracker {
             }
         }
         if (hostile != null && hostile.isAlive() && hostile.level() == level) {
-            builder.combatTargetEyePos(new Vec3(
+            combatEyePos = new Vec3(
                     hostile.getX(),
                     hostile.getY() + hostile.getEyeHeight() * 0.88,
                     hostile.getZ()
-            ));
+            );
         }
 
         // Priority 3: Active block being mined, placed, or interacted with
+        Vec3 activeBlockPos = null;
         BlockPos focusBlock = companion.getActiveBlockFocus();
         if (focusBlock != null) {
-            builder.activeBlock(focusBlock);
+            activeBlockPos = Vec3.atCenterOf(focusBlock);
         } else if (isBlockWorkContext(companion.getActiveTask(), companion.getStatusText())
                 && companion.getLookControl() != null && companion.getLookControl().isLookingAtTarget()) {
             Vec3 wanted = companion.getLookControl().getWantedPosition();
-            if (isFiniteVec(wanted) && wanted.distanceToSqr(compEye) <= BLOCK_LOOK_RANGE * BLOCK_LOOK_RANGE) {
-                builder.activeBlockPos(wanted);
+            if (isFiniteVec(wanted)) {
+                double dx = wanted.x - compX;
+                double dy = wanted.y - compEyeY;
+                double dz = wanted.z - compZ;
+                if (dx * dx + dy * dy + dz * dz <= BLOCK_LOOK_RANGE * BLOCK_LOOK_RANGE) {
+                    activeBlockPos = wanted;
+                }
             }
         }
 
         // Priority 4: Speaking owner / nearby player looking at companion
-        PlayerFocus focus = findBestPlayerFocus(companion, level, compEye, 1.0F);
-        if (focus != null) {
-            builder.speakingOwnerOrPlayerEyePos(focus.eyePos())
-                    .playerSpeakingOrLooking(focus.speakingOrLooking());
+        Vec3 playerEyePos = null;
+        boolean playerSpeakingOrLooking = false;
+        Player focusPlayer = findBestPlayerFocusEntity(companion, level, compX, compEyeY, compZ, 1.0F);
+        if (focusPlayer != null) {
+            playerEyePos = new Vec3(
+                    focusPlayer.getX(),
+                    focusPlayer.getY() + focusPlayer.getEyeHeight() * 0.95,
+                    focusPlayer.getZ()
+            );
+            UUID ownerUuid = companion.getOwnerUuid();
+            boolean isOwner = ownerUuid != null && ownerUuid.equals(focusPlayer.getUUID());
+            playerSpeakingOrLooking = (isOwner && (companion.isVoiceHearing() || companion.isSpeaking()))
+                    || isPlayerLookingAtCompanionFast(focusPlayer, focusPlayer.getX(),
+                            focusPlayer.getY() + focusPlayer.getEyeHeight() * 0.95, focusPlayer.getZ(),
+                            compX, compEyeY, compZ, PLAYER_LOOK_RANGE * PLAYER_LOOK_RANGE);
         }
 
-        return builder.build();
+        return new GazeInput(
+                compEye, bodyYaw, ageTicks, seedHash, false,
+                partnerEyePos, combatEyePos, activeBlockPos, playerEyePos, playerSpeakingOrLooking
+        );
     }
 
     /**
      * Evaluates the live client-side gaze target for {@code companion} (safe for both 20 TPS client
      * ticks and 60–500 FPS interpolated render frames), seamlessly fusing live interpolated client
      * partner/player eye positions with server-synced combat/block targets and the organic idle
-     * glance cycle.
+     * glance cycle. Zero intermediate {@code Vec3} or {@code float[]} allocations.
      */
     public static GazeResult evaluateClientFrame(
             OalgoCompanionEntity companion,
@@ -971,8 +1225,9 @@ public final class CompanionGazeTracker {
 
         Level level = companion.level();
         float safePartial = Float.isFinite(partialTick) ? Math.max(0.0F, Math.min(1.0F, partialTick)) : 1.0F;
-        Vec3 compPos = companion.getPosition(safePartial);
-        Vec3 compEye = new Vec3(compPos.x, compPos.y + companion.getEyeHeight(), compPos.z);
+        double compEyeX = interpCoord(companion.xo, companion.getX(), safePartial);
+        double compEyeY = interpCoord(companion.yo, companion.getY(), safePartial) + companion.getEyeHeight();
+        double compEyeZ = interpCoord(companion.zo, companion.getZ(), safePartial);
         double ageTicks = companion.tickCount + safePartial;
         long seedHash = seedHashFor(companion.getUUID());
         GazePriority serverPriority = companion.getSyncedGazePriority();
@@ -985,20 +1240,19 @@ public final class CompanionGazeTracker {
         if (level != null && partnerUuid != null) {
             Player partnerPlayer = level.getPlayerByUUID(partnerUuid);
             if (partnerPlayer != null && partnerPlayer.isAlive() && !partnerPlayer.isSpectator()) {
-                Vec3 partnerPos = partnerPlayer.getPosition(safePartial);
-                Vec3 partnerEye = new Vec3(
-                        partnerPos.x,
-                        partnerPos.y + partnerPlayer.getEyeHeight() * 0.94,
-                        partnerPos.z
-                );
-                float[] rel = computeRelativeAngles(compEye, bodyYawDeg, partnerEye, PARTNER_LOOK_RANGE, true);
-                if (rel != null) {
+                double px = interpCoord(partnerPlayer.xo, partnerPlayer.getX(), safePartial);
+                double py = interpCoord(partnerPlayer.yo, partnerPlayer.getY(), safePartial)
+                        + partnerPlayer.getEyeHeight() * 0.94;
+                double pz = interpCoord(partnerPlayer.zo, partnerPlayer.getZ(), safePartial);
+                long packed = computeRelativeAnglesPacked(
+                        compEyeX, compEyeY, compEyeZ, bodyYawDeg, px, py, pz, PARTNER_LOOK_RANGE, true);
+                if (packed != PACKED_MISS) {
                     double tSec = ageTicks * 0.05;
                     float microYaw = (float) (Math.sin(tSec * 0.85 + seedPhase(seedHash, 11L)) * 1.1);
                     float microPitch = (float) (Math.sin(tSec * 0.62 + seedPhase(seedHash, 23L)) * 0.7);
                     return new GazeResult(
-                            clampYawDeg(rel[0] + microYaw),
-                            clampPitchDeg(rel[1] + microPitch),
+                            clampYawDeg(unpackYaw(packed) + microYaw),
+                            clampPitchDeg(unpackPitch(packed) + microPitch),
                             GazePriority.HUG_CARESS_PARTNER,
                             true
                     );
@@ -1043,11 +1297,17 @@ public final class CompanionGazeTracker {
 
         // Priority 4: Speaking owner / nearby player looking at companion (live interpolated on client)
         if (level != null) {
-            PlayerFocus focus = findBestPlayerFocus(companion, level, compEye, safePartial);
+            Player focus = findBestPlayerFocusEntity(
+                    companion, level, compEyeX, compEyeY, compEyeZ, safePartial);
             if (focus != null) {
-                float[] rel = computeRelativeAngles(compEye, bodyYawDeg, focus.eyePos(), PLAYER_LOOK_RANGE, false);
-                if (rel != null) {
-                    return new GazeResult(rel[0], rel[1], GazePriority.SPEAKING_OWNER_OR_PLAYER, true);
+                double px = interpCoord(focus.xo, focus.getX(), safePartial);
+                double py = interpCoord(focus.yo, focus.getY(), safePartial) + focus.getEyeHeight() * 0.95;
+                double pz = interpCoord(focus.zo, focus.getZ(), safePartial);
+                long packed = computeRelativeAnglesPacked(
+                        compEyeX, compEyeY, compEyeZ, bodyYawDeg, px, py, pz, PLAYER_LOOK_RANGE, false);
+                if (packed != PACKED_MISS) {
+                    return new GazeResult(
+                            unpackYaw(packed), unpackPitch(packed), GazePriority.SPEAKING_OWNER_OR_PLAYER, true);
                 }
             }
         }
@@ -1110,13 +1370,31 @@ public final class CompanionGazeTracker {
         return mix64(uuid.getMostSignificantBits() ^ Long.rotateLeft(uuid.getLeastSignificantBits(), 29));
     }
 
-    private record PlayerFocus(Vec3 eyePos, boolean speakingOrLooking) {
+    private static double interpCoord(double oldVal, double curVal, float partialTick) {
+        return partialTick >= 0.999F ? curVal : (oldVal + (curVal - oldVal) * partialTick);
     }
 
-    private static PlayerFocus findBestPlayerFocus(
+    private static boolean isPlayerLookingAtCompanionFast(
+            Player player,
+            double px, double py, double pz,
+            double cx, double cy, double cz,
+            double maxRangeSq
+    ) {
+        double yawRad = player.getYRot() * DEG_TO_RAD;
+        double pitchRad = player.getXRot() * DEG_TO_RAD;
+        double cosPitch = Math.cos(pitchRad);
+        double lx = -Math.sin(yawRad) * cosPitch;
+        double ly = -Math.sin(pitchRad);
+        double lz = Math.cos(yawRad) * cosPitch;
+        return isPlayerLookingAtCompanion(px, py, pz, lx, ly, lz, cx, cy, cz, maxRangeSq);
+    }
+
+    private static Player findBestPlayerFocusEntity(
             OalgoCompanionEntity companion,
             Level level,
-            Vec3 compEye,
+            double compEyeX,
+            double compEyeY,
+            double compEyeZ,
             float partialTick
     ) {
         List<? extends Player> players = level.players();
@@ -1136,13 +1414,18 @@ public final class CompanionGazeTracker {
         double maxRangeSq = PLAYER_LOOK_RANGE * PLAYER_LOOK_RANGE;
         double passiveOwnerSq = OWNER_PASSIVE_LOOK_RANGE * OWNER_PASSIVE_LOOK_RANGE;
 
-        for (Player player : players) {
+        for (int i = 0, n = players.size(); i < n; i++) {
+            Player player = players.get(i);
             if (player == null || !player.isAlive() || player.isSpectator()) {
                 continue;
             }
-            Vec3 pPos = partialTick >= 0.999F ? player.position() : player.getPosition(partialTick);
-            Vec3 pEye = new Vec3(pPos.x, pPos.y + player.getEyeHeight() * 0.95, pPos.z);
-            double distSq = pEye.distanceToSqr(compEye);
+            double px = interpCoord(player.xo, player.getX(), partialTick);
+            double py = interpCoord(player.yo, player.getY(), partialTick) + player.getEyeHeight() * 0.95;
+            double pz = interpCoord(player.zo, player.getZ(), partialTick);
+            double dx = compEyeX - px;
+            double dy = compEyeY - py;
+            double dz = compEyeZ - pz;
+            double distSq = dx * dx + dy * dy + dz * dz;
             if (distSq < 1e-4 || distSq > maxRangeSq) {
                 continue;
             }
@@ -1153,8 +1436,8 @@ public final class CompanionGazeTracker {
                 break;
             }
 
-            Vec3 lookDir = player.getLookAngle();
-            boolean lookingAtCompanion = isPlayerLookingAtCompanion(pEye, lookDir, compEye, PLAYER_LOOK_RANGE);
+            boolean lookingAtCompanion = isPlayerLookingAtCompanionFast(
+                    player, px, py, pz, compEyeX, compEyeY, compEyeZ, maxRangeSq);
             if (isOwner && lookingAtCompanion) {
                 lookingOwner = player;
             } else if (lookingAtCompanion && distSq < bestLookingDistSq) {
@@ -1165,16 +1448,9 @@ public final class CompanionGazeTracker {
             }
         }
 
-        Player chosen = speakingOwner != null ? speakingOwner
+        return speakingOwner != null ? speakingOwner
                 : (lookingOwner != null ? lookingOwner
                 : (nearestLookingPlayer != null ? nearestLookingPlayer : closeOwner));
-        if (chosen == null) {
-            return null;
-        }
-        Vec3 pos = partialTick >= 0.999F ? chosen.position() : chosen.getPosition(partialTick);
-        Vec3 eye = new Vec3(pos.x, pos.y + chosen.getEyeHeight() * 0.95, pos.z);
-        boolean activeInteraction = (chosen == speakingOwner) || (chosen == lookingOwner) || (chosen == nearestLookingPlayer);
-        return new PlayerFocus(eye, activeInteraction);
     }
 
     private static Entity resolveEntityInLevel(ServerLevel level, UUID uuid) {
@@ -1189,14 +1465,103 @@ public final class CompanionGazeTracker {
     }
 
     private static UUID parseUuidSafe(String raw) {
-        if (raw == null || raw.isBlank()) {
+        if (raw == null || raw.isEmpty()) {
+            return null;
+        }
+        CachedUuid cached = lastParsedUuid;
+        if (cached != null && raw.equals(cached.raw())) {
+            return cached.uuid();
+        }
+        int s = trimStart(raw);
+        int e = trimEnd(raw, s);
+        if (e <= s) {
             return null;
         }
         try {
-            return UUID.fromString(raw.trim());
+            UUID parsed = UUID.fromString((s == 0 && e == raw.length()) ? raw : raw.substring(s, e));
+            lastParsedUuid = new CachedUuid(raw, parsed);
+            return parsed;
         } catch (IllegalArgumentException ignored) {
             return null;
         }
+    }
+
+    private static int trimStart(String s) {
+        int i = 0;
+        int len = s.length();
+        while (i < len && s.charAt(i) <= ' ') {
+            i++;
+        }
+        return i;
+    }
+
+    private static int trimEnd(String s, int start) {
+        int end = s.length();
+        while (end > start && s.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        return end;
+    }
+
+    private static boolean startsWithIgnoreCase(String s, int start, int end, String lowerPrefix) {
+        int pLen = lowerPrefix.length();
+        if (end - start < pLen) {
+            return false;
+        }
+        for (int i = 0; i < pLen; i++) {
+            char c = s.charAt(start + i);
+            char pc = lowerPrefix.charAt(i);
+            if (c != pc && (c < 'A' || c > 'Z' || (char) (c + 32) != pc)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean equalsIgnoreCaseSlice(String s, int start, int end, String lowerExpected) {
+        int eLen = lowerExpected.length();
+        if (end - start != eLen) {
+            return false;
+        }
+        for (int i = 0; i < eLen; i++) {
+            char c = s.charAt(start + i);
+            char ec = lowerExpected.charAt(i);
+            if (c != ec && (c < 'A' || c > 'Z' || (char) (c + 32) != ec)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean containsIgnoreCaseAscii(String haystack, int hStart, int hEnd, String lowerNeedle) {
+        int nLen = lowerNeedle.length();
+        if (nLen == 0) {
+            return true;
+        }
+        int limit = hEnd - nLen;
+        if (limit < hStart) {
+            return false;
+        }
+        char first = lowerNeedle.charAt(0);
+        char firstUpper = (first >= 'a' && first <= 'z') ? (char) (first - 32) : first;
+        for (int i = hStart; i <= limit; i++) {
+            char c = haystack.charAt(i);
+            if (c == first || c == firstUpper) {
+                int j = 1;
+                while (j < nLen) {
+                    char hc = haystack.charAt(i + j);
+                    char nc = lowerNeedle.charAt(j);
+                    if (hc != nc && (hc < 'A' || hc > 'Z' || (char) (hc + 32) != nc)) {
+                        break;
+                    }
+                    j++;
+                }
+                if (j == nLen) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static float smoothingRateFor(GazePriority priority) {

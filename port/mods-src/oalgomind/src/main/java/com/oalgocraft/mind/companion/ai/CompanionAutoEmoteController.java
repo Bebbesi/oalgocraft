@@ -1,6 +1,5 @@
 package com.oalgocraft.mind.companion.ai;
 
-import com.google.gson.JsonObject;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.CatalogItem;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.GoGoLocoState;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.ModelCatalog;
@@ -8,16 +7,23 @@ import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import java.lang.reflect.Method;
+import java.util.AbstractMap;
+import java.util.AbstractSet;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.fml.loading.FMLEnvironment;
 
@@ -136,6 +142,205 @@ public final class CompanionAutoEmoteController {
     }
 
     private static final Map<String, ExpressionHintRecipe> HINT_RECIPES = buildHintRecipes();
+    private static final Map<String, ExpressionHintRecipe> EXACT_HINT_RECIPES = buildExactHintRecipes(HINT_RECIPES);
+
+    private static final String EMPTY_WEIGHTS_JSON_030 = "{\"blendSec\":0.3,\"weights\":{}}";
+    private static final String EMPTY_WEIGHTS_JSON_050 = "{\"blendSec\":0.5,\"weights\":{}}";
+    private static final int WEIGHT_JSON_CACHE_SIZE = 64;
+    private static final int WEIGHT_JSON_CACHE_MASK = WEIGHT_JSON_CACHE_SIZE - 1;
+    private static final AtomicReferenceArray<CachedWeightJson> WEIGHT_JSON_CACHE =
+            new AtomicReferenceArray<>(WEIGHT_JSON_CACHE_SIZE);
+    private static volatile CachedWeightJson lastEncodedWeightJson = null;
+
+    private record CachedWeightJson(
+            long payloadHash,
+            int blendMillis,
+            String legacyPath,
+            Map<String, Float> sanitizedWeights,
+            String json
+    ) {
+    }
+
+    /**
+     * Compact, immutable, key-sorted, already-clamped expression weight map carrying a precomputed
+     * 64-bit content hash so identical weight maps skip redundant TreeMap copies and JSON re-encoding.
+     */
+    private static final class SanitizedWeightMap extends AbstractMap<String, Float> {
+        private final String[] keys;
+        private final float[] values;
+        private final long contentHash;
+        private Set<Entry<String, Float>> cachedEntrySet;
+
+        SanitizedWeightMap(String[] keys, float[] values) {
+            this.keys = keys;
+            this.values = values;
+            this.contentHash = computeSortedArrayHash(keys, values);
+        }
+
+        static Map<String, Float> ofSingle(String key, float roundedVal) {
+            if (key == null || key.isEmpty() || !(roundedVal > 0.0f)) {
+                return Map.of();
+            }
+            return new SanitizedWeightMap(new String[]{key}, new float[]{roundedVal});
+        }
+
+        static Map<String, Float> ofPair(String k1, float v1, String k2, float v2) {
+            boolean ok1 = k1 != null && !k1.isEmpty() && v1 > 0.0f;
+            boolean ok2 = k2 != null && !k2.isEmpty() && v2 > 0.0f;
+            if (!ok1 && !ok2) {
+                return Map.of();
+            }
+            if (!ok1) {
+                return new SanitizedWeightMap(new String[]{k2}, new float[]{v2});
+            }
+            if (!ok2) {
+                return new SanitizedWeightMap(new String[]{k1}, new float[]{v1});
+            }
+            int cmp = k1.compareTo(k2);
+            if (cmp == 0) {
+                return new SanitizedWeightMap(new String[]{k2}, new float[]{v2});
+            }
+            if (cmp < 0) {
+                return new SanitizedWeightMap(new String[]{k1, k2}, new float[]{v1, v2});
+            }
+            return new SanitizedWeightMap(new String[]{k2, k1}, new float[]{v2, v1});
+        }
+
+        long contentHash() {
+            return contentHash;
+        }
+
+        int keyCount() {
+            return keys.length;
+        }
+
+        String keyAt(int idx) {
+            return keys[idx];
+        }
+
+        float valueAt(int idx) {
+            return values[idx];
+        }
+
+        @Override
+        public int size() {
+            return keys.length;
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return keys.length == 0;
+        }
+
+        @Override
+        public boolean containsKey(Object key) {
+            return key instanceof String s && indexOf(s) >= 0;
+        }
+
+        @Override
+        public Float get(Object key) {
+            if (key instanceof String s) {
+                int idx = indexOf(s);
+                if (idx >= 0) {
+                    return values[idx];
+                }
+            }
+            return null;
+        }
+
+        private int indexOf(String key) {
+            int n = keys.length;
+            if (n <= 4) {
+                for (int i = 0; i < n; i++) {
+                    if (keys[i].equals(key)) {
+                        return i;
+                    }
+                }
+                return -1;
+            }
+            return Arrays.binarySearch(keys, key);
+        }
+
+        boolean exactEquals(SanitizedWeightMap other) {
+            if (this == other) {
+                return true;
+            }
+            if (this.contentHash != other.contentHash || this.keys.length != other.keys.length) {
+                return false;
+            }
+            for (int i = 0; i < keys.length; i++) {
+                if (Float.floatToRawIntBits(values[i]) != Float.floatToRawIntBits(other.values[i])
+                        || !keys[i].equals(other.keys[i])) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        boolean nearlyEquals(SanitizedWeightMap other) {
+            if (this == other) {
+                return true;
+            }
+            if (this.keys.length != other.keys.length) {
+                return false;
+            }
+            for (int i = 0; i < keys.length; i++) {
+                if (Math.abs(values[i] - other.values[i]) >= EXPRESSION_WEIGHT_EPSILON
+                        || !keys[i].equals(other.keys[i])) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public Set<Entry<String, Float>> entrySet() {
+            Set<Entry<String, Float>> es = cachedEntrySet;
+            if (es != null) {
+                return es;
+            }
+            es = new AbstractSet<>() {
+                @Override
+                public int size() {
+                    return keys.length;
+                }
+
+                @Override
+                public Iterator<Entry<String, Float>> iterator() {
+                    return new Iterator<>() {
+                        private int idx = 0;
+
+                        @Override
+                        public boolean hasNext() {
+                            return idx < keys.length;
+                        }
+
+                        @Override
+                        public Entry<String, Float> next() {
+                            if (idx >= keys.length) {
+                                throw new NoSuchElementException();
+                            }
+                            int i = idx++;
+                            return new SimpleImmutableEntry<>(keys[i], values[i]);
+                        }
+                    };
+                }
+            };
+            cachedEntrySet = es;
+            return es;
+        }
+    }
+
+    private static Map<String, ExpressionHintRecipe> buildExactHintRecipes(
+            Map<String, ExpressionHintRecipe> normalizedMap
+    ) {
+        Map<String, ExpressionHintRecipe> exact = new HashMap<>(normalizedMap.size() * 2);
+        for (Map.Entry<String, ExpressionHintRecipe> e : normalizedMap.entrySet()) {
+            exact.put(e.getKey(), e.getValue());
+            exact.put(e.getValue().canonicalHint(), e.getValue());
+        }
+        return Map.copyOf(exact);
+    }
 
     private static Map<String, ExpressionHintRecipe> buildHintRecipes() {
         Map<String, ExpressionHintRecipe> map = new LinkedHashMap<>();
@@ -460,6 +665,14 @@ public final class CompanionAutoEmoteController {
         boolean autoIdlePoseActive = false;
         String autoAppliedPose = "";
         int idlePoseCycle = 0;
+
+        // Dirty-hash cache for synced expression weights JSON so identical payloads never re-serialize
+        boolean syncedJsonValid = false;
+        long lastSyncedWeightsHash = 0L;
+        int lastSyncedBlendMillis = -1;
+        String lastSyncedLegacyPath = "";
+        Map<String, Float> lastSyncedWeights = Map.of();
+        String lastSyncedJson = "";
     }
 
     private CompanionAutoEmoteController() {
@@ -540,26 +753,374 @@ public final class CompanionAutoEmoteController {
      * {@link OalgoCompanionEntity#setFbxExpressionWeightsJson(String)} so dedicated servers drive
      * {@code FbxCompanionBridge.setEntityExpressionWeights} on every v5 client while preserving
      * full legacy {@code fbxMenu} fallback on pre-v5 clients.
+     *
+     * <p>Dirty-hash cached: identical sanitized weight maps, blend durations, and legacy paths
+     * return the pre-serialized immutable JSON string in O(1) without re-serializing.
      */
     public static String encodeSyncedExpressionWeightsJson(
             Map<String, Float> weights,
             float blendSec,
             String legacyFallbackPath
     ) {
+        float safeBlend = clampExpressionBlendSec(blendSec);
+        int blendMillis = Math.round(safeBlend * 1_000.0f);
+        String safeLegacy = trimFast(legacyFallbackPath);
+
+        if (weights == null || weights.isEmpty()) {
+            if (safeLegacy.isEmpty()) {
+                if (blendMillis == 300) {
+                    return EMPTY_WEIGHTS_JSON_030;
+                }
+                if (blendMillis == 500) {
+                    return EMPTY_WEIGHTS_JSON_050;
+                }
+            }
+            return encodeFromSanitized(Map.of(), blendMillis, safeLegacy);
+        }
+
+        if (weights instanceof SanitizedWeightMap) {
+            return encodeFromSanitized(weights, blendMillis, safeLegacy);
+        }
+
+        // Zero-alloc steady-state probe via Map.get (avoids entrySet/iterator allocation on Map.of/HashMap)
+        CachedWeightJson last = lastEncodedWeightJson;
+        if (last != null
+                && last.blendMillis() == blendMillis
+                && safeLegacy.equals(last.legacyPath())
+                && matchesRawWeightsExact(weights, last.sanitizedWeights())) {
+            return last.json();
+        }
+
+        // Fast zero-alloc cache probe for plain 1- or 2-entry maps (e.g. Map.of / HashMap)
+        int sz = weights.size();
+        if (sz == 1) {
+            Map.Entry<String, Float> e = weights.entrySet().iterator().next();
+            String k = e.getKey();
+            Float v = e.getValue();
+            if (k != null && !k.isBlank() && v != null && Float.isFinite(v)) {
+                float rounded = roundWeight(v);
+                if (rounded > 0.0f) {
+                    String tk = trimFast(k);
+                    long wHash = hashSingleWeight(tk, rounded);
+                    long payloadHash = mixPayloadHash(wHash, blendMillis, safeLegacy);
+                    int slotIdx = ((int) (payloadHash ^ (payloadHash >>> 32))) & WEIGHT_JSON_CACHE_MASK;
+                    CachedWeightJson cached = WEIGHT_JSON_CACHE.get(slotIdx);
+                    if (cached != null
+                            && cached.payloadHash() == payloadHash
+                            && cached.blendMillis() == blendMillis
+                            && safeLegacy.equals(cached.legacyPath())
+                            && cached.sanitizedWeights() instanceof SanitizedWeightMap swm
+                            && swm.keyCount() == 1
+                            && Float.floatToRawIntBits(swm.valueAt(0)) == Float.floatToRawIntBits(rounded)
+                            && swm.keyAt(0).equals(tk)) {
+                        lastEncodedWeightJson = cached;
+                        return cached.json();
+                    }
+                    return encodeFromSanitized(SanitizedWeightMap.ofSingle(tk, rounded), blendMillis, safeLegacy);
+                }
+            }
+        } else if (sz == 2) {
+            Iterator<Map.Entry<String, Float>> it = weights.entrySet().iterator();
+            Map.Entry<String, Float> e1 = it.next();
+            Map.Entry<String, Float> e2 = it.next();
+            String k1 = e1.getKey();
+            Float v1 = e1.getValue();
+            String k2 = e2.getKey();
+            Float v2 = e2.getValue();
+            if (k1 != null && !k1.isBlank() && v1 != null && Float.isFinite(v1)
+                    && k2 != null && !k2.isBlank() && v2 != null && Float.isFinite(v2)) {
+                float r1 = roundWeight(v1);
+                float r2 = roundWeight(v2);
+                if (r1 > 0.0f && r2 > 0.0f) {
+                    String tk1 = trimFast(k1);
+                    String tk2 = trimFast(k2);
+                    int cmp = tk1.compareTo(tk2);
+                    if (cmp != 0) {
+                        String aKey = cmp < 0 ? tk1 : tk2;
+                        float aVal = cmp < 0 ? r1 : r2;
+                        String bKey = cmp < 0 ? tk2 : tk1;
+                        float bVal = cmp < 0 ? r2 : r1;
+                        long wHash = hashPairWeights(aKey, aVal, bKey, bVal);
+                        long payloadHash = mixPayloadHash(wHash, blendMillis, safeLegacy);
+                        int slotIdx = ((int) (payloadHash ^ (payloadHash >>> 32))) & WEIGHT_JSON_CACHE_MASK;
+                        CachedWeightJson cached = WEIGHT_JSON_CACHE.get(slotIdx);
+                        if (cached != null
+                                && cached.payloadHash() == payloadHash
+                                && cached.blendMillis() == blendMillis
+                                && safeLegacy.equals(cached.legacyPath())
+                                && cached.sanitizedWeights() instanceof SanitizedWeightMap swm
+                                && swm.keyCount() == 2
+                                && Float.floatToRawIntBits(swm.valueAt(0)) == Float.floatToRawIntBits(aVal)
+                                && Float.floatToRawIntBits(swm.valueAt(1)) == Float.floatToRawIntBits(bVal)
+                                && swm.keyAt(0).equals(aKey)
+                                && swm.keyAt(1).equals(bKey)) {
+                            lastEncodedWeightJson = cached;
+                            return cached.json();
+                        }
+                        return encodeFromSanitized(
+                                new SanitizedWeightMap(new String[]{aKey, bKey}, new float[]{aVal, bVal}),
+                                blendMillis, safeLegacy);
+                    }
+                }
+            }
+        }
+
+        return encodeFromSanitized(sanitizeWeightMap(weights), blendMillis, safeLegacy);
+    }
+
+    private static String encodeFromSanitized(
+            Map<String, Float> safeWeights,
+            int blendMillis,
+            String safeLegacy
+    ) {
+        if (safeWeights.isEmpty() && safeLegacy.isEmpty()) {
+            if (blendMillis == 300) {
+                return EMPTY_WEIGHTS_JSON_030;
+            }
+            if (blendMillis == 500) {
+                return EMPTY_WEIGHTS_JSON_050;
+            }
+        }
+        long payloadHash = computeWeightPayloadHash(safeWeights, blendMillis, safeLegacy);
+        int slotIdx = ((int) (payloadHash ^ (payloadHash >>> 32))) & WEIGHT_JSON_CACHE_MASK;
+        CachedWeightJson cached = WEIGHT_JSON_CACHE.get(slotIdx);
+        if (cached != null
+                && cached.payloadHash() == payloadHash
+                && cached.blendMillis() == blendMillis
+                && safeLegacy.equals(cached.legacyPath())
+                && weightsExactEqual(safeWeights, cached.sanitizedWeights())) {
+            lastEncodedWeightJson = cached;
+            return cached.json();
+        }
+        String json = serializeExpressionWeightsJsonDirect(safeWeights, blendMillis / 1_000.0f, safeLegacy);
+        CachedWeightJson entry = new CachedWeightJson(
+                payloadHash, blendMillis, safeLegacy, safeWeights, json);
+        WEIGHT_JSON_CACHE.set(slotIdx, entry);
+        lastEncodedWeightJson = entry;
+        return json;
+    }
+
+    private static boolean matchesRawWeightsExact(Map<String, Float> raw, Map<String, Float> sanitized) {
+        if (!(sanitized instanceof SanitizedWeightMap swm)) {
+            return false;
+        }
+        int n = swm.keyCount();
+        if (raw.size() != n) {
+            return false;
+        }
+        for (int i = 0; i < n; i++) {
+            Float v = raw.get(swm.keyAt(i));
+            if (v == null || !Float.isFinite(v)) {
+                return false;
+            }
+            float rounded = roundWeight(v.floatValue());
+            if (Float.floatToRawIntBits(rounded) != Float.floatToRawIntBits(swm.valueAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static String trimFast(String s) {
+        if (s == null || s.isEmpty()) {
+            return "";
+        }
+        int len = s.length();
+        if (s.charAt(0) > ' ' && s.charAt(len - 1) > ' ') {
+            return s;
+        }
+        return s.trim();
+    }
+
+    private static long hashSingleWeight(String k, float v) {
+        long h = 0xCBF29CE484222325L;
+        h = (h ^ k.length()) * 0x100000001B3L;
+        h = (h ^ k.hashCode()) * 0x100000001B3L;
+        h = (h ^ Float.floatToRawIntBits(v)) * 0x100000001B3L;
+        return h ^ (h >>> 33);
+    }
+
+    private static long hashPairWeights(String k1, float v1, String k2, float v2) {
+        long h = 0xCBF29CE484222325L;
+        h = (h ^ k1.length()) * 0x100000001B3L;
+        h = (h ^ k1.hashCode()) * 0x100000001B3L;
+        h = (h ^ Float.floatToRawIntBits(v1)) * 0x100000001B3L;
+        h = (h ^ k2.length()) * 0x100000001B3L;
+        h = (h ^ k2.hashCode()) * 0x100000001B3L;
+        h = (h ^ Float.floatToRawIntBits(v2)) * 0x100000001B3L;
+        return h ^ (h >>> 33);
+    }
+
+    private static long mixPayloadHash(long wHash, int blendMillis, String safeLegacy) {
+        long h = wHash;
+        h = (h ^ (blendMillis * 0x9E3779B97F4A7C15L)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ safeLegacy.hashCode()) * 0x94D049BB133111EBL;
+        return h ^ (h >>> 31);
+    }
+
+    /**
+     * Computes a deterministic 64-bit dirty hash over sanitized expression weights, blend duration,
+     * and legacy fallback path.
+     */
+    public static long expressionWeightsDirtyHash(
+            Map<String, Float> weights,
+            float blendSec,
+            String legacyFallbackPath
+    ) {
+        Map<String, Float> safeWeights = sanitizeWeightMap(weights);
+        int blendMillis = Math.round(clampExpressionBlendSec(blendSec) * 1_000.0f);
+        String safeLegacy = trimFast(legacyFallbackPath);
+        return computeWeightPayloadHash(safeWeights, blendMillis, safeLegacy);
+    }
+
+    private static long computeWeightPayloadHash(
+            Map<String, Float> safeWeights,
+            int blendMillis,
+            String safeLegacy
+    ) {
+        long wHash;
+        if (safeWeights.isEmpty()) {
+            wHash = 0x9E3779B97F4A7C15L;
+        } else if (safeWeights instanceof SanitizedWeightMap swm) {
+            wHash = swm.contentHash();
+        } else {
+            wHash = 0xCBF29CE484222325L;
+            for (Map.Entry<String, Float> e : safeWeights.entrySet()) {
+                wHash = (wHash ^ e.getKey().length()) * 0x100000001B3L;
+                wHash = (wHash ^ e.getKey().hashCode()) * 0x100000001B3L;
+                wHash = (wHash ^ Float.floatToRawIntBits(e.getValue())) * 0x100000001B3L;
+            }
+            wHash = wHash ^ (wHash >>> 33);
+        }
+        return mixPayloadHash(wHash, blendMillis, safeLegacy);
+    }
+
+    private static long computeSortedArrayHash(String[] keys, float[] values) {
+        long h = 0xCBF29CE484222325L;
+        for (int i = 0; i < keys.length; i++) {
+            String k = keys[i];
+            h = (h ^ k.length()) * 0x100000001B3L;
+            h = (h ^ k.hashCode()) * 0x100000001B3L;
+            h = (h ^ Float.floatToRawIntBits(values[i])) * 0x100000001B3L;
+        }
+        return h ^ (h >>> 33);
+    }
+
+    private static String serializeExpressionWeightsJsonDirect(
+            Map<String, Float> safeWeights,
+            float roundedBlend,
+            String safeLegacy
+    ) {
+        int estCap = 40 + safeLegacy.length() + safeWeights.size() * 32;
+        StringBuilder sb = new StringBuilder(estCap);
+        sb.append("{\"blendSec\":").append(roundedBlend);
+        if (!safeLegacy.isEmpty()) {
+            sb.append(",\"legacyPath\":");
+            appendJsonString(sb, safeLegacy);
+        }
+        sb.append(",\"weights\":{");
+        if (safeWeights instanceof SanitizedWeightMap swm) {
+            int n = swm.keyCount();
+            for (int i = 0; i < n; i++) {
+                if (i > 0) {
+                    sb.append(',');
+                }
+                appendJsonString(sb, swm.keyAt(i));
+                sb.append(':').append(swm.valueAt(i));
+            }
+        } else {
+            boolean first = true;
+            for (Map.Entry<String, Float> e : safeWeights.entrySet()) {
+                if (!first) {
+                    sb.append(',');
+                }
+                first = false;
+                appendJsonString(sb, e.getKey());
+                sb.append(':').append(e.getValue().floatValue());
+            }
+        }
+        sb.append("}}");
+        return sb.toString();
+    }
+
+    private static void appendJsonString(StringBuilder sb, String s) {
+        sb.append('"');
+        for (int i = 0, n = s.length(); i < n; i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"' -> sb.append("\\\"");
+                case '\\' -> sb.append("\\\\");
+                case '\b' -> sb.append("\\b");
+                case '\f' -> sb.append("\\f");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c < 0x20) {
+                        sb.append("\\u00");
+                        sb.append(Character.forDigit((c >>> 4) & 0xF, 16));
+                        sb.append(Character.forDigit(c & 0xF, 16));
+                    } else {
+                        sb.append(c);
+                    }
+                }
+            }
+        }
+        sb.append('"');
+    }
+
+    private static void syncExpressionWeightsJsonDirtyChecked(
+            OalgoCompanionEntity companion,
+            CompanionEmoteState state,
+            Map<String, Float> weights,
+            float blendSec,
+            String legacyFallbackPath
+    ) {
         Map<String, Float> safeWeights = sanitizeWeightMap(weights);
         float safeBlend = clampExpressionBlendSec(blendSec);
-        JsonObject root = new JsonObject();
-        root.addProperty("blendSec", Math.round(safeBlend * 1_000.0f) / 1_000.0f);
+        int blendMillis = Math.round(safeBlend * 1_000.0f);
         String safeLegacy = legacyFallbackPath == null ? "" : legacyFallbackPath.trim();
-        if (!safeLegacy.isEmpty()) {
-            root.addProperty("legacyPath", safeLegacy);
+        long payloadHash = computeWeightPayloadHash(safeWeights, blendMillis, safeLegacy);
+
+        String jsonToSync;
+        synchronized (state) {
+            if (state.syncedJsonValid
+                    && state.lastSyncedWeightsHash == payloadHash
+                    && state.lastSyncedBlendMillis == blendMillis
+                    && safeLegacy.equals(state.lastSyncedLegacyPath)
+                    && weightsExactEqual(safeWeights, state.lastSyncedWeights)) {
+                return;
+            }
+            jsonToSync = encodeSyncedExpressionWeightsJson(safeWeights, safeBlend, safeLegacy);
+            state.syncedJsonValid = true;
+            state.lastSyncedWeightsHash = payloadHash;
+            state.lastSyncedBlendMillis = blendMillis;
+            state.lastSyncedLegacyPath = safeLegacy;
+            state.lastSyncedWeights = safeWeights;
+            state.lastSyncedJson = jsonToSync;
         }
-        JsonObject wObj = new JsonObject();
-        for (Map.Entry<String, Float> e : safeWeights.entrySet()) {
-            wObj.addProperty(e.getKey(), e.getValue());
+        companion.setFbxExpressionWeightsJson(jsonToSync);
+    }
+
+    private static void clearSyncedExpressionWeightsJsonIfNeeded(
+            OalgoCompanionEntity companion,
+            CompanionEmoteState state
+    ) {
+        boolean alreadyCleared;
+        synchronized (state) {
+            alreadyCleared = state.syncedJsonValid && state.lastSyncedJson.isEmpty();
+            if (!alreadyCleared) {
+                state.syncedJsonValid = true;
+                state.lastSyncedWeightsHash = 0L;
+                state.lastSyncedBlendMillis = -1;
+                state.lastSyncedLegacyPath = "";
+                state.lastSyncedWeights = Map.of();
+                state.lastSyncedJson = "";
+            }
         }
-        root.add("weights", wObj);
-        return root.toString();
+        if (!alreadyCleared || !companion.getFbxExpressionWeightsJson().isEmpty()) {
+            companion.setFbxExpressionWeightsJson("");
+        }
     }
 
     /**
@@ -603,19 +1164,23 @@ public final class CompanionAutoEmoteController {
         }
 
         String primaryPath = primary.get().path();
-        float primaryWeight = recipe != null ? recipe.primaryWeight() : 0.90f;
+        float primaryWeight = roundWeight(recipe != null ? recipe.primaryWeight() : 0.90f);
         float blendSec = recipe != null ? recipe.blendSec() : DEFAULT_EXPRESSION_BLEND_SEC;
         String canonicalHint = recipe != null ? recipe.canonicalHint() : trimmed;
 
-        TreeMap<String, Float> weights = new TreeMap<>();
-        weights.put(primaryPath, roundWeight(primaryWeight));
-
+        Map<String, Float> weights;
         if (recipe != null && recipe.accentWeight() > 0.0f && !recipe.accentCandidates().isEmpty()) {
             Optional<CatalogItem> accent = findFirstExpressionExcluding(
                     catalog, recipe.accentCandidates(), primaryPath);
             if (accent.isPresent()) {
-                weights.put(accent.get().path(), roundWeight(recipe.accentWeight()));
+                weights = SanitizedWeightMap.ofPair(
+                        primaryPath, primaryWeight,
+                        accent.get().path(), roundWeight(recipe.accentWeight()));
+            } else {
+                weights = SanitizedWeightMap.ofSingle(primaryPath, primaryWeight);
             }
+        } else {
+            weights = SanitizedWeightMap.ofSingle(primaryPath, primaryWeight);
         }
         return new ExpressionWeightPlan(weights, blendSec, primaryPath, canonicalHint);
     }
@@ -642,17 +1207,22 @@ public final class CompanionAutoEmoteController {
         };
         ExpressionHintRecipe recipe = lookupHintRecipe(hintName);
         String primaryPath = primary.get().path();
-        float primaryWeight = recipe != null ? recipe.primaryWeight() : 0.90f;
+        float primaryWeight = roundWeight(recipe != null ? recipe.primaryWeight() : 0.90f);
         float blendSec = recipe != null ? recipe.blendSec() : DEFAULT_EXPRESSION_BLEND_SEC;
 
-        TreeMap<String, Float> weights = new TreeMap<>();
-        weights.put(primaryPath, roundWeight(primaryWeight));
+        Map<String, Float> weights;
         if (recipe != null && recipe.accentWeight() > 0.0f && !recipe.accentCandidates().isEmpty()) {
             Optional<CatalogItem> accent = findFirstExpressionExcluding(
                     catalog, recipe.accentCandidates(), primaryPath);
             if (accent.isPresent()) {
-                weights.put(accent.get().path(), roundWeight(recipe.accentWeight()));
+                weights = SanitizedWeightMap.ofPair(
+                        primaryPath, primaryWeight,
+                        accent.get().path(), roundWeight(recipe.accentWeight()));
+            } else {
+                weights = SanitizedWeightMap.ofSingle(primaryPath, primaryWeight);
             }
+        } else {
+            weights = SanitizedWeightMap.ofSingle(primaryPath, primaryWeight);
         }
         return new ExpressionWeightPlan(weights, blendSec, primaryPath, hintName);
     }
@@ -697,17 +1267,21 @@ public final class CompanionAutoEmoteController {
             double rhythm = 0.65 * phraseWave + 0.35 * syllableWave;
             float primaryWeight = roundWeight((float) (0.24 + 0.22 * rhythm + 0.16 * amp));
 
-            TreeMap<String, Float> weights = new TreeMap<>();
-            weights.put(primaryPath, primaryWeight);
-
+            Map<String, Float> weights;
             Optional<CatalogItem> accent = findFirstExpressionExcluding(
                     catalog, SPEAKING_ACCENT_CANDIDATES, primaryPath);
             if (accent.isPresent()) {
                 double accentPhase = 0.5 + 0.5 * Math.sin(t * 0.95 - 0.60);
                 float accentWeight = roundWeight((float) ((0.08 + 0.14 * accentPhase) * (0.45 + 0.55 * amp)));
                 if (accentWeight >= 0.06f) {
-                    weights.put(accent.get().path(), Math.min(0.32f, accentWeight));
+                    weights = SanitizedWeightMap.ofPair(
+                            primaryPath, primaryWeight,
+                            accent.get().path(), Math.min(0.32f, accentWeight));
+                } else {
+                    weights = SanitizedWeightMap.ofSingle(primaryPath, primaryWeight);
                 }
+            } else {
+                weights = SanitizedWeightMap.ofSingle(primaryPath, primaryWeight);
             }
             return new ExpressionWeightPlan(weights, SPEAKING_PULSE_BLEND_SEC, primaryPath, "Speaking");
         }
@@ -716,13 +1290,38 @@ public final class CompanionAutoEmoteController {
         // (never injecting a smile over combat, surprised, or sad moods).
         double microWave = Math.sin(t * 2.10 + 0.50);
         float delta = (float) (0.05 * microWave + 0.07 * (amp - 0.35));
-        TreeMap<String, Float> modulated = new TreeMap<>();
-        for (Map.Entry<String, Float> entry : safeBase.weights().entrySet()) {
-            float baseW = entry.getValue();
-            float floor = Math.max(0.18f, baseW * 0.80f);
-            float ceil = Math.min(1.0f, baseW + 0.10f);
-            float next = Math.max(floor, Math.min(ceil, baseW + delta));
-            modulated.put(entry.getKey(), roundWeight(next));
+        Map<String, Float> baseWeights = safeBase.weights();
+        Map<String, Float> modulated;
+        if (baseWeights instanceof SanitizedWeightMap swm) {
+            int n = swm.keyCount();
+            String[] keys = new String[n];
+            float[] vals = new float[n];
+            int outIdx = 0;
+            for (int i = 0; i < n; i++) {
+                float baseW = swm.valueAt(i);
+                float floor = Math.max(0.18f, baseW * 0.80f);
+                float ceil = Math.min(1.0f, baseW + 0.10f);
+                float next = roundWeight(Math.max(floor, Math.min(ceil, baseW + delta)));
+                if (next > 0.0f) {
+                    keys[outIdx] = swm.keyAt(i);
+                    vals[outIdx] = next;
+                    outIdx++;
+                }
+            }
+            modulated = outIdx == 0 ? Map.of()
+                    : new SanitizedWeightMap(
+                            outIdx == n ? keys : Arrays.copyOf(keys, outIdx),
+                            outIdx == n ? vals : Arrays.copyOf(vals, outIdx));
+        } else {
+            TreeMap<String, Float> modMap = new TreeMap<>();
+            for (Map.Entry<String, Float> entry : baseWeights.entrySet()) {
+                float baseW = entry.getValue();
+                float floor = Math.max(0.18f, baseW * 0.80f);
+                float ceil = Math.min(1.0f, baseW + 0.10f);
+                float next = Math.max(floor, Math.min(ceil, baseW + delta));
+                modMap.put(entry.getKey(), roundWeight(next));
+            }
+            modulated = modMap;
         }
         float pulseBlend = Math.max(0.20f, Math.min(0.35f, safeBase.blendSec()));
         return new ExpressionWeightPlan(modulated, pulseBlend, safeBase.primaryExpressionPath(), safeBase.sourceHint());
@@ -730,15 +1329,26 @@ public final class CompanionAutoEmoteController {
 
     /**
      * Detects bilingual Italian/English praise or gratitude phrases suitable for triggering a
-     * happy/delighted auto-emote reaction.
+     * happy/delighted auto-emote reaction. Zero-allocation ASCII scan.
      */
     public static boolean isPraiseMessage(String text) {
-        if (text == null || text.isBlank()) {
+        if (text == null || text.isEmpty()) {
             return false;
         }
-        String low = text.toLowerCase(Locale.ROOT).trim();
-        for (String phrase : PRAISE_PHRASES) {
-            if (low.contains(phrase)) {
+        int len = text.length();
+        int start = 0;
+        while (start < len && text.charAt(start) <= ' ') {
+            start++;
+        }
+        int end = len;
+        while (end > start && text.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        if (start >= end) {
+            return false;
+        }
+        for (int i = 0, n = PRAISE_PHRASES.size(); i < n; i++) {
+            if (containsIgnoreCaseAscii(text, start, end, PRAISE_PHRASES.get(i))) {
                 return true;
             }
         }
@@ -861,6 +1471,7 @@ public final class CompanionAutoEmoteController {
             state.lastExpressionWeights = Map.of();
             state.lastSpeakingWeights = Map.of();
             state.speakingEndedAtMs = 0L;
+            state.syncedJsonValid = false;
         }
     }
 
@@ -889,6 +1500,7 @@ public final class CompanionAutoEmoteController {
             state.lastExpressionWeights = Map.of();
             state.lastSpeakingWeights = Map.of();
             state.speakingEndedAtMs = 0L;
+            state.syncedJsonValid = false;
         }
     }
 
@@ -1089,8 +1701,8 @@ public final class CompanionAutoEmoteController {
         } finally {
             APPLYING_AUTO_EXPRESSION.set(Boolean.FALSE);
         }
-        companion.setFbxExpressionWeightsJson(encodeSyncedExpressionWeightsJson(
-                plan.weights(), plan.blendSec(), v5Applied ? "" : targetPath));
+        syncExpressionWeightsJsonDirtyChecked(
+                companion, state, plan.weights(), plan.blendSec(), v5Applied ? "" : targetPath);
         return true;
     }
 
@@ -1164,8 +1776,8 @@ public final class CompanionAutoEmoteController {
         }
         if (shouldClearWeights && !companion.level().isClientSide()) {
             pushExpressionWeights(id, Map.of(), SPEAKING_SETTLE_BLEND_SEC);
-            companion.setFbxExpressionWeightsJson(encodeSyncedExpressionWeightsJson(
-                    Map.of(), SPEAKING_SETTLE_BLEND_SEC, ""));
+            syncExpressionWeightsJsonDirtyChecked(
+                    companion, state, Map.of(), SPEAKING_SETTLE_BLEND_SEC, "");
         }
         if (!pathToClear.isEmpty() && !companion.level().isClientSide()) {
             if (companion.getFbxMenuOverrides().getOrDefault(pathToClear, 0.0f) > 0.5f) {
@@ -1373,7 +1985,7 @@ public final class CompanionAutoEmoteController {
 
         String modelKey = CompanionAvatarBrainExecutor.resolveEffectiveModel(companion);
         if (modelKey.isEmpty()) {
-            companion.setFbxExpressionWeightsJson("");
+            clearSyncedExpressionWeightsJsonIfNeeded(companion, state);
             return;
         }
 
@@ -1391,7 +2003,7 @@ public final class CompanionAutoEmoteController {
         }
 
         if (manualOrExternalLocked) {
-            companion.setFbxExpressionWeightsJson("");
+            clearSyncedExpressionWeightsJsonIfNeeded(companion, state);
         } else if (decision.weightsChanged() || decision.expressionChanged()) {
             boolean v5Applied = pushExpressionWeights(
                     id, decision.expressionWeights(), decision.expressionBlendSec());
@@ -1428,11 +2040,13 @@ public final class CompanionAutoEmoteController {
             } finally {
                 APPLYING_AUTO_EXPRESSION.set(Boolean.FALSE);
             }
-            companion.setFbxExpressionWeightsJson(encodeSyncedExpressionWeightsJson(
+            syncExpressionWeightsJsonDirtyChecked(
+                    companion,
+                    state,
                     decision.expressionWeights(),
                     decision.expressionBlendSec(),
                     v5Applied ? "" : activeLegacyPath
-            ));
+            );
         }
 
         if (decision.poseChanged() && decision.targetPose() != null) {
@@ -1831,6 +2445,13 @@ public final class CompanionAutoEmoteController {
     }
 
     private static ExpressionHintRecipe lookupHintRecipe(String hint) {
+        if (hint == null || hint.isEmpty()) {
+            return null;
+        }
+        ExpressionHintRecipe fast = EXACT_HINT_RECIPES.get(hint);
+        if (fast != null) {
+            return fast;
+        }
         String key = normalizeHintKey(hint);
         if (key.isEmpty()) {
             return null;
@@ -1952,6 +2573,80 @@ public final class CompanionAutoEmoteController {
             float progress
     ) {
         float t = Math.max(0.0f, Math.min(1.0f, progress));
+        boolean fromEmpty = (from == null || from.isEmpty());
+        boolean toEmpty = (to == null || to.isEmpty());
+        if (fromEmpty && toEmpty) {
+            return Map.of();
+        }
+        // Zero-TreeSet fast path when settling from speaking weights back to empty idle
+        if (toEmpty && from instanceof SanitizedWeightMap swm) {
+            int n = swm.keyCount();
+            float oneMinusT = 1.0f - t;
+            String[] keys = new String[n];
+            float[] vals = new float[n];
+            int outIdx = 0;
+            for (int i = 0; i < n; i++) {
+                float v = roundWeight(swm.valueAt(i) * oneMinusT);
+                if (v >= 0.01f) {
+                    keys[outIdx] = swm.keyAt(i);
+                    vals[outIdx] = v;
+                    outIdx++;
+                }
+            }
+            return outIdx == 0 ? Map.of()
+                    : new SanitizedWeightMap(
+                            outIdx == n ? keys : Arrays.copyOf(keys, outIdx),
+                            outIdx == n ? vals : Arrays.copyOf(vals, outIdx));
+        }
+        // Merge-join fast path when both maps are already sorted SanitizedWeightMaps
+        if (from instanceof SanitizedWeightMap fa && to instanceof SanitizedWeightMap tb) {
+            int na = fa.keyCount();
+            int nb = tb.keyCount();
+            String[] keys = new String[na + nb];
+            float[] vals = new float[na + nb];
+            int ia = 0;
+            int ib = 0;
+            int outIdx = 0;
+            while (ia < na || ib < nb) {
+                String key;
+                float a;
+                float b;
+                if (ia < na && ib < nb) {
+                    int cmp = fa.keyAt(ia).compareTo(tb.keyAt(ib));
+                    if (cmp == 0) {
+                        key = fa.keyAt(ia);
+                        a = fa.valueAt(ia++);
+                        b = tb.valueAt(ib++);
+                    } else if (cmp < 0) {
+                        key = fa.keyAt(ia);
+                        a = fa.valueAt(ia++);
+                        b = 0.0f;
+                    } else {
+                        key = tb.keyAt(ib);
+                        a = 0.0f;
+                        b = tb.valueAt(ib++);
+                    }
+                } else if (ia < na) {
+                    key = fa.keyAt(ia);
+                    a = fa.valueAt(ia++);
+                    b = 0.0f;
+                } else {
+                    key = tb.keyAt(ib);
+                    a = 0.0f;
+                    b = tb.valueAt(ib++);
+                }
+                float v = roundWeight(a + (b - a) * t);
+                if (v >= 0.01f || b >= 0.01f) {
+                    keys[outIdx] = key;
+                    vals[outIdx] = v;
+                    outIdx++;
+                }
+            }
+            return outIdx == 0 ? Map.of()
+                    : new SanitizedWeightMap(
+                            outIdx == keys.length ? keys : Arrays.copyOf(keys, outIdx),
+                            outIdx == vals.length ? vals : Arrays.copyOf(vals, outIdx));
+        }
         TreeSet<String> keys = new TreeSet<>();
         if (from != null) {
             keys.addAll(from.keySet());
@@ -1971,12 +2666,24 @@ public final class CompanionAutoEmoteController {
                 out.put(key, v);
             }
         }
-        return out.isEmpty() ? Map.of() : Collections.unmodifiableMap(out);
+        return out.isEmpty() ? Map.of() : sanitizeWeightMap(out);
     }
 
     private static String strongestPath(Map<String, Float> weights) {
         if (weights == null || weights.isEmpty()) {
             return "";
+        }
+        if (weights instanceof SanitizedWeightMap swm) {
+            String bestKey = "";
+            float bestVal = -1.0f;
+            for (int i = 0, n = swm.keyCount(); i < n; i++) {
+                float v = swm.valueAt(i);
+                if (v > bestVal) {
+                    bestVal = v;
+                    bestKey = swm.keyAt(i);
+                }
+            }
+            return bestKey;
         }
         String bestKey = "";
         float bestVal = -1.0f;
@@ -1993,6 +2700,9 @@ public final class CompanionAutoEmoteController {
         if (a == b) {
             return true;
         }
+        if (a instanceof SanitizedWeightMap sa && b instanceof SanitizedWeightMap sb) {
+            return sa.nearlyEquals(sb);
+        }
         Map<String, Float> left = a == null ? Map.of() : a;
         Map<String, Float> right = b == null ? Map.of() : b;
         if (left.size() != right.size()) {
@@ -2007,9 +2717,58 @@ public final class CompanionAutoEmoteController {
         return true;
     }
 
+    private static boolean weightsExactEqual(Map<String, Float> a, Map<String, Float> b) {
+        if (a == b) {
+            return true;
+        }
+        if (a instanceof SanitizedWeightMap sa && b instanceof SanitizedWeightMap sb) {
+            return sa.exactEquals(sb);
+        }
+        Map<String, Float> left = a == null ? Map.of() : a;
+        Map<String, Float> right = b == null ? Map.of() : b;
+        if (left.size() != right.size()) {
+            return false;
+        }
+        for (Map.Entry<String, Float> e : left.entrySet()) {
+            Float other = right.get(e.getKey());
+            if (other == null || Float.floatToRawIntBits(e.getValue()) != Float.floatToRawIntBits(other)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static Map<String, Float> sanitizeWeightMap(Map<String, Float> raw) {
         if (raw == null || raw.isEmpty()) {
             return Map.of();
+        }
+        if (raw instanceof SanitizedWeightMap) {
+            return raw;
+        }
+        int sz = raw.size();
+        if (sz == 1) {
+            Map.Entry<String, Float> e = raw.entrySet().iterator().next();
+            String k = e.getKey();
+            Float v = e.getValue();
+            if (k == null || k.isBlank() || v == null || !Float.isFinite(v)) {
+                return Map.of();
+            }
+            float clamped = roundWeight(v);
+            return clamped > 0.0f ? SanitizedWeightMap.ofSingle(k.trim(), clamped) : Map.of();
+        }
+        if (sz == 2) {
+            Iterator<Map.Entry<String, Float>> it = raw.entrySet().iterator();
+            Map.Entry<String, Float> e1 = it.next();
+            Map.Entry<String, Float> e2 = it.next();
+            String k1 = e1.getKey();
+            Float v1 = e1.getValue();
+            String k2 = e2.getKey();
+            Float v2 = e2.getValue();
+            float c1 = (k1 != null && !k1.isBlank() && v1 != null && Float.isFinite(v1)) ? roundWeight(v1) : 0.0f;
+            float c2 = (k2 != null && !k2.isBlank() && v2 != null && Float.isFinite(v2)) ? roundWeight(v2) : 0.0f;
+            return SanitizedWeightMap.ofPair(
+                    c1 > 0.0f ? k1.trim() : "", c1,
+                    c2 > 0.0f ? k2.trim() : "", c2);
         }
         TreeMap<String, Float> out = new TreeMap<>();
         for (Map.Entry<String, Float> e : raw.entrySet()) {
@@ -2023,7 +2782,50 @@ public final class CompanionAutoEmoteController {
                 out.put(k.trim(), clamped);
             }
         }
-        return out.isEmpty() ? Map.of() : Collections.unmodifiableMap(out);
+        if (out.isEmpty()) {
+            return Map.of();
+        }
+        int n = out.size();
+        String[] keys = new String[n];
+        float[] vals = new float[n];
+        int i = 0;
+        for (Map.Entry<String, Float> e : out.entrySet()) {
+            keys[i] = e.getKey();
+            vals[i] = e.getValue();
+            i++;
+        }
+        return new SanitizedWeightMap(keys, vals);
+    }
+
+    private static boolean containsIgnoreCaseAscii(String haystack, int hStart, int hEnd, String lowerNeedle) {
+        int nLen = lowerNeedle.length();
+        if (nLen == 0) {
+            return true;
+        }
+        int limit = hEnd - nLen;
+        if (limit < hStart) {
+            return false;
+        }
+        char first = lowerNeedle.charAt(0);
+        char firstUpper = (first >= 'a' && first <= 'z') ? (char) (first - 32) : first;
+        for (int i = hStart; i <= limit; i++) {
+            char c = haystack.charAt(i);
+            if (c == first || c == firstUpper) {
+                int j = 1;
+                while (j < nLen) {
+                    char hc = haystack.charAt(i + j);
+                    char nc = lowerNeedle.charAt(j);
+                    if (hc != nc && (hc < 'A' || hc > 'Z' || (char) (hc + 32) != nc)) {
+                        break;
+                    }
+                    j++;
+                }
+                if (j == nLen) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static float roundWeight(float value) {
