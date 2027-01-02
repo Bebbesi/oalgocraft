@@ -1,32 +1,37 @@
 package com.oalgocraft.createcontrol.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.oalgocraft.createcontrol.server.MachineOwners;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.item.context.UseOnContext;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
 
-/** Belts and tracks set their blocks directly, without a place event, so the placer is remembered for the whole click. */
+/**
+ * Belts and tracks set their blocks directly inside ItemStack#useOn without firing EntityPlaceEvent, so the placer is
+ * remembered strictly during item use (not during block interaction, which may disassemble another player's contraption).
+ */
 @Mixin(ServerPlayerGameMode.class)
 abstract class ServerPlayerGameModeMixin {
-    @WrapMethod(method = "useItemOn")
-    private InteractionResult createControl$rememberPlacer(ServerPlayer player, Level level, ItemStack stack, InteractionHand hand,
-                                                          BlockHitResult hit, Operation<InteractionResult> original) {
-        // Only block items: a click with an empty hand can put a contraption back, whose blocks somebody else placed.
-        String name = stack.getItem() instanceof BlockItem ? player.getGameProfile().name() : null;
+    @WrapOperation(method = "useItemOn", at = {
+            @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;onItemUseFirst(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;"),
+            @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;useOn(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;")
+    })
+    private InteractionResult createControl$rememberPlacer(ItemStack stack, UseOnContext context,
+                                                          Operation<InteractionResult> original) {
+        Player player = context.getPlayer();
+        String name = player != null && stack.getItem() instanceof BlockItem ? player.getGameProfile().name() : null;
         String previous = MachineOwners.setPlacer(name);
         if (name == null && previous == null) {
-            return original.call(player, level, stack, hand, hit);
+            return original.call(stack, context);
         }
         try {
-            return original.call(player, level, stack, hand, hit);
+            return original.call(stack, context);
         } finally {
             MachineOwners.setPlacer(previous);
         }
