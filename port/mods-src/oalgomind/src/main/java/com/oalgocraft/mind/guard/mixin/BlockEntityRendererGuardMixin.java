@@ -25,6 +25,10 @@ import org.spongepowered.asm.mixin.injection.At;
  * MixinExtras {@link WrapOperation} hooks so it composes cleanly alongside {@code techoptimizer}
  * and {@code oalgocraft-playtest}.
  *
+ * <p>Healthy steady-state path pays a single volatile boolean branch ({@code < 5 ns}, {@code 0 B}).
+ * Repeatedly failing block entities enter timed quarantine keyed by {@code (BlockEntityType, BlockPos.asLong())}
+ * without hiding healthy instances of the same type elsewhere in the world.
+ *
  * <p>MC 26.4 bytecode targets verified via {@code javap -c}:
  * <ul>
  *   <li>{@code tryExtractRenderState(BlockEntity, float, CrumblingOverlay, boolean, Frustum)BlockEntityRenderState}
@@ -47,6 +51,12 @@ public abstract class BlockEntityRendererGuardMixin {
                     + "Lnet/minecraft/client/renderer/SubmitNodeCollector;"
                     + "Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V";
 
+    @Unique
+    private static final String OALGOMIND$STAGE_EXTRACT = "ber.extractRenderState";
+
+    @Unique
+    private static final String OALGOMIND$STAGE_SUBMIT = "ber.submit";
+
     @WrapOperation(
             method = TARGET_TRY_EXTRACT,
             at = @At(
@@ -67,21 +77,23 @@ public abstract class BlockEntityRendererGuardMixin {
             ModelFeatureRenderer.CrumblingOverlay breakProgress,
             Operation<Void> original
     ) {
+        if (CrashShieldState.hasAnyQuarantinedFast()
+                && oalgomind$isExtractQuarantined(renderer, blockEntity, renderState)) {
+            oalgomind$fillMinimalState(renderState, blockEntity);
+            return;
+        }
         try {
             original.call(renderer, blockEntity, renderState, partialTick, cameraPos, breakProgress);
         } catch (Throwable t) {
             CrashShieldState.rethrowIfFatal(t);
-            if (renderState != null && blockEntity != null) {
-                if (renderState.blockPos == null) {
-                    renderState.blockPos = blockEntity.getBlockPos();
-                }
-                if (renderState.blockEntityType == null) {
-                    renderState.blockEntityType = blockEntity.getType();
-                }
-            }
-            BlockEntityType<?> type = blockEntity != null ? blockEntity.getType() : (renderState != null ? renderState.blockEntityType : null);
-            BlockPos pos = blockEntity != null ? blockEntity.getBlockPos() : (renderState != null ? renderState.blockPos : null);
-            oalgomind$record("ber.extractRenderState", renderer, type, pos, 0, t);
+            oalgomind$fillMinimalState(renderState, blockEntity);
+            BlockEntityType<?> type = blockEntity != null
+                    ? blockEntity.getType()
+                    : (renderState != null ? renderState.blockEntityType : null);
+            BlockPos pos = blockEntity != null
+                    ? blockEntity.getBlockPos()
+                    : (renderState != null ? renderState.blockPos : null);
+            oalgomind$record(OALGOMIND$STAGE_EXTRACT, renderer, type, pos, 0, t);
         }
     }
 
@@ -104,6 +116,10 @@ public abstract class BlockEntityRendererGuardMixin {
             CameraRenderState cameraState,
             Operation<Void> original
     ) {
+        if (CrashShieldState.hasAnyQuarantinedFast()
+                && oalgomind$isSubmitQuarantined(renderer, renderState)) {
+            return;
+        }
         int savedDepth = oalgomind$poseDepth(poseStack);
         try {
             original.call(renderer, renderState, poseStack, collector, cameraState);
@@ -112,7 +128,57 @@ public abstract class BlockEntityRendererGuardMixin {
             int poppedPoses = oalgomind$unwindPoseStack(poseStack, savedDepth);
             BlockEntityType<?> type = renderState != null ? renderState.blockEntityType : null;
             BlockPos pos = renderState != null ? renderState.blockPos : null;
-            oalgomind$record("ber.submit", renderer, type, pos, poppedPoses, t);
+            oalgomind$record(OALGOMIND$STAGE_SUBMIT, renderer, type, pos, poppedPoses, t);
+        }
+    }
+
+    @Unique
+    private static boolean oalgomind$isExtractQuarantined(
+            BlockEntityRenderer<?, ?> renderer,
+            BlockEntity blockEntity,
+            BlockEntityRenderState renderState
+    ) {
+        BlockEntityType<?> type = blockEntity != null
+                ? blockEntity.getType()
+                : (renderState != null ? renderState.blockEntityType : null);
+        BlockPos pos = blockEntity != null
+                ? blockEntity.getBlockPos()
+                : (renderState != null ? renderState.blockPos : null);
+        return oalgomind$isTargetQuarantined(renderer, type, pos);
+    }
+
+    @Unique
+    private static boolean oalgomind$isSubmitQuarantined(
+            BlockEntityRenderer<?, ?> renderer,
+            BlockEntityRenderState renderState
+    ) {
+        BlockEntityType<?> type = renderState != null ? renderState.blockEntityType : null;
+        BlockPos pos = renderState != null ? renderState.blockPos : null;
+        return oalgomind$isTargetQuarantined(renderer, type, pos);
+    }
+
+    @Unique
+    private static boolean oalgomind$isTargetQuarantined(
+            BlockEntityRenderer<?, ?> renderer,
+            BlockEntityType<?> type,
+            BlockPos pos
+    ) {
+        CrashShieldState shield = CrashShieldState.get();
+        if (type != null && pos != null) {
+            return shield.isQuarantined(type, pos.asLong());
+        }
+        return renderer != null && shield.isQuarantined(renderer, 0L);
+    }
+
+    @Unique
+    private static void oalgomind$fillMinimalState(BlockEntityRenderState renderState, BlockEntity blockEntity) {
+        if (renderState != null && blockEntity != null) {
+            if (renderState.blockPos == null) {
+                renderState.blockPos = blockEntity.getBlockPos();
+            }
+            if (renderState.blockEntityType == null) {
+                renderState.blockEntityType = blockEntity.getType();
+            }
         }
     }
 
@@ -129,35 +195,56 @@ public abstract class BlockEntityRendererGuardMixin {
         if (savedDepth < 0 || !(poseStack instanceof PoseStackAccessor accessor)) {
             return 0;
         }
-        return CrashShieldState.unwindDepth(savedDepth, accessor::oalgomind$getLastIndex, poseStack::popPose);
+        int initial = accessor.oalgomind$getLastIndex();
+        if (initial <= savedDepth) {
+            return 0;
+        }
+        int maxPops = initial - savedDepth;
+        int popped = 0;
+        while (popped < maxPops && accessor.oalgomind$getLastIndex() > savedDepth) {
+            poseStack.popPose();
+            popped++;
+        }
+        return popped;
     }
 
     @Unique
-    private static void oalgomind$record(
-            String stage,
-            BlockEntityRenderer<?, ?> renderer,
-            BlockEntityType<?> type,
-            BlockPos pos,
-            int poppedPoses,
-            Throwable t
-    ) {
-        String sourceClass = renderer != null ? renderer.getClass().getName() : BlockEntityRenderDispatcher.class.getName();
-        String typeKey = null;
-        String modHint = null;
-        if (type != null) {
-            try {
-                Identifier key = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
-                if (key != null) {
-                    typeKey = key.toString();
-                    modHint = key.getNamespace();
-                }
-            } catch (Throwable ignored) {
-                CrashShieldState.rethrowIfFatal(ignored);
-            }
+    private static CrashShieldState.CachedKeyMeta oalgomind$resolveTypeMeta(BlockEntityType<?> type) {
+        if (type == null) {
+            return CrashShieldState.CachedKeyMeta.EMPTY;
         }
-        StringBuilder detail = new StringBuilder();
-        if (typeKey != null) {
-            detail.append("be=").append(typeKey);
+        CrashShieldState.CachedKeyMeta cached = CrashShieldState.BER_TYPE_CACHE.get(type);
+        if (cached != null) {
+            return cached;
+        }
+        String detailPrefix = "";
+        String modHint = null;
+        try {
+            Identifier key = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
+            if (key != null) {
+                detailPrefix = "be=" + key;
+                modHint = key.getNamespace();
+            }
+        } catch (Throwable ignored) {
+            CrashShieldState.rethrowIfFatal(ignored);
+        }
+        CrashShieldState.CachedKeyMeta meta = (detailPrefix.isEmpty() && modHint == null)
+                ? CrashShieldState.CachedKeyMeta.EMPTY
+                : new CrashShieldState.CachedKeyMeta(detailPrefix, modHint);
+        return CrashShieldState.BER_TYPE_CACHE.putIfAbsent(type, meta);
+    }
+
+    @Unique
+    private static String oalgomind$formatDetail(String beDetail, BlockPos pos, int poppedPoses) {
+        if (pos == null && poppedPoses <= 0) {
+            return beDetail;
+        }
+        if (beDetail.isEmpty() && pos == null) {
+            return CrashShieldState.posePoppedDetail(poppedPoses);
+        }
+        StringBuilder detail = new StringBuilder(beDetail.length() + 40);
+        if (!beDetail.isEmpty()) {
+            detail.append(beDetail);
         }
         if (pos != null) {
             if (!detail.isEmpty()) {
@@ -169,8 +256,31 @@ public abstract class BlockEntityRendererGuardMixin {
             if (!detail.isEmpty()) {
                 detail.append(' ');
             }
-            detail.append("posePopped=").append(poppedPoses);
+            detail.append(CrashShieldState.posePoppedDetail(poppedPoses));
         }
-        CrashShieldState.get().record(sourceClass, stage, modHint, detail.toString(), t);
+        return detail.toString();
+    }
+
+    @Unique
+    private static void oalgomind$record(
+            String stage,
+            BlockEntityRenderer<?, ?> renderer,
+            BlockEntityType<?> type,
+            BlockPos pos,
+            int poppedPoses,
+            Throwable t
+    ) {
+        String sourceClass = renderer != null
+                ? renderer.getClass().getName()
+                : BlockEntityRenderDispatcher.class.getName();
+        CrashShieldState.CachedKeyMeta meta = oalgomind$resolveTypeMeta(type);
+        String detail = oalgomind$formatDetail(meta.detailPrefix(), pos, poppedPoses);
+        CrashShieldState shield = CrashShieldState.get();
+        shield.record(sourceClass, stage, meta.modHint(), detail, t);
+        if (type != null && pos != null) {
+            shield.recordTargetFailure(type, pos.asLong());
+        } else if (renderer != null) {
+            shield.recordTargetFailure(renderer, 0L);
+        }
     }
 }
