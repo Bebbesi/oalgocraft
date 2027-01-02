@@ -110,6 +110,9 @@ public abstract class StarLightEngine {
     // index = x + (z * 5)
     protected final boolean[][] emptinessMapCache = new boolean[5 * 5][];
 
+    // reusable per-column non-empty section bitmask for 64-bit handleEmptySectionChanges fast path
+    private final long[] nonEmptySectionMasks = new long[5 * 5];
+
     protected int encodeOffsetX;
     protected int encodeOffsetY;
     protected int encodeOffsetZ;
@@ -134,18 +137,24 @@ public abstract class StarLightEngine {
     protected final int maxSection;
 
     protected StarLightEngine(final boolean skylightPropagator, final Level world) {
+        this(skylightPropagator, world, world.isClientSide(), WorldUtil.getMinSection(world), WorldUtil.getMaxSection(world));
+    }
+
+    protected StarLightEngine(final boolean skylightPropagator, final Level world, final boolean isClientSide,
+                              final int minSection, final int maxSection) {
         this.skylightPropagator = skylightPropagator;
         this.emittedLightMask = skylightPropagator ? 0 : 0xF;
-        this.isClientSide = world.isClientSide();
+        this.isClientSide = isClientSide;
         this.world = world;
-        this.minLightSection = WorldUtil.getMinLightSection(world);
-        this.maxLightSection = WorldUtil.getMaxLightSection(world);
-        this.minSection = WorldUtil.getMinSection(world);
-        this.maxSection = WorldUtil.getMaxSection(world);
+        this.minSection = minSection;
+        this.maxSection = maxSection;
+        this.minLightSection = minSection - 1;
+        this.maxLightSection = maxSection + 1;
 
-        this.sectionCache = new LevelChunkSection[5 * 5 * ((this.maxLightSection - this.minLightSection + 1) + 2)]; // add two extra sections for buffer
-        this.nibbleCache = new SWMRNibbleArray[5 * 5 * ((this.maxLightSection - this.minLightSection + 1) + 2)]; // add two extra sections for buffer
-        this.notifyUpdateCache = new boolean[5 * 5 * ((this.maxLightSection - this.minLightSection + 1) + 2)]; // add two extra sections for buffer
+        final int cacheSize = 5 * 5 * ((this.maxLightSection - this.minLightSection + 1) + 2); // add two extra sections for buffer
+        this.sectionCache = new LevelChunkSection[cacheSize];
+        this.nibbleCache = new SWMRNibbleArray[cacheSize];
+        this.notifyUpdateCache = this.isClientSide ? new boolean[cacheSize] : null;
     }
 
     protected final void setupEncodeOffset(final int centerX, final int centerY, final int centerZ) {
@@ -224,9 +233,16 @@ public abstract class StarLightEngine {
     }
 
     protected final void setBlocksForChunkInCache(final int chunkX, final int chunkZ, final LevelChunkSection[] sections) {
+        final int base = chunkX + 5 * chunkZ + this.chunkSectionIndexOffset;
         for (int cy = this.minLightSection; cy <= this.maxLightSection; ++cy) {
-            this.setChunkSectionInCache(chunkX, cy, chunkZ,
-                    sections == null ? null : (cy >= this.minSection && cy <= this.maxSection ? sections[cy - this.minSection] : null));
+            LevelChunkSection section = null;
+            if (sections != null && cy >= this.minSection && cy <= this.maxSection) {
+                final LevelChunkSection candidate = sections[cy - this.minSection];
+                if (candidate != null && !candidate.hasOnlyAir()) {
+                    section = candidate;
+                }
+            }
+            this.sectionCache[base + (5 * 5) * cy] = section;
         }
     }
 
@@ -255,20 +271,57 @@ public abstract class StarLightEngine {
     }
 
     protected final void updateVisible(final LightChunkGetter lightAccess) {
-        for (int index = 0, max = this.nibbleCache.length; index < max; ++index) {
-            final SWMRNibbleArray nibble = this.nibbleCache[index];
-            if (!this.notifyUpdateCache[index] && (nibble == null || !nibble.isDirty())) {
-                continue;
+        final LightLayer layer = this.skylightPropagator ? LightLayer.SKY : LightLayer.BLOCK;
+        final SWMRNibbleArray[] nibbleCache = this.nibbleCache;
+        if (!this.isClientSide) {
+            // On server, only the 3x3 inner chunk ring across [minLightSection, maxLightSection] has nibbles loaded.
+            final int minLightY = this.minLightSection;
+            final int maxLightY = this.maxLightSection;
+            final int centerChunkX = 2 - this.chunkOffsetX;
+            final int centerChunkZ = 2 - this.chunkOffsetZ;
+            final int offset = this.chunkSectionIndexOffset;
+            for (int chunkY = minLightY; chunkY <= maxLightY; ++chunkY) {
+                final int yBase = (5 * 5) * chunkY + offset;
+                for (int dz = -1; dz <= 1; ++dz) {
+                    final int chunkZ = centerChunkZ + dz;
+                    final int yzBase = yBase + 5 * chunkZ;
+                    for (int dx = -1; dx <= 1; ++dx) {
+                        final int chunkX = centerChunkX + dx;
+                        final SWMRNibbleArray nibble = nibbleCache[yzBase + chunkX];
+                        if (nibble != null && nibble.updateVisible()) {
+                            lightAccess.onLightUpdate(layer, SectionPos.of(chunkX, chunkY, chunkZ));
+                        }
+                    }
+                }
             }
+            return;
+        }
 
-            final int chunkX = (index % 5) - this.chunkOffsetX;
-            final int chunkZ = ((index / 5) % 5) - this.chunkOffsetZ;
-            final int ySections = this.maxSection - this.minSection + 1;
-            final int chunkY = ((index / (5*5)) % (ySections + 2 + 2)) - this.chunkOffsetY;
-            if ((nibble != null && nibble.updateVisible()) || this.notifyUpdateCache[index]) {
-                lightAccess.onLightUpdate(this.skylightPropagator ? LightLayer.SKY : LightLayer.BLOCK, SectionPos.of(chunkX, chunkY, chunkZ));
+        final boolean[] notifyCache = this.notifyUpdateCache;
+        final int totalY = (this.maxLightSection - this.minLightSection + 1) + 2;
+        final int offX = this.chunkOffsetX;
+        final int offY = this.chunkOffsetY;
+        final int offZ = this.chunkOffsetZ;
+        int index = 0;
+        for (int cy = 0; cy < totalY; ++cy) {
+            final int chunkY = cy - offY;
+            for (int cz = 0; cz < 5; ++cz) {
+                final int chunkZ = cz - offZ;
+                for (int cx = 0; cx < 5; ++cx, ++index) {
+                    final SWMRNibbleArray nibble = nibbleCache[index];
+                    final boolean notify = notifyCache[index];
+                    if (!notify && (nibble == null || !nibble.isDirty())) {
+                        continue;
+                    }
+                    if ((nibble != null && nibble.updateVisible()) || notify) {
+                        lightAccess.onLightUpdate(layer, SectionPos.of(cx - offX, chunkY, chunkZ));
+                    }
+                }
             }
         }
+    }
+
+    protected void resetSubclassCaches() {
     }
 
     protected final void destroyCaches() {
@@ -279,12 +332,15 @@ public abstract class StarLightEngine {
         if (this.isClientSide) {
             Arrays.fill(this.notifyUpdateCache, false);
         }
+        this.increaseQueueInitialLength = 0;
+        this.decreaseQueueInitialLength = 0;
         if (this.increaseQueue.length > MAX_RETAINED_QUEUE_SIZE) {
             this.increaseQueue = new long[DEFAULT_QUEUE_SIZE];
         }
         if (this.decreaseQueue.length > MAX_RETAINED_QUEUE_SIZE) {
             this.decreaseQueue = new long[DEFAULT_QUEUE_SIZE];
         }
+        this.resetSubclassCaches();
     }
 
     protected final BlockState getBlockState(final int worldX, final int worldY, final int worldZ) {
@@ -319,7 +375,7 @@ public abstract class StarLightEngine {
         return nibble == null ? 0 : nibble.getUpdating(localIndex);
     }
 
-    private void markNotifyUpdate(final int sectionIndex, final int worldX, final int worldY, final int worldZ) {
+    protected final void markNotifyUpdate(final int sectionIndex, final int worldX, final int worldY, final int worldZ) {
         final int lx = worldX & 15;
         final int ly = worldY & 15;
         final int lz = worldZ & 15;
@@ -757,6 +813,10 @@ public abstract class StarLightEngine {
 
     protected abstract void setNibbleNull(final int chunkX, final int chunkY, final int chunkZ);
 
+    public static long spreadColumnNonEmptyMask(final long colMask) {
+        return colMask | (colMask << 1) | (colMask << 2);
+    }
+
     // subclasses should not initialise caches, as this will always be done by the super call
     // subclasses should not invoke updateVisible, as this will always be done by the super call
     // subclasses are guaranteed that this is always called before a changed block set
@@ -823,60 +883,126 @@ public abstract class StarLightEngine {
         // check for de-init and lazy-init
         // lazy init is when chunks are being lit, so at the time they weren't loaded when their neighbours were running
         // init checks.
-        for (int dz = -1; dz <= 1; ++dz) {
-            for (int dx = -1; dx <= 1; ++dx) {
-                // does this neighbour have 1 radius loaded?
-                boolean neighboursLoaded = true;
-                neighbour_loaded_search:
-                for (int dz2 = -1; dz2 <= 1; ++dz2) {
-                    for (int dx2 = -1; dx2 <= 1; ++dx2) {
-                        if (this.getEmptinessMap(dx + dx2 + chunkX, dz + dz2 + chunkZ) == null) {
-                            neighboursLoaded = false;
-                            break neighbour_loaded_search;
+        final int totalSections = this.maxSection - this.minSection + 1;
+        if (totalSections <= 62) {
+            final int minSecYOffset = (5 * 5) * (this.minSection + this.chunkOffsetY);
+            for (int colIdx = 0; colIdx < 25; ++colIdx) {
+                final boolean[] emptinessMap = this.emptinessMapCache[colIdx];
+                long mask = 0L;
+                if (emptinessMap != null) {
+                    for (int s = 0; s < totalSections; ++s) {
+                        if (!emptinessMap[s]) {
+                            mask |= (1L << s);
+                        }
+                    }
+                } else {
+                    int secIdx = colIdx + minSecYOffset;
+                    for (int s = 0; s < totalSections; ++s, secIdx += 25) {
+                        final LevelChunkSection section = this.sectionCache[secIdx];
+                        if (section != null && !section.hasOnlyAir()) {
+                            mask |= (1L << s);
                         }
                     }
                 }
+                this.nonEmptySectionMasks[colIdx] = mask;
+            }
 
-                for (int sectionY = this.maxLightSection; sectionY >= this.minLightSection; --sectionY) {
-                    // check neighbours to see if we need to de-init this one
-                    boolean allEmpty = true;
-                    neighbour_search:
-                    for (int dy2 = -1; dy2 <= 1; ++dy2) {
-                        for (int dz2 = -1; dz2 <= 1; ++dz2) {
-                            for (int dx2 = -1; dx2 <= 1; ++dx2) {
-                                final int y = sectionY + dy2;
-                                if (y < this.minSection || y > this.maxSection) {
-                                    // empty
-                                    continue;
-                                }
-                                final boolean[] emptinessMap = this.getEmptinessMap(dx + dx2 + chunkX, dz + dz2 + chunkZ);
-                                if (emptinessMap != null) {
-                                    if (!emptinessMap[y - this.minSection]) {
-                                        allEmpty = false;
-                                        break neighbour_search;
-                                    }
-                                } else {
-                                    final LevelChunkSection section = this.getChunkSection(dx + dx2 + chunkX, y, dz + dz2 + chunkZ);
-                                    if (section != null && !section.hasOnlyAir()) {
-                                        allEmpty = false;
-                                        break neighbour_search;
-                                    }
-                                }
+            for (int dz = -1; dz <= 1; ++dz) {
+                for (int dx = -1; dx <= 1; ++dx) {
+                    final int targetX = dx + chunkX;
+                    final int targetZ = dz + chunkZ;
+                    if (this.getChunkInCache(targetX, targetZ) == null) {
+                        continue;
+                    }
+
+                    final int centerColIdx = (2 + dx) + 5 * (2 + dz);
+                    boolean neighboursLoaded = true;
+                    long colMask = 0L;
+                    for (int dz2 = -1; dz2 <= 1; ++dz2) {
+                        final int rowBase = centerColIdx + 5 * dz2;
+                        for (int dx2 = -1; dx2 <= 1; ++dx2) {
+                            final int nColIdx = rowBase + dx2;
+                            if (this.emptinessMapCache[nColIdx] == null) {
+                                neighboursLoaded = false;
+                            }
+                            colMask |= this.nonEmptySectionMasks[nColIdx];
+                        }
+                    }
+
+                    final long neededLightSections = spreadColumnNonEmptyMask(colMask);
+                    final boolean extrude = (dx | dz) != 0 || !unlit;
+                    for (int sectionY = this.maxLightSection; sectionY >= this.minLightSection; --sectionY) {
+                        final boolean allEmpty = (neededLightSections & (1L << (sectionY - this.minLightSection))) == 0L;
+                        if (allEmpty & neighboursLoaded) {
+                            this.setNibbleNull(targetX, sectionY, targetZ);
+                        } else if (!allEmpty) {
+                            this.initNibble(targetX, sectionY, targetZ, extrude, false);
+                        }
+                    }
+                }
+            }
+        } else {
+            for (int dz = -1; dz <= 1; ++dz) {
+                for (int dx = -1; dx <= 1; ++dx) {
+                    final int targetX = dx + chunkX;
+                    final int targetZ = dz + chunkZ;
+                    if (this.getChunkInCache(targetX, targetZ) == null) {
+                        continue;
+                    }
+
+                    // does this neighbour have 1 radius loaded?
+                    boolean neighboursLoaded = true;
+                    neighbour_loaded_search:
+                    for (int dz2 = -1; dz2 <= 1; ++dz2) {
+                        for (int dx2 = -1; dx2 <= 1; ++dx2) {
+                            if (this.getEmptinessMap(targetX + dx2, targetZ + dz2) == null) {
+                                neighboursLoaded = false;
+                                break neighbour_loaded_search;
                             }
                         }
                     }
 
-                    if (allEmpty & neighboursLoaded) {
-                        // can only de-init when neighbours are loaded
-                        // de-init is fine to delay, as de-init is just an optimisation - it's not required for lighting
-                        // to be correct
+                    final boolean extrude = (dx | dz) != 0 || !unlit;
+                    for (int sectionY = this.maxLightSection; sectionY >= this.minLightSection; --sectionY) {
+                        // check neighbours to see if we need to de-init this one
+                        boolean allEmpty = true;
+                        neighbour_search:
+                        for (int dy2 = -1; dy2 <= 1; ++dy2) {
+                            for (int dz2 = -1; dz2 <= 1; ++dz2) {
+                                for (int dx2 = -1; dx2 <= 1; ++dx2) {
+                                    final int y = sectionY + dy2;
+                                    if (y < this.minSection || y > this.maxSection) {
+                                        // empty
+                                        continue;
+                                    }
+                                    final boolean[] emptinessMap = this.getEmptinessMap(targetX + dx2, targetZ + dz2);
+                                    if (emptinessMap != null) {
+                                        if (!emptinessMap[y - this.minSection]) {
+                                            allEmpty = false;
+                                            break neighbour_search;
+                                        }
+                                    } else {
+                                        final LevelChunkSection section = this.getChunkSection(targetX + dx2, y, targetZ + dz2);
+                                        if (section != null && !section.hasOnlyAir()) {
+                                            allEmpty = false;
+                                            break neighbour_search;
+                                        }
+                                    }
+                                }
+                            }
+                        }
 
-                        // all were empty, so de-init
-                        this.setNibbleNull(dx + chunkX, sectionY, dz + chunkZ);
-                    } else if (!allEmpty) {
-                        // must init
-                        final boolean extrude = (dx | dz) != 0 || !unlit;
-                        this.initNibble(dx + chunkX, sectionY, dz + chunkZ, extrude, false);
+                        if (allEmpty & neighboursLoaded) {
+                            // can only de-init when neighbours are loaded
+                            // de-init is fine to delay, as de-init is just an optimisation - it's not required for lighting
+                            // to be correct
+
+                            // all were empty, so de-init
+                            this.setNibbleNull(targetX, sectionY, targetZ);
+                        } else if (!allEmpty) {
+                            // must init
+                            this.initNibble(targetX, sectionY, targetZ, extrude, false);
+                        }
                     }
                 }
             }
@@ -1150,6 +1276,9 @@ public abstract class StarLightEngine {
         final int decodeOffsetZ = -this.encodeOffsetZ;
         final int encodeOffset = this.coordinateOffset;
         final int sectionOffset = this.chunkSectionIndexOffset;
+        final SWMRNibbleArray[] nibbleCache = this.nibbleCache;
+        final LevelChunkSection[] sectionCache = this.sectionCache;
+        final boolean isClient = this.isClientSide;
 
         while (queueReadIndex < queueLength) {
             final long queueValue = queue[queueReadIndex++];
@@ -1184,31 +1313,39 @@ public abstract class StarLightEngine {
                     final int sectionIndex = (offX >> 4) + 5 * (offZ >> 4) + (5 * 5) * (offY >> 4) + sectionOffset;
                     final int localIndex = (offX & 15) | ((offZ & 15) << 4) | ((offY & 15) << 8);
 
-                    final SWMRNibbleArray currentNibble = this.nibbleCache[sectionIndex];
+                    final SWMRNibbleArray currentNibble = nibbleCache[sectionIndex];
                     final int currentLevel;
                     if (currentNibble == null || (currentLevel = currentNibble.getUpdating(localIndex)) >= (propagatedLightLevel - 1)) {
                         continue; // already at the level we want or unloaded
                     }
 
-                    final BlockState blockState = this.getBlockState(sectionIndex, localIndex);
-                    long flags = 0;
-                    if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
-                        final VoxelShape cullingFace = blockState.getFaceOcclusionShape(propagate.getOpposite().nms);
+                    final LevelChunkSection section = sectionCache[sectionIndex];
+                    final int targetLevel;
+                    long flags = 0L;
+                    if (section == null) {
+                        targetLevel = propagatedLightLevel - 1;
+                    } else {
+                        final BlockState blockState = section.hasOnlyAir() ? AIR_BLOCK_STATE : section.states.get(localIndex);
+                        if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
+                            final VoxelShape cullingFace = blockState.getFaceOcclusionShape(propagate.getOpposite().nms);
 
-                        if (Shapes.faceShapeOccludes(Shapes.empty(), cullingFace)) {
+                            if (Shapes.faceShapeOccludes(Shapes.empty(), cullingFace)) {
+                                continue;
+                            }
+                            flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
+                        }
+
+                        final int opacity = blockState.getLightDampening();
+                        targetLevel = propagatedLightLevel - Math.max(1, opacity);
+                        if (targetLevel <= currentLevel) {
                             continue;
                         }
-                        flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
-                    }
-
-                    final int opacity = blockState.getLightDampening();
-                    final int targetLevel = propagatedLightLevel - Math.max(1, opacity);
-                    if (targetLevel <= currentLevel) {
-                        continue;
                     }
 
                     currentNibble.set(localIndex, targetLevel);
-                    this.postLightUpdate(offX, offY, offZ);
+                    if (isClient) {
+                        this.markNotifyUpdate(sectionIndex, offX, offY, offZ);
+                    }
 
                     if (targetLevel > 1) {
                         if (queueLength >= queue.length) {
@@ -1224,46 +1361,55 @@ public abstract class StarLightEngine {
             } else {
                 // we actually need to worry about our state here
                 final BlockState fromBlock = this.getBlockState(posX, posY, posZ);
+                final boolean fromConditionallyOpaque = ((ExtendedAbstractBlockState)fromBlock).scalablelux$isConditionallyFullOpaque();
                 for (final AxisDirection propagate : checkDirections) {
                     final int offX = posX + propagate.x;
                     final int offY = posY + propagate.y;
                     final int offZ = posZ + propagate.z;
 
-                    final VoxelShape fromShape = (((ExtendedAbstractBlockState)fromBlock).scalablelux$isConditionallyFullOpaque()) ? fromBlock.getFaceOcclusionShape(propagate.nms) : Shapes.empty();
-
-                    if (fromShape != Shapes.empty() && Shapes.faceShapeOccludes(Shapes.empty(), fromShape)) {
-                        continue;
-                    }
-
                     final int sectionIndex = (offX >> 4) + 5 * (offZ >> 4) + (5 * 5) * (offY >> 4) + sectionOffset;
                     final int localIndex = (offX & 15) | ((offZ & 15) << 4) | ((offY & 15) << 8);
 
-                    final SWMRNibbleArray currentNibble = this.nibbleCache[sectionIndex];
+                    final SWMRNibbleArray currentNibble = nibbleCache[sectionIndex];
                     final int currentLevel;
 
                     if (currentNibble == null || (currentLevel = currentNibble.getUpdating(localIndex)) >= (propagatedLightLevel - 1)) {
                         continue; // already at the level we want
                     }
 
-                    final BlockState blockState = this.getBlockState(sectionIndex, localIndex);
-                    long flags = 0;
-                    if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
-                        final VoxelShape cullingFace = blockState.getFaceOcclusionShape(propagate.getOpposite().nms);
+                    final VoxelShape fromShape = fromConditionallyOpaque ? fromBlock.getFaceOcclusionShape(propagate.nms) : Shapes.empty();
 
-                        if (Shapes.faceShapeOccludes(fromShape, cullingFace)) {
-                            continue;
-                        }
-                        flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
-                    }
-
-                    final int opacity = blockState.getLightDampening();
-                    final int targetLevel = propagatedLightLevel - Math.max(1, opacity);
-                    if (targetLevel <= currentLevel) {
+                    if (fromShape != Shapes.empty() && Shapes.faceShapeOccludes(Shapes.empty(), fromShape)) {
                         continue;
                     }
 
+                    final LevelChunkSection section = sectionCache[sectionIndex];
+                    final int targetLevel;
+                    long flags = 0L;
+                    if (section == null) {
+                        targetLevel = propagatedLightLevel - 1;
+                    } else {
+                        final BlockState blockState = section.hasOnlyAir() ? AIR_BLOCK_STATE : section.states.get(localIndex);
+                        if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
+                            final VoxelShape cullingFace = blockState.getFaceOcclusionShape(propagate.getOpposite().nms);
+
+                            if (Shapes.faceShapeOccludes(fromShape, cullingFace)) {
+                                continue;
+                            }
+                            flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
+                        }
+
+                        final int opacity = blockState.getLightDampening();
+                        targetLevel = propagatedLightLevel - Math.max(1, opacity);
+                        if (targetLevel <= currentLevel) {
+                            continue;
+                        }
+                    }
+
                     currentNibble.set(localIndex, targetLevel);
-                    this.postLightUpdate(offX, offY, offZ);
+                    if (isClient) {
+                        this.markNotifyUpdate(sectionIndex, offX, offY, offZ);
+                    }
 
                     if (targetLevel > 1) {
                         if (queueLength >= queue.length) {
@@ -1293,6 +1439,9 @@ public abstract class StarLightEngine {
         final int encodeOffset = this.coordinateOffset;
         final int sectionOffset = this.chunkSectionIndexOffset;
         final int emittedMask = this.emittedLightMask;
+        final SWMRNibbleArray[] nibbleCache = this.nibbleCache;
+        final LevelChunkSection[] sectionCache = this.sectionCache;
+        final boolean isClient = this.isClientSide;
 
         while (queueReadIndex < queueLength) {
             final long queueValue = queue[queueReadIndex++];
@@ -1312,7 +1461,7 @@ public abstract class StarLightEngine {
                 final int sectionIndex = (offX >> 4) + 5 * (offZ >> 4) + (5 * 5) * (offY >> 4) + sectionOffset;
                 final int localIndex = (offX & 15) | ((offZ & 15) << 4) | ((offY & 15) << 8);
 
-                final SWMRNibbleArray currentNibble = this.nibbleCache[sectionIndex];
+                final SWMRNibbleArray currentNibble = nibbleCache[sectionIndex];
                 final int lightLevel;
 
                 if (currentNibble == null || (lightLevel = currentNibble.getUpdating(localIndex)) == 0) {
@@ -1320,14 +1469,22 @@ public abstract class StarLightEngine {
                     continue;
                 }
 
-                final BlockState blockState = this.getBlockState(sectionIndex, localIndex);
-                long flags = 0;
-                if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
-                    flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
+                final LevelChunkSection section = sectionCache[sectionIndex];
+                final BlockState blockState;
+                final int targetLevel;
+                long flags = 0L;
+                if (section == null) {
+                    blockState = null;
+                    targetLevel = Math.max(0, propagatedLightLevel - 1);
+                } else {
+                    blockState = section.hasOnlyAir() ? AIR_BLOCK_STATE : section.states.get(localIndex);
+                    if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
+                        flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
+                    }
+                    final int opacity = blockState.getLightDampening();
+                    targetLevel = Math.max(0, propagatedLightLevel - Math.max(1, opacity));
                 }
 
-                final int opacity = blockState.getLightDampening();
-                final int targetLevel = Math.max(0, propagatedLightLevel - Math.max(1, opacity));
                 if (lightLevel > targetLevel) {
                     // it looks like another source propagated here, so re-propagate it
                     if (increaseQueueLength >= increaseQueue.length) {
@@ -1340,22 +1497,26 @@ public abstract class StarLightEngine {
                                     | (FLAG_RECHECK_LEVEL | flags);
                     continue;
                 }
-                final int emittedLight = blockState.getLightEmission() & emittedMask;
-                if (emittedLight != 0) {
-                    // re-propagate source
-                    // note: do not set recheck level, or else the propagation will fail
-                    if (increaseQueueLength >= increaseQueue.length) {
-                        increaseQueue = this.resizeIncreaseQueue();
+                if (blockState != null) {
+                    final int emittedLight = blockState.getLightEmission() & emittedMask;
+                    if (emittedLight != 0) {
+                        // re-propagate source
+                        // note: do not set recheck level, or else the propagation will fail
+                        if (increaseQueueLength >= increaseQueue.length) {
+                            increaseQueue = this.resizeIncreaseQueue();
+                        }
+                        increaseQueue[increaseQueueLength++] =
+                                ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
+                                        | ((emittedLight & 0xFL) << (6 + 6 + 16))
+                                        | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
+                                        | (flags | FLAG_WRITE_LEVEL);
                     }
-                    increaseQueue[increaseQueueLength++] =
-                            ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-                                    | ((emittedLight & 0xFL) << (6 + 6 + 16))
-                                    | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
-                                    | (flags | FLAG_WRITE_LEVEL);
                 }
 
                 currentNibble.set(localIndex, 0);
-                this.postLightUpdate(offX, offY, offZ);
+                if (isClient) {
+                    this.markNotifyUpdate(sectionIndex, offX, offY, offZ);
+                }
 
                 if (targetLevel > 0) {
                     if (queueLength >= queue.length) {

@@ -39,7 +39,7 @@ public abstract class BlockStateBaseMixin extends StateHolder<Block, BlockState>
             method = "initCache",
             at = @At("RETURN")
     )
-    public void initLightAccessState(final CallbackInfo ci) {
+    private void scalablelux$initLightAccessState(final CallbackInfo ci) {
         this.scalablelux$isConditionallyFullOpaque = this.canOcclude & this.useShapeForLightOcclusion;
     }
 
