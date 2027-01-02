@@ -1506,6 +1506,59 @@
       ]
     },
     {
+      "key": "a11_creatingspace_lunar",
+      "title": "Chart Creating Space Lunar Routes",
+      "title_it": "Esplora le Rotte Lunari di Creating Space",
+      "subtitle": "Optional · Creating Space",
+      "subtitle_it": "Facoltativa · Creating Space",
+      "description": [
+        "Launch a custom Creating Space contraption rocket to chart Earth Orbit, Moon Orbit, and Creating Space's Moon.",
+        "Stock liquid oxygen and hydrogen from your electrolyzers before firing your engines for lunar transfer."
+      ],
+      "description_it": [
+        "Lancia un razzo personalizzato di Creating Space per esplorare l'Orbita Terrestre, l'Orbita Lunare e la Luna di Creating Space.",
+        "Fai scorta di ossigeno e idrogeno liquidi dagli elettrolizzatori prima di accendere i motori per il trasferimento lunare."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a11_creatingspace_rocket"
+      ],
+      "icon": "creatingspace:big_rocket_engine",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Reach Creating Space Earth Orbit",
+          "title_it": "Raggiungi l'Orbita Terrestre (Creating Space)",
+          "dimension": "creatingspace:earth_orbit"
+        },
+        {
+          "type": "dimension",
+          "title": "Land on Creating Space's Moon",
+          "title_it": "Atterra sulla Luna (Creating Space)",
+          "dimension": "creatingspace:the_moon"
+        },
+        {
+          "type": "dimension",
+          "title": "Reach Creating Space Moon Orbit",
+          "title_it": "Raggiungi l'Orbita Lunare (Creating Space)",
+          "dimension": "creatingspace:moon_orbit"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "creatingspace:aluminum_ingot",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 220
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a11_k30_ae2_things_patterns",
       "title": "Master AE2 Patterns and DISKs",
       "title_it": "Domina Schemi e Unità DISK AE2",
