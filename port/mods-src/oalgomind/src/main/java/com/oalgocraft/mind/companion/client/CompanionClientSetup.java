@@ -5,6 +5,7 @@ import com.oalgocraft.mind.companion.entity.CompanionRegistry;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.net.CompanionNetworking;
 import com.oalgocraft.mind.core.OalgoMindConfig;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
@@ -91,20 +92,20 @@ public final class CompanionClientSetup {
         }
         for (Entity entity : mc.level.entitiesForRendering()) {
             if (entity instanceof OalgoCompanionEntity companion) {
+                boolean alive = companion.isAlive();
                 boolean hasFbxModel = !FbxCompanionBridge.resolveEffectiveModel(companion.getFbxModel()).isEmpty();
-                boolean speaking = companion.isAlive()
-                        && companion.isSpeaking()
-                        && hasFbxModel;
+                UUID entityId = companion.getUUID();
+                boolean speaking = alive && companion.isSpeaking() && hasFbxModel;
                 FbxCompanionBridge.syncEntitySpeakingState(
-                        companion.getUUID(),
+                        entityId,
                         speaking,
                         companion.getVoiceAmplitude(),
                         companion.tickCount
                 );
-                if (companion.isAlive() && hasFbxModel) {
-                    FbxCompanionBridge.syncEntityExpressionWeights(
-                            companion.getUUID(),
-                            FbxCompanionBridge.parseExpressionWeightsJson(companion.getFbxExpressionWeightsJson())
+                if (alive && hasFbxModel) {
+                    FbxCompanionBridge.syncEntityExpressionWeightsJson(
+                            entityId,
+                            companion.getFbxExpressionWeightsJson()
                     );
                 }
             }
@@ -141,8 +142,14 @@ public final class CompanionClientSetup {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null && !mc.isLocalServer()) {
             String targetUuid = companion.getUUID().toString();
-            boolean authorized = CompanionClientBridge.getRoster().stream()
-                    .anyMatch(e -> targetUuid.equals(e.uuid()));
+            List<CompanionClientBridge.CompanionRosterEntry> roster = CompanionClientBridge.getRoster();
+            boolean authorized = false;
+            for (int i = 0, n = roster.size(); i < n; i++) {
+                if (targetUuid.equals(roster.get(i).uuid())) {
+                    authorized = true;
+                    break;
+                }
+            }
             if (!authorized) {
                 return;
             }
@@ -312,6 +319,7 @@ public final class CompanionClientSetup {
         CompanionKeybinds.resetState();
         CompanionClientBridge.reset();
         FbxCompanionBridge.clearClientCaches();
+        OalgoCompanionRenderer.clearRenderCaches();
         CompanionClientPovStreamer.resetClientState();
         CompanionPovHudPreview.resetState();
         ClientBlockAppearanceCache.get().clearCache();
