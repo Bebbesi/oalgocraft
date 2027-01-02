@@ -52,6 +52,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -137,6 +138,13 @@ public final class CoreEvents {
         AgeState.clearCache();
         com.oalgocraft.core.perf.RecipeUnlockIndex.clear();
         StaleServerReferences.release(event.getServer());
+    }
+
+    @SubscribeEvent
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel serverLevel) {
+            StaleServerReferences.releaseUnloadingLevel(serverLevel);
+        }
     }
 
     @SubscribeEvent

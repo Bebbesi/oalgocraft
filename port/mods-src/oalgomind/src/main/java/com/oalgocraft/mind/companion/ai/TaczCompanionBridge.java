@@ -1736,6 +1736,11 @@ public final class TaczCompanionBridge {
         }
     }
 
+    /** Clears all per-companion TaCZ weapon states on server stop. */
+    public static void clearAllStates() {
+        STATES.clear();
+    }
+
     // -------------------------------------------------------------------------
     // Internal Reflection, VarHandle & Muzzle Helpers
     // -------------------------------------------------------------------------
