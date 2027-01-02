@@ -5,31 +5,36 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -74,7 +79,54 @@ public final class CompanionSceneAnalyzer {
     private static final double TAN_HALF_H_FOV = Math.tan(Math.toRadians(HORIZONTAL_FOV_DEG * 0.5));
     private static final double TAN_HALF_V_FOV = Math.tan(Math.toRadians(VERTICAL_FOV_DEG * 0.5));
 
+    // Precomputed block semantic flags (cached once per Block singleton — zero string allocations in DDA)
+    private static final int SEM_GLASS = 1;
+    private static final int SEM_FOLIAGE_ID = 1 << 1;
+    private static final int SEM_MODDED_LOG = 1 << 2;
+    private static final int SEM_TERMINAL = 1 << 3;
+    private static final int SEM_STORAGE_ID = 1 << 4;
+    private static final int SEM_MACHINE = 1 << 5;
+    private static final int SEM_WORKSTATION = 1 << 6;
+
+    private static final int[] OVERHEAD_OFFSETS_XZ = {2, 0, -2, 0, 0, 2, 0, -2};
+    private static final int MAX_TICK_CACHE_ENTRIES = 32;
+
+    private static final ConcurrentHashMap<Block, BlockSemantics> BLOCK_SEMANTICS_CACHE = new ConcurrentHashMap<>(512);
+    private static final ConcurrentHashMap<EntityType<?>, EntityTypeMeta> ENTITY_TYPE_CACHE = new ConcurrentHashMap<>(128);
+    private static final ConcurrentHashMap<Integer, SceneTickCacheEntry> SCENE_TICK_CACHE = new ConcurrentHashMap<>(16);
+    private static final ConcurrentHashMap<Integer, EntityBroadphaseTickCache> ENTITY_TICK_CACHE = new ConcurrentHashMap<>(16);
+
+    // Zero-allocation static predicates & comparators for hot scans
+    private static final Predicate<Entity> ALIVE_CANDIDATE_PREDICATE =
+            e -> e != null && e.isAlive() && !e.isRemoved();
+
+    private static final Comparator<ColorCluster> COLOR_CLUSTER_COMPARATOR = (a, b) -> {
+        int cmp = Integer.compare(b.count, a.count);
+        return cmp != 0 ? cmp : Double.compare(a.nearestDist, b.nearestDist);
+    };
+
+    private static final Comparator<VisibleBlockHit> VISIBLE_BLOCK_COMPARATOR = (a, b) -> {
+        int cmp = Double.compare(a.distance(), b.distance());
+        return cmp != 0 ? cmp : a.blockId().compareTo(b.blockId());
+    };
+
+    private static final Comparator<Map.Entry<String, Integer>> BLOCK_COUNT_ENTRY_COMPARATOR = (a, b) -> {
+        int cmp = Integer.compare(b.getValue(), a.getValue());
+        return cmp != 0 ? cmp : a.getKey().compareTo(b.getKey());
+    };
+
+    private static final Comparator<EntityCandidate> ENTITY_CANDIDATE_DIST_COMPARATOR =
+            (a, b) -> Double.compare(a.distSq, b.distSq);
+
     private CompanionSceneAnalyzer() {
+    }
+
+    /**
+     * Clears per-tick scene and entity broadphase caches (useful for deterministic unit tests).
+     */
+    public static void clearTickCaches() {
+        SCENE_TICK_CACHE.clear();
+        ENTITY_TICK_CACHE.clear();
     }
 
     // =========================================================================
@@ -83,7 +135,7 @@ public final class CompanionSceneAnalyzer {
 
     /**
      * Analyzes Azy's first-person POV scene from {@code companion.getEyePosition()} along
-     * {@code (yaw, pitch)} up to {@code range} (clamped {@code 8..48}, default {@code 40}).
+     * {@code (yaw, pitch)} up to {@code range} (clamped {@code 8..112}, default {@code 80}).
      */
     public static JsonObject analyzePovScene(
             ServerLevel level,
@@ -102,7 +154,21 @@ public final class CompanionSceneAnalyzer {
         float effectivePitch = clampFloat(Float.isFinite(pitch) ? pitch : companion.getXRot(), -89.5F, 89.5F);
 
         Vec3 eyePos = companion.getEyePosition();
+        long gameTime = level.getGameTime();
+        int companionId = companion.getId();
+
+        ScenePoseKey poseKey = ScenePoseKey.of(
+                gameTime, clampedRange, eyePos.x, eyePos.y, eyePos.z, effectiveYaw, effectivePitch);
+        SceneTickCacheEntry cachedEntry = SCENE_TICK_CACHE.get(companionId);
+        if (cachedEntry != null && cachedEntry.matches(level, poseKey)) {
+            JsonObject copy = cachedEntry.snapshot.deepCopy();
+            copy.addProperty("elapsedMs", 0L);
+            return copy;
+        }
+
         BlockPos eyeBlock = BlockPos.containing(eyePos);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos auxCursor = new BlockPos.MutableBlockPos();
 
         // 1. Environment metadata (biome, time of day, weather, indoor/outdoor overhead probe).
         String biome = level.getBiome(eyeBlock).unwrapKey()
@@ -113,48 +179,95 @@ public final class CompanionSceneAnalyzer {
         String timeOfDay = classifyTimeOfDayIt(dayTime);
         String weather = classifyWeatherIt(level.isRaining(), level.isThundering());
 
-        OverheadProbe overhead = probeOverhead(level, eyeBlock);
+        OverheadProbe overhead = probeOverhead(level, eyeBlock, cursor);
 
-        // 2. Cast 7x5 perspective FOV ray fan via exact 3D Amanatides-Woo voxel DDA.
+        // 2. Cast 7x5 perspective FOV ray fan via exact 3D Amanatides-Woo voxel DDA with chunk-section fast path.
         Map<String, ColorCluster> colorClusters = new LinkedHashMap<>();
-        Map<Long, VisibleBlockHit> visibleMachinesMap = new HashMap<>();
-        Map<Long, VisibleBlockHit> visibleStorageMap = new HashMap<>();
-        Set<Long> visitedFoliageVoxels = new HashSet<>(256);
+        Long2ObjectOpenHashMap<VisibleBlockHit> visibleMachinesMap = new Long2ObjectOpenHashMap<>(16);
+        Long2ObjectOpenHashMap<VisibleBlockHit> visibleStorageMap = new Long2ObjectOpenHashMap<>(16);
+        LongOpenHashSet visitedFoliageVoxels = new LongOpenHashSet(256);
+
+        // Precompute camera orthonormal basis ONCE for all 35 rays (zero per-ray Vec3/trig allocations).
+        double yawRad = Math.toRadians(effectiveYaw);
+        double pitchRad = Math.toRadians(effectivePitch);
+        double sinYaw = Math.sin(yawRad);
+        double cosYaw = Math.cos(yawRad);
+        double sinPitch = Math.sin(pitchRad);
+        double cosPitch = Math.cos(pitchRad);
+
+        double fx = -sinYaw * cosPitch;
+        double fy = -sinPitch;
+        double fz = cosYaw * cosPitch;
+
+        double rx = -cosYaw;
+        double rz = -sinYaw;
+
+        // up = normalize(right x forward), where ry = 0
+        double rawUx = -rz * fy;
+        double rawUy = rz * fx - rx * fz;
+        double rawUz = rx * fy;
+        double uLen = Math.sqrt(rawUx * rawUx + rawUy * rawUy + rawUz * rawUz);
+        double invULen = uLen > 1e-12 ? (1.0 / uLen) : 0.0;
+        double ux = rawUx * invULen;
+        double uy = rawUy * invULen;
+        double uz = rawUz * invULen;
 
         int glassRays = 0;
         int windowOutdoorRays = 0;
         boolean centerSawGlass = false;
         CenterRayResult centerResult = null;
 
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        RayChunkCursor chunkCursor = new RayChunkCursor(level.getChunkSource(), level.getMinY(), level.getMaxY());
+        RayTraceScratch rayScratch = new RayTraceScratch();
+
         int centerCol = GRID_COLS / 2;
         int centerRow = GRID_ROWS / 2;
+        double invCenterRow = 1.0 / centerRow;
+        double invCenterCol = 1.0 / centerCol;
 
         for (int row = 0; row < GRID_ROWS; row++) {
-            // Top (+1) to bottom (-1)
-            double v = (centerRow - row) / (double) centerRow;
+            double vTan = ((centerRow - row) * invCenterRow) * TAN_HALF_V_FOV;
+            double vUx = ux * vTan;
+            double vUy = uy * vTan;
+            double vUz = uz * vTan;
             for (int col = 0; col < GRID_COLS; col++) {
-                // Left (-1) to right (+1)
-                double u = (col - centerCol) / (double) centerCol;
+                double uTan = ((col - centerCol) * invCenterCol) * TAN_HALF_H_FOV;
                 boolean isCenter = (col == centerCol && row == centerRow);
-                Vec3 rayDir = computeFovRayDirection(effectiveYaw, effectivePitch, u, v);
 
-                RayTraceOutcome ray = traceSceneRay(
-                        level, eyePos, rayDir, clampedRange, effectiveYaw, isCenter,
-                        cursor, visitedFoliageVoxels, colorClusters, visibleMachinesMap, visibleStorageMap
+                double ddx = fx + rx * uTan + vUx;
+                double ddy = fy + vUy;
+                double ddz = fz + rz * uTan + vUz;
+                double dLen = Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz);
+                if (dLen > 1e-9) {
+                    double invD = 1.0 / dLen;
+                    ddx *= invD;
+                    ddy *= invD;
+                    ddz *= invD;
+                } else {
+                    ddx = fx;
+                    ddy = fy;
+                    ddz = fz;
+                }
+
+                rayScratch.reset();
+                traceSceneRay(
+                        level, chunkCursor, eyePos.x, eyePos.y, eyePos.z, ddx, ddy, ddz,
+                        clampedRange, effectiveYaw, isCenter,
+                        cursor, auxCursor, visitedFoliageVoxels, colorClusters,
+                        visibleMachinesMap, visibleStorageMap, rayScratch
                 );
 
-                if (ray.sawGlass) {
+                if (rayScratch.sawGlass) {
                     glassRays++;
                     if (isCenter) {
                         centerSawGlass = true;
                     }
-                    if (ray.sawOutdoorBeyondGlass) {
+                    if (rayScratch.sawOutdoorBeyondGlass) {
                         windowOutdoorRays++;
                     }
                 }
                 if (isCenter) {
-                    centerResult = ray.centerResult;
+                    centerResult = rayScratch.centerResult;
                 }
             }
         }
@@ -169,10 +282,18 @@ public final class CompanionSceneAnalyzer {
                 lookingThroughWindow
         );
 
-        // 4. Center crosshair target (check entity ray intersection first, then block/window/sky).
-        Vec3 centerDir = computeFovRayDirection(effectiveYaw, effectivePitch, 0.0, 0.0);
+        // 4. Single tick-cached AABB entity broadphase shared by crosshair hit & visible entity collection.
+        int entRange = Math.min(clampedRange, 36);
+        double crosshairMaxDist = (centerResult != null && centerResult.hitBlock())
+                ? Math.min(clampedRange, centerResult.distance())
+                : clampedRange;
+        List<Entity> broadphaseEntities = getTickCachedNearbyEntities(
+                level, companion, companionId, gameTime, eyePos, fx, fy, fz, crosshairMaxDist, entRange
+        );
+
         CrosshairEntityHit crosshairEntity = findCrosshairEntity(
-                level, companion, eyePos, centerDir, clampedRange, centerResult
+                companion, broadphaseEntities, eyePos.x, eyePos.y, eyePos.z,
+                fx, fy, fz, crosshairMaxDist, centerResult
         );
         JsonObject crosshairJson = buildCrosshairJson(
                 crosshairEntity, centerResult, clampedRange, timeOfDay, weather
@@ -180,39 +301,53 @@ public final class CompanionSceneAnalyzer {
 
         // 5. Visible entities with line of sight in forward visual hemisphere.
         List<VisibleEntityHit> visibleEntities = collectVisibleEntities(
-                level, companion, eyePos, effectiveYaw, clampedRange
+                companion, broadphaseEntities, eyePos.x, eyePos.y, eyePos.z,
+                effectiveYaw, clampedRange, entRange
         );
 
-        // 6. Sort & serialize clustered tree colors, machines, storage, and entities.
+        // 6. Sort & serialize clustered tree colors, machines, storage, and entities (zero lambda comparators).
         List<ColorCluster> sortedColors = new ArrayList<>(colorClusters.values());
-        sortedColors.sort(Comparator.comparingInt((ColorCluster c) -> -c.count)
-                .thenComparingDouble(c -> c.nearestDist));
+        if (sortedColors.size() > 1) {
+            sortedColors.sort(COLOR_CLUSTER_COMPARATOR);
+        }
 
-        List<VisibleBlockHit> sortedMachines = new ArrayList<>(visibleMachinesMap.values());
-        sortedMachines.sort(Comparator.comparingDouble(VisibleBlockHit::distance)
-                .thenComparing(VisibleBlockHit::blockId));
+        List<VisibleBlockHit> sortedMachines = new ArrayList<>(visibleMachinesMap.size());
+        for (VisibleBlockHit hit : visibleMachinesMap.values()) {
+            sortedMachines.add(hit);
+        }
+        if (sortedMachines.size() > 1) {
+            sortedMachines.sort(VISIBLE_BLOCK_COMPARATOR);
+        }
 
-        List<VisibleBlockHit> sortedStorage = new ArrayList<>(visibleStorageMap.values());
-        sortedStorage.sort(Comparator.comparingDouble(VisibleBlockHit::distance)
-                .thenComparing(VisibleBlockHit::blockId));
+        List<VisibleBlockHit> sortedStorage = new ArrayList<>(visibleStorageMap.size());
+        for (VisibleBlockHit hit : visibleStorageMap.values()) {
+            sortedStorage.add(hit);
+        }
+        if (sortedStorage.size() > 1) {
+            sortedStorage.sort(VISIBLE_BLOCK_COMPARATOR);
+        }
 
         JsonArray treeColorsArr = new JsonArray();
-        for (int i = 0; i < Math.min(MAX_TREE_CLUSTERS, sortedColors.size()); i++) {
+        int treeLimit = Math.min(MAX_TREE_CLUSTERS, sortedColors.size());
+        for (int i = 0; i < treeLimit; i++) {
             treeColorsArr.add(sortedColors.get(i).toJson());
         }
 
         JsonArray machinesArr = new JsonArray();
-        for (int i = 0; i < Math.min(MAX_VISIBLE_MACHINES, sortedMachines.size()); i++) {
+        int machLimit = Math.min(MAX_VISIBLE_MACHINES, sortedMachines.size());
+        for (int i = 0; i < machLimit; i++) {
             machinesArr.add(sortedMachines.get(i).toJson());
         }
 
         JsonArray storageArr = new JsonArray();
-        for (int i = 0; i < Math.min(MAX_VISIBLE_STORAGE, sortedStorage.size()); i++) {
+        int storLimit = Math.min(MAX_VISIBLE_STORAGE, sortedStorage.size());
+        for (int i = 0; i < storLimit; i++) {
             storageArr.add(sortedStorage.get(i).toJson());
         }
 
         JsonArray entitiesArr = new JsonArray();
-        for (int i = 0; i < Math.min(MAX_VISIBLE_ENTITIES, visibleEntities.size()); i++) {
+        int entLimit = Math.min(MAX_VISIBLE_ENTITIES, visibleEntities.size());
+        for (int i = 0; i < entLimit; i++) {
             entitiesArr.add(visibleEntities.get(i).toJson());
         }
 
@@ -234,6 +369,11 @@ public final class CompanionSceneAnalyzer {
         out.add("visibleEntities", entitiesArr);
         out.addProperty("summaryIt", summarizeSceneIt(out));
         out.addProperty("elapsedMs", (System.nanoTime() - startNs) / 1_000_000L);
+
+        if (SCENE_TICK_CACHE.size() >= MAX_TICK_CACHE_ENTRIES) {
+            SCENE_TICK_CACHE.clear();
+        }
+        SCENE_TICK_CACHE.put(companionId, new SceneTickCacheEntry(level, poseKey, out.deepCopy()));
         return out;
     }
 
@@ -274,27 +414,161 @@ public final class CompanionSceneAnalyzer {
     public static Vec3 computeFovRayDirection(float yawDeg, float pitchDeg, double u, double v) {
         double yawRad = Math.toRadians(yawDeg);
         double pitchRad = Math.toRadians(pitchDeg);
+        double sinYaw = Math.sin(yawRad);
+        double cosYaw = Math.cos(yawRad);
+        double sinPitch = Math.sin(pitchRad);
         double cosPitch = Math.cos(pitchRad);
 
         // MC forward look vector
-        double fx = -Math.sin(yawRad) * cosPitch;
-        double fy = -Math.sin(pitchRad);
-        double fz = Math.cos(yawRad) * cosPitch;
-        Vec3 forward = new Vec3(fx, fy, fz);
+        double fx = -sinYaw * cosPitch;
+        double fy = -sinPitch;
+        double fz = cosYaw * cosPitch;
 
-        // Horizontal camera right vector (never singular at ±90° pitch)
-        Vec3 right = new Vec3(-Math.cos(yawRad), 0.0, -Math.sin(yawRad));
-        // Camera up vector = right x forward
-        Vec3 up = right.cross(forward).normalize();
+        // Horizontal camera right vector (never singular at ±90° pitch, ry == 0)
+        double rvx = -cosYaw;
+        double rvz = -sinYaw;
 
-        double rx = forward.x + right.x * (u * TAN_HALF_H_FOV) + up.x * (v * TAN_HALF_V_FOV);
-        double ry = forward.y + right.y * (u * TAN_HALF_H_FOV) + up.y * (v * TAN_HALF_V_FOV);
-        double rz = forward.z + right.z * (u * TAN_HALF_H_FOV) + up.z * (v * TAN_HALF_V_FOV);
+        // Camera up vector = normalize(right x forward)
+        double rawUx = -rvz * fy;
+        double rawUy = rvz * fx - rvx * fz;
+        double rawUz = rvx * fy;
+        double uLen = Math.sqrt(rawUx * rawUx + rawUy * rawUy + rawUz * rawUz);
+        double invU = uLen > 1e-12 ? (1.0 / uLen) : 0.0;
+
+        double uScale = u * TAN_HALF_H_FOV;
+        double vScale = v * TAN_HALF_V_FOV;
+        double rx = fx + rvx * uScale + (rawUx * invU) * vScale;
+        double ry = fy + (rawUy * invU) * vScale;
+        double rz = fz + rvz * uScale + (rawUz * invU) * vScale;
         double len = Math.sqrt(rx * rx + ry * ry + rz * rz);
         if (len < 1e-9) {
-            return forward;
+            return new Vec3(fx, fy, fz);
         }
-        return new Vec3(rx / len, ry / len, rz / len);
+        double invLen = 1.0 / len;
+        return new Vec3(rx * invLen, ry * invLen, rz * invLen);
+    }
+
+    /**
+     * Zero-allocation primitive ray-vs-AABB slab intersection test.
+     *
+     * @return entry distance {@code t in [0, maxDist]} (returns {@code 0.0} if origin is inside box),
+     *         or {@code -1.0} if the ray misses or intersects beyond {@code maxDist}.
+     */
+    public static double intersectRayAabb(
+            double ox, double oy, double oz,
+            double dx, double dy, double dz,
+            double minX, double minY, double minZ,
+            double maxX, double maxY, double maxZ,
+            double maxDist
+    ) {
+        if (ox >= minX && ox <= maxX && oy >= minY && oy <= maxY && oz >= minZ && oz <= maxZ) {
+            return 0.0;
+        }
+        double tMin = 0.0;
+        double tMax = maxDist;
+
+        if (Math.abs(dx) < 1e-12) {
+            if (ox < minX || ox > maxX) {
+                return -1.0;
+            }
+        } else {
+            double invD = 1.0 / dx;
+            double t1 = (minX - ox) * invD;
+            double t2 = (maxX - ox) * invD;
+            if (t1 > t2) {
+                double tmp = t1;
+                t1 = t2;
+                t2 = tmp;
+            }
+            if (t1 > tMin) {
+                tMin = t1;
+            }
+            if (t2 < tMax) {
+                tMax = t2;
+            }
+            if (tMin > tMax) {
+                return -1.0;
+            }
+        }
+
+        if (Math.abs(dy) < 1e-12) {
+            if (oy < minY || oy > maxY) {
+                return -1.0;
+            }
+        } else {
+            double invD = 1.0 / dy;
+            double t1 = (minY - oy) * invD;
+            double t2 = (maxY - oy) * invD;
+            if (t1 > t2) {
+                double tmp = t1;
+                t1 = t2;
+                t2 = tmp;
+            }
+            if (t1 > tMin) {
+                tMin = t1;
+            }
+            if (t2 < tMax) {
+                tMax = t2;
+            }
+            if (tMin > tMax) {
+                return -1.0;
+            }
+        }
+
+        if (Math.abs(dz) < 1e-12) {
+            if (oz < minZ || oz > maxZ) {
+                return -1.0;
+            }
+        } else {
+            double invD = 1.0 / dz;
+            double t1 = (minZ - oz) * invD;
+            double t2 = (maxZ - oz) * invD;
+            if (t1 > t2) {
+                double tmp = t1;
+                t1 = t2;
+                t2 = tmp;
+            }
+            if (t1 > tMin) {
+                tMin = t1;
+            }
+            if (t2 < tMax) {
+                tMax = t2;
+            }
+            if (tMin > tMax) {
+                return -1.0;
+            }
+        }
+
+        return (tMin >= 0.0 && tMin <= maxDist) ? tMin : -1.0;
+    }
+
+    /**
+     * Quantized per-tick pose key for scene cache hits &amp; unit testing.
+     */
+    public record ScenePoseKey(
+            long gameTime,
+            int range,
+            long qEyeX,
+            long qEyeY,
+            long qEyeZ,
+            int qYaw,
+            int qPitch
+    ) {
+        public static ScenePoseKey of(
+                long gameTime, int range,
+                double eyeX, double eyeY, double eyeZ,
+                float yaw, float pitch
+        ) {
+            return new ScenePoseKey(
+                    gameTime,
+                    range,
+                    Math.round(eyeX * 16.0),
+                    Math.round(eyeY * 16.0),
+                    Math.round(eyeZ * 16.0),
+                    Math.round(yaw * 10.0f),
+                    Math.round(pitch * 10.0f)
+            );
+        }
     }
 
     /**
@@ -302,13 +576,19 @@ public final class CompanionSceneAnalyzer {
      * framed window, or modded structural/quartz glass that Azy can look through.
      */
     public static boolean isGlassBlockId(String blockId) {
-        if (blockId == null || blockId.isBlank()) {
+        if (blockId == null || blockId.isEmpty()) {
             return false;
         }
-        String low = blockId.trim().toLowerCase(Locale.ROOT);
+        String low = normalizeLowerTrimmed(blockId);
+        if (low.isEmpty()) {
+            return false;
+        }
         int colon = low.indexOf(':');
         String path = colon >= 0 ? low.substring(colon + 1) : low;
+        return isGlassPath(path);
+    }
 
+    private static boolean isGlassPath(String path) {
         // Exclude non-window items/blocks that contain "glass"
         if (path.contains("spyglass") || path.contains("glass_bottle") || path.contains("hourglass")
                 || path.contains("glass_cutter") || path.contains("glass_dust")
@@ -336,10 +616,13 @@ public final class CompanionSceneAnalyzer {
      * or flowers whose color should be clustered in {@code treeColors}.
      */
     public static boolean isFoliageOrFlowerBlockId(String blockId) {
-        if (blockId == null || blockId.isBlank()) {
+        if (blockId == null || blockId.isEmpty()) {
             return false;
         }
-        String low = blockId.trim().toLowerCase(Locale.ROOT);
+        String low = normalizeLowerTrimmed(blockId);
+        if (low.isEmpty()) {
+            return false;
+        }
         int colon = low.indexOf(':');
         String path = colon >= 0 ? low.substring(colon + 1) : low;
 
@@ -368,13 +651,16 @@ public final class CompanionSceneAnalyzer {
      * Storage, Functional Storage, Storage Drawers, Create Item Vault / Stock Ticker, Vanilla).
      */
     public static boolean isStorageBlockId(String blockId) {
-        if (blockId == null || blockId.isBlank()) {
+        if (blockId == null || blockId.isEmpty()) {
             return false;
         }
-        if (CompanionWorldQuery.isStorageTerminalBlockId(blockId)) {
+        String low = normalizeLowerTrimmed(blockId);
+        if (low.isEmpty()) {
+            return false;
+        }
+        if (CompanionWorldQuery.isStorageTerminalBlockId(low)) {
             return true;
         }
-        String low = blockId.trim().toLowerCase(Locale.ROOT);
         int colon = low.indexOf(':');
         String ns = colon >= 0 ? low.substring(0, colon) : "minecraft";
         String path = colon >= 0 ? low.substring(colon + 1) : low;
@@ -404,16 +690,19 @@ public final class CompanionSceneAnalyzer {
      * and common tech mods.
      */
     public static boolean isMachineBlockId(String blockId) {
-        if (blockId == null || blockId.isBlank()) {
+        if (blockId == null || blockId.isEmpty()) {
             return false;
         }
-        if (isGlassBlockId(blockId)) {
+        String low = normalizeLowerTrimmed(blockId);
+        if (low.isEmpty()) {
             return false;
         }
-        String low = blockId.trim().toLowerCase(Locale.ROOT);
         int colon = low.indexOf(':');
         String ns = colon >= 0 ? low.substring(0, colon) : "minecraft";
         String path = colon >= 0 ? low.substring(colon + 1) : low;
+        if (isGlassPath(path)) {
+            return false;
+        }
 
         // Exclude structural/decorative building parts and natural blocks
         if (path.endsWith("_ore") || path.endsWith("_stairs") || path.endsWith("_slab")
@@ -651,6 +940,117 @@ public final class CompanionSceneAnalyzer {
     // Internal Raycasting & Scene Extraction
     // =========================================================================
 
+    private record BlockSemantics(String blockId, int flags) {
+    }
+
+    private record EntityTypeMeta(String typeId, boolean ignoredMarker, String categoryName) {
+    }
+
+    private static final class SceneTickCacheEntry {
+        final WeakReference<ServerLevel> levelRef;
+        final ScenePoseKey key;
+        final JsonObject snapshot;
+
+        SceneTickCacheEntry(ServerLevel level, ScenePoseKey key, JsonObject snapshot) {
+            this.levelRef = new WeakReference<>(level);
+            this.key = key;
+            this.snapshot = snapshot;
+        }
+
+        boolean matches(ServerLevel level, ScenePoseKey otherKey) {
+            return this.levelRef.get() == level && this.key.equals(otherKey);
+        }
+    }
+
+    private static final class EntityBroadphaseTickCache {
+        final WeakReference<ServerLevel> levelRef;
+        final long gameTime;
+        final AABB box;
+        final List<Entity> entities;
+
+        EntityBroadphaseTickCache(ServerLevel level, long gameTime, AABB box, List<Entity> entities) {
+            this.levelRef = new WeakReference<>(level);
+            this.gameTime = gameTime;
+            this.box = box;
+            this.entities = entities;
+        }
+
+        boolean covers(ServerLevel level, long tick, AABB req) {
+            return this.levelRef.get() == level
+                    && this.gameTime == tick
+                    && req.minX >= box.minX && req.maxX <= box.maxX
+                    && req.minY >= box.minY && req.maxY <= box.maxY
+                    && req.minZ >= box.minZ && req.maxZ <= box.maxZ;
+        }
+    }
+
+    private static final class EntityCandidate {
+        final Entity entity;
+        final EntityTypeMeta meta;
+        final double distSq;
+        final String relDir;
+
+        EntityCandidate(Entity entity, EntityTypeMeta meta, double distSq, String relDir) {
+            this.entity = entity;
+            this.meta = meta;
+            this.distSq = distSq;
+            this.relDir = relDir;
+        }
+    }
+
+    private static final class RayTraceScratch {
+        boolean sawGlass;
+        boolean sawOutdoorBeyondGlass;
+        CenterRayResult centerResult;
+
+        void reset() {
+            sawGlass = false;
+            sawOutdoorBeyondGlass = false;
+            centerResult = null;
+        }
+    }
+
+    private static final class RayChunkCursor {
+        private final ServerChunkCache chunkSource;
+        private final int minY;
+        private final int maxY;
+        private int lastChunkX = Integer.MIN_VALUE;
+        private int lastChunkZ = Integer.MIN_VALUE;
+        private LevelChunk lastChunk;
+        private LevelChunkSection[] lastSections;
+
+        RayChunkCursor(ServerChunkCache chunkSource, int minY, int maxY) {
+            this.chunkSource = chunkSource;
+            this.minY = minY;
+            this.maxY = maxY;
+        }
+
+        boolean selectChunk(int chunkX, int chunkZ) {
+            if (chunkX != lastChunkX || chunkZ != lastChunkZ) {
+                lastChunkX = chunkX;
+                lastChunkZ = chunkZ;
+                lastChunk = chunkSource.getChunkNow(chunkX, chunkZ);
+                lastSections = lastChunk != null ? lastChunk.getSections() : null;
+            }
+            return lastChunk != null;
+        }
+
+        BlockState getBlockStateOrNullIfAirSection(int x, int y, int z) {
+            if (y < minY || y >= maxY || lastChunk == null) {
+                return null;
+            }
+            int secIdx = lastChunk.getSectionIndex(y);
+            if (lastSections != null && secIdx >= 0 && secIdx < lastSections.length) {
+                LevelChunkSection sec = lastSections[secIdx];
+                if (sec == null || sec.hasOnlyAir()) {
+                    return null;
+                }
+                return sec.getBlockState(x & 15, y & 15, z & 15);
+            }
+            return null;
+        }
+    }
+
     private record OverheadProbe(
             boolean skyDirectlyAbove,
             boolean overheadIsNaturalCanopy,
@@ -670,13 +1070,6 @@ public final class CompanionSceneAnalyzer {
             boolean throughGlass,
             String glassBlockId,
             double glassDistance
-    ) {
-    }
-
-    private record RayTraceOutcome(
-            boolean sawGlass,
-            boolean sawOutdoorBeyondGlass,
-            CenterRayResult centerResult
     ) {
     }
 
@@ -752,7 +1145,8 @@ public final class CompanionSceneAnalyzer {
 
         void record(String blockId, double dist, String dir, boolean viaGlass) {
             count++;
-            blockCounts.merge(blockId, 1, Integer::sum);
+            Integer prev = blockCounts.get(blockId);
+            blockCounts.put(blockId, prev == null ? 1 : prev + 1);
             if (dist < nearestDist) {
                 nearestDist = dist;
                 nearestDir = dir;
@@ -783,27 +1177,35 @@ public final class CompanionSceneAnalyzer {
             o.addProperty("direction", nearestDir);
             o.addProperty("throughGlass", throughGlass);
             JsonArray blocks = new JsonArray();
-            List<Map.Entry<String, Integer>> sorted = new ArrayList<>(blockCounts.entrySet());
-            sorted.sort(Map.Entry.<String, Integer>comparingByValue(Comparator.reverseOrder())
-                    .thenComparing(Map.Entry::getKey));
-            for (int i = 0; i < Math.min(3, sorted.size()); i++) {
-                blocks.add(sorted.get(i).getKey());
+            if (blockCounts.size() <= 1) {
+                for (String key : blockCounts.keySet()) {
+                    blocks.add(key);
+                }
+            } else {
+                List<Map.Entry<String, Integer>> sorted = new ArrayList<>(blockCounts.entrySet());
+                sorted.sort(BLOCK_COUNT_ENTRY_COMPARATOR);
+                int limit = Math.min(3, sorted.size());
+                for (int i = 0; i < limit; i++) {
+                    blocks.add(sorted.get(i).getKey());
+                }
             }
             o.add("blocks", blocks);
             return o;
         }
     }
 
-    private static OverheadProbe probeOverhead(ServerLevel level, BlockPos eyeBlock) {
-        BlockPos aboveEye = eyeBlock.above();
-        boolean skyDirectlyAbove = level.isLoaded(aboveEye) && level.canSeeSky(aboveEye);
+    private static OverheadProbe probeOverhead(ServerLevel level, BlockPos eyeBlock, BlockPos.MutableBlockPos cursor) {
+        int ex = eyeBlock.getX();
+        int ey = eyeBlock.getY();
+        int ez = eyeBlock.getZ();
+        cursor.set(ex, ey + 1, ez);
+        boolean skyDirectlyAbove = level.isLoaded(cursor) && level.canSeeSky(cursor);
         boolean overheadIsNaturalCanopy = false;
 
         if (!skyDirectlyAbove) {
-            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-            int maxY = Math.min(level.getMaxY() - 1, eyeBlock.getY() + ROOF_CHECK_HEIGHT);
-            for (int y = eyeBlock.getY() + 1; y <= maxY; y++) {
-                cursor.set(eyeBlock.getX(), y, eyeBlock.getZ());
+            int maxY = Math.min(level.getMaxY() - 1, ey + ROOF_CHECK_HEIGHT);
+            for (int y = ey + 1; y <= maxY; y++) {
+                cursor.set(ex, y, ez);
                 if (!level.isLoaded(cursor)) {
                     break;
                 }
@@ -811,10 +1213,9 @@ public final class CompanionSceneAnalyzer {
                 if (state.isAir()) {
                     continue;
                 }
-                String blockId = resolveBlockId(state);
+                BlockSemantics sem = getBlockSemantics(state.getBlock());
                 if (state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS)
-                        || isFoliageOrFlowerBlockId(blockId)
-                        || CompanionActionExecutor.isModdedLogId(blockId)) {
+                        || (sem.flags() & (SEM_FOLIAGE_ID | SEM_MODDED_LOG)) != 0) {
                     overheadIsNaturalCanopy = true;
                 }
                 break;
@@ -822,15 +1223,13 @@ public final class CompanionSceneAnalyzer {
         }
 
         // Probe 4 nearby columns (distance 2 in cardinal directions) to distinguish tree shade from a roof.
-        int[][] offsets = {{2, 0}, {-2, 0}, {0, 2}, {0, -2}};
         int nearbySky = 0;
         int totalChecked = 0;
-        BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
-        for (int[] off : offsets) {
-            probe.set(eyeBlock.getX() + off[0], eyeBlock.getY() + 1, eyeBlock.getZ() + off[1]);
-            if (level.isLoaded(probe)) {
+        for (int i = 0; i < OVERHEAD_OFFSETS_XZ.length; i += 2) {
+            cursor.set(ex + OVERHEAD_OFFSETS_XZ[i], ey + 1, ez + OVERHEAD_OFFSETS_XZ[i + 1]);
+            if (level.isLoaded(cursor)) {
                 totalChecked++;
-                if (level.canSeeSky(probe)) {
+                if (level.canSeeSky(cursor)) {
                     nearbySky++;
                 }
             }
@@ -839,28 +1238,32 @@ public final class CompanionSceneAnalyzer {
     }
 
     /**
-     * Exact 3D Amanatides-Woo voxel DDA ray tracer for one POV ray.
+     * Exact 3D Amanatides-Woo voxel DDA ray tracer for one POV ray using direct chunk-section reads
+     * and pre-cached {@link BlockSemantics} bitflags.
      */
-    private static RayTraceOutcome traceSceneRay(
+    private static void traceSceneRay(
             ServerLevel level,
-            Vec3 origin,
-            Vec3 dir,
+            RayChunkCursor chunkCursor,
+            double originX,
+            double originY,
+            double originZ,
+            double dx,
+            double dy,
+            double dz,
             int maxRange,
             float observerYawDeg,
             boolean isCenter,
             BlockPos.MutableBlockPos cursor,
-            Set<Long> visitedFoliageVoxels,
+            BlockPos.MutableBlockPos auxCursor,
+            LongOpenHashSet visitedFoliageVoxels,
             Map<String, ColorCluster> colorClusters,
-            Map<Long, VisibleBlockHit> visibleMachinesMap,
-            Map<Long, VisibleBlockHit> visibleStorageMap
+            Long2ObjectOpenHashMap<VisibleBlockHit> visibleMachinesMap,
+            Long2ObjectOpenHashMap<VisibleBlockHit> visibleStorageMap,
+            RayTraceScratch out
     ) {
-        int ix = (int) Math.floor(origin.x);
-        int iy = (int) Math.floor(origin.y);
-        int iz = (int) Math.floor(origin.z);
-
-        double dx = dir.x;
-        double dy = dir.y;
-        double dz = dir.z;
+        int ix = (int) Math.floor(originX);
+        int iy = (int) Math.floor(originY);
+        int iz = (int) Math.floor(originZ);
 
         int stepX = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
         int stepY = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
@@ -870,12 +1273,12 @@ public final class CompanionSceneAnalyzer {
         double tDeltaY = stepY != 0 ? Math.abs(1.0 / dy) : Double.POSITIVE_INFINITY;
         double tDeltaZ = stepZ != 0 ? Math.abs(1.0 / dz) : Double.POSITIVE_INFINITY;
 
-        double tMaxX = stepX > 0 ? ((ix + 1.0 - origin.x) * tDeltaX)
-                : (stepX < 0 ? ((origin.x - ix) * tDeltaX) : Double.POSITIVE_INFINITY);
-        double tMaxY = stepY > 0 ? ((iy + 1.0 - origin.y) * tDeltaY)
-                : (stepY < 0 ? ((origin.y - iy) * tDeltaY) : Double.POSITIVE_INFINITY);
-        double tMaxZ = stepZ > 0 ? ((iz + 1.0 - origin.z) * tDeltaZ)
-                : (stepZ < 0 ? ((origin.z - iz) * tDeltaZ) : Double.POSITIVE_INFINITY);
+        double tMaxX = stepX > 0 ? ((ix + 1.0 - originX) * tDeltaX)
+                : (stepX < 0 ? ((originX - ix) * tDeltaX) : Double.POSITIVE_INFINITY);
+        double tMaxY = stepY > 0 ? ((iy + 1.0 - originY) * tDeltaY)
+                : (stepY < 0 ? ((originY - iy) * tDeltaY) : Double.POSITIVE_INFINITY);
+        double tMaxZ = stepZ > 0 ? ((iz + 1.0 - originZ) * tDeltaZ)
+                : (stepZ < 0 ? ((originZ - iz) * tDeltaZ) : Double.POSITIVE_INFINITY);
 
         String relDir = classifyRelativeDirection(observerYawDeg, dx, dz);
         int minY = level.getMinY();
@@ -899,15 +1302,17 @@ public final class CompanionSceneAnalyzer {
             if (iy < minY || iy >= maxY) {
                 break;
             }
-            cursor.set(ix, iy, iz);
-            if (!level.isLoaded(cursor)) {
+            if (!chunkCursor.selectChunk(ix >> 4, iz >> 4)) {
                 break;
             }
 
-            BlockState state = level.getBlockState(cursor);
-            if (!state.isAir()) {
-                String blockId = resolveBlockId(state);
-                boolean isGlass = isGlassBlockId(blockId);
+            BlockState state = chunkCursor.getBlockStateOrNullIfAirSection(ix, iy, iz);
+            if (state != null && !state.isAir()) {
+                cursor.set(ix, iy, iz);
+                BlockSemantics sem = getBlockSemantics(state.getBlock());
+                String blockId = sem.blockId();
+                int flags = sem.flags();
+                boolean isGlass = (flags & SEM_GLASS) != 0;
 
                 if (isGlass) {
                     if (!sawGlass) {
@@ -931,15 +1336,19 @@ public final class CompanionSceneAnalyzer {
                         break;
                     }
                 } else {
-                    boolean isFoliage = isFoliageBlock(state, blockId);
-                    boolean isLog = state.is(BlockTags.LOGS) || CompanionActionExecutor.isModdedLogId(blockId);
-                    boolean isTerminal = CompanionWorldQuery.isStorageTerminalBlockId(blockId);
-                    boolean isStorage = isTerminal || isStorageBlockId(blockId)
-                            || isContainerBlockEntity(level, cursor, state);
-                    boolean isMachine = isMachineBlockId(blockId);
+                    boolean isLeavesTag = state.is(BlockTags.LEAVES);
+                    boolean isFoliage = isLeavesTag
+                            || (flags & SEM_FOLIAGE_ID) != 0
+                            || state.is(BlockTags.FLOWERS)
+                            || state.is(BlockTags.SAPLINGS);
+                    boolean isLog = (flags & SEM_MODDED_LOG) != 0 || state.is(BlockTags.LOGS);
+                    boolean isTerminal = (flags & SEM_TERMINAL) != 0;
+                    boolean isStorage = isTerminal || (flags & SEM_STORAGE_ID) != 0
+                            || isContainerBlockEntity(level, cursor, state, flags);
+                    boolean isMachine = (flags & SEM_MACHINE) != 0;
 
                     if (sawGlass && !sawOutdoorBeyondGlass) {
-                        if (isFoliage || isLog || canSeeSkyAbove(level, ix, iy, iz)) {
+                        if (isFoliage || isLog || canSeeSkyAbove(level, auxCursor, ix, iy, iz)) {
                             sawOutdoorBeyondGlass = true;
                         }
                     }
@@ -949,8 +1358,12 @@ public final class CompanionSceneAnalyzer {
                         long packed = cursor.asLong();
                         if (visitedFoliageVoxels.add(packed)) {
                             String color = describeColor(level, cursor, state, blockId);
-                            colorClusters.computeIfAbsent(color, ColorCluster::new)
-                                    .record(blockId, Math.max(0.1, t), relDir, sawGlass);
+                            ColorCluster cluster = colorClusters.get(color);
+                            if (cluster == null) {
+                                cluster = new ColorCluster(color);
+                                colorClusters.put(color, cluster);
+                            }
+                            cluster.record(blockId, Math.max(0.1, t), relDir, sawGlass);
                         }
                     }
 
@@ -968,7 +1381,7 @@ public final class CompanionSceneAnalyzer {
                     }
                     if (isMachine) {
                         long packed = cursor.asLong();
-                        String cat = isFurnaceOrWorkstation(blockId) ? "workstation" : "machine";
+                        String cat = (flags & SEM_WORKSTATION) != 0 ? "workstation" : "machine";
                         double hitDist = Math.max(0.1, t);
                         VisibleBlockHit existing = visibleMachinesMap.get(packed);
                         if (existing == null || hitDist < existing.distance()) {
@@ -982,7 +1395,7 @@ public final class CompanionSceneAnalyzer {
                     boolean passablePlant = state.getCollisionShape(level, cursor).isEmpty()
                             && state.getFluidState().isEmpty();
                     boolean stopRay;
-                    if (isFoliage && state.is(BlockTags.LEAVES)) {
+                    if (isFoliage && isLeavesTag) {
                         leafDepth++;
                         stopRay = leafDepth >= MAX_LEAF_DEPTH_PER_RAY;
                     } else if (passablePlant) {
@@ -1001,11 +1414,15 @@ public final class CompanionSceneAnalyzer {
                     }
 
                     if (stopRay) {
-                        return new RayTraceOutcome(sawGlass, sawOutdoorBeyondGlass, centerResult);
+                        out.sawGlass = sawGlass;
+                        out.sawOutdoorBeyondGlass = sawOutdoorBeyondGlass;
+                        out.centerResult = centerResult;
+                        return;
                     }
                 }
             } else if (sawGlass && !sawOutdoorBeyondGlass && t >= firstGlassDist + 1.0) {
                 // Air voxel beyond glass: check if it opens to outdoor sky!
+                cursor.set(ix, iy, iz);
                 if (level.canSeeSky(cursor)) {
                     sawOutdoorBeyondGlass = true;
                 }
@@ -1045,54 +1462,104 @@ public final class CompanionSceneAnalyzer {
                     false, true, firstGlassId, firstGlassDist
             );
         }
-        return new RayTraceOutcome(sawGlass, sawOutdoorBeyondGlass, centerResult);
+        out.sawGlass = sawGlass;
+        out.sawOutdoorBeyondGlass = sawOutdoorBeyondGlass;
+        out.centerResult = centerResult;
+    }
+
+    private static List<Entity> getTickCachedNearbyEntities(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            int companionId,
+            long gameTime,
+            Vec3 eyePos,
+            double fx,
+            double fy,
+            double fz,
+            double crosshairMaxDist,
+            int entRange
+    ) {
+        double ox = eyePos.x;
+        double oy = eyePos.y;
+        double oz = eyePos.z;
+        double endX = ox + fx * crosshairMaxDist;
+        double endY = oy + fy * crosshairMaxDist;
+        double endZ = oz + fz * crosshairMaxDist;
+
+        int originX = (int) Math.floor(ox);
+        int originY = (int) Math.floor(oy);
+        int originZ = (int) Math.floor(oz);
+
+        double minX = Math.min(originX - entRange, Math.min(ox, endX) - 1.0);
+        double maxX = Math.max(originX + entRange + 1.0, Math.max(ox, endX) + 1.0);
+        double minY = Math.max(level.getMinY(), Math.min(originY - 16.0, Math.min(oy, endY) - 1.0));
+        double maxY = Math.min(level.getMaxY() + 1.0, Math.max(originY + 16.0, Math.max(oy, endY) + 1.0));
+        double minZ = Math.min(originZ - entRange, Math.min(oz, endZ) - 1.0);
+        double maxZ = Math.max(originZ + entRange + 1.0, Math.max(oz, endZ) + 1.0);
+        AABB unionBox = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
+
+        EntityBroadphaseTickCache cached = ENTITY_TICK_CACHE.get(companionId);
+        if (cached != null && cached.covers(level, gameTime, unionBox)) {
+            return cached.entities;
+        }
+
+        List<Entity> fetched = level.getEntities(companion, unionBox, ALIVE_CANDIDATE_PREDICATE);
+        if (ENTITY_TICK_CACHE.size() >= MAX_TICK_CACHE_ENTRIES) {
+            ENTITY_TICK_CACHE.clear();
+        }
+        ENTITY_TICK_CACHE.put(companionId, new EntityBroadphaseTickCache(level, gameTime, unionBox, fetched));
+        return fetched;
     }
 
     private static CrosshairEntityHit findCrosshairEntity(
-            ServerLevel level,
             OalgoCompanionEntity companion,
-            Vec3 eyePos,
-            Vec3 centerDir,
-            int maxRange,
+            List<Entity> candidates,
+            double ox,
+            double oy,
+            double oz,
+            double dx,
+            double dy,
+            double dz,
+            double maxDist,
             CenterRayResult centerBlock
     ) {
-        double maxDist = (centerBlock != null && centerBlock.hitBlock())
-                ? Math.min(maxRange, centerBlock.distance())
-                : maxRange;
-        Vec3 endPos = eyePos.add(centerDir.scale(maxDist));
-        AABB searchBox = new AABB(eyePos, endPos).inflate(1.0);
+        if (candidates == null || candidates.isEmpty()) {
+            return null;
+        }
+        Entity bestEntity = null;
+        double bestDist = maxDist;
 
-        List<Entity> candidates = level.getEntities(
-                companion, searchBox,
-                e -> e != null && e.isAlive() && !e.isRemoved() && e != companion
-        );
-        CrosshairEntityHit best = null;
-        double bestDistSq = maxDist * maxDist;
-
-        for (Entity e : candidates) {
-            AABB bb = e.getBoundingBox().inflate(ENTITY_RAY_INFLATE);
-            Optional<Vec3> hit = bb.clip(eyePos, endPos);
-            if (hit.isEmpty()) {
+        for (int i = 0, n = candidates.size(); i < n; i++) {
+            Entity e = candidates.get(i);
+            if (e == companion || !e.isAlive() || e.isRemoved()) {
                 continue;
             }
-            double dSq = eyePos.distanceToSqr(hit.get());
-            if (dSq < bestDistSq) {
-                bestDistSq = dSq;
-                double dist = Math.sqrt(dSq);
-                boolean viaGlass = centerBlock != null
-                        && centerBlock.glassBlockId() != null
-                        && dist > centerBlock.glassDistance();
-                Identifier ek = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
-                best = new CrosshairEntityHit(
-                        e.getName().getString(),
-                        ek != null ? ek.toString() : "unknown",
-                        e.getStringUUID(),
-                        dist,
-                        viaGlass
-                );
+            AABB bb = e.getBoundingBox();
+            double t = intersectRayAabb(
+                    ox, oy, oz, dx, dy, dz,
+                    bb.minX - ENTITY_RAY_INFLATE, bb.minY - ENTITY_RAY_INFLATE, bb.minZ - ENTITY_RAY_INFLATE,
+                    bb.maxX + ENTITY_RAY_INFLATE, bb.maxY + ENTITY_RAY_INFLATE, bb.maxZ + ENTITY_RAY_INFLATE,
+                    bestDist
+            );
+            if (t >= 0.0 && t < bestDist) {
+                bestDist = t;
+                bestEntity = e;
             }
         }
-        return best;
+        if (bestEntity == null) {
+            return null;
+        }
+        boolean viaGlass = centerBlock != null
+                && centerBlock.glassBlockId() != null
+                && bestDist > centerBlock.glassDistance();
+        EntityTypeMeta meta = getEntityTypeMeta(bestEntity.getType());
+        return new CrosshairEntityHit(
+                bestEntity.getName().getString(),
+                meta.typeId(),
+                bestEntity.getStringUUID(),
+                bestDist,
+                viaGlass
+        );
     }
 
     private static JsonObject buildCrosshairJson(
@@ -1148,65 +1615,77 @@ public final class CompanionSceneAnalyzer {
     }
 
     private static List<VisibleEntityHit> collectVisibleEntities(
-            ServerLevel level,
             OalgoCompanionEntity companion,
-            Vec3 eyePos,
+            List<Entity> broadphase,
+            double eyeX,
+            double eyeY,
+            double eyeZ,
             float observerYawDeg,
-            int range
+            int range,
+            int entRange
     ) {
-        int entRange = Math.min(range, 36);
-        BlockPos origin = BlockPos.containing(eyePos);
-        AABB box = new AABB(
-                origin.getX() - entRange, Math.max(level.getMinY(), origin.getY() - 16), origin.getZ() - entRange,
-                origin.getX() + entRange + 1, Math.min(level.getMaxY() + 1, origin.getY() + 16), origin.getZ() + entRange + 1
-        );
-        List<Entity> nearby = level.getEntities(
-                companion, box,
-                e -> {
-                    if (e == null || !e.isAlive() || e.isRemoved() || e == companion || e.isInvisible() || e.isSpectator()) {
-                        return false;
-                    }
-                    Identifier ek = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
-                    if (ek != null) {
-                        String eid = ek.toString().toLowerCase(Locale.ROOT);
-                        if (eid.contains("mts:builder_") || eid.endsWith(":marker") || eid.endsWith(":interaction")
-                                || eid.endsWith("_display") || eid.endsWith(":area_effect_cloud")) {
-                            return false;
-                        }
-                    }
-                    return true;
-                }
-        );
-        nearby.sort(Comparator.comparingDouble(e -> eyePos.distanceToSqr(e.getEyePosition())));
+        if (broadphase == null || broadphase.isEmpty()) {
+            return List.of();
+        }
+        double rangeSq = (double) range * range;
+        double horizLimit = entRange + 1.0;
+        List<EntityCandidate> candidates = new ArrayList<>(Math.min(32, broadphase.size()));
 
-        List<VisibleEntityHit> visible = new ArrayList<>();
-        for (Entity e : nearby) {
-            if (!companion.hasLineOfSight(e)) {
+        // Fast broadphase + forward-hemisphere prefilter BEFORE sorting and expensive hasLineOfSight raycasts.
+        for (int i = 0, n = broadphase.size(); i < n; i++) {
+            Entity e = broadphase.get(i);
+            if (e == companion || !e.isAlive() || e.isRemoved() || e.isInvisible() || e.isSpectator()) {
                 continue;
             }
-            String relDir = classifyRelativeDirection(
-                    observerYawDeg, e.getX() - eyePos.x, e.getZ() - eyePos.z
-            );
-            // Exclude entities behind Azy's POV so visibleEntities strictly reflects forward vision.
+            double dx = e.getX() - eyeX;
+            double dz = e.getZ() - eyeZ;
+            if (Math.abs(dx) > horizLimit || Math.abs(dz) > horizLimit) {
+                continue;
+            }
+            double dy = e.getEyeY() - eyeY;
+            if (Math.abs(dy) > 17.0) {
+                continue;
+            }
+            double distSq = dx * dx + dy * dy + dz * dz;
+            if (distSq > rangeSq) {
+                continue;
+            }
+            EntityTypeMeta meta = getEntityTypeMeta(e.getType());
+            if (meta.ignoredMarker()) {
+                continue;
+            }
+            // Exclude entities behind Azy's POV BEFORE running line-of-sight checks.
+            String relDir = classifyRelativeDirection(observerYawDeg, dx, dz);
             if ("dietro".equals(relDir)) {
                 continue;
             }
-            double dist = Math.sqrt(eyePos.distanceToSqr(e.getEyePosition()));
-            if (dist > range) {
+            candidates.add(new EntityCandidate(e, meta, distSq, relDir));
+        }
+
+        if (candidates.isEmpty()) {
+            return List.of();
+        }
+        if (candidates.size() > 1) {
+            candidates.sort(ENTITY_CANDIDATE_DIST_COMPARATOR);
+        }
+
+        List<VisibleEntityHit> visible = new ArrayList<>(Math.min(MAX_VISIBLE_ENTITIES, candidates.size()));
+        for (int i = 0, n = candidates.size(); i < n; i++) {
+            EntityCandidate c = candidates.get(i);
+            Entity e = c.entity;
+            if (!companion.hasLineOfSight(e)) {
                 continue;
             }
-            Identifier ek = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
             boolean isPlayer = e instanceof Player;
             boolean hostile = e instanceof Enemy;
-            String cat = isPlayer ? "player"
-                    : (hostile ? "hostile" : e.getType().getCategory().getName());
+            String cat = isPlayer ? "player" : (hostile ? "hostile" : c.meta.categoryName());
             visible.add(new VisibleEntityHit(
                     e.getStringUUID(),
-                    ek != null ? ek.toString() : "unknown",
+                    c.meta.typeId(),
                     e.getName().getString(),
                     cat,
-                    dist,
-                    relDir,
+                    Math.sqrt(c.distSq),
+                    c.relDir,
                     true,
                     hostile,
                     isPlayer
@@ -1219,13 +1698,87 @@ public final class CompanionSceneAnalyzer {
     }
 
     // =========================================================================
-    // Low-Level Utility Helpers
+    // Low-Level Utility Helpers & Zero-Alloc Semantic Caches
     // =========================================================================
 
-    private static String resolveBlockId(BlockState state) {
-        Block block = state.getBlock();
+    private static BlockSemantics getBlockSemantics(Block block) {
+        BlockSemantics sem = BLOCK_SEMANTICS_CACHE.get(block);
+        if (sem != null) {
+            return sem;
+        }
         Identifier key = BuiltInRegistries.BLOCK.getKey(block);
-        return key != null ? key.toString() : "unknown";
+        String blockId = key != null ? key.toString() : "unknown";
+        int flags = 0;
+        if (isGlassBlockId(blockId)) {
+            flags |= SEM_GLASS;
+        } else {
+            if (isFoliageOrFlowerBlockId(blockId)) {
+                flags |= SEM_FOLIAGE_ID;
+            }
+            if (CompanionActionExecutor.isModdedLogId(blockId)) {
+                flags |= SEM_MODDED_LOG;
+            }
+            if (CompanionWorldQuery.isStorageTerminalBlockId(blockId)) {
+                flags |= SEM_TERMINAL | SEM_STORAGE_ID;
+            } else if (isStorageBlockId(blockId)) {
+                flags |= SEM_STORAGE_ID;
+            }
+            if (isMachineBlockId(blockId)) {
+                flags |= SEM_MACHINE;
+            }
+            if (isFurnaceOrWorkstation(blockId)) {
+                flags |= SEM_WORKSTATION;
+            }
+        }
+        sem = new BlockSemantics(blockId, flags);
+        BLOCK_SEMANTICS_CACHE.putIfAbsent(block, sem);
+        return sem;
+    }
+
+    private static EntityTypeMeta getEntityTypeMeta(EntityType<?> type) {
+        EntityTypeMeta meta = ENTITY_TYPE_CACHE.get(type);
+        if (meta != null) {
+            return meta;
+        }
+        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        String id = key != null ? key.toString() : "unknown";
+        String low = normalizeLowerTrimmed(id);
+        boolean ignored = low.contains("mts:builder_")
+                || low.endsWith(":marker")
+                || low.endsWith(":interaction")
+                || low.endsWith("_display")
+                || low.endsWith(":area_effect_cloud");
+        meta = new EntityTypeMeta(id, ignored, type.getCategory().getName());
+        ENTITY_TYPE_CACHE.putIfAbsent(type, meta);
+        return meta;
+    }
+
+    private static String normalizeLowerTrimmed(String s) {
+        int len = s.length();
+        int start = 0;
+        while (start < len && s.charAt(start) <= ' ') {
+            start++;
+        }
+        int end = len;
+        while (end > start && s.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        if (start == end) {
+            return "";
+        }
+        boolean needsLower = false;
+        for (int i = start; i < end; i++) {
+            char c = s.charAt(i);
+            if (c >= 'A' && c <= 'Z') {
+                needsLower = true;
+                break;
+            }
+        }
+        if (start == 0 && end == len && !needsLower) {
+            return s;
+        }
+        String sub = (start == 0 && end == len) ? s : s.substring(start, end);
+        return needsLower ? sub.toLowerCase(Locale.ROOT) : sub;
     }
 
     private static String describeColor(ServerLevel level, BlockPos pos, BlockState state, String blockId) {
@@ -1237,27 +1790,20 @@ public final class CompanionSceneAnalyzer {
         return CompanionWorldQuery.describeBlockColorIt(blockId, rgbHex);
     }
 
-    private static boolean isFoliageBlock(BlockState state, String blockId) {
-        return state.is(BlockTags.LEAVES)
-                || state.is(BlockTags.FLOWERS)
-                || state.is(BlockTags.SAPLINGS)
-                || isFoliageOrFlowerBlockId(blockId);
-    }
-
-    private static boolean isContainerBlockEntity(ServerLevel level, BlockPos pos, BlockState state) {
-        if (!state.hasBlockEntity()) {
+    private static boolean isContainerBlockEntity(ServerLevel level, BlockPos pos, BlockState state, int blockFlags) {
+        if (!state.hasBlockEntity() || (blockFlags & SEM_WORKSTATION) != 0) {
             return false;
         }
         try {
             BlockEntity be = level.getBlockEntity(pos);
-            return be instanceof Container && !isFurnaceOrWorkstation(resolveBlockId(state));
+            return be instanceof Container;
         } catch (Throwable ignored) {
             return false;
         }
     }
 
     private static boolean isFurnaceOrWorkstation(String blockId) {
-        String path = shortBlockName(blockId).toLowerCase(Locale.ROOT);
+        String path = normalizeLowerTrimmed(shortBlockName(blockId));
         return path.equals("furnace") || path.equals("blast_furnace") || path.equals("smoker")
                 || path.equals("crafting_table") || path.endsWith("_crafting_table")
                 || path.equals("crafting_station") || path.equals("stonecutter")
@@ -1267,9 +1813,9 @@ public final class CompanionSceneAnalyzer {
                 || path.equals("cartography_table");
     }
 
-    private static boolean canSeeSkyAbove(ServerLevel level, int x, int y, int z) {
-        BlockPos above = new BlockPos(x, Math.min(level.getMaxY() - 1, y + 1), z);
-        return level.isLoaded(above) && level.canSeeSky(above);
+    private static boolean canSeeSkyAbove(ServerLevel level, BlockPos.MutableBlockPos auxCursor, int x, int y, int z) {
+        auxCursor.set(x, Math.min(level.getMaxY() - 1, y + 1), z);
+        return level.isLoaded(auxCursor) && level.canSeeSky(auxCursor);
     }
 
     static String classifyTimeOfDayIt(long dayTimeMod24000) {
