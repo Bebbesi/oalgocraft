@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ASA",
+    "FPG",
+    "ASA"
+  ],
+  "key": {
+    "A": "latexcraft:aether_elastomer_shard",
+    "S": "latexcraft:abyssal_latexite_ingot",
+    "F": "latexcraft:ferro_polymer_ingot",
+    "P": "latexcraft:prismatic_amber_gem",
+    "G": "latexcraft:phosphor_dust"
+  },
+  "result": {
+    "id": "latexcraft:aether_elastomer_ingot",
+    "count": 2
+  }
+}

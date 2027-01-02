@@ -1,0 +1,67 @@
+[
+  {
+    "type": "group",
+    "name": "20_FILTER_SOOT_AO",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Canister_Vent_Crevice_AO",
+        "base_color": [0.055, 0.06, 0.075],
+        "channels": {
+          "Roughness": 0.50,
+          "Metallic": 0.54
+        },
+        "active_channels": ["BaseColor", "Roughness", "Metallic"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "10_WEATHERED_EDGE_WEAR",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Canister_Worn_Metal_Edges",
+        "base_color": [0.44, 0.48, 0.55],
+        "channels": {
+          "Roughness": 0.25,
+          "Metallic": 0.94
+        },
+        "active_channels": ["BaseColor", "Roughness", "Metallic"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "00_FILTER_CANISTER_BASE",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Knurled_Grip_Housing",
+        "channels": {
+          "Height": 0.0,
+          "Roughness": 0.38
+        },
+        "active_channels": ["Height", "Roughness"]
+      },
+      {
+        "type": "fill",
+        "name": "Anodized_Canister_Gunmetal",
+        "base_color": [0.20, 0.22, 0.27],
+        "channels": {
+          "Roughness": 0.32,
+          "Metallic": 0.86,
+          "Height": 0.0
+        }
+      }
+    ]
+  }
+]

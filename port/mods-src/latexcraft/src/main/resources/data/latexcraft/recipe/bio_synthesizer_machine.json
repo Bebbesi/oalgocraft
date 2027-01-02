@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGP",
+    "GVR",
+    "SKS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "G": "latexcraft:containment_glass",
+    "P": "latexcraft:phosphor_crystal",
+    "V": "latexcraft:vulcanizer",
+    "R": "latexcraft:cured_resin_amber_block",
+    "K": "minecraft:sea_lantern"
+  },
+  "result": {
+    "id": "latexcraft:bio_resin_synthesizer"
+  }
+}

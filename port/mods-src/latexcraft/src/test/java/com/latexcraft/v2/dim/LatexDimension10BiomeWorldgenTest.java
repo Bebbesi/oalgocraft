@@ -523,8 +523,8 @@ class LatexDimension10BiomeWorldgenTest {
 
         assertEquals(dimMinY, noiseMinY, "dimension_type min_y must match noise_settings noise.min_y");
         assertEquals(dimHeight, noiseHeight, "dimension_type height must match noise_settings noise.height");
-        assertEquals(0, dimMinY, "Save-compatibility invariant: min_y must remain 0");
-        assertEquals(256, dimHeight, "Save-compatibility invariant: height must remain 256");
+        assertEquals(-64, dimMinY, "V3 cavern vertical envelope: min_y must be -64");
+        assertEquals(384, dimHeight, "V3 cavern vertical envelope: height must be 384 (-64..320)");
         assertTrue(logicalHeight > 0 && logicalHeight <= dimHeight,
                 "logical_height must lie in (0, height], got " + logicalHeight);
         assertTrue(seaLevel > dimMinY && seaLevel < dimMinY + dimHeight,

@@ -61,4 +61,12 @@ class MachineActionsTest {
 
         assertEquals(rawPos, resolved);
     }
+
+    @Test
+    void clampFallbackPosKeepsDestinationInsideBuildHeight() {
+        assertEquals(new BlockPos(10, 71, -5), MachineActions.clampFallbackPos(new BlockPos(10, 70, -5), -64, 319));
+        assertEquals(new BlockPos(10, 317, -5), MachineActions.clampFallbackPos(new BlockPos(10, 319, -5), -64, 319));
+        assertEquals(new BlockPos(10, 253, -5), MachineActions.clampFallbackPos(new BlockPos(10, 300, -5), 0, 255));
+        assertEquals(new BlockPos(10, -63, -5), MachineActions.clampFallbackPos(new BlockPos(10, -80, -5), -64, 319));
+    }
 }

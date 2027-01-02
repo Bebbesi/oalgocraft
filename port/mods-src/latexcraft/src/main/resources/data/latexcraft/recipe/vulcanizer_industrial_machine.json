@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "RVR",
+    "PBP"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "G": "latexcraft:industrial_pressure_gauge",
+    "R": "latexcraft:vulcanized_rubber",
+    "V": "latexcraft:vulcanizer",
+    "P": "latexcraft:pressurized_latex_pipe",
+    "B": "minecraft:blast_furnace"
+  },
+  "result": {
+    "id": "latexcraft:industrial_vulcanizer",
+    "count": 1
+  }
+}

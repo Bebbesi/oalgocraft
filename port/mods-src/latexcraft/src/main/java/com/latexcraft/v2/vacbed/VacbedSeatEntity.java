@@ -2,6 +2,7 @@ package com.latexcraft.v2.vacbed;
 
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -257,7 +258,9 @@ public class VacbedSeatEntity extends Entity {
             spawnVacuumGaugePulse(serverLevel);
         }
 
-        if (VacbedLogic.shouldPlayPumpHumThisTick(ticksSealed)) {
+        if (VacbedLogic.shouldPlayPumpHumThisTick(ticksSealed)
+                && LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                        serverLevel, this.blockPosition(), 3, LatexSoundThrottle.CHANNEL_VACBED_PUMP, LatexSoundThrottle.VACBED_PUMP_COOLDOWN_TICKS)) {
             float pitch = 0.97f + ((ticksSealed / VacbedLogic.PUMP_SOUND_INTERVAL_TICKS) % 3) * 0.03f;
             serverLevel.playSound(
                     null,
@@ -266,7 +269,7 @@ public class VacbedSeatEntity extends Entity {
                     this.getZ(),
                     ModSoundsV2.VACBED_PUMP.get(),
                     SoundSource.BLOCKS,
-                    0.32f,
+                    0.24f,
                     pitch
             );
         }

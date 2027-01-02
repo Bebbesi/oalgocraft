@@ -42,11 +42,69 @@ public final class LanguageDiskCache {
     private static final int FORMAT_VERSION = 1;
     private static final int MAX_ENTRIES = 2_000_000;
     private static final int MAX_STRING_BYTES = 4 * 1024 * 1024;
+    private static final String MODERNFIX_PLUGIN_CLASS = "org.embeddedt.modernfix.core.ModernFixMixinPlugin";
+    private static final String MODERNFIX_DYNAMIC_LANG_OPTION = "perf.dynamic_languages.ClientLanguageMixin";
+
+    private static volatile Boolean modernFixDynamicLanguagesActive;
 
     private LanguageDiskCache() {}
 
     public static boolean isEnabled() {
         return !"false".equalsIgnoreCase(System.getProperty("oalgocraft.cache.lang", "true"));
+    }
+
+    /**
+     * Returns {@code true} when ModernFix's {@code mixin.perf.dynamic_languages} optimization is
+     * active (meaning {@code ClientLanguage.storage} is replaced with a lazy
+     * {@code DynamicLanguageMap} that is never serialized by {@link #save}). Cached once per JVM
+     * so {@code ClientLanguageMixin.oalgo$tryLoadCachedLanguage} short-circuits with zero
+     * {@link PackFingerprint} hashing and zero disk probes.
+     */
+    public static boolean isModernFixDynamicLanguagesActive() {
+        Boolean cached = modernFixDynamicLanguagesActive;
+        if (cached != null) {
+            return cached;
+        }
+        boolean active = probeModernFixDynamicLanguages(LanguageDiskCache.class.getClassLoader());
+        modernFixDynamicLanguagesActive = active;
+        return active;
+    }
+
+    /**
+     * Latches ModernFix dynamic-languages detection if a {@code DynamicLanguageMap} instance is
+     * observed at runtime even if the early-config reflection probe did not match.
+     */
+    public static void markDynamicLanguagesObserved() {
+        modernFixDynamicLanguagesActive = Boolean.TRUE;
+    }
+
+    static void resetDynamicLanguagesDetectionForTests() {
+        modernFixDynamicLanguagesActive = null;
+    }
+
+    static boolean probeModernFixDynamicLanguages(ClassLoader loader) {
+        try {
+            Class<?> pluginClass = Class.forName(MODERNFIX_PLUGIN_CLASS, false, loader);
+            Object instance = pluginClass.getField("instance").get(null);
+            if (instance == null) {
+                return false;
+            }
+            Object enabled = pluginClass
+                    .getMethod("isOptionEnabled", String.class)
+                    .invoke(instance, MODERNFIX_DYNAMIC_LANG_OPTION);
+            return Boolean.TRUE.equals(enabled);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * Returns {@code true} if {@code ClientLanguageMixin} should probe or persist the language
+     * disk cache on this client (disabled when either the kill-switch is off or ModernFix
+     * {@code DynamicLanguageMap} is active).
+     */
+    public static boolean shouldUseDiskCache() {
+        return isEnabled() && !isModernFixDynamicLanguagesActive();
     }
 
     /**

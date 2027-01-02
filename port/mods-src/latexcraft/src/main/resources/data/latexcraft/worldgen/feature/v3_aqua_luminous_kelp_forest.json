@@ -1,0 +1,241 @@
+{
+  "type": "minecraft:overlay",
+  "features": [
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_blocks",
+          "blocks": "minecraft:water"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:abyssal_kelp_frond",
+              "properties": {
+                "waterlogged": "true",
+                "latex_fluid": "none",
+                "part": "bottom"
+              }
+            }
+          },
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 5
+            },
+            "provider": {
+              "id": "latexcraft:abyssal_kelp_frond",
+              "properties": {
+                "waterlogged": "true",
+                "latex_fluid": "none",
+                "part": "middle"
+              }
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:abyssal_kelp_frond",
+              "properties": {
+                "waterlogged": "true",
+                "latex_fluid": "none",
+                "part": "top"
+              }
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "minecraft:water"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_blocks",
+          "blocks": "latexcraft:black_liquid_latex_block"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:abyssal_kelp_frond",
+              "properties": {
+                "waterlogged": "false",
+                "latex_fluid": "black_latex",
+                "part": "bottom"
+              }
+            }
+          },
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 5
+            },
+            "provider": {
+              "id": "latexcraft:abyssal_kelp_frond",
+              "properties": {
+                "waterlogged": "false",
+                "latex_fluid": "black_latex",
+                "part": "middle"
+              }
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:abyssal_kelp_frond",
+              "properties": {
+                "waterlogged": "false",
+                "latex_fluid": "black_latex",
+                "part": "top"
+              }
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:black_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_blocks",
+          "blocks": "latexcraft:white_liquid_latex_block"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:abyssal_kelp_frond",
+              "properties": {
+                "waterlogged": "false",
+                "latex_fluid": "white_latex",
+                "part": "bottom"
+              }
+            }
+          },
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 5
+            },
+            "provider": {
+              "id": "latexcraft:abyssal_kelp_frond",
+              "properties": {
+                "waterlogged": "false",
+                "latex_fluid": "white_latex",
+                "part": "middle"
+              }
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:abyssal_kelp_frond",
+              "properties": {
+                "waterlogged": "false",
+                "latex_fluid": "white_latex",
+                "part": "top"
+              }
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:white_liquid_latex_block"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_blocks",
+          "blocks": "latexcraft:liquid_goo_block"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:abyssal_kelp_frond",
+              "properties": {
+                "waterlogged": "false",
+                "latex_fluid": "liquid_goo",
+                "part": "bottom"
+              }
+            }
+          },
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 5
+            },
+            "provider": {
+              "id": "latexcraft:abyssal_kelp_frond",
+              "properties": {
+                "waterlogged": "false",
+                "latex_fluid": "liquid_goo",
+                "part": "middle"
+              }
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:abyssal_kelp_frond",
+              "properties": {
+                "waterlogged": "false",
+                "latex_fluid": "liquid_goo",
+                "part": "top"
+              }
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "latexcraft:liquid_goo_block"
+          }
+        }
+      ]
+    }
+  ]
+}

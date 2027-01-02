@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_primordial_goomother_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -15397602
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -1689400
+      }
+    ]
+  }
+}

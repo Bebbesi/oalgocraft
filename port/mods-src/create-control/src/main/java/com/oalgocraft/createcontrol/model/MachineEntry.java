@@ -22,24 +22,33 @@ public record MachineEntry(int id, MachineCategory category, Identifier block, C
                            Optional<BlockPos> pos, float micros, float rpm, float stress) {
     private static final int MAX_OWNER = 64;
     public static final StreamCodec<RegistryFriendlyByteBuf, MachineEntry> STREAM_CODEC =
-            StreamCodec.ofMember(MachineEntry::write, MachineEntry::read);
+            codec(ComponentSerialization.STREAM_CODEC);
 
     public MachineEntry {
         // Fake players of other mods can have any name, and one that is too long would disconnect the viewer.
         owner = owner.length() > MAX_OWNER ? owner.substring(0, MAX_OWNER) : owner;
     }
 
-    private static MachineEntry read(RegistryFriendlyByteBuf buf) {
+    public static StreamCodec<RegistryFriendlyByteBuf, MachineEntry> codec(
+            StreamCodec<? super RegistryFriendlyByteBuf, Component> componentCodec) {
+        return StreamCodec.of(
+                (buf, entry) -> entry.write(buf, componentCodec),
+                buf -> read(buf, componentCodec));
+    }
+
+    private static MachineEntry read(RegistryFriendlyByteBuf buf,
+                                     StreamCodec<? super RegistryFriendlyByteBuf, Component> componentCodec) {
         return new MachineEntry(buf.readVarInt(), buf.readEnum(MachineCategory.class), buf.readIdentifier(),
-                ComponentSerialization.STREAM_CODEC.decode(buf), buf.readUtf(MAX_OWNER), buf.readIdentifier(),
+                componentCodec.decode(buf), buf.readUtf(MAX_OWNER), buf.readIdentifier(),
                 buf.readBoolean() ? Optional.of(buf.readBlockPos()) : Optional.empty(), buf.readFloat(), buf.readFloat(), buf.readFloat());
     }
 
-    private void write(RegistryFriendlyByteBuf buf) {
+    private void write(RegistryFriendlyByteBuf buf,
+                       StreamCodec<? super RegistryFriendlyByteBuf, Component> componentCodec) {
         buf.writeVarInt(this.id);
         buf.writeEnum(this.category);
         buf.writeIdentifier(this.block);
-        ComponentSerialization.STREAM_CODEC.encode(buf, this.name);
+        componentCodec.encode(buf, this.name);
         buf.writeUtf(this.owner, MAX_OWNER);
         buf.writeIdentifier(this.dimension);
         buf.writeBoolean(this.pos.isPresent());

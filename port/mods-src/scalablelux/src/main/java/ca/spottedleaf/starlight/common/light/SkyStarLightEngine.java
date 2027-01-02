@@ -50,12 +50,26 @@ public final class SkyStarLightEngine extends StarLightEngine {
     {
         Arrays.fill(this.heightMapBlockChange, Integer.MIN_VALUE); // clear heightmap
     }
+    private boolean heightMapDirty;
 
     protected final boolean[] nullPropagationCheckCache;
 
     public SkyStarLightEngine(final Level world) {
         super(true, world);
         this.nullPropagationCheckCache = new boolean[WorldUtil.getTotalLightSections(world)];
+    }
+
+    SkyStarLightEngine(final boolean isClientSide, final int minSection, final int maxSection) {
+        super(true, null, isClientSide, minSection, maxSection);
+        this.nullPropagationCheckCache = new boolean[this.maxLightSection - this.minLightSection + 1];
+    }
+
+    @Override
+    protected void resetSubclassCaches() {
+        if (this.heightMapDirty) {
+            Arrays.fill(this.heightMapBlockChange, Integer.MIN_VALUE);
+            this.heightMapDirty = false;
+        }
     }
 
     @Override
@@ -112,9 +126,8 @@ public final class SkyStarLightEngine extends StarLightEngine {
 
         if (chunkY > lowestY) {
             // we need to set this one to full
-            final SWMRNibbleArray nibble = this.getNibbleFromCache(chunkX, chunkY, chunkZ);
-            nibble.setNonNull();
-            nibble.setFull();
+            currNibble.setNonNull();
+            currNibble.setFull();
             return;
         }
 
@@ -280,7 +293,7 @@ public final class SkyStarLightEngine extends StarLightEngine {
                             | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
                             | FLAG_HAS_SIDED_TRANSPARENT_BLOCKS // don't know if the block is conditionally transparent
             );
-        } else {
+        } else if (currentLevel != 0) {
             this.setLightLevel(worldX, worldY, worldZ, 0);
         }
 
@@ -303,6 +316,9 @@ public final class SkyStarLightEngine extends StarLightEngine {
 
         final BlockState conditionallyOpaqueState;
         int opacity = Math.max(1, centerState.getLightDampening());
+        if (opacity >= 15) {
+            return 0;
+        }
         if (((ExtendedAbstractBlockState)centerState).scalablelux$isConditionallyFullOpaque()) {
             conditionallyOpaqueState = centerState;
         } else {
@@ -317,22 +333,31 @@ public final class SkyStarLightEngine extends StarLightEngine {
             final int offZ = worldZ + direction.z;
 
             final int sectionIndex = (offX >> 4) + 5 * (offZ >> 4) + (5 * 5) * (offY >> 4) + sectionOffset;
+            final int localIndex = (offX & 15) | ((offZ & 15) << 4) | ((offY & 15) << 8);
 
-            final int neighbourLevel = this.getLightLevel(sectionIndex, (offX & 15) | ((offZ & 15) << 4) | ((offY & 15) << 8));
+            final int neighbourLevel = this.getLightLevel(sectionIndex, localIndex);
 
-            if ((neighbourLevel - 1) <= level) {
+            if ((neighbourLevel - opacity) <= level) {
                 // don't need to test transparency, we know it wont affect the result.
                 continue;
             }
 
-            final BlockState neighbourState = this.getBlockState(offX, offY, offZ);
+            final VoxelShape thisFace;
+            if (conditionallyOpaqueState != null) {
+                thisFace = conditionallyOpaqueState.getFaceOcclusionShape(direction.nms);
+                if (thisFace != Shapes.empty() && Shapes.faceShapeOccludes(thisFace, Shapes.empty())) {
+                    // center block's own face occludes all incoming light from this direction
+                    continue;
+                }
+            } else {
+                thisFace = Shapes.empty();
+            }
+
+            final BlockState neighbourState = this.getBlockState(sectionIndex, localIndex);
 
             if (((ExtendedAbstractBlockState)neighbourState).scalablelux$isConditionallyFullOpaque()) {
                 // here the block can be conditionally opaque (i.e light cannot propagate from it), so we need to test that
-                // we don't read the blockstate because most of the time this is false, so using the faster
-                // known transparency lookup results in a net win
                 final VoxelShape neighbourFace = neighbourState.getFaceOcclusionShape(direction.opposite.nms);
-                final VoxelShape thisFace = conditionallyOpaqueState == null ? Shapes.empty() : conditionallyOpaqueState.getFaceOcclusionShape(direction.nms);
                 if (Shapes.faceShapeOccludes(thisFace, neighbourFace)) {
                     // not allowed to propagate
                     continue;
@@ -360,6 +385,7 @@ public final class SkyStarLightEngine extends StarLightEngine {
         final int heightMapOffset = chunkX * -16 + (chunkZ * (-16 * 16));
 
         // setup heightmap for changes
+        this.heightMapDirty = true;
         final LongIterator setupIt = positions.iterator();
         while (setupIt.hasNext()) {
             final long packed = setupIt.nextLong();
@@ -398,7 +424,7 @@ public final class SkyStarLightEngine extends StarLightEngine {
             final long propagateDirection = AxisDirection.POSITIVE_Y.everythingButThisDirection;
             final int encodeOffset = this.coordinateOffset;
 
-            if (this.getLightLevelExtruded(columnX, maxPropagationY, columnZ) == 15) {
+            if (maxPropagationY >= (this.minLightSection << 4) && this.getLightLevelExtruded(columnX, maxPropagationY, columnZ) == 15) {
                 // ensure section is checked
                 this.checkNullSection(columnX >> 4, maxPropagationY >> 4, columnZ >> 4, true);
 
@@ -432,6 +458,7 @@ public final class SkyStarLightEngine extends StarLightEngine {
                 }
             }
         }
+        this.heightMapDirty = false;
 
         // delayed light sets are processed here, and must be processed before checkBlock as checkBlock reads
         // immediate light value
@@ -611,20 +638,67 @@ public final class SkyStarLightEngine extends StarLightEngine {
             return startY;
         }
 
+        final int chunkX = worldX >> 4;
+        final int chunkZ = worldZ >> 4;
+        final int minLightBlockY = this.minLightSection << 4;
+        final int colSectionBase = chunkX + 5 * chunkZ + this.chunkSectionIndexOffset;
+        final int localXZ = (worldX & 15) | ((worldZ & 15) << 4);
+        final int encodeXZ = worldX + (worldZ << 6) + encodeOffset;
+        final boolean isClient = this.isClientSide;
+        final LevelChunkSection[] sectionCache = this.sectionCache;
+        final SWMRNibbleArray[] nibbleCache = this.nibbleCache;
+
         // ensure this section is always checked
-        this.checkNullSection(worldX >> 4, startY >> 4, worldZ >> 4, extrudeInitialised);
+        this.checkNullSection(chunkX, startY >> 4, chunkZ, extrudeInitialised);
 
         BlockState above = this.getBlockState(worldX, startY + 1, worldZ);
 
-        for (;startY >= (this.minLightSection << 4); --startY) {
+        for (; startY >= minLightBlockY; --startY) {
+            final int sectionY = startY >> 4;
             if ((startY & 15) == 15) {
                 // ensure this section is always checked
-                this.checkNullSection(worldX >> 4, startY >> 4, worldZ >> 4, extrudeInitialised);
+                this.checkNullSection(chunkX, sectionY, chunkZ, extrudeInitialised);
             }
-            final BlockState current = this.getBlockState(worldX, startY, worldZ);
+
+            final int sectionIndex = colSectionBase + (5 * 5) * sectionY;
+            final LevelChunkSection section = sectionCache[sectionIndex];
+            if (section == null) {
+                // Fast path for empty/air sections: validate above block's downward face once,
+                // then bulk-enqueue/set the rest of this air section down to (startY & ~15).
+                if (((ExtendedAbstractBlockState) above).scalablelux$isConditionallyFullOpaque()) {
+                    final VoxelShape fromShape = above.getFaceOcclusionShape(AxisDirection.NEGATIVE_Y.nms);
+                    if (Shapes.faceShapeOccludes(Shapes.empty(), fromShape)) {
+                        break;
+                    }
+                }
+
+                final int sectionBottomY = startY & (~15);
+                final SWMRNibbleArray nibble = nibbleCache[sectionIndex];
+                if (nibble != null) {
+                    for (int y = startY; y >= sectionBottomY; --y) {
+                        this.appendToIncreaseQueue(
+                                ((encodeXZ + (y << (6 + 6))) & ((1L << (6 + 6 + 16)) - 1))
+                                        | (15L << (6 + 6 + 16)) // we know we're at full lit here
+                                        | (propagateDirection << (6 + 6 + 16 + 4))
+                        );
+                        if (!delayLightSet) {
+                            nibble.set(localXZ | ((y & 15) << 8), 15);
+                            if (isClient) {
+                                this.markNotifyUpdate(sectionIndex, worldX, y, worldZ);
+                            }
+                        }
+                    }
+                }
+                startY = sectionBottomY;
+                above = AIR_BLOCK_STATE;
+                continue;
+            }
+
+            final int localIndex = localXZ | ((startY & 15) << 8);
+            final BlockState current = section.hasOnlyAir() ? AIR_BLOCK_STATE : section.states.get(localIndex);
 
             final VoxelShape fromShape;
-            if (((ExtendedAbstractBlockState)above).scalablelux$isConditionallyFullOpaque()) {
+            if (((ExtendedAbstractBlockState) above).scalablelux$isConditionallyFullOpaque()) {
                 fromShape = above.getFaceOcclusionShape(AxisDirection.NEGATIVE_Y.nms);
                 if (Shapes.faceShapeOccludes(Shapes.empty(), fromShape)) {
                     // above wont let us propagate
@@ -635,7 +709,7 @@ public final class SkyStarLightEngine extends StarLightEngine {
             }
 
             long flags = 0L;
-            if (((ExtendedAbstractBlockState)current).scalablelux$isConditionallyFullOpaque()) {
+            if (((ExtendedAbstractBlockState) current).scalablelux$isConditionallyFullOpaque()) {
                 final VoxelShape cullingFace = current.getFaceOcclusionShape(AxisDirection.POSITIVE_Y.nms);
 
                 if (Shapes.faceShapeOccludes(fromShape, cullingFace)) {
@@ -653,7 +727,7 @@ public final class SkyStarLightEngine extends StarLightEngine {
 
             // light set delayed until we determine if this nibble section is null
             this.appendToIncreaseQueue(
-                    ((worldX + (worldZ << 6) + (startY << (6 + 6)) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
+                    ((encodeXZ + (startY << (6 + 6))) & ((1L << (6 + 6 + 16)) - 1))
                             | (15L << (6 + 6 + 16)) // we know we're at full lit here
                             | (propagateDirection << (6 + 6 + 16 + 4))
                             | flags
@@ -661,7 +735,8 @@ public final class SkyStarLightEngine extends StarLightEngine {
 
             above = current;
 
-            if (this.getNibbleFromCache(worldX >> 4, startY >> 4, worldZ >> 4) == null) {
+            final SWMRNibbleArray nibble = nibbleCache[sectionIndex];
+            if (nibble == null) {
                 // we skip empty sections here, as this is just an easy way of making sure the above block
                 // can propagate through air.
 
@@ -676,7 +751,10 @@ public final class SkyStarLightEngine extends StarLightEngine {
                 // make sure this is marked as AIR
                 above = AIR_BLOCK_STATE;
             } else if (!delayLightSet) {
-                this.setLightLevel(worldX, startY, worldZ, 15);
+                nibble.set(localIndex, 15);
+                if (isClient) {
+                    this.markNotifyUpdate(sectionIndex, worldX, startY, worldZ);
+                }
             }
         }
 

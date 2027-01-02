@@ -312,6 +312,23 @@ MAX_LIST = 10000                     # files shown in the panel
 EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
 JAR_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,150}\.jar$")
 WINDOWS_RESERVED_RE = re.compile(r"^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", re.I)
+DEPRECATED_MOD_TOKENS = (
+    "kaira-fractal-vulkan",
+    "kaira_fractal_vulkan",
+    "kairavk",
+    "kaira-vk",
+    "kaira_vk",
+    "fractal-vulkan",
+    "fractal_vulkan",
+)
+
+
+def is_deprecated_mod_jar(name):
+    """True when a jar filename belongs to a retired mod that must never be served or uploaded."""
+    if not name:
+        return False
+    low = name.lower()
+    return any(tok in low for tok in DEPRECATED_MOD_TOKENS)
 
 
 def _canonical_query(query):
@@ -703,7 +720,12 @@ class SpoolFile:
         self.size = 0
         self.head = b""
         self.sha = hashlib.sha256()
-        self.error = None if self.name else "only .jar files can be uploaded"
+        if not self.name:
+            self.error = "only .jar files can be uploaded"
+        elif is_deprecated_mod_jar(self.name):
+            self.error = "this mod has been removed from the pack and cannot be uploaded"
+        else:
+            self.error = None
         self.f = None
         if self.error is None:
             fd, self.path = _mkstemp(folder)
@@ -1188,10 +1210,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(503, {"error": "The mod storage did not answer. Try again in a minute."})
         filtered = []
         for name, size, _, etag in items:
-            # Top-level .jar files only; anything with a folder, odd name, or Windows-invalid char is left alone.
+            # Top-level .jar files only; anything with a folder, odd name, deprecated mod, or Windows-invalid char is left alone.
             if (not name or name != name.strip() or not name.lower().endswith(".jar")
                     or "/" in name or "\\" in name or ".." in name
                     or name.startswith(".") or WINDOWS_RESERVED_RE.match(name)
+                    or is_deprecated_mod_jar(name)
                     or any(ord(ch) < 32 or ch in '<>:"|?*' for ch in name)):
                 continue
             filtered.append((name, size, etag))

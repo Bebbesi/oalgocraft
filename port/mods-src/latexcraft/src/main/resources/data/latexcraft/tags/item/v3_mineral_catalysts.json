@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:carbon_black_dust",
+    "latexcraft:cinnabar_crystal",
+    "latexcraft:cinnabar_dust",
+    "latexcraft:phosphor_crystal",
+    "latexcraft:phosphor_dust",
+    "latexcraft:prismatic_amber_gem",
+    "latexcraft:vulcanite_crystal",
+    "latexcraft:vulcanite_dust"
+  ]
+}

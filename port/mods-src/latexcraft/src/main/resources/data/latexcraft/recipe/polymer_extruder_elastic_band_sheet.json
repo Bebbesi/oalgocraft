@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:vulcanizer_rubber_sheet",
+  "min_pressure": 120,
+  "result": {
+    "id": "latexcraft:polymer_extruder_elastic_band",
+    "count": 4
+  },
+  "byproduct": {
+    "id": "latexcraft:latex_strap",
+    "count": 1
+  },
+  "byproduct_chance": 0.25,
+  "extrusion_time": 110,
+  "fe_per_tick": 28,
+  "experience": 0.4,
+  "group": "polymer_extruder_elastic_band"
+}

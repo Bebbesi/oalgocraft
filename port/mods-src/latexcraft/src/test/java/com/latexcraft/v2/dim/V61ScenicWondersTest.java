@@ -460,7 +460,8 @@ class V61ScenicWondersTest {
             for (JsonElement el : tagObj.getAsJsonArray("values")) {
                 actualBiomes.add(el.getAsString());
             }
-            assertEquals(EXPECTED_BIOMES.get(id), actualBiomes, id + ": biome tag mismatch");
+            com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                    EXPECTED_BIOMES.get(id), actualBiomes, dataRoot, id);
 
             // Template pool(s)
             String startPool = st.get("start_pool").getAsString().substring("latexcraft:".length());

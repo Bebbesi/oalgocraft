@@ -1,8 +1,11 @@
 package com.latexcraft.machine.client;
 
+import com.latexcraft.ModConfig;
 import com.latexcraft.ModIds;
 import com.latexcraft.machine.VulcanizerLogic;
 import com.latexcraft.machine.VulcanizerMenu;
+import com.latexcraft.v3.client.ui.LatexUiKit;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -51,6 +54,11 @@ public class VulcanizerScreen extends AbstractContainerScreen<VulcanizerMenu> {
     private static final int ARROW_W = 26;
     private static final int ARROW_H = 12;
 
+    private static final int LED_X = 156;
+    private static final int LED_Y = 19;
+    private static final int LED_SIZE = LatexUiKit.LED_SIZE;
+    private static final int HEADER_SIDE_MARGIN = 12;
+
     // Exact UV origins of dynamic widget sprites in vulcanizer.png (verified pixel-for-pixel)
     private static final int FLAME_U = 176;
     private static final int FLAME_V = 0;
@@ -80,10 +88,10 @@ public class VulcanizerScreen extends AbstractContainerScreen<VulcanizerMenu> {
 
     public VulcanizerScreen(VulcanizerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);
-        this.titleLabelX = 44;
+        this.titleLabelX = HEADER_SIDE_MARGIN;
         this.titleLabelY = 5;
         this.inventoryLabelX = 8;
-        this.inventoryLabelY = 74;
+        this.inventoryLabelY = 73;
     }
 
     @Override
@@ -103,6 +111,9 @@ public class VulcanizerScreen extends AbstractContainerScreen<VulcanizerMenu> {
                 TEX_WIDTH, TEX_HEIGHT
         );
 
+        // Crisp V3 gloss magenta accent strip beneath header bar
+        LatexUiKit.drawHeaderAccent(graphics, x, y, this.imageWidth, LatexUiKit.COL_ACCENT_MAGENTA);
+
         // Glowing cyan FE energy bar
         drawEnergyBar(graphics, x + ENERGY_X, y + ENERGY_Y, nowMs);
 
@@ -112,8 +123,24 @@ public class VulcanizerScreen extends AbstractContainerScreen<VulcanizerMenu> {
         // Dynamic burning fuel flame indicator
         drawFlameIndicator(graphics, x + FLAME_X, y + FLAME_Y, nowMs);
 
-        // Glossy pink-magenta curing progress arrow
+        // Glossy pink-magenta curing progress arrow (+ subtle JEI hover highlight rim)
         drawProgressArrow(graphics, x + ARROW_X, y + ARROW_Y, nowMs);
+        if (isHovering(ARROW_X, ARROW_Y, ARROW_W, ARROW_H, graphics.mouseX(), graphics.mouseY())) {
+            LatexUiKit.drawJeiHoverHighlight(graphics, x + ARROW_X, y + ARROW_Y, ARROW_W, ARROW_H, LatexUiKit.COL_ACCENT_MAGENTA);
+        }
+
+        // V3 industrial machine status LED
+        LatexUiKit.drawStatusLed(graphics, x + LED_X, y + LED_Y, resolveLedState(), nowMs);
+    }
+
+    private LatexUiKit.LedState resolveLedState() {
+        if (this.menu.getProgress() > 0) {
+            return LatexUiKit.LedState.ACTIVE;
+        }
+        if (this.menu.isLit() || this.menu.getEnergy() >= ModConfig.vulcanizerFePerTick()) {
+            return LatexUiKit.LedState.WARNING;
+        }
+        return LatexUiKit.LedState.IDLE;
     }
 
     private void drawEnergyBar(GuiGraphicsExtractor g, int x, int y, long nowMs) {
@@ -250,16 +277,22 @@ public class VulcanizerScreen extends AbstractContainerScreen<VulcanizerMenu> {
 
     /** Formats a Minecraft tick duration as {@code "X.Y"} seconds (locale-independent). */
     public static String formatTicksAsSeconds(int ticks) {
-        if (ticks <= 0) {
-            return "0.0";
-        }
-        int tenths = (ticks * 10 + 10) / 20;
-        return (tenths / 10) + "." + (tenths % 10);
+        return LatexUiKit.formatTicksAsSeconds(ticks);
     }
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
-        graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, COL_TITLE_TEXT, false);
+        // Dynamically center title cleanly between corner rivets (prevents IT clipping at x=169)
+        LatexUiKit.drawCenteredTitle(
+                graphics,
+                this.font,
+                this.title,
+                0,
+                this.titleLabelY,
+                this.imageWidth,
+                HEADER_SIDE_MARGIN,
+                COL_TITLE_TEXT
+        );
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, COL_LABEL_TEXT, false);
     }
 
@@ -275,21 +308,23 @@ public class VulcanizerScreen extends AbstractContainerScreen<VulcanizerMenu> {
         if (isHovering(TANK_X, TANK_Y, TANK_W, TANK_H, mouseX, mouseY)) {
             graphics.setComponentTooltipForNextFrame(
                     this.font,
-                    List.of(
-                            Component.translatable("gui.latexcraft.vulcanizer.tank").withStyle(ChatFormatting.WHITE),
-                            Component.literal(this.menu.getFluidAmountMb() + " / " + this.menu.getFluidCapacityMb() + " mB")
-                                    .withStyle(ChatFormatting.GRAY)
+                    LatexUiKit.buildFluidTankTooltip(
+                            Component.translatable("gui.latexcraft.vulcanizer.tank"),
+                            this.menu.getFluidAmountMb(),
+                            this.menu.getFluidCapacityMb()
                     ),
                     mouseX,
                     mouseY
             );
         } else if (isHovering(ENERGY_X, ENERGY_Y, ENERGY_W, ENERGY_H, mouseX, mouseY)) {
+            int activeFe = isRunningOnFe() ? ModConfig.vulcanizerFePerTick() : 0;
             graphics.setComponentTooltipForNextFrame(
                     this.font,
-                    List.of(
-                            Component.translatable("gui.latexcraft.vulcanizer.energy").withStyle(ChatFormatting.AQUA),
-                            Component.literal(this.menu.getEnergy() + " / " + this.menu.getEnergyCapacity() + " FE")
-                                    .withStyle(ChatFormatting.GRAY)
+                    LatexUiKit.buildEnergyTooltip(
+                            Component.translatable("gui.latexcraft.vulcanizer.energy"),
+                            this.menu.getEnergy(),
+                            this.menu.getEnergyCapacity(),
+                            activeFe
                     ),
                     mouseX,
                     mouseY
@@ -298,28 +333,19 @@ public class VulcanizerScreen extends AbstractContainerScreen<VulcanizerMenu> {
             int progress = this.menu.getProgress();
             int maxProgress = this.menu.getMaxProgress();
             int pct = Math.round(VulcanizerLogic.computeProgressRatio(progress, maxProgress) * 100.0F);
+            List<Component> lines = new ArrayList<>(3);
             if (progress > 0) {
                 int remainingTicks = Math.max(0, maxProgress - progress);
-                graphics.setComponentTooltipForNextFrame(
-                        this.font,
-                        List.of(
-                                Component.translatable("gui.latexcraft.vulcanizer.progress", pct)
-                                        .withStyle(ChatFormatting.LIGHT_PURPLE),
-                                Component.translatable("gui.latexcraft.vulcanizer.remaining",
-                                        formatTicksAsSeconds(remainingTicks)).withStyle(ChatFormatting.GRAY)
-                        ),
-                        mouseX,
-                        mouseY
-                );
+                lines.add(Component.translatable("gui.latexcraft.vulcanizer.progress", pct)
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                lines.add(Component.translatable("gui.latexcraft.vulcanizer.remaining",
+                        formatTicksAsSeconds(remainingTicks)).withStyle(ChatFormatting.GRAY));
             } else {
-                graphics.setComponentTooltipForNextFrame(
-                        this.font,
-                        List.of(Component.translatable("gui.latexcraft.vulcanizer.progress", 0)
-                                .withStyle(ChatFormatting.GRAY)),
-                        mouseX,
-                        mouseY
-                );
+                lines.add(Component.translatable("gui.latexcraft.vulcanizer.progress", 0)
+                        .withStyle(ChatFormatting.GRAY));
             }
+            lines.add(LatexUiKit.buildJeiClickHint());
+            graphics.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
         } else if (isHovering(FLAME_X, FLAME_Y, FLAME_W, FLAME_H, mouseX, mouseY)) {
             int burnTime = this.menu.getBurnTime();
             int burnPct = burnTime > 0
@@ -362,6 +388,63 @@ public class VulcanizerScreen extends AbstractContainerScreen<VulcanizerMenu> {
                         mouseY
                 );
             }
+        } else if (isHovering(LED_X, LED_Y, LED_SIZE, LED_SIZE, mouseX, mouseY)) {
+            LatexUiKit.LedState led = resolveLedState();
+            Component statusLine = switch (led) {
+                case ACTIVE -> Component.translatableWithFallback(
+                        "gui.latexcraft.common.status_active", "Status: Active").withStyle(ChatFormatting.GREEN);
+                case WARNING -> Component.translatableWithFallback(
+                        "gui.latexcraft.common.status_standby", "Status: Powered (Standby)").withStyle(ChatFormatting.GOLD);
+                default -> Component.translatableWithFallback(
+                        "gui.latexcraft.common.status_idle", "Status: Idle").withStyle(ChatFormatting.GRAY);
+            };
+            graphics.setComponentTooltipForNextFrame(this.font, List.of(statusLine), mouseX, mouseY);
+        } else {
+            renderEmptySlotHintTooltip(graphics, mouseX, mouseY);
+        }
+    }
+
+    private void renderEmptySlotHintTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (isHovering(VulcanizerMenu.LATEX_SLOT_X, VulcanizerMenu.LATEX_SLOT_Y, 16, 16, mouseX, mouseY)
+                && !this.menu.slots.get(VulcanizerLogic.SLOT_LATEX_INPUT).hasItem()) {
+            graphics.setComponentTooltipForNextFrame(
+                    this.font,
+                    List.of(Component.translatableWithFallback(
+                            "gui.latexcraft.vulcanizer.slot_latex",
+                            "Input: Raw Latex, Bucket, Sheet, or Rubber"
+                    ).withStyle(ChatFormatting.GRAY)),
+                    mouseX, mouseY
+            );
+        } else if (isHovering(VulcanizerMenu.CATALYST_SLOT_X, VulcanizerMenu.CATALYST_SLOT_Y, 16, 16, mouseX, mouseY)
+                && !this.menu.slots.get(VulcanizerLogic.SLOT_CATALYST).hasItem()) {
+            graphics.setComponentTooltipForNextFrame(
+                    this.font,
+                    List.of(Component.translatableWithFallback(
+                            "gui.latexcraft.vulcanizer.slot_catalyst",
+                            "Catalyst: Coal, Iron, Slime, Sulfur (Optional)"
+                    ).withStyle(ChatFormatting.GRAY)),
+                    mouseX, mouseY
+            );
+        } else if (isHovering(VulcanizerMenu.FUEL_SLOT_X, VulcanizerMenu.FUEL_SLOT_Y, 16, 16, mouseX, mouseY)
+                && !this.menu.slots.get(VulcanizerLogic.SLOT_FUEL).hasItem()) {
+            graphics.setComponentTooltipForNextFrame(
+                    this.font,
+                    List.of(Component.translatableWithFallback(
+                            "gui.latexcraft.vulcanizer.slot_fuel",
+                            "Fuel: Furnace Fuel (or supply FE)"
+                    ).withStyle(ChatFormatting.GRAY)),
+                    mouseX, mouseY
+            );
+        } else if (isHovering(VulcanizerMenu.OUTPUT_SLOT_X, VulcanizerMenu.OUTPUT_SLOT_Y, 16, 16, mouseX, mouseY)
+                && !this.menu.slots.get(VulcanizerLogic.SLOT_OUTPUT).hasItem()) {
+            graphics.setComponentTooltipForNextFrame(
+                    this.font,
+                    List.of(Component.translatableWithFallback(
+                            "gui.latexcraft.vulcanizer.slot_output",
+                            "Output: Cured Rubber / Rubber-Steel"
+                    ).withStyle(ChatFormatting.GRAY)),
+                    mouseX, mouseY
+            );
         }
     }
 }

@@ -4,10 +4,17 @@
   "size": 8,
   "targets": [
     {
-      "state": "create:deepslate_zinc_ore",
+      "state": "latexcraft:vulcanized_zinc_ore",
       "target": {
         "predicate_type": "minecraft:tag_match",
-        "tag": "latexcraft:latex_ore_replaceables"
+        "tag": "latexcraft:vulcanized_ore_replaceables"
+      }
+    },
+    {
+      "state": "latexcraft:abyssal_zinc_ore",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "latexcraft:abyssal_ore_replaceables"
       }
     }
   ]

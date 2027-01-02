@@ -1,0 +1,22 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 8,
+      "other_set": "latexcraft:mega_boss_dungeons"
+    },
+    "salt": 1914702311,
+    "separation": 54,
+    "spacing": 104
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_boss_arena_caldera_crucible",
+      "weight": 1
+    },
+    {
+      "structure": "latexcraft:v3_boss_arena_fanatic_basilica",
+      "weight": 1
+    }
+  ]
+}

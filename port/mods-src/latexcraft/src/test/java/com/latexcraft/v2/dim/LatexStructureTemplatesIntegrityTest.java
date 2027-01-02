@@ -95,7 +95,7 @@ class LatexStructureTemplatesIntegrityTest {
         assertTrue(Files.isDirectory(templatePoolDir), "Missing worldgen/template_pool directory: " + templatePoolDir);
         assertTrue(Files.isDirectory(lootTableDir), "Missing loot_table directory: " + lootTableDir);
 
-        // Build authoritative registered latexcraft:* block ID set strictly from ModIds + ModIdsV2.
+        // Build authoritative registered latexcraft:* block ID set strictly from ModIds + ModIdsV2 + V3.
         registeredLatexBlockIds = new HashSet<>();
         for (String id : ModIds.BLOCK_IDS) {
             registeredLatexBlockIds.add(NAMESPACE_PREFIX + id);
@@ -104,12 +104,18 @@ class LatexStructureTemplatesIntegrityTest {
         for (String id : ModIdsV2.BLOCK_IDS) {
             registeredLatexBlockIds.add(NAMESPACE_PREFIX + id);
         }
+        for (String id : com.latexcraft.v3.V3TestRegistrySupport.allV3BlockIds()) {
+            registeredLatexBlockIds.add(NAMESPACE_PREFIX + id);
+        }
 
         registeredLatexEntityIds = new HashSet<>();
         for (String id : ModIds.ENTITY_IDS) {
             registeredLatexEntityIds.add(NAMESPACE_PREFIX + id);
         }
         for (String id : ModIdsV2.ENTITY_IDS) {
+            registeredLatexEntityIds.add(NAMESPACE_PREFIX + id);
+        }
+        for (String id : com.latexcraft.v3.V3TestRegistrySupport.allV3EntityIds()) {
             registeredLatexEntityIds.add(NAMESPACE_PREFIX + id);
         }
 

@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_geo_spire_twisted_basalt_fang",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_twisted_basalt_fang",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_twisted_basalt_fang",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_twisted_basalt_fang",
+        "y": 270,
+        "weight": 1
+      }
+    ]
+  }
+}

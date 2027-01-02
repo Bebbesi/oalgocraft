@@ -1,0 +1,1500 @@
+{
+  "id": "2AB5012E9C1D4C31",
+  "group": "",
+  "order_index": 16,
+  "filename": "latexcraft_omega",
+  "icon": {
+    "id": "latexcraft:v3_omega_boss_locator_compass",
+    "count": 1
+  },
+  "tags": [
+    "age_09",
+    "latexcraft_omega"
+  ],
+  "autofocus_id": "4C52D553A32CD5A5",
+  "default_quest_shape": "rsquare",
+  "default_hide_dependency_lines": false,
+  "quests": [
+    {
+      "id": "4C52D553A32CD5A5",
+      "x": 0.0,
+      "y": 0.0,
+      "shape": "hexagon",
+      "icon": {
+        "id": "latexcraft:vulcanized_portal_frame",
+        "count": 1
+      },
+      "size": 1.5,
+      "optional": true,
+      "dependencies": [
+        "1E4EEB38F0CE5E25"
+      ],
+      "tasks": [
+        {
+          "id": "4D646C9EDBBBA313",
+          "type": "dimension",
+          "dimension": "latexcraft:latex_dimension"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "57EB7B011DE77C01",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:latex_codex",
+            "count": 1
+          }
+        },
+        {
+          "id": "2C88A154C259E87D",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:vulcanized_rubber",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "5D392CCE7375521B",
+          "type": "xp",
+          "xp": 200
+        }
+      ]
+    },
+    {
+      "id": "58A3A4EC358F6B07",
+      "x": 2.6,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "latexcraft:molten_latex_bucket",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "4C52D553A32CD5A5"
+      ],
+      "tasks": [
+        {
+          "id": "7A236D01A4D5C439",
+          "type": "biome",
+          "biome": "latexcraft:v3_volc_molten_latex_caldera"
+        },
+        {
+          "id": "5E88655A009BEAEE",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:molten_latex_bucket",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "57424EF964C812B1",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:elixir_obsidian_aegis",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "0F342E96B6C73707",
+          "type": "item",
+          "item": {
+            "id": "minecraft:obsidian",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "208406E14F06A736",
+          "type": "xp",
+          "xp": 220
+        }
+      ]
+    },
+    {
+      "id": "7F08998DB72962CB",
+      "x": 2.6,
+      "y": -4.5,
+      "shape": "circle",
+      "icon": {
+        "id": "latexcraft:vulcanized_diamond_ore",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4C52D553A32CD5A5"
+      ],
+      "tasks": [
+        {
+          "id": "49AEF9D09A7C7ECA",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:vulcanized_basalt",
+            "count": 1
+          },
+          "count": 16,
+          "consume_items": false
+        },
+        {
+          "id": "57EAFD50507A87C3",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:raw_vulcanite",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        },
+        {
+          "id": "0ADFB0DB42A2D319",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:carbon_shale_chunk",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "375C7E2707C4AA23",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:vulcanite_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "2E0A0E0C373C3BE1",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:carbon_black_dust",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "17418D89A0D1A9A1",
+          "type": "xp",
+          "xp": 220
+        }
+      ]
+    },
+    {
+      "id": "08FF104E1534C631",
+      "x": 2.6,
+      "y": 3.5,
+      "shape": "diamond",
+      "icon": {
+        "id": "latexcraft:abyssal_kelp_frond",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "4C52D553A32CD5A5"
+      ],
+      "tasks": [
+        {
+          "id": "497BF11BFF23EE32",
+          "type": "biome",
+          "biome": "latexcraft:v3_aqua_bioluminescent_trench"
+        },
+        {
+          "id": "0D31854C5C8DA5EF",
+          "type": "biome",
+          "biome": "latexcraft:v3_aqua_neon_coral_goo_reef"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "028847EB6E1F48E6",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:bio_synthesizer_gel",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "42B1760179935ED3",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:phosphor_dust",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "07805F1042CCEE3D",
+          "type": "xp",
+          "xp": 260
+        }
+      ]
+    },
+    {
+      "id": "33E65B9B0BFB4D23",
+      "x": 5.0,
+      "y": -4.5,
+      "shape": "circle",
+      "icon": {
+        "id": "latexcraft:elastium_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7F08998DB72962CB"
+      ],
+      "tasks": [
+        {
+          "id": "7EAB538648857D84",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:raw_elastium",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        },
+        {
+          "id": "5011D35C13055BC2",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:raw_ferro_polymer",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        },
+        {
+          "id": "261DCBD58DFEF81E",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:raw_chrome_ferrite",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        },
+        {
+          "id": "6D8F41532FFAE3A6",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:obsidian_quartz_shard",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5D963FACBF8EEAB3",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:elastium_sheet",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "06B1D50A5914D28C",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:ferro_polymer_plate",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "7D199AF5240D5373",
+          "type": "xp",
+          "xp": 260
+        }
+      ]
+    },
+    {
+      "id": "3DE2B17ADBD7C072",
+      "x": 5.0,
+      "y": -2.5,
+      "shape": "circle",
+      "icon": {
+        "id": "latexcraft:industrial_vulcanizer",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7F08998DB72962CB"
+      ],
+      "tasks": [
+        {
+          "id": "0A1861E8470EF96C",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:industrial_vulcanizer",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "7FAFD7C54D074021",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:polymer_extruder",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6A60F03E885139F8",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:vulcanizer_elastomer_plate",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "26B920C5D053EAF1",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:polymer_extruder_tubing",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "63EE23B24C0B918E",
+          "type": "xp",
+          "xp": 280
+        }
+      ]
+    },
+    {
+      "id": "11AD2515F90F7E02",
+      "x": 5.0,
+      "y": 5.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "latexcraft:v3_geo_rock_molten_veined",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "08FF104E1534C631"
+      ],
+      "tasks": [
+        {
+          "id": "3CF1C3F82C89F0E3",
+          "type": "biome",
+          "biome": "latexcraft:v3_cave_molten_latex_magma_vault"
+        },
+        {
+          "id": "78AD1A1F8B302313",
+          "type": "biome",
+          "biome": "latexcraft:v3_cave_abyssal_geode_labyrinth"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6BFC0E4714B33ADB",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:obsidian_quartz_block",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "6B625619F7464CFC",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_carrot",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "1123D451D26D06AB",
+          "type": "xp",
+          "xp": 280
+        }
+      ]
+    },
+    {
+      "id": "4C93F0AC55AB67FA",
+      "x": 7.4,
+      "y": -4.5,
+      "shape": "circle",
+      "icon": {
+        "id": "latexcraft:phosphor_crystal",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "33E65B9B0BFB4D23"
+      ],
+      "tasks": [
+        {
+          "id": "401D16BBC4EA8730",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:phosphor_crystal",
+            "count": 1
+          },
+          "count": 6,
+          "consume_items": false
+        },
+        {
+          "id": "54EBDD34159E0C68",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:cinnabar_crystal",
+            "count": 1
+          },
+          "count": 6,
+          "consume_items": false
+        },
+        {
+          "id": "4F95A8C586DCABB0",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:silicone_beryl_crystal",
+            "count": 1
+          },
+          "count": 6,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7B7F3FAD75A06086",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:refined_silicone",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "015344358D29D877",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:cinnabar_dust",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "55349C2F5DE1DAF1",
+          "type": "xp",
+          "xp": 280
+        }
+      ]
+    },
+    {
+      "id": "05481C1CA293F242",
+      "x": 7.4,
+      "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "latexcraft:molten_latex_foundry",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3DE2B17ADBD7C072"
+      ],
+      "tasks": [
+        {
+          "id": "4EB05A74D33AEDA3",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:molten_latex_foundry",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "5852141F07D0E54B",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:steel_rubber_laminator",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "31BEC075CF631B55",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:molten_foundry_steel_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "67BDEFA76AF6C61F",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:steel_laminator_armored_plate",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "4C00EA0269AA6500",
+          "type": "xp",
+          "xp": 320
+        }
+      ]
+    },
+    {
+      "id": "65AE696E6F395A41",
+      "x": 7.4,
+      "y": 5.5,
+      "shape": "diamond",
+      "icon": {
+        "id": "latexcraft:abyssal_structure_compass",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "11AD2515F90F7E02"
+      ],
+      "tasks": [
+        {
+          "id": "78864AA3663986E7",
+          "type": "structure",
+          "structure": "latexcraft:v3_str_dung_flooded_biolum_vault"
+        },
+        {
+          "id": "5D583277B41F86F0",
+          "type": "structure",
+          "structure": "latexcraft:v3_str_dung_molten_crucible_mines"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5996A00D57927DDC",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:polished_obsidian_quartz",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "1157792CE84DED63",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:prismatic_amber_dust",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "70B37F641506B9E8",
+          "type": "xp",
+          "xp": 320
+        }
+      ]
+    },
+    {
+      "id": "30DE603F3B245E9C",
+      "x": 9.8,
+      "y": -4.5,
+      "shape": "circle",
+      "icon": {
+        "id": "latexcraft:aether_elastomer_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4C93F0AC55AB67FA"
+      ],
+      "tasks": [
+        {
+          "id": "73CC84F09AE4979C",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:raw_abyssal_latexite",
+            "count": 1
+          },
+          "count": 6,
+          "consume_items": false
+        },
+        {
+          "id": "200485C9D70DDA53",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:prismatic_amber_gem",
+            "count": 1
+          },
+          "count": 6,
+          "consume_items": false
+        },
+        {
+          "id": "028948B28F79F01A",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:aether_elastomer_shard",
+            "count": 1
+          },
+          "count": 6,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "02A8829889EF43EC",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:abyssal_latexite_ingot",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "3E1D896854117C7E",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:aether_elastomer_ingot",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "6A0EBA9346CD52EF",
+          "type": "xp",
+          "xp": 340
+        }
+      ]
+    },
+    {
+      "id": "4790C60B3C8C693A",
+      "x": 9.8,
+      "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "latexcraft:polymer_centrifuge",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "05481C1CA293F242"
+      ],
+      "tasks": [
+        {
+          "id": "0E0029C8C3A6B1C5",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:polymer_centrifuge",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "4D262D9E802DBF85",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:curing_autoclave",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "14526BBD5354022A",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:chrome_ferrite_plate",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "77D7CC76501F9226",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:vulcanizer_hardened_core",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "3CEBC16DED65F108",
+          "type": "xp",
+          "xp": 360
+        }
+      ]
+    },
+    {
+      "id": "2EAA3E1ABAC1CB80",
+      "x": 9.8,
+      "y": 2.5,
+      "shape": "circle",
+      "icon": {
+        "id": "latexcraft:v3_rubber_steel_greatsword",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "05481C1CA293F242"
+      ],
+      "tasks": [
+        {
+          "id": "727EE3BF94823C54",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_rubber_steel_greatsword",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "184E4617352C69F0",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_pressurized_latex_sawblade",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "1A1D6C97ABAA911B",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_molten_latex_flail",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2F96E25F7EDF1B30",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:polymer_extruder_weapon_chassis",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "47E39D4732218D87",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:vulcanite_block",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "36A5EC5452BC61D7",
+          "type": "xp",
+          "xp": 340
+        }
+      ]
+    },
+    {
+      "id": "2B61F169CD836EB4",
+      "x": 9.8,
+      "y": 6.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "latexcraft:v3_struct_molten_grouted_temple_bricks",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "65AE696E6F395A41"
+      ],
+      "tasks": [
+        {
+          "id": "53C9CE4DEB6F1A3E",
+          "type": "structure",
+          "structure": "latexcraft:v3_str_col_cathedral_grand_basilica"
+        },
+        {
+          "id": "03BA67627A4244A3",
+          "type": "structure",
+          "structure": "latexcraft:v3_str_col_cathedral_obsidian_pantheon"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "29BF4D9EF077F837",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:cinnabar_resin_block",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "3986311F705D629E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
+        },
+        {
+          "id": "04F2BC29CC5E391E",
+          "type": "xp",
+          "xp": 340
+        }
+      ]
+    },
+    {
+      "id": "0FBF1C1B60D00B3B",
+      "x": 12.2,
+      "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "latexcraft:latex_steel_infuser",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4790C60B3C8C693A"
+      ],
+      "tasks": [
+        {
+          "id": "170D05D7DCFFC2B8",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:bio_resin_synthesizer",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "273A0899E1190F2F",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:latex_steel_infuser",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "1786D59C93C5B580",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:vacuum_latex_condenser",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "270192C2545B8A8F",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:bio_synthesizer_neon_core",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "505A26279D85EAF3",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:vacuum_condenser_rubber_pearl",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "7CCB567344776D03",
+          "type": "xp",
+          "xp": 420
+        }
+      ]
+    },
+    {
+      "id": "169AED9B1D36602B",
+      "x": 12.2,
+      "y": 2.5,
+      "shape": "circle",
+      "icon": {
+        "id": "latexcraft:v3_chrome_polymer_crossbow",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2EAA3E1ABAC1CB80"
+      ],
+      "tasks": [
+        {
+          "id": "548C03C20CB3EE23",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_chrome_polymer_crossbow",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "3CC7DF3B0D56F51F",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_elastomer_grappling_hook",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "666EBDBD376F444C",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_ferro_polymer_riot_shield",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "5E7B919C14590D57",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_prismatic_barrier_aegis",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5E795873649690C7",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:steel_laminator_ballistic_mesh",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "6FE48783B368EBEE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:arrow",
+            "count": 1
+          },
+          "count": 32
+        },
+        {
+          "id": "57A6ECAF42E07370",
+          "type": "xp",
+          "xp": 360
+        }
+      ]
+    },
+    {
+      "id": "7EA8A49367F135D3",
+      "x": 12.2,
+      "y": 7.5,
+      "shape": "hexagon",
+      "icon": {
+        "id": "latexcraft:v3_omega_boss_locator_compass",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "2B61F169CD836EB4"
+      ],
+      "tasks": [
+        {
+          "id": "11B6202729F94BD4",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_omega_boss_locator_compass",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2E1EBD6010C4B1A3",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:steel_laminator_boss_armor_lining",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "6BCC0A6D2F5DF90F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:ender_pearl",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "3CDD0368D3F467D9",
+          "type": "xp",
+          "xp": 380
+        }
+      ]
+    },
+    {
+      "id": "3B77F6BE2B7CE387",
+      "x": 17.05,
+      "y": 8.5,
+      "shape": "gear",
+      "icon": {
+        "id": "latexcraft:v3_leviathan_magma_cleaver",
+        "count": 1
+      },
+      "size": 1.35,
+      "optional": true,
+      "dependencies": [
+        "7EA8A49367F135D3"
+      ],
+      "tasks": [
+        {
+          "id": "3AAD8D0B23F7F826",
+          "type": "structure",
+          "structure": "latexcraft:v3_boss_arena_caldera_crucible"
+        },
+        {
+          "id": "7FBA057B3B580B12",
+          "type": "kill",
+          "entity": "latexcraft:v3_obsidian_leviathan",
+          "value": 1
+        },
+        {
+          "id": "03E48C3A9679736A",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_leviathan_magma_cleaver",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "597EEFFFD7EF5ADF",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:molten_foundry_tempered_plate",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "1F748C73CFF5FBCB",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_ingot",
+            "count": 1
+          }
+        },
+        {
+          "id": "75C4FC532E9CCEE4",
+          "type": "xp",
+          "xp": 500
+        }
+      ]
+    },
+    {
+      "id": "0220FCC745B5F99A",
+      "x": 17.05,
+      "y": 2.5,
+      "shape": "gear",
+      "icon": {
+        "id": "latexcraft:v3_inquisitor_judgment_halberd",
+        "count": 1
+      },
+      "size": 1.35,
+      "optional": true,
+      "dependencies": [
+        "7EA8A49367F135D3"
+      ],
+      "tasks": [
+        {
+          "id": "33E7020654F37AE2",
+          "type": "structure",
+          "structure": "latexcraft:v3_boss_arena_fanatic_basilica"
+        },
+        {
+          "id": "6E95213C8630E347",
+          "type": "kill",
+          "entity": "latexcraft:v3_arch_inquisitor",
+          "value": 1
+        },
+        {
+          "id": "704AD28793B232DD",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_inquisitor_judgment_halberd",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6CA700379798CB6D",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:cinnabar_resin_block",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "73EE2D57680033FE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_ingot",
+            "count": 1
+          }
+        },
+        {
+          "id": "39ADFFAC63FB6F1F",
+          "type": "xp",
+          "xp": 500
+        }
+      ]
+    },
+    {
+      "id": "3E6C8E5A0B6D5739",
+      "x": 17.05,
+      "y": 6.5,
+      "shape": "gear",
+      "icon": {
+        "id": "latexcraft:v3_kraken_abyssal_scepter",
+        "count": 1
+      },
+      "size": 1.35,
+      "optional": true,
+      "dependencies": [
+        "7EA8A49367F135D3"
+      ],
+      "tasks": [
+        {
+          "id": "7673122F4A545941",
+          "type": "structure",
+          "structure": "latexcraft:v3_boss_arena_abyssal_maw"
+        },
+        {
+          "id": "59C26679CC294E34",
+          "type": "kill",
+          "entity": "latexcraft:v3_abyssal_kraken_empress",
+          "value": 1
+        },
+        {
+          "id": "5D5307DEC89F16FF",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_kraken_abyssal_scepter",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5295670AD61DB945",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:phosphor_latexite_block",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "18712601BAD9490D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_ingot",
+            "count": 1
+          }
+        },
+        {
+          "id": "71C1CAD0FF2C8CEF",
+          "type": "xp",
+          "xp": 520
+        }
+      ]
+    },
+    {
+      "id": "35311CAB43D3F6A1",
+      "x": 17.05,
+      "y": 4.5,
+      "shape": "gear",
+      "icon": {
+        "id": "latexcraft:v3_juggernaut_pilebunker_gauntlet",
+        "count": 1
+      },
+      "size": 1.35,
+      "optional": true,
+      "dependencies": [
+        "7EA8A49367F135D3"
+      ],
+      "tasks": [
+        {
+          "id": "296B27F3462CD032",
+          "type": "structure",
+          "structure": "latexcraft:v3_boss_arena_titan_foundry"
+        },
+        {
+          "id": "0B7E499C03C4E66C",
+          "type": "kill",
+          "entity": "latexcraft:v3_ferro_juggernaut",
+          "value": 1
+        },
+        {
+          "id": "38DEC2861C874CAF",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_juggernaut_pilebunker_gauntlet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6F44928E47DBEAAD",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:ferro_polymer_block",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "60FED4A38BD7228B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_ingot",
+            "count": 1
+          }
+        },
+        {
+          "id": "3C19AC0ED78B876E",
+          "type": "xp",
+          "xp": 550
+        }
+      ]
+    },
+    {
+      "id": "5D0B469354D3C936",
+      "x": 17.05,
+      "y": 12.5,
+      "shape": "gear",
+      "icon": {
+        "id": "latexcraft:v3_seraph_prismatic_lance",
+        "count": 1
+      },
+      "size": 1.35,
+      "optional": true,
+      "dependencies": [
+        "7EA8A49367F135D3"
+      ],
+      "tasks": [
+        {
+          "id": "561D7A38CDD9B03C",
+          "type": "structure",
+          "structure": "latexcraft:v3_boss_arena_prismatic_sanctum"
+        },
+        {
+          "id": "6B892B317CF94113",
+          "type": "kill",
+          "entity": "latexcraft:v3_prismatic_seraph",
+          "value": 1
+        },
+        {
+          "id": "7346E5C00CB7BF63",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_seraph_prismatic_lance",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7F06C783962DEDA6",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:prismatic_amber_block",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "0E7699A9243C579D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_ingot",
+            "count": 1
+          }
+        },
+        {
+          "id": "56F40E97ECB54437",
+          "type": "xp",
+          "xp": 540
+        }
+      ]
+    },
+    {
+      "id": "1659528FBBA98CD5",
+      "x": 17.05,
+      "y": 10.5,
+      "shape": "gear",
+      "icon": {
+        "id": "latexcraft:v3_goomother_hive_blade",
+        "count": 1
+      },
+      "size": 1.35,
+      "optional": true,
+      "dependencies": [
+        "7EA8A49367F135D3"
+      ],
+      "tasks": [
+        {
+          "id": "7B41B5E7F5EC1B27",
+          "type": "structure",
+          "structure": "latexcraft:v3_boss_arena_brood_nexus"
+        },
+        {
+          "id": "4DA7CD0F19F8671C",
+          "type": "kill",
+          "entity": "latexcraft:v3_primordial_goomother",
+          "value": 1
+        },
+        {
+          "id": "62BBB923AA2FF4F5",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:v3_goomother_hive_blade",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3F3D7A27E3978EBA",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:abyssal_latexite_block",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "301959DB5ACC5AC6",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_ingot",
+            "count": 1
+          }
+        },
+        {
+          "id": "5CDC48DBB37069BF",
+          "type": "xp",
+          "xp": 600
+        }
+      ]
+    },
+    {
+      "id": "335E9A2FEDE93FB4",
+      "x": 19.65,
+      "y": 1.5,
+      "shape": "octagon",
+      "icon": {
+        "id": "latexcraft:aether_elastomer_block",
+        "count": 1
+      },
+      "size": 1.75,
+      "hide_dependency_lines": true,
+      "optional": true,
+      "dependencies": [
+        "58A3A4EC358F6B07",
+        "30DE603F3B245E9C",
+        "0FBF1C1B60D00B3B",
+        "169AED9B1D36602B",
+        "3B77F6BE2B7CE387",
+        "0220FCC745B5F99A",
+        "3E6C8E5A0B6D5739",
+        "35311CAB43D3F6A1",
+        "5D0B469354D3C936",
+        "1659528FBBA98CD5"
+      ],
+      "tasks": [
+        {
+          "id": "1C355836D6952A02",
+          "type": "checkmark"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "146630FCD3AC3B52",
+          "type": "item",
+          "item": {
+            "id": "latexcraft:aether_elastomer_block",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "0AD9AC9ECE76D8C7",
+          "type": "item",
+          "item": {
+            "id": "minecraft:nether_star",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "4FEEFA8C19F6B275",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "4F8C4473B4EE08F0",
+          "type": "xp_levels",
+          "xp_levels": 10
+        },
+        {
+          "id": "4AC10D98E7447653",
+          "type": "command",
+          "command": "/playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.7 1.0",
+          "permission_level": 2,
+          "silent": true
+        }
+      ]
+    }
+  ]
+}

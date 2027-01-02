@@ -1,0 +1,66 @@
+{
+  "feature": "latexcraft:v3_flora_canopy_dripping_vines",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 14
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 48
+        },
+        "max_inclusive": {
+          "absolute": 136
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "minecraft:environment_scan",
+      "direction_of_search": "up",
+      "max_steps": 14,
+      "allowed_search_condition": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      },
+      "target_condition": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "latexcraft:crimson_resin_leaves",
+          "latexcraft:chrome_latex_leaves",
+          "latexcraft:latex_tree_leaves",
+          "latexcraft:giant_rose_mushroom_cap",
+          "latexcraft:giant_latex_mushroom_cap",
+          "latexcraft:crimson_resin_stone",
+          "latexcraft:vulcanized_basalt",
+          "latexcraft:rubber_waste_rock",
+          "latexcraft:resin_veined_slate",
+          "latexcraft:striated_rubber_strata",
+          "latexcraft:goo_infused_basalt",
+          "latexcraft:velvet_mossy_obsidian"
+        ]
+      }
+    },
+    {
+      "type": "minecraft:offset",
+      "x": 0,
+      "y": -1,
+      "z": 0
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      }
+    }
+  ]
+}

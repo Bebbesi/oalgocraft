@@ -153,8 +153,10 @@ internal static class DiskMaintenanceService
         }
     }
 
-    internal static void CleanPreLaunch(string clientRoot, string gameDirectory, string neoForgeVersion)
+    internal static void CleanPreLaunch(string clientRoot, string gameDirectory, string neoForgeVersion,
+        string? tempRootOverride = null)
     {
+        RunBestEffort(() => DeprecatedModCleanup.PurgeFromGameDirectory(gameDirectory, tempRootOverride: tempRootOverride));
         RunBestEffort(() => PruneJijCache(clientRoot, gameDirectory, neoForgeVersion));
         RunBestEffort(() => CleanOrphanedJnaNatives(Path.Combine(clientRoot, "natives", "jna")));
         RunBestEffort(() => CleanCrashAssistant(Path.Combine(gameDirectory, "local", "crash_assistant")));

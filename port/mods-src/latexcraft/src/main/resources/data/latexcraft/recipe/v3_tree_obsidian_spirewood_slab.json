@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_slab",
+  "key": {
+    "#": "latexcraft:obsidian_spirewood_planks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "latexcraft:obsidian_spirewood_slab",
+    "count": 6
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_spawn_costs",
+  "biomes": "#latexcraft:is_abyssal_latex",
+  "entity_types": "latexcraft:v3_radiant_sea_serpent",
+  "spawn_cost": {
+    "charge": 0.65,
+    "energy_budget": 0.7
+  }
+}

@@ -24,7 +24,7 @@ public final class ControlConfig {
                 .comment("Move a player who falls below the bedrock on a Create machine back up, together with the machine.")
                 .define("rescueFromVoid", true);
         RESCUE_HEIGHT = builder
-                .comment("The height (Y) they are moved to.")
+                .comment("The height (Y) they are moved to (clamped below build height and below the ceiling in roofed dimensions such as the Nether).")
                 .defineInRange("rescueHeight", 312, -64, 2000);
         SPEC = builder.build();
     }

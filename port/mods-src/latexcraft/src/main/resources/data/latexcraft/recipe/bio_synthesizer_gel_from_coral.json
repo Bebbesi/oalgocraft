@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:glowing_latex_coral_fan",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 3
+  },
+  "processing_time": 160,
+  "experience": 0.5,
+  "group": "bio_synthesizer_gel",
+  "secondary": "minecraft:glowstone_dust",
+  "byproduct": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 1
+  },
+  "byproduct_chance": 0.3
+}

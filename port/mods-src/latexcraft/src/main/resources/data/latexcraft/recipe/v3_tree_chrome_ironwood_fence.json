@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "wooden_fence",
+  "key": {
+    "#": "minecraft:stick",
+    "W": "latexcraft:chrome_ironwood_planks"
+  },
+  "pattern": [
+    "W#W",
+    "W#W"
+  ],
+  "result": {
+    "id": "latexcraft:chrome_ironwood_fence",
+    "count": 3
+  }
+}

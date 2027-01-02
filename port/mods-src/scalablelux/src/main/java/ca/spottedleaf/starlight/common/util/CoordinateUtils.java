@@ -119,7 +119,9 @@ public final class CoordinateUtils {
     }
 
     public static long getBlockKey(final Entity entity) {
-        return ((long)entity.getX() & 0x7FFFFFF) | (((long)entity.getZ() & 0x7FFFFFF) << 27) | ((long)entity.getY() << 54);
+        return (Mth.lfloor(entity.getX()) & 0x7FFFFFFL)
+                | ((Mth.lfloor(entity.getZ()) & 0x7FFFFFFL) << 27)
+                | (Mth.lfloor(entity.getY()) << 54);
     }
 
     private CoordinateUtils() {

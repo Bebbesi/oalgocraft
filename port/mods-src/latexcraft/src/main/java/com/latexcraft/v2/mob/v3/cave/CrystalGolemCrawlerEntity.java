@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v3.cave;
 
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -294,7 +295,7 @@ public class CrystalGolemCrawlerEntity extends Monster {
                 this.getZ(),
                 ModSoundsV2.DIM_CRYSTAL_CHIME.get(),
                 SoundSource.HOSTILE,
-                1.25F,
+                0.80F,
                 0.72F);
         serverLevel.playSound(
                 null,
@@ -332,7 +333,7 @@ public class CrystalGolemCrawlerEntity extends Monster {
                 this.getZ(),
                 ModSoundsV2.JUGGERNAUT_SLAM.get(),
                 SoundSource.HOSTILE,
-                1.65F,
+                0.86F,
                 0.86F + this.random.nextFloat() * 0.12F);
         serverLevel.playSound(
                 null,
@@ -341,7 +342,7 @@ public class CrystalGolemCrawlerEntity extends Monster {
                 this.getZ(),
                 ModSoundsV2.DIM_CRYSTAL_CHIME.get(),
                 SoundSource.HOSTILE,
-                1.15F,
+                0.78F,
                 1.18F);
 
         if (serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 56.0)) {
@@ -423,8 +424,20 @@ public class CrystalGolemCrawlerEntity extends Monster {
     }
 
     @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.62F;
+    }
+
+    @Override
     public int getAmbientSoundInterval() {
-        return 165;
+        return 260;
     }
 
     @Override

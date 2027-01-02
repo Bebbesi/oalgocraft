@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:carbon_shale_chunk",
+    "latexcraft:raw_abyssal_latexite",
+    "latexcraft:raw_chrome_ferrite",
+    "latexcraft:raw_elastium",
+    "latexcraft:raw_ferro_polymer",
+    "latexcraft:raw_vulcanite"
+  ]
+}

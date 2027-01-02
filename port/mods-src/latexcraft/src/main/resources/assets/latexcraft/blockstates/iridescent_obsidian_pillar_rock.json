@@ -1,16 +1,100 @@
 {
   "variants": {
-    "axis=x": {
-      "model": "latexcraft:block/iridescent_obsidian_pillar_rock_horizontal",
-      "x": 90,
-      "y": 90
-    },
-    "axis=y": {
-      "model": "latexcraft:block/iridescent_obsidian_pillar_rock"
-    },
-    "axis=z": {
-      "model": "latexcraft:block/iridescent_obsidian_pillar_rock_horizontal",
-      "x": 90
-    }
+    "axis=x": [
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_horizontal",
+        "x": 90,
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_horizontal_v2",
+        "x": 90,
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_horizontal_v3",
+        "x": 90,
+        "y": 90,
+        "weight": 3
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_v2",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_v2",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_v3",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_v3",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_v3",
+        "y": 270,
+        "weight": 3
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_horizontal",
+        "x": 90,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_horizontal_v2",
+        "x": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/iridescent_obsidian_pillar_rock_horizontal_v3",
+        "x": 90,
+        "weight": 3
+      }
+    ]
   }
 }

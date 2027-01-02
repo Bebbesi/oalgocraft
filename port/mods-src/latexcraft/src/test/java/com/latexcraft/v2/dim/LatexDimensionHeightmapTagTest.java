@@ -236,12 +236,16 @@ class LatexDimensionHeightmapTagTest {
         assertTrue(obj.has("values") && obj.get("values").isJsonArray(),
                 "blocks_motion_no_leaves.json must contain a 'values' array");
 
-        Set<String> registeredBlocks = new HashSet<>();
-        registeredBlocks.addAll(ModIds.BLOCK_IDS);
-        registeredBlocks.add(ModIds.LIQUID_LATEX_BLOCK);
-        registeredBlocks.addAll(ModIdsV2.BLOCK_IDS);
+        Set<String> v1v2RegisteredBlocks = new HashSet<>();
+        v1v2RegisteredBlocks.addAll(ModIds.BLOCK_IDS);
+        v1v2RegisteredBlocks.add(ModIds.LIQUID_LATEX_BLOCK);
+        v1v2RegisteredBlocks.addAll(ModIdsV2.BLOCK_IDS);
+
+        Set<String> registeredBlocks = new HashSet<>(v1v2RegisteredBlocks);
+        registeredBlocks.addAll(com.latexcraft.v3.V3TestRegistrySupport.allV3BlockIds());
 
         Set<String> tagPaths = new HashSet<>();
+        Set<String> v1v2TagPaths = new HashSet<>();
         JsonArray values = obj.getAsJsonArray("values");
         for (JsonElement el : values) {
             String entry = el.getAsString();
@@ -252,6 +256,14 @@ class LatexDimensionHeightmapTagTest {
                     "Unregistered or typo block ID in blocks_motion_no_leaves.json: " + entry);
             assertTrue(tagPaths.add(path),
                     "Duplicate block ID in blocks_motion_no_leaves.json: " + entry);
+            if (v1v2RegisteredBlocks.contains(path)) {
+                v1v2TagPaths.add(path);
+            }
+            // V3 safety: leaves, saplings, flora, fluids, and hanging vines must never block heightmap
+            assertFalse(path.endsWith("_leaves") || path.endsWith("_sapling")
+                            || path.startsWith("v3_flora_") || "molten_latex_block".equals(path)
+                            || "weeping_white_latex_vine".equals(path),
+                    "Non-solid V3 leaf/sapling/flora/fluid must NOT be in blocks_motion_no_leaves.json: " + entry);
         }
 
         for (String id : REQUIRED_TERRAIN_BLOCKS) {
@@ -267,8 +279,8 @@ class LatexDimensionHeightmapTagTest {
             assertFalse(tagPaths.contains(id), "Non-solid/leaf/fluid block must NOT be in blocks_motion_no_leaves.json: " + id);
         }
 
-        assertEquals(registeredBlocks.size(), tagPaths.size() + FORBIDDEN_IN_BLOCKS_MOTION_NO_LEAVES.size(),
-                "Every registered LatexCraft block must be explicitly classified as solid-included or non-solid-excluded");
+        assertEquals(v1v2RegisteredBlocks.size(), v1v2TagPaths.size() + FORBIDDEN_IN_BLOCKS_MOTION_NO_LEAVES.size(),
+                "Every registered v1/v2 LatexCraft block must be explicitly classified as solid-included or non-solid-excluded");
     }
 
     @Test

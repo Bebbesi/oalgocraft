@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_decor_abyssal_sonar_buoy",
+    "latexcraft:v3_decor_jelly_lantern",
+    "latexcraft:v3_decor_sunken_anchor_pillar",
+    "latexcraft:v3_decor_tide_brazier"
+  ]
+}

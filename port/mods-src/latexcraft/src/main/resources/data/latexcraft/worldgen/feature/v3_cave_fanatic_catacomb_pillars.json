@@ -1,0 +1,117 @@
+{
+  "type": "minecraft:overlay",
+  "features": [
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:chiseled_sovereign_basalt"
+            }
+          },
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 3,
+              "max_inclusive": 8
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": {
+                    "id": "latexcraft:gilded_obsidian_pillar",
+                    "properties": {
+                      "axis": "y"
+                    }
+                  },
+                  "weight": 4
+                },
+                {
+                  "data": "latexcraft:cracked_vulcanized_basalt_bricks",
+                  "weight": 2
+                },
+                {
+                  "data": "latexcraft:vulcanized_basalt_bricks",
+                  "weight": 2
+                }
+              ]
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:chiseled_sovereign_basalt"
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": []
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "type": "minecraft:weighted",
+          "entries": [
+            {
+              "data": {
+                "id": "latexcraft:crimson_crystal_brazier",
+                "properties": {
+                  "waterlogged": "false"
+                }
+              },
+              "weight": 4
+            },
+            {
+              "data": {
+                "id": "latexcraft:obsidian_brazier_obelisk",
+                "properties": {
+                  "waterlogged": "false"
+                }
+              },
+              "weight": 3
+            }
+          ]
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_block_tag",
+                "tag": "minecraft:air"
+              },
+              {
+                "type": "minecraft:has_sturdy_face",
+                "direction": "up",
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

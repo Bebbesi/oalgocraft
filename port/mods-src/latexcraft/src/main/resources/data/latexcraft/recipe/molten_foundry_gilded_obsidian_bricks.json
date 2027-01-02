@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:vulcanized_basalt_bricks",
+  "secondary": "minecraft:gold_ingot",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:gilded_obsidian_bricks",
+    "count": 4
+  },
+  "cooking_time": 200,
+  "experience": 1.0,
+  "group": "gilded_obsidian_bricks"
+}

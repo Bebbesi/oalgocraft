@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v8.boss;
 
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -803,6 +804,18 @@ public final class ObsidianEclipseArchonEntity extends Monster {
     }
 
     @Override
+    public int getAmbientSoundInterval() {
+        return 360;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return ModSoundsV2.CRYSTAL_CLUSTER_CHIME.get();
     }
@@ -814,6 +827,6 @@ public final class ObsidianEclipseArchonEntity extends Monster {
 
     @Override
     protected float getSoundVolume() {
-        return 0.95F;
+        return 0.85F;
     }
 }

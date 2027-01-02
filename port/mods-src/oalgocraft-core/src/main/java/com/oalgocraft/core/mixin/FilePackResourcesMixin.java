@@ -1,6 +1,7 @@
 package com.oalgocraft.core.mixin;
 
 import com.oalgocraft.core.resources.ArchivePackIndex;
+import com.oalgocraft.core.resources.IndexedPackResources;
 import com.oalgocraft.core.resources.StripedZipFilePool;
 import java.nio.file.Path;
 import net.minecraft.resources.Identifier;
@@ -36,7 +37,7 @@ import java.util.zip.ZipFile;
  * eviction ({@code -XX:SoftRefLRUPolicyMSPerMB=10}) does not evict and rebuild the index mid-game.
  */
 @Mixin(FilePackResources.class)
-public abstract class FilePackResourcesMixin {
+public abstract class FilePackResourcesMixin implements IndexedPackResources {
     @Shadow
     @Final
     private static Logger LOGGER;
@@ -223,6 +224,14 @@ public abstract class FilePackResourcesMixin {
             this.oalgocraft$setIndex(isClient, built);
             return built;
         }
+    }
+
+    @Override
+    public ArchivePackIndex oalgo$getOrBuildPackIndex(PackType type) {
+        if (type != PackType.CLIENT_RESOURCES && type != PackType.SERVER_DATA) {
+            return null;
+        }
+        return this.oalgocraft$getOrBuildIndex(type);
     }
 
     @Unique

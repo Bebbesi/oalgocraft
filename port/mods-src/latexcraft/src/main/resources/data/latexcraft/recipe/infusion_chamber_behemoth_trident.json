@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:infusion_chamber_weapon_blank",
+  "core": "latexcraft:behemoth_abyssal_fang",
+  "fluid_amount": 2500,
+  "min_pressure": 750,
+  "result": {
+    "id": "latexcraft:behemoth_abyssal_trident",
+    "count": 1
+  },
+  "processing_time": 420,
+  "experience": 2.75,
+  "group": "behemoth_abyssal_trident",
+  "catalyst": "latexcraft:bio_synthesizer_light_module"
+}

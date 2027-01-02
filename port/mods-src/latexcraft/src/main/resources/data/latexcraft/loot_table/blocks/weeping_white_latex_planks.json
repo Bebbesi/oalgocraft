@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "latexcraft:blocks/weeping_white_latex_planks",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:weeping_white_latex_planks"
+        }
+      ]
+    }
+  ]
+}

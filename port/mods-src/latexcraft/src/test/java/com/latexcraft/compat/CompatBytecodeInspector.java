@@ -70,12 +70,28 @@ final class CompatBytecodeInspector {
             "com/latexcraft/leash/CollarCuriosBridge$CuriosImpl"
     );
 
-    /** Dedicated {@code @JeiPlugin} cluster allowed to reference {@code mezz.jei.*}. */
+    /** Dedicated {@code @JeiPlugin} clusters allowed to reference {@code mezz.jei.*}. */
     static final Set<String> ALLOWED_JEI_PLUGIN_BASES = Set.of(
+            // V1 JEI plugin cluster
             "com/latexcraft/compat/jei/LatexCraftJeiPlugin",
             "com/latexcraft/compat/jei/VulcanizerRecipeCategory",
             "com/latexcraft/compat/jei/LatexTapRecipeCategory",
-            "com/latexcraft/compat/jei/client/LatexJeiClientBridge"
+            "com/latexcraft/compat/jei/client/LatexJeiClientBridge",
+            // V3 Wave 1 machine JEI plugin clusters (.client.jei — zero @EventBusSubscriber/@Mod)
+            "com/latexcraft/v3/machine/foundry/client/jei/FoundryLaminatorJeiPlugin",
+            "com/latexcraft/v3/machine/foundry/client/jei/MoltenAlloyingRecipeCategory",
+            "com/latexcraft/v3/machine/foundry/client/jei/LaminatingRecipeCategory",
+            "com/latexcraft/v3/machine/refinery/client/jei/RefineryJeiPlugin",
+            "com/latexcraft/v3/machine/refinery/client/jei/PolymerCentrifugeJeiCategory",
+            "com/latexcraft/v3/machine/refinery/client/jei/CuringAutoclaveJeiCategory",
+            "com/latexcraft/v3/machine/synthesis/client/jei/SynthesisMachinesJeiPlugin",
+            "com/latexcraft/v3/machine/synthesis/client/jei/BioSynthesisRecipeCategory",
+            "com/latexcraft/v3/machine/synthesis/client/jei/LatexInfusionRecipeCategory",
+            "com/latexcraft/v3/machine/synthesis/client/jei/VacuumCondenserRecipeCategory",
+            "com/latexcraft/v3/machine/synthesis/client/jei/SynthesisJeiClientBridge",
+            "com/latexcraft/v3/machine/vulcanizer/client/jei/VulcanizerExtruderJeiPlugin",
+            "com/latexcraft/v3/machine/vulcanizer/client/jei/IndustrialVulcanizerRecipeCategory",
+            "com/latexcraft/v3/machine/vulcanizer/client/jei/PolymerExtruderRecipeCategory"
     );
 
     /** Mapping from guarded bridge base name to the sole facade class permitted to invoke it. */

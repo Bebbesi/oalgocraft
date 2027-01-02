@@ -11,6 +11,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 public class ExecutorManager {
@@ -20,6 +22,7 @@ public class ExecutorManager {
     private final BucketTaskPriorityQueue globalWorkQueue;
     private final ConcurrentMap<LockToken, FreeableTaskList> lockListeners = new ConcurrentHashMap<>();
     private final WorkerThread[] workerThreads;
+    private final AtomicBoolean shutdown = new AtomicBoolean(false);
     public final Semaphore waitObj = new Semaphore(0);
 
     public ExecutorManager(int workerThreadCount) {
@@ -31,14 +34,18 @@ public class ExecutorManager {
     }
 
     public ExecutorManager(int workerThreadCount, Consumer<Thread> threadInitializer, int priorityCount) {
-        this(workerThreadCount, threadInitializer, null, priorityCount);
+        this(workerThreadCount, threadInitializer, null, null, priorityCount);
     }
 
     public ExecutorManager(int workerThreadCount, Consumer<Thread> threadInitializer, Runnable threadPrologue, int priorityCount) {
+        this(workerThreadCount, threadInitializer, threadPrologue, null, priorityCount);
+    }
+
+    public ExecutorManager(int workerThreadCount, Consumer<Thread> threadInitializer, Runnable threadPrologue, Runnable threadEpilogue, int priorityCount) {
         this.globalWorkQueue = new BucketTaskPriorityQueue(priorityCount);
         this.workerThreads = new WorkerThread[workerThreadCount];
         for (int i = 0; i < workerThreadCount; i++) {
-            final WorkerThread thread = new WorkerThread(this, threadPrologue);
+            final WorkerThread thread = new WorkerThread(this, threadPrologue, threadEpilogue);
             threadInitializer.accept(thread);
             thread.start();
             this.workerThreads[i] = thread;
@@ -62,6 +69,9 @@ public class ExecutorManager {
                         this.lockListeners.remove(lockTokens[j], listenerSet);
                     }
                     callListeners(listenerSet);
+                    if (present == listenerSet) {
+                        throw new IllegalArgumentException("Duplicate lock token: " + token);
+                    }
                     synchronized (present) {
                         if (present.freed) {
                             continue retry;
@@ -98,13 +108,16 @@ public class ExecutorManager {
     private void callListeners(FreeableTaskList listeners) {
         synchronized (listeners) {
             listeners.freed = true;
-            if (listeners.isEmpty()) {
+            final int len = listeners.size();
+            if (len == 0) {
                 return;
             }
-            for (Task listener : listeners) {
+            for (int i = 0; i < len; i++) {
+                final Task listener = listeners.get(i);
                 listener.reset();
-                this.reschedule0(listener, listener.pendingPriority);
+                this.reschedulePending(listener, listener.pendingPriority);
             }
+            listeners.clear();
         }
     }
 
@@ -122,7 +135,20 @@ public class ExecutorManager {
         }
 
         try {
-            if (!this.tryLock(task)) {
+            final boolean locked;
+            try {
+                locked = this.tryLock(task);
+            } catch (Throwable t) {
+                try {
+                    task.propagateException(t);
+                } catch (Throwable t1) {
+                    t.addSuppressed(t1);
+                    LOGGER.error("Exception thrown while propagating exception", t);
+                }
+                LOGGER.error("Exception thrown while locking task", t);
+                return;
+            }
+            if (!locked) {
                 return;
             }
             final ReleaseOnce release = new ReleaseOnce(this, task);
@@ -147,21 +173,69 @@ public class ExecutorManager {
         }
     }
 
+    public boolean isShutdown() {
+        return this.shutdown.get();
+    }
+
     public void shutdown() {
+        if (!this.shutdown.compareAndSet(false, true)) {
+            return;
+        }
         for (WorkerThread workerThread : this.workerThreads) {
             workerThread.shutdown();
         }
-        this.waitObj.release(Math.max(1, this.workerThreads.length) * 128);
+        if (this.workerThreads.length > 0) {
+            this.waitObj.release(this.workerThreads.length);
+        }
+    }
+
+    public boolean awaitTermination(long timeout, TimeUnit unit) throws InterruptedException {
+        final long deadlineNanos = System.nanoTime() + unit.toNanos(Math.max(0L, timeout));
+        for (WorkerThread workerThread : this.workerThreads) {
+            final long remainingNanos = deadlineNanos - System.nanoTime();
+            if (remainingNanos <= 0L) {
+                if (workerThread.isAlive()) {
+                    return false;
+                }
+                continue;
+            }
+            final long millis = remainingNanos / 1_000_000L;
+            final int nanos = (int) (remainingNanos % 1_000_000L);
+            workerThread.join(millis, nanos);
+            if (workerThread.isAlive()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public void schedule(Task task, int priority) {
+        if (this.shutdown.get()) {
+            return;
+        }
         reschedule0(task, priority);
     }
 
     private void reschedule0(Task task, int priority) {
+        if (this.shutdown.get()) {
+            return;
+        }
         task.pendingPriority = priority;
         if (this.globalWorkQueue.requeue(task, priority)) {
             this.waitObj.release(1);
+        }
+    }
+
+    private void reschedulePending(Task task, int priority) {
+        if (this.shutdown.get()) {
+            return;
+        }
+        if (this.globalWorkQueue.requeueAtPending(task, priority)) {
+            this.waitObj.release(1);
+        }
+        final int latest = task.pendingPriority;
+        if (latest != priority && !this.shutdown.get()) {
+            this.reschedule0(task, latest);
         }
     }
 
@@ -208,6 +282,10 @@ public class ExecutorManager {
 
     private static class FreeableTaskList extends ReferenceArrayList<Task> {
         private boolean freed = false;
+
+        private FreeableTaskList() {
+            super(0);
+        }
     }
 
 }

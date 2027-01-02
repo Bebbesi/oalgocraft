@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_cavern_latex",
+  "features": [
+    "latexcraft:v3_flora_cavern_biolum_curtains",
+    "latexcraft:v3_flora_cavern_fungal_hollow"
+  ],
+  "step": "vegetal_decoration"
+}

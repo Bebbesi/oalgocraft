@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:rubber_steel_ingot",
+  "core": "latexcraft:vulcanized_rubber",
+  "fluid_amount": 500,
+  "min_pressure": 0,
+  "result": {
+    "id": "latexcraft:infusion_chamber_weapon_blank",
+    "count": 1
+  },
+  "processing_time": 200,
+  "experience": 0.7,
+  "group": "infusion_chamber_weapon_blank",
+  "catalyst": "latexcraft:steel_ring"
+}

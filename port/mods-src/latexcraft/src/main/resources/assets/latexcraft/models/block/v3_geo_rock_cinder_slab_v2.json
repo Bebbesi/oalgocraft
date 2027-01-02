@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "latexcraft:block/v3_geo_rock_cinder_slab_v2",
+    "top": "latexcraft:block/v3_geo_rock_cinder_slab_v2",
+    "side": "latexcraft:block/v3_geo_rock_cinder_slab_v2"
+  }
+}

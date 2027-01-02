@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
@@ -81,30 +82,53 @@ public class BasicBurnerBlock extends BaseEntityBlock implements IWrenchable {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof BasicBurnerBlockEntity burner)) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return InteractionResult.PASS;
         }
         if (stack.is(CreateLowHeated.STARTERS)) {
             if (state.getValue(LIT) || !burner.canBeLit()) {
-                return InteractionResult.TRY_WITH_EMPTY_HAND;
+                return InteractionResult.PASS;
             }
-            level.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F,
-                    level.getRandom().nextFloat() * 0.4F + 0.8F);
             if (!level.isClientSide()) {
-                burner.light();
-                stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
+                if (!burner.light()) {
+                    return InteractionResult.PASS;
+                }
+                level.playSound(null, pos, starterSound(stack.isDamageableItem()), SoundSource.BLOCKS, 1.0F,
+                        level.getRandom().nextFloat() * 0.4F + 0.8F);
+                consumeStarter(stack, player, hand);
             }
             return InteractionResult.SUCCESS;
         }
-        if (!CreateLowHeated.isFuel(stack)) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (!CreateLowHeated.isFuel(stack) || !burner.canAddFuel(stack)) {
+            return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {
+            ItemStack displaced = burner.takeNonFuelRemainder();
             int moved = burner.addFuel(stack);
-            if (!player.hasInfiniteMaterials()) {
+            if (moved <= 0 && displaced.isEmpty()) {
+                return InteractionResult.PASS;
+            }
+            if (moved > 0 && !player.hasInfiniteMaterials()) {
                 stack.shrink(moved);
+            }
+            if (!displaced.isEmpty()) {
+                player.getInventory().placeItemBackInInventory(displaced, Prediction.SERVER_ONLY);
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    static SoundEvent starterSound(boolean damageable) {
+        return BurnerLogic.starterAction(damageable) == BurnerLogic.StarterAction.DAMAGE_FLINT_AND_STEEL
+                ? SoundEvents.FLINTANDSTEEL_USE
+                : SoundEvents.FIRECHARGE_USE;
+    }
+
+    static void consumeStarter(ItemStack stack, Player player, InteractionHand hand) {
+        if (BurnerLogic.starterAction(stack.isDamageableItem()) == BurnerLogic.StarterAction.DAMAGE_FLINT_AND_STEEL) {
+            stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
+        } else {
+            stack.consume(1, player);
+        }
     }
 
     @Override
@@ -122,6 +146,9 @@ public class BasicBurnerBlock extends BaseEntityBlock implements IWrenchable {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean piston) {
         Containers.updateNeighboursAfterDestroy(state, level, pos);
+        if (level.getBlockEntity(pos.above()) instanceof BasinBlockEntity basin) {
+            basin.notifyChangeOfContents();
+        }
     }
 
     @Override

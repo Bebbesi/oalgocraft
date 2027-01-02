@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:bio_synthesizer_gel",
+    "latexcraft:bio_synthesizer_light_module",
+    "latexcraft:bio_synthesizer_luminous_resin",
+    "latexcraft:bio_synthesizer_neon_core",
+    "latexcraft:infusion_chamber_aether_core",
+    "latexcraft:infusion_chamber_coil_cell",
+    "latexcraft:infusion_chamber_relic_matrix",
+    "latexcraft:infusion_chamber_weapon_blank",
+    "latexcraft:vacuum_condenser_mist_canister",
+    "latexcraft:vacuum_condenser_rubber_pearl"
+  ]
+}

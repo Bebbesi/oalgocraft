@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/hollow_root_giant_log_v4",
+    "side": "latexcraft:block/hollow_root_giant_log_v4"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:vulcanized_basalt",
+  "secondary": "latexcraft:molten_foundry_obsidian_rubber_ingot",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:vulcanized_portal_frame",
+    "count": 2
+  },
+  "cooking_time": 260,
+  "experience": 1.5,
+  "group": "vulcanized_portal_frame"
+}

@@ -75,6 +75,8 @@ public sealed class CustomModsService
                 problems.Add($"{name} could not be found.");
             else if (packNames.Contains(name))
                 problems.Add($"{name} is already part of the pack.");
+            else if (DeprecatedModCleanup.IsDeprecatedModJar(name))
+                problems.Add($"{name} has been removed from the pack and cannot be added.");
             else if (radianteInstalled && ShaderConflictGuard.IsIrisJar(name))
                 problems.Add($"{name} conflicts with Radiante (RTX) which is already installed.");
             else if (!seenBatch.Add(name))

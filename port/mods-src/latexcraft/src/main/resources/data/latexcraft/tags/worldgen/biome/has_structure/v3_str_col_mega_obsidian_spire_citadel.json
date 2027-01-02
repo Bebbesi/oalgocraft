@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_volc_black_lava_cascade_chasm",
+    "latexcraft:v3_volc_cinder_rubber_crags",
+    "latexcraft:v3_volc_emissive_needle_badlands",
+    "latexcraft:v3_volc_magma_vein_pillars",
+    "latexcraft:v3_volc_molten_latex_caldera",
+    "latexcraft:v3_volc_obsidian_spire_wastes",
+    "latexcraft:v3_volc_shattered_gloss_monoliths"
+  ]
+}

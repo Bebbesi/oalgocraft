@@ -5,6 +5,7 @@ import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.fluid.ModFluidsV2;
 import com.latexcraft.v2.fluid.V2LiquidBlock;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -610,6 +611,23 @@ public final class ObsidianVelvetSteedEntity extends PathfinderMob implements Pl
     @Override
     protected SoundEvent getAmbientSound() {
         return SoundEvents.HORSE_BREATHE;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 320;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.50F;
     }
 
     @Override

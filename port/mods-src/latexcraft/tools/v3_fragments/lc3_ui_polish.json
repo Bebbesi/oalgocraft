@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "worker": "lc3-ui-items-polish",
+  "lang_en": {
+    "gui.latexcraft.bio_synthesizer.ready": "READY",
+    "jei.latexcraft.bio_synthesis.fluid_tooltip": "%s mB Liquid Latex",
+    "jei.latexcraft.latex_infusion.fluid_tooltip": "%s mB Pressurized Latex"
+  },
+  "lang_it": {
+    "gui.latexcraft.bio_synthesizer.ready": "PRONTO",
+    "jei.latexcraft.bio_synthesis.fluid_tooltip": "%s mB Lattice Liquido",
+    "jei.latexcraft.latex_infusion.fluid_tooltip": "%s mB Lattice Pressurizzato"
+  }
+}

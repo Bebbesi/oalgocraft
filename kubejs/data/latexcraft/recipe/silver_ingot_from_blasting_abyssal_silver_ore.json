@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "immersiveengineering"
+    }
+  ],
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "group": "silver_ingot",
+  "ingredient": "latexcraft:abyssal_silver_ore",
+  "result": {
+    "id": "immersiveengineering:ingot_silver"
+  }
+}

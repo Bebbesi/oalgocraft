@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_cave_abyssal_geode_labyrinth",
+    "latexcraft:bioluminescent_geode_caverns",
+    "latexcraft:v3_cave_deep_elastomer_core",
+    "latexcraft:v3_cave_spore_lantern_hollows",
+    "latexcraft:v3_cave_liquid_white_aquifers",
+    "latexcraft:v3_crys_prismatic_quartz_spirelands",
+    "latexcraft:v3_crys_violet_resonant_dunes",
+    "latexcraft:v3_crys_alabaster_rubber_terraces",
+    "latexcraft:v3_crys_mirror_gloss_salt_flats",
+    "latexcraft:amethyst_crystal_savanna"
+  ]
+}

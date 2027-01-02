@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "latexcraft:latex_basin",
-    "latexcraft:bioluminescent_abyss_canyon"
+    "latexcraft:bioluminescent_abyss_canyon",
+    "latexcraft:v3_aqua_bioluminescent_trench",
+    "latexcraft:v3_aqua_midnight_jellyfish_sea",
+    "latexcraft:v3_aqua_neon_coral_goo_reef"
   ]
 }

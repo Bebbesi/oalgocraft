@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_spire_glass_orchid"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_glass_orchid",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_glass_orchid",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_glass_orchid",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_glass_orchid_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_glass_orchid_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_glass_orchid_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_glass_orchid_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_glass_orchid_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_glass_orchid_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_glass_orchid_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_glass_orchid_var3",
+        "y": 270
+      }
+    ]
+  }
+}

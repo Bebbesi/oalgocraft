@@ -1,0 +1,250 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v2",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v2",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v2",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v2",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v3",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v3",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v3",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v3",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v4",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v4",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v4",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v4",
+        "weight": 25,
+        "y": 270
+      }
+    ],
+    "type=top": [
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_top",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_top",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_top",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_top",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v2_top",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v2_top",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v2_top",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v2_top",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v3_top",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v3_top",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v3_top",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v3_top",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v4_top",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v4_top",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v4_top",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v4_top",
+        "weight": 25,
+        "y": 270
+      }
+    ],
+    "type=double": [
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_double",
+        "weight": 20
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_double",
+        "weight": 30,
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_double",
+        "weight": 20,
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_double",
+        "weight": 30,
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v2_double",
+        "weight": 20,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v2_double",
+        "weight": 30,
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v2_double",
+        "weight": 20,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v2_double",
+        "weight": 30,
+        "x": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v3_double",
+        "weight": 20,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v3_double",
+        "weight": 30,
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v3_double",
+        "weight": 20,
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v3_double",
+        "weight": 30,
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v4_double",
+        "weight": 20,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v4_double",
+        "weight": 30,
+        "x": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v4_double",
+        "weight": 20,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_cinder_slab_v4_double",
+        "weight": 30,
+        "x": 270,
+        "y": 180
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": "latexcraft:abyssal_aether_elastomer_ore",
+  "result": {
+    "id": "latexcraft:aether_elastomer_ingot"
+  },
+  "experience": 2.0,
+  "cookingtime": 100
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "S S",
+    "OCO",
+    " B "
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_nugget",
+    "O": "latexcraft:vulcanized_basalt_bricks",
+    "C": "latexcraft:cyan_latex_block",
+    "B": "latexcraft:black_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_obsidian_brazier_cyan",
+    "count": 1
+  }
+}

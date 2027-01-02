@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "latexcraft:latex_basin"
+    "latexcraft:latex_basin",
+    "latexcraft:v3_aqua_glowing_estuary",
+    "latexcraft:v3_aqua_phosphor_tidepools"
   ]
 }

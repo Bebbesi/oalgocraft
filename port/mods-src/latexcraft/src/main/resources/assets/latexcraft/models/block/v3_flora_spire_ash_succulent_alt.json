@@ -1,0 +1,427 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "latexcraft:block/v3_flora_spire_ash_succulent",
+    "particle": "latexcraft:block/v3_flora_spire_ash_succulent"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        68,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        68,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "rosette_base",
+      "from": [
+        3.55,
+        0.0,
+        2.55
+      ],
+      "to": [
+        13.55,
+        3.36,
+        12.55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            12.0,
+            9.0,
+            14.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "rosette_mid",
+      "from": [
+        5.15,
+        3.36,
+        4.15
+      ],
+      "to": [
+        11.95,
+        6.72,
+        10.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "rosette_core",
+      "from": [
+        6.75,
+        6.72,
+        5.75
+      ],
+      "to": [
+        10.35,
+        8.72,
+        9.35
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.25,
+            7.0,
+            7.75,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.25,
+            7.0,
+            7.75,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.25,
+            7.0,
+            7.75,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.25,
+            7.0,
+            7.75,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            7.0,
+            7.75,
+            7.5
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            7.0,
+            7.75,
+            7.5
+          ],
+          "texture": "#all"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "petals_0",
+      "from": [
+        1.55,
+        0.0,
+        7.55
+      ],
+      "to": [
+        15.55,
+        10.32,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          5.16,
+          7.55
+        ],
+        "axis": "y",
+        "angle": 45.0,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "petals_1",
+      "from": [
+        1.55,
+        0.0,
+        7.55
+      ],
+      "to": [
+        15.55,
+        10.32,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          5.16,
+          7.55
+        ],
+        "axis": "y",
+        "angle": -45.0,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

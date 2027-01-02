@@ -10,6 +10,22 @@
     "latexcraft:crimson_resin_stairs",
     "latexcraft:gilded_obsidian_stairs",
     "latexcraft:velvet_obsidian_stairs",
-    "latexcraft:amethyst_crystal_stairs"
+    "latexcraft:amethyst_crystal_stairs",
+    "latexcraft:ash_rubber_pine_stairs",
+    "latexcraft:banyan_rubber_stairs",
+    "latexcraft:biolum_coralwood_stairs",
+    "latexcraft:chrome_ironwood_stairs",
+    "latexcraft:cinnabar_canopy_stairs",
+    "latexcraft:crystal_blossom_stairs",
+    "latexcraft:hollow_root_giant_stairs",
+    "latexcraft:obsidian_spirewood_stairs",
+    "latexcraft:tendril_mangrove_stairs",
+    "latexcraft:v3_struct_obsidian_fortress_stairs",
+    "latexcraft:v3_struct_ribbed_bulkhead_stairs",
+    "latexcraft:v3_struct_riveted_ferro_stairs",
+    "latexcraft:v3_struct_sunken_phosphor_stairs",
+    "latexcraft:v3_struct_temple_monolith_stairs",
+    "latexcraft:v3_struct_vulcanized_ashlar_stairs",
+    "latexcraft:weeping_white_latex_stairs"
   ]
 }

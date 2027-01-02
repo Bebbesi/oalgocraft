@@ -1,6 +1,7 @@
 package com.latexcraft.v2.decor;
 
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import com.latexcraft.v2.decor.LabFurnitureBlock.BoxBounds;
 import java.util.List;
 import java.util.Objects;
@@ -540,11 +541,14 @@ public final class DecorV8Block extends Block implements SimpleWaterloggedBlock 
         sl.setBlock(pos, state.setValue(MODE, next), Block.UPDATE_ALL);
         PipeOrganChord chord = PipeOrganChord.byMode(next);
 
-        // Layered 4-voice gothic pipe-organ minor triad + sub-octave bass pedal
-        sl.playSound(null, pos, ModSoundsV2.CAVE_DEEP_RESONANCE.get(), SoundSource.BLOCKS, 0.72F, chord.pedalPitch());
-        sl.playSound(null, pos, ModSoundsV2.V3_THRONE_CHIME.get(), SoundSource.BLOCKS, 0.80F, chord.rootPitch());
-        sl.playSound(null, pos, ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.BLOCKS, 0.72F, chord.minorThirdPitch());
-        sl.playSound(null, pos, ModSoundsV2.CRYSTAL_CLUSTER_CHIME.get(), SoundSource.BLOCKS, 0.68F, chord.fifthPitch());
+        // Layered 4-voice gothic pipe-organ minor triad + sub-octave bass pedal (rate-limited to prevent chord stacking)
+        if (LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                sl, pos, 2, LatexSoundThrottle.CHANNEL_DECOR_INTERACT, LatexSoundThrottle.DECOR_INTERACT_COOLDOWN_TICKS)) {
+            sl.playSound(null, pos, ModSoundsV2.CAVE_DEEP_RESONANCE.get(), SoundSource.BLOCKS, 0.36F, chord.pedalPitch());
+            sl.playSound(null, pos, ModSoundsV2.V3_THRONE_CHIME.get(), SoundSource.BLOCKS, 0.42F, chord.rootPitch());
+            sl.playSound(null, pos, ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.BLOCKS, 0.36F, chord.minorThirdPitch());
+            sl.playSound(null, pos, ModSoundsV2.CRYSTAL_CLUSTER_CHIME.get(), SoundSource.BLOCKS, 0.34F, chord.fifthPitch());
+        }
 
         double cx = pos.getX() + 0.5;
         double cy = pos.getY() + 1.02;

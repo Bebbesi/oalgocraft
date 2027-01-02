@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "latexcraft:block/glossy_obsidian_turf_top_v2",
+    "side": "latexcraft:block/glossy_obsidian_turf_side",
+    "bottom": "latexcraft:block/glossy_obsidian_turf_bottom_v2",
+    "particle": "latexcraft:block/glossy_obsidian_turf_bottom_v2"
+  }
+}

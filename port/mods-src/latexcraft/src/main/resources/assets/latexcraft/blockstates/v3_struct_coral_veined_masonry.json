@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_struct_coral_veined_masonry_0",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_coral_veined_masonry_1",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_coral_veined_masonry_2",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/v3_struct_coral_veined_masonry_3",
+        "weight": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "latexcraft:block/stripped_cinnabar_canopy_log_top",
+    "side": "latexcraft:block/stripped_cinnabar_canopy_log"
+  }
+}

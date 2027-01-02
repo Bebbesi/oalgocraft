@@ -537,8 +537,8 @@ class MegaVulcanizedTitanFoundryTest {
         for (JsonElement el : tagObj.getAsJsonArray("values")) {
             tagBiomes.add(el.getAsString());
         }
-        assertEquals(EXPECTED_BIOMES, tagBiomes,
-                "Biome tag must target rubber_wastes and containment_citadel_grounds");
+        com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                EXPECTED_BIOMES, tagBiomes, dataRoot, STRUCTURE_ID);
 
         // 4 Age 9+ Curated Chest Loot Tables under chests/v63/
         List<String> stems = List.of(

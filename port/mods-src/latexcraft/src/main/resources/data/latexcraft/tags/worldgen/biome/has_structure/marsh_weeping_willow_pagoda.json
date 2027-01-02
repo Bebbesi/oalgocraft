@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "latexcraft:pearlescent_latex_marsh",
-    "latexcraft:velvet_rubber_forest"
+    "latexcraft:velvet_rubber_forest",
+    "latexcraft:v3_lush_amber_sap_fen",
+    "latexcraft:v3_lush_elastomer_mangroves",
+    "latexcraft:v3_lush_weeping_white_canopy"
   ]
 }

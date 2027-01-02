@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": "latexcraft:vulcanite_dust",
+  "result": {
+    "id": "latexcraft:vulcanite_ingot"
+  },
+  "experience": 0.52,
+  "cookingtime": 100
+}

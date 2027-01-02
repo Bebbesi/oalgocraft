@@ -1,0 +1,22 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:vulcanizer_elastomer_plate",
+  "core": [
+    "latexcraft:vulcanizer_hardened_core",
+    "latexcraft:ferro_polymer_plate"
+  ],
+  "min_pressure": 600,
+  "result": {
+    "id": "latexcraft:polymer_extruder_armor_plate",
+    "count": 2
+  },
+  "byproduct": {
+    "id": "latexcraft:polymer_extruder_elastic_band",
+    "count": 1
+  },
+  "byproduct_chance": 0.35,
+  "extrusion_time": 200,
+  "fe_per_tick": 52,
+  "experience": 0.95,
+  "group": "polymer_extruder_armor_plate"
+}

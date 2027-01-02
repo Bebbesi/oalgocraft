@@ -281,7 +281,7 @@ internal static class AotCacheService
                 continue;
             sb.Append("cp=").Append(info.Name)
               .Append('|').Append(info.Length)
-              .Append('|').Append(info.LastWriteTimeUtc.Ticks)
+              .Append('|').Append(ComputeJarContentToken(info))
               .Append('\n');
         }
 
@@ -293,13 +293,46 @@ internal static class AotCacheService
             {
                 sb.Append("mod=").Append(info.Name)
                   .Append('|').Append(info.Length)
-                  .Append('|').Append(info.LastWriteTimeUtc.Ticks)
+                  .Append('|').Append(ComputeJarContentToken(info))
                   .Append('\n');
             }
         }
 
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString()));
         return Convert.ToHexString(hash).ToLowerInvariant();
+    }
+
+    /// <summary>
+    /// Computes a fast content token over the trailing 4 KiB of a JAR (covering ZIP EOCD and trailing
+    /// central directory records) so identical files with refreshed <c>mtime</c> do not falsely
+    /// invalidate the AOT cache while any real JAR update changes the token immediately.
+    /// </summary>
+    private static string ComputeJarContentToken(FileInfo info)
+    {
+        const int TailBytes = 4096;
+        try
+        {
+            using var stream = new FileStream(info.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            var len = stream.Length;
+            var toRead = (int)Math.Min(len, TailBytes);
+            if (len > toRead)
+                stream.Seek(len - toRead, SeekOrigin.Begin);
+            var buf = new byte[toRead];
+            var offset = 0;
+            while (offset < toRead)
+            {
+                var n = stream.Read(buf, offset, toRead - offset);
+                if (n <= 0)
+                    break;
+                offset += n;
+            }
+            var hash = SHA256.HashData(buf.AsSpan(0, offset));
+            return Convert.ToHexString(hash.AsSpan(0, 8)).ToLowerInvariant();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return info.LastWriteTimeUtc.Ticks.ToString();
+        }
     }
 
     private static bool IsEnabledByEnvironment()

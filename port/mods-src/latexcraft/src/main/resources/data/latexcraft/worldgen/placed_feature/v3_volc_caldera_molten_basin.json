@@ -1,0 +1,83 @@
+{
+  "feature": "latexcraft:v3_volc_caldera_molten_basin",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 7
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:surface_water_depth_filter",
+      "max_water_depth": 0
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:offset",
+      "x": 0,
+      "y": -1,
+      "z": 0
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air",
+            "offset": [
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "latexcraft:vulcanized_basalt",
+              "latexcraft:goo_infused_basalt",
+              "latexcraft:cracked_rose_quartz_basalt",
+              "latexcraft:cracked_amethyst_basalt",
+              "latexcraft:crimson_resin_stone",
+              "latexcraft:vulcanized_cobble",
+              "latexcraft:rubber_waste_rock",
+              "latexcraft:citadel_slate_block",
+              "latexcraft:striated_rubber_strata",
+              "latexcraft:resin_veined_slate",
+              "latexcraft:rose_quartz_veined_slate",
+              "latexcraft:metallic_rubber_shale",
+              "latexcraft:iridescent_obsidian_pillar_rock",
+              "latexcraft:polished_vulcanized_basalt",
+              "latexcraft:velvet_mossy_obsidian",
+              "latexcraft:mossy_vulcanized_cobble",
+              "latexcraft:glossy_obsidian_turf",
+              "latexcraft:dim_rubber_grass",
+              "latexcraft:latex_basin_mud",
+              "latexcraft:pearlescent_latex_shale",
+              "latexcraft:cured_resin_amber_block",
+              "latexcraft:v3_geo_rock_rough_vulcanized",
+              "latexcraft:v3_geo_rock_layered_shale",
+              "latexcraft:v3_geo_rock_fractured_basalt",
+              "latexcraft:v3_geo_rock_molten_veined",
+              "latexcraft:v3_geo_rock_emissive_cracked",
+              "latexcraft:v3_geo_rock_ash_dusted",
+              "latexcraft:v3_geo_rock_gloss_polished",
+              "latexcraft:v3_geo_rock_mossy_vulcanized",
+              "latexcraft:v3_geo_rock_abyssal_stone",
+              "latexcraft:v3_geo_rock_basalt_rubber",
+              "latexcraft:v3_geo_rock_obsidian_cobble"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

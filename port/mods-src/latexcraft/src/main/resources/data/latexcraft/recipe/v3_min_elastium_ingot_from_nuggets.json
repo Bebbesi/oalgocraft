@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:elastium_nugget"
+  },
+  "result": {
+    "id": "latexcraft:elastium_ingot",
+    "count": 1
+  }
+}

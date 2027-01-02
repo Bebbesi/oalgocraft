@@ -2,6 +2,7 @@ package com.latexcraft.block;
 
 import com.latexcraft.ModConfig;
 import com.latexcraft.ModSounds;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -237,10 +238,13 @@ public class LatexGooTrapBlock extends Block {
                     ));
                 }
             }
-            if (entity.tickCount % SQUELCH_INTERVAL_TICKS == 0
-                    && entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004) {
+            if (entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004
+                    && LatexSoundThrottle.tryAcquireEntityCooldown(
+                            entity,
+                            LatexSoundThrottle.CHANNEL_GOO_TRAP_SQUELCH,
+                            LatexSoundThrottle.GOO_TRAP_SQUELCH_COOLDOWN_TICKS)) {
                 float pitch = 0.85F + level.getRandom().nextFloat() * 0.30F;
-                level.playSound(null, pos, ModSounds.GOO_SQUELCH.get(), SoundSource.BLOCKS, 0.55F, pitch);
+                level.playSound(null, pos, ModSounds.GOO_SQUELCH.get(), SoundSource.BLOCKS, 0.36F, pitch);
             }
         }
     }
