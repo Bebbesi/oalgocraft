@@ -10,6 +10,8 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class CraftingInventoryExt extends TransientCraftingContainer {
 
@@ -27,6 +29,9 @@ public class CraftingInventoryExt extends TransientCraftingContainer {
     @Nullable
     private final AbstractContainerMenu parentMenu;
 
+    @Nullable
+    private volatile RecipeHolder<CraftingRecipe> explicitRecipeHint;
+
     public CraftingInventoryExt(AbstractContainerMenu container, int width, int height) {
         super(container, width, height);
         this.parentMenu = container;
@@ -35,6 +40,22 @@ public class CraftingInventoryExt extends TransientCraftingContainer {
     @Nullable
     AbstractContainerMenu getParentMenu() {
         return this.parentMenu;
+    }
+
+    public void setExplicitRecipeHint(@Nullable RecipeHolder<CraftingRecipe> hint) {
+        this.explicitRecipeHint = hint;
+    }
+
+    @Nullable
+    public RecipeHolder<CraftingRecipe> getExplicitRecipeHint() {
+        return this.explicitRecipeHint;
+    }
+
+    @Nullable
+    RecipeHolder<CraftingRecipe> consumeExplicitRecipeHint() {
+        RecipeHolder<CraftingRecipe> hint = this.explicitRecipeHint;
+        this.explicitRecipeHint = null;
+        return hint;
     }
 
     @Override
@@ -64,6 +85,7 @@ public class CraftingInventoryExt extends TransientCraftingContainer {
     @Override
     public void clearContent() {
         this.revision++;
+        this.explicitRecipeHint = null;
         super.clearContent();
     }
 

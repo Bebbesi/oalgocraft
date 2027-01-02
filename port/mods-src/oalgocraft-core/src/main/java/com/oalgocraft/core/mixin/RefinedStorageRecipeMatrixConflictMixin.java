@@ -16,6 +16,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "com.refinedmods.refinedstorage.common.support.RecipeMatrix", remap = false)
 public abstract class RefinedStorageRecipeMatrixConflictMixin {
     @Inject(
+            method = "<init>",
+            at = @At("TAIL"),
+            remap = false,
+            require = 1)
+    private void oalgocraft$rsRegisterRecipeMatrix(CallbackInfo ci) {
+        CraftingConflictManager.onRefinedStorageRecipeMatrixCreated(this);
+    }
+
+    @Inject(
             method = "updateResult(Lnet/minecraft/world/level/Level;)V",
             at = @At("HEAD"),
             cancellable = true,

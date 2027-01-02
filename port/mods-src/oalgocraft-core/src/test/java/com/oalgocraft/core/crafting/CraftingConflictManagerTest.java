@@ -408,9 +408,20 @@ class CraftingConflictManagerTest {
         assertNull(CraftingConflictManager.resolveResultSlotRemainingItems(null, null, null));
         assertFalse(CraftingConflictManager.onAbstractCraftingMenuSlotsChanged(null, null));
         assertNull(CraftingConflictManager.onTinkersCalcResult(null, null));
+        CraftingConflictManager.onTinkersPrepareRecipeForPlayer(null, null);
         assertFalse(CraftingConflictManager.onRefinedStorageUpdateResult(null, null));
+        CraftingConflictManager.onRefinedStorageRecipeMatrixCreated(null);
+        assertNull(CraftingConflictManager.resolveRefinedStorageSlotItem(null, null));
+        CraftingConflictManager.onRefinedStorageBeforeCraft(null, null);
+        assertFalse(CraftingConflictManager.onTomsCraftingMatrixChanged(null));
+        CraftingConflictManager.onTomsBeforeCraft(null, null);
+        CraftingConflictManager.onTomsPolymorphUpdate(null, null);
+        CraftingConflictManager.onTomsHandlePlacement(null, null, null);
+        CraftingConflictManager.onTomsBeforeShiftCraft(null, null);
+        assertNull(CraftingConflictManager.resolveTomsResultSlotItem(null, null));
         CraftingConflictManager.onTinkersSlotUpdated(null);
         CraftingConflictManager.onPolymorphRecipeSelected(null, null);
+        assertFalse(CraftingConflictManager.pushActingPlayer(null, null));
     }
 
     @Test
@@ -425,10 +436,16 @@ class CraftingConflictManagerTest {
                 "FastBenchUtilConflictMixin",
                 "IeCraftingTableMenuConflictMixin",
                 "PolymorphSelectionConflictMixin",
+                "RefinedStorageMenuConflictMixin",
                 "RefinedStorageRecipeMatrixConflictMixin",
+                "RefinedStorageResultSlotConflictMixin",
+                "ResultSlotAccessor",
                 "ResultSlotConflictMixin",
                 "StorageNetworkConflictMixin",
                 "TinkersCraftingStationConflictMixin",
+                "TomsStorageConflictMixin",
+                "TomsStorageMenuConflictMixin",
+                "TomsStorageResultSlotConflictMixin",
                 "TransientCraftingContainerAccessor");
 
         java.util.Set<String> registered = new java.util.HashSet<>();
@@ -448,6 +465,318 @@ class CraftingConflictManagerTest {
         // Verify vanilla targets load cleanly with new mixins applied.
         assertEquals("AbstractCraftingMenu", net.minecraft.world.inventory.AbstractCraftingMenu.class.getSimpleName());
         assertEquals("ResultSlot", net.minecraft.world.inventory.ResultSlot.class.getSimpleName());
+    }
+
+    @Test
+    void actingViewerSelectionHonorsPriorityAndDeterministicOrderInsteadOfArbitraryFirst() {
+        record StubViewer(UUID playerId, int containerId) {}
+        UUID lowId = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        UUID highId = UUID.fromString("ffffffff-ffff-ffff-ffff-ffffffffffff");
+        StubViewer high = new StubViewer(highId, 2);
+        StubViewer low = new StubViewer(lowId, 5);
+        List<StubViewer> reversed = List.of(high, low);
+        List<StubViewer> forward = List.of(low, high);
+
+        // 1. Explicit player wins over thread-local and last-acting.
+        assertEquals(high, CraftingConflictManager.selectActingViewer(
+                forward, StubViewer::playerId, StubViewer::containerId, highId, lowId, lowId));
+
+        // 2. Thread-local acting player wins over last-acting.
+        assertEquals(high, CraftingConflictManager.selectActingViewer(
+                forward, StubViewer::playerId, StubViewer::containerId, null, highId, lowId));
+
+        // 3. Last-acting player wins when no explicit or thread-local player is active.
+        assertEquals(high, CraftingConflictManager.selectActingViewer(
+                forward, StubViewer::playerId, StubViewer::containerId, null, null, highId));
+
+        // 4. Deterministic fallback regardless of viewer list order (never arbitrary ConcurrentHashMap viewers.get(0)).
+        assertEquals(low, CraftingConflictManager.selectActingViewer(
+                reversed, StubViewer::playerId, StubViewer::containerId, null, null, null));
+        assertEquals(low, CraftingConflictManager.selectActingViewer(
+                forward, StubViewer::playerId, StubViewer::containerId, null, null, null));
+
+        // 5. ThreadLocal acting-player stack supports nested clicks and leaves no residue when popped.
+        assertNull(CraftingConflictManager.currentActingPlayerId());
+        CraftingConflictManager.pushActingPlayerIdForTest(lowId);
+        CraftingConflictManager.pushActingPlayerIdForTest(highId);
+        assertEquals(highId, CraftingConflictManager.currentActingPlayerId());
+        CraftingConflictManager.popActingPlayer();
+        assertEquals(lowId, CraftingConflictManager.currentActingPlayerId());
+        CraftingConflictManager.popActingPlayer();
+        assertNull(CraftingConflictManager.currentActingPlayerId());
+    }
+
+    @Test
+    void soloAndTwoPlayerVanillaAndFastBenchSelectionsRemainIsolated() {
+        UUID playerA = UUID.randomUUID();
+        UUID playerB = UUID.randomUUID();
+        List<FakeRecipe> collidingGrid = List.of(
+                new FakeRecipe("moda:oak_door", "moda:oak_door", 3, "", false),
+                new FakeRecipe("modb:oak_trapdoor", "modb:oak_trapdoor", 2, "", false),
+                new FakeRecipe("modc:oak_sign", "modc:oak_sign", 3, "", false));
+
+        // Solo cycle forward & wrap on Vanilla/FastBench.
+        var solo1 = CraftingConflictManager.cycleSingleViewerSelection(
+                playerA, 1, null, 1,
+                pref -> CraftingConflictManager.selectAndDedup(
+                        collidingGrid, FakeRecipe::id, FakeRecipe::locked, FakeRecipe::sameOutput, pref));
+        assertEquals("modb:oak_trapdoor", solo1.selectedRecipeId());
+        assertEquals("modb:oak_trapdoor", CraftingConflictManager.getSelectedRecipe(playerA, 1));
+
+        // Player B opens their own table with the same grid -> independent default + backward cycle.
+        var playerBInit = CraftingConflictManager.selectAndDedup(
+                collidingGrid, FakeRecipe::id, FakeRecipe::locked, FakeRecipe::sameOutput,
+                CraftingConflictManager.getSelectedRecipe(playerB, 1));
+        assertEquals("moda:oak_door", playerBInit.selectedRecipeId());
+        var playerBCycled = CraftingConflictManager.cycleSingleViewerSelection(
+                playerB, 1, null, -1,
+                pref -> CraftingConflictManager.selectAndDedup(
+                        collidingGrid, FakeRecipe::id, FakeRecipe::locked, FakeRecipe::sameOutput, pref));
+        assertEquals("modc:oak_sign", playerBCycled.selectedRecipeId());
+
+        // Neither player clobbered the other.
+        assertEquals("modb:oak_trapdoor", CraftingConflictManager.getSelectedRecipe(playerA, 1));
+        assertEquals("modc:oak_sign", CraftingConflictManager.getSelectedRecipe(playerB, 1));
+
+        // Closing Player A's table clears only Player A.
+        CraftingConflictManager.clearContainer(playerA, 1);
+        assertNull(CraftingConflictManager.getSelectedRecipe(playerA, 1));
+        assertEquals("modc:oak_sign", CraftingConflictManager.getSelectedRecipe(playerB, 1));
+    }
+
+    @Test
+    void twoPlayersSharingTableNeverClobberSelectionsAcrossTomsRsAndTinkers() {
+        record SharedViewer(UUID playerId, int containerId, boolean recipeBetaLocked) {}
+        UUID playerA = UUID.fromString("11111111-1111-1111-1111-111111111111");
+        UUID playerB = UUID.fromString("22222222-2222-2222-2222-222222222222");
+        SharedViewer viewerA = new SharedViewer(playerA, 10, false);
+        SharedViewer viewerB = new SharedViewer(playerB, 11, false);
+        List<SharedViewer> viewers = List.of(viewerA, viewerB);
+
+        java.util.function.BiFunction<SharedViewer, String, CraftingConflictManager.SelectionResult<FakeRecipe>> matchFn =
+                (viewer, pref) -> CraftingConflictManager.selectAndDedup(
+                        List.of(
+                                new FakeRecipe("moda:alpha", "moda:alpha", 1, "", false),
+                                new FakeRecipe("modb:beta", "modb:beta", 1, "", viewer.recipeBetaLocked()),
+                                new FakeRecipe("modc:gamma", "modc:gamma", 1, "", false)),
+                        FakeRecipe::id, FakeRecipe::locked, FakeRecipe::sameOutput, pref);
+
+        // Initial shared-table evaluation (Tom's / RS / Tinkers): both start on default moda:alpha.
+        var initial = CraftingConflictManager.evaluateSharedTableViewers(
+                viewers, SharedViewer::playerId, SharedViewer::containerId, matchFn,
+                null, playerA, null, null);
+        assertEquals("moda:alpha", CraftingConflictManager.getSelectedRecipe(playerA, 10));
+        assertEquals("moda:alpha", CraftingConflictManager.getSelectedRecipe(playerB, 11));
+        assertEquals(viewerA, initial.actingResolution().viewer());
+
+        // Player A cycles +1 to modb:beta -> Player B MUST remain untouched on moda:alpha!
+        var cycledA = CraftingConflictManager.cycleSingleViewerSelection(
+                playerA, 10, "moda:alpha", 1, pref -> matchFn.apply(viewerA, pref));
+        assertEquals("modb:beta", cycledA.selectedRecipeId());
+        assertEquals("modb:beta", CraftingConflictManager.getSelectedRecipe(playerA, 10));
+        assertEquals("moda:alpha", CraftingConflictManager.getSelectedRecipe(playerB, 11));
+
+        // Player B cycles -1 to modc:gamma -> Player A MUST remain untouched on modb:beta!
+        var cycledB = CraftingConflictManager.cycleSingleViewerSelection(
+                playerB, 11, "moda:alpha", -1, pref -> matchFn.apply(viewerB, pref));
+        assertEquals("modc:gamma", cycledB.selectedRecipeId());
+        assertEquals("modb:beta", CraftingConflictManager.getSelectedRecipe(playerA, 10));
+        assertEquals("modc:gamma", CraftingConflictManager.getSelectedRecipe(playerB, 11));
+
+        // Grid edit by Player B (thread-local acting = playerB):
+        // Shared backing recipe resolves to Player B's modc:gamma, while Player A stays on modb:beta!
+        var editByB = CraftingConflictManager.evaluateSharedTableViewers(
+                viewers, SharedViewer::playerId, SharedViewer::containerId, matchFn,
+                null, playerB, playerA, "modb:beta");
+        assertEquals(viewerB, editByB.actingResolution().viewer());
+        assertEquals("modc:gamma", editByB.actingResolution().selection().selectedRecipeId());
+        assertEquals("modb:beta", CraftingConflictManager.getSelectedRecipe(playerA, 10));
+        assertEquals("modc:gamma", CraftingConflictManager.getSelectedRecipe(playerB, 11));
+
+        // Grid edit by Player A (thread-local acting = playerA):
+        // Shared backing recipe resolves to Player A's modb:beta, while Player B stays on modc:gamma!
+        var editByA = CraftingConflictManager.evaluateSharedTableViewers(
+                viewers, SharedViewer::playerId, SharedViewer::containerId, matchFn,
+                null, playerA, playerB, "modc:gamma");
+        assertEquals(viewerA, editByA.actingResolution().viewer());
+        assertEquals("modb:beta", editByA.actingResolution().selection().selectedRecipeId());
+        assertEquals("modb:beta", CraftingConflictManager.getSelectedRecipe(playerA, 10));
+        assertEquals("modc:gamma", CraftingConflictManager.getSelectedRecipe(playerB, 11));
+
+        // Asymmetric Age-lock on shared table: Player B has modb:beta locked while Player A has it unlocked.
+        CraftingConflictManager.clearAll();
+        SharedViewer lockedB = new SharedViewer(playerB, 11, true);
+        var ageEval = CraftingConflictManager.evaluateSharedTableViewers(
+                List.of(viewerA, lockedB), SharedViewer::playerId, SharedViewer::containerId, matchFn,
+                null, playerA, null, null);
+        // Player A sees [alpha, beta, gamma]; Player B sees [alpha, gamma, beta(locked)].
+        var optionsA = ageEval.viewerResolutions().get(0).selection().options().stream()
+                .map(CraftingConflictManager.RecipeCandidate::recipeId).toList();
+        var optionsB = ageEval.viewerResolutions().get(1).selection().options().stream()
+                .map(CraftingConflictManager.RecipeCandidate::recipeId).toList();
+        assertEquals(List.of("moda:alpha", "modb:beta", "modc:gamma"), optionsA);
+        assertEquals(List.of("moda:alpha", "modc:gamma", "modb:beta"), optionsB);
+        assertTrue(ageEval.viewerResolutions().get(1).selection().options().get(2).locked());
+        assertFalse(ageEval.viewerResolutions().get(0).selection().options().get(1).locked());
+    }
+
+    @Test
+    void refinedStorageResolvesRecipeMatrixForWiredWirelessAndWrappedGridsOnOpen() {
+        interface FakeCraftingGrid {}
+        class FakeRecipeMatrix {}
+        class FakeWiredGridBlockEntity implements FakeCraftingGrid {
+            @SuppressWarnings("unused")
+            private final FakeRecipeMatrix craftingRecipe;
+            FakeWiredGridBlockEntity(FakeRecipeMatrix rm) { this.craftingRecipe = rm; }
+        }
+        class FakeWirelessCraftingGrid implements FakeCraftingGrid {
+            @SuppressWarnings("unused")
+            private final FakeRecipeMatrix matrix;
+            FakeWirelessCraftingGrid(FakeRecipeMatrix rm) { this.matrix = rm; }
+        }
+        class FakeDelegatingUniversalGrid implements FakeCraftingGrid {
+            @SuppressWarnings("unused")
+            private final FakeCraftingGrid delegate;
+            FakeDelegatingUniversalGrid(FakeCraftingGrid delegate) { this.delegate = delegate; }
+        }
+        class FakeOpaqueGrid implements FakeCraftingGrid {}
+
+        // 1. Wired CraftingGridBlockEntity (field named craftingRecipe)
+        FakeRecipeMatrix wiredMatrix = new FakeRecipeMatrix();
+        ResultContainer wiredResult = new ResultContainer();
+        Object resolvedWired = CraftingConflictManager.RefinedStorageBridge.resolveRecipeMatrix(
+                new FakeWiredGridBlockEntity(wiredMatrix), wiredResult, FakeRecipeMatrix.class, FakeCraftingGrid.class);
+        assertEquals(wiredMatrix, resolvedWired, "Wired CraftingGridBlockEntity must resolve RecipeMatrix on open");
+
+        // 2. WirelessCraftingGrid (non-BlockEntity class, field named matrix)
+        FakeRecipeMatrix wirelessMatrix = new FakeRecipeMatrix();
+        ResultContainer wirelessResult = new ResultContainer();
+        Object resolvedWireless = CraftingConflictManager.RefinedStorageBridge.resolveRecipeMatrix(
+                new FakeWirelessCraftingGrid(wirelessMatrix), wirelessResult, FakeRecipeMatrix.class, FakeCraftingGrid.class);
+        assertEquals(wirelessMatrix, resolvedWireless,
+                "WirelessCraftingGrid must resolve RecipeMatrix on menu open instead of leaving recipeMatrixRef=null");
+
+        // 3. Delegating wrapper grid (1-level CraftingGrid delegate unwrap)
+        FakeRecipeMatrix wrappedMatrix = new FakeRecipeMatrix();
+        ResultContainer wrappedResult = new ResultContainer();
+        Object resolvedWrapped = CraftingConflictManager.RefinedStorageBridge.resolveRecipeMatrix(
+                new FakeDelegatingUniversalGrid(new FakeWirelessCraftingGrid(wrappedMatrix)),
+                wrappedResult, FakeRecipeMatrix.class, FakeCraftingGrid.class);
+        assertEquals(wrappedMatrix, resolvedWrapped,
+                "Delegating wireless/universal CraftingGrid wrapper must resolve inner RecipeMatrix");
+
+        // 4. Construction-time ResultContainer -> RecipeMatrix registry (works even on opaque grid implementations)
+        FakeRecipeMatrix opaqueMatrix = new FakeRecipeMatrix();
+        ResultContainer opaqueResult = new ResultContainer();
+        CraftingConflictManager.RefinedStorageBridge.registerResultToMatrixForTest(opaqueResult, opaqueMatrix);
+        Object resolvedOpaque = CraftingConflictManager.RefinedStorageBridge.resolveRecipeMatrix(
+                new FakeOpaqueGrid(), opaqueResult, FakeRecipeMatrix.class, FakeCraftingGrid.class);
+        assertEquals(opaqueMatrix, resolvedOpaque,
+                "ResultContainer registry populated in RecipeMatrix.<init> must resolve any CraftingGrid implementation");
+    }
+
+    @Test
+    void tomsAndTinkersMixinsUseSafeHeadHooksCompatibleWithCompanionPatches() throws Exception {
+        // Tom's mixins must only use @At("HEAD") so companion bytecode patches inside method bodies never break.
+        for (String tomsMixin : List.of(
+                "com/oalgocraft/core/mixin/TomsStorageConflictMixin.class",
+                "com/oalgocraft/core/mixin/TomsStorageMenuConflictMixin.class")) {
+            List<String> atValues = readInjectAtValues(tomsMixin);
+            assertFalse(atValues.isEmpty(), tomsMixin + " must declare @Inject hooks");
+            for (String at : atValues) {
+                assertEquals("HEAD", at, tomsMixin + " must only use @At(\"HEAD\") hooks, found: " + at);
+            }
+        }
+
+        // Tinkers mixin must prepare player recipe before getResultForPlayer and takeResult.
+        List<String> tinkersTargets = readInjectMethods("com/oalgocraft/core/mixin/TinkersCraftingStationConflictMixin.class");
+        assertTrue(tinkersTargets.stream().anyMatch(m -> m.startsWith("calcResult(")),
+                "Tinkers mixin must hook calcResult");
+        assertTrue(tinkersTargets.stream().anyMatch(m -> m.startsWith("getResultForPlayer(")),
+                "Tinkers mixin must hook getResultForPlayer for per-player shift-craft");
+        assertTrue(tinkersTargets.stream().anyMatch(m -> m.startsWith("takeResult(")),
+                "Tinkers mixin must hook takeResult for per-player remainders & awards");
+    }
+
+    private static List<String> readInjectAtValues(String classResource) throws Exception {
+        try (var in = CraftingConflictManagerTest.class.getClassLoader().getResourceAsStream(classResource)) {
+            assertTrue(in != null, "Missing class resource " + classResource);
+            List<String> values = new java.util.ArrayList<>();
+            new ClassReader(in.readAllBytes()).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(
+                        int access, String name, String descriptor, String signature, String[] exceptions) {
+                    return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public AnnotationVisitor visitAnnotation(String desc, boolean visible) {
+                            if ("Lorg/spongepowered/asm/mixin/injection/Inject;".equals(desc)) {
+                                return new AnnotationVisitor(Opcodes.ASM9) {
+                                    @Override
+                                    public AnnotationVisitor visitArray(String arrayName) {
+                                        if ("at".equals(arrayName)) {
+                                            return new AnnotationVisitor(Opcodes.ASM9) {
+                                                @Override
+                                                public AnnotationVisitor visitAnnotation(String n, String d) {
+                                                    return new AnnotationVisitor(Opcodes.ASM9) {
+                                                        @Override
+                                                        public void visit(String k, Object v) {
+                                                            if ("value".equals(k) && v instanceof String s) {
+                                                                values.add(s);
+                                                            }
+                                                        }
+                                                    };
+                                                }
+                                            };
+                                        }
+                                        return null;
+                                    }
+                                };
+                            }
+                            return null;
+                        }
+                    };
+                }
+            }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            return values;
+        }
+    }
+
+    private static List<String> readInjectMethods(String classResource) throws Exception {
+        try (var in = CraftingConflictManagerTest.class.getClassLoader().getResourceAsStream(classResource)) {
+            assertTrue(in != null, "Missing class resource " + classResource);
+            List<String> methods = new java.util.ArrayList<>();
+            new ClassReader(in.readAllBytes()).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(
+                        int access, String name, String descriptor, String signature, String[] exceptions) {
+                    return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public AnnotationVisitor visitAnnotation(String desc, boolean visible) {
+                            if ("Lorg/spongepowered/asm/mixin/injection/Inject;".equals(desc)) {
+                                return new AnnotationVisitor(Opcodes.ASM9) {
+                                    @Override
+                                    public AnnotationVisitor visitArray(String arrayName) {
+                                        if ("method".equals(arrayName)) {
+                                            return new AnnotationVisitor(Opcodes.ASM9) {
+                                                @Override
+                                                public void visit(String k, Object v) {
+                                                    if (v instanceof String s) {
+                                                        methods.add(s);
+                                                    }
+                                                }
+                                            };
+                                        }
+                                        return null;
+                                    }
+                                };
+                            }
+                            return null;
+                        }
+                    };
+                }
+            }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            return methods;
+        }
     }
 
     private static boolean hasOverwriteAnnotation(String classResource) throws Exception {
