@@ -1,0 +1,1 @@
+- **port-26:** Opening a Stockpile Switch of Create that has no container or tank behind it no longer closes the game.

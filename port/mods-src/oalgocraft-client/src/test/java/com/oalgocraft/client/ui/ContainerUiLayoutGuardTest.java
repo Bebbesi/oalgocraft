@@ -442,4 +442,21 @@ class ContainerUiLayoutGuardTest {
             slots.add(new UiRect(startX + c * 18, startY + 58, 16, 16));
         }
     }
+
+    @Test
+    void screensOfModsKeepTheirOwnButtons() {
+        assertTrue(ContainerUiLayoutGuard.keepsOwnButtons("mekanism.client.gui.GuiMekanism"));
+        assertTrue(ContainerUiLayoutGuard.keepsOwnButtons("me.desht.pneumaticcraft.client.gui.ProgrammerScreen"));
+        assertFalse(ContainerUiLayoutGuard.keepsOwnButtons("net.minecraft.client.gui.screens.inventory.InventoryScreen"));
+
+        // a kept button that lies on a slot is no longer a button to move, but others still yield to it
+        UiRect place = new UiRect(50, 50, 20, 20);
+        ContainerUiLayoutSolver.ScreenBounds bounds = new ContainerUiLayoutSolver.ScreenBounds(427, 240, 40, 40, 176, 166);
+        ContainerUiLayoutSolver.WidgetEntry own = new ContainerUiLayoutSolver.WidgetEntry(
+                0, place, "a.Own", true, true, false, false, false, true);
+        ContainerUiLayoutSolver.WidgetEntry foreign = new ContainerUiLayoutSolver.WidgetEntry(
+                1, place, "b.Foreign", true, true, false, false, false, false);
+        assertEquals(java.util.Set.of(1), ContainerUiLayoutSolver.solve(
+                bounds, java.util.List.of(place), java.util.List.of(), java.util.List.of(own, foreign)).keySet());
+    }
 }
