@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "EFE",
+    "EFE",
+    " R "
+  ],
+  "key": {
+    "E": "latexcraft:elastium_sheet",
+    "F": "latexcraft:ferro_polymer_ingot",
+    "R": "latexcraft:molten_foundry_alloy_rod"
+  },
+  "result": {
+    "id": "latexcraft:v3_elastic_shock_hammer",
+    "count": 1
+  }
+}

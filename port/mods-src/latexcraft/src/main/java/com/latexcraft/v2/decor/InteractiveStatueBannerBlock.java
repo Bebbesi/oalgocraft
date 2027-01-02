@@ -1,6 +1,7 @@
 package com.latexcraft.v2.decor;
 
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import com.latexcraft.v2.decor.LabFurnitureBlock.BoxBounds;
 import java.util.List;
 import java.util.Objects;
@@ -290,8 +291,11 @@ public final class InteractiveStatueBannerBlock extends Block implements SimpleW
         int nextStep = nextResonanceStep(step);
         level.setBlock(pos, state.setValue(RESONANCE_STEP, nextStep), Block.UPDATE_CLIENTS);
 
-        level.playSound(null, pos, ModSoundsV2.CRYSTAL_CLUSTER_CHIME.get(), SoundSource.BLOCKS, 1.0F, pitch);
-        level.playSound(null, pos, ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.BLOCKS, 0.72F, pitch * 1.12F);
+        if (LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                level, pos, 2, LatexSoundThrottle.CHANNEL_DECOR_INTERACT, LatexSoundThrottle.DECOR_INTERACT_COOLDOWN_TICKS)) {
+            level.playSound(null, pos, ModSoundsV2.CRYSTAL_CLUSTER_CHIME.get(), SoundSource.BLOCKS, 0.58F, pitch);
+            level.playSound(null, pos, ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.BLOCKS, 0.42F, pitch * 1.12F);
+        }
 
         // Emit luminous 12-point radial crystal resonance wave (zero DustParticleOptions allocations)
         double cx = pos.getX() + 0.5;
@@ -316,7 +320,10 @@ public final class InteractiveStatueBannerBlock extends Block implements SimpleW
         double cx = pos.getX() + 0.5;
         double cy = pos.getY() + 0.62;
         double cz = pos.getZ() + 0.5;
-        level.playSound(null, pos, ModSoundsV2.V3_AQUATIC_GLIDE_BUBBLE.get(), SoundSource.BLOCKS, 0.85F, 1.08F);
+        if (LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                level, pos, 2, LatexSoundThrottle.CHANNEL_DECOR_INTERACT, LatexSoundThrottle.DECOR_INTERACT_COOLDOWN_TICKS)) {
+            level.playSound(null, pos, ModSoundsV2.V3_AQUATIC_GLIDE_BUBBLE.get(), SoundSource.BLOCKS, 0.55F, 1.08F);
+        }
         level.sendParticles(ParticleTypes.SPLASH, cx, cy, cz, 10, 0.26, 0.14, 0.26, 0.06);
         level.sendParticles(FOUNTAIN_CYAN_DUST, cx, cy + 0.16, cz, 6, 0.24, 0.18, 0.24, 0.02);
         level.sendParticles(FOUNTAIN_VIOLET_DUST, cx, cy + 0.12, cz, 5, 0.24, 0.16, 0.24, 0.02);

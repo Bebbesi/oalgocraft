@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/crimson_resin_planks"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/crimson_resin_planks",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_planks_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_planks_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_planks_v4",
+        "weight": 3
+      }
+    ]
   }
 }

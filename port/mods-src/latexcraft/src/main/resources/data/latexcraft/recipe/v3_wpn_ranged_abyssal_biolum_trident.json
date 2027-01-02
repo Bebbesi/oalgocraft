@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PAP",
+    "LNL",
+    " A "
+  ],
+  "key": {
+    "P": "latexcraft:phosphor_crystal",
+    "A": "latexcraft:abyssal_latexite_ingot",
+    "L": "latexcraft:bio_synthesizer_light_module",
+    "N": "latexcraft:bio_synthesizer_neon_core"
+  },
+  "result": {
+    "id": "latexcraft:v3_abyssal_biolum_trident",
+    "count": 1
+  }
+}

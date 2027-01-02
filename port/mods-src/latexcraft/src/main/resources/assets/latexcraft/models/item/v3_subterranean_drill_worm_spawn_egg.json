@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "latexcraft:item/v3_subterranean_drill_worm_spawn_egg"
+  }
+}

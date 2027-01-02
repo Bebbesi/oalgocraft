@@ -1,0 +1,38 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#latexcraft:is_volcanic_latex",
+  "spawners": [
+    {
+      "type": "latexcraft:v3_molten_latex_strider",
+      "weight": 28,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 3
+      }
+    },
+    {
+      "type": "latexcraft:v3_obsidian_spire_golem",
+      "weight": 18,
+      "count": 1
+    },
+    {
+      "type": "latexcraft:v3_volcanic_magma_slime",
+      "weight": 34,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 3
+      }
+    },
+    {
+      "type": "latexcraft:v3_cinder_ember_wisp",
+      "weight": 16,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    }
+  ]
+}

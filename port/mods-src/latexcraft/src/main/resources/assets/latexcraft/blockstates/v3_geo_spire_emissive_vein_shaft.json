@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_geo_spire_emissive_vein_shaft",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_emissive_vein_shaft",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_emissive_vein_shaft",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_emissive_vein_shaft",
+        "y": 270,
+        "weight": 1
+      }
+    ]
+  }
+}

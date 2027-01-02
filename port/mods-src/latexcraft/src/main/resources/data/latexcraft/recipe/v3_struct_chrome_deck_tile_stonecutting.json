@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:rubber_steel_block",
+  "result": {
+    "id": "latexcraft:v3_struct_chrome_deck_tile",
+    "count": 1
+  }
+}

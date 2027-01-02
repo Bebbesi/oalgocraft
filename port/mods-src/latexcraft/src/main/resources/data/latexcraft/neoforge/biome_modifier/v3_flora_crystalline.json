@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_crystalline_latex",
+  "features": [
+    "latexcraft:v3_flora_crystal_glass_orchids"
+  ],
+  "step": "vegetal_decoration"
+}

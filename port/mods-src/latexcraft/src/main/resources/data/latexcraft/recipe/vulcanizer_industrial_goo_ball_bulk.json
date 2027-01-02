@@ -1,0 +1,19 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "catalyst": [
+    "minecraft:slime_ball",
+    "minecraft:magma_cream",
+    "latexcraft:phosphor_dust"
+  ],
+  "fluid_kind": "any_latex",
+  "fluid_amount": 500,
+  "min_heat": 100,
+  "result": {
+    "id": "latexcraft:latex_goo_ball",
+    "count": 8
+  },
+  "cooking_time": 110,
+  "fe_per_tick": 24,
+  "experience": 0.4,
+  "group": "latex_goo_ball"
+}

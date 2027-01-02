@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:latex_collar",
+  "fluid_type": "any_latex",
+  "fluid_amount": 500,
+  "required_pressure": 550,
+  "result": {
+    "id": "latexcraft:reinforced_collar",
+    "count": 1
+  },
+  "curing_time": 200,
+  "fe_per_tick": 32,
+  "experience": 1.0,
+  "preserve_components": true,
+  "group": "curing_autoclave",
+  "reagent": "latexcraft:chrome_ferrite_plate"
+}

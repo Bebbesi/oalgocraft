@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "latexcraft:block/v3_struct_caldera_arena_pillar_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "latexcraft:block/v3_struct_caldera_arena_pillar"
+    },
+    "axis=z": {
+      "model": "latexcraft:block/v3_struct_caldera_arena_pillar_horizontal",
+      "x": 90
+    }
+  }
+}

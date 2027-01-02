@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_crys_chrome_monolith_plains",
+    "latexcraft:v3_crys_fanatic_cathedral_wastes",
+    "latexcraft:v3_crys_prismatic_quartz_spirelands",
+    "latexcraft:v3_crys_shattered_containment_grounds",
+    "latexcraft:v3_crys_sovereign_crown_plateau"
+  ]
+}

@@ -3,6 +3,9 @@
   "values": [
     "latexcraft:latex_basin",
     "latexcraft:pearlescent_latex_marsh",
-    "latexcraft:bioluminescent_abyss_canyon"
+    "latexcraft:bioluminescent_abyss_canyon",
+    "latexcraft:v3_aqua_luminous_kelp_abyss",
+    "latexcraft:v3_aqua_neon_coral_goo_reef",
+    "latexcraft:v3_aqua_sunken_resin_atoll"
   ]
 }

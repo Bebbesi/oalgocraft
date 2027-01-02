@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_volcanic_latex",
+  "features": [
+    "latexcraft:v3_geo_volcanic_spire_pinnacles",
+    "latexcraft:v3_geo_molten_vein_crags",
+    "latexcraft:v3_geo_emissive_needle_outcrops",
+    "latexcraft:v3_geo_thermal_vent_chimneys"
+  ],
+  "step": "local_modifications"
+}

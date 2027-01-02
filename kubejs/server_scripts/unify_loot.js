@@ -17,7 +17,10 @@
     'cluttered:chiseled_gold_block': true,
     'nuclearcraftneohaul:fertile_isotope_uranium_block': true,
     'nuclearcraftneohaul:fertile_isotope_plutonium_block': true,
-    'nuclearcraftneohaul:fertile_isotope_neptunium_block': true
+    'nuclearcraftneohaul:fertile_isotope_neptunium_block': true,
+    'latexcraft:molten_foundry_steel_ingot': true,
+    'latexcraft:molten_foundry_tempered_plate': true,
+    'latexcraft:steel_laminator_armored_plate': true
   };
 
   // Exhaustive verified non-canonical -> canonical mapping matching config/almostunified

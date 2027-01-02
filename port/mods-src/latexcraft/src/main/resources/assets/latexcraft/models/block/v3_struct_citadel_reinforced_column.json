@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/v3_struct_citadel_reinforced_column_top",
+    "side": "latexcraft:block/v3_struct_citadel_reinforced_column"
+  }
+}

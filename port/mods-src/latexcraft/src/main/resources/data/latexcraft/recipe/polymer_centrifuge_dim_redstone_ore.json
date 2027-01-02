@@ -1,0 +1,20 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": [
+    "latexcraft:vulcanized_redstone_ore",
+    "latexcraft:abyssal_redstone_ore"
+  ],
+  "primary_output": {
+    "id": "minecraft:redstone",
+    "count": 6
+  },
+  "byproduct_output": {
+    "id": "latexcraft:cinnabar_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.5,
+  "process_time": 160,
+  "fe_per_tick": 24,
+  "experience": 0.55,
+  "group": "polymer_centrifuge"
+}

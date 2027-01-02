@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:prismatic_amber_gem",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_luminous_resin",
+    "count": 4
+  },
+  "processing_time": 180,
+  "experience": 0.85,
+  "group": "bio_synthesizer_luminous_resin",
+  "secondary": "latexcraft:phosphor_dust",
+  "byproduct": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 2
+  },
+  "byproduct_chance": 0.3
+}

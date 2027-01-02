@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "minecraft:iron_block",
+  "secondary": "latexcraft:rubber_block",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:rubber_steel_ingot",
+    "count": 12
+  },
+  "cooking_time": 260,
+  "experience": 1.8,
+  "group": "rubber_steel_ingot"
+}

@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_cave_sunken_fanatic_catacombs",
+    "latexcraft:v3_cave_obsidian_root_tunnels",
+    "latexcraft:v3_cave_abyssal_geode_labyrinth",
+    "latexcraft:v3_cave_deep_elastomer_core",
+    "latexcraft:v3_cave_vulcanized_dripstone_chasm",
+    "latexcraft:v3_cave_hanging_tendril_caverns",
+    "latexcraft:v3_cave_spore_lantern_hollows",
+    "latexcraft:v3_cave_molten_latex_magma_vault",
+    "latexcraft:v3_cave_flooded_biolum_grotto",
+    "latexcraft:v3_cave_liquid_white_aquifers",
+    "latexcraft:bioluminescent_geode_caverns",
+    "latexcraft:obsidian_magma_abyss",
+    "latexcraft:v3_crys_fanatic_cathedral_wastes",
+    "latexcraft:crimson_resin_grottos"
+  ]
+}

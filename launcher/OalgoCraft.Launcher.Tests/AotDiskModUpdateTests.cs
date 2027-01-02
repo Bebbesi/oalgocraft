@@ -97,6 +97,29 @@ public sealed class AotDiskModUpdateTests : IDisposable
     }
 
     [Fact]
+    public void AotCacheService_FingerprintSurvivesMtimeTouch_AndInvalidatesOnJarByteChange()
+    {
+        var gameDir = Path.Combine(_tempRoot, "aot-mtime-game");
+        var modsDir = Path.Combine(gameDir, "mods");
+        Directory.CreateDirectory(modsDir);
+        var jarPath = Path.Combine(modsDir, "sample-mod.jar");
+        File.WriteAllBytes(jarPath, Encoding.UTF8.GetBytes("sample-jar-content-v1"));
+        var jvmArgs = new[] { "-XX:+UseG1GC", "-Xmx8G" };
+
+        var fp1 = AotCacheService.ComputeFingerprint("java.exe", "neoforge-26.4", gameDir, jvmArgs);
+
+        // Touching mtime on identical bytes must NOT invalidate the AOT fingerprint.
+        File.SetLastWriteTimeUtc(jarPath, DateTime.UtcNow.AddHours(2));
+        var fpTouched = AotCacheService.ComputeFingerprint("java.exe", "neoforge-26.4", gameDir, jvmArgs);
+        Assert.Equal(fp1, fpTouched);
+
+        // Changing JAR bytes (even with identical byte length!) MUST invalidate the AOT fingerprint.
+        File.WriteAllBytes(jarPath, Encoding.UTF8.GetBytes("sample-jar-content-v2"));
+        var fpChanged = AotCacheService.ComputeFingerprint("java.exe", "neoforge-26.4", gameDir, jvmArgs);
+        Assert.NotEqual(fp1, fpChanged);
+    }
+
+    [Fact]
     public void RotatingLogWriter_RotatesAndFlushesOnDispose()
     {
         var logsDir = Path.Combine(_tempRoot, "logs");

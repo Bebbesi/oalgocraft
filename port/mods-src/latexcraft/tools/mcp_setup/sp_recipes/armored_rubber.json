@@ -1,0 +1,86 @@
+[
+  {
+    "type": "group",
+    "name": "20_AO_CREVICES",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Armored_Rubber_AO",
+        "base_color": [0.015, 0.016, 0.020],
+        "channels": {
+          "Roughness": 0.32
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "10_ARMOR_SEAMS_AND_ACCENTS",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Crimson_Tactical_Trim",
+        "base_color": [0.36, 0.024, 0.052],
+        "channels": {
+          "Roughness": 0.155
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Rubber_Bevel_Edge_Sheen",
+        "base_color": [0.105, 0.102, 0.116],
+        "channels": {
+          "Roughness": 0.155,
+          "Height": 0.018
+        },
+        "active_channels": ["BaseColor", "Roughness", "Height"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "00_ARMORED_RUBBER_BASE",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Rubber_Roughness_Variation",
+        "channels": {
+          "Roughness": 0.215
+        },
+        "active_channels": ["Roughness"]
+      },
+      {
+        "type": "fill",
+        "name": "Ballistic_Hex_MicroWeave",
+        "channels": {
+          "Height": 0.0
+        },
+        "active_channels": ["Height"]
+      },
+      {
+        "type": "fill",
+        "name": "Ballistic_Elastomer_Core",
+        "base_color": [0.048, 0.050, 0.060],
+        "channels": {
+          "Roughness": 0.215,
+          "Metallic": 0.0,
+          "Height": 0.0
+        }
+      }
+    ]
+  }
+]

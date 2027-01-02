@@ -1,0 +1,252 @@
+{
+  "type": "minecraft:tree",
+  "trunk_provider": {
+    "id": "latexcraft:amethyst_bark_log",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "trunk_placer": {
+    "type": "minecraft:giant_trunk_placer",
+    "base_height": 16,
+    "height_rand_a": 4,
+    "height_rand_b": 8
+  },
+  "foliage_provider": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "latexcraft:amethyst_crystal_leaves",
+          "properties": {
+            "distance": "7",
+            "persistent": "false",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 5
+      },
+      {
+        "data": {
+          "id": "latexcraft:latex_tree_leaves",
+          "properties": {
+            "distance": "7",
+            "persistent": "false",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 3
+      }
+    ]
+  },
+  "foliage_placer": {
+    "type": "minecraft:mega_pine_foliage_placer",
+    "radius": 0,
+    "offset": 0,
+    "crown_height": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 12,
+      "max_inclusive": 16
+    }
+  },
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size",
+    "limit": 1,
+    "lower_size": 1,
+    "upper_size": 2
+  },
+  "below_trunk_provider": {
+    "type": "minecraft:rule_based",
+    "rules": [
+      {
+        "if_true": {
+          "type": "minecraft:matching_blocks",
+          "blocks": [
+            "latexcraft:dim_rubber_grass",
+            "latexcraft:glossy_obsidian_turf",
+            "latexcraft:latex_basin_mud",
+            "latexcraft:vulcanized_cobble",
+            "latexcraft:rubber_waste_rock",
+            "latexcraft:citadel_slate_block",
+            "latexcraft:crimson_resin_stone",
+            "latexcraft:vulcanized_basalt",
+            "latexcraft:metallic_rubber_shale",
+            "latexcraft:striated_rubber_strata",
+            "latexcraft:mossy_vulcanized_cobble",
+            "latexcraft:resin_veined_slate",
+            "latexcraft:pearlescent_latex_shale",
+            "latexcraft:goo_infused_basalt",
+            "latexcraft:rose_quartz_veined_slate",
+            "latexcraft:velvet_mossy_obsidian",
+            "latexcraft:glowing_mycelium_turf",
+            "latexcraft:mossy_rubber_slate",
+            "latexcraft:cured_resin_amber_block",
+            "latexcraft:cracked_amethyst_basalt"
+          ]
+        },
+        "then": {
+          "id": "latexcraft:velvet_mossy_obsidian"
+        }
+      }
+    ]
+  },
+  "ignore_vines": true,
+  "decorators": [
+    {
+      "type": "minecraft:attached_to_leaves",
+      "probability": 0.24,
+      "exclusion_radius_xz": 1,
+      "exclusion_radius_y": 0,
+      "required_empty_blocks": 2,
+      "directions": [
+        "down"
+      ],
+      "block_provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": {
+              "id": "latexcraft:weeping_rose_willow_vines",
+              "properties": {
+                "waterlogged": "false"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "id": "latexcraft:glowing_spore_blossom_hanging",
+              "properties": {
+                "waterlogged": "false"
+              }
+            },
+            "weight": 3
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:place_on_ground",
+      "tries": 40,
+      "radius": 4,
+      "height": 2,
+      "block_state_provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": "latexcraft:velvet_moss_carpet",
+            "weight": 5
+          },
+          {
+            "data": "latexcraft:velvet_orchid_cluster",
+            "weight": 3
+          },
+          {
+            "data": "latexcraft:rubber_clover_carpet",
+            "weight": 3
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "north"
+        }
+      },
+      "directions": [
+        "north"
+      ],
+      "probability": 0.09
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "south"
+        }
+      },
+      "directions": [
+        "south"
+      ],
+      "probability": 0.09
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "east"
+        }
+      },
+      "directions": [
+        "east"
+      ],
+      "probability": 0.09
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "west"
+        }
+      },
+      "directions": [
+        "west"
+      ],
+      "probability": 0.09
+    },
+    {
+      "type": "minecraft:alter_ground",
+      "provider": {
+        "type": "minecraft:rule_based",
+        "rules": [
+          {
+            "if_true": {
+              "type": "minecraft:matching_blocks",
+              "blocks": [
+                "latexcraft:dim_rubber_grass",
+                "latexcraft:glossy_obsidian_turf",
+                "latexcraft:latex_basin_mud",
+                "latexcraft:vulcanized_cobble",
+                "latexcraft:rubber_waste_rock",
+                "latexcraft:citadel_slate_block",
+                "latexcraft:crimson_resin_stone",
+                "latexcraft:vulcanized_basalt",
+                "latexcraft:metallic_rubber_shale",
+                "latexcraft:striated_rubber_strata",
+                "latexcraft:mossy_vulcanized_cobble",
+                "latexcraft:resin_veined_slate",
+                "latexcraft:pearlescent_latex_shale",
+                "latexcraft:goo_infused_basalt",
+                "latexcraft:rose_quartz_veined_slate",
+                "latexcraft:velvet_mossy_obsidian",
+                "latexcraft:glowing_mycelium_turf",
+                "latexcraft:mossy_rubber_slate",
+                "latexcraft:cured_resin_amber_block",
+                "latexcraft:cracked_amethyst_basalt"
+              ]
+            },
+            "then": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:velvet_mossy_obsidian",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:glowing_mycelium_turf",
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

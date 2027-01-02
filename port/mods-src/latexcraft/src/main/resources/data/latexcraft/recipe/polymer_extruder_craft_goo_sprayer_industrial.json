@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "TTC",
+    "WGB",
+    "  R"
+  ],
+  "key": {
+    "T": "latexcraft:polymer_extruder_tubing",
+    "C": "latexcraft:polymer_extruder_cable",
+    "W": "latexcraft:polymer_extruder_weapon_chassis",
+    "G": "latexcraft:latex_goo_ball",
+    "B": "latexcraft:vulcanizer_hardened_core",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:goo_sprayer",
+    "count": 1
+  }
+}

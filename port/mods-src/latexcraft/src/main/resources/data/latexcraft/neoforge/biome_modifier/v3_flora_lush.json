@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_lush_latex",
+  "features": [
+    "latexcraft:v3_flora_lush_rubber_fern_carpet",
+    "latexcraft:v3_flora_lush_latex_shrubbery",
+    "latexcraft:v3_flora_meadow_ivory_dewy_grass",
+    "latexcraft:v3_flora_crimson_fern_understory",
+    "latexcraft:v3_flora_crimson_shelf_trunks",
+    "latexcraft:v3_flora_biolum_spore_grove",
+    "latexcraft:v3_flora_canopy_dripping_vines",
+    "latexcraft:v3_flora_thorn_hedgerow_thicket"
+  ],
+  "step": "vegetal_decoration"
+}

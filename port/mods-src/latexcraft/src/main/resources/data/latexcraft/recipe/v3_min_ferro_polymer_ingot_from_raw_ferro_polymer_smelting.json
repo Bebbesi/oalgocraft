@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "latexcraft:raw_ferro_polymer",
+  "result": {
+    "id": "latexcraft:ferro_polymer_ingot"
+  },
+  "experience": 1.15,
+  "cookingtime": 200
+}

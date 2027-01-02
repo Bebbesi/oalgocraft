@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#latexcraft:tendril_mangrove_logs"
+  ],
+  "result": {
+    "id": "latexcraft:tendril_mangrove_planks",
+    "count": 4
+  }
+}

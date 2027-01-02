@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v8.pack;
 
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.fluid.ModFluidsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -264,7 +265,7 @@ public final class PearlescentJellyLeviathanEntity extends PathfinderMob {
         this.pulseAnimTicks = PULSE_ANIM_TICKS;
         sl.broadcastEntityEvent(this, EVENT_BIO_PULSE);
         sl.playSound(null, this.blockPosition(), ModSoundsV2.V6_SEAHORSE_CHIME.get(),
-                SoundSource.NEUTRAL, 1.35F, 0.84F);
+                SoundSource.NEUTRAL, 0.82F, 0.84F);
 
         AABB box = this.getBoundingBox().inflate(PULSE_RADIUS, 3.0, PULSE_RADIUS);
         double radSq = PULSE_RADIUS * PULSE_RADIUS;
@@ -310,7 +311,19 @@ public final class PearlescentJellyLeviathanEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSoundsV2.V3_AQUATIC_GLIDE_BUBBLE.get();
+        return ModSoundsV2.V8_JELLY_PULSE.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 320;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
     }
 
     @Override
@@ -325,7 +338,7 @@ public final class PearlescentJellyLeviathanEntity extends PathfinderMob {
 
     @Override
     protected float getSoundVolume() {
-        return 0.85F;
+        return 0.50F;
     }
 
     private static double clampToBorderX(Level level, double x) {

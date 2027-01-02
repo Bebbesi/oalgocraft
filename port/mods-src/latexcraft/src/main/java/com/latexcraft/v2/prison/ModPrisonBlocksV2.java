@@ -2,6 +2,7 @@ package com.latexcraft.v2.prison;
 
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -521,8 +522,11 @@ public final class ModPrisonBlocksV2 {
                 || entity.isSteppingCarefully()) {
             return;
         }
-        if ((entity.tickCount % GRATE_STEP_INTERVAL_TICKS) == 0
-                && entity.getDeltaMovement().horizontalDistanceSqr() > 0.0025) {
+        if (entity.getDeltaMovement().horizontalDistanceSqr() > 0.0025
+                && LatexSoundThrottle.tryAcquireEntityCooldown(
+                        entity,
+                        LatexSoundThrottle.CHANNEL_GRATE_STEP_CLANK,
+                        LatexSoundThrottle.GRATE_STEP_COOLDOWN_TICKS)) {
             playGrateClank(level, pos, GRATE_STEP_VOLUME, basePitch);
         }
     }

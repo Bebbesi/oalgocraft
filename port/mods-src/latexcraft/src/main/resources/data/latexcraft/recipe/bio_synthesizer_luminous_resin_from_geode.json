@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:glowing_resin_geode_bud",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_luminous_resin",
+    "count": 3
+  },
+  "processing_time": 200,
+  "experience": 0.7,
+  "group": "bio_synthesizer_luminous_resin",
+  "secondary": "minecraft:amethyst_shard",
+  "byproduct": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 1
+  },
+  "byproduct_chance": 0.3
+}

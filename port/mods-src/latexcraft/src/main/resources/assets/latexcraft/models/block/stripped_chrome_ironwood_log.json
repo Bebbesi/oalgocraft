@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/stripped_chrome_ironwood_log_top",
+    "side": "latexcraft:block/stripped_chrome_ironwood_log"
+  }
+}

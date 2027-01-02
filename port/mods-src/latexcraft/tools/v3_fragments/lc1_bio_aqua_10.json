@@ -1,0 +1,698 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-bio-aqua-10",
+  "lang_en": {
+    "biome.latexcraft.v3_aqua_bioluminescent_trench": "Bioluminescent Trench",
+    "biome.latexcraft.v3_aqua_neon_coral_goo_reef": "Neon Coral-Goo Reef",
+    "biome.latexcraft.v3_aqua_luminous_kelp_abyss": "Luminous Kelp Abyss",
+    "biome.latexcraft.v3_aqua_phosphor_tidepools": "Phosphor Tidepools",
+    "biome.latexcraft.v3_aqua_opalescent_latex_lagoon": "Opalescent Latex Lagoon",
+    "biome.latexcraft.v3_aqua_abyssal_thermal_chimneys": "Abyssal Thermal Chimneys",
+    "biome.latexcraft.v3_aqua_sunken_resin_atoll": "Sunken Resin Atoll",
+    "biome.latexcraft.v3_aqua_midnight_jellyfish_sea": "Midnight Jellyfish Sea",
+    "biome.latexcraft.v3_aqua_glowing_estuary": "Glowing Estuary",
+    "biome.latexcraft.v3_aqua_crystal_shore_sea": "Crystal Shore Sea"
+  },
+  "lang_it": {
+    "biome.latexcraft.v3_aqua_bioluminescent_trench": "Fossa Bioluminescente",
+    "biome.latexcraft.v3_aqua_neon_coral_goo_reef": "Barriera Corallina di Goo al Neon",
+    "biome.latexcraft.v3_aqua_luminous_kelp_abyss": "Abisso di Alghe Luminose",
+    "biome.latexcraft.v3_aqua_phosphor_tidepools": "Pozze di Marea Fosforescenti",
+    "biome.latexcraft.v3_aqua_opalescent_latex_lagoon": "Laguna di Lattice Opalescente",
+    "biome.latexcraft.v3_aqua_abyssal_thermal_chimneys": "Camini Termali Abissali",
+    "biome.latexcraft.v3_aqua_sunken_resin_atoll": "Atollo di Resina Sommerso",
+    "biome.latexcraft.v3_aqua_midnight_jellyfish_sea": "Mare delle Meduse di Mezzanotte",
+    "biome.latexcraft.v3_aqua_glowing_estuary": "Estuario Luminescente",
+    "biome.latexcraft.v3_aqua_crystal_shore_sea": "Mare della Costa Cristallina"
+  },
+  "tags": {
+    "latexcraft:worldgen/biome/is_latex_dimension": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/is_aquatic_latex": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/is_abyssal_latex": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea"
+    ],
+    "latexcraft:worldgen/biome/is_coastal_latex": [
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/is_bioluminescent_reef": [
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/is_thermal_abyss": [
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_bioluminescent_trench"
+    ],
+    "latexcraft:worldgen/biome/has_bioluminescent_aquatic_creatures": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/has_kraken_empress": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/abyssal_trench_listening_post": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/abyssal_hydrothermal_research_pod": [
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_luminous_kelp_abyss"
+    ],
+    "latexcraft:worldgen/biome/has_structure/abyssal_sunken_aquarium_dome": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/abyssal_sunken_bell_sanctuary": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_sunken_resin_atoll"
+    ],
+    "latexcraft:worldgen/biome/has_structure/abyssal_leviathan_ribcage_shrine": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/abyssal_coral_shipwreck_titan": [
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_sunken_resin_atoll"
+    ],
+    "latexcraft:worldgen/biome/has_structure/abyssal_manta_harbor_pier": [
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/obsidian_lighthouse_beacon": [
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/sunken_latex_lighthouse": [
+      "latexcraft:v3_aqua_crystal_shore_sea",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_sunken_resin_atoll"
+    ],
+    "latexcraft:worldgen/biome/has_structure/sunken_coral_atlantis_arch": [
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/sunken_amphitheater_ruins": [
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_sunken_resin_atoll"
+    ],
+    "latexcraft:worldgen/biome/has_structure/sunken_resin_temple": [
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_neon_coral_goo_reef"
+    ],
+    "latexcraft:worldgen/biome/has_structure/pearlescent_floating_market": [
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_phosphor_tidepools"
+    ],
+    "latexcraft:worldgen/biome/has_structure/pearlescent_lotus_monastery": [
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_phosphor_tidepools"
+    ],
+    "latexcraft:worldgen/biome/has_structure/pearlescent_grand_pagoda_bridge": [
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_phosphor_tidepools"
+    ],
+    "latexcraft:worldgen/biome/has_structure/marsh_bioluminescent_lantern_bridge": [
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_phosphor_tidepools"
+    ],
+    "latexcraft:worldgen/biome/has_structure/marsh_lantern_pier_village": [
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_phosphor_tidepools"
+    ],
+    "latexcraft:worldgen/biome/has_structure/floating_goo_research_barge": [
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/flooded_resin_lockgate": [
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_phosphor_tidepools"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_abyssal_trench_cathedral": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_sunken_sovereign_basilica": [
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_luminous_kelp_abyss"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_velvet_abyss_sanctum": [
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_abyssal_bathhouse_oasis": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_sunken_aqueduct_chamber": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_subterranean_waterfall_shrine": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_abyssal_labyrinth_vault": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_abyssal_brood_hive": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_prismatic_geode_nexus": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_crystal_shore_sea"
+    ]
+  },
+  "biome_entries": [
+    {
+      "biome": "latexcraft:v3_aqua_bioluminescent_trench",
+      "category": "aqua",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -1.0,
+          -0.62
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "humidity": [
+          0.0,
+          1.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          -1.0,
+          -0.25
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:goo_infused_basalt",
+        "under_block": "latexcraft:vulcanized_basalt",
+        "underwater_block": "latexcraft:goo_infused_basalt"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:goo_infused_basalt",
+        "top_alt": "latexcraft:cracked_amethyst_basalt",
+        "subsurface": "latexcraft:vulcanized_basalt",
+        "deep": "latexcraft:citadel_slate_block",
+        "steep": "latexcraft:vulcanized_basalt",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "category": "aqua",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -1.0,
+          -0.62
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "humidity": [
+          -1.0,
+          0.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          -1.0,
+          -0.25
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:glossy_obsidian_turf",
+        "under_block": "latexcraft:citadel_slate_block",
+        "underwater_block": "latexcraft:velvet_mossy_obsidian"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:velvet_mossy_obsidian",
+        "top_alt": "latexcraft:cracked_amethyst_basalt",
+        "subsurface": "latexcraft:citadel_slate_block",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:citadel_slate_block",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "category": "aqua",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -1.0,
+          -0.62
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "humidity": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          -0.25,
+          0.35
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:latex_basin_mud",
+        "under_block": "latexcraft:mossy_rubber_slate",
+        "underwater_block": "latexcraft:latex_basin_mud"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:latex_basin_mud",
+        "top_alt": "latexcraft:mossy_rubber_slate",
+        "subsurface": "latexcraft:striated_rubber_strata",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:mossy_rubber_slate",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "category": "aqua",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -1.0,
+          -0.62
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "humidity": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.35,
+          1.0
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:vulcanized_basalt",
+        "under_block": "latexcraft:goo_infused_basalt",
+        "underwater_block": "latexcraft:vulcanized_basalt"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:vulcanized_basalt",
+        "top_alt": "latexcraft:goo_infused_basalt",
+        "subsurface": "latexcraft:crimson_resin_stone",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:vulcanized_basalt",
+        "shore": "latexcraft:goo_infused_basalt"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "category": "aqua",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.62,
+          -0.36
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "humidity": [
+          0.0,
+          1.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.1,
+          1.0
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:cracked_rose_quartz_basalt",
+        "under_block": "latexcraft:pearlescent_latex_shale",
+        "underwater_block": "latexcraft:goo_infused_basalt"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:pearlescent_latex_shale",
+        "top_alt": "latexcraft:cracked_rose_quartz_basalt",
+        "subsurface": "latexcraft:goo_infused_basalt",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:cracked_amethyst_basalt",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_aqua_sunken_resin_atoll",
+      "category": "aqua",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.62,
+          -0.36
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "humidity": [
+          -1.0,
+          0.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.1,
+          1.0
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:cured_resin_amber_block",
+        "under_block": "latexcraft:crimson_resin_stone",
+        "underwater_block": "latexcraft:resin_veined_slate"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:resin_veined_slate",
+        "top_alt": "latexcraft:cured_resin_amber_block",
+        "subsurface": "latexcraft:crimson_resin_stone",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:cured_resin_amber_block",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_aqua_crystal_shore_sea",
+      "category": "aqua",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.36,
+          -0.14
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "humidity": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          -1.0,
+          -0.25
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:pearlescent_latex_shale",
+        "under_block": "latexcraft:rose_quartz_veined_slate",
+        "underwater_block": "latexcraft:cracked_amethyst_basalt"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:pearlescent_latex_shale",
+        "top_alt": "latexcraft:rose_quartz_veined_slate",
+        "subsurface": "latexcraft:cracked_amethyst_basalt",
+        "deep": "latexcraft:citadel_slate_block",
+        "steep": "latexcraft:iridescent_obsidian_pillar_rock",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_aqua_phosphor_tidepools",
+      "category": "aqua",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.36,
+          -0.14
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "humidity": [
+          -1.0,
+          0.25
+        ],
+        "offset": 0.0,
+        "temperature": [
+          -0.25,
+          0.3
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:glowing_mycelium_turf",
+        "under_block": "latexcraft:pearlescent_latex_shale",
+        "underwater_block": "latexcraft:latex_basin_mud"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:pearlescent_latex_shale",
+        "top_alt": "latexcraft:glowing_mycelium_turf",
+        "subsurface": "latexcraft:mossy_rubber_slate",
+        "deep": "latexcraft:vulcanized_cobble",
+        "steep": "latexcraft:cracked_amethyst_basalt",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_aqua_glowing_estuary",
+      "category": "aqua",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.36,
+          -0.14
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "humidity": [
+          0.25,
+          1.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          -0.25,
+          0.3
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:glossy_obsidian_turf",
+        "under_block": "latexcraft:latex_basin_mud",
+        "underwater_block": "latexcraft:latex_basin_mud"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:glossy_obsidian_turf",
+        "top_alt": "latexcraft:dim_rubber_grass",
+        "subsurface": "latexcraft:latex_basin_mud",
+        "deep": "latexcraft:mossy_rubber_slate",
+        "steep": "latexcraft:mossy_vulcanized_cobble",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "category": "aqua",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.36,
+          -0.14
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "humidity": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.3,
+          1.0
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:pearlescent_latex_shale",
+        "under_block": "latexcraft:latex_basin_mud",
+        "underwater_block": "latexcraft:pearlescent_latex_shale"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:pearlescent_latex_shale",
+        "top_alt": "latexcraft:glossy_obsidian_turf",
+        "subsurface": "latexcraft:latex_basin_mud",
+        "deep": "latexcraft:metallic_rubber_shale",
+        "steep": "latexcraft:pearlescent_latex_shale",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    }
+  ]
+}

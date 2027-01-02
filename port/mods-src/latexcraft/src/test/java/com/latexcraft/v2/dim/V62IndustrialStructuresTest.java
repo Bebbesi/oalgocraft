@@ -386,7 +386,8 @@ class V62IndustrialStructuresTest {
             for (JsonElement el : tagObj.getAsJsonArray("values")) {
                 actualBiomes.add(el.getAsString());
             }
-            assertEquals(EXPECTED_BIOMES.get(id), actualBiomes, id + ": biome tag mismatch");
+            com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                    EXPECTED_BIOMES.get(id), actualBiomes, dataRoot, id);
 
             // v62 Chest Loot Table
             Path ltPath = dataRoot.resolve("loot_table/chests/v62/" + id + ".json");

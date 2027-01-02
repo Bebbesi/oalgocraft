@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-mob-fanatics",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.fanatic.ModMobFanaticsV3",
+      "method": "register",
+      "attributes_method": "registerAttributes",
+      "spawn_placements_method": "registerSpawnPlacements",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.fanatic.client.ModMobFanaticsV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "misc": [
+      "v3_fanatic_cloth"
+    ],
+    "spawn_eggs": [
+      "v3_fanatic_acolyte_spawn_egg",
+      "v3_fanatic_flagellant_spawn_egg",
+      "v3_fanatic_cenobite_warden_spawn_egg",
+      "v3_fanatic_chorister_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_fanatic_acolyte": "Latex Fanatic Acolyte",
+    "entity.latexcraft.v3_fanatic_cenobite_warden": "Latex Cenobite Warden",
+    "entity.latexcraft.v3_fanatic_chorister": "Latex Fanatic Chorister",
+    "entity.latexcraft.v3_fanatic_flagellant": "Latex Fanatic Flagellant",
+    "item.latexcraft.v3_fanatic_acolyte_spawn_egg": "Latex Fanatic Acolyte Spawn Egg",
+    "item.latexcraft.v3_fanatic_cenobite_warden_spawn_egg": "Latex Cenobite Warden Spawn Egg",
+    "item.latexcraft.v3_fanatic_chorister_spawn_egg": "Latex Fanatic Chorister Spawn Egg",
+    "item.latexcraft.v3_fanatic_cloth": "Fanatic Latex Cloth",
+    "item.latexcraft.v3_fanatic_flagellant_spawn_egg": "Latex Fanatic Flagellant Spawn Egg"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_fanatic_acolyte": "Accolito Fanatico di Lattice",
+    "entity.latexcraft.v3_fanatic_cenobite_warden": "Custode Cenobita di Lattice",
+    "entity.latexcraft.v3_fanatic_chorister": "Corista Fanatico di Lattice",
+    "entity.latexcraft.v3_fanatic_flagellant": "Flagellante Fanatico di Lattice",
+    "item.latexcraft.v3_fanatic_acolyte_spawn_egg": "Uovo Generatore di Accolito Fanatico di Lattice",
+    "item.latexcraft.v3_fanatic_cenobite_warden_spawn_egg": "Uovo Generatore di Custode Cenobita di Lattice",
+    "item.latexcraft.v3_fanatic_chorister_spawn_egg": "Uovo Generatore di Corista Fanatico di Lattice",
+    "item.latexcraft.v3_fanatic_cloth": "Tessuto di Lattice Fanatico",
+    "item.latexcraft.v3_fanatic_flagellant_spawn_egg": "Uovo Generatore di Flagellante Fanatico di Lattice"
+  },
+  "tags": {
+    "latexcraft:entity_type/v3_fanatics": [
+      "latexcraft:v3_fanatic_acolyte",
+      "latexcraft:v3_fanatic_flagellant",
+      "latexcraft:v3_fanatic_cenobite_warden",
+      "latexcraft:v3_fanatic_chorister"
+    ]
+  }
+}

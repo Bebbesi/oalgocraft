@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:v3_phosphor_nautilus_shell",
+    "latexcraft:v3_phosphor_nautilus_shell"
+  ],
+  "result": {
+    "id": "latexcraft:phosphor_crystal",
+    "count": 1
+  }
+}

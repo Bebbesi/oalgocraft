@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:hollow_root_giant_log",
+    "latexcraft:hollow_root_giant_wood",
+    "latexcraft:stripped_hollow_root_giant_log",
+    "latexcraft:stripped_hollow_root_giant_wood"
+  ]
+}

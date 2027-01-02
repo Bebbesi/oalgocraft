@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-mob-volcanic",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.volcanic.ModVolcanicMobsV3",
+      "method": "register",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.volcanic.client.ModVolcanicMobsV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "minerals": [
+      "v3_cinder_ember_wisp_dust"
+    ],
+    "spawn_eggs": [
+      "v3_molten_latex_strider_spawn_egg",
+      "v3_obsidian_spire_golem_spawn_egg",
+      "v3_volcanic_magma_slime_spawn_egg",
+      "v3_cinder_ember_wisp_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_cinder_ember_wisp": "Cinder Ember Wisp",
+    "entity.latexcraft.v3_molten_latex_strider": "Molten Latex Strider",
+    "entity.latexcraft.v3_obsidian_spire_golem": "Obsidian Spire Golem",
+    "entity.latexcraft.v3_volcanic_magma_slime": "Volcanic Magma Slime",
+    "item.latexcraft.v3_cinder_ember_wisp_dust": "Molten Cinder Dust",
+    "item.latexcraft.v3_cinder_ember_wisp_spawn_egg": "Cinder Ember Wisp Spawn Egg",
+    "item.latexcraft.v3_molten_latex_strider_spawn_egg": "Molten Latex Strider Spawn Egg",
+    "item.latexcraft.v3_obsidian_spire_golem_spawn_egg": "Obsidian Spire Golem Spawn Egg",
+    "item.latexcraft.v3_volcanic_magma_slime_spawn_egg": "Volcanic Magma Slime Spawn Egg"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_cinder_ember_wisp": "Spirito di Brace e Lattice",
+    "entity.latexcraft.v3_molten_latex_strider": "Camminatore di Lattice Fuso",
+    "entity.latexcraft.v3_obsidian_spire_golem": "Golem delle Guglie d'Ossidiana",
+    "entity.latexcraft.v3_volcanic_magma_slime": "Slime di Magma e Lattice",
+    "item.latexcraft.v3_cinder_ember_wisp_dust": "Polvere di Brace Fusa",
+    "item.latexcraft.v3_cinder_ember_wisp_spawn_egg": "Uovo Generatore di Spirito di Brace e Lattice",
+    "item.latexcraft.v3_molten_latex_strider_spawn_egg": "Uovo Generatore di Camminatore di Lattice Fuso",
+    "item.latexcraft.v3_obsidian_spire_golem_spawn_egg": "Uovo Generatore di Golem delle Guglie d'Ossidiana",
+    "item.latexcraft.v3_volcanic_magma_slime_spawn_egg": "Uovo Generatore di Slime di Magma e Lattice"
+  },
+  "tags": {
+    "c:item/dusts": [
+      "latexcraft:v3_cinder_ember_wisp_dust"
+    ],
+    "c:item/dusts/molten_cinder": [
+      "latexcraft:v3_cinder_ember_wisp_dust"
+    ],
+    "latexcraft:entity_type/molten_latex_immune": [
+      "latexcraft:v3_cinder_ember_wisp",
+      "latexcraft:v3_molten_latex_strider",
+      "latexcraft:v3_obsidian_spire_golem",
+      "latexcraft:v3_volcanic_magma_slime"
+    ],
+    "latexcraft:entity_type/v3_volcanic_mobs": [
+      "latexcraft:v3_cinder_ember_wisp",
+      "latexcraft:v3_molten_latex_strider",
+      "latexcraft:v3_obsidian_spire_golem",
+      "latexcraft:v3_volcanic_magma_slime"
+    ]
+  }
+}

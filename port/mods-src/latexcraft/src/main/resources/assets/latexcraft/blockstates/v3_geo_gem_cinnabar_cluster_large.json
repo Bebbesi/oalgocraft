@@ -1,0 +1,69 @@
+{
+  "variants": {
+    "facing=up": [
+      {
+        "model": "latexcraft:block/v3_geo_gem_cinnabar_cluster_large",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_gem_cinnabar_cluster_large",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_gem_cinnabar_cluster_large",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_gem_cinnabar_cluster_large",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=down": [
+      {
+        "model": "latexcraft:block/v3_geo_gem_cinnabar_cluster_large",
+        "x": 180,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_gem_cinnabar_cluster_large",
+        "x": 180,
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_gem_cinnabar_cluster_large",
+        "x": 180,
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_gem_cinnabar_cluster_large",
+        "x": 180,
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "facing=north": {
+      "model": "latexcraft:block/v3_geo_gem_cinnabar_cluster_large",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "latexcraft:block/v3_geo_gem_cinnabar_cluster_large",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/v3_geo_gem_cinnabar_cluster_large",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/v3_geo_gem_cinnabar_cluster_large",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

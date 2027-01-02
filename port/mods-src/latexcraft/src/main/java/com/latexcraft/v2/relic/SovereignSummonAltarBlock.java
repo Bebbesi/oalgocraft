@@ -526,8 +526,8 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
         double cz = pos.getZ() + 0.5;
 
         // Dramatic ritual roar + harmonic crystal resonance
-        level.playSound(null, pos, ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.0F, target.roarPitch());
-        level.playSound(null, pos, ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.BLOCKS, 1.25F, 0.85F);
+        level.playSound(null, pos, ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.10F, target.roarPitch());
+        level.playSound(null, pos, ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.BLOCKS, 0.72F, 0.85F);
 
         // Visual-only ritual lightning strike
         LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);

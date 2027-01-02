@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "latexcraft:rubber_wastes",
-    "latexcraft:velvet_rubber_forest"
+    "latexcraft:velvet_rubber_forest",
+    "latexcraft:v3_volc_sulfur_vent_basin",
+    "latexcraft:v3_volc_vulcanized_ash_flats"
   ]
 }

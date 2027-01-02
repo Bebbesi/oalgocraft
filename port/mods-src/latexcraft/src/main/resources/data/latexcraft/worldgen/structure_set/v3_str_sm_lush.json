@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 1304228347,
+    "separation": 11,
+    "spacing": 24
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_sm_rubber_tapper_shack",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_weeping_canopy_shrine",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_amber_sap_collecting_post",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_mossy_vine_gazebo",
+      "weight": 3
+    }
+  ]
+}

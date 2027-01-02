@@ -1,0 +1,8 @@
+{
+  "type": "latexcraft:weeping_goo_willow",
+  "min_height": 10,
+  "max_height": 16,
+  "bough_count": 7,
+  "tendril_chance": 0.72,
+  "max_tendril_length": 8
+}

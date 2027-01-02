@@ -1,6 +1,7 @@
 package com.latexcraft.v2.mob.v9.pack;
 
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -171,7 +172,19 @@ public final class AbyssalMagmaSalamanderEntity extends Monster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSoundsV2.V6_CENTIPEDE_SKITTER.get();
+        return ModSoundsV2.V9_MAGMA_SALAMANDER_HISS.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 260;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
     }
 
     @Override
@@ -186,6 +199,6 @@ public final class AbyssalMagmaSalamanderEntity extends Monster {
 
     @Override
     protected float getSoundVolume() {
-        return 0.68F;
+        return 0.62F;
     }
 }

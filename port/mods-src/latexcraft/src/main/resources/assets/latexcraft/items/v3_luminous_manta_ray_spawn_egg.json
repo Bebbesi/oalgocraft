@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_luminous_manta_ray_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -15064490
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -13837084
+      }
+    ]
+  }
+}

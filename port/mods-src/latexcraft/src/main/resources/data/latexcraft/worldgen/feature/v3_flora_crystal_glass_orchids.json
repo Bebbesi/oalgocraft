@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:v3_flora_spire_glass_orchid",
+        "weight": 7
+      },
+      {
+        "data": "latexcraft:v3_flora_spire_ash_succulent",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:v3_flora_fern_ivory",
+        "weight": 3
+      },
+      {
+        "data": "latexcraft:v3_flora_bush_amber_bud",
+        "weight": 3
+      }
+    ]
+  }
+}

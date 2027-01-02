@@ -4,14 +4,14 @@
     "minecraft:audio/ambient_sounds": {
       "additions": {
         "sound": "latexcraft:dim_crystal_chime",
-        "tick_chance": 0.0028
+        "tick_chance": 0.0018
       },
       "loop": "latexcraft:dim_ambient_wind",
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
         "sound": "latexcraft:dim_ambient_drip",
-        "tick_delay": 4500
+        "tick_delay": 6000
       }
     },
     "minecraft:audio/background_music": {
@@ -34,7 +34,7 @@
     },
     "minecraft:visual/ambient_light_color": "#5c2c42",
     "minecraft:visual/cloud_color": "#ccffd2c2",
-    "minecraft:visual/cloud_height": 176.0,
+    "minecraft:visual/cloud_height": 232.0,
     "minecraft:visual/fog_color": "#e07a9a",
     "minecraft:visual/has_sky_occluder": true,
     "minecraft:visual/sky_color": "#f497b6",
@@ -47,10 +47,10 @@
   "has_ender_dragon_fight": false,
   "has_fixed_time": false,
   "has_skylight": true,
-  "height": 256,
+  "height": 384,
   "infiniburn": "#minecraft:infiniburn_overworld",
-  "logical_height": 256,
-  "min_y": 0,
+  "logical_height": 384,
+  "min_y": -64,
   "monster_spawn_block_light_limit": 7,
   "monster_spawn_light_level": {
     "type": "minecraft:uniform",

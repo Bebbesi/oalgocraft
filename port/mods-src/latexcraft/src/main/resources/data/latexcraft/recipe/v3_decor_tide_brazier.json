@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "C C",
+    "GFG",
+    " B "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "G": "latexcraft:glowing_latex_coral_fan",
+    "F": "latexcraft:cyan_latex_block",
+    "B": "latexcraft:citadel_slate_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_tide_brazier",
+    "count": 1
+  }
+}

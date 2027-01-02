@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " D ",
+    "DRD",
+    " D "
+  ],
+  "key": {
+    "D": "latexcraft:vulcanite_dust",
+    "R": "latexcraft:raw_vulcanite"
+  },
+  "result": {
+    "id": "latexcraft:vulcanite_crystal",
+    "count": 2
+  }
+}

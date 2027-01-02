@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_phantom_comb_jelly_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -9511708
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -5736220
+      }
+    ]
+  }
+}

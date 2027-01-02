@@ -1,0 +1,14 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:vulcanized_rubber",
+  "core": "latexcraft:polymer_extruder_elastic_band",
+  "min_pressure": 180,
+  "result": {
+    "id": "latexcraft:rubber_bumper_block",
+    "count": 3
+  },
+  "extrusion_time": 120,
+  "fe_per_tick": 28,
+  "experience": 0.45,
+  "group": "rubber_bumper_block"
+}

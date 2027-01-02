@@ -1,0 +1,28 @@
+{
+  "feature": "latexcraft:v3_ore_elastium",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 8
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:trapezoid",
+        "min_inclusive": {
+          "absolute": -32
+        },
+        "max_inclusive": {
+          "absolute": 96
+        },
+        "plateau": 32
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

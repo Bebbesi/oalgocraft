@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,mode=0": {
+      "model": "latexcraft:block/v3_decor_obsidian_brazier_crimson_dim"
+    },
+    "facing=north,mode=1": {
+      "model": "latexcraft:block/v3_decor_obsidian_brazier_crimson"
+    },
+    "facing=north,mode=2": {
+      "model": "latexcraft:block/v3_decor_obsidian_brazier_crimson_dim"
+    },
+    "facing=east,mode=0": {
+      "model": "latexcraft:block/v3_decor_obsidian_brazier_crimson_dim",
+      "y": 90
+    },
+    "facing=east,mode=1": {
+      "model": "latexcraft:block/v3_decor_obsidian_brazier_crimson",
+      "y": 90
+    },
+    "facing=east,mode=2": {
+      "model": "latexcraft:block/v3_decor_obsidian_brazier_crimson_dim",
+      "y": 90
+    },
+    "facing=south,mode=0": {
+      "model": "latexcraft:block/v3_decor_obsidian_brazier_crimson_dim",
+      "y": 180
+    },
+    "facing=south,mode=1": {
+      "model": "latexcraft:block/v3_decor_obsidian_brazier_crimson",
+      "y": 180
+    },
+    "facing=south,mode=2": {
+      "model": "latexcraft:block/v3_decor_obsidian_brazier_crimson_dim",
+      "y": 180
+    },
+    "facing=west,mode=0": {
+      "model": "latexcraft:block/v3_decor_obsidian_brazier_crimson_dim",
+      "y": 270
+    },
+    "facing=west,mode=1": {
+      "model": "latexcraft:block/v3_decor_obsidian_brazier_crimson",
+      "y": 270
+    },
+    "facing=west,mode=2": {
+      "model": "latexcraft:block/v3_decor_obsidian_brazier_crimson_dim",
+      "y": 270
+    }
+  }
+}

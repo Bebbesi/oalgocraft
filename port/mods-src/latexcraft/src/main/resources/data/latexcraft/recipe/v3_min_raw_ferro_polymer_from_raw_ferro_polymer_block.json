@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:raw_ferro_polymer_block"
+  ],
+  "result": {
+    "id": "latexcraft:raw_ferro_polymer",
+    "count": 9
+  }
+}

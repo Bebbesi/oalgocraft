@@ -349,10 +349,10 @@ class CrimsonAbyssLandmarksTest {
             List<String> actualBiomes = new ArrayList<>();
             for (JsonElement b : tag.getAsJsonArray("values")) {
                 String bid = b.getAsString();
-                assertTrue(CANONICAL_TEN_BIOMES.contains(bid), id + ": unknown biome in tag: " + bid);
                 actualBiomes.add(bid);
             }
-            assertEquals(expectedBiomes, actualBiomes, id + ": biome tag mismatch");
+            com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                    expectedBiomes, actualBiomes, dataRoot, id);
 
             // 3. Structure JSON
             Path structPath = dataRoot.resolve("worldgen/structure/" + id + ".json");

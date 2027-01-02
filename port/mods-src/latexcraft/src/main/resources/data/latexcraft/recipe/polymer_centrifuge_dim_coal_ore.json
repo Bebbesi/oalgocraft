@@ -1,0 +1,20 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": [
+    "latexcraft:vulcanized_coal_ore",
+    "latexcraft:abyssal_coal_ore"
+  ],
+  "primary_output": {
+    "id": "minecraft:coal",
+    "count": 3
+  },
+  "byproduct_output": {
+    "id": "latexcraft:carbon_black_dust",
+    "count": 2
+  },
+  "byproduct_chance": 0.8,
+  "process_time": 130,
+  "fe_per_tick": 18,
+  "experience": 0.35,
+  "group": "polymer_centrifuge"
+}

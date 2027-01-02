@@ -1,0 +1,695 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-str-medium-16",
+  "tags": {
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_fanatic_wayside_chapel": [
+      "latexcraft:crimson_resin_grottos",
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_sovereign_crown_plateau"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_zealot_ritual_cloister": [
+      "latexcraft:obsidian_spire_highlands",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_sovereign_crown_plateau"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_obsidian_bell_shrine": [
+      "latexcraft:obsidian_spire_highlands",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_violet_resonant_dunes",
+      "latexcraft:v3_volc_obsidian_spire_wastes"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_stained_latex_oratory": [
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:velvet_rubber_forest"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_pressurized_pump_station": [
+      "latexcraft:containment_citadel_grounds",
+      "latexcraft:rubber_wastes",
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_electro_polymer_marsh",
+      "latexcraft:v3_crys_shattered_containment_grounds"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_rubber_vulcanizing_outpost": [
+      "latexcraft:containment_citadel_grounds",
+      "latexcraft:rubber_wastes",
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_chrome_telemetry_tower": [
+      "latexcraft:containment_citadel_grounds",
+      "latexcraft:metallic_canopy_glades",
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:v3_crys_shattered_containment_grounds"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_breached_containment_bunker": [
+      "latexcraft:containment_citadel_grounds",
+      "latexcraft:rubber_wastes",
+      "latexcraft:v3_crys_electro_polymer_marsh",
+      "latexcraft:v3_crys_shattered_containment_grounds"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_obsidian_lava_bridge": [
+      "latexcraft:obsidian_magma_abyss",
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_molten_latex_caldera"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_molten_crucible_smithy": [
+      "latexcraft:obsidian_magma_abyss",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_spire_watch_bastion": [
+      "latexcraft:obsidian_spire_highlands",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_sulfur_condenser_rig": [
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_abyssal_research_pod": [
+      "latexcraft:bioluminescent_abyss_canyon",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_sunken_reef_pavilion": [
+      "latexcraft:v3_aqua_crystal_shore_sea",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_sunken_resin_atoll"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_canopy_treehouse_sanctuary": [
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_silkbark_oldgrowth",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:velvet_rubber_forest"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_md_prismatic_crystal_observatory": [
+      "latexcraft:amethyst_crystal_savanna",
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_crys_violet_resonant_dunes"
+    ],
+    "latexcraft:worldgen/structure/v3_medium_structures": [
+      "latexcraft:v3_str_md_abyssal_research_pod",
+      "latexcraft:v3_str_md_breached_containment_bunker",
+      "latexcraft:v3_str_md_canopy_treehouse_sanctuary",
+      "latexcraft:v3_str_md_chrome_telemetry_tower",
+      "latexcraft:v3_str_md_fanatic_wayside_chapel",
+      "latexcraft:v3_str_md_molten_crucible_smithy",
+      "latexcraft:v3_str_md_obsidian_bell_shrine",
+      "latexcraft:v3_str_md_obsidian_lava_bridge",
+      "latexcraft:v3_str_md_pressurized_pump_station",
+      "latexcraft:v3_str_md_prismatic_crystal_observatory",
+      "latexcraft:v3_str_md_rubber_vulcanizing_outpost",
+      "latexcraft:v3_str_md_spire_watch_bastion",
+      "latexcraft:v3_str_md_stained_latex_oratory",
+      "latexcraft:v3_str_md_sulfur_condenser_rig",
+      "latexcraft:v3_str_md_sunken_reef_pavilion",
+      "latexcraft:v3_str_md_zealot_ritual_cloister"
+    ]
+  },
+  "v3_structures_metadata": {
+    "tier": "medium",
+    "total_structures": 16,
+    "total_structure_sets": 4,
+    "structure_sets": [
+      {
+        "id": "v3_str_md_fanatic_temples",
+        "tier": "medium",
+        "spacing": 38,
+        "separation": 18,
+        "salt": 1384729153,
+        "exclusion_zone": {
+          "chunk_count": 4,
+          "other_set": "latexcraft:leviathan_citadel"
+        },
+        "structures": [
+          "v3_str_md_fanatic_wayside_chapel",
+          "v3_str_md_zealot_ritual_cloister",
+          "v3_str_md_obsidian_bell_shrine",
+          "v3_str_md_stained_latex_oratory"
+        ]
+      },
+      {
+        "id": "v3_str_md_industrial_labs",
+        "tier": "medium",
+        "spacing": 36,
+        "separation": 17,
+        "salt": 1384729277,
+        "exclusion_zone": {
+          "chunk_count": 4,
+          "other_set": "latexcraft:leviathan_citadel"
+        },
+        "structures": [
+          "v3_str_md_pressurized_pump_station",
+          "v3_str_md_rubber_vulcanizing_outpost",
+          "v3_str_md_chrome_telemetry_tower",
+          "v3_str_md_breached_containment_bunker"
+        ]
+      },
+      {
+        "id": "v3_str_md_volcanic_spires",
+        "tier": "medium",
+        "spacing": 40,
+        "separation": 19,
+        "salt": 1384729399,
+        "exclusion_zone": {
+          "chunk_count": 4,
+          "other_set": "latexcraft:leviathan_citadel"
+        },
+        "structures": [
+          "v3_str_md_obsidian_lava_bridge",
+          "v3_str_md_molten_crucible_smithy",
+          "v3_str_md_spire_watch_bastion",
+          "v3_str_md_sulfur_condenser_rig"
+        ]
+      },
+      {
+        "id": "v3_str_md_aquatic_lush_crystal",
+        "tier": "medium",
+        "spacing": 42,
+        "separation": 20,
+        "salt": 1384729511,
+        "exclusion_zone": {
+          "chunk_count": 4,
+          "other_set": "latexcraft:leviathan_citadel"
+        },
+        "structures": [
+          "v3_str_md_abyssal_research_pod",
+          "v3_str_md_sunken_reef_pavilion",
+          "v3_str_md_canopy_treehouse_sanctuary",
+          "v3_str_md_prismatic_crystal_observatory"
+        ]
+      }
+    ],
+    "structures": [
+      {
+        "id": "v3_str_md_fanatic_wayside_chapel",
+        "structure_set": "v3_str_md_fanatic_temples",
+        "category": "fanatic_temple",
+        "tier": "medium",
+        "footprint": [
+          17,
+          18,
+          21
+        ],
+        "blocks_count": 6426,
+        "palette_size": 37,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_thin",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 2,
+        "spawner_count": 1,
+        "loot_table": "latexcraft:chests/v3_str_md_fanatic_wayside_chapel",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_fanatic_wayside_chapel",
+        "biomes": [
+          "latexcraft:crimson_resin_grottos",
+          "latexcraft:v3_crys_alabaster_rubber_terraces",
+          "latexcraft:v3_crys_fanatic_cathedral_wastes",
+          "latexcraft:v3_crys_sovereign_crown_plateau"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_fanatic_wayside_chapel.nbt"
+      },
+      {
+        "id": "v3_str_md_zealot_ritual_cloister",
+        "structure_set": "v3_str_md_fanatic_temples",
+        "category": "fanatic_temple",
+        "tier": "medium",
+        "footprint": [
+          23,
+          16,
+          23
+        ],
+        "blocks_count": 8464,
+        "palette_size": 40,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_box",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 3,
+        "spawner_count": 2,
+        "loot_table": "latexcraft:chests/v3_str_md_zealot_ritual_cloister",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_zealot_ritual_cloister",
+        "biomes": [
+          "latexcraft:obsidian_spire_highlands",
+          "latexcraft:v3_crys_cinnabar_crystal_steppe",
+          "latexcraft:v3_crys_fanatic_cathedral_wastes",
+          "latexcraft:v3_crys_sovereign_crown_plateau"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_zealot_ritual_cloister.nbt"
+      },
+      {
+        "id": "v3_str_md_obsidian_bell_shrine",
+        "structure_set": "v3_str_md_fanatic_temples",
+        "category": "fanatic_temple",
+        "tier": "medium",
+        "footprint": [
+          15,
+          24,
+          15
+        ],
+        "blocks_count": 5400,
+        "palette_size": 33,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_thin",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 2,
+        "spawner_count": 1,
+        "loot_table": "latexcraft:chests/v3_str_md_obsidian_bell_shrine",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_obsidian_bell_shrine",
+        "biomes": [
+          "latexcraft:obsidian_spire_highlands",
+          "latexcraft:v3_crys_fanatic_cathedral_wastes",
+          "latexcraft:v3_crys_violet_resonant_dunes",
+          "latexcraft:v3_volc_obsidian_spire_wastes"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_obsidian_bell_shrine.nbt"
+      },
+      {
+        "id": "v3_str_md_stained_latex_oratory",
+        "structure_set": "v3_str_md_fanatic_temples",
+        "category": "fanatic_temple",
+        "tier": "medium",
+        "footprint": [
+          19,
+          17,
+          19
+        ],
+        "blocks_count": 6137,
+        "palette_size": 36,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_thin",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 2,
+        "spawner_count": 1,
+        "loot_table": "latexcraft:chests/v3_str_md_stained_latex_oratory",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_stained_latex_oratory",
+        "biomes": [
+          "latexcraft:v3_crys_alabaster_rubber_terraces",
+          "latexcraft:v3_crys_fanatic_cathedral_wastes",
+          "latexcraft:v3_crys_prismatic_quartz_spirelands",
+          "latexcraft:velvet_rubber_forest"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_stained_latex_oratory.nbt"
+      },
+      {
+        "id": "v3_str_md_pressurized_pump_station",
+        "structure_set": "v3_str_md_industrial_labs",
+        "category": "industrial_lab",
+        "tier": "medium",
+        "footprint": [
+          21,
+          16,
+          19
+        ],
+        "blocks_count": 6384,
+        "palette_size": 46,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_box",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 2,
+        "spawner_count": 2,
+        "loot_table": "latexcraft:chests/v3_str_md_pressurized_pump_station",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_pressurized_pump_station",
+        "biomes": [
+          "latexcraft:containment_citadel_grounds",
+          "latexcraft:rubber_wastes",
+          "latexcraft:v3_crys_chrome_monolith_plains",
+          "latexcraft:v3_crys_electro_polymer_marsh",
+          "latexcraft:v3_crys_shattered_containment_grounds"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_pressurized_pump_station.nbt"
+      },
+      {
+        "id": "v3_str_md_rubber_vulcanizing_outpost",
+        "structure_set": "v3_str_md_industrial_labs",
+        "category": "industrial_lab",
+        "tier": "medium",
+        "footprint": [
+          21,
+          15,
+          21
+        ],
+        "blocks_count": 6615,
+        "palette_size": 46,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_box",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 3,
+        "spawner_count": 2,
+        "loot_table": "latexcraft:chests/v3_str_md_rubber_vulcanizing_outpost",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_rubber_vulcanizing_outpost",
+        "biomes": [
+          "latexcraft:containment_citadel_grounds",
+          "latexcraft:rubber_wastes",
+          "latexcraft:v3_crys_chrome_monolith_plains",
+          "latexcraft:v3_crys_shattered_containment_grounds",
+          "latexcraft:v3_volc_vulcanized_ash_flats"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_rubber_vulcanizing_outpost.nbt"
+      },
+      {
+        "id": "v3_str_md_chrome_telemetry_tower",
+        "structure_set": "v3_str_md_industrial_labs",
+        "category": "industrial_lab",
+        "tier": "medium",
+        "footprint": [
+          15,
+          25,
+          15
+        ],
+        "blocks_count": 5625,
+        "palette_size": 28,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_thin",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 2,
+        "spawner_count": 1,
+        "loot_table": "latexcraft:chests/v3_str_md_chrome_telemetry_tower",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_chrome_telemetry_tower",
+        "biomes": [
+          "latexcraft:containment_citadel_grounds",
+          "latexcraft:metallic_canopy_glades",
+          "latexcraft:v3_crys_chrome_monolith_plains",
+          "latexcraft:v3_crys_mirror_gloss_salt_flats",
+          "latexcraft:v3_crys_shattered_containment_grounds"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_chrome_telemetry_tower.nbt"
+      },
+      {
+        "id": "v3_str_md_breached_containment_bunker",
+        "structure_set": "v3_str_md_industrial_labs",
+        "category": "industrial_lab",
+        "tier": "medium",
+        "footprint": [
+          23,
+          14,
+          19
+        ],
+        "blocks_count": 6118,
+        "palette_size": 34,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_box",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 3,
+        "spawner_count": 2,
+        "loot_table": "latexcraft:chests/v3_str_md_breached_containment_bunker",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_breached_containment_bunker",
+        "biomes": [
+          "latexcraft:containment_citadel_grounds",
+          "latexcraft:rubber_wastes",
+          "latexcraft:v3_crys_electro_polymer_marsh",
+          "latexcraft:v3_crys_shattered_containment_grounds"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_breached_containment_bunker.nbt"
+      },
+      {
+        "id": "v3_str_md_obsidian_lava_bridge",
+        "structure_set": "v3_str_md_volcanic_spires",
+        "category": "volcanic_spire",
+        "tier": "medium",
+        "footprint": [
+          25,
+          15,
+          15
+        ],
+        "blocks_count": 5625,
+        "palette_size": 25,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_box",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 2,
+        "spawner_count": 2,
+        "loot_table": "latexcraft:chests/v3_str_md_obsidian_lava_bridge",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_obsidian_lava_bridge",
+        "biomes": [
+          "latexcraft:obsidian_magma_abyss",
+          "latexcraft:v3_volc_black_lava_cascade_chasm",
+          "latexcraft:v3_volc_charred_polymer_canyon",
+          "latexcraft:v3_volc_molten_latex_caldera"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_obsidian_lava_bridge.nbt"
+      },
+      {
+        "id": "v3_str_md_molten_crucible_smithy",
+        "structure_set": "v3_str_md_volcanic_spires",
+        "category": "volcanic_spire",
+        "tier": "medium",
+        "footprint": [
+          21,
+          16,
+          19
+        ],
+        "blocks_count": 6384,
+        "palette_size": 33,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_box",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 2,
+        "spawner_count": 2,
+        "loot_table": "latexcraft:chests/v3_str_md_molten_crucible_smithy",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_molten_crucible_smithy",
+        "biomes": [
+          "latexcraft:obsidian_magma_abyss",
+          "latexcraft:v3_volc_cinder_rubber_crags",
+          "latexcraft:v3_volc_magma_vein_pillars",
+          "latexcraft:v3_volc_molten_latex_caldera",
+          "latexcraft:v3_volc_vulcanized_ash_flats"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_molten_crucible_smithy.nbt"
+      },
+      {
+        "id": "v3_str_md_spire_watch_bastion",
+        "structure_set": "v3_str_md_volcanic_spires",
+        "category": "volcanic_spire",
+        "tier": "medium",
+        "footprint": [
+          19,
+          22,
+          19
+        ],
+        "blocks_count": 7942,
+        "palette_size": 30,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_thin",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 2,
+        "spawner_count": 2,
+        "loot_table": "latexcraft:chests/v3_str_md_spire_watch_bastion",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_spire_watch_bastion",
+        "biomes": [
+          "latexcraft:obsidian_spire_highlands",
+          "latexcraft:v3_volc_cinder_rubber_crags",
+          "latexcraft:v3_volc_emissive_needle_badlands",
+          "latexcraft:v3_volc_obsidian_spire_wastes",
+          "latexcraft:v3_volc_shattered_gloss_monoliths"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_spire_watch_bastion.nbt"
+      },
+      {
+        "id": "v3_str_md_sulfur_condenser_rig",
+        "structure_set": "v3_str_md_volcanic_spires",
+        "category": "volcanic_spire",
+        "tier": "medium",
+        "footprint": [
+          19,
+          20,
+          19
+        ],
+        "blocks_count": 7220,
+        "palette_size": 48,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_thin",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 2,
+        "spawner_count": 1,
+        "loot_table": "latexcraft:chests/v3_str_md_sulfur_condenser_rig",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_sulfur_condenser_rig",
+        "biomes": [
+          "latexcraft:v3_volc_charred_polymer_canyon",
+          "latexcraft:v3_volc_magma_vein_pillars",
+          "latexcraft:v3_volc_sulfur_vent_basin",
+          "latexcraft:v3_volc_vulcanized_ash_flats"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_sulfur_condenser_rig.nbt"
+      },
+      {
+        "id": "v3_str_md_abyssal_research_pod",
+        "structure_set": "v3_str_md_aquatic_lush_crystal",
+        "category": "aquatic",
+        "tier": "medium",
+        "footprint": [
+          21,
+          18,
+          21
+        ],
+        "blocks_count": 3827,
+        "palette_size": 44,
+        "foundation_skirt_depth": 4,
+        "heightmap": "OCEAN_FLOOR_WG",
+        "terrain_adaptation": "beard_thin",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": true,
+        "chest_count": 3,
+        "spawner_count": 2,
+        "loot_table": "latexcraft:chests/v3_str_md_abyssal_research_pod",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_abyssal_research_pod",
+        "biomes": [
+          "latexcraft:bioluminescent_abyss_canyon",
+          "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+          "latexcraft:v3_aqua_bioluminescent_trench",
+          "latexcraft:v3_aqua_luminous_kelp_abyss",
+          "latexcraft:v3_aqua_midnight_jellyfish_sea"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_abyssal_research_pod.nbt"
+      },
+      {
+        "id": "v3_str_md_sunken_reef_pavilion",
+        "structure_set": "v3_str_md_aquatic_lush_crystal",
+        "category": "aquatic",
+        "tier": "medium",
+        "footprint": [
+          21,
+          16,
+          21
+        ],
+        "blocks_count": 3915,
+        "palette_size": 28,
+        "foundation_skirt_depth": 4,
+        "heightmap": "OCEAN_FLOOR_WG",
+        "terrain_adaptation": "beard_thin",
+        "liquid_settings": "apply_waterlogging",
+        "fluid_logged": true,
+        "chest_count": 3,
+        "spawner_count": 2,
+        "loot_table": "latexcraft:chests/v3_str_md_sunken_reef_pavilion",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_sunken_reef_pavilion",
+        "biomes": [
+          "latexcraft:v3_aqua_crystal_shore_sea",
+          "latexcraft:v3_aqua_glowing_estuary",
+          "latexcraft:v3_aqua_neon_coral_goo_reef",
+          "latexcraft:v3_aqua_opalescent_latex_lagoon",
+          "latexcraft:v3_aqua_phosphor_tidepools",
+          "latexcraft:v3_aqua_sunken_resin_atoll"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_sunken_reef_pavilion.nbt"
+      },
+      {
+        "id": "v3_str_md_canopy_treehouse_sanctuary",
+        "structure_set": "v3_str_md_aquatic_lush_crystal",
+        "category": "lush",
+        "tier": "medium",
+        "footprint": [
+          21,
+          23,
+          21
+        ],
+        "blocks_count": 10143,
+        "palette_size": 49,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_thin",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 3,
+        "spawner_count": 1,
+        "loot_table": "latexcraft:chests/v3_str_md_canopy_treehouse_sanctuary",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_canopy_treehouse_sanctuary",
+        "biomes": [
+          "latexcraft:v3_lush_amber_sap_fen",
+          "latexcraft:v3_lush_dewdrop_latex_meadow",
+          "latexcraft:v3_lush_elastomer_mangroves",
+          "latexcraft:v3_lush_emerald_gloss_jungle",
+          "latexcraft:v3_lush_giant_canopy_sanctuary",
+          "latexcraft:v3_lush_overgrown_vine_gorge",
+          "latexcraft:v3_lush_primeval_rubber_rainforest",
+          "latexcraft:v3_lush_silkbark_oldgrowth",
+          "latexcraft:v3_lush_velvet_moss_highlands",
+          "latexcraft:v3_lush_weeping_white_canopy",
+          "latexcraft:velvet_rubber_forest"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_canopy_treehouse_sanctuary.nbt"
+      },
+      {
+        "id": "v3_str_md_prismatic_crystal_observatory",
+        "structure_set": "v3_str_md_aquatic_lush_crystal",
+        "category": "crystal",
+        "tier": "medium",
+        "footprint": [
+          21,
+          22,
+          21
+        ],
+        "blocks_count": 9702,
+        "palette_size": 37,
+        "foundation_skirt_depth": 5,
+        "heightmap": "WORLD_SURFACE_WG",
+        "terrain_adaptation": "beard_thin",
+        "liquid_settings": "ignore_waterlogging",
+        "fluid_logged": false,
+        "chest_count": 3,
+        "spawner_count": 1,
+        "loot_table": "latexcraft:chests/v3_str_md_prismatic_crystal_observatory",
+        "biome_tag": "#latexcraft:has_structure/v3_str_md_prismatic_crystal_observatory",
+        "biomes": [
+          "latexcraft:amethyst_crystal_savanna",
+          "latexcraft:v3_crys_alabaster_rubber_terraces",
+          "latexcraft:v3_crys_cinnabar_crystal_steppe",
+          "latexcraft:v3_crys_mirror_gloss_salt_flats",
+          "latexcraft:v3_crys_prismatic_quartz_spirelands",
+          "latexcraft:v3_crys_violet_resonant_dunes"
+        ],
+        "nbt_path": "data/latexcraft/structure/v3_str_md_prismatic_crystal_observatory.nbt"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "latexcraft:v3_aqua_neon_coral_goo_reef",
+    "latexcraft:v3_aqua_sunken_resin_atoll",
+    "latexcraft:v3_aqua_opalescent_latex_lagoon",
+    "latexcraft:v3_aqua_phosphor_tidepools",
+    "latexcraft:v3_aqua_crystal_shore_sea"
+  ],
+  "spawners": [
+    {
+      "type": "latexcraft:v3_crystal_reef_seahorse",
+      "weight": 26,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      }
+    },
+    {
+      "type": "latexcraft:v3_phosphor_nautilus",
+      "weight": 20,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 3
+      }
+    },
+    {
+      "type": "latexcraft:v3_glowing_sea_dragon",
+      "weight": 14,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    }
+  ]
+}

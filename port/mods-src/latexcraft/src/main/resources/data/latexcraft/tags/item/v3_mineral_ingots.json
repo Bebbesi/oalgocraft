@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:abyssal_latexite_ingot",
+    "latexcraft:aether_elastomer_ingot",
+    "latexcraft:chrome_ferrite_ingot",
+    "latexcraft:elastium_ingot",
+    "latexcraft:ferro_polymer_ingot",
+    "latexcraft:vulcanite_ingot"
+  ]
+}

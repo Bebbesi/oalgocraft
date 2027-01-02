@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": "latexcraft:obsidian_quartz_shard",
+  "primary_output": {
+    "id": "latexcraft:obsidian_quartz_dust",
+    "count": 2
+  },
+  "byproduct_output": {
+    "id": "latexcraft:carbon_black_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.5,
+  "process_time": 160,
+  "fe_per_tick": 24,
+  "experience": 0.6,
+  "group": "polymer_centrifuge"
+}

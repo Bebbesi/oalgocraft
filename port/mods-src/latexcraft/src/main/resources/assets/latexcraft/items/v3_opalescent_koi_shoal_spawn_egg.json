@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_opalescent_koi_shoal_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -858892
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -12132136
+      }
+    ]
+  }
+}

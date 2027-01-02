@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_bush_volcanic_cinder"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_volcanic_cinder",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_volcanic_cinder",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_volcanic_cinder",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_volcanic_cinder_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_volcanic_cinder_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_volcanic_cinder_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_volcanic_cinder_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_volcanic_cinder_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_volcanic_cinder_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_volcanic_cinder_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_volcanic_cinder_var3",
+        "y": 270
+      }
+    ]
+  }
+}

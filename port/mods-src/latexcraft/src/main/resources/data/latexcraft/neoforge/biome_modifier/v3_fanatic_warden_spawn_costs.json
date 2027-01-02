@@ -1,0 +1,18 @@
+{
+  "type": "neoforge:add_spawn_costs",
+  "biomes": [
+    "latexcraft:v3_crys_fanatic_cathedral_wastes",
+    "latexcraft:v3_cave_sunken_fanatic_catacombs",
+    "latexcraft:v3_crys_alabaster_rubber_terraces",
+    "latexcraft:v3_crys_cinnabar_crystal_steppe",
+    "latexcraft:v3_crys_sovereign_crown_plateau",
+    "latexcraft:containment_citadel_grounds",
+    "latexcraft:obsidian_spire_highlands",
+    "latexcraft:v3_crys_shattered_containment_grounds"
+  ],
+  "entity_types": "latexcraft:v3_fanatic_cenobite_warden",
+  "spawn_cost": {
+    "energy_budget": 0.14,
+    "charge": 0.95
+  }
+}

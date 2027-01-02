@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:bio_synthesizer_light_module",
+    "latexcraft:bio_synthesizer_gel"
+  ],
+  "result": {
+    "id": "latexcraft:bioluminescent_hanging_lantern",
+    "count": 2
+  }
+}

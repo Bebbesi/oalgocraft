@@ -4,10 +4,17 @@
   "size": 8,
   "targets": [
     {
-      "state": "minecraft:deepslate_redstone_ore",
+      "state": "latexcraft:vulcanized_redstone_ore",
       "target": {
         "predicate_type": "minecraft:tag_match",
-        "tag": "latexcraft:latex_ore_replaceables"
+        "tag": "latexcraft:vulcanized_ore_replaceables"
+      }
+    },
+    {
+      "state": "latexcraft:abyssal_redstone_ore",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "latexcraft:abyssal_ore_replaceables"
       }
     }
   ]

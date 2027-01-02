@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_slab",
+  "key": {
+    "#": "latexcraft:tendril_mangrove_planks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "latexcraft:tendril_mangrove_slab",
+    "count": 6
+  }
+}

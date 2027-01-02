@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:latex_sheet",
+  "core": [
+    "minecraft:string",
+    "latexcraft:elastium_nugget"
+  ],
+  "min_pressure": 100,
+  "result": {
+    "id": "latexcraft:polymer_extruder_elastic_band",
+    "count": 3
+  },
+  "extrusion_time": 110,
+  "fe_per_tick": 24,
+  "experience": 0.35,
+  "group": "polymer_extruder_elastic_band"
+}

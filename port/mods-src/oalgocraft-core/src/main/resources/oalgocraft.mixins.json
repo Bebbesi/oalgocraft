@@ -97,6 +97,7 @@
     "RecipeUnlockedTriggerMixin",
     "ServerEntityPassengersMixin",
     "RegionFileStorageMixin",
+    "ReloadableResourceManagerAccessor",
     "ReloadableServerResourcesEncoderCacheMixin",
     "PeacefulMonstersMixin",
     "PowahBlockDropsMixin",

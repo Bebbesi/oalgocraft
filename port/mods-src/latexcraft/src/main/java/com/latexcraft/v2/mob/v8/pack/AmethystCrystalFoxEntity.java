@@ -1,6 +1,7 @@
 package com.latexcraft.v2.mob.v8.pack;
 
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -183,7 +184,19 @@ public final class AmethystCrystalFoxEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSoundsV2.V4_PUP_SQUEAK.get();
+        return ModSoundsV2.V8_FOX_CHIRP.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 320;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
     }
 
     @Override
@@ -198,7 +211,7 @@ public final class AmethystCrystalFoxEntity extends PathfinderMob {
 
     @Override
     protected float getSoundVolume() {
-        return 0.72F;
+        return 0.50F;
     }
 
     /** Playful twilight pounce-hop when spotting nearby players (zero-GC). */

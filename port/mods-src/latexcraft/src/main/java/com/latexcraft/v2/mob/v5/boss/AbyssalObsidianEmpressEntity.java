@@ -3,6 +3,7 @@ package com.latexcraft.v2.mob.v5.boss;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -333,7 +334,7 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
             this.domainCooldown = 200;
             setDomainActive(true);
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.V3_SOVEREIGN_ROAR.get(), SoundSource.HOSTILE, 1.9F, 1.18F);
+                    null, this.blockPosition(), ModSoundsV2.V3_SOVEREIGN_ROAR.get(), SoundSource.HOSTILE, 1.00F, 1.18F);
             return;
         }
 
@@ -343,7 +344,7 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
             this.novaCooldown = 145;
             setWindupProgress(0.25F);
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.CRYSTAL_CLUSTER_CHIME.get(), SoundSource.HOSTILE, 1.6F, 0.72F);
+                    null, this.blockPosition(), ModSoundsV2.CRYSTAL_CLUSTER_CHIME.get(), SoundSource.HOSTILE, 0.93F, 0.72F);
             return;
         }
 
@@ -364,7 +365,7 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
             this.scytheCooldown = phase2 ? 62 : 85;
             setWindupProgress(0.25F);
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.V3_TENTACLE_WHIP_SLITHER.get(), SoundSource.HOSTILE, 1.3F, 0.78F);
+                    null, this.blockPosition(), ModSoundsV2.V3_TENTACLE_WHIP_SLITHER.get(), SoundSource.HOSTILE, 0.87F, 0.78F);
         }
     }
 
@@ -376,7 +377,7 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
         this.addEffect(new MobEffectInstance(MobEffects.SPEED, 220, 0, false, false));
         this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 120, 0, false, false));
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.V3_SOVEREIGN_PHASE_TRANSITION.get(), SoundSource.HOSTILE, 2.3F, 1.12F);
+                null, this.blockPosition(), ModSoundsV2.V3_SOVEREIGN_PHASE_TRANSITION.get(), SoundSource.HOSTILE, 1.09F, 1.12F);
         executeTwinOrbitalNova(serverLevel);
     }
 
@@ -385,7 +386,7 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
         this.recoveryTicks = 14;
         serverLevel.broadcastEntityEvent(this, EVENT_SCYTHE_WAVE);
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.V3_TENTACLE_WHIP_SLITHER.get(), SoundSource.HOSTILE, 1.8F, 0.88F);
+                null, this.blockPosition(), ModSoundsV2.V3_TENTACLE_WHIP_SLITHER.get(), SoundSource.HOSTILE, 0.98F, 0.88F);
 
         double yawRad = this.getYRot() * Mth.DEG_TO_RAD;
         double fwdX = -Math.sin(yawRad);
@@ -497,9 +498,9 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
         this.yHeadRot = faceYaw;
 
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.PORTAL_HUM.get(), SoundSource.HOSTILE, 1.4F, 1.38F);
+                null, this.blockPosition(), ModSoundsV2.PORTAL_HUM.get(), SoundSource.HOSTILE, 0.89F, 1.38F);
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.V3_TENTACLE_WHIP_SLITHER.get(), SoundSource.HOSTILE, 1.5F, 1.16F);
+                null, this.blockPosition(), ModSoundsV2.V3_TENTACLE_WHIP_SLITHER.get(), SoundSource.HOSTILE, 0.91F, 1.16F);
 
         if (serverLevel.hasNearbyAlivePlayer(destX, destY, destZ, 64.0)) {
             serverLevel.sendParticles(EMPRESS_VIOLET_DUST, destX, destY + 1.5, destZ, 6, 0.7, 1.0, 0.7, 0.06);
@@ -598,9 +599,9 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
         this.recoveryTicks = 18;
         serverLevel.broadcastEntityEvent(this, EVENT_ORBITAL_NOVA);
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.CRYSTAL_CLUSTER_CHIME.get(), SoundSource.HOSTILE, 2.1F, 0.85F);
+                null, this.blockPosition(), ModSoundsV2.CRYSTAL_CLUSTER_CHIME.get(), SoundSource.HOSTILE, 1.04F, 0.85F);
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 1.9F, 0.72F);
+                null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 1.00F, 0.72F);
 
         double radius = AbyssalObsidianEmpressMath.NOVA_OUTER_RADIUS;
         AABB box = this.getBoundingBox().inflate(radius, 4.0, radius);
@@ -690,7 +691,7 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
                     this.blockPosition(),
                     ModSoundsV2.V3_TENTACLE_WHIP_SLITHER.get(),
                     SoundSource.HOSTILE,
-                    1.35F,
+                    0.88F,
                     1.04F
             );
         }
@@ -769,7 +770,7 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
         if (this.level() instanceof ServerLevel serverLevel) {
             clearBossBar();
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.V3_BOSS_DEFEAT_FANFARE.get(), SoundSource.HOSTILE, 2.2F, 1.05F);
+                    null, this.blockPosition(), ModSoundsV2.V3_BOSS_DEFEAT_FANFARE.get(), SoundSource.HOSTILE, 1.06F, 1.05F);
             if (canEmitServerBurst()
                     && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
                 serverLevel.sendParticles(EMPRESS_VIOLET_DUST, this.getX(), this.getY() + 1.8, this.getZ(), 6, 1.3, 1.2, 1.3, 0.09);
@@ -842,6 +843,18 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
     }
 
     @Override
+    public int getAmbientSoundInterval() {
+        return 360;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return ModSoundsV2.CRYSTAL_CLUSTER_CHIME.get();
     }
@@ -858,6 +871,6 @@ public final class AbyssalObsidianEmpressEntity extends Monster {
 
     @Override
     protected float getSoundVolume() {
-        return 1.35F;
+        return 0.85F;
     }
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "latexcraft:block/v3_geo_rock_emissive_cracked_v2"
+  }
+}

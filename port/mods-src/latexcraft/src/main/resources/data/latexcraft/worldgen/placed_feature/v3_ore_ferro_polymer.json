@@ -1,0 +1,28 @@
+{
+  "feature": "latexcraft:v3_ore_ferro_polymer",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 6
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:trapezoid",
+        "min_inclusive": {
+          "absolute": -56
+        },
+        "max_inclusive": {
+          "absolute": 44
+        },
+        "plateau": 25
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

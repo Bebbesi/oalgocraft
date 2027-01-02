@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#latexcraft:crystal_blossom_logs"
+  ],
+  "result": {
+    "id": "latexcraft:crystal_blossom_planks",
+    "count": 4
+  }
+}

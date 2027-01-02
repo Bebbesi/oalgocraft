@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/chrome_latex_planks"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/chrome_latex_planks",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/chrome_latex_planks_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_latex_planks_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_latex_planks_v4",
+        "weight": 3
+      }
+    ]
   }
 }

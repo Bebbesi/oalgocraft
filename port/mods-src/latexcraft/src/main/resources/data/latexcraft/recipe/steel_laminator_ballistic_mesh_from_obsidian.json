@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:molten_foundry_obsidian_rubber_ingot",
+  "layer": "latexcraft:latex_sheet",
+  "fluid_amount": 0,
+  "result": {
+    "id": "latexcraft:steel_laminator_ballistic_mesh",
+    "count": 2
+  },
+  "pressing_time": 180,
+  "experience": 1.1,
+  "group": "steel_laminator_ballistic_mesh"
+}

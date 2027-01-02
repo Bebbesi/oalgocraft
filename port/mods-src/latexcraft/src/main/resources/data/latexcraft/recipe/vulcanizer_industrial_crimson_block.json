@@ -1,0 +1,19 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "primary": "latexcraft:black_latex_block",
+  "catalyst": [
+    "latexcraft:cinnabar_dust",
+    "minecraft:redstone"
+  ],
+  "fluid_kind": "any_latex",
+  "fluid_amount": 250,
+  "min_heat": 200,
+  "result": {
+    "id": "latexcraft:crimson_latex_block",
+    "count": 2
+  },
+  "cooking_time": 140,
+  "fe_per_tick": 32,
+  "experience": 0.5,
+  "group": "crimson_latex_block"
+}

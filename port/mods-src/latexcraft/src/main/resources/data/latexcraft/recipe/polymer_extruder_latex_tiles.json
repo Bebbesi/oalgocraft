@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:vulcanized_rubber",
+  "core": [
+    "minecraft:smooth_stone",
+    "minecraft:deepslate",
+    "latexcraft:vulcanized_basalt"
+  ],
+  "min_pressure": 150,
+  "result": {
+    "id": "latexcraft:latex_tiles",
+    "count": 4
+  },
+  "extrusion_time": 120,
+  "fe_per_tick": 28,
+  "experience": 0.4,
+  "group": "latex_tiles"
+}

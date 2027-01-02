@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:steel_ring",
+  "layer": "latexcraft:latex_goo_ball",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:steel_laminator_hydraulic_seal",
+    "count": 4
+  },
+  "pressing_time": 140,
+  "experience": 0.65,
+  "group": "steel_laminator_hydraulic_seal"
+}

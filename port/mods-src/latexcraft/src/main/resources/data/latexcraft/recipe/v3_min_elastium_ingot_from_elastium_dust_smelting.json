@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "latexcraft:elastium_dust",
+  "result": {
+    "id": "latexcraft:elastium_ingot"
+  },
+  "experience": 0.6,
+  "cookingtime": 200
+}

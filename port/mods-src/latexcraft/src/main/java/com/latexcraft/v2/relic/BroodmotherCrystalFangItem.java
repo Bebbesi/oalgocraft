@@ -180,7 +180,7 @@ public class BroodmotherCrystalFangItem extends Item {
                 cz,
                 ModSoundsV2.JUGGERNAUT_SLAM.get(),
                 SoundSource.PLAYERS,
-                1.25F,
+                1.12F,
                 1.08F + level.getRandom().nextFloat() * 0.12F
         );
         level.playSound(
@@ -190,7 +190,7 @@ public class BroodmotherCrystalFangItem extends Item {
                 cz,
                 ModSoundsV2.DIM_CRYSTAL_CHIME.get(),
                 SoundSource.PLAYERS,
-                1.20F,
+                1.05F,
                 0.92F + level.getRandom().nextFloat() * 0.16F
         );
 

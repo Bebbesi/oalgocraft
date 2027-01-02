@@ -249,4 +249,210 @@ class ClientDiskCacheTest {
         cw.visitEnd();
         return cw.toByteArray();
     }
+
+    private static PackResources mockClientPack(String packId, Map<Identifier, String> resources) {
+        Set<String> namespaces = new java.util.TreeSet<>();
+        for (Identifier id : resources.keySet()) {
+            namespaces.add(id.getNamespace());
+        }
+        return (PackResources) Proxy.newProxyInstance(PackResources.class.getClassLoader(),
+                new Class<?>[]{PackResources.class}, (proxy, method, args) -> switch (method.getName()) {
+                    case "packId" -> packId;
+                    case "getNamespaces" -> namespaces;
+                    case "getResource" -> {
+                        String body = resources.get(args[1]);
+                        yield body == null ? null
+                                : (IoSupplier<InputStream>) () -> new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8));
+                    }
+                    case "listResources" -> {
+                        String ns = (String) args[1];
+                        String prefix = args[2] + "/";
+                        PackResources.ResourceOutput out = (PackResources.ResourceOutput) args[3];
+                        for (Map.Entry<Identifier, String> e : resources.entrySet()) {
+                            if (ns.equals(e.getKey().getNamespace()) && e.getKey().getPath().startsWith(prefix)) {
+                                String body = e.getValue();
+                                out.accept(e.getKey(), () -> new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8)));
+                            }
+                        }
+                        yield null;
+                    }
+                    case "close" -> null;
+                    default -> throw new UnsupportedOperationException(method.getName());
+                });
+    }
+
+    @Test
+    void soundFingerprintIgnoresNonSoundModsAndLangEditsAndInvalidatesOnSoundsChange(@TempDir Path tmpDir) {
+        Identifier soundId = Identifier.fromNamespaceAndPath("minecraft", "sounds.json");
+        Identifier langId = Identifier.fromNamespaceAndPath("minecraft", "lang/en_us.json");
+        Identifier modLangId = Identifier.fromNamespaceAndPath("mezz_config", "lang/en_us.json");
+        Identifier overrideSoundId = Identifier.fromNamespaceAndPath("minecraft", "sounds.json");
+
+        PackResources baseSoundsV1 = mockClientPack("mod/vanilla", Map.of(
+                soundId, "{\"block.stone.break\":{\"sounds\":[\"dig/stone1\"]}}",
+                langId, "{\"item.stone\":\"Stone\"}"));
+        PackResources baseSoundsLangEdited = mockClientPack("mod/vanilla", Map.of(
+                soundId, "{\"block.stone.break\":{\"sounds\":[\"dig/stone1\"]}}",
+                langId, "{\"item.stone\":\"Updated Stone Localization\"}"));
+        PackResources nonSoundMod = mockClientPack("mod/mezz_config_gui", Map.of(
+                modLangId, "{\"mezz_config.title\":\"Config\"}"));
+        PackResources soundEdited = mockClientPack("mod/vanilla", Map.of(
+                soundId, "{\"block.stone.break\":{\"sounds\":[\"dig/stone2\"]}}"));
+        PackResources overridePack = mockClientPack("file/sound_pack", Map.of(
+                overrideSoundId, "{\"block.stone.break\":{\"replace\":true,\"sounds\":[\"dig/custom\"]}}"));
+
+        PackFingerprint fp1 = PackFingerprint.forSounds(java.util.stream.Stream.of(baseSoundsV1));
+        PackFingerprint fpWithNonSoundModAndLangEdit = PackFingerprint.forSounds(
+                java.util.stream.Stream.of(baseSoundsLangEdited, nonSoundMod));
+        assertEquals(fp1.shortHex(), fpWithNonSoundModAndLangEdit.shortHex(),
+                "Adding/updating non-sound mods or editing lang/ must NOT invalidate SoundDefinitionsDiskCache");
+        assertArrayEquals(fp1.sha256(), fpWithNonSoundModAndLangEdit.sha256());
+
+        // End-to-end SoundDefinitionsDiskCache warm HIT across unrelated mod update!
+        List<SoundDefinitionsDiskCache.CachedRegistration> regs = List.of(
+                new SoundDefinitionsDiskCache.CachedRegistration(
+                        "minecraft:block.stone.break", false, null,
+                        List.of(new SoundDefinitionsDiskCache.CachedSound("minecraft:dig/stone1", 1f, 1f, 1, (byte) 0, false, false, 16))));
+        SoundDefinitionsDiskCache.save(tmpDir, fp1, regs);
+        assertEquals(regs, SoundDefinitionsDiskCache.load(tmpDir, fpWithNonSoundModAndLangEdit));
+
+        // 1-byte sounds.json edit MUST invalidate
+        PackFingerprint fpSoundChanged = PackFingerprint.forSounds(java.util.stream.Stream.of(soundEdited));
+        assertNotEquals(fp1.shortHex(), fpSoundChanged.shortHex());
+        assertNull(SoundDefinitionsDiskCache.load(tmpDir, fpSoundChanged));
+
+        // Reordering two packs that BOTH define sounds.json MUST invalidate
+        PackFingerprint fpOrderAB = PackFingerprint.forSounds(java.util.stream.Stream.of(baseSoundsV1, overridePack));
+        PackFingerprint fpOrderBA = PackFingerprint.forSounds(java.util.stream.Stream.of(overridePack, baseSoundsV1));
+        assertNotEquals(fpOrderAB.shortHex(), fpOrderBA.shortHex());
+    }
+
+    @Test
+    void soundFingerprintSingleFlightsConcurrentCallers() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger listCalls = new java.util.concurrent.atomic.AtomicInteger();
+        PackResources p = mockClientPack("mod/a", Map.of(
+                Identifier.fromNamespaceAndPath("mod_a", "sounds.json"), "{}"));
+        net.minecraft.server.packs.resources.ResourceManager rm =
+                (net.minecraft.server.packs.resources.ResourceManager) Proxy.newProxyInstance(
+                        net.minecraft.server.packs.resources.ResourceManager.class.getClassLoader(),
+                        new Class<?>[]{net.minecraft.server.packs.resources.ResourceManager.class},
+                        (proxy, method, args) -> switch (method.getName()) {
+                            case "listPacks" -> {
+                                listCalls.incrementAndGet();
+                                Thread.sleep(25L);
+                                yield java.util.stream.Stream.of(p);
+                            }
+                            case "hashCode" -> System.identityHashCode(proxy);
+                            case "equals" -> proxy == args[0];
+                            default -> throw new UnsupportedOperationException(method.getName());
+                        });
+
+        int threads = 8;
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(threads);
+        var ready = new java.util.concurrent.CountDownLatch(threads);
+        var go = new java.util.concurrent.CountDownLatch(1);
+        try {
+            List<java.util.concurrent.Future<PackFingerprint>> futures = new ArrayList<>();
+            for (int i = 0; i < threads; i++) {
+                futures.add(pool.submit(() -> {
+                    ready.countDown();
+                    go.await();
+                    return PackFingerprint.forSounds(rm);
+                }));
+            }
+            assertTrue(ready.await(5, java.util.concurrent.TimeUnit.SECONDS));
+            go.countDown();
+            PackFingerprint first = futures.get(0).get(10, java.util.concurrent.TimeUnit.SECONDS);
+            for (var f : futures) {
+                assertEquals(first.shortHex(), f.get(10, java.util.concurrent.TimeUnit.SECONDS).shortHex());
+            }
+            assertEquals(1, listCalls.get(), "Concurrent forSounds callers must single-flight");
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void languageDiskCacheShortCircuitsWhenModernFixDynamicLanguagesActive() throws Exception {
+        byte[] enabledBytes = buildDummyModernFixPluginBytes(true);
+        byte[] disabledBytes = buildDummyModernFixPluginBytes(false);
+
+        ClassLoader enabledLoader = new ClassLoader(getClass().getClassLoader()) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                if ("org.embeddedt.modernfix.core.ModernFixMixinPlugin".equals(name)) {
+                    return defineClass(name, enabledBytes, 0, enabledBytes.length);
+                }
+                return super.findClass(name);
+            }
+        };
+        ClassLoader disabledLoader = new ClassLoader(getClass().getClassLoader()) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                if ("org.embeddedt.modernfix.core.ModernFixMixinPlugin".equals(name)) {
+                    return defineClass(name, disabledBytes, 0, disabledBytes.length);
+                }
+                return super.findClass(name);
+            }
+        };
+
+        // Initialize static `instance` field in each isolated classloader.
+        Class<?> enCls = enabledLoader.loadClass("org.embeddedt.modernfix.core.ModernFixMixinPlugin");
+        enCls.getField("instance").set(null, enCls.getDeclaredConstructor().newInstance());
+        Class<?> disCls = disabledLoader.loadClass("org.embeddedt.modernfix.core.ModernFixMixinPlugin");
+        disCls.getField("instance").set(null, disCls.getDeclaredConstructor().newInstance());
+
+        assertTrue(LanguageDiskCache.probeModernFixDynamicLanguages(enabledLoader),
+                "must detect active ModernFix mixin.perf.dynamic_languages");
+        assertFalse(LanguageDiskCache.probeModernFixDynamicLanguages(disabledLoader),
+                "must remain active when ModernFix dynamic_languages is disabled");
+
+        try {
+            LanguageDiskCache.resetDynamicLanguagesDetectionForTests();
+            assertTrue(LanguageDiskCache.shouldUseDiskCache());
+            LanguageDiskCache.markDynamicLanguagesObserved();
+            assertFalse(LanguageDiskCache.shouldUseDiskCache(),
+                    "runtime latch must short-circuit LanguageDiskCache probes with zero PackFingerprint work");
+        } finally {
+            LanguageDiskCache.resetDynamicLanguagesDetectionForTests();
+        }
+    }
+
+    private static byte[] buildDummyModernFixPluginBytes(boolean dynamicLangEnabled) {
+        var cw = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS | org.objectweb.asm.ClassWriter.COMPUTE_FRAMES);
+        String internal = "org/embeddedt/modernfix/core/ModernFixMixinPlugin";
+        cw.visit(org.objectweb.asm.Opcodes.V25,
+                org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_SUPER,
+                internal, null, "java/lang/Object", null);
+        cw.visitField(org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_STATIC,
+                "instance", "L" + internal + ";", null, null).visitEnd();
+
+        var ctor = cw.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        ctor.visitCode();
+        ctor.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        ctor.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        ctor.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        ctor.visitMaxs(0, 0);
+        ctor.visitEnd();
+
+        var isOpt = cw.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "isOptionEnabled", "(Ljava/lang/String;)Z", null, null);
+        isOpt.visitCode();
+        var falseLabel = new org.objectweb.asm.Label();
+        if (dynamicLangEnabled) {
+            isOpt.visitLdcInsn("perf.dynamic_languages.ClientLanguageMixin");
+            isOpt.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 1);
+            isOpt.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKEVIRTUAL, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", false);
+            isOpt.visitJumpInsn(org.objectweb.asm.Opcodes.IFEQ, falseLabel);
+            isOpt.visitInsn(org.objectweb.asm.Opcodes.ICONST_1);
+            isOpt.visitInsn(org.objectweb.asm.Opcodes.IRETURN);
+        }
+        isOpt.visitLabel(falseLabel);
+        isOpt.visitInsn(org.objectweb.asm.Opcodes.ICONST_0);
+        isOpt.visitInsn(org.objectweb.asm.Opcodes.IRETURN);
+        isOpt.visitMaxs(0, 0);
+        isOpt.visitEnd();
+
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
 }

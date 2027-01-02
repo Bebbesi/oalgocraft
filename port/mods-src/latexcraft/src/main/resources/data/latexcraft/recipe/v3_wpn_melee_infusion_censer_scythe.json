@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:infusion_chamber_weapon_blank",
+  "core": "latexcraft:cinnabar_resin_block",
+  "catalyst": "latexcraft:abyssal_latexite_ingot",
+  "fluid_amount": 1200,
+  "min_pressure": 450,
+  "result": {
+    "id": "latexcraft:v3_fanatic_censer_scythe",
+    "count": 1
+  },
+  "processing_time": 260,
+  "experience": 1.25,
+  "group": "v3_wpn_melee_weapons"
+}

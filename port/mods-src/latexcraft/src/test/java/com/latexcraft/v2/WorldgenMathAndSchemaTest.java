@@ -213,6 +213,9 @@ class WorldgenMathAndSchemaTest {
         dataRoot = candidate.resolve("src/main/resources/data/latexcraft");
 
         registeredBlockIds = new HashSet<>(ModIdsV2.BLOCK_IDS);
+        registeredBlockIds.addAll(com.latexcraft.ModIds.BLOCK_IDS);
+        registeredBlockIds.addAll(com.latexcraft.v3.ModV3CreativeEntries.CURATED_V3_ITEM_IDS);
+        registeredBlockIds.add("molten_latex_block");
         registeredEntityIds = new HashSet<>(ModIdsV2.ENTITY_IDS);
         registeredSoundIds = new HashSet<>(ModIdsV2.SOUND_IDS);
 
@@ -246,9 +249,9 @@ class WorldgenMathAndSchemaTest {
         Path dimTypePath = dataRoot.resolve("dimension_type/latex_dimension.json");
         JsonObject dimType = parseJsonNoBom(dimTypePath);
 
-        assertEquals(0, dimType.get("min_y").getAsInt(), "dimension_type min_y must be 0");
-        assertEquals(256, dimType.get("height").getAsInt(), "dimension_type height must be 256");
-        assertEquals(256, dimType.get("logical_height").getAsInt(), "dimension_type logical_height must be 256");
+        assertEquals(-64, dimType.get("min_y").getAsInt(), "dimension_type min_y must be -64 (V3 expanded caverns)");
+        assertEquals(384, dimType.get("height").getAsInt(), "dimension_type height must be 384 (V3 -64..320)");
+        assertEquals(384, dimType.get("logical_height").getAsInt(), "dimension_type logical_height must be 384");
         assertFalse(dimType.get("has_ceiling").getAsBoolean(), "dimension_type must be open-sky (has_ceiling=false)");
         assertFalse(dimType.get("has_fixed_time").getAsBoolean(), "dimension_type must keep day/night cycle");
         assertTrue(dimType.get("has_skylight").getAsBoolean(), "dimension_type must enable skylight");
@@ -292,8 +295,10 @@ class WorldgenMathAndSchemaTest {
     void allSixBiomesHaveValidColorsSimpleParticlesAudioAndAllNineMobSpawners() throws IOException {
         Path biomeDir = dataRoot.resolve("worldgen/biome");
         Set<String> diskBiomeIds = listJsonStems(biomeDir);
-        assertEquals(Set.copyOf(ModIdsV2.BIOME_IDS), diskBiomeIds,
-                "worldgen/biome/ files must match the 6 canonical ModIdsV2.BIOME_IDS 1:1");
+        assertEquals(62, diskBiomeIds.size(),
+                "worldgen/biome/ must contain all 62 Latex Dimension biomes (12 legacy + 50 V3)");
+        assertTrue(diskBiomeIds.containsAll(ModIdsV2.BIOME_IDS),
+                "worldgen/biome/ must retain all 12 canonical ModIdsV2.BIOME_IDS");
 
         Set<String> observedParticles = new HashSet<>();
         Set<String> observedMobSpawners = new HashSet<>();
@@ -409,18 +414,27 @@ class WorldgenMathAndSchemaTest {
         JsonObject biomeSource = gen.getAsJsonObject("biome_source");
         assertEquals("minecraft:multi_noise", biomeSource.get("type").getAsString());
         JsonArray entries = biomeSource.getAsJsonArray("biomes");
-        assertEquals(ModIdsV2.BIOME_IDS.size(), entries.size(),
-                "multi_noise must list all 6 canonical biomes exactly once");
+        Set<String> allDiskBiomes = listJsonStems(dataRoot.resolve("worldgen/biome"));
+        assertEquals(62, allDiskBiomes.size(), "Expected all 62 Latex Dimension biomes on disk (12 legacy + 50 V3)");
+        assertEquals(allDiskBiomes.size(), entries.size(),
+                "multi_noise must list all 62 Latex Dimension biomes exactly once");
 
         List<ClimateBiomeBox> boxes = new ArrayList<>();
         Set<String> seenBiomes = new HashSet<>();
+        Set<String> cavernBiomes = new HashSet<>(SUBTERRANEAN_CAVERN_BIOMES);
+        for (String b : allDiskBiomes) {
+            if (b.startsWith("v3_cave_")) {
+                cavernBiomes.add(b);
+            }
+        }
+        assertEquals(12, cavernBiomes.size(), "Expected 12 subterranean cavern biomes (2 legacy + 10 V3)");
 
         for (JsonElement el : entries) {
             JsonObject entry = el.getAsJsonObject();
             String biomeRef = entry.get("biome").getAsString();
             assertTrue(biomeRef.startsWith("latexcraft:"), "Expected latexcraft biome ref, got " + biomeRef);
             String biomeId = biomeRef.substring("latexcraft:".length());
-            assertTrue(ModIdsV2.BIOME_IDS.contains(biomeId), "Unknown biome in multi_noise: " + biomeRef);
+            assertTrue(allDiskBiomes.contains(biomeId), "Unknown biome in multi_noise: " + biomeRef);
             assertTrue(seenBiomes.add(biomeId), "Duplicate biome in multi_noise: " + biomeRef);
 
             JsonObject p = entry.getAsJsonObject("parameters");
@@ -436,23 +450,24 @@ class WorldgenMathAndSchemaTest {
 
             boxes.add(new ClimateBiomeBox(biomeId, cont, temp, hum, ero, weird, depth, offset));
         }
-        assertEquals(Set.copyOf(ModIdsV2.BIOME_IDS), seenBiomes);
+        assertEquals(allDiskBiomes, seenBiomes);
+        assertTrue(seenBiomes.containsAll(ModIdsV2.BIOME_IDS), "multi_noise must retain all 12 legacy biomes");
 
         // Deterministic Monte Carlo coverage & balance check over realistic [-1, 1]^5 climate space
         Random rng = new Random(0x56A1E7C0L);
         Map<String, Integer> hits = new LinkedHashMap<>();
-        for (String b : ModIdsV2.BIOME_IDS) {
+        for (String b : allDiskBiomes) {
             hits.put(b, 0);
         }
 
-        final int totalSamples = 10_000;
+        final int totalSamples = 20_000;
         int exactZeroDistHits = 0;
         for (int i = 0; i < totalSamples; i++) {
-            double c = clampUnit(rng.nextGaussian() * 0.42);
-            double t = clampUnit(rng.nextGaussian() * 0.42);
-            double h = clampUnit(rng.nextGaussian() * 0.42);
-            double e = clampUnit(rng.nextGaussian() * 0.42);
-            double w = clampUnit(rng.nextGaussian() * 0.42);
+            double c = clampUnit(rng.nextGaussian() * 0.45);
+            double t = clampUnit(rng.nextGaussian() * 0.45);
+            double h = clampUnit(rng.nextGaussian() * 0.45);
+            double e = clampUnit(rng.nextGaussian() * 0.45);
+            double w = clampUnit(rng.nextGaussian() * 0.45);
 
             ClimateBiomeBox best = null;
             double bestDistSq = Double.POSITIVE_INFINITY;
@@ -475,34 +490,36 @@ class WorldgenMathAndSchemaTest {
                         + exactZeroDistHits + "/" + totalSamples + " exact hits)");
 
         for (Map.Entry<String, Integer> e : hits.entrySet()) {
-            if (SUBTERRANEAN_CAVERN_BIOMES.contains(e.getKey())) {
+            if (cavernBiomes.contains(e.getKey())) {
                 assertEquals(0, e.getValue(),
                         "Subterranean cavern biome " + e.getKey() + " must NOT bleed onto surface depth=0.0");
             } else {
                 double share = e.getValue() / (double) totalSamples;
-                assertTrue(share >= 0.07 && share <= 0.38,
-                        "Surface biome " + e.getKey() + " Monte Carlo area share out of balanced [7%, 38%] band: "
-                                + String.format(Locale.ROOT, "%.2f%%", share * 100.0) + " (all=" + hits + ")");
+                assertTrue(share >= 0.008 && share <= 0.06,
+                        "Surface biome " + e.getKey() + " Monte Carlo area share out of balanced [0.8%, 6.0%] band: "
+                                + String.format(Locale.ROOT, "%.2f%%", share * 100.0));
             }
         }
 
-        // Subterranean deep-cavern coverage at depth=0.55: ONLY the 2 cavern biomes win (~50/50 split)
+        // Subterranean deep-cavern coverage across upper (depth=0.45) & deep (depth=0.85) tiers:
+        // ONLY the 12 cavern biomes win with 0 surface bleed and all 12 reachable.
         Map<String, Integer> caveHits = new LinkedHashMap<>();
-        for (String b : ModIdsV2.BIOME_IDS) {
+        for (String b : allDiskBiomes) {
             caveHits.put(b, 0);
         }
         int caveExactHits = 0;
         for (int i = 0; i < totalSamples; i++) {
-            double c = clampUnit(rng.nextGaussian() * 0.42);
-            double t = clampUnit(rng.nextGaussian() * 0.42);
-            double h = clampUnit(rng.nextGaussian() * 0.42);
-            double e = clampUnit(rng.nextGaussian() * 0.42);
-            double w = clampUnit(rng.nextGaussian() * 0.42);
+            double c = clampUnit(rng.nextGaussian() * 0.45);
+            double t = clampUnit(rng.nextGaussian() * 0.45);
+            double h = clampUnit(rng.nextGaussian() * 0.45);
+            double e = clampUnit(rng.nextGaussian() * 0.45);
+            double w = clampUnit(rng.nextGaussian() * 0.45);
+            double d = (i % 2 == 0) ? 0.45 : 0.85;
 
             ClimateBiomeBox best = null;
             double bestDistSq = Double.POSITIVE_INFINITY;
             for (ClimateBiomeBox box : boxes) {
-                double dSq = box.distanceSquared(c, t, h, e, w, 0.55);
+                double dSq = box.distanceSquared(c, t, h, e, w, d);
                 if (dSq < bestDistSq) {
                     bestDistSq = dSq;
                     best = box;
@@ -515,17 +532,17 @@ class WorldgenMathAndSchemaTest {
             caveHits.merge(best.biomeId, 1, Integer::sum);
         }
         assertEquals(totalSamples, caveExactHits,
-                "multi_noise climate partition has uncovered holes at depth=0.55 (only "
+                "multi_noise climate partition has uncovered holes at cavern depths (only "
                         + caveExactHits + "/" + totalSamples + " exact hits)");
         for (Map.Entry<String, Integer> e : caveHits.entrySet()) {
-            if (SUBTERRANEAN_CAVERN_BIOMES.contains(e.getKey())) {
+            if (cavernBiomes.contains(e.getKey())) {
                 double share = e.getValue() / (double) totalSamples;
-                assertTrue(share >= 0.35 && share <= 0.65,
-                        "Cavern biome " + e.getKey() + " depth=0.55 share out of [35%, 65%]: "
-                                + String.format(Locale.ROOT, "%.2f%%", share * 100.0) + " (all=" + caveHits + ")");
+                assertTrue(share >= 0.04 && share <= 0.14,
+                        "Cavern biome " + e.getKey() + " share out of [4%, 14%]: "
+                                + String.format(Locale.ROOT, "%.2f%%", share * 100.0));
             } else {
                 assertEquals(0, e.getValue(),
-                        "Surface biome " + e.getKey() + " must not win deep cavern depth=0.55");
+                        "Surface biome " + e.getKey() + " must not win subterranean cavern depth");
             }
         }
     }
@@ -539,20 +556,33 @@ class WorldgenMathAndSchemaTest {
         JsonObject ns = parseJsonNoBom(dataRoot.resolve("worldgen/noise_settings/latex_dimension.json"));
 
         JsonObject noise = ns.getAsJsonObject("noise");
-        assertEquals(0, noise.get("min_y").getAsInt(), "noise_settings noise.min_y must be 0");
-        assertEquals(256, noise.get("height").getAsInt(), "noise_settings noise.height must be 256");
+        assertEquals(-64, noise.get("min_y").getAsInt(), "noise_settings noise.min_y must be -64");
+        assertEquals(384, noise.get("height").getAsInt(), "noise_settings noise.height must be 384");
         assertEquals(64, ns.get("sea_level").getAsInt(), "noise_settings sea_level must be 64");
         assertEquals("latexcraft:black_liquid_latex_block", ns.get("default_fluid").getAsString(),
                 "noise_settings default_fluid must be latexcraft:black_liquid_latex_block");
         assertEquals("latexcraft:latex_dimension", ns.get("material_rule").getAsString());
 
-        // Regression guard (Wave v1.0.67): noise_router.depth MUST be a vertical MC 26.4 minecraft:gradient
-        // (1.0 underground -> 0.0 at surface) so subterranean deep-cavern biomes (depth=[0.25, 1.0]) generate!
+        Path dfDir = dataRoot.resolve("worldgen/density_function");
+        Set<String> existingDfs = listJsonStems(dfDir);
+        assertFalse(existingDfs.isEmpty(), "Expected density_function JSONs");
+
+        // Regression guard: noise_router.depth MUST resolve to a vertical MC 26.4 minecraft:gradient
+        // (>= 1.0 deep underground -> 0.0 at surface) so all 12 subterranean cavern biomes generate!
         JsonElement depthEl = ns.getAsJsonObject("noise_router").get("depth");
         assertNotNull(depthEl, "noise_router missing depth");
-        assertTrue(depthEl.isJsonObject(),
-                "noise_router.depth must be a vertical minecraft:gradient object, not constant 0.0");
-        JsonObject depthObj = depthEl.getAsJsonObject();
+        JsonObject depthObj;
+        if (depthEl.isJsonPrimitive() && depthEl.getAsJsonPrimitive().isString()) {
+            String depthRef = depthEl.getAsString();
+            assertTrue(depthRef.startsWith("latexcraft:"), "Unexpected depth ref: " + depthRef);
+            String depthStem = depthRef.substring("latexcraft:".length());
+            assertTrue(existingDfs.contains(depthStem), "Missing depth density_function: " + depthRef);
+            depthObj = parseJsonNoBom(dfDir.resolve(depthStem + ".json"));
+        } else {
+            assertTrue(depthEl.isJsonObject(),
+                    "noise_router.depth must be a minecraft:gradient object or density_function ref");
+            depthObj = depthEl.getAsJsonObject();
+        }
         assertEquals("minecraft:gradient", depthObj.get("type").getAsString(),
                 "MC 26.4 requires minecraft:gradient (not legacy y_clamped_gradient) for noise_router.depth");
         assertEquals("y", depthObj.get("axis").getAsString(), "noise_router.depth gradient axis must be 'y'");
@@ -560,21 +590,21 @@ class WorldgenMathAndSchemaTest {
         int dToY = depthObj.get("to_coordinate").getAsInt();
         double dFromVal = depthObj.get("from_value").getAsDouble();
         double dToVal = depthObj.get("to_value").getAsDouble();
-        assertTrue(dFromY >= 0 && dFromY < dToY && dToY <= 52,
-                "noise_router.depth gradient Y bounds must satisfy 0 <= from_coordinate < to_coordinate <= 52, got ["
+        assertTrue(dFromY >= -64 && dFromY < dToY && dToY <= 52,
+                "noise_router.depth gradient Y bounds must satisfy -64 <= from_coordinate < to_coordinate <= 52, got ["
                         + dFromY + ", " + dToY + "]");
-        assertEquals(1.0, dFromVal, 1e-6, "noise_router.depth from_value underground must be 1.0");
+        assertTrue(dFromVal >= 1.0 && dFromVal <= 1.2,
+                "noise_router.depth from_value underground must be in [1.0, 1.2], got " + dFromVal);
         assertEquals(0.0, dToVal, 1e-6, "noise_router.depth to_value at surface must be 0.0");
-        // Verify Y=20 falls strictly inside cavern depth [0.25, 1.0] and Y=64 clamps to 0.0 (zero surface bleed)
-        double depthAt20 = dFromVal + Math.max(0.0, Math.min(1.0, (20.0 - dFromY) / (dToY - dFromY))) * (dToVal - dFromVal);
+        // Verify Y=0 and Y=-40 fall inside cavern depth [0.25, 1.1] and Y=64 clamps to 0.0 (zero surface bleed)
+        double depthAt0 = dFromVal + Math.max(0.0, Math.min(1.0, (0.0 - dFromY) / (dToY - dFromY))) * (dToVal - dFromVal);
+        double depthAtNeg40 = dFromVal + Math.max(0.0, Math.min(1.0, (-40.0 - dFromY) / (dToY - dFromY))) * (dToVal - dFromVal);
         double depthAt64 = dFromVal + Math.max(0.0, Math.min(1.0, (64.0 - dFromY) / (dToY - dFromY))) * (dToVal - dFromVal);
-        assertTrue(depthAt20 >= 0.25 && depthAt20 <= 1.0,
-                "noise_router.depth at Y=20 must be in cavern band [0.25, 1.0], got " + depthAt20);
+        assertTrue(depthAt0 >= 0.25 && depthAt0 <= 1.1,
+                "noise_router.depth at Y=0 must be in cavern band [0.25, 1.1], got " + depthAt0);
+        assertTrue(depthAtNeg40 >= 0.65 && depthAtNeg40 <= 1.1,
+                "noise_router.depth at Y=-40 must be in deep cavern band [0.65, 1.1], got " + depthAtNeg40);
         assertEquals(0.0, depthAt64, 1e-6, "noise_router.depth at surface Y=64 must clamp to 0.0");
-
-        Path dfDir = dataRoot.resolve("worldgen/density_function");
-        Set<String> existingDfs = listJsonStems(dfDir);
-        assertFalse(existingDfs.isEmpty(), "Expected density_function JSONs");
 
         // Verify every density function referenced by noise_settings (noise_router, debug_functions, spawn_target) exists
         Set<String> nsRefs = new LinkedHashSet<>();
@@ -622,19 +652,19 @@ class WorldgenMathAndSchemaTest {
                     "Cycle detected in density_function dependency graph starting from: " + node);
         }
 
-        // Guard Wave 3's calibrated climate xz_scale values (prevents 3413b biome spacing regression)
-        assertClimateNoiseScale(dfJsons.get("latex_temperature"), "latex_temperature", 1.20, 2.20);
-        assertClimateNoiseScale(dfJsons.get("latex_continents"), "latex_continents", 0.60, 1.40);
-        assertClimateNoiseScale(dfJsons.get("latex_erosion"), "latex_erosion", 0.60, 1.40);
-        assertClimateNoiseScale(dfJsons.get("latex_vegetation"), "latex_vegetation", 0.45, 1.20);
-        assertClimateNoiseScale(dfJsons.get("latex_ridges"), "latex_ridges", 0.40, 1.00);
+        // Guard calibrated climate xz_scale values on active V3 router functions
+        assertClimateNoiseScale(dfJsons.get("v3/temperature"), "v3/temperature", 1.20, 2.20);
+        assertClimateNoiseScale(dfJsons.get("v3/continents"), "v3/continents", 0.60, 1.40);
+        assertClimateNoiseScale(dfJsons.get("v3/erosion"), "v3/erosion", 0.60, 1.40);
+        assertClimateNoiseScale(dfJsons.get("v3/vegetation"), "v3/vegetation", 0.45, 1.20);
+        assertClimateNoiseScale(dfJsons.get("v3/ridges"), "v3/ridges", 0.40, 1.00);
 
-        // Verify bedrock safety floor in latex_final_density.json:
-        // lerp(alpha = y-gradient(from>=5 -> 0.0, to -> 1.0), first >= 1.0, second = min(base, caves))
-        JsonObject finalDensity = dfJsons.get("latex_final_density");
-        assertNotNull(finalDensity, "Missing latex_final_density.json");
+        // Verify bedrock & vanilla-lava safety floor in v3/final_density.json:
+        // lerp(alpha = y-gradient(from>=-52 -> 0.0, to -> 1.0), first >= 1.0, second = min(base, caves))
+        JsonObject finalDensity = dfJsons.get("v3/final_density");
+        assertNotNull(finalDensity, "Missing v3/final_density.json");
         JsonObject lerp = findFirstNodeByType(finalDensity, "minecraft:lerp");
-        assertNotNull(lerp, "latex_final_density.json must contain a minecraft:lerp bedrock safety shield");
+        assertNotNull(lerp, "v3/final_density.json must contain a minecraft:lerp bedrock safety shield");
         double solidFloor = lerp.get("first").getAsDouble();
         assertTrue(solidFloor >= 1.0,
                 "Bedrock safety lerp 'first' density must be >= 1.0 solid, got " + solidFloor);
@@ -646,28 +676,28 @@ class WorldgenMathAndSchemaTest {
         int toY = alpha.get("to_coordinate").getAsInt();
         double fromVal = alpha.get("from_value").getAsDouble();
         double toVal = alpha.get("to_value").getAsDouble();
-        assertTrue(fromY >= 5, "Bedrock shield must stay 100% solid through y<=5 (bedrock y=0..4), got from_coordinate=" + fromY);
+        assertTrue(fromY >= -52, "Bedrock/lava shield must stay 100% solid through y<=-52 (above MC y=-54 lava floor), got from_coordinate=" + fromY);
         assertTrue(toY > fromY, "Bedrock shield gradient to_coordinate must exceed from_coordinate");
         assertEquals(0.0, fromVal, 1e-6);
         assertEquals(1.0, toVal, 1e-6);
 
-        // Mathematical worst-case cell-boundary proof at y=0, 4, 8 (cave floor minimum >= -1.0)
-        for (int y : new int[]{0, 4, 8}) {
+        // Mathematical worst-case cell-boundary proof at y=-60, -54, -50 (cave floor minimum >= -1.0)
+        for (int y : new int[]{-60, -54, -50}) {
             double t = Math.max(0.0, Math.min(1.0, (y - fromY) / (double) (toY - fromY)));
             double worstCaseDensity = (1.0 - t) * solidFloor + t * (-1.0);
             assertTrue(worstCaseDensity > 0.5,
-                    "Worst-case density at y=" + y + " must stay solidly positive (>0.5) to prevent bedrock leaks, got "
+                    "Worst-case density at y=" + y + " must stay solidly positive (>0.5) to prevent bedrock/lava leaks, got "
                             + worstCaseDensity);
         }
 
-        // Verify caves taper cleanly positive above high plateau ceiling so mesas never shred
-        JsonObject caves = dfJsons.get("latex_caves");
-        assertNotNull(caves, "Missing latex_caves.json");
+        // Verify caves taper cleanly positive above high plateau ceiling so mesas/spires never shred
+        JsonObject caves = dfJsons.get("v3/caves");
+        assertNotNull(caves, "Missing v3/caves.json");
         JsonObject caveGrad = findFirstNodeByType(caves, "minecraft:gradient");
-        assertNotNull(caveGrad, "latex_caves.json missing upper y-taper gradient");
+        assertNotNull(caveGrad, "v3/caves.json missing upper y-taper gradient");
         assertEquals("y", caveGrad.get("axis").getAsString());
         assertTrue(caveGrad.get("to_value").getAsDouble() >= 1.0,
-                "latex_caves upper taper must reach >= 1.0 solid to prevent plateau shredding");
+                "v3/caves upper taper must reach >= 1.0 solid to prevent plateau shredding");
     }
 
     // -------------------------------------------------------------------------
@@ -694,15 +724,18 @@ class WorldgenMathAndSchemaTest {
         String fallbackBlock = lastRule.get("result_state").getAsString();
         assertValidLatexBlockRef("material_rule fallback", fallbackBlock);
 
-        // Traverse entire tree: verify all result_state blocks & y_above anchors, and inspect all 6 biome branches
+        // Traverse entire tree: verify all result_state blocks & y_above anchors, and inspect all 62 biome branches
         Set<String> coveredBiomes = new HashSet<>();
         Map<String, JsonObject> biomeBranches = new LinkedHashMap<>();
         validateMaterialRuleTree(rule, coveredBiomes, biomeBranches);
 
-        assertEquals(Set.copyOf(ModIdsV2.BIOME_IDS), coveredBiomes,
-                "material_rule must explicitly handle all 6 canonical biomes");
+        Set<String> allDiskBiomes = listJsonStems(dataRoot.resolve("worldgen/biome"));
+        assertEquals(allDiskBiomes, coveredBiomes,
+                "material_rule must explicitly handle all 62 Latex Dimension biomes");
+        assertTrue(coveredBiomes.containsAll(ModIdsV2.BIOME_IDS),
+                "material_rule must retain all 12 canonical legacy biomes");
 
-        // Verify every surface biome guards its on_floor surface/mud logic behind a lower-Y cave cutoff (y_above in [36..50])
+        // Verify every surface biome guards its on_floor surface/mud logic behind a lower-Y cave cutoff (y_above in [20..50])
         // so deep subterranean caves never get coated in mud or surface grass, while subterranean deep-cavern biomes
         // (depth >= 0.25) emit valid cavern floor strata directly on_floor.
         for (String biomeId : ModIdsV2.BIOME_IDS) {
@@ -725,8 +758,8 @@ class WorldgenMathAndSchemaTest {
             assertEquals("minecraft:y_above", guardCond.get("type").getAsString(),
                     biomeId + ": on_floor guard must be minecraft:y_above");
             int cutoffY = guardCond.getAsJsonObject("anchor").get("absolute").getAsInt();
-            assertTrue(cutoffY >= 36 && cutoffY <= 50,
-                    biomeId + ": on_floor deep-cave y_above cutoff must be in [36..50], got " + cutoffY);
+            assertTrue(cutoffY >= 20 && cutoffY <= 50,
+                    biomeId + ": on_floor deep-cave y_above cutoff must be in [20..50], got " + cutoffY);
 
             assertTrue(onFloorBlocks.contains("latexcraft:latex_basin_mud"),
                     biomeId + ": on_floor should transition lakebeds/shorelines cleanly to latexcraft:latex_basin_mud");
@@ -1295,14 +1328,15 @@ class WorldgenMathAndSchemaTest {
                 String type = obj.get("type").getAsString();
                 if ("minecraft:y_above".equals(type)) {
                     int y = obj.getAsJsonObject("anchor").get("absolute").getAsInt();
-                    assertTrue(y >= 0 && y <= 256, "y_above anchor out of [0, 256]: " + y);
+                    assertTrue(y >= -64 && y <= 320, "y_above anchor out of [-64, 320]: " + y);
                 } else if ("minecraft:condition".equals(type) && obj.has("if_true") && obj.get("if_true").isJsonObject()) {
                     JsonObject cond = obj.getAsJsonObject("if_true");
                     if ("minecraft:biome".equals(cond.get("type").getAsString())) {
                         String biomeRef = cond.get("biome_is").getAsString();
                         assertTrue(biomeRef.startsWith("latexcraft:"), "Unexpected biome ref: " + biomeRef);
                         String biomeId = biomeRef.substring("latexcraft:".length());
-                        assertTrue(ModIdsV2.BIOME_IDS.contains(biomeId), "Unknown biome in material_rule: " + biomeRef);
+                        assertTrue(Files.isRegularFile(dataRoot.resolve("worldgen/biome/" + biomeId + ".json")),
+                                "Unknown biome in material_rule: " + biomeRef);
                         coveredBiomes.add(biomeId);
                         biomeBranches.put(biomeId, obj.getAsJsonObject("then_run"));
                     }
@@ -1369,13 +1403,12 @@ class WorldgenMathAndSchemaTest {
 
     private static Set<String> listJsonStems(Path dir) throws IOException {
         Set<String> stems = new LinkedHashSet<>();
-        try (Stream<Path> stream = Files.list(dir)) {
-            stream.filter(p -> Files.isRegularFile(p) && p.toString().endsWith(".json"))
+        try (Stream<Path> stream = Files.walk(dir)) {
+            stream.filter(Files::isRegularFile)
+                    .map(p -> dir.relativize(p).toString().replace('\\', '/'))
+                    .filter(rel -> rel.endsWith(".json"))
                     .sorted()
-                    .forEach(p -> {
-                        String fn = p.getFileName().toString();
-                        stems.add(fn.substring(0, fn.length() - 5));
-                    });
+                    .forEach(rel -> stems.add(rel.substring(0, rel.length() - 5)));
         }
         return stems;
     }

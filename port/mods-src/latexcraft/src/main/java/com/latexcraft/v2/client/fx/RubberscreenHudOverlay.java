@@ -3,6 +3,7 @@ package com.latexcraft.v2.client.fx;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.client.ui.LatexUiKit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
@@ -133,9 +134,17 @@ public final class RubberscreenHudOverlay implements HudLayer {
         guiGraphics.fillGradient(0, 0, width, topBand, edgeArgb, clearArgb);
         guiGraphics.fillGradient(0, height - bottomBand, width, height, clearArgb, edgeArgb);
 
-        int sideEdgeArgb = CoatingFxState.withAlpha(edgeArgb & 0x00FFFFFF, fx.hudVignetteAlpha() * 0.45f);
-        guiGraphics.fill(0, topBand, sideBand, height - bottomBand, sideEdgeArgb);
-        guiGraphics.fill(width - sideBand, topBand, width, height - bottomBand, sideEdgeArgb);
+        // Smooth 4-strip horizontal alpha feathering on side edges (eliminates hard vertical HUD seams)
+        LatexUiKit.drawFeatheredSideVignette(
+                guiGraphics,
+                width,
+                height,
+                topBand,
+                bottomBand,
+                sideBand,
+                edgeArgb & 0x00FFFFFF,
+                fx.hudVignetteAlpha() * 0.55f
+        );
 
         // Crisp 1-2px glossy specular rim hairline along the outer border
         int rimRgb = screen

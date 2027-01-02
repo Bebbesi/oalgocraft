@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_aqua_star_polyp_mat"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_star_polyp_mat",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_star_polyp_mat",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_star_polyp_mat",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_star_polyp_mat_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_star_polyp_mat_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_star_polyp_mat_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_star_polyp_mat_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_star_polyp_mat_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_star_polyp_mat_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_star_polyp_mat_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_star_polyp_mat_var3",
+        "y": 270
+      }
+    ]
+  }
+}

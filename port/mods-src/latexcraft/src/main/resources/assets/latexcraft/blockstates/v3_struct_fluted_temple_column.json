@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "axis=x": [
+      {
+        "model": "latexcraft:block/v3_struct_fluted_temple_column_horizontal_0",
+        "x": 90,
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_fluted_temple_column_horizontal_1",
+        "x": 90,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "latexcraft:block/v3_struct_fluted_temple_column_0",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_fluted_temple_column_1",
+        "weight": 2
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "latexcraft:block/v3_struct_fluted_temple_column_horizontal_0",
+        "x": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_fluted_temple_column_horizontal_1",
+        "x": 90,
+        "weight": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_kraken_phosphor_orb",
+    "latexcraft:v3_seraph_shard",
+    "latexcraft:v3_wpn_ranged_abyssal_trident",
+    "latexcraft:v3_wpn_ranged_molten_glob",
+    "latexcraft:v3_wpn_ranged_pressurized_bolt",
+    "latexcraft:v3_wpn_ranged_rail_harpoon_projectile",
+    "latexcraft:v3_wpn_ranged_tendril_grapple"
+  ]
+}

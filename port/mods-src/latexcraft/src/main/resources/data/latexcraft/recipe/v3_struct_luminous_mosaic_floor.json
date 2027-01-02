@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "POP",
+    "OLO",
+    "POP"
+  ],
+  "key": {
+    "P": "latexcraft:v3_struct_sunken_phosphor_bricks",
+    "O": "latexcraft:v3_struct_opalescent_tile",
+    "L": "minecraft:sea_lantern"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_luminous_mosaic_floor",
+    "count": 6
+  }
+}

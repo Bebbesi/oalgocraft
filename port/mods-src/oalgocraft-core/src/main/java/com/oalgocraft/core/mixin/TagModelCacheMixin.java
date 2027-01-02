@@ -32,6 +32,10 @@ public abstract class TagModelCacheMixin {
             ResourceManager resourceManager,
             CallbackInfoReturnable<Map<Identifier, List<TagLoader.EntryWithSource>>> cir
     ) {
+        if (!TagModelCache.isCacheable(this.directory, resourceManager)) {
+            OALGO$SHOULD_STORE.set(Boolean.FALSE);
+            return;
+        }
         Map<Identifier, List<TagLoader.EntryWithSource>> cached =
                 TagModelCache.tryLoad(this.directory, resourceManager);
         if (cached != null) {

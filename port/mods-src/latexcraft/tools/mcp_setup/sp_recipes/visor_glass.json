@@ -1,0 +1,50 @@
+[
+  {
+    "type": "group",
+    "name": "10_GASKET_RIM_AO",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Visor_Seal_Gasket_AO",
+        "base_color": [0.18, 0.20, 0.28],
+        "channels": {
+          "Roughness": 0.21
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "00_TINTED_VISOR_GLASS",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Visor_Edge_Fresnel_Tint",
+        "base_color": [0.115, 0.155, 0.365],
+        "channels": {
+          "Roughness": 0.056
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Smoked_Optical_Polycarbonate",
+        "base_color": [0.032, 0.042, 0.115],
+        "channels": {
+          "Roughness": 0.074,
+          "Metallic": 0.0,
+          "Height": 0.0
+        }
+      }
+    ]
+  }
+]

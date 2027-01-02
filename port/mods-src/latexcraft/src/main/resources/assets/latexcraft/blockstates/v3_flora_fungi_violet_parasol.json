@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_fungi_violet_parasol"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_violet_parasol",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_violet_parasol",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_violet_parasol",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_violet_parasol_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_violet_parasol_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_violet_parasol_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_violet_parasol_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_violet_parasol_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_violet_parasol_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_violet_parasol_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_violet_parasol_var3",
+        "y": 270
+      }
+    ]
+  }
+}

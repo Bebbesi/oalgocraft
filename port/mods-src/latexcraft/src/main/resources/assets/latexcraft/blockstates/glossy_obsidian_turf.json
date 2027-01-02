@@ -1,7 +1,82 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/glossy_obsidian_turf"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf_v2",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf_v2",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf_v2",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf_v2",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf_v3",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf_v3",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf_v3",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf_v3",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf_v4",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf_v4",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf_v4",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/glossy_obsidian_turf_v4",
+        "weight": 25,
+        "y": 270
+      }
+    ]
   }
 }
