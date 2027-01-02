@@ -17638,6 +17638,20 @@
       ]
     },
     {
+      "script": "patch_terrablender_biome_list_26_4.py",
+      "jars": [
+        "GlitchCore-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/GlitchCore-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/GlitchCore-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_s70_fusion_ownership_26_4.py",
       "jars": [
         "Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
