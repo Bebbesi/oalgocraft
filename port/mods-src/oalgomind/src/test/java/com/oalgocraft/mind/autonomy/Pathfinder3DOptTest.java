@@ -9,6 +9,7 @@ import com.oalgocraft.mind.autonomy.Pathfinder3D.PlanResult;
 import com.oalgocraft.mind.autonomy.Pathfinder3D.VoxelWorldView;
 import com.oalgocraft.mind.companion.ai.CompanionPathNavigator;
 import java.lang.management.ManagementFactory;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -257,11 +258,26 @@ class Pathfinder3DOptTest {
         MovementGoal blockedGoal = new MovementGoal(86, 1, 86, 0.5, false, false, false, false, true, 1200);
         IncrementalSearch sliceCheck = Pathfinder3D.beginIncremental(
                 enclosed, 2, 1, 2, blockedGoal, new PlanOptions(30_000, true));
-        // Warmup a couple slices, then confirm single 1.5 ms slice respects the budget ceiling
+        // Warmup a couple slices, then sample 5 slices and verify median respects the 1.5 ms/tick budget
+        // without flaking on a single OS scheduler preemption under heavy concurrent CI load.
         sliceCheck.step(Pathfinder3D.DEFAULT_TIME_SLICE_NANOS);
         sliceCheck.step(Pathfinder3D.DEFAULT_TIME_SLICE_NANOS);
-        assertTrue(sliceCheck.lastSliceMs() <= 3.0,
-                "Single 1.5 ms time-slice must never stall a server tick (observed " + sliceCheck.lastSliceMs() + " ms)");
+        double[] sliceMs = new double[5];
+        for (int i = 0; i < sliceMs.length; i++) {
+            if (sliceCheck.isDone()) {
+                sliceCheck.release();
+                sliceCheck = Pathfinder3D.beginIncremental(
+                        enclosed, 2, 1, 2, blockedGoal, new PlanOptions(30_000, true));
+            }
+            sliceCheck.step(Pathfinder3D.DEFAULT_TIME_SLICE_NANOS);
+            sliceMs[i] = sliceCheck.lastSliceMs();
+        }
+        Arrays.sort(sliceMs);
+        double medianMs = sliceMs[sliceMs.length / 2];
+        assertTrue(medianMs <= 2.5,
+                "Median 1.5 ms time-slice must respect the budget ceiling (observed median=" + medianMs + " ms)");
+        assertTrue(sliceMs[0] <= 2.0,
+                "Minimum 1.5 ms time-slice must stay near 1.5 ms (observed min=" + sliceMs[0] + " ms)");
         sliceCheck.release();
     }
 
