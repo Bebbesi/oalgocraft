@@ -66,6 +66,7 @@
     "AdAstraShiftMixin",
     "AdAstraSuitTankAccessor",
     "AdAstraTooltipsMixin",
+    "FrontendGpuSurfaceMixin",
     "VulkanGpuSurfaceMixin",
     "VulkanCommandEncoderMixin",
     "VulkanVmaBlockSizeMixin",

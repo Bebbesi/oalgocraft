@@ -66,6 +66,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String CPM_VBUFFERS_MIXIN = "com.oalgocraft.client.mixin.CpmVBuffersMixin";
     private static final String VEIL_SHADER_SOURCE_MIXIN = "com.oalgocraft.client.mixin.VeilGpuShaderSourceMixin";
     private static final String POTATO_VEIL_BLOOM_MIXIN = "com.oalgocraft.client.mixin.PotatoVeilBloomMixin";
+    private static final String FRONTEND_GPU_SURFACE_MIXIN = "com.oalgocraft.client.mixin.FrontendGpuSurfaceMixin";
     private static final String VULKAN_COMMAND_ENCODER_MIXIN = "com.oalgocraft.client.mixin.VulkanCommandEncoderMixin";
     private static final String VULKAN_VMA_BLOCK_SIZE_MIXIN = "com.oalgocraft.client.mixin.VulkanVmaBlockSizeMixin";
     private static final String NTGL_MUZZLE_FLASH_MIXIN = "com.oalgocraft.client.mixin.NtglMuzzleFlashMixin";
@@ -187,6 +188,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || CPM_VBUFFERS_MIXIN.equals(mixinClassName)
                 || VEIL_SHADER_SOURCE_MIXIN.equals(mixinClassName)
                 || POTATO_VEIL_BLOOM_MIXIN.equals(mixinClassName)
+                || FRONTEND_GPU_SURFACE_MIXIN.equals(mixinClassName)
                 || VULKAN_COMMAND_ENCODER_MIXIN.equals(mixinClassName)
                 || VULKAN_VMA_BLOCK_SIZE_MIXIN.equals(mixinClassName)
                 || NTGL_MUZZLE_FLASH_MIXIN.equals(mixinClassName)

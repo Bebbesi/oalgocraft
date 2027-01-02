@@ -18860,6 +18860,20 @@
         "--apply",
         "{mods}/Quark-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_tcon_material_common_tags_26_4.py",
+      "jars": [
+        "Tinkers-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Tinkers-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Tinkers-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
