@@ -26,6 +26,7 @@ public sealed class MainForm : Form
 
     private readonly AppSettings _settings = SettingsStore.Load();
     private readonly ServerProcessService _server = new();
+    private readonly AzyCompanionLauncherService _azyLauncher = new();
     private readonly HostMonitorService _hostMonitor = new();
     private readonly ServerResourceSampler _serverSampler = new();
     private readonly ServerWatchdogService _watchdog = new();
@@ -3782,6 +3783,7 @@ public sealed class MainForm : Form
             _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
             _server.Start(directory, _settings.JavaPath, cudaBin, java.MajorVersion);
             UpdateServerState(knownExternalActive: false);
+            await Task.Run(() => _azyLauncher.TryEnsureStarted(directory, AppendLog));
         }
         catch (Exception ex) { ShowError(ex.Message); }
         finally { _startInProgress = false; }
