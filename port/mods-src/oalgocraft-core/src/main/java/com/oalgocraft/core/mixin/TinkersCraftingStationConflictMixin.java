@@ -34,6 +34,30 @@ public abstract class TinkersCraftingStationConflictMixin {
     }
 
     @Inject(
+            method = "getResultForPlayer(Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;",
+            at = @At("HEAD"),
+            remap = false,
+            require = 1)
+    private void oalgocraft$tinkersPreparePlayerRecipeForResult(
+            Player player,
+            CallbackInfoReturnable<ItemStack> cir) {
+        CraftingConflictManager.onTinkersPrepareRecipeForPlayer(this, player);
+    }
+
+    @Inject(
+            method = "takeResult(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V",
+            at = @At("HEAD"),
+            remap = false,
+            require = 1)
+    private void oalgocraft$tinkersPreparePlayerRecipeForTake(
+            Player player,
+            ItemStack result,
+            int amountCrafted,
+            CallbackInfo ci) {
+        CraftingConflictManager.onTinkersPrepareRecipeForPlayer(this, player);
+    }
+
+    @Inject(
             method = "setItem(ILnet/minecraft/world/item/ItemStack;)V",
             at = @At("TAIL"),
             remap = false,

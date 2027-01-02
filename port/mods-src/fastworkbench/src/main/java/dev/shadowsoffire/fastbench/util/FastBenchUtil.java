@@ -1,9 +1,12 @@
 package dev.shadowsoffire.fastbench.util;
 
 import java.lang.ref.WeakReference;
+import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -28,10 +31,34 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 @SuppressWarnings("unchecked")
 public class FastBenchUtil {
+
+    @FunctionalInterface
+    public interface ExplicitRecipeResolver {
+        @Nullable
+        RecipeHolder<CraftingRecipe> resolve(
+                ServerLevel level,
+                ServerPlayer player,
+                CraftingInventoryExt inv,
+                CraftingInput input,
+                @Nullable RecipeHolder<CraftingRecipe> currentRecipe);
+    }
+
+    @Nullable
+    private static volatile ExplicitRecipeResolver explicitRecipeResolver;
+
+    public static void setExplicitRecipeResolver(@Nullable ExplicitRecipeResolver resolver) {
+        explicitRecipeResolver = resolver;
+    }
+
+    @Nullable
+    public static ExplicitRecipeResolver getExplicitRecipeResolver() {
+        return explicitRecipeResolver;
+    }
 
     static final int RECIPE_CACHE_CAPACITY = 256;
     private static final Object NO_RECIPE = new Object();
@@ -222,9 +249,15 @@ public class FastBenchUtil {
 
         if (!inv.isEmpty()) {
             CraftingInput input = inv.asCraftInput();
-            recipe = oldRecipe;
-            if (recipe == null || !recipe.value().matches(input, level)) {
-                recipe = findRecipeCached(input, level);
+            RecipeHolder<CraftingRecipe> explicit = resolveExplicitRecipe(
+                    level, serverPlayer, inv, input, oldRecipe, explicitRecipeResolver == null);
+            if (explicit != null) {
+                recipe = explicit;
+            } else {
+                recipe = oldRecipe;
+                if (recipe == null || !recipe.value().matches(input, level)) {
+                    recipe = findRecipeCached(input, level);
+                }
             }
 
             if (recipe != null) {
@@ -241,6 +274,8 @@ public class FastBenchUtil {
                     recipe = null;
                 }
             }
+        } else {
+            inv.setExplicitRecipeHint(null);
         }
 
         // Need to check if the output is empty, because if the recipe book is being used, the recipe will already be set.
@@ -369,8 +404,228 @@ public class FastBenchUtil {
         return hash;
     }
 
+    /**
+     * Pure-Java precedence resolver guaranteeing that explicit per-player selections (Recipe Book
+     * hint, external conflict resolver such as {@code CraftingConflictManager}, or Polymorph player
+     * selection) ALWAYS beat cached {@code oldRecipe} and the shared global {@code RECIPE_CACHE},
+     * and never consult or pollute the global cache when an explicit selection matches.
+     */
+    @Nullable
+    static <T> T selectRecipeByPrecedence(
+            @Nullable T explicitHint,
+            @Nullable T resolverSelection,
+            @Nullable T polymorphSelection,
+            @Nullable T cachedOldRecipe,
+            Supplier<@Nullable T> globalCacheLookup) {
+        if (explicitHint != null) {
+            return explicitHint;
+        }
+        if (resolverSelection != null) {
+            return resolverSelection;
+        }
+        if (polymorphSelection != null) {
+            return polymorphSelection;
+        }
+        if (cachedOldRecipe != null) {
+            return cachedOldRecipe;
+        }
+        return globalCacheLookup != null ? globalCacheLookup.get() : null;
+    }
+
+    static boolean shouldAllowPolymorphFallbackForShiftCraft(
+            boolean currentMatches,
+            boolean hasExplicitResolver,
+            boolean hasPendingSlotUpdate) {
+        if (hasExplicitResolver) {
+            return false;
+        }
+        return !currentMatches || hasPendingSlotUpdate;
+    }
+
+    @Nullable
+    static <T> T resolveExplicitSelection(
+            CraftingInventoryExt inv,
+            boolean hasExplicitResolver,
+            boolean allowPolymorphFallback,
+            @Nullable Supplier<@Nullable T> resolverLookup,
+            @Nullable Supplier<@Nullable T> polymorphLookup,
+            Predicate<T> matchesFn) {
+        T rawHint = (T) inv.getExplicitRecipeHintRaw();
+        T matchingHint = rawHint != null && matchesFn.test(rawHint) ? rawHint : null;
+
+        T matchingResolved = null;
+        if (matchingHint == null && hasExplicitResolver && resolverLookup != null) {
+            T resolved = resolverLookup.get();
+            if (resolved != null && matchesFn.test(resolved)) {
+                matchingResolved = resolved;
+            }
+        }
+
+        T matchingPolymorph = null;
+        if (matchingHint == null && matchingResolved == null && allowPolymorphFallback && polymorphLookup != null) {
+            T candidate = polymorphLookup.get();
+            if (candidate != null && matchesFn.test(candidate)) {
+                matchingPolymorph = candidate;
+            }
+        }
+
+        return selectRecipeByPrecedence(matchingHint, matchingResolved, matchingPolymorph, null, null);
+    }
+
+    @Nullable
+    static <T> T resolveShiftCraftSelection(
+            CraftingInventoryExt craftMatrix,
+            @Nullable T currentRecipe,
+            boolean hasResultOutput,
+            boolean hasExplicitResolver,
+            @Nullable Supplier<@Nullable T> resolverLookup,
+            @Nullable Supplier<@Nullable T> polymorphLookup,
+            Predicate<T> matchesFn) {
+        if (craftMatrix.isEmpty()) {
+            return null;
+        }
+        boolean currentMatches = currentRecipe != null && hasResultOutput && matchesFn.test(currentRecipe);
+        boolean allowPolymorphFallback = shouldAllowPolymorphFallbackForShiftCraft(
+                currentMatches, hasExplicitResolver, SlotUpdateManager.hasPending(craftMatrix));
+        return resolveExplicitSelection(
+                craftMatrix, hasExplicitResolver, allowPolymorphFallback, resolverLookup, polymorphLookup, matchesFn);
+    }
+
+    @Nullable
+    private static RecipeHolder<CraftingRecipe> resolveExplicitRecipe(
+            ServerLevel level,
+            ServerPlayer player,
+            CraftingInventoryExt inv,
+            CraftingInput input,
+            @Nullable RecipeHolder<CraftingRecipe> oldRecipe,
+            boolean allowPolymorphFallback) {
+        ExplicitRecipeResolver resolver = explicitRecipeResolver;
+        return resolveExplicitSelection(
+                inv,
+                resolver != null,
+                allowPolymorphFallback,
+                resolver == null ? null : () -> resolver.resolve(level, player, inv, input, oldRecipe),
+                () -> PolymorphSelectionBridge.findSelectedCraftingRecipe(player, input, level),
+                holder -> holder.value().matches(input, level));
+    }
+
+    private static void syncExplicitSelectionBeforeShiftCraft(
+            Player player,
+            CraftingInventoryExt craftMatrix,
+            ResultContainer craftResult) {
+        if (!(player instanceof ServerPlayer serverPlayer)
+                || !(player.level() instanceof ServerLevel serverLevel)
+                || craftMatrix.isEmpty()) {
+            return;
+        }
+        ExplicitRecipeResolver resolver = explicitRecipeResolver;
+        if (craftMatrix.getExplicitRecipeHint() == null
+                && resolver == null
+                && !PolymorphSelectionBridge.isAvailable()) {
+            return;
+        }
+        CraftingInput input = craftMatrix.asCraftInput();
+        RecipeHolder<CraftingRecipe> current = (RecipeHolder<CraftingRecipe>) craftResult.getRecipeUsed();
+        RecipeHolder<CraftingRecipe> explicit = resolveShiftCraftSelection(
+                craftMatrix,
+                current,
+                !craftResult.isEmpty(),
+                resolver != null,
+                resolver == null ? null : () -> resolver.resolve(serverLevel, serverPlayer, craftMatrix, input, current),
+                () -> PolymorphSelectionBridge.findSelectedCraftingRecipe(serverPlayer, input, serverLevel),
+                holder -> holder.value().matches(input, serverLevel));
+        if (explicit != null && (explicit != current || craftResult.isEmpty())) {
+            if (craftResult.setRecipeUsed(serverPlayer, explicit)) {
+                ItemStack assembled = explicit.value().assemble(input);
+                if (assembled.isItemEnabled(serverLevel.enabledFeatures())) {
+                    craftResult.setItem(0, assembled);
+                } else {
+                    craftResult.setRecipeUsed(null);
+                    craftResult.setItem(0, ItemStack.EMPTY);
+                }
+            }
+        }
+    }
+
+    static <T> void restoreExplicitHintAfterPartialShiftCraft(
+            CraftingInventoryExt craftMatrix,
+            @Nullable T activeHint,
+            Predicate<T> matchesFn) {
+        if (activeHint != null && !craftMatrix.isEmpty() && matchesFn.test(activeHint)) {
+            craftMatrix.setExplicitRecipeHintRaw(activeHint);
+        }
+    }
+
+    private static final class PolymorphSelectionBridge {
+        @Nullable
+        private static final Handles HANDLES = resolveHandles();
+
+        private record Handles(Method getInstance, Method getPlayerRecipeData, Method getSelectedRecipe) {}
+
+        private static @Nullable Handles resolveHandles() {
+            try {
+                ModList list = ModList.get();
+                if (list == null || !list.isLoaded("polymorph")) {
+                    return null;
+                }
+                Class<?> apiClass = Class.forName(
+                        "com.illusivesoulworks.polymorph.api.PolymorphApi",
+                        false,
+                        FastBenchUtil.class.getClassLoader());
+                Class<?> recipeDataClass = Class.forName(
+                        "com.illusivesoulworks.polymorph.api.common.capability.IRecipeData",
+                        false,
+                        apiClass.getClassLoader());
+                Method getInstance = apiClass.getMethod("getInstance");
+                Method getPlayerRecipeData = apiClass.getMethod("getPlayerRecipeData", Player.class);
+                Method getSelectedRecipe = recipeDataClass.getMethod("getSelectedRecipe");
+                return new Handles(getInstance, getPlayerRecipeData, getSelectedRecipe);
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+
+        static boolean isAvailable() {
+            return HANDLES != null;
+        }
+
+        @Nullable
+        static RecipeHolder<CraftingRecipe> findSelectedCraftingRecipe(
+                ServerPlayer player,
+                CraftingInput input,
+                ServerLevel level) {
+            Handles h = HANDLES;
+            if (h == null) {
+                return null;
+            }
+            try {
+                Object api = h.getInstance().invoke(null);
+                if (api == null) {
+                    return null;
+                }
+                Object data = h.getPlayerRecipeData().invoke(api, player);
+                if (data == null) {
+                    return null;
+                }
+                Object selected = h.getSelectedRecipe().invoke(data);
+                if (selected instanceof RecipeHolder<?> holder && holder.value() instanceof CraftingRecipe) {
+                    RecipeHolder<CraftingRecipe> typed = (RecipeHolder<CraftingRecipe>) holder;
+                    if (typed.value().matches(input, level)) {
+                        return typed;
+                    }
+                }
+            } catch (Throwable ignored) {
+                // Polymorph unavailable or incompatible signature; fall back safely.
+            }
+            return null;
+        }
+    }
+
     public static ItemStack handleShiftCraft(Player player, AbstractContainerMenu container, Slot resultSlot, CraftingInventoryExt craftMatrix, ResultContainer craftResult, OutputMover mover) {
         ItemStack outputCopy = ItemStack.EMPTY;
+
+        syncExplicitSelectionBeforeShiftCraft(player, craftMatrix, craftResult);
+        RecipeHolder<CraftingRecipe> activeHint = craftMatrix.getExplicitRecipeHint();
 
         if (resultSlot != null && resultSlot.hasItem()) {
             craftMatrix.checkChanges = false;
@@ -436,6 +691,8 @@ public class FastBenchUtil {
             }
             SlotUpdateManager.cancelPending(craftMatrix);
             if (player.level() instanceof ServerLevel sl) {
+                restoreExplicitHintAfterPartialShiftCraft(
+                        craftMatrix, activeHint, holder -> holder.value().matches(craftMatrix.asCraftInput(), sl));
                 slotChangedCraftingGrid(sl, player, craftMatrix, craftResult);
             }
         }

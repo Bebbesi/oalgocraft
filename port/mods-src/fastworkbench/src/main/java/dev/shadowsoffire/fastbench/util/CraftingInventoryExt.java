@@ -10,6 +10,8 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class CraftingInventoryExt extends TransientCraftingContainer {
 
@@ -27,6 +29,11 @@ public class CraftingInventoryExt extends TransientCraftingContainer {
     @Nullable
     private final AbstractContainerMenu parentMenu;
 
+    private record RevisionedRecipeHint(Object recipe, int revision) {}
+
+    @Nullable
+    private volatile RevisionedRecipeHint explicitRecipeHint;
+
     public CraftingInventoryExt(AbstractContainerMenu container, int width, int height) {
         super(container, width, height);
         this.parentMenu = container;
@@ -37,11 +44,55 @@ public class CraftingInventoryExt extends TransientCraftingContainer {
         return this.parentMenu;
     }
 
+    public void setExplicitRecipeHint(@Nullable RecipeHolder<CraftingRecipe> hint) {
+        setExplicitRecipeHintRaw(hint);
+    }
+
+    @Nullable
+    @SuppressWarnings("unchecked")
+    public RecipeHolder<CraftingRecipe> getExplicitRecipeHint() {
+        return (RecipeHolder<CraftingRecipe>) getExplicitRecipeHintRaw();
+    }
+
+    @Nullable
+    @SuppressWarnings("unchecked")
+    public RecipeHolder<CraftingRecipe> consumeExplicitRecipeHint() {
+        return (RecipeHolder<CraftingRecipe>) consumeExplicitRecipeHintRaw();
+    }
+
+    void setExplicitRecipeHintRaw(@Nullable Object hint) {
+        this.explicitRecipeHint = hint == null ? null : new RevisionedRecipeHint(hint, this.revision);
+    }
+
+    @Nullable
+    Object getExplicitRecipeHintRaw() {
+        RevisionedRecipeHint current = this.explicitRecipeHint;
+        if (current == null) {
+            return null;
+        }
+        if (current.revision() != this.revision) {
+            this.explicitRecipeHint = null;
+            return null;
+        }
+        return current.recipe();
+    }
+
+    @Nullable
+    Object consumeExplicitRecipeHintRaw() {
+        RevisionedRecipeHint current = this.explicitRecipeHint;
+        this.explicitRecipeHint = null;
+        if (current == null || current.revision() != this.revision) {
+            return null;
+        }
+        return current.recipe();
+    }
+
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
         ItemStack removed = super.removeItemNoUpdate(slot);
         if (!removed.isEmpty()) {
             this.revision++;
+            this.explicitRecipeHint = null;
         }
         return removed;
     }
@@ -51,6 +102,7 @@ public class CraftingInventoryExt extends TransientCraftingContainer {
         ItemStack removed = super.removeItem(slot, amount);
         if (!removed.isEmpty()) {
             this.revision++;
+            this.explicitRecipeHint = null;
         }
         return removed;
     }
@@ -58,12 +110,14 @@ public class CraftingInventoryExt extends TransientCraftingContainer {
     @Override
     public void setItem(int slot, ItemStack stack) {
         this.revision++;
+        this.explicitRecipeHint = null;
         super.setItem(slot, stack);
     }
 
     @Override
     public void clearContent() {
         this.revision++;
+        this.explicitRecipeHint = null;
         super.clearContent();
     }
 

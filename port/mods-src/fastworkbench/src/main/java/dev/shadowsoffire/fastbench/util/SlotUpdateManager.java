@@ -113,6 +113,15 @@ public class SlotUpdateManager {
         }
     }
 
+    static boolean hasPending(@Nullable CraftingInventoryExt inv) {
+        if (inv == null || !hasPending) {
+            return false;
+        }
+        synchronized (LOCK) {
+            return UPDATES.containsKey(inv);
+        }
+    }
+
     /**
      * Drops any queued updates belonging to the disconnected player immediately so player/level/menu
      * references are not retained until the next flush interval.

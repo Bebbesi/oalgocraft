@@ -14,24 +14,35 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
@@ -43,6 +54,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -120,8 +132,17 @@ public final class CraftingConflictManager {
     private static final ConcurrentHashMap<MenuKey, GenericMenuBinding> GENERIC_BINDINGS = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, String> MOD_DISPLAY_NAMES = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, Long> FAILURE_LOG_TIMESTAMPS = new ConcurrentHashMap<>();
+    private static final ThreadLocal<ArrayDeque<UUID>> ACTING_PLAYER_STACK = ThreadLocal.withInitial(ArrayDeque::new);
     private static final long FAILURE_LOG_COOLDOWN_MS = 30_000L;
     private static final int MAX_FAILURE_LOG_KEYS = 256;
+
+    record ViewerResolution<V, T>(V viewer, SelectionResult<T> selection) {
+    }
+
+    record SharedTableEvaluation<V, T>(
+            List<ViewerResolution<V, T>> viewerResolutions,
+            @Nullable ViewerResolution<V, T> actingResolution) {
+    }
 
     private CraftingConflictManager() {
     }
@@ -230,6 +251,228 @@ public final class CraftingConflictManager {
         return null;
     }
 
+    // ------------------------------------------------------------------ acting-player & shared-table engine
+
+    /**
+     * Pushes the currently acting server player's immutable {@link UUID} onto a thread-local stack
+     * and records acting-player attribution on any shared crafting table matching {@code menu}.
+     * Only stores {@link UUID} values so no player/menu/level references can ever be retained.
+     */
+    public static boolean pushActingPlayer(@Nullable AbstractContainerMenu menu, @Nullable Player player) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return false;
+        }
+        UUID playerId = serverPlayer.getUUID();
+        if (playerId == null) {
+            return false;
+        }
+        ACTING_PLAYER_STACK.get().push(playerId);
+        if (menu != null) {
+            TinkersBridge.recordActingPlayerForMenu(playerId, menu.containerId);
+            RefinedStorageBridge.recordActingPlayerForMenu(playerId, menu.containerId);
+            TomsStorageBridge.recordActingPlayerForMenu(playerId, menu.containerId);
+        }
+        return true;
+    }
+
+    public static void popActingPlayer() {
+        ArrayDeque<UUID> stack = ACTING_PLAYER_STACK.get();
+        if (!stack.isEmpty()) {
+            stack.pop();
+        }
+        if (stack.isEmpty()) {
+            ACTING_PLAYER_STACK.remove();
+        }
+    }
+
+    static @Nullable UUID currentActingPlayerId() {
+        ArrayDeque<UUID> stack = ACTING_PLAYER_STACK.get();
+        UUID top = stack.peek();
+        if (stack.isEmpty()) {
+            ACTING_PLAYER_STACK.remove();
+        }
+        return top;
+    }
+
+    static void pushActingPlayerIdForTest(@Nullable UUID playerId) {
+        if (playerId != null) {
+            ACTING_PLAYER_STACK.get().push(playerId);
+        }
+    }
+
+    static void clearActingPlayerStack() {
+        ACTING_PLAYER_STACK.remove();
+    }
+
+    /**
+     * Selects the acting viewer for a shared crafting table in strict priority order:
+     * explicit player -> thread-local acting player -> table's last acting player ->
+     * deterministic {@code (UUID, containerId)} order (never arbitrary {@link ConcurrentHashMap}
+     * iteration order).
+     */
+    static <V> @Nullable V selectActingViewer(
+            List<V> viewers,
+            Function<V, UUID> playerIdFn,
+            ToIntFunction<V> containerIdFn,
+            @Nullable UUID explicitPlayerId,
+            @Nullable UUID threadActingPlayerId,
+            @Nullable UUID lastActingPlayerId) {
+        if (viewers == null || viewers.isEmpty()) {
+            return null;
+        }
+        V matched = findViewerByPlayer(viewers, playerIdFn, containerIdFn, explicitPlayerId);
+        if (matched != null) {
+            return matched;
+        }
+        matched = findViewerByPlayer(viewers, playerIdFn, containerIdFn, threadActingPlayerId);
+        if (matched != null) {
+            return matched;
+        }
+        matched = findViewerByPlayer(viewers, playerIdFn, containerIdFn, lastActingPlayerId);
+        if (matched != null) {
+            return matched;
+        }
+        V best = null;
+        UUID bestId = null;
+        int bestCid = Integer.MAX_VALUE;
+        for (V viewer : viewers) {
+            if (viewer == null) {
+                continue;
+            }
+            UUID id = playerIdFn.apply(viewer);
+            int cid = containerIdFn.applyAsInt(viewer);
+            if (best == null || compareViewerOrder(id, cid, bestId, bestCid) < 0) {
+                best = viewer;
+                bestId = id;
+                bestCid = cid;
+            }
+        }
+        return best;
+    }
+
+    private static <V> @Nullable V findViewerByPlayer(
+            List<V> viewers,
+            Function<V, UUID> playerIdFn,
+            ToIntFunction<V> containerIdFn,
+            @Nullable UUID targetPlayerId) {
+        if (targetPlayerId == null) {
+            return null;
+        }
+        V best = null;
+        int bestCid = Integer.MAX_VALUE;
+        for (V viewer : viewers) {
+            if (viewer == null) {
+                continue;
+            }
+            if (targetPlayerId.equals(playerIdFn.apply(viewer))) {
+                int cid = containerIdFn.applyAsInt(viewer);
+                if (best == null || cid < bestCid) {
+                    best = viewer;
+                    bestCid = cid;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static int compareViewerOrder(@Nullable UUID idA, int cidA, @Nullable UUID idB, int cidB) {
+        if (idA == null && idB != null) {
+            return 1;
+        }
+        if (idA != null && idB == null) {
+            return -1;
+        }
+        if (idA != null) {
+            int cmp = Long.compareUnsigned(idA.getMostSignificantBits(), idB.getMostSignificantBits());
+            if (cmp != 0) {
+                return cmp;
+            }
+            cmp = Long.compareUnsigned(idA.getLeastSignificantBits(), idB.getLeastSignificantBits());
+            if (cmp != 0) {
+                return cmp;
+            }
+        }
+        return Integer.compare(cidA, cidB);
+    }
+
+    /**
+     * Evaluates every viewer on a shared crafting table independently against their own sticky
+     * {@code SELECTED_RECIPES} entry so two players viewing the same block never overwrite each
+     * other's recipe choice.
+     */
+    static <V, T> SharedTableEvaluation<V, T> evaluateSharedTableViewers(
+            List<V> viewers,
+            Function<V, UUID> playerIdFn,
+            ToIntFunction<V> containerIdFn,
+            BiFunction<V, @Nullable String, SelectionResult<T>> selectorFn,
+            @Nullable UUID explicitPlayerId,
+            @Nullable UUID threadActingPlayerId,
+            @Nullable UUID lastActingPlayerId,
+            @Nullable String soloFallbackRecipeId) {
+        if (viewers == null || viewers.isEmpty()) {
+            return new SharedTableEvaluation<>(List.of(), null);
+        }
+        V actingViewer = selectActingViewer(
+                viewers, playerIdFn, containerIdFn, explicitPlayerId, threadActingPlayerId, lastActingPlayerId);
+        List<ViewerResolution<V, T>> resolutions = new ArrayList<>(viewers.size());
+        ViewerResolution<V, T> actingResolution = null;
+        boolean singleViewer = viewers.size() == 1;
+        for (V viewer : viewers) {
+            if (viewer == null) {
+                continue;
+            }
+            UUID playerId = playerIdFn.apply(viewer);
+            int containerId = containerIdFn.applyAsInt(viewer);
+            String preferredId = getSelectedRecipe(playerId, containerId);
+            if (preferredId == null && singleViewer && soloFallbackRecipeId != null) {
+                preferredId = soloFallbackRecipeId;
+            }
+            SelectionResult<T> selection = selectorFn.apply(viewer, preferredId);
+            String selectedId = selection.selectedRecipeId();
+            if (selectedId != null) {
+                setSelectedRecipe(playerId, containerId, selectedId);
+            } else {
+                SELECTED_RECIPES.remove(new MenuKey(playerId, containerId));
+            }
+            ViewerResolution<V, T> res = new ViewerResolution<>(viewer, selection);
+            resolutions.add(res);
+            if (viewer == actingViewer) {
+                actingResolution = res;
+            }
+        }
+        return new SharedTableEvaluation<>(List.copyOf(resolutions), actingResolution);
+    }
+
+    /**
+     * Cycles the sticky selection for a single viewer on a shared table without modifying any other
+     * viewer's {@code SELECTED_RECIPES} entry.
+     */
+    static <T> SelectionResult<T> cycleSingleViewerSelection(
+            UUID playerId,
+            int containerId,
+            @Nullable String fallbackCurrentId,
+            int delta,
+            Function<@Nullable String, SelectionResult<T>> selectorFn) {
+        String currentId = getSelectedRecipe(playerId, containerId);
+        if (currentId == null) {
+            currentId = fallbackCurrentId;
+        }
+        SelectionResult<T> selection = selectorFn.apply(currentId);
+        if (selection.options().size() <= 1) {
+            if (selection.selected() != null) {
+                setSelectedRecipe(playerId, containerId, selection.selected().recipeId());
+            } else {
+                SELECTED_RECIPES.remove(new MenuKey(playerId, containerId));
+            }
+            return selection;
+        }
+        int nextIndex = wrapIndex(selection.selectedIndex(), delta, selection.options().size());
+        String nextId = selection.options().get(nextIndex).recipeId();
+        SelectionResult<T> updated = new SelectionResult<>(selection.options(), nextIndex, nextId);
+        setSelectedRecipe(playerId, containerId, nextId);
+        return updated;
+    }
+
     // ------------------------------------------------------------------ state management & cleanup
 
     static @Nullable String getSelectedRecipe(UUID playerId, int containerId) {
@@ -311,6 +554,7 @@ public final class CraftingConflictManager {
         GENERIC_BINDINGS.keySet().removeIf(key -> key.playerId().equals(playerId));
         TinkersBridge.clearPlayer(playerId);
         RefinedStorageBridge.clearPlayer(playerId);
+        TomsStorageBridge.clearPlayer(playerId);
     }
 
     static void clearAll() {
@@ -318,8 +562,10 @@ public final class CraftingConflictManager {
         LAST_SENT.clear();
         GENERIC_BINDINGS.clear();
         FAILURE_LOG_TIMESTAMPS.clear();
+        clearActingPlayerStack();
         TinkersBridge.clearAll();
         RefinedStorageBridge.clearAll();
+        TomsStorageBridge.clearAll();
     }
 
     static int trackedSelectionCount() {
@@ -366,6 +612,9 @@ public final class CraftingConflictManager {
         if (RefinedStorageBridge.onMenuOpen(level, serverPlayer, menu)) {
             return;
         }
+        if (TomsStorageBridge.onMenuOpen(level, serverPlayer, menu)) {
+            return;
+        }
         StorageNetworkBridge.onMenuOpen(level, serverPlayer, menu);
     }
 
@@ -379,6 +628,7 @@ public final class CraftingConflictManager {
         CraftingConflictPayload previous = clearContainerAndReturnPrevious(playerId, containerId);
         TinkersBridge.onMenuClose(playerId, containerId);
         RefinedStorageBridge.onMenuClose(playerId, containerId);
+        TomsStorageBridge.onMenuClose(playerId, containerId);
         if (event.getEntity() instanceof ServerPlayer serverPlayer
                 && shouldSendClearOnClose(previous)
                 && !serverPlayer.hasDisconnected()
@@ -403,6 +653,53 @@ public final class CraftingConflictManager {
     // ------------------------------------------------------------------ server hooks
 
     /**
+     * Registers {@link #resolveFastBenchExplicitRecipe} with FastWorkbench's
+     * {@code FastBenchUtil.setExplicitRecipeResolver} hook so shift-craft and deferred grid sync
+     * always honor OalgoCraft's sticky per-player selection ahead of Polymorph fallback.
+     */
+    public static boolean registerFastBenchExplicitResolver() {
+        return FastBenchBridge.registerExplicitResolver();
+    }
+
+    /**
+     * Callback registered with {@code FastBenchUtil.setExplicitRecipeResolver} so FastWorkbench
+     * resolves the player's sticky selection from {@link CraftingConflictManager} before consulting
+     * Polymorph's {@code IPlayerRecipeData} fallback.
+     */
+    public static @Nullable RecipeHolder<CraftingRecipe> resolveFastBenchExplicitRecipe(
+            @Nullable ServerLevel level,
+            @Nullable ServerPlayer player,
+            @Nullable CraftingContainer inv,
+            @Nullable CraftingInput input,
+            @Nullable RecipeHolder<CraftingRecipe> currentRecipe) {
+        if (level == null || player == null || inv == null || input == null || input.isEmpty()) {
+            return null;
+        }
+        AbstractContainerMenu menu = (inv instanceof TransientCraftingContainerAccessor accessor)
+                ? accessor.oalgocraft$getMenu()
+                : null;
+        if (menu == null || player.containerMenu != menu) {
+            return null;
+        }
+        UUID playerId = player.getUUID();
+        int containerId = menu.containerId;
+        String selectedId = getSelectedRecipe(playerId, containerId);
+        if (selectedId != null
+                && currentRecipe != null
+                && selectedId.equals(recipeIdString(currentRecipe))
+                && safeMatches(currentRecipe, input, level)) {
+            return currentRecipe;
+        }
+        SelectionResult<MatchedOutput> selection = findAndSelect(level, player, input, selectedId);
+        MatchedOutput chosen = selection.selectedValue();
+        if (chosen != null) {
+            setSelectedRecipe(playerId, containerId, chosen.recipeId());
+            return chosen.holder();
+        }
+        return null;
+    }
+
+    /**
      * Records an explicit recipe hint (e.g. from Recipe Book / JEI placement clicks) before
      * FastWorkbench's priority-1000 mixin cancels {@code CraftingMenu.slotChangedCraftingGrid},
      * so the subsequent queued FastWorkbench evaluation honors the exact recipe the player clicked.
@@ -418,12 +715,13 @@ public final class CraftingConflictManager {
             return;
         }
         setSelectedRecipe(serverPlayer.getUUID(), menu.containerId, recipeIdString(recipeHint));
+        PolymorphBridge.syncSelectedRecipe(serverPlayer, recipeHint);
     }
 
     /**
      * Honors Polymorph's {@code CPacketPlayerRecipeSelection} (sent by JEI {@code +} transfer via
      * {@code PolymorphJeiPlugin} or Polymorph widgets) by recording the chosen recipe ID as sticky
-     * selection and refreshing persistent crafting menus immediately.
+     * selection and refreshing the player's open crafting menu immediately.
      */
     public static void onPolymorphRecipeSelected(@Nullable ServerPlayer player, @Nullable Identifier recipeId) {
         if (player == null || recipeId == null || !(player.level() instanceof ServerLevel level)) {
@@ -434,10 +732,35 @@ public final class CraftingConflictManager {
             return;
         }
         setSelectedRecipe(player.getUUID(), menu.containerId, recipeId.toString());
+        if (menu instanceof AbstractCraftingMenu craftMenu) {
+            AbstractCraftingMenuAccessor accessor = (AbstractCraftingMenuAccessor) craftMenu;
+            CraftingContainer craftSlots = accessor.oalgocraft$getCraftSlots();
+            ResultContainer resultSlots = accessor.oalgocraft$getResultSlots();
+            if (craftSlots != null && resultSlots != null) {
+                FastBenchBridge.cancelPending(craftSlots);
+                FastBenchBridge.setExplicitRecipeHint(craftSlots, null);
+                onVanillaSlotChanged(craftMenu, level, player, craftSlots, resultSlots, null);
+            }
+            return;
+        }
+        GenericMenuBinding generic = getGenericBinding(player.getUUID(), menu.containerId, menu);
+        if (generic != null) {
+            onVanillaSlotChanged(menu, level, player, generic.craftSlots(), generic.resultSlots(), null);
+            return;
+        }
+        if (StorageNetworkBridge.reapplySelection(level, player, menu)) {
+            return;
+        }
+        if (TomsStorageBridge.reapplySelection(level, player, menu)) {
+            return;
+        }
         if (TinkersBridge.reapplySelection(level, player, menu)) {
             return;
         }
-        RefinedStorageBridge.reapplySelection(level, player, menu);
+        if (RefinedStorageBridge.reapplySelection(level, player, menu)) {
+            return;
+        }
+        SophisticatedBridge.reapplySelection(level, player, menu, recipeId);
     }
 
     /**
@@ -595,12 +918,17 @@ public final class CraftingConflictManager {
             return;
         }
 
+        FastBenchBridge.registerExplicitResolver();
+
         UUID playerId = serverPlayer.getUUID();
         int containerId = menu.containerId;
         CraftingInput input = inv.asCraftInput();
         @SuppressWarnings("unchecked")
         RecipeHolder<CraftingRecipe> oldRecipe = (RecipeHolder<CraftingRecipe>) result.getRecipeUsed();
-        String preferredId = getSelectedRecipe(playerId, containerId);
+        RecipeHolder<?> explicitHint = FastBenchBridge.getExplicitRecipeHint(inv);
+        String preferredId = explicitHint != null
+                ? recipeIdString(explicitHint)
+                : getSelectedRecipe(playerId, containerId);
 
         SelectionResult<MatchedOutput> selection = findAndSelect(level, serverPlayer, input, preferredId);
         MatchedOutput chosen = selection.selectedValue();
@@ -609,8 +937,12 @@ public final class CraftingConflictManager {
 
         if (chosen != null) {
             setSelectedRecipe(playerId, containerId, chosen.recipeId());
+            if (explicitHint != null && !chosen.recipeId().equals(recipeIdString(explicitHint))) {
+                FastBenchBridge.setExplicitRecipeHint(inv, chosen.holder());
+            }
         } else {
             SELECTED_RECIPES.remove(new MenuKey(playerId, containerId));
+            FastBenchBridge.setExplicitRecipeHint(inv, null);
         }
 
         boolean outputMismatch = recipe != null && !ItemStack.matches(itemstack, result.getItem(0));
@@ -658,6 +990,9 @@ public final class CraftingConflictManager {
         if (menu == null || player.containerMenu != menu) {
             return;
         }
+        FastBenchBridge.registerExplicitResolver();
+        FastBenchBridge.cancelPending(craftMatrix);
+
         String selectedId = getSelectedRecipe(player.getUUID(), menu.containerId);
         if (selectedId == null) {
             return;
@@ -666,7 +1001,12 @@ public final class CraftingConflictManager {
         CraftingInput input = craftMatrix.asCraftInput();
         @SuppressWarnings("unchecked")
         RecipeHolder<CraftingRecipe> current = (RecipeHolder<CraftingRecipe>) craftResult.getRecipeUsed();
-        if (current != null && selectedId.equals(recipeIdString(current)) && safeMatches(current, input, level)) {
+        if (current != null
+                && !craftResult.getItem(0).isEmpty()
+                && selectedId.equals(recipeIdString(current))
+                && safeMatches(current, input, level)) {
+            FastBenchBridge.setExplicitRecipeHint(craftMatrix, current);
+            PolymorphBridge.syncSelectedRecipe(player, current);
             return;
         }
 
@@ -675,6 +1015,8 @@ public final class CraftingConflictManager {
         if (chosen != null && chosen.recipeId().equals(selectedId)) {
             craftResult.setRecipeUsed(player, chosen.holder());
             craftResult.setItem(0, chosen.output().copy());
+            FastBenchBridge.setExplicitRecipeHint(craftMatrix, chosen.holder());
+            PolymorphBridge.syncSelectedRecipe(player, chosen.holder());
         }
     }
 
@@ -746,14 +1088,84 @@ public final class CraftingConflictManager {
         return TinkersBridge.onCalcResult(blockEntity, player);
     }
 
+    /** Activates the crafting player's selected recipe on Tinkers' Crafting Station before take/shift-craft. */
+    public static void onTinkersPrepareRecipeForPlayer(Object blockEntity, @Nullable Player player) {
+        TinkersBridge.prepareRecipeForPlayer(blockEntity, player);
+    }
+
     /** Clears Tinkers' Construct conflict state when the station grid becomes empty. */
     public static void onTinkersSlotUpdated(Object blockEntity) {
         TinkersBridge.onSlotUpdated(blockEntity);
     }
 
+    /** Registers every Refined Storage {@code RecipeMatrix} (wired & wireless) at construction time. */
+    public static void onRefinedStorageRecipeMatrixCreated(Object recipeMatrix) {
+        RefinedStorageBridge.onRecipeMatrixCreated(recipeMatrix);
+    }
+
     /** Handles Refined Storage {@code RecipeMatrix.updateResult(Level)} when crafting viewers are open. */
     public static boolean onRefinedStorageUpdateResult(Object recipeMatrix, Level level) {
         return RefinedStorageBridge.onUpdateResult(recipeMatrix, level);
+    }
+
+    /** Returns the per-viewer output stack for Refined Storage {@code CraftingGridResultSlot.getItem()}. */
+    public static @Nullable ItemStack resolveRefinedStorageSlotItem(Slot resultSlot, @Nullable Player player) {
+        return RefinedStorageBridge.resolveSlotItem(resultSlot, player);
+    }
+
+    /** Activates the crafting player's selected recipe before Refined Storage take / shift-craft. */
+    public static void onRefinedStorageBeforeCraft(Slot resultSlot, @Nullable Player player) {
+        RefinedStorageBridge.onBeforeCraft(resultSlot, player);
+    }
+
+    /** Handles Tom's Simple Storage {@code CraftingTerminalBlockEntity.onCraftingMatrixChanged()}. */
+    public static boolean onTomsCraftingMatrixChanged(Object blockEntity) {
+        return TomsStorageBridge.onCraftingMatrixChanged(blockEntity);
+    }
+
+    /** Activates the crafting player's selected recipe before Tom's Simple Storage {@code craft(Player)}. */
+    public static void onTomsBeforeCraft(Object blockEntity, @Nullable Player player) {
+        TomsStorageBridge.onBeforeCraft(blockEntity, player);
+    }
+
+    /** Records the acting player when Tom's {@code polymorphUpdate(Player)} is triggered. */
+    public static void onTomsPolymorphUpdate(Object blockEntity, @Nullable Player player) {
+        TomsStorageBridge.onPolymorphUpdate(blockEntity, player);
+    }
+
+    /** Records an explicit Recipe Book placement hint on Tom's {@code CraftingTerminalMenu}. */
+    public static void onTomsHandlePlacement(
+            @Nullable AbstractContainerMenu menu,
+            @Nullable RecipeHolder<?> recipe,
+            @Nullable Inventory playerInventory) {
+        TomsStorageBridge.onHandlePlacement(menu, recipe, playerInventory);
+    }
+
+    /** Activates the crafting player's selected recipe before Tom's shift-click craft. */
+    public static void onTomsBeforeShiftCraft(@Nullable AbstractContainerMenu menu, @Nullable Player player) {
+        TomsStorageBridge.onBeforeShiftCraft(menu, player);
+    }
+
+    /** Returns the per-viewer output stack for Tom's {@code CraftingTerminalMenu$Result.getItem()}. */
+    public static @Nullable ItemStack resolveTomsResultSlotItem(Slot resultSlot, @Nullable Player player) {
+        return TomsStorageBridge.resolveSlotItem(resultSlot, player);
+    }
+
+    /** Activates the owning player's selected recipe on Tom's shared result container before {@code ResultSlot.remove}. */
+    public static void onTomsBeforeResultRemove(@Nullable Slot resultSlot, @Nullable Player player) {
+        TomsStorageBridge.onBeforeResultRemove(resultSlot, player);
+    }
+
+    /**
+     * Returns a defensive copy of a cached per-viewer slot output stack so callers that mutate
+     * {@code Slot.getItem()} in-place (such as {@code moveItemStackTo} during shift-craft) can
+     * never corrupt the stored viewer snapshot.
+     */
+    static @Nullable ItemStack copyResolvedSlotOutput(@Nullable ItemStack resolved) {
+        if (resolved == null) {
+            return null;
+        }
+        return resolved.isEmpty() ? ItemStack.EMPTY : resolved.copy();
     }
 
     /** Cycles the active crafting recipe for the player's currently open container. */
@@ -784,6 +1196,9 @@ public final class CraftingConflictManager {
         }
 
         if (StorageNetworkBridge.tryCycle(level, player, menu, delta)) {
+            return;
+        }
+        if (TomsStorageBridge.tryCycle(level, player, menu, delta)) {
             return;
         }
         if (TinkersBridge.tryCycle(level, player, menu, delta)) {
@@ -832,11 +1247,13 @@ public final class CraftingConflictManager {
 
         if (isAbstractCraftingMenu) {
             FastBenchBridge.cancelPending(craftSlots);
+            FastBenchBridge.setExplicitRecipeHint(craftSlots, chosen.holder());
         }
 
         int resultSlotIndex = findResultSlotIndex(menu, resultSlots);
         ItemStack output = chosen.output().copy();
         setSelectedRecipe(playerId, containerId, chosen.recipeId());
+        PolymorphBridge.syncSelectedRecipe(player, chosen.holder());
         if (!resultSlots.setRecipeUsed(player, chosen.holder())) {
             resultSlots.setRecipeUsed(chosen.holder());
         }
@@ -1153,15 +1570,21 @@ public final class CraftingConflictManager {
      * {@code CraftResultSlotExt.set(ItemStack)} is a no-op on clients) and cancelling stale pending
      * tick updates on recipe cycle.
      */
-    private static final class FastBenchBridge {
+    static final class FastBenchBridge {
         private static final @Nullable Handles HANDLES = resolveHandles();
+        private static final AtomicBoolean RESOLVER_REGISTERED = new AtomicBoolean(false);
 
         private record Handles(
                 @Nullable MethodHandle recipePayloadCtorHandle,
                 @Nullable Constructor<?> recipePayloadCtorFallback,
                 @Nullable Class<?> craftingInventoryExtClass,
                 @Nullable Method cancelPendingMethod,
-                @Nullable Field pendingUpdatesMapField) {
+                @Nullable Field pendingUpdatesMapField,
+                @Nullable Method getExplicitHintMethod,
+                @Nullable Method setExplicitHintMethod,
+                @Nullable Method consumeExplicitHintMethod,
+                @Nullable Class<?> fastBenchUtilClass,
+                @Nullable Class<?> explicitResolverIface) {
         }
 
         private static @Nullable Handles resolveHandles() {
@@ -1188,9 +1611,31 @@ public final class CraftingConflictManager {
             }
 
             Class<?> extClass = loadClassMultiLoader("dev.shadowsoffire.fastbench.util.CraftingInventoryExt", "fastbench");
+            Class<?> utilClass = loadClassMultiLoader("dev.shadowsoffire.fastbench.util.FastBenchUtil", "fastbench");
+            Class<?> resolverIface = loadClassMultiLoader(
+                    "dev.shadowsoffire.fastbench.util.FastBenchUtil$ExplicitRecipeResolver", "fastbench");
             Method cancelPending = null;
             Field updatesField = null;
+            Method getExplicitHint = null;
+            Method setExplicitHint = null;
+            Method consumeExplicitHint = null;
             if (extClass != null) {
+                try {
+                    getExplicitHint = extClass.getMethod("getExplicitRecipeHint");
+                } catch (ReflectiveOperationException ignored) {
+                    getExplicitHint = null;
+                }
+                try {
+                    setExplicitHint = extClass.getMethod("setExplicitRecipeHint", RecipeHolder.class);
+                } catch (ReflectiveOperationException ignored) {
+                    setExplicitHint = null;
+                }
+                try {
+                    consumeExplicitHint = extClass.getDeclaredMethod("consumeExplicitRecipeHint");
+                    consumeExplicitHint.setAccessible(true);
+                } catch (ReflectiveOperationException ignored) {
+                    consumeExplicitHint = null;
+                }
                 Class<?> mgrClass = loadClassMultiLoader("dev.shadowsoffire.fastbench.util.SlotUpdateManager", "fastbench");
                 if (mgrClass != null) {
                     try {
@@ -1209,7 +1654,99 @@ public final class CraftingConflictManager {
                     }
                 }
             }
-            return new Handles(handle, fallbackCtor, extClass, cancelPending, updatesField);
+            return new Handles(
+                    handle, fallbackCtor, extClass, cancelPending, updatesField,
+                    getExplicitHint, setExplicitHint, consumeExplicitHint,
+                    utilClass, resolverIface);
+        }
+
+        static boolean registerExplicitResolver() {
+            Handles h = HANDLES;
+            if (h == null || h.fastBenchUtilClass() == null || h.explicitResolverIface() == null) {
+                return false;
+            }
+            if (RESOLVER_REGISTERED.get()) {
+                return true;
+            }
+            if (registerExplicitResolverReflective(h.fastBenchUtilClass(), h.explicitResolverIface())) {
+                RESOLVER_REGISTERED.set(true);
+                return true;
+            }
+            return false;
+        }
+
+        static boolean registerExplicitResolverReflective(
+                @Nullable Class<?> utilClass,
+                @Nullable Class<?> resolverIface) {
+            if (utilClass == null || resolverIface == null || !resolverIface.isInterface()) {
+                return false;
+            }
+            try {
+                Method setter = utilClass.getMethod("setExplicitRecipeResolver", resolverIface);
+                Object proxy = Proxy.newProxyInstance(
+                        resolverIface.getClassLoader(),
+                        new Class<?>[] { resolverIface },
+                        (p, method, args) -> {
+                            if (method.getDeclaringClass() == Object.class) {
+                                return switch (method.getName()) {
+                                    case "equals" -> p == (args != null && args.length > 0 ? args[0] : null);
+                                    case "hashCode" -> System.identityHashCode(p);
+                                    case "toString" -> "OalgoCraftFastBenchExplicitRecipeResolver";
+                                    default -> null;
+                                };
+                            }
+                            if ("resolve".equals(method.getName()) && args != null && args.length == 5
+                                    && args[0] instanceof ServerLevel level
+                                    && args[1] instanceof ServerPlayer player
+                                    && args[2] instanceof CraftingContainer inv
+                                    && args[3] instanceof CraftingInput input) {
+                                @SuppressWarnings("unchecked")
+                                RecipeHolder<CraftingRecipe> current = args[4] instanceof RecipeHolder<?> rh
+                                        ? (RecipeHolder<CraftingRecipe>) rh
+                                        : null;
+                                return resolveFastBenchExplicitRecipe(level, player, inv, input, current);
+                            }
+                            return null;
+                        });
+                setter.invoke(null, proxy);
+                return true;
+            } catch (Throwable t) {
+                logRecipeFailure("fastbench:resolver",
+                        "[oalgocraft] Failed registering FastWorkbench explicit recipe resolver ({}): {}",
+                        t.toString());
+                return false;
+            }
+        }
+
+        static @Nullable RecipeHolder<?> getExplicitRecipeHint(@Nullable CraftingContainer craftSlots) {
+            Handles h = HANDLES;
+            if (h == null || craftSlots == null
+                    || h.craftingInventoryExtClass() == null || !h.craftingInventoryExtClass().isInstance(craftSlots)) {
+                return null;
+            }
+            Method reader = h.getExplicitHintMethod() != null ? h.getExplicitHintMethod() : h.consumeExplicitHintMethod();
+            if (reader == null) {
+                return null;
+            }
+            try {
+                Object hint = reader.invoke(craftSlots);
+                return hint instanceof RecipeHolder<?> holder ? holder : null;
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+
+        static void setExplicitRecipeHint(@Nullable CraftingContainer craftSlots, @Nullable RecipeHolder<?> hint) {
+            Handles h = HANDLES;
+            if (h == null || craftSlots == null || h.setExplicitHintMethod() == null
+                    || h.craftingInventoryExtClass() == null || !h.craftingInventoryExtClass().isInstance(craftSlots)) {
+                return;
+            }
+            try {
+                h.setExplicitHintMethod().invoke(craftSlots, hint);
+            } catch (Throwable ignored) {
+                // Fail-safe no-op if FastWorkbench signature differs.
+            }
         }
 
         static void sendRecipePayload(ServerPlayer player, ItemStack output) {
@@ -1250,6 +1787,74 @@ public final class CraftingConflictManager {
                 }
             } catch (Throwable ignored) {
                 // Non-critical optimization.
+            }
+        }
+    }
+
+    /**
+     * Lazy reflective bridge to keep Polymorph's {@code IPlayerRecipeData.selectedRecipe} aligned
+     * with OalgoCraft's cycler and Vanilla Recipe Book hints (pure setter, no packet/slot re-entry).
+     */
+    static final class PolymorphBridge {
+        private static final @Nullable Handles HANDLES = resolveHandles();
+
+        private record Handles(
+                Method getInstanceMethod,
+                Method getPlayerRecipeDataMethod,
+                Method setSelectedRecipeMethod) {
+        }
+
+        private static @Nullable Handles resolveHandles() {
+            if (!isModLoadedSafe("polymorph")) {
+                return null;
+            }
+            try {
+                Class<?> apiClass = loadClassMultiLoader(
+                        "com.illusivesoulworks.polymorph.api.PolymorphApi", "polymorph");
+                Class<?> recipeDataClass = loadClassMultiLoader(
+                        "com.illusivesoulworks.polymorph.api.common.capability.IRecipeData", "polymorph");
+                if (apiClass == null || recipeDataClass == null) {
+                    return null;
+                }
+                Method getInstance = apiClass.getMethod("getInstance");
+                Method getPlayerRecipeData = apiClass.getMethod("getPlayerRecipeData", Player.class);
+                Method setSelectedRecipe = recipeDataClass.getMethod("setSelectedRecipe", RecipeHolder.class);
+                return new Handles(getInstance, getPlayerRecipeData, setSelectedRecipe);
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.debug("[oalgocraft] Polymorph selection sync bridge unavailable: {}", e.getMessage());
+                return null;
+            }
+        }
+
+        static void syncSelectedRecipe(@Nullable Player player, @Nullable RecipeHolder<?> recipe) {
+            Handles h = HANDLES;
+            if (h == null || player == null) {
+                return;
+            }
+            try {
+                Object api = h.getInstanceMethod().invoke(null);
+                if (api == null) {
+                    return;
+                }
+                Object data = h.getPlayerRecipeDataMethod().invoke(api, player);
+                syncSelectedRecipeOnData(data, h.setSelectedRecipeMethod(), recipe);
+            } catch (Throwable ignored) {
+                // Polymorph unavailable or signature mismatch; fail-safe no-op.
+            }
+        }
+
+        static boolean syncSelectedRecipeOnData(
+                @Nullable Object recipeData,
+                @Nullable Method setSelectedRecipeMethod,
+                @Nullable RecipeHolder<?> recipe) {
+            if (recipeData == null || setSelectedRecipeMethod == null) {
+                return false;
+            }
+            try {
+                setSelectedRecipeMethod.invoke(recipeData, recipe);
+                return true;
+            } catch (Throwable ignored) {
+                return false;
             }
         }
     }
@@ -1302,6 +1907,27 @@ public final class CraftingConflictManager {
                 }
             } catch (ReflectiveOperationException e) {
                 OalgoCraft.LOG.debug("[oalgocraft] StorageNetwork open sync failed: {}", e.getMessage());
+            }
+        }
+
+        static boolean reapplySelection(ServerLevel level, ServerPlayer player, AbstractContainerMenu menu) {
+            Handles h = HANDLES;
+            if (h == null || !h.menuClass().isInstance(menu)) {
+                return false;
+            }
+            try {
+                CraftingContainer matrix = (CraftingContainer) h.matrixField().get(menu);
+                ResultContainer resultInv = (ResultContainer) h.resultInventoryField().get(menu);
+                if (matrix == null || resultInv == null) {
+                    return false;
+                }
+                CraftingRecipe current = onStorageNetworkSlotChanged(menu, level, player, matrix, resultInv);
+                h.recipeCurrentField().set(menu, current);
+                menu.broadcastChanges();
+                return true;
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.debug("[oalgocraft] StorageNetwork reapply failed: {}", e.getMessage());
+                return false;
             }
         }
 
@@ -1368,15 +1994,29 @@ public final class CraftingConflictManager {
 
     /** Lazy reflective bridge for Tinkers' Construct {@code CraftingStationBlockEntity}. */
     private static final class TinkersBridge {
-        private record Viewer(
-                WeakReference<ServerPlayer> playerRef,
-                WeakReference<AbstractContainerMenu> menuRef,
-                WeakReference<Object> blockEntityRef) {
+        private static final class Viewer {
+            final UUID playerId;
+            final int containerId;
+            final WeakReference<ServerPlayer> playerRef;
+            final WeakReference<AbstractContainerMenu> menuRef;
+            final WeakReference<Object> blockEntityRef;
+            volatile @Nullable RecipeHolder<CraftingRecipe> lastSyncedRecipe;
+
+            Viewer(ServerPlayer player, AbstractContainerMenu menu, Object blockEntity) {
+                this.playerId = player.getUUID();
+                this.containerId = menu.containerId;
+                this.playerRef = new WeakReference<>(player);
+                this.menuRef = new WeakReference<>(menu);
+                this.blockEntityRef = new WeakReference<>(blockEntity);
+            }
         }
 
         private record Handles(
                 Class<?> menuClass,
                 Method getTileMethod,
+                @Nullable Field menuResultSlotField,
+                @Nullable Field slotLastNormalResultField,
+                @Nullable Field slotLastPlayerResultField,
                 Class<?> blockEntityClass,
                 Field lastRecipeField,
                 Field craftingInventoryField,
@@ -1385,6 +2025,8 @@ public final class CraftingConflictManager {
         }
 
         private static final ConcurrentHashMap<MenuKey, Viewer> VIEWERS = new ConcurrentHashMap<>();
+        private static final Map<Object, UUID> LAST_ACTING_PLAYER =
+                Collections.synchronizedMap(new WeakHashMap<>());
         private static final @Nullable Handles HANDLES = resolveHandles();
 
         private static @Nullable Handles resolveHandles() {
@@ -1400,16 +2042,45 @@ public final class CraftingConflictManager {
                     return null;
                 }
                 Method getTile = menuClass.getMethod("getTile");
+                Field menuResultSlot = null;
+                Field lastNormalResult = null;
+                Field lastPlayerResult = null;
+                try {
+                    menuResultSlot = menuClass.getDeclaredField("resultSlot");
+                    menuResultSlot.setAccessible(true);
+                    Class<?> slotClass = loadClassMultiLoader(
+                            "slimeknights.tconstruct.tables.menu.slot.PlayerSensitiveLazyResultSlot", "tconstruct");
+                    if (slotClass != null) {
+                        lastNormalResult = slotClass.getDeclaredField("lastNormalResult");
+                        lastNormalResult.setAccessible(true);
+                        lastPlayerResult = slotClass.getDeclaredField("lastPlayerResult");
+                        lastPlayerResult.setAccessible(true);
+                    }
+                } catch (ReflectiveOperationException ignored) {
+                    menuResultSlot = null;
+                    lastNormalResult = null;
+                    lastPlayerResult = null;
+                }
                 Field lastRecipe = beClass.getDeclaredField("lastRecipe");
                 lastRecipe.setAccessible(true);
                 Field craftingInventory = beClass.getDeclaredField("craftingInventory");
                 craftingInventory.setAccessible(true);
                 Method updateRecipe = beClass.getMethod("updateRecipe", RecipeHolder.class);
                 Method syncRecipe = beClass.getMethod("syncRecipe", Player.class);
-                return new Handles(menuClass, getTile, beClass, lastRecipe, craftingInventory, updateRecipe, syncRecipe);
+                return new Handles(
+                        menuClass, getTile, menuResultSlot, lastNormalResult, lastPlayerResult,
+                        beClass, lastRecipe, craftingInventory, updateRecipe, syncRecipe);
             } catch (ReflectiveOperationException e) {
                 OalgoCraft.LOG.warn("[oalgocraft] Tinkers Crafting Station bridge unavailable: {}", e.getMessage());
                 return null;
+            }
+        }
+
+        static void recordActingPlayerForMenu(UUID playerId, int containerId) {
+            Viewer viewer = VIEWERS.get(new MenuKey(playerId, containerId));
+            Object be = viewer != null ? viewer.blockEntityRef.get() : null;
+            if (be != null) {
+                LAST_ACTING_PLAYER.put(be, playerId);
             }
         }
 
@@ -1423,6 +2094,43 @@ public final class CraftingConflictManager {
 
         static void clearAll() {
             VIEWERS.clear();
+            LAST_ACTING_PLAYER.clear();
+        }
+
+        private static void invalidatePlayerResultSlot(Handles h, AbstractContainerMenu menu) {
+            if (h.menuResultSlotField() == null
+                    || h.slotLastNormalResultField() == null
+                    || h.slotLastPlayerResultField() == null) {
+                return;
+            }
+            try {
+                Object slot = h.menuResultSlotField().get(menu);
+                if (slot != null) {
+                    h.slotLastNormalResultField().set(slot, null);
+                    h.slotLastPlayerResultField().set(slot, null);
+                }
+            } catch (ReflectiveOperationException ignored) {
+                // Non-critical fallback.
+            }
+        }
+
+        private static void syncRecipeForSinglePlayer(
+                Handles h,
+                Object be,
+                ServerPlayer player,
+                @Nullable RecipeHolder<CraftingRecipe> recipe,
+                boolean keepOnBlockEntity) throws ReflectiveOperationException {
+            Object previous = h.lastRecipeField().get(be);
+            h.lastRecipeField().set(be, recipe);
+            try {
+                if (recipe != null) {
+                    h.syncRecipeMethod().invoke(be, player);
+                }
+            } finally {
+                if (!keepOnBlockEntity) {
+                    h.lastRecipeField().set(be, previous);
+                }
+            }
         }
 
         static boolean onMenuOpen(ServerLevel level, ServerPlayer player, AbstractContainerMenu menu) {
@@ -1435,8 +2143,8 @@ public final class CraftingConflictManager {
                 if (be == null || !h.blockEntityClass().isInstance(be)) {
                     return false;
                 }
-                VIEWERS.put(new MenuKey(player.getUUID(), menu.containerId),
-                        new Viewer(new WeakReference<>(player), new WeakReference<>(menu), new WeakReference<>(be)));
+                VIEWERS.put(new MenuKey(player.getUUID(), menu.containerId), new Viewer(player, menu, be));
+                LAST_ACTING_PLAYER.putIfAbsent(be, player.getUUID());
                 onCalcResult(be, player);
                 return true;
             } catch (ReflectiveOperationException e) {
@@ -1455,8 +2163,15 @@ public final class CraftingConflictManager {
                 if (be == null || !h.blockEntityClass().isInstance(be)) {
                     return false;
                 }
-                h.updateRecipeMethod().invoke(be, new Object[] { null });
-                onCalcResult(be, player);
+                LAST_ACTING_PLAYER.put(be, player.getUUID());
+                invalidatePlayerResultSlot(h, menu);
+                ItemStack output = onCalcResult(be, player);
+                if (output != null && h.menuResultSlotField() != null
+                        && h.menuResultSlotField().get(menu) instanceof Slot resultSlot) {
+                    menu.setRemoteSlot(resultSlot.index, output);
+                    player.connection.send(new ClientboundContainerSetSlotPacket(
+                            menu.containerId, menu.incrementStateId(), resultSlot.index, output));
+                }
                 menu.broadcastChanges();
                 return true;
             } catch (ReflectiveOperationException e) {
@@ -1468,9 +2183,9 @@ public final class CraftingConflictManager {
             List<Viewer> live = new ArrayList<>();
             VIEWERS.entrySet().removeIf(entry -> {
                 Viewer v = entry.getValue();
-                ServerPlayer vp = v.playerRef().get();
-                AbstractContainerMenu vm = v.menuRef().get();
-                Object vbe = v.blockEntityRef().get();
+                ServerPlayer vp = v.playerRef.get();
+                AbstractContainerMenu vm = v.menuRef.get();
+                Object vbe = v.blockEntityRef.get();
                 if (vp == null || vm == null || vbe == null || vp.hasDisconnected() || vp.containerMenu != vm) {
                     return true;
                 }
@@ -1500,8 +2215,9 @@ public final class CraftingConflictManager {
                 if (input.isEmpty()) {
                     h.lastRecipeField().set(be, null);
                     for (Viewer v : viewers) {
-                        ServerPlayer vp = v.playerRef().get();
-                        AbstractContainerMenu vm = v.menuRef().get();
+                        ServerPlayer vp = v.playerRef.get();
+                        AbstractContainerMenu vm = v.menuRef.get();
+                        v.lastSyncedRecipe = null;
                         if (vp != null && vm != null) {
                             SELECTED_RECIPES.remove(new MenuKey(vp.getUUID(), vm.containerId));
                             sendSnapshotIfChanged(vp, CraftingConflictPayload.empty(vm.containerId));
@@ -1510,79 +2226,128 @@ public final class CraftingConflictManager {
                     return ItemStack.EMPTY;
                 }
 
-                ServerPlayer primary = null;
-                AbstractContainerMenu primaryMenu = null;
+                // Explicit player evaluation (from PlayerSensitiveLazyResultSlot.getItem / onMenuOpen / reapply):
+                // resolve ONLY this player's sticky selection without clobbering any other viewer on the station.
                 if (player instanceof ServerPlayer sp && h.menuClass().isInstance(sp.containerMenu)) {
                     Object tile = h.getTileMethod().invoke(sp.containerMenu);
                     if (tile == be) {
-                        primary = sp;
-                        primaryMenu = sp.containerMenu;
-                    }
-                }
-                if (primary == null) {
-                    for (Viewer v : viewers) {
-                        ServerPlayer vp = v.playerRef().get();
-                        AbstractContainerMenu vm = v.menuRef().get();
-                        if (vp != null && vm != null) {
-                            primary = vp;
-                            primaryMenu = vm;
-                            break;
+                        AbstractContainerMenu spMenu = sp.containerMenu;
+                        MenuKey spKey = new MenuKey(sp.getUUID(), spMenu.containerId);
+                        Viewer selfViewer = VIEWERS.get(spKey);
+                        if (selfViewer == null) {
+                            selfViewer = new Viewer(sp, spMenu, be);
+                            VIEWERS.put(spKey, selfViewer);
                         }
+                        String preferredId = getSelectedRecipe(sp.getUUID(), spMenu.containerId);
+                        if (preferredId == null && viewers.size() <= 1) {
+                            RecipeHolder<CraftingRecipe> prevRecipe =
+                                    (RecipeHolder<CraftingRecipe>) h.lastRecipeField().get(be);
+                            if (prevRecipe != null) {
+                                preferredId = recipeIdString(prevRecipe);
+                            }
+                        }
+                        SelectionResult<MatchedOutput> selection = findAndSelect(serverLevel, sp, input, preferredId);
+                        MatchedOutput chosen = selection.selectedValue();
+                        RecipeHolder<CraftingRecipe> nextRecipe = chosen != null ? chosen.holder() : null;
+                        ItemStack output = chosen != null ? chosen.output().copy() : ItemStack.EMPTY;
+
+                        if (chosen != null) {
+                            setSelectedRecipe(sp.getUUID(), spMenu.containerId, chosen.recipeId());
+                        } else {
+                            SELECTED_RECIPES.remove(spKey);
+                        }
+
+                        UUID actingId = currentActingPlayerId();
+                        boolean keepOnBe = viewers.size() <= 1
+                                || sp.getUUID().equals(actingId)
+                                || sp.getUUID().equals(LAST_ACTING_PLAYER.get(be));
+                        if (selfViewer.lastSyncedRecipe != nextRecipe) {
+                            syncRecipeForSinglePlayer(h, be, sp, nextRecipe, keepOnBe);
+                            selfViewer.lastSyncedRecipe = nextRecipe;
+                        } else if (keepOnBe) {
+                            h.lastRecipeField().set(be, nextRecipe);
+                        }
+                        sendSnapshotIfChanged(sp, output.isEmpty()
+                                ? CraftingConflictPayload.empty(spMenu.containerId)
+                                : buildPayload(spMenu.containerId, selection));
+                        return output;
                     }
                 }
-                if (primary == null || primaryMenu == null) {
+
+                // Unattributed LazyResultContainer.getResult() call (player == null):
+                // attribute to the acting viewer deterministically and never clobber other viewers' selections.
+                if (viewers.isEmpty()) {
                     return null;
                 }
-
-                RecipeHolder<CraftingRecipe> prevRecipe = (RecipeHolder<CraftingRecipe>) h.lastRecipeField().get(be);
-                String preferredId = getSelectedRecipe(primary.getUUID(), primaryMenu.containerId);
-                if (preferredId == null && prevRecipe != null) {
-                    preferredId = recipeIdString(prevRecipe);
+                Viewer acting = selectActingViewer(
+                        viewers, v -> v.playerId, v -> v.containerId,
+                        null, currentActingPlayerId(), LAST_ACTING_PLAYER.get(be));
+                if (acting == null) {
+                    return null;
                 }
-
-                SelectionResult<MatchedOutput> selection = findAndSelect(serverLevel, primary, input, preferredId);
+                ServerPlayer actingPlayer = acting.playerRef.get();
+                AbstractContainerMenu actingMenu = acting.menuRef.get();
+                if (actingPlayer == null || actingMenu == null) {
+                    return null;
+                }
+                String preferredId = getSelectedRecipe(acting.playerId, acting.containerId);
+                if (preferredId == null && viewers.size() == 1) {
+                    RecipeHolder<CraftingRecipe> prevRecipe =
+                            (RecipeHolder<CraftingRecipe>) h.lastRecipeField().get(be);
+                    if (prevRecipe != null) {
+                        preferredId = recipeIdString(prevRecipe);
+                    }
+                }
+                SelectionResult<MatchedOutput> selection =
+                        findAndSelect(serverLevel, actingPlayer, input, preferredId);
                 MatchedOutput chosen = selection.selectedValue();
                 RecipeHolder<CraftingRecipe> nextRecipe = chosen != null ? chosen.holder() : null;
                 ItemStack output = chosen != null ? chosen.output().copy() : ItemStack.EMPTY;
 
+                if (chosen != null) {
+                    setSelectedRecipe(acting.playerId, acting.containerId, chosen.recipeId());
+                } else {
+                    SELECTED_RECIPES.remove(new MenuKey(acting.playerId, acting.containerId));
+                }
                 h.lastRecipeField().set(be, nextRecipe);
-                boolean recipeChanged = nextRecipe != prevRecipe;
-
-                boolean primarySynced = false;
-                for (Viewer v : viewers) {
-                    ServerPlayer vp = v.playerRef().get();
-                    AbstractContainerMenu vm = v.menuRef().get();
-                    if (vp == null || vm == null) {
-                        continue;
-                    }
-                    if (vp == primary && vm == primaryMenu) {
-                        primarySynced = true;
-                    }
-                    if (chosen != null) {
-                        setSelectedRecipe(vp.getUUID(), vm.containerId, chosen.recipeId());
-                    } else {
-                        SELECTED_RECIPES.remove(new MenuKey(vp.getUUID(), vm.containerId));
-                    }
-                    if (recipeChanged && nextRecipe != null) {
-                        h.syncRecipeMethod().invoke(be, vp);
-                    }
-                    sendSnapshotIfChanged(vp, buildPayload(vm.containerId, selection));
-                }
-                if (!primarySynced) {
-                    if (chosen != null) {
-                        setSelectedRecipe(primary.getUUID(), primaryMenu.containerId, chosen.recipeId());
-                    } else {
-                        SELECTED_RECIPES.remove(new MenuKey(primary.getUUID(), primaryMenu.containerId));
-                    }
-                    if (recipeChanged && nextRecipe != null) {
-                        h.syncRecipeMethod().invoke(be, primary);
-                    }
-                    sendSnapshotIfChanged(primary, buildPayload(primaryMenu.containerId, selection));
-                }
+                LAST_ACTING_PLAYER.put(be, acting.playerId);
                 return output;
             } catch (ReflectiveOperationException e) {
                 OalgoCraft.LOG.debug("[oalgocraft] Tinkers calcResult conflict hook failed: {}", e.getMessage());
                 return null;
+            }
+        }
+
+        static void prepareRecipeForPlayer(Object be, @Nullable Player player) {
+            Handles h = HANDLES;
+            if (h == null || !(player instanceof ServerPlayer serverPlayer)
+                    || !(be instanceof BlockEntity blockEntity)
+                    || !(blockEntity.getLevel() instanceof ServerLevel serverLevel)
+                    || !h.blockEntityClass().isInstance(be)) {
+                return;
+            }
+            try {
+                AbstractContainerMenu menu = serverPlayer.containerMenu;
+                if (menu == null || !h.menuClass().isInstance(menu) || h.getTileMethod().invoke(menu) != be) {
+                    return;
+                }
+                CraftingContainer craftMatrix = (CraftingContainer) h.craftingInventoryField().get(be);
+                if (craftMatrix == null) {
+                    return;
+                }
+                LAST_ACTING_PLAYER.put(be, serverPlayer.getUUID());
+                CraftingInput input = craftMatrix.asCraftInput();
+                if (input.isEmpty()) {
+                    h.lastRecipeField().set(be, null);
+                    return;
+                }
+                String preferredId = getSelectedRecipe(serverPlayer.getUUID(), menu.containerId);
+                SelectionResult<MatchedOutput> selection =
+                        findAndSelect(serverLevel, serverPlayer, input, preferredId);
+                MatchedOutput chosen = selection.selectedValue();
+                h.lastRecipeField().set(be, chosen != null ? chosen.holder() : null);
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.debug("[oalgocraft] Tinkers prepareRecipeForPlayer failed: {}", e.getMessage());
             }
         }
 
@@ -1597,8 +2362,9 @@ public final class CraftingConflictManager {
             try {
                 h.lastRecipeField().set(be, null);
                 for (Viewer v : collectLiveViewers(be)) {
-                    ServerPlayer vp = v.playerRef().get();
-                    AbstractContainerMenu vm = v.menuRef().get();
+                    v.lastSyncedRecipe = null;
+                    ServerPlayer vp = v.playerRef.get();
+                    AbstractContainerMenu vm = v.menuRef.get();
                     if (vp != null && vm != null) {
                         SELECTED_RECIPES.remove(new MenuKey(vp.getUUID(), vm.containerId));
                         sendSnapshotIfChanged(vp, CraftingConflictPayload.empty(vm.containerId));
@@ -1626,61 +2392,45 @@ public final class CraftingConflictManager {
                 }
                 int containerId = menu.containerId;
                 UUID playerId = player.getUUID();
-                String currentId = getSelectedRecipe(playerId, containerId);
-                if (currentId == null) {
-                    RecipeHolder<CraftingRecipe> last = (RecipeHolder<CraftingRecipe>) h.lastRecipeField().get(be);
-                    if (last != null) {
-                        currentId = recipeIdString(last);
-                    }
-                }
+                MenuKey key = new MenuKey(playerId, containerId);
+                Viewer selfViewer = VIEWERS.computeIfAbsent(key, k -> new Viewer(player, menu, be));
+                LAST_ACTING_PLAYER.put(be, playerId);
 
-                SelectionResult<MatchedOutput> selection =
-                        findAndSelect(level, player, craftMatrix.asCraftInput(), currentId);
-                if (selection.options().size() <= 1) {
-                    if (selection.selected() != null) {
-                        setSelectedRecipe(playerId, containerId, selection.selected().recipeId());
-                    } else {
-                        SELECTED_RECIPES.remove(new MenuKey(playerId, containerId));
-                    }
-                    sendSnapshotIfChanged(player, buildPayload(containerId, selection));
+                CraftingInput input = craftMatrix.asCraftInput();
+                RecipeHolder<CraftingRecipe> fallbackLast = (RecipeHolder<CraftingRecipe>) h.lastRecipeField().get(be);
+                String fallbackId = selfViewer.lastSyncedRecipe != null
+                        ? recipeIdString(selfViewer.lastSyncedRecipe)
+                        : (fallbackLast != null ? recipeIdString(fallbackLast) : null);
+
+                SelectionResult<MatchedOutput> updated = cycleSingleViewerSelection(
+                        playerId, containerId, fallbackId, delta,
+                        preferred -> findAndSelect(level, player, input, preferred));
+                if (updated.options().size() <= 1) {
+                    sendSnapshotIfChanged(player, buildPayload(containerId, updated));
                     return true;
                 }
-
-                int nextIndex = wrapIndex(selection.selectedIndex(), delta, selection.options().size());
-                SelectionResult<MatchedOutput> updated =
-                        new SelectionResult<>(selection.options(), nextIndex, selection.options().get(nextIndex).recipeId());
                 MatchedOutput chosen = updated.selectedValue();
                 if (chosen == null) {
                     return true;
                 }
 
-                h.updateRecipeMethod().invoke(be, chosen.holder());
-                List<Viewer> viewers = collectLiveViewers(be);
-                boolean syncedSelf = false;
-                for (Viewer v : viewers) {
-                    ServerPlayer vp = v.playerRef().get();
-                    AbstractContainerMenu vm = v.menuRef().get();
-                    if (vp == null || vm == null) {
-                        continue;
-                    }
-                    if (vp == player && vm == menu) {
-                        syncedSelf = true;
-                    }
-                    setSelectedRecipe(vp.getUUID(), vm.containerId, chosen.recipeId());
-                    h.syncRecipeMethod().invoke(be, vp);
-                    vm.broadcastChanges();
-                    CraftingConflictPayload payload = buildPayload(vm.containerId, updated);
-                    LAST_SENT.put(new MenuKey(vp.getUUID(), vm.containerId), payload);
-                    PacketDistributor.sendToPlayer(vp, payload);
+                // Update ONLY the cycling player's slot preview, synced recipe, and conflict HUD.
+                // Never overwrite other viewers' SELECTED_RECIPES or wipe their result previews.
+                syncRecipeForSinglePlayer(h, be, player, chosen.holder(), true);
+                selfViewer.lastSyncedRecipe = chosen.holder();
+                invalidatePlayerResultSlot(h, menu);
+
+                ItemStack output = chosen.output().copy();
+                if (h.menuResultSlotField() != null && h.menuResultSlotField().get(menu) instanceof Slot resultSlot) {
+                    menu.setRemoteSlot(resultSlot.index, output);
+                    player.connection.send(new ClientboundContainerSetSlotPacket(
+                            containerId, menu.incrementStateId(), resultSlot.index, output));
                 }
-                if (!syncedSelf) {
-                    setSelectedRecipe(playerId, containerId, chosen.recipeId());
-                    h.syncRecipeMethod().invoke(be, player);
-                    menu.broadcastChanges();
-                    CraftingConflictPayload payload = buildPayload(containerId, updated);
-                    LAST_SENT.put(new MenuKey(playerId, containerId), payload);
-                    PacketDistributor.sendToPlayer(player, payload);
-                }
+                menu.broadcastChanges();
+
+                CraftingConflictPayload payload = buildPayload(containerId, updated);
+                LAST_SENT.put(key, payload);
+                PacketDistributor.sendToPlayer(player, payload);
                 return true;
             } catch (ReflectiveOperationException e) {
                 OalgoCraft.LOG.debug("[oalgocraft] Tinkers crafting cycle failed: {}", e.getMessage());
@@ -1690,13 +2440,17 @@ public final class CraftingConflictManager {
     }
 
     /** Lazy reflective bridge for Refined Storage {@code RecipeMatrix} & {@code AbstractCraftingGridContainerMenu}. */
-    private static final class RefinedStorageBridge {
+    static final class RefinedStorageBridge {
         private static final class Viewer {
+            final UUID playerId;
+            final int containerId;
             final WeakReference<ServerPlayer> playerRef;
             final WeakReference<AbstractContainerMenu> menuRef;
             final WeakReference<ResultContainer> resultRef;
             final WeakReference<CraftingContainer> matrixContainerRef;
             volatile @Nullable WeakReference<Object> recipeMatrixRef;
+            volatile @Nullable RecipeHolder<CraftingRecipe> resolvedRecipe;
+            volatile @Nullable ItemStack resolvedOutput;
 
             Viewer(
                     ServerPlayer player,
@@ -1704,6 +2458,8 @@ public final class CraftingConflictManager {
                     ResultContainer result,
                     CraftingContainer matrixContainer,
                     @Nullable Object recipeMatrix) {
+                this.playerId = player.getUUID();
+                this.containerId = menu.containerId;
                 this.playerRef = new WeakReference<>(player);
                 this.menuRef = new WeakReference<>(menu);
                 this.resultRef = new WeakReference<>(result);
@@ -1715,10 +2471,10 @@ public final class CraftingConflictManager {
         private record Handles(
                 Class<?> menuClass,
                 Field craftingGridField,
+                Class<?> craftingGridIface,
                 Method getCraftingMatrixMethod,
                 Method getCraftingResultMethod,
-                @Nullable Class<?> blockEntityClass,
-                @Nullable Field blockEntityRecipeMatrixField,
+                @Nullable Field resultSlotCraftingGridField,
                 Class<?> recipeMatrixClass,
                 Field rmMatrixField,
                 Field rmResultField,
@@ -1729,6 +2485,14 @@ public final class CraftingConflictManager {
         }
 
         private static final ConcurrentHashMap<MenuKey, Viewer> VIEWERS = new ConcurrentHashMap<>();
+        private static final Map<ResultContainer, WeakReference<Object>> RESULT_TO_MATRIX =
+                Collections.synchronizedMap(new WeakHashMap<>());
+        private static final Map<Object, UUID> LAST_ACTING_PLAYER =
+                Collections.synchronizedMap(new WeakHashMap<>());
+        private static final ConcurrentHashMap<Class<?>, Optional<Field>> GRID_MATRIX_FIELD_CACHE =
+                new ConcurrentHashMap<>();
+        private static final ConcurrentHashMap<Class<?>, Optional<Field>> GRID_DELEGATE_FIELD_CACHE =
+                new ConcurrentHashMap<>();
         private static final @Nullable Handles HANDLES = resolveHandles();
 
         private static @Nullable Handles resolveHandles() {
@@ -1753,15 +2517,15 @@ public final class CraftingConflictManager {
                 Method getCraftingMatrix = craftingGridIface.getMethod("getCraftingMatrix");
                 Method getCraftingResult = craftingGridIface.getMethod("getCraftingResult");
 
-                Class<?> beClass = loadClassMultiLoader(
-                        "com.refinedmods.refinedstorage.common.grid.CraftingGridBlockEntity", "refinedstorage");
-                Field beMatrixField = null;
-                if (beClass != null) {
+                Field resultSlotGridField = null;
+                Class<?> resultSlotClass = loadClassMultiLoader(
+                        "com.refinedmods.refinedstorage.common.grid.CraftingGridResultSlot", "refinedstorage");
+                if (resultSlotClass != null) {
                     try {
-                        beMatrixField = beClass.getDeclaredField("craftingRecipe");
-                        beMatrixField.setAccessible(true);
+                        resultSlotGridField = resultSlotClass.getDeclaredField("craftingGrid");
+                        resultSlotGridField.setAccessible(true);
                     } catch (NoSuchFieldException ignored) {
-                        beMatrixField = null;
+                        resultSlotGridField = null;
                     }
                 }
 
@@ -1777,12 +2541,128 @@ public final class CraftingConflictManager {
                 rmSetResult.setAccessible(true);
                 Method isMuted = matrixContainerClass.getMethod("isMuted");
                 return new Handles(
-                        menuClass, craftingGridField, getCraftingMatrix, getCraftingResult,
-                        beClass, beMatrixField,
+                        menuClass, craftingGridField, craftingGridIface, getCraftingMatrix, getCraftingResult,
+                        resultSlotGridField,
                         recipeMatrixClass, rmMatrix, rmResult, rmType, rmCurrent, rmSetResult, isMuted);
             } catch (ReflectiveOperationException e) {
                 OalgoCraft.LOG.warn("[oalgocraft] RefinedStorage crafting bridge unavailable: {}", e.getMessage());
                 return null;
+            }
+        }
+
+        static void registerResultToMatrixForTest(ResultContainer result, Object recipeMatrix) {
+            if (result != null && recipeMatrix != null) {
+                RESULT_TO_MATRIX.put(result, new WeakReference<>(recipeMatrix));
+            }
+        }
+
+        static void onRecipeMatrixCreated(@Nullable Object recipeMatrix) {
+            Handles h = HANDLES;
+            if (h == null || recipeMatrix == null || !h.recipeMatrixClass().isInstance(recipeMatrix)) {
+                return;
+            }
+            try {
+                Object resultObj = h.rmResultField().get(recipeMatrix);
+                if (resultObj instanceof ResultContainer result) {
+                    RESULT_TO_MATRIX.put(result, new WeakReference<>(recipeMatrix));
+                }
+            } catch (ReflectiveOperationException ignored) {
+                // Non-critical; fallback field discovery still applies.
+            }
+        }
+
+        /**
+         * Resolves the backing {@code RecipeMatrix} for ANY {@code CraftingGrid} implementation
+         * (wired {@code CraftingGridBlockEntity}, {@code WirelessCraftingGrid}, universal grids, or
+         * delegated wrappers) so {@code viewer.recipeMatrixRef} is populated immediately on menu open.
+         */
+        static @Nullable Object resolveRecipeMatrix(
+                @Nullable Object grid,
+                @Nullable ResultContainer result,
+                @Nullable Class<?> recipeMatrixClass,
+                @Nullable Class<?> craftingGridIface) {
+            if (result != null) {
+                WeakReference<Object> ref = RESULT_TO_MATRIX.get(result);
+                Object existing = ref != null ? ref.get() : null;
+                if (existing != null && (recipeMatrixClass == null || recipeMatrixClass.isInstance(existing))) {
+                    return existing;
+                }
+            }
+            if (grid == null || recipeMatrixClass == null) {
+                return null;
+            }
+            Object found = findRecipeMatrixReflective(grid, recipeMatrixClass, craftingGridIface, 0);
+            if (found != null && result != null) {
+                RESULT_TO_MATRIX.put(result, new WeakReference<>(found));
+            }
+            return found;
+        }
+
+        private static @Nullable Object findRecipeMatrixReflective(
+                Object target,
+                Class<?> recipeMatrixClass,
+                @Nullable Class<?> craftingGridIface,
+                int depth) {
+            Optional<Field> matrixFieldOpt = GRID_MATRIX_FIELD_CACHE.computeIfAbsent(target.getClass(), cls -> {
+                Field fallback = null;
+                for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
+                    for (Field f : c.getDeclaredFields()) {
+                        if (recipeMatrixClass.isAssignableFrom(f.getType())) {
+                            f.setAccessible(true);
+                            if ("craftingRecipe".equals(f.getName())) {
+                                return Optional.of(f);
+                            }
+                            if (fallback == null) {
+                                fallback = f;
+                            }
+                        }
+                    }
+                }
+                return Optional.ofNullable(fallback);
+            });
+            if (matrixFieldOpt.isPresent()) {
+                try {
+                    Object value = matrixFieldOpt.get().get(target);
+                    if (value != null && recipeMatrixClass.isInstance(value)) {
+                        return value;
+                    }
+                } catch (ReflectiveOperationException ignored) {
+                    // Continue to delegate unwrap below.
+                }
+            }
+            if (depth == 0 && craftingGridIface != null) {
+                Optional<Field> delegateFieldOpt = GRID_DELEGATE_FIELD_CACHE.computeIfAbsent(target.getClass(), cls -> {
+                    for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
+                        for (Field f : c.getDeclaredFields()) {
+                            if (craftingGridIface.isAssignableFrom(f.getType())) {
+                                f.setAccessible(true);
+                                return Optional.of(f);
+                            }
+                        }
+                    }
+                    return Optional.empty();
+                });
+                if (delegateFieldOpt.isPresent()) {
+                    try {
+                        Object delegate = delegateFieldOpt.get().get(target);
+                        if (delegate != null && delegate != target) {
+                            return findRecipeMatrixReflective(delegate, recipeMatrixClass, craftingGridIface, 1);
+                        }
+                    } catch (ReflectiveOperationException ignored) {
+                        return null;
+                    }
+                }
+            }
+            return null;
+        }
+
+        static void recordActingPlayerForMenu(UUID playerId, int containerId) {
+            Viewer viewer = VIEWERS.get(new MenuKey(playerId, containerId));
+            Object recipeMatrix = viewer != null && viewer.recipeMatrixRef != null
+                    ? viewer.recipeMatrixRef.get()
+                    : null;
+            if (recipeMatrix != null) {
+                LAST_ACTING_PLAYER.put(recipeMatrix, playerId);
             }
         }
 
@@ -1796,6 +2676,25 @@ public final class CraftingConflictManager {
 
         static void clearAll() {
             VIEWERS.clear();
+            RESULT_TO_MATRIX.clear();
+            LAST_ACTING_PLAYER.clear();
+            GRID_MATRIX_FIELD_CACHE.clear();
+            GRID_DELEGATE_FIELD_CACHE.clear();
+        }
+
+        private static @Nullable Object resolveViewerMatrix(Handles h, Viewer viewer, AbstractContainerMenu menu)
+                throws ReflectiveOperationException {
+            Object recipeMatrix = viewer.recipeMatrixRef != null ? viewer.recipeMatrixRef.get() : null;
+            if (recipeMatrix != null) {
+                return recipeMatrix;
+            }
+            Object grid = h.craftingGridField().get(menu);
+            ResultContainer result = viewer.resultRef.get();
+            recipeMatrix = resolveRecipeMatrix(grid, result, h.recipeMatrixClass(), h.craftingGridIface());
+            if (recipeMatrix != null) {
+                viewer.recipeMatrixRef = new WeakReference<>(recipeMatrix);
+            }
+            return recipeMatrix;
         }
 
         static boolean onMenuOpen(ServerLevel level, ServerPlayer player, AbstractContainerMenu menu) {
@@ -1813,16 +2712,14 @@ public final class CraftingConflictManager {
                 if (matrix == null || result == null) {
                     return false;
                 }
-                Object recipeMatrix = null;
-                if (h.blockEntityClass() != null && h.blockEntityRecipeMatrixField() != null
-                        && h.blockEntityClass().isInstance(grid)) {
-                    recipeMatrix = h.blockEntityRecipeMatrixField().get(grid);
+                Object recipeMatrix = resolveRecipeMatrix(grid, result, h.recipeMatrixClass(), h.craftingGridIface());
+                Viewer viewer = new Viewer(player, menu, result, matrix, recipeMatrix);
+                VIEWERS.put(new MenuKey(player.getUUID(), menu.containerId), viewer);
+                if (recipeMatrix != null) {
+                    LAST_ACTING_PLAYER.putIfAbsent(recipeMatrix, player.getUUID());
                 }
-                VIEWERS.put(
-                        new MenuKey(player.getUUID(), menu.containerId),
-                        new Viewer(player, menu, result, matrix, recipeMatrix));
-                if (recipeMatrix != null && !matrix.isEmpty()) {
-                    onUpdateResult(recipeMatrix, level);
+                if (!matrix.isEmpty()) {
+                    syncSingleViewer(h, level, player, menu, viewer, recipeMatrix, false);
                 }
                 return true;
             } catch (ReflectiveOperationException e) {
@@ -1831,19 +2728,87 @@ public final class CraftingConflictManager {
             }
         }
 
+        @SuppressWarnings("unchecked")
+        private static void syncSingleViewer(
+                Handles h,
+                ServerLevel level,
+                ServerPlayer player,
+                AbstractContainerMenu menu,
+                Viewer viewer,
+                @Nullable Object recipeMatrix,
+                boolean writeSharedMatrix) throws ReflectiveOperationException {
+            CraftingContainer craftMatrix = viewer.matrixContainerRef.get();
+            ResultContainer result = viewer.resultRef.get();
+            if (craftMatrix == null || result == null) {
+                return;
+            }
+            CraftingInput input = craftMatrix.asCraftInput();
+            if (input.isEmpty()) {
+                viewer.resolvedRecipe = null;
+                viewer.resolvedOutput = ItemStack.EMPTY;
+                SELECTED_RECIPES.remove(new MenuKey(viewer.playerId, viewer.containerId));
+                int resultSlotIndex = findResultSlotIndex(menu, result);
+                menu.setRemoteSlot(resultSlotIndex, ItemStack.EMPTY);
+                player.connection.send(new ClientboundContainerSetSlotPacket(
+                        viewer.containerId, menu.incrementStateId(), resultSlotIndex, ItemStack.EMPTY));
+                sendSnapshotIfChanged(player, CraftingConflictPayload.empty(viewer.containerId));
+                return;
+            }
+            String preferredId = getSelectedRecipe(viewer.playerId, viewer.containerId);
+            if (preferredId == null && recipeMatrix != null) {
+                List<Viewer> live = collectLiveViewers(result, recipeMatrix);
+                if (live.size() <= 1) {
+                    RecipeHolder<CraftingRecipe> cur =
+                            (RecipeHolder<CraftingRecipe>) h.rmCurrentRecipeField().get(recipeMatrix);
+                    if (cur != null) {
+                        preferredId = recipeIdString(cur);
+                    }
+                }
+            }
+            SelectionResult<MatchedOutput> selection = findAndSelect(level, player, input, preferredId);
+            MatchedOutput chosen = selection.selectedValue();
+            RecipeHolder<CraftingRecipe> nextRecipe = chosen != null ? chosen.holder() : null;
+            ItemStack output = chosen != null ? chosen.output().copy() : ItemStack.EMPTY;
+
+            viewer.resolvedRecipe = nextRecipe;
+            viewer.resolvedOutput = output;
+            if (chosen != null) {
+                setSelectedRecipe(viewer.playerId, viewer.containerId, chosen.recipeId());
+            } else {
+                SELECTED_RECIPES.remove(new MenuKey(viewer.playerId, viewer.containerId));
+            }
+            if (writeSharedMatrix && recipeMatrix != null) {
+                h.rmCurrentRecipeField().set(recipeMatrix, nextRecipe);
+                h.rmSetResultMethod().invoke(recipeMatrix, nextRecipe, output);
+                LAST_ACTING_PLAYER.put(recipeMatrix, viewer.playerId);
+            }
+            int resultSlotIndex = findResultSlotIndex(menu, result);
+            menu.setRemoteSlot(resultSlotIndex, output);
+            player.connection.send(new ClientboundContainerSetSlotPacket(
+                    viewer.containerId, menu.incrementStateId(), resultSlotIndex, output));
+            sendSnapshotIfChanged(player, output.isEmpty()
+                    ? CraftingConflictPayload.empty(viewer.containerId)
+                    : buildPayload(viewer.containerId, selection));
+        }
+
         static boolean reapplySelection(ServerLevel level, ServerPlayer player, AbstractContainerMenu menu) {
             Handles h = HANDLES;
             if (h == null || !h.menuClass().isInstance(menu)) {
                 return false;
             }
-            Viewer viewer = VIEWERS.get(new MenuKey(player.getUUID(), menu.containerId));
-            Object recipeMatrix = viewer != null && viewer.recipeMatrixRef != null ? viewer.recipeMatrixRef.get() : null;
-            if (recipeMatrix != null) {
-                onUpdateResult(recipeMatrix, level);
+            try {
+                Viewer viewer = VIEWERS.get(new MenuKey(player.getUUID(), menu.containerId));
+                if (viewer == null) {
+                    return false;
+                }
+                Object recipeMatrix = resolveViewerMatrix(h, viewer, menu);
+                syncSingleViewer(h, level, player, menu, viewer, recipeMatrix, true);
                 menu.broadcastChanges();
                 return true;
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.debug("[oalgocraft] RefinedStorage reapplySelection failed: {}", e.getMessage());
+                return false;
             }
-            return false;
         }
 
         private static List<Viewer> collectLiveViewers(ResultContainer result, Object recipeMatrix) {
@@ -1870,7 +2835,7 @@ public final class CraftingConflictManager {
         @SuppressWarnings("unchecked")
         static boolean onUpdateResult(Object recipeMatrix, Level level) {
             Handles h = HANDLES;
-            if (h == null || !(level instanceof ServerLevel serverLevel) || VIEWERS.isEmpty()
+            if (h == null || !(level instanceof ServerLevel serverLevel)
                     || !h.recipeMatrixClass().isInstance(recipeMatrix)) {
                 return false;
             }
@@ -1878,13 +2843,17 @@ public final class CraftingConflictManager {
                 if (h.rmRecipeTypeField().get(recipeMatrix) != RecipeType.CRAFTING) {
                     return false;
                 }
+                ResultContainer result = (ResultContainer) h.rmResultField().get(recipeMatrix);
+                if (result == null) {
+                    return false;
+                }
+                RESULT_TO_MATRIX.put(result, new WeakReference<>(recipeMatrix));
+                if (VIEWERS.isEmpty()) {
+                    return false;
+                }
                 Object matrixObj = h.rmMatrixField().get(recipeMatrix);
                 if (!(matrixObj instanceof CraftingContainer craftMatrix)
                         || (boolean) h.matrixIsMutedMethod().invoke(matrixObj)) {
-                    return false;
-                }
-                ResultContainer result = (ResultContainer) h.rmResultField().get(recipeMatrix);
-                if (result == null) {
                     return false;
                 }
                 List<Viewer> viewers = collectLiveViewers(result, recipeMatrix);
@@ -1892,49 +2861,152 @@ public final class CraftingConflictManager {
                     return false;
                 }
 
-                Viewer first = viewers.get(0);
-                ServerPlayer primary = first.playerRef.get();
-                AbstractContainerMenu primaryMenu = first.menuRef.get();
-                if (primary == null || primaryMenu == null) {
-                    return false;
+                CraftingInput input = craftMatrix.asCraftInput();
+                if (input.isEmpty()) {
+                    h.rmCurrentRecipeField().set(recipeMatrix, null);
+                    h.rmSetResultMethod().invoke(recipeMatrix, null, ItemStack.EMPTY);
+                    for (Viewer v : viewers) {
+                        v.resolvedRecipe = null;
+                        v.resolvedOutput = ItemStack.EMPTY;
+                        ServerPlayer vp = v.playerRef.get();
+                        AbstractContainerMenu vm = v.menuRef.get();
+                        if (vp != null && vm != null) {
+                            SELECTED_RECIPES.remove(new MenuKey(v.playerId, v.containerId));
+                            int resultSlotIndex = findResultSlotIndex(vm, result);
+                            vm.setRemoteSlot(resultSlotIndex, ItemStack.EMPTY);
+                            vp.connection.send(new ClientboundContainerSetSlotPacket(
+                                    vm.containerId, vm.incrementStateId(), resultSlotIndex, ItemStack.EMPTY));
+                            sendSnapshotIfChanged(vp, CraftingConflictPayload.empty(vm.containerId));
+                        }
+                    }
+                    return true;
                 }
 
-                RecipeHolder<CraftingRecipe> prevRecipe = (RecipeHolder<CraftingRecipe>) h.rmCurrentRecipeField().get(recipeMatrix);
-                String preferredId = getSelectedRecipe(primary.getUUID(), primaryMenu.containerId);
-                if (preferredId == null && prevRecipe != null) {
-                    preferredId = recipeIdString(prevRecipe);
+                RecipeHolder<CraftingRecipe> prevRecipe =
+                        (RecipeHolder<CraftingRecipe>) h.rmCurrentRecipeField().get(recipeMatrix);
+                String soloFallbackId = prevRecipe != null ? recipeIdString(prevRecipe) : null;
+                SharedTableEvaluation<Viewer, MatchedOutput> evaluation = evaluateSharedTableViewers(
+                        viewers,
+                        v -> v.playerId,
+                        v -> v.containerId,
+                        (v, preferredId) -> {
+                            ServerPlayer vp = v.playerRef.get();
+                            if (vp == null) {
+                                return new SelectionResult<>(List.of(), 0, null);
+                            }
+                            return findAndSelect(serverLevel, vp, input, preferredId);
+                        },
+                        null,
+                        currentActingPlayerId(),
+                        LAST_ACTING_PLAYER.get(recipeMatrix),
+                        soloFallbackId);
+
+                ViewerResolution<Viewer, MatchedOutput> actingRes = evaluation.actingResolution();
+                if (actingRes != null) {
+                    MatchedOutput actingChosen = actingRes.selection().selectedValue();
+                    RecipeHolder<CraftingRecipe> actingRecipe = actingChosen != null ? actingChosen.holder() : null;
+                    ItemStack actingOutput = actingChosen != null ? actingChosen.output().copy() : ItemStack.EMPTY;
+                    h.rmCurrentRecipeField().set(recipeMatrix, actingRecipe);
+                    h.rmSetResultMethod().invoke(recipeMatrix, actingRecipe, actingOutput);
+                    LAST_ACTING_PLAYER.put(recipeMatrix, actingRes.viewer().playerId);
                 }
 
-                SelectionResult<MatchedOutput> selection =
-                        findAndSelect(serverLevel, primary, craftMatrix.asCraftInput(), preferredId);
-                MatchedOutput chosen = selection.selectedValue();
-                RecipeHolder<CraftingRecipe> nextRecipe = chosen != null ? chosen.holder() : null;
-                ItemStack output = chosen != null ? chosen.output().copy() : ItemStack.EMPTY;
-
-                h.rmCurrentRecipeField().set(recipeMatrix, nextRecipe);
-                h.rmSetResultMethod().invoke(recipeMatrix, nextRecipe, output);
-
-                for (Viewer v : viewers) {
+                for (ViewerResolution<Viewer, MatchedOutput> res : evaluation.viewerResolutions()) {
+                    Viewer v = res.viewer();
                     ServerPlayer vp = v.playerRef.get();
                     AbstractContainerMenu vm = v.menuRef.get();
+                    MatchedOutput chosen = res.selection().selectedValue();
+                    ItemStack output = chosen != null ? chosen.output().copy() : ItemStack.EMPTY;
+                    v.resolvedRecipe = chosen != null ? chosen.holder() : null;
+                    v.resolvedOutput = output;
                     if (vp == null || vm == null) {
                         continue;
-                    }
-                    if (chosen != null) {
-                        setSelectedRecipe(vp.getUUID(), vm.containerId, chosen.recipeId());
-                    } else {
-                        SELECTED_RECIPES.remove(new MenuKey(vp.getUUID(), vm.containerId));
                     }
                     int resultSlotIndex = findResultSlotIndex(vm, result);
                     vm.setRemoteSlot(resultSlotIndex, output);
                     vp.connection.send(new ClientboundContainerSetSlotPacket(
                             vm.containerId, vm.incrementStateId(), resultSlotIndex, output));
-                    sendSnapshotIfChanged(vp, buildPayload(vm.containerId, selection));
+                    sendSnapshotIfChanged(vp, output.isEmpty()
+                            ? CraftingConflictPayload.empty(vm.containerId)
+                            : buildPayload(vm.containerId, res.selection()));
                 }
                 return true;
             } catch (ReflectiveOperationException e) {
                 OalgoCraft.LOG.debug("[oalgocraft] RefinedStorage updateResult conflict hook failed: {}", e.getMessage());
                 return false;
+            }
+        }
+
+        static @Nullable ItemStack resolveSlotItem(@Nullable Slot resultSlot, @Nullable Player player) {
+            if (resultSlot == null || !(player instanceof ServerPlayer serverPlayer)
+                    || serverPlayer.containerMenu == null) {
+                return null;
+            }
+            Viewer viewer = VIEWERS.get(new MenuKey(serverPlayer.getUUID(), serverPlayer.containerMenu.containerId));
+            if (viewer == null || viewer.resultRef.get() != resultSlot.container) {
+                return null;
+            }
+            CraftingContainer craftMatrix = viewer.matrixContainerRef.get();
+            if (craftMatrix != null && craftMatrix.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            return copyResolvedSlotOutput(viewer.resolvedOutput);
+        }
+
+        static void onBeforeCraft(@Nullable Slot resultSlot, @Nullable Player player) {
+            Handles h = HANDLES;
+            if (h == null || resultSlot == null || !(player instanceof ServerPlayer serverPlayer)
+                    || !(serverPlayer.level() instanceof ServerLevel serverLevel)
+                    || serverPlayer.containerMenu == null) {
+                return;
+            }
+            try {
+                MenuKey key = new MenuKey(serverPlayer.getUUID(), serverPlayer.containerMenu.containerId);
+                Viewer viewer = VIEWERS.get(key);
+                Object recipeMatrix = viewer != null && viewer.recipeMatrixRef != null
+                        ? viewer.recipeMatrixRef.get()
+                        : null;
+                if (recipeMatrix == null && h.resultSlotCraftingGridField() != null
+                        && resultSlot.container instanceof ResultContainer resultContainer) {
+                    Object grid = h.resultSlotCraftingGridField().get(resultSlot);
+                    recipeMatrix = resolveRecipeMatrix(
+                            grid, resultContainer, h.recipeMatrixClass(), h.craftingGridIface());
+                    if (viewer != null && recipeMatrix != null) {
+                        viewer.recipeMatrixRef = new WeakReference<>(recipeMatrix);
+                    }
+                }
+                if (recipeMatrix == null) {
+                    return;
+                }
+                LAST_ACTING_PLAYER.put(recipeMatrix, serverPlayer.getUUID());
+                CraftingContainer craftMatrix = (CraftingContainer) h.rmMatrixField().get(recipeMatrix);
+                if (craftMatrix == null) {
+                    return;
+                }
+                CraftingInput input = craftMatrix.asCraftInput();
+                if (input.isEmpty()) {
+                    h.rmCurrentRecipeField().set(recipeMatrix, null);
+                    h.rmSetResultMethod().invoke(recipeMatrix, null, ItemStack.EMPTY);
+                    if (viewer != null) {
+                        viewer.resolvedRecipe = null;
+                        viewer.resolvedOutput = ItemStack.EMPTY;
+                    }
+                    return;
+                }
+                String preferredId = getSelectedRecipe(serverPlayer.getUUID(), serverPlayer.containerMenu.containerId);
+                SelectionResult<MatchedOutput> selection =
+                        findAndSelect(serverLevel, serverPlayer, input, preferredId);
+                MatchedOutput chosen = selection.selectedValue();
+                RecipeHolder<CraftingRecipe> holder = chosen != null ? chosen.holder() : null;
+                ItemStack output = chosen != null ? chosen.output().copy() : ItemStack.EMPTY;
+                h.rmCurrentRecipeField().set(recipeMatrix, holder);
+                h.rmSetResultMethod().invoke(recipeMatrix, holder, output);
+                if (viewer != null) {
+                    viewer.resolvedRecipe = holder;
+                    viewer.resolvedOutput = output;
+                }
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.debug("[oalgocraft] RefinedStorage onBeforeCraft failed: {}", e.getMessage());
             }
         }
 
@@ -1945,18 +3017,24 @@ public final class CraftingConflictManager {
                 return false;
             }
             try {
-                Viewer selfViewer = VIEWERS.get(new MenuKey(player.getUUID(), menu.containerId));
-                Object recipeMatrix = selfViewer != null && selfViewer.recipeMatrixRef != null
-                        ? selfViewer.recipeMatrixRef.get()
-                        : null;
+                int containerId = menu.containerId;
+                UUID playerId = player.getUUID();
+                MenuKey key = new MenuKey(playerId, containerId);
+                Viewer selfViewer = VIEWERS.get(key);
+                Object recipeMatrix = selfViewer != null ? resolveViewerMatrix(h, selfViewer, menu) : null;
                 if (recipeMatrix == null) {
                     Object grid = h.craftingGridField().get(menu);
-                    if (grid != null && h.blockEntityClass() != null
-                            && h.blockEntityRecipeMatrixField() != null && h.blockEntityClass().isInstance(grid)) {
-                        recipeMatrix = h.blockEntityRecipeMatrixField().get(grid);
+                    if (grid != null) {
+                        CraftingContainer matrix = (CraftingContainer) h.getCraftingMatrixMethod().invoke(grid);
+                        ResultContainer result = (ResultContainer) h.getCraftingResultMethod().invoke(grid);
+                        recipeMatrix = resolveRecipeMatrix(grid, result, h.recipeMatrixClass(), h.craftingGridIface());
+                        if (matrix != null && result != null) {
+                            selfViewer = new Viewer(player, menu, result, matrix, recipeMatrix);
+                            VIEWERS.put(key, selfViewer);
+                        }
                     }
                 }
-                if (recipeMatrix == null) {
+                if (recipeMatrix == null || selfViewer == null) {
                     return false;
                 }
                 CraftingContainer craftMatrix = (CraftingContainer) h.rmMatrixField().get(recipeMatrix);
@@ -1965,75 +3043,601 @@ public final class CraftingConflictManager {
                     return false;
                 }
 
-                int containerId = menu.containerId;
-                UUID playerId = player.getUUID();
-                String currentId = getSelectedRecipe(playerId, containerId);
-                if (currentId == null) {
-                    RecipeHolder<CraftingRecipe> cur = (RecipeHolder<CraftingRecipe>) h.rmCurrentRecipeField().get(recipeMatrix);
-                    if (cur != null) {
-                        currentId = recipeIdString(cur);
-                    }
-                }
+                CraftingInput input = craftMatrix.asCraftInput();
+                RecipeHolder<CraftingRecipe> fallbackRecipe = selfViewer.resolvedRecipe != null
+                        ? selfViewer.resolvedRecipe
+                        : (RecipeHolder<CraftingRecipe>) h.rmCurrentRecipeField().get(recipeMatrix);
+                String fallbackId = fallbackRecipe != null ? recipeIdString(fallbackRecipe) : null;
 
-                SelectionResult<MatchedOutput> selection =
-                        findAndSelect(level, player, craftMatrix.asCraftInput(), currentId);
-                if (selection.options().size() <= 1) {
-                    if (selection.selected() != null) {
-                        setSelectedRecipe(playerId, containerId, selection.selected().recipeId());
-                    } else {
-                        SELECTED_RECIPES.remove(new MenuKey(playerId, containerId));
-                    }
-                    sendSnapshotIfChanged(player, buildPayload(containerId, selection));
+                SelectionResult<MatchedOutput> updated = cycleSingleViewerSelection(
+                        playerId, containerId, fallbackId, delta,
+                        preferred -> findAndSelect(level, player, input, preferred));
+                if (updated.options().size() <= 1) {
+                    sendSnapshotIfChanged(player, buildPayload(containerId, updated));
                     return true;
                 }
-
-                int nextIndex = wrapIndex(selection.selectedIndex(), delta, selection.options().size());
-                SelectionResult<MatchedOutput> updated =
-                        new SelectionResult<>(selection.options(), nextIndex, selection.options().get(nextIndex).recipeId());
                 MatchedOutput chosen = updated.selectedValue();
                 if (chosen == null) {
                     return true;
                 }
 
                 ItemStack output = chosen.output().copy();
+                selfViewer.resolvedRecipe = chosen.holder();
+                selfViewer.resolvedOutput = output;
+                LAST_ACTING_PLAYER.put(recipeMatrix, playerId);
                 h.rmCurrentRecipeField().set(recipeMatrix, chosen.holder());
                 h.rmSetResultMethod().invoke(recipeMatrix, chosen.holder(), output);
 
-                List<Viewer> viewers = collectLiveViewers(result, recipeMatrix);
-                boolean syncedSelf = false;
-                for (Viewer v : viewers) {
-                    ServerPlayer vp = v.playerRef.get();
-                    AbstractContainerMenu vm = v.menuRef.get();
-                    if (vp == null || vm == null) {
-                        continue;
-                    }
-                    if (vp == player && vm == menu) {
-                        syncedSelf = true;
-                    }
-                    setSelectedRecipe(vp.getUUID(), vm.containerId, chosen.recipeId());
-                    int resultSlotIndex = findResultSlotIndex(vm, result);
-                    vm.setRemoteSlot(resultSlotIndex, output);
-                    vp.connection.send(new ClientboundContainerSetSlotPacket(
-                            vm.containerId, vm.incrementStateId(), resultSlotIndex, output));
-                    vm.broadcastChanges();
-                    CraftingConflictPayload payload = buildPayload(vm.containerId, updated);
-                    LAST_SENT.put(new MenuKey(vp.getUUID(), vm.containerId), payload);
-                    PacketDistributor.sendToPlayer(vp, payload);
-                }
-                if (!syncedSelf) {
-                    setSelectedRecipe(playerId, containerId, chosen.recipeId());
-                    int resultSlotIndex = findResultSlotIndex(menu, result);
-                    menu.setRemoteSlot(resultSlotIndex, output);
-                    player.connection.send(new ClientboundContainerSetSlotPacket(
-                            containerId, menu.incrementStateId(), resultSlotIndex, output));
-                    menu.broadcastChanges();
-                    CraftingConflictPayload payload = buildPayload(containerId, updated);
-                    LAST_SENT.put(new MenuKey(playerId, containerId), payload);
-                    PacketDistributor.sendToPlayer(player, payload);
-                }
+                // Sync ONLY the cycling player; other viewers retain their independent selections & previews.
+                int resultSlotIndex = findResultSlotIndex(menu, result);
+                menu.setRemoteSlot(resultSlotIndex, output);
+                player.connection.send(new ClientboundContainerSetSlotPacket(
+                        containerId, menu.incrementStateId(), resultSlotIndex, output));
+                menu.broadcastChanges();
+
+                CraftingConflictPayload payload = buildPayload(containerId, updated);
+                LAST_SENT.put(key, payload);
+                PacketDistributor.sendToPlayer(player, payload);
                 return true;
             } catch (ReflectiveOperationException e) {
                 OalgoCraft.LOG.debug("[oalgocraft] RefinedStorage crafting cycle failed: {}", e.getMessage());
+                return false;
+            }
+        }
+    }
+
+    /** Lazy reflective bridge for Tom's Simple Storage {@code CraftingTerminalBlockEntity} & {@code CraftingTerminalMenu}. */
+    private static final class TomsStorageBridge {
+        private static final class Viewer {
+            final UUID playerId;
+            final int containerId;
+            final WeakReference<ServerPlayer> playerRef;
+            final WeakReference<AbstractContainerMenu> menuRef;
+            final WeakReference<Object> blockEntityRef;
+            final WeakReference<CraftingContainer> craftMatrixRef;
+            final WeakReference<ResultContainer> craftResultRef;
+            volatile @Nullable RecipeHolder<CraftingRecipe> resolvedRecipe;
+            volatile @Nullable ItemStack resolvedOutput;
+
+            Viewer(
+                    ServerPlayer player,
+                    AbstractContainerMenu menu,
+                    Object blockEntity,
+                    CraftingContainer craftMatrix,
+                    ResultContainer craftResult) {
+                this.playerId = player.getUUID();
+                this.containerId = menu.containerId;
+                this.playerRef = new WeakReference<>(player);
+                this.menuRef = new WeakReference<>(menu);
+                this.blockEntityRef = new WeakReference<>(blockEntity);
+                this.craftMatrixRef = new WeakReference<>(craftMatrix);
+                this.craftResultRef = new WeakReference<>(craftResult);
+            }
+        }
+
+        private record Handles(
+                Class<?> menuClass,
+                Field menuTeField,
+                Field menuCraftMatrixField,
+                Field menuCraftResultField,
+                Method menuOnCraftMatrixChangedMethod,
+                Class<?> blockEntityClass,
+                Field beCurrentRecipeField,
+                Field beCraftMatrixField,
+                Field beCraftResultField,
+                Field beRefillingGridField,
+                Field beReadingField) {
+        }
+
+        private static final ConcurrentHashMap<MenuKey, Viewer> VIEWERS = new ConcurrentHashMap<>();
+        private static final Map<Object, UUID> LAST_ACTING_PLAYER =
+                Collections.synchronizedMap(new WeakHashMap<>());
+        private static final @Nullable Handles HANDLES = resolveHandles();
+
+        private static @Nullable Handles resolveHandles() {
+            if (!isModLoadedSafe("toms_storage")) {
+                return null;
+            }
+            try {
+                Class<?> storageMenuClass = loadClassMultiLoader(
+                        "com.tom.storagemod.menu.StorageTerminalMenu", "toms_storage");
+                Class<?> menuClass = loadClassMultiLoader(
+                        "com.tom.storagemod.menu.CraftingTerminalMenu", "toms_storage");
+                Class<?> beClass = loadClassMultiLoader(
+                        "com.tom.storagemod.block.entity.CraftingTerminalBlockEntity", "toms_storage");
+                if (storageMenuClass == null || menuClass == null || beClass == null) {
+                    return null;
+                }
+                Field menuTe = storageMenuClass.getDeclaredField("te");
+                menuTe.setAccessible(true);
+                Field menuMatrix = menuClass.getDeclaredField("craftMatrix");
+                menuMatrix.setAccessible(true);
+                Field menuResult = menuClass.getDeclaredField("craftResult");
+                menuResult.setAccessible(true);
+                Method menuChanged = menuClass.getMethod("onCraftMatrixChanged");
+
+                Field beCurrentRecipe = beClass.getDeclaredField("currentRecipe");
+                beCurrentRecipe.setAccessible(true);
+                Field beCraftMatrix = beClass.getDeclaredField("craftMatrix");
+                beCraftMatrix.setAccessible(true);
+                Field beCraftResult = beClass.getDeclaredField("craftResult");
+                beCraftResult.setAccessible(true);
+                Field beRefillingGrid = beClass.getDeclaredField("refillingGrid");
+                beRefillingGrid.setAccessible(true);
+                Field beReading = beClass.getDeclaredField("reading");
+                beReading.setAccessible(true);
+
+                return new Handles(
+                        menuClass, menuTe, menuMatrix, menuResult, menuChanged,
+                        beClass, beCurrentRecipe, beCraftMatrix, beCraftResult, beRefillingGrid, beReading);
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.warn("[oalgocraft] Tom's Storage crafting terminal bridge unavailable: {}", e.getMessage());
+                return null;
+            }
+        }
+
+        static void recordActingPlayerForMenu(UUID playerId, int containerId) {
+            Viewer viewer = VIEWERS.get(new MenuKey(playerId, containerId));
+            Object be = viewer != null ? viewer.blockEntityRef.get() : null;
+            if (be != null) {
+                LAST_ACTING_PLAYER.put(be, playerId);
+            }
+        }
+
+        static void onMenuClose(UUID playerId, int containerId) {
+            VIEWERS.remove(new MenuKey(playerId, containerId));
+        }
+
+        static void clearPlayer(UUID playerId) {
+            VIEWERS.keySet().removeIf(k -> k.playerId().equals(playerId));
+        }
+
+        static void clearAll() {
+            VIEWERS.clear();
+            LAST_ACTING_PLAYER.clear();
+        }
+
+        private static List<Viewer> collectLiveViewers(Object be) {
+            List<Viewer> live = new ArrayList<>();
+            VIEWERS.entrySet().removeIf(entry -> {
+                Viewer v = entry.getValue();
+                ServerPlayer vp = v.playerRef.get();
+                AbstractContainerMenu vm = v.menuRef.get();
+                Object vbe = v.blockEntityRef.get();
+                if (vp == null || vm == null || vbe == null || vp.hasDisconnected() || vp.containerMenu != vm) {
+                    return true;
+                }
+                if (vbe == be) {
+                    live.add(v);
+                }
+                return false;
+            });
+            return live;
+        }
+
+        static boolean onMenuOpen(ServerLevel level, ServerPlayer player, AbstractContainerMenu menu) {
+            Handles h = HANDLES;
+            if (h == null || !h.menuClass().isInstance(menu)) {
+                return false;
+            }
+            try {
+                Object be = h.menuTeField().get(menu);
+                if (be == null || !h.blockEntityClass().isInstance(be)) {
+                    return false;
+                }
+                CraftingContainer craftMatrix = (CraftingContainer) h.menuCraftMatrixField().get(menu);
+                ResultContainer craftResult = (ResultContainer) h.menuCraftResultField().get(menu);
+                if (craftMatrix == null || craftResult == null) {
+                    return false;
+                }
+                Viewer viewer = new Viewer(player, menu, be, craftMatrix, craftResult);
+                VIEWERS.put(new MenuKey(player.getUUID(), menu.containerId), viewer);
+                LAST_ACTING_PLAYER.putIfAbsent(be, player.getUUID());
+                if (!craftMatrix.isEmpty()) {
+                    syncSingleViewer(h, level, player, menu, viewer, be, false);
+                }
+                return true;
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.debug("[oalgocraft] Tom's Storage open sync failed: {}", e.getMessage());
+                return false;
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        private static void syncSingleViewer(
+                Handles h,
+                ServerLevel level,
+                ServerPlayer player,
+                AbstractContainerMenu menu,
+                Viewer viewer,
+                Object be,
+                boolean writeSharedBe) throws ReflectiveOperationException {
+            CraftingContainer craftMatrix = viewer.craftMatrixRef.get();
+            ResultContainer craftResult = viewer.craftResultRef.get();
+            if (craftMatrix == null || craftResult == null) {
+                return;
+            }
+            CraftingInput input = craftMatrix.asCraftInput();
+            if (input.isEmpty()) {
+                viewer.resolvedRecipe = null;
+                viewer.resolvedOutput = ItemStack.EMPTY;
+                SELECTED_RECIPES.remove(new MenuKey(viewer.playerId, viewer.containerId));
+                int resultSlotIndex = findResultSlotIndex(menu, craftResult);
+                menu.setRemoteSlot(resultSlotIndex, ItemStack.EMPTY);
+                player.connection.send(new ClientboundContainerSetSlotPacket(
+                        viewer.containerId, menu.incrementStateId(), resultSlotIndex, ItemStack.EMPTY));
+                sendSnapshotIfChanged(player, CraftingConflictPayload.empty(viewer.containerId));
+                return;
+            }
+
+            String preferredId = getSelectedRecipe(viewer.playerId, viewer.containerId);
+            if (preferredId == null && collectLiveViewers(be).size() <= 1) {
+                Optional<RecipeHolder<CraftingRecipe>> currentOpt =
+                        (Optional<RecipeHolder<CraftingRecipe>>) h.beCurrentRecipeField().get(be);
+                if (currentOpt != null && currentOpt.isPresent()) {
+                    preferredId = recipeIdString(currentOpt.get());
+                }
+            }
+            SelectionResult<MatchedOutput> selection = findAndSelect(level, player, input, preferredId);
+            MatchedOutput chosen = selection.selectedValue();
+            RecipeHolder<CraftingRecipe> nextRecipe = chosen != null ? chosen.holder() : null;
+            ItemStack output = chosen != null ? chosen.output().copy() : ItemStack.EMPTY;
+
+            viewer.resolvedRecipe = nextRecipe;
+            viewer.resolvedOutput = output;
+            if (chosen != null) {
+                setSelectedRecipe(viewer.playerId, viewer.containerId, chosen.recipeId());
+            } else {
+                SELECTED_RECIPES.remove(new MenuKey(viewer.playerId, viewer.containerId));
+            }
+            if (writeSharedBe) {
+                h.beCurrentRecipeField().set(be, Optional.ofNullable(nextRecipe));
+                craftResult.setRecipeUsed(nextRecipe);
+                craftResult.setItem(0, output);
+                LAST_ACTING_PLAYER.put(be, viewer.playerId);
+            }
+
+            int resultSlotIndex = findResultSlotIndex(menu, craftResult);
+            menu.setRemoteSlot(resultSlotIndex, output);
+            player.connection.send(new ClientboundContainerSetSlotPacket(
+                    viewer.containerId, menu.incrementStateId(), resultSlotIndex, output));
+            sendSnapshotIfChanged(player, output.isEmpty()
+                    ? CraftingConflictPayload.empty(viewer.containerId)
+                    : buildPayload(viewer.containerId, selection));
+        }
+
+        @SuppressWarnings("unchecked")
+        static boolean onCraftingMatrixChanged(@Nullable Object be) {
+            Handles h = HANDLES;
+            if (h == null || !(be instanceof BlockEntity blockEntity)
+                    || !(blockEntity.getLevel() instanceof ServerLevel serverLevel)
+                    || !h.blockEntityClass().isInstance(be)) {
+                return false;
+            }
+            try {
+                if (h.beRefillingGridField().getBoolean(be)) {
+                    return false;
+                }
+                List<Viewer> viewers = collectLiveViewers(be);
+                if (viewers.isEmpty()) {
+                    return false;
+                }
+                CraftingContainer craftMatrix = (CraftingContainer) h.beCraftMatrixField().get(be);
+                ResultContainer craftResult = (ResultContainer) h.beCraftResultField().get(be);
+                if (craftMatrix == null || craftResult == null) {
+                    return false;
+                }
+                CraftingInput input = craftMatrix.asCraftInput();
+                if (input.isEmpty()) {
+                    h.beCurrentRecipeField().set(be, Optional.empty());
+                    craftResult.setRecipeUsed(null);
+                    craftResult.setItem(0, ItemStack.EMPTY);
+                    for (Viewer v : viewers) {
+                        v.resolvedRecipe = null;
+                        v.resolvedOutput = ItemStack.EMPTY;
+                        ServerPlayer vp = v.playerRef.get();
+                        AbstractContainerMenu vm = v.menuRef.get();
+                        if (vp != null && vm != null) {
+                            SELECTED_RECIPES.remove(new MenuKey(v.playerId, v.containerId));
+                            int resultSlotIndex = findResultSlotIndex(vm, craftResult);
+                            vm.setRemoteSlot(resultSlotIndex, ItemStack.EMPTY);
+                            if (!vp.hasDisconnected() && vp.connection != null) {
+                                vp.connection.send(new ClientboundContainerSetSlotPacket(
+                                        vm.containerId, vm.incrementStateId(), resultSlotIndex, ItemStack.EMPTY));
+                            }
+                            h.menuOnCraftMatrixChangedMethod().invoke(vm);
+                            sendSnapshotIfChanged(vp, CraftingConflictPayload.empty(vm.containerId));
+                        }
+                    }
+                    if (!h.beReadingField().getBoolean(be)) {
+                        blockEntity.setChanged();
+                    }
+                    return true;
+                }
+
+                Optional<RecipeHolder<CraftingRecipe>> prevOpt =
+                        (Optional<RecipeHolder<CraftingRecipe>>) h.beCurrentRecipeField().get(be);
+                String soloFallbackId = (prevOpt != null && prevOpt.isPresent())
+                        ? recipeIdString(prevOpt.get())
+                        : null;
+                SharedTableEvaluation<Viewer, MatchedOutput> evaluation = evaluateSharedTableViewers(
+                        viewers,
+                        v -> v.playerId,
+                        v -> v.containerId,
+                        (v, preferredId) -> {
+                            ServerPlayer vp = v.playerRef.get();
+                            if (vp == null) {
+                                return new SelectionResult<>(List.of(), 0, null);
+                            }
+                            return findAndSelect(serverLevel, vp, input, preferredId);
+                        },
+                        null,
+                        currentActingPlayerId(),
+                        LAST_ACTING_PLAYER.get(be),
+                        soloFallbackId);
+
+                ViewerResolution<Viewer, MatchedOutput> actingRes = evaluation.actingResolution();
+                if (actingRes != null) {
+                    MatchedOutput actingChosen = actingRes.selection().selectedValue();
+                    RecipeHolder<CraftingRecipe> actingRecipe = actingChosen != null ? actingChosen.holder() : null;
+                    ItemStack actingOutput = actingChosen != null ? actingChosen.output().copy() : ItemStack.EMPTY;
+                    h.beCurrentRecipeField().set(be, Optional.ofNullable(actingRecipe));
+                    craftResult.setRecipeUsed(actingRecipe);
+                    craftResult.setItem(0, actingOutput);
+                    LAST_ACTING_PLAYER.put(be, actingRes.viewer().playerId);
+                }
+
+                for (ViewerResolution<Viewer, MatchedOutput> res : evaluation.viewerResolutions()) {
+                    Viewer v = res.viewer();
+                    ServerPlayer vp = v.playerRef.get();
+                    AbstractContainerMenu vm = v.menuRef.get();
+                    MatchedOutput chosen = res.selection().selectedValue();
+                    ItemStack output = chosen != null ? chosen.output().copy() : ItemStack.EMPTY;
+                    v.resolvedRecipe = chosen != null ? chosen.holder() : null;
+                    v.resolvedOutput = output;
+                    if (vp == null || vm == null) {
+                        continue;
+                    }
+                    int resultSlotIndex = findResultSlotIndex(vm, craftResult);
+                    vm.setRemoteSlot(resultSlotIndex, output);
+                    if (!vp.hasDisconnected() && vp.connection != null) {
+                        vp.connection.send(new ClientboundContainerSetSlotPacket(
+                                vm.containerId, vm.incrementStateId(), resultSlotIndex, output));
+                    }
+                    h.menuOnCraftMatrixChangedMethod().invoke(vm);
+                    sendSnapshotIfChanged(vp, output.isEmpty()
+                            ? CraftingConflictPayload.empty(vm.containerId)
+                            : buildPayload(vm.containerId, res.selection()));
+                }
+
+                if (!h.beReadingField().getBoolean(be)) {
+                    blockEntity.setChanged();
+                }
+                return true;
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.debug("[oalgocraft] Tom's Storage onCraftingMatrixChanged failed: {}", e.getMessage());
+                return false;
+            }
+        }
+
+        static void onBeforeCraft(@Nullable Object be, @Nullable Player player) {
+            Handles h = HANDLES;
+            if (h == null || !(player instanceof ServerPlayer serverPlayer)
+                    || !(be instanceof BlockEntity blockEntity)
+                    || !(blockEntity.getLevel() instanceof ServerLevel serverLevel)
+                    || !h.blockEntityClass().isInstance(be)
+                    || serverPlayer.containerMenu == null) {
+                return;
+            }
+            try {
+                LAST_ACTING_PLAYER.put(be, serverPlayer.getUUID());
+                CraftingContainer craftMatrix = (CraftingContainer) h.beCraftMatrixField().get(be);
+                ResultContainer craftResult = (ResultContainer) h.beCraftResultField().get(be);
+                if (craftMatrix == null || craftResult == null) {
+                    return;
+                }
+                CraftingInput input = craftMatrix.asCraftInput();
+                MenuKey key = new MenuKey(serverPlayer.getUUID(), serverPlayer.containerMenu.containerId);
+                Viewer viewer = VIEWERS.get(key);
+                if (input.isEmpty()) {
+                    h.beCurrentRecipeField().set(be, Optional.empty());
+                    craftResult.setRecipeUsed(null);
+                    craftResult.setItem(0, ItemStack.EMPTY);
+                    if (viewer != null) {
+                        viewer.resolvedRecipe = null;
+                        viewer.resolvedOutput = ItemStack.EMPTY;
+                    }
+                    return;
+                }
+                String preferredId = getSelectedRecipe(serverPlayer.getUUID(), serverPlayer.containerMenu.containerId);
+                SelectionResult<MatchedOutput> selection =
+                        findAndSelect(serverLevel, serverPlayer, input, preferredId);
+                MatchedOutput chosen = selection.selectedValue();
+                RecipeHolder<CraftingRecipe> holder = chosen != null ? chosen.holder() : null;
+                ItemStack output = chosen != null ? chosen.output().copy() : ItemStack.EMPTY;
+                h.beCurrentRecipeField().set(be, Optional.ofNullable(holder));
+                craftResult.setRecipeUsed(holder);
+                craftResult.setItem(0, output);
+                if (viewer != null) {
+                    viewer.resolvedRecipe = holder;
+                    viewer.resolvedOutput = output;
+                }
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.debug("[oalgocraft] Tom's Storage onBeforeCraft failed: {}", e.getMessage());
+            }
+        }
+
+        static void onBeforeShiftCraft(@Nullable AbstractContainerMenu menu, @Nullable Player player) {
+            Handles h = HANDLES;
+            if (h == null || menu == null || !h.menuClass().isInstance(menu)) {
+                return;
+            }
+            try {
+                Object be = h.menuTeField().get(menu);
+                if (be != null) {
+                    onBeforeCraft(be, player);
+                }
+            } catch (ReflectiveOperationException ignored) {
+                // Non-critical.
+            }
+        }
+
+        static void onPolymorphUpdate(@Nullable Object be, @Nullable Player player) {
+            if (be != null && player instanceof ServerPlayer serverPlayer && serverPlayer.getUUID() != null) {
+                LAST_ACTING_PLAYER.put(be, serverPlayer.getUUID());
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        static void onHandlePlacement(
+                @Nullable AbstractContainerMenu menu,
+                @Nullable RecipeHolder<?> recipe,
+                @Nullable Inventory playerInventory) {
+            if (menu == null || recipe == null || !(recipe.value() instanceof CraftingRecipe)
+                    || playerInventory == null || !(playerInventory.player instanceof ServerPlayer serverPlayer)) {
+                return;
+            }
+            recordRecipeHint(menu, serverPlayer, (RecipeHolder<CraftingRecipe>) recipe);
+            recordActingPlayerForMenu(serverPlayer.getUUID(), menu.containerId);
+        }
+
+        static boolean reapplySelection(ServerLevel level, ServerPlayer player, AbstractContainerMenu menu) {
+            Handles h = HANDLES;
+            if (h == null || !h.menuClass().isInstance(menu)) {
+                return false;
+            }
+            try {
+                Object be = h.menuTeField().get(menu);
+                if (be == null || !h.blockEntityClass().isInstance(be)) {
+                    return false;
+                }
+                MenuKey key = new MenuKey(player.getUUID(), menu.containerId);
+                Viewer viewer = VIEWERS.get(key);
+                if (viewer == null) {
+                    CraftingContainer craftMatrix = (CraftingContainer) h.menuCraftMatrixField().get(menu);
+                    ResultContainer craftResult = (ResultContainer) h.menuCraftResultField().get(menu);
+                    if (craftMatrix == null || craftResult == null) {
+                        return false;
+                    }
+                    viewer = new Viewer(player, menu, be, craftMatrix, craftResult);
+                    VIEWERS.put(key, viewer);
+                }
+                syncSingleViewer(h, level, player, menu, viewer, be, true);
+                h.menuOnCraftMatrixChangedMethod().invoke(menu);
+                menu.broadcastChanges();
+                return true;
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.debug("[oalgocraft] Tom's Storage reapplySelection failed: {}", e.getMessage());
+                return false;
+            }
+        }
+
+        static void onBeforeResultRemove(@Nullable Slot resultSlot, @Nullable Player player) {
+            Handles h = HANDLES;
+            if (h == null || resultSlot == null || !(player instanceof ServerPlayer serverPlayer)
+                    || serverPlayer.containerMenu == null) {
+                return;
+            }
+            MenuKey key = new MenuKey(serverPlayer.getUUID(), serverPlayer.containerMenu.containerId);
+            Viewer viewer = VIEWERS.get(key);
+            Object be = null;
+            if (viewer != null && viewer.craftResultRef.get() == resultSlot.container) {
+                be = viewer.blockEntityRef.get();
+            }
+            if (be == null && h.menuClass().isInstance(serverPlayer.containerMenu)) {
+                try {
+                    be = h.menuTeField().get(serverPlayer.containerMenu);
+                } catch (ReflectiveOperationException ignored) {
+                    be = null;
+                }
+            }
+            if (be != null) {
+                onBeforeCraft(be, serverPlayer);
+            }
+        }
+
+        static @Nullable ItemStack resolveSlotItem(@Nullable Slot resultSlot, @Nullable Player player) {
+            if (resultSlot == null || !(player instanceof ServerPlayer serverPlayer)
+                    || serverPlayer.containerMenu == null) {
+                return null;
+            }
+            Viewer viewer = VIEWERS.get(new MenuKey(serverPlayer.getUUID(), serverPlayer.containerMenu.containerId));
+            if (viewer == null || viewer.craftResultRef.get() != resultSlot.container) {
+                return null;
+            }
+            CraftingContainer craftMatrix = viewer.craftMatrixRef.get();
+            if (craftMatrix != null && craftMatrix.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            return copyResolvedSlotOutput(viewer.resolvedOutput);
+        }
+
+        @SuppressWarnings("unchecked")
+        static boolean tryCycle(ServerLevel level, ServerPlayer player, AbstractContainerMenu menu, int delta) {
+            Handles h = HANDLES;
+            if (h == null || !h.menuClass().isInstance(menu)) {
+                return false;
+            }
+            try {
+                Object be = h.menuTeField().get(menu);
+                if (be == null || !h.blockEntityClass().isInstance(be)) {
+                    return false;
+                }
+                CraftingContainer craftMatrix = (CraftingContainer) h.menuCraftMatrixField().get(menu);
+                ResultContainer craftResult = (ResultContainer) h.menuCraftResultField().get(menu);
+                if (craftMatrix == null || craftResult == null) {
+                    return false;
+                }
+                int containerId = menu.containerId;
+                UUID playerId = player.getUUID();
+                MenuKey key = new MenuKey(playerId, containerId);
+                Viewer selfViewer = VIEWERS.computeIfAbsent(key,
+                        k -> new Viewer(player, menu, be, craftMatrix, craftResult));
+
+                CraftingInput input = craftMatrix.asCraftInput();
+                RecipeHolder<CraftingRecipe> fallbackRecipe = selfViewer.resolvedRecipe;
+                if (fallbackRecipe == null) {
+                    Optional<RecipeHolder<CraftingRecipe>> currentOpt =
+                            (Optional<RecipeHolder<CraftingRecipe>>) h.beCurrentRecipeField().get(be);
+                    if (currentOpt != null && currentOpt.isPresent()) {
+                        fallbackRecipe = currentOpt.get();
+                    }
+                }
+                String fallbackId = fallbackRecipe != null ? recipeIdString(fallbackRecipe) : null;
+
+                SelectionResult<MatchedOutput> updated = cycleSingleViewerSelection(
+                        playerId, containerId, fallbackId, delta,
+                        preferred -> findAndSelect(level, player, input, preferred));
+                if (updated.options().size() <= 1) {
+                    sendSnapshotIfChanged(player, buildPayload(containerId, updated));
+                    return true;
+                }
+                MatchedOutput chosen = updated.selectedValue();
+                if (chosen == null) {
+                    return true;
+                }
+
+                ItemStack output = chosen.output().copy();
+                selfViewer.resolvedRecipe = chosen.holder();
+                selfViewer.resolvedOutput = output;
+                LAST_ACTING_PLAYER.put(be, playerId);
+                h.beCurrentRecipeField().set(be, Optional.of(chosen.holder()));
+                craftResult.setRecipeUsed(chosen.holder());
+                craftResult.setItem(0, output);
+
+                // Sync ONLY the cycling player; other viewers retain their independent selections & previews.
+                int resultSlotIndex = findResultSlotIndex(menu, craftResult);
+                menu.setRemoteSlot(resultSlotIndex, output);
+                player.connection.send(new ClientboundContainerSetSlotPacket(
+                        containerId, menu.incrementStateId(), resultSlotIndex, output));
+                menu.broadcastChanges();
+
+                CraftingConflictPayload payload = buildPayload(containerId, updated);
+                LAST_SENT.put(key, payload);
+                PacketDistributor.sendToPlayer(player, payload);
+                return true;
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.debug("[oalgocraft] Tom's Storage crafting cycle failed: {}", e.getMessage());
                 return false;
             }
         }
@@ -2050,7 +3654,8 @@ public final class CraftingConflictManager {
                 Field matchedRecipesField,
                 Field matchedResultsField,
                 Field selectedIndexField,
-                Method selectResultMethod) {
+                Method selectResultMethod,
+                @Nullable Method setRecipeUsedMethod) {
         }
 
         private static @Nullable Handles resolveHandles() {
@@ -2073,12 +3678,43 @@ public final class CraftingConflictManager {
                 Field selectedIndex = craftingClass.getDeclaredField("selectedCraftingResultIndex");
                 selectedIndex.setAccessible(true);
                 Method selectResult = craftingClass.getMethod("selectCraftingResult", int.class);
+                Method setRecipeUsed = null;
+                try {
+                    setRecipeUsed = craftingClass.getMethod("setRecipeUsed", ResourceKey.class);
+                } catch (NoSuchMethodException ignored) {
+                    setRecipeUsed = null;
+                }
                 return new Handles(
                         menuClass, getOpenContainer, craftingClass,
-                        matchedRecipes, matchedResults, selectedIndex, selectResult);
+                        matchedRecipes, matchedResults, selectedIndex, selectResult, setRecipeUsed);
             } catch (ReflectiveOperationException e) {
                 OalgoCraft.LOG.warn("[oalgocraft] Sophisticated crafting upgrade bridge unavailable: {}", e.getMessage());
                 return null;
+            }
+        }
+
+        static boolean reapplySelection(
+                ServerLevel level, ServerPlayer player, AbstractContainerMenu menu, Identifier recipeId) {
+            Handles h = HANDLES;
+            if (h == null || h.setRecipeUsedMethod() == null || !h.menuClass().isInstance(menu)) {
+                return false;
+            }
+            try {
+                Object openOpt = h.getOpenContainer().invoke(menu);
+                if (!(openOpt instanceof Optional<?> opt) || opt.isEmpty()) {
+                    return false;
+                }
+                Object upgrade = opt.get();
+                if (!h.craftingUpgradeClass().isInstance(upgrade)) {
+                    return false;
+                }
+                ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, recipeId);
+                h.setRecipeUsedMethod().invoke(upgrade, key);
+                menu.broadcastChanges();
+                return true;
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.debug("[oalgocraft] Sophisticated reapplySelection failed: {}", e.getMessage());
+                return false;
             }
         }
 

@@ -43,6 +43,9 @@ public abstract class MixinCraftingMenu extends AbstractCraftingMenu {
     private static void fastbench_rewriteSlotChanges(AbstractContainerMenu menu, ServerLevel level, Player player, CraftingContainer container,
         ResultContainer resultSlots, @Nullable RecipeHolder<CraftingRecipe> recipeHint, CallbackInfo ci) {
         if (menu instanceof AbstractCraftingMenu craftMenu && container == craftMenu.craftSlots && craftMenu.craftSlots instanceof CraftingInventoryExt ext) {
+            if (recipeHint != null) {
+                ext.setExplicitRecipeHint(recipeHint);
+            }
             if (ext.checkChanges) {
                 FastBenchUtil.queueSlotUpdate(level, player, ext, resultSlots);
             }

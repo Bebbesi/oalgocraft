@@ -12,10 +12,14 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 import java.io.InputStream;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -695,5 +699,371 @@ class FastBenchBugFixTest {
         assertEquals(2, inv.revision);
         assertTrue(empty1.matches(inv));
         assertTrue(empty1.equalsSnapshot(empty2));
+    }
+
+    @Test
+    void explicitSelectionAlwaysBeatsOldRecipeAndGlobalCacheWithoutCachePollution() throws Exception {
+        AtomicInteger cacheLookups = new AtomicInteger();
+
+        // Explicit recipe hint beats everything and never touches the global cache.
+        assertEquals("hint:recipe_b", FastBenchUtil.selectRecipeByPrecedence(
+                "hint:recipe_b",
+                "conflict:recipe_c",
+                "polymorph:recipe_d",
+                "old:recipe_a",
+                () -> {
+                    cacheLookups.incrementAndGet();
+                    return "cache:recipe_z";
+                }));
+        assertEquals(0, cacheLookups.get());
+
+        // External conflict resolver (CraftingConflictManager) beats Polymorph, oldRecipe, and global cache.
+        assertEquals("conflict:recipe_c", FastBenchUtil.selectRecipeByPrecedence(
+                null,
+                "conflict:recipe_c",
+                "polymorph:recipe_d",
+                "old:recipe_a",
+                () -> {
+                    cacheLookups.incrementAndGet();
+                    return "cache:recipe_z";
+                }));
+        assertEquals(0, cacheLookups.get());
+
+        // Polymorph selection beats oldRecipe and global cache.
+        assertEquals("polymorph:recipe_d", FastBenchUtil.selectRecipeByPrecedence(
+                null,
+                null,
+                "polymorph:recipe_d",
+                "old:recipe_a",
+                () -> {
+                    cacheLookups.incrementAndGet();
+                    return "cache:recipe_z";
+                }));
+        assertEquals(0, cacheLookups.get());
+
+        // Two players sharing the same matrix pattern with distinct explicit selections never override each other.
+        String playerASelection = FastBenchUtil.selectRecipeByPrecedence(
+                null, "mod:oak_trapdoor", null, "mod:oak_door",
+                () -> {
+                    cacheLookups.incrementAndGet();
+                    return "mod:oak_door";
+                });
+        String playerBSelection = FastBenchUtil.selectRecipeByPrecedence(
+                null, "mod:oak_chest", null, "mod:oak_door",
+                () -> {
+                    cacheLookups.incrementAndGet();
+                    return "mod:oak_door";
+                });
+        assertEquals("mod:oak_trapdoor", playerASelection);
+        assertEquals("mod:oak_chest", playerBSelection);
+        assertEquals(0, cacheLookups.get());
+
+        // Fallback when no explicit selection exists: oldRecipe -> globalCacheLookup.
+        assertEquals("old:recipe_a", FastBenchUtil.selectRecipeByPrecedence(
+                null, null, null, "old:recipe_a",
+                () -> {
+                    cacheLookups.incrementAndGet();
+                    return "cache:recipe_z";
+                }));
+        assertEquals(0, cacheLookups.get());
+
+        assertEquals("cache:recipe_z", FastBenchUtil.selectRecipeByPrecedence(
+                null, null, null, null,
+                () -> {
+                    cacheLookups.incrementAndGet();
+                    return "cache:recipe_z";
+                }));
+        assertEquals(1, cacheLookups.get());
+
+        // Bytecode check: MixinCraftingMenu preserves recipeHint on CraftingInventoryExt, and
+        // FastBenchUtil checks resolveExplicitRecipe before findRecipeCached and before shift-craft.
+        byte[] mixinBytes = loadClassBytes("dev/shadowsoffire/fastbench/mixin/MixinCraftingMenu");
+        List<String> mixinCalls = new ArrayList<>();
+        new ClassReader(mixinBytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                if ("fastbench_rewriteSlotChanges".equals(name)) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            mixinCalls.add(mName);
+                        }
+                    };
+                }
+                return null;
+            }
+        }, 0);
+        assertTrue(mixinCalls.contains("setExplicitRecipeHint"),
+                "MixinCraftingMenu.fastbench_rewriteSlotChanges must preserve recipeHint on CraftingInventoryExt");
+
+        byte[] utilBytes = loadClassBytes("dev/shadowsoffire/fastbench/util/FastBenchUtil");
+        List<String> slotChangedOrder = new ArrayList<>();
+        List<String> shiftCalls = new ArrayList<>();
+        new ClassReader(utilBytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                if ("slotChangedCraftingGrid".equals(name)) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            slotChangedOrder.add(mName);
+                        }
+                    };
+                }
+                if ("handleShiftCraft".equals(name) && descriptor.contains("OutputMover")) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            shiftCalls.add(mName);
+                        }
+                    };
+                }
+                return null;
+            }
+        }, 0);
+        int explicitIdx = slotChangedOrder.indexOf("resolveExplicitRecipe");
+        int cachedIdx = slotChangedOrder.indexOf("findRecipeCached");
+        assertTrue(explicitIdx >= 0 && cachedIdx > explicitIdx,
+                "FastBenchUtil.slotChangedCraftingGrid must resolve explicit player selection before findRecipeCached");
+        assertTrue(shiftCalls.contains("syncExplicitSelectionBeforeShiftCraft"),
+                "FastBenchUtil.handleShiftCraft must sync explicit player selection before shift-crafting");
+
+        // CraftingInventoryExt hint lifecycle: set, read, consume, and clearContent reset.
+        CraftingInventoryExt inv = new CraftingInventoryExt(null, 3, 3);
+        assertNull(inv.getExplicitRecipeHint());
+        assertNull(inv.consumeExplicitRecipeHint());
+        inv.clearContent();
+        assertNull(inv.getExplicitRecipeHint());
+
+        // Explicit resolver registration round-trips cleanly.
+        FastBenchUtil.ExplicitRecipeResolver prev = FastBenchUtil.getExplicitRecipeResolver();
+        try {
+            FastBenchUtil.ExplicitRecipeResolver stub = (level, player, matrix, input, old) -> null;
+            FastBenchUtil.setExplicitRecipeResolver(stub);
+            assertSame(stub, FastBenchUtil.getExplicitRecipeResolver());
+        } finally {
+            FastBenchUtil.setExplicitRecipeResolver(prev);
+        }
+
+        // Minor nits from audit: consumeExplicitRecipeHint must be public and resolveExplicitRecipe must use selectRecipeByPrecedence.
+        Method consumeMethod = CraftingInventoryExt.class.getDeclaredMethod("consumeExplicitRecipeHint");
+        assertTrue(Modifier.isPublic(consumeMethod.getModifiers()),
+                "CraftingInventoryExt.consumeExplicitRecipeHint() must be public");
+
+        List<String> resolveCalls = new ArrayList<>();
+        new ClassReader(utilBytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                if ("resolveExplicitSelection".equals(name) || "resolveExplicitRecipe".equals(name)) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            resolveCalls.add(mName);
+                        }
+                    };
+                }
+                return null;
+            }
+        }, 0);
+        assertTrue(resolveCalls.contains("getExplicitRecipeHintRaw"),
+                "resolveExplicitSelection must read revisioned explicitRecipeHint instead of one-shot consuming it");
+        assertFalse(resolveCalls.contains("consumeExplicitRecipeHint"),
+                "resolveExplicitSelection must not one-shot consume explicitRecipeHint");
+        assertTrue(resolveCalls.contains("selectRecipeByPrecedence"),
+                "resolveExplicitSelection must delegate precedence ordering to selectRecipeByPrecedence");
+    }
+
+    private static final class TestCraftingInventoryExt extends CraftingInventoryExt {
+        boolean empty = false;
+
+        TestCraftingInventoryExt(AbstractContainerMenu menu) {
+            super(menu, 3, 3);
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return this.empty;
+        }
+    }
+
+    private static AbstractContainerMenu dummyMenu() {
+        return new AbstractContainerMenu(null, 7) {
+            @Override
+            public ItemStack quickMoveStack(Player player, int index) {
+                return ItemStack.EMPTY;
+            }
+
+            @Override
+            public boolean stillValid(Player player) {
+                return true;
+            }
+        };
+    }
+
+    /**
+     * Simulates the exact effective recipe that {@link FastBenchUtil#handleShiftCraft} crafts:
+     * {@code syncExplicitSelectionBeforeShiftCraft} calls {@code resolveShiftCraftSelection} and
+     * only replaces {@code currentRecipe} when a non-null override is returned.
+     */
+    private static String effectiveShiftCraftRecipe(
+            CraftingInventoryExt matrix,
+            String currentRecipe,
+            boolean hasResultOutput,
+            boolean hasExplicitResolver,
+            Supplier<String> resolverLookup,
+            Supplier<String> polymorphLookup,
+            Predicate<String> matchesFn) {
+        String override = FastBenchUtil.resolveShiftCraftSelection(
+                matrix, currentRecipe, hasResultOutput, hasExplicitResolver, resolverLookup, polymorphLookup, matchesFn);
+        return override != null ? override : currentRecipe;
+    }
+
+    @Test
+    void handleShiftCraftNeverClobbersConflictManagerOrRecipeBookWithStalePolymorph() throws Exception {
+        String stalePolymorphA = "moda:stale_oak_door";
+        String selectedRecipeB = "modb:selected_oak_trapdoor";
+        AtomicBoolean recipeBMatches = new AtomicBoolean(true);
+        Predicate<String> matchesFn =
+                id -> stalePolymorphA.equals(id) || (selectedRecipeB.equals(id) && recipeBMatches.get());
+        Supplier<String> stalePolymorphLookup = () -> stalePolymorphA;
+
+        // 1. CraftingConflictManager registered via setExplicitRecipeResolver selected B while Polymorph holds stale A.
+        //    handleShiftCraft MUST craft B (never A), whether craftResult starts on B or even on stale A.
+        TestCraftingInventoryExt matrix1 = new TestCraftingInventoryExt(dummyMenu());
+        Supplier<String> conflictManagerResolver = () -> selectedRecipeB;
+        assertEquals(selectedRecipeB, effectiveShiftCraftRecipe(
+                matrix1, selectedRecipeB, true, true, conflictManagerResolver, stalePolymorphLookup, matchesFn),
+                "handleShiftCraft must craft resolver-selected recipe B, never stale Polymorph A");
+        assertEquals(selectedRecipeB, effectiveShiftCraftRecipe(
+                matrix1, stalePolymorphA, true, true, conflictManagerResolver, stalePolymorphLookup, matchesFn),
+                "handleShiftCraft must override stale recipe A with resolver-selected recipe B");
+
+        // 2. Vanilla Recipe Book hint selected B (without external resolver), first lookup runs for slotChangedCraftingGrid,
+        //    then handleShiftCraft runs while Polymorph holds stale A -> revisioned hint survives first lookup and crafts B.
+        TestCraftingInventoryExt matrix2 = new TestCraftingInventoryExt(dummyMenu());
+        matrix2.setExplicitRecipeHintRaw(selectedRecipeB);
+        assertEquals(selectedRecipeB, FastBenchUtil.resolveExplicitSelection(
+                matrix2, false, true, null, stalePolymorphLookup, matchesFn),
+                "First lookup (slotChangedCraftingGrid) must honor Recipe Book hint B over stale Polymorph A");
+        assertEquals(selectedRecipeB, matrix2.getExplicitRecipeHintRaw(),
+                "explicitRecipeHint must remain valid for the same inv.revision after first lookup");
+
+        assertEquals(selectedRecipeB, effectiveShiftCraftRecipe(
+                matrix2, selectedRecipeB, true, false, null, stalePolymorphLookup, matchesFn),
+                "handleShiftCraft must craft Recipe Book hint B after first lookup, never stale Polymorph A");
+        assertEquals(selectedRecipeB, effectiveShiftCraftRecipe(
+                matrix2, stalePolymorphA, true, false, null, stalePolymorphLookup, matchesFn),
+                "Immediate shift-craft after Recipe Book click must craft B, never stale Polymorph A");
+
+        // 3. Already-resolved matching recipe B on craftResult (e.g. set by CraftingConflictManager @At(HEAD))
+        //    with no hint, no resolver, and no pending update -> stale Polymorph A MUST NOT clobber B.
+        TestCraftingInventoryExt matrix3 = new TestCraftingInventoryExt(dummyMenu());
+        assertNull(FastBenchUtil.resolveShiftCraftSelection(
+                        matrix3, selectedRecipeB, true, false, null, stalePolymorphLookup, matchesFn),
+                "Polymorph fallback must be suppressed when craftResult already holds matching recipe B without pending updates");
+        assertEquals(selectedRecipeB, effectiveShiftCraftRecipe(
+                matrix3, selectedRecipeB, true, false, null, stalePolymorphLookup, matchesFn),
+                "handleShiftCraft must craft already-resolved recipe B, never stale Polymorph A");
+
+        // 4. Polymorph fallback truth table: blocked whenever explicitRecipeResolver != null or
+        //    (currentMatches && !hasPendingSlotUpdate); allowed in standalone FastBench when pending or mismatched.
+        assertFalse(FastBenchUtil.shouldAllowPolymorphFallbackForShiftCraft(true, true, false));
+        assertFalse(FastBenchUtil.shouldAllowPolymorphFallbackForShiftCraft(true, true, true));
+        assertFalse(FastBenchUtil.shouldAllowPolymorphFallbackForShiftCraft(false, true, false));
+        assertFalse(FastBenchUtil.shouldAllowPolymorphFallbackForShiftCraft(false, true, true));
+        assertFalse(FastBenchUtil.shouldAllowPolymorphFallbackForShiftCraft(true, false, false));
+        assertTrue(FastBenchUtil.shouldAllowPolymorphFallbackForShiftCraft(true, false, true));
+        assertTrue(FastBenchUtil.shouldAllowPolymorphFallbackForShiftCraft(false, false, false));
+        assertTrue(FastBenchUtil.shouldAllowPolymorphFallbackForShiftCraft(false, false, true));
+
+        // Standalone FastBench + Polymorph WITH a queued pending update (no hint, no resolver) still resolves Polymorph.
+        TestCraftingInventoryExt matrix4 = new TestCraftingInventoryExt(dummyMenu());
+        SlotUpdateManager.enqueueRaw(matrix4, () -> {});
+        try {
+            assertTrue(SlotUpdateManager.hasPending(matrix4));
+            assertEquals(stalePolymorphA, effectiveShiftCraftRecipe(
+                    matrix4, selectedRecipeB, true, false, null, stalePolymorphLookup, matchesFn),
+                    "Standalone FastBench + Polymorph with pending update and no hint/resolver should apply Polymorph selection");
+        } finally {
+            SlotUpdateManager.cancelPending(matrix4);
+        }
+        assertFalse(SlotUpdateManager.hasPending(matrix4));
+
+        // 5. Partial shift-craft hint restoration keeps active Recipe Book hint B anchored at the new revision
+        //    when ingredients remain and still match, and clears when the grid empties or stops matching.
+        TestCraftingInventoryExt matrix5 = new TestCraftingInventoryExt(dummyMenu());
+        matrix5.setExplicitRecipeHintRaw(selectedRecipeB);
+        matrix5.revision++; // Simulates onTake removing 1 set of ingredients while planks remain
+        assertNull(matrix5.getExplicitRecipeHintRaw(), "Grid mutation during onTake clears previous revision hint");
+        FastBenchUtil.restoreExplicitHintAfterPartialShiftCraft(matrix5, selectedRecipeB, matchesFn);
+        assertEquals(selectedRecipeB, matrix5.getExplicitRecipeHintRaw(),
+                "Partial shift-craft with remaining matching ingredients must preserve active hint B over stale Polymorph A");
+
+        // Empty grid after full shift-craft must not restore the hint.
+        matrix5.empty = true;
+        matrix5.revision++;
+        FastBenchUtil.restoreExplicitHintAfterPartialShiftCraft(matrix5, selectedRecipeB, matchesFn);
+        assertNull(matrix5.getExplicitRecipeHintRaw(), "Emptied grid must not retain explicitRecipeHint");
+
+        // Non-matching remaining grid must not restore the hint.
+        matrix5.empty = false;
+        recipeBMatches.set(false);
+        matrix5.revision++;
+        FastBenchUtil.restoreExplicitHintAfterPartialShiftCraft(matrix5, selectedRecipeB, matchesFn);
+        assertNull(matrix5.getExplicitRecipeHintRaw(), "Non-matching remaining grid must not retain explicitRecipeHint");
+        recipeBMatches.set(true);
+
+        // 6. Revision-keyed explicitRecipeHint automatically invalidates on grid mutations & public consume works.
+        CraftingInventoryExt matrix6 = new CraftingInventoryExt(dummyMenu(), 3, 3);
+        matrix6.setExplicitRecipeHintRaw(selectedRecipeB);
+        assertEquals(selectedRecipeB, matrix6.getExplicitRecipeHintRaw());
+        assertEquals(selectedRecipeB, matrix6.getExplicitRecipeHintRaw(), "Repeated reads at same revision must preserve hint");
+        assertEquals(selectedRecipeB, matrix6.consumeExplicitRecipeHintRaw(), "consumeExplicitRecipeHint must return valid hint");
+        assertNull(matrix6.getExplicitRecipeHintRaw(), "consumeExplicitRecipeHint must clear hint");
+
+        matrix6.setExplicitRecipeHintRaw(selectedRecipeB);
+        matrix6.setItem(0, ItemStack.EMPTY);
+        assertNull(matrix6.getExplicitRecipeHintRaw(), "setItem must invalidate revision-keyed explicitRecipeHint");
+
+        matrix6.setExplicitRecipeHintRaw(selectedRecipeB);
+        matrix6.clearContent();
+        assertNull(matrix6.getExplicitRecipeHintRaw(), "clearContent must invalidate revision-keyed explicitRecipeHint");
+
+        matrix6.setExplicitRecipeHintRaw(selectedRecipeB);
+        matrix6.revision++;
+        assertNull(matrix6.getExplicitRecipeHintRaw(), "Revision bump (e.g. removeItem/removeItemNoUpdate) must invalidate hint");
+        assertNull(matrix6.consumeExplicitRecipeHintRaw(), "consumeExplicitRecipeHint must return null for stale revision");
+
+        // 7. Bytecode check: handleShiftCraft calls syncExplicitSelectionBeforeShiftCraft -> resolveShiftCraftSelection
+        //    and restores active hint before post-craft slotChangedCraftingGrid.
+        byte[] utilBytes = loadClassBytes("dev/shadowsoffire/fastbench/util/FastBenchUtil");
+        List<String> syncCalls = new ArrayList<>();
+        List<String> shiftCalls = new ArrayList<>();
+        new ClassReader(utilBytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                if ("syncExplicitSelectionBeforeShiftCraft".equals(name)) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            syncCalls.add(mName);
+                        }
+                    };
+                }
+                if ("handleShiftCraft".equals(name) && descriptor.contains("OutputMover")) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            shiftCalls.add(mName);
+                        }
+                    };
+                }
+                return null;
+            }
+        }, 0);
+        assertTrue(syncCalls.contains("resolveShiftCraftSelection"),
+                "syncExplicitSelectionBeforeShiftCraft must delegate to resolveShiftCraftSelection");
+        assertTrue(shiftCalls.contains("restoreExplicitHintAfterPartialShiftCraft"),
+                "handleShiftCraft must restore active explicit hint on partial shift-craft before resync");
     }
 }
