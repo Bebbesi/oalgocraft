@@ -7,11 +7,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
@@ -39,19 +41,22 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -89,7 +94,26 @@ public final class RaycastInspector {
     };
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.raycast");
 
+    // Zero-allocation static entity filters for tight AABB broadphase raycasts
+    private static final Predicate<Entity> PICKABLE_ENTITY_FILTER =
+            e -> e != null && e.isAlive() && !e.isSpectator() && e.isPickable();
+    private static final Predicate<Entity> ANY_ENTITY_FILTER =
+            e -> e != null && e.isAlive() && !e.isSpectator();
+
+    // Registry key string caches (computed once per registry entry)
+    private static final ConcurrentHashMap<Block, String> BLOCK_ID_CACHE = new ConcurrentHashMap<>(512);
+    private static final ConcurrentHashMap<BlockEntityType<?>, String> BE_TYPE_ID_CACHE = new ConcurrentHashMap<>(128);
+    private static final ConcurrentHashMap<EntityType<?>, String> ENTITY_TYPE_ID_CACHE = new ConcurrentHashMap<>(128);
+    private static final ConcurrentHashMap<Item, String> ITEM_ID_CACHE = new ConcurrentHashMap<>(256);
+    private static final ConcurrentHashMap<Fluid, String> FLUID_ID_CACHE = new ConcurrentHashMap<>(64);
+
+    // Compiled NBT path cache (bounded; sentinel marks invalid syntax)
+    private static final int MAX_NBT_PATH_CACHE_ENTRIES = 512;
+    private static final PathStep[] INVALID_NBT_PATH = new PathStep[0];
+    private static final ConcurrentHashMap<String, PathStep[]> NBT_PATH_CACHE = new ConcurrentHashMap<>(128);
+
     private final MindContext context;
+    private volatile ProbeTickCache probeTickCache;
 
     public RaycastInspector() {
         this(MindContext.get());
@@ -101,6 +125,17 @@ public final class RaycastInspector {
             context.registerService(RaycastInspector.class, this);
             registerRpcs(context);
         }
+    }
+
+    /**
+     * Clears tick-scoped probe cache (for deterministic unit tests).
+     */
+    public void clearTickCaches() {
+        probeTickCache = null;
+    }
+
+    public static void clearCompiledPathCache() {
+        NBT_PATH_CACHE.clear();
     }
 
     public static RaycastInspector install() {
@@ -160,8 +195,9 @@ public final class RaycastInspector {
         ClipContext.Block blockMode = parseBlockMode(JsonUtil.getString(params, "blockMode", "outline"));
         ClipContext.Fluid fluidMode = parseFluidMode(params);
 
+        boolean hasCustomOrigin = hasAll3(params, "ox", "oy", "oz");
         Vec3 origin;
-        if (hasAll(params, "ox", "oy", "oz")) {
+        if (hasCustomOrigin) {
             origin = new Vec3(
                     JsonUtil.getDouble(params, "ox", 0.0),
                     JsonUtil.getDouble(params, "oy", 0.0),
@@ -177,6 +213,16 @@ public final class RaycastInspector {
         float pitch = hasPitch
                 ? (float) clamp(JsonUtil.getDouble(params, "pitch", player.getXRot()), -90.0, 90.0)
                 : player.getXRot();
+
+        long gameTime = level.getGameTime();
+        int playerId = player.getId();
+        ProbeTickCache cached = probeTickCache;
+        if (cached != null && cached.matches(
+                level, gameTime, playerId, origin.x, origin.y, origin.z,
+                yaw, pitch, maxDistance, blockMode, fluidMode, includeEntities, onlyPickable, entityMargin)) {
+            return cached.result.deepCopy();
+        }
+
         Vec3 look = (hasYaw || hasPitch)
                 ? Entity.calculateViewVector(pitch, yaw)
                 : player.getViewVector(1.0f);
@@ -188,28 +234,54 @@ public final class RaycastInspector {
         BlockHitResult blockHit = level.clip(new ClipContext(origin, end, blockMode, fluidMode, player));
         boolean hitBlock = blockHit != null && blockHit.getType() == HitResult.Type.BLOCK;
         double blockDistSq = hitBlock ? origin.distanceToSqr(blockHit.getLocation()) : (maxDistance * maxDistance);
+        double maxEntityDist = hitBlock ? Math.sqrt(blockDistSq) : maxDistance;
         Vec3 entityEnd = hitBlock ? blockHit.getLocation() : end;
 
-        EntityHitResult entityHit = null;
+        Entity hitEntity = null;
+        double hitEntityDist = maxEntityDist;
         if (includeEntities) {
-            AABB searchBox = player.getBoundingBox().expandTowards(look.scale(maxDistance)).inflate(1.0 + entityMargin);
-            if (hasAll(params, "ox", "oy", "oz")) {
-                searchBox = new AABB(origin, end).inflate(1.0 + entityMargin);
-            }
-            Predicate<Entity> filter = e -> e != null
-                    && e != player
-                    && e.isAlive()
-                    && !e.isSpectator()
-                    && (!onlyPickable || e.isPickable());
-            if (entityMargin > 0.0f) {
-                EntityHitResult candidate = ProjectileUtil.getEntityHitResult(
-                        level, player, origin, entityEnd, searchBox, filter, entityMargin);
-                if (candidate != null && origin.distanceToSqr(candidate.getLocation()) < blockDistSq) {
-                    entityHit = candidate;
+            // Tight AABB broadphase bounded to entityEnd (never scans entities behind a closer wall!)
+            double pad = 1.0 + entityMargin;
+            AABB searchBox = new AABB(
+                    Math.min(origin.x, entityEnd.x) - pad,
+                    Math.min(origin.y, entityEnd.y) - pad,
+                    Math.min(origin.z, entityEnd.z) - pad,
+                    Math.max(origin.x, entityEnd.x) + pad,
+                    Math.max(origin.y, entityEnd.y) + pad,
+                    Math.max(origin.z, entityEnd.z) + pad
+            );
+            Predicate<Entity> filter = onlyPickable ? PICKABLE_ENTITY_FILTER : ANY_ENTITY_FILTER;
+            List<Entity> candidates = level.getEntities(player, searchBox, filter);
+
+            // Fast zero-allocation primitive ray-AABB slab test matching ProjectileUtil pick-radius semantics
+            double ox = origin.x;
+            double oy = origin.y;
+            double oz = origin.z;
+            double dx = look.x;
+            double dy = look.y;
+            double dz = look.z;
+            boolean explicitMargin = entityMargin > 0.0f;
+
+            for (int i = 0, n = candidates.size(); i < n; i++) {
+                Entity e = candidates.get(i);
+                if (e == player) {
+                    continue;
                 }
-            } else {
-                entityHit = ProjectileUtil.getEntityHitResult(
-                        player, origin, entityEnd, searchBox, filter, blockDistSq);
+                AABB bb = e.getBoundingBox();
+                double inflate = explicitMargin ? entityMargin : e.getPickRadius();
+                double t = intersectRayAabb(
+                        ox, oy, oz, dx, dy, dz,
+                        bb.minX - inflate, bb.minY - inflate, bb.minZ - inflate,
+                        bb.maxX + inflate, bb.maxY + inflate, bb.maxZ + inflate,
+                        hitEntityDist
+                );
+                if (t >= 0.0 && (t < hitEntityDist || (t == 0.0 && hitEntity == null))) {
+                    hitEntityDist = t;
+                    hitEntity = e;
+                    if (t == 0.0) {
+                        break;
+                    }
+                }
             }
         }
 
@@ -222,30 +294,34 @@ public final class RaycastInspector {
         out.addProperty("blockMode", blockMode.name().toLowerCase(Locale.ROOT));
         out.addProperty("fluidMode", fluidMode.name().toLowerCase(Locale.ROOT));
 
-        if (entityHit != null && entityHit.getEntity() != null) {
-            Entity target = entityHit.getEntity();
-            Vec3 hitPos = entityHit.getLocation();
-            double dist = origin.distanceTo(hitPos);
+        if (hitEntity != null) {
+            Vec3 hitPos = hitEntityDist == 0.0
+                    ? origin
+                    : new Vec3(origin.x + look.x * hitEntityDist, origin.y + look.y * hitEntityDist, origin.z + look.z * hitEntityDist);
             out.addProperty("hitType", "ENTITY");
-            out.addProperty("distance", dist);
+            out.addProperty("distance", hitEntityDist);
             out.add("position", vecJson(hitPos));
             out.add("face", JsonNull.INSTANCE);
-            out.add("entity", describeEntity(target));
+            out.add("entity", describeEntity(hitEntity));
             if (hitBlock) {
                 JsonObject behind = describeBlockHit(level, blockHit);
-                behind.addProperty("distance", Math.sqrt(blockDistSq));
+                behind.addProperty("distance", maxEntityDist);
                 out.add("blockBehind", behind);
             }
+            probeTickCache = new ProbeTickCache(
+                    level, gameTime, playerId, origin.x, origin.y, origin.z,
+                    yaw, pitch, maxDistance, blockMode, fluidMode, includeEntities, onlyPickable, entityMargin,
+                    out.deepCopy()
+            );
             return out;
         }
 
         if (hitBlock) {
             Vec3 hitPos = blockHit.getLocation();
             BlockPos pos = blockHit.getBlockPos();
-            double dist = origin.distanceTo(hitPos);
             JsonObject blockInfo = describeBlockHit(level, blockHit);
             out.addProperty("hitType", "BLOCK");
-            out.addProperty("distance", dist);
+            out.addProperty("distance", maxEntityDist);
             out.add("position", vecJson(hitPos));
             out.addProperty("face", blockHit.getDirection().getName());
             out.add("block", blockInfo);
@@ -254,6 +330,11 @@ public final class RaycastInspector {
             if (blockInfo.has("properties")) {
                 out.add("properties", blockInfo.get("properties").deepCopy());
             }
+            probeTickCache = new ProbeTickCache(
+                    level, gameTime, playerId, origin.x, origin.y, origin.z,
+                    yaw, pitch, maxDistance, blockMode, fluidMode, includeEntities, onlyPickable, entityMargin,
+                    out.deepCopy()
+            );
             return out;
         }
 
@@ -261,6 +342,11 @@ public final class RaycastInspector {
         out.addProperty("distance", maxDistance);
         out.add("position", vecJson(end));
         out.add("face", JsonNull.INSTANCE);
+        probeTickCache = new ProbeTickCache(
+                level, gameTime, playerId, origin.x, origin.y, origin.z,
+                yaw, pitch, maxDistance, blockMode, fluidMode, includeEntities, onlyPickable, entityMargin,
+                out.deepCopy()
+        );
         return out;
     }
 
@@ -411,7 +497,7 @@ public final class RaycastInspector {
         out.addProperty("z", pos.getZ());
         out.addProperty("blockId", blockId);
         out.add("blockProperties", extractBlockProperties(state));
-        out.addProperty("blockEntityType", safeKey(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType())));
+        out.addProperty("blockEntityType", blockEntityTypeId(be.getType()));
         out.addProperty("blockEntityClass", be.getClass().getName());
         out.addProperty("mode", normalizedMode);
         out.addProperty("source", source);
@@ -607,7 +693,7 @@ public final class RaycastInspector {
         out.addProperty("blockId", blockId(state));
         out.addProperty("hasBlockEntity", be != null);
         if (be != null) {
-            out.addProperty("blockEntityType", safeKey(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType())));
+            out.addProperty("blockEntityType", blockEntityTypeId(be.getType()));
         }
         out.addProperty("source", source);
         out.addProperty("authoritative", authoritative);
@@ -643,7 +729,7 @@ public final class RaycastInspector {
                 JsonObject slot = new JsonObject();
                 slot.addProperty("slot", i);
                 if (res != null && !res.isEmpty() && res.getItem() != null) {
-                    slot.addProperty("item", safeKey(BuiltInRegistries.ITEM.getKey(res.getItem())));
+                    slot.addProperty("item", itemId(res.getItem()));
                     Component hover = res.getHoverName();
                     if (hover != null) {
                         slot.addProperty("name", hover.getString());
@@ -695,7 +781,7 @@ public final class RaycastInspector {
                 JsonObject tank = new JsonObject();
                 tank.addProperty("tank", i);
                 if (res != null && !res.isEmpty() && res.getFluid() != null) {
-                    tank.addProperty("fluid", safeKey(BuiltInRegistries.FLUID.getKey(res.getFluid())));
+                    tank.addProperty("fluid", fluidId(res.getFluid()));
                     Component hover = res.getHoverName();
                     if (hover != null) {
                         tank.addProperty("name", hover.getString());
@@ -780,6 +866,11 @@ public final class RaycastInspector {
         if (root == null || dotPath == null) {
             return null;
         }
+        // Ultra-fast zero-allocation path for simple single-segment compound keys (no '.', '[', ']', '$', whitespace)
+        if (root instanceof CompoundTag compound && isSimpleKey(dotPath)) {
+            return compound.get(dotPath);
+        }
+
         String p = dotPath.trim();
         if (p.isEmpty() || p.equals(".") || p.equals("$")) {
             return root;
@@ -795,16 +886,17 @@ public final class RaycastInspector {
             return root;
         }
 
-        List<PathStep> steps = parseNbtPath(p);
-        if (steps == null) {
+        PathStep[] steps = getOrCompileNbtPath(p);
+        if (steps == INVALID_NBT_PATH) {
             return null;
         }
 
         Tag current = root;
-        for (PathStep step : steps) {
+        for (int i = 0; i < steps.length; i++) {
             if (current == null) {
                 return null;
             }
+            PathStep step = steps[i];
             if (step.isIndex) {
                 current = getByIndex(current, step.index);
             } else {
@@ -816,6 +908,129 @@ public final class RaycastInspector {
             }
         }
         return current;
+    }
+
+    /**
+     * Zero-allocation primitive ray-vs-AABB slab intersection helper used by tight broadphase
+     * entity raycasting (unit-testable without Minecraft).
+     *
+     * @return entry distance {@code t in [0, maxDist]} ({@code 0.0} if origin is inside box),
+     *         or {@code -1.0} if the ray misses or hits beyond {@code maxDist}.
+     */
+    public static double intersectRayAabb(
+            double ox, double oy, double oz,
+            double dx, double dy, double dz,
+            double minX, double minY, double minZ,
+            double maxX, double maxY, double maxZ,
+            double maxDist
+    ) {
+        if (ox >= minX && ox <= maxX && oy >= minY && oy <= maxY && oz >= minZ && oz <= maxZ) {
+            return 0.0;
+        }
+        double tMin = 0.0;
+        double tMax = maxDist;
+
+        if (Math.abs(dx) < 1e-12) {
+            if (ox < minX || ox > maxX) {
+                return -1.0;
+            }
+        } else {
+            double invD = 1.0 / dx;
+            double t1 = (minX - ox) * invD;
+            double t2 = (maxX - ox) * invD;
+            if (t1 > t2) {
+                double tmp = t1;
+                t1 = t2;
+                t2 = tmp;
+            }
+            if (t1 > tMin) {
+                tMin = t1;
+            }
+            if (t2 < tMax) {
+                tMax = t2;
+            }
+            if (tMin > tMax) {
+                return -1.0;
+            }
+        }
+
+        if (Math.abs(dy) < 1e-12) {
+            if (oy < minY || oy > maxY) {
+                return -1.0;
+            }
+        } else {
+            double invD = 1.0 / dy;
+            double t1 = (minY - oy) * invD;
+            double t2 = (maxY - oy) * invD;
+            if (t1 > t2) {
+                double tmp = t1;
+                t1 = t2;
+                t2 = tmp;
+            }
+            if (t1 > tMin) {
+                tMin = t1;
+            }
+            if (t2 < tMax) {
+                tMax = t2;
+            }
+            if (tMin > tMax) {
+                return -1.0;
+            }
+        }
+
+        if (Math.abs(dz) < 1e-12) {
+            if (oz < minZ || oz > maxZ) {
+                return -1.0;
+            }
+        } else {
+            double invD = 1.0 / dz;
+            double t1 = (minZ - oz) * invD;
+            double t2 = (maxZ - oz) * invD;
+            if (t1 > t2) {
+                double tmp = t1;
+                t1 = t2;
+                t2 = tmp;
+            }
+            if (t1 > tMin) {
+                tMin = t1;
+            }
+            if (t2 < tMax) {
+                tMax = t2;
+            }
+            if (tMin > tMax) {
+                return -1.0;
+            }
+        }
+
+        return (tMin >= 0.0 && tMin <= maxDist) ? tMin : -1.0;
+    }
+
+    private static boolean isSimpleKey(String s) {
+        int len = s.length();
+        if (len == 0 || s.charAt(0) <= ' ' || s.charAt(len - 1) <= ' ') {
+            return false;
+        }
+        for (int i = 0; i < len; i++) {
+            char c = s.charAt(i);
+            if (c == '.' || c == '[' || c == ']' || c == '$') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static PathStep[] getOrCompileNbtPath(String normalizedPath) {
+        PathStep[] cached = NBT_PATH_CACHE.get(normalizedPath);
+        if (cached != null) {
+            return cached;
+        }
+        List<PathStep> parsed = parseNbtPath(normalizedPath);
+        PathStep[] compiled = parsed == null ? INVALID_NBT_PATH : parsed.toArray(new PathStep[0]);
+        if (NBT_PATH_CACHE.size() >= MAX_NBT_PATH_CACHE_ENTRIES) {
+            NBT_PATH_CACHE.clear();
+        }
+        NBT_PATH_CACHE.putIfAbsent(normalizedPath, compiled);
+        return compiled;
     }
 
     private static Tag getByIndex(Tag tag, int rawIndex) {
@@ -1074,7 +1289,7 @@ public final class RaycastInspector {
     // -------------------------------------------------------------------------
 
     private static BlockPos resolveTargetPos(ClientLevel level, LocalPlayer player, JsonObject params) {
-        if (hasAll(params, "x", "y", "z")) {
+        if (hasAll3(params, "x", "y", "z")) {
             return new BlockPos(
                     JsonUtil.getInt(params, "x", 0),
                     JsonUtil.getInt(params, "y", 0),
@@ -1112,7 +1327,7 @@ public final class RaycastInspector {
         FluidState fs = state.getFluidState();
         if (fs != null && !fs.isEmpty()) {
             JsonObject fluid = new JsonObject();
-            fluid.addProperty("id", safeKey(BuiltInRegistries.FLUID.getKey(fs.getType())));
+            fluid.addProperty("id", fluidId(fs.getType()));
             fluid.addProperty("source", fs.isSource());
             obj.add("fluid", fluid);
         }
@@ -1123,7 +1338,7 @@ public final class RaycastInspector {
         JsonObject obj = new JsonObject();
         obj.addProperty("id", entity.getId());
         obj.addProperty("uuid", entity.getUUID().toString());
-        obj.addProperty("typeId", safeKey(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())));
+        obj.addProperty("typeId", entityTypeId(entity.getType()));
         obj.addProperty("className", entity.getClass().getName());
         Component name = entity.getName();
         obj.addProperty("name", name != null ? name.getString() : "");
@@ -1176,7 +1391,7 @@ public final class RaycastInspector {
             return o;
         }
         o.addProperty("empty", false);
-        o.addProperty("item", safeKey(BuiltInRegistries.ITEM.getKey(stack.getItem())));
+        o.addProperty("item", itemId(stack.getItem()));
         o.addProperty("count", stack.getCount());
         o.addProperty("maxStackSize", stack.getMaxStackSize());
         int maxDmg = stack.getMaxDamage();
@@ -1207,7 +1422,127 @@ public final class RaycastInspector {
         if (state == null || state.getBlock() == null) {
             return "unknown";
         }
-        return safeKey(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+        Block block = state.getBlock();
+        String cached = BLOCK_ID_CACHE.get(block);
+        if (cached != null) {
+            return cached;
+        }
+        String resolved = safeKey(BuiltInRegistries.BLOCK.getKey(block));
+        BLOCK_ID_CACHE.putIfAbsent(block, resolved);
+        return resolved;
+    }
+
+    private static String blockEntityTypeId(BlockEntityType<?> type) {
+        if (type == null) {
+            return "unknown";
+        }
+        String cached = BE_TYPE_ID_CACHE.get(type);
+        if (cached != null) {
+            return cached;
+        }
+        String resolved = safeKey(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type));
+        BE_TYPE_ID_CACHE.putIfAbsent(type, resolved);
+        return resolved;
+    }
+
+    private static String entityTypeId(EntityType<?> type) {
+        if (type == null) {
+            return "unknown";
+        }
+        String cached = ENTITY_TYPE_ID_CACHE.get(type);
+        if (cached != null) {
+            return cached;
+        }
+        String resolved = safeKey(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+        ENTITY_TYPE_ID_CACHE.putIfAbsent(type, resolved);
+        return resolved;
+    }
+
+    private static String itemId(Item item) {
+        if (item == null) {
+            return "unknown";
+        }
+        String cached = ITEM_ID_CACHE.get(item);
+        if (cached != null) {
+            return cached;
+        }
+        String resolved = safeKey(BuiltInRegistries.ITEM.getKey(item));
+        ITEM_ID_CACHE.putIfAbsent(item, resolved);
+        return resolved;
+    }
+
+    private static String fluidId(Fluid fluid) {
+        if (fluid == null) {
+            return "unknown";
+        }
+        String cached = FLUID_ID_CACHE.get(fluid);
+        if (cached != null) {
+            return cached;
+        }
+        String resolved = safeKey(BuiltInRegistries.FLUID.getKey(fluid));
+        FLUID_ID_CACHE.putIfAbsent(fluid, resolved);
+        return resolved;
+    }
+
+    private static final class ProbeTickCache {
+        final WeakReference<ClientLevel> levelRef;
+        final long gameTime;
+        final int playerId;
+        final double ox, oy, oz;
+        final float yaw, pitch;
+        final double maxDistance;
+        final ClipContext.Block blockMode;
+        final ClipContext.Fluid fluidMode;
+        final boolean includeEntities;
+        final boolean onlyPickable;
+        final float entityMargin;
+        final JsonObject result;
+
+        ProbeTickCache(
+                ClientLevel level, long gameTime, int playerId,
+                double ox, double oy, double oz, float yaw, float pitch,
+                double maxDistance, ClipContext.Block blockMode, ClipContext.Fluid fluidMode,
+                boolean includeEntities, boolean onlyPickable, float entityMargin,
+                JsonObject result
+        ) {
+            this.levelRef = new WeakReference<>(level);
+            this.gameTime = gameTime;
+            this.playerId = playerId;
+            this.ox = ox;
+            this.oy = oy;
+            this.oz = oz;
+            this.yaw = yaw;
+            this.pitch = pitch;
+            this.maxDistance = maxDistance;
+            this.blockMode = blockMode;
+            this.fluidMode = fluidMode;
+            this.includeEntities = includeEntities;
+            this.onlyPickable = onlyPickable;
+            this.entityMargin = entityMargin;
+            this.result = result;
+        }
+
+        boolean matches(
+                ClientLevel level, long tick, int pid,
+                double x, double y, double z, float yRot, float xRot,
+                double maxDist, ClipContext.Block bMode, ClipContext.Fluid fMode,
+                boolean incEnt, boolean pickable, float margin
+        ) {
+            return levelRef.get() == level
+                    && gameTime == tick
+                    && playerId == pid
+                    && Double.compare(ox, x) == 0
+                    && Double.compare(oy, y) == 0
+                    && Double.compare(oz, z) == 0
+                    && Float.compare(yaw, yRot) == 0
+                    && Float.compare(pitch, xRot) == 0
+                    && Double.compare(maxDistance, maxDist) == 0
+                    && blockMode == bMode
+                    && fluidMode == fMode
+                    && includeEntities == incEnt
+                    && onlyPickable == pickable
+                    && Float.compare(entityMargin, margin) == 0;
+        }
     }
 
     private static String safeKey(Identifier id) {
@@ -1399,16 +1734,8 @@ public final class RaycastInspector {
                 && obj.get(key).getAsJsonPrimitive().isNumber();
     }
 
-    private static boolean hasAll(JsonObject obj, String... keys) {
-        if (obj == null) {
-            return false;
-        }
-        for (String key : keys) {
-            if (!hasNumber(obj, key)) {
-                return false;
-            }
-        }
-        return true;
+    private static boolean hasAll3(JsonObject obj, String k1, String k2, String k3) {
+        return obj != null && hasNumber(obj, k1) && hasNumber(obj, k2) && hasNumber(obj, k3);
     }
 
     private static double clamp(double value, double min, double max) {

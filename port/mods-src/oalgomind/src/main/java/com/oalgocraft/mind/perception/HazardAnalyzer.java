@@ -4,10 +4,11 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
@@ -23,21 +25,34 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Real-time environmental hazard detection for MC 26.4 (NeoForge 26.4.0.32-beta).
@@ -54,9 +69,31 @@ public final class HazardAnalyzer {
     public static final int MAX_RADIUS_Y = 10;
     public static final int MAX_RADIUS_Z = 16;
     public static final int OVERHEAD_CHECK_DEPTH = 3;
+    public static final int PLAYER_OVERHEAD_SCAN_DEPTH = 12;
     public static final int UNDERFOOT_CHECK_DEPTH = 16;
     public static final int DROP_HAZARD_THRESHOLD = 4;
     public static final int VOID_DROP_THRESHOLD = 10;
+    public static final double FALLING_BLOCK_MAX_HEIGHT = 32.0;
+    public static final double PROJECTILE_STD_HIT_RADIUS = 1.45;
+    public static final double PROJECTILE_EXPLOSIVE_HIT_RADIUS = 2.75;
+    public static final int PROJECTILE_MAX_SIM_TICKS = 60;
+
+    private static final Direction[] ALL_DIRECTIONS = Direction.values();
+    private static final int[] HORIZONTAL_OFFSETS_XZ = {1, 0, -1, 0, 0, 1, 0, -1};
+
+    // Packed drop-probe bitflags (zero-alloc return value for measureDropBelow)
+    private static final long DROP_AIR_MASK = 0xFFFFL;
+    private static final long DROP_FLAG_VOID = 1L << 16;
+    private static final long DROP_FLAG_LAVA = 1L << 17;
+    private static final long DROP_FLAG_WATER = 1L << 18;
+
+    private static final int MAX_BLOCK_TICK_CACHE_ENTRIES = 128;
+
+    private static final ConcurrentHashMap<Block, BlockHazardMeta> BLOCK_HAZARD_CACHE = new ConcurrentHashMap<>(512);
+    private static final ConcurrentHashMap<Fluid, Boolean> LAVA_FLUID_CACHE = new ConcurrentHashMap<>(32);
+    private static final ConcurrentHashMap<EntityType<?>, String> ENTITY_TYPE_ID_CACHE = new ConcurrentHashMap<>(128);
+    private static final Comparator<RankedHazard> RANKED_HAZARD_BY_DIST_SQ =
+            (a, b) -> Double.compare(a.distSq, b.distSq);
 
     private static final Set<String> BLOCKING_BREAK_CODES = Set.of(
             "IN_LAVA",
@@ -70,6 +107,8 @@ public final class HazardAnalyzer {
             "OVERHEAD_SAND",
             "OVERHEAD_ANVIL",
             "OVERHEAD_FALLING_BLOCK",
+            "FALLING_ANVIL_IMPACT",
+            "FALLING_DRIPSTONE_IMPACT",
             "OVERHEAD_FALLING_FLUID",
             "DRIPSTONE_ABOVE",
             "VOID_BELOW",
@@ -77,8 +116,43 @@ public final class HazardAnalyzer {
             "UNDERFOOT_DROP",
             "PRIMED_TNT",
             "CREEPER_FUSE",
-            "EXPLOSIVE_ENTITY"
+            "EXPLOSIVE_ENTITY",
+            "INCOMING_PROJECTILE",
+            "EXPLOSIVE_PROJECTILE"
     );
+
+    // Per-tick caches on the client thread (cleared automatically when tick or level changes)
+    private WeakReference<ClientLevel> checkBlockCacheLevelRef;
+    private long checkBlockCacheTick = Long.MIN_VALUE;
+    private final Long2ObjectOpenHashMap<HazardReport> checkBlockTickCache = new Long2ObjectOpenHashMap<>(32);
+    private volatile AreaScanTickCache areaScanTickCache;
+
+    public record CreeperThreat(
+            String code,
+            double blastRadius,
+            boolean insideBlastRadius,
+            double estimatedFuseSec,
+            boolean imminent
+    ) {
+    }
+
+    public record ProjectileThreat(
+            String code,
+            double etaSec,
+            int etaTicks,
+            double missDistance,
+            double speed,
+            boolean explosive
+    ) {
+    }
+
+    public record FallingBlockThreat(
+            String code,
+            double etaSec,
+            double horizontalMiss,
+            double fallHeight
+    ) {
+    }
 
     public record HazardFlag(
             String code,
@@ -133,6 +207,13 @@ public final class HazardAnalyzer {
     }
 
     public HazardAnalyzer() {
+    }
+
+    public void clearTickCaches() {
+        checkBlockCacheLevelRef = null;
+        checkBlockCacheTick = Long.MIN_VALUE;
+        checkBlockTickCache.clear();
+        areaScanTickCache = null;
     }
 
     public static HazardAnalyzer get() {
@@ -196,16 +277,16 @@ public final class HazardAnalyzer {
             return 0;
         }
         return switch (code.toUpperCase(Locale.ROOT)) {
-            case "IN_LAVA", "PRIMED_TNT" -> 95;
-            case "CREEPER_FUSE", "LAVA_ABOVE" -> 90;
-            case "VOID_BELOW", "LAVA_BELOW", "EXPLOSIVE_ENTITY" -> 85;
+            case "IN_LAVA", "PRIMED_TNT", "EXPLOSIVE_PROJECTILE" -> 95;
+            case "CREEPER_FUSE", "LAVA_ABOVE", "FALLING_ANVIL_IMPACT" -> 90;
+            case "VOID_BELOW", "LAVA_BELOW", "EXPLOSIVE_ENTITY", "INCOMING_PROJECTILE", "FALLING_DRIPSTONE_IMPACT" -> 85;
             case "LAVA_ADJACENT" -> 80;
             case "SUFFOCATION_RISK", "OVERHEAD_ANVIL" -> 75;
             case "DROWNING_RISK", "OVERHEAD_FALLING_FLUID" -> 70;
-            case "OVERHEAD_GRAVEL", "OVERHEAD_SAND", "OVERHEAD_FALLING_BLOCK" -> 60;
+            case "OVERHEAD_GRAVEL", "OVERHEAD_SAND", "OVERHEAD_FALLING_BLOCK", "CREEPER_PROXIMITY" -> 60;
             case "DRIPSTONE_ABOVE", "WATER_ABOVE" -> 55;
             case "WATER_BREACH", "CLIFF_DROP" -> 50;
-            case "UNDERFOOT_DROP", "LAVA_PROXIMITY" -> 45;
+            case "UNDERFOOT_DROP", "LAVA_PROXIMITY", "VOID_EDGE" -> 45;
             case "FIRE_ADJACENT", "WITHER_ROSE_ADJACENT" -> 40;
             case "FREEZING_RISK" -> 35;
             case "MAGMA_ADJACENT", "POWDER_SNOW_ADJACENT" -> 30;
@@ -266,7 +347,272 @@ public final class HazardAnalyzer {
 
     public static boolean isLavaId(String rawId) {
         String path = blockPath(rawId);
-        return path.equals("lava") || path.equals("flowing_lava") || path.equals("lava_cauldron");
+        if (path.isEmpty()) {
+            return false;
+        }
+        if (path.equals("lava") || path.equals("flowing_lava") || path.equals("lava_cauldron")
+                || path.equals("liquid_lava") || path.equals("blazing_blood") || path.equals("blaze_lava")) {
+            return true;
+        }
+        if ((path.startsWith("molten_") || path.endsWith("_lava"))
+                && !path.contains("lamp") && !path.contains("sponge") && !path.contains("brick")
+                && !path.contains("stone") && !path.contains("plank") && !path.contains("glass")
+                && !path.contains("door") && !path.contains("stairs") && !path.contains("slab")
+                && !path.contains("ore") && !path.contains("crystal") && !path.contains("ingot")
+                && !path.contains("nugget") && !path.contains("core") && !path.contains("bucket")
+                && !path.endsWith("_block")) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Pure-Java creeper blast &amp; proximity threat evaluator. Detects BOTH fusing creepers
+     * (with blast-radius exposure &amp; remaining fuse seconds) AND non-fusing creepers closing
+     * within immediate detonation danger distance (doubled for charged/powered creepers).
+     */
+    public static CreeperThreat evaluateCreeperHazard(
+            double dist,
+            boolean powered,
+            boolean ignited,
+            int swellDir,
+            float swelling,
+            double closingSpeedBlocksPerTick
+    ) {
+        if (!Double.isFinite(dist) || dist < 0.0) {
+            return null;
+        }
+        double blastRadius = powered ? 12.0 : 7.0;
+        boolean fusing = ignited || swellDir > 0 || swelling > 0.05f;
+        if (fusing) {
+            double clampedSwell = Math.max(0.0, Math.min(1.0, swelling));
+            double remainingSec = Math.max(0.0, (1.0 - clampedSwell) * 1.5);
+            return new CreeperThreat("CREEPER_FUSE", blastRadius, dist <= blastRadius, round2(remainingSec), true);
+        }
+        double proxRadius = powered ? 9.0 : 6.0;
+        if (dist <= proxRadius || (dist <= blastRadius && closingSpeedBlocksPerTick >= 0.08)) {
+            boolean imminent = dist <= (powered ? 7.5 : 4.5);
+            return new CreeperThreat("CREEPER_PROXIMITY", blastRadius, dist <= blastRadius, -1.0, imminent);
+        }
+        return null;
+    }
+
+    /**
+     * Pure-Java zero-allocation ballistic &amp; linear incoming projectile threat detector.
+     * Uses exact linear CPA for zero-gravity projectiles (fireballs, wither skulls, wind charges)
+     * and exact segment-swept gravity+drag stepping for ballistic projectiles (arrows, tridents,
+     * potions) so arcing shots and high-speed rounds never tunnel past the player hitbox.
+     */
+    public static ProjectileThreat evaluateProjectileHazard(
+            double px, double py, double pz,
+            double vx, double vy, double vz,
+            double targetX, double targetY, double targetZ,
+            double gravityPerTick,
+            double dragPerTick,
+            double hitRadius,
+            boolean explosive
+    ) {
+        double vSq = vx * vx + vy * vy + vz * vz;
+        if (vSq < 1e-4) {
+            return null;
+        }
+        double dx0 = targetX - px;
+        double dy0 = targetY - py;
+        double dz0 = targetZ - pz;
+        double hitRadiusSq = hitRadius * hitRadius;
+        double speed = Math.sqrt(vSq);
+        String code = explosive ? "EXPLOSIVE_PROJECTILE" : "INCOMING_PROJECTILE";
+
+        // Fast O(1) analytical linear CPA for straight-flying / zero-gravity projectiles
+        if (gravityPerTick <= 1e-6) {
+            double rv = dx0 * vx + dy0 * vy + dz0 * vz;
+            if (rv <= 0.0) {
+                return null;
+            }
+            double tTicks = rv / vSq;
+            if (tTicks < 0.0 || tTicks > PROJECTILE_MAX_SIM_TICKS) {
+                return null;
+            }
+            double mx = dx0 - vx * tTicks;
+            double my = dy0 - vy * tTicks;
+            double mz = dz0 - vz * tTicks;
+            double missSq = mx * mx + my * my + mz * mz;
+            if (missSq > hitRadiusSq) {
+                return null;
+            }
+            return new ProjectileThreat(
+                    code,
+                    round2(tTicks / 20.0),
+                    Math.max(1, (int) Math.round(tTicks)),
+                    round2(Math.sqrt(missSq)),
+                    round3(speed),
+                    explosive
+            );
+        }
+
+        // Quick horizontal reject: if projectile moves horizontally away and is already outside hit radius, bail fast
+        double horizDot = dx0 * vx + dz0 * vz;
+        double horizDistSq = dx0 * dx0 + dz0 * dz0;
+        if (horizDot <= 0.0 && horizDistSq > hitRadiusSq) {
+            return null;
+        }
+
+        // Segment-swept ballistic simulation (zero heap allocation)
+        double curX = px;
+        double curY = py;
+        double curZ = pz;
+        double curVx = vx;
+        double curVy = vy;
+        double curVz = vz;
+        double drag = (dragPerTick > 0.0 && dragPerTick <= 1.0) ? dragPerTick : 0.99;
+
+        for (int tick = 1; tick <= PROJECTILE_MAX_SIM_TICKS; tick++) {
+            double nextX = curX + curVx;
+            double nextY = curY + curVy;
+            double nextZ = curZ + curVz;
+
+            // Closest point on tick segment [cur -> next] to target
+            double sx = nextX - curX;
+            double sy = nextY - curY;
+            double sz = nextZ - curZ;
+            double segLenSq = sx * sx + sy * sy + sz * sz;
+            double frac = 0.0;
+            if (segLenSq > 1e-12) {
+                frac = ((targetX - curX) * sx + (targetY - curY) * sy + (targetZ - curZ) * sz) / segLenSq;
+                if (frac < 0.0) {
+                    frac = 0.0;
+                } else if (frac > 1.0) {
+                    frac = 1.0;
+                }
+            }
+            double cx = curX + sx * frac - targetX;
+            double cy = curY + sy * frac - targetY;
+            double cz = curZ + sz * frac - targetZ;
+            double missSq = cx * cx + cy * cy + cz * cz;
+            if (missSq <= hitRadiusSq) {
+                double exactTicks = (tick - 1) + frac;
+                return new ProjectileThreat(
+                        code,
+                        round2(exactTicks / 20.0),
+                        Math.max(1, (int) Math.round(exactTicks)),
+                        round2(Math.sqrt(missSq)),
+                        round3(speed),
+                        explosive
+                );
+            }
+
+            // Early exit once falling well below target elevation
+            if (nextY < targetY - hitRadius - 2.0 && curVy <= 0.0) {
+                break;
+            }
+            curX = nextX;
+            curY = nextY;
+            curZ = nextZ;
+            curVx *= drag;
+            curVy = curVy * drag - gravityPerTick;
+            curVz *= drag;
+        }
+        return null;
+    }
+
+    /**
+     * Pure-Java falling-block impact predictor (anvils, dripstone stalactites, gravel, sand)
+     * supporting high drops up to {@link #FALLING_BLOCK_MAX_HEIGHT} blocks overhead.
+     */
+    public static FallingBlockThreat evaluateFallingBlockImpact(
+            double fx, double fy, double fz,
+            double vx, double vy, double vz,
+            double targetX, double targetHeadY, double targetZ,
+            String blockId
+    ) {
+        double fallHeight = fy - targetHeadY;
+        if (fallHeight < -0.5 || fallHeight > FALLING_BLOCK_MAX_HEIGHT) {
+            return null;
+        }
+        // Quick horizontal broadphase before stepping physics
+        double initHorizSq = (fx - targetX) * (fx - targetX) + (fz - targetZ) * (fz - targetZ);
+        if (initHorizSq > 16.0 && (vx * vx + vz * vz) < 1e-4) {
+            return null;
+        }
+
+        double x = fx;
+        double y = fy;
+        double z = fz;
+        double curVx = vx;
+        double curVy = vy;
+        double curVz = vz;
+
+        int hitTick = -1;
+        for (int tick = 0; tick <= PROJECTILE_MAX_SIM_TICKS; tick++) {
+            if (y <= targetHeadY + 0.5) {
+                hitTick = tick;
+                break;
+            }
+            curVy = curVy * 0.98 - 0.04;
+            curVx *= 0.98;
+            curVz *= 0.98;
+            x += curVx;
+            y += curVy;
+            z += curVz;
+        }
+        if (hitTick < 0) {
+            return null;
+        }
+        double horizMiss = Math.hypot(x - targetX, z - targetZ);
+        if (horizMiss > 1.35) {
+            return null;
+        }
+
+        String path = blockPath(blockId);
+        String code;
+        if (isAnvilId(path)) {
+            code = "FALLING_ANVIL_IMPACT";
+        } else if ("pointed_dripstone".equals(path)) {
+            code = "FALLING_DRIPSTONE_IMPACT";
+        } else {
+            code = "OVERHEAD_FALLING_BLOCK";
+        }
+        return new FallingBlockThreat(code, round2(hitTick / 20.0), round2(horizMiss), round2(Math.max(0.0, fallHeight)));
+    }
+
+    /**
+     * Pure-Java void / cliff / thin-floor / lava-below hazard evaluator.
+     */
+    public static List<String> evaluateVoidAndDropRisk(
+            int originY,
+            int minY,
+            int dropAir,
+            boolean hitVoidBottom,
+            boolean fluidBelowIsLava,
+            int floorThickness,
+            int subFloorDropAir,
+            boolean subFloorVoidOrLava,
+            int maxAdjacentEdgeDrop,
+            boolean adjacentEdgeVoidOrLava
+    ) {
+        List<String> codes = new ArrayList<>(3);
+        boolean flaggedVoid = false;
+        if (dropAir >= DROP_HAZARD_THRESHOLD || hitVoidBottom) {
+            if (hitVoidBottom || fluidBelowIsLava || dropAir >= VOID_DROP_THRESHOLD) {
+                codes.add("VOID_BELOW");
+                flaggedVoid = true;
+            } else {
+                codes.add("CLIFF_DROP");
+            }
+        } else if (fluidBelowIsLava) {
+            codes.add("LAVA_BELOW");
+        } else if (floorThickness == 1 && (subFloorVoidOrLava || subFloorDropAir >= VOID_DROP_THRESHOLD)) {
+            if (originY <= minY + 4 && subFloorVoidOrLava) {
+                codes.add("VOID_BELOW");
+                flaggedVoid = true;
+            } else {
+                codes.add("UNDERFOOT_DROP");
+            }
+        }
+        if (!flaggedVoid && (adjacentEdgeVoidOrLava || maxAdjacentEdgeDrop >= VOID_DROP_THRESHOLD)) {
+            codes.add("VOID_EDGE");
+        }
+        return codes;
     }
 
     public static boolean isWaterId(String rawId) {
@@ -434,6 +780,7 @@ public final class HazardAnalyzer {
         }
         if (reasons.contains("OVERHEAD_GRAVEL") || reasons.contains("OVERHEAD_SAND")
                 || reasons.contains("OVERHEAD_ANVIL") || reasons.contains("OVERHEAD_FALLING_BLOCK")
+                || reasons.contains("FALLING_ANVIL_IMPACT") || reasons.contains("FALLING_DRIPSTONE_IMPACT")
                 || reasons.contains("DRIPSTONE_ABOVE")) {
             return "SUPPORT_OR_CLEAR_OVERHEAD";
         }
@@ -467,19 +814,39 @@ public final class HazardAnalyzer {
                     "WAIT_FOR_CHUNK");
         }
 
+        // Per-tick immutable report cache (O(1) zero-alloc on repeated same-tick queries)
+        long gameTime = level.getGameTime();
+        long packedPos = pos.asLong();
+        if (checkBlockCacheLevelRef != null
+                && checkBlockCacheLevelRef.get() == level
+                && checkBlockCacheTick == gameTime) {
+            HazardReport cached = checkBlockTickCache.get(packedPos);
+            if (cached != null) {
+                return cached;
+            }
+        } else {
+            checkBlockCacheLevelRef = new WeakReference<>(level);
+            checkBlockCacheTick = gameTime;
+            checkBlockTickCache.clear();
+        }
+
+        int px = pos.getX();
+        int py = pos.getY();
+        int pz = pos.getZ();
+
         BlockState targetState = level.getBlockState(pos);
         String targetId = blockId(targetState);
         Set<String> reasonSet = new LinkedHashSet<>();
         List<HazardFlag> flags = new ArrayList<>();
 
         if (isLavaState(targetState)) {
-            addReason(reasonSet, flags, "IN_LAVA", "Target block is lava: " + targetId,
-                    pos.getX(), pos.getY(), pos.getZ());
+            addReason(reasonSet, flags, "IN_LAVA", "Target block is lava: " + targetId, px, py, pz);
         }
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (Direction dir : Direction.values()) {
-            cursor.set(pos.getX() + dir.getStepX(), pos.getY() + dir.getStepY(), pos.getZ() + dir.getStepZ());
+        for (int i = 0; i < ALL_DIRECTIONS.length; i++) {
+            Direction dir = ALL_DIRECTIONS[i];
+            cursor.set(px + dir.getStepX(), py + dir.getStepY(), pz + dir.getStepZ());
             if (!level.isInWorldBounds(cursor) || !level.isLoaded(cursor)) {
                 continue;
             }
@@ -493,19 +860,20 @@ public final class HazardAnalyzer {
         }
 
         int maxY = level.getMaxY();
+        boolean directlyAbovePassable = false;
         for (int dy = 1; dy <= OVERHEAD_CHECK_DEPTH; dy++) {
-            int y = pos.getY() + dy;
+            int y = py + dy;
             if (y > maxY) {
                 break;
             }
-            cursor.set(pos.getX(), y, pos.getZ());
+            cursor.set(px, y, pz);
             if (!level.isLoaded(cursor)) {
                 break;
             }
             BlockState above = level.getBlockState(cursor);
             FluidState aboveFluid = above.getFluidState();
             if (!aboveFluid.isEmpty()) {
-                if (aboveFluid.is(FluidTags.LAVA)) {
+                if (isLavaFluid(aboveFluid)) {
                     addReason(reasonSet, flags, "LAVA_ABOVE", "Lava " + dy + " above",
                             cursor.getX(), cursor.getY(), cursor.getZ());
                 } else if (aboveFluid.is(FluidTags.WATER)) {
@@ -524,43 +892,37 @@ public final class HazardAnalyzer {
                         blockId(above) + " " + dy + " block(s) above",
                         cursor.getX(), cursor.getY(), cursor.getZ());
             }
-            if (dy == 1 && !above.isAir() && aboveFluid.isEmpty() && fallCode == null) {
-                // Keep checking up to OVERHEAD_CHECK_DEPTH for gravel stacked over stone? No,
-                // once a solid non-falling support block sits directly above, blocks higher won't fall immediately.
-                if (isSolidSupport(level, cursor, above)) {
+            if (dy == 1 && (above.isAir() || (!isSolidSupport(level, cursor, above) && aboveFluid.isEmpty()))) {
+                directlyAbovePassable = true;
+            }
+            if (!above.isAir() && aboveFluid.isEmpty() && fallCode == null && isSolidSupport(level, cursor, above)) {
+                // Solid non-falling roof stops any higher falling blocks or fluids from cascading down.
+                break;
+            }
+        }
+
+        // Sharper lava breach check: if (x, y+1, z) is open air/passable, lava resting on an adjacent ledge at y+1 can pour in.
+        if (directlyAbovePassable && py + 1 <= maxY) {
+            for (int i = 0; i < HORIZONTAL_OFFSETS_XZ.length; i += 2) {
+                cursor.set(px + HORIZONTAL_OFFSETS_XZ[i], py + 1, pz + HORIZONTAL_OFFSETS_XZ[i + 1]);
+                if (!level.isLoaded(cursor)) {
+                    continue;
+                }
+                BlockState ledge = level.getBlockState(cursor);
+                if (isLavaState(ledge)) {
+                    addReason(reasonSet, flags, "LAVA_ABOVE",
+                            "Lava ledge diagonally above (" + blockId(ledge) + ")",
+                            cursor.getX(), cursor.getY(), cursor.getZ());
                     break;
                 }
             }
         }
 
         int minY = level.getMinY();
-        int dropAir = 0;
-        boolean fluidBelowIsLava = false;
-        boolean hitVoidBottom = false;
-        for (int dy = 1; dy <= UNDERFOOT_CHECK_DEPTH; dy++) {
-            int y = pos.getY() - dy;
-            if (y < minY) {
-                hitVoidBottom = true;
-                dropAir += (UNDERFOOT_CHECK_DEPTH - dy + 1);
-                break;
-            }
-            cursor.set(pos.getX(), y, pos.getZ());
-            if (!level.isLoaded(cursor)) {
-                break;
-            }
-            BlockState below = level.getBlockState(cursor);
-            FluidState belowFluid = below.getFluidState();
-            if (belowFluid.is(FluidTags.LAVA) || isLavaState(below)) {
-                fluidBelowIsLava = true;
-                if (dy == 1 || dropAir >= 1) {
-                    break;
-                }
-            }
-            if (isSolidSupport(level, cursor, below) || belowFluid.is(FluidTags.WATER)) {
-                break;
-            }
-            dropAir++;
-        }
+        long dropPacked = measureDropBelow(level, px, py, pz, UNDERFOOT_CHECK_DEPTH, cursor);
+        int dropAir = (int) (dropPacked & DROP_AIR_MASK);
+        boolean fluidBelowIsLava = (dropPacked & DROP_FLAG_LAVA) != 0L;
+        boolean hitVoidBottom = (dropPacked & DROP_FLAG_VOID) != 0L;
 
         if (dropAir >= DROP_HAZARD_THRESHOLD || hitVoidBottom) {
             if (fluidBelowIsLava || hitVoidBottom || dropAir >= VOID_DROP_THRESHOLD) {
@@ -568,35 +930,39 @@ public final class HazardAnalyzer {
                         hitVoidBottom ? "Drop into void below world minY"
                                 : (fluidBelowIsLava ? "Drop into lava (" + dropAir + " air blocks)"
                                 : "Deep cave/void drop (" + dropAir + " blocks)"),
-                        pos.getX(), Math.max(minY, pos.getY() - dropAir), pos.getZ());
+                        px, Math.max(minY, py - dropAir), pz);
             } else {
                 addReason(reasonSet, flags, "CLIFF_DROP",
                         "Cliff/cave drop (" + dropAir + " air blocks below)",
-                        pos.getX(), pos.getY() - dropAir, pos.getZ());
+                        px, py - dropAir, pz);
             }
         } else if (fluidBelowIsLava) {
             addReason(reasonSet, flags, "LAVA_BELOW",
                     "Lava below block (" + dropAir + " air block(s))",
-                    pos.getX(), pos.getY() - Math.max(1, dropAir + 1), pos.getZ());
+                    px, py - Math.max(1, dropAir + 1), pz);
         }
 
         int blockLight = level.getBrightness(LightLayer.BLOCK, pos);
         if (blockLight <= 0) {
-            addReason(reasonSet, flags, "DARK_ZONE", "Block light is 0", pos.getX(), pos.getY(), pos.getZ());
+            addReason(reasonSet, flags, "DARK_ZONE", "Block light is 0", px, py, pz);
         }
 
         List<String> reasons = List.copyOf(reasonSet);
         int score = computeRiskScore(reasons);
         boolean blocking = false;
-        for (String code : reasons) {
-            if (BLOCKING_BREAK_CODES.contains(code)) {
+        for (int i = 0, n = reasons.size(); i < n; i++) {
+            if (BLOCKING_BREAK_CODES.contains(reasons.get(i))) {
                 blocking = true;
                 break;
             }
         }
         boolean safe = !blocking && score < 50;
-        return new HazardReport(safe, score, riskLevelForScore(score), reasons, List.copyOf(flags),
+        HazardReport report = new HazardReport(safe, score, riskLevelForScore(score), reasons, List.copyOf(flags),
                 recommendAction(reasons, safe));
+        if (checkBlockTickCache.size() < MAX_BLOCK_TICK_CACHE_ENTRIES) {
+            checkBlockTickCache.put(packedPos, report);
+        }
+        return report;
     }
 
     public JsonObject checkBlockJson(int x, int y, int z) {
@@ -648,7 +1014,26 @@ public final class HazardAnalyzer {
             }
 
             BlockPos feet = player.blockPosition();
-            BlockPos head = feet.above();
+            int fx = feet.getX();
+            int fy = feet.getY();
+            int fz = feet.getZ();
+            int headY = fy + 1;
+            long gameTime = level.getGameTime();
+            int playerId = player.getId();
+            boolean inLava = player.isInLava();
+            boolean onFire = player.isOnFire();
+            boolean freezing = player.isFreezing();
+            boolean inWaterHead = player.isEyeInFluid(FluidTags.WATER) || player.isUnderWater();
+            int air = player.getAirSupply();
+            int maxAir = Math.max(1, player.getMaxAirSupply());
+
+            AreaScanTickCache cachedArea = areaScanTickCache;
+            if (cachedArea != null && cachedArea.matches(
+                    level, gameTime, playerId, fx, fy, fz, rx, ry, rz, cap, includeDarkZones,
+                    inLava, onFire, freezing, inWaterHead, air)) {
+                return cachedArea.result.deepCopy();
+            }
+
             int minY = level.getMinY();
             int maxY = level.getMaxY();
 
@@ -659,72 +1044,70 @@ public final class HazardAnalyzer {
             List<int[]> darkZoneSamples = new ArrayList<>();
             int darkZoneCount = 0;
 
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+            BlockPos.MutableBlockPos auxCursor = new BlockPos.MutableBlockPos();
+
             // Player self-state hazards
-            if (player.isInLava()) {
-                addReason(overallReasons, immediateFlags, "IN_LAVA", "Player is inside lava",
-                        feet.getX(), feet.getY(), feet.getZ());
+            if (inLava) {
+                addReason(overallReasons, immediateFlags, "IN_LAVA", "Player is inside lava", fx, fy, fz);
                 increment(countsByType, "IN_LAVA");
             }
-            if (player.isOnFire()) {
-                addReason(overallReasons, immediateFlags, "FIRE_ADJACENT", "Player is burning",
-                        feet.getX(), feet.getY(), feet.getZ());
+            if (onFire) {
+                addReason(overallReasons, immediateFlags, "FIRE_ADJACENT", "Player is burning", fx, fy, fz);
                 increment(countsByType, "FIRE_ADJACENT");
             }
-            if (player.isFreezing()) {
-                addReason(overallReasons, immediateFlags, "FREEZING_RISK", "Player is freezing in powder snow",
-                        feet.getX(), feet.getY(), feet.getZ());
+            if (freezing) {
+                addReason(overallReasons, immediateFlags, "FREEZING_RISK", "Player is freezing in powder snow", fx, fy, fz);
                 increment(countsByType, "FREEZING_RISK");
             }
-            boolean inWaterHead = player.isEyeInFluid(FluidTags.WATER) || player.isUnderWater();
-            int air = player.getAirSupply();
-            int maxAir = Math.max(1, player.getMaxAirSupply());
             if (inWaterHead && air < Math.min(120, maxAir / 2)) {
                 addReason(overallReasons, immediateFlags, "DROWNING_RISK",
-                        "Underwater with air " + air + "/" + maxAir,
-                        head.getX(), head.getY(), head.getZ());
+                        "Underwater with air " + air + "/" + maxAir, fx, headY, fz);
                 increment(countsByType, "DROWNING_RISK");
             }
-            if (level.isInWorldBounds(head) && level.isLoaded(head)) {
-                BlockState headState = level.getBlockState(head);
-                if (headState.isSuffocating(level, head) || headState.is(BlockTags.CAUSES_SUFFOCATION)) {
+            cursor.set(fx, headY, fz);
+            if (level.isInWorldBounds(cursor) && level.isLoaded(cursor)) {
+                BlockState headState = level.getBlockState(cursor);
+                if (headState.isSuffocating(level, cursor) || headState.is(BlockTags.CAUSES_SUFFOCATION)) {
                     addReason(overallReasons, immediateFlags, "SUFFOCATION_RISK",
-                            "Head inside suffocating block: " + blockId(headState),
-                            head.getX(), head.getY(), head.getZ());
+                            "Head inside suffocating block: " + blockId(headState), fx, headY, fz);
                     increment(countsByType, "SUFFOCATION_RISK");
                 }
             }
 
-            // 6-face adjacency around player feet & head
-            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-            for (BlockPos body : new BlockPos[]{feet, head}) {
-                for (Direction dir : Direction.values()) {
-                    cursor.set(body.getX() + dir.getStepX(), body.getY() + dir.getStepY(), body.getZ() + dir.getStepZ());
+            // 6-face adjacency around player feet & head (zero array clones, single getBlockState per neighbor)
+            for (int bodyOffset = 0; bodyOffset <= 1; bodyOffset++) {
+                int by = fy + bodyOffset;
+                for (int i = 0; i < ALL_DIRECTIONS.length; i++) {
+                    Direction dir = ALL_DIRECTIONS[i];
+                    cursor.set(fx + dir.getStepX(), by + dir.getStepY(), fz + dir.getStepZ());
                     if (!level.isInWorldBounds(cursor) || !level.isLoaded(cursor)) {
                         continue;
                     }
-                    String code = classifyAdjacentHazardCode(level.getBlockState(cursor));
+                    BlockState adjState = level.getBlockState(cursor);
+                    String code = classifyAdjacentHazardCode(adjState);
                     if (code != null && !code.equals("WATER_BREACH")) {
                         addReason(overallReasons, immediateFlags, code,
-                                dir.getName() + " of player: " + blockId(level.getBlockState(cursor)),
+                                dir.getName() + " of player: " + blockId(adjState),
                                 cursor.getX(), cursor.getY(), cursor.getZ());
                     }
                 }
             }
 
-            // Overhead falling blocks & falling fluids directly above player head
-            for (int dy = 1; dy <= 6; dy++) {
-                int y = head.getY() + dy;
+            // Overhead falling blocks, hanging stalactites & falling fluids up to 12 blocks above player head
+            for (int dy = 1; dy <= PLAYER_OVERHEAD_SCAN_DEPTH; dy++) {
+                int y = headY + dy;
                 if (y > maxY) {
                     break;
                 }
-                cursor.set(head.getX(), y, head.getZ());
+                cursor.set(fx, y, fz);
                 if (!level.isLoaded(cursor)) {
                     break;
                 }
                 BlockState above = level.getBlockState(cursor);
                 FluidState aboveFluid = above.getFluidState();
-                if (aboveFluid.isFalling() || aboveFluid.is(FluidTags.LAVA)) {
-                    String c = aboveFluid.is(FluidTags.LAVA) ? "LAVA_ABOVE" : "OVERHEAD_FALLING_FLUID";
+                if (!aboveFluid.isEmpty() && (aboveFluid.isFalling() || isLavaFluid(aboveFluid))) {
+                    String c = isLavaFluid(aboveFluid) ? "LAVA_ABOVE" : "OVERHEAD_FALLING_FLUID";
                     addReason(overallReasons, immediateFlags, c,
                             blockId(above) + " " + dy + " above head",
                             cursor.getX(), cursor.getY(), cursor.getZ());
@@ -737,67 +1120,191 @@ public final class HazardAnalyzer {
                             cursor.getX(), cursor.getY(), cursor.getZ());
                     increment(countsByType, fallCode);
                 }
-                if (dy == 1 && isSolidSupport(level, cursor, above) && fallCode == null && aboveFluid.isEmpty()) {
+                if (!above.isAir() && aboveFluid.isEmpty() && fallCode == null && isSolidSupport(level, cursor, above)) {
                     break;
                 }
             }
 
-            // Underfoot drop directly below player
-            int dropUnderFeet = measureDropAirBelow(level, feet, UNDERFOOT_CHECK_DEPTH);
-            if (dropUnderFeet >= DROP_HAZARD_THRESHOLD) {
-                String c = dropUnderFeet >= VOID_DROP_THRESHOLD ? "VOID_BELOW" : "CLIFF_DROP";
-                addReason(overallReasons, immediateFlags, c,
-                        dropUnderFeet + " air blocks under player feet",
-                        feet.getX(), Math.max(minY, feet.getY() - dropUnderFeet), feet.getZ());
-                increment(countsByType, c);
+            // Sharper underfoot drop, lava-below, thin-floor void, and cardinal cliff/void edge checks
+            long dropPacked = measureDropBelow(level, fx, fy, fz, UNDERFOOT_CHECK_DEPTH, cursor);
+            int dropUnderFeet = (int) (dropPacked & DROP_AIR_MASK);
+            boolean hitVoidUnderFeet = (dropPacked & DROP_FLAG_VOID) != 0L;
+            boolean lavaUnderFeet = (dropPacked & DROP_FLAG_LAVA) != 0L;
+
+            int floorThickness = 0;
+            int subFloorDropAir = 0;
+            boolean subFloorVoidOrLava = false;
+            boolean waterUnderFeet = (dropPacked & DROP_FLAG_WATER) != 0L;
+            if (dropUnderFeet == 0 && !hitVoidUnderFeet && !lavaUnderFeet && !waterUnderFeet && fy - 1 >= minY) {
+                // Standing on solid floor at fy - 1: check if it's a 1-block-thin bridge over void or lava!
+                floorThickness = 1;
+                long subPacked = measureDropBelow(level, fx, fy - 1, fz, UNDERFOOT_CHECK_DEPTH, cursor);
+                subFloorDropAir = (int) (subPacked & DROP_AIR_MASK);
+                subFloorVoidOrLava = (subPacked & (DROP_FLAG_VOID | DROP_FLAG_LAVA)) != 0L;
             }
 
-            // Area voxel scan
-            double px = feet.getX() + 0.5;
-            double py = feet.getY() + 0.5;
-            double pz = feet.getZ() + 0.5;
-            int yStart = Math.max(minY, feet.getY() - ry);
-            int yEnd = Math.min(maxY, feet.getY() + ry);
+            int maxAdjEdgeDrop = 0;
+            boolean adjEdgeVoidOrLava = false;
+            int edgeX = fx;
+            int edgeZ = fz;
+            for (int i = 0; i < HORIZONTAL_OFFSETS_XZ.length; i += 2) {
+                int nx = fx + HORIZONTAL_OFFSETS_XZ[i];
+                int nz = fz + HORIZONTAL_OFFSETS_XZ[i + 1];
+                cursor.set(nx, fy, nz);
+                if (!level.isLoaded(cursor)) {
+                    continue;
+                }
+                if (isSolidSupport(level, cursor, level.getBlockState(cursor))) {
+                    continue;
+                }
+                long edgePacked = measureDropBelow(level, nx, fy, nz, UNDERFOOT_CHECK_DEPTH, cursor);
+                int edgeDrop = (int) (edgePacked & DROP_AIR_MASK);
+                boolean edgeDangerous = (edgePacked & (DROP_FLAG_VOID | DROP_FLAG_LAVA)) != 0L;
+                if (edgeDangerous || edgeDrop > maxAdjEdgeDrop) {
+                    if (edgeDangerous && !adjEdgeVoidOrLava) {
+                        adjEdgeVoidOrLava = true;
+                        edgeX = nx;
+                        edgeZ = nz;
+                    }
+                    if (edgeDrop > maxAdjEdgeDrop) {
+                        maxAdjEdgeDrop = edgeDrop;
+                        if (!adjEdgeVoidOrLava) {
+                            edgeX = nx;
+                            edgeZ = nz;
+                        }
+                    }
+                }
+            }
 
-            for (int x = feet.getX() - rx; x <= feet.getX() + rx; x++) {
-                for (int z = feet.getZ() - rz; z <= feet.getZ() + rz; z++) {
-                    for (int y = yStart; y <= yEnd; y++) {
-                        cursor.set(x, y, z);
-                        if (!level.isLoaded(cursor)) {
+            List<String> voidCodes = evaluateVoidAndDropRisk(
+                    fy, minY, dropUnderFeet, hitVoidUnderFeet, lavaUnderFeet,
+                    floorThickness, subFloorDropAir, subFloorVoidOrLava,
+                    maxAdjEdgeDrop, adjEdgeVoidOrLava
+            );
+            for (int i = 0, n = voidCodes.size(); i < n; i++) {
+                String vc = voidCodes.get(i);
+                int vx = "VOID_EDGE".equals(vc) ? edgeX : fx;
+                int vz = "VOID_EDGE".equals(vc) ? edgeZ : fz;
+                int vy = "VOID_EDGE".equals(vc) ? Math.max(minY, fy - Math.max(1, maxAdjEdgeDrop))
+                        : ("UNDERFOOT_DROP".equals(vc) ? Math.max(minY, fy - 1 - subFloorDropAir)
+                        : Math.max(minY, fy - Math.max(1, dropUnderFeet)));
+                String detail = switch (vc) {
+                    case "VOID_BELOW" -> hitVoidUnderFeet
+                            ? "Drop into void below world minY"
+                            : (lavaUnderFeet ? "Drop into lava (" + dropUnderFeet + " air blocks)"
+                            : dropUnderFeet + " air blocks under player feet");
+                    case "LAVA_BELOW" -> "Lava directly below player (" + dropUnderFeet + " air block(s))";
+                    case "UNDERFOOT_DROP" -> subFloorVoidOrLava
+                            ? "1-block thin floor directly above void/lava (" + subFloorDropAir + " blocks)"
+                            : "1-block thin floor above " + subFloorDropAir + "-block drop";
+                    case "VOID_EDGE" -> adjEdgeVoidOrLava
+                            ? "Adjacent step leads into void/lava (" + maxAdjEdgeDrop + " blocks)"
+                            : "Adjacent step leads to " + maxAdjEdgeDrop + "-block drop";
+                    default -> dropUnderFeet + " air blocks under player feet";
+                };
+                addReason(overallReasons, immediateFlags, vc, detail, vx, vy, vz);
+                increment(countsByType, vc);
+            }
+
+            // Direct chunk-section area voxel scan (cached LevelChunk + empty-section fast skip)
+            double px = fx + 0.5;
+            double py = fy + 0.5;
+            double pz = fz + 0.5;
+            int yStart = Math.max(minY, fy - ry);
+            int yEnd = Math.min(maxY, fy + ry);
+            int minChunkX = (fx - rx) >> 4;
+            int maxChunkX = (fx + rx) >> 4;
+            int minChunkZ = (fz - rz) >> 4;
+            int maxChunkZ = (fz + rz) >> 4;
+            int xMin = fx - rx;
+            int xMax = fx + rx;
+            int zMin = fz - rz;
+            int zMax = fz + rz;
+
+            var chunkSource = level.getChunkSource();
+            for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+                int bx0 = Math.max(xMin, cx << 4);
+                int bx1 = Math.min(xMax, (cx << 4) + 15);
+                for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                    LevelChunk chunk = chunkSource.getChunkNow(cx, cz);
+                    if (chunk == null) {
+                        continue;
+                    }
+                    LevelChunkSection[] sections = chunk.getSections();
+                    int bz0 = Math.max(zMin, cz << 4);
+                    int bz1 = Math.min(zMax, (cz << 4) + 15);
+
+                    int secStart = Math.max(0, chunk.getSectionIndex(yStart));
+                    int secEnd = Math.min(sections.length - 1, chunk.getSectionIndex(yEnd));
+
+                    for (int si = secStart; si <= secEnd; si++) {
+                        LevelChunkSection sec = sections[si];
+                        boolean onlyAir = (sec == null || sec.hasOnlyAir());
+                        if (onlyAir && !includeDarkZones) {
                             continue;
                         }
-                        BlockState st = level.getBlockState(cursor);
-                        if (st.isAir()) {
-                            if (includeDarkZones && y > minY) {
-                                int bl = level.getBrightness(LightLayer.BLOCK, cursor);
-                                if (bl <= 0) {
-                                    BlockPos belowPos = cursor.below();
-                                    BlockState floor = level.getBlockState(belowPos);
-                                    if (isSolidSupport(level, belowPos, floor) && !isHazardBlock(floor)) {
-                                        darkZoneCount++;
-                                        if (darkZoneSamples.size() < 24) {
-                                            darkZoneSamples.add(new int[]{x, y, z});
+                        int secBaseY = chunk.getMinY() + (si << 4);
+                        int sy0 = Math.max(yStart, secBaseY);
+                        int sy1 = Math.min(yEnd, secBaseY + 15);
+
+                        for (int x = bx0; x <= bx1; x++) {
+                            int lx = x & 15;
+                            double dx = x + 0.5 - px;
+                            double dxSq = dx * dx;
+                            for (int z = bz0; z <= bz1; z++) {
+                                int lz = z & 15;
+                                double dz = z + 0.5 - pz;
+                                double dxzSq = dxSq + dz * dz;
+                                for (int y = sy0; y <= sy1; y++) {
+                                    BlockState st = onlyAir ? Blocks.AIR.defaultBlockState()
+                                            : sec.getBlockState(lx, y & 15, lz);
+                                    if (st.isAir()) {
+                                        if (includeDarkZones && y > minY) {
+                                            cursor.set(x, y, z);
+                                            if (level.getBrightness(LightLayer.BLOCK, cursor) <= 0) {
+                                                auxCursor.set(x, y - 1, z);
+                                                BlockState floor = (y - 1 >= secBaseY && !onlyAir)
+                                                        ? sec.getBlockState(lx, (y - 1) & 15, lz)
+                                                        : chunk.getBlockState(auxCursor);
+                                                if (isSolidSupport(level, auxCursor, floor) && !isHazardBlock(floor)) {
+                                                    darkZoneCount++;
+                                                    if (darkZoneSamples.size() < 24) {
+                                                        darkZoneSamples.add(new int[]{x, y, z});
+                                                    }
+                                                }
+                                            }
                                         }
+                                        continue;
+                                    }
+
+                                    String hazCode = classifyAreaHazard(st);
+                                    if (hazCode != null) {
+                                        double dy = y + 0.5 - py;
+                                        double distSq = dxzSq + dy * dy;
+                                        increment(countsByType, hazCode);
+                                        if (hazCode.equals("LAVA_PROXIMITY")) {
+                                            if (distSq <= 16.0) {
+                                                overallReasons.add("LAVA_PROXIMITY");
+                                            }
+                                            if (distSq <= 6.25 && !inLava) {
+                                                immediateFlags.add(new HazardFlag(
+                                                        "LAVA_PROXIMITY",
+                                                        severityForCode("LAVA_PROXIMITY"),
+                                                        "Lava within " + round2(Math.sqrt(distSq)) + "m: " + blockId(st),
+                                                        x, y, z
+                                                ));
+                                            }
+                                        }
+                                        found.add(new RankedHazard(
+                                                hazCode,
+                                                severityForCode(hazCode),
+                                                blockId(st),
+                                                x, y, z,
+                                                distSq
+                                        ));
                                     }
                                 }
                             }
-                            continue;
-                        }
-
-                        String hazCode = classifyAreaHazard(st);
-                        if (hazCode != null) {
-                            double dist = Math.sqrt(sq(x + 0.5 - px) + sq(y + 0.5 - py) + sq(z + 0.5 - pz));
-                            increment(countsByType, hazCode);
-                            if (dist <= 4.0 && hazCode.equals("LAVA_PROXIMITY")) {
-                                overallReasons.add("LAVA_PROXIMITY");
-                            }
-                            found.add(new RankedHazard(
-                                    hazCode,
-                                    severityForCode(hazCode),
-                                    blockId(st),
-                                    x, y, z,
-                                    round2(dist)
-                            ));
                         }
                     }
                 }
@@ -808,63 +1315,139 @@ public final class HazardAnalyzer {
                 countsByType.put("DARK_ZONE", darkZoneCount);
             }
 
-            // Explosive & falling entities in surrounding zone
-            double entityScanRadius = Math.max(Math.max(rx, rz), 12) + 8.0;
+            // Tick-cached AABB broadphase entity hazard scan: explosives, creepers, projectiles, high-altitude falling blocks
+            double entityScanRadius = Math.max(Math.max(Math.max(rx, rz), 12) + 8.0, FALLING_BLOCK_MAX_HEIGHT);
+            double entityScanRadiusSq = entityScanRadius * entityScanRadius;
+            double playerX = player.getX();
+            double playerY = player.getY();
+            double playerZ = player.getZ();
+            double playerEyeY = player.getEyeY();
+            double playerTargetY = playerY + (playerEyeY - playerY) * 0.65;
+
+            List<Entity> nearbyEntities = EntityRadar.queryEntitiesInRadius(level, player, entityScanRadius);
             JsonArray explosiveEntities = new JsonArray();
-            for (Entity entity : level.entitiesForRendering()) {
+            JsonArray incomingProjectiles = new JsonArray();
+
+            for (int i = 0, n = nearbyEntities.size(); i < n; i++) {
+                Entity entity = nearbyEntities.get(i);
                 if (entity == null || entity == player || entity.isRemoved()) {
                     continue;
                 }
-                double dx = entity.getX() - player.getX();
-                double dy = entity.getY() - player.getY();
-                double dz = entity.getZ() - player.getZ();
-                double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                if (dist > entityScanRadius) {
+                double ex = entity.getX();
+                double ey = entity.getY();
+                double ez = entity.getZ();
+                double dx = ex - playerX;
+                double dy = ey - playerY;
+                double dz = ez - playerZ;
+                double distSq = dx * dx + dy * dy + dz * dz;
+                if (distSq > entityScanRadiusSq) {
                     continue;
                 }
+                int bx = Mth.floor(ex);
+                int by = Mth.floor(ey);
+                int bz = Mth.floor(ez);
 
                 if (entity instanceof PrimedTnt tnt) {
+                    double dist = Math.sqrt(distSq);
+                    int fuse = tnt.getFuse();
                     JsonObject eo = baseEntityHazardJson(entity, "PRIMED_TNT", dist);
-                    eo.addProperty("fuseTicks", tnt.getFuse());
+                    eo.addProperty("fuseTicks", fuse);
+                    eo.addProperty("estimatedFuseSec", round2(fuse / 20.0));
+                    eo.addProperty("insideBlastRadius", dist <= 8.5);
                     explosiveEntities.add(eo);
                     increment(countsByType, "PRIMED_TNT");
                     addReason(overallReasons, immediateFlags, "PRIMED_TNT",
-                            "Primed TNT fuse=" + tnt.getFuse() + " dist=" + round2(dist),
-                            tnt.blockPosition().getX(), tnt.blockPosition().getY(), tnt.blockPosition().getZ());
+                            "Primed TNT fuse=" + fuse + " dist=" + round2(dist), bx, by, bz);
                 } else if (entity instanceof Creeper creeper) {
+                    double dist = Math.sqrt(distSq);
                     float swell = creeper.getSwelling(1.0f);
-                    boolean fusing = creeper.getSwellDir() > 0 || creeper.isIgnited() || swell > 0.05f;
-                    if (fusing) {
-                        JsonObject eo = baseEntityHazardJson(entity, "CREEPER_FUSE", dist);
+                    Vec3 vel = creeper.getDeltaMovement();
+                    double closingSpeed = dist > 1e-4 ? ((-dx * vel.x - dz * vel.z) / dist) : 0.0;
+                    CreeperThreat ct = evaluateCreeperHazard(
+                            dist, creeper.isPowered(), creeper.isIgnited(),
+                            creeper.getSwellDir(), swell, closingSpeed
+                    );
+                    if (ct != null) {
+                        JsonObject eo = baseEntityHazardJson(entity, ct.code(), dist);
                         eo.addProperty("swelling", round2(swell));
                         eo.addProperty("powered", creeper.isPowered());
+                        eo.addProperty("blastRadius", ct.blastRadius());
+                        eo.addProperty("insideBlastRadius", ct.insideBlastRadius());
+                        if (ct.estimatedFuseSec() >= 0.0) {
+                            eo.addProperty("estimatedFuseSec", ct.estimatedFuseSec());
+                        }
+                        eo.addProperty("closingSpeed", round3(closingSpeed));
                         explosiveEntities.add(eo);
-                        increment(countsByType, "CREEPER_FUSE");
-                        addReason(overallReasons, immediateFlags, "CREEPER_FUSE",
-                                "Creeper fusing swell=" + round2(swell) + " dist=" + round2(dist),
-                                creeper.blockPosition().getX(), creeper.blockPosition().getY(), creeper.blockPosition().getZ());
+                        increment(countsByType, ct.code());
+                        String detail = "CREEPER_FUSE".equals(ct.code())
+                                ? "Creeper fusing swell=" + round2(swell) + " eta=" + ct.estimatedFuseSec() + "s dist=" + round2(dist)
+                                : "Creeper approaching dist=" + round2(dist) + (creeper.isPowered() ? " (powered)" : "");
+                        addReason(overallReasons, immediateFlags, ct.code(), detail, bx, by, bz);
                     }
-                } else if (entity instanceof EndCrystal && dist <= 8.0) {
+                } else if (entity instanceof EndCrystal && distSq <= 64.0) {
+                    double dist = Math.sqrt(distSq);
                     JsonObject eo = baseEntityHazardJson(entity, "EXPLOSIVE_ENTITY", dist);
                     explosiveEntities.add(eo);
                     increment(countsByType, "EXPLOSIVE_ENTITY");
                     if (dist <= 6.0) {
                         addReason(overallReasons, immediateFlags, "EXPLOSIVE_ENTITY",
-                                "End Crystal nearby dist=" + round2(dist),
-                                entity.blockPosition().getX(), entity.blockPosition().getY(), entity.blockPosition().getZ());
+                                "End Crystal nearby dist=" + round2(dist), bx, by, bz);
                     }
-                } else if (entity instanceof FallingBlockEntity fbe && dist <= 8.0) {
-                    if (Math.abs(dx) <= 1.5 && Math.abs(dz) <= 1.5 && dy >= 0.0) {
-                        String fallId = blockId(fbe.getBlockState());
-                        addReason(overallReasons, immediateFlags, "OVERHEAD_FALLING_BLOCK",
-                                "Active falling block entity overhead: " + fallId,
-                                fbe.blockPosition().getX(), fbe.blockPosition().getY(), fbe.blockPosition().getZ());
-                        increment(countsByType, "OVERHEAD_FALLING_BLOCK");
+                } else if (entity instanceof FallingBlockEntity fbe) {
+                    Vec3 vel = fbe.getDeltaMovement();
+                    String fallId = blockId(fbe.getBlockState());
+                    FallingBlockThreat ft = evaluateFallingBlockImpact(
+                            ex, ey, ez, vel.x, vel.y, vel.z,
+                            playerX, playerEyeY, playerZ, fallId
+                    );
+                    if (ft != null) {
+                        addReason(overallReasons, immediateFlags, ft.code(),
+                                "Falling " + fallId + " overhead height=" + ft.fallHeight()
+                                        + "m eta=" + ft.etaSec() + "s",
+                                bx, by, bz);
+                        increment(countsByType, ft.code());
+                    }
+                } else if (entity instanceof Projectile proj) {
+                    Vec3 vel = proj.getDeltaMovement();
+                    double vSq = vel.lengthSqr();
+                    if (vSq < 1e-4 || (proj.onGround() && vSq < 0.01)) {
+                        continue;
+                    }
+                    boolean explosiveProj = isExplosiveProjectile(proj);
+                    if (!explosiveProj && proj.getOwner() == player) {
+                        continue;
+                    }
+                    double hitRadius = explosiveProj ? PROJECTILE_EXPLOSIVE_HIT_RADIUS : PROJECTILE_STD_HIT_RADIUS;
+                    double gravity = proj.getGravity();
+                    ProjectileThreat pt = evaluateProjectileHazard(
+                            ex, ey, ez, vel.x, vel.y, vel.z,
+                            playerX, playerTargetY, playerZ,
+                            gravity, 0.99, hitRadius, explosiveProj
+                    );
+                    if (pt != null) {
+                        double dist = Math.sqrt(distSq);
+                        JsonObject po = baseEntityHazardJson(entity, pt.code(), dist);
+                        po.addProperty("etaSec", pt.etaSec());
+                        po.addProperty("etaTicks", pt.etaTicks());
+                        po.addProperty("missDistance", pt.missDistance());
+                        po.addProperty("speed", pt.speed());
+                        po.addProperty("explosive", pt.explosive());
+                        incomingProjectiles.add(po);
+                        if (pt.explosive()) {
+                            explosiveEntities.add(po.deepCopy());
+                        }
+                        increment(countsByType, pt.code());
+                        addReason(overallReasons, immediateFlags, pt.code(),
+                                "Incoming " + po.get("typeId").getAsString()
+                                        + " eta=" + pt.etaSec() + "s dist=" + round2(dist),
+                                bx, by, bz);
                     }
                 }
             }
 
-            found.sort(Comparator.comparingDouble(RankedHazard::distance));
+            if (found.size() > 1) {
+                found.sort(RANKED_HAZARD_BY_DIST_SQ);
+            }
             JsonArray nearestHazards = new JsonArray();
             int limit = Math.min(cap, found.size());
             for (int i = 0; i < limit; i++) {
@@ -877,7 +1460,8 @@ public final class HazardAnalyzer {
             }
 
             JsonArray darkArr = new JsonArray();
-            for (int[] p : darkZoneSamples) {
+            for (int i = 0, n = darkZoneSamples.size(); i < n; i++) {
+                int[] p = darkZoneSamples.get(i);
                 JsonObject dp = new JsonObject();
                 dp.addProperty("x", p[0]);
                 dp.addProperty("y", p[1]);
@@ -886,26 +1470,26 @@ public final class HazardAnalyzer {
             }
 
             JsonArray immArr = new JsonArray();
-            for (HazardFlag f : immediateFlags) {
-                immArr.add(f.toJson());
+            for (int i = 0, n = immediateFlags.size(); i < n; i++) {
+                immArr.add(immediateFlags.get(i).toJson());
             }
 
             int score = computeRiskScore(overallReasons);
             String levelStr = riskLevelForScore(score);
 
             JsonObject out = JsonUtil.ok();
-            out.addProperty("originX", feet.getX());
-            out.addProperty("originY", feet.getY());
-            out.addProperty("originZ", feet.getZ());
+            out.addProperty("originX", fx);
+            out.addProperty("originY", fy);
+            out.addProperty("originZ", fz);
             out.addProperty("radiusX", rx);
             out.addProperty("radiusY", ry);
             out.addProperty("radiusZ", rz);
             out.addProperty("riskScore", score);
             out.addProperty("riskLevel", levelStr);
             out.addProperty("safeToStand", score < 50);
-            out.addProperty("inLava", player.isInLava());
-            out.addProperty("onFire", player.isOnFire());
-            out.addProperty("freezing", player.isFreezing());
+            out.addProperty("inLava", inLava);
+            out.addProperty("onFire", onFire);
+            out.addProperty("freezing", freezing);
             out.addProperty("underWater", inWaterHead);
             out.addProperty("airSupply", air);
             out.addProperty("maxAirSupply", maxAir);
@@ -915,34 +1499,59 @@ public final class HazardAnalyzer {
             out.add("countsByType", countsObj);
             out.add("immediateThreats", immArr);
             out.add("explosiveEntities", explosiveEntities);
+            out.add("incomingProjectiles", incomingProjectiles);
             out.add("hazards", nearestHazards);
             out.add("darkZoneSamples", darkArr);
+
+            areaScanTickCache = new AreaScanTickCache(
+                    level, gameTime, playerId, fx, fy, fz, rx, ry, rz, cap, includeDarkZones,
+                    inLava, onFire, freezing, inWaterHead, air, out.deepCopy()
+            );
             return out;
         });
     }
 
     @SuppressWarnings("deprecation")
-    private static int measureDropAirBelow(ClientLevel level, BlockPos start, int maxDepth) {
+    private static long measureDropBelow(
+            ClientLevel level, int x, int startY, int z, int maxDepth, BlockPos.MutableBlockPos cursor
+    ) {
         int minY = level.getMinY();
         int airCount = 0;
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        long flags = 0L;
         for (int dy = 1; dy <= maxDepth; dy++) {
-            int y = start.getY() - dy;
+            int y = startY - dy;
             if (y < minY) {
-                return Math.max(airCount, maxDepth);
+                flags |= DROP_FLAG_VOID;
+                airCount = Math.max(airCount, maxDepth);
+                break;
             }
-            cursor.set(start.getX(), y, start.getZ());
+            cursor.set(x, y, z);
             if (!level.isLoaded(cursor)) {
-                return airCount;
+                break;
             }
             BlockState st = level.getBlockState(cursor);
             FluidState fs = st.getFluidState();
-            if (isSolidSupport(level, cursor, st) || (!fs.isEmpty() && fs.is(FluidTags.WATER))) {
+            if (isLavaFluid(fs) || isLavaState(st)) {
+                flags |= DROP_FLAG_LAVA;
+                break;
+            }
+            if (!fs.isEmpty() && fs.is(FluidTags.WATER)) {
+                flags |= DROP_FLAG_WATER;
+                break;
+            }
+            if (isSolidSupport(level, cursor, st)) {
                 break;
             }
             airCount++;
         }
-        return airCount;
+        return (airCount & DROP_AIR_MASK) | flags;
+    }
+
+    private static boolean isExplosiveProjectile(Projectile proj) {
+        return proj instanceof LargeFireball
+                || proj instanceof WitherSkull
+                || proj instanceof DragonFireball
+                || proj instanceof FireworkRocketEntity;
     }
 
     private static boolean isSolidSupport(ClientLevel level, BlockPos pos, BlockState state) {
@@ -953,10 +1562,35 @@ public final class HazardAnalyzer {
     }
 
     @SuppressWarnings("deprecation")
+    private static boolean isLavaFluid(FluidState fluid) {
+        if (fluid == null || fluid.isEmpty()) {
+            return false;
+        }
+        Fluid type = fluid.getType();
+        Boolean cached = LAVA_FLUID_CACHE.get(type);
+        if (cached != null) {
+            return cached;
+        }
+        boolean lava = fluid.is(FluidTags.LAVA);
+        if (!lava) {
+            Identifier key = BuiltInRegistries.FLUID.getKey(type);
+            if (key != null && isLavaId(key.toString())) {
+                lava = true;
+            }
+        }
+        LAVA_FLUID_CACHE.putIfAbsent(type, lava);
+        return lava;
+    }
+
+    @SuppressWarnings("deprecation")
     private static boolean isLavaState(BlockState state) {
-        return state.is(Blocks.LAVA)
-                || state.is(Blocks.LAVA_CAULDRON)
-                || state.getFluidState().is(FluidTags.LAVA);
+        if (state == null || state.isAir()) {
+            return false;
+        }
+        if (getBlockHazardMeta(state.getBlock()).isLavaBlock()) {
+            return true;
+        }
+        return isLavaFluid(state.getFluidState());
     }
 
     private static boolean isHazardBlock(BlockState state) {
@@ -968,110 +1602,134 @@ public final class HazardAnalyzer {
         if (state == null || state.isAir()) {
             return null;
         }
-        FluidState fluid = state.getFluidState();
-        if (isLavaState(state)) {
+        BlockHazardMeta meta = getBlockHazardMeta(state.getBlock());
+        if (meta.isLavaBlock()) {
             return "LAVA_ADJACENT";
         }
-        if (fluid.is(FluidTags.WATER)) {
-            return "WATER_BREACH";
+        FluidState fluid = state.getFluidState();
+        if (!fluid.isEmpty()) {
+            if (isLavaFluid(fluid)) {
+                return "LAVA_ADJACENT";
+            }
+            if (fluid.is(FluidTags.WATER)) {
+                return "WATER_BREACH";
+            }
         }
-        if (state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)) {
-            return "FIRE_ADJACENT";
+        if (meta.isCampfire()) {
+            return CampfireBlock.isLitCampfire(state) ? "CAMPFIRE_ADJACENT" : null;
         }
-        if (state.is(Blocks.MAGMA_BLOCK)) {
-            return "MAGMA_ADJACENT";
-        }
-        if (state.is(Blocks.CACTUS)) {
-            return "CACTUS_ADJACENT";
-        }
-        if (state.is(Blocks.POWDER_SNOW)) {
-            return "POWDER_SNOW_ADJACENT";
-        }
-        if (state.is(Blocks.WITHER_ROSE)) {
-            return "WITHER_ROSE_ADJACENT";
-        }
-        if ((state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)) && CampfireBlock.isLitCampfire(state)) {
-            return "CAMPFIRE_ADJACENT";
-        }
-        if (state.is(Blocks.SWEET_BERRY_BUSH)) {
-            return "SWEET_BERRY_ADJACENT";
-        }
-        if (state.is(Blocks.NETHER_PORTAL) || state.is(Blocks.END_PORTAL)) {
-            return "PORTAL_ADJACENT";
-        }
-        return null;
+        return meta.adjacentCode();
     }
 
     private static String classifyAreaHazard(BlockState state) {
         if (state == null || state.isAir()) {
             return null;
         }
-        if (isLavaState(state)) {
+        BlockHazardMeta meta = getBlockHazardMeta(state.getBlock());
+        if (meta.isLavaBlock()) {
             return "LAVA_PROXIMITY";
         }
-        if (state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)) {
-            return "FIRE_ADJACENT";
+        FluidState fluid = state.getFluidState();
+        if (!fluid.isEmpty() && isLavaFluid(fluid)) {
+            return "LAVA_PROXIMITY";
         }
-        if (state.is(Blocks.MAGMA_BLOCK)) {
-            return "MAGMA_ADJACENT";
+        if (meta.isCampfire()) {
+            return CampfireBlock.isLitCampfire(state) ? "CAMPFIRE_ADJACENT" : null;
         }
-        if (state.is(Blocks.CACTUS)) {
-            return "CACTUS_ADJACENT";
-        }
-        if (state.is(Blocks.POWDER_SNOW)) {
-            return "POWDER_SNOW_ADJACENT";
-        }
-        if (state.is(Blocks.WITHER_ROSE)) {
-            return "WITHER_ROSE_ADJACENT";
-        }
-        if ((state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)) && CampfireBlock.isLitCampfire(state)) {
-            return "CAMPFIRE_ADJACENT";
-        }
-        if (state.is(Blocks.SWEET_BERRY_BUSH)) {
-            return "SWEET_BERRY_ADJACENT";
-        }
-        if (state.is(Blocks.POINTED_DRIPSTONE)) {
-            return "DRIPSTONE_ABOVE";
-        }
-        if (state.is(Blocks.NETHER_PORTAL) || state.is(Blocks.END_PORTAL)) {
-            return "PORTAL_ADJACENT";
-        }
-        return null;
+        return meta.areaCode();
     }
 
     private static String classifyOverheadFallingBlock(BlockState state) {
         if (state == null || state.isAir()) {
             return null;
         }
-        if (state.is(Blocks.GRAVEL) || state.is(Blocks.SUSPICIOUS_GRAVEL)) {
-            return "OVERHEAD_GRAVEL";
-        }
-        if (state.is(Blocks.SAND) || state.is(Blocks.RED_SAND) || state.is(Blocks.SUSPICIOUS_SAND)) {
-            return "OVERHEAD_SAND";
-        }
-        if (state.is(Blocks.ANVIL) || state.is(Blocks.CHIPPED_ANVIL) || state.is(Blocks.DAMAGED_ANVIL)) {
-            return "OVERHEAD_ANVIL";
-        }
-        if (state.is(Blocks.POINTED_DRIPSTONE)) {
+        BlockHazardMeta meta = getBlockHazardMeta(state.getBlock());
+        if (meta.isDripstone()) {
+            // Only hanging stalactites (TIP_DIRECTION == DOWN) fall on entities below; upward stalagmites do not.
+            if (state.hasProperty(PointedDripstoneBlock.TIP_DIRECTION)
+                    && state.getValue(PointedDripstoneBlock.TIP_DIRECTION) == Direction.UP) {
+                return null;
+            }
             return "DRIPSTONE_ABOVE";
         }
-        Block block = state.getBlock();
-        if (block instanceof FallingBlock || block instanceof Fallable) {
-            return "OVERHEAD_FALLING_BLOCK";
+        return meta.overheadFallCode();
+    }
+
+    private static BlockHazardMeta getBlockHazardMeta(Block block) {
+        BlockHazardMeta meta = BLOCK_HAZARD_CACHE.get(block);
+        if (meta != null) {
+            return meta;
         }
-        String id = blockId(state);
-        if (isFallingBlockId(id)) {
-            return "OVERHEAD_FALLING_BLOCK";
+        Identifier key = BuiltInRegistries.BLOCK.getKey(block);
+        String id = key != null ? key.toString() : "";
+        boolean isLava = block == Blocks.LAVA || block == Blocks.LAVA_CAULDRON || isLavaId(id);
+        boolean isCampfire = block == Blocks.CAMPFIRE || block == Blocks.SOUL_CAMPFIRE;
+        boolean isDripstone = block == Blocks.POINTED_DRIPSTONE || block instanceof PointedDripstoneBlock;
+
+        String adj = null;
+        String area = null;
+        if (block == Blocks.FIRE || block == Blocks.SOUL_FIRE) {
+            adj = "FIRE_ADJACENT";
+            area = "FIRE_ADJACENT";
+        } else if (block == Blocks.MAGMA_BLOCK) {
+            adj = "MAGMA_ADJACENT";
+            area = "MAGMA_ADJACENT";
+        } else if (block == Blocks.CACTUS) {
+            adj = "CACTUS_ADJACENT";
+            area = "CACTUS_ADJACENT";
+        } else if (block == Blocks.POWDER_SNOW) {
+            adj = "POWDER_SNOW_ADJACENT";
+            area = "POWDER_SNOW_ADJACENT";
+        } else if (block == Blocks.WITHER_ROSE) {
+            adj = "WITHER_ROSE_ADJACENT";
+            area = "WITHER_ROSE_ADJACENT";
+        } else if (block == Blocks.SWEET_BERRY_BUSH) {
+            adj = "SWEET_BERRY_ADJACENT";
+            area = "SWEET_BERRY_ADJACENT";
+        } else if (block == Blocks.NETHER_PORTAL || block == Blocks.END_PORTAL) {
+            adj = "PORTAL_ADJACENT";
+            area = "PORTAL_ADJACENT";
+        } else if (isDripstone) {
+            area = "DRIPSTONE_ABOVE";
         }
-        return null;
+
+        String fall = null;
+        if (block == Blocks.GRAVEL || block == Blocks.SUSPICIOUS_GRAVEL) {
+            fall = "OVERHEAD_GRAVEL";
+        } else if (block == Blocks.SAND || block == Blocks.RED_SAND || block == Blocks.SUSPICIOUS_SAND) {
+            fall = "OVERHEAD_SAND";
+        } else if (block == Blocks.ANVIL || block == Blocks.CHIPPED_ANVIL || block == Blocks.DAMAGED_ANVIL) {
+            fall = "OVERHEAD_ANVIL";
+        } else if (isDripstone) {
+            fall = "DRIPSTONE_ABOVE";
+        } else if (block instanceof FallingBlock || block instanceof Fallable || isFallingBlockId(id)) {
+            fall = "OVERHEAD_FALLING_BLOCK";
+        }
+
+        meta = new BlockHazardMeta(id, adj, area, fall, isLava, isCampfire, isDripstone);
+        BLOCK_HAZARD_CACHE.putIfAbsent(block, meta);
+        return meta;
     }
 
     private static String blockId(BlockState state) {
         if (state == null) {
             return "";
         }
-        var key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        return key != null ? key.toString() : "";
+        return getBlockHazardMeta(state.getBlock()).blockId();
+    }
+
+    private static String entityTypeId(EntityType<?> type) {
+        if (type == null) {
+            return "";
+        }
+        String cached = ENTITY_TYPE_ID_CACHE.get(type);
+        if (cached != null) {
+            return cached;
+        }
+        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        String resolved = key != null ? key.toString() : "";
+        ENTITY_TYPE_ID_CACHE.putIfAbsent(type, resolved);
+        return resolved;
     }
 
     private static JsonObject baseEntityHazardJson(Entity entity, String code, double dist) {
@@ -1080,8 +1738,7 @@ public final class HazardAnalyzer {
         o.addProperty("severity", severityForCode(code));
         o.addProperty("id", entity.getId());
         o.addProperty("uuid", entity.getUUID().toString());
-        var key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-        o.addProperty("typeId", key != null ? key.toString() : "");
+        o.addProperty("typeId", entityTypeId(entity.getType()));
         o.addProperty("x", round2(entity.getX()));
         o.addProperty("y", round2(entity.getY()));
         o.addProperty("z", round2(entity.getZ()));
@@ -1089,8 +1746,91 @@ public final class HazardAnalyzer {
         return o;
     }
 
-    private record RankedHazard(String code, String severity, String blockId,
-                                int x, int y, int z, double distance) {
+    private record BlockHazardMeta(
+            String blockId,
+            String adjacentCode,
+            String areaCode,
+            String overheadFallCode,
+            boolean isLavaBlock,
+            boolean isCampfire,
+            boolean isDripstone
+    ) {
+    }
+
+    private static final class AreaScanTickCache {
+        final WeakReference<ClientLevel> levelRef;
+        final long gameTime;
+        final int playerId;
+        final int fx, fy, fz;
+        final int rx, ry, rz;
+        final int cap;
+        final boolean includeDarkZones;
+        final boolean inLava, onFire, freezing, inWaterHead;
+        final int air;
+        final JsonObject result;
+
+        AreaScanTickCache(
+                ClientLevel level, long gameTime, int playerId,
+                int fx, int fy, int fz, int rx, int ry, int rz,
+                int cap, boolean includeDarkZones,
+                boolean inLava, boolean onFire, boolean freezing, boolean inWaterHead, int air,
+                JsonObject result
+        ) {
+            this.levelRef = new WeakReference<>(level);
+            this.gameTime = gameTime;
+            this.playerId = playerId;
+            this.fx = fx;
+            this.fy = fy;
+            this.fz = fz;
+            this.rx = rx;
+            this.ry = ry;
+            this.rz = rz;
+            this.cap = cap;
+            this.includeDarkZones = includeDarkZones;
+            this.inLava = inLava;
+            this.onFire = onFire;
+            this.freezing = freezing;
+            this.inWaterHead = inWaterHead;
+            this.air = air;
+            this.result = result;
+        }
+
+        boolean matches(
+                ClientLevel level, long tick, int pid,
+                int x, int y, int z, int radiusX, int radiusY, int radiusZ,
+                int maxHaz, boolean dark,
+                boolean lava, boolean fire, boolean freeze, boolean water, int airSup
+        ) {
+            return levelRef.get() == level
+                    && gameTime == tick
+                    && playerId == pid
+                    && fx == x && fy == y && fz == z
+                    && rx == radiusX && ry == radiusY && rz == radiusZ
+                    && cap == maxHaz && includeDarkZones == dark
+                    && inLava == lava && onFire == fire && freezing == freeze
+                    && inWaterHead == water && air == airSup;
+        }
+    }
+
+    private static final class RankedHazard {
+        final String code;
+        final String severity;
+        final String blockId;
+        final int x;
+        final int y;
+        final int z;
+        final double distSq;
+
+        RankedHazard(String code, String severity, String blockId, int x, int y, int z, double distSq) {
+            this.code = code;
+            this.severity = severity;
+            this.blockId = blockId;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.distSq = distSq;
+        }
+
         JsonObject toJson() {
             JsonObject o = new JsonObject();
             o.addProperty("code", code);
@@ -1099,21 +1839,22 @@ public final class HazardAnalyzer {
             o.addProperty("x", x);
             o.addProperty("y", y);
             o.addProperty("z", z);
-            o.addProperty("distance", distance);
+            o.addProperty("distance", round2(Math.sqrt(distSq)));
             return o;
         }
     }
 
     private static void increment(Map<String, Integer> map, String key) {
-        map.merge(key, 1, Integer::sum);
-    }
-
-    private static double sq(double v) {
-        return v * v;
+        Integer prev = map.get(key);
+        map.put(key, prev == null ? 1 : prev + 1);
     }
 
     private static double round2(double v) {
         return Math.round(v * 100.0) / 100.0;
+    }
+
+    private static double round3(double v) {
+        return Math.round(v * 1000.0) / 1000.0;
     }
 
     private static int clamp(int v, int lo, int hi) {
