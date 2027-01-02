@@ -17699,6 +17699,20 @@
       ]
     },
     {
+      "script": "patch_mystical_soulium_spawner_peaceful_26_4.py",
+      "jars": [
+        "Mystical-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Mystical-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Mystical-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_s70_veil_directbuf_26_4.py",
       "jars": [
         "sable-neoforge-26.4-2.0.7.jar"
