@@ -22,9 +22,14 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -94,13 +99,35 @@ public final class CompanionRangedCombat {
     public static final double THROWABLE_GRAVITY = 0.03;
     public static final double POTION_GRAVITY = 0.05;
 
+    // Vanilla & firearm per-tick drag factors (exact MC discrete tick multipliers)
+    public static final double ARROW_DRAG = 0.99;
+    public static final double WATER_ARROW_DRAG = 0.60;
+    public static final double TRIDENT_DRAG = 0.99;
+    public static final double THROWABLE_DRAG = 0.99;
+    public static final double FIREARM_DRAG = 0.995;
+
     // Friendly-fire safety corridor & AoE margins (blocks)
     public static final double FRIENDLY_FIRE_MARGIN_XZ = 0.55;
     public static final double FRIENDLY_FIRE_MARGIN_Y = 0.30;
     public static final double SPLASH_POTION_FRIENDLY_SAFE_RADIUS = 4.5;
     public static final double PIERCING_OVERPENETRATION_BLOCKS = 10.0;
+    public static final double OVERSHOOT_SAFETY_BLOCKS = 2.5;
+    public static final double MAX_FRIENDLY_LEAD_TICKS = 10.0;
     public static final float MULTISHOT_SPREAD_DEG = 10.0F;
     private static final float LOOPING_ANIM_TTL_SEC = 2.5F;
+
+    // Smart ammo conservation & tactical reload thresholds
+    public static final int IFRAME_DAMAGE_THRESHOLD = 10;
+    public static final double TACTICAL_RELOAD_COVER_RATIO = 0.30;
+    public static final double TACTICAL_RELOAD_IDLE_RATIO = 0.60;
+    public static final double SPLASH_POTION_MAX_EFFECTIVE_RANGE = 12.5;
+    public static final double THROWABLE_MAX_EFFECTIVE_RANGE = 24.0;
+    public static final double TRIDENT_MAX_EFFECTIVE_RANGE = 32.0;
+    private static final long LOADOUT_CACHE_TTL_TICKS = 5L;
+    private static final long PHASE_STALE_TICKS = 25L;
+    private static final long IDLE_TACTICAL_RELOAD_DELAY_TICKS = 20L;
+    private static final double MIN_SOLVE_TICKS = 0.01;
+    private static final double GROUNDED_GRAVITY_EPS = -0.10;
 
     // Multi-tick timing constants (ticks)
     public static final int BOW_DRAW_TO_HOLD_TICKS = 12;
@@ -133,22 +160,24 @@ public final class CompanionRangedCombat {
      * Supported ranged weapon categories in priority order.
      */
     public enum RangedWeaponKind {
-        NONE(0.0, 0.0),
+        NONE(0.0, 0.0, 1.0),
         TACZ_GUN(TaczCompanionBridge.DEFAULT_BULLET_SPEED_BLOCKS_PER_TICK,
-                TaczCompanionBridge.DEFAULT_BULLET_GRAVITY_PER_TICK_SQ),
-        CROSSBOW(CROSSBOW_PROJECTILE_SPEED, ARROW_GRAVITY),
-        BOW(BOW_PROJECTILE_SPEED, ARROW_GRAVITY),
-        TRIDENT(TRIDENT_PROJECTILE_SPEED, TRIDENT_GRAVITY),
-        SPLASH_POTION(SPLASH_POTION_PROJECTILE_SPEED, POTION_GRAVITY),
-        SNOWBALL(SNOWBALL_PROJECTILE_SPEED, THROWABLE_GRAVITY),
-        EGG(SNOWBALL_PROJECTILE_SPEED, THROWABLE_GRAVITY);
+                TaczCompanionBridge.DEFAULT_BULLET_GRAVITY_PER_TICK_SQ, FIREARM_DRAG),
+        CROSSBOW(CROSSBOW_PROJECTILE_SPEED, ARROW_GRAVITY, ARROW_DRAG),
+        BOW(BOW_PROJECTILE_SPEED, ARROW_GRAVITY, ARROW_DRAG),
+        TRIDENT(TRIDENT_PROJECTILE_SPEED, TRIDENT_GRAVITY, TRIDENT_DRAG),
+        SPLASH_POTION(SPLASH_POTION_PROJECTILE_SPEED, POTION_GRAVITY, THROWABLE_DRAG),
+        SNOWBALL(SNOWBALL_PROJECTILE_SPEED, THROWABLE_GRAVITY, THROWABLE_DRAG),
+        EGG(SNOWBALL_PROJECTILE_SPEED, THROWABLE_GRAVITY, THROWABLE_DRAG);
 
         private final double defaultSpeed;
         private final double defaultGravity;
+        private final double defaultDrag;
 
-        RangedWeaponKind(double defaultSpeed, double defaultGravity) {
+        RangedWeaponKind(double defaultSpeed, double defaultGravity, double defaultDrag) {
             this.defaultSpeed = defaultSpeed;
             this.defaultGravity = defaultGravity;
+            this.defaultDrag = defaultDrag;
         }
 
         public double defaultSpeed() {
@@ -157,6 +186,10 @@ public final class CompanionRangedCombat {
 
         public double defaultGravity() {
             return defaultGravity;
+        }
+
+        public double defaultDrag() {
+            return defaultDrag;
         }
     }
 
@@ -231,11 +264,25 @@ public final class CompanionRangedCombat {
             boolean blockedByFriendly,
             String blockerName
     ) {
+        public static final LineOfSightResult CLEAR = new LineOfSightResult(true, false, false, "");
+        private static final LineOfSightResult WALL_GENERIC = new LineOfSightResult(false, true, false, "wall");
+        private static final LineOfSightResult WALL_CEILING = new LineOfSightResult(false, true, false, "ceiling");
+        private static final LineOfSightResult WALL_INVALID = new LineOfSightResult(false, true, false, "invalid_target");
+
         public static LineOfSightResult clearLine() {
-            return new LineOfSightResult(true, false, false, "");
+            return CLEAR;
         }
 
         public static LineOfSightResult wall(String blockName) {
+            if ("wall".equals(blockName)) {
+                return WALL_GENERIC;
+            }
+            if ("ceiling".equals(blockName)) {
+                return WALL_CEILING;
+            }
+            if ("invalid_target".equals(blockName)) {
+                return WALL_INVALID;
+            }
             return new LineOfSightResult(false, true, false, blockName == null ? "block" : blockName);
         }
 
@@ -256,8 +303,11 @@ public final class CompanionRangedCombat {
             String weaponId,
             String detail
     ) {
+        public static final RangedLoadout NONE =
+                new RangedLoadout(RangedWeaponKind.NONE, -1, -1, false, 0, "", "No ranged weapon/ammo");
+
         public static RangedLoadout none() {
-            return new RangedLoadout(RangedWeaponKind.NONE, -1, -1, false, 0, "", "No ranged weapon/ammo");
+            return NONE;
         }
 
         public boolean isUsable() {
@@ -335,6 +385,7 @@ public final class CompanionRangedCombat {
 
     private static final class RangedState {
         ActionPhase phase = ActionPhase.IDLE;
+        RangedWeaponKind phaseWeaponKind = RangedWeaponKind.NONE;
         int phaseTicks = 0;
         int cooldownTicks = 0;
         int strafeFlipTicks = 0;
@@ -342,15 +393,50 @@ public final class CompanionRangedCombat {
         boolean usingRanged = false;
         String lastSyncedAnim = "";
         long lastAnimTick = -100L;
+        long lastStepTick = -100L;
+        long lastFireTick = -100L;
+        boolean needsTacticalReload = false;
+
+        // Zero-alloc per-tick loadout cache (invalidated on ammo use, hotbar/item change, or TTL expiry)
+        long loadoutCacheTick = -100L;
+        String loadoutCachePref = "";
+        boolean loadoutCacheHighValue = false;
+        int loadoutCacheSelectedHotbar = -1;
+        Item loadoutCacheMainItem = null;
+        int loadoutCacheMainCount = -1;
+        RangedLoadout cachedLoadout = RangedLoadout.NONE;
+        TaczCompanionBridge.TaczGunInfo cachedTaczInfo = null;
+
+        // Zero-alloc smoothed target velocity tracker (removes grounded gravity bias & stale deltaMovement)
+        int trackedTargetId = -1;
+        long trackedTick = -100L;
+        double lastTx = 0.0;
+        double lastTy = 0.0;
+        double lastTz = 0.0;
+        double emaVx = 0.0;
+        double emaVy = 0.0;
+        double emaVz = 0.0;
+        boolean hasVelSample = false;
+
+        // Reusable zero-alloc scratch buffers for hot-path math & safe-spot probing
+        final double[] velScratch = new double[3];
+        final double[] arcScratch = new double[3];
+        final BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
+
+        void invalidateLoadoutCache() {
+            loadoutCacheTick = -100L;
+            cachedLoadout = RangedLoadout.NONE;
+            cachedTaczInfo = null;
+        }
     }
 
     // -------------------------------------------------------------------------
-    // 1. Ballistic Aiming Math (Pure Static & Unit-Testable)
+    // 1. Ballistic Aiming Math (Pure Static & Unit-Testable, Zero-Alloc Core)
     // -------------------------------------------------------------------------
 
     /**
      * Computes gravity-compensated Minecraft pitch and target-velocity-leading yaw for any
-     * projectile speed and per-tick gravity acceleration.
+     * projectile speed and per-tick gravity acceleration using exact discrete MC drag physics.
      *
      * <p>Conventions match vanilla Minecraft:
      * {@code yaw = 0°} faces {@code +Z}, {@code yaw = -90°} faces {@code +X};
@@ -363,12 +449,35 @@ public final class CompanionRangedCombat {
             double targetVx, double targetVy, double targetVz,
             double projectileSpeed, double gravityPerTickSq
     ) {
+        double defaultDrag = (Double.isFinite(projectileSpeed) && projectileSpeed >= 6.0)
+                ? FIREARM_DRAG
+                : ARROW_DRAG;
+        return computeBallisticAim(
+                shooterX, shooterY, shooterZ,
+                targetX, targetY, targetZ,
+                targetVx, targetVy, targetVz,
+                projectileSpeed, gravityPerTickSq, defaultDrag
+        );
+    }
+
+    /**
+     * Drag-explicit overload of {@link #computeBallisticAim} supporting exact per-weapon and
+     * per-medium drag factors ({@link #ARROW_DRAG}, {@link #TRIDENT_DRAG}, {@link #FIREARM_DRAG},
+     * {@link #WATER_ARROW_DRAG}, or {@code 1.0} for dragless projectiles).
+     */
+    public static BallisticAim computeBallisticAim(
+            double shooterX, double shooterY, double shooterZ,
+            double targetX, double targetY, double targetZ,
+            double targetVx, double targetVy, double targetVz,
+            double projectileSpeed, double gravityPerTickSq, double dragPerTick
+    ) {
         if (!Double.isFinite(shooterX) || !Double.isFinite(shooterY) || !Double.isFinite(shooterZ)
                 || !Double.isFinite(targetX) || !Double.isFinite(targetY) || !Double.isFinite(targetZ)) {
             return BallisticAim.invalid(0.0, 0.0, 0.0);
         }
         double speed = Double.isFinite(projectileSpeed) ? Math.max(0.25, projectileSpeed) : BOW_PROJECTILE_SPEED;
         double g = Double.isFinite(gravityPerTickSq) ? Math.max(0.0, gravityPerTickSq) : ARROW_GRAVITY;
+        double drag = Double.isFinite(dragPerTick) ? clamp(dragPerTick, 0.20, 1.0) : ARROW_DRAG;
 
         double vx = Double.isFinite(targetVx) ? clamp(targetVx, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) : 0.0;
         double vy = Double.isFinite(targetVy) ? clamp(targetVy, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) : 0.0;
@@ -382,72 +491,34 @@ public final class CompanionRangedCombat {
             return BallisticAim.invalid(targetX, targetY, targetZ);
         }
 
-        // Exact discrete Minecraft projectile physics (pos += vel; vel = vel * drag; vel.y -= g):
-        //   S(t) = (1 - d^t) / (1 - d)   (when d < 1), or S(t) = t (when d == 1)
-        //   X(t) = vx0 * S(t), Z(t) = vz0 * S(t)
-        //   Y(t) = vy0 * S(t) - (g / (1 - d)) * (t - S(t))
-        // Solving for launch velocity (vx0, vy0, vz0) hitting predicted target at flight time t
-        // yields sub-centimeter accuracy across bows, crossbows, tridents, throwables, and firearms.
-        double drag = speed >= 6.0 ? 0.995 : 0.99;
-        double oneMinusDrag = 1.0 - drag;
-        double flightTicks = clamp(rawDist / speed, 0.25, MAX_LEAD_TICKS);
+        // Damp vertical velocity lead so jumping/knocked-back targets are not overshot.
+        double vyEff = vy * 0.45;
+        double flightTicks = solveBallisticFlightTicks(rawDx, rawDy, rawDz, vx, vyEff, vz, speed, g, drag);
+        boolean unreachable = !Double.isFinite(flightTicks);
 
-        double predX = targetX;
-        double predY = targetY;
-        double predZ = targetZ;
-        double dx = rawDx;
-        double dy = rawDy;
-        double dz = rawDz;
-        double vx0 = rawDx / rawDist * speed;
-        double vy0 = rawDy / rawDist * speed;
-        double vz0 = rawDz / rawDist * speed;
-        boolean unreachable = false;
+        double solvedT = unreachable ? clamp(rawDist / speed, MIN_SOLVE_TICKS, MAX_LEAD_TICKS) : flightTicks;
+        double predX = targetX + vx * solvedT;
+        double predY = targetY + vyEff * solvedT;
+        double predZ = targetZ + vz * solvedT;
+        double dx = predX - shooterX;
+        double dy = predY - shooterY;
+        double dz = predZ - shooterZ;
 
-        for (int iter = 0; iter < 6; iter++) {
-            predX = targetX + vx * flightTicks;
-            // Damp vertical velocity lead so jumping/knocked-back targets are not overshot.
-            predY = targetY + vy * 0.45 * flightTicks;
-            predZ = targetZ + vz * flightTicks;
-
-            dx = predX - shooterX;
-            dy = predY - shooterY;
-            dz = predZ - shooterZ;
-
-            double t = Math.max(0.1, flightTicks);
-            double s = (1.0 - Math.pow(drag, t)) / oneMinusDrag;
-            double gravDrop = g > 1.0e-7 ? (g / oneMinusDrag) * (t - s) : 0.0;
-            double reqDx = dx;
-            double reqDy = dy + gravDrop;
-            double reqDz = dz;
-            double reqDist = Math.sqrt(reqDx * reqDx + reqDy * reqDy + reqDz * reqDz);
-
-            // Update flight time toward exact root: S(t_next) = reqDist / speed -> t_next = ln(1 - reqDist*(1-d)/speed) / ln(d)
-            double arg = 1.0 - (reqDist * oneMinusDrag) / speed;
-            if (arg <= 0.05) {
-                unreachable = true;
-                break;
-            }
-            double nextT = clamp(Math.log(arg) / Math.log(drag), 0.1, MAX_LEAD_TICKS);
-            double sNext = (1.0 - Math.pow(drag, nextT)) / oneMinusDrag;
-            double gravDropNext = g > 1.0e-7 ? (g / oneMinusDrag) * (nextT - sNext) : 0.0;
-            vx0 = dx / sNext;
-            vy0 = (dy + gravDropNext) / sNext;
-            vz0 = dz / sNext;
-            if (Math.abs(nextT - flightTicks) < 1.0e-4) {
-                flightTicks = nextT;
-                break;
-            }
-            flightTicks = nextT;
-        }
-
-        double horizVel;
         double thetaRad;
         if (unreachable) {
             // Target beyond theoretical max range for this velocity -> optimal 45-degree launch.
             double horiz = Math.hypot(dx, dz);
-            thetaRad = horiz < 1.0e-4 ? (dy >= 0.0 ? Math.toRadians(89.0) : Math.toRadians(-89.0)) : Math.PI * 0.25;
+            thetaRad = horiz < 1.0e-4
+                    ? (dy >= 0.0 ? Math.toRadians(89.0) : Math.toRadians(-89.0))
+                    : Math.PI * 0.25;
         } else {
-            horizVel = Math.hypot(vx0, vz0);
+            double s = discreteDragSum(solvedT, drag);
+            double gravDrop = discreteGravityDrop(solvedT, g, drag, s);
+            double invS = 1.0 / Math.max(1.0e-6, s);
+            double vx0 = dx * invS;
+            double vy0 = (dy + gravDrop) * invS;
+            double vz0 = dz * invS;
+            double horizVel = Math.hypot(vx0, vz0);
             thetaRad = horizVel < 1.0e-6
                     ? (vy0 >= 0.0 ? Math.toRadians(89.0) : Math.toRadians(-89.0))
                     : Math.atan2(vy0, horizVel);
@@ -458,7 +529,317 @@ public final class CompanionRangedCombat {
         if (!Float.isFinite(yawDeg) || !Float.isFinite(pitchDeg)) {
             return BallisticAim.invalid(targetX, targetY, targetZ);
         }
-        return new BallisticAim(yawDeg, pitchDeg, rawDist, flightTicks, predX, predY, predZ, true);
+        return new BallisticAim(yawDeg, pitchDeg, rawDist, solvedT, predX, predY, predZ, true);
+    }
+
+    /**
+     * Exact zero-allocation safeguarded Newton-Raphson + bracketed bisection solver for the
+     * earliest (low-arc) discrete Minecraft projectile intercept time {@code t in [0.01, MAX_LEAD_TICKS]}.
+     *
+     * <p>Solves {@code h(t) = ||deltaPos(t) + (0, G(t), 0)|| - speed * S(t) = 0} where
+     * {@code S(t) = (1 - d^t) / (1 - d)} and {@code G(t) = (g / (1 - d)) * (t - S(t))} match
+     * Minecraft's discrete per-tick {@code pos += vel; vel *= d; vel.y -= g} update identically.
+     * Returns {@link Double#NaN} if the moving target is physically out of ballistic range.</p>
+     */
+    private static double solveBallisticFlightTicks(
+            double dx0, double dy0, double dz0,
+            double vx, double vyEff, double vz,
+            double speed, double g, double drag
+    ) {
+        double oneMinusDrag = 1.0 - drag;
+        boolean hasDrag = oneMinusDrag > 1.0e-7;
+        double lnDrag = hasDrag ? Math.log(drag) : 0.0;
+        double invOneMinusDrag = hasDrag ? (1.0 / oneMinusDrag) : 0.0;
+        double gOverOneMinusDrag = hasDrag ? (g * invOneMinusDrag) : 0.0;
+
+        double rawDist = Math.sqrt(dx0 * dx0 + dy0 * dy0 + dz0 * dz0);
+        double t = clamp(rawDist / speed, MIN_SOLVE_TICKS, MAX_LEAD_TICKS);
+
+        double tPos = 0.0;
+        double tNeg = Double.NaN;
+
+        for (int iter = 0; iter < 12; iter++) {
+            double s;
+            double dS;
+            double gravDrop;
+            double dGrav;
+            if (hasDrag) {
+                double p = Math.exp(t * lnDrag);
+                s = (1.0 - p) * invOneMinusDrag;
+                dS = (-p * lnDrag) * invOneMinusDrag;
+                if (g > 1.0e-9 && t > 1.0) {
+                    gravDrop = gOverOneMinusDrag * (t - s);
+                    if (gravDrop < 0.0) {
+                        gravDrop = 0.0;
+                        dGrav = 0.0;
+                    } else {
+                        dGrav = gOverOneMinusDrag * (1.0 - dS);
+                    }
+                } else {
+                    gravDrop = 0.0;
+                    dGrav = 0.0;
+                }
+            } else {
+                s = t;
+                dS = 1.0;
+                if (g > 1.0e-9 && t > 1.0) {
+                    gravDrop = 0.5 * g * t * (t - 1.0);
+                    dGrav = g * (t - 0.5);
+                } else {
+                    gravDrop = 0.0;
+                    dGrav = 0.0;
+                }
+            }
+
+            double rx = dx0 + vx * t;
+            double ry = dy0 + vyEff * t + gravDrop;
+            double rz = dz0 + vz * t;
+            double reqDist = Math.sqrt(rx * rx + ry * ry + rz * rz);
+            double h = reqDist - speed * s;
+
+            if (Math.abs(h) < 1.0e-5) {
+                return t;
+            }
+
+            double dReq = reqDist > 1.0e-9
+                    ? (rx * vx + ry * (vyEff + dGrav) + rz * vz) / reqDist
+                    : 0.0;
+            double dh = dReq - speed * dS;
+
+            if (h <= 0.0) {
+                // Inside negative trough -> earliest low-arc root is guaranteed in (tPos, t].
+                tNeg = t;
+            } else if (dh < -1.0e-7 && (Double.isNaN(tNeg) || t < tNeg)) {
+                // Still descending toward the low-arc root.
+                tPos = Math.max(tPos, t);
+            }
+
+            double nextT;
+            if (!Double.isNaN(tNeg)) {
+                if (tNeg - tPos < 1.0e-5) {
+                    return 0.5 * (tPos + tNeg);
+                }
+                double newton = Math.abs(dh) > 1.0e-8 ? (t - h / dh) : Double.NaN;
+                if (Double.isFinite(newton) && newton > tPos + 1.0e-7 && newton < tNeg - 1.0e-7) {
+                    nextT = newton;
+                } else {
+                    nextT = 0.5 * (tPos + tNeg);
+                }
+            } else if (dh < -1.0e-7) {
+                double step = -h / dh;
+                double maxStep = Math.max(1.5, t * 1.5);
+                nextT = clamp(t + clamp(step, 0.02, maxStep), MIN_SOLVE_TICKS, MAX_LEAD_TICKS);
+                if (Math.abs(nextT - t) < 1.0e-6) {
+                    break;
+                }
+            } else {
+                // Past the trough minimum without crossing zero -> search left if we jumped past a narrow trough.
+                double probe = 0.5 * (tPos + t);
+                if (probe <= tPos + 1.0e-4 || iter >= 8) {
+                    break;
+                }
+                nextT = probe;
+            }
+            t = nextT;
+        }
+
+        // Coarse fallback scan when Newton missed a narrow negative trough near max ballistic range.
+        if (Double.isNaN(tNeg)) {
+            double bestNegT = Double.NaN;
+            double bestPosT = 0.0;
+            for (int i = 1; i <= 10; i++) {
+                double probeT = (MAX_LEAD_TICKS * i) / 10.0;
+                double s = discreteDragSum(probeT, drag);
+                double gravDrop = discreteGravityDrop(probeT, g, drag, s);
+                double rx = dx0 + vx * probeT;
+                double ry = dy0 + vyEff * probeT + gravDrop;
+                double rz = dz0 + vz * probeT;
+                double h = Math.sqrt(rx * rx + ry * ry + rz * rz) - speed * s;
+                if (h <= 0.0) {
+                    bestNegT = probeT;
+                    break;
+                }
+                bestPosT = probeT;
+            }
+            if (Double.isNaN(bestNegT)) {
+                return Double.NaN;
+            }
+            // Refine the bracket [bestPosT, bestNegT] via bisection to sub-millitick precision.
+            double lo = bestPosT;
+            double hi = bestNegT;
+            for (int b = 0; b < 18; b++) {
+                double mid = 0.5 * (lo + hi);
+                double s = discreteDragSum(mid, drag);
+                double gravDrop = discreteGravityDrop(mid, g, drag, s);
+                double rx = dx0 + vx * mid;
+                double ry = dy0 + vyEff * mid + gravDrop;
+                double rz = dz0 + vz * mid;
+                double h = Math.sqrt(rx * rx + ry * ry + rz * rz) - speed * s;
+                if (Math.abs(h) < 1.0e-5) {
+                    return mid;
+                }
+                if (h > 0.0) {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            return 0.5 * (lo + hi);
+        }
+
+        return 0.5 * (tPos + tNeg);
+    }
+
+    private static double discreteDragSum(double t, double drag) {
+        double oneMinusDrag = 1.0 - drag;
+        if (oneMinusDrag <= 1.0e-7) {
+            return t;
+        }
+        return (1.0 - Math.exp(t * Math.log(drag))) / oneMinusDrag;
+    }
+
+    private static double discreteGravityDrop(double t, double g, double drag, double s) {
+        if (g <= 1.0e-9 || t <= 1.0) {
+            return 0.0;
+        }
+        double oneMinusDrag = 1.0 - drag;
+        if (oneMinusDrag <= 1.0e-7) {
+            return 0.5 * g * t * (t - 1.0);
+        }
+        return Math.max(0.0, (g / oneMinusDrag) * (t - s));
+    }
+
+    /**
+     * Pure-Java check verifying whether a moving target is physically reachable by a projectile
+     * with the given speed, gravity, and drag (used for smart ammo conservation).
+     */
+    public static boolean isTargetWithinBallisticRange(
+            double shooterX, double shooterY, double shooterZ,
+            double targetX, double targetY, double targetZ,
+            double targetVx, double targetVy, double targetVz,
+            double projectileSpeed, double gravityPerTickSq, double dragPerTick
+    ) {
+        if (!Double.isFinite(shooterX) || !Double.isFinite(shooterY) || !Double.isFinite(shooterZ)
+                || !Double.isFinite(targetX) || !Double.isFinite(targetY) || !Double.isFinite(targetZ)
+                || !Double.isFinite(projectileSpeed) || projectileSpeed < 0.25) {
+            return false;
+        }
+        double g = Double.isFinite(gravityPerTickSq) ? Math.max(0.0, gravityPerTickSq) : ARROW_GRAVITY;
+        double drag = Double.isFinite(dragPerTick) ? clamp(dragPerTick, 0.20, 1.0) : ARROW_DRAG;
+        double vx = Double.isFinite(targetVx) ? clamp(targetVx, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) : 0.0;
+        double vy = Double.isFinite(targetVy) ? clamp(targetVy, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) : 0.0;
+        double vz = Double.isFinite(targetVz) ? clamp(targetVz, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) : 0.0;
+        double dx = targetX - shooterX;
+        double dy = targetY - shooterY;
+        double dz = targetZ - shooterZ;
+        if (dx * dx + dy * dy + dz * dz < 1.0e-8) {
+            return false;
+        }
+        return Double.isFinite(solveBallisticFlightTicks(dx, dy, dz, vx, vy * 0.45, vz, projectileSpeed, g, drag));
+    }
+
+    /**
+     * Zero-allocation exact discrete trajectory sampler: writes the projectile's world position
+     * at flight tick {@code t} into {@code outXYZ[0..2]} for multi-segment arc LOS &amp; friendly-fire
+     * verification.
+     */
+    public static void sampleBallisticPoint(
+            double sx, double sy, double sz,
+            float yawDeg, float pitchDeg,
+            double speed, double gravityPerTickSq, double dragPerTick,
+            double t,
+            double[] outXYZ
+    ) {
+        if (outXYZ == null || outXYZ.length < 3) {
+            return;
+        }
+        double yawRad = Math.toRadians(yawDeg);
+        double pitchRad = Math.toRadians(pitchDeg);
+        double cosPitch = Math.cos(pitchRad);
+        double vx0 = -Math.sin(yawRad) * cosPitch * speed;
+        double vy0 = -Math.sin(pitchRad) * speed;
+        double vz0 = Math.cos(yawRad) * cosPitch * speed;
+
+        double safeT = Math.max(0.0, t);
+        double safeDrag = Double.isFinite(dragPerTick) ? clamp(dragPerTick, 0.20, 1.0) : ARROW_DRAG;
+        double safeG = Double.isFinite(gravityPerTickSq) ? Math.max(0.0, gravityPerTickSq) : 0.0;
+        double s = discreteDragSum(safeT, safeDrag);
+        double drop = discreteGravityDrop(safeT, safeG, safeDrag, s);
+        outXYZ[0] = sx + vx0 * s;
+        outXYZ[1] = sy + vy0 * s - drop;
+        outXYZ[2] = sz + vz0 * s;
+    }
+
+    /**
+     * Zero-allocation smoothed target velocity estimator combining live {@code deltaMovement}
+     * with finite-difference position tracking while stripping Minecraft's grounded
+     * {@code -0.0784} gravity bias so standing/walking mobs are never aimed low.
+     *
+     * <p>Writes {@code {vx, vy, vz}} into {@code outVel[0..2]}.</p>
+     */
+    public static void estimateTargetVelocity(
+            boolean onGround,
+            double dmX, double dmY, double dmZ,
+            boolean hasPosDelta,
+            double posVx, double posVy, double posVz,
+            boolean hasPrevEma,
+            double prevEmaVx, double prevEmaVy, double prevEmaVz,
+            double[] outVel
+    ) {
+        if (outVel == null || outVel.length < 3) {
+            return;
+        }
+        double cleanDmX = Double.isFinite(dmX) ? dmX : 0.0;
+        double cleanDmY = Double.isFinite(dmY) ? dmY : 0.0;
+        double cleanDmZ = Double.isFinite(dmZ) ? dmZ : 0.0;
+        if (onGround && cleanDmY < 0.0 && cleanDmY >= GROUNDED_GRAVITY_EPS) {
+            cleanDmY = 0.0;
+        }
+
+        double rawVx;
+        double rawVy;
+        double rawVz;
+        if (hasPosDelta && Double.isFinite(posVx) && Double.isFinite(posVy) && Double.isFinite(posVz)) {
+            double posHorizSq = posVx * posVx + posVz * posVz;
+            double dmHorizSq = cleanDmX * cleanDmX + cleanDmZ * cleanDmZ;
+            // Teleport / knockback spike guard (> 1.8 blocks/tick) -> trust deltaMovement only.
+            if (posHorizSq > 3.24 || Math.abs(posVy) > 1.8) {
+                rawVx = cleanDmX;
+                rawVy = cleanDmY;
+                rawVz = cleanDmZ;
+            } else if (dmHorizSq < 1.0e-5 && posHorizSq > 1.0e-5) {
+                // Server-side Players / some mobs report zero deltaMovement while walking -> trust position delta!
+                rawVx = posVx;
+                rawVy = onGround ? 0.0 : posVy;
+                rawVz = posVz;
+            } else {
+                // Blend position delta (65%) with instantaneous deltaMovement (35%) for low-lag accuracy.
+                rawVx = posVx * 0.65 + cleanDmX * 0.35;
+                rawVy = onGround ? 0.0 : (posVy * 0.50 + cleanDmY * 0.50);
+                rawVz = posVz * 0.65 + cleanDmZ * 0.35;
+            }
+        } else {
+            rawVx = cleanDmX;
+            rawVy = cleanDmY;
+            rawVz = cleanDmZ;
+        }
+
+        double vx;
+        double vy;
+        double vz;
+        if (hasPrevEma && Double.isFinite(prevEmaVx) && Double.isFinite(prevEmaVy) && Double.isFinite(prevEmaVz)) {
+            // Fast-response EMA (alpha=0.60) filters tick jitter without lagging strafing direction flips.
+            vx = prevEmaVx * 0.40 + rawVx * 0.60;
+            vy = prevEmaVy * 0.40 + rawVy * 0.60;
+            vz = prevEmaVz * 0.40 + rawVz * 0.60;
+        } else {
+            vx = rawVx;
+            vy = rawVy;
+            vz = rawVz;
+        }
+        outVel[0] = clamp(vx, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK);
+        outVel[1] = clamp(vy, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK);
+        outVel[2] = clamp(vz, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK);
     }
 
     /**
@@ -485,7 +866,8 @@ public final class CompanionRangedCombat {
 
     /**
      * Entity convenience overload aiming from {@code companion}'s eye to {@code target}'s upper-torso
-     * center (~65% height) using target's live velocity.
+     * center (~65% height) using target's smoothed velocity (with grounded gravity artifact stripped)
+     * and exact weapon/medium drag.
      */
     public static BallisticAim computeBallisticAim(
             OalgoCompanionEntity companion,
@@ -497,13 +879,103 @@ public final class CompanionRangedCombat {
         if (companion == null || target == null) {
             return BallisticAim.invalid(0.0, 0.0, 0.0);
         }
-        Vec3 eye = companion.getEyePosition();
-        Vec3 aimPoint = targetAimPoint(target);
+        RangedState state = STATES.get(companion.getUUID());
+        return computeBallisticAimInternal(companion, target, weaponKind, projectileSpeed, gravityPerTickSq, state);
+    }
+
+    private static BallisticAim computeBallisticAimInternal(
+            OalgoCompanionEntity companion,
+            LivingEntity target,
+            RangedWeaponKind weaponKind,
+            double projectileSpeed,
+            double gravityPerTickSq,
+            RangedState state
+    ) {
+        double eyeX = companion.getX();
+        double eyeY = companion.getEyeY();
+        double eyeZ = companion.getZ();
+        double tx = target.getX();
+        double ty = target.getY() + target.getBbHeight() * 0.65;
+        double tz = target.getZ();
+
         double speed = projectileSpeed > 0.0 ? projectileSpeed
                 : (weaponKind != null ? weaponKind.defaultSpeed() : BOW_PROJECTILE_SPEED);
         double gravity = gravityPerTickSq >= 0.0 ? gravityPerTickSq
                 : (weaponKind != null ? weaponKind.defaultGravity() : ARROW_GRAVITY);
-        return computeBallisticAim(eye, aimPoint, target.getDeltaMovement(), speed, gravity);
+        double drag = resolveEffectiveDrag(companion, weaponKind, speed);
+
+        Vec3 dm = target.getDeltaMovement();
+        boolean onGround = target.onGround();
+        double vx;
+        double vy;
+        double vz;
+        if (state != null) {
+            long nowTick = companion.level() != null ? companion.level().getGameTime() : companion.tickCount;
+            int targetId = target.getId();
+            boolean hasPosDelta = false;
+            double posVx = 0.0;
+            double posVy = 0.0;
+            double posVz = 0.0;
+            if (state.trackedTargetId == targetId) {
+                long dt = nowTick - state.trackedTick;
+                if (dt >= 1L && dt <= 4L) {
+                    double invDt = 1.0 / dt;
+                    posVx = (tx - state.lastTx) * invDt;
+                    posVy = (ty - state.lastTy) * invDt;
+                    posVz = (tz - state.lastTz) * invDt;
+                    hasPosDelta = true;
+                } else if (dt == 0L && state.hasVelSample) {
+                    // Same tick re-query -> reuse smoothed sample without distorting EMA.
+                    return computeBallisticAim(
+                            eyeX, eyeY, eyeZ, tx, ty, tz,
+                            state.emaVx, state.emaVy, state.emaVz,
+                            speed, gravity, drag);
+                }
+            } else {
+                state.hasVelSample = false;
+            }
+            estimateTargetVelocity(
+                    onGround, dm.x, dm.y, dm.z,
+                    hasPosDelta, posVx, posVy, posVz,
+                    state.hasVelSample, state.emaVx, state.emaVy, state.emaVz,
+                    state.velScratch);
+            vx = state.velScratch[0];
+            vy = state.velScratch[1];
+            vz = state.velScratch[2];
+            state.trackedTargetId = targetId;
+            state.trackedTick = nowTick;
+            state.lastTx = tx;
+            state.lastTy = ty;
+            state.lastTz = tz;
+            state.emaVx = vx;
+            state.emaVy = vy;
+            state.emaVz = vz;
+            state.hasVelSample = true;
+        } else {
+            vx = dm.x;
+            vy = (onGround && dm.y < 0.0 && dm.y >= GROUNDED_GRAVITY_EPS) ? 0.0 : dm.y;
+            vz = dm.z;
+        }
+
+        return computeBallisticAim(eyeX, eyeY, eyeZ, tx, ty, tz, vx, vy, vz, speed, gravity, drag);
+    }
+
+    private static double resolveEffectiveDrag(
+            OalgoCompanionEntity companion,
+            RangedWeaponKind weaponKind,
+            double speed
+    ) {
+        if (weaponKind == RangedWeaponKind.TRIDENT) {
+            return TRIDENT_DRAG;
+        }
+        if (weaponKind == RangedWeaponKind.TACZ_GUN || speed >= 6.0) {
+            return FIREARM_DRAG;
+        }
+        if ((weaponKind == RangedWeaponKind.BOW || weaponKind == RangedWeaponKind.CROSSBOW)
+                && companion != null && companion.isUnderWater()) {
+            return WATER_ARROW_DRAG;
+        }
+        return weaponKind != null ? weaponKind.defaultDrag() : ARROW_DRAG;
     }
 
     /**
@@ -668,9 +1140,182 @@ public final class CompanionRangedCombat {
     }
 
     /**
+     * Pure-Java moving-friendly corridor check: protects allies who are currently clear of the
+     * firing line but moving into the projectile's path during its flight time (swept AABB union
+     * from {@code t = 0} to the projectile's crossing time, capped at {@link #MAX_FRIENDLY_LEAD_TICKS}).
+     */
+    public static boolean isMovingFriendlyInLineOfFire(
+            double shooterX, double shooterY, double shooterZ,
+            double targetX, double targetY, double targetZ,
+            double friendlyX, double friendlyFeetY, double friendlyZ,
+            double friendlyVx, double friendlyVy, double friendlyVz,
+            double friendlyHalfWidth, double friendlyHeight,
+            double projectileSpeed
+    ) {
+        double r = Math.max(0.3, friendlyHalfWidth) + FRIENDLY_FIRE_MARGIN_XZ;
+        double h = Math.max(0.5, friendlyHeight);
+        double minX = friendlyX - r;
+        double minY = friendlyFeetY - FRIENDLY_FIRE_MARGIN_Y;
+        double minZ = friendlyZ - r;
+        double maxX = friendlyX + r;
+        double maxY = friendlyFeetY + h + FRIENDLY_FIRE_MARGIN_Y;
+        double maxZ = friendlyZ + r;
+
+        if (segmentIntersectsBox(shooterX, shooterY, shooterZ, targetX, targetY, targetZ,
+                minX, minY, minZ, maxX, maxY, maxZ)) {
+            return true;
+        }
+        double fvx = Double.isFinite(friendlyVx) ? clamp(friendlyVx, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) : 0.0;
+        double fvy = Double.isFinite(friendlyVy) ? clamp(friendlyVy, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) : 0.0;
+        double fvz = Double.isFinite(friendlyVz) ? clamp(friendlyVz, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) : 0.0;
+        if (fvx * fvx + fvy * fvy + fvz * fvz < 1.0e-5) {
+            return false;
+        }
+        double safeSpeed = Double.isFinite(projectileSpeed) ? Math.max(0.5, projectileSpeed) : BOW_PROJECTILE_SPEED;
+        double distToAlly = Math.sqrt(
+                (friendlyX - shooterX) * (friendlyX - shooterX)
+                        + (friendlyFeetY + h * 0.5 - shooterY) * (friendlyFeetY + h * 0.5 - shooterY)
+                        + (friendlyZ - shooterZ) * (friendlyZ - shooterZ));
+        double tCross = clamp(distToAlly / safeSpeed, 0.5, MAX_FRIENDLY_LEAD_TICKS);
+        double predDx = fvx * tCross;
+        double predDy = fvy * 0.5 * tCross;
+        double predDz = fvz * tCross;
+        double sMinX = Math.min(minX, minX + predDx);
+        double sMinY = Math.min(minY, minY + predDy);
+        double sMinZ = Math.min(minZ, minZ + predDz);
+        double sMaxX = Math.max(maxX, maxX + predDx);
+        double sMaxY = Math.max(maxY, maxY + predDy);
+        double sMaxZ = Math.max(maxZ, maxZ + predDz);
+        return segmentIntersectsBox(shooterX, shooterY, shooterZ, targetX, targetY, targetZ,
+                sMinX, sMinY, sMinZ, sMaxX, sMaxY, sMaxZ);
+    }
+
+    /**
+     * Pure-Java multi-segment curved ballistic arc friendly-fire check (samples 4 exact chords
+     * along {@code [0, flightTicks]} against the ally's velocity-swept safety-inflated bounding box).
+     */
+    public static boolean isFriendlyOnBallisticArc(
+            double shooterX, double shooterY, double shooterZ,
+            float yawDeg, float pitchDeg,
+            double projectileSpeed, double gravityPerTickSq, double dragPerTick,
+            double flightTicks,
+            double friendlyX, double friendlyFeetY, double friendlyZ,
+            double friendlyVx, double friendlyVy, double friendlyVz,
+            double friendlyHalfWidth, double friendlyHeight
+    ) {
+        if (!Double.isFinite(flightTicks) || flightTicks <= 0.0 || !Float.isFinite(yawDeg) || !Float.isFinite(pitchDeg)) {
+            return false;
+        }
+        double safeSpeed = Double.isFinite(projectileSpeed) ? Math.max(0.25, projectileSpeed) : BOW_PROJECTILE_SPEED;
+        double r = Math.max(0.3, friendlyHalfWidth) + FRIENDLY_FIRE_MARGIN_XZ;
+        double h = Math.max(0.5, friendlyHeight);
+        double fvx = Double.isFinite(friendlyVx) ? clamp(friendlyVx, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) : 0.0;
+        double fvy = Double.isFinite(friendlyVy) ? clamp(friendlyVy, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) : 0.0;
+        double fvz = Double.isFinite(friendlyVz) ? clamp(friendlyVz, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) : 0.0;
+
+        double distToAlly = Math.sqrt(
+                (friendlyX - shooterX) * (friendlyX - shooterX)
+                        + (friendlyFeetY + h * 0.5 - shooterY) * (friendlyFeetY + h * 0.5 - shooterY)
+                        + (friendlyZ - shooterZ) * (friendlyZ - shooterZ));
+        double tCross = clamp(distToAlly / safeSpeed, 0.0, Math.min(flightTicks, MAX_FRIENDLY_LEAD_TICKS));
+
+        double minX = Math.min(friendlyX - r, friendlyX + fvx * tCross - r);
+        double minY = Math.min(friendlyFeetY - FRIENDLY_FIRE_MARGIN_Y, friendlyFeetY + fvy * 0.5 * tCross - FRIENDLY_FIRE_MARGIN_Y);
+        double minZ = Math.min(friendlyZ - r, friendlyZ + fvz * tCross - r);
+        double maxX = Math.max(friendlyX + r, friendlyX + fvx * tCross + r);
+        double maxY = Math.max(friendlyFeetY + h + FRIENDLY_FIRE_MARGIN_Y, friendlyFeetY + h + fvy * 0.5 * tCross + FRIENDLY_FIRE_MARGIN_Y);
+        double maxZ = Math.max(friendlyZ + r, friendlyZ + fvz * tCross + r);
+
+        double yawRad = Math.toRadians(yawDeg);
+        double pitchRad = Math.toRadians(pitchDeg);
+        double cosPitch = Math.cos(pitchRad);
+        double vx0 = -Math.sin(yawRad) * cosPitch * safeSpeed;
+        double vy0 = -Math.sin(pitchRad) * safeSpeed;
+        double vz0 = Math.cos(yawRad) * cosPitch * safeSpeed;
+        double safeDrag = Double.isFinite(dragPerTick) ? clamp(dragPerTick, 0.20, 1.0) : ARROW_DRAG;
+        double safeG = Double.isFinite(gravityPerTickSq) ? Math.max(0.0, gravityPerTickSq) : 0.0;
+
+        double prevX = shooterX;
+        double prevY = shooterY;
+        double prevZ = shooterZ;
+        final int steps = 4;
+        for (int i = 1; i <= steps; i++) {
+            double ti = (flightTicks * i) / steps;
+            double s = discreteDragSum(ti, safeDrag);
+            double drop = discreteGravityDrop(ti, safeG, safeDrag, s);
+            double nx = shooterX + vx0 * s;
+            double ny = shooterY + vy0 * s - drop;
+            double nz = shooterZ + vz0 * s;
+            if (segmentIntersectsBox(prevX, prevY, prevZ, nx, ny, nz, minX, minY, minZ, maxX, maxY, maxZ)) {
+                return true;
+            }
+            prevX = nx;
+            prevY = ny;
+            prevZ = nz;
+        }
+        return false;
+    }
+
+    /**
+     * Pure-Java behind-target overshoot corridor check: protects allies standing directly behind
+     * a hostile target (e.g. owner in melee combat with the target) within {@code overshootBlocks}
+     * along the shot ray so a missed or lethal-pass-through shot never hits them.
+     */
+    public static boolean isFriendlyInOvershootCorridor(
+            double shooterX, double shooterY, double shooterZ,
+            double targetX, double targetY, double targetZ,
+            double overshootBlocks,
+            double friendlyX, double friendlyFeetY, double friendlyZ,
+            double friendlyHalfWidth, double friendlyHeight
+    ) {
+        if (overshootBlocks <= 0.0) {
+            return false;
+        }
+        double dx = targetX - shooterX;
+        double dy = targetY - shooterY;
+        double dz = targetZ - shooterZ;
+        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 1.0e-4) {
+            return false;
+        }
+        double inv = overshootBlocks / len;
+        return isFriendlyInLineOfFire(
+                targetX, targetY, targetZ,
+                targetX + dx * inv, targetY + dy * inv, targetZ + dz * inv,
+                friendlyX, friendlyFeetY, friendlyZ,
+                friendlyHalfWidth, friendlyHeight);
+    }
+
+    /**
+     * Pure-Java protected-entity classification policy (unit-testable without MC entity bootstrap).
+     */
+    public static boolean isProtectedEntityFlags(
+            boolean isSelf,
+            boolean isOwner,
+            boolean isPlayer,
+            boolean isCompanion,
+            boolean isTamedPet,
+            boolean isOwnedByPlayerOrCompanion,
+            boolean isPlayerCreatedGolem,
+            boolean isAllay,
+            boolean isSameTeamAlly
+    ) {
+        return isSelf
+                || isOwner
+                || isPlayer
+                || isCompanion
+                || isTamedPet
+                || isOwnedByPlayerOrCompanion
+                || isPlayerCreatedGolem
+                || isAllay
+                || isSameTeamAlly;
+    }
+
+    /**
      * Strict friendly-fire target guard: returns {@code true} if {@code candidate} MUST NEVER be
-     * shot (self, companion's owner / Kaira666, any {@link Player}, any {@link OalgoCompanionEntity},
-     * or any tamed pet — aligned with {@link CompanionMeleeCombat#isProtectedTarget}).
+     * shot (self, companion's owner, any {@link Player}, any {@link OalgoCompanionEntity},
+     * any tamed {@link TamableAnimal}, any tamed {@link AbstractHorse}, any {@link OwnableEntity}
+     * owned by a player/companion, player-created {@link IronGolem}, {@link Allay}, or same-team ally).
      */
     public static boolean isProtectedTarget(OalgoCompanionEntity companion, Entity candidate) {
         if (companion == null || candidate == null) {
@@ -679,10 +1324,35 @@ public final class CompanionRangedCombat {
         if (candidate == companion
                 || companion.isOwner(candidate)
                 || candidate instanceof Player
-                || candidate instanceof OalgoCompanionEntity) {
+                || candidate instanceof OalgoCompanionEntity
+                || candidate instanceof Allay) {
             return true;
         }
-        return candidate instanceof TamableAnimal tamable && tamable.isTame();
+        if (candidate instanceof TamableAnimal tamable && tamable.isTame()) {
+            return true;
+        }
+        if (candidate instanceof AbstractHorse horse && horse.isTamed()) {
+            return true;
+        }
+        if (candidate instanceof IronGolem golem && golem.isPlayerCreated()) {
+            return true;
+        }
+        if (candidate instanceof OwnableEntity ownable) {
+            EntityReference<LivingEntity> ownerRef = ownable.getOwnerReference();
+            if (ownerRef != null) {
+                UUID ownerId = ownerRef.getUUID();
+                if (ownerId != null && (companion.isOwner(ownerId) || ownerId.equals(companion.getUUID()))) {
+                    return true;
+                }
+            }
+            LivingEntity rootOwner = ownable.getRootOwner();
+            if (rootOwner != null && (rootOwner instanceof Player
+                    || rootOwner instanceof OalgoCompanionEntity
+                    || companion.isOwner(rootOwner))) {
+                return true;
+            }
+        }
+        return companion.getTeam() != null && companion.isAlliedTo(candidate);
     }
 
     /**
@@ -713,13 +1383,30 @@ public final class CompanionRangedCombat {
 
     /**
      * Full server-side line-of-sight and strict friendly-fire verification using {@link ClipContext}
-     * plus inflated bounding-box checks along both the direct line and ballistic arc midpoint.
+     * plus zero-alloc inflated &amp; velocity-swept bounding-box checks along the direct line,
+     * multi-segment ballistic arc, and behind-target overshoot corridor.
      */
     public static LineOfSightResult checkLineOfSight(
             ServerLevel level,
             OalgoCompanionEntity companion,
             LivingEntity target,
             BallisticAim aim
+    ) {
+        return checkLineOfSight(level, companion, target, aim, BOW_PROJECTILE_SPEED, ARROW_GRAVITY, ARROW_DRAG);
+    }
+
+    /**
+     * Weapon-accurate overload checking the true curved trajectory for the equipped projectile's
+     * speed, gravity, and drag, plus moving-ally swept AABBs and behind-target overshoot safety.
+     */
+    public static LineOfSightResult checkLineOfSight(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            LivingEntity target,
+            BallisticAim aim,
+            double projectileSpeed,
+            double gravityPerTickSq,
+            double dragPerTick
     ) {
         if (level == null || companion == null || target == null || !target.isAlive()) {
             return LineOfSightResult.wall("invalid_target");
@@ -728,22 +1415,61 @@ public final class CompanionRangedCombat {
             return LineOfSightResult.friendly(target.getName().getString());
         }
 
-        Vec3 eye = companion.getEyePosition();
-        Vec3 targetPos = (aim != null && aim.valid())
-                ? new Vec3(aim.predictedX(), aim.predictedY(), aim.predictedZ())
-                : targetAimPoint(target);
+        double eyeX = companion.getX();
+        double eyeY = companion.getEyeY();
+        double eyeZ = companion.getZ();
+        Vec3 eye = new Vec3(eyeX, eyeY, eyeZ);
 
-        // Compute parabolic arc midpoint for lobbed projectiles so low ceilings/arches are detected.
-        double dist = eye.distanceTo(targetPos);
-        Vec3 arcMid = null;
-        if (aim != null && aim.valid() && dist > 6.0) {
-            Vec3 launchDir = aim.directionVector();
-            double halfDist = dist * 0.5;
-            double midPitchY = eye.y + launchDir.y * halfDist;
-            double straightMidY = (eye.y + targetPos.y) * 0.5;
-            double apexY = Math.max(straightMidY, (midPitchY + straightMidY) * 0.5);
-            if (apexY - straightMidY > 0.45) {
-                arcMid = new Vec3((eye.x + targetPos.x) * 0.5, apexY, (eye.z + targetPos.z) * 0.5);
+        double tx;
+        double ty;
+        double tz;
+        if (aim != null && aim.valid()) {
+            tx = aim.predictedX();
+            ty = aim.predictedY();
+            tz = aim.predictedZ();
+        } else {
+            tx = target.getX();
+            ty = target.getY() + target.getBbHeight() * 0.65;
+            tz = target.getZ();
+        }
+        Vec3 targetPos = new Vec3(tx, ty, tz);
+
+        double dx = tx - eyeX;
+        double dy = ty - eyeY;
+        double dz = tz - eyeZ;
+        double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+        // Compute true multi-point curved trajectory waypoints for lobbed arcs so low ceilings,
+        // doorways, and elevated allies are caught accurately.
+        boolean checkCurvedArc = false;
+        double arc1X = 0.0, arc1Y = 0.0, arc1Z = 0.0;
+        double arc2X = 0.0, arc2Y = 0.0, arc2Z = 0.0;
+        double arc3X = 0.0, arc3Y = 0.0, arc3Z = 0.0;
+        double safeSpeed = Double.isFinite(projectileSpeed) ? Math.max(0.25, projectileSpeed) : BOW_PROJECTILE_SPEED;
+        double safeGravity = Double.isFinite(gravityPerTickSq) ? Math.max(0.0, gravityPerTickSq) : ARROW_GRAVITY;
+        double safeDrag = Double.isFinite(dragPerTick) ? clamp(dragPerTick, 0.20, 1.0) : ARROW_DRAG;
+
+        if (aim != null && aim.valid() && dist > 4.5 && aim.flightTicks() > 1.5 && safeGravity > 1.0e-5) {
+            RangedState st = STATES.get(companion.getUUID());
+            double[] tmp = st != null ? st.arcScratch : new double[3];
+            sampleBallisticPoint(eyeX, eyeY, eyeZ, aim.yawDeg(), aim.pitchDeg(),
+                    safeSpeed, safeGravity, safeDrag, aim.flightTicks() * 0.50, tmp);
+            arc2X = tmp[0];
+            arc2Y = tmp[1];
+            arc2Z = tmp[2];
+            double straightMidY = (eyeY + ty) * 0.5;
+            if (arc2Y - straightMidY > 0.30) {
+                checkCurvedArc = true;
+                sampleBallisticPoint(eyeX, eyeY, eyeZ, aim.yawDeg(), aim.pitchDeg(),
+                        safeSpeed, safeGravity, safeDrag, aim.flightTicks() * 0.25, tmp);
+                arc1X = tmp[0];
+                arc1Y = tmp[1];
+                arc1Z = tmp[2];
+                sampleBallisticPoint(eyeX, eyeY, eyeZ, aim.yawDeg(), aim.pitchDeg(),
+                        safeSpeed, safeGravity, safeDrag, aim.flightTicks() * 0.75, tmp);
+                arc3X = tmp[0];
+                arc3Y = tmp[1];
+                arc3Z = tmp[2];
             }
         }
 
@@ -751,37 +1477,104 @@ public final class CompanionRangedCombat {
         if (isSegmentBlockedByWall(level, companion, eye, targetPos, dist)) {
             return LineOfSightResult.wall("wall");
         }
-        if (arcMid != null) {
-            double seg1Dist = eye.distanceTo(arcMid);
-            if (isSegmentBlockedByWall(level, companion, eye, arcMid, seg1Dist + 0.25)) {
+        if (checkCurvedArc) {
+            Vec3 p1 = new Vec3(arc1X, arc1Y, arc1Z);
+            Vec3 p2 = new Vec3(arc2X, arc2Y, arc2Z);
+            Vec3 p3 = new Vec3(arc3X, arc3Y, arc3Z);
+            if (isSegmentBlockedByWall(level, companion, eye, p1, eye.distanceTo(p1) + 0.20)
+                    || isSegmentBlockedByWall(level, companion, p1, p2, p1.distanceTo(p2) + 0.20)
+                    || isSegmentBlockedByWall(level, companion, p2, p3, p2.distanceTo(p3) + 0.20)
+                    || isSegmentBlockedByWall(level, companion, p3, targetPos, p3.distanceTo(targetPos))) {
                 return LineOfSightResult.wall("ceiling");
             }
         }
 
-        // 2. Strict friendly-fire entity corridor guard (owner Kaira666, players, companions, owner pets).
-        AABB corridor = new AABB(eye, targetPos).inflate(1.4, 1.4, 1.4);
-        if (arcMid != null) {
-            corridor = corridor.minmax(new AABB(arcMid, arcMid).inflate(1.4));
+        // Compute behind-target overshoot ray endpoint (clamped at first solid wall behind target)
+        // so an owner/ally standing right behind a hostile target is never hit by a miss/pass-through.
+        double overX = tx;
+        double overY = ty;
+        double overZ = tz;
+        boolean hasOvershoot = dist > 0.5;
+        if (hasOvershoot) {
+            double inv = OVERSHOOT_SAFETY_BLOCKS / dist;
+            Vec3 rawOver = new Vec3(tx + dx * inv, ty + dy * inv, tz + dz * inv);
+            BlockHitResult backWall = level.clip(new ClipContext(
+                    targetPos, rawOver, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, companion));
+            if (backWall.getType() != HitResult.Type.MISS) {
+                Vec3 hitLoc = backWall.getLocation();
+                overX = hitLoc.x;
+                overY = hitLoc.y;
+                overZ = hitLoc.z;
+            } else {
+                overX = rawOver.x;
+                overY = rawOver.y;
+                overZ = rawOver.z;
+            }
         }
+
+        // 2. Strict friendly-fire entity corridor guard (zero AABB.inflate per ally, includes moving-ally sweep).
+        double cMinX = Math.min(Math.min(eyeX, tx), overX);
+        double cMinY = Math.min(Math.min(eyeY, ty), overY);
+        double cMinZ = Math.min(Math.min(eyeZ, tz), overZ);
+        double cMaxX = Math.max(Math.max(eyeX, tx), overX);
+        double cMaxY = Math.max(Math.max(eyeY, ty), overY);
+        double cMaxZ = Math.max(Math.max(eyeZ, tz), overZ);
+        if (checkCurvedArc) {
+            cMaxY = Math.max(cMaxY, Math.max(arc1Y, Math.max(arc2Y, arc3Y)));
+            cMinY = Math.min(cMinY, Math.min(arc1Y, Math.min(arc2Y, arc3Y)));
+        }
+        AABB corridor = new AABB(
+                cMinX - 2.0, cMinY - 1.5, cMinZ - 2.0,
+                cMaxX + 2.0, cMaxY + 1.5, cMaxZ + 2.0);
         List<Entity> protectedEntities = level.getEntities(companion, corridor,
                 e -> e.isAlive() && e != target && isProtectedTarget(companion, e));
-        for (Entity ally : protectedEntities) {
-            AABB box = ally.getBoundingBox().inflate(FRIENDLY_FIRE_MARGIN_XZ, FRIENDLY_FIRE_MARGIN_Y, FRIENDLY_FIRE_MARGIN_XZ);
-            if (segmentIntersectsBox(eye.x, eye.y, eye.z, targetPos.x, targetPos.y, targetPos.z,
-                    box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)) {
+        for (int i = 0, n = protectedEntities.size(); i < n; i++) {
+            Entity ally = protectedEntities.get(i);
+            AABB rawBox = ally.getBoundingBox();
+            double bMinX = rawBox.minX - FRIENDLY_FIRE_MARGIN_XZ;
+            double bMinY = rawBox.minY - FRIENDLY_FIRE_MARGIN_Y;
+            double bMinZ = rawBox.minZ - FRIENDLY_FIRE_MARGIN_XZ;
+            double bMaxX = rawBox.maxX + FRIENDLY_FIRE_MARGIN_XZ;
+            double bMaxY = rawBox.maxY + FRIENDLY_FIRE_MARGIN_Y;
+            double bMaxZ = rawBox.maxZ + FRIENDLY_FIRE_MARGIN_XZ;
+
+            // Expand box along ally's movement vector up to projectile crossing time so moving allies
+            // cannot walk directly into an arrow/bullet in flight.
+            Vec3 allyVel = ally.getDeltaMovement();
+            double avx = allyVel.x;
+            double avy = (ally.onGround() && allyVel.y < 0.0 && allyVel.y >= GROUNDED_GRAVITY_EPS) ? 0.0 : allyVel.y;
+            double avz = allyVel.z;
+            if (avx * avx + avy * avy + avz * avz > 1.0e-5) {
+                double adx = ally.getX() - eyeX;
+                double ady = ally.getY() + ally.getBbHeight() * 0.5 - eyeY;
+                double adz = ally.getZ() - eyeZ;
+                double tCross = clamp(Math.sqrt(adx * adx + ady * ady + adz * adz) / safeSpeed, 0.5, MAX_FRIENDLY_LEAD_TICKS);
+                double sx = clamp(avx, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) * tCross;
+                double sy = clamp(avy, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) * 0.5 * tCross;
+                double sz = clamp(avz, -MAX_TARGET_SPEED_PER_TICK, MAX_TARGET_SPEED_PER_TICK) * tCross;
+                if (sx < 0.0) bMinX += sx; else bMaxX += sx;
+                if (sy < 0.0) bMinY += sy; else bMaxY += sy;
+                if (sz < 0.0) bMinZ += sz; else bMaxZ += sz;
+            }
+
+            if (segmentIntersectsBox(eyeX, eyeY, eyeZ, tx, ty, tz, bMinX, bMinY, bMinZ, bMaxX, bMaxY, bMaxZ)) {
                 return LineOfSightResult.friendly(ally.getName().getString());
             }
-            if (arcMid != null) {
-                if (segmentIntersectsBox(eye.x, eye.y, eye.z, arcMid.x, arcMid.y, arcMid.z,
-                        box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)
-                        || segmentIntersectsBox(arcMid.x, arcMid.y, arcMid.z, targetPos.x, targetPos.y, targetPos.z,
-                        box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)) {
+            if (hasOvershoot && segmentIntersectsBox(tx, ty, tz, overX, overY, overZ,
+                    bMinX, bMinY, bMinZ, bMaxX, bMaxY, bMaxZ)) {
+                return LineOfSightResult.friendly(ally.getName().getString());
+            }
+            if (checkCurvedArc) {
+                if (segmentIntersectsBox(eyeX, eyeY, eyeZ, arc1X, arc1Y, arc1Z, bMinX, bMinY, bMinZ, bMaxX, bMaxY, bMaxZ)
+                        || segmentIntersectsBox(arc1X, arc1Y, arc1Z, arc2X, arc2Y, arc2Z, bMinX, bMinY, bMinZ, bMaxX, bMaxY, bMaxZ)
+                        || segmentIntersectsBox(arc2X, arc2Y, arc2Z, arc3X, arc3Y, arc3Z, bMinX, bMinY, bMinZ, bMaxX, bMaxY, bMaxZ)
+                        || segmentIntersectsBox(arc3X, arc3Y, arc3Z, tx, ty, tz, bMinX, bMinY, bMinZ, bMaxX, bMaxY, bMaxZ)) {
                     return LineOfSightResult.friendly(ally.getName().getString());
                 }
             }
         }
 
-        return LineOfSightResult.clearLine();
+        return LineOfSightResult.CLEAR;
     }
 
     public static boolean hasClearLineOfSight(
@@ -848,11 +1641,16 @@ public final class CompanionRangedCombat {
         AABB corridor = new AABB(origin, rayEnd).inflate(1.25, 1.25, 1.25);
         List<Entity> allies = level.getEntities(companion, corridor,
                 e -> e.isAlive() && e != target && isProtectedTarget(companion, e));
-        for (Entity ally : allies) {
-            AABB allyBox = ally.getBoundingBox().inflate(
-                    FRIENDLY_FIRE_MARGIN_XZ, FRIENDLY_FIRE_MARGIN_Y, FRIENDLY_FIRE_MARGIN_XZ);
+        for (int i = 0, n = allies.size(); i < n; i++) {
+            Entity ally = allies.get(i);
+            AABB allyBox = ally.getBoundingBox();
             if (segmentIntersectsBox(origin.x, origin.y, origin.z, rayEnd.x, rayEnd.y, rayEnd.z,
-                    allyBox.minX, allyBox.minY, allyBox.minZ, allyBox.maxX, allyBox.maxY, allyBox.maxZ)) {
+                    allyBox.minX - FRIENDLY_FIRE_MARGIN_XZ,
+                    allyBox.minY - FRIENDLY_FIRE_MARGIN_Y,
+                    allyBox.minZ - FRIENDLY_FIRE_MARGIN_XZ,
+                    allyBox.maxX + FRIENDLY_FIRE_MARGIN_XZ,
+                    allyBox.maxY + FRIENDLY_FIRE_MARGIN_Y,
+                    allyBox.maxZ + FRIENDLY_FIRE_MARGIN_XZ)) {
                 return ally.getName().getString();
             }
         }
@@ -1017,26 +1815,196 @@ public final class CompanionRangedCombat {
         }
         double dist = companion.distanceTo(target);
         boolean isForcedRanged = OalgoCompanionEntity.COMBAT_STYLE_RANGED.equals(style);
+        RangedState st = STATES.get(companion.getUUID());
         // Fast-path reject before scanning inventory or raycasting when out of auto-ranged distance band.
         if (!isForcedRanged) {
             if (dist > MAX_RANGED_DISTANCE || dist < MELEE_SWITCH_DISTANCE) {
                 return false;
             }
-            RangedState st = STATES.get(companion.getUUID());
             if (dist < RANGED_ENGAGE_MIN_DISTANCE && (st == null || !st.usingRanged)) {
                 return false;
             }
         }
-        RangedLoadout loadout = inspectRangedLoadout(companion, "auto");
+        RangedState state = st != null ? st : STATES.computeIfAbsent(companion.getUUID(), k -> new RangedState());
+        RangedLoadout loadout = resolveCachedLoadout(level, companion, "auto", target, state);
         if (!loadout.isUsable()) {
             return false;
         }
+        // Conserve short-range/fragile fallback weapons when target is outside effective range.
+        double dy = target.getY() - companion.getY();
+        if (!isForcedRanged && !isWithinWeaponEffectiveRange(loadout.kind(), dist, dy)) {
+            return false;
+        }
         boolean los = hasClearLineOfSight(level, companion, target, null);
-        RangedState st = STATES.get(companion.getUUID());
-        boolean wasRanged = st != null && st.usingRanged;
+        boolean wasRanged = state.usingRanged;
         CombatDecision dec = decideCombatMode(style, dist, true, los, wasRanged);
         return dec == CombatDecision.RANGED
                 || (dec == CombatDecision.HOLD_FIRE && isForcedRanged);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3b. Smart Ammo Conservation & Reload Timing Policies (Pure Static)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Pure-Java arrow priority scorer conserving rare tipped/spectral arrows for high-value
+     * targets and ALWAYS preferring plain {@code minecraft:arrow} for Infinity bows (because
+     * firing tipped/spectral arrows from an Infinity bow consumes them!).
+     */
+    public static int scoreArrowCandidate(String arrowItemId, boolean bowHasInfinity, boolean targetIsHighValue) {
+        if (arrowItemId == null || arrowItemId.isBlank()) {
+            return 0;
+        }
+        boolean isPlainArrow = equalsAsciiIgnoreCase(arrowItemId, "minecraft:arrow")
+                || equalsAsciiIgnoreCase(arrowItemId, "arrow");
+        boolean isTipped = containsAsciiIgnoreCase(arrowItemId, "tipped_arrow");
+        boolean isSpectral = containsAsciiIgnoreCase(arrowItemId, "spectral_arrow");
+        if (bowHasInfinity) {
+            if (isPlainArrow) {
+                return 1000;
+            }
+            return isSpectral ? 40 : (isTipped ? 20 : 60);
+        }
+        if (targetIsHighValue) {
+            if (isTipped) {
+                return 120;
+            }
+            if (isSpectral) {
+                return 90;
+            }
+            return isPlainArrow ? 70 : 80;
+        }
+        // Standard target: conserve special arrows and fire plain arrows first.
+        if (isPlainArrow) {
+            return 100;
+        }
+        if (isSpectral) {
+            return 45;
+        }
+        return isTipped ? 25 : 65;
+    }
+
+    /**
+     * Pure-Java i-frame ammo conservation guard: returns {@code true} when releasing a high-value
+     * single-shot projectile now would arrive while the target is still in damage-immunity frames
+     * ({@code invulnerableTime > 10}), wasting the arrow/bolt/trident/potion.
+     */
+    public static boolean shouldHoldShotForIframes(
+            int targetInvulnerableTime,
+            double flightTicks,
+            boolean immediateShot,
+            RangedWeaponKind kind
+    ) {
+        if (immediateShot || kind == null) {
+            return false;
+        }
+        boolean conserveKind = kind == RangedWeaponKind.BOW
+                || kind == RangedWeaponKind.CROSSBOW
+                || kind == RangedWeaponKind.TRIDENT
+                || kind == RangedWeaponKind.SPLASH_POTION;
+        if (!conserveKind) {
+            return false;
+        }
+        int remainingIframes = targetInvulnerableTime - IFRAME_DAMAGE_THRESHOLD;
+        if (remainingIframes <= 1) {
+            return false;
+        }
+        double safeFlight = Double.isFinite(flightTicks) ? Math.max(0.0, flightTicks) : 0.0;
+        return remainingIframes > Math.ceil(safeFlight) + 1.0;
+    }
+
+    /**
+     * Pure-Java trident conservation guard: prevents permanently throwing away a non-Loyalty
+     * trident at a grounded nearby mob unless the caller explicitly requested {@code "trident"}.
+     */
+    public static boolean shouldConserveTrident(
+            boolean hasLoyalty,
+            boolean explicitTridentPreference,
+            double distanceToTarget,
+            boolean targetAirborne
+    ) {
+        if (hasLoyalty || explicitTridentPreference) {
+            return false;
+        }
+        return !targetAirborne && Double.isFinite(distanceToTarget) && distanceToTarget < 12.0;
+    }
+
+    /**
+     * Pure-Java smart tactical reload timing policy:
+     * <ul>
+     *   <li>Always reloads when completely empty ({@code ammoInMag == 0 && !bulletInBarrel}) with reserve ammo.</li>
+     *   <li>Opportunistically reloads behind cover / LOS-blocked pauses when mag is {@code <= 30%}.</li>
+     *   <li>Opportunistically tops off during idle post-combat lulls when mag is {@code < 60%}.</li>
+     *   <li>Never interrupts an active clear-LOS duel to reload early when rounds remain (especially vs low-HP targets).</li>
+     * </ul>
+     */
+    public static boolean shouldTriggerTacticalReload(
+            int ammoInMag,
+            int maxAmmo,
+            boolean bulletInBarrel,
+            int reserveAmmo,
+            boolean losBlockedOrCover,
+            boolean combatIdle,
+            boolean targetLowHp
+    ) {
+        if (reserveAmmo <= 0) {
+            return false;
+        }
+        if (ammoInMag <= 0 && !bulletInBarrel) {
+            return true;
+        }
+        if (maxAmmo <= 1 || ammoInMag >= maxAmmo) {
+            return false;
+        }
+        if (combatIdle) {
+            int idleThreshold = Math.max(1, (int) Math.ceil(maxAmmo * TACTICAL_RELOAD_IDLE_RATIO));
+            return ammoInMag < idleThreshold;
+        }
+        if (losBlockedOrCover && !targetLowHp) {
+            int coverThreshold = Math.max(1, (int) Math.floor(maxAmmo * TACTICAL_RELOAD_COVER_RATIO));
+            return ammoInMag <= coverThreshold;
+        }
+        return false;
+    }
+
+    /**
+     * Pure-Java weapon effective range guard preventing futile ammo waste (e.g. throwing splash
+     * potions at 25m where projectile speed 0.85 cannot physically reach).
+     */
+    public static boolean isWithinWeaponEffectiveRange(
+            RangedWeaponKind kind,
+            double distance,
+            double heightDelta
+    ) {
+        if (kind == null || kind == RangedWeaponKind.NONE || !Double.isFinite(distance) || distance < 0.0) {
+            return false;
+        }
+        double effectiveDist = distance + (Double.isFinite(heightDelta) && heightDelta > 0.0 ? heightDelta * 0.65 : 0.0);
+        return switch (kind) {
+            case SPLASH_POTION -> effectiveDist <= SPLASH_POTION_MAX_EFFECTIVE_RANGE;
+            case SNOWBALL, EGG -> effectiveDist <= THROWABLE_MAX_EFFECTIVE_RANGE;
+            case TRIDENT -> effectiveDist <= TRIDENT_MAX_EFFECTIVE_RANGE;
+            default -> distance <= MAX_RANGED_DISTANCE;
+        };
+    }
+
+    /**
+     * Pure-Java durability conservation score penalty discouraging snapping a 1-3 durability
+     * enchanted bow/crossbow/trident when a healthy backup exists.
+     */
+    public static double durabilityScorePenalty(int damageValue, int maxDamage) {
+        if (maxDamage <= 0) {
+            return 0.0;
+        }
+        int remaining = maxDamage - damageValue;
+        if (remaining <= 1) {
+            return 35.0;
+        }
+        if (remaining <= 5) {
+            return 18.0;
+        }
+        double ratio = (double) remaining / maxDamage;
+        return ratio < 0.15 ? 8.0 : 0.0;
     }
 
     // -------------------------------------------------------------------------
@@ -1056,17 +2024,124 @@ public final class CompanionRangedCombat {
         return inspectRangedLoadoutInternal(companion, preferredWeapon, null, null);
     }
 
+    private static RangedLoadout resolveCachedLoadout(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            String preferredWeapon,
+            LivingEntity target,
+            RangedState state
+    ) {
+        String pref = normalizeWeaponPref(preferredWeapon);
+        boolean highValue = isHighValueTarget(target);
+        long nowTick = level != null ? level.getGameTime() : companion.tickCount;
+        CompanionInventory inv = companion.getInventory();
+        int selectedHotbar = inv.getSelectedHotbar();
+        ItemStack mainHand = inv.getMainHand();
+        Item mainItem = mainHand.isEmpty() ? null : mainHand.getItem();
+        int mainCount = mainHand.getCount();
+
+        if (state != null
+                && nowTick - state.loadoutCacheTick <= LOADOUT_CACHE_TTL_TICKS
+                && nowTick >= state.loadoutCacheTick
+                && pref.equals(state.loadoutCachePref)
+                && highValue == state.loadoutCacheHighValue
+                && selectedHotbar == state.loadoutCacheSelectedHotbar
+                && mainItem == state.loadoutCacheMainItem
+                && mainCount == state.loadoutCacheMainCount
+                && isCachedLoadoutStillValid(inv, state.cachedLoadout, state.cachedTaczInfo)) {
+            return state.cachedLoadout;
+        }
+
+        RangedLoadout fresh = inspectRangedLoadoutInternal(companion, pref, null, target, state);
+        if (state != null) {
+            state.loadoutCacheTick = nowTick;
+            state.loadoutCachePref = pref;
+            state.loadoutCacheHighValue = highValue;
+            state.loadoutCacheSelectedHotbar = selectedHotbar;
+            state.loadoutCacheMainItem = mainItem;
+            state.loadoutCacheMainCount = mainCount;
+            state.cachedLoadout = fresh;
+            if (fresh.kind() != RangedWeaponKind.TACZ_GUN) {
+                state.cachedTaczInfo = null;
+            }
+        }
+        return fresh;
+    }
+
+    private static boolean isCachedLoadoutStillValid(
+            CompanionInventory inv,
+            RangedLoadout loadout,
+            TaczCompanionBridge.TaczGunInfo cachedTacz
+    ) {
+        if (loadout == null) {
+            return false;
+        }
+        if (!loadout.isUsable()) {
+            return true;
+        }
+        int wSlot = loadout.weaponSlot();
+        if (wSlot < 0 || wSlot >= CompanionInventory.MAIN_SIZE) {
+            return false;
+        }
+        ItemStack weaponStack = inv.getItem(wSlot);
+        if (weaponStack.isEmpty()) {
+            return false;
+        }
+        return switch (loadout.kind()) {
+            case TACZ_GUN -> cachedTacz != null && cachedTacz.valid() && TaczCompanionBridge.isTaczGun(weaponStack);
+            case CROSSBOW -> weaponStack.getItem() instanceof CrossbowItem
+                    && (CrossbowItem.isCharged(weaponStack) || isValidArrowSlot(inv, loadout.ammoSlot()));
+            case BOW -> weaponStack.getItem() instanceof BowItem
+                    && (loadout.infiniteAmmo() || isValidArrowSlot(inv, loadout.ammoSlot()));
+            case TRIDENT -> weaponStack.getItem() instanceof TridentItem;
+            case SPLASH_POTION -> weaponStack.getItem() instanceof SplashPotionItem;
+            case SNOWBALL -> weaponStack.getItem() instanceof SnowballItem;
+            case EGG -> weaponStack.getItem() instanceof EggItem;
+            default -> false;
+        };
+    }
+
+    private static boolean isValidArrowSlot(CompanionInventory inv, int ammoSlot) {
+        if (ammoSlot == -2) {
+            ItemStack off = inv.getOffHand();
+            return !off.isEmpty() && off.getItem() instanceof ArrowItem;
+        }
+        if (ammoSlot >= 0 && ammoSlot < CompanionInventory.MAIN_SIZE) {
+            ItemStack st = inv.getItem(ammoSlot);
+            return !st.isEmpty() && st.getItem() instanceof ArrowItem;
+        }
+        return false;
+    }
+
+    private static boolean isHighValueTarget(LivingEntity target) {
+        if (target == null) {
+            return false;
+        }
+        return target.getMaxHealth() >= 40.0F || target.getArmorValue() >= 10;
+    }
+
     private static RangedLoadout inspectRangedLoadoutInternal(
             OalgoCompanionEntity companion,
             String preferredWeapon,
             TaczCompanionBridge.TaczGunInfo[] taczInfoOut,
             LivingEntity target
     ) {
+        return inspectRangedLoadoutInternal(companion, preferredWeapon, taczInfoOut, target, null);
+    }
+
+    private static RangedLoadout inspectRangedLoadoutInternal(
+            OalgoCompanionEntity companion,
+            String preferredWeapon,
+            TaczCompanionBridge.TaczGunInfo[] taczInfoOut,
+            LivingEntity target,
+            RangedState stateOut
+    ) {
         if (companion == null) {
-            return RangedLoadout.none();
+            return RangedLoadout.NONE;
         }
         String pref = normalizeWeaponPref(preferredWeapon);
         CompanionInventory inv = companion.getInventory();
+        boolean highValue = isHighValueTarget(target);
 
         // 1. TaCZ Firearms (single-pass findBestTaczGun avoids redundant 37-slot ammo scans)
         if ("auto".equals(pref) || "tacz".equals(pref)) {
@@ -1077,6 +2152,9 @@ public final class CompanionRangedCombat {
                     if (taczInfoOut != null && taczInfoOut.length > 0) {
                         taczInfoOut[0] = info;
                     }
+                    if (stateOut != null) {
+                        stateOut.cachedTaczInfo = info;
+                    }
                     ItemStack gunStack = inv.getItem(bestTacz.slot());
                     int totalAmmo = info.ammoInMag() + (info.bulletInBarrel() ? 1 : 0) + info.inventoryAmmo();
                     return new RangedLoadout(RangedWeaponKind.TACZ_GUN, bestTacz.slot(), -1, false, totalAmmo,
@@ -1085,40 +2163,41 @@ public final class CompanionRangedCombat {
                 }
             }
             if ("tacz".equals(pref)) {
-                return RangedLoadout.none();
+                return RangedLoadout.NONE;
             }
         }
 
         // 2. Crossbow (charged OR arrows available)
         if ("auto".equals(pref) || "crossbow".equals(pref)) {
-            RangedLoadout cb = findCrossbowLoadout(inv);
+            RangedLoadout cb = findCrossbowLoadout(inv, highValue);
             if (cb.isUsable()) {
                 return cb;
             }
             if ("crossbow".equals(pref)) {
-                return RangedLoadout.none();
+                return RangedLoadout.NONE;
             }
         }
 
         // 3. Bow (arrows available OR Infinity enchantment)
         if ("auto".equals(pref) || "bow".equals(pref)) {
-            RangedLoadout bow = findBowLoadout(inv);
+            RangedLoadout bow = findBowLoadout(inv, highValue);
             if (bow.isUsable()) {
                 return bow;
             }
             if ("bow".equals(pref)) {
-                return RangedLoadout.none();
+                return RangedLoadout.NONE;
             }
         }
 
-        // 4. Trident (prefers Loyalty)
+        // 4. Trident (prefers Loyalty; conserves non-Loyalty tridents against nearby grounded mobs in auto mode)
         if ("auto".equals(pref) || "trident".equals(pref)) {
-            RangedLoadout trident = findTridentLoadout(inv);
+            boolean explicitTrident = "trident".equals(pref);
+            RangedLoadout trident = findTridentLoadout(inv, explicitTrident, companion, target);
             if (trident.isUsable()) {
                 return trident;
             }
-            if ("trident".equals(pref)) {
-                return RangedLoadout.none();
+            if (explicitTrident) {
+                return RangedLoadout.NONE;
             }
         }
 
@@ -1129,7 +2208,7 @@ public final class CompanionRangedCombat {
                 return pot;
             }
             if ("potion".equals(pref)) {
-                return RangedLoadout.none();
+                return RangedLoadout.NONE;
             }
         }
 
@@ -1140,7 +2219,7 @@ public final class CompanionRangedCombat {
                 return sb;
             }
             if ("snowball".equals(pref)) {
-                return RangedLoadout.none();
+                return RangedLoadout.NONE;
             }
         }
         if ("auto".equals(pref) || "egg".equals(pref)) {
@@ -1150,7 +2229,7 @@ public final class CompanionRangedCombat {
             }
         }
 
-        return RangedLoadout.none();
+        return RangedLoadout.NONE;
     }
 
     public static boolean hasRangedWeaponWithAmmo(OalgoCompanionEntity companion, String preferredWeapon) {
@@ -1170,38 +2249,149 @@ public final class CompanionRangedCombat {
             TaczCompanionBridge.TaczGunInfo[] taczInfoOut,
             LivingEntity target
     ) {
-        RangedLoadout loadout = inspectRangedLoadoutInternal(companion, preferredWeapon, taczInfoOut, target);
+        RangedLoadout loadout = inspectRangedLoadoutInternal(companion, preferredWeapon, taczInfoOut, target, null);
         if (!loadout.isUsable()) {
             return loadout;
         }
         int hotbarSlot = bringSlotToMainHand(companion, loadout.weaponSlot());
+        if (hotbarSlot == loadout.weaponSlot()) {
+            return loadout;
+        }
         return new RangedLoadout(
                 loadout.kind(), hotbarSlot, loadout.ammoSlot(),
                 loadout.infiniteAmmo(), loadout.ammoCount(), loadout.weaponId(), loadout.detail()
         );
     }
 
+    private static RangedLoadout equipCachedRangedWeapon(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            String preferredWeapon,
+            LivingEntity target,
+            RangedState state
+    ) {
+        RangedLoadout loadout = resolveCachedLoadout(level, companion, preferredWeapon, target, state);
+        if (!loadout.isUsable()) {
+            return loadout;
+        }
+        int hotbarSlot = bringSlotToMainHand(companion, loadout.weaponSlot());
+        if (hotbarSlot == loadout.weaponSlot()) {
+            return loadout;
+        }
+        RangedLoadout updated = new RangedLoadout(
+                loadout.kind(), hotbarSlot, loadout.ammoSlot(),
+                loadout.infiniteAmmo(), loadout.ammoCount(), loadout.weaponId(), loadout.detail()
+        );
+        if (state != null) {
+            CompanionInventory inv = companion.getInventory();
+            ItemStack main = inv.getMainHand();
+            state.cachedLoadout = updated;
+            state.loadoutCacheSelectedHotbar = hotbarSlot;
+            state.loadoutCacheMainItem = main.isEmpty() ? null : main.getItem();
+            state.loadoutCacheMainCount = main.getCount();
+        }
+        return updated;
+    }
+
     /**
      * Reads an enchantment level from {@link DataComponents#ENCHANTMENTS} by case-insensitive key
      * suffix (e.g. {@code "power"}, {@code "flame"}, {@code "punch"}, {@code "infinity"},
      * {@code "piercing"}, {@code "multishot"}, {@code "quick_charge"}, {@code "loyalty"}).
+     * Zero-allocation ASCII matching avoids per-tick String/Locale churn.
      */
     public static int getEnchantmentLevel(ItemStack stack, String enchantmentToken) {
-        if (stack == null || stack.isEmpty() || enchantmentToken == null || enchantmentToken.isBlank()) {
+        if (stack == null || stack.isEmpty() || enchantmentToken == null) {
+            return 0;
+        }
+        int tokStart = 0;
+        int tokEnd = enchantmentToken.length();
+        while (tokStart < tokEnd && enchantmentToken.charAt(tokStart) <= ' ') {
+            tokStart++;
+        }
+        while (tokEnd > tokStart && enchantmentToken.charAt(tokEnd - 1) <= ' ') {
+            tokEnd--;
+        }
+        if (tokStart >= tokEnd) {
             return 0;
         }
         ItemEnchantments ench = stack.get(DataComponents.ENCHANTMENTS);
         if (ench == null || ench.isEmpty()) {
             return 0;
         }
-        String target = enchantmentToken.trim().toLowerCase(Locale.ROOT);
+        int tokLen = tokEnd - tokStart;
         for (Object2IntMap.Entry<Holder<Enchantment>> entry : ench.entrySet()) {
-            String key = entry.getKey().getRegisteredName().toLowerCase(Locale.ROOT);
-            if (key.equals(target) || key.endsWith(":" + target)) {
+            String key = entry.getKey().getRegisteredName();
+            if (matchesRegisteredSuffixAscii(key, enchantmentToken, tokStart, tokLen)) {
                 return entry.getIntValue();
             }
         }
         return 0;
+    }
+
+    private static boolean matchesRegisteredSuffixAscii(String key, String token, int tokStart, int tokLen) {
+        if (key == null) {
+            return false;
+        }
+        int keyLen = key.length();
+        if (keyLen < tokLen) {
+            return false;
+        }
+        if (keyLen > tokLen && key.charAt(keyLen - tokLen - 1) != ':') {
+            return false;
+        }
+        int keyOff = keyLen - tokLen;
+        for (int i = 0; i < tokLen; i++) {
+            char a = key.charAt(keyOff + i);
+            char b = token.charAt(tokStart + i);
+            if (a != b && toLowerAscii(a) != toLowerAscii(b)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static char toLowerAscii(char c) {
+        return (c >= 'A' && c <= 'Z') ? (char) (c + 32) : c;
+    }
+
+    private static boolean equalsAsciiIgnoreCase(String a, String b) {
+        if (a == null || b == null || a.length() != b.length()) {
+            return false;
+        }
+        for (int i = 0, n = a.length(); i < n; i++) {
+            char ca = a.charAt(i);
+            char cb = b.charAt(i);
+            if (ca != cb && toLowerAscii(ca) != toLowerAscii(cb)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean containsAsciiIgnoreCase(String haystack, String needle) {
+        if (haystack == null || needle == null) {
+            return false;
+        }
+        int nLen = needle.length();
+        int max = haystack.length() - nLen;
+        if (nLen == 0) {
+            return true;
+        }
+        for (int i = 0; i <= max; i++) {
+            boolean match = true;
+            for (int j = 0; j < nLen; j++) {
+                char ca = haystack.charAt(i + j);
+                char cb = needle.charAt(j);
+                if (ca != cb && toLowerAscii(ca) != toLowerAscii(cb)) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // -------------------------------------------------------------------------
@@ -1245,44 +2435,72 @@ public final class CompanionRangedCombat {
         }
 
         RangedState state = STATES.computeIfAbsent(companion.getUUID(), k -> new RangedState());
+        long nowTick = level.getGameTime();
         if (state.cooldownTicks > 0) {
             state.cooldownTicks--;
         }
+        if (state.phase != ActionPhase.IDLE && nowTick - state.lastStepTick > PHASE_STALE_TICKS) {
+            state.phase = ActionPhase.IDLE;
+            state.phaseTicks = 0;
+        }
+        state.lastStepTick = nowTick;
 
-        TaczCompanionBridge.TaczGunInfo[] taczInfoBox = new TaczCompanionBridge.TaczGunInfo[1];
-        RangedLoadout loadout = equipBestRangedWeaponInternal(companion, preferredWeapon, taczInfoBox, target);
+        RangedLoadout loadout = equipCachedRangedWeapon(level, companion, preferredWeapon, target, state);
         if (!loadout.isUsable()) {
             state.usingRanged = false;
             state.phase = ActionPhase.IDLE;
+            state.phaseWeaponKind = RangedWeaponKind.NONE;
             return new RangedStepResult(false, StepStatus.NO_WEAPON_OR_AMMO, RangedWeaponKind.NONE, "", "", 0, 0, null,
                     "No ranged weapon with ammo available");
         }
+        if (state.phase != ActionPhase.IDLE && state.phaseWeaponKind != loadout.kind()) {
+            state.phase = ActionPhase.IDLE;
+            state.phaseTicks = 0;
+        }
+        state.phaseWeaponKind = loadout.kind();
 
         double dist = companion.distanceTo(target);
-        if (dist > MAX_RANGED_DISTANCE) {
+        double heightDelta = target.getY() - companion.getY();
+        if (dist > MAX_RANGED_DISTANCE || !isWithinWeaponEffectiveRange(loadout.kind(), dist, heightDelta)) {
             CompanionPathNavigator.moveToEntity(companion, target, 1.25);
             return new RangedStepResult(false, StepStatus.OUT_OF_RANGE, loadout.kind(), loadout.weaponId(), "",
-                    0, loadout.ammoCount(), null, "Target beyond ranged max distance");
+                    0, loadout.ammoCount(), null, "Target beyond ranged effective distance");
         }
 
         // Reuse the already-inspected TaCZ GunInfo (zero redundant reflection/slot scans this tick!).
         double speed = loadout.kind().defaultSpeed();
         double gravity = loadout.kind().defaultGravity();
-        TaczCompanionBridge.TaczGunInfo taczInfo = taczInfoBox[0];
+        double drag = resolveEffectiveDrag(companion, loadout.kind(), speed);
+        TaczCompanionBridge.TaczGunInfo taczInfo = loadout.kind() == RangedWeaponKind.TACZ_GUN
+                ? state.cachedTaczInfo : null;
         if (loadout.kind() == RangedWeaponKind.TACZ_GUN && taczInfo != null && taczInfo.valid()) {
             speed = taczInfo.bulletSpeedBlocksPerTick();
             gravity = taczInfo.bulletGravityPerTickSq();
+            drag = resolveEffectiveDrag(companion, loadout.kind(), speed);
         }
 
-        BallisticAim aim = computeBallisticAim(companion, target, loadout.kind(), speed, gravity);
+        BallisticAim aim = computeBallisticAimInternal(companion, target, loadout.kind(), speed, gravity, state);
         if (!aim.valid()) {
             return new RangedStepResult(false, StepStatus.FAILED, loadout.kind(), loadout.weaponId(), "",
                     0, loadout.ammoCount(), aim, "Ballistic aim solution invalid");
         }
 
         applyCompanionLook(companion, aim, target);
-        LineOfSightResult los = checkLineOfSight(level, companion, target, aim);
+        LineOfSightResult los = checkLineOfSight(level, companion, target, aim, speed, gravity, drag);
         if (!los.clear()) {
+            // Opportunistic tactical reload while behind cover or waiting for a friendly to clear the lane!
+            if (loadout.kind() == RangedWeaponKind.TACZ_GUN && taczInfo != null && taczInfo.valid()
+                    && !taczInfo.reloading() && !taczInfo.bolting()
+                    && shouldTriggerTacticalReload(taczInfo.ammoInMag(), taczInfo.maxAmmo(),
+                            taczInfo.bulletInBarrel(), taczInfo.inventoryAmmo(), true, false,
+                            target.getHealth() <= 6.0F)) {
+                if (TaczCompanionBridge.triggerReload(companion, level)) {
+                    state.invalidateLoadoutCache();
+                    state.needsTacticalReload = false;
+                    syncRangedAnimation(companion, state, TaczCompanionBridge.reloadAnimation(),
+                            1.0F, 0.16F, true, aim);
+                }
+            }
             // Safe tactical sidestep to clear wall or friendly firing lane without stepping into hazards.
             trySafeSidestep(level, companion, target, state);
             if (los.blockedByFriendly()) {
@@ -1297,7 +2515,7 @@ public final class CompanionRangedCombat {
 
         // Gentle tactical kiting when strictly in ranged style and target closes too near.
         if (OalgoCompanionEntity.COMBAT_STYLE_RANGED.equals(companion.getCombatStyle()) && dist < RANGED_KITE_DISTANCE) {
-            trySafeKiteBack(level, companion, target);
+            trySafeKiteBack(level, companion, target, state);
         } else {
             CompanionPathNavigator.stop(companion);
         }
@@ -1307,9 +2525,9 @@ public final class CompanionRangedCombat {
 
         return switch (loadout.kind()) {
             case TACZ_GUN -> stepTaczFirearm(level, companion, target, loadout, aim, state, false, taczInfo);
-            case BOW -> stepBow(level, companion, loadout, aim, state, false);
+            case BOW -> stepBow(level, companion, target, loadout, aim, state, false);
             case CROSSBOW -> stepCrossbow(level, companion, target, loadout, aim, state, false);
-            case TRIDENT -> stepTrident(level, companion, loadout, aim, state, false);
+            case TRIDENT -> stepTrident(level, companion, target, loadout, aim, state, false);
             case SPLASH_POTION -> stepSplashPotion(level, companion, target, loadout, aim, state, false);
             case SNOWBALL, EGG -> stepSimpleThrowable(level, companion, loadout, aim, state, false);
             default -> new RangedStepResult(false, StepStatus.NO_WEAPON_OR_AMMO, RangedWeaponKind.NONE, "", "",
@@ -1346,8 +2564,9 @@ public final class CompanionRangedCombat {
             companion.stopUsingItem();
         }
 
-        TaczCompanionBridge.TaczGunInfo[] taczInfoBox = new TaczCompanionBridge.TaczGunInfo[1];
-        RangedLoadout loadout = equipBestRangedWeaponInternal(companion, preferredWeapon, taczInfoBox, target);
+        RangedState state = STATES.computeIfAbsent(companion.getUUID(), k -> new RangedState());
+        state.invalidateLoadoutCache();
+        RangedLoadout loadout = equipCachedRangedWeapon(level, companion, preferredWeapon, target, state);
         if (!loadout.isUsable()) {
             return new RangedStepResult(false, StepStatus.NO_WEAPON_OR_AMMO, RangedWeaponKind.NONE, "", "", 0, 0, null,
                     "No ranged weapon with ammo available");
@@ -1355,20 +2574,23 @@ public final class CompanionRangedCombat {
 
         double speed = loadout.kind().defaultSpeed();
         double gravity = loadout.kind().defaultGravity();
-        TaczCompanionBridge.TaczGunInfo taczInfo = taczInfoBox[0];
+        double drag = resolveEffectiveDrag(companion, loadout.kind(), speed);
+        TaczCompanionBridge.TaczGunInfo taczInfo = loadout.kind() == RangedWeaponKind.TACZ_GUN
+                ? state.cachedTaczInfo : null;
         if (loadout.kind() == RangedWeaponKind.TACZ_GUN && taczInfo != null && taczInfo.valid()) {
             speed = taczInfo.bulletSpeedBlocksPerTick();
             gravity = taczInfo.bulletGravityPerTickSq();
+            drag = resolveEffectiveDrag(companion, loadout.kind(), speed);
         }
 
-        BallisticAim aim = computeBallisticAim(companion, target, loadout.kind(), speed, gravity);
+        BallisticAim aim = computeBallisticAimInternal(companion, target, loadout.kind(), speed, gravity, state);
         if (!aim.valid()) {
             return new RangedStepResult(false, StepStatus.FAILED, loadout.kind(), loadout.weaponId(), "",
                     0, loadout.ammoCount(), aim, "Ballistic aim solution invalid");
         }
 
         applyCompanionLook(companion, aim, target);
-        LineOfSightResult los = checkLineOfSight(level, companion, target, aim);
+        LineOfSightResult los = checkLineOfSight(level, companion, target, aim, speed, gravity, drag);
         if (!los.clear()) {
             if (los.blockedByFriendly()) {
                 return new RangedStepResult(false, StepStatus.HOLD_FIRE_FRIENDLY, loadout.kind(), loadout.weaponId(),
@@ -1380,15 +2602,14 @@ public final class CompanionRangedCombat {
                     "Line of sight obstructed by " + los.blockerName());
         }
 
-        RangedState state = STATES.computeIfAbsent(companion.getUUID(), k -> new RangedState());
         state.usingRanged = true;
         CompanionAutoEmoteController.notifyCombatAction(companion);
 
         return switch (loadout.kind()) {
             case TACZ_GUN -> stepTaczFirearm(level, companion, target, loadout, aim, state, true, taczInfo);
-            case BOW -> stepBow(level, companion, loadout, aim, state, true);
+            case BOW -> stepBow(level, companion, target, loadout, aim, state, true);
             case CROSSBOW -> stepCrossbow(level, companion, target, loadout, aim, state, true);
-            case TRIDENT -> stepTrident(level, companion, loadout, aim, state, true);
+            case TRIDENT -> stepTrident(level, companion, target, loadout, aim, state, true);
             case SPLASH_POTION -> stepSplashPotion(level, companion, target, loadout, aim, state, true);
             case SNOWBALL, EGG -> stepSimpleThrowable(level, companion, loadout, aim, state, true);
             default -> new RangedStepResult(false, StepStatus.NO_WEAPON_OR_AMMO, RangedWeaponKind.NONE, "", "",
@@ -1397,11 +2618,37 @@ public final class CompanionRangedCombat {
     }
 
     /**
-     * Lightweight tick hook advancing any in-progress TaCZ reload/bolt cycle when idle between shots.
+     * Lightweight tick hook advancing any in-progress TaCZ reload/bolt cycle when idle between shots,
+     * and opportunistically topping off partially depleted TaCZ magazines during combat lulls
+     * (zero allocations when no reload is pending).
      */
     public static void tickIdleReloads(ServerLevel level, OalgoCompanionEntity companion) {
-        if (level != null && companion != null) {
-            TaczCompanionBridge.tickActiveGunState(companion, level);
+        if (level == null || companion == null) {
+            return;
+        }
+        TaczCompanionBridge.tickActiveGunState(companion, level);
+        RangedState state = STATES.get(companion.getUUID());
+        if (state == null || !state.needsTacticalReload) {
+            return;
+        }
+        long nowTick = level.getGameTime();
+        if (nowTick - state.lastFireTick < IDLE_TACTICAL_RELOAD_DELAY_TICKS) {
+            return;
+        }
+        state.needsTacticalReload = false;
+        ItemStack held = companion.getInventory().getMainHand();
+        if (held.isEmpty() || !TaczCompanionBridge.isTaczGun(held)) {
+            return;
+        }
+        TaczCompanionBridge.TaczGunInfo info = TaczCompanionBridge.inspectGun(companion, held);
+        if (info.valid() && !info.reloading() && !info.bolting()
+                && shouldTriggerTacticalReload(info.ammoInMag(), info.maxAmmo(),
+                        info.bulletInBarrel(), info.inventoryAmmo(), false, true, false)) {
+            if (TaczCompanionBridge.triggerReload(companion, level)) {
+                state.invalidateLoadoutCache();
+                syncRangedAnimation(companion, state, TaczCompanionBridge.reloadAnimation(),
+                        1.0F, 0.16F, true, null);
+            }
         }
     }
 
@@ -1416,6 +2663,17 @@ public final class CompanionRangedCombat {
         RangedState st = STATES.remove(companion.getUUID());
         if (companion.level() instanceof ServerLevel level) {
             TaczCompanionBridge.stopAiming(companion, level);
+            if (st != null && st.needsTacticalReload) {
+                ItemStack held = companion.getInventory().getMainHand();
+                if (!held.isEmpty() && TaczCompanionBridge.isTaczGun(held)) {
+                    TaczCompanionBridge.TaczGunInfo info = TaczCompanionBridge.inspectGun(companion, held);
+                    if (info.valid() && !info.reloading() && !info.bolting()
+                            && shouldTriggerTacticalReload(info.ammoInMag(), info.maxAmmo(),
+                                    info.bulletInBarrel(), info.inventoryAmmo(), false, true, false)) {
+                        TaczCompanionBridge.triggerReload(companion, level);
+                    }
+                }
+            }
         }
         if (st != null && !st.lastSyncedAnim.isEmpty()) {
             String curJson = companion.getAnimationJson();
@@ -1480,6 +2738,23 @@ public final class CompanionRangedCombat {
             float blend = outcome.fired() ? 0.08F : 0.16F;
             syncRangedAnimation(companion, state, outcome.animationId(), 1.0F, blend, isLoop, aim);
         }
+        if (outcome.fired()) {
+            state.lastFireTick = level.getGameTime();
+            state.invalidateLoadoutCache();
+            if (preInspectedInfo != null && preInspectedInfo.valid()
+                    && preInspectedInfo.maxAmmo() > 1
+                    && preInspectedInfo.inventoryAmmo() > 0) {
+                int remainingAfter = Math.max(0, outcome.ammoRemaining());
+                state.needsTacticalReload = remainingAfter < Math.max(1,
+                        (int) Math.ceil(preInspectedInfo.maxAmmo() * TACTICAL_RELOAD_IDLE_RATIO));
+            }
+        } else if (outcome.status() == TaczCompanionBridge.FireStatus.RELOAD_STARTED
+                || outcome.status() == TaczCompanionBridge.FireStatus.RELOADING) {
+            state.needsTacticalReload = false;
+            state.invalidateLoadoutCache();
+        } else if (outcome.outOfAmmoOrUnavailable()) {
+            state.invalidateLoadoutCache();
+        }
         return switch (outcome.status()) {
             case FIRED -> new RangedStepResult(true, StepStatus.FIRED, RangedWeaponKind.TACZ_GUN,
                     outcome.gunId(), outcome.animationId(), 1, outcome.ammoRemaining(), aim, outcome.message());
@@ -1503,6 +2778,7 @@ public final class CompanionRangedCombat {
     private static RangedStepResult stepBow(
             ServerLevel level,
             OalgoCompanionEntity companion,
+            LivingEntity target,
             RangedLoadout loadout,
             BallisticAim aim,
             RangedState state,
@@ -1510,6 +2786,7 @@ public final class CompanionRangedCombat {
     ) {
         ItemStack bowStack = companion.getInventory().getMainHand();
         if (bowStack.isEmpty() || !(bowStack.getItem() instanceof BowItem)) {
+            state.invalidateLoadoutCache();
             return new RangedStepResult(false, StepStatus.NO_WEAPON_OR_AMMO, RangedWeaponKind.BOW,
                     loadout.weaponId(), "", 0, 0, aim, "Bow no longer equipped");
         }
@@ -1536,11 +2813,20 @@ public final class CompanionRangedCombat {
                 return new RangedStepResult(true, StepStatus.AIMING, RangedWeaponKind.BOW,
                         loadout.weaponId(), ANIM_BOW_HOLD_AIM, 0, loadout.ammoCount(), aim, "Aiming bow");
             }
+            // Hold full-drawn bow briefly if arrow would bounce off target's active invulnerability frames.
+            if (target != null && shouldHoldShotForIframes(
+                    target.getInvulnerableTime(), aim.flightTicks(), false, RangedWeaponKind.BOW)) {
+                syncRangedAnimation(companion, state, ANIM_BOW_HOLD_AIM, 1.0F, 0.12F, true, aim);
+                return new RangedStepResult(true, StepStatus.AIMING, RangedWeaponKind.BOW,
+                        loadout.weaponId(), ANIM_BOW_HOLD_AIM, 0, loadout.ammoCount(), aim,
+                        "Holding drawn bow for target i-frames");
+            }
         }
 
-        // Release full-power arrow!
+        // Release full-power arrow (prefers plain arrows for Infinity & standard mobs, conserves tipped arrows!).
         boolean hasInfinity = getEnchantmentLevel(bowStack, "infinity") > 0;
-        int arrowSlot = findArrowSlot(companion.getInventory());
+        boolean highValueTarget = isHighValueTarget(target);
+        int arrowSlot = findArrowSlot(companion.getInventory(), hasInfinity, highValueTarget);
         ItemStack ammoStack;
         if (arrowSlot >= 0) {
             ammoStack = companion.getInventory().getItem(arrowSlot);
@@ -1550,6 +2836,7 @@ public final class CompanionRangedCombat {
             ammoStack = new ItemStack(Items.ARROW);
         } else {
             state.phase = ActionPhase.IDLE;
+            state.invalidateLoadoutCache();
             return new RangedStepResult(false, StepStatus.NO_WEAPON_OR_AMMO, RangedWeaponKind.BOW,
                     loadout.weaponId(), "", 0, 0, aim, "Out of arrows");
         }
@@ -1559,12 +2846,13 @@ public final class CompanionRangedCombat {
         AbstractArrow arrow = createServerArrow(level, companion, bowStack, singleArrow, true, infiniteNormalArrow);
         Vec3 dir = aim.directionVector();
         Projectile.spawnProjectile(arrow, level, singleArrow, proj -> {
-            proj.shoot(dir.x, dir.y, dir.z, (float) BOW_PROJECTILE_SPEED, 0.65F);
+            proj.shoot(dir.x, dir.y, dir.z, (float) BOW_PROJECTILE_SPEED, 0.55F);
             applyExplicitFlameFallback(bowStack, proj);
         });
 
         if (!infiniteNormalArrow) {
             consumeAmmoSlot(companion.getInventory(), arrowSlot, 1);
+            state.invalidateLoadoutCache();
         }
         damageHeldWeapon(companion, bowStack, 1);
         companion.syncEquipmentFromInventory();
@@ -1576,6 +2864,7 @@ public final class CompanionRangedCombat {
         state.phase = ActionPhase.IDLE;
         state.phaseTicks = 0;
         state.cooldownTicks = BOW_POST_SHOT_COOLDOWN_TICKS;
+        state.lastFireTick = level.getGameTime();
         syncRangedAnimation(companion, state, ANIM_BOW_RELEASE, 1.0F, 0.08F, false, aim);
 
         int remaining = infiniteNormalArrow ? 999 : countArrows(companion.getInventory());
@@ -1605,9 +2894,10 @@ public final class CompanionRangedCombat {
         int loadTicks = Math.max(6, CROSSBOW_BASE_LOAD_TICKS - quickCharge * 5);
 
         if (!alreadyCharged) {
-            int arrowSlot = findArrowSlot(companion.getInventory());
+            int arrowSlot = findArrowSlot(companion.getInventory(), false, isHighValueTarget(target));
             if (arrowSlot == -1) {
                 state.phase = ActionPhase.IDLE;
+                state.invalidateLoadoutCache();
                 return new RangedStepResult(false, StepStatus.NO_WEAPON_OR_AMMO, RangedWeaponKind.CROSSBOW,
                         loadout.weaponId(), "", 0, 0, aim, "Out of arrows for crossbow");
             }
@@ -1644,6 +2934,7 @@ public final class CompanionRangedCombat {
             }
             cbStack.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(loaded));
             consumeAmmoSlot(companion.getInventory(), arrowSlot, 1);
+            state.invalidateLoadoutCache();
             level.playSound(null, companion.getX(), companion.getY(), companion.getZ(),
                     SoundEvents.CROSSBOW_LOADING_END.value(), SoundSource.NEUTRAL, 0.9F, 1.0F);
             companion.syncEquipmentFromInventory();
@@ -1655,6 +2946,15 @@ public final class CompanionRangedCombat {
                         loadout.weaponId(), ANIM_CROSSBOW_AIM_FIRE, 0, countArrows(companion.getInventory()),
                         aim, "Crossbow loaded and aiming");
             }
+        }
+
+        // Hold charged crossbow briefly if bolt would bounce off target's active invulnerability frames.
+        if (!immediateShot && target != null && shouldHoldShotForIframes(
+                target.getInvulnerableTime(), aim.flightTicks(), false, RangedWeaponKind.CROSSBOW)) {
+            syncRangedAnimation(companion, state, ANIM_CROSSBOW_AIM_FIRE, 1.0F, 0.12F, false, aim);
+            return new RangedStepResult(true, StepStatus.AIMING, RangedWeaponKind.CROSSBOW,
+                    loadout.weaponId(), ANIM_CROSSBOW_AIM_FIRE, 0, countArrows(companion.getInventory()),
+                    aim, "Holding charged crossbow for target i-frames");
         }
 
         // Fire all charged bolts (supports Multishot 3-bolt fan + Piercing via firedFromWeapon!).
@@ -1696,12 +2996,14 @@ public final class CompanionRangedCombat {
         cbStack.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
         damageHeldWeapon(companion, cbStack, multishot > 0 ? 3 : 1);
         companion.syncEquipmentFromInventory();
+        state.invalidateLoadoutCache();
 
         level.playSound(null, companion.getX(), companion.getY(), companion.getZ(),
                 SoundEvents.CROSSBOW_SHOOT, SoundSource.NEUTRAL, 1.0F, 1.0F);
         state.phase = ActionPhase.IDLE;
         state.phaseTicks = 0;
         state.cooldownTicks = CROSSBOW_POST_SHOT_COOLDOWN_TICKS;
+        state.lastFireTick = level.getGameTime();
         syncRangedAnimation(companion, state, ANIM_CROSSBOW_AIM_FIRE, 1.0F, 0.08F, false, aim);
 
         return new RangedStepResult(true, StepStatus.FIRED, RangedWeaponKind.CROSSBOW,
@@ -1712,6 +3014,7 @@ public final class CompanionRangedCombat {
     private static RangedStepResult stepTrident(
             ServerLevel level,
             OalgoCompanionEntity companion,
+            LivingEntity target,
             RangedLoadout loadout,
             BallisticAim aim,
             RangedState state,
@@ -1719,6 +3022,7 @@ public final class CompanionRangedCombat {
     ) {
         ItemStack tridentStack = companion.getInventory().getMainHand();
         if (tridentStack.isEmpty() || !(tridentStack.getItem() instanceof TridentItem)) {
+            state.invalidateLoadoutCache();
             return new RangedStepResult(false, StepStatus.NO_WEAPON_OR_AMMO, RangedWeaponKind.TRIDENT,
                     loadout.weaponId(), "", 0, 0, aim, "Trident no longer equipped");
         }
@@ -1739,6 +3043,11 @@ public final class CompanionRangedCombat {
                 return new RangedStepResult(true, StepStatus.DRAWING, RangedWeaponKind.TRIDENT,
                         loadout.weaponId(), ANIM_TRIDENT_THROW, 0, 1, aim, "Winding up trident throw");
             }
+            if (target != null && shouldHoldShotForIframes(
+                    target.getInvulnerableTime(), aim.flightTicks(), false, RangedWeaponKind.TRIDENT)) {
+                return new RangedStepResult(true, StepStatus.AIMING, RangedWeaponKind.TRIDENT,
+                        loadout.weaponId(), ANIM_TRIDENT_THROW, 0, 1, aim, "Holding trident for target i-frames");
+            }
         }
 
         boolean hasLoyalty = getEnchantmentLevel(tridentStack, "loyalty") > 0;
@@ -1747,7 +3056,7 @@ public final class CompanionRangedCombat {
         ThrownTrident trident = new ThrownTrident(level, companion, thrownCopy);
         trident.pickup = hasLoyalty ? AbstractArrow.Pickup.DISALLOWED : AbstractArrow.Pickup.ALLOWED;
         Projectile.spawnProjectile(trident, level, thrownCopy,
-                proj -> proj.shoot(dir.x, dir.y, dir.z, (float) TRIDENT_PROJECTILE_SPEED, 0.7F));
+                proj -> proj.shoot(dir.x, dir.y, dir.z, (float) TRIDENT_PROJECTILE_SPEED, 0.55F));
 
         if (hasLoyalty) {
             // Retain Loyalty trident in companion inventory (PathfinderMob cannot trigger Player.tryPickup)
@@ -1757,6 +3066,7 @@ public final class CompanionRangedCombat {
         } else {
             companion.getInventory().removeItem(companion.getInventory().getSelectedHotbar(), 1);
             state.cooldownTicks = THROWABLE_COOLDOWN_TICKS;
+            state.invalidateLoadoutCache();
         }
         companion.syncEquipmentFromInventory();
 
@@ -1764,6 +3074,7 @@ public final class CompanionRangedCombat {
                 SoundEvents.TRIDENT_THROW.value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
         state.phase = ActionPhase.IDLE;
         state.phaseTicks = 0;
+        state.lastFireTick = level.getGameTime();
         syncRangedAnimation(companion, state, ANIM_TRIDENT_THROW, 1.1F, 0.08F, false, aim);
 
         return new RangedStepResult(true, StepStatus.FIRED, RangedWeaponKind.TRIDENT,
@@ -1782,6 +3093,11 @@ public final class CompanionRangedCombat {
         if (!immediateShot && state.cooldownTicks > 0) {
             return new RangedStepResult(true, StepStatus.COOLDOWN, RangedWeaponKind.SPLASH_POTION,
                     loadout.weaponId(), "", 0, loadout.ammoCount(), aim, "Throw cooldown");
+        }
+        if (!immediateShot && target != null && shouldHoldShotForIframes(
+                target.getInvulnerableTime(), aim.flightTicks(), false, RangedWeaponKind.SPLASH_POTION)) {
+            return new RangedStepResult(true, StepStatus.AIMING, RangedWeaponKind.SPLASH_POTION,
+                    loadout.weaponId(), "", 0, loadout.ammoCount(), aim, "Holding splash potion for target i-frames");
         }
         ItemStack held = companion.getInventory().getMainHand();
         if (held.isEmpty() || !isHarmfulSplashPotionForTarget(held, target)) {
@@ -1808,12 +3124,14 @@ public final class CompanionRangedCombat {
                 proj -> proj.shoot(dir.x, dir.y, dir.z, (float) SPLASH_POTION_PROJECTILE_SPEED, 1.0F));
         companion.getInventory().removeItem(companion.getInventory().getSelectedHotbar(), 1);
         companion.syncEquipmentFromInventory();
+        state.invalidateLoadoutCache();
         companion.swingForAttack(InteractionHand.MAIN_HAND);
         level.playSound(null, companion.getX(), companion.getY(), companion.getZ(),
                 SoundEvents.SPLASH_POTION_THROW, SoundSource.NEUTRAL, 0.65F,
                 0.4F / (companion.getRandom().nextFloat() * 0.4F + 0.8F));
 
         state.cooldownTicks = THROWABLE_COOLDOWN_TICKS;
+        state.lastFireTick = level.getGameTime();
         syncRangedAnimation(companion, state, ANIM_TRIDENT_THROW, 1.15F, 0.10F, false, aim);
         int remaining = Math.max(0, loadout.ammoCount() - 1);
         return new RangedStepResult(true, StepStatus.FIRED, RangedWeaponKind.SPLASH_POTION,
@@ -1835,6 +3153,7 @@ public final class CompanionRangedCombat {
         ItemStack held = companion.getInventory().getMainHand();
         boolean isSnowball = loadout.kind() == RangedWeaponKind.SNOWBALL;
         if (held.isEmpty() || (isSnowball ? !(held.getItem() instanceof SnowballItem) : !(held.getItem() instanceof EggItem))) {
+            state.invalidateLoadoutCache();
             return new RangedStepResult(false, StepStatus.NO_WEAPON_OR_AMMO, loadout.kind(),
                     loadout.weaponId(), "", 0, 0, aim, "Throwable no longer equipped");
         }
@@ -1847,12 +3166,14 @@ public final class CompanionRangedCombat {
                 p -> p.shoot(dir.x, dir.y, dir.z, (float) SNOWBALL_PROJECTILE_SPEED, 1.0F));
         companion.getInventory().removeItem(companion.getInventory().getSelectedHotbar(), 1);
         companion.syncEquipmentFromInventory();
+        state.invalidateLoadoutCache();
         companion.swingForAttack(InteractionHand.MAIN_HAND);
         level.playSound(null, companion.getX(), companion.getY(), companion.getZ(),
                 isSnowball ? SoundEvents.SNOWBALL_THROW : SoundEvents.EGG_THROW,
                 SoundSource.NEUTRAL, 0.5F, 0.4F / (companion.getRandom().nextFloat() * 0.4F + 0.8F));
 
         state.cooldownTicks = THROWABLE_COOLDOWN_TICKS;
+        state.lastFireTick = level.getGameTime();
         syncRangedAnimation(companion, state, ANIM_TRIDENT_THROW, 1.2F, 0.10F, false, aim);
         int remaining = Math.max(0, loadout.ammoCount() - 1);
         return new RangedStepResult(true, StepStatus.FIRED, loadout.kind(),
@@ -1890,10 +3211,10 @@ public final class CompanionRangedCombat {
         }
     }
 
-    private static RangedLoadout findCrossbowLoadout(CompanionInventory inv) {
+    private static RangedLoadout findCrossbowLoadout(CompanionInventory inv, boolean highValueTarget) {
         int bestSlot = -1;
-        double bestScore = 0.0;
-        int arrowSlot = findArrowSlot(inv);
+        double bestScore = -1.0;
+        int arrowSlot = findArrowSlot(inv, false, highValueTarget);
         int totalArrows = countArrows(inv);
 
         for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
@@ -1908,14 +3229,15 @@ public final class CompanionRangedCombat {
             double score = 50.0 + (charged ? 25.0 : 0.0)
                     + getEnchantmentLevel(stack, "multishot") * 18.0
                     + getEnchantmentLevel(stack, "piercing") * 7.0
-                    + getEnchantmentLevel(stack, "quick_charge") * 6.0;
+                    + getEnchantmentLevel(stack, "quick_charge") * 6.0
+                    - durabilityScorePenalty(stack.getDamageValue(), stack.getMaxDamage());
             if (score > bestScore) {
                 bestScore = score;
                 bestSlot = i;
             }
         }
         if (bestSlot < 0) {
-            return RangedLoadout.none();
+            return RangedLoadout.NONE;
         }
         ItemStack chosen = inv.getItem(bestSlot);
         boolean charged = CrossbowItem.isCharged(chosen);
@@ -1924,11 +3246,12 @@ public final class CompanionRangedCombat {
                 charged ? "Charged crossbow" : "Crossbow (" + totalArrows + " arrows)");
     }
 
-    private static RangedLoadout findBowLoadout(CompanionInventory inv) {
+    private static RangedLoadout findBowLoadout(CompanionInventory inv, boolean highValueTarget) {
         int bestSlot = -1;
-        double bestScore = 0.0;
+        double bestScore = -1.0;
         boolean bestInfinity = false;
-        int arrowSlot = findArrowSlot(inv);
+        int plainOrNormalSlot = findArrowSlot(inv, true, highValueTarget);
+        int standardSlot = findArrowSlot(inv, false, highValueTarget);
         int totalArrows = countArrows(inv);
 
         for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
@@ -1937,14 +3260,15 @@ public final class CompanionRangedCombat {
                 continue;
             }
             boolean infinity = getEnchantmentLevel(stack, "infinity") > 0;
-            if (!infinity && arrowSlot == -1) {
+            if (!infinity && standardSlot == -1) {
                 continue;
             }
             double score = 40.0
                     + getEnchantmentLevel(stack, "power") * 10.0
                     + getEnchantmentLevel(stack, "flame") * 8.0
                     + getEnchantmentLevel(stack, "punch") * 5.0
-                    + (infinity ? 12.0 : 0.0);
+                    + (infinity ? 12.0 : 0.0)
+                    - durabilityScorePenalty(stack.getDamageValue(), stack.getMaxDamage());
             if (score > bestScore) {
                 bestScore = score;
                 bestSlot = i;
@@ -1952,17 +3276,26 @@ public final class CompanionRangedCombat {
             }
         }
         if (bestSlot < 0) {
-            return RangedLoadout.none();
+            return RangedLoadout.NONE;
         }
         ItemStack chosen = inv.getItem(bestSlot);
-        return new RangedLoadout(RangedWeaponKind.BOW, bestSlot, arrowSlot, bestInfinity,
+        int chosenArrowSlot = bestInfinity ? plainOrNormalSlot : standardSlot;
+        return new RangedLoadout(RangedWeaponKind.BOW, bestSlot, chosenArrowSlot, bestInfinity,
                 bestInfinity ? Math.max(999, totalArrows) : totalArrows, itemIdOf(chosen),
                 bestInfinity ? "Infinity bow" : "Bow (" + totalArrows + " arrows)");
     }
 
-    private static RangedLoadout findTridentLoadout(CompanionInventory inv) {
+    private static RangedLoadout findTridentLoadout(
+            CompanionInventory inv,
+            boolean explicitTridentPref,
+            OalgoCompanionEntity companion,
+            LivingEntity target
+    ) {
         int bestSlot = -1;
-        double bestScore = 0.0;
+        double bestScore = -1.0;
+        double dist = (companion != null && target != null) ? companion.distanceTo(target) : 16.0;
+        boolean targetAirborne = target != null && !target.onGround();
+
         for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
             ItemStack stack = inv.getItem(i);
             if (stack.isEmpty() || !(stack.getItem() instanceof TridentItem)) {
@@ -1975,14 +3308,19 @@ public final class CompanionRangedCombat {
             if (riptide > 0) {
                 continue;
             }
-            double score = 30.0 + loyalty * 20.0 + impaling * 6.0;
+            // Conserve non-Loyalty tridents against nearby grounded mobs in auto mode so they are not lost.
+            if (shouldConserveTrident(loyalty > 0, explicitTridentPref, dist, targetAirborne)) {
+                continue;
+            }
+            double score = 30.0 + loyalty * 20.0 + impaling * 6.0
+                    - durabilityScorePenalty(stack.getDamageValue(), stack.getMaxDamage());
             if (score > bestScore) {
                 bestScore = score;
                 bestSlot = i;
             }
         }
         if (bestSlot < 0) {
-            return RangedLoadout.none();
+            return RangedLoadout.NONE;
         }
         ItemStack chosen = inv.getItem(bestSlot);
         boolean loyalty = getEnchantmentLevel(chosen, "loyalty") > 0;
@@ -2070,19 +3408,34 @@ public final class CompanionRangedCombat {
 
     /**
      * Returns main slot index {@code 0..35}, {@code -2} for offhand, or {@code -1} if no arrow exists.
+     * Smartly prioritizes plain {@code minecraft:arrow} for Infinity bows and regular targets,
+     * saving tipped/spectral arrows for high-value threats.
      */
-    private static int findArrowSlot(CompanionInventory inv) {
+    private static int findArrowSlot(CompanionInventory inv, boolean bowHasInfinity, boolean targetIsHighValue) {
+        int bestSlot = -1;
+        int bestScore = -1;
         ItemStack off = inv.getOffHand();
         if (!off.isEmpty() && off.getItem() instanceof ArrowItem) {
-            return -2;
+            int score = scoreArrowCandidate(itemIdOf(off), bowHasInfinity, targetIsHighValue) + 5;
+            if (score > bestScore) {
+                bestScore = score;
+                bestSlot = -2;
+            }
         }
         for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
             ItemStack stack = inv.getItem(i);
             if (!stack.isEmpty() && stack.getItem() instanceof ArrowItem) {
-                return i;
+                int score = scoreArrowCandidate(itemIdOf(stack), bowHasInfinity, targetIsHighValue);
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestSlot = i;
+                    if (bestScore >= 1000) {
+                        break;
+                    }
+                }
             }
         }
-        return -1;
+        return bestSlot;
     }
 
     private static int countArrows(CompanionInventory inv) {
@@ -2202,40 +3555,73 @@ public final class CompanionRangedCombat {
         if (len < 1.0e-4) {
             return;
         }
-        double sideSign = state.strafeRight ? 1.0 : -1.0;
-        double sx = (-dz / len) * sideSign * 2.5;
-        double sz = (dx / len) * sideSign * 2.5;
-        BlockPos dest = BlockPos.containing(companion.getX() + sx, companion.getY(), companion.getZ() + sz);
-        if (isSafeDryStandSpot(level, dest)) {
-            CompanionPathNavigator.moveTo(companion, dest.getX() + 0.5, dest.getY(), dest.getZ() + 0.5, 1.15, 1.0);
+        double invLen = 1.0 / len;
+        double primarySign = state.strafeRight ? 1.0 : -1.0;
+        BlockPos.MutableBlockPos scratch = state.scratchPos;
+        int baseY = (int) Math.floor(companion.getY());
+        for (int attempt = 0; attempt < 2; attempt++) {
+            double sideSign = attempt == 0 ? primarySign : -primarySign;
+            int destX = (int) Math.floor(companion.getX() + (-dz * invLen) * sideSign * 2.5);
+            int destZ = (int) Math.floor(companion.getZ() + (dx * invLen) * sideSign * 2.5);
+            if (isSafeDryStandSpot(level, destX, baseY, destZ, scratch)) {
+                if (attempt == 1) {
+                    state.strafeRight = !state.strafeRight;
+                    state.strafeFlipTicks = 0;
+                }
+                CompanionPathNavigator.moveTo(companion, destX + 0.5, baseY, destZ + 0.5, 1.15, 1.0);
+                return;
+            }
         }
     }
 
-    private static void trySafeKiteBack(ServerLevel level, OalgoCompanionEntity companion, LivingEntity target) {
+    private static void trySafeKiteBack(
+            ServerLevel level,
+            OalgoCompanionEntity companion,
+            LivingEntity target,
+            RangedState state
+    ) {
         double dx = companion.getX() - target.getX();
         double dz = companion.getZ() - target.getZ();
         double len = Math.hypot(dx, dz);
         if (len < 1.0e-4) {
             return;
         }
-        double kx = companion.getX() + (dx / len) * 3.0;
-        double kz = companion.getZ() + (dz / len) * 3.0;
-        BlockPos dest = BlockPos.containing(kx, companion.getY(), kz);
-        if (isSafeDryStandSpot(level, dest)) {
-            CompanionPathNavigator.moveTo(companion, dest.getX() + 0.5, dest.getY(), dest.getZ() + 0.5, 1.18, 1.0);
+        double invLen = 1.0 / len;
+        int destX = (int) Math.floor(companion.getX() + (dx * invLen) * 3.0);
+        int baseY = (int) Math.floor(companion.getY());
+        int destZ = (int) Math.floor(companion.getZ() + (dz * invLen) * 3.0);
+        if (isSafeDryStandSpot(level, destX, baseY, destZ, state.scratchPos)) {
+            CompanionPathNavigator.moveTo(companion, destX + 0.5, baseY, destZ + 0.5, 1.18, 1.0);
         }
     }
 
-    private static boolean isSafeDryStandSpot(ServerLevel level, BlockPos pos) {
-        if (level == null || pos == null || !level.isLoaded(pos) || pos.getY() <= level.getMinY() + 2) {
+    private static boolean isSafeDryStandSpot(
+            ServerLevel level,
+            int x,
+            int y,
+            int z,
+            BlockPos.MutableBlockPos scratch
+    ) {
+        if (level == null || y <= level.getMinY() + 2) {
             return false;
         }
-        if (!level.getFluidState(pos).isEmpty() || !level.getFluidState(pos.below()).isEmpty()) {
+        scratch.set(x, y, z);
+        if (!level.isLoaded(scratch)) {
             return false;
         }
-        return !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()
-                && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
-                && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
+        if (!level.getFluidState(scratch).isEmpty()) {
+            return false;
+        }
+        if (!level.getBlockState(scratch).getCollisionShape(level, scratch).isEmpty()) {
+            return false;
+        }
+        scratch.set(x, y - 1, z);
+        if (!level.getFluidState(scratch).isEmpty()
+                || level.getBlockState(scratch).getCollisionShape(level, scratch).isEmpty()) {
+            return false;
+        }
+        scratch.set(x, y + 1, z);
+        return level.getBlockState(scratch).getCollisionShape(level, scratch).isEmpty();
     }
 
     private static Vec3 targetAimPoint(LivingEntity target) {
