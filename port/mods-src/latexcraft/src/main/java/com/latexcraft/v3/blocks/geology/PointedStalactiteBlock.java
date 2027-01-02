@@ -155,13 +155,17 @@ public class PointedStalactiteBlock extends Block implements LatexFluidLoggable 
         return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
+    private static final ThreadLocal<BlockPos.MutableBlockPos> ANIMATE_BELOW_CURSOR =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (this.ambientParticle == null || random.nextInt(this.particleRarity) != 0) {
             return;
         }
         if (state.getValue(HANGING) && this.dripDownward) {
-            if (!LatexFluidLoggable.isFluidLogged(state) && level.getBlockState(pos.below()).isAir()) {
+            BlockPos.MutableBlockPos belowPos = ANIMATE_BELOW_CURSOR.get().set(pos.getX(), pos.getY() - 1, pos.getZ());
+            if (!LatexFluidLoggable.isFluidLogged(state) && level.getBlockState(belowPos).isAir()) {
                 double x = pos.getX() + 0.43 + random.nextDouble() * 0.14;
                 double y = pos.getY() + 0.10;
                 double z = pos.getZ() + 0.43 + random.nextDouble() * 0.14;

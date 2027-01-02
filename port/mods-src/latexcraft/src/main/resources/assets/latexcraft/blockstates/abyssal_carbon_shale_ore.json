@@ -15,6 +15,279 @@
       {
         "model": "latexcraft:block/abyssal_carbon_shale_ore",
         "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore",
+        "x": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore",
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore",
+        "x": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2"
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "x": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "x": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v2",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3"
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "x": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "x": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v3",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4"
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "x": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "x": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_carbon_shale_ore_v4",
+        "x": 270,
+        "y": 270
       }
     ]
   }

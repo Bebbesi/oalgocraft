@@ -518,12 +518,15 @@ void main() {
 			float veinNoise = texture2D(noisetex, worldPos.xz * 0.06 + vec2(frameTimeCounter * 0.015, -frameTimeCounter * 0.012)).r;
 			float thermalPulse = 0.86 + 0.14 * sin(frameTimeCounter * 1.65 + worldPos.x * 0.55 - worldPos.z * 0.45 + worldPos.y * 0.35 + veinNoise * 4.5);
 
-			// High-gloss mirror black obsidian crust contrasting sharply against molten emissive cracks
-			float crustMask = 1.0 - smoothstep(0.16, 0.68, veinMask);
-			SpecularTex.r = mix(max(SpecularTex.r, 0.56), max(SpecularTex.r, 0.95), crustMask);
-			SpecularTex.g = mix(max(SpecularTex.g, 0.045), max(SpecularTex.g, 0.088), crustMask);
+			// High-gloss mirror black obsidian crust contrasting sharply against molten emissive cracks.
+			// Darken cooled obsidian crust albedo cleanly so LPV/SSGI bounce never lifts it to pale dusty rose-brown,
+			// while keeping specular smoothness calibrated so sky reflection doesn't wash out straight-on faces.
+			float crustMask = 1.0 - smoothstep(0.14, 0.58, veinMask);
+			Albedo.rgb = mix(Albedo.rgb, Albedo.rgb * vec3(0.32, 0.28, 0.34), crustMask);
+			SpecularTex.r = mix(max(SpecularTex.r, 0.56), clamp(SpecularTex.r, 0.80, 0.86), crustMask);
+			SpecularTex.g = mix(max(SpecularTex.g, 0.045), max(SpecularTex.g, 0.075), crustMask);
 
-			latexOverrideEmission = (veinMask > 0.04) ? clamp(veinMask * thermalPulse, 0.0, 253.0 / 255.0) : 0.0;
+			latexOverrideEmission = (veinMask > 0.06) ? clamp(veinMask * thermalPulse, 0.0, 253.0 / 255.0) : 0.0;
 		} else if (isBiolumFlora || isEmissiveSpire || isBiolumCrystal) {
 			float maxC = max(Albedo.r, max(Albedo.g, Albedo.b));
 			float minC = min(Albedo.r, min(Albedo.g, Albedo.b));

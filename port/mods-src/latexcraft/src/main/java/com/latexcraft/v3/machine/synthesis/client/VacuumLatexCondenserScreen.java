@@ -1,5 +1,6 @@
 package com.latexcraft.v3.machine.synthesis.client;
 
+import com.latexcraft.v3.client.ui.LatexUiKit;
 import com.latexcraft.v3.machine.synthesis.SynthesisIdsV3;
 import com.latexcraft.v3.machine.synthesis.SynthesisMath;
 import com.latexcraft.v3.machine.synthesis.VacuumCondenserLogic;
@@ -88,6 +89,9 @@ public class VacuumLatexCondenserScreen extends AbstractContainerScreen<VacuumLa
         drawEnergyBar(g, x + ENERGY_X, y + ENERGY_Y, nowMs);
         drawFluidTank(g, x + TANK_X, y + TANK_Y, nowMs);
         drawPearlProgress(g, x + ARROW_X, y + ARROW_Y, nowMs);
+        if (isHovering(ARROW_X, ARROW_Y, ARROW_W, ARROW_H, g.mouseX(), g.mouseY())) {
+            LatexUiKit.drawJeiHoverHighlight(g, x + ARROW_X, y + ARROW_Y, ARROW_W, ARROW_H, LatexUiKit.COL_ACCENT_EMERALD);
+        }
         drawTelemetryPanel(g, x + TELEMETRY_X, y + TELEMETRY_Y);
         drawModeButton(g, x + MODE_BTN_X, y + MODE_BTN_Y, g.mouseX(), g.mouseY());
     }
@@ -141,15 +145,16 @@ public class VacuumLatexCondenserScreen extends AbstractContainerScreen<VacuumLa
     }
 
     private void drawTelemetryPanel(GuiGraphicsExtractor g, int x, int y) {
+        int maxW = TELEMETRY_W - 6;
         int rate = menu.getHarvestRateMbPerSec();
         String rateStr = rate + " mB/s";
         int rateCol = rate > 0 ? (menu.isOverclocked() ? 0xFF55FFCC : 0xFF9DF8E0) : 0xFF6B7B78;
-        g.text(this.font, rateStr, x + 4, y + 4, rateCol, false);
+        LatexUiKit.drawEllipsizedText(g, this.font, Component.literal(rateStr), x + 3, y + 4, maxW, rateCol);
 
         String envStr = (menu.isInLatexDimension() ? "DIM " : "")
                 + "T:" + menu.getDetectedTreeCount()
                 + " L:" + menu.getDetectedLiquidCount();
-        g.text(this.font, envStr, x + 4, y + 16, 0xFF95AEB5, false);
+        LatexUiKit.drawEllipsizedText(g, this.font, Component.literal(envStr), x + 3, y + 16, maxW, 0xFF95AEB5);
     }
 
     private void drawModeButton(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY) {
@@ -159,8 +164,7 @@ public class VacuumLatexCondenserScreen extends AbstractContainerScreen<VacuumLa
 
         VacuumCondenserLogic.CondenserMode mode = menu.getMode();
         Component label = Component.translatable("gui.latexcraft.vacuum_condenser.mode." + mode.translationSuffix());
-        int lw = this.font.width(label);
-        g.text(this.font, label, x + (MODE_BTN_W - lw) / 2, y + 5, hovered ? 0xFFFFFFFF : 0xFFC8F7EA, false);
+        LatexUiKit.drawCenteredTitle(g, this.font, label, x, y + 5, MODE_BTN_W, 2, hovered ? 0xFFFFFFFF : 0xFFC8F7EA);
     }
 
     @Override
@@ -184,13 +188,8 @@ public class VacuumLatexCondenserScreen extends AbstractContainerScreen<VacuumLa
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
-        String text = this.title.getString();
-        int maxW = this.imageWidth - 20;
-        if (this.font.width(text) > maxW) {
-            text = this.font.plainSubstrByWidth(text, Math.max(0, maxW - this.font.width("..."))) + "...";
-        }
-        int tx = (this.imageWidth - this.font.width(text)) / 2;
-        graphics.text(this.font, text, tx, this.titleLabelY, COL_TITLE, false);
+        LatexUiKit.drawCenteredTitle(
+                graphics, this.font, this.title, 0, this.titleLabelY, this.imageWidth, 12, COL_TITLE);
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, COL_LABEL, false);
     }
 
@@ -264,7 +263,8 @@ public class VacuumLatexCondenserScreen extends AbstractContainerScreen<VacuumLa
                     this.font,
                     List.of(
                             Component.translatable("gui.latexcraft.vacuum_condenser.pearl_progress", pct)
-                                    .withStyle(ChatFormatting.GREEN)
+                                    .withStyle(ChatFormatting.GREEN),
+                            LatexUiKit.buildJeiClickHint()
                     ),
                     mx, my
             );

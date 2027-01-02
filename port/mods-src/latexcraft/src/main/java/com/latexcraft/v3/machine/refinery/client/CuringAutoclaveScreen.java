@@ -1,5 +1,6 @@
 package com.latexcraft.v3.machine.refinery.client;
 
+import com.latexcraft.v3.client.ui.LatexUiKit;
 import com.latexcraft.v3.machine.refinery.CuringAutoclaveLogic;
 import com.latexcraft.v3.machine.refinery.CuringAutoclaveMenu;
 import com.latexcraft.v3.machine.refinery.RefineryIds;
@@ -107,6 +108,9 @@ public final class CuringAutoclaveScreen extends AbstractContainerScreen<CuringA
         drawPressureGauge(graphics, x + PRESSURE_X, y + PRESSURE_Y, nowMs);
         drawFlame(graphics, x + FLAME_X, y + FLAME_Y, nowMs);
         drawProgressArrow(graphics, x + ARROW_X, y + ARROW_Y, nowMs);
+        if (isHovering(JEI_CLICK_X, JEI_CLICK_Y, JEI_CLICK_W, JEI_CLICK_H, graphics.mouseX(), graphics.mouseY())) {
+            LatexUiKit.drawJeiHoverHighlight(graphics, x + ARROW_X, y + ARROW_Y, ARROW_W, ARROW_H, LatexUiKit.COL_ACCENT_MAGENTA);
+        }
     }
 
     private void drawEnergyBar(GuiGraphicsExtractor g, int x, int y, long nowMs) {
@@ -226,8 +230,8 @@ public final class CuringAutoclaveScreen extends AbstractContainerScreen<CuringA
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
-        int centeredX = Math.max(8, (this.imageWidth - this.font.width(this.title)) / 2);
-        graphics.text(this.font, this.title, centeredX, this.titleLabelY, COL_TITLE, false);
+        LatexUiKit.drawCenteredTitle(
+                graphics, this.font, this.title, 0, this.titleLabelY, this.imageWidth, 12, COL_TITLE);
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, COL_INV_LABEL, false);
     }
 
@@ -295,7 +299,8 @@ public final class CuringAutoclaveScreen extends AbstractContainerScreen<CuringA
                             Component.translatable("gui.latexcraft.curing_autoclave.progress", pct)
                                     .withStyle(ChatFormatting.LIGHT_PURPLE),
                             Component.translatable("gui.latexcraft.refinery.remaining",
-                                    PolymerCentrifugeScreen.formatTicksAsSeconds(rem)).withStyle(ChatFormatting.GRAY)
+                                    PolymerCentrifugeScreen.formatTicksAsSeconds(rem)).withStyle(ChatFormatting.GRAY),
+                            LatexUiKit.buildJeiClickHint()
                     ),
                     mouseX, mouseY
             );

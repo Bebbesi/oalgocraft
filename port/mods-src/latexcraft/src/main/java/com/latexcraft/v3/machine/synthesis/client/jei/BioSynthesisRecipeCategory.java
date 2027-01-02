@@ -58,7 +58,8 @@ public final class BioSynthesisRecipeCategory extends AbstractRecipeCategory<Bio
                 fluidSlot.add(ifLatex, fluidMb);
             }
             fluidSlot.addRichTooltipCallback((slotView, tooltip) ->
-                    tooltip.add(Component.literal(fluidMb + " mB Liquid Latex").withStyle(ChatFormatting.AQUA)));
+                    tooltip.add(Component.translatable("jei.latexcraft.bio_synthesis.fluid_tooltip", fluidMb)
+                            .withStyle(ChatFormatting.AQUA)));
         }
 
         builder.addInputSlot(30, 10)

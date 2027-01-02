@@ -6,13 +6,12 @@
       {
         "type": "fill",
         "name": "Chrome_Crevice_Tarnish_AO",
-        "base_color": [0.20, 0.22, 0.27],
+        "base_color": [0.16, 0.18, 0.22],
         "channels": {
-          "Roughness": 0.42,
-          "Metallic": 0.78,
-          "Height": 0.45
+          "Roughness": 0.375,
+          "Metallic": 0.72
         },
-        "active_channels": ["BaseColor", "Roughness", "Metallic", "Height"],
+        "active_channels": ["BaseColor", "Roughness", "Metallic"],
         "mask": {
           "background": "Black",
           "enabled": true
@@ -27,12 +26,13 @@
       {
         "type": "fill",
         "name": "Chrome_Edge_Specular_Polish",
-        "base_color": [0.94, 0.96, 1.0],
+        "base_color": [0.58, 0.62, 0.69],
         "channels": {
-          "Roughness": 0.08,
-          "Metallic": 1.0
+          "Roughness": 0.236,
+          "Metallic": 0.98,
+          "Height": 0.015
         },
-        "active_channels": ["BaseColor", "Roughness", "Metallic"],
+        "active_channels": ["BaseColor", "Roughness", "Metallic", "Height"],
         "mask": {
           "background": "Black",
           "enabled": true
@@ -48,19 +48,19 @@
         "type": "fill",
         "name": "Chrome_Anisotropic_Grain",
         "channels": {
-          "Height": 0.52,
-          "Roughness": 0.22
+          "Height": 0.0,
+          "Roughness": 0.29
         },
         "active_channels": ["Height", "Roughness"]
       },
       {
         "type": "fill",
         "name": "Chrome_Alloy_Core",
-        "base_color": [0.74, 0.78, 0.84],
+        "base_color": [0.40, 0.43, 0.49],
         "channels": {
-          "Roughness": 0.16,
-          "Metallic": 0.98,
-          "Height": 0.5
+          "Roughness": 0.275,
+          "Metallic": 0.94,
+          "Height": 0.0
         }
       }
     ]

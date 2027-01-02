@@ -38,14 +38,36 @@ import time
 from pathlib import Path
 from typing import Any
 
+def _local_mcp_path(key: str, default: str) -> Path:
+    val = os.environ.get(key, "").strip()
+    if val:
+        return Path(val)
+    cfg = RECIPES_DIR.parent / ".mcp_paths.local.json"
+    if cfg.is_file():
+        data = json.loads(cfg.read_text(encoding="utf-8"))
+        if data.get(key):
+            return Path(str(data[key]))
+    return Path(default)
+
+
 RECIPES_DIR = Path(__file__).resolve().parent
-SUB_MCP_SRC = Path(r"C:\Users\ludov\OneDrive\Desktop\SUB MCP\SubstancePainterMCP\src")
-STUDIO = Path(r"C:\Users\ludov\.gemini\antigravity\scratch\latexcraft_3d_studio")
-MOD_TEX_ROOT = Path(
-    r"C:\Users\ludov\.gemini\antigravity\scratch\oalgocraft-latexcraft-omega\port\mods-src\latexcraft\src\main\resources\assets\latexcraft\textures\fbx"
+SUB_MCP_SRC = _local_mcp_path("SP_MCP_DIR", str(Path.cwd() / "SubstancePainterMCP")) / "src"
+STUDIO = _local_mcp_path("LC_3D_STUDIO", str(Path.cwd() / "latexcraft_3d_studio"))
+MOD_TEX_ROOT = (
+    RECIPES_DIR.parents[2]
+    / "src"
+    / "main"
+    / "resources"
+    / "assets"
+    / "latexcraft"
+    / "textures"
+    / "fbx"
 )
 PAINTER_TEMPLATES_DIR = Path(
-    r"C:\Program Files\Adobe\Adobe Substance 3D Painter\resources\starter_assets\templates"
+    os.environ.get(
+        "SP_PAINTER_TEMPLATES_DIR",
+        r"C:\Program Files\Adobe\Adobe Substance 3D Painter\resources\starter_assets\templates",
+    )
 )
 
 ALL_PIECES = [

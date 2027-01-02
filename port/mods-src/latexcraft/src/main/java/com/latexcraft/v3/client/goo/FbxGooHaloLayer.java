@@ -21,7 +21,6 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import org.joml.Matrix3f;
@@ -91,6 +90,7 @@ public final class FbxGooHaloLayer<
     private static float[] skinnedVertsScratch = new float[0];
 
     private final float[] ribbonAnchorsScratch = new float[GooDripRibbonRenderer.MAX_ANCHORS * 3];
+    private final FbxGooReflectionBridge.MutableSnapshot snapshotScratch = new FbxGooReflectionBridge.MutableSnapshot();
 
     public FbxGooHaloLayer(RenderLayerParent<S, M> parent) {
         super(parent);
@@ -146,17 +146,20 @@ public final class FbxGooHaloLayer<
             return;
         }
 
-        FbxGooReflectionBridge.AvatarMeshSnapshot snapshot =
-                FbxGooReflectionBridge.extractAvatarMesh(avatarState, playerModel);
-        if (snapshot == null || !snapshot.replacesBody() || snapshot.occluded()) {
+        boolean guiPaperdoll = isGuiPaperdoll(avatarState);
+        if (!FbxGooReflectionBridge.fillAvatarMesh(avatarState, playerModel, guiPaperdoll, snapshotScratch)) {
+            return;
+        }
+        FbxGooReflectionBridge.CachedModelMeta meta = snapshotScratch.meta;
+        float[] boneMatrices = snapshotScratch.boneMatrices;
+        if (meta == null || boneMatrices == null || !snapshotScratch.replacesBody || snapshotScratch.occluded) {
             return;
         }
 
-        // Record actual FBX avatar height for limb-accurate dripping goo particles
-        FbxGooReflectionBridge.recordAvatarHeight(avatarState.id, snapshot.meta().avatarHeight());
+        // Record actual FBX avatar height for limb-accurate dripping goo particles (zero steady-state boxing)
+        FbxGooReflectionBridge.recordAvatarHeight(avatarState.id, meta.avatarHeight());
 
-        boolean guiPaperdoll = isGuiPaperdoll(avatarState);
-        boolean hideHeadFp = !guiPaperdoll && isLocalFirstPerson(avatarState, snapshot);
+        boolean hideHeadFp = !guiPaperdoll && isLocalFirstPerson(avatarState, snapshotScratch.firstPersonAnimated);
         boolean irisTriangles = !guiPaperdoll && FbxGooReflectionBridge.useIrisTrianglePipelines();
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0f);
         float timeSeconds = state.ageInTicks / (float) LatexV2Contracts.TICKS_PER_SECOND;
@@ -165,14 +168,14 @@ public final class FbxGooHaloLayer<
 
         // Pass A: Real skinned normal-extruded glossy goo shell directly over the FBX avatar mesh
         // Skip dense full-mesh shell only at far LOD (>= 2) beyond ~32 blocks while keeping ribbons
-        if (snapshot.lodLevel() < 2 && profile.hasShell()) {
+        if (snapshotScratch.lodLevel < 2 && profile.hasShell()) {
             Identifier baseTex = GooCoatingTextures.baseFor(profile.variant());
             RenderType shellType = irisTriangles
                     ? FbxGooReflectionBridge.getIrisTranslucent(baseTex)
                     : null;
             boolean emitTris = shellType != null;
             if (shellType == null) {
-                shellType = RenderTypes.entityTranslucent(baseTex, false);
+                shellType = GooCoatingTextures.vanillaShellType(profile.variant());
             }
 
             float bodyExtrude = GooCoatingProfile.computeFbxExtrusion(
@@ -182,7 +185,10 @@ public final class FbxGooHaloLayer<
 
             FbxGooShellDrawCall shellCall = borrowShellCall();
             shellCall.set(
-                    snapshot,
+                    meta,
+                    boneMatrices,
+                    snapshotScratch.blink,
+                    snapshotScratch.mouth,
                     profile.shellColorArgb(),
                     profile.variant().isEmissive() ? 0.55f : 1.0f,
                     bodyExtrude,
@@ -205,13 +211,16 @@ public final class FbxGooHaloLayer<
                         : null;
                 boolean emTris = emType != null;
                 if (emType == null) {
-                    emType = RenderTypes.entityTranslucentEmissive(emTex);
+                    emType = GooCoatingTextures.vanillaEmissiveType(profile.variant());
                 }
 
                 float emScroll = GooCoatingProfile.computeVerticalScroll(timeSeconds, profile.scrollSpeed() * 1.32f);
                 FbxGooShellDrawCall emCall = borrowShellCall();
                 emCall.set(
-                        snapshot,
+                        meta,
+                        boneMatrices,
+                        snapshotScratch.blink,
+                        snapshotScratch.mouth,
                         profile.emissiveColorArgb(),
                         0.0f,
                         bodyExtrude + 0.0018f,
@@ -231,9 +240,9 @@ public final class FbxGooHaloLayer<
         // Pass B: 3D dripping goo ribbons anchored to live FBX skeleton bones & real avatar height
         if (profile.hasRibbons()) {
             int wanted = profile.ribbonCount();
-            int anchorCount = populateBoneRibbonAnchors(snapshot, hideHeadFp, wanted, ribbonAnchorsScratch);
+            int anchorCount = populateBoneRibbonAnchors(meta, boneMatrices, hideHeadFp, wanted, ribbonAnchorsScratch);
             if (anchorCount > 0) {
-                float heightScale = Math.max(0.55f, Math.min(1.65f, snapshot.meta().avatarHeight() / 1.75f));
+                float heightScale = Math.max(0.55f, Math.min(1.65f, meta.avatarHeight() / 1.75f));
                 RenderType irisRibbon = irisTriangles
                         ? FbxGooReflectionBridge.getIrisTranslucent(GooCoatingTextures.RIBBON)
                         : null;
@@ -256,6 +265,7 @@ public final class FbxGooHaloLayer<
                 );
             }
         }
+        snapshotScratch.clear();
     }
 
     /**
@@ -268,8 +278,17 @@ public final class FbxGooHaloLayer<
             int maxCount,
             float[] outXyz
     ) {
-        FbxGooReflectionBridge.CachedModelMeta meta = snapshot.meta();
-        float[] matrices = snapshot.boneMatrices();
+        return populateBoneRibbonAnchors(snapshot.meta(), snapshot.boneMatrices(), hideHead, maxCount, outXyz);
+    }
+
+    /** Zero-allocation overload populating live posed bone anchor coordinates from cached meta &amp; matrices. */
+    static int populateBoneRibbonAnchors(
+            FbxGooReflectionBridge.CachedModelMeta meta,
+            float[] matrices,
+            boolean hideHead,
+            int maxCount,
+            float[] outXyz
+    ) {
         float[] pivots = meta.pivots();
         int[] roles = meta.roles();
         int boneCount = meta.boneCount();
@@ -325,15 +344,12 @@ public final class FbxGooHaloLayer<
         return state.x == 0.0 && state.y == 0.0 && state.z == 0.0 && state.distanceToCameraSq == 0.0;
     }
 
-    private static boolean isLocalFirstPerson(
-            AvatarRenderState state,
-            FbxGooReflectionBridge.AvatarMeshSnapshot snapshot
-    ) {
+    private static boolean isLocalFirstPerson(AvatarRenderState state, boolean firstPersonAnimated) {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.player == null || state.id != mc.player.getId()) {
             return false;
         }
-        return mc.options.getCameraType().isFirstPerson() || snapshot.firstPersonAnimated();
+        return mc.options.getCameraType().isFirstPerson() || firstPersonAnimated;
     }
 
     /**
@@ -341,7 +357,10 @@ public final class FbxGooHaloLayer<
      * opaque mesh into an extruded, scrolling-drip glossy goo shell.
      */
     private static final class FbxGooShellDrawCall implements SubmitNodeCollector.CustomGeometryRenderer {
-        private FbxGooReflectionBridge.AvatarMeshSnapshot snapshot;
+        private FbxGooReflectionBridge.CachedModelMeta meta;
+        private float[] boneMatrices;
+        private float blink;
+        private float mouth;
         private int tintArgb;
         private float glossStrength;
         private float bodyExtrusion;
@@ -355,7 +374,10 @@ public final class FbxGooHaloLayer<
         private boolean vanillaBlinnPhong;
 
         void set(
-                FbxGooReflectionBridge.AvatarMeshSnapshot snapshot,
+                FbxGooReflectionBridge.CachedModelMeta meta,
+                float[] boneMatrices,
+                float blink,
+                float mouth,
                 int tintArgb,
                 float glossStrength,
                 float bodyExtrusion,
@@ -368,7 +390,10 @@ public final class FbxGooHaloLayer<
                 boolean triangles,
                 boolean vanillaBlinnPhong
         ) {
-            this.snapshot = snapshot;
+            this.meta = meta;
+            this.boneMatrices = boneMatrices;
+            this.blink = blink;
+            this.mouth = mouth;
             this.tintArgb = tintArgb;
             this.glossStrength = glossStrength;
             this.bodyExtrusion = bodyExtrusion;
@@ -383,17 +408,18 @@ public final class FbxGooHaloLayer<
         }
 
         void clear() {
-            this.snapshot = null;
+            this.meta = null;
+            this.boneMatrices = null;
         }
 
         @Override
         public void render(PoseStack.Pose pose, VertexConsumer consumer) {
-            if (snapshot == null) {
+            FbxGooReflectionBridge.CachedModelMeta localMeta = this.meta;
+            float[] boneMats = this.boneMatrices;
+            if (localMeta == null || boneMats == null) {
                 return;
             }
-            FbxGooReflectionBridge.CachedModelMeta meta = snapshot.meta();
-            int boneCount = meta.boneCount();
-            float[] boneMats = snapshot.boneMatrices();
+            int boneCount = localMeta.boneCount();
             if (boneCount <= 0 || boneMats.length < boneCount * 12) {
                 return;
             }
@@ -421,16 +447,16 @@ public final class FbxGooHaloLayer<
             float scaledBodyExt = bodyExtrusion * unitScale;
             float scaledHeadExt = headExtrusion * unitScale;
 
-            float[] src = meta.vertices();
-            short[] bIdx = meta.boneIndices();
-            float[] bW = meta.boneWeights();
-            boolean[] headBones = meta.headSubtreeBones();
-            int[] blinkVerts = meta.blinkVertices();
-            float[] blinkOffs = meta.blinkOffsets();
-            int[] mouthVerts = meta.mouthVertices();
-            float[] mouthOffs = meta.mouthOffsets();
-            float blink = snapshot.blink();
-            float mouth = snapshot.mouth();
+            float[] src = localMeta.vertices();
+            short[] bIdx = localMeta.boneIndices();
+            float[] bW = localMeta.boneWeights();
+            boolean[] headBones = localMeta.headSubtreeBones();
+            int[] blinkVerts = localMeta.blinkVertices();
+            float[] blinkOffs = localMeta.blinkOffsets();
+            int[] mouthVerts = localMeta.mouthVertices();
+            float[] mouthOffs = localMeta.mouthOffsets();
+            float blink = this.blink;
+            float mouth = this.mouth;
 
             int baseA = (tintArgb >>> 24) & 0xFF;
             int baseR = (tintArgb >>> 16) & 0xFF;
@@ -443,7 +469,7 @@ public final class FbxGooHaloLayer<
             final float hy = 0.72f;
             final float hz = 0.635f;
 
-            List<FbxGooReflectionBridge.PartSlice> parts = meta.opaqueParts();
+            List<FbxGooReflectionBridge.PartSlice> parts = localMeta.opaqueParts();
             for (int p = 0; p < parts.size(); p++) {
                 FbxGooReflectionBridge.PartSlice part = parts.get(p);
                 int first = part.firstVertex();
@@ -592,14 +618,19 @@ public final class FbxGooHaloLayer<
     }
 
     private static boolean isHeadQuad(short[] bIdx, boolean[] headBones, int q0, int q1, int q2, int q3) {
-        int b0 = bIdx[q0 * 4] & 0xFFFF;
-        int b1 = bIdx[q1 * 4] & 0xFFFF;
-        int b2 = bIdx[q2 * 4] & 0xFFFF;
-        int b3 = bIdx[q3 * 4] & 0xFFFF;
-        return (b0 < headBones.length && headBones[b0])
-                || (b1 < headBones.length && headBones[b1])
-                || (b2 < headBones.length && headBones[b2])
-                || (b3 < headBones.length && headBones[b3]);
+        return isHeadVert(bIdx, headBones, q0)
+                || isHeadVert(bIdx, headBones, q1)
+                || isHeadVert(bIdx, headBones, q2)
+                || isHeadVert(bIdx, headBones, q3);
+    }
+
+    private static boolean isHeadVert(short[] bIdx, boolean[] headBones, int q) {
+        int io = q * 4;
+        if (io < 0 || io >= bIdx.length) {
+            return false;
+        }
+        int b = bIdx[io] & 0xFFFF;
+        return b < headBones.length && headBones[b];
     }
 
     private static void emitShellVertex(

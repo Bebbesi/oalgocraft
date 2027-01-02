@@ -18,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import javax.imageio.ImageIO;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -383,12 +384,183 @@ final class GooCoatingVisibilityTest {
         assertTrue(GooCoatingSyncCache.isEmpty());
         assertEquals(0, GooCoatingSyncCache.size());
 
-        // Debounce check
+        // Debounce & fire-state flip sync checks
         GooCoatingSyncPayload a = GooCoatingSyncPayload.active(10, GooCoatingVariant.WHITE_GOO, 0.80f, 0, 0, 400);
         GooCoatingSyncPayload b = GooCoatingSyncPayload.active(10, GooCoatingVariant.WHITE_GOO, 0.81f, 0, 0, 380);
         GooCoatingSyncPayload c = GooCoatingSyncPayload.active(10, GooCoatingVariant.BIOLUMINESCENT, 0.81f, 0, 0, 380);
         assertTrue(GooCoatingSyncNetwork.payloadsNearlyEqual(a, b));
         assertFalse(GooCoatingSyncNetwork.payloadsNearlyEqual(a, c));
+
+        GooCoatingSyncPayload blackSent = GooCoatingSyncPayload.active(11, GooCoatingVariant.BLACK_GOO, 0.90f, 0, 0, 200);
+        GooCoatingSyncPayload moltenFireSent = GooCoatingSyncPayload.active(11, GooCoatingVariant.MOLTEN_LATEX, 0.90f, 0, 0, 200);
+        GooCoatingSyncPayload moltenFluidSent = GooCoatingSyncPayload.active(
+                11, GooCoatingVariant.MOLTEN_LATEX, 0.90f, 0, GooCoatingProfile.FLAG_MOLTEN_IMMERSION, 200);
+        assertTrue(GooCoatingSyncNetwork.shouldSyncFireStateFlip(blackSent, true),
+                "Igniting a black-goo-coated entity must immediately trigger 1-tick MOLTEN_LATEX sync");
+        assertFalse(GooCoatingSyncNetwork.shouldSyncFireStateFlip(blackSent, false));
+        assertTrue(GooCoatingSyncNetwork.shouldSyncFireStateFlip(moltenFireSent, false),
+                "Extinguishing fire on a fire-derived molten coating must immediately sync back to BLACK_GOO");
+        assertFalse(GooCoatingSyncNetwork.shouldSyncFireStateFlip(moltenFireSent, true));
+        assertFalse(GooCoatingSyncNetwork.shouldSyncFireStateFlip(moltenFluidSent, false),
+                "Molten Black Latex Lava immersion (FLAG_MOLTEN_IMMERSION) stays MOLTEN_LATEX even without fire (Creative / Fire Resistance)");
+        assertFalse(GooCoatingSyncNetwork.shouldSyncFireStateFlip(GooCoatingSyncPayload.cleared(11), true));
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Wave 2 boss, mob, weapon & fluid goo-source trigger coverage
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allWave2BossMobWeaponAndFluidSourcesTriggerExpectedGooVariants() throws IOException {
+        Path javaRoot = PROJECT_ROOT.resolve(Path.of("src", "main", "java", "com", "latexcraft"));
+
+        // 1. Kraken Bioluminescent Ink Wave & Phosphor Orb -> BLACK + GLOWING (+ RUBBERSCREEN) -> BIOLUMINESCENT
+        String krakenSrc = Files.readString(javaRoot.resolve(Path.of("v3", "boss", "kraken", "AbyssalKrakenEmpressEntity.java")), StandardCharsets.UTF_8);
+        assertTrue(krakenSrc.contains("ModEffectsV2.applyBlackGooCoating") && krakenSrc.contains("MobEffects.GLOWING") && krakenSrc.contains("ModEffectsV2.applyRubberscreen"),
+                "Kraken bioluminescent ink wave must apply black goo + glowing + rubberscreen");
+        GooCoatingProfile krakenInk = GooCoatingProfile.resolve(
+                true, 240, 1, false, 0, 0, false, 0, 0, false, 0, 0,
+                true, 140, false, false, true, 1.0f);
+        assertEquals(GooCoatingVariant.BIOLUMINESCENT, krakenInk.variant());
+        assertTrue(krakenInk.hasEmissivePass() && krakenInk.rubberscreenSheen());
+
+        // 2. Goo-Mother Floodwave -> BLACK_GOO (amp 2) + RUBBERSCREEN; Acid Spore Rain -> BIOLUMINESCENT
+        String gooMotherSrc = Files.readString(javaRoot.resolve(Path.of("v3", "boss", "goomother", "PrimordialGooMotherEntity.java")), StandardCharsets.UTF_8);
+        assertTrue(gooMotherSrc.contains("ModEffectsV2.applyBlackGooCoating(victim, 300, 2)") && gooMotherSrc.contains("ModEffectsV2.applyRubberscreen(victim, 120, 0)"),
+                "Goo-Mother floodwave must apply dense black goo + rubberscreen");
+        assertTrue(gooMotherSrc.contains("ModEffectsV2.applyBlackGooCoating(victim, 220, 1)") && gooMotherSrc.contains("MobEffects.GLOWING"),
+                "Goo-Mother acid spore rain must apply black goo + glowing");
+        GooCoatingProfile floodwave = GooCoatingProfile.resolve(
+                true, 300, 2, false, 0, 0, false, 0, 0, false, 0, 0,
+                true, 120, false, false, false, 1.0f);
+        assertEquals(GooCoatingVariant.BLACK_GOO, floodwave.variant());
+        assertTrue(floodwave.rubberscreenSheen() && floodwave.hasEmissivePass());
+        GooCoatingProfile sporeRain = GooCoatingProfile.resolve(
+                true, 220, 1, false, 0, 0, false, 0, 0, false, 0, 0,
+                false, 0, false, false, true, 1.0f);
+        assertEquals(GooCoatingVariant.BIOLUMINESCENT, sporeRain.variant());
+
+        // 3. Leviathan Molten Breath & Molten Latex Flail -> ignite + BLACK_GOO -> MOLTEN_LATEX
+        String leviathanSrc = Files.readString(javaRoot.resolve(Path.of("v3", "boss", "leviathan", "ObsidianLatexLeviathanEntity.java")), StandardCharsets.UTF_8);
+        assertTrue(leviathanSrc.contains("victim.igniteForSeconds(5.0F)") && leviathanSrc.contains("ModEffectsV2.applyBlackGooCoating(victim, 220, 1)"),
+                "Leviathan molten breath must ignite + apply black goo");
+        String flailSrc = Files.readString(javaRoot.resolve(Path.of("v3", "weapon", "melee", "MoltenLatexFlailItem.java")), StandardCharsets.UTF_8);
+        assertTrue(flailSrc.contains("target.igniteForSeconds(") && flailSrc.contains("ModEffectsV2.applyBlackGooCoating("),
+                "Molten Latex Flail must ignite + apply black goo");
+        GooCoatingProfile moltenTrigger = GooCoatingProfile.resolve(
+                true, 220, 1, false, 0, 0, false, 0, 0, false, 0, 0,
+                false, 0, false, true, false, 1.0f);
+        assertEquals(GooCoatingVariant.MOLTEN_LATEX, moltenTrigger.variant());
+        assertTrue(moltenTrigger.hasEmissivePass());
+
+        // 4. Fanatic Flagellant, Fanatic Censer Scythe, Riot Shield -> BLACK_GOO
+        String flagellantSrc = Files.readString(javaRoot.resolve(Path.of("v3", "mob", "fanatic", "FanaticFlagellantEntity.java")), StandardCharsets.UTF_8);
+        assertTrue(flagellantSrc.contains("ModEffectsV2.applyBlackGooCoating(target, BRIEF_GOO_COATING_TICKS, 0)"),
+                "Fanatic Flagellant must apply black goo coating on whip strike");
+        String scytheSrc = Files.readString(javaRoot.resolve(Path.of("v3", "weapon", "melee", "FanaticCenserScytheItem.java")), StandardCharsets.UTF_8);
+        assertTrue(scytheSrc.contains("ModEffectsV2.applyBlackGooCoating(target,"),
+                "Fanatic Censer Scythe must apply black goo coating");
+        String shieldSrc = Files.readString(javaRoot.resolve(Path.of("v3", "weapon", "tactical", "FerroPolymerRiotShieldItem.java")), StandardCharsets.UTF_8);
+        assertTrue(shieldSrc.contains("ModEffectsV2.applyBlackGooCoating(attacker,"),
+                "Ferro-Polymer Riot Shield must counter-coat attackers in black goo");
+
+        // 5. Fluids: Molten Black Latex Lava -> MOLTEN_LATEX, Liquid Goo & Black Liquid Latex -> BLACK_GOO, White Liquid Latex -> WHITE_GOO
+        String moltenFluidSrc = Files.readString(javaRoot.resolve(Path.of("v3", "fluid", "MoltenLatexBlock.java")), StandardCharsets.UTF_8);
+        assertTrue(moltenFluidSrc.contains("ModEffectsV2.GOO_COATED_BLACK"),
+                "MoltenLatexBlock must apply vulcanized black goo coating");
+        assertEquals(GooCoatingVariant.MOLTEN_LATEX, GooCoatingVariant.classifyRegistryPath("molten_latex"));
+        assertEquals(GooCoatingVariant.MOLTEN_LATEX, GooCoatingVariant.classifyRegistryPath("molten_latex_flowing"));
+        assertEquals(GooCoatingVariant.MOLTEN_LATEX, GooCoatingVariant.classifyRegistryPath("molten_latex_block"));
+        assertEquals(GooCoatingVariant.BLACK_GOO, GooCoatingVariant.classifyRegistryPath("liquid_goo"));
+        assertEquals(GooCoatingVariant.BLACK_GOO, GooCoatingVariant.classifyRegistryPath("black_liquid_latex"));
+        assertEquals(GooCoatingVariant.WHITE_GOO, GooCoatingVariant.classifyRegistryPath("white_liquid_latex"));
+
+        String v2LiquidSrc = Files.readString(javaRoot.resolve(Path.of("v2", "fluid", "V2LiquidBlock.java")), StandardCharsets.UTF_8);
+        assertTrue(v2LiquidSrc.contains("oppositeHolder") && v2LiquidSrc.contains("entity.removeEffect(oppositeHolder)"),
+                "V2LiquidBlock must clear opposite black/white coating so wading from black into white liquid latex turns WHITE_GOO immediately");
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Zero per-frame GC allocation & fbxcraft reflection hardening invariants
+    // -------------------------------------------------------------------------
+
+    @Test
+    void fbxGooHaloLayerAndGooCoatingRenderLayerEliminatePerFrameAllocations() throws IOException {
+        Path javaRoot = PROJECT_ROOT.resolve(Path.of("src", "main", "java", "com", "latexcraft"));
+        String haloSrc = Files.readString(javaRoot.resolve(Path.of("v3", "client", "goo", "FbxGooHaloLayer.java")), StandardCharsets.UTF_8);
+        String bridgeSrc = Files.readString(javaRoot.resolve(Path.of("v3", "client", "goo", "FbxGooReflectionBridge.java")), StandardCharsets.UTF_8);
+        String ribbonSrc = Files.readString(javaRoot.resolve(Path.of("v3", "client", "goo", "GooDripRibbonRenderer.java")), StandardCharsets.UTF_8);
+        String layerSrc = Files.readString(javaRoot.resolve(Path.of("v2", "client", "fx", "GooCoatingRenderLayer.java")), StandardCharsets.UTF_8);
+
+        List<Pattern> forbiddenHotPatterns = List.of(
+                Pattern.compile("\\bString\\.format\\s*\\("),
+                Pattern.compile("\\.stream\\s*\\(|\\bStream\\.of\\s*\\("),
+                Pattern.compile("\\bIdentifier\\.(?:fromNamespaceAndPath|parse|withDefaultNamespace)\\s*\\("),
+                Pattern.compile("\\bnew\\s+Matrix4f\\b"),
+                Pattern.compile("\\bnew\\s+AvatarMeshSnapshot\\b")
+        );
+
+        String haloSubmit = extractMethodBody(haloSrc, "public void submit(");
+        String haloRender = extractMethodBody(haloSrc, "public void render(");
+        String ribbonSubmit = extractMethodBody(ribbonSrc, "public static void submitRibbons(");
+        String ribbonRender = extractMethodBody(ribbonSrc, "public void render(");
+        String layerSubmit = extractMethodBody(layerSrc, "public void submit(");
+
+        for (String body : List.of(haloSubmit, haloRender, ribbonSubmit, ribbonRender, layerSubmit)) {
+            for (Pattern p : forbiddenHotPatterns) {
+                assertFalse(p.matcher(body).find(), "Forbidden hot-path allocation pattern: " + p.pattern());
+            }
+        }
+
+        // Verify zero-alloc fillAvatarMesh, cached vanilla RenderTypes, LOD-aware pose reuse & occluded short-circuit
+        assertTrue(haloSubmit.contains("FbxGooReflectionBridge.fillAvatarMesh("),
+                "FbxGooHaloLayer.submit must use zero-alloc fillAvatarMesh into snapshotScratch");
+        assertFalse(haloSubmit.contains("RenderTypes.entityTranslucent"),
+                "FbxGooHaloLayer.submit must reuse cached GooCoatingTextures vanilla RenderTypes");
+        assertFalse(ribbonSubmit.contains("RenderTypes.entityTranslucent"),
+                "GooDripRibbonRenderer.submitRibbons must reuse cached GooCoatingTextures vanilla RenderTypes");
+        assertFalse(extractMethodBody(layerSrc, "private static void submitHumanoidRegion(").contains("RenderTypes.entityTranslucent"),
+                "GooCoatingRenderLayer.submitHumanoidRegion must reuse cached GooCoatingTextures vanilla RenderTypes");
+
+        String fillBody = extractMethodBody(bridgeSrc, "public static boolean fillAvatarMesh(");
+        int occludedIdx = fillBody.indexOf("if (occluded)");
+        int poseInvokeIdx = fillBody.indexOf("wornPoseDetailInvoker.invokeExact(");
+        int matricesInvokeIdx = fillBody.indexOf("wornMatricesInvoker.invokeExact(");
+        assertTrue(occludedIdx > 0 && poseInvokeIdx > occludedIdx && matricesInvokeIdx > occludedIdx,
+                "FbxGooReflectionBridge.fillAvatarMesh must short-circuit occluded avatars BEFORE calling Worn.matrices/pose");
+        assertTrue(fillBody.contains("wornMatricesInvoker") && fillBody.contains("wornPoseDetailInvoker"),
+                "FbxGooReflectionBridge.fillAvatarMesh must reuse Worn.matrices() and LOD-aware 3-arg Worn.pose");
+        assertTrue(bridgeSrc.contains("HEIGHT_FAST_IDS"),
+                "FbxGooReflectionBridge.recordAvatarHeight must guard CHM writes with primitive fast-path cache");
+
+        // Verify height fast-path cache behavior
+        FbxGooReflectionBridge.recordAvatarHeight(9001, 1.62f);
+        FbxGooReflectionBridge.recordAvatarHeight(9001, 1.62f);
+        assertEquals(1.62f, FbxGooReflectionBridge.getAvatarHeight(9001, 1.80f), 1e-5f);
+        FbxGooReflectionBridge.recordAvatarHeight(9001, 1.71f);
+        assertEquals(1.71f, FbxGooReflectionBridge.getAvatarHeight(9001, 1.80f), 1e-5f);
+        FbxGooReflectionBridge.removeAvatarHeight(9001);
+        assertEquals(1.80f, FbxGooReflectionBridge.getAvatarHeight(9001, 1.80f), 1e-5f);
+    }
+
+    private static String extractMethodBody(String src, String signaturePrefix) {
+        int start = src.indexOf(signaturePrefix);
+        assertTrue(start >= 0, "Could not find method signature: " + signaturePrefix);
+        int openBrace = src.indexOf('{', start);
+        assertTrue(openBrace > start, "Could not find opening brace for: " + signaturePrefix);
+        int depth = 0;
+        for (int i = openBrace; i < src.length(); i++) {
+            char c = src.charAt(i);
+            if (c == '{') {
+                depth++;
+            } else if (c == '}') {
+                depth--;
+                if (depth == 0) {
+                    return src.substring(openBrace, i + 1);
+                }
+            }
+        }
+        throw new IllegalStateException("Unbalanced braces for: " + signaturePrefix);
     }
 
     @Test

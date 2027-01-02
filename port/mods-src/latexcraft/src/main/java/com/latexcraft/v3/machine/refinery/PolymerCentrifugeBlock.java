@@ -1,6 +1,7 @@
 package com.latexcraft.v3.machine.refinery;
 
 import com.latexcraft.machine.MachineRegistry;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -216,7 +217,11 @@ public final class PolymerCentrifugeBlock extends BaseEntityBlock {
         double cz = pos.getZ() + 0.5;
 
         // Gentle non-spammy high-RPM turbine hum
-        if (random.nextDouble() < 0.08) {
+        if (random.nextDouble() < 0.08
+                && LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                        level, pos, 3,
+                        LatexSoundThrottle.CHANNEL_MACHINE_AMBIENT,
+                        LatexSoundThrottle.MACHINE_AMBIENT_COOLDOWN_TICKS)) {
             level.playLocalSound(
                     cx, cy + 0.65, cz,
                     SoundEvents.BEACON_AMBIENT,

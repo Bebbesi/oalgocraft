@@ -23,12 +23,13 @@
         "model": "latexcraft:block/chrome_latex_log_horizontal_v4",
         "x": 90,
         "y": 90,
-        "weight": 2
+        "weight": 3
       }
     ],
     "axis=y": [
       {
         "model": "latexcraft:block/chrome_latex_log",
+        "y": 0,
         "weight": 4
       },
       {
@@ -48,6 +49,7 @@
       },
       {
         "model": "latexcraft:block/chrome_latex_log_v2",
+        "y": 0,
         "weight": 3
       },
       {
@@ -67,6 +69,7 @@
       },
       {
         "model": "latexcraft:block/chrome_latex_log_v3",
+        "y": 0,
         "weight": 3
       },
       {
@@ -86,22 +89,23 @@
       },
       {
         "model": "latexcraft:block/chrome_latex_log_v4",
-        "weight": 2
+        "y": 0,
+        "weight": 3
       },
       {
         "model": "latexcraft:block/chrome_latex_log_v4",
         "y": 90,
-        "weight": 2
+        "weight": 3
       },
       {
         "model": "latexcraft:block/chrome_latex_log_v4",
         "y": 180,
-        "weight": 2
+        "weight": 3
       },
       {
         "model": "latexcraft:block/chrome_latex_log_v4",
         "y": 270,
-        "weight": 2
+        "weight": 3
       }
     ],
     "axis=z": [
@@ -123,7 +127,7 @@
       {
         "model": "latexcraft:block/chrome_latex_log_horizontal_v4",
         "x": 90,
-        "weight": 2
+        "weight": 3
       }
     ]
   }

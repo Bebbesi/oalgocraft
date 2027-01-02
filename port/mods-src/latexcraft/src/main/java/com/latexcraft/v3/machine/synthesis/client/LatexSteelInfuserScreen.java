@@ -1,5 +1,6 @@
 package com.latexcraft.v3.machine.synthesis.client;
 
+import com.latexcraft.v3.client.ui.LatexUiKit;
 import com.latexcraft.v3.machine.synthesis.InfusionChamberLogic;
 import com.latexcraft.v3.machine.synthesis.LatexSteelInfuserMenu;
 import com.latexcraft.v3.machine.synthesis.SynthesisIdsV3;
@@ -88,6 +89,9 @@ public class LatexSteelInfuserScreen extends AbstractContainerScreen<LatexSteelI
         drawPressureGauge(g, x + PRESSURE_X, y + PRESSURE_Y, nowMs);
         drawFlame(g, x + FLAME_X, y + FLAME_Y, nowMs);
         drawInfusionArrow(g, x + ARROW_X, y + ARROW_Y, nowMs);
+        if (isHovering(ARROW_X, ARROW_Y, ARROW_W, ARROW_H, g.mouseX(), g.mouseY())) {
+            LatexUiKit.drawJeiHoverHighlight(g, x + ARROW_X, y + ARROW_Y, ARROW_W, ARROW_H, LatexUiKit.COL_ACCENT_VIOLET);
+        }
     }
 
     private void drawEnergyBar(GuiGraphicsExtractor g, int x, int y, long nowMs) {
@@ -171,13 +175,8 @@ public class LatexSteelInfuserScreen extends AbstractContainerScreen<LatexSteelI
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
-        String text = this.title.getString();
-        int maxW = this.imageWidth - 20;
-        if (this.font.width(text) > maxW) {
-            text = this.font.plainSubstrByWidth(text, Math.max(0, maxW - this.font.width("..."))) + "...";
-        }
-        int tx = (this.imageWidth - this.font.width(text)) / 2;
-        graphics.text(this.font, text, tx, this.titleLabelY, COL_TITLE, false);
+        LatexUiKit.drawCenteredTitle(
+                graphics, this.font, this.title, 0, this.titleLabelY, this.imageWidth, 12, COL_TITLE);
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, COL_LABEL, false);
     }
 
@@ -239,7 +238,8 @@ public class LatexSteelInfuserScreen extends AbstractContainerScreen<LatexSteelI
                             Component.translatable("gui.latexcraft.infusion_chamber.progress", pct)
                                     .withStyle(ChatFormatting.LIGHT_PURPLE),
                             Component.translatable("gui.latexcraft.infusion_chamber.remaining",
-                                    SynthesisMath.formatTicksAsSeconds(rem)).withStyle(ChatFormatting.GRAY)
+                                    SynthesisMath.formatTicksAsSeconds(rem)).withStyle(ChatFormatting.GRAY),
+                            LatexUiKit.buildJeiClickHint()
                     ),
                     mx, my
             );

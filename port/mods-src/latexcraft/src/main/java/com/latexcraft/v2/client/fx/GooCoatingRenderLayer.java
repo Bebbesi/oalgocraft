@@ -143,8 +143,9 @@ public final class GooCoatingRenderLayer<
         if (entity == null || state == null) {
             return;
         }
-        boolean hasSynced = !GooCoatingSyncCache.isEmpty() && GooCoatingSyncCache.hasActive(entity.getId());
-        if (!hasSynced && entity.getActiveEffectsMap().isEmpty()) {
+        GooCoatingSyncCache.Entry syncedEntry =
+                GooCoatingSyncCache.isEmpty() ? null : GooCoatingSyncCache.get(entity.getId());
+        if (syncedEntry == null && entity.getActiveEffectsMap().isEmpty()) {
             return;
         }
 
@@ -211,7 +212,6 @@ public final class GooCoatingRenderLayer<
 
         // 2. Merge multiplayer-synced entry (covers remote players/mobs where activeEffects is empty,
         //    plus fluid-immersion molten/bioluminescent coatings synced from the server!)
-        GooCoatingSyncCache.Entry syncedEntry = hasSynced ? GooCoatingSyncCache.get(entity.getId()) : null;
         boolean syncedHasImmersion = syncedEntry != null
                 && (syncedEntry.flags() & (GooCoatingProfile.FLAG_MOLTEN_IMMERSION | GooCoatingProfile.FLAG_BIOLUM_IMMERSION)) != 0;
 
@@ -404,7 +404,7 @@ public final class GooCoatingRenderLayer<
                     shellModel,
                     state,
                     poseStack,
-                    RenderTypes.entityTranslucent(baseTex, false),
+                    GooCoatingTextures.vanillaShellType(profile.variant()),
                     packedLight,
                     overlay,
                     profile.shellColorArgb(),
@@ -449,7 +449,7 @@ public final class GooCoatingRenderLayer<
                     shellModel,
                     state,
                     poseStack,
-                    RenderTypes.entityTranslucentEmissive(emTex),
+                    GooCoatingTextures.vanillaEmissiveType(profile.variant()),
                     LightCoordsUtil.FULL_BRIGHT,
                     overlay,
                     profile.emissiveColorArgb(),
@@ -493,7 +493,7 @@ public final class GooCoatingRenderLayer<
                         parentModel,
                         state,
                         poseStack,
-                        RenderTypes.entityTranslucent(baseTex, false),
+                        GooCoatingTextures.vanillaShellType(profile.variant()),
                         packedLight,
                         overlay,
                         profile.shellColorArgb(),
@@ -525,7 +525,7 @@ public final class GooCoatingRenderLayer<
                             parentModel,
                             state,
                             poseStack,
-                            RenderTypes.entityTranslucentEmissive(emTex),
+                            GooCoatingTextures.vanillaEmissiveType(profile.variant()),
                             LightCoordsUtil.FULL_BRIGHT,
                             overlay,
                             profile.emissiveColorArgb(),

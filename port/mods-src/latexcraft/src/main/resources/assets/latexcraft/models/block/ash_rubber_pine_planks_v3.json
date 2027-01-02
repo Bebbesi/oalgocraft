@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "latexcraft:block/ash_rubber_pine_planks_v3"
+  }
+}

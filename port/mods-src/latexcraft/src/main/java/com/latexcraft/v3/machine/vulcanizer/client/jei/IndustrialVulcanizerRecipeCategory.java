@@ -149,7 +149,7 @@ public final class IndustrialVulcanizerRecipeCategory extends AbstractRecipeCate
 
         builder.addText(
                         Component.translatable(
-                                "jei.latexcraft.vulcanizer.time", LatexTapJeiRecipe.formatSeconds(cookTime)),
+                                "jei.latexcraft.vulcanizer.time", LatexTapJeiRecipe.formatSeconds(cookTime) + "s"),
                         80,
                         10
                 )

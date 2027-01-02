@@ -9,15 +9,15 @@
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
-        "sound": "latexcraft:dim_ambient_wind",
+        "sound": "latexcraft:dim_ambient_drip",
         "tick_delay": 4800
       }
     },
     "minecraft:audio/background_music": {
       "default": {
         "sound": "latexcraft:music_eclipse_pantheon",
-        "min_delay": 3600,
-        "max_delay": 8400
+        "min_delay": 4800,
+        "max_delay": 12000
       }
     },
     "minecraft:gameplay/natural_mob_spawns": {

@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_cavern_latex",
+  "features": [
+    "latexcraft:v3_geo_cavern_abyssal_glow_fangs",
+    "latexcraft:v3_geo_cavern_rubber_dripstone"
+  ],
+  "step": "underground_decoration"
+}

@@ -18481,20 +18481,6 @@
       ]
     },
     {
-      "script": "patch_kairavk_shadow_sort_skip_26_4.py",
-      "jars": [
-        "kaira-fractal-vulkan-26.4-1.0.0.jar"
-      ],
-      "check": [
-        "--check",
-        "{mods}/kaira-fractal-vulkan-26.4-1.0.0.jar"
-      ],
-      "apply": [
-        "--apply",
-        "{mods}/kaira-fractal-vulkan-26.4-1.0.0.jar"
-      ]
-    },
-    {
       "script": "patch_iris_shadow_be_cull_26_4.py",
       "jars": [
         "iris-neoforge-1.12.5+mc26.4.1.jar",

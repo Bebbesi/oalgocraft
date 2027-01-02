@@ -51,6 +51,7 @@ CUSTOM_LATEX_SHADERS = [
     "latex_celestials.glsl",
     "latex_particles.vsh",
     "latex_particles.fsh",
+    "latex_translucent.vsh",
     "latex_translucent.fsh",
     "latex_composite4.vsh",
     "latex_composite4.fsh",
@@ -60,6 +61,18 @@ CUSTOM_LATEX_SHADERS = [
     "latex_vanilla_emissives.fsh",
     "latex_composite11.fsh",
 ]
+
+WAVE2_BOSS_ALTARS_270 = (
+    "latexcraft:v3_leviathan_summon_altar",
+    "latexcraft:v3_inquisitor_summon_altar",
+    "latexcraft:v3_juggernaut_summon_altar",
+)
+
+WAVE2_BOSS_ALTARS_271 = (
+    "latexcraft:v3_kraken_summon_altar",
+    "latexcraft:v3_seraph_summon_altar",
+    "latexcraft:v3_goomother_summon_altar",
+)
 
 
 def find_repo_root(start: Path) -> Path:
@@ -216,9 +229,9 @@ def validate_block_properties(
                     seen[tok] = cur_key
                 buckets.add(cur_key)
 
-                # PR #1355 regression guard: never put rigid spires/crystals/geology in waving IDs
+                # PR #1355 regression guard: never put rigid spires/crystals/geology/altars in waving IDs
                 if cur_key in WAVING_BLOCK_IDS and any(
-                    kw in tok for kw in ("v3_geo_spire", "crystal_spire", "spire_cap", "pinnacle", "needle", "monolith", "stalactite", "stalagmite", "crystal_cluster", "geode")
+                    kw in tok for kw in ("v3_geo_spire", "crystal_spire", "spire_cap", "pinnacle", "needle", "monolith", "stalactite", "stalagmite", "crystal_cluster", "geode", "summon_altar")
                 ):
                     errors.append(f"PR #1355 violation: rigid block {tok} placed in waving bucket {cur_key}")
 
@@ -285,6 +298,12 @@ def validate_block_properties(
 
         if translucent_count != 1:
             errors.append(f"Expected 1 active layer.translucent for flag={define_flag}, got {translucent_count}")
+        for tok in WAVE2_BOSS_ALTARS_270:
+            if seen.get(tok) != "block.270":
+                errors.append(f"Wave 2 Boss Summon Altar {tok} must be in block.270 (got {seen.get(tok)}, flag={define_flag})")
+        for tok in WAVE2_BOSS_ALTARS_271:
+            if seen.get(tok) != "block.271":
+                errors.append(f"Wave 2 Boss Summon Altar {tok} must be in block.271 (got {seen.get(tok)}, flag={define_flag})")
         stats["latex_tokens"] = max(stats["latex_tokens"], len(seen))
         stats["latex_buckets"] = max(stats["latex_buckets"], len(buckets))
         stats["translucent_latex_tokens"] = max(stats["translucent_latex_tokens"], translucent_latex)
@@ -405,9 +424,25 @@ def run_validation(repo_root: Path) -> dict:
     for token, desc in (
         ("oalgoViewDist > max(95.0, far * 2.25)", "PR #1372 emissive distance occlusion guard"),
         ("latexShapeCreatureEmission", "Soft-knee glowing creature emissive shaper"),
+        ("/* DRAWBUFFERS:2 */", "colortex11-isolated DRAWBUFFERS:2 emissive pass"),
+        ("Albedo.a * safeColorAlpha < 0.02", "Combined texture+vertex alpha discard on emissive layers"),
     ):
         if token not in emissives_text:
             errors.append(f"Missing {desc} in latex_vanilla_emissives.fsh")
+
+    translucent_fsh_text = (wl_dir / "latex_translucent.fsh").read_text(encoding="utf-8")
+    for token, desc in (
+        ("if (UnchangedAlpha < 0.02) { discard; return; }", "PR #1385 entity alpha discard before colortex11 write"),
+        ("vec2 colortex11Normal = (isEntity && !isReflectiveEntity) ? vec2(0.0) : TangentNormal;", "Thin-entity colortex11 refraction guard"),
+        ("vec4 colortex11Tint = (isEntity && !isReflectiveEntity) ? vec4(1.0, 1.0, 1.0, 0.0) : GLASS_TINT_COLORS;", "Thin-entity colortex11 Glass_Tint guard"),
+        ("1.0 / (1.0 + peak * 0.42)", "Entity translucent LabPBR emissive soft-knee limiter"),
+    ):
+        if token not in translucent_fsh_text:
+            errors.append(f"Missing {desc} in latex_translucent.fsh")
+
+    translucent_vsh_text = (wl_dir / "latex_translucent.vsh").read_text(encoding="utf-8")
+    if "color = vec4(gl_Color.rgb, clamp(gl_Color.a, 0.0, 1.0));" not in translucent_vsh_text:
+        errors.append("Missing entity vertex-alpha preservation in latex_translucent.vsh")
 
     comp11_text = (wl_dir / "latex_composite11.fsh").read_text(encoding="utf-8")
     if "latexCalibrateBloom" not in comp11_text:

@@ -64,7 +64,25 @@ def add_file(archive: zipfile.ZipFile, source: Path, name: str) -> None:
 RUNTIME_STATE = ("config/jei/world/", "config/ars_nouveau/search_index/", "config/voicechat/username-cache.json",
                  "config/voicechat/player-volumes.properties", "config/voicechat/category-volumes.properties",
                  "config/spark/tmp/", "config/spark/tmp-client/", "config/sodium-fingerprint.json",
-                 "config/armoroftheages_patrons_cache.json", "config/voicespells/stats.dat")
+                 "config/armoroftheages_patrons_cache.json", "config/voicespells/stats.dat",
+                 "config/kaira_vk_pipeline_cache.kfnx4", "config/kaira_vk", "config/kairavk",
+                 "config/kaira-vk", "config/kaira-fractal-vulkan")
+
+# Retired mods that must never be packaged into client/server releases or installed by the server loader.
+DEPRECATED_MOD_TOKENS = (
+    "kaira-fractal-vulkan",
+    "kaira_fractal_vulkan",
+    "kairavk",
+    "kaira-vk",
+    "kaira_vk",
+    "fractal-vulkan",
+    "fractal_vulkan",
+)
+
+
+def is_deprecated_mod_jar(filename: str) -> bool:
+    name = Path(filename).name.lower()
+    return any(tok in name for tok in DEPRECATED_MOD_TOKENS)
 
 # Known client-only JAR filename prefixes (matched case-insensitively).
 # Kept in sync with the 12 R2 client-only JARs excluded from dedicated servers plus CrashAssistant
@@ -111,7 +129,7 @@ def is_client_only_jar(filename: str) -> bool:
 
 
 def is_server_jar(filename: str, locked: dict[str, dict] | None = None) -> bool:
-    if is_client_only_jar(filename):
+    if is_deprecated_mod_jar(filename) or is_client_only_jar(filename):
         return False
     m = (locked or {}).get(Path(filename).name)
     return m is None or m.get("server_side") != "unsupported"
@@ -227,7 +245,7 @@ def main() -> int:
                     tmp_jar.unlink(missing_ok=True)
     lock = json.loads((ROOT / "scripts" / "modlist.lock.json").read_text(encoding="utf-8"))
     locked = {m["filename"]: m for m in lock["mods"]}
-    jar_map = {p.name: p for p in mods_dir.glob("*.jar")}
+    jar_map = {p.name: p for p in mods_dir.glob("*.jar") if not is_deprecated_mod_jar(p.name)}
     jar_map.update(custom_overrides)
     mod_jars = [jar_map[name] for name in sorted(jar_map)]
     missing = [name for name in locked if name not in jar_map]

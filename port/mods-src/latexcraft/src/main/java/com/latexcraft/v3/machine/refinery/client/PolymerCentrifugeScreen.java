@@ -1,5 +1,6 @@
 package com.latexcraft.v3.machine.refinery.client;
 
+import com.latexcraft.v3.client.ui.LatexUiKit;
 import com.latexcraft.v3.machine.refinery.PolymerCentrifugeLogic;
 import com.latexcraft.v3.machine.refinery.PolymerCentrifugeMenu;
 import com.latexcraft.v3.machine.refinery.RefineryIds;
@@ -119,6 +120,9 @@ public final class PolymerCentrifugeScreen extends AbstractContainerScreen<Polym
         drawFlame(graphics, x + FLAME_X, y + FLAME_Y, nowMs);
         drawAnimatedRotor(graphics, x + ROTOR_X, y + ROTOR_Y, nowMs);
         drawProgressArrow(graphics, x + ARROW_X, y + ARROW_Y, nowMs);
+        if (isHovering(JEI_CLICK_X, JEI_CLICK_Y, JEI_CLICK_W, JEI_CLICK_H, graphics.mouseX(), graphics.mouseY())) {
+            LatexUiKit.drawJeiHoverHighlight(graphics, x + JEI_CLICK_X, y + JEI_CLICK_Y, JEI_CLICK_W, JEI_CLICK_H, LatexUiKit.COL_ACCENT_CYAN);
+        }
         drawRpmBar(graphics, x + RPM_X, y + RPM_Y, nowMs);
     }
 
@@ -274,8 +278,8 @@ public final class PolymerCentrifugeScreen extends AbstractContainerScreen<Polym
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
-        int centeredX = Math.max(8, (this.imageWidth - this.font.width(this.title)) / 2);
-        graphics.text(this.font, this.title, centeredX, this.titleLabelY, COL_TITLE, false);
+        LatexUiKit.drawCenteredTitle(
+                graphics, this.font, this.title, 0, this.titleLabelY, this.imageWidth, 12, COL_TITLE);
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, COL_INV_LABEL, false);
     }
 
@@ -337,7 +341,8 @@ public final class PolymerCentrifugeScreen extends AbstractContainerScreen<Polym
                             Component.translatable("gui.latexcraft.polymer_centrifuge.rpm", rpm, PolymerCentrifugeLogic.MAX_RPM)
                                     .withStyle(rpmColor),
                             Component.translatable("gui.latexcraft.polymer_centrifuge.rpm_operating",
-                                    PolymerCentrifugeLogic.OPERATING_RPM).withStyle(ChatFormatting.GRAY)
+                                    PolymerCentrifugeLogic.OPERATING_RPM).withStyle(ChatFormatting.GRAY),
+                            LatexUiKit.buildJeiClickHint()
                     ),
                     mouseX, mouseY
             );
@@ -352,7 +357,8 @@ public final class PolymerCentrifugeScreen extends AbstractContainerScreen<Polym
                             Component.translatable("gui.latexcraft.polymer_centrifuge.progress", pct)
                                     .withStyle(ChatFormatting.AQUA),
                             Component.translatable("gui.latexcraft.refinery.remaining", formatTicksAsSeconds(rem))
-                                    .withStyle(ChatFormatting.GRAY)
+                                    .withStyle(ChatFormatting.GRAY),
+                            LatexUiKit.buildJeiClickHint()
                     ),
                     mouseX, mouseY
             );

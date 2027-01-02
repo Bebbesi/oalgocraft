@@ -78,9 +78,8 @@ void main() {
 			}
 		#endif
 
-		if(Albedo.a < 0.02 || dot(Albedo.rgb, vec3(0.33333)) < 1.0/255.0) { discard; return; }
-
 		float safeColorAlpha = clamp(color.a, 0.0, 1.0);
+		if(Albedo.a * safeColorAlpha < 0.02 || dot(Albedo.rgb, vec3(0.33333)) < 1.0/255.0) { discard; return; }
 		#ifdef DISABLE_VANILLA_EMISSIVES
 			vec3 emissiveColor = vec3(0.0);
 			Albedo.a = 0.0;

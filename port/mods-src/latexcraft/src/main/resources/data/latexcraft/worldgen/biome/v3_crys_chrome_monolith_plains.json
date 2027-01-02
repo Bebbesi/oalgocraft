@@ -238,8 +238,8 @@
     "minecraft:audio/background_music": {
       "default": {
         "sound": "latexcraft:music_obsidian_citadel",
-        "min_delay": 3600,
-        "max_delay": 9600
+        "min_delay": 4800,
+        "max_delay": 12000
       }
     }
   },

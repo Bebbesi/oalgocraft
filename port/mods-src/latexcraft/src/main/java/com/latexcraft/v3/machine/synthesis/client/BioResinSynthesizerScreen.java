@@ -1,5 +1,6 @@
 package com.latexcraft.v3.machine.synthesis.client;
 
+import com.latexcraft.v3.client.ui.LatexUiKit;
 import com.latexcraft.v3.machine.synthesis.BioResinSynthesizerMenu;
 import com.latexcraft.v3.machine.synthesis.SynthesisIdsV3;
 import com.latexcraft.v3.machine.synthesis.SynthesisMath;
@@ -79,12 +80,16 @@ public class BioResinSynthesizerScreen extends AbstractContainerScreen<BioResinS
         drawFluidTank(g, x + TANK_X, y + TANK_Y, nowMs);
         drawFlame(g, x + FLAME_X, y + FLAME_Y, nowMs);
         drawProgressArrow(g, x + ARROW_X, y + ARROW_Y, nowMs);
+        if (isHovering(ARROW_X, ARROW_Y, ARROW_W, ARROW_H, g.mouseX(), g.mouseY())) {
+            LatexUiKit.drawJeiHoverHighlight(g, x + ARROW_X, y + ARROW_Y, ARROW_W, ARROW_H, LatexUiKit.COL_ACCENT_CYAN);
+        }
 
         // Live percentage status badge in the recessed dark-cyan window (x=118..166, y=52..68)
         int pct = Math.round(SynthesisMath.computeRatio(menu.getProgress(), menu.getMaxProgress()) * 100.0F);
-        String badge = pct > 0 ? (pct + "% BIO") : "READY";
-        int textW = this.font.width(badge);
-        g.text(this.font, badge, x + 142 - textW / 2, y + 56, pct > 0 ? COL_STATUS : 0xFF5C7785, false);
+        Component badge = pct > 0
+                ? Component.literal(pct + "% BIO")
+                : Component.translatableWithFallback("gui.latexcraft.bio_synthesizer.ready", "READY");
+        LatexUiKit.drawCenteredTitle(g, this.font, badge, x + 118, y + 56, 48, 2, pct > 0 ? COL_STATUS : 0xFF5C7785);
     }
 
     private void drawEnergyBar(GuiGraphicsExtractor g, int x, int y, long nowMs) {
@@ -164,13 +169,8 @@ public class BioResinSynthesizerScreen extends AbstractContainerScreen<BioResinS
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
-        String text = this.title.getString();
-        int maxW = this.imageWidth - 20;
-        if (this.font.width(text) > maxW) {
-            text = this.font.plainSubstrByWidth(text, Math.max(0, maxW - this.font.width("..."))) + "...";
-        }
-        int tx = (this.imageWidth - this.font.width(text)) / 2;
-        graphics.text(this.font, text, tx, this.titleLabelY, COL_TITLE, false);
+        LatexUiKit.drawCenteredTitle(
+                graphics, this.font, this.title, 0, this.titleLabelY, this.imageWidth, 12, COL_TITLE);
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, COL_LABEL, false);
     }
 
@@ -214,7 +214,8 @@ public class BioResinSynthesizerScreen extends AbstractContainerScreen<BioResinS
                             Component.translatable("gui.latexcraft.bio_synthesizer.progress", pct)
                                     .withStyle(ChatFormatting.AQUA),
                             Component.translatable("gui.latexcraft.bio_synthesizer.remaining",
-                                    SynthesisMath.formatTicksAsSeconds(rem)).withStyle(ChatFormatting.GRAY)
+                                    SynthesisMath.formatTicksAsSeconds(rem)).withStyle(ChatFormatting.GRAY),
+                            LatexUiKit.buildJeiClickHint()
                     ),
                     mx, my
             );

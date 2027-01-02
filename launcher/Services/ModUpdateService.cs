@@ -585,7 +585,8 @@ public sealed class ModUpdateService : IDisposable
         var wantedByName = new Dictionary<string, RemoteMod>(StringComparer.OrdinalIgnoreCase);
         foreach (var mod in remoteMods)
         {
-            if (!PackSyncService.IsPlainJarName(mod.Name))
+            if (!PackSyncService.IsPlainJarName(mod.Name) ||
+                DeprecatedModCleanup.IsDeprecatedModJar(mod.Name))
                 continue;
             allPlainByName[mod.Name] = mod;
             if (!ShaderConflictGuard.ShouldExcludeRemoteMod(mod.Name, radianteInstalled) &&
@@ -616,17 +617,25 @@ public sealed class ModUpdateService : IDisposable
                 updated.Add(mod);
         }
 
-        var removed = new List<string>();
+        var removedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var trackedName in manifestMods.Keys.OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
         {
             if (!PackSyncService.IsPlainJarName(trackedName) ||
-                wantedByName.ContainsKey(trackedName) ||
-                ShaderConflictGuard.ShouldExcludeRemoteMod(trackedName, radianteInstalled) ||
-                PotatoModeService.ShouldExcludeRemoteMod(trackedName, potatoMode))
+                wantedByName.ContainsKey(trackedName))
+                continue;
+            if (!DeprecatedModCleanup.IsDeprecatedModJar(trackedName) &&
+                (ShaderConflictGuard.ShouldExcludeRemoteMod(trackedName, radianteInstalled) ||
+                 PotatoModeService.ShouldExcludeRemoteMod(trackedName, potatoMode)))
                 continue;
             if (localJarSizes.ContainsKey(trackedName))
-                removed.Add(trackedName);
+                removedSet.Add(trackedName);
         }
+        foreach (var localName in localJarSizes.Keys)
+        {
+            if (DeprecatedModCleanup.IsDeprecatedModJar(localName))
+                removedSet.Add(localName);
+        }
+        var removed = removedSet.OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
 
         var fingerprint = ComputeRemoteFingerprintSorted(wanted);
         return new ModUpdateDiff(added, updated, removed, fingerprint, wanted, allPlain);

@@ -282,9 +282,18 @@ void Emission(
 ){
 	if (Emission > 1e-5 && Emission < 254.5 / 255.0) {
 		float eStrength = pow(max(Emission, 1e-5), Emissive_Curve);
-		vec3 rawEmissive = max(Albedo, vec3(0.0)) * (2.0 * Emissive_Brightness);
-		float peak = max(rawEmissive.r, max(rawEmissive.g, rawEmissive.b));
-		vec3 shapedEmissive = peak > 1e-5 ? rawEmissive * (1.0 / (1.0 + peak * 0.18)) : vec3(0.0);
+		#ifdef ENTITIES
+			// Translucent entities use colorFactor=1.0 and may stack a companion irisEmissive pass
+			// (e.g. FbxGooHaloLayer molten/biolum shells): apply a tighter soft-knee so LabPBR _s.a
+			// veins glow crisply without double-emissive bloom blowout in dark caverns or oceans.
+			vec3 rawEmissive = max(Albedo, vec3(0.0)) * (1.25 * Emissive_Brightness);
+			float peak = max(rawEmissive.r, max(rawEmissive.g, rawEmissive.b));
+			vec3 shapedEmissive = peak > 1e-5 ? rawEmissive * (1.0 / (1.0 + peak * 0.42)) : vec3(0.0);
+		#else
+			vec3 rawEmissive = max(Albedo, vec3(0.0)) * (2.0 * Emissive_Brightness);
+			float peak = max(rawEmissive.r, max(rawEmissive.g, rawEmissive.b));
+			vec3 shapedEmissive = peak > 1e-5 ? rawEmissive * (1.0 / (1.0 + peak * 0.18)) : vec3(0.0);
+		#endif
 		Lighting = mix(Lighting, shapedEmissive, clamp(eStrength, 0.0, 1.0));
 	}
 }
@@ -348,6 +357,12 @@ void main() {
 		gl_FragData[0] = texture2D(texture, lmtexcoord.xy, Texture_MipMap_Bias) * color;
 
 		float UnchangedAlpha = gl_FragData[0].a;
+		#ifdef ENTITIES
+			// PR #1385 parity: discard near-zero entity alpha before writing depth, colortex7, or
+			// unblended colortex11 (prevents FBX goo shells, dripping ribbons, and translucent fauna
+			// from clobbering underlying water/glass refraction and tint masks).
+			if (UnchangedAlpha < 0.02) { discard; return; }
+		#endif
 
 		vec3 Albedo = toLinear(gl_FragData[0].rgb);
 
@@ -497,7 +512,12 @@ void main() {
 			if(NAMETAG > 0) nameTagMask = 0.1;
 		#endif
 
-		gl_FragData[2] = vec4(encodeVec2(TangentNormal*0.5+0.5), encodeVec2(GLASS_TINT_COLORS.rg), encodeVec2(GLASS_TINT_COLORS.ba), encodeVec2(0.0, nameTagMask));
+		// Keep colortex11 refraction & Glass_Tint neutral on thin non-reflective translucent entities
+		// (FBX goo shells, dripping ribbons, lashes, nametags) while preserving full LabPBR surface
+		// specular via NormalTex and full refraction/tint on water, glass, liquids, and slimes.
+		vec2 colortex11Normal = (isEntity && !isReflectiveEntity) ? vec2(0.0) : TangentNormal;
+		vec4 colortex11Tint = (isEntity && !isReflectiveEntity) ? vec4(1.0, 1.0, 1.0, 0.0) : GLASS_TINT_COLORS;
+		gl_FragData[2] = vec4(encodeVec2(colortex11Normal*0.5+0.5), encodeVec2(colortex11Tint.rg), encodeVec2(colortex11Tint.ba), encodeVec2(0.0, nameTagMask));
 
 ////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////// SPECULARS /////////////////////////////////////

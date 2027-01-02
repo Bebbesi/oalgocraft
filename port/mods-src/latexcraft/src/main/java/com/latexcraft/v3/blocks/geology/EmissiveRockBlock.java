@@ -24,12 +24,16 @@ public class EmissiveRockBlock extends Block {
         this.particleRarity = Math.max(4, particleRarity);
     }
 
+    private static final ThreadLocal<BlockPos.MutableBlockPos> ANIMATE_ABOVE_CURSOR =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (this.ambientParticle == null || random.nextInt(this.particleRarity) != 0) {
             return;
         }
-        BlockState above = level.getBlockState(pos.above());
+        BlockPos.MutableBlockPos abovePos = ANIMATE_ABOVE_CURSOR.get().set(pos.getX(), pos.getY() + 1, pos.getZ());
+        BlockState above = level.getBlockState(abovePos);
         if (above.isSolidRender()) {
             return;
         }

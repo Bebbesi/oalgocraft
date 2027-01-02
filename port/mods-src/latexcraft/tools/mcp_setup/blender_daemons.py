@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manage and invoke isolated Blender-Power-MCP 12 (`Q:\\TOOL MCP AI`) daemons
+"""Manage and invoke isolated Blender-Power-MCP 12 (`BLENDER_MCP_DIR`) daemons
 for Callie (`port 9879`) and Zae (`port 9880`) without cross-daemon collisions.
 
 Usage:
@@ -19,8 +19,22 @@ import sys
 from pathlib import Path
 from typing import Any
 
-TOOL_MCP_AI = Path(r"Q:\TOOL MCP AI")
-BLENDER_52_BIN = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
+def _local_mcp_path(key: str, default: str) -> Path:
+    val = os.environ.get(key, "").strip()
+    if val:
+        return Path(val)
+    cfg = Path(__file__).resolve().parent / ".mcp_paths.local.json"
+    if cfg.is_file():
+        data = json.loads(cfg.read_text(encoding="utf-8"))
+        if data.get(key):
+            return Path(str(data[key]))
+    return Path(default)
+
+
+TOOL_MCP_AI = _local_mcp_path("BLENDER_MCP_DIR", str(Path.cwd() / "blender-power-mcp"))
+BLENDER_52_BIN = Path(
+    os.environ.get("BLENDER_BIN", r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
+)
 MCP_CALL_PY = TOOL_MCP_AI / "tests" / "mcp_call.py"
 
 PORTS = {

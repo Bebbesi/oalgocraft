@@ -55,7 +55,7 @@ public class BuddingGemCoreBlock extends Block {
         }
         Direction dir = DIRECTIONS[random.nextInt(DIRECTIONS.length)];
         BlockPos targetPos = pos.relative(dir);
-        if (level.isOutsideBuildHeight(targetPos)) {
+        if (level.isOutsideBuildHeight(targetPos) || !level.isLoaded(targetPos)) {
             return;
         }
 
@@ -92,14 +92,17 @@ public class BuddingGemCoreBlock extends Block {
         return !fluid.isEmpty() && LatexFluidLoggable.isSupportedSourceFluid(fluid) && existing.canBeReplaced();
     }
 
+    private static final ThreadLocal<BlockPos.MutableBlockPos> ANIMATE_CURSOR =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (this.resonanceParticle == null || random.nextInt(14) != 0) {
             return;
         }
         Direction dir = DIRECTIONS[random.nextInt(DIRECTIONS.length)];
-        BlockPos adj = pos.relative(dir);
-        if (level.getBlockState(adj).isSolidRender()) {
+        BlockPos.MutableBlockPos adj = ANIMATE_CURSOR.get().setWithOffset(pos, dir);
+        if (!level.isLoaded(adj) || level.getBlockState(adj).isSolidRender()) {
             return;
         }
         double x = pos.getX() + 0.5 + dir.getStepX() * 0.55 + (random.nextDouble() - 0.5) * 0.45;

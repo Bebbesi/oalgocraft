@@ -1,6 +1,7 @@
 package com.latexcraft.v3.machine.vulcanizer;
 
 import com.latexcraft.machine.MachineRegistry;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -249,7 +250,11 @@ public final class IndustrialVulcanizerBlock extends BaseEntityBlock {
         }
 
         // Rare subtle steam whisper (never loud or spammy)
-        if (random.nextDouble() < 0.04) {
+        if (random.nextDouble() < 0.04
+                && LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                        level, pos, 3,
+                        LatexSoundThrottle.CHANNEL_MACHINE_AMBIENT,
+                        LatexSoundThrottle.MACHINE_AMBIENT_COOLDOWN_TICKS)) {
             level.playLocalSound(
                     cx, cy + 0.85, cz,
                     SoundEvents.FIRE_EXTINGUISH,

@@ -16,8 +16,8 @@
     "minecraft:audio/background_music": {
       "default": {
         "sound": "latexcraft:music_obsidian_citadel",
-        "min_delay": 3600,
-        "max_delay": 8400
+        "min_delay": 4800,
+        "max_delay": 12000
       }
     },
     "minecraft:gameplay/natural_mob_spawns": {

@@ -1,6 +1,7 @@
 package com.latexcraft.v3.blocks.structure;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -77,6 +78,9 @@ public class ArenaSealedTrimBlock extends Block {
      * @return {@code true} if a matching trim block was updated
      */
     public static boolean setSealed(Level level, BlockPos pos, boolean sealed) {
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
         BlockState current = level.getBlockState(pos);
         if (!(current.getBlock() instanceof ArenaSealedTrimBlock)) {
             return false;
@@ -89,25 +93,47 @@ public class ArenaSealedTrimBlock extends Block {
 
     /**
      * Unseals (or re-seals) every {@link ArenaSealedTrimBlock} inside an inclusive bounding box,
-     * intended for Wave 2 Boss Mega-Arena defeat hooks.
+     * intended for Wave 2 Boss Mega-Arena defeat hooks. Skips unloaded chunks to prevent
+     * synchronous chunk-load-forcing spikes near arena boundaries.
      *
      * @return total number of arena trim blocks whose state changed
      */
     public static int setSealedInBox(Level level, BlockPos cornerA, BlockPos cornerB, boolean sealed) {
         int minX = Math.min(cornerA.getX(), cornerB.getX());
-        int minY = Math.min(cornerA.getY(), cornerB.getY());
+        int minY = Math.max(Math.min(cornerA.getY(), cornerB.getY()), level.getMinY());
         int minZ = Math.min(cornerA.getZ(), cornerB.getZ());
         int maxX = Math.max(cornerA.getX(), cornerB.getX());
-        int maxY = Math.max(cornerA.getY(), cornerB.getY());
+        int maxY = Math.min(Math.max(cornerA.getY(), cornerB.getY()), level.getMaxY() - 1);
         int maxZ = Math.max(cornerA.getZ(), cornerB.getZ());
+        if (minY > maxY) {
+            return 0;
+        }
+        int minChunkX = SectionPos.blockToSectionCoord(minX);
+        int maxChunkX = SectionPos.blockToSectionCoord(maxX);
+        int minChunkZ = SectionPos.blockToSectionCoord(minZ);
+        int maxChunkZ = SectionPos.blockToSectionCoord(maxZ);
         int updated = 0;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int y = minY; y <= maxY; y++) {
-            for (int z = minZ; z <= maxZ; z++) {
-                for (int x = minX; x <= maxX; x++) {
-                    cursor.set(x, y, z);
-                    if (setSealed(level, cursor, sealed)) {
-                        updated++;
+        for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+            int zStart = Math.max(minZ, SectionPos.sectionToBlockCoord(cz));
+            int zEnd = Math.min(maxZ, SectionPos.sectionToBlockCoord(cz) + 15);
+            for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+                if (!level.hasChunk(cx, cz)) {
+                    continue;
+                }
+                int xStart = Math.max(minX, SectionPos.sectionToBlockCoord(cx));
+                int xEnd = Math.min(maxX, SectionPos.sectionToBlockCoord(cx) + 15);
+                for (int y = minY; y <= maxY; y++) {
+                    for (int z = zStart; z <= zEnd; z++) {
+                        for (int x = xStart; x <= xEnd; x++) {
+                            cursor.set(x, y, z);
+                            BlockState current = level.getBlockState(cursor);
+                            if (current.getBlock() instanceof ArenaSealedTrimBlock
+                                    && current.getValue(SEALED) != sealed
+                                    && level.setBlock(cursor, current.setValue(SEALED, sealed), Block.UPDATE_ALL)) {
+                                updated++;
+                            }
+                        }
                     }
                 }
             }

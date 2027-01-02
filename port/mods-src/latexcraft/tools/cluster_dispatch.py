@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Distributed 4-PC build, sync, and asset-QA dispatcher for LatexCraft (MC 26.4 / JDK 25).
+"""Distributed multi-host build, sync, and asset-QA dispatcher for LatexCraft (MC 26.4 / JDK 25).
 
-Orchestrates local execution on `kay` plus parallel Windows OpenSSH dispatch to
-`nerv`, `flyinguwu`, and `drake666` (strictly guarded to protect the live MC server).
+Orchestrates local execution plus optional parallel Windows OpenSSH dispatch to
+remote build/QA nodes configured via `LC_CLUSTER_CONFIG` or a gitignored
+`tools/.cluster_hosts.local.json` file (strictly guarded to protect any live MC server).
 
 Hard guardrails:
-  - NEVER touches `asus-rog` or any unapproved host (hard blocklist).
-  - NEVER stops or disturbs `OalgoCraft.Server` on `drake666`.
-  - Enforces dynamic safe JVM/Gradle RAM caps per host (`drake666` is hard-capped
-    at `-Xmx4G` and ONLY allowed for Gradle when live free RAM > 6.0 GB).
+  - NEVER touches any host listed in `forbidden_hosts` / `LC_FORBIDDEN_HOSTS` (hard blocklist).
+  - NEVER stops or disturbs `OalgoCraft.Server` on any guarded host.
+  - Enforces dynamic safe JVM/Gradle RAM caps per host (guarded server hosts are hard-capped
+    and ONLY allowed for Gradle when live free RAM > `min_free_gb`).
   - Always executes remote Windows commands via PowerShell `-EncodedCommand`
     (UTF-16LE base64, strictly < 6000 chars) and decodes raw subprocess bytes
     with `cp850` (`errors='replace'`), never `text=True`.
@@ -16,8 +17,8 @@ Hard guardrails:
 Usage examples:
   py -3.14 tools/cluster_dispatch.py probe
   py -3.14 tools/cluster_dispatch.py smoke
-  py -3.14 tools/cluster_dispatch.py sync --hosts nerv,flyinguwu,drake666
-  py -3.14 tools/cluster_dispatch.py gradle compileJava test jar --hosts kay,nerv
+  py -3.14 tools/cluster_dispatch.py sync --hosts all
+  py -3.14 tools/cluster_dispatch.py gradle compileJava test jar --hosts all
   py -3.14 tools/cluster_dispatch.py check --mode assets --hosts all
   py -3.14 tools/cluster_dispatch.py pipeline --hosts all --dry-run
 """
@@ -44,24 +45,21 @@ from typing import Any
 
 MOD_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = MOD_ROOT.parents[2]
-DEFAULT_REMOTE_WORK = r"C:\lc_omega_work"
+LOCAL_CLUSTER_CONFIG = Path(__file__).resolve().parent / ".cluster_hosts.local.json"
 REMOTE_MOD_REL = r"port\mods-src\latexcraft"
 MANIFEST_FILENAME = ".lc_sync_manifest.json"
 MANIFEST_VERSION = 2
 MAX_ENCODED_CMD_LEN = 5800
 REQUIRED_GRADLE_VERSION = "9.9.4"
 
-# Repo-root-relative subtrees mirrored to C:\lc_omega_work\ so remote Gradle JUnit
-# tests (shader, CristelLib parity, KubeJS ore audit) match local repo layout 1:1.
+# Repo-root-relative subtrees mirrored to the remote work directory so remote Gradle
+# JUnit tests (shader, CristelLib parity, KubeJS ore audit) match local repo layout 1:1.
 SYNC_REPO_SUBTREES = (
     "port/mods-src/latexcraft",
     "shaders",
     "config/cristellib",
     "kubejs/data/latexcraft",
 )
-
-# Hosts that this dispatcher must NEVER contact under any circumstance.
-FORBIDDEN_HOSTS = frozenset({"asus-rog", "asus", "casper", "aegis", "acer", "acer-aspire"})
 
 SYNC_EXCLUDE_DIRS = frozenset({
     "build",
@@ -92,65 +90,76 @@ class HostSpec:
     check_weight: int = 1
 
 
-HOSTS: dict[str, HostSpec] = {
-    "kay": HostSpec(
-        name="kay",
-        ssh_alias=None,
-        cpu_threads=32,
-        ram_total_hint_gb=63.15,
-        ram_cap_gb=24,
-        ram_reserve_gb=12.0,
-        min_free_gb=8.0,
-        max_workers=16,
-        role="primary-heavy-build",
-        work_dir=None,
-        live_server_guard=False,
-        check_weight=4,
-    ),
-    "nerv": HostSpec(
-        name="nerv",
-        ssh_alias="nerv",
-        cpu_threads=8,
-        ram_total_hint_gb=31.93,
-        ram_cap_gb=16,
-        ram_reserve_gb=6.0,
-        min_free_gb=6.0,
-        max_workers=6,
-        role="secondary-build-test",
-        work_dir=DEFAULT_REMOTE_WORK,
-        live_server_guard=False,
-        check_weight=2,
-    ),
-    "flyinguwu": HostSpec(
-        name="flyinguwu",
-        ssh_alias="flyinguwu",
-        cpu_threads=8,
-        ram_total_hint_gb=15.96,
-        ram_cap_gb=8,
-        ram_reserve_gb=2.5,
-        min_free_gb=4.0,
-        max_workers=4,
-        role="parallel-qa-test",
-        work_dir=DEFAULT_REMOTE_WORK,
-        live_server_guard=False,
-        check_weight=2,
-    ),
-    "drake666": HostSpec(
-        name="drake666",
-        ssh_alias="drake666",
-        cpu_threads=16,
-        ram_total_hint_gb=31.12,
-        ram_cap_gb=4,
-        ram_reserve_gb=4.0,
-        min_free_gb=6.0,
-        max_workers=4,
-        role="guarded-burst-verify",
-        work_dir=DEFAULT_REMOTE_WORK,
-        live_server_guard=True,
-        check_weight=2,
-    ),
-}
-DEFAULT_HOST_ORDER = ("kay", "nerv", "flyinguwu", "drake666")
+def _load_cluster_topology() -> tuple[dict[str, HostSpec], tuple[str, ...], frozenset[str], str, tuple[str, ...], tuple[str, ...]]:
+    cfg_path_env = os.environ.get("LC_CLUSTER_CONFIG", "").strip()
+    cfg_path = Path(cfg_path_env) if cfg_path_env else LOCAL_CLUSTER_CONFIG
+    raw_cfg: dict[str, Any] = {}
+    if cfg_path.is_file():
+        raw_cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+
+    default_remote_work = os.environ.get(
+        "LC_REMOTE_WORK",
+        str(raw_cfg.get("default_remote_work") or r"C:\oalgocraft_work"),
+    )
+    extra_jdk_paths = tuple(str(p) for p in raw_cfg.get("extra_jdk_paths", []))
+    extra_gradle_paths = tuple(str(p) for p in raw_cfg.get("extra_gradle_paths", []))
+
+    forbidden = {str(h).strip().lower() for h in raw_cfg.get("forbidden_hosts", []) if str(h).strip()}
+    env_forbidden = os.environ.get("LC_FORBIDDEN_HOSTS", "")
+    for item in env_forbidden.split(","):
+        if item.strip():
+            forbidden.add(item.strip().lower())
+
+    hosts: dict[str, HostSpec] = {}
+    order: list[str] = []
+    for entry in raw_cfg.get("hosts", []):
+        name = str(entry["name"]).strip().lower()
+        spec = HostSpec(
+            name=name,
+            ssh_alias=entry.get("ssh_alias"),
+            cpu_threads=int(entry.get("cpu_threads", 8)),
+            ram_total_hint_gb=float(entry.get("ram_total_hint_gb", 16.0)),
+            ram_cap_gb=int(entry.get("ram_cap_gb", 8)),
+            ram_reserve_gb=float(entry.get("ram_reserve_gb", 4.0)),
+            min_free_gb=float(entry.get("min_free_gb", 4.0)),
+            max_workers=int(entry.get("max_workers", 4)),
+            role=str(entry.get("role", "parallel-qa-test")),
+            work_dir=entry.get("work_dir"),
+            live_server_guard=bool(entry.get("live_server_guard", False)),
+            check_weight=int(entry.get("check_weight", 1)),
+        )
+        hosts[name] = spec
+        order.append(name)
+
+    if not hosts:
+        # Generic single-host local fallback when no local cluster config is present.
+        hosts["local"] = HostSpec(
+            name="local",
+            ssh_alias=None,
+            cpu_threads=os.cpu_count() or 8,
+            ram_total_hint_gb=32.0,
+            ram_cap_gb=16,
+            ram_reserve_gb=6.0,
+            min_free_gb=4.0,
+            max_workers=max(2, (os.cpu_count() or 8) // 2),
+            role="primary-heavy-build",
+            work_dir=None,
+            live_server_guard=False,
+            check_weight=4,
+        )
+        order.append("local")
+
+    return hosts, tuple(order), frozenset(forbidden), default_remote_work, extra_jdk_paths, extra_gradle_paths
+
+
+(
+    HOSTS,
+    DEFAULT_HOST_ORDER,
+    FORBIDDEN_HOSTS,
+    DEFAULT_REMOTE_WORK,
+    EXTRA_JDK_PATHS,
+    EXTRA_GRADLE_PATHS,
+) = _load_cluster_topology()
 
 
 @dataclass
@@ -383,29 +392,35 @@ def _extract_json_object(text: str) -> dict[str, Any]:
     return json.loads(text[start : end + 1])
 
 
-_PROBE_PS = r"""
-$ProgressPreference='SilentlyContinue'
-$os=gcim Win32_OperatingSystem;$cpu=gcim Win32_Processor|select -f 1;$cd=gcim Win32_LogicalDisk -Filter "DeviceID='C:'"
-function _ev($k){@((gi "env:$k" -EA 0).Value,[Environment]::GetEnvironmentVariable($k,'User'),[Environment]::GetEnvironmentVariable($k,'Machine'))}
-$c=(_ev OALGO_JDK25)+@($env:JAVA_HOME,'C:\jdk-25')
-$a='C:\Program Files\Eclipse Adoptium';if(Test-Path $a){$c+=@(gci $a -Dir -Filter 'jdk-25*' -EA 0|sort Name -Desc|%{$_.FullName})}
-$jdk='';foreach($x in $c){if($x){$t=$x.TrimEnd('\');if((Test-Path "$t\bin\javac.exe")-and((cmd /c "`"$t\bin\java.exe`" -version 2>&1")-join' ')-match'"25\.'){$jdk=$t;break}}}
-$jv=if($jdk){(cmd /c "`"$jdk\bin\java.exe`" -version 2>&1"|select -f 2)-join' | '}else{''}
-$jcv=if($jdk){(cmd /c "`"$jdk\bin\javac.exe`" -version 2>&1")-join' '}else{''}
-$gu=if($env:GRADLE_USER_HOME){$env:GRADLE_USER_HOME}else{"$env:USERPROFILE\.gradle"}
-$gc=(_ev GRADLE_HOME)+@('C:\Gradle\gradle-9.9.4')
-$dd="$gu\wrapper\dists\gradle-9.9.4-bin";if(Test-Path $dd){$gb=gci $dd -Filter gradle.bat -Rec -Depth 4 -EA 0|select -f 1;if($gb){$gc+=(Split-Path (Split-Path $gb.FullName))}}
-$gh='';foreach($g in $gc){if($g -and(Test-Path "$($g.TrimEnd('\'))\bin\gradle.bat")){$gh=$g.TrimEnd('\');break}}
-$pyv=(cmd /c "py -3.14 --version 2>&1")-join' '
-$pil=(cmd /c "py -3.14 -c `"import importlib.util as u;print(int(bool(u.find_spec('PIL'))),int(bool(u.find_spec('numpy'))))`" 2>&1")-join' '
-$gitv=(cmd /c "git --version 2>&1")-join' '
-$srv=(@(Get-NetTCPConnection -LocalPort 25565 -State Listen -EA 0).Count -gt 0)-or(@(gps -Name OalgoCraft.Server -EA 0).Count -gt 0)
-[ordered]@{host=$env:COMPUTERNAME;cpu=($cpu.Name -replace '\s+',' ').Trim();cores=[int]$cpu.NumberOfLogicalProcessors;ram_tot=[math]::Round($os.TotalVisibleMemorySize/1MB,2);ram_free=[math]::Round($os.FreePhysicalMemory/1MB,2);c_free=if($cd){[math]::Round($cd.FreeSpace/1GB,2)}else{0};jdk25=$jdk;jv=$jv;jcv=$jcv;gh=$gh;gc_warm=(Test-Path "$gu\caches\modules-2");py314=$pyv.Trim();pil_np=$pil.Trim();gitv=$gitv.Trim();srv=$srv;work=(Test-Path 'C:\lc_omega_work')}|ConvertTo-Json -Compress
-"""
+def _build_probe_ps(work_dir: str) -> str:
+    ps_quote = lambda s: "'" + s.replace("'", "''") + "'"
+    jdk_extras = "".join("," + ps_quote(p) for p in EXTRA_JDK_PATHS)
+    gradle_extras = ",".join(ps_quote(p) for p in EXTRA_GRADLE_PATHS)
+    gradle_suffix = f"+@({gradle_extras})" if gradle_extras else ""
+    work_q = ps_quote(work_dir)
+    return (
+        "$ProgressPreference='SilentlyContinue'\n"
+        "$os=gcim Win32_OperatingSystem;$cpu=gcim Win32_Processor|select -f 1;$cd=gcim Win32_LogicalDisk -Filter \"DeviceID='C:'\"\n"
+        "function _ev($k){@((gi \"env:$k\" -EA 0).Value,[Environment]::GetEnvironmentVariable($k,'User'),[Environment]::GetEnvironmentVariable($k,'Machine'))}\n"
+        f"$c=(_ev OALGO_JDK25)+@($env:JAVA_HOME{jdk_extras})\n"
+        "$a='C:\\Program Files\\Eclipse Adoptium';if(Test-Path $a){$c+=@(gci $a -Dir -Filter 'jdk-25*' -EA 0|sort Name -Desc|%{$_.FullName})}\n"
+        "$jdk='';foreach($x in $c){if($x){$t=$x.TrimEnd('\\');if((Test-Path \"$t\\bin\\javac.exe\")-and((cmd /c \"`\"$t\\bin\\java.exe`\" -version 2>&1\")-join' ')-match'\"25\\.'){$jdk=$t;break}}}\n"
+        "$jv=if($jdk){(cmd /c \"`\"$jdk\\bin\\java.exe`\" -version 2>&1\"|select -f 2)-join' | '}else{''}\n"
+        "$jcv=if($jdk){(cmd /c \"`\"$jdk\\bin\\javac.exe`\" -version 2>&1\")-join' '}else{''}\n"
+        "$gu=if($env:GRADLE_USER_HOME){$env:GRADLE_USER_HOME}else{\"$env:USERPROFILE\\.gradle\"}\n"
+        f"$gc=(_ev GRADLE_HOME){gradle_suffix}\n"
+        f"$dd=\"$gu\\wrapper\\dists\\gradle-{REQUIRED_GRADLE_VERSION}-bin\";if(Test-Path $dd){{$gb=gci $dd -Filter gradle.bat -Rec -Depth 4 -EA 0|select -f 1;if($gb){{$gc+=(Split-Path (Split-Path $gb.FullName))}}}}\n"
+        "$gh='';foreach($g in $gc){if($g -and(Test-Path \"$($g.TrimEnd('\\'))\\bin\\gradle.bat\")){$gh=$g.TrimEnd('\\');break}}\n"
+        "$pyv=(cmd /c \"py -3.14 --version 2>&1\")-join' '\n"
+        "$pil=(cmd /c \"py -3.14 -c `\"import importlib.util as u;print(int(bool(u.find_spec('PIL'))),int(bool(u.find_spec('numpy'))))`\" 2>&1\")-join' '\n"
+        "$gitv=(cmd /c \"git --version 2>&1\")-join' '\n"
+        "$srv=(@(Get-NetTCPConnection -LocalPort 25565 -State Listen -EA 0).Count -gt 0)-or(@(gps -Name OalgoCraft.Server -EA 0).Count -gt 0)\n"
+        f"[ordered]@{{host=$env:COMPUTERNAME;cpu=($cpu.Name -replace '\\s+',' ').Trim();cores=[int]$cpu.NumberOfLogicalProcessors;ram_tot=[math]::Round($os.TotalVisibleMemorySize/1MB,2);ram_free=[math]::Round($os.FreePhysicalMemory/1MB,2);c_free=if($cd){{[math]::Round($cd.FreeSpace/1GB,2)}}else{{0}};jdk25=$jdk;jv=$jv;jcv=$jcv;gh=$gh;gc_warm=(Test-Path \"$gu\\caches\\modules-2\");py314=$pyv.Trim();pil_np=$pil.Trim();gitv=$gitv.Trim();srv=$srv;work=(Test-Path {work_q})}}|ConvertTo-Json -Compress\n"
+    )
 
 
 def probe_host(spec: HostSpec, xmx_override: int | None = None) -> HostProbe:
-    rc, out, err, elapsed = run_ps(spec, _PROBE_PS, timeout=45)
+    rc, out, err, elapsed = run_ps(spec, _build_probe_ps(spec.work_dir or DEFAULT_REMOTE_WORK), timeout=45)
     if rc != 0:
         return HostProbe(
             host=spec.name,
@@ -478,7 +493,7 @@ def probe_cluster(specs: list[HostSpec], xmx_override: int | None = None) -> dic
 
 
 # ---------------------------------------------------------------------------
-# Delta sync (local worktree + companion repo subtrees -> remote C:\lc_omega_work)
+# Delta sync (local worktree + companion repo subtrees -> remote work directory)
 # ---------------------------------------------------------------------------
 
 def build_local_manifest(repo_root: Path = REPO_ROOT) -> dict[str, list[Any]]:
@@ -1041,7 +1056,7 @@ def run_pipeline(
     xmx_override: int | None = None,
     log_dir: Path,
 ) -> list[CommandResult]:
-    """Fan-out pipeline: kay=compileJava+jar, nerv=test, flyinguwu+drake666=sharded asset QA."""
+    """Role-driven fan-out pipeline: primary=compileJava+jar, secondary=test, remaining=sharded asset QA."""
     probes = probe_cluster(specs, xmx_override=xmx_override)
     if not dry_run and not no_sync:
         remote_specs = [s for s in specs if not is_local_host(s) and probes[s.name].reachable]
@@ -1051,29 +1066,31 @@ def run_pipeline(
             if bad:
                 return bad
 
-    by_name = {s.name: s for s in specs}
+    primary = next((s for s in specs if s.role == "primary-heavy-build"), None)
+    secondary = next((s for s in specs if s.role == "secondary-build-test"), None)
+    assigned = {s.name for s in (primary, secondary) if s is not None}
+    qa_hosts = [s for s in specs if s.name not in assigned and probes[s.name].reachable]
     results: list[CommandResult] = []
-    qa_hosts = [by_name[h] for h in ("flyinguwu", "drake666") if h in by_name and probes[h].reachable]
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(specs))) as pool:
         futs: list[concurrent.futures.Future[Any]] = []
-        if "kay" in by_name:
+        if primary is not None:
             futs.append(
                 pool.submit(
                     run_gradle_on_host,
-                    by_name["kay"],
-                    probes["kay"],
+                    primary,
+                    probes[primary.name],
                     ["compileJava", "jar"],
                     dry_run=dry_run,
                     log_dir=log_dir,
                 )
             )
-        if "nerv" in by_name:
+        if secondary is not None:
             futs.append(
                 pool.submit(
                     run_gradle_on_host,
-                    by_name["nerv"],
-                    probes["nerv"],
+                    secondary,
+                    probes[secondary.name],
                     ["test"],
                     dry_run=dry_run,
                     log_dir=log_dir,
@@ -1235,7 +1252,7 @@ def _print_probe_table(probes: dict[str, HostProbe]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        description="Distributed 4-PC cluster dispatcher for LatexCraft (kay, nerv, flyinguwu, drake666)."
+        description="Distributed multi-host cluster dispatcher for LatexCraft (configured via LC_CLUSTER_CONFIG or tools/.cluster_hosts.local.json)."
     )
     ap.add_argument(
         "--log-dir",
@@ -1249,12 +1266,12 @@ def main(argv: list[str] | None = None) -> int:
     p_probe.add_argument("--xmx", type=int, default=None)
     p_probe.add_argument("--json", action="store_true")
 
-    p_smoke = sub.add_parser("smoke", help="Fast dry-run smoke test proving all 4 hosts respond cleanly.")
+    p_smoke = sub.add_parser("smoke", help="Fast dry-run smoke test proving all configured hosts respond cleanly.")
     p_smoke.add_argument("--hosts", default="all")
     p_smoke.add_argument("--json", action="store_true")
 
-    p_sync = sub.add_parser("sync", help="Delta-sync worktree to remote hosts (C:\\lc_omega_work).")
-    p_sync.add_argument("--hosts", default="nerv,flyinguwu,drake666")
+    p_sync = sub.add_parser("sync", help="Delta-sync worktree to remote hosts.")
+    p_sync.add_argument("--hosts", default="all")
     p_sync.add_argument("--dry-run", action="store_true")
     p_sync.add_argument("--full", action="store_true")
     p_sync.add_argument("--json", action="store_true")
@@ -1262,7 +1279,7 @@ def main(argv: list[str] | None = None) -> int:
     p_gradle = sub.add_parser("gradle", help="Run ./gw.cmd tasks across selected hosts in parallel.")
     p_gradle.add_argument("tasks", nargs="+", help="Gradle tasks (e.g. compileJava test jar).")
     p_gradle.add_argument("--tests", action="append", default=[], help="Optional --tests filter(s) forwarded to Gradle.")
-    p_gradle.add_argument("--hosts", default="kay,nerv")
+    p_gradle.add_argument("--hosts", default="all")
     p_gradle.add_argument("--no-sync", action="store_true")
     p_gradle.add_argument("--dry-run", action="store_true")
     p_gradle.add_argument("--xmx", type=int, default=None)
@@ -1276,7 +1293,7 @@ def main(argv: list[str] | None = None) -> int:
     p_check.add_argument("--dry-run", action="store_true")
     p_check.add_argument("--json", action="store_true")
 
-    p_pipe = sub.add_parser("pipeline", help="Fan-out: kay=compileJava+jar, nerv=test, flyinguwu+drake666=asset QA.")
+    p_pipe = sub.add_parser("pipeline", help="Role fan-out: primary=compileJava+jar, secondary=test, remaining=asset QA.")
     p_pipe.add_argument("--hosts", default="all")
     p_pipe.add_argument("--no-sync", action="store_true")
     p_pipe.add_argument("--dry-run", action="store_true")

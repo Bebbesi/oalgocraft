@@ -12,9 +12,9 @@
           "type": "minecraft:item",
           "name": "latexcraft:v3_decor_bulkhead_door",
           "condition": {
-            "type": "minecraft:block_state_property",
-            "block": "latexcraft:v3_decor_bulkhead_door",
-            "properties": {
+            "type": "minecraft:match_block",
+            "blocks": "latexcraft:v3_decor_bulkhead_door",
+            "state": {
               "half": "lower"
             }
           }

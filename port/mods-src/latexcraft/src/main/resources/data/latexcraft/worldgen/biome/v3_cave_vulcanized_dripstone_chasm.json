@@ -9,7 +9,7 @@
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
-        "sound": "latexcraft:cave_deep_resonance",
+        "sound": "latexcraft:dim_crystal_chime",
         "tick_delay": 4800
       }
     },

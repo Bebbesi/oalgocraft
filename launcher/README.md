@@ -60,6 +60,7 @@ launcher/
     AotCacheService.cs              # Explicit -XX:AOTMode=off default; opt-in Leyden AOT guard
     ClientSetupService.cs           # Java 25 LTS, Minecraft 26.4, NeoForge 26.4.0.32-beta & 4-core setup
     CustomModsService.cs            # Tells the player's own jars from the pack's; adds and removes them
+    DeprecatedModCleanup.cs         # Removes retired mod jars, caches, and temp natives on update/launch
     DiskMaintenanceService.cs       # Pre-launch temp/crash/log hygiene & hardlink helper
     DistantHorizonsConfigMigration.cs # Idempotent migration for broken DH streaming caps
     GameFolderMover.cs              # Safe same/cross-drive game folder relocation

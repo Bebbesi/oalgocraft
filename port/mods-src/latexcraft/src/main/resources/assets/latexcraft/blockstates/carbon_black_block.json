@@ -1,7 +1,34 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/carbon_black_block"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/carbon_black_block"
+      },
+      {
+        "model": "latexcraft:block/carbon_black_block",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/carbon_black_block_v2"
+      },
+      {
+        "model": "latexcraft:block/carbon_black_block_v2",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/carbon_black_block_v3"
+      },
+      {
+        "model": "latexcraft:block/carbon_black_block_v3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/carbon_black_block_v4"
+      },
+      {
+        "model": "latexcraft:block/carbon_black_block_v4",
+        "y": 180
+      }
+    ]
   }
 }

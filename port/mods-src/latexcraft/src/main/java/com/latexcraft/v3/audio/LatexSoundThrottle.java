@@ -41,6 +41,7 @@ public final class LatexSoundThrottle {
     public static final int CHANNEL_DECOR_INTERACT = 12;
     public static final int CHANNEL_MOB_ABILITY_TELEGRAPH = 13;
     public static final int CHANNEL_FLUID_SPLASH = 14;
+    public static final int CHANNEL_MACHINE_AMBIENT = 15;
 
     // Calibrated default cooldown windows (ticks, 20 ticks = 1.0s)
     public static final long GOO_TRAP_SQUELCH_COOLDOWN_TICKS = 24L;
@@ -58,6 +59,7 @@ public final class LatexSoundThrottle {
     public static final long MOB_TELEGRAPH_COOLDOWN_TICKS = 24L;
     public static final long FLUID_SPLASH_ENTITY_COOLDOWN_TICKS = 36L;
     public static final long FLUID_SPLASH_SPATIAL_COOLDOWN_TICKS = 20L;
+    public static final long MACHINE_AMBIENT_COOLDOWN_TICKS = 60L;
 
     /** Maximum allowed boss/ability playSound volume multiplier to prevent ear-blasting range bloat. */
     public static final float MAX_BOSS_CALL_VOLUME = 1.15F;

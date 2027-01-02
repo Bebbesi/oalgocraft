@@ -6,12 +6,11 @@
       {
         "type": "fill",
         "name": "Latex_Crevice_AO",
-        "base_color": [0.012, 0.013, 0.018],
+        "base_color": [0.012, 0.012, 0.016],
         "channels": {
-          "Roughness": 0.17,
-          "Height": 0.46
+          "Roughness": 0.175
         },
-        "active_channels": ["BaseColor", "Roughness", "Height"],
+        "active_channels": ["BaseColor", "Roughness"],
         "mask": {
           "background": "Black",
           "enabled": true
@@ -26,9 +25,9 @@
       {
         "type": "fill",
         "name": "Crimson_Vulcanized_Piping_Accent",
-        "base_color": [0.38, 0.025, 0.06],
+        "base_color": [0.34, 0.022, 0.048],
         "channels": {
-          "Roughness": 0.075
+          "Roughness": 0.115
         },
         "active_channels": ["BaseColor", "Roughness"],
         "mask": {
@@ -39,12 +38,11 @@
       {
         "type": "fill",
         "name": "Latex_Seam_Edge_Highlight",
-        "base_color": [0.16, 0.175, 0.215],
+        "base_color": [0.076, 0.075, 0.084],
         "channels": {
-          "Roughness": 0.06,
-          "Height": 0.54
+          "Roughness": 0.105
         },
-        "active_channels": ["BaseColor", "Roughness", "Height"],
+        "active_channels": ["BaseColor", "Roughness"],
         "mask": {
           "background": "Black",
           "enabled": true
@@ -68,19 +66,18 @@
         "type": "fill",
         "name": "Latex_MicroPore_Normal",
         "channels": {
-          "Height": 0.52,
-          "Roughness": 0.105
+          "Height": 0.0
         },
-        "active_channels": ["Height", "Roughness"]
+        "active_channels": ["Height"]
       },
       {
         "type": "fill",
         "name": "Obsidian_Latex_Core",
-        "base_color": [0.055, 0.058, 0.072],
+        "base_color": [0.038, 0.041, 0.053],
         "channels": {
-          "Roughness": 0.085,
+          "Roughness": 0.135,
           "Metallic": 0.0,
-          "Height": 0.5
+          "Height": 0.0
         }
       }
     ]

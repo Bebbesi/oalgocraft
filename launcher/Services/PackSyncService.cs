@@ -52,6 +52,9 @@ public sealed class PackSyncService : IDisposable
     /// <summary>Overrides <see cref="LauncherSettings.PotatoMode"/> in tests; null uses the saved launcher setting.</summary>
     internal bool? PotatoModeOverride { get; init; }
 
+    /// <summary>Overrides OS temp directory used by <see cref="DeprecatedModCleanup"/> in tests.</summary>
+    internal string? TempRootOverride { get; init; }
+
     private bool IsPotatoMode => PotatoModeOverride ?? LauncherSettings.PotatoMode;
 
     private readonly LauncherPaths _paths;
@@ -209,6 +212,7 @@ public sealed class PackSyncService : IDisposable
 
         // 2. mods from Cloudflare R2, through the access server
         IReadOnlyList<RemoteMod>? syncedMods = null;
+        var totalRemovedMods = 0;
         if (syncMods || reinstall || switching)
         {
             IReadOnlyList<RemoteMod>? mods = prefetchedMods;
@@ -259,10 +263,17 @@ public sealed class PackSyncService : IDisposable
                 syncedMods = mods;
                 if (downloaded > 0)
                     done.Add($"{downloaded} mod{(downloaded == 1 ? "" : "s")} downloaded");
-                if (removed > 0)
-                    done.Add($"{removed} old mod{(removed == 1 ? "" : "s")} removed");
+                totalRemovedMods += removed;
             }
         }
+
+        // Always purge retired/deprecated mods and their runtime caches (even if mod sync was postponed or offline).
+        var deprecatedCleanup = DeprecatedModCleanup.PurgeFromGameDirectory(GameDirectory, ShaderGuardLog, TempRootOverride);
+        if (PruneDeprecatedManifestEntries(manifest))
+            SaveManifest(manifest);
+        totalRemovedMods += deprecatedCleanup.RemovedModJars.Count;
+        if (totalRemovedMods > 0)
+            done.Add($"{totalRemovedMods} old mod{(totalRemovedMods == 1 ? "" : "s")} removed");
 
         if (switching)
         {
@@ -474,12 +485,14 @@ public sealed class PackSyncService : IDisposable
             var destination = SafePath(gameRoot, name)
                 ?? throw new InvalidDataException($"{AssetName} contains an unsafe path: {entry.FullName}");
             var relative = Path.GetRelativePath(gameRoot, destination).Replace('\\', '/');
-            if (string.Equals(relative, ManifestName, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(relative, ManifestName, StringComparison.OrdinalIgnoreCase) ||
+                DeprecatedModCleanup.IsDeprecatedReleasePath(relative))
                 continue;
             if (relative.StartsWith("mods/", StringComparison.OrdinalIgnoreCase))
             {
                 var jarName = Path.GetFileName(relative);
-                if ((radianteInstalled && ShaderConflictGuard.IsIrisJar(jarName)) ||
+                if (DeprecatedModCleanup.IsDeprecatedModJar(jarName) ||
+                    (radianteInstalled && ShaderConflictGuard.IsIrisJar(jarName)) ||
                     PotatoModeService.ShouldExcludeRemoteMod(jarName, potatoMode))
                     continue;
             }
@@ -543,7 +556,12 @@ public sealed class PackSyncService : IDisposable
             // reuses the restored local jars instead of re-downloading ~160 MB.
             foreach (var parkedName in manifest.ParkedMods.Keys.ToList())
             {
-                if (File.Exists(Path.Combine(ModsDirectory, parkedName)))
+                if (DeprecatedModCleanup.IsDeprecatedModJar(parkedName))
+                {
+                    manifest.ParkedMods.Remove(parkedName);
+                    manifestChanged = true;
+                }
+                else if (File.Exists(Path.Combine(ModsDirectory, parkedName)))
                 {
                     if (!manifest.Mods.ContainsKey(parkedName))
                         manifest.Mods[parkedName] = manifest.ParkedMods[parkedName];
@@ -584,6 +602,7 @@ public sealed class PackSyncService : IDisposable
         }
         var wanted = mods.Where(m =>
             IsPlainJarName(m.Name) &&
+            !DeprecatedModCleanup.IsDeprecatedModJar(m.Name) &&
             !ShaderConflictGuard.ShouldExcludeRemoteMod(m.Name, radianteInstalled) &&
             !PotatoModeService.ShouldExcludeRemoteMod(m.Name, potatoMode))
             .DistinctBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
@@ -710,8 +729,9 @@ public sealed class PackSyncService : IDisposable
         var finalManifestDirty = manifestChanged;
         foreach (var gone in manifest.Mods.Keys.Where(n => !names.Contains(n)).ToList())
         {
-            if (ShaderConflictGuard.ShouldExcludeRemoteMod(gone, radianteInstalled) ||
-                PotatoModeService.ShouldExcludeRemoteMod(gone, potatoMode))
+            if (!DeprecatedModCleanup.IsDeprecatedModJar(gone) &&
+                (ShaderConflictGuard.ShouldExcludeRemoteMod(gone, radianteInstalled) ||
+                 PotatoModeService.ShouldExcludeRemoteMod(gone, potatoMode)))
             {
                 if (manifest.Mods.Remove(gone, out var parkedEtag) && IsParkedJarPresent(ModsDirectory, gone))
                     manifest.ParkedMods[gone] = parkedEtag;
@@ -987,6 +1007,31 @@ public sealed class PackSyncService : IDisposable
             .Select(file => file["mods/".Length..])
             .Where(IsPlainJarName));
         return names;
+    }
+
+    private bool PruneDeprecatedManifestEntries(InstallManifest manifest)
+    {
+        var changed = false;
+        foreach (var key in manifest.Mods.Keys.Where(DeprecatedModCleanup.IsDeprecatedModJar).ToList())
+        {
+            if (!File.Exists(Path.Combine(ModsDirectory, key)))
+            {
+                manifest.Mods.Remove(key);
+                changed = true;
+            }
+        }
+        foreach (var key in manifest.ParkedMods.Keys.Where(DeprecatedModCleanup.IsDeprecatedModJar).ToList())
+        {
+            manifest.ParkedMods.Remove(key);
+            changed = true;
+        }
+        if (manifest.ReleaseFiles.RemoveAll(DeprecatedModCleanup.IsDeprecatedReleasePath) > 0)
+            changed = true;
+        if (manifest.PendingDeleteFiles.RemoveAll(rel =>
+                DeprecatedModCleanup.IsDeprecatedReleasePath(rel) &&
+                (SafePath(GameDirectory, rel) is not { } p || !File.Exists(p))) > 0)
+            changed = true;
+        return changed;
     }
 
     private InstallManifest LoadManifest() => LoadManifestFrom(ManifestPath);

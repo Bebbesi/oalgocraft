@@ -111,7 +111,7 @@ public final class MoltenAlloyingRecipeCategory extends AbstractRecipeCategory<M
 
         builder.addText(
                         Component.translatable("jei.latexcraft.molten_foundry.power_short"),
-                        72,
+                        96,
                         10
                 )
                 .setPosition(4, 52)
@@ -131,12 +131,12 @@ public final class MoltenAlloyingRecipeCategory extends AbstractRecipeCategory<M
         if (xp > 0.0F) {
             builder.addText(
                             Component.translatable("jei.latexcraft.molten_foundry.experience", formatXp(xp)),
-                            74,
+                            52,
                             10
                     )
-                    .setPosition(78, 50)
+                    .setPosition(100, 52)
                     .setColor(TEXT_COLOR)
-                    .setTextAlignment(HorizontalAlignment.CENTER);
+                    .setTextAlignment(HorizontalAlignment.RIGHT);
         }
     }
 

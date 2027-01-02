@@ -1,6 +1,7 @@
 package com.latexcraft.v3.machine.refinery;
 
 import com.latexcraft.machine.MachineRegistry;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -214,24 +215,30 @@ public final class CuringAutoclaveBlock extends BaseEntityBlock {
 
         // Subtle pressurized relief hiss & deep chamber warmth (strictly low volume & rate)
         double roll = random.nextDouble();
-        if (roll < 0.06) {
-            level.playLocalSound(
-                    cx, cy + 0.85, cz,
-                    SoundEvents.FIRE_EXTINGUISH,
-                    SoundSource.BLOCKS,
-                    0.11F,
-                    1.55F + random.nextFloat() * 0.25F,
-                    false
-            );
-        } else if (roll < 0.11) {
-            level.playLocalSound(
-                    cx, cy + 0.50, cz,
-                    SoundEvents.BLASTFURNACE_FIRE_CRACKLE,
-                    SoundSource.BLOCKS,
-                    0.28F,
-                    0.85F + random.nextFloat() * 0.20F,
-                    false
-            );
+        if (roll < 0.11
+                && LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                        level, pos, 3,
+                        LatexSoundThrottle.CHANNEL_MACHINE_AMBIENT,
+                        LatexSoundThrottle.MACHINE_AMBIENT_COOLDOWN_TICKS)) {
+            if (roll < 0.06) {
+                level.playLocalSound(
+                        cx, cy + 0.85, cz,
+                        SoundEvents.FIRE_EXTINGUISH,
+                        SoundSource.BLOCKS,
+                        0.11F,
+                        1.55F + random.nextFloat() * 0.25F,
+                        false
+                );
+            } else {
+                level.playLocalSound(
+                        cx, cy + 0.50, cz,
+                        SoundEvents.BLASTFURNACE_FIRE_CRACKLE,
+                        SoundSource.BLOCKS,
+                        0.28F,
+                        0.85F + random.nextFloat() * 0.20F,
+                        false
+                );
+            }
         }
 
         // Steam puff exiting top pressure relief valve

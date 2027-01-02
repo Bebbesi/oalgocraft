@@ -25,11 +25,26 @@ import time
 from pathlib import Path
 from typing import Any
 
-STUDIO_ROOT = r"C:\Users\ludov\.gemini\antigravity\scratch\latexcraft_3d_studio"
-SUB_MCP_DIR = Path(r"C:\Users\ludov\OneDrive\Desktop\SUB MCP\SubstancePainterMCP")
+def _local_mcp_path(key: str, default: str) -> Path:
+    val = os.environ.get(key, "").strip()
+    if val:
+        return Path(val)
+    cfg = Path(__file__).resolve().parent / ".mcp_paths.local.json"
+    if cfg.is_file():
+        data = json.loads(cfg.read_text(encoding="utf-8"))
+        if data.get(key):
+            return Path(str(data[key]))
+    return Path(default)
+
+
+STUDIO_ROOT = str(_local_mcp_path("LC_3D_STUDIO", str(Path.cwd() / "latexcraft_3d_studio")))
+SUB_MCP_DIR = _local_mcp_path("SP_MCP_DIR", str(Path.cwd() / "SubstancePainterMCP"))
 SUB_MCP_VENV_PYTHON = SUB_MCP_DIR / ".venv" / "Scripts" / "python.exe"
 PAINTER_EXE = Path(
-    r"C:\Program Files\Adobe\Adobe Substance 3D Painter\Adobe Substance 3D Painter.exe"
+    os.environ.get(
+        "SP_PAINTER_EXE",
+        r"C:\Program Files\Adobe\Adobe Substance 3D Painter\Adobe Substance 3D Painter.exe",
+    )
 )
 
 APPROVED_ROOT_VARS = (

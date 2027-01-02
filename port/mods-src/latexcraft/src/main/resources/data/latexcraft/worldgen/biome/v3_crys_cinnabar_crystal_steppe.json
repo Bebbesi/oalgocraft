@@ -9,7 +9,7 @@
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
-        "sound": "latexcraft:dim_ambient_wind",
+        "sound": "latexcraft:crystal_cluster_chime",
         "tick_delay": 5800
       }
     },
@@ -246,8 +246,8 @@
     "minecraft:audio/background_music": {
       "default": {
         "sound": "latexcraft:music_obsidian_citadel",
-        "min_delay": 3600,
-        "max_delay": 9600
+        "min_delay": 4800,
+        "max_delay": 12000
       }
     }
   },

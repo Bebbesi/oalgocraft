@@ -1,29 +1,55 @@
 [
   {
     "type": "group",
-    "name": "00_TACTICAL_NV_OPTICS",
+    "name": "20_OPTIC_BEZEL_AO",
     "children": [
       {
         "type": "fill",
         "name": "Optic_Bezel_Rim_AO",
-        "base_color": [0.02, 0.28, 0.38],
+        "base_color": [0.012, 0.15, 0.22],
         "channels": {
-          "Roughness": 0.14
+          "Roughness": 0.20
         },
         "active_channels": ["BaseColor", "Roughness"],
         "mask": {
           "background": "Black",
           "enabled": true
         }
-      },
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "10_OPTIC_LENS_HIGHLIGHT",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Optic_Lens_Edge_Highlight",
+        "base_color": [0.09, 0.91, 0.97],
+        "channels": {
+          "Roughness": 0.058,
+          "Height": 0.02
+        },
+        "active_channels": ["BaseColor", "Roughness", "Height"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "00_TACTICAL_NV_OPTICS",
+    "children": [
       {
         "type": "fill",
         "name": "CyberCyan_NV_Lens_Core",
-        "base_color": [0.08, 0.90, 1.0],
+        "base_color": [0.03, 0.80, 0.90],
         "channels": {
-          "Roughness": 0.055,
+          "Roughness": 0.074,
           "Metallic": 0.0,
-          "Height": 0.54
+          "Height": 0.0
         }
       }
     ]

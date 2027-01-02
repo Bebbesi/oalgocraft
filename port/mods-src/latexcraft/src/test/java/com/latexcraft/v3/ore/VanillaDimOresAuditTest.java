@@ -171,11 +171,11 @@ class VanillaDimOresAuditTest {
         for (VanillaDimOreSpec.OreDefinition def : VanillaDimOreSpec.ALL_ORES) {
             String id = def.id();
 
-            // Blockstate (weighted 4-way rotation), block model, item model, MC 26.4 items/*.json
+            // Blockstate (weighted multi-variant + full {x, y} cube orientations), block model, item model, MC 26.4 items/*.json
             JsonObject bs = parseJsonNoBom(assetsRoot.resolve("blockstates/" + id + ".json"));
             JsonArray variants = bs.getAsJsonObject("variants").getAsJsonArray("");
             assertNotNull(variants, id + " blockstate should use weighted multi-rotation array");
-            assertEquals(4, variants.size(), id + " blockstate should define 4 Y-rotation variants");
+            assertTrue(variants.size() >= 4, id + " blockstate should define >=4 rotation/variant entries");
 
             JsonObject bm = parseJsonNoBom(assetsRoot.resolve("models/block/" + id + ".json"));
             assertEquals("minecraft:block/cube_all", bm.get("parent").getAsString());

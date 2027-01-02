@@ -1,5 +1,6 @@
 package com.latexcraft.v3.machine.foundry.client;
 
+import com.latexcraft.v3.client.ui.LatexUiKit;
 import com.latexcraft.v3.machine.foundry.FoundryLaminatorIds;
 import com.latexcraft.v3.machine.foundry.SteelLaminatorLogic;
 import com.latexcraft.v3.machine.foundry.SteelLaminatorMenu;
@@ -110,6 +111,9 @@ public class SteelLaminatorScreen extends AbstractContainerScreen<SteelLaminator
         drawBondingTank(graphics, x + TANK_X, y + TANK_Y, nowMs);
         drawDriveIndicator(graphics, x + DRIVE_X, y + DRIVE_Y, nowMs);
         drawPressArrow(graphics, x + ARROW_X, y + ARROW_Y, nowMs);
+        if (isHovering(ARROW_X, ARROW_Y, ARROW_W, ARROW_H, graphics.mouseX(), graphics.mouseY())) {
+            LatexUiKit.drawJeiHoverHighlight(graphics, x + ARROW_X, y + ARROW_Y, ARROW_W, ARROW_H, LatexUiKit.COL_ACCENT_AMBER);
+        }
         drawPressureGauge(graphics, x + PRESSURE_X, y + PRESSURE_Y, nowMs);
     }
 
@@ -216,9 +220,8 @@ public class SteelLaminatorScreen extends AbstractContainerScreen<SteelLaminator
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
-        int titleW = this.font.width(this.title);
-        int centeredX = Math.max(10, (this.imageWidth - titleW) / 2);
-        graphics.text(this.font, this.title, centeredX, this.titleLabelY, COL_TITLE_TEXT, false);
+        LatexUiKit.drawCenteredTitle(
+                graphics, this.font, this.title, 0, this.titleLabelY, this.imageWidth, 12, COL_TITLE_TEXT);
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, COL_LABEL_TEXT, false);
     }
 
@@ -286,7 +289,8 @@ public class SteelLaminatorScreen extends AbstractContainerScreen<SteelLaminator
                                 Component.translatable("gui.latexcraft.steel_laminator.progress", pct)
                                         .withStyle(ChatFormatting.AQUA),
                                 Component.translatable("gui.latexcraft.steel_laminator.remaining",
-                                        MoltenFoundryScreen.formatTicksAsSeconds(remaining)).withStyle(ChatFormatting.GRAY)
+                                        MoltenFoundryScreen.formatTicksAsSeconds(remaining)).withStyle(ChatFormatting.GRAY),
+                                LatexUiKit.buildJeiClickHint()
                         ),
                         mouseX,
                         mouseY
@@ -294,8 +298,11 @@ public class SteelLaminatorScreen extends AbstractContainerScreen<SteelLaminator
             } else {
                 graphics.setComponentTooltipForNextFrame(
                         this.font,
-                        List.of(Component.translatable("gui.latexcraft.steel_laminator.progress", 0)
-                                .withStyle(ChatFormatting.GRAY)),
+                        List.of(
+                                Component.translatable("gui.latexcraft.steel_laminator.progress", 0)
+                                        .withStyle(ChatFormatting.GRAY),
+                                LatexUiKit.buildJeiClickHint()
+                        ),
                         mouseX,
                         mouseY
                 );

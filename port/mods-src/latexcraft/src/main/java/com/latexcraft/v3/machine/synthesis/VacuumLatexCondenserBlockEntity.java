@@ -73,6 +73,7 @@ public final class VacuumLatexCondenserBlockEntity extends BaseContainerBlockEnt
 
     private NonNullList<ItemStack> items = NonNullList.withSize(VacuumCondenserLogic.SLOT_COUNT, ItemStack.EMPTY);
     private final BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
+    private @Nullable ItemStack cachedPearlTemplate;
 
     private int tickCounter;
     private int pearlProgress;
@@ -449,17 +450,21 @@ public final class VacuumLatexCondenserBlockEntity extends BaseContainerBlockEnt
             dirty = true;
         }
 
-        // Pearl condensation loop
+        // Pearl condensation loop (zero per-tick ItemStack allocation via cached template)
         int targetPearlTicks = VacuumCondenserLogic.computePearlCycleTicks(overclocked);
         if (be.pearlMaxProgress != targetPearlTicks) {
             be.pearlMaxProgress = targetPearlTicks;
         }
-        ItemStack pearlTemplate = ModSynthesisMachinesV3.VACUUM_CONDENSER_RUBBER_PEARL.isBound()
-                ? new ItemStack(ModSynthesisMachinesV3.VACUUM_CONDENSER_RUBBER_PEARL.get(), 1)
-                : ItemStack.EMPTY;
+        ItemStack pearlTemplate = ItemStack.EMPTY;
+        if (VacuumCondenserLogic.shouldCondensePearl(be.mode, be.getFluidAmountMb())
+                && ModSynthesisMachinesV3.VACUUM_CONDENSER_RUBBER_PEARL.isBound()) {
+            if (be.cachedPearlTemplate == null || be.cachedPearlTemplate.isEmpty()) {
+                be.cachedPearlTemplate = new ItemStack(ModSynthesisMachinesV3.VACUUM_CONDENSER_RUBBER_PEARL.get(), 1);
+            }
+            pearlTemplate = be.cachedPearlTemplate;
+        }
 
         if (!pearlTemplate.isEmpty()
-                && VacuumCondenserLogic.shouldCondensePearl(be.mode, be.getFluidAmountMb())
                 && be.canAcceptStack(VacuumCondenserLogic.SLOT_PEARL_OUT, pearlTemplate)) {
             be.pearlProgress++;
             if (be.pearlProgress >= be.pearlMaxProgress) {

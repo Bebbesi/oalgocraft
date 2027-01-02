@@ -1,5 +1,6 @@
 package com.latexcraft.v3.machine.foundry.client;
 
+import com.latexcraft.v3.client.ui.LatexUiKit;
 import com.latexcraft.v3.machine.foundry.FoundryLaminatorIds;
 import com.latexcraft.v3.machine.foundry.MoltenFoundryLogic;
 import com.latexcraft.v3.machine.foundry.MoltenFoundryMenu;
@@ -110,6 +111,9 @@ public class MoltenFoundryScreen extends AbstractContainerScreen<MoltenFoundryMe
         drawMoltenReservoir(graphics, x + TANK_X, y + TANK_Y, nowMs);
         drawFlameIndicator(graphics, x + FLAME_X, y + FLAME_Y, nowMs);
         drawProgressArrow(graphics, x + ARROW_X, y + ARROW_Y, nowMs);
+        if (isHovering(ARROW_X, ARROW_Y, ARROW_W, ARROW_H, graphics.mouseX(), graphics.mouseY())) {
+            LatexUiKit.drawJeiHoverHighlight(graphics, x + ARROW_X, y + ARROW_Y, ARROW_W, ARROW_H, LatexUiKit.COL_ACCENT_CRIMSON);
+        }
         drawHeatThermometer(graphics, x + HEAT_X, y + HEAT_Y, nowMs);
     }
 
@@ -226,9 +230,8 @@ public class MoltenFoundryScreen extends AbstractContainerScreen<MoltenFoundryMe
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
-        int titleW = this.font.width(this.title);
-        int centeredX = Math.max(10, (this.imageWidth - titleW) / 2);
-        graphics.text(this.font, this.title, centeredX, this.titleLabelY, COL_TITLE_TEXT, false);
+        LatexUiKit.drawCenteredTitle(
+                graphics, this.font, this.title, 0, this.titleLabelY, this.imageWidth, 12, COL_TITLE_TEXT);
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, COL_LABEL_TEXT, false);
     }
 
@@ -297,7 +300,8 @@ public class MoltenFoundryScreen extends AbstractContainerScreen<MoltenFoundryMe
                                 Component.translatable("gui.latexcraft.molten_foundry.progress", pct)
                                         .withStyle(ChatFormatting.RED),
                                 Component.translatable("gui.latexcraft.molten_foundry.remaining",
-                                        formatTicksAsSeconds(remaining)).withStyle(ChatFormatting.GRAY)
+                                        formatTicksAsSeconds(remaining)).withStyle(ChatFormatting.GRAY),
+                                LatexUiKit.buildJeiClickHint()
                         ),
                         mouseX,
                         mouseY
@@ -305,8 +309,11 @@ public class MoltenFoundryScreen extends AbstractContainerScreen<MoltenFoundryMe
             } else {
                 graphics.setComponentTooltipForNextFrame(
                         this.font,
-                        List.of(Component.translatable("gui.latexcraft.molten_foundry.progress", 0)
-                                .withStyle(ChatFormatting.GRAY)),
+                        List.of(
+                                Component.translatable("gui.latexcraft.molten_foundry.progress", 0)
+                                        .withStyle(ChatFormatting.GRAY),
+                                LatexUiKit.buildJeiClickHint()
+                        ),
                         mouseX,
                         mouseY
                 );

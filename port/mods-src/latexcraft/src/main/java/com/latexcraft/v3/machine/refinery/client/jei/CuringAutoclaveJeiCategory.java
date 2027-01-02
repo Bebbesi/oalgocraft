@@ -96,7 +96,7 @@ public final class CuringAutoclaveJeiCategory extends AbstractRecipeCategory<Aut
         builder.addText(
                         Component.translatable("jei.latexcraft.autoclave.pressure_req",
                                 CuringAutoclaveLogic.formatPressureBar(recipe.requiredPressure())),
-                        76,
+                        72,
                         10
                 )
                 .setPosition(4, 52)
@@ -107,22 +107,22 @@ public final class CuringAutoclaveJeiCategory extends AbstractRecipeCategory<Aut
                         Component.translatable("jei.latexcraft.refinery.time_fe",
                                 PolymerCentrifugeScreen.formatTicksAsSeconds(recipe.curingTime()),
                                 recipe.fePerTick()),
-                        82,
+                        88,
                         10
                 )
-                .setPosition(76, 39)
+                .setPosition(68, 39)
                 .setColor(TEXT_COLOR)
                 .setTextAlignment(HorizontalAlignment.CENTER);
 
         if (recipe.experience() > 0.0F) {
             builder.addText(
                             Component.translatable("jei.latexcraft.refinery.experience", formatXp(recipe.experience())),
-                            82,
+                            76,
                             10
                     )
-                    .setPosition(76, 52)
+                    .setPosition(80, 52)
                     .setColor(TEXT_COLOR)
-                    .setTextAlignment(HorizontalAlignment.CENTER);
+                    .setTextAlignment(HorizontalAlignment.RIGHT);
         }
     }
 

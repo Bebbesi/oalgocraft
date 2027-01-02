@@ -702,14 +702,16 @@ def measure_macro_repetition(frame_rgba: np.ndarray, category: str) -> Dict[str,
 
 
 def measure_temporal_loop(frames: List[np.ndarray], frame_order: List[int]) -> Dict[str, float]:
-    """Check frame-to-frame smoothness AND last-frame -> first-frame loop continuity."""
+    """Check frame-to-frame smoothness, loop continuity, AND half-cycle live animation."""
     if len(frame_order) < 2:
         return {
-            "temporal_loop_ratio": 0.0,
+            "temporal_loop_ratio": 1.0,
+            "temporal_rgb_loop_ratio": 1.0,
             "temporal_wrap_rgb": 0.0,
             "temporal_adj_median_rgb": 0.0,
-            "temporal_max_spike_ratio": 0.0,
+            "temporal_max_spike_ratio": 1.0,
             "temporal_max_adj_rgb": 0.0,
+            "albedo_f0_fhalf": 0.0,
         }
 
     seq = [frames[i] for i in frame_order]
@@ -724,21 +726,107 @@ def measure_temporal_loop(frames: List[np.ndarray], frame_order: List[int]) -> D
     wrap_ok = float(np.linalg.norm(srgb_to_oklab(seq[0][..., :3]) - srgb_to_oklab(seq[-1][..., :3]), axis=-1).mean())
     wrap_rgb = float(np.linalg.norm((seq[0][..., :3] - seq[-1][..., :3]) * 255.0, axis=-1).mean())
 
+    half_idx = len(seq) // 2
+    f0_fhalf = float(np.linalg.norm((seq[half_idx][..., :3] - seq[0][..., :3]) * 255.0, axis=-1).mean())
+
     med_ok = float(np.median(adj_ok))
     med_rgb = float(np.median(adj_rgb))
     max_ok = float(np.max(adj_ok))
     max_rgb = float(np.max(adj_rgb))
 
     loop_ratio = wrap_ok / max(med_ok, FLOOR_OKLAB * 0.75)
+    rgb_loop_ratio = wrap_rgb / max(med_rgb, 0.25)
     spike_ratio = max_ok / max(med_ok, FLOOR_OKLAB * 0.75)
 
     return {
         "temporal_loop_ratio": round(float(loop_ratio), 4),
+        "temporal_rgb_loop_ratio": round(float(rgb_loop_ratio), 4),
         "temporal_wrap_rgb": round(float(wrap_rgb), 3),
         "temporal_adj_median_rgb": round(float(med_rgb), 3),
         "temporal_max_spike_ratio": round(float(spike_ratio), 4),
         "temporal_max_adj_rgb": round(float(max_rgb), 3),
+        "albedo_f0_fhalf": round(float(f0_fhalf), 3),
     }
+
+
+def measure_flow_scroll_shift(eval_frames: List[np.ndarray], step: int = 4) -> Dict[str, Any]:
+    """
+    2D FFT phase/normalized cross-correlation proving `*_flow` genuinely advects
+    DOWNWARD (`dy == +step px, dx == 0 px`) across `f -> f + step` on the rendered
+    half-UV sub-tile (catches frozen-in-place lava/latex regressions!).
+    """
+    n = len(eval_frames)
+    if n <= step:
+        return {"checked": False, "dx": 0, "dy": 0, "expected_dy": step, "peak_corr": 0.0, "passed": False}
+
+    h, w = eval_frames[0].shape[:2]
+    # Exact expected downward shift over `step` frames for 1 full tile-height wrap per cycle
+    # (e.g. 32px / 32f = 1.0 px/f -> dy=+4; 32px / 64f = 0.5 px/f -> dy=+2).
+    expected_dy = max(1, int(round(step * float(h) / float(n))))
+    probes = sorted({0, n // 4, n // 2, (3 * n) // 4})
+    dxs: List[int] = []
+    dys: List[int] = []
+    corrs: List[float] = []
+
+    for fi in probes:
+        a = eval_frames[fi][..., :3].astype(np.float64)
+        b = eval_frames[(fi + step) % n][..., :3].astype(np.float64)
+        # Sum normalized 2D cross-correlation over R, G, B (robust to pure-tint or dark fluids)
+        xc_sum = np.zeros((h, w), dtype=np.float64)
+        norm_sum = 0.0
+        for c in range(3):
+            ac = a[..., c] - float(a[..., c].mean())
+            bc = b[..., c] - float(b[..., c].mean())
+            denom = math.sqrt(float((ac * ac).sum()) * float((bc * bc).sum()))
+            if denom > 1e-9:
+                # If b(y,x) = a((y - dy) % h, (x - dx) % w), ifft2(fft2(b) * conj(fft2(a))) peaks at (dy, dx)!
+                xc_sum += np.fft.ifft2(np.fft.fft2(bc) * np.conj(np.fft.fft2(ac))).real / denom
+                norm_sum += 1.0
+        if norm_sum > 0.0:
+            xc_avg = xc_sum / norm_sum
+        else:
+            xc_avg = xc_sum
+        py, px = np.unravel_index(int(np.argmax(xc_avg)), xc_avg.shape)
+        peak = float(xc_avg[py, px])
+        dy = int(py - h) if py > h // 2 else int(py)
+        dx = int(px - w) if px > w // 2 else int(px)
+        dxs.append(dx)
+        dys.append(dy)
+        corrs.append(peak)
+
+    # Consensus across all 4 evenly-spaced temporal probes
+    passed = all(dx == 0 and dy == expected_dy and c >= 0.40 for dx, dy, c in zip(dxs, dys, corrs))
+    return {
+        "checked": True,
+        "dx_probes": dxs,
+        "dy_probes": dys,
+        "dx": int(round(float(np.median(dxs)))),
+        "dy": int(round(float(np.median(dys)))),
+        "expected_dy": int(expected_dy),
+        "peak_corr": round(float(min(corrs)), 4),
+        "passed": passed,
+    }
+
+
+def measure_quadrant_2x2_mismatch(frames: List[np.ndarray]) -> Tuple[float, float]:
+    """
+    Verify exact 2x2 quadrant periodicity (`q00 == q01 == q10 == q11`) across ALL 4 RGBA
+    channels on every frame. Returns `(max_mean_diff_255, max_pixel_diff_255)`.
+    """
+    max_mean = 0.0
+    max_px = 0.0
+    for fr in frames:
+        fh, fw = fr.shape[:2]
+        hh, hw = fh // 2, fw // 2
+        q00 = fr[:hh, :hw, :]
+        q01 = fr[:hh, hw : 2 * hw, :]
+        q10 = fr[hh : 2 * hh, :hw, :]
+        q11 = fr[hh : 2 * hh, hw : 2 * hw, :]
+        for q in (q01, q10, q11):
+            d = np.abs(q00 - q) * 255.0
+            max_mean = max(max_mean, float(d.mean()))
+            max_px = max(max_px, float(d.max()))
+    return round(max_mean, 4), round(max_px, 4)
 
 
 def measure_pbr_companion(
@@ -746,6 +834,7 @@ def measure_pbr_companion(
     suffix: str,
     albedo_meta: Dict[str, Any],
     check_axes: List[str],
+    is_mc_flow: bool = False,
 ) -> Dict[str, Any]:
     """Audit companion `_n.png` or `_s.png` LabPBR 1.3 map."""
     comp_path = albedo_path.with_name(albedo_path.stem + suffix + ".png")
@@ -759,10 +848,27 @@ def measure_pbr_companion(
         issues.append(f"{suffix[1:]}_dim_mismatch({meta['width']}x{meta['height']}!={albedo_meta['width']}x{albedo_meta['height']})")
     if albedo_meta["is_animated"] and meta["num_raw_frames"] != albedo_meta["num_raw_frames"]:
         issues.append(f"{suffix[1:]}_frame_count_mismatch")
+    if albedo_meta.get("has_mcmeta"):
+        alb_mc = Path(str(albedo_path) + ".mcmeta")
+        cmp_mc = Path(str(comp_path) + ".mcmeta")
+        if not cmp_mc.exists():
+            issues.append(f"{suffix[1:]}_missing_mcmeta")
+        elif alb_mc.exists() and alb_mc.read_text(encoding="utf-8").strip() != cmp_mc.read_text(encoding="utf-8").strip():
+            issues.append(f"{suffix[1:]}_mcmeta_mismatch")
 
-    # Measure seam across all frames (p85 for animated strips to prevent 1-frame 32px noise spikes,
-    # while still failing any catastrophic single-frame cut > 1.95x)
-    f_ms = [measure_frame_seams(fr, is_pbr=True) for fr in frames]
+    eval_frames = frames
+    flow_2x2_mean = 0.0
+    flow_2x2_max_px = 0.0
+    if is_mc_flow and frames[0].shape[0] >= 16 and frames[0].shape[1] >= 16 and frames[0].shape[0] % 2 == 0 and frames[0].shape[1] % 2 == 0:
+        flow_2x2_mean, flow_2x2_max_px = measure_quadrant_2x2_mismatch(frames)
+        if flow_2x2_max_px > 0.01:
+            issues.append(f"{suffix[1:]}_flow_not_2x2_tiled(maxPx={flow_2x2_max_px:.2f})")
+        hh, hw = frames[0].shape[0] // 2, frames[0].shape[1] // 2
+        eval_frames = [fr[:hh, :hw, :] for fr in frames]
+
+    # Measure seam across all frames (using half-UV quadrant for MC *_flow strips;
+    # p85 for animated strips to prevent 1-frame noise spikes while failing cuts > 1.95x)
+    f_ms = [measure_frame_seams(fr, is_pbr=True) for fr in eval_frames]
     if len(f_ms) > 1:
         def _agg_frames(key: str, cap_max: bool = True) -> float:
             vals = [m[key] for m in f_ms]
@@ -784,8 +890,16 @@ def measure_pbr_companion(
         worst_a_h, worst_a_v = m0["alpha_ratio_h"], m0["alpha_ratio_v"]
         worst_ad_h, worst_ad_v = m0["alpha_delta_h"], m0["alpha_delta_v"]
 
-    f0_u8 = np.clip(np.rint(frames[0] * 255.0), 0, 255).astype(np.uint8)
+    f0_u8 = np.clip(np.rint(eval_frames[0] * 255.0), 0, 255).astype(np.uint8)
     extra: Dict[str, Any] = {}
+    if len(eval_frames) >= 2:
+        fh = eval_frames[len(eval_frames) // 2]
+        extra["f0_fhalf_rgb"] = round(
+            float(np.linalg.norm((fh[..., :3] - eval_frames[0][..., :3]) * 255.0, axis=-1).mean()), 3
+        )
+    if is_mc_flow:
+        extra["flow_2x2_mean_diff"] = flow_2x2_mean
+        extra["flow_2x2_max_px_diff"] = flow_2x2_max_px
     if suffix == "_n":
         # Check LabPBR 1.3 normal invariants: R/G mean near 128, B (AO) > 0, A (Height) mean
         extra["nx_mean"] = round(float(f0_u8[..., 0].mean()), 1)
@@ -818,6 +932,15 @@ def measure_pbr_companion(
         extra["smoothness_mean"] = round(float(f0_u8[..., 0].mean()), 1)
         extra["f0_max"] = int(f0_u8[..., 1].max())
         extra["emissive_frac"] = round(float((f0_u8[..., 3] < 255).mean()), 4)
+        # LabPBR 1.3 Emissive-Interpolation Anti-Strobe Gate:
+        # In LabPBR 1.3, alpha=255 means 0% emission while alpha=254 means 100% MAX emission!
+        # Linear CPU interpolation across any animated `_s.png` mixing alpha==255 and alpha<255
+        # forces sub-ticks through alpha=230..254 -> severe bright orange/white flashing!
+        if meta.get("is_animated") and meta.get("interpolate"):
+            has_non_em = any(bool(np.any(np.rint(fr[..., 3] * 255.0) >= 255.0)) for fr in eval_frames)
+            has_em = any(bool(np.any(np.rint(fr[..., 3] * 255.0) < 255.0)) for fr in eval_frames)
+            if has_non_em and has_em:
+                issues.append("labpbr_emissive_interp_strobe(s_mixes_255_and_emissive_with_interpolate_true)")
 
     return {
         "present": True,
@@ -851,7 +974,10 @@ class AuditThresholds:
     warn_rep_natural: float = 0.40
     max_rep_bark: float = 0.62
     max_rep_building: float = 0.68
-    max_temporal_ratio: float = 1.55
+    min_temporal_ratio: float = 0.70
+    max_temporal_ratio: float = 1.35
+    min_live_anim_f0_fhalf: float = 7.0
+    max_flow_2x2_px_diff: float = 0.01
     max_pbr_normal_ratio: float = 1.65
     max_pbr_spec_ratio: float = 1.90
 
@@ -866,8 +992,29 @@ def audit_single_texture(
     frames, meta = load_texture_frames(png_path)
     category, tiling_mode, check_axes = classify_texture(stem, meta, frames[0], model_roles, force_tiling=force_tiling)
 
-    # Evaluate spatial seams across ALL frames
-    frame_seams = [measure_frame_seams(fr, is_pbr=False) for fr in frames]
+    # Minecraft LiquidBlockRenderer samples flowing fluid textures (`*_flow`) using UV [0..0.5],
+    # i.e. strictly the top-left half-frame quadrant (and a 0.5-span rotated square on horizontal
+    # flow)! Enforce exact 2x2 half-frame RGBA periodicity on `*_flow` strips (+ _n/_s) AND evaluate
+    # spatial 3x3 seams & macro-repetition on the actually rendered [0:W/2, 0:H/2] sub-tile!
+    is_mc_flow = (
+        category == "liquid_animated"
+        and stem.lower().endswith("_flow")
+        and frames[0].shape[0] >= 16
+        and frames[0].shape[1] >= 16
+        and frames[0].shape[0] % 2 == 0
+        and frames[0].shape[1] % 2 == 0
+    )
+    flow_half_mean_diff = 0.0
+    flow_half_max_px_diff = 0.0
+    eval_frames = frames
+    if is_mc_flow:
+        half_h = frames[0].shape[0] // 2
+        half_w = frames[0].shape[1] // 2
+        flow_half_mean_diff, flow_half_max_px_diff = measure_quadrant_2x2_mismatch(frames)
+        eval_frames = [fr[:half_h, :half_w, :] for fr in frames]
+
+    # Evaluate spatial seams across ALL frames (using rendered sub-tile for *_flow)
+    frame_seams = [measure_frame_seams(fr, is_pbr=False) for fr in eval_frames]
     worst_idx = 0
     best_max = -1.0
     for idx, sm in enumerate(frame_seams):
@@ -911,17 +1058,20 @@ def audit_single_texture(
     seams["worst_frame_index"] = worst_idx
 
     # Repetition metrics (average across up to 4 evenly-spaced frames for animated strips)
-    if len(frames) > 1:
-        sample_ids = sorted({0, len(frames) // 3, (2 * len(frames)) // 3, len(frames) - 1})
-        reps = [measure_macro_repetition(frames[i], category) for i in sample_ids]
+    if len(eval_frames) > 1:
+        sample_ids = sorted({0, len(eval_frames) // 3, (2 * len(eval_frames)) // 3, len(eval_frames) - 1})
+        reps = [measure_macro_repetition(eval_frames[i], category) for i in sample_ids]
         rep = {k: round(float(np.mean([r[k] for r in reps])), 4) for k in reps[0]}
         rep["max_frame_repetition_score"] = round(float(max(r["repetition_score"] for r in reps)), 4)
     else:
-        rep = measure_macro_repetition(frames[0], category)
+        rep = measure_macro_repetition(eval_frames[0], category)
 
-    temporal = measure_temporal_loop(frames, meta["frame_order"]) if meta["is_animated"] else None
-    pbr_n = measure_pbr_companion(png_path, "_n", meta, check_axes)
-    pbr_s = measure_pbr_companion(png_path, "_s", meta, check_axes)
+    temporal = measure_temporal_loop(eval_frames, meta["frame_order"]) if meta["is_animated"] else None
+    flow_scroll = measure_flow_scroll_shift(eval_frames, step=4) if is_mc_flow else None
+    pbr_n = measure_pbr_companion(png_path, "_n", meta, check_axes, is_mc_flow=is_mc_flow)
+    pbr_s = measure_pbr_companion(png_path, "_s", meta, check_axes, is_mc_flow=is_mc_flow)
+    if temporal is not None:
+        temporal["normal_f0_fhalf"] = float(pbr_n.get("f0_fhalf_rgb", 0.0)) if pbr_n.get("present") else 0.0
 
     # Determine status & explicit failure/warning reasons
     fail_reasons: List[str] = []
@@ -931,6 +1081,20 @@ def audit_single_texture(
     is_natural = category in ("terrain_natural", "terrain_side", "liquid_animated", "animated_other", "tree_bark", "tree_leaves", "ore")
 
     if is_tiling:
+        # 0. Minecraft LiquidBlockRenderer half-UV 2x2 periodicity, resolution & downward flow guard
+        if is_mc_flow and flow_half_max_px_diff > thresholds.max_flow_2x2_px_diff:
+            fail_reasons.append(
+                f"flow_not_2x2_tiled(mean={flow_half_mean_diff:.2f},maxPx={flow_half_max_px_diff:.2f})"
+            )
+        if is_mc_flow and (eval_frames[0].shape[0] < 32 or eval_frames[0].shape[1] < 32):
+            fail_reasons.append(
+                f"flow_halfuv_lowres({eval_frames[0].shape[1]}x{eval_frames[0].shape[0]}<32x32)"
+            )
+        if is_mc_flow and flow_scroll is not None and not flow_scroll["passed"]:
+            fail_reasons.append(
+                f"flow_not_scrolling_downward(dx={flow_scroll['dx']},dy={flow_scroll['dy']},exp=+{flow_scroll['expected_dy']},corr={flow_scroll['peak_corr']:.2f})"
+            )
+
         # 1. Albedo edge seam checks on active axes
         for ax in check_axes:
             k = ax.lower()
@@ -972,25 +1136,32 @@ def audit_single_texture(
         elif rep_score >= rep_warn_thr:
             warn_reasons.append(f"macro_repetition_warn({rep_score:.2f},stamp={rep['sparse_stamp_score']:.2f})")
 
-        # 3. Animated temporal loop check
+        # 3. Animated temporal loop smoothness + anti-freeze live animation floor
         if temporal is not None:
-            tr = temporal["temporal_loop_ratio"]
+            rgb_lr = temporal["temporal_rgb_loop_ratio"]
             wrgb = temporal["temporal_wrap_rgb"]
+            adj_med = temporal["temporal_adj_median_rgb"]
             spk = temporal["temporal_max_spike_ratio"]
             srgb = temporal["temporal_max_adj_rgb"]
-            if tr > thresholds.max_temporal_ratio and wrgb > 3.5:
-                fail_reasons.append(f"temporal_loop_jump({tr:.2f}x,dRGB={wrgb:.1f})")
-            elif tr > 1.30 and wrgb > 2.5:
-                warn_reasons.append(f"temporal_loop_warn({tr:.2f}x,dRGB={wrgb:.1f})")
+            alb_live = temporal["albedo_f0_fhalf"]
+            nrm_live = temporal.get("normal_f0_fhalf", 0.0)
+            if adj_med > 0.5 and (rgb_lr < thresholds.min_temporal_ratio or rgb_lr > thresholds.max_temporal_ratio):
+                fail_reasons.append(
+                    f"temporal_loop_ratio_out_of_band({rgb_lr:.2f}x,wrap={wrgb:.1f},adj={adj_med:.1f})"
+                )
             if spk > 2.25 and srgb > 5.0:
                 fail_reasons.append(f"temporal_mid_spike({spk:.2f}x,dRGB={srgb:.1f})")
+            if category in ("liquid_animated", "animated_other") and max(alb_live, nrm_live) < thresholds.min_live_anim_f0_fhalf:
+                fail_reasons.append(
+                    f"temporal_frozen_animation(alb_f0fh={alb_live:.2f},nrm_f0fh={nrm_live:.2f}<{thresholds.min_live_anim_f0_fhalf:.1f})"
+                )
 
         # 4. LabPBR _n / _s checks
         if not pbr_n.get("present"):
             warn_reasons.append("missing_labpbr_n")
         else:
-            if not pbr_n.get("dim_match"):
-                fail_reasons.extend(pbr_n.get("issues", []))
+            if pbr_n.get("issues"):
+                fail_reasons.extend(pbr_n["issues"])
             for ax in check_axes:
                 k = ax.lower()
                 nr = pbr_n[f"seam_ratio_{k}"]
@@ -1014,8 +1185,8 @@ def audit_single_texture(
         if not pbr_s.get("present"):
             warn_reasons.append("missing_labpbr_s")
         else:
-            if not pbr_s.get("dim_match"):
-                fail_reasons.extend(pbr_s.get("issues", []))
+            if pbr_s.get("issues"):
+                fail_reasons.extend(pbr_s["issues"])
             for ax in check_axes:
                 k = ax.lower()
                 sr_p = pbr_s[f"seam_ratio_{k}"]
@@ -1069,6 +1240,16 @@ def audit_single_texture(
         "seams": seams,
         "repetition": rep,
         "temporal": temporal,
+        "flow_half_uv": {
+            "enabled": is_mc_flow,
+            "subtile_w": int(eval_frames[0].shape[1]),
+            "subtile_h": int(eval_frames[0].shape[0]),
+            "albedo_mean_diff": flow_half_mean_diff,
+            "albedo_max_px_diff": flow_half_max_px_diff,
+            "n_max_px_diff": float(pbr_n.get("flow_2x2_max_px_diff", 0.0)),
+            "s_max_px_diff": float(pbr_s.get("flow_2x2_max_px_diff", 0.0)),
+            "scroll_check": flow_scroll,
+        } if is_mc_flow else None,
         "labpbr_n": pbr_n,
         "labpbr_s": pbr_s,
     }
@@ -1114,11 +1295,20 @@ def _load_font(size: int) -> ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
-def _make_3x3_tile(png_path: Path, frame_idx: int, cell_px: int, checker_bg: bool = True) -> Image.Image:
+def _make_3x3_tile(
+    png_path: Path,
+    frame_idx: int,
+    cell_px: int,
+    checker_bg: bool = True,
+    half_uv: bool = False,
+) -> Image.Image:
     """Render a crisp nearest-neighbor 3x3 tiled square of size `(cell_px, cell_px)`."""
     frames, _ = load_texture_frames(png_path)
     idx = min(max(0, int(frame_idx)), len(frames) - 1)
-    fr_u8 = np.clip(np.rint(frames[idx] * 255.0), 0, 255).astype(np.uint8)
+    fr = frames[idx]
+    if half_uv and fr.shape[0] >= 16 and fr.shape[1] >= 16:
+        fr = fr[: fr.shape[0] // 2, : fr.shape[1] // 2, :]
+    fr_u8 = np.clip(np.rint(fr * 255.0), 0, 255).astype(np.uint8)
     tile = Image.fromarray(fr_u8, mode="RGBA")
     sub = cell_px // 3
     tile_r = tile.resize((sub, sub), Image.NEAREST)
@@ -1203,7 +1393,8 @@ def render_contact_sheet(
                 src_path = n_path
 
         wf = int(rec["seams"].get("worst_frame_index", 0))
-        grid_img = _make_3x3_tile(src_path, frame_idx=wf, cell_px=cell_px)
+        use_half_uv = bool((rec.get("flow_half_uv") or {}).get("enabled"))
+        grid_img = _make_3x3_tile(src_path, frame_idx=wf, cell_px=cell_px, half_uv=use_half_uv)
         tx = x0 + tick_pad
         ty = y0 + tick_pad
         sheet.paste(grid_img, (tx, ty))

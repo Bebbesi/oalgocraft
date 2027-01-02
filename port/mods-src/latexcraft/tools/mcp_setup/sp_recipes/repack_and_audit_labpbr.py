@@ -22,9 +22,7 @@ from fbx_uv_mask import rasterize_material_uv_masks
 from labpbr_pack import composite_outfit_labpbr, render_contact_sheet
 from sp_pipeline import ALL_PIECES, MOD_TEX_ROOT, STUDIO
 
-QA_SHEETS_DIR = Path(
-    r"C:\Users\ludov\.gemini\antigravity\scratch\oalgocraft-latexcraft-omega\port\mods-src\latexcraft\build\qa_3d_sheets"
-)
+QA_SHEETS_DIR = RECIPES_DIR.parents[2] / "build" / "qa_3d_sheets"
 
 
 def audit_global_zero_defect(tex_root: Path) -> list[str]:

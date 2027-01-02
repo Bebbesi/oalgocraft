@@ -76,11 +76,11 @@
     "gui.latexcraft.refinery.fuel": "Combustibile Termico: %s%%",
     "gui.latexcraft.refinery.burn_time": "Durata Combustione: %ss",
     "gui.latexcraft.refinery.fluid.empty": "Vuoto",
-    "gui.latexcraft.refinery.fluid.liquid_latex": "Latex Liquido",
-    "gui.latexcraft.refinery.fluid.black_liquid_latex": "Latex Liquido Nero",
-    "gui.latexcraft.refinery.fluid.white_liquid_latex": "Latex Liquido Bianco",
+    "gui.latexcraft.refinery.fluid.liquid_latex": "Lattice Liquido",
+    "gui.latexcraft.refinery.fluid.black_liquid_latex": "Lattice Liquido Nero",
+    "gui.latexcraft.refinery.fluid.white_liquid_latex": "Lattice Liquido Bianco",
     "gui.latexcraft.refinery.fluid.liquid_goo": "Goo Liquido Bioluminescente",
-    "gui.latexcraft.refinery.fluid.molten_latex": "Latex Nero Fuso",
+    "gui.latexcraft.refinery.fluid.molten_latex": "Lattice Nero Fuso",
     "gui.latexcraft.refinery.fluid.water": "Acqua",
     "gui.latexcraft.polymer_centrifuge.input_tank": "Serbatoio Ingresso Centrifuga",
     "gui.latexcraft.polymer_centrifuge.output_tank": "Serbatoio Fluido Separato",
@@ -104,8 +104,8 @@
     "jei.latexcraft.refinery.power_tooltip": "Funziona a combustibile o %s FE/t",
     "jei.latexcraft.refinery.time_fe": "%ss | %s FE/t",
     "jei.latexcraft.refinery.experience": "%s XP",
-    "jei.latexcraft.info.polymer_centrifuge": "Centrifuga minerali grezzi della Dimensione Latex, blocchi di goo e fluidi fino a 12.000 RPM per raddoppiare le rese con sottoprodotti minerali e separazione fluidi.",
-    "jei.latexcraft.info.curing_autoclave": "Camera termica pressurizzata (fino a 10,0 bar) che infonde armature, armi, nuclei di silicone-cristallo e reagenti boss con latex nero fuso o goo bioluminescente preservando gli incantesimi."
+    "jei.latexcraft.info.polymer_centrifuge": "Centrifuga minerali grezzi della Dimensione del Lattice, blocchi di goo e fluidi fino a 12.000 RPM per raddoppiare le rese con sottoprodotti minerali e separazione fluidi.",
+    "jei.latexcraft.info.curing_autoclave": "Camera termica pressurizzata (fino a 10,0 bar) che infonde armature, armi, nuclei di silicone-cristallo e reagenti boss con lattice nero fuso o goo bioluminescente preservando gli incantesimi."
   },
   "tags": {
     "minecraft:block/mineable/pickaxe": [

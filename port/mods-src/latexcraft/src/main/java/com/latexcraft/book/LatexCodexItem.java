@@ -50,12 +50,12 @@ public class LatexCodexItem extends Item {
     ) {
         super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, flag);
         tooltipAdder.accept(Component.translatableWithFallback(
-                "tooltip.latexcraft.latex_codex.desc",
-                "Definitive Masterwork guide to LatexCraft: 12 biomes, 10/10 bosses & relics, 61 species, 140 landmarks, celestial FX & 100/100 advancements."
+                "tooltip.latexcraft.latex_codex.v4.desc",
+                "Omega V4 Encyclopedia: 62 biomes, 26+24 ores, 12 minerals, 9 machines, 94+ species, 16 bosses, 206 sites, 20 weapons & dual FBX/goo."
         ).withStyle(ChatFormatting.GRAY));
         tooltipAdder.accept(Component.translatableWithFallback(
-                "tooltip.latexcraft.latex_codex.hint",
-                "Right-click to open  |  18 Chapters · 120 Pages · 20 Live Recipes"
+                "tooltip.latexcraft.latex_codex.v4.hint",
+                "Right-click to open  |  26 Chapters · 156 Pages · 20 Live Recipes"
         ).withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

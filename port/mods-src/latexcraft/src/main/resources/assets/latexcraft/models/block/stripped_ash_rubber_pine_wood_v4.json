@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/stripped_ash_rubber_pine_log_v4",
+    "side": "latexcraft:block/stripped_ash_rubber_pine_log_v4"
+  }
+}

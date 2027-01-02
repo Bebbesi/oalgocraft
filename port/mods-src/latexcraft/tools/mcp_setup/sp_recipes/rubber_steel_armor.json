@@ -6,13 +6,12 @@
       {
         "type": "fill",
         "name": "Steel_Rivet_Crevice_AO",
-        "base_color": [0.12, 0.14, 0.18],
+        "base_color": [0.11, 0.125, 0.155],
         "channels": {
-          "Roughness": 0.48,
-          "Metallic": 0.68,
-          "Height": 0.44
+          "Roughness": 0.38,
+          "Metallic": 0.68
         },
-        "active_channels": ["BaseColor", "Roughness", "Metallic", "Height"],
+        "active_channels": ["BaseColor", "Roughness", "Metallic"],
         "mask": {
           "background": "Black",
           "enabled": true
@@ -27,11 +26,11 @@
       {
         "type": "fill",
         "name": "Armor_Machined_Edge_Wear",
-        "base_color": [0.90, 0.93, 0.98],
+        "base_color": [0.49, 0.53, 0.60],
         "channels": {
-          "Roughness": 0.11,
-          "Metallic": 1.0,
-          "Height": 0.52
+          "Roughness": 0.242,
+          "Metallic": 0.96,
+          "Height": 0.02
         },
         "active_channels": ["BaseColor", "Roughness", "Metallic", "Height"],
         "mask": {
@@ -49,19 +48,19 @@
         "type": "fill",
         "name": "Steel_Anisotropic_Brush",
         "channels": {
-          "Height": 0.53,
-          "Roughness": 0.28
+          "Height": 0.0,
+          "Roughness": 0.31
         },
         "active_channels": ["Height", "Roughness"]
       },
       {
         "type": "fill",
         "name": "Brushed_Steel_Plate_Core",
-        "base_color": [0.54, 0.58, 0.66],
+        "base_color": [0.30, 0.33, 0.39],
         "channels": {
-          "Roughness": 0.22,
-          "Metallic": 0.95,
-          "Height": 0.5
+          "Roughness": 0.30,
+          "Metallic": 0.92,
+          "Height": 0.0
         }
       }
     ]

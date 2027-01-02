@@ -8,6 +8,7 @@ import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -81,13 +82,38 @@ public final class FbxGooReflectionBridge {
             boolean firstPersonAnimated
     ) {}
 
+    /** Reusable zero-allocation snapshot container populated by {@link #fillAvatarMesh}. */
+    public static final class MutableSnapshot {
+        public @Nullable CachedModelMeta meta;
+        public float @Nullable [] boneMatrices;
+        public float blink;
+        public float mouth;
+        public int lodLevel;
+        public boolean occluded;
+        public boolean replacesBody;
+        public boolean firstPersonAnimated;
+
+        public void clear() {
+            this.meta = null;
+            this.boneMatrices = null;
+            this.blink = 0.0f;
+            this.mouth = 0.0f;
+            this.lodLevel = 0;
+            this.occluded = false;
+            this.replacesBody = false;
+            this.firstPersonAnimated = false;
+        }
+    }
+
     private static volatile Boolean available;
     private static volatile @Nullable Boolean testForceAvailability;
 
     private static @Nullable ContextKey<?> skinRendererKey;
     private static @Nullable MethodHandle wornReplacesBody;
     private static @Nullable MethodHandle wornActiveGetter;
+    private static @Nullable MethodHandle wornMatricesInvoker;
     private static @Nullable MethodHandle wornPoseInvoker;
+    private static @Nullable MethodHandle wornPoseDetailInvoker;
     private static @Nullable MethodHandle wornBlinkGetter;
     private static @Nullable MethodHandle wornMouthGetter;
     private static @Nullable MethodHandle wornOccludedGetter;
@@ -129,6 +155,10 @@ public final class FbxGooReflectionBridge {
 
     // Per-entity live FBX avatar height cache (used by dripping particle emitter so droplets match Callie/Zae height!)
     private static final ConcurrentHashMap<Integer, Float> LIVE_AVATAR_HEIGHT = new ConcurrentHashMap<>();
+    // Render-thread 4-slot primitive fast-path cache to avoid per-frame Integer/Float autoboxing in recordAvatarHeight
+    private static final int HEIGHT_FAST_MASK = 3;
+    private static final int[] HEIGHT_FAST_IDS = {Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+    private static final float[] HEIGHT_FAST_VALS = new float[4];
 
     private FbxGooReflectionBridge() {}
 
@@ -177,59 +207,82 @@ public final class FbxGooReflectionBridge {
     }
 
     /**
-     * Extracts the live {@code fbxskins} avatar mesh metadata and current frame's posed bone
-     * matrices, or returns {@code null} for non-FBX players or when {@code fbxskins} is absent.
+     * Zero-allocation per-frame extraction of the live {@code fbxskins} avatar mesh metadata and
+     * posed bone matrices into {@code out}. Short-circuits BEFORE invoking {@code Worn.pose(...)}
+     * for non-full-body or occluded avatars, and reuses already-posed {@code Worn.matrices()} or
+     * LOD-aware {@code Worn.pose(state, model, detailLevel)} so medium/far avatars are never
+     * unnecessarily re-posed at {@code LOD_FULL}.
      */
     @SuppressWarnings("unchecked")
-    public static @Nullable AvatarMeshSnapshot extractAvatarMesh(
+    public static boolean fillAvatarMesh(
             @Nullable AvatarRenderState state,
-            @Nullable PlayerModel parentModel
+            @Nullable PlayerModel parentModel,
+            boolean guiPaperdoll,
+            @Nullable MutableSnapshot out
     ) {
+        if (out == null) {
+            return false;
+        }
+        out.clear();
         if (state == null || parentModel == null || !isAvailable()
                 || skinRendererKey == null || wornActiveGetter == null
-                || wornPoseInvoker == null || activeSkinInvoker == null
-                || skinInstanceModelGetter == null || poseMatricesGetter == null) {
-            return null;
+                || (wornPoseDetailInvoker == null && wornPoseInvoker == null)
+                || activeSkinInvoker == null || skinInstanceModelGetter == null
+                || poseMatricesGetter == null) {
+            return false;
         }
         try {
             Object worn = state.getRenderData((ContextKey<Object>) skinRendererKey);
             if (worn == null) {
-                return null;
+                return false;
             }
             boolean replaces = wornReplacesBody != null && (boolean) wornReplacesBody.invokeExact(worn);
-            boolean occluded = wornOccludedGetter != null && (boolean) wornOccludedGetter.invokeExact(worn);
-            int lodLevel = wornLodGetter != null ? (int) wornLodGetter.invokeExact(worn) : 0;
+            if (!replaces) {
+                return false;
+            }
+            boolean occluded = !guiPaperdoll && wornOccludedGetter != null && (boolean) wornOccludedGetter.invokeExact(worn);
+            if (occluded) {
+                // Never trigger Worn.pose(...) + physics on an avatar SkinRenderer intentionally occlusion-culled!
+                return false;
+            }
+            int lodLevel = guiPaperdoll ? 0 : (wornLodGetter != null ? (int) wornLodGetter.invokeExact(worn) : 0);
 
             Object active = (Object) wornActiveGetter.invokeExact(worn);
             if (active == null) {
-                return null;
+                return false;
             }
             Object skinInstance = (Object) activeSkinInvoker.invokeExact(active);
             if (skinInstance == null) {
-                return null;
+                return false;
             }
             Object skinModel = (Object) skinInstanceModelGetter.invokeExact(skinInstance);
             if (skinModel == null) {
-                return null;
-            }
-
-            // Reuses the SkinPose already computed & cached by SkinLayer.submit(...) earlier in the frame!
-            Object skinPose = (Object) wornPoseInvoker.invokeExact(worn, state, parentModel);
-            if (skinPose == null) {
-                return null;
-            }
-            float[] matrices = (float[]) poseMatricesGetter.invokeExact(skinPose);
-            if (matrices == null || matrices.length < 12) {
-                return null;
+                return false;
             }
 
             CachedModelMeta meta = getOrBuildModelMeta(skinModel);
             if (meta == null || meta.opaqueParts().isEmpty() || meta.boneCount() <= 0) {
-                return null;
+                return false;
             }
 
-            float blink = wornBlinkGetter != null ? (float) wornBlinkGetter.invokeExact(worn) : 0.0f;
-            float mouth = wornMouthGetter != null ? (float) wornMouthGetter.invokeExact(worn) : 0.0f;
+            // Fast-path: reuse matrices already computed by SkinLayer.submit(...) without re-posing or upgrading LOD!
+            float[] matrices = wornMatricesInvoker != null ? (float[]) wornMatricesInvoker.invokeExact(worn) : null;
+            if (matrices == null) {
+                int poseDetail = guiPaperdoll ? 0 : Math.clamp(lodLevel, 0, 2);
+                Object skinPose = wornPoseDetailInvoker != null
+                        ? (Object) wornPoseDetailInvoker.invokeExact(worn, state, parentModel, poseDetail)
+                        : (Object) wornPoseInvoker.invokeExact(worn, state, parentModel);
+                if (skinPose == null) {
+                    return false;
+                }
+                matrices = (float[]) poseMatricesGetter.invokeExact(skinPose);
+            }
+            if (matrices == null || matrices.length < 12) {
+                return false;
+            }
+
+            float blink = (lodLevel == 0 && wornBlinkGetter != null) ? (float) wornBlinkGetter.invokeExact(worn) : 0.0f;
+            float mouth = (lodLevel == 0 && wornMouthGetter != null) ? (float) wornMouthGetter.invokeExact(worn) : 0.0f;
             if (!Float.isFinite(blink)) {
                 blink = 0.0f;
             }
@@ -238,18 +291,45 @@ public final class FbxGooReflectionBridge {
             }
 
             boolean fpAnimated = false;
-            if (animatedFirstPersonInvoker != null) {
+            if (!guiPaperdoll && animatedFirstPersonInvoker != null) {
                 try {
                     fpAnimated = (boolean) animatedFirstPersonInvoker.invokeExact(state);
                 } catch (Throwable ignored) {
                 }
             }
 
-            return new AvatarMeshSnapshot(meta, matrices, blink, mouth, lodLevel, occluded, replaces, fpAnimated);
+            out.meta = meta;
+            out.boneMatrices = matrices;
+            out.blink = blink;
+            out.mouth = mouth;
+            out.lodLevel = lodLevel;
+            out.occluded = false;
+            out.replacesBody = true;
+            out.firstPersonAnimated = fpAnimated;
+            return true;
         } catch (Throwable t) {
-            LatexCraft.LOGGER.debug("FbxGooReflectionBridge.extractAvatarMesh failed cleanly: {}", t.toString());
+            LatexCraft.LOGGER.debug("FbxGooReflectionBridge.fillAvatarMesh failed cleanly: {}", t.toString());
+            out.clear();
+            return false;
+        }
+    }
+
+    /**
+     * Extracts the live {@code fbxskins} avatar mesh metadata and current frame's posed bone
+     * matrices, or returns {@code null} for non-FBX players or when {@code fbxskins} is absent.
+     */
+    public static @Nullable AvatarMeshSnapshot extractAvatarMesh(
+            @Nullable AvatarRenderState state,
+            @Nullable PlayerModel parentModel
+    ) {
+        MutableSnapshot tmp = new MutableSnapshot();
+        if (!fillAvatarMesh(state, parentModel, false, tmp) || tmp.meta == null || tmp.boneMatrices == null) {
             return null;
         }
+        return new AvatarMeshSnapshot(
+                tmp.meta, tmp.boneMatrices, tmp.blink, tmp.mouth,
+                tmp.lodLevel, tmp.occluded, tmp.replacesBody, tmp.firstPersonAnimated
+        );
     }
 
     /** Returns true when Iris/Bliss level shaders are currently active AND triangle pipelines are supported. */
@@ -281,13 +361,19 @@ public final class FbxGooReflectionBridge {
         if (texture == null || !isAvailable() || irisTranslucentHandle == null) {
             return null;
         }
-        return IRIS_TRANSLUCENT_CACHE.computeIfAbsent(texture, id -> {
-            try {
-                return (RenderType) irisTranslucentHandle.invokeExact(id, false);
-            } catch (Throwable ignored) {
-                return null;
+        RenderType cached = IRIS_TRANSLUCENT_CACHE.get(texture);
+        if (cached != null) {
+            return cached;
+        }
+        try {
+            RenderType created = (RenderType) irisTranslucentHandle.invokeExact(texture, false);
+            if (created != null) {
+                RenderType existing = IRIS_TRANSLUCENT_CACHE.putIfAbsent(texture, created);
+                return existing != null ? existing : created;
             }
-        });
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
     /** Returns a cached Iris smooth-normal TRIANGLES additive emissive {@link RenderType}, or {@code null}. */
@@ -295,29 +381,50 @@ public final class FbxGooReflectionBridge {
         if (texture == null || !isAvailable() || irisEmissiveHandle == null) {
             return null;
         }
-        return IRIS_EMISSIVE_CACHE.computeIfAbsent(texture, id -> {
-            try {
-                return (RenderType) irisEmissiveHandle.invokeExact(id, false);
-            } catch (Throwable ignored) {
-                return null;
+        RenderType cached = IRIS_EMISSIVE_CACHE.get(texture);
+        if (cached != null) {
+            return cached;
+        }
+        try {
+            RenderType created = (RenderType) irisEmissiveHandle.invokeExact(texture, false);
+            if (created != null) {
+                RenderType existing = IRIS_EMISSIVE_CACHE.putIfAbsent(texture, created);
+                return existing != null ? existing : created;
             }
-        });
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
-    /** Records an entity's live FBX avatar height (blocks) for limb-accurate dripping particles. */
+    /** Records an entity's live FBX avatar height (blocks) with zero steady-state autoboxing. */
     public static void recordAvatarHeight(int entityId, float heightBlocks) {
-        if (Float.isFinite(heightBlocks) && heightBlocks > 0.4f && heightBlocks < 4.5f) {
-            LIVE_AVATAR_HEIGHT.put(entityId, heightBlocks);
+        if (!Float.isFinite(heightBlocks) || heightBlocks <= 0.4f || heightBlocks >= 4.5f) {
+            return;
         }
+        int slot = entityId & HEIGHT_FAST_MASK;
+        if (HEIGHT_FAST_IDS[slot] == entityId && Math.abs(HEIGHT_FAST_VALS[slot] - heightBlocks) < 1.0e-4f) {
+            return;
+        }
+        HEIGHT_FAST_IDS[slot] = entityId;
+        HEIGHT_FAST_VALS[slot] = heightBlocks;
+        LIVE_AVATAR_HEIGHT.put(entityId, heightBlocks);
     }
 
     /** Returns the recorded live FBX avatar height for {@code entityId}, or {@code fallback}. */
     public static float getAvatarHeight(int entityId, float fallback) {
+        int slot = entityId & HEIGHT_FAST_MASK;
+        if (HEIGHT_FAST_IDS[slot] == entityId) {
+            return HEIGHT_FAST_VALS[slot];
+        }
         Float h = LIVE_AVATAR_HEIGHT.get(entityId);
         return h != null ? h : fallback;
     }
 
     public static void removeAvatarHeight(int entityId) {
+        int slot = entityId & HEIGHT_FAST_MASK;
+        if (HEIGHT_FAST_IDS[slot] == entityId) {
+            HEIGHT_FAST_IDS[slot] = Integer.MIN_VALUE;
+        }
         LIVE_AVATAR_HEIGHT.remove(entityId);
     }
 
@@ -327,6 +434,7 @@ public final class FbxGooReflectionBridge {
         IRIS_TRANSLUCENT_CACHE.clear();
         IRIS_EMISSIVE_CACHE.clear();
         LIVE_AVATAR_HEIGHT.clear();
+        Arrays.fill(HEIGHT_FAST_IDS, Integer.MIN_VALUE);
     }
 
     private static @Nullable CachedModelMeta getOrBuildModelMeta(Object skinModel) {
@@ -479,6 +587,24 @@ public final class FbxGooReflectionBridge {
             activeField.setAccessible(true);
             wornActiveGetter = lookup.unreflectGetter(activeField)
                     .asType(MethodType.methodType(Object.class, Object.class));
+
+            try {
+                Method matricesMethod = wornCls.getDeclaredMethod("matrices");
+                matricesMethod.setAccessible(true);
+                wornMatricesInvoker = lookup.unreflect(matricesMethod)
+                        .asType(MethodType.methodType(float[].class, Object.class));
+            } catch (Throwable ignored) {
+                wornMatricesInvoker = null;
+            }
+
+            try {
+                Method poseDetailMethod = wornCls.getDeclaredMethod("pose", AvatarRenderState.class, PlayerModel.class, int.class);
+                poseDetailMethod.setAccessible(true);
+                wornPoseDetailInvoker = lookup.unreflect(poseDetailMethod)
+                        .asType(MethodType.methodType(Object.class, Object.class, AvatarRenderState.class, PlayerModel.class, int.class));
+            } catch (Throwable ignored) {
+                wornPoseDetailInvoker = null;
+            }
 
             Method poseMethod = wornCls.getDeclaredMethod("pose", AvatarRenderState.class, PlayerModel.class);
             poseMethod.setAccessible(true);

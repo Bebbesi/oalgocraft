@@ -312,6 +312,11 @@ public class V2LiquidBlock extends LiquidBlock {
     private static void applyCoatingEffect(LivingEntity entity, FluidKind kind) {
         DeferredHolder<MobEffect, ? extends MobEffect> effectHolder =
                 kind == FluidKind.WHITE_LATEX ? ModEffectsV2.GOO_COATED_WHITE : ModEffectsV2.GOO_COATED_BLACK;
+        DeferredHolder<MobEffect, ? extends MobEffect> oppositeHolder =
+                kind == FluidKind.WHITE_LATEX ? ModEffectsV2.GOO_COATED_BLACK : ModEffectsV2.GOO_COATED_WHITE;
+        if (oppositeHolder.isBound() && entity.hasEffect(oppositeHolder)) {
+            entity.removeEffect(oppositeHolder);
+        }
         if (!effectHolder.isBound()) {
             return;
         }

@@ -35,6 +35,12 @@ public final class CuringAutoclaveBlockEntityRenderer
 
     public static final Identifier CORE_TEXTURE = RefineryIds.id("textures/entity/curing_autoclave_core.png");
 
+    // Pre-baked cardinal yaw matrices (zero per-frame Matrix4f allocation in submit)
+    private static final Matrix4f ROT_NORTH = new Matrix4f().rotationY(0.0F);
+    private static final Matrix4f ROT_SOUTH = new Matrix4f().rotationY(180.0F * Mth.DEG_TO_RAD);
+    private static final Matrix4f ROT_WEST = new Matrix4f().rotationY(90.0F * Mth.DEG_TO_RAD);
+    private static final Matrix4f ROT_EAST = new Matrix4f().rotationY(-90.0F * Mth.DEG_TO_RAD);
+
     public CuringAutoclaveBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
@@ -91,13 +97,13 @@ public final class CuringAutoclaveBlockEntityRenderer
 
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.0F, 0.5F);
-        float yawDeg = switch (state.facing) {
-            case SOUTH -> 180.0F;
-            case WEST -> 90.0F;
-            case EAST -> -90.0F;
-            default -> 0.0F;
+        Matrix4f yawMat = switch (state.facing) {
+            case SOUTH -> ROT_SOUTH;
+            case WEST -> ROT_WEST;
+            case EAST -> ROT_EAST;
+            default -> ROT_NORTH;
         };
-        poseStack.mulPose(new Matrix4f().rotationY(yawDeg * Mth.DEG_TO_RAD));
+        poseStack.mulPose(yawMat);
 
         collector.submitCustomGeometry(
                 poseStack,

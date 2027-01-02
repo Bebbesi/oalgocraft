@@ -273,6 +273,69 @@ class MachineUiPolishV3Test {
         }
     }
 
+    @Test
+    void wave3AllTenMachineScreensJeiCardsAndUiPolishFragmentPassZeroOverlapAndLocalizationChecks() throws IOException {
+        // 1. All 9 V3 machine screens clamp titles via LatexUiKit.drawCenteredTitle and highlight JEI click areas
+        List<String> v3Screens = List.of(
+                "src/main/java/com/latexcraft/v3/machine/vulcanizer/client/IndustrialVulcanizerScreen.java",
+                "src/main/java/com/latexcraft/v3/machine/vulcanizer/client/PolymerExtruderScreen.java",
+                "src/main/java/com/latexcraft/v3/machine/foundry/client/MoltenFoundryScreen.java",
+                "src/main/java/com/latexcraft/v3/machine/foundry/client/SteelLaminatorScreen.java",
+                "src/main/java/com/latexcraft/v3/machine/refinery/client/PolymerCentrifugeScreen.java",
+                "src/main/java/com/latexcraft/v3/machine/refinery/client/CuringAutoclaveScreen.java",
+                "src/main/java/com/latexcraft/v3/machine/synthesis/client/BioResinSynthesizerScreen.java",
+                "src/main/java/com/latexcraft/v3/machine/synthesis/client/LatexSteelInfuserScreen.java",
+                "src/main/java/com/latexcraft/v3/machine/synthesis/client/VacuumLatexCondenserScreen.java"
+        );
+        for (String rel : v3Screens) {
+            String src = readUtf8NoBom(PROJECT_ROOT.resolve(rel));
+            assertTrue(src.contains("LatexUiKit.drawCenteredTitle("), rel + " must clamp/center EN & IT titles");
+            assertTrue(src.contains("LatexUiKit.drawJeiHoverHighlight("), rel + " must highlight JEI click area on hover");
+            assertTrue(src.contains("LatexUiKit.buildJeiClickHint()"), rel + " must include JEI click tooltip hint");
+        }
+
+        // 2. Wave 3 JEI category fixes: 's' time suffix, widened VacuumCondenser card, localized fluid tooltips
+        String indJei = readUtf8NoBom(PROJECT_ROOT.resolve(
+                "src/main/java/com/latexcraft/v3/machine/vulcanizer/client/jei/IndustrialVulcanizerRecipeCategory.java"));
+        assertTrue(indJei.contains("formatSeconds(cookTime) + \"s\""), "IndustrialVulcanizer JEI time must include 's'");
+        String extJei = readUtf8NoBom(PROJECT_ROOT.resolve(
+                "src/main/java/com/latexcraft/v3/machine/vulcanizer/client/jei/PolymerExtruderRecipeCategory.java"));
+        assertTrue(extJei.contains("formatSeconds(time) + \"s\""), "PolymerExtruder JEI time must include 's'");
+        String bioJei = readUtf8NoBom(PROJECT_ROOT.resolve(
+                "src/main/java/com/latexcraft/v3/machine/synthesis/client/jei/BioSynthesisRecipeCategory.java"));
+        assertTrue(bioJei.contains("jei.latexcraft.bio_synthesis.fluid_tooltip"), "BioSynthesis JEI fluid tooltip must be localized");
+        String infJei = readUtf8NoBom(PROJECT_ROOT.resolve(
+                "src/main/java/com/latexcraft/v3/machine/synthesis/client/jei/LatexInfusionRecipeCategory.java"));
+        assertTrue(infJei.contains("jei.latexcraft.latex_infusion.fluid_tooltip"), "LatexInfusion JEI fluid tooltip must be localized");
+        String vacJei = readUtf8NoBom(PROJECT_ROOT.resolve(
+                "src/main/java/com/latexcraft/v3/machine/synthesis/client/jei/VacuumCondenserRecipeCategory.java"));
+        assertTrue(vacJei.contains("WIDTH = 186") && vacJei.contains("HEIGHT = 76"),
+                "VacuumCondenserRecipeCategory must be 186x76 for EN/IT zero-overlap");
+
+        // 3. Wave 3 UI polish fragment exists, UTF-8 no BOM, 100% EN/IT parity, proper Italian 'Lattice'
+        Path fragPath = PROJECT_ROOT.resolve("tools/v3_fragments/lc3_ui_polish.json");
+        assertTrue(Files.isRegularFile(fragPath), "Missing fragment: " + fragPath);
+        JsonObject root = JsonParser.parseString(readUtf8NoBom(fragPath)).getAsJsonObject();
+        JsonObject en = root.getAsJsonObject("lang_en");
+        JsonObject it = root.getAsJsonObject("lang_it");
+        assertNotNull(en);
+        assertNotNull(it);
+        assertEquals(en.keySet(), it.keySet(), "lc3_ui_polish.json EN/IT key parity");
+        for (String key : it.keySet()) {
+            String itVal = it.get(key).getAsString();
+            assertFalse(itVal.toLowerCase().contains("latex"), "Italian must use 'Lattice': " + key + "=" + itVal);
+        }
+
+        // 4. When rendered under untracked build/, verify final_w3_items_catalog.png decodes cleanly
+        Path catalogPng = PROJECT_ROOT.resolve("build/qa_gui_sheets/final_w3_items_catalog.png");
+        if (Files.isRegularFile(catalogPng)) {
+            BufferedImage cat = ImageIO.read(catalogPng.toFile());
+            assertNotNull(cat, "Catalog sheet must decode cleanly");
+            assertTrue(cat.getWidth() >= 1200 && cat.getHeight() >= 1200,
+                    "Expected full high-res items catalog sheet, got " + cat.getWidth() + "x" + cat.getHeight());
+        }
+    }
+
     private static BufferedImage readPng(Path path, int expectedW, int expectedH) throws IOException {
         assertTrue(Files.isRegularFile(path), "Missing PNG asset: " + path);
         BufferedImage img = ImageIO.read(path.toFile());

@@ -44,7 +44,7 @@
   "outer_wall_distance": {
     "type": "minecraft:uniform",
     "min_inclusive": 4,
-    "max_inclusive": 6
+    "max_inclusive": 5
   },
   "distribution_points": {
     "type": "minecraft:uniform",
@@ -56,8 +56,8 @@
     "min_inclusive": 1,
     "max_inclusive": 2
   },
-  "min_gen_offset": -16,
-  "max_gen_offset": 16,
+  "min_gen_offset": -12,
+  "max_gen_offset": 12,
   "noise_multiplier": 0.05,
   "invalid_blocks_threshold": 1
 }

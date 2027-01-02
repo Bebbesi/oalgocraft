@@ -115,6 +115,9 @@ public class IndustrialVulcanizerScreen extends AbstractContainerScreen<Industri
         drawHeatBar(graphics, x + HEAT_X, y + HEAT_Y, nowMs);
         drawFlameIndicator(graphics, x + FLAME_X, y + FLAME_Y, nowMs);
         drawProgressArrow(graphics, x + ARROW_X, y + ARROW_Y, nowMs);
+        if (isHovering(ARROW_X, ARROW_Y, ARROW_W, ARROW_H, graphics.mouseX(), graphics.mouseY())) {
+            LatexUiKit.drawJeiHoverHighlight(graphics, x + ARROW_X, y + ARROW_Y, ARROW_W, ARROW_H, LatexUiKit.COL_ACCENT_MAGENTA);
+        }
     }
 
     private void drawEnergyBar(GuiGraphicsExtractor g, int x, int y, long nowMs) {
@@ -363,10 +366,14 @@ public class IndustrialVulcanizerScreen extends AbstractContainerScreen<Industri
                                     Component.translatable("gui.latexcraft.industrial_vulcanizer.progress", pct)
                                             .withStyle(ChatFormatting.LIGHT_PURPLE),
                                     Component.translatable("gui.latexcraft.industrial_vulcanizer.remaining",
-                                            formatTicksAsSeconds(remainingTicks)).withStyle(ChatFormatting.GRAY)
+                                            formatTicksAsSeconds(remainingTicks)).withStyle(ChatFormatting.GRAY),
+                                    LatexUiKit.buildJeiClickHint()
                             )
-                            : List.of(Component.translatable("gui.latexcraft.industrial_vulcanizer.progress", 0)
-                                    .withStyle(ChatFormatting.GRAY)),
+                            : List.of(
+                                    Component.translatable("gui.latexcraft.industrial_vulcanizer.progress", 0)
+                                            .withStyle(ChatFormatting.GRAY),
+                                    LatexUiKit.buildJeiClickHint()
+                            ),
                     mouseX,
                     mouseY
             );

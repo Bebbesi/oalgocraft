@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_aquatic_latex",
+  "features": [
+    "latexcraft:v3_flora_aqua_biolum_reef_bed",
+    "latexcraft:v3_flora_aqua_neon_kelp_forest",
+    "latexcraft:v3_flora_aqua_phosphor_fan_garden",
+    "latexcraft:v3_flora_aqua_thermal_worm_colony"
+  ],
+  "step": "vegetal_decoration"
+}

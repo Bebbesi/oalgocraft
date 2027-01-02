@@ -2,6 +2,7 @@ package com.latexcraft.v3.machine.foundry;
 
 import com.latexcraft.compat.ifcompat.IndustrialForegoingCompat;
 import com.latexcraft.machine.MachineRegistry;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -205,7 +206,11 @@ public final class SteelLaminatorBlock extends BaseEntityBlock {
         double cz = pos.getZ() + 0.5;
 
         // Subtle, low-volume hydraulic valve hiss (strictly rare so zero audio spam)
-        if (random.nextDouble() < 0.045) {
+        if (random.nextDouble() < 0.045
+                && LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                        level, pos, 3,
+                        LatexSoundThrottle.CHANNEL_MACHINE_AMBIENT,
+                        LatexSoundThrottle.MACHINE_AMBIENT_COOLDOWN_TICKS)) {
             level.playLocalSound(
                     cx, cy + 0.65, cz,
                     SoundEvents.PISTON_EXTEND,

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/crystal_blossom_log_v3",
+    "side": "latexcraft:block/crystal_blossom_log_v3"
+  }
+}

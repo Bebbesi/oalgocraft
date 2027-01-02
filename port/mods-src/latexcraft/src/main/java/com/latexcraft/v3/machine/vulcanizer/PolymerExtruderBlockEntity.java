@@ -1,5 +1,6 @@
 package com.latexcraft.v3.machine.vulcanizer;
 
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.Comparator;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -443,15 +444,20 @@ public final class PolymerExtruderBlockEntity extends BaseContainerBlockEntity i
                 int step = PolymerExtruderLogic.computeProgressStep(be.pressure, be.progress);
                 be.progress = Math.min(be.maxProgress, be.progress + step);
                 if (be.soundCooldown <= 0 && ModVulcanizerExtruderV3.SOUND_POLYMER_EXTRUDER_PRESS.isBound()) {
-                    level.playSound(
-                            null,
-                            pos,
-                            ModVulcanizerExtruderV3.SOUND_POLYMER_EXTRUDER_PRESS.get(),
-                            SoundSource.BLOCKS,
-                            0.24F,
-                            0.96F + level.getRandom().nextFloat() * 0.10F
-                    );
                     be.soundCooldown = PolymerExtruderLogic.SOUND_COOLDOWN_TICKS;
+                    if (LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                            level, pos, 3,
+                            LatexSoundThrottle.CHANNEL_MACHINE_AMBIENT,
+                            LatexSoundThrottle.MACHINE_AMBIENT_COOLDOWN_TICKS)) {
+                        level.playSound(
+                                null,
+                                pos,
+                                ModVulcanizerExtruderV3.SOUND_POLYMER_EXTRUDER_PRESS.get(),
+                                SoundSource.BLOCKS,
+                                0.24F,
+                                0.96F + level.getRandom().nextFloat() * 0.10F
+                        );
+                    }
                 }
                 if (be.progress >= be.maxProgress) {
                     be.completeExtrusion(level, pos, recipe);

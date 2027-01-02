@@ -118,7 +118,15 @@ def generate_all_resources(out_dir: Path, size: int = 1024) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    out = Path(r"C:\Users\ludov\.gemini\antigravity\scratch\latexcraft_3d_studio\painter\resources")
+    import json
+    import os
+
+    studio = os.environ.get("LC_3D_STUDIO", "").strip()
+    if not studio:
+        cfg = Path(__file__).resolve().parents[1] / ".mcp_paths.local.json"
+        if cfg.is_file():
+            studio = str(json.loads(cfg.read_text(encoding="utf-8")).get("LC_3D_STUDIO", "")).strip()
+    out = Path(studio or str(Path.cwd() / "latexcraft_3d_studio")) / "painter" / "resources"
     res = generate_all_resources(out)
     for k, v in res.items():
         print(f"{k:28s} -> {v}")

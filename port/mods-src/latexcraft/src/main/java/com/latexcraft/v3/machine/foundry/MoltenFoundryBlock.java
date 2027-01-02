@@ -1,5 +1,6 @@
 package com.latexcraft.v3.machine.foundry;
 
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -207,7 +208,11 @@ public final class MoltenFoundryBlock extends BaseEntityBlock {
         double cz = pos.getZ() + 0.5;
 
         // Gentle, low-volume non-spammy volcanic crucible crackle
-        if (random.nextDouble() < 0.05) {
+        if (random.nextDouble() < 0.05
+                && LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                        level, pos, 3,
+                        LatexSoundThrottle.CHANNEL_MACHINE_AMBIENT,
+                        LatexSoundThrottle.MACHINE_AMBIENT_COOLDOWN_TICKS)) {
             level.playLocalSound(
                     cx, cy + 0.45, cz,
                     SoundEvents.BLASTFURNACE_FIRE_CRACKLE,

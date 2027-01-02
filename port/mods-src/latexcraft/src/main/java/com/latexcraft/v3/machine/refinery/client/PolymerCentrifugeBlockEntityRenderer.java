@@ -36,6 +36,9 @@ public final class PolymerCentrifugeBlockEntityRenderer
 
     public static final Identifier ROTOR_TEXTURE = RefineryIds.id("textures/entity/polymer_centrifuge_rotor.png");
 
+    // Reusable render-thread rotation matrix scratch (zero per-frame Matrix4f allocation in submit)
+    private final Matrix4f rotScratch = new Matrix4f();
+
     public PolymerCentrifugeBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
@@ -87,7 +90,7 @@ public final class PolymerCentrifugeBlockEntityRenderer
         poseStack.pushPose();
         // Position rotor centered inside the recessed upper centrifuge drum (y = 0.56..0.88)
         poseStack.translate(0.5F, 0.72F, 0.5F);
-        poseStack.mulPose(new Matrix4f().rotationY(angle));
+        poseStack.mulPose(this.rotScratch.rotationY(angle));
 
         collector.submitCustomGeometry(
                 poseStack,

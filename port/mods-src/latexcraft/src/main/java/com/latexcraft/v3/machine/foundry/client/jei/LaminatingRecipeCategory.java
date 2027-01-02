@@ -120,7 +120,7 @@ public final class LaminatingRecipeCategory extends AbstractRecipeCategory<Lamin
 
         builder.addText(
                         Component.translatable("jei.latexcraft.steel_laminator.power_short"),
-                        72,
+                        96,
                         10
                 )
                 .setPosition(4, 52)
@@ -140,12 +140,12 @@ public final class LaminatingRecipeCategory extends AbstractRecipeCategory<Lamin
         if (xp > 0.0F) {
             builder.addText(
                             Component.translatable("jei.latexcraft.steel_laminator.experience", formatXp(xp)),
-                            74,
+                            52,
                             10
                     )
-                    .setPosition(78, 50)
+                    .setPosition(100, 52)
                     .setColor(TEXT_COLOR)
-                    .setTextAlignment(HorizontalAlignment.CENTER);
+                    .setTextAlignment(HorizontalAlignment.RIGHT);
         }
     }
 

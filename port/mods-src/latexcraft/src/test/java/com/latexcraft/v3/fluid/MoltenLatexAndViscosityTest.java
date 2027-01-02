@@ -287,23 +287,39 @@ class MoltenLatexAndViscosityTest {
     @Test
     void moltenLatexAnimatedTexturesAre3x3SeamlessLoopingWithLabPbrEmissiveCracks() throws IOException {
         for (String base : List.of("molten_latex_still", "molten_latex_flow")) {
+            boolean isFlow = base.endsWith("_flow");
+            int expectedW = isFlow ? 64 : 32;
             for (String suffix : List.of("", "_n", "_s")) {
                 Path png = assetsRoot.resolve("textures/block/" + base + suffix + ".png");
                 Path mcmeta = assetsRoot.resolve("textures/block/" + base + suffix + ".png.mcmeta");
                 assertTrue(Files.isRegularFile(png), "Missing texture: " + png);
                 assertTrue(Files.isRegularFile(mcmeta), "Missing mcmeta: " + mcmeta);
 
+                JsonObject metaJson = JsonParser.parseString(
+                        Files.readString(mcmeta, StandardCharsets.UTF_8)).getAsJsonObject();
+                JsonObject anim = metaJson.getAsJsonObject("animation");
+                assertNotNull(anim, "Missing animation block in " + mcmeta);
+                int expectedFrametime = isFlow ? 2 : 3;
+                assertEquals(expectedFrametime, anim.get("frametime").getAsInt(),
+                        "Molten latex must use silky 64-frame frametime=" + expectedFrametime + " in " + base + suffix);
+                assertFalse(anim.get("interpolate").getAsBoolean(),
+                        "Molten latex must set interpolate=false to prevent LabPBR 1.3 alpha 255->254 emission strobe in "
+                                + base + suffix);
+
                 BufferedImage img = ImageIO.read(png.toFile());
                 assertNotNull(img, "Unreadable PNG: " + png);
                 int w = img.getWidth();
                 int h = img.getHeight();
-                assertEquals(32, w, "Expected 32px width for " + base + suffix);
+                assertEquals(expectedW, w, "Expected " + expectedW + "px width for " + base + suffix);
                 assertEquals(0, h % w, "Strip height must be multiple of frame width for " + base + suffix);
                 int frames = h / w;
-                assertTrue(frames >= 20, "Expected >=20 animation frames for " + base + suffix);
+                assertEquals(64, frames, "Expected 64 sub-pixel animation frames for " + base + suffix);
 
+                if (isFlow) {
+                    verifyExact2x2HalfUvPeriodicity(img, w, frames, base + suffix);
+                }
                 if (suffix.isEmpty()) {
-                    verifyAlbedoSeamlessAndLoop(img, w, frames, base);
+                    verifyAlbedoSeamlessAndLoop(img, w, frames, isFlow, base);
                 } else if (suffix.equals("_s")) {
                     verifyLabPbrEmissiveCracks(img, base + suffix);
                 }
@@ -311,7 +327,27 @@ class MoltenLatexAndViscosityTest {
         }
     }
 
-    private static void verifyAlbedoSeamlessAndLoop(BufferedImage img, int size, int frames, String label) {
+    private static void verifyExact2x2HalfUvPeriodicity(BufferedImage img, int size, int frames, String label) {
+        int half = size / 2;
+        for (int f = 0; f < frames; f++) {
+            int y0 = f * size;
+            for (int y = 0; y < half; y++) {
+                for (int x = 0; x < half; x++) {
+                    int p00 = img.getRGB(x, y0 + y);
+                    assertEquals(p00, img.getRGB(x + half, y0 + y),
+                            label + " frame " + f + " top-right quadrant mismatch at (" + x + "," + y + ")");
+                    assertEquals(p00, img.getRGB(x, y0 + y + half),
+                            label + " frame " + f + " bottom-left quadrant mismatch at (" + x + "," + y + ")");
+                    assertEquals(p00, img.getRGB(x + half, y0 + y + half),
+                            label + " frame " + f + " bottom-right quadrant mismatch at (" + x + "," + y + ")");
+                }
+            }
+        }
+    }
+
+    private static void verifyAlbedoSeamlessAndLoop(
+            BufferedImage img, int frameSize, int frames, boolean halfUvSubtile, String label) {
+        int evalSize = halfUvSubtile ? (frameSize / 2) : frameSize;
         double sumH = 0.0;
         double sumV = 0.0;
         double maxEmpH = 0.0;
@@ -319,65 +355,108 @@ class MoltenLatexAndViscosityTest {
         double sumStep = 0.0;
 
         for (int f = 0; f < frames; f++) {
-            int y0 = f * size;
-            double[] colDiffs = new double[size - 1];
+            int y0 = f * frameSize;
+            double[] colDiffs = new double[evalSize - 1];
             double intDx = 0.0;
-            for (int x = 0; x < size - 1; x++) {
+            for (int x = 0; x < evalSize - 1; x++) {
                 double d = 0.0;
-                for (int y = 0; y < size; y++) {
+                for (int y = 0; y < evalSize; y++) {
                     d += rgbDist(img.getRGB(x, y0 + y), img.getRGB(x + 1, y0 + y));
                 }
-                colDiffs[x] = d / size;
+                colDiffs[x] = d / evalSize;
                 intDx += colDiffs[x];
             }
-            double[] rowDiffs = new double[size - 1];
+            double[] rowDiffs = new double[evalSize - 1];
             double intDy = 0.0;
-            for (int y = 0; y < size - 1; y++) {
+            for (int y = 0; y < evalSize - 1; y++) {
                 double d = 0.0;
-                for (int x = 0; x < size; x++) {
+                for (int x = 0; x < evalSize; x++) {
                     d += rgbDist(img.getRGB(x, y0 + y), img.getRGB(x, y0 + y + 1));
                 }
-                rowDiffs[y] = d / size;
+                rowDiffs[y] = d / evalSize;
                 intDy += rowDiffs[y];
             }
             double seamDx = 0.0;
-            for (int y = 0; y < size; y++) {
-                seamDx += rgbDist(img.getRGB(size - 1, y0 + y), img.getRGB(0, y0 + y));
+            for (int y = 0; y < evalSize; y++) {
+                seamDx += rgbDist(img.getRGB(evalSize - 1, y0 + y), img.getRGB(0, y0 + y));
             }
-            seamDx /= size;
+            seamDx /= evalSize;
 
             double seamDy = 0.0;
-            for (int x = 0; x < size; x++) {
-                seamDy += rgbDist(img.getRGB(x, y0 + size - 1), img.getRGB(x, y0));
+            for (int x = 0; x < evalSize; x++) {
+                seamDy += rgbDist(img.getRGB(x, y0 + evalSize - 1), img.getRGB(x, y0));
             }
-            seamDy /= size;
+            seamDy /= evalSize;
 
             java.util.Arrays.sort(colDiffs);
             java.util.Arrays.sort(rowDiffs);
             double p90Col = colDiffs[(int) Math.floor(0.90 * (colDiffs.length - 1))];
             double p90Row = rowDiffs[(int) Math.floor(0.90 * (rowDiffs.length - 1))];
 
-            sumH += seamDx / Math.max(intDx / (size - 1), 1.0);
-            sumV += seamDy / Math.max(intDy / (size - 1), 1.0);
+            sumH += seamDx / Math.max(intDx / (evalSize - 1), 1.0);
+            sumV += seamDy / Math.max(intDy / (evalSize - 1), 1.0);
             maxEmpH = Math.max(maxEmpH, seamDx / Math.max(p90Col, 1.0));
             maxEmpV = Math.max(maxEmpV, seamDy / Math.max(p90Row, 1.0));
 
             if (f < frames - 1) {
-                sumStep += frameDiff(img, size, f, f + 1);
+                sumStep += frameDiff(img, frameSize, evalSize, f, f + 1);
             }
         }
 
         double meanH = sumH / frames;
         double meanV = sumV / frames;
         double avgStep = sumStep / Math.max(frames - 1, 1);
-        double wrapDiff = frameDiff(img, size, frames - 1, 0);
+        double wrapDiff = frameDiff(img, frameSize, evalSize, frames - 1, 0);
         double loopRatio = wrapDiff / Math.max(avgStep, 1.0);
+
+        double halfDiff = frameDiff(img, frameSize, evalSize, 0, frames / 2);
 
         assertTrue(meanH <= 1.20, label + " mean H-seam ratio too high: " + meanH);
         assertTrue(meanV <= 1.20, label + " mean V-seam ratio too high: " + meanV);
         assertTrue(maxEmpH <= 1.35, label + " worst-frame P90 H-seam ratio too high: " + maxEmpH);
         assertTrue(maxEmpV <= 1.35, label + " worst-frame P90 V-seam ratio too high: " + maxEmpV);
-        assertTrue(loopRatio <= 1.35, label + " temporal loop ratio too high: " + loopRatio);
+        assertTrue(loopRatio >= 0.70 && loopRatio <= 1.35,
+                label + " temporal loop ratio out of [0.70..1.35]: " + loopRatio);
+        assertTrue(halfDiff >= 10.0, label + " frozen animation (f0-f16 < 10.0): " + halfDiff);
+        if (halfUvSubtile) {
+            // Verify true 0.5 px/frame downward advection (+2 px over 4 frames, +4 px over 8 frames, dx == 0)
+            int expectedDy4 = (4 * evalSize) / frames;
+            int[] bestShift4 = findBestScrollShift(img, frameSize, evalSize, 0, 4);
+            assertEquals(0, bestShift4[0], label + " flow must scroll vertically (dx==0)");
+            assertEquals(expectedDy4, bestShift4[1],
+                    label + " flow must genuinely scroll downward (+" + expectedDy4 + "px over 4 frames)");
+            int expectedDy8 = (8 * evalSize) / frames;
+            int[] bestShift8 = findBestScrollShift(img, frameSize, evalSize, 0, 8);
+            assertEquals(0, bestShift8[0], label + " flow must scroll vertically (dx==0 over 8f)");
+            assertEquals(expectedDy8, bestShift8[1],
+                    label + " flow must genuinely scroll downward (+" + expectedDy8 + "px over 8 frames)");
+        }
+    }
+
+    private static int[] findBestScrollShift(BufferedImage img, int frameSize, int evalSize, int fA, int fB) {
+        int yA = fA * frameSize;
+        int yB = fB * frameSize;
+        int bestDx = 0;
+        int bestDy = 0;
+        double bestErr = Double.POSITIVE_INFINITY;
+        for (int dy = -evalSize / 2 + 1; dy <= evalSize / 2; dy++) {
+            for (int dx = -evalSize / 2 + 1; dx <= evalSize / 2; dx++) {
+                double err = 0.0;
+                for (int y = 0; y < evalSize; y++) {
+                    int sy = Math.floorMod(y - dy, evalSize);
+                    for (int x = 0; x < evalSize; x++) {
+                        int sx = Math.floorMod(x - dx, evalSize);
+                        err += rgbDist(img.getRGB(sx, yA + sy), img.getRGB(x, yB + y));
+                    }
+                }
+                if (err < bestErr) {
+                    bestErr = err;
+                    bestDx = dx;
+                    bestDy = dy;
+                }
+            }
+        }
+        return new int[]{bestDx, bestDy};
     }
 
     private static void verifyLabPbrEmissiveCracks(BufferedImage specImg, String label) {
@@ -400,21 +479,21 @@ class MoltenLatexAndViscosityTest {
         }
         double nonEmPct = nonEmissiveCount / (double) total;
         double emPct = emissiveCount / (double) total;
-        assertTrue(nonEmPct >= 0.45, label + " should keep >=45% non-emissive pitch-black crust, got " + nonEmPct);
-        assertTrue(emPct >= 0.25 && emPct <= 0.55, label + " emissive vein coverage out of [25%-55%]: " + emPct);
+        assertTrue(nonEmPct >= 0.72, label + " should keep >=72% non-emissive pitch-black crust, got " + nonEmPct);
+        assertTrue(emPct >= 0.16 && emPct <= 0.28, label + " emissive vein coverage out of [16%-28%]: " + emPct);
         assertTrue(strongEmissiveCount > 0, label + " must contain strong glowing emissive cracks (A>=180)");
     }
 
-    private static double frameDiff(BufferedImage img, int size, int f1, int f2) {
+    private static double frameDiff(BufferedImage img, int frameSize, int evalSize, int f1, int f2) {
         double sum = 0.0;
-        int y1 = f1 * size;
-        int y2 = f2 * size;
-        for (int y = 0; y < size; y++) {
-            for (int x = 0; x < size; x++) {
+        int y1 = f1 * frameSize;
+        int y2 = f2 * frameSize;
+        for (int y = 0; y < evalSize; y++) {
+            for (int x = 0; x < evalSize; x++) {
                 sum += rgbDist(img.getRGB(x, y1 + y), img.getRGB(x, y2 + y));
             }
         }
-        return sum / (size * size);
+        return sum / (evalSize * evalSize);
     }
 
     private static double rgbDist(int argb1, int argb2) {

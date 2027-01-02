@@ -26,8 +26,8 @@ public final class VacuumCondenserRecipeCategory extends AbstractRecipeCategory<
                     VacuumCondenserJeiRecipe.class
             );
 
-    public static final int WIDTH = 156;
-    public static final int HEIGHT = 60;
+    public static final int WIDTH = 186;
+    public static final int HEIGHT = 76;
 
     public VacuumCondenserRecipeCategory(IGuiHelper guiHelper) {
         super(
@@ -42,19 +42,19 @@ public final class VacuumCondenserRecipeCategory extends AbstractRecipeCategory<
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, VacuumCondenserJeiRecipe recipe, IFocusGroup focuses) {
         if (!recipe.sourceIcon().isEmpty()) {
-            builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 8, 10)
+            builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 14, 10)
                     .setStandardSlotBackground()
                     .setSlotName("condenser_source")
                     .add(recipe.sourceIcon());
         }
         if (!recipe.containerInput().isEmpty()) {
-            builder.addInputSlot(32, 10)
+            builder.addInputSlot(42, 10)
                     .setStandardSlotBackground()
                     .setSlotName("condenser_container")
                     .add(recipe.containerInput());
         }
 
-        IRecipeSlotBuilder fluidOut = builder.addOutputSlot(102, 10)
+        IRecipeSlotBuilder fluidOut = builder.addOutputSlot(118, 10)
                 .setStandardSlotBackground()
                 .setSlotName("condenser_fluid_out");
         if (recipe.fluidOutputMb() > 0 && FluidRegistry.LIQUID_LATEX.isBound()) {
@@ -63,7 +63,7 @@ public final class VacuumCondenserRecipeCategory extends AbstractRecipeCategory<
         }
 
         if (!recipe.itemOutput().isEmpty()) {
-            builder.addOutputSlot(128, 10)
+            builder.addOutputSlot(148, 10)
                     .setOutputSlotBackground()
                     .setSlotName("condenser_item_out")
                     .add(recipe.itemOutput());
@@ -73,16 +73,17 @@ public final class VacuumCondenserRecipeCategory extends AbstractRecipeCategory<
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, VacuumCondenserJeiRecipe recipe, IFocusGroup focuses) {
         builder.addAnimatedRecipeArrowWidget(80)
-                .setPosition(62, 10);
+                .setPosition(76, 10);
 
-        builder.addText(Component.translatable(recipe.labelKey()), WIDTH - 8, 10)
-                .setPosition(4, 34)
+        builder.addText(Component.translatable(recipe.labelKey()), WIDTH - 12, 10)
+                .setPosition(6, 34)
                 .setColor(0xFF9DF8E0)
                 .setTextAlignment(HorizontalAlignment.CENTER);
 
-        builder.addText(Component.translatable(recipe.detailKey()), WIDTH - 8, 10)
-                .setPosition(4, 47)
+        builder.addText(Component.translatable(recipe.detailKey()), WIDTH - 12, 22)
+                .setPosition(6, 48)
                 .setColor(0xFFA0B0B0)
+                .setLineSpacing(1)
                 .setTextAlignment(HorizontalAlignment.CENTER);
     }
 }

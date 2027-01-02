@@ -98,7 +98,7 @@ public final class PolymerExtruderRecipeCategory extends AbstractRecipeCategory<
 
         builder.addText(
                         Component.translatable(
-                                "jei.latexcraft.vulcanizer.time", LatexTapJeiRecipe.formatSeconds(time)),
+                                "jei.latexcraft.vulcanizer.time", LatexTapJeiRecipe.formatSeconds(time) + "s"),
                         76,
                         10
                 )

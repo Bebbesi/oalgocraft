@@ -3,79 +3,355 @@
     "": [
       {
         "model": "latexcraft:block/pearlescent_latex_shale",
-        "weight": 4
+        "weight": 20
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale",
-        "y": 90,
-        "weight": 4
+        "weight": 30,
+        "x": 90,
+        "y": 90
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale",
-        "y": 180,
-        "weight": 4
+        "weight": 20,
+        "x": 180,
+        "y": 180
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale",
-        "y": 270,
-        "weight": 4
+        "weight": 30,
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale",
+        "weight": 20,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale",
+        "weight": 30,
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale",
+        "weight": 20,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale",
+        "weight": 30,
+        "x": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale",
+        "weight": 20,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale",
+        "weight": 30,
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale",
+        "weight": 20,
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale",
+        "weight": 30,
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale",
+        "weight": 20,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale",
+        "weight": 30,
+        "x": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale",
+        "weight": 20,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale",
+        "weight": 30,
+        "x": 270,
+        "y": 180
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale_v2",
-        "weight": 3
+        "weight": 20
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale_v2",
-        "y": 90,
-        "weight": 3
+        "weight": 30,
+        "x": 90,
+        "y": 90
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale_v2",
-        "y": 180,
-        "weight": 3
+        "weight": 20,
+        "x": 180,
+        "y": 180
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale_v2",
-        "y": 270,
-        "weight": 3
+        "weight": 30,
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v2",
+        "weight": 20,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v2",
+        "weight": 30,
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v2",
+        "weight": 20,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v2",
+        "weight": 30,
+        "x": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v2",
+        "weight": 20,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v2",
+        "weight": 30,
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v2",
+        "weight": 20,
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v2",
+        "weight": 30,
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v2",
+        "weight": 20,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v2",
+        "weight": 30,
+        "x": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v2",
+        "weight": 20,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v2",
+        "weight": 30,
+        "x": 270,
+        "y": 180
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale_v3",
-        "weight": 3
+        "weight": 20
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale_v3",
-        "y": 90,
-        "weight": 3
+        "weight": 30,
+        "x": 90,
+        "y": 90
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale_v3",
-        "y": 180,
-        "weight": 3
+        "weight": 20,
+        "x": 180,
+        "y": 180
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale_v3",
-        "y": 270,
-        "weight": 3
+        "weight": 30,
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v3",
+        "weight": 20,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v3",
+        "weight": 30,
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v3",
+        "weight": 20,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v3",
+        "weight": 30,
+        "x": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v3",
+        "weight": 20,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v3",
+        "weight": 30,
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v3",
+        "weight": 20,
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v3",
+        "weight": 30,
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v3",
+        "weight": 20,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v3",
+        "weight": 30,
+        "x": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v3",
+        "weight": 20,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v3",
+        "weight": 30,
+        "x": 270,
+        "y": 180
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale_v4",
-        "weight": 2
+        "weight": 20
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale_v4",
-        "y": 90,
-        "weight": 2
+        "weight": 30,
+        "x": 90,
+        "y": 90
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale_v4",
-        "y": 180,
-        "weight": 2
+        "weight": 20,
+        "x": 180,
+        "y": 180
       },
       {
         "model": "latexcraft:block/pearlescent_latex_shale_v4",
-        "y": 270,
-        "weight": 2
+        "weight": 30,
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v4",
+        "weight": 20,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v4",
+        "weight": 30,
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v4",
+        "weight": 20,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v4",
+        "weight": 30,
+        "x": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v4",
+        "weight": 20,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v4",
+        "weight": 30,
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v4",
+        "weight": 20,
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v4",
+        "weight": 30,
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v4",
+        "weight": 20,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v4",
+        "weight": 30,
+        "x": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v4",
+        "weight": 20,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_latex_shale_v4",
+        "weight": 30,
+        "x": 270,
+        "y": 180
       }
     ]
   }

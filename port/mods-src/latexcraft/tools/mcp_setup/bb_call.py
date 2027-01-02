@@ -28,7 +28,19 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-BB_MCP_DIR = Path(r"C:\Users\ludov\.gemini\antigravity\scratch\blockbench-mcp")
+def _local_mcp_path(key: str, default: str) -> Path:
+    val = os.environ.get(key, "").strip()
+    if val:
+        return Path(val)
+    cfg = Path(__file__).resolve().parent / ".mcp_paths.local.json"
+    if cfg.is_file():
+        data = json.loads(cfg.read_text(encoding="utf-8"))
+        if data.get(key):
+            return Path(str(data[key]))
+    return Path(default)
+
+
+BB_MCP_DIR = _local_mcp_path("BLOCKBENCH_MCP_DIR", str(Path.cwd() / "blockbench-mcp"))
 BB_MCP_DIST = BB_MCP_DIR / "dist" / "index.js"
 BB_PLUGIN_SRC = BB_MCP_DIR / "plugin" / "blockbench_mcp.js"
 BB_PLUGIN_DST = Path(os.environ.get("APPDATA", "")) / "Blockbench" / "plugins" / "blockbench_mcp.js"

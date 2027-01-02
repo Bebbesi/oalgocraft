@@ -58,7 +58,7 @@ public final class LatexInfusionRecipeCategory extends AbstractRecipeCategory<La
                 fluidSlot.add(ifLatex, fluidMb);
             }
             fluidSlot.addRichTooltipCallback((slotView, tooltip) ->
-                    tooltip.add(Component.literal(fluidMb + " mB Pressurized Latex")
+                    tooltip.add(Component.translatable("jei.latexcraft.latex_infusion.fluid_tooltip", fluidMb)
                             .withStyle(ChatFormatting.LIGHT_PURPLE)));
         }
 

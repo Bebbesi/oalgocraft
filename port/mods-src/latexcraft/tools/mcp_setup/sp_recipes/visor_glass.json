@@ -6,12 +6,11 @@
       {
         "type": "fill",
         "name": "Visor_Seal_Gasket_AO",
-        "base_color": [0.012, 0.018, 0.032],
+        "base_color": [0.18, 0.20, 0.28],
         "channels": {
-          "Roughness": 0.18,
-          "Height": 0.46
+          "Roughness": 0.21
         },
-        "active_channels": ["BaseColor", "Roughness", "Height"],
+        "active_channels": ["BaseColor", "Roughness"],
         "mask": {
           "background": "Black",
           "enabled": true
@@ -26,9 +25,9 @@
       {
         "type": "fill",
         "name": "Visor_Edge_Fresnel_Tint",
-        "base_color": [0.12, 0.22, 0.38],
+        "base_color": [0.115, 0.155, 0.365],
         "channels": {
-          "Roughness": 0.03
+          "Roughness": 0.056
         },
         "active_channels": ["BaseColor", "Roughness"],
         "mask": {
@@ -39,11 +38,11 @@
       {
         "type": "fill",
         "name": "Smoked_Optical_Polycarbonate",
-        "base_color": [0.045, 0.078, 0.155],
+        "base_color": [0.032, 0.042, 0.115],
         "channels": {
-          "Roughness": 0.045,
+          "Roughness": 0.074,
           "Metallic": 0.0,
-          "Height": 0.52
+          "Height": 0.0
         }
       }
     ]

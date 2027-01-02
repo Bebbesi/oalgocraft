@@ -1232,28 +1232,36 @@ void main() {
 		#endif
 
 		vec3 FINAL_COLOR = (Indirect_lighting + Direct_lighting) * albedo;
-		Emission(FINAL_COLOR, albedo, SpecularTex.a);
 
 		if (isMoltenLatex) {
-			// Molten Black Latex Lava: dramatic obsidian mirror crust + glowing incandescent lava veins
+			// Molten Black Latex Lava: pitch-black glossy obsidian crust + single-pass crimson-amber molten veins.
+			// Attenuate self-LPV/SSGI diffuse washout on the cooled crust and avoid double-emitting through Emission().
 			float moltenVein = (SpecularTex.a > 1e-4 && SpecularTex.a < 254.5 / 255.0) ? SpecularTex.a : 0.0;
 			float veinCore = smoothstep(0.16, 0.85, moltenVein);
-			vec3 veinHue = mix(vec3(1.18, 0.16, 0.34), vec3(1.55, 0.56, 0.18), veinCore);
-			vec3 veinTint = mix(max(albedo, vec3(0.05)) * 1.45, veinHue, 0.52);
-			float veinBoost = moltenVein * (0.95 + 0.55 * veinCore);
-			FINAL_COLOR += veinTint * (veinBoost / (1.0 + veinBoost * 0.28));
-		} else if (isBiolumSurface) {
-			// Subtle organic living shimmer on bioluminescent flora, emissive spire tips, and glowing crystals
-			float bioEmit = (SpecularTex.a > 1e-4 && SpecularTex.a < 254.5 / 255.0) ? SpecularTex.a : 0.0;
-			if (bioEmit > 0.02) {
-				vec3 bioWorldPos = feetPlayerPos + cameraPosition;
-				float bioPulse = 0.93 + 0.07 * sin(frameTimeCounter * 1.35 + dot(bioWorldPos, vec3(0.42, 0.28, 0.42)));
-				float bioBoost = bioEmit * (isEyeInWater == 1 ? 0.58 : 0.36) * bioPulse;
-				vec3 bioChroma = max(albedo, vec3(0.0));
-				float bioPeak = max(bioChroma.r, max(bioChroma.g, bioChroma.b));
-				if (bioPeak > 1e-4) {
-					vec3 richHue = mix(bioChroma, bioChroma * (1.15 / max(bioPeak, 0.35)), 0.35);
-					FINAL_COLOR += richHue * (bioBoost / (1.0 + bioBoost * 0.35));
+			float crustMaskInit = 1.0 - smoothstep(0.10, 0.55, moltenVein);
+			vec3 cappedDiffuse = (Indirect_lighting * 0.22 + Direct_lighting * 0.45) * albedo;
+			vec3 darkCrust = cappedDiffuse * (0.35 + 0.65 * (1.0 - crustMaskInit)) * vec3(0.45, 0.42, 0.50);
+			// Rich volcanic crimson -> molten magma-amber gradient (strictly clamped below whiteout/peach shoulder)
+			vec3 veinHue = mix(vec3(0.88, 0.06, 0.14), vec3(1.45, 0.34, 0.06), veinCore);
+			vec3 veinTint = mix(max(albedo, vec3(0.02)) * vec3(1.25, 0.45, 0.40), veinHue, 0.78);
+			float veinBoost = moltenVein * (0.55 + 0.65 * veinCore);
+			vec3 veinGlow = veinTint * (veinBoost / (1.0 + veinBoost * 0.62));
+			FINAL_COLOR = mix(darkCrust, veinGlow, smoothstep(0.06, 0.42, moltenVein)) + veinGlow * (0.28 * veinCore);
+		} else {
+			Emission(FINAL_COLOR, albedo, SpecularTex.a);
+			if (isBiolumSurface) {
+				// Subtle organic living shimmer on bioluminescent flora, emissive spire tips, and glowing crystals
+				float bioEmit = (SpecularTex.a > 1e-4 && SpecularTex.a < 254.5 / 255.0) ? SpecularTex.a : 0.0;
+				if (bioEmit > 0.02) {
+					vec3 bioWorldPos = feetPlayerPos + cameraPosition;
+					float bioPulse = 0.93 + 0.07 * sin(frameTimeCounter * 1.35 + dot(bioWorldPos, vec3(0.42, 0.28, 0.42)));
+					float bioBoost = bioEmit * (isEyeInWater == 1 ? 0.58 : 0.36) * bioPulse;
+					vec3 bioChroma = max(albedo, vec3(0.0));
+					float bioPeak = max(bioChroma.r, max(bioChroma.g, bioChroma.b));
+					if (bioPeak > 1e-4) {
+						vec3 richHue = mix(bioChroma, bioChroma * (1.15 / max(bioPeak, 0.35)), 0.35);
+						FINAL_COLOR += richHue * (bioBoost / (1.0 + bioBoost * 0.35));
+					}
 				}
 			}
 		}
@@ -1265,7 +1273,14 @@ void main() {
 			vec3 specularNormal = normal;
 			if (dot(normal, (feetPlayerPos_normalized)) > 0.0) specularNormal = FlatNormals;
 			
-			FINAL_COLOR = specularReflections(viewPos, feetPlayerPos_normalized, WsunVec, specularNoises, specularNormal, SpecularTex.r, SpecularTex.g, albedo, FINAL_COLOR, shadowColor, lightmap.y, hand, flashLightSpecularData);
+			if (isMoltenLatex) {
+				// Keep deferred specular tight & dark-obsidian on Molten Black Latex Lava (prevent pale sky/LPV washout)
+				vec3 preSpecMolten = FINAL_COLOR;
+				vec3 reflMolten = specularReflections(viewPos, feetPlayerPos_normalized, WsunVec, specularNoises, specularNormal, min(SpecularTex.r, 0.80), SpecularTex.g, albedo * 0.35, preSpecMolten, shadowColor, lightmap.y, hand, flashLightSpecularData);
+				FINAL_COLOR = mix(preSpecMolten, reflMolten, 0.28);
+			} else {
+				FINAL_COLOR = specularReflections(viewPos, feetPlayerPos_normalized, WsunVec, specularNoises, specularNormal, SpecularTex.r, SpecularTex.g, albedo, FINAL_COLOR, shadowColor, lightmap.y, hand, flashLightSpecularData);
+			}
 
 			#ifdef OVERWORLD_SHADER
 				// Glossy dielectric latex clearcoat Fresnel rim & tight liquid-vinyl micro-specular highlight
@@ -1281,13 +1296,12 @@ void main() {
 					float omvM2 = omvM * omvM;
 					float fresnelM = omvM2 * omvM2 * omvM;
 
-					// High-gloss volcanic obsidian mirror reflection of sky, ringed planet, clouds & cavern vault
+					// Subtle grazing-angle obsidian mirror sheen (NO straight-on sky/LPV washout)
 					vec3 reflSky = skyFromTex(reflect(feetPlayerPos_normalized, specularNormal), colortex4) / 1200.0;
 					if (any(isnan(reflSky)) || any(isinf(reflSky))) reflSky = vec3(0.0);
-					vec3 obsidianMirror = max(reflSky, vec3(0.0)) * (0.48 * clamp(lightmap.y, 0.18, 1.0))
-						+ vec3(0.28, 0.055, 0.11) * (0.30 + 0.42 * caveAmbientMask)
-						+ max(blockLightColor, vec3(0.0)) * 0.34;
-					FINAL_COLOR += obsidianMirror * (0.14 + 0.86 * fresnelM) * crustMask;
+					vec3 obsidianMirror = min(max(reflSky, vec3(0.0)), vec3(0.65)) * (0.14 * clamp(lightmap.y, 0.12, 1.0))
+						+ vec3(0.09, 0.012, 0.025) * (0.15 + 0.25 * caveAmbientMask);
+					FINAL_COLOR += obsidianMirror * (0.02 + 0.62 * fresnelM) * crustMask;
 
 					// Razor-sharp obsidian-latex specular glint (pure multiply chain = ndoth^64, zero pow)
 					if (max3(shadowColor) > 1e-5 && dot(specularNormal, WsunVec) > 0.0) {
@@ -1299,7 +1313,7 @@ void main() {
 						float m16 = m8 * m8;
 						float m32 = m16 * m16;
 						float m64 = m32 * m32;
-						FINAL_COLOR += shadowColor * (m64 * (0.36 + 0.34 * fresnelM) * crustMask);
+						FINAL_COLOR += shadowColor * (m64 * (0.22 + 0.28 * fresnelM) * crustMask);
 					}
 				} else if (latexGlossMask > 1e-3 && !isWater) {
 					vec3 viewDirW = -feetPlayerPos_normalized;

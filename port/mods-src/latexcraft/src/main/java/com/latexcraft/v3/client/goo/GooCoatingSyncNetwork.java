@@ -15,8 +15,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
@@ -56,6 +59,12 @@ public final class GooCoatingSyncNetwork {
             new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Integer, GooCoatingSyncPayload> LAST_SENT =
             new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Fluid, GooCoatingVariant> FLUID_VARIANT_CACHE =
+            new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Block, GooCoatingVariant> BLOCK_VARIANT_CACHE =
+            new ConcurrentHashMap<>();
+    private static final ThreadLocal<BlockPos.MutableBlockPos> ABOVE_FEET_CURSOR =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
     private GooCoatingSyncNetwork() {}
 
@@ -90,6 +99,19 @@ public final class GooCoatingSyncNetwork {
         }
         MobEffectInstance added = event.getEffectInstance();
         if (added != null && isCoatingRelevantEffect(added.getEffect())) {
+            int id = entity.getId();
+            GooCoatingVariant touched = detectFluidOrBlockCoating(entity);
+            if (touched.isVisible()) {
+                RESIDUAL_FLUID_COATING.put(
+                        id,
+                        new ResidualCoating(touched, entity.level().getGameTime() + RESIDUAL_FLUID_COATING_TICKS)
+                );
+            } else if (added.getEffect().equals(ModEffectsV2.GOO_COATED_WHITE)) {
+                ResidualCoating prevRes = RESIDUAL_FLUID_COATING.isEmpty() ? null : RESIDUAL_FLUID_COATING.get(id);
+                if (prevRes != null && prevRes.variant() == GooCoatingVariant.BLACK_GOO) {
+                    RESIDUAL_FLUID_COATING.remove(id, prevRes);
+                }
+            }
             syncEntityToTrackers(entity, null, true);
         }
     }
@@ -102,6 +124,9 @@ public final class GooCoatingSyncNetwork {
         }
         Holder<MobEffect> removed = event.getEffect();
         if (removed != null && isCoatingRelevantEffect(removed)) {
+            if (!RESIDUAL_FLUID_COATING.isEmpty() && !detectFluidOrBlockCoating(entity).isVisible()) {
+                RESIDUAL_FLUID_COATING.remove(entity.getId());
+            }
             syncEntityToTrackers(entity, removed, true);
         }
     }
@@ -157,16 +182,22 @@ public final class GooCoatingSyncNetwork {
             }
         }
 
-        // Expire stale residual fluid coating or refresh active coatings smoothly
-        ResidualCoating residual = RESIDUAL_FLUID_COATING.get(id);
+        // Expire stale residual fluid coating or refresh active coatings smoothly (zero autoboxing when empty)
+        ResidualCoating residual = RESIDUAL_FLUID_COATING.isEmpty() ? null : RESIDUAL_FLUID_COATING.get(id);
         if (residual != null && gameTime >= residual.expireGameTime()) {
             RESIDUAL_FLUID_COATING.remove(id, residual);
             syncEntityToTrackers(entity, null, true);
             return;
         }
 
-        boolean hadSynced = LAST_SENT.containsKey(id);
-        if (hadSynced || !entity.getActiveEffectsMap().isEmpty() || residual != null) {
+        GooCoatingSyncPayload prevSent = LAST_SENT.isEmpty() ? null : LAST_SENT.get(id);
+        if (prevSent != null && shouldSyncFireStateFlip(prevSent, entity.isOnFire())) {
+            // Instant 1-tick sync when black-coated entity ignites (molten) or extinguishes
+            syncEntityToTrackers(entity, null, false);
+            return;
+        }
+
+        if (prevSent != null || !entity.getActiveEffectsMap().isEmpty() || residual != null) {
             if (Math.floorMod(entity.tickCount + id, ACTIVE_REFRESH_INTERVAL_TICKS) == 0) {
                 syncEntityToTrackers(entity, null, false);
             }
@@ -188,6 +219,8 @@ public final class GooCoatingSyncNetwork {
     public static void onServerStopped(ServerStoppedEvent event) {
         RESIDUAL_FLUID_COATING.clear();
         LAST_SENT.clear();
+        FLUID_VARIANT_CACHE.clear();
+        BLOCK_VARIANT_CACHE.clear();
     }
 
     // -------------------------------------------------------------------------
@@ -266,7 +299,7 @@ public final class GooCoatingSyncNetwork {
         }
 
         // Residual fluid contact (e.g. molten_latex lava pool or bioluminescent goo)
-        ResidualCoating residual = RESIDUAL_FLUID_COATING.get(entityId);
+        ResidualCoating residual = RESIDUAL_FLUID_COATING.isEmpty() ? null : RESIDUAL_FLUID_COATING.get(entityId);
         if (residual != null && entity.level() != null) {
             long remaining = residual.expireGameTime() - entity.level().getGameTime();
             if (remaining > 0) {
@@ -275,10 +308,12 @@ public final class GooCoatingSyncNetwork {
                     case MOLTEN_LATEX -> {
                         molten = true;
                         moltenTicks = Math.max(moltenTicks, remInt * 6);
+                        moltenAmp = Math.max(moltenAmp, blackAmp);
                     }
                     case BIOLUMINESCENT -> {
                         biolum = true;
                         biolumTicks = Math.max(biolumTicks, remInt * 6);
+                        biolumAmp = Math.max(biolumAmp, Math.max(blackAmp, whiteAmp));
                     }
                     case BLACK_GOO -> {
                         black = true;
@@ -342,7 +377,7 @@ public final class GooCoatingSyncNetwork {
         GooCoatingSyncPayload prev = LAST_SENT.get(id);
 
         if (!payload.isActive()) {
-            if (prev != null || forceSend) {
+            if (prev != null) {
                 LAST_SENT.remove(id);
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, payload);
             }
@@ -355,6 +390,24 @@ public final class GooCoatingSyncNetwork {
 
         LAST_SENT.put(id, payload);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, payload);
+    }
+
+    /**
+     * Returns {@code true} when an already-coated entity's fire state transitioned between
+     * {@code BLACK_GOO <-> MOLTEN_LATEX} so remote clients sync in 1 tick instead of waiting
+     * for the 20-tick periodic refresh.
+     */
+    static boolean shouldSyncFireStateFlip(@Nullable GooCoatingSyncPayload prev, boolean onFire) {
+        if (prev == null || !prev.isActive()) {
+            return false;
+        }
+        GooCoatingVariant prevVariant = prev.variant();
+        if (onFire && prevVariant == GooCoatingVariant.BLACK_GOO) {
+            return true;
+        }
+        boolean moltenFromFire = prevVariant == GooCoatingVariant.MOLTEN_LATEX
+                && (prev.unsignedFlags() & GooCoatingProfile.FLAG_MOLTEN_IMMERSION) == 0;
+        return !onFire && moltenFromFire;
     }
 
     /** Returns true when two payloads match closely enough to skip redundant network traffic. */
@@ -384,25 +437,69 @@ public final class GooCoatingSyncNetwork {
             return GooCoatingVariant.NONE;
         }
         BlockPos feet = entity.blockPosition();
-        FluidState fluid = entity.level().getFluidState(feet);
+        GooCoatingVariant atFeet = classifyFluidOrBlockAt(entity, feet);
+        if (atFeet.isVisible()) {
+            return atFeet;
+        }
+        if (entity.getEyeHeight() >= 1.0F) {
+            BlockPos.MutableBlockPos above = ABOVE_FEET_CURSOR.get()
+                    .set(feet.getX(), feet.getY() + 1, feet.getZ());
+            return classifyFluidOrBlockAt(entity, above);
+        }
+        return GooCoatingVariant.NONE;
+    }
+
+    private static GooCoatingVariant classifyFluidOrBlockAt(LivingEntity entity, BlockPos pos) {
+        if (!entity.level().isLoaded(pos)) {
+            return GooCoatingVariant.NONE;
+        }
+        FluidState fluid = entity.level().getFluidState(pos);
         if (!fluid.isEmpty()) {
-            Identifier fluidId = BuiltInRegistries.FLUID.getKey(fluid.getType());
-            if (fluidId != null && ModIds.MOD_ID.equals(fluidId.getNamespace())) {
-                GooCoatingVariant v = GooCoatingVariant.classifyRegistryPath(fluidId.getPath());
+            Fluid fluidType = fluid.getType();
+            if (fluidType != Fluids.WATER && fluidType != Fluids.LAVA) {
+                GooCoatingVariant v = FLUID_VARIANT_CACHE.get(fluidType);
+                if (v == null) {
+                    v = resolveFluidVariant(fluidType);
+                    FLUID_VARIANT_CACHE.put(fluidType, v);
+                }
                 if (v.isVisible()) {
                     return v;
                 }
             }
         }
-        BlockState state = entity.level().getBlockState(feet);
+        BlockState state = entity.level().getBlockState(pos);
         if (!state.isAir()) {
-            Identifier blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-            if (blockId != null && ModIds.MOD_ID.equals(blockId.getNamespace())) {
-                String path = blockId.getPath();
-                if (path.contains("molten_latex") || path.contains("bioluminescent_")
-                        || path.contains("liquid_goo") || path.contains("liquid_latex")) {
-                    return GooCoatingVariant.classifyRegistryPath(path);
-                }
+            Block block = state.getBlock();
+            GooCoatingVariant v = BLOCK_VARIANT_CACHE.get(block);
+            if (v == null) {
+                v = resolveBlockVariant(block);
+                BLOCK_VARIANT_CACHE.put(block, v);
+            }
+            if (v.isVisible()) {
+                return v;
+            }
+        }
+        return GooCoatingVariant.NONE;
+    }
+
+    private static GooCoatingVariant resolveFluidVariant(Fluid fluidType) {
+        Identifier fluidId = BuiltInRegistries.FLUID.getKey(fluidType);
+        if (fluidId != null && ModIds.MOD_ID.equals(fluidId.getNamespace())) {
+            GooCoatingVariant v = GooCoatingVariant.classifyRegistryPath(fluidId.getPath());
+            if (v.isVisible()) {
+                return v;
+            }
+        }
+        return GooCoatingVariant.NONE;
+    }
+
+    private static GooCoatingVariant resolveBlockVariant(Block block) {
+        Identifier blockId = BuiltInRegistries.BLOCK.getKey(block);
+        if (blockId != null && ModIds.MOD_ID.equals(blockId.getNamespace())) {
+            String path = blockId.getPath();
+            if (path.contains("molten_latex") || path.contains("bioluminescent_")
+                    || path.contains("liquid_goo") || path.contains("liquid_latex")) {
+                return GooCoatingVariant.classifyRegistryPath(path);
             }
         }
         return GooCoatingVariant.NONE;

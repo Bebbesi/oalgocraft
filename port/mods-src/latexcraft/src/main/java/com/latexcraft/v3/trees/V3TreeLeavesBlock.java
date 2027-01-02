@@ -31,14 +31,20 @@ public final class V3TreeLeavesBlock extends LeavesBlock {
         this.particleChance = Math.max(8, particleChance);
     }
 
+    private static final ThreadLocal<BlockPos.MutableBlockPos> ANIMATE_BELOW_CURSOR =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         super.animateTick(state, level, pos, random);
-        if (random.nextInt(this.particleChance) == 0 && level.getBlockState(pos.below()).isAir()) {
-            double x = pos.getX() + 0.14 + random.nextDouble() * 0.72;
-            double y = pos.getY() - 0.04;
-            double z = pos.getZ() + 0.14 + random.nextDouble() * 0.72;
-            level.addParticle(this.canopyParticle, x, y, z, 0.0, -0.028, 0.0);
+        if (random.nextInt(this.particleChance) == 0) {
+            BlockPos.MutableBlockPos belowPos = ANIMATE_BELOW_CURSOR.get().set(pos.getX(), pos.getY() - 1, pos.getZ());
+            if (level.getBlockState(belowPos).isAir()) {
+                double x = pos.getX() + 0.14 + random.nextDouble() * 0.72;
+                double y = pos.getY() - 0.04;
+                double z = pos.getZ() + 0.14 + random.nextDouble() * 0.72;
+                level.addParticle(this.canopyParticle, x, y, z, 0.0, -0.028, 0.0);
+            }
         }
     }
 }

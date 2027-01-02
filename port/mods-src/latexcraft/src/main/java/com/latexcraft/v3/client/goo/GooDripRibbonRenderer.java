@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.LightCoordsUtil;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
@@ -77,9 +76,7 @@ public final class GooDripRibbonRenderer {
             baseType = irisTranslucentRibbon;
             emitTriangles = true;
         } else {
-            baseType = emissive
-                    ? RenderTypes.entityTranslucentEmissive(GooCoatingTextures.RIBBON)
-                    : RenderTypes.entityTranslucent(GooCoatingTextures.RIBBON, false);
+            baseType = GooCoatingTextures.vanillaRibbonType(emissive);
             emitTriangles = false;
         }
 
