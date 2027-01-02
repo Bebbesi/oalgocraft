@@ -6,8 +6,6 @@ import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -40,7 +38,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
@@ -78,6 +78,18 @@ public final class BlockInteractionEngine {
             {0.5, 0.8},
             {0.25, 0.5},
             {0.75, 0.5}
+    };
+
+    private static final Direction[] ALL_DIRECTIONS = Direction.values();
+    private static final Direction[] STANDING_DIRECTIONS = {
+            Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP
+    };
+    private static final double[] STANDING_BACKOFFS = {1.5, 2.0, 1.0, 2.5};
+    private static final String[] APPROACH_FACE_KEYS = {"approach_faces", "approachFaces"};
+    private static final String[] BLOCKING_ITEM_KEYWORDS = {
+            "wrench", "hammer", "screwdriver", "wand", "crowbar", "multitool", "configurator",
+            "creative_motor", "bucket", "shears", "brush", "flint_and_steel", "fire_charge",
+            "sponge", "name_tag", "saddle"
     };
 
     private final AtomicBoolean eventBusRegistered = new AtomicBoolean(false);
@@ -140,13 +152,11 @@ public final class BlockInteractionEngine {
         if (mc == null || mc.level == null || mc.player == null || mc.gameMode == null) {
             for (TickTask task : activeTasks) {
                 task.complete(JsonUtil.err("NOT_IN_WORLD", "World or player unloaded while executing interaction"));
-                activeTasks.remove(task);
             }
+            activeTasks.clear();
             return;
         }
-        Iterator<TickTask> it = activeTasks.iterator();
-        while (it.hasNext()) {
-            TickTask task = it.next();
+        for (TickTask task : activeTasks) {
             try {
                 if (task.tick(mc)) {
                     activeTasks.remove(task);
@@ -265,6 +275,7 @@ public final class BlockInteractionEngine {
             private InteractionHand hand;
             private int selectedSlot;
             private int swappedFromSlot;
+            private BlockState beforeState;
             private String beforeBlockId;
             private Block expectedBlock = Blocks.AIR;
             private String expectedBlockId = "";
@@ -303,7 +314,13 @@ public final class BlockInteractionEngine {
                     }
 
                     hand = parseHand(JsonUtil.getString(params, "hand", "main_hand"));
-                    sneak = JsonUtil.getBool(params, "sneak", false);
+                    boolean explicitSneakParam = params.has("sneak") || params.has("shift")
+                            || params.has("shiftClick") || params.has("shift_click");
+                    boolean requestedSneak = JsonUtil.getBool(params, "sneak",
+                            JsonUtil.getBool(params, "shift",
+                                    JsonUtil.getBool(params, "shiftClick",
+                                            JsonUtil.getBool(params, "shift_click", false))));
+                    sneak = requestedSneak;
                     boolean swapFromInventory = JsonUtil.getBool(params, "swapFromInventory",
                             JsonUtil.getBool(params, "swap_from_inventory", true));
                     boolean doAim = JsonUtil.getBool(params, "aim", true);
@@ -355,10 +372,16 @@ public final class BlockInteractionEngine {
                         return true;
                     }
 
+                    // Auto-sneak when placing against a tile entity (chest/furnace/machine) unless caller explicitly set sneak.
+                    if (shouldAutoSneakForPlacement(explicitSneakParam, sneak, level.getBlockState(supportPos).hasBlockEntity())) {
+                        sneak = true;
+                    }
+
                     if (doAim) {
                         aimAt(player, hitVec.x, hitVec.y, hitVec.z, true);
                     }
 
+                    beforeState = targetState;
                     beforeBlockId = blockId(targetState);
                     BlockHitResult hitResult = new BlockHitResult(hitVec, clickFace, supportPos, false);
                     int oldCount = held.getCount();
@@ -385,7 +408,7 @@ public final class BlockInteractionEngine {
 
                 waited++;
                 BlockState after = level.getBlockState(targetPos);
-                boolean appearedNow = isPlacementVerified(after, beforeBlockId, expectedBlock);
+                boolean appearedNow = isPlacementVerified(after, beforeState, expectedBlock);
                 if (appearedNow || waited >= verifyTicks) {
                     complete(buildPlaceResponse(level, waited));
                     return true;
@@ -396,7 +419,7 @@ public final class BlockInteractionEngine {
             private JsonObject buildPlaceResponse(ClientLevel level, int waitedTicks) {
                 BlockState after = level.getBlockState(targetPos);
                 String afterBlockId = blockId(after);
-                boolean appeared = isPlacementVerified(after, beforeBlockId, expectedBlock);
+                boolean appeared = isPlacementVerified(after, beforeState, expectedBlock);
                 boolean exactMatch = expectedBlock != Blocks.AIR && after.getBlock() == expectedBlock;
                 boolean consumed = interactionResult != null && interactionResult.consumesAction();
 
@@ -430,11 +453,11 @@ public final class BlockInteractionEngine {
         };
     }
 
-    private boolean isPlacementVerified(BlockState after, String beforeBlockId, Block expectedBlock) {
+    private boolean isPlacementVerified(BlockState after, BlockState beforeState, Block expectedBlock) {
         if (expectedBlock != Blocks.AIR && after.getBlock() == expectedBlock) {
             return true;
         }
-        return !after.isAir() && !blockId(after).equals(beforeBlockId);
+        return !after.isAir() && after != beforeState;
     }
 
     private PlacementTarget resolvePlacementTarget(
@@ -452,6 +475,9 @@ public final class BlockInteractionEngine {
         Direction explicitClickFace = parseDirection(explicitFaceStr);
         boolean hasSupportCoords = params.has("supportX") && params.has("supportY") && params.has("supportZ");
         boolean hasHitOverride = params.has("hitX") && params.has("hitY") && params.has("hitZ");
+        double hitOverrideX = hasHitOverride ? JsonUtil.getDouble(params, "hitX", 0) : 0.0;
+        double hitOverrideY = hasHitOverride ? JsonUtil.getDouble(params, "hitY", 0) : 0.0;
+        double hitOverrideZ = hasHitOverride ? JsonUtil.getDouble(params, "hitZ", 0) : 0.0;
 
         if (hasSupportCoords) {
             BlockPos sp = new BlockPos(
@@ -463,9 +489,7 @@ public final class BlockInteractionEngine {
             }
             Direction face = explicitClickFace != null ? explicitClickFace : directionBetween(sp, targetPos);
             Vec3 hit = hasHitOverride
-                    ? new Vec3(JsonUtil.getDouble(params, "hitX", 0),
-                               JsonUtil.getDouble(params, "hitY", 0),
-                               JsonUtil.getDouble(params, "hitZ", 0))
+                    ? new Vec3(hitOverrideX, hitOverrideY, hitOverrideZ)
                     : faceHitPoint(sp, face, 0.5, 0.5);
             return new PlacementTarget(sp, face, hit, true);
         }
@@ -476,15 +500,22 @@ public final class BlockInteractionEngine {
                 return null;
             }
             Vec3 hit = hasHitOverride
-                    ? new Vec3(JsonUtil.getDouble(params, "hitX", 0),
-                               JsonUtil.getDouble(params, "hitY", 0),
-                               JsonUtil.getDouble(params, "hitZ", 0))
+                    ? new Vec3(hitOverrideX, hitOverrideY, hitOverrideZ)
                     : faceHitPoint(sp, explicitClickFace, 0.5, 0.5);
             return new PlacementTarget(sp, explicitClickFace, hit, checkLineOfSight(level, player, eye, hit, sp));
         }
 
-        List<PlacementTarget> candidates = new ArrayList<>();
-        for (Direction offsetDir : Direction.values()) {
+        // Single-pass scalar best selection (zero ArrayList/Comparator/Direction.values() allocations).
+        BlockPos bestNeighbor = null;
+        Direction bestFace = null;
+        Vec3 bestHit = null;
+        boolean bestLos = false;
+        double bestScore = Double.POSITIVE_INFINITY;
+        double ex = eye.x;
+        double ey = eye.y;
+        double ez = eye.z;
+
+        for (Direction offsetDir : ALL_DIRECTIONS) {
             BlockPos neighbor = targetPos.relative(offsetDir);
             if (!level.isLoaded(neighbor)) {
                 continue;
@@ -498,34 +529,47 @@ public final class BlockInteractionEngine {
                 continue;
             }
             Direction faceOnNeighbor = offsetDir.getOpposite();
-            Vec3 hit = hasHitOverride
-                    ? new Vec3(JsonUtil.getDouble(params, "hitX", 0),
-                               JsonUtil.getDouble(params, "hitY", 0),
-                               JsonUtil.getDouble(params, "hitZ", 0))
-                    : faceHitPoint(neighbor, faceOnNeighbor, 0.5, 0.5);
-            if (!isWithinReach(eye.x, eye.y, eye.z, hit.x, hit.y, hit.z, effectiveReach)) {
+            double hx;
+            double hy;
+            double hz;
+            if (hasHitOverride) {
+                hx = hitOverrideX;
+                hy = hitOverrideY;
+                hz = hitOverrideZ;
+            } else {
+                hx = faceHitX(neighbor.getX(), faceOnNeighbor, 0.5, 0.5);
+                hy = faceHitY(neighbor.getY(), faceOnNeighbor, 0.5, 0.5);
+                hz = faceHitZ(neighbor.getZ(), faceOnNeighbor, 0.5, 0.5);
+            }
+            if (!isWithinReach(ex, ey, ez, hx, hy, hz, effectiveReach)) {
                 continue;
             }
+            double dx = hx - ex;
+            double dy = hy - ey;
+            double dz = hz - ez;
+            double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            double minPossibleScore = dist
+                    + (!sneak && nState.hasBlockEntity() ? 5.0 : 0.0)
+                    + (offsetDir == Direction.DOWN ? -0.2 : 0.0);
+            if (minPossibleScore >= bestScore) {
+                continue;
+            }
+            Vec3 hit = new Vec3(hx, hy, hz);
             boolean los = checkLineOfSight(level, player, eye, hit, neighbor);
-            boolean hasBe = nState.hasBlockEntity();
-            double score = eye.distanceTo(hit);
-            if (!los) {
-                score += 2.0;
+            double score = minPossibleScore + (los ? 0.0 : 2.0);
+            if (score < bestScore) {
+                bestScore = score;
+                bestNeighbor = neighbor;
+                bestFace = faceOnNeighbor;
+                bestHit = hit;
+                bestLos = los;
             }
-            if (!sneak && hasBe) {
-                score += 5.0; // Prefer non-tile-entity faces when not sneaking
-            }
-            if (offsetDir == Direction.DOWN) {
-                score -= 0.2; // Slight natural preference for floor placement
-            }
-            candidates.add(new PlacementTarget(neighbor, faceOnNeighbor, hit, los, score));
         }
 
-        if (candidates.isEmpty()) {
+        if (bestNeighbor == null) {
             return null;
         }
-        candidates.sort(Comparator.comparingDouble(c -> c.score));
-        return candidates.getFirst();
+        return new PlacementTarget(bestNeighbor, bestFace, bestHit, bestLos, bestScore);
     }
 
     // -------------------------------------------------------------------------
@@ -602,17 +646,25 @@ public final class BlockInteractionEngine {
                     beforeBlockId = blockId(targetState);
                     beforeBlockState = targetState.toString();
                     hand = parseHand(JsonUtil.getString(params, "hand", "main_hand"));
-                    boolean requestedSneak = JsonUtil.getBool(params, "sneak", false);
+                    boolean shiftClickRequested = JsonUtil.getBool(params, "shiftClick",
+                            JsonUtil.getBool(params, "shift_click", false));
+                    boolean requestedSneak = shiftClickRequested || JsonUtil.getBool(params, "sneak",
+                            JsonUtil.getBool(params, "shift", false));
+                    boolean expectScreenExplicit = params.has("expectScreen") || params.has("expect_screen");
                     expectScreen = JsonUtil.getBool(params, "expectScreen",
-                            JsonUtil.getBool(params, "expect_screen", true));
+                            JsonUtil.getBool(params, "expect_screen", !shiftClickRequested));
+                    boolean allowSneakExplicit = params.has("allowSneak") || params.has("allow_sneak");
                     boolean allowSneak = JsonUtil.getBool(params, "allowSneak",
-                            JsonUtil.getBool(params, "allow_sneak", false));
+                            JsonUtil.getBool(params, "allow_sneak", shiftClickRequested));
                     boolean keepHeldItem = JsonUtil.getBool(params, "keepHeldItem",
                             JsonUtil.getBool(params, "keep_held_item", false));
                     boolean hasExplicitClearHand = params.has("clearHand") || params.has("clear_hand");
                     boolean clearHandParam = JsonUtil.getBool(params, "clearHand",
                             JsonUtil.getBool(params, "clear_hand", true));
-                    sneak = shouldForceNoSneak(requestedSneak, expectScreen, allowSneak) ? false : requestedSneak;
+                    sneak = resolveInteractSneak(
+                            requestedSneak, shiftClickRequested,
+                            expectScreenExplicit, expectScreen,
+                            allowSneakExplicit, allowSneak);
                     wasSneaking = (player.input != null && player.input.keyPresses != null && player.input.keyPresses.shift())
                             || player.isShiftKeyDown();
                     sneakSuppressed = (requestedSneak && !sneak) || (wasSneaking && !sneak);
@@ -878,70 +930,131 @@ public final class BlockInteractionEngine {
         double tx = targetPos.getX();
         double ty = targetPos.getY();
         double tz = targetPos.getZ();
-        Vec3 center = new Vec3(tx + 0.5, ty + 0.5, tz + 0.5);
+        double ex = eye.x;
+        double ey = eye.y;
+        double ez = eye.z;
+        double toEyeX = ex - (tx + 0.5);
+        double toEyeY = ey - (ty + 0.5);
+        double toEyeZ = ez - (tz + 0.5);
 
-        List<Direction> faces = new ArrayList<>(6);
+        // Zero-list 6-element direction ordering: preferred faces first, then remaining sorted by dot product.
+        Direction[] faces = new Direction[6];
+        int faceCount = 0;
+        int usedMask = 0;
         if (preferredFaces != null) {
-            for (Direction d : preferredFaces) {
-                if (d != null && !faces.contains(d)) {
-                    faces.add(d);
+            for (int i = 0, n = preferredFaces.size(); i < n; i++) {
+                Direction d = preferredFaces.get(i);
+                if (d != null) {
+                    int bit = 1 << d.ordinal();
+                    if ((usedMask & bit) == 0) {
+                        usedMask |= bit;
+                        faces[faceCount++] = d;
+                    }
                 }
             }
         }
-        List<Direction> remaining = new ArrayList<>(List.of(Direction.values()));
-        remaining.sort((a, b) -> {
-            double dotA = dot(a.getStepX(), a.getStepY(), a.getStepZ(),
-                    eye.x - center.x, eye.y - center.y, eye.z - center.z);
-            double dotB = dot(b.getStepX(), b.getStepY(), b.getStepZ(),
-                    eye.x - center.x, eye.y - center.y, eye.z - center.z);
-            return Double.compare(dotB, dotA);
-        });
-        for (Direction d : remaining) {
-            if (!faces.contains(d)) {
-                faces.add(d);
+        int prefCount = faceCount;
+        double[] dots = new double[6];
+        for (Direction d : ALL_DIRECTIONS) {
+            int bit = 1 << d.ordinal();
+            if ((usedMask & bit) != 0) {
+                continue;
             }
+            double dp = dot(d.getStepX(), d.getStepY(), d.getStepZ(), toEyeX, toEyeY, toEyeZ);
+            int pos = faceCount;
+            while (pos > prefCount && dp > dots[pos - 1]) {
+                faces[pos] = faces[pos - 1];
+                dots[pos] = dots[pos - 1];
+                pos--;
+            }
+            faces[pos] = d;
+            dots[pos] = dp;
+            faceCount++;
         }
 
-        // Compute actual outline shape center once so recessed/non-full modded blocks still get a clean ray hit.
-        Vec3 shapeCenter = null;
+        // Read actual outline shape bounds once so recessed/non-full modded machines (chests, slabs,
+        // buttons, Create depots/funnels/shafts/valves, pipes) hit cleanly on the very first raycast.
+        boolean hasCustomBounds = false;
+        double bMinX = 0.0;
+        double bMinY = 0.0;
+        double bMinZ = 0.0;
+        double bMaxX = 1.0;
+        double bMaxY = 1.0;
+        double bMaxZ = 1.0;
+        boolean hasShape = false;
         if (level.isLoaded(targetPos)) {
             VoxelShape shape = level.getBlockState(targetPos).getShape(level, targetPos);
             if (!shape.isEmpty()) {
+                hasShape = true;
                 AABB b = shape.bounds();
-                shapeCenter = new Vec3(
-                        tx + (b.minX + b.maxX) * 0.5,
-                        ty + (b.minY + b.maxY) * 0.5,
-                        tz + (b.minZ + b.maxZ) * 0.5);
+                bMinX = b.minX;
+                bMinY = b.minY;
+                bMinZ = b.minZ;
+                bMaxX = b.maxX;
+                bMaxY = b.maxY;
+                bMaxZ = b.maxZ;
+                hasCustomBounds = bMinX > 1e-4 || bMaxX < 1.0 - 1e-4
+                        || bMinY > 1e-4 || bMaxY < 1.0 - 1e-4
+                        || bMinZ > 1e-4 || bMaxZ < 1.0 - 1e-4;
             }
         }
 
-        CameraSolution bestFallback = null;
+        Direction bestFbFace = null;
+        double bestFbHitX = 0.0;
+        double bestFbHitY = 0.0;
+        double bestFbHitZ = 0.0;
+        double bestFbDist = Double.POSITIVE_INFINITY;
         boolean bestInReach = false;
         boolean bestFrontClear = false;
-        for (Direction face : faces) {
+        double minFloorY = ty + 0.2;
+
+        for (int fi = 0; fi < faceCount; fi++) {
+            Direction face = faces[fi];
             BlockPos front = targetPos.relative(face);
             boolean frontClear = !level.isLoaded(front)
                     || level.getBlockState(front).getCollisionShape(level, front).isEmpty();
             for (double[] uv : FACE_SAMPLES) {
-                Vec3 pt = faceHitPoint(targetPos, face, uv[0], uv[1]);
-                double dist = eye.distanceTo(pt);
-                boolean inReach = isWithinReach(eye.x, eye.y, eye.z, pt.x, pt.y, pt.z, maxReach);
-                BlockHitResult ray = inReach ? raycastToBlock(level, player, eye, pt, targetPos) : null;
-                if (ray != null) {
-                    Vec3 hitLoc = ray.getLocation();
-                    Direction hitFace = ray.getDirection() != null ? ray.getDirection() : face;
-                    double hitDist = eye.distanceTo(hitLoc);
-                    if (isWithinReach(eye.x, eye.y, eye.z, hitLoc.x, hitLoc.y, hitLoc.z, maxReach)) {
-                        double[] camPos = computeFloorSafeCameraPos(
-                                tx, ty, tz, hitFace.getStepX(), hitFace.getStepY(), hitFace.getStepZ(), 1.5, ty + 0.2);
-                        return new CameraSolution(hitFace, hitLoc, camPos[0], camPos[1], camPos[2], hitDist, true);
+                double u = uv[0];
+                double v = uv[1];
+                double px;
+                double py;
+                double pz;
+                if (hasCustomBounds) {
+                    px = boundedFaceX(tx, face, u, v, bMinX, bMaxX);
+                    py = boundedFaceY(ty, face, u, v, bMinY, bMaxY);
+                    pz = boundedFaceZ(tz, face, u, v, bMinZ, bMaxZ);
+                } else {
+                    px = faceHitX(tx, face, u, v);
+                    py = faceHitY(ty, face, u, v);
+                    pz = faceHitZ(tz, face, u, v);
+                }
+                double dx = px - ex;
+                double dy = py - ey;
+                double dz = pz - ez;
+                double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                boolean inReach = isWithinReach(ex, ey, ez, px, py, pz, maxReach);
+                if (inReach) {
+                    Vec3 pt = new Vec3(px, py, pz);
+                    BlockHitResult ray = raycastToBlock(level, player, eye, pt, targetPos);
+                    if (ray != null) {
+                        Vec3 hitLoc = ray.getLocation();
+                        Direction hitFace = ray.getDirection() != null ? ray.getDirection() : face;
+                        double hitDist = eye.distanceTo(hitLoc);
+                        if (isWithinReach(ex, ey, ez, hitLoc.x, hitLoc.y, hitLoc.z, maxReach)) {
+                            double camX = tx + 0.5 + hitFace.getStepX() * 2.0;
+                            double camY = Math.max(minFloorY, ty + 0.5 + hitFace.getStepY() * 2.0);
+                            double camZ = tz + 0.5 + hitFace.getStepZ() * 2.0;
+                            return new CameraSolution(hitFace, hitLoc, camX, camY, camZ, hitDist, true);
+                        }
                     }
                 }
-                if (bestFallback == null
-                        || isBetterCameraFallback(inReach, frontClear, dist, bestInReach, bestFrontClear, bestFallback.distance)) {
-                    double[] camPos = computeFloorSafeCameraPos(
-                            tx, ty, tz, face.getStepX(), face.getStepY(), face.getStepZ(), 1.5, ty + 0.2);
-                    bestFallback = new CameraSolution(face, pt, camPos[0], camPos[1], camPos[2], dist, false);
+                if (bestFbFace == null
+                        || isBetterCameraFallback(inReach, frontClear, dist, bestInReach, bestFrontClear, bestFbDist)) {
+                    bestFbFace = face;
+                    bestFbHitX = px;
+                    bestFbHitY = py;
+                    bestFbHitZ = pz;
+                    bestFbDist = dist;
                     bestInReach = inReach;
                     bestFrontClear = frontClear;
                 }
@@ -949,30 +1062,42 @@ public final class BlockInteractionEngine {
         }
 
         // Secondary check for recessed/irregular shapes: raycast directly toward shape bounds center.
-        if (shapeCenter != null && isWithinReach(eye.x, eye.y, eye.z, shapeCenter.x, shapeCenter.y, shapeCenter.z, maxReach)) {
-            BlockHitResult centerRay = raycastToBlock(level, player, eye, shapeCenter, targetPos);
-            if (centerRay != null) {
-                Vec3 hitLoc = centerRay.getLocation();
-                Direction hitFace = centerRay.getDirection() != null ? centerRay.getDirection() : faces.getFirst();
-                double hitDist = eye.distanceTo(hitLoc);
-                if (isWithinReach(eye.x, eye.y, eye.z, hitLoc.x, hitLoc.y, hitLoc.z, maxReach)) {
-                    double[] camPos = computeFloorSafeCameraPos(
-                            tx, ty, tz, hitFace.getStepX(), hitFace.getStepY(), hitFace.getStepZ(), 1.5, ty + 0.2);
-                    return new CameraSolution(hitFace, hitLoc, camPos[0], camPos[1], camPos[2], hitDist, true);
+        if (hasShape) {
+            double scx = tx + (bMinX + bMaxX) * 0.5;
+            double scy = ty + (bMinY + bMaxY) * 0.5;
+            double scz = tz + (bMinZ + bMaxZ) * 0.5;
+            if (isWithinReach(ex, ey, ez, scx, scy, scz, maxReach)) {
+                Vec3 shapeCenter = new Vec3(scx, scy, scz);
+                BlockHitResult centerRay = raycastToBlock(level, player, eye, shapeCenter, targetPos);
+                if (centerRay != null) {
+                    Vec3 hitLoc = centerRay.getLocation();
+                    Direction hitFace = centerRay.getDirection() != null ? centerRay.getDirection() : faces[0];
+                    double hitDist = eye.distanceTo(hitLoc);
+                    if (isWithinReach(ex, ey, ez, hitLoc.x, hitLoc.y, hitLoc.z, maxReach)) {
+                        double camX = tx + 0.5 + hitFace.getStepX() * 2.0;
+                        double camY = Math.max(minFloorY, ty + 0.5 + hitFace.getStepY() * 2.0);
+                        double camZ = tz + 0.5 + hitFace.getStepZ() * 2.0;
+                        return new CameraSolution(hitFace, hitLoc, camX, camY, camZ, hitDist, true);
+                    }
                 }
             }
         }
 
-        Direction fallbackFace = !faces.isEmpty() ? faces.getFirst() : Direction.UP;
-        // Floor-safe fallback hit point on horizontal face (ty + 0.2) or face center.
+        if (bestFbFace != null) {
+            double camX = tx + 0.5 + bestFbFace.getStepX() * 2.0;
+            double camY = Math.max(minFloorY, ty + 0.5 + bestFbFace.getStepY() * 2.0);
+            double camZ = tz + 0.5 + bestFbFace.getStepZ() * 2.0;
+            return new CameraSolution(bestFbFace, new Vec3(bestFbHitX, bestFbHitY, bestFbHitZ), camX, camY, camZ, bestFbDist, false);
+        }
+
+        Direction fallbackFace = faceCount > 0 ? faces[0] : Direction.UP;
         Vec3 fallbackHit = fallbackFace.getAxis().isHorizontal()
                 ? faceHitPoint(targetPos, fallbackFace, 0.5, 0.2)
                 : faceHitPoint(targetPos, fallbackFace, 0.5, 0.5);
-        double[] camPos = computeFloorSafeCameraPos(
-                tx, ty, tz, fallbackFace.getStepX(), fallbackFace.getStepY(), fallbackFace.getStepZ(), 1.5, ty + 0.2);
-        return bestFallback != null
-                ? bestFallback
-                : new CameraSolution(fallbackFace, fallbackHit, camPos[0], camPos[1], camPos[2], eye.distanceTo(fallbackHit), false);
+        double camX = tx + 0.5 + fallbackFace.getStepX() * 2.0;
+        double camY = Math.max(minFloorY, ty + 0.5 + fallbackFace.getStepY() * 2.0);
+        double camZ = tz + 0.5 + fallbackFace.getStepZ() * 2.0;
+        return new CameraSolution(fallbackFace, fallbackHit, camX, camY, camZ, eye.distanceTo(fallbackHit), false);
     }
 
     /** Finds a floor-safe unobstructed standing position in front of {@code face} within reach. */
@@ -980,24 +1105,26 @@ public final class BlockInteractionEngine {
         double tx = targetPos.getX();
         double ty = targetPos.getY();
         double tz = targetPos.getZ();
-        List<Direction> tryDirs = new ArrayList<>();
+        Direction[] tryDirs = new Direction[6];
+        int dirCount = 0;
         if (face != null) {
-            tryDirs.add(face);
+            tryDirs[dirCount++] = face;
         }
-        for (Direction d : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP}) {
+        for (Direction d : STANDING_DIRECTIONS) {
             if (d != face) {
-                tryDirs.add(d);
+                tryDirs[dirCount++] = d;
             }
         }
         double eyeHeight = player != null ? player.getEyeHeight() : 1.62;
         Vec3 firstPassable = null;
-        double[] offsets = {1.5, 2.0, 1.0, 2.5};
-        for (Direction d : tryDirs) {
-            for (double backoff : offsets) {
+        double[] cam = new double[3];
+        for (int di = 0; di < dirCount; di++) {
+            Direction d = tryDirs[di];
+            for (double backoff : STANDING_BACKOFFS) {
                 if (backoff > maxReach) {
                     continue;
                 }
-                double[] cam = computeFloorSafeCameraPos(tx, ty, tz, d.getStepX(), d.getStepY(), d.getStepZ(), backoff, ty + 0.2);
+                computeFloorSafeCameraPosInto(tx, ty, tz, d.getStepX(), d.getStepY(), d.getStepZ(), backoff, ty + 0.2, cam);
                 BlockPos feet = BlockPos.containing(cam[0], cam[1], cam[2]);
                 BlockPos head = feet.above();
                 if (!level.isLoaded(feet) || !level.isLoaded(head)) {
@@ -1033,6 +1160,7 @@ public final class BlockInteractionEngine {
             private Vec3 hitVec;
             private double distance;
             private double maxReach;
+            private Block beforeBlock;
             private String beforeBlockId = "";
             private boolean creative;
             private int ticks;
@@ -1059,7 +1187,8 @@ public final class BlockInteractionEngine {
                     }
 
                     BlockState state = level.getBlockState(targetPos);
-                    beforeBlockId = blockId(state);
+                    beforeBlock = state.getBlock();
+                    beforeBlockId = blockId(beforeBlock);
                     creative = player.isCreative();
                     if (state.isAir()) {
                         JsonObject out = JsonUtil.ok();
@@ -1095,7 +1224,7 @@ public final class BlockInteractionEngine {
                     face = cam.face;
                     hitVec = cam.hitVec;
                     distance = cam.distance;
-                    if (!isWithinReach(player.getEyePosition().x, player.getEyePosition().y, player.getEyePosition().z,
+                    if (!isWithinReach(player.getX(), player.getEyeY(), player.getZ(),
                             hitVec.x, hitVec.y, hitVec.z, maxReach)) {
                         JsonObject err = JsonUtil.err("OUT_OF_REACH",
                                 "Block exceeds reach: " + round3(distance) + " > " + round3(maxReach));
@@ -1117,23 +1246,28 @@ public final class BlockInteractionEngine {
                     ticks = 1;
 
                     BlockState after = level.getBlockState(targetPos);
-                    if (after.isAir() || !blockId(after).equals(beforeBlockId)) {
+                    if (after.isAir() || after.getBlock() != beforeBlock) {
                         complete(buildBreakResponse(level, gameMode, true, "BROKEN"));
                         return true;
                     }
                     return false;
                 }
 
-                // Continuation ticks
+                // Continuation ticks (0 B block comparison)
                 BlockState cur = level.getBlockState(targetPos);
-                if (cur.isAir() || !blockId(cur).equals(beforeBlockId)) {
+                if (cur.isAir() || cur.getBlock() != beforeBlock) {
                     complete(buildBreakResponse(level, gameMode, true, "BROKEN"));
                     return true;
                 }
 
-                Vec3 eye = player.getEyePosition();
-                distance = eye.distanceTo(hitVec);
-                if (!isWithinReach(eye.x, eye.y, eye.z, hitVec.x, hitVec.y, hitVec.z, maxReach)) {
+                double ex = player.getX();
+                double ey = player.getEyeY();
+                double ez = player.getZ();
+                double ddx = hitVec.x - ex;
+                double ddy = hitVec.y - ey;
+                double ddz = hitVec.z - ez;
+                distance = Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz);
+                if (!isWithinReach(ex, ey, ez, hitVec.x, hitVec.y, hitVec.z, maxReach)) {
                     if (destroying) {
                         gameMode.stopDestroyBlock();
                     }
@@ -1161,7 +1295,7 @@ public final class BlockInteractionEngine {
                     }
                 }
                 BlockState after = level.getBlockState(targetPos);
-                if (after.isAir() || !blockId(after).equals(beforeBlockId)) {
+                if (after.isAir() || after.getBlock() != beforeBlock) {
                     complete(buildBreakResponse(level, gameMode, true, "BROKEN"));
                     return true;
                 }
@@ -1228,7 +1362,10 @@ public final class BlockInteractionEngine {
                 if (!executed) {
                     executed = true;
                     hand = parseHand(JsonUtil.getString(params, "hand", "main_hand"));
-                    boolean sneak = JsonUtil.getBool(params, "sneak", false);
+                    boolean sneak = JsonUtil.getBool(params, "sneak",
+                            JsonUtil.getBool(params, "shift",
+                                    JsonUtil.getBool(params, "shiftClick",
+                                            JsonUtil.getBool(params, "shift_click", false))));
                     boolean blockMode = JsonUtil.getBool(params, "blockMode",
                             JsonUtil.getBool(params, "block_mode", false));
                     String requestedItem = JsonUtil.getString(params, "item", "");
@@ -1377,7 +1514,10 @@ public final class BlockInteractionEngine {
                 if (!executed) {
                     executed = true;
                     hand = parseHand(JsonUtil.getString(params, "hand", "main_hand"));
-                    sneak = JsonUtil.getBool(params, "sneak", false);
+                    sneak = JsonUtil.getBool(params, "sneak",
+                            JsonUtil.getBool(params, "shift",
+                                    JsonUtil.getBool(params, "shiftClick",
+                                            JsonUtil.getBool(params, "shift_click", false))));
                     action = JsonUtil.getString(params, "action", "interact").toLowerCase(Locale.ROOT);
                     boolean isAttack = "attack".equals(action) || "hit".equals(action) || "left_click".equals(action);
                     action = isAttack ? "attack" : "interact";
@@ -1507,25 +1647,39 @@ public final class BlockInteractionEngine {
                 return null;
             }
         }
-        // Nearest entity matching optional type filter
+        // Nearest entity matching optional type filter (O(N) primitive scan, zero Vec3 per-candidate alloc).
         String typeFilter = JsonUtil.getString(params, "type", "").toLowerCase(Locale.ROOT);
-        Vec3 eye = player.getEyePosition();
-        AABB searchBox = new AABB(eye, eye).inflate(maxReach + 2.0);
+        double ex = player.getX();
+        double ey = player.getEyeY();
+        double ez = player.getZ();
+        double reachPlusTol = maxReach + 1e-6;
+        double reachSq = reachPlusTol * reachPlusTol;
+        AABB searchBox = new AABB(ex, ey, ez, ex, ey, ez).inflate(maxReach + 2.0);
         List<Entity> candidates = level.getEntities(player, searchBox, e -> {
             if (e == null || e == player || !e.isAlive()) {
                 return false;
             }
             if (!typeFilter.isEmpty()) {
-                String tid = entityTypeId(e).toLowerCase(Locale.ROOT);
-                if (!tid.contains(typeFilter)) {
+                String tid = entityTypeId(e);
+                if (!containsIgnoreCaseAscii(tid, typeFilter)) {
                     return false;
                 }
             }
-            Vec3 pt = closestPointOnBox(eye, e.getBoundingBox());
-            return isWithinReach(eye.x, eye.y, eye.z, pt.x, pt.y, pt.z, maxReach);
+            AABB bb = e.getBoundingBox();
+            return closestPointDistSq(ex, ey, ez, bb.minX, bb.minY, bb.minZ, bb.maxX, bb.maxY, bb.maxZ) <= reachSq;
         });
-        candidates.sort(Comparator.comparingDouble(e -> eye.distanceToSqr(closestPointOnBox(eye, e.getBoundingBox()))));
-        return candidates.isEmpty() ? null : candidates.getFirst();
+        Entity best = null;
+        double bestDistSq = Double.POSITIVE_INFINITY;
+        for (int i = 0, n = candidates.size(); i < n; i++) {
+            Entity e = candidates.get(i);
+            AABB bb = e.getBoundingBox();
+            double dSq = closestPointDistSq(ex, ey, ez, bb.minX, bb.minY, bb.minZ, bb.maxX, bb.maxY, bb.maxZ);
+            if (dSq < bestDistSq) {
+                bestDistSq = dSq;
+                best = e;
+            }
+        }
+        return best;
     }
 
     // -------------------------------------------------------------------------
@@ -1546,10 +1700,11 @@ public final class BlockInteractionEngine {
             return SelectionOutcome.success(currentSlot, -1);
         }
         String target = normalizeItemId(requestedItem);
+        Item targetItem = resolveItemById(target);
 
         if (hand == InteractionHand.OFF_HAND) {
             ItemStack off = player.getItemInHand(InteractionHand.OFF_HAND);
-            if (!off.isEmpty() && matchesItem(off, target)) {
+            if (!off.isEmpty() && matchesItem(off, targetItem, target)) {
                 return SelectionOutcome.success(currentSlot, -1);
             }
             return SelectionOutcome.fail(JsonUtil.err("ITEM_NOT_IN_OFFHAND",
@@ -1559,7 +1714,7 @@ public final class BlockInteractionEngine {
         // 1. Check hotbar (0..8)
         for (int i = 0; i < Inventory.SELECTION_SIZE; i++) {
             ItemStack stack = inv.getItem(i);
-            if (!stack.isEmpty() && matchesItem(stack, target)) {
+            if (!stack.isEmpty() && matchesItem(stack, targetItem, target)) {
                 if (i != currentSlot) {
                     inv.setSelectedSlot(i);
                     if (player.connection != null) {
@@ -1581,7 +1736,7 @@ public final class BlockInteractionEngine {
 
         for (int i = InventoryMenu.INV_SLOT_START; i < InventoryMenu.INV_SLOT_END; i++) {
             ItemStack stack = inv.getItem(i);
-            if (!stack.isEmpty() && matchesItem(stack, target)) {
+            if (!stack.isEmpty() && matchesItem(stack, targetItem, target)) {
                 int targetHotbar = findPreferredHotbarSlot(inv, currentSlot);
                 if (targetHotbar != currentSlot) {
                     inv.setSelectedSlot(targetHotbar);
@@ -1703,13 +1858,16 @@ public final class BlockInteractionEngine {
         Input prev = player.input.keyPresses != null ? player.input.keyPresses : Input.EMPTY;
         boolean changed = prev.shift() != sneak;
         if (changed) {
-            Input updated = new Input(
+            Input updated = VirtualInputController.cachedInput(
                     prev.forward(), prev.backward(), prev.left(), prev.right(),
                     prev.jump(), sneak, prev.sprint());
             player.input.keyPresses = updated;
             if (player.connection != null) {
                 player.connection.send(new ServerboundPlayerInputPacket(updated));
             }
+        } else if (player.connection != null && player.isCrouching() != sneak) {
+            // Sync server-side sneak state if pose/input drifted on a prior tick.
+            player.connection.send(new ServerboundPlayerInputPacket(prev));
         }
         try {
             return action.call();
@@ -1727,8 +1885,7 @@ public final class BlockInteractionEngine {
     }
 
     private float[] aimAt(LocalPlayer player, double tx, double ty, double tz, boolean sendPacket) {
-        Vec3 eye = player.getEyePosition();
-        float[] yp = computeYawPitch(eye.x, eye.y, eye.z, tx, ty, tz);
+        float[] yp = computeYawPitch(player.getX(), player.getEyeY(), player.getZ(), tx, ty, tz);
         setLookRotation(player, yp[0], yp[1], sendPacket);
         return yp;
     }
@@ -1878,6 +2035,23 @@ public final class BlockInteractionEngine {
     }
 
     /**
+     * Zero-allocation floor-safe camera position writer into {@code out[0..2]}.
+     */
+    public static void computeFloorSafeCameraPosInto(
+            double tx, double ty, double tz,
+            int faceStepX, int faceStepY, int faceStepZ,
+            double backoff, double minFloorY,
+            double[] out
+    ) {
+        double safeBackoff = Math.max(0.2, backoff);
+        double offset = 0.5 + safeBackoff;
+        double rawY = ty + 0.5 + faceStepY * offset;
+        out[0] = tx + 0.5 + faceStepX * offset;
+        out[1] = Math.max(ty + 0.2, Math.max(minFloorY, rawY));
+        out[2] = tz + 0.5 + faceStepZ * offset;
+    }
+
+    /**
      * Computes a floor-safe unobstructed camera position facing {@code (tx + 0.5, ty + 0.5, tz + 0.5)}.
      * Always enforces {@code cameraY >= max(ty + 0.2, minFloorY)} so the camera never clips below the floor.
      */
@@ -1886,12 +2060,9 @@ public final class BlockInteractionEngine {
             int faceStepX, int faceStepY, int faceStepZ,
             double backoff, double minFloorY
     ) {
-        double safeBackoff = Math.max(0.2, backoff);
-        double cx = tx + 0.5 + faceStepX * (0.5 + safeBackoff);
-        double rawY = ty + 0.5 + faceStepY * (0.5 + safeBackoff);
-        double cy = Math.max(ty + 0.2, Math.max(minFloorY, rawY));
-        double cz = tz + 0.5 + faceStepZ * (0.5 + safeBackoff);
-        return new double[]{cx, cy, cz};
+        double[] out = new double[3];
+        computeFloorSafeCameraPosInto(tx, ty, tz, faceStepX, faceStepY, faceStepZ, backoff, minFloorY, out);
+        return out;
     }
 
     /** Computes a point on the given face of unit cube {@code pos} using (u, v) in [0, 1]. */
@@ -1901,14 +2072,110 @@ public final class BlockInteractionEngine {
         double x = pos.getX();
         double y = pos.getY();
         double z = pos.getZ();
+        return new Vec3(
+                faceHitX(x, face, cu, cv),
+                faceHitY(y, face, cu, cv),
+                faceHitZ(z, face, cu, cv));
+    }
+
+    private static double faceHitX(double x, Direction face, double cu, double cv) {
         return switch (face) {
-            case UP -> new Vec3(x + cu, y + 1.0, z + cv);
-            case DOWN -> new Vec3(x + cu, y, z + cv);
-            case NORTH -> new Vec3(x + cu, y + cv, z);
-            case SOUTH -> new Vec3(x + cu, y + cv, z + 1.0);
-            case WEST -> new Vec3(x, y + cv, z + cu);
-            case EAST -> new Vec3(x + 1.0, y + cv, z + cu);
+            case WEST -> x;
+            case EAST -> x + 1.0;
+            default -> x + cu;
         };
+    }
+
+    private static double faceHitY(double y, Direction face, double cu, double cv) {
+        return switch (face) {
+            case UP -> y + 1.0;
+            case DOWN -> y;
+            default -> y + cv;
+        };
+    }
+
+    private static double faceHitZ(double z, Direction face, double cu, double cv) {
+        return switch (face) {
+            case NORTH -> z;
+            case SOUTH -> z + 1.0;
+            case UP, DOWN -> z + cv;
+            case WEST, EAST -> z + cu;
+        };
+    }
+
+    private static double boundedFaceX(double tx, Direction face, double u, double v, double minX, double maxX) {
+        return switch (face) {
+            case WEST -> tx + minX;
+            case EAST -> tx + maxX;
+            default -> tx + minX + (maxX - minX) * u;
+        };
+    }
+
+    private static double boundedFaceY(double ty, Direction face, double u, double v, double minY, double maxY) {
+        return switch (face) {
+            case UP -> ty + maxY;
+            case DOWN -> ty + minY;
+            default -> ty + minY + (maxY - minY) * v;
+        };
+    }
+
+    private static double boundedFaceZ(double tz, Direction face, double u, double v, double minZ, double maxZ) {
+        return switch (face) {
+            case NORTH -> tz + minZ;
+            case SOUTH -> tz + maxZ;
+            case UP, DOWN -> tz + minZ + (maxZ - minZ) * v;
+            case WEST, EAST -> tz + minZ + (maxZ - minZ) * u;
+        };
+    }
+
+    /**
+     * Squared distance from point {@code (px, py, pz)} to axis-aligned box {@code [min, max]} (0 B).
+     */
+    public static double closestPointDistSq(
+            double px, double py, double pz,
+            double minX, double minY, double minZ,
+            double maxX, double maxY, double maxZ
+    ) {
+        double cx = px < minX ? minX : (px > maxX ? maxX : px);
+        double cy = py < minY ? minY : (py > maxY ? maxY : py);
+        double cz = pz < minZ ? minZ : (pz > maxZ ? maxZ : pz);
+        double dx = cx - px;
+        double dy = cy - py;
+        double dz = cz - pz;
+        return dx * dx + dy * dy + dz * dz;
+    }
+
+    /**
+     * Returns true when {@code block.place} should sneak during placement: either explicitly requested,
+     * or automatically when placing against a block entity (chest/furnace/machine) and sneak was not
+     * explicitly configured.
+     */
+    public static boolean shouldAutoSneakForPlacement(
+            boolean explicitSneakParam,
+            boolean requestedSneak,
+            boolean supportHasBlockEntity
+    ) {
+        return requestedSneak || (!explicitSneakParam && supportHasBlockEntity);
+    }
+
+    /**
+     * Resolves effective sneak state for {@code block.interact}, supporting explicit {@code shiftClick}
+     * machine interactions while preserving {@link #shouldForceNoSneak(boolean, boolean, boolean)}.
+     */
+    public static boolean resolveInteractSneak(
+            boolean requestedSneak,
+            boolean shiftClickRequested,
+            boolean expectScreenExplicit,
+            boolean expectScreen,
+            boolean allowSneakExplicit,
+            boolean allowSneak
+    ) {
+        if (shiftClickRequested) {
+            boolean effExpect = expectScreenExplicit && expectScreen;
+            boolean effAllow = !allowSneakExplicit || allowSneak;
+            return !shouldForceNoSneak(true, effExpect, effAllow);
+        }
+        return !shouldForceNoSneak(requestedSneak, expectScreen, allowSneak) && requestedSneak;
     }
 
     public static boolean shouldClearHandForInteract(
@@ -1931,7 +2198,7 @@ public final class BlockInteractionEngine {
         return expectScreen && !allowSneak;
     }
 
-    /** Heuristic identifying held items likely to intercept machine right-click GUI opening. */
+    /** Heuristic identifying held items likely to intercept machine right-click GUI opening (0 B). */
     public static boolean isLikelyBlockingItem(String itemId, boolean isBlockItem) {
         if (isBlockItem) {
             return true;
@@ -1939,23 +2206,12 @@ public final class BlockInteractionEngine {
         if (itemId == null || itemId.isBlank()) {
             return false;
         }
-        String id = itemId.toLowerCase(Locale.ROOT);
-        return id.contains("wrench")
-                || id.contains("hammer")
-                || id.contains("screwdriver")
-                || id.contains("wand")
-                || id.contains("crowbar")
-                || id.contains("multitool")
-                || id.contains("configurator")
-                || id.contains("creative_motor")
-                || id.contains("bucket")
-                || id.contains("shears")
-                || id.contains("brush")
-                || id.contains("flint_and_steel")
-                || id.contains("fire_charge")
-                || id.contains("sponge")
-                || id.contains("name_tag")
-                || id.contains("saddle");
+        for (String kw : BLOCKING_ITEM_KEYWORDS) {
+            if (containsIgnoreCaseAscii(itemId, kw)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Compares two fallback camera candidates: prefer in-reach, then unobstructed front, then closest distance. */
@@ -1973,41 +2229,95 @@ public final class BlockInteractionEngine {
     }
 
     private static List<Direction> parsePreferredFaces(JsonObject params) {
-        List<Direction> out = new ArrayList<>();
         if (params == null) {
-            return out;
+            return List.of();
         }
+        List<Direction> out = null;
         Direction single = parseDirection(JsonUtil.getString(params, "face", ""));
         if (single != null) {
+            out = new ArrayList<>(4);
             out.add(single);
         }
-        for (String key : new String[]{"approach_faces", "approachFaces"}) {
+        for (String key : APPROACH_FACE_KEYS) {
             if (params.has(key) && params.get(key).isJsonArray()) {
                 for (JsonElement el : params.getAsJsonArray(key)) {
                     if (el != null && el.isJsonPrimitive()) {
                         Direction d = parseDirection(el.getAsString());
-                        if (d != null && !out.contains(d)) {
-                            out.add(d);
+                        if (d != null) {
+                            if (out == null) {
+                                out = new ArrayList<>(4);
+                            }
+                            if (!out.contains(d)) {
+                                out.add(d);
+                            }
                         }
                     }
                 }
             }
         }
-        return out;
+        return out != null ? out : List.of();
     }
 
     public static Direction parseDirection(String name) {
-        if (name == null || name.isBlank()) {
+        if (name == null) {
             return null;
         }
-        return switch (name.trim().toLowerCase(Locale.ROOT)) {
-            case "up", "top", "+y" -> Direction.UP;
-            case "down", "bottom", "-y" -> Direction.DOWN;
-            case "north", "n", "-z" -> Direction.NORTH;
-            case "south", "s", "+z" -> Direction.SOUTH;
-            case "east", "e", "+x" -> Direction.EAST;
-            case "west", "w", "-x" -> Direction.WEST;
-            default -> Direction.byName(name.trim().toLowerCase(Locale.ROOT));
+        int start = 0;
+        int end = name.length();
+        while (start < end && name.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && name.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        int len = end - start;
+        if (len == 0) {
+            return null;
+        }
+        return switch (len) {
+            case 1 -> switch (toLowerAscii(name.charAt(start))) {
+                case 'n' -> Direction.NORTH;
+                case 's' -> Direction.SOUTH;
+                case 'e' -> Direction.EAST;
+                case 'w' -> Direction.WEST;
+                default -> null;
+            };
+            case 2 -> {
+                char c0 = toLowerAscii(name.charAt(start));
+                char c1 = toLowerAscii(name.charAt(start + 1));
+                if (c0 == 'u' && c1 == 'p') yield Direction.UP;
+                if (c0 == '+') {
+                    yield switch (c1) {
+                        case 'y' -> Direction.UP;
+                        case 'z' -> Direction.SOUTH;
+                        case 'x' -> Direction.EAST;
+                        default -> null;
+                    };
+                }
+                if (c0 == '-') {
+                    yield switch (c1) {
+                        case 'y' -> Direction.DOWN;
+                        case 'z' -> Direction.NORTH;
+                        case 'x' -> Direction.WEST;
+                        default -> null;
+                    };
+                }
+                yield null;
+            }
+            case 3 -> equalsAsciiLower(name, start, end, "top") ? Direction.UP : null;
+            case 4 -> {
+                if (equalsAsciiLower(name, start, end, "down")) yield Direction.DOWN;
+                if (equalsAsciiLower(name, start, end, "east")) yield Direction.EAST;
+                if (equalsAsciiLower(name, start, end, "west")) yield Direction.WEST;
+                yield null;
+            }
+            case 5 -> {
+                if (equalsAsciiLower(name, start, end, "north")) yield Direction.NORTH;
+                if (equalsAsciiLower(name, start, end, "south")) yield Direction.SOUTH;
+                yield null;
+            }
+            case 6 -> equalsAsciiLower(name, start, end, "bottom") ? Direction.DOWN : null;
+            default -> Direction.byName(name.substring(start, end).toLowerCase(Locale.ROOT));
         };
     }
 
@@ -2015,8 +2325,18 @@ public final class BlockInteractionEngine {
         if (handStr == null) {
             return InteractionHand.MAIN_HAND;
         }
-        String norm = handStr.trim().toLowerCase(Locale.ROOT);
-        if ("off".equals(norm) || "offhand".equals(norm) || "off_hand".equals(norm)) {
+        int start = 0;
+        int end = handStr.length();
+        while (start < end && handStr.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && handStr.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        int len = end - start;
+        if ((len == 3 && equalsAsciiLower(handStr, start, end, "off"))
+                || (len == 7 && equalsAsciiLower(handStr, start, end, "offhand"))
+                || (len == 8 && equalsAsciiLower(handStr, start, end, "off_hand"))) {
             return InteractionHand.OFF_HAND;
         }
         return InteractionHand.MAIN_HAND;
@@ -2026,11 +2346,35 @@ public final class BlockInteractionEngine {
         if (raw == null) {
             return "";
         }
-        String s = raw.trim().toLowerCase(Locale.ROOT);
-        if (s.isEmpty()) {
+        int start = 0;
+        int end = raw.length();
+        while (start < end && raw.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && raw.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        if (start == end) {
             return "";
         }
-        return s.contains(":") ? s : "minecraft:" + s;
+        boolean hasColon = false;
+        boolean hasUpper = false;
+        for (int i = start; i < end; i++) {
+            char c = raw.charAt(i);
+            if (c == ':') {
+                hasColon = true;
+            } else if (c >= 'A' && c <= 'Z') {
+                hasUpper = true;
+            }
+        }
+        if (start == 0 && end == raw.length() && hasColon && !hasUpper) {
+            return raw;
+        }
+        String s = (start == 0 && end == raw.length()) ? raw : raw.substring(start, end);
+        if (hasUpper) {
+            s = s.toLowerCase(Locale.ROOT);
+        }
+        return hasColon ? s : "minecraft:" + s;
     }
 
     private static double computeEffectiveReach(JsonObject params, double playerRange, double fallback) {
@@ -2076,9 +2420,85 @@ public final class BlockInteractionEngine {
         return initialScreenClass.isEmpty() || !now.equals(initialScreenClass);
     }
 
-    private static boolean matchesItem(ItemStack stack, String normalizedTarget) {
+    private static Item resolveItemById(String normalizedTarget) {
+        if (normalizedTarget == null || normalizedTarget.isEmpty()) {
+            return null;
+        }
+        Identifier id = Identifier.tryParse(normalizedTarget);
+        if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
+            return null;
+        }
+        Item item = BuiltInRegistries.ITEM.getValue(id);
+        return item != Items.AIR ? item : null;
+    }
+
+    private static boolean matchesItem(ItemStack stack, Item resolvedTarget, String normalizedTarget) {
+        if (resolvedTarget != null) {
+            return stack.getItem() == resolvedTarget;
+        }
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return key != null && key.toString().equalsIgnoreCase(normalizedTarget);
+        return key != null && identifierEqualsIgnoreCase(key, normalizedTarget);
+    }
+
+    private static boolean identifierEqualsIgnoreCase(Identifier id, String normalizedTarget) {
+        int colon = normalizedTarget.indexOf(':');
+        if (colon < 0) {
+            return "minecraft".equalsIgnoreCase(id.getNamespace())
+                    && id.getPath().equalsIgnoreCase(normalizedTarget);
+        }
+        String ns = id.getNamespace();
+        String path = id.getPath();
+        int pathLen = normalizedTarget.length() - colon - 1;
+        return ns.length() == colon
+                && path.length() == pathLen
+                && normalizedTarget.regionMatches(true, 0, ns, 0, colon)
+                && normalizedTarget.regionMatches(true, colon + 1, path, 0, pathLen);
+    }
+
+    private static char toLowerAscii(char c) {
+        return (c >= 'A' && c <= 'Z') ? (char) (c + 32) : c;
+    }
+
+    private static boolean equalsAsciiLower(String s, int start, int end, String lowerLiteral) {
+        int len = end - start;
+        if (len != lowerLiteral.length()) {
+            return false;
+        }
+        for (int i = 0; i < len; i++) {
+            if (toLowerAscii(s.charAt(start + i)) != lowerLiteral.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean containsIgnoreCaseAscii(String haystack, String lowerNeedle) {
+        int hLen = haystack.length();
+        int nLen = lowerNeedle.length();
+        if (nLen == 0) {
+            return true;
+        }
+        if (nLen > hLen) {
+            return false;
+        }
+        char first = lowerNeedle.charAt(0);
+        int maxStart = hLen - nLen;
+        for (int i = 0; i <= maxStart; i++) {
+            if (toLowerAscii(haystack.charAt(i)) != first) {
+                continue;
+            }
+            boolean match = true;
+            for (int j = 1; j < nLen; j++) {
+                if (toLowerAscii(haystack.charAt(i + j)) != lowerNeedle.charAt(j)) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String itemId(ItemStack stack) {
