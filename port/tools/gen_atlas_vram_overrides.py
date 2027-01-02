@@ -545,6 +545,39 @@ def plan_overrides(
     items_json: dict[str, Any] = {
         "sources": [
             {"type": "minecraft:filter", "pattern": {"namespace": uninstalled_ns_re, "path": "^item/"}},
+            # GUI-only empty-slot sprites stitched in minecraft:gui; filter from minecraft:items to prevent
+            # MC 26.4 AtlasManager duplicate-sprite warnings across atlases.
+            {"type": "minecraft:filter", "pattern": {"namespace": "^deeperdarker$", "path": "^item/empty_slot_shard$"}},
+            {
+                "type": "minecraft:filter",
+                "pattern": {
+                    "namespace": "^environmental$",
+                    "path": "^item/slabfish_(backpack_slot|backpack_type_slot|sweater_slot)$",
+                },
+            },
+            {"type": "minecraft:filter", "pattern": {"namespace": "^goety$", "path": "^item/empty_slot_(brew|potion)$"}},
+            {"type": "minecraft:filter", "pattern": {"namespace": "^immersiveengineering$", "path": "^item/shader_slot$"}},
+            {
+                "type": "minecraft:filter",
+                "pattern": {
+                    "namespace": "^neapolitan$",
+                    "path": "^item/empty_slot_(adzuki|banana|bottle|bowl|bucket|chocolate|ice_cubes|mint|strawberry|sugar|vanilla|waffle_cone)$",
+                },
+            },
+            {
+                "type": "minecraft:filter",
+                "pattern": {
+                    "namespace": "^numismatics$",
+                    "path": "^item/(any_card_outline|(authorized_|id_)?card/outline|coin/outline/(animated|bevel|cog|crown|sprocket|spur|sun))$",
+                },
+            },
+            {
+                "type": "minecraft:filter",
+                "pattern": {
+                    "namespace": "^quark$",
+                    "path": "^item/empty_slot_(blaze_powder|dye|nothing)$",
+                },
+            },
         ]
     }
     return plan, blocks_json, items_json
