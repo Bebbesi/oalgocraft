@@ -1,9 +1,9 @@
 package com.oalgocraft.mind.companion.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.oalgocraft.mind.companion.ai.CompanionGazeTracker;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import java.util.Map;
-import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
@@ -21,11 +21,8 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * MC 26.4 renderer for {@link OalgoCompanionEntity}.
@@ -42,6 +39,27 @@ public final class OalgoCompanionRenderer
 
     private final PlayerModel wideModel;
     private final PlayerModel slimModel;
+
+    static {
+        OalgoCompanionEntity.setClientGazeTickHook(OalgoCompanionRenderer::onClientEntityGazeTick);
+    }
+
+    private static void onClientEntityGazeTick(OalgoCompanionEntity entity) {
+        if (entity == null || !entity.isAlive() || !FbxCompanionBridge.supportsEntityLookTarget()) {
+            return;
+        }
+        String effectiveModel = FbxCompanionBridge.resolveEffectiveModel(entity.getFbxModel());
+        if (effectiveModel.isEmpty()) {
+            return;
+        }
+        if (entity.isClientGazeActive()) {
+            FbxCompanionBridge.setEntityLookTarget(
+                    entity.getUUID(),
+                    entity.getClientGazeYawDeg(),
+                    entity.getClientGazePitchDeg()
+            );
+        }
+    }
 
     public OalgoCompanionRenderer(EntityRendererProvider.Context ctx) {
         this(ctx, new PlayerModel(ctx.bakeLayer(ModelLayers.PLAYER), false),
@@ -148,19 +166,21 @@ public final class OalgoCompanionRenderer
             state.fbxAnimLayer = animParams.layer();
             state.fbxAnimStartedAtTick = animParams.startedAtTick();
             if (!effectiveModel.isEmpty()) {
-                FbxCompanionBridge.LookTargetAngles rawLook = resolveRawLookTarget(
-                        entity, rawState, partialTick, animParams, fbxPose, task);
-                FbxCompanionBridge.LookTargetAngles smoothLook =
-                        FbxCompanionBridge.updateEntitySmoothLookTarget(
-                                entity.getUUID(),
-                                rawLook.active(),
-                                rawLook.relYawDeg(),
-                                rawLook.relPitchDeg(),
-                                ageTicks
-                        );
-                state.fbxLookTargetActive = smoothLook.active();
-                state.fbxLookTargetYaw = smoothLook.relYawDeg();
-                state.fbxLookTargetPitch = smoothLook.relPitchDeg();
+                CompanionGazeTracker.GazeResult rawGaze = CompanionGazeTracker.evaluateClientFrame(
+                        entity,
+                        rawState.bodyRot,
+                        partialTick,
+                        animParams.animId(),
+                        animParams.targetUuid(),
+                        animParams.targetYaw(),
+                        animParams.targetPitch(),
+                        fbxPose
+                );
+                CompanionGazeTracker.GazeResult smoothGaze =
+                        entity.getGazeTracker().smoothTowardAtAge(rawGaze, ageTicks);
+                state.fbxLookTargetActive = smoothGaze.active();
+                state.fbxLookTargetYaw = smoothGaze.relYawDeg();
+                state.fbxLookTargetPitch = smoothGaze.relPitchDeg();
             } else {
                 state.fbxLookTargetActive = false;
                 state.fbxLookTargetYaw = 0.0f;
@@ -355,88 +375,6 @@ public final class OalgoCompanionRenderer
                     cameraState
             );
             poseStack.popPose();
-        }
-    }
-
-    private static FbxCompanionBridge.LookTargetAngles resolveRawLookTarget(
-            OalgoCompanionEntity entity,
-            AvatarRenderState rawState,
-            float partialTick,
-            FbxCompanionBridge.AnimationRenderParams animParams,
-            String fbxPose,
-            String activeTask
-    ) {
-        Level level = entity.level();
-        Vec3 compPos = entity.getPosition(partialTick);
-        double compEyeY = compPos.y + entity.getEyeHeight();
-        float bodyYaw = rawState.bodyRot;
-
-        // Priority 1: Live interpolated tracking of synced targetUuid (e.g. hug/caress Kaira666)
-        if (level != null && !animParams.targetUuid().isEmpty()) {
-            UUID targetUuid = parseUuidSafe(animParams.targetUuid());
-            if (targetUuid != null) {
-                Player targetPlayer = level.getPlayerByUUID(targetUuid);
-                if (targetPlayer != null && targetPlayer.isAlive() && !targetPlayer.isSpectator()) {
-                    Vec3 targetPos = targetPlayer.getPosition(partialTick);
-                    double targetAimY = targetPos.y + targetPlayer.getEyeHeight() * 0.94;
-                    FbxCompanionBridge.LookTargetAngles live = FbxCompanionBridge.computeRelativeLookAngles(
-                            compPos.x, compEyeY, compPos.z, bodyYaw,
-                            targetPos.x, targetAimY, targetPos.z,
-                            FbxCompanionBridge.EXPLICIT_TARGET_LOOK_RANGE
-                    );
-                    if (live.active()) {
-                        return live;
-                    }
-                }
-            }
-        }
-
-        // Priority 2: Explicit relative targetYaw / targetPitch synced in animationJson
-        if (animParams.hasLookTarget()) {
-            float relYaw = animParams.targetYaw() != null ? animParams.targetYaw() : 0.0f;
-            float relPitch = animParams.targetPitch() != null ? animParams.targetPitch() : 0.0f;
-            return new FbxCompanionBridge.LookTargetAngles(relYaw, relPitch, true);
-        }
-
-        // Priority 3: Natural live eye/head tracking of owner (Kaira666) or nearest player
-        if (level != null && FbxCompanionBridge.shouldAutoTrackOwnerLook(
-                animParams.animId(),
-                fbxPose,
-                entity.isSleeping(),
-                entity.isUsingItem(),
-                rawState.swingAnimation > 0.0f,
-                activeTask
-        )) {
-            Player focusPlayer = null;
-            UUID ownerUuid = entity.getOwnerUuid();
-            if (ownerUuid != null) {
-                focusPlayer = level.getPlayerByUUID(ownerUuid);
-            }
-            if (focusPlayer == null) {
-                focusPlayer = level.getNearestPlayer(entity, FbxCompanionBridge.DEFAULT_OWNER_LOOK_RANGE);
-            }
-            if (focusPlayer != null && focusPlayer.isAlive() && !focusPlayer.isSpectator()) {
-                Vec3 targetPos = focusPlayer.getPosition(partialTick);
-                double targetAimY = targetPos.y + focusPlayer.getEyeHeight() * 0.94;
-                return FbxCompanionBridge.computeRelativeLookAngles(
-                        compPos.x, compEyeY, compPos.z, bodyYaw,
-                        targetPos.x, targetAimY, targetPos.z,
-                        FbxCompanionBridge.DEFAULT_OWNER_LOOK_RANGE
-                );
-            }
-        }
-
-        return FbxCompanionBridge.LookTargetAngles.INACTIVE;
-    }
-
-    private static UUID parseUuidSafe(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return null;
-        }
-        try {
-            return UUID.fromString(raw.trim());
-        } catch (IllegalArgumentException ignored) {
-            return null;
         }
     }
 
