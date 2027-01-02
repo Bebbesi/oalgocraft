@@ -18846,6 +18846,20 @@
         "--apply",
         "{mods}/Iceberg-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_biolith_end_race_26_4.py",
+      "jars": [
+        "Quark-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Quark-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Quark-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
