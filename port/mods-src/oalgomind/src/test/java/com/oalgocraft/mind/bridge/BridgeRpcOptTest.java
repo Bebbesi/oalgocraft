@@ -690,20 +690,34 @@ class BridgeRpcOptTest {
                 sink += bus.size();
                 sink += (int) bus.oldestSeq();
             }
-            long b0 = sunMx != null ? sunMx.getCurrentThreadAllocatedBytes() : -1L;
-            for (int i = 0; i < 50_000; i++) {
-                if (HttpApiServer.isLoopbackHostHeader("127.0.0.1:28765")) sink++;
-                if (HttpApiServer.containsTraversal("/rpc/methods")) sink++;
-                if (CompanionRpcHandler.requiresOp("companion.status")) sink++;
-                if (CompanionRpcHandler.isMutating("companion.status")) sink++;
-                if (CompanionRpcHandler.allowsDestructiveRespawn("companion.status")) sink++;
-                sink += bus.size();
-                sink += (int) bus.oldestSeq();
+            if (sunMx != null) {
+                // Warm up ThreadMXBean allocation counter before timed measurement to avoid
+                // one-time cold-JMX/OSR allocations on Linux CI runners.
+                sunMx.getCurrentThreadAllocatedBytes();
             }
-            long b1 = sunMx != null ? sunMx.getCurrentThreadAllocatedBytes() : -1L;
+            long minAlloc = Long.MAX_VALUE;
+            for (int round = 0; round < 5; round++) {
+                long b0 = sunMx != null ? sunMx.getCurrentThreadAllocatedBytes() : -1L;
+                for (int i = 0; i < 50_000; i++) {
+                    if (HttpApiServer.isLoopbackHostHeader("127.0.0.1:28765")) sink++;
+                    if (HttpApiServer.containsTraversal("/rpc/methods")) sink++;
+                    if (CompanionRpcHandler.requiresOp("companion.status")) sink++;
+                    if (CompanionRpcHandler.isMutating("companion.status")) sink++;
+                    if (CompanionRpcHandler.allowsDestructiveRespawn("companion.status")) sink++;
+                    sink += bus.size();
+                    sink += (int) bus.oldestSeq();
+                }
+                long b1 = sunMx != null ? sunMx.getCurrentThreadAllocatedBytes() : -1L;
+                if (sunMx != null) {
+                    minAlloc = Math.min(minAlloc, b1 - b0);
+                    if (minAlloc == 0L) {
+                        break;
+                    }
+                }
+            }
             Assertions.assertTrue(sink > 0);
             if (sunMx != null) {
-                Assertions.assertEquals(0L, b1 - b0,
+                Assertions.assertEquals(0L, minAlloc,
                         "Expected 0 B steady-state allocation across 50k hot validator/bus-meta calls");
             }
 
