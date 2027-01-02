@@ -210,7 +210,7 @@ public sealed class DistantHorizonsConfigMigrationTests : IDisposable
         });
 
         using (var handler = new StubHandler(req => Route(req, releaseJson, zipBytes)))
-        using (var sync = new PackSyncService(paths, handler) { ProcessorCount = 16 })
+        using (var sync = new PackSyncService(paths, handler) { ProcessorCount = 16, ConfiguredMemoryGbOverride = 12, PotatoModeOverride = false })
         {
             await sync.SyncAsync(new EmptyListingClient(), reinstall: false, new NullProgress(), CancellationToken.None);
         }
@@ -279,13 +279,154 @@ public sealed class DistantHorizonsConfigMigrationTests : IDisposable
             }
             throw new InvalidOperationException("modpack.zip should not be downloaded when release tag/asset unchanged.");
         });
-        using var sync = new PackSyncService(paths, handler) { ProcessorCount = 16 };
+        using var sync = new PackSyncService(paths, handler) { ProcessorCount = 16, ConfiguredMemoryGbOverride = 12, PotatoModeOverride = false };
         await sync.SyncAsync(new EmptyListingClient(), reinstall: false, new NullProgress(), CancellationToken.None);
 
         var dhAfter = File.ReadAllText(dhPath);
         Assert.Contains("lodChunkRenderDistanceRadius = 384", dhAfter);
         Assert.Contains("enableAdaptiveTransferSpeed = false", dhAfter);
         Assert.Contains("playerBandwidthLimit = 8000", dhAfter);
+    }
+
+    [Fact]
+    public void MigrateContent_DisablesLogGarbageCollectorWarning_OnlyInLoggingWarningSection()
+    {
+        const string input =
+            "[common.logging.warning]\n" +
+            "\tlogGarbageCollectorWarning = true\n" +
+            "[client.advanced.graphics.quality]\n" +
+            "\tlogGarbageCollectorWarning = true\n";
+
+        var (updated, changed) = DistantHorizonsConfigMigration.MigrateContent(input);
+        Assert.True(changed);
+        Assert.Contains("[common.logging.warning]\n\tlogGarbageCollectorWarning = false\n", updated);
+        Assert.Contains("[client.advanced.graphics.quality]\n\tlogGarbageCollectorWarning = true\n", updated);
+        Assert.False(DistantHorizonsConfigMigration.MigrateContent(updated).Changed);
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    public void MigrateContent_LowHeapGuard_ClampsHeavyQualityRadiusAndThreads_AndIsIdempotent(int memoryGb)
+    {
+        const string heavyDefaults =
+            "[client.advanced.graphics.quality]\r\n" +
+            "\tlodChunkRenderDistanceRadius = 192\r\n" +
+            "\thorizontalQuality = \"HIGH\"\r\n" +
+            "\tverticalQuality = \"EXTREME\"\r\n" +
+            "\tmaxHorizontalResolution = \"BLOCK\"\r\n" +
+            "[common.multiThreading]\r\n" +
+            "\tnumberOfThreads = 3\r\n" +
+            "\tthreadRunTimeRatio = \"0.6\"\r\n" +
+            "[common.logging.warning]\r\n" +
+            "\tlogGarbageCollectorWarning = true\r\n";
+
+        var (clamped, changed) = DistantHorizonsConfigMigration.MigrateContent(heavyDefaults, configuredMemoryGb: memoryGb);
+        Assert.True(changed);
+        Assert.Contains("lodChunkRenderDistanceRadius = 128\r\n", clamped);
+        Assert.Contains("horizontalQuality = \"MEDIUM\"\r\n", clamped);
+        Assert.Contains("verticalQuality = \"MEDIUM\"\r\n", clamped);
+        Assert.Contains("maxHorizontalResolution = \"TWO_BLOCKS\"\r\n", clamped);
+        Assert.Contains("numberOfThreads = 2\r\n", clamped);
+        Assert.Contains("threadRunTimeRatio = \"0.35\"\r\n", clamped);
+        Assert.Contains("logGarbageCollectorWarning = false\r\n", clamped);
+
+        var (second, changedSecond) = DistantHorizonsConfigMigration.MigrateContent(clamped, configuredMemoryGb: memoryGb);
+        Assert.False(changedSecond);
+        Assert.Equal(clamped, second);
+    }
+
+    [Fact]
+    public void MigrateContent_LowHeapGuard_PreservesAlreadyLowerSettings_AndHighHeapPreservesUserQuality()
+    {
+        const string alreadyLight =
+            "[client.advanced.graphics.quality]\n" +
+            "\tlodChunkRenderDistanceRadius = 96\n" +
+            "\thorizontalQuality = \"LOW\"\n" +
+            "\tverticalQuality = \"HEIGHT_MAP\"\n" +
+            "\tmaxHorizontalResolution = \"CHUNK\"\n" +
+            "[common.multiThreading]\n" +
+            "\tnumberOfThreads = 1\n" +
+            "\tthreadRunTimeRatio = \"0.25\"\n";
+
+        var (lightOut, lightChanged) = DistantHorizonsConfigMigration.MigrateContent(alreadyLight, configuredMemoryGb: 5);
+        Assert.False(lightChanged);
+        Assert.Equal(alreadyLight, lightOut);
+
+        const string highQuality =
+            "[client.advanced.graphics.quality]\n" +
+            "\tlodChunkRenderDistanceRadius = 192\n" +
+            "\thorizontalQuality = \"HIGH\"\n" +
+            "\tverticalQuality = \"HIGH\"\n" +
+            "\tmaxHorizontalResolution = \"BLOCK\"\n" +
+            "[common.multiThreading]\n" +
+            "\tnumberOfThreads = 3\n" +
+            "\tthreadRunTimeRatio = \"0.6\"\n";
+
+        var (highOut, highChanged) = DistantHorizonsConfigMigration.MigrateContent(highQuality, configuredMemoryGb: 8);
+        Assert.False(highChanged);
+        Assert.Equal(highQuality, highOut);
+    }
+
+    [Fact]
+    public async Task PackSync_LowHeapClient_ClampsExistingDistantHorizonsToml()
+    {
+        var paths = new LauncherPaths(_tempRoot, developerCopy: false);
+        var configDir = Path.Combine(paths.GameDirectory, "config");
+        Directory.CreateDirectory(configDir);
+        await File.WriteAllTextAsync(
+            Path.Combine(paths.GameDirectory, ".oalgocraft-install.json"),
+            """{"ReleaseTag":"v1.0.85","ReleaseAssetId":8501,"ReleaseFiles":[],"Mods":{}}""");
+
+        var dhPath = Path.Combine(configDir, "DistantHorizons.toml");
+        await File.WriteAllTextAsync(dhPath,
+            "[client.advanced.graphics.quality]\n" +
+            "\tlodChunkRenderDistanceRadius = 192\n" +
+            "\thorizontalQuality = \"HIGH\"\n" +
+            "\tverticalQuality = \"HIGH\"\n" +
+            "\tmaxHorizontalResolution = \"BLOCK\"\n" +
+            "[common.multiThreading]\n" +
+            "\tnumberOfThreads = 3\n" +
+            "\tthreadRunTimeRatio = \"0.6\"\n" +
+            "[common.logging.warning]\n" +
+            "\tlogGarbageCollectorWarning = true\n");
+
+        var releaseJson = JsonSerializer.Serialize(new
+        {
+            tag_name = "v1.0.85",
+            assets = new[]
+            {
+                new
+                {
+                    id = 8501L,
+                    name = "modpack.zip",
+                    size = 10L,
+                    browser_download_url = "https://github.com/Bebbesi/oalgocraft/releases/download/v1.0.85/modpack.zip"
+                }
+            }
+        });
+
+        using var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(releaseJson, Encoding.UTF8, "application/json")
+        });
+        using var sync = new PackSyncService(paths, handler)
+        {
+            ProcessorCount = 16,
+            ConfiguredMemoryGbOverride = 5,
+            PotatoModeOverride = false
+        };
+        await sync.SyncAsync(new EmptyListingClient(), reinstall: false, new NullProgress(), CancellationToken.None);
+
+        var dhAfter = File.ReadAllText(dhPath);
+        Assert.Contains("lodChunkRenderDistanceRadius = 128", dhAfter);
+        Assert.Contains("horizontalQuality = \"MEDIUM\"", dhAfter);
+        Assert.Contains("verticalQuality = \"MEDIUM\"", dhAfter);
+        Assert.Contains("maxHorizontalResolution = \"TWO_BLOCKS\"", dhAfter);
+        Assert.Contains("numberOfThreads = 2", dhAfter);
+        Assert.Contains("threadRunTimeRatio = \"0.35\"", dhAfter);
+        Assert.Contains("logGarbageCollectorWarning = false", dhAfter);
     }
 
     private static byte[] BuildZip(Dictionary<string, string> entries)

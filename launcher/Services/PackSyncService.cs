@@ -52,7 +52,11 @@ public sealed class PackSyncService : IDisposable
     /// <summary>Overrides <see cref="LauncherSettings.PotatoMode"/> in tests; null uses the saved launcher setting.</summary>
     internal bool? PotatoModeOverride { get; init; }
 
+    /// <summary>Overrides <see cref="LauncherSettings.MemoryGb"/> in tests; null uses the saved launcher setting.</summary>
+    internal int? ConfiguredMemoryGbOverride { get; init; }
+
     private bool IsPotatoMode => PotatoModeOverride ?? LauncherSettings.PotatoMode;
+    private int EffectiveMemoryGb => ConfiguredMemoryGbOverride ?? LauncherSettings.MemoryGb;
 
     private readonly LauncherPaths _paths;
     private readonly HttpClient _http;
@@ -168,10 +172,16 @@ public sealed class PackSyncService : IDisposable
 
         var potatoMode = IsPotatoMode;
 
+        // Targeted, idempotent migration for existing modernfix-mixins.properties so stale installed clients
+        // never retain mixin.perf.dynamic_resources=true (~44.5k ModelBakery WARNs/boot) even when the release
+        // tag is unchanged or the launcher runs offline.
+        if (!InLinkedFolder(GameDirectory, ModernFixConfigMigration.RelativePath))
+            ModernFixConfigMigration.MigrateFile(SafePath(GameDirectory, ModernFixConfigMigration.RelativePath) ?? "");
+
         // Targeted, idempotent migration for existing DistantHorizons.toml files preserved by UserSettingsGuard.
         const string dhRelativePath = "config/DistantHorizons.toml";
         if (!potatoMode && !InLinkedFolder(GameDirectory, dhRelativePath))
-            DistantHorizonsConfigMigration.MigrateFile(SafePath(GameDirectory, dhRelativePath) ?? "");
+            DistantHorizonsConfigMigration.MigrateFile(SafePath(GameDirectory, dhRelativePath) ?? "", EffectiveMemoryGb);
 
         // One-time, non-destructive migration for existing options.txt files preserved by UserSettingsGuard:
         // enables bundled Better-Leaves / OalgoCraft-UI resource packs and MC 26.4's cutoutLeaves:true.
@@ -205,6 +215,18 @@ public sealed class PackSyncService : IDisposable
                 manifest.KeybindMigrationVersion = KeybindMigration.CurrentVersion;
                 SaveManifest(manifest);
             }
+        }
+
+        // One-time targeted clash fix for upgraded clients that skipped full-layout migration (or already had
+        // KeybindMigrationVersion=1): moves colliding Iris/SkyAesthetics K defaults to F8/unbound without
+        // touching the player's own keybinds.
+        if (!potatoMode &&
+            manifest.KeybindClashMigrationVersion < KeybindMigration.CurrentClashMigrationVersion &&
+            !InLinkedFolder(GameDirectory, optionsRelativePath) &&
+            KeybindMigration.MigrateKnownClashes(GameDirectory))
+        {
+            manifest.KeybindClashMigrationVersion = KeybindMigration.CurrentClashMigrationVersion;
+            SaveManifest(manifest);
         }
 
         // 2. mods from Cloudflare R2, through the access server
@@ -497,13 +519,15 @@ public sealed class PackSyncService : IDisposable
             if (existed)
                 ClearReadOnlyIfPresent(destination);
             entry.ExtractToFile(destination, overwrite: true);
-            if (!existed && ProcessorCount <= ClientSetupService.FourCoreMaxLogicalProcessors)
+            if (!existed)
             {
-                if (string.Equals(relative, "config/sodium-options.json", StringComparison.OrdinalIgnoreCase))
+                var lowCoreHost = ProcessorCount <= ClientSetupService.FourCoreMaxLogicalProcessors;
+                var lowHeapClient = EffectiveMemoryGb is > 0 and <= DistantHorizonsConfigMigration.LowHeapMemoryThresholdGb;
+                if (lowCoreHost && string.Equals(relative, "config/sodium-options.json", StringComparison.OrdinalIgnoreCase))
                     ClientSetupService.PatchFreshSodiumOptions(destination);
-                else if (string.Equals(relative, "config/DistantHorizons.toml", StringComparison.OrdinalIgnoreCase))
+                else if ((lowCoreHost || lowHeapClient) && string.Equals(relative, "config/DistantHorizons.toml", StringComparison.OrdinalIgnoreCase))
                     ClientSetupService.PatchFreshDistantHorizonsToml(destination);
-                else if (string.Equals(relative, "options.txt", StringComparison.OrdinalIgnoreCase))
+                else if (lowCoreHost && string.Equals(relative, "options.txt", StringComparison.OrdinalIgnoreCase))
                     ClientSetupService.PatchFreshOptionsTxt(destination);
             }
             if (installedSet.Add(relative))
@@ -954,6 +978,7 @@ public sealed class PackSyncService : IDisposable
         public List<string> PendingDeleteFiles { get; set; } = [];
         public int OptionsMigrationVersion { get; set; }
         public int KeybindMigrationVersion { get; set; }
+        public int KeybindClashMigrationVersion { get; set; }
         public Dictionary<string, string> Mods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, string> ParkedMods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
