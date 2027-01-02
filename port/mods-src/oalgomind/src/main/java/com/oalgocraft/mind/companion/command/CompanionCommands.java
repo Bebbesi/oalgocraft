@@ -6,8 +6,12 @@ import com.google.gson.JsonParser;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.companion.ai.CompanionActionExecutor;
+import com.oalgocraft.mind.companion.ai.CompanionAnimationController;
 import com.oalgocraft.mind.companion.ai.CompanionPathNavigator;
 import com.oalgocraft.mind.companion.ai.CompanionAvatarBrainExecutor;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter;
@@ -20,15 +24,27 @@ import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.net.CompanionNetworking;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceProsody;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.AskServer;
+import net.minecraft.commands.suggestions.SerializableCustomSuggestion;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -51,6 +67,700 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 public final class CompanionCommands {
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
 
+    // -------------------------------------------------------------------------
+    // Pre-Sorted Zero-Allocation Tab-Completion Indices (built once at class load)
+    // -------------------------------------------------------------------------
+
+    /** Pre-sorted root subcommands for {@code /mind} and {@code /ai}. */
+    public static final PreSortedSuggestionIndex ROOT_SUBCOMMANDS_INDEX = PreSortedSuggestionIndex.of(
+            "anim", "autoemote", "avatar", "caress", "dance", "debug", "dismiss", "emote",
+            "favoutfit", "follow", "gogoloco", "guard", "hub", "hug", "list", "mode", "order",
+            "outfit", "outfitset", "pose", "radial", "recover", "resetoutfit", "say", "spawn",
+            "stay", "toggles", "tp", "voice"
+    );
+
+    /** Pre-sorted index of all 192 canonical animation clip IDs from {@link CompanionAnimationController}. */
+    public static final PreSortedSuggestionIndex ANIMATION_CLIPS_INDEX =
+            PreSortedSuggestionIndex.fromCollection(CompanionAnimationController.allAnimations().keySet());
+
+    /** Pre-sorted index of all animation categories &amp; umbrella filters. */
+    public static final PreSortedSuggestionIndex ANIMATION_CATEGORIES_INDEX = buildAnimationCategoriesIndex();
+
+    /** Pre-sorted dance styles (6 families + random + all 60 dance clip IDs). */
+    public static final PreSortedSuggestionIndex DANCE_STYLES_INDEX = buildDanceStylesIndex();
+
+    /** Pre-sorted hug styles (random + all hug clip IDs). */
+    public static final PreSortedSuggestionIndex HUG_STYLES_INDEX = buildSubcategoryStylesIndex("hug");
+
+    /** Pre-sorted caress styles (random + all caress clip IDs). */
+    public static final PreSortedSuggestionIndex CARESS_STYLES_INDEX = buildSubcategoryStylesIndex("caress");
+
+    public static final PreSortedSuggestionIndex PRESETS_INDEX = PreSortedSuggestionIndex.of(
+            "antigravity", "builder", "engineer", "kaira", "scout", "sentinel"
+    );
+
+    public static final PreSortedSuggestionIndex AI_MODES_INDEX = PreSortedSuggestionIndex.of(
+            "external", "hybrid", "local"
+    );
+
+    public static final PreSortedSuggestionIndex POSES_INDEX = PreSortedSuggestionIndex.of(
+            "afk_float", "crouch_low", "float_fly", "float_meditate", "float_sit", "float_zerog",
+            "lay_back", "lay_side", "none", "sit_crossed", "sit_ledge", "sit_relaxed", "stand", "stand_relaxed"
+    );
+
+    public static final PreSortedSuggestionIndex GOGOLOCO_POSES_INDEX = PreSortedSuggestionIndex.of(
+            "afk_float", "crouch_low", "float_fly", "float_meditate", "float_sit", "float_zerog",
+            "keep", "lay_back", "lay_side", "none", "reset", "sit_crossed", "sit_ledge",
+            "sit_relaxed", "stand", "stand_relaxed", "status"
+    );
+
+    public static final PreSortedSuggestionIndex BOOL_INDEX = PreSortedSuggestionIndex.of(
+            "false", "off", "on", "true"
+    );
+
+    public static final PreSortedSuggestionIndex LOCK_INDEX = PreSortedSuggestionIndex.of(
+            "false", "keep", "lock", "off", "on", "true", "unlock"
+    );
+
+    public static final PreSortedSuggestionIndex AUTOEMOTE_STATE_INDEX = PreSortedSuggestionIndex.of(
+            "keep", "off", "on", "status"
+    );
+
+    public static final PreSortedSuggestionIndex AUTOEMOTE_IDLE_INDEX = PreSortedSuggestionIndex.of(
+            "idleOff", "idleOn", "keep", "off", "on"
+    );
+
+    public static final PreSortedSuggestionIndex FAVOUTFIT_ACTION_INDEX = PreSortedSuggestionIndex.of(
+            "apply", "delete", "list", "save"
+    );
+
+    public static final PreSortedSuggestionIndex EMOTE_COMMON_INDEX = PreSortedSuggestionIndex.of(
+            "angry", "blush", "clear", "confused", "happy", "heart_eyes", "neutral",
+            "sad", "shock", "sleepy", "smile", "smug", "surprised", "wink"
+    );
+
+    public static final PreSortedSuggestionIndex VOICE_EMOTION_INDEX = PreSortedSuggestionIndex.of(
+            "angry", "excited", "happy", "neutral", "sad", "surprised", "whisper"
+    );
+
+    public static final PreSortedSuggestionIndex VOICE_LANG_INDEX = PreSortedSuggestionIndex.of(
+            "de", "en", "en-us", "es", "fr", "it", "ja", "pt"
+    );
+
+    public static final PreSortedSuggestionIndex VOICE_STYLE_INDEX = PreSortedSuggestionIndex.of(
+            "cheerful", "excited", "gentle", "natural", "serious", "whisper"
+    );
+
+    public static final PreSortedSuggestionIndex VOICE_SPEED_INDEX = PreSortedSuggestionIndex.of(
+            "0.75", "0.9", "1.0", "1.15", "1.25", "1.5"
+    );
+
+    public static final PreSortedSuggestionIndex VOICE_PITCH_INDEX = PreSortedSuggestionIndex.of(
+            "-2.0", "-1.0", "0.0", "1.0", "2.0"
+    );
+
+    public static final PreSortedSuggestionIndex VOICE_VOLUME_INDEX = PreSortedSuggestionIndex.of(
+            "0.5", "0.75", "1.0", "1.25", "1.5"
+    );
+
+    public static final PreSortedSuggestionIndex HEIGHT_INDEX = PreSortedSuggestionIndex.of(
+            "-0.5", "-0.25", "0.0", "0.25", "0.5", "1.0"
+    );
+
+    public static final PreSortedSuggestionIndex ANIM_SPEED_INDEX = PreSortedSuggestionIndex.of(
+            "0.5", "0.75", "1.0", "1.25", "1.5", "2.0"
+    );
+
+    // Pre-allocated MC 26.4 CustomSuggestion providers (zero per-keystroke provider allocation)
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_COMPANION_NAMES =
+            new DynamicCompanionNameSuggestion().toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_PRESETS =
+            new PreSortedCustomSuggestion(PRESETS_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_AI_MODES =
+            new PreSortedCustomSuggestion(AI_MODES_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_ANIMATION_CLIPS =
+            new PreSortedCustomSuggestion(ANIMATION_CLIPS_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_ANIMATION_CATEGORIES =
+            new PreSortedCustomSuggestion(ANIMATION_CATEGORIES_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_DANCE_STYLES =
+            new PreSortedCustomSuggestion(DANCE_STYLES_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_HUG_STYLES =
+            new PreSortedCustomSuggestion(HUG_STYLES_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_CARESS_STYLES =
+            new PreSortedCustomSuggestion(CARESS_STYLES_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_POSES =
+            new PreSortedCustomSuggestion(POSES_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_GOGOLOCO_POSES =
+            new PreSortedCustomSuggestion(GOGOLOCO_POSES_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_BOOL =
+            new PreSortedCustomSuggestion(BOOL_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_LOCK =
+            new PreSortedCustomSuggestion(LOCK_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_AUTOEMOTE_STATE =
+            new PreSortedCustomSuggestion(AUTOEMOTE_STATE_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_AUTOEMOTE_IDLE =
+            new PreSortedCustomSuggestion(AUTOEMOTE_IDLE_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_FAVOUTFIT_ACTION =
+            new PreSortedCustomSuggestion(FAVOUTFIT_ACTION_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_EMOTE_COMMON =
+            new PreSortedCustomSuggestion(EMOTE_COMMON_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_VOICE_EMOTION =
+            new PreSortedCustomSuggestion(VOICE_EMOTION_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_VOICE_LANG =
+            new PreSortedCustomSuggestion(VOICE_LANG_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_VOICE_STYLE =
+            new PreSortedCustomSuggestion(VOICE_STYLE_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_VOICE_SPEED =
+            new PreSortedCustomSuggestion(VOICE_SPEED_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_VOICE_PITCH =
+            new PreSortedCustomSuggestion(VOICE_PITCH_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_VOICE_VOLUME =
+            new PreSortedCustomSuggestion(VOICE_VOLUME_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_HEIGHT =
+            new PreSortedCustomSuggestion(HEIGHT_INDEX).toBrigadier();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_ANIM_SPEED =
+            new PreSortedCustomSuggestion(ANIM_SPEED_INDEX).toBrigadier();
+
+    private static PreSortedSuggestionIndex buildAnimationCategoriesIndex() {
+        Set<String> cats = new LinkedHashSet<>(CompanionAnimationController.categoryCounts().keySet());
+        cats.add("all");
+        cats.add("hug");
+        cats.add("caress");
+        cats.add("dance");
+        cats.add("combat");
+        cats.add("emote");
+        cats.add("pose");
+        return PreSortedSuggestionIndex.fromCollection(cats);
+    }
+
+    private static PreSortedSuggestionIndex buildDanceStylesIndex() {
+        Set<String> styles = new LinkedHashSet<>();
+        styles.add("random");
+        styles.add("pop");
+        styles.add("cute");
+        styles.add("electronic");
+        styles.add("classical");
+        styles.add("hiphop");
+        styles.add("acrobatic");
+        for (CompanionAnimationController.AnimationEntry e : CompanionAnimationController.listAnimations("dance", "")) {
+            styles.add(e.id());
+        }
+        return PreSortedSuggestionIndex.fromCollection(styles);
+    }
+
+    private static PreSortedSuggestionIndex buildSubcategoryStylesIndex(String category) {
+        Set<String> styles = new LinkedHashSet<>();
+        styles.add("random");
+        for (CompanionAnimationController.AnimationEntry e : CompanionAnimationController.listAnimations(category, "")) {
+            styles.add(e.id());
+        }
+        return PreSortedSuggestionIndex.fromCollection(styles);
+    }
+
+    /**
+     * Immutable, pre-sorted ASCII suggestion index supporting O(log N) binary-search prefix and
+     * word-segment ({@code _}, {@code .}, {@code /}, {@code -}) completion with strictly
+     * {@code 0 B} per-keystroke heap allocations during lookup and callback emission.
+     */
+    public static final class PreSortedSuggestionIndex {
+        private final String[] items;
+        private final String[] lowerItems;
+        private final List<String> immutableList;
+        private final String[] subtokenKeys;
+        private final int[] subtokenEntryIdx;
+
+        private PreSortedSuggestionIndex(String[] sortedItems) {
+            this.items = sortedItems;
+            int n = sortedItems.length;
+            boolean allLower = true;
+            String[] lower = new String[n];
+            for (int i = 0; i < n; i++) {
+                String lo = sortedItems[i].toLowerCase(Locale.ROOT);
+                lower[i] = lo;
+                if (!lo.equals(sortedItems[i])) {
+                    allLower = false;
+                }
+            }
+            this.lowerItems = allLower ? sortedItems : lower;
+            this.immutableList = List.of(sortedItems);
+
+            // Pre-index word-boundary subtokens (after '_', '.', '/', '-') sorted for O(log M) segment completion.
+            List<SubtokenPair> pairs = new ArrayList<>(n * 2);
+            for (int i = 0; i < n; i++) {
+                String lo = this.lowerItems[i];
+                int len = lo.length();
+                for (int p = 0; p + 1 < len; p++) {
+                    char ch = lo.charAt(p);
+                    if (ch == '_' || ch == '.' || ch == '/' || ch == '-') {
+                        int segStart = p + 1;
+                        if (segStart < len) {
+                            char next = lo.charAt(segStart);
+                            if (next != '_' && next != '.' && next != '/' && next != '-') {
+                                pairs.add(new SubtokenPair(lo.substring(segStart), i));
+                            }
+                        }
+                    }
+                }
+            }
+            pairs.sort((a, b) -> {
+                int cmp = a.token.compareTo(b.token);
+                return cmp != 0 ? cmp : Integer.compare(a.entryIdx, b.entryIdx);
+            });
+            int m = pairs.size();
+            this.subtokenKeys = new String[m];
+            this.subtokenEntryIdx = new int[m];
+            for (int i = 0; i < m; i++) {
+                SubtokenPair pair = pairs.get(i);
+                this.subtokenKeys[i] = pair.token;
+                this.subtokenEntryIdx[i] = pair.entryIdx;
+            }
+        }
+
+        private record SubtokenPair(String token, int entryIdx) {
+        }
+
+        public static PreSortedSuggestionIndex of(String... rawItems) {
+            if (rawItems == null || rawItems.length == 0) {
+                return new PreSortedSuggestionIndex(new String[0]);
+            }
+            return fromCollection(Arrays.asList(rawItems));
+        }
+
+        public static PreSortedSuggestionIndex fromCollection(Collection<String> rawItems) {
+            if (rawItems == null || rawItems.isEmpty()) {
+                return new PreSortedSuggestionIndex(new String[0]);
+            }
+            List<String> cleaned = new ArrayList<>(rawItems.size());
+            for (String s : rawItems) {
+                if (s != null) {
+                    String t = s.trim();
+                    if (!t.isEmpty()) {
+                        cleaned.add(t);
+                    }
+                }
+            }
+            cleaned.sort((a, b) -> {
+                int ci = a.compareToIgnoreCase(b);
+                return ci != 0 ? ci : a.compareTo(b);
+            });
+            // Deduplicate sorted list
+            List<String> unique = new ArrayList<>(cleaned.size());
+            String prev = null;
+            for (int i = 0, n = cleaned.size(); i < n; i++) {
+                String cur = cleaned.get(i);
+                if (!cur.equals(prev)) {
+                    unique.add(cur);
+                    prev = cur;
+                }
+            }
+            return new PreSortedSuggestionIndex(unique.toArray(new String[0]));
+        }
+
+        public int size() {
+            return items.length;
+        }
+
+        public String get(int index) {
+            return items[index];
+        }
+
+        public List<String> asList() {
+            return immutableList;
+        }
+
+        public static int rangeStart(long packedRange) {
+            return (int) (packedRange >>> 32);
+        }
+
+        public static int rangeEnd(long packedRange) {
+            return (int) packedRange;
+        }
+
+        public static int rangeCount(long packedRange) {
+            return Math.max(0, rangeEnd(packedRange) - rangeStart(packedRange));
+        }
+
+        /**
+         * O(log N) binary-search direct prefix lookup returning packed {@code (lo << 32) | hi}.
+         * Allocates strictly {@code 0} bytes per call regardless of query casing or edge whitespace.
+         */
+        public long findPrefixRange(CharSequence query) {
+            return findPrefixRangeIn(lowerItems, query);
+        }
+
+        /**
+         * O(log M) binary-search word-segment prefix lookup (e.g. {@code "warm"} matching
+         * {@code "hug_warm"}) returning packed {@code (lo << 32) | hi} into {@code subtokenKeys}.
+         * Allocates strictly {@code 0} bytes per call.
+         */
+        public long findSubtokenPrefixRange(CharSequence query) {
+            return findPrefixRangeIn(subtokenKeys, query);
+        }
+
+        /**
+         * Zero-allocation match emitter: emits all direct prefix matches first in sorted order,
+         * followed by unique word-segment prefix matches in sorted order. Uses 4 stack-allocated
+         * {@code long} bitmasks (covering up to 256 items) for {@code 0 B} deduplication.
+         */
+        public int forEachMatch(CharSequence query, Consumer<String> sink) {
+            if (sink == null || items.length == 0) {
+                return 0;
+            }
+            int qStart = trimStart(query);
+            int qEnd = trimEnd(query, qStart);
+            if (qStart >= qEnd) {
+                for (int i = 0, n = items.length; i < n; i++) {
+                    sink.accept(items[i]);
+                }
+                return items.length;
+            }
+            long pRange = findPrefixRangeSlice(lowerItems, query, qStart, qEnd);
+            int pLo = rangeStart(pRange);
+            int pHi = rangeEnd(pRange);
+            int emitted = 0;
+            for (int i = pLo; i < pHi; i++) {
+                sink.accept(items[i]);
+                emitted++;
+            }
+
+            long sRange = findPrefixRangeSlice(subtokenKeys, query, qStart, qEnd);
+            int sLo = rangeStart(sRange);
+            int sHi = rangeEnd(sRange);
+            if (sLo < sHi) {
+                long b0 = 0L;
+                long b1 = 0L;
+                long b2 = 0L;
+                long b3 = 0L;
+                boolean[] overflowSeen = items.length > 256 ? new boolean[items.length] : null;
+                for (int i = sLo; i < sHi; i++) {
+                    int idx = subtokenEntryIdx[i];
+                    if (idx >= pLo && idx < pHi) {
+                        continue;
+                    }
+                    if (idx < 64) {
+                        long bit = 1L << idx;
+                        if ((b0 & bit) != 0L) {
+                            continue;
+                        }
+                        b0 |= bit;
+                    } else if (idx < 128) {
+                        long bit = 1L << (idx - 64);
+                        if ((b1 & bit) != 0L) {
+                            continue;
+                        }
+                        b1 |= bit;
+                    } else if (idx < 192) {
+                        long bit = 1L << (idx - 128);
+                        if ((b2 & bit) != 0L) {
+                            continue;
+                        }
+                        b2 |= bit;
+                    } else if (idx < 256) {
+                        long bit = 1L << (idx - 192);
+                        if ((b3 & bit) != 0L) {
+                            continue;
+                        }
+                        b3 |= bit;
+                    } else if (overflowSeen != null) {
+                        if (overflowSeen[idx]) {
+                            continue;
+                        }
+                        overflowSeen[idx] = true;
+                    }
+                    sink.accept(items[idx]);
+                    emitted++;
+                }
+            }
+            return emitted;
+        }
+
+        /**
+         * Populates a Brigadier {@link SuggestionsBuilder} directly from pre-sorted arrays with
+         * zero lambda, iterator, lowercase, or temporary list allocations.
+         */
+        public CompletableFuture<Suggestions> suggestInto(SuggestionsBuilder builder) {
+            if (builder == null || items.length == 0) {
+                return builder != null ? builder.buildFuture() : Suggestions.empty();
+            }
+            String rem = builder.getRemainingLowerCase();
+            int qStart = trimStart(rem);
+            int qEnd = trimEnd(rem, qStart);
+            if (qStart >= qEnd) {
+                for (int i = 0, n = items.length; i < n; i++) {
+                    builder.suggest(items[i]);
+                }
+                return builder.buildFuture();
+            }
+
+            long pRange = findPrefixRangeSlice(lowerItems, rem, qStart, qEnd);
+            int pLo = rangeStart(pRange);
+            int pHi = rangeEnd(pRange);
+            for (int i = pLo; i < pHi; i++) {
+                builder.suggest(items[i]);
+            }
+
+            long sRange = findPrefixRangeSlice(subtokenKeys, rem, qStart, qEnd);
+            int sLo = rangeStart(sRange);
+            int sHi = rangeEnd(sRange);
+            if (sLo < sHi) {
+                long b0 = 0L;
+                long b1 = 0L;
+                long b2 = 0L;
+                long b3 = 0L;
+                boolean[] overflowSeen = items.length > 256 ? new boolean[items.length] : null;
+                for (int i = sLo; i < sHi; i++) {
+                    int idx = subtokenEntryIdx[i];
+                    if (idx >= pLo && idx < pHi) {
+                        continue;
+                    }
+                    if (idx < 64) {
+                        long bit = 1L << idx;
+                        if ((b0 & bit) != 0L) {
+                            continue;
+                        }
+                        b0 |= bit;
+                    } else if (idx < 128) {
+                        long bit = 1L << (idx - 64);
+                        if ((b1 & bit) != 0L) {
+                            continue;
+                        }
+                        b1 |= bit;
+                    } else if (idx < 192) {
+                        long bit = 1L << (idx - 128);
+                        if ((b2 & bit) != 0L) {
+                            continue;
+                        }
+                        b2 |= bit;
+                    } else if (idx < 256) {
+                        long bit = 1L << (idx - 192);
+                        if ((b3 & bit) != 0L) {
+                            continue;
+                        }
+                        b3 |= bit;
+                    } else if (overflowSeen != null) {
+                        if (overflowSeen[idx]) {
+                            continue;
+                        }
+                        overflowSeen[idx] = true;
+                    }
+                    builder.suggest(items[idx]);
+                }
+            }
+            return builder.buildFuture();
+        }
+
+        private static long findPrefixRangeIn(String[] sortedLower, CharSequence query) {
+            int n = sortedLower.length;
+            if (n == 0) {
+                return 0L;
+            }
+            int qStart = trimStart(query);
+            int qEnd = trimEnd(query, qStart);
+            if (qStart >= qEnd) {
+                return (long) n;
+            }
+            return findPrefixRangeSlice(sortedLower, query, qStart, qEnd);
+        }
+
+        private static long findPrefixRangeSlice(String[] sortedLower, CharSequence query, int qStart, int qEnd) {
+            int n = sortedLower.length;
+            int qLen = qEnd - qStart;
+
+            // Lower bound: first index where sortedLower[i] >= queryLower
+            int lo = 0;
+            int hi = n;
+            while (lo < hi) {
+                int mid = (lo + hi) >>> 1;
+                if (compareCandidateToQueryPrefix(sortedLower[mid], query, qStart, qLen) < 0) {
+                    lo = mid + 1;
+                } else {
+                    hi = mid;
+                }
+            }
+            int start = lo;
+            if (start >= n || !startsWithIgnoreCaseAscii(sortedLower[start], query, qStart, qLen)) {
+                return (((long) start) << 32) | (start & 0xFFFF_FFFFL);
+            }
+
+            // Upper bound: first index after start where sortedLower[i] does NOT start with queryLower
+            lo = start + 1;
+            hi = n;
+            while (lo < hi) {
+                int mid = (lo + hi) >>> 1;
+                if (startsWithIgnoreCaseAscii(sortedLower[mid], query, qStart, qLen)) {
+                    lo = mid + 1;
+                } else {
+                    hi = mid;
+                }
+            }
+            int end = lo;
+            return (((long) start) << 32) | (end & 0xFFFF_FFFFL);
+        }
+
+        private static int compareCandidateToQueryPrefix(String lowerCandidate, CharSequence query, int qStart, int qLen) {
+            int cLen = lowerCandidate.length();
+            int lim = Math.min(cLen, qLen);
+            for (int i = 0; i < lim; i++) {
+                char c1 = lowerCandidate.charAt(i);
+                char c2 = toLowerAscii(query.charAt(qStart + i));
+                if (c1 != c2) {
+                    return c1 - c2;
+                }
+            }
+            return cLen < qLen ? -1 : 0;
+        }
+
+        private static boolean startsWithIgnoreCaseAscii(String lowerCandidate, CharSequence query, int qStart, int qLen) {
+            if (lowerCandidate.length() < qLen) {
+                return false;
+            }
+            for (int i = 0; i < qLen; i++) {
+                if (lowerCandidate.charAt(i) != toLowerAscii(query.charAt(qStart + i))) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static int trimStart(CharSequence s) {
+            if (s == null) {
+                return 0;
+            }
+            int len = s.length();
+            int i = 0;
+            while (i < len && s.charAt(i) <= ' ') {
+                i++;
+            }
+            return i;
+        }
+
+        private static int trimEnd(CharSequence s, int start) {
+            if (s == null) {
+                return 0;
+            }
+            int end = s.length();
+            while (end > start && s.charAt(end - 1) <= ' ') {
+                end--;
+            }
+            return end;
+        }
+
+        private static char toLowerAscii(char c) {
+            return (c >= 'A' && c <= 'Z') ? (char) (c + 32) : c;
+        }
+    }
+
+    /**
+     * MC 26.4 native {@link ServerOnlyCustomSuggestion} backed by a {@link PreSortedSuggestionIndex}
+     * on the server/console and a built-in vanilla {@link SuggestLiteralString} on multiplayer
+     * clients (100% {@code SuggestionBox.fromFullTree} and {@code ClientboundCommandsPacket} clean).
+     */
+    private static final class PreSortedCustomSuggestion implements ServerOnlyCustomSuggestion {
+        private final PreSortedSuggestionIndex index;
+        private final SerializableCustomSuggestion clientSerializable;
+
+        PreSortedCustomSuggestion(PreSortedSuggestionIndex index) {
+            this.index = index;
+            this.clientSerializable = new SuggestLiteralString(index.asList());
+        }
+
+        @Override
+        public CompletableFuture<Suggestions> generate(
+                CommandContext<? extends SuggestionContext> ctx,
+                SuggestionsBuilder builder
+        ) {
+            return index.suggestInto(builder);
+        }
+
+        @Override
+        public CompletableFuture<Suggestions> generate(
+                MinecraftServer server,
+                CommandContext<? extends SuggestionContext> ctx,
+                SuggestionsBuilder builder
+        ) {
+            return index.suggestInto(builder);
+        }
+
+        @Override
+        public SerializableCustomSuggestion serializable() {
+            return clientSerializable;
+        }
+    }
+
+    /**
+     * MC 26.4 native dynamic companion name suggestion provider querying active companions on the
+     * server without allocating intermediate lists, falling back to preset names when none exist.
+     */
+    private static final class DynamicCompanionNameSuggestion implements ServerOnlyCustomSuggestion {
+        @Override
+        public CompletableFuture<Suggestions> generate(
+                CommandContext<? extends SuggestionContext> ctx,
+                SuggestionsBuilder builder
+        ) {
+            SuggestionContext source = ctx != null ? ctx.getSource() : null;
+            MinecraftServer server = source != null ? source.server() : null;
+            if (server == null) {
+                return PRESETS_INDEX.suggestInto(builder);
+            }
+            return generate(server, ctx, builder);
+        }
+
+        @Override
+        public CompletableFuture<Suggestions> generate(
+                MinecraftServer server,
+                CommandContext<? extends SuggestionContext> ctx,
+                SuggestionsBuilder builder
+        ) {
+            if (builder == null) {
+                return Suggestions.empty();
+            }
+            if (server == null) {
+                return PRESETS_INDEX.suggestInto(builder);
+            }
+            SuggestionContext source = ctx != null ? ctx.getSource() : null;
+            ServerPlayer player = (source != null && source.entity() instanceof ServerPlayer sp) ? sp : null;
+            boolean all = player == null || CompanionManager.isOp(player);
+            List<OalgoCompanionEntity> active = CompanionManager.get(server).list(player, all);
+            if (active.isEmpty()) {
+                return PRESETS_INDEX.suggestInto(builder);
+            }
+            String rem = builder.getRemainingLowerCase();
+            int remLen = rem.length();
+            for (int i = 0, n = active.size(); i < n; i++) {
+                String name = active.get(i).getCompanionName();
+                if (name != null && !name.isEmpty() && matchesPrefixIgnoreCase(name, rem, remLen)) {
+                    builder.suggest(name);
+                }
+            }
+            return builder.buildFuture();
+        }
+
+        @Override
+        public SerializableCustomSuggestion serializable() {
+            return AskServer.INSTANCE;
+        }
+
+        private static boolean matchesPrefixIgnoreCase(String candidate, String remLower, int remLen) {
+            if (remLen == 0) {
+                return true;
+            }
+            int cLen = candidate.length();
+            if (cLen < remLen) {
+                return false;
+            }
+            for (int i = 0; i < remLen; i++) {
+                char ch = candidate.charAt(i);
+                if (ch >= 'A' && ch <= 'Z') {
+                    ch = (char) (ch + 32);
+                }
+                if (ch != remLower.charAt(i)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
     private CompanionCommands() {
     }
 
@@ -71,30 +781,38 @@ public final class CompanionCommands {
                 .then(Commands.literal("spawn")
                         .executes(ctx -> cmdSpawn(ctx, "Antigravity"))
                         .then(Commands.argument("preset", StringArgument.word())
+                                .suggests(SUGGEST_PRESETS)
                                 .executes(ctx -> cmdSpawn(ctx, StringArgument.getString(ctx, "preset")))))
                 .then(Commands.literal("dismiss")
                         .executes(ctx -> cmdDismiss(ctx, "all"))
                         .then(Commands.argument("target", StringArgument.greedyString())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .executes(ctx -> cmdDismiss(ctx, StringArgument.getString(ctx, "target")))))
                 .then(Commands.literal("recover")
                         .executes(ctx -> cmdRecover(ctx, ""))
                         .then(Commands.argument("name", StringArgument.greedyString())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .executes(ctx -> cmdRecover(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("list").executes(CompanionCommands::cmdList))
                 .then(Commands.literal("tp")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .executes(ctx -> cmdTp(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("follow")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .executes(ctx -> cmdFollow(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("stay")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .executes(ctx -> cmdStay(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("guard")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .executes(ctx -> cmdGuard(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("order")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .then(Commands.argument("text", StringArgument.greedyString())
                                         .executes(ctx -> cmdOrder(
                                                 ctx,
@@ -103,7 +821,9 @@ public final class CompanionCommands {
                                         )))))
                 .then(Commands.literal("mode")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .then(Commands.argument("aiMode", StringArgument.word())
+                                        .suggests(SUGGEST_AI_MODES)
                                         .executes(ctx -> cmdMode(
                                                 ctx,
                                                 StringArgument.getString(ctx, "name"),
@@ -111,14 +831,86 @@ public final class CompanionCommands {
                                         )))))
                 .then(Commands.literal("say")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .then(Commands.argument("text", StringArgument.greedyString())
                                         .executes(ctx -> cmdSay(
                                                 ctx,
                                                 StringArgument.getString(ctx, "name"),
                                                 StringArgument.getString(ctx, "text")
                                         )))))
+                .then(Commands.literal("anim")
+                        .then(Commands.literal("list")
+                                .executes(ctx -> cmdAnimList(ctx, "all"))
+                                .then(Commands.argument("category", StringArgument.word())
+                                        .suggests(SUGGEST_ANIMATION_CATEGORIES)
+                                        .executes(ctx -> cmdAnimList(ctx, StringArgument.getString(ctx, "category")))))
+                        .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
+                                .then(Commands.literal("stop")
+                                        .executes(ctx -> cmdAnimStop(ctx, StringArgument.getString(ctx, "name"))))
+                                .then(Commands.argument("clip", StringArgument.word())
+                                        .suggests(SUGGEST_ANIMATION_CLIPS)
+                                        .executes(ctx -> cmdAnim(
+                                                ctx,
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "clip"),
+                                                null,
+                                                null
+                                        ))
+                                        .then(Commands.argument("speed", StringArgument.word())
+                                                .suggests(SUGGEST_ANIM_SPEED)
+                                                .executes(ctx -> cmdAnim(
+                                                        ctx,
+                                                        StringArgument.getString(ctx, "name"),
+                                                        StringArgument.getString(ctx, "clip"),
+                                                        StringArgument.getString(ctx, "speed"),
+                                                        null
+                                                ))
+                                                .then(Commands.argument("loop", StringArgument.word())
+                                                        .suggests(SUGGEST_BOOL)
+                                                        .executes(ctx -> cmdAnim(
+                                                                ctx,
+                                                                StringArgument.getString(ctx, "name"),
+                                                                StringArgument.getString(ctx, "clip"),
+                                                                StringArgument.getString(ctx, "speed"),
+                                                                StringArgument.getString(ctx, "loop")
+                                                        )))))))
+                .then(Commands.literal("dance")
+                        .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
+                                .executes(ctx -> cmdDance(ctx, StringArgument.getString(ctx, "name"), ""))
+                                .then(Commands.argument("style", StringArgument.word())
+                                        .suggests(SUGGEST_DANCE_STYLES)
+                                        .executes(ctx -> cmdDance(
+                                                ctx,
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "style")
+                                        )))))
+                .then(Commands.literal("hug")
+                        .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
+                                .executes(ctx -> cmdHug(ctx, StringArgument.getString(ctx, "name"), ""))
+                                .then(Commands.argument("style", StringArgument.word())
+                                        .suggests(SUGGEST_HUG_STYLES)
+                                        .executes(ctx -> cmdHug(
+                                                ctx,
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "style")
+                                        )))))
+                .then(Commands.literal("caress")
+                        .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
+                                .executes(ctx -> cmdCaress(ctx, StringArgument.getString(ctx, "name"), ""))
+                                .then(Commands.argument("style", StringArgument.word())
+                                        .suggests(SUGGEST_CARESS_STYLES)
+                                        .executes(ctx -> cmdCaress(
+                                                ctx,
+                                                StringArgument.getString(ctx, "name"),
+                                                StringArgument.getString(ctx, "style")
+                                        )))))
                 .then(Commands.literal("avatar")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .then(Commands.argument("model", StringArgument.greedyString())
                                         .executes(ctx -> cmdAvatar(
                                                 ctx,
@@ -127,6 +919,7 @@ public final class CompanionCommands {
                                         )))))
                 .then(Commands.literal("outfit")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .then(Commands.argument("args", StringArgument.greedyString())
                                         .executes(ctx -> cmdOutfit(
                                                 ctx,
@@ -135,6 +928,7 @@ public final class CompanionCommands {
                                         )))))
                 .then(Commands.literal("outfitset")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .then(Commands.argument("preset", StringArgument.greedyString())
                                         .executes(ctx -> cmdOutfitSet(
                                                 ctx,
@@ -143,13 +937,17 @@ public final class CompanionCommands {
                                         )))))
                 .then(Commands.literal("toggles")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .executes(ctx -> cmdToggles(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("resetoutfit")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .executes(ctx -> cmdResetOutfit(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("pose")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .then(Commands.argument("pose", StringArgument.word())
+                                        .suggests(SUGGEST_POSES)
                                         .executes(ctx -> cmdPose(
                                                 ctx,
                                                 StringArgument.getString(ctx, "name"),
@@ -157,7 +955,9 @@ public final class CompanionCommands {
                                         )))))
                 .then(Commands.literal("gogoloco")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .then(Commands.argument("pose", StringArgument.word())
+                                        .suggests(SUGGEST_GOGOLOCO_POSES)
                                         .executes(ctx -> cmdGoGoLoco(
                                                 ctx,
                                                 StringArgument.getString(ctx, "name"),
@@ -167,6 +967,7 @@ public final class CompanionCommands {
                                                 null
                                         ))
                                         .then(Commands.argument("height", StringArgument.word())
+                                                .suggests(SUGGEST_HEIGHT)
                                                 .executes(ctx -> cmdGoGoLoco(
                                                         ctx,
                                                         StringArgument.getString(ctx, "name"),
@@ -176,6 +977,7 @@ public final class CompanionCommands {
                                                         null
                                                 ))
                                                 .then(Commands.argument("lock", StringArgument.word())
+                                                        .suggests(SUGGEST_LOCK)
                                                         .executes(ctx -> cmdGoGoLoco(
                                                                 ctx,
                                                                 StringArgument.getString(ctx, "name"),
@@ -185,6 +987,7 @@ public final class CompanionCommands {
                                                                 null
                                                         ))
                                                         .then(Commands.argument("autoStand", StringArgument.word())
+                                                                .suggests(SUGGEST_BOOL)
                                                                 .executes(ctx -> cmdGoGoLoco(
                                                                         ctx,
                                                                         StringArgument.getString(ctx, "name"),
@@ -195,7 +998,9 @@ public final class CompanionCommands {
                                                                 ))))))))
                 .then(Commands.literal("emote")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .then(Commands.argument("expression", StringArgument.greedyString())
+                                        .suggests(SUGGEST_EMOTE_COMMON)
                                         .executes(ctx -> cmdEmote(
                                                 ctx,
                                                 StringArgument.getString(ctx, "name"),
@@ -203,7 +1008,9 @@ public final class CompanionCommands {
                                         )))))
                 .then(Commands.literal("autoemote")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .then(Commands.argument("state", StringArgument.word())
+                                        .suggests(SUGGEST_AUTOEMOTE_STATE)
                                         .executes(ctx -> cmdAutoEmote(
                                                 ctx,
                                                 StringArgument.getString(ctx, "name"),
@@ -211,6 +1018,7 @@ public final class CompanionCommands {
                                                 null
                                         ))
                                         .then(Commands.argument("idleState", StringArgument.word())
+                                                .suggests(SUGGEST_AUTOEMOTE_IDLE)
                                                 .executes(ctx -> cmdAutoEmote(
                                                         ctx,
                                                         StringArgument.getString(ctx, "name"),
@@ -219,7 +1027,9 @@ public final class CompanionCommands {
                                                 ))))))
                 .then(Commands.literal("favoutfit")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .then(Commands.argument("action", StringArgument.word())
+                                        .suggests(SUGGEST_FAVOUTFIT_ACTION)
                                         .executes(ctx -> cmdFavOutfit(
                                                 ctx,
                                                 StringArgument.getString(ctx, "name"),
@@ -235,21 +1045,25 @@ public final class CompanionCommands {
                                                 ))))))
                 .then(Commands.literal("radial")
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .executes(ctx -> cmdRadial(ctx, StringArgument.getString(ctx, "name")))))
                 .then(Commands.literal("voice")
                         .then(Commands.literal("status").executes(CompanionCommands::cmdVoiceStatus))
                         .then(Commands.literal("listen")
                                 .then(Commands.argument("state", StringArgument.word())
+                                        .suggests(SUGGEST_BOOL)
                                         .executes(ctx -> cmdVoiceListen(ctx, StringArgument.getString(ctx, "state")))))
                         .then(Commands.literal("mute").executes(ctx -> cmdVoiceMute(ctx, true)))
                         .then(Commands.literal("unmute").executes(ctx -> cmdVoiceMute(ctx, false)))
                         .then(Commands.literal("stop").executes(CompanionCommands::cmdVoiceStop))
                         .then(Commands.argument("name", StringArgument.word())
+                                .suggests(SUGGEST_COMPANION_NAMES)
                                 .then(Commands.literal("status")
                                         .executes(ctx -> cmdVoiceCompanionStatus(ctx, StringArgument.getString(ctx, "name"))))
                                 .then(Commands.literal("test")
                                         .executes(ctx -> cmdVoiceCompanionTest(ctx, StringArgument.getString(ctx, "name"), CompanionVoiceProsody.EMOTION_NEUTRAL))
                                         .then(Commands.argument("emotion", StringArgument.word())
+                                                .suggests(SUGGEST_VOICE_EMOTION)
                                                 .executes(ctx -> cmdVoiceCompanionTest(
                                                         ctx,
                                                         StringArgument.getString(ctx, "name"),
@@ -259,24 +1073,30 @@ public final class CompanionCommands {
                                         .executes(ctx -> cmdVoiceCompanionStop(ctx, StringArgument.getString(ctx, "name"))))
                                 .then(Commands.literal("lang")
                                         .then(Commands.argument("value", StringArgument.word())
+                                                .suggests(SUGGEST_VOICE_LANG)
                                                 .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "lang", StringArgument.getString(ctx, "value")))))
                                 .then(Commands.literal("speed")
                                         .then(Commands.argument("value", StringArgument.word())
+                                                .suggests(SUGGEST_VOICE_SPEED)
                                                 .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "speed", StringArgument.getString(ctx, "value")))))
                                 .then(Commands.literal("pitch")
                                         .then(Commands.argument("value", StringArgument.word())
+                                                .suggests(SUGGEST_VOICE_PITCH)
                                                 .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "pitch", StringArgument.getString(ctx, "value")))))
                                 .then(Commands.literal("volume")
                                         .then(Commands.argument("value", StringArgument.word())
+                                                .suggests(SUGGEST_VOICE_VOLUME)
                                                 .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "volume", StringArgument.getString(ctx, "value")))))
                                 .then(Commands.literal("style")
                                         .then(Commands.argument("value", StringArgument.word())
+                                                .suggests(SUGGEST_VOICE_STYLE)
                                                 .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "style", StringArgument.getString(ctx, "value")))))
                                 .then(Commands.literal("id")
                                         .then(Commands.argument("value", StringArgument.greedyString())
                                                 .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "id", StringArgument.getString(ctx, "value")))))
                                 .then(Commands.literal("bargein")
                                         .then(Commands.argument("value", StringArgument.word())
+                                                .suggests(SUGGEST_BOOL)
                                                 .executes(ctx -> cmdVoiceCompanionField(ctx, StringArgument.getString(ctx, "name"), "bargein", StringArgument.getString(ctx, "value")))))))
                 .then(Commands.literal("debug")
                         .then(Commands.literal("inspect").executes(CompanionCommands::cmdDebugInspect))
@@ -558,6 +1378,49 @@ public final class CompanionCommands {
     // -------------------------------------------------------------------------
     // Pure-Java Command Argument Parsers (unit-testable without MC bootstrap)
     // -------------------------------------------------------------------------
+
+    /** Parsed representation of {@code /mind anim <name> <clip|stop> [speed] [loop]}. */
+    public record AnimCommandArgs(boolean stop, String clip, Float speed, Boolean loop) {
+    }
+
+    /**
+     * Pure-Java parser for {@code /mind anim <name> <clip|stop> [speed] [loop]}.
+     */
+    public static Optional<AnimCommandArgs> parseAnimCommandArgs(
+            String clipArg,
+            String speedArg,
+            String loopArg
+    ) {
+        String cleanClip = stripQuotes(clipArg);
+        if (cleanClip.isEmpty()) {
+            return Optional.empty();
+        }
+        if (CompanionAnimationController.isClearAnimationToken(cleanClip)) {
+            return Optional.of(new AnimCommandArgs(true, CompanionAnimationController.ANIM_AUTO, null, null));
+        }
+
+        Float speed = null;
+        if (speedArg != null && !speedArg.isBlank() && !"_".equals(speedArg.trim())
+                && !"keep".equalsIgnoreCase(speedArg.trim())) {
+            Optional<Float> parsedSpeed = parseFiniteFloat(speedArg);
+            if (parsedSpeed.isEmpty()) {
+                return Optional.empty();
+            }
+            speed = CompanionAnimationController.clampSpeed(parsedSpeed.get());
+        }
+
+        Boolean loop = null;
+        if (loopArg != null && !loopArg.isBlank() && !"_".equals(loopArg.trim())
+                && !"keep".equalsIgnoreCase(loopArg.trim())) {
+            Optional<Boolean> parsedLoop = parseBoolToken(loopArg);
+            if (parsedLoop.isEmpty()) {
+                return Optional.empty();
+            }
+            loop = parsedLoop.get();
+        }
+
+        return Optional.of(new AnimCommandArgs(false, cleanClip, speed, loop));
+    }
 
     /** Parsed representation of {@code /mind outfit <name> <togglePath> <on|off|value>} or {@code reset}. */
     public record OutfitCommandArgs(boolean reset, String togglePath, float value) {
@@ -856,6 +1719,141 @@ public final class CompanionCommands {
             return trimmed.substring(1, trimmed.length() - 1).trim();
         }
         return trimmed;
+    }
+
+    // -------------------------------------------------------------------------
+    // Animation, Dance, Hug & Caress Handlers (192-Clip FBXCraft v5 Catalog)
+    // -------------------------------------------------------------------------
+
+    private static int cmdAnimList(CommandContext<CommandSourceStack> ctx, String categoryArg) {
+        CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
+        String cat = (categoryArg == null || categoryArg.isBlank()) ? "all" : categoryArg.trim();
+        List<CompanionAnimationController.AnimationEntry> entries =
+                CompanionAnimationController.listAnimations(cat, "");
+        if (entries.isEmpty()) {
+            src.sendFailure(Component.literal("[AI] No animations in category '" + cat
+                    + "'. Try: all, affection, dance, social, emotional, combat, work, locomotion, survival, relax, fantasy."));
+            return 0;
+        }
+        StringBuilder sb = new StringBuilder(256);
+        sb.append("[AI] Animations [").append(cat).append("] (").append(entries.size())
+                .append('/').append(CompanionAnimationController.catalogSize()).append("): ");
+        int shown = Math.min(16, entries.size());
+        for (int i = 0; i < shown; i++) {
+            if (i > 0) {
+                sb.append(", ");
+            }
+            sb.append(entries.get(i).id());
+        }
+        if (entries.size() > shown) {
+            sb.append(" ...(+").append(entries.size() - shown).append(" more)");
+        }
+        String text = sb.toString();
+        src.sendSuccess(() -> Component.literal(text), false);
+        return 1;
+    }
+
+    private static int cmdAnimStop(CommandContext<CommandSourceStack> ctx, String name) {
+        CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        JsonObject res = CompanionAnimationController.stopAnimation(opt.get(), null);
+        if (src.getPlayer() != null) {
+            CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+        }
+        return replyJsonResult(src, res);
+    }
+
+    private static int cmdAnim(
+            CommandContext<CommandSourceStack> ctx,
+            String name,
+            String clipArg,
+            String speedArg,
+            String loopArg
+    ) {
+        CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        Optional<AnimCommandArgs> parsedOpt = parseAnimCommandArgs(clipArg, speedArg, loopArg);
+        if (parsedOpt.isEmpty()) {
+            src.sendFailure(Component.literal(
+                    "[AI] Usage: /mind anim <name> <clip|stop> [speed 0.1..3.0] [loop true|false]"));
+            return 0;
+        }
+        AnimCommandArgs parsed = parsedOpt.get();
+        JsonObject res = parsed.stop()
+                ? CompanionAnimationController.stopAnimation(opt.get(), null)
+                : CompanionAnimationController.playAnimation(
+                        opt.get(), parsed.clip(), parsed.speed(), null, parsed.loop(), null, null);
+        if (src.getPlayer() != null) {
+            CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+        }
+        return replyJsonResult(src, res);
+    }
+
+    private static int cmdDance(CommandContext<CommandSourceStack> ctx, String name, String styleArg) {
+        CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        JsonObject res = CompanionAnimationController.performDance(opt.get(), styleArg, null);
+        if (src.getPlayer() != null) {
+            CompanionNetworking.pushRosterToPlayer(src.getPlayer());
+        }
+        return replyJsonResult(src, res);
+    }
+
+    private static int cmdHug(CommandContext<CommandSourceStack> ctx, String name, String styleArg) {
+        CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        ServerPlayer player = src.getPlayer();
+        String targetName = player != null ? player.getName().getString() : "";
+        JsonObject res = CompanionAnimationController.performHug(opt.get(), targetName, styleArg, null);
+        if (player != null) {
+            CompanionNetworking.pushRosterToPlayer(player);
+        }
+        return replyJsonResult(src, res);
+    }
+
+    private static int cmdCaress(CommandContext<CommandSourceStack> ctx, String name, String styleArg) {
+        CommandSourceStack src = ctx.getSource();
+        if (!requireAuthorized(src)) {
+            return 0;
+        }
+        Optional<OalgoCompanionEntity> opt = resolveOwned(ctx, name);
+        if (opt.isEmpty()) {
+            return 0;
+        }
+        ServerPlayer player = src.getPlayer();
+        String targetName = player != null ? player.getName().getString() : "";
+        JsonObject res = CompanionAnimationController.performCaress(opt.get(), targetName, styleArg, null);
+        if (player != null) {
+            CompanionNetworking.pushRosterToPlayer(player);
+        }
+        return replyJsonResult(src, res);
     }
 
     // -------------------------------------------------------------------------

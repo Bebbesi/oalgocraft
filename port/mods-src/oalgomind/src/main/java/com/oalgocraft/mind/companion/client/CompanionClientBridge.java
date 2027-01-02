@@ -8,11 +8,14 @@ import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader;
 import com.oalgocraft.mind.companion.entity.CompanionProfile;
 import com.oalgocraft.mind.companion.net.CompanionPayloads;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.resources.Identifier;
 
@@ -28,15 +31,36 @@ public final class CompanionClientBridge {
             "hybrid", "external", "local"
     };
 
+    private static final Identifier TEX_ANTIGRAVITY =
+            Identifier.fromNamespaceAndPath("oalgomind", "textures/entity/companion/antigravity.png");
+    private static final Identifier TEX_KAIRA =
+            Identifier.fromNamespaceAndPath("oalgomind", "textures/entity/companion/kaira.png");
+    private static final Identifier TEX_ENGINEER =
+            Identifier.fromNamespaceAndPath("oalgomind", "textures/entity/companion/engineer.png");
+    private static final Identifier TEX_SENTINEL =
+            Identifier.fromNamespaceAndPath("oalgomind", "textures/entity/companion/sentinel.png");
+    private static final Identifier TEX_BUILDER =
+            Identifier.fromNamespaceAndPath("oalgomind", "textures/entity/companion/builder.png");
+    private static final Identifier TEX_SCOUT =
+            Identifier.fromNamespaceAndPath("oalgomind", "textures/entity/companion/scout.png");
+
+    private static final RosterSnapshot EMPTY_SNAPSHOT = new RosterSnapshot(List.of(), Map.of());
+
     private static final AtomicReference<CompanionClientHooks> HOOKS = new AtomicReference<>();
-    private static final AtomicReference<List<CompanionRosterEntry>> ROSTER = new AtomicReference<>(List.of());
+    private static final AtomicReference<RosterSnapshot> ROSTER_SNAPSHOT = new AtomicReference<>(EMPTY_SNAPSHOT);
     private static final AtomicReference<VoiceStatus> VOICE_STATUS = new AtomicReference<>(VoiceStatus.DEFAULT);
     private static final AtomicReference<String> LAST_FEEDBACK = new AtomicReference<>("");
     private static final AtomicBoolean HUD_VISIBLE = new AtomicBoolean(true);
     private static final AtomicBoolean PTT_ACTIVE = new AtomicBoolean(false);
-    private static final AtomicReference<Long> LAST_SYNC_MS = new AtomicReference<>(0L);
+    private static final AtomicLong LAST_SYNC_MS = new AtomicLong(0L);
     private static final ConcurrentHashMap<String, String> SYNCED_CATALOG_JSON_BY_MODEL =
             new ConcurrentHashMap<>();
+
+    private record RosterSnapshot(
+            List<CompanionRosterEntry> entries,
+            Map<String, CompanionRosterEntry> byKeyLower
+    ) {
+    }
 
     private CompanionClientBridge() {
     }
@@ -288,20 +312,34 @@ public final class CompanionClientBridge {
     }
 
     public static List<CompanionRosterEntry> getRoster() {
-        return ROSTER.get();
+        return ROSTER_SNAPSHOT.get().entries();
     }
 
     public static Optional<CompanionRosterEntry> findByNameOrUuid(String query) {
-        if (query == null || query.isBlank()) {
+        if (query == null || query.isEmpty()) {
             return Optional.empty();
         }
-        String needle = query.trim();
-        for (CompanionRosterEntry entry : ROSTER.get()) {
-            if (entry.uuid().equalsIgnoreCase(needle) || entry.name().equalsIgnoreCase(needle)) {
-                return Optional.of(entry);
-            }
+        String needle = hasEdgeWhitespace(query) ? query.trim() : query;
+        if (needle.isEmpty()) {
+            return Optional.empty();
         }
-        return Optional.empty();
+        RosterSnapshot snap = ROSTER_SNAPSHOT.get();
+        List<CompanionRosterEntry> entries = snap.entries();
+        int n = entries.size();
+        if (n == 0) {
+            return Optional.empty();
+        }
+        if (n <= 4) {
+            for (int i = 0; i < n; i++) {
+                CompanionRosterEntry entry = entries.get(i);
+                if (entry.uuid().equalsIgnoreCase(needle) || entry.name().equalsIgnoreCase(needle)) {
+                    return Optional.of(entry);
+                }
+            }
+            return Optional.empty();
+        }
+        CompanionRosterEntry hit = snap.byKeyLower().get(needle.toLowerCase(Locale.ROOT));
+        return Optional.ofNullable(hit);
     }
 
     public static VoiceStatus getVoiceStatus() {
@@ -313,16 +351,39 @@ public final class CompanionClientBridge {
     }
 
     public static void updateRoster(List<CompanionRosterEntry> entries) {
+        RosterSnapshot current = ROSTER_SNAPSHOT.get();
         if (entries == null || entries.isEmpty()) {
-            ROSTER.set(List.of());
+            if (!current.entries().isEmpty()) {
+                ROSTER_SNAPSHOT.set(EMPTY_SNAPSHOT);
+            }
         } else {
-            ROSTER.set(List.copyOf(entries));
+            List<CompanionRosterEntry> copy = List.copyOf(entries);
+            if (!copy.equals(current.entries())) {
+                Map<String, CompanionRosterEntry> index = Map.of();
+                if (copy.size() > 4) {
+                    Map<String, CompanionRosterEntry> map = new HashMap<>(copy.size() * 4);
+                    for (int i = 0, n = copy.size(); i < n; i++) {
+                        CompanionRosterEntry e = copy.get(i);
+                        if (!e.uuid().isEmpty()) {
+                            map.putIfAbsent(e.uuid().toLowerCase(Locale.ROOT), e);
+                        }
+                        if (!e.name().isEmpty()) {
+                            map.putIfAbsent(e.name().toLowerCase(Locale.ROOT), e);
+                        }
+                    }
+                    index = Map.copyOf(map);
+                }
+                ROSTER_SNAPSHOT.set(new RosterSnapshot(copy, index));
+            }
         }
         LAST_SYNC_MS.set(System.currentTimeMillis());
     }
 
     public static void setVoiceStatus(VoiceStatus status) {
-        VOICE_STATUS.set(status != null ? status : VoiceStatus.DEFAULT);
+        VoiceStatus next = status != null ? status : VoiceStatus.DEFAULT;
+        if (!next.equals(VOICE_STATUS.get())) {
+            VOICE_STATUS.set(next);
+        }
         LAST_SYNC_MS.set(System.currentTimeMillis());
     }
 
@@ -482,12 +543,13 @@ public final class CompanionClientBridge {
     }
 
     public static void reset() {
-        ROSTER.set(List.of());
+        ROSTER_SNAPSHOT.set(EMPTY_SNAPSHOT);
         VOICE_STATUS.set(VoiceStatus.DEFAULT);
         LAST_FEEDBACK.set("");
         PTT_ACTIVE.set(false);
         LAST_SYNC_MS.set(0L);
         SYNCED_CATALOG_JSON_BY_MODEL.clear();
+        CompanionHudOverlay.resetCache();
         FbxCompanionBridge.clearClientCaches();
     }
 
@@ -578,6 +640,67 @@ public final class CompanionClientBridge {
             o.addProperty("name", targetName.trim());
         }
         o.addProperty("pose", poseName != null ? poseName.trim() : "none");
+        sendAction(o);
+    }
+
+    public static void sendPlayAnimation(String targetName, String animId) {
+        sendPlayAnimation(targetName, animId, null, null);
+    }
+
+    public static void sendPlayAnimation(String targetName, String animId, Float speed, Boolean loop) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.play_animation");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        String clip = (animId == null || animId.isBlank()) ? "auto" : animId.trim();
+        o.addProperty("animation", clip);
+        if (speed != null && Float.isFinite(speed)) {
+            o.addProperty("speed", speed);
+        }
+        if (loop != null) {
+            o.addProperty("loop", loop);
+        }
+        sendAction(o);
+    }
+
+    public static void sendStopAnimation(String targetName) {
+        sendPlayAnimation(targetName, "auto", null, null);
+    }
+
+    public static void sendDance(String targetName, String style) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.dance");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        if (style != null && !style.isBlank()) {
+            o.addProperty("style", style.trim());
+        }
+        sendAction(o);
+    }
+
+    public static void sendHug(String targetName, String style) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.hug");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        if (style != null && !style.isBlank()) {
+            o.addProperty("style", style.trim());
+        }
+        sendAction(o);
+    }
+
+    public static void sendCaress(String targetName, String style) {
+        JsonObject o = new JsonObject();
+        o.addProperty("action", "companion.caress");
+        if (targetName != null && !targetName.isBlank()) {
+            o.addProperty("name", targetName.trim());
+        }
+        if (style != null && !style.isBlank()) {
+            o.addProperty("style", style.trim());
+        }
         sendAction(o);
     }
 
@@ -727,21 +850,31 @@ public final class CompanionClientBridge {
     }
 
     public static String normalizeSkinId(String raw) {
-        if (raw == null || raw.isBlank()) {
+        if (raw == null || raw.isEmpty()) {
             return "antigravity";
         }
-        String clean = raw.trim().toLowerCase(Locale.ROOT);
-        for (String id : PRESET_IDS) {
-            if (id.equals(clean)) {
-                return id;
-            }
+        switch (raw) {
+            case "antigravity", "kaira", "engineer", "sentinel", "builder", "scout":
+                return raw;
+            default:
+                break;
         }
-        return "antigravity";
+        String clean = raw.trim().toLowerCase(Locale.ROOT);
+        return switch (clean) {
+            case "antigravity", "kaira", "engineer", "sentinel", "builder", "scout" -> clean;
+            default -> "antigravity";
+        };
     }
 
     public static String normalizeAiMode(String raw) {
-        if (raw == null || raw.isBlank()) {
+        if (raw == null || raw.isEmpty()) {
             return "hybrid";
+        }
+        switch (raw) {
+            case "external", "local", "hybrid":
+                return raw;
+            default:
+                break;
         }
         String clean = raw.trim().toLowerCase(Locale.ROOT);
         return switch (clean) {
@@ -765,8 +898,19 @@ public final class CompanionClientBridge {
     }
 
     public static Identifier skinTexture(String skinId) {
-        return Identifier.fromNamespaceAndPath("oalgomind",
-                "textures/entity/companion/" + normalizeSkinId(skinId) + ".png");
+        return switch (normalizeSkinId(skinId)) {
+            case "kaira" -> TEX_KAIRA;
+            case "engineer" -> TEX_ENGINEER;
+            case "sentinel" -> TEX_SENTINEL;
+            case "builder" -> TEX_BUILDER;
+            case "scout" -> TEX_SCOUT;
+            default -> TEX_ANTIGRAVITY;
+        };
+    }
+
+    private static boolean hasEdgeWhitespace(String s) {
+        int len = s.length();
+        return len > 0 && (s.charAt(0) <= ' ' || s.charAt(len - 1) <= ' ');
     }
 
     public static String defaultDisplayName(String presetId) {
