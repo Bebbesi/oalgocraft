@@ -1,0 +1,11 @@
+{
+  "id": "port-26-rftools-card-clicks",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Repair the Crafting Card and Filter Module of RFTools",
+  "description": "Opening a Crafting Card of RFTools no longer throws the player out of the world, and a click on an item adds it to a Filter Module again.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched McJty-Suite-26.4.jar still has to be published."
+}

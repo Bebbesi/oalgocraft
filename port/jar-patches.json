@@ -16977,6 +16977,20 @@
       ]
     },
     {
+      "script": "patch_mekmm_screen_textures_26_4.py",
+      "jars": [
+        "Mekanism-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Mekanism-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Mekanism-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_create_addon_render_state_26_4.py",
       "jars": [
         "Create-Suite-26.4.jar"
@@ -17437,6 +17451,20 @@
       ]
     },
     {
+      "script": "patch_er_lone_port_kick_26_4.py",
+      "jars": [
+        "ExtremeReactors-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/ExtremeReactors-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/ExtremeReactors-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_s70_opt4_ftbultimine_26_4.py",
       "jars": [
         "ftb-ultimine-neoforge-26.4.0.6.jar"
@@ -17638,6 +17666,20 @@
       ]
     },
     {
+      "script": "patch_terrablender_biome_list_26_4.py",
+      "jars": [
+        "GlitchCore-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/GlitchCore-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/GlitchCore-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_s70_fusion_ownership_26_4.py",
       "jars": [
         "Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
@@ -17654,6 +17696,20 @@
       "apply": [
         "--apply",
         "{mods}"
+      ]
+    },
+    {
+      "script": "patch_mystical_soulium_spawner_peaceful_26_4.py",
+      "jars": [
+        "Mystical-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Mystical-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Mystical-Suite-26.4.jar"
       ]
     },
     {
@@ -17736,6 +17792,20 @@
       "apply": [
         "--apply",
         "{mods}"
+      ]
+    },
+    {
+      "script": "patch_malum_catalyzer_fuel_26_4.py",
+      "jars": [
+        "Malum-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Malum-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Malum-Suite-26.4.jar"
       ]
     },
     {
@@ -17838,6 +17908,20 @@
       ]
     },
     {
+      "script": "patch_pointblank_printer_select_26_4.py",
+      "jars": [
+        "Firearms-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Firearms-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Firearms-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_trashslot_position_26_4.py",
       "jars": [
         "QoL-Bundle-26.4.jar"
@@ -17881,6 +17965,20 @@
     },
     {
       "script": "patch_cck_deployer_cutting_guard_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_garnished_fan_recursion_26_4.py",
       "jars": [
         "Create-Suite-26.4.jar"
       ],
@@ -18210,7 +18308,35 @@
       ]
     },
     {
+      "script": "patch_ae2_addon_screens_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AE2-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AE2-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_jdte_jei_startup_26_4.py",
+      "jars": [
+        "JustDireThings-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JustDireThings-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JustDireThings-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_jdt_generator_fuel_26_4.py",
       "jars": [
         "JustDireThings-Suite-26.4.jar"
       ],
@@ -18280,7 +18406,35 @@
       ]
     },
     {
+      "script": "patch_create_threshold_switch_crash_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_fd_item_ability_cache_26_4.py",
+      "jars": [
+        "FarmersDelight-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_fd_feast_no_container_26_4.py",
       "jars": [
         "FarmersDelight-Suite-26.4.jar"
       ],
@@ -18336,6 +18490,20 @@
       ]
     },
     {
+      "script": "patch_create_addon_blank_screens_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_create_esl_tx_adapter_26_4.py",
       "jars": [
         "Create-Suite-26.4.jar"
@@ -18364,7 +18532,7 @@
       ]
     },
     {
-      "script": "patch_create_addon_outline_width_26_4.py",
+      "script": "patch_create_menu_player_26_4.py",
       "jars": [
         "Create-Suite-26.4.jar"
       ],
@@ -18379,6 +18547,20 @@
     },
     {
       "script": "patch_xenoflux_jei_transfer_26_4.py",
+      "jars": [
+        "TechPower-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TechPower-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TechPower-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_nc_valid_fluids_null_26_4.py",
       "jars": [
         "TechPower-Suite-26.4.jar"
       ],
@@ -18537,6 +18719,76 @@
       "apply": [
         "--apply",
         "{mods}/TechPower-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_goety_bag_screens_26_4.py",
+      "jars": [
+        "Magic-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Magic-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Magic-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_mekmm_chemicals_init_26_4.py",
+      "jars": [
+        "Mekanism-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Mekanism-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Mekanism-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_rftools_card_clicks_26_4.py",
+      "jars": [
+        "McJty-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/McJty-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/McJty-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_iss_eldritch_screen_26_4.py",
+      "jars": [
+        "IronsSpellbooks-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/IronsSpellbooks-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/IronsSpellbooks-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_create_addon_outline_width_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
       ]
     }
   ],

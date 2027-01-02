@@ -1,0 +1,11 @@
+{
+  "id": "port-26-ae2-addon-screens",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Repair the screens of Applied Energistics add-ons",
+  "description": "The Mono Cells of AE2 Extras no longer throw the player out of the world, and the Tianshu pattern terminal of AE2 Lightning Tech no longer closes the game. The growth accelerators show their texts, the wireless receivers have their window back, and the buttons of the pattern controller of ExtendedAE Plus no longer overlap.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched AE2-Suite-26.4.jar still has to be published."
+}
