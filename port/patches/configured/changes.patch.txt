@@ -1,0 +1,1008 @@
+﻿diff --git a/build.gradle b/build.gradle
+index 787b683..80c5efb 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -7,5 +7,5 @@ buildscript {
+ plugins {
+     id 'org.jetbrains.gradle.plugin.idea-ext' version '1.1.7'
+     id 'net.fabricmc.fabric-loom' version '1.16-SNAPSHOT' apply false
+-    id 'net.neoforged.moddev' version '2.0.141' apply false
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+ }
+diff --git a/common/build.gradle b/common/build.gradle
+index 23372c9..c43c05c 100644
+--- a/common/build.gradle
++++ b/common/build.gradle
+@@ -16,7 +16,7 @@ neoForge {
+ 
+ dependencies {
+     compileOnly "org.spongepowered:mixin:0.8.5"
+-    compileOnly "com.mrcrayfish:framework-common:${framework_version}+${minecraft_version}"
++    compileOnly files("C:/Users/User/Desktop/oalgo/oalgocraft/_build/port-26-4-extra/libs/framework-neoforge-0.14.6+26.4-signed.jar")
+     //compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+     compileOnly "com.electronwill.night-config:core:${night_config_version}"
+     compileOnly "com.electronwill.night-config:toml:${night_config_version}"
+diff --git a/common/src/main/java/com/mrcrayfish/configured/client/screen/ChangeEnumScreen.java b/common/src/main/java/com/mrcrayfish/configured/client/screen/ChangeEnumScreen.java
+index b4a3ced..916a60c 100644
+--- a/common/src/main/java/com/mrcrayfish/configured/client/screen/ChangeEnumScreen.java
++++ b/common/src/main/java/com/mrcrayfish/configured/client/screen/ChangeEnumScreen.java
+@@ -15,7 +15,7 @@ import net.minecraft.client.gui.narration.NarratedElementType;
+ import net.minecraft.client.gui.narration.NarrationElementOutput;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.CommonComponents;
+ import net.minecraft.network.chat.Component;
+ 
+@@ -109,15 +109,17 @@ public class ChangeEnumScreen extends TooltipScreen implements IEditing
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks)
++    public void extractRenderState(GuiGraphicsExtractor extractor)
+     {
+         this.resetTooltip();
+-        super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
+-        this.list.extractRenderState(extractor, mouseX, mouseY, partialTicks);
+-        this.searchTextField.extractRenderState(extractor, mouseX, mouseY, partialTicks);
+-        extractor.blit(RenderPipelines.GUI_TEXTURED, IconButton.ICONS, this.width / 2 - 128, 26, 22, 11, 14, 14, 10, 10, 64, 64);
++        int mouseX = extractor.mouseX();
++        int mouseY = extractor.mouseY();
++        super.extractRenderState(extractor);
++        this.list.extractRenderState(extractor);
++        this.searchTextField.extractRenderState(extractor);
++        extractor.blit(GuiPipeline.TEXTURED, IconButton.ICONS, this.width / 2 - 128, 26, 22, 11, 14, 14, 10, 10, 64, 64);
+         extractor.centeredText(this.font, this.title, this.width / 2, 7, 0xFFFFFFFF);
+-        extractor.blit(RenderPipelines.GUI_TEXTURED, ListMenuScreen.CONFIGURED_LOGO, 10, 13, 0, 0, 23, 23, 32, 32);
++        extractor.blit(GuiPipeline.TEXTURED, ListMenuScreen.CONFIGURED_LOGO, 10, 13, 0, 0, 23, 23, 32, 32);
+         if(ScreenUtil.isMouseWithin(10, 13, 23, 23, mouseX, mouseY))
+         {
+             this.setActiveTooltip(extractor, Component.translatable("configured.gui.info"), mouseX, mouseY);
+@@ -190,7 +192,7 @@ public class ChangeEnumScreen extends TooltipScreen implements IEditing
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
+         {
+             Component label = Component.literal(this.label.getString()).withStyle(ChangeEnumScreen.this.list.getSelected() == this ? ChatFormatting.YELLOW : ChatFormatting.WHITE);
+             extractor.text(ChangeEnumScreen.this.minecraft.font, label, this.getX() + 5, this.getY() + 6, 0xFFFFFFFF);
+diff --git a/common/src/main/java/com/mrcrayfish/configured/client/screen/ConfigScreen.java b/common/src/main/java/com/mrcrayfish/configured/client/screen/ConfigScreen.java
+index 188548c..ef00785 100644
+--- a/common/src/main/java/com/mrcrayfish/configured/client/screen/ConfigScreen.java
++++ b/common/src/main/java/com/mrcrayfish/configured/client/screen/ConfigScreen.java
+@@ -21,7 +21,7 @@ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.Tooltip;
+ import net.minecraft.client.gui.components.events.GuiEventListener;
+ import net.minecraft.client.gui.screens.Screen;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.resources.language.I18n;
+ import net.minecraft.locale.Language;
+ import net.minecraft.network.chat.*;
+@@ -283,11 +283,11 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+     }
+ 
+     @Override
+-    protected void extractForeground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks)
++    protected void extractForeground(GuiGraphicsExtractor extractor, int mouseX, int mouseY)
+     {
+         if(this.config.isReadOnly())
+         {
+-            extractor.blit(RenderPipelines.GUI_TEXTURED, IconButton.ICONS, this.width - 30, 14, 0, 33, 20, 20, 10, 10, 64, 64);
++            extractor.blit(GuiPipeline.TEXTURED, IconButton.ICONS, this.width - 30, 14, 0, 33, 20, 20, 10, 10, 64, 64);
+             if(ScreenUtil.isMouseWithin(this.width - 30, 14, 20, 20, mouseX, mouseY))
+             {
+                 this.setActiveTooltip(extractor, Component.translatable("configured.gui.read_only_config"), mouseX, mouseY, TooltipStyle.HINT);
+@@ -348,13 +348,13 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
+         {
+-            super.extractContent(extractor, mouseX, mouseY, hovered, partialTick);
++            super.extractContent(extractor, hovered);
+             this.button.setX(this.getX() - 1);
+             this.button.setY(this.getY());
+             this.button.setWidth(this.getWidth());
+-            this.button.extractRenderState(extractor, mouseX, mouseY, partialTick);
++            this.button.extractRenderState(extractor);
+         }
+ 
+         private static Component createLabelForFolderEntry(IConfigEntry entry)
+@@ -387,7 +387,7 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+                 this.onResetValue();
+                 ConfigScreen.this.updateButtons();
+             });
+-            this.resetButton.setTooltip(Tooltip.create(Component.translatable("configured.gui.reset")), btn -> btn.isActive() && btn.isHoveredOrFocused());
++            this.resetButton.setTooltip(Tooltip.create(Component.translatable("configured.gui.reset")), btn -> btn.isActive() && (btn.isHovered() || btn.isFocused()));
+             this.resetButton.active = !ConfigScreen.this.config.isReadOnly();
+             this.eventListeners.add(this.resetButton);
+         }
+@@ -403,8 +403,10 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
+         {
++            int mouseX = extractor.mouseX();
++            int mouseY = extractor.mouseY();
+             boolean showValidationHint = this.validationHint != null;
+             int trimLength = showValidationHint ? 100 : 80;
+             ChatFormatting labelStyle = this.holder.isChanged() ? Config.getChangedFormatting() : ChatFormatting.RESET;
+@@ -412,7 +414,7 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+ 
+             if(showValidationHint)
+             {
+-                extractor.blit(RenderPipelines.GUI_TEXTURED, IconButton.ICONS, this.getX() + this.getWidth() - 88, this.getY() + 3, 11, 11, 16, 16, 11, 11, 64, 64);
++                extractor.blit(GuiPipeline.TEXTURED, IconButton.ICONS, this.getX() + this.getWidth() - 88, this.getY() + 3, 11, 11, 16, 16, 11, 11, 64, 64);
+             }
+ 
+             if(!ConfigScreen.this.config.isReadOnly())
+@@ -420,7 +422,7 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+                 if(this.holder.requiresGameRestart() || this.holder.requiresWorldRestart())
+                 {
+                     boolean gameRestart = this.holder.requiresGameRestart();
+-                    extractor.blit(RenderPipelines.GUI_TEXTURED, IconButton.ICONS, this.getX() - 18, this.getY() + 5, gameRestart ? 51 : 11, 22, 11, 11, 11, 11, 64, 64);
++                    extractor.blit(GuiPipeline.TEXTURED, IconButton.ICONS, this.getX() - 18, this.getY() + 5, gameRestart ? 51 : 11, 22, 11, 11, 11, 11, 64, 64);
+ 
+                     if(ScreenUtil.isMouseWithin(this.getX() - 18, this.getY() + 5, 11, 11, mouseX, mouseY))
+                     {
+@@ -446,14 +448,14 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+             this.resetButton.active = !this.holder.isDefault() && !ConfigScreen.this.config.isReadOnly();
+             this.resetButton.setX(this.getX() + this.getWidth() - 21);
+             this.resetButton.setY(this.getY());
+-            this.resetButton.extractRenderState(extractor, mouseX, mouseY, partialTick);
++            this.resetButton.extractRenderState(extractor);
+         }
+ 
+         private MutableComponent getTrimmedLabel(int maxWidth)
+         {
+             if(ConfigScreen.this.minecraft.font.width(this.label) > maxWidth)
+             {
+-                return Component.literal(ConfigScreen.this.minecraft.font.substrByWidth(this.label, maxWidth).getString() + "...");
++                return Component.literal(ConfigScreen.this.minecraft.font.substrByWidth(this.label, maxWidth).getString(net.minecraft.network.chat.FormattedText.DEFAULT_MAX_ITERATION) + "...");
+             }
+             return this.label.copy();
+         }
+@@ -471,7 +473,7 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+                 int rangeIndex = -1;
+                 for(int i = 0; i < lines.size(); i++)
+                 {
+-                    String text = lines.get(i).getString();
++                    String text = lines.get(i).getString(FormattedText.DEFAULT_MAX_ITERATION);
+                     if(text.startsWith("Range: ") || text.startsWith("Allowed Values: "))
+                     {
+                         rangeIndex = i;
+@@ -482,7 +484,7 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+                 {
+                     for(int i = rangeIndex; i < lines.size(); i++)
+                     {
+-                        lines.set(i, Component.literal(lines.get(i).getString()).withStyle(ChatFormatting.GRAY));
++                        lines.set(i, Component.literal(lines.get(i).getString(FormattedText.DEFAULT_MAX_ITERATION)).withStyle(ChatFormatting.GRAY));
+                     }
+                 }
+                 return Language.getInstance().getVisualOrder(lines);
+@@ -538,9 +540,9 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
+         {
+-            super.extractContent(extractor, mouseX, mouseY, hovered, partialTick);
++            super.extractContent(extractor, hovered);
+             long time = Util.getMillis();
+             if(time - this.lastTick >= 50)
+             {
+@@ -549,7 +551,7 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+             }
+             this.textField.setX(this.getX() + this.getWidth() - 68);
+             this.textField.setY(this.getY() + 1);
+-            this.textField.extractRenderState(extractor, mouseX, mouseY, partialTick);
++            this.textField.extractRenderState(extractor);
+         }
+ 
+         @Override
+@@ -600,12 +602,12 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
+         {
+-            super.extractContent(extractor, mouseX, mouseY, hovered, partialTick);
++            super.extractContent(extractor, hovered);
+             this.button.setX(this.getX() + this.getWidth() - 69);
+             this.button.setY(this.getY());
+-            this.button.extractRenderState(extractor, mouseX, mouseY, partialTick);
++            this.button.extractRenderState(extractor);
+         }
+ 
+         @Override
+@@ -633,12 +635,12 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
+         {
+-            super.extractContent(extractor, mouseX, mouseY, hovered, partialTick);
++            super.extractContent(extractor, hovered);
+             this.button.setX(this.getX() + this.getWidth() - 69);
+             this.button.setY(this.getY());
+-            this.button.extractRenderState(extractor, mouseX, mouseY, partialTick);
++            this.button.extractRenderState(extractor);
+         }
+     }
+ 
+@@ -662,15 +664,15 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
+         {
+-            super.extractContent(extractor, mouseX, mouseY, hovered, partialTick);
++            super.extractContent(extractor, hovered);
+             this.button.setX(this.getX() + this.getWidth() - 69);
+             this.button.setY(this.getY());
+-            this.button.extractRenderState(extractor, mouseX, mouseY, partialTick);
++            this.button.extractRenderState(extractor);
+             if(this.listType == ListTypes.getUnknown() && this.button.isHovered())
+             {
+-                ConfigScreen.this.setActiveTooltip(extractor, Component.translatable("configured.gui.unsupported_property"), mouseX, mouseY, TooltipStyle.ERROR);
++                ConfigScreen.this.setActiveTooltip(extractor, Component.translatable("configured.gui.unsupported_property"), extractor.mouseX(), extractor.mouseY(), TooltipStyle.ERROR);
+             }
+         }
+     }
+@@ -691,12 +693,12 @@ public class ConfigScreen extends ListMenuScreen implements IEditing
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
+         {
+-            super.extractContent(extractor, mouseX, mouseY, hovered, partialTick);
++            super.extractContent(extractor, hovered);
+             this.button.setX(this.getX() + this.getWidth() - 69);
+             this.button.setY(this.getY());
+-            this.button.extractRenderState(extractor, mouseX, mouseY, partialTick);
++            this.button.extractRenderState(extractor);
+         }
+     }
+ 
+diff --git a/common/src/main/java/com/mrcrayfish/configured/client/screen/ConfirmationScreen.java b/common/src/main/java/com/mrcrayfish/configured/client/screen/ConfirmationScreen.java
+index 802f86f..081a093 100644
+--- a/common/src/main/java/com/mrcrayfish/configured/client/screen/ConfirmationScreen.java
++++ b/common/src/main/java/com/mrcrayfish/configured/client/screen/ConfirmationScreen.java
+@@ -5,7 +5,7 @@ import com.mrcrayfish.configured.client.util.ScreenUtil;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.Screen;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.CommonComponents;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+@@ -73,13 +73,13 @@ public class ConfirmationScreen extends Screen
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks)
++    public void extractRenderState(GuiGraphicsExtractor extractor)
+     {
+-        super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
++        super.extractRenderState(extractor);
+ 
+         List<FormattedCharSequence> lines = this.font.split(this.message, 300);
+ 
+-        extractor.blit(RenderPipelines.GUI_TEXTURED, IconButton.ICONS, this.width / 2 - 10, this.startY - 30, this.icon.u(), this.icon.v(), 20, 20, 10, 10, 64, 64);
++        extractor.blit(GuiPipeline.TEXTURED, IconButton.ICONS, this.width / 2 - 10, this.startY - 30, this.icon.u(), this.icon.v(), 20, 20, 10, 10, 64, 64);
+ 
+         extractListBackground(extractor, 0, this.width, this.startY, this.endY);
+ 
+@@ -139,11 +139,11 @@ public class ConfirmationScreen extends Screen
+     {
+         boolean inGame = Minecraft.getInstance().level != null;
+         Identifier backgroundTexture = !inGame ? MENU_LIST_BACKGROUND : IN_GAME_MENU_LIST_BACKGROUND;
+-        Identifier headerTexture = !inGame ? Screen.HEADER_SEPARATOR : Screen.INWORLD_HEADER_SEPARATOR;
+-        Identifier footerTexture = !inGame ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR;
+-        extractor.blit(RenderPipelines.GUI_TEXTURED, backgroundTexture, startX, startY, (float) endX, (float) endY, endX - startX, endY - startY, 32, 32);
+-        extractor.blit(RenderPipelines.GUI_TEXTURED, headerTexture, startX, startY - 2, 0, 0, endX - startX, 2, 32, 2);
+-        extractor.blit(RenderPipelines.GUI_TEXTURED, footerTexture, startX, endY, 0, 0, endX - startX, 2, 32, 2);
++        Identifier headerTexture = Screen.HEADER_SEPARATOR;
++        Identifier footerTexture = Screen.FOOTER_SEPARATOR;
++        extractor.blit(GuiPipeline.TEXTURED, backgroundTexture, startX, startY, (float) endX, (float) endY, endX - startX, endY - startY, 32, 32);
++        extractor.blit(GuiPipeline.TEXTURED, headerTexture, startX, startY - 2, 0, 0, endX - startX, 2, 32, 2);
++        extractor.blit(GuiPipeline.TEXTURED, footerTexture, startX, endY, 0, 0, endX - startX, 2, 32, 2);
+     }
+ 
+     public static void showInfo(Minecraft minecraft, Screen parent, Component message)
+diff --git a/common/src/main/java/com/mrcrayfish/configured/client/screen/EditListScreen.java b/common/src/main/java/com/mrcrayfish/configured/client/screen/EditListScreen.java
+index 64d9dac..ac6d160 100644
+--- a/common/src/main/java/com/mrcrayfish/configured/client/screen/EditListScreen.java
++++ b/common/src/main/java/com/mrcrayfish/configured/client/screen/EditListScreen.java
+@@ -16,6 +16,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
+ import net.minecraft.client.gui.narration.NarratableEntry;
+ import net.minecraft.client.gui.narration.NarratedElementType;
+ import net.minecraft.client.gui.narration.NarrationElementOutput;
++import net.minecraft.client.gui.narration.NarrationTrigger;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.network.chat.CommonComponents;
+ import net.minecraft.network.chat.Component;
+@@ -103,10 +104,10 @@ public class EditListScreen<T> extends Screen implements IEditing
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks)
++    public void extractRenderState(GuiGraphicsExtractor extractor)
+     {
+-        super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
+-        this.list.extractRenderState(extractor, mouseX, mouseY, partialTicks);
++        super.extractRenderState(extractor);
++        this.list.extractRenderState(extractor);
+         extractor.centeredText(this.font, this.title, this.width / 2, 14, 0xFFFFFFFF);
+     }
+ 
+@@ -169,7 +170,7 @@ public class EditListScreen<T> extends Screen implements IEditing
+         }
+ 
+         @Override
+-        protected void extractListItems(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
++        protected void extractListItems(GuiGraphicsExtractor extractor)
+         {
+             List<StringEntry> entries = this.children();
+             for(int i = 0; i < entries.size(); i++)
+@@ -181,7 +182,7 @@ public class EditListScreen<T> extends Screen implements IEditing
+                     {
+                         extractor.fill(entry.getX() - 2, entry.getY(), entry.getX() + entry.getWidth() + 2, entry.getY() + entry.getHeight(), 0x55000000);
+                     }
+-                    this.extractItem(extractor, mouseX, mouseY, partialTick, entry);
++                    this.extractItem(extractor, entry);
+                 }
+             }
+         }
+@@ -213,29 +214,29 @@ public class EditListScreen<T> extends Screen implements IEditing
+                     return Pair.of(false, EditListScreen.this.listType.getHint());
+                 }, this.holder::setValue));
+             });
+-            this.editButton.setTooltip(Tooltip.create(Component.translatable("configured.gui.edit")), btn -> btn.isActive() && btn.isHoveredOrFocused());
++            this.editButton.setTooltip(Tooltip.create(Component.translatable("configured.gui.edit")), btn -> btn.isActive() && (btn.isHovered() || btn.isFocused()));
+             this.editButton.active = !EditListScreen.this.config.isReadOnly();
+ 
+             this.deleteButton = new IconButton(0, 0, 11, 0, onPress -> {
+                 EditListScreen.this.values.remove(this.holder);
+                 this.list.removeEntry(this);
+             });
+-            this.deleteButton.setTooltip(Tooltip.create(Component.translatable("configured.gui.remove")), btn -> btn.isActive() && btn.isHoveredOrFocused());
++            this.deleteButton.setTooltip(Tooltip.create(Component.translatable("configured.gui.remove")), btn -> btn.isActive() && (btn.isHovered() || btn.isFocused()));
+             this.deleteButton.active = !EditListScreen.this.config.isReadOnly();
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
+         {
+             extractor.text(EditListScreen.this.minecraft.font, Component.literal(this.holder.getValue()), this.getX() + 5, this.getY() + 8, 0xFFFFFFFF);
+-            this.editButton.visible = true;
++            this.editButton.setVisible(true);
+             this.editButton.setX(this.getX() + this.getWidth() - 44);
+             this.editButton.setY(this.getY() + 2);
+-            this.editButton.extractRenderState(extractor, mouseX, mouseY, partialTick);
+-            this.deleteButton.visible = true;
++            this.editButton.extractRenderState(extractor);
++            this.deleteButton.setVisible(true);
+             this.deleteButton.setX(this.getX() + this.getWidth() - 22);
+             this.deleteButton.setY(this.getY() + 2);
+-            this.deleteButton.extractRenderState(extractor, mouseX, mouseY, partialTick);
++            this.deleteButton.extractRenderState(extractor);
+         }
+ 
+         @Override
+@@ -249,7 +250,8 @@ public class EditListScreen<T> extends Screen implements IEditing
+         {
+             return ImmutableList.of(new NarratableEntry()
+             {
+-                public NarrationPriority narrationPriority()
++                @Override
++                public NarrationPriority narrationPriority(NarrationTrigger trigger)
+                 {
+                     return NarrationPriority.HOVERED;
+                 }
+diff --git a/common/src/main/java/com/mrcrayfish/configured/client/screen/EditStringScreen.java b/common/src/main/java/com/mrcrayfish/configured/client/screen/EditStringScreen.java
+index b12d610..2e3ff55 100644
+--- a/common/src/main/java/com/mrcrayfish/configured/client/screen/EditStringScreen.java
++++ b/common/src/main/java/com/mrcrayfish/configured/client/screen/EditStringScreen.java
+@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.EditBox;
+ import net.minecraft.client.gui.screens.Screen;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.CommonComponents;
+ import net.minecraft.network.chat.Component;
+ import org.apache.commons.lang3.tuple.Pair;
+@@ -79,19 +79,21 @@ public class EditStringScreen extends TooltipScreen implements IEditing
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks)
++    public void extractRenderState(GuiGraphicsExtractor extractor)
+     {
+         this.resetTooltip();
++        int mouseX = extractor.mouseX();
++        int mouseY = extractor.mouseY();
+ 
+-        super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
++        super.extractRenderState(extractor);
+         ConfirmationScreen.extractListBackground(extractor, 0, this.width, this.textField.getY() - 10, this.textField.getY() + 20 + 10);
+-        this.textField.extractRenderState(extractor, mouseX, mouseY, partialTicks);
++        this.textField.extractRenderState(extractor);
+         extractor.centeredText(this.font, this.title, this.width / 2, this.height / 2 - 50, 0xFFFFFFFF);
+ 
+         boolean showValidationHint = this.validationHint != null;
+         if(showValidationHint)
+         {
+-            extractor.blit(RenderPipelines.GUI_TEXTURED, IconButton.ICONS, this.textField.getX() - 20, this.textField.getY() + 3, 11, 11, 16, 16, 11, 11, 64, 64);
++            extractor.blit(GuiPipeline.TEXTURED, IconButton.ICONS, this.textField.getX() - 20, this.textField.getY() + 3, 11, 11, 16, 16, 11, 11, 64, 64);
+ 
+             if(ScreenUtil.isMouseWithin(this.textField.getX() - 20, this.textField.getY() + 3, 16, 16, mouseX, mouseY))
+             {
+diff --git a/common/src/main/java/com/mrcrayfish/configured/client/screen/ListMenuScreen.java b/common/src/main/java/com/mrcrayfish/configured/client/screen/ListMenuScreen.java
+index 4dcc943..4e03b96 100644
+--- a/common/src/main/java/com/mrcrayfish/configured/client/screen/ListMenuScreen.java
++++ b/common/src/main/java/com/mrcrayfish/configured/client/screen/ListMenuScreen.java
+@@ -13,9 +13,10 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
+ import net.minecraft.client.gui.narration.NarratableEntry;
+ import net.minecraft.client.gui.narration.NarratedElementType;
+ import net.minecraft.client.gui.narration.NarrationElementOutput;
++import net.minecraft.client.gui.narration.NarrationTrigger;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.ClickEvent;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.chat.HoverEvent;
+@@ -23,7 +24,7 @@ import net.minecraft.network.chat.Style;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.util.FormattedCharSequence;
+ import org.jetbrains.annotations.Nullable;
+-import org.lwjgl.glfw.GLFW;
++import com.mojang.blaze3d.platform.InputConstants;
+ 
+ import java.net.URI;
+ import java.util.*;
+@@ -98,35 +99,37 @@ public abstract class ListMenuScreen extends TooltipScreen
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks)
++    public void extractRenderState(GuiGraphicsExtractor extractor)
+     {
+         // Resets the active tooltip each draw call
+         this.resetTooltip();
++        int mouseX = extractor.mouseX();
++        int mouseY = extractor.mouseY();
+ 
+         // Draws the background texture (dirt or custom texture)
+-        super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
++        super.extractRenderState(extractor);
+ 
+         // Draws widgets manually since they are not buttons
+-        this.list.extractRenderState(extractor, mouseX, mouseY, partialTicks);
+-        this.searchTextField.extractRenderState(extractor, mouseX, mouseY, partialTicks);
++        this.list.extractRenderState(extractor);
++        this.searchTextField.extractRenderState(extractor);
+ 
+         // Draw title
+         extractor.centeredText(this.font, this.title,this.width / 2, 7, 0xFFFFFFFF);
+ 
+         // Draws the foreground. Allows subclasses to draw onto the screen at the appropriate time.
+-        this.extractForeground(extractor, mouseX, mouseY, partialTicks);
++        this.extractForeground(extractor, mouseX, mouseY);
+ 
+         // Draws the Configured logo in the top left of the screen
+-        extractor.blit(RenderPipelines.GUI_TEXTURED, CONFIGURED_LOGO, 10, 13, 0, 0, 23, 23, 32, 32);
++        extractor.blit(GuiPipeline.TEXTURED, CONFIGURED_LOGO, 10, 13, 0, 0, 23, 23, 32, 32);
+ 
+         // Draws the search icon next to the search text field
+-        extractor.blit(RenderPipelines.GUI_TEXTURED, IconButton.ICONS, this.width / 2 - 128, 26, 22, 11, 14, 14, 10, 10, 64, 64);
++        extractor.blit(GuiPipeline.TEXTURED, IconButton.ICONS, this.width / 2 - 128, 26, 22, 11, 14, 14, 10, 10, 64, 64);
+ 
+         // Gives a chance for child classes to set the active tooltip
+         this.updateTooltip(extractor, mouseX, mouseY);
+     }
+ 
+-    protected void extractForeground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {}
++    protected void extractForeground(GuiGraphicsExtractor extractor, int mouseX, int mouseY) {}
+ 
+     @Override
+     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
+@@ -172,13 +175,13 @@ public abstract class ListMenuScreen extends TooltipScreen
+         }
+ 
+         @Override
+-        public void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks)
++        public void extractWidgetRenderState(GuiGraphicsExtractor extractor)
+         {
+-            super.extractWidgetRenderState(extractor, mouseX, mouseY, partialTicks);
++            super.extractWidgetRenderState(extractor);
+         }
+ 
+         @Override
+-        protected void extractListItems(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
++        protected void extractListItems(GuiGraphicsExtractor extractor)
+         {
+             List<Item> entries = this.children();
+             for(int i = 0; i < entries.size(); i++)
+@@ -192,7 +195,7 @@ public abstract class ListMenuScreen extends TooltipScreen
+                         extractor.fill(entry.getX() - 4, entry.getY() + 1, entry.getX() + entry.getWidth() + 4, entry.getY() + entry.getHeight() - 1, 0x33000000);
+                         extractor.fill(entry.getX() - 3, entry.getY() + entry.getHeight() - 1, entry.getX() + entry.getWidth() + 3, entry.getY() + entry.getHeight(), 0x33000000);
+                     }
+-                    this.extractItem(extractor, mouseX, mouseY, partialTick, entry);
++                    this.extractItem(extractor, entry);
+                 }
+             }
+         }
+@@ -221,8 +224,10 @@ public abstract class ListMenuScreen extends TooltipScreen
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered)
+         {
++            int mouseX = graphics.mouseX();
++            int mouseY = graphics.mouseY();
+             if(this.isMouseOver(mouseX, mouseY))
+             {
+                 ListMenuScreen.this.setActiveTooltip(graphics, this.tooltip, mouseX, mouseY);
+@@ -241,7 +246,7 @@ public abstract class ListMenuScreen extends TooltipScreen
+             return ImmutableList.of(new NarratableEntry()
+             {
+                 @Override
+-                public NarrationPriority narrationPriority()
++                public NarrationPriority narrationPriority(NarrationTrigger trigger)
+                 {
+                     return NarrationPriority.HOVERED;
+                 }
+@@ -274,7 +279,7 @@ public abstract class ListMenuScreen extends TooltipScreen
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered)
+         {
+             graphics.centeredText(ListMenuScreen.this.minecraft.font, this.label, this.getX() + this.getWidth() / 2, this.getY() + (this.getHeight() - font.lineHeight) / 2, 0xFFFFFFFF);
+         }
+@@ -291,8 +296,10 @@ public abstract class ListMenuScreen extends TooltipScreen
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered)
+         {
++            int mouseX = graphics.mouseX();
++            int mouseY = graphics.mouseY();
+             graphics.centeredText(ListMenuScreen.this.minecraft.font, this.label, this.getX() + this.getWidth() / 2, this.getY(), 0xFFFFFFFF);
+             graphics.centeredText(ListMenuScreen.this.minecraft.font, this.bottomText, this.getX() + this.getWidth() / 2, this.getY() + 12, 0xFFFFFFFF);
+ 
+@@ -338,20 +345,20 @@ public abstract class ListMenuScreen extends TooltipScreen
+         }
+ 
+         @Override
+-        public void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
++        public void extractWidgetRenderState(GuiGraphicsExtractor extractor)
+         {
+-            super.extractWidgetRenderState(extractor, mouseX, mouseY, partialTick);
++            super.extractWidgetRenderState(extractor);
+             if(this.clearable && !this.getValue().isEmpty())
+             {
+-                boolean hovered = ScreenUtil.isMouseWithin(this.getX() + this.width - 15, this.getY() + 5, 9, 9, mouseX, mouseY);
+-                extractor.blit(RenderPipelines.GUI_TEXTURED, IconButton.ICONS, this.getX() + this.width - 15, this.getY() + 5, hovered ? 9 : 0, 55, 9, 9, 9, 9, 64, 64);
++                boolean hovered = ScreenUtil.isMouseWithin(this.getX() + this.width - 15, this.getY() + 5, 9, 9, extractor.mouseX(), extractor.mouseY());
++                extractor.blit(GuiPipeline.TEXTURED, IconButton.ICONS, this.getX() + this.width - 15, this.getY() + 5, hovered ? 9 : 0, 55, 9, 9, 9, 9, 64, 64);
+             }
+         }
+ 
+         @Override
+         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
+         {
+-            if(this.clearable && !this.getValue().isEmpty() && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && ScreenUtil.isMouseWithin(this.getX() + this.width - 15, this.getY() + 5, 9, 9, (int) event.x(), (int) event.y()))
++            if(this.clearable && !this.getValue().isEmpty() && event.button() == InputConstants.MOUSE_BUTTON_LEFT && ScreenUtil.isMouseWithin(this.getX() + this.width - 15, this.getY() + 5, 9, 9, (int) event.x(), (int) event.y()))
+             {
+                 this.playDownSound(ListMenuScreen.this.minecraft.getSoundManager());
+                 this.setValue("");
+diff --git a/common/src/main/java/com/mrcrayfish/configured/client/screen/ModConfigSelectionScreen.java b/common/src/main/java/com/mrcrayfish/configured/client/screen/ModConfigSelectionScreen.java
+index 182e4e7..e355a2a 100644
+--- a/common/src/main/java/com/mrcrayfish/configured/client/screen/ModConfigSelectionScreen.java
++++ b/common/src/main/java/com/mrcrayfish/configured/client/screen/ModConfigSelectionScreen.java
+@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.events.GuiEventListener;
+ import net.minecraft.client.gui.screens.Screen;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.resources.language.I18n;
+ import net.minecraft.network.chat.*;
+ import net.minecraft.world.entity.player.Player;
+@@ -172,7 +172,7 @@ public class ModConfigSelectionScreen extends ListMenuScreen
+             return new IconButton(0, 0, this.getModifyIconU(config), this.getModifyIconV(config), width, this.getModifyLabel(config), button ->
+             {
+                 // Disable all handling if not active or visible
+-                if(!button.isActive() || !button.visible)
++                if(!button.isActive() || !button.isVisible())
+                     return;
+ 
+                 // Check if the player can edit the config
+@@ -270,26 +270,28 @@ public class ModConfigSelectionScreen extends ListMenuScreen
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
+         {
++            int mouseX = extractor.mouseX();
++            int mouseY = extractor.mouseY();
+             extractor.text(Minecraft.getInstance().font, this.title, this.getX() + 26, this.getY() + 6, 0xFFFFFFFF);
+             extractor.text(Minecraft.getInstance().font, this.fileName, this.getX() + 26, this.getY() + 16, 0xFFFFFFFF);
+-            extractor.blit(RenderPipelines.GUI_TEXTURED, IconButton.ICONS, this.getX() + 2, this.getY() + 4, this.getIconU(), this.getIconV(), 18, 22, 9, 11, 64, 64);
++            extractor.blit(GuiPipeline.TEXTURED, IconButton.ICONS, this.getX() + 2, this.getY() + 4, this.getIconU(), this.getIconV(), 18, 22, 9, 11, 64, 64);
+ 
+             if(this.config.isReadOnly())
+             {
+-                extractor.blit(RenderPipelines.GUI_TEXTURED, IconButton.ICONS, this.getX() - 2, this.getY() + 19, 0, 33, 11, 11, 11, 11, 64, 64);
++                extractor.blit(GuiPipeline.TEXTURED, IconButton.ICONS, this.getX() - 2, this.getY() + 19, 0, 33, 11, 11, 11, 11, 64, 64);
+             }
+ 
+             this.modifyButton.setX(this.getX() + this.getWidth() - 83);
+             this.modifyButton.setY(this.getY() + 5);
+-            this.modifyButton.extractRenderState(extractor, mouseX, mouseY, partialTick);
++            this.modifyButton.extractRenderState(extractor);
+ 
+             if(this.restoreButton != null)
+             {
+                 this.restoreButton.setX(this.getX() + this.getWidth() - 21);
+                 this.restoreButton.setY(this.getY() + 5);
+-                this.restoreButton.extractRenderState(extractor, mouseX, mouseY, partialTick);
++                this.restoreButton.extractRenderState(extractor);
+             }
+ 
+             if(this.config.isReadOnly() && ScreenUtil.isMouseWithin(this.getX() - 2, this.getY() + 19, 11, 11, mouseX, mouseY))
+@@ -297,7 +299,7 @@ public class ModConfigSelectionScreen extends ListMenuScreen
+                 ModConfigSelectionScreen.this.setActiveTooltip(extractor, Component.translatable("configured.gui.read_only_config"), mouseX, mouseY, TooltipStyle.HINT);
+             }
+ 
+-            if(!this.modifyButton.active && this.modifyButton.isHoveredOrFocused())
++            if(!this.modifyButton.active && (this.modifyButton.isHovered() || this.modifyButton.isFocused()))
+             {
+                 this.screen.setActiveTooltip(extractor, this.modifyTooltip, mouseX, mouseY, TooltipStyle.ERROR);
+             }
+diff --git a/common/src/main/java/com/mrcrayfish/configured/client/screen/RequestScreen.java b/common/src/main/java/com/mrcrayfish/configured/client/screen/RequestScreen.java
+index 11e4256..44e9258 100644
+--- a/common/src/main/java/com/mrcrayfish/configured/client/screen/RequestScreen.java
++++ b/common/src/main/java/com/mrcrayfish/configured/client/screen/RequestScreen.java
+@@ -69,9 +69,9 @@ public class RequestScreen extends ListMenuScreen implements IEditing
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float deltaTick)
++    public void extractRenderState(GuiGraphicsExtractor extractor)
+     {
+-        super.extractRenderState(extractor, mouseX, mouseY, deltaTick);
++        super.extractRenderState(extractor);
+         if(this.failed)
+         {
+             extractor.centeredText(this.font, this.message != null ? this.message : FAILED_LABEL, this.width / 2, this.height / 2, 8421504);
+diff --git a/common/src/main/java/com/mrcrayfish/configured/client/screen/WorldSelectionScreen.java b/common/src/main/java/com/mrcrayfish/configured/client/screen/WorldSelectionScreen.java
+index 18cfb75..d7d7d73 100644
+--- a/common/src/main/java/com/mrcrayfish/configured/client/screen/WorldSelectionScreen.java
++++ b/common/src/main/java/com/mrcrayfish/configured/client/screen/WorldSelectionScreen.java
+@@ -15,7 +15,7 @@ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.events.GuiEventListener;
+ import net.minecraft.client.gui.screens.FaviconTexture;
+ import net.minecraft.client.gui.screens.Screen;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.CommonComponents;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+@@ -23,7 +23,7 @@ import net.minecraft.world.level.storage.LevelResource;
+ import net.minecraft.world.level.storage.LevelStorageException;
+ import net.minecraft.world.level.storage.LevelStorageSource;
+ import net.minecraft.world.level.storage.LevelSummary;
+-import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
++import net.minecraft.world.level.validation.ContentValidationException;
+ import org.apache.commons.io.file.PathUtils;
+ 
+ import java.io.IOException;
+@@ -85,9 +85,11 @@ public class WorldSelectionScreen extends ListMenuScreen
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks)
++    public void extractRenderState(GuiGraphicsExtractor extractor)
+     {
+-        super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
++        super.extractRenderState(extractor);
++        int mouseX = extractor.mouseX();
++        int mouseY = extractor.mouseY();
+ 
+         extractor.pose().pushMatrix();
+         extractor.pose().translate(this.width - 30, 15);
+@@ -146,12 +148,7 @@ public class WorldSelectionScreen extends ListMenuScreen
+                 BasicFileAttributes attributes = Files.readAttributes(this.iconFile, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+                 if(attributes.isSymbolicLink())
+                 {
+-                    List<ForbiddenSymlinkInfo> list = Minecraft.getInstance().directoryValidator().validateSymlink(this.iconFile);
+-                    if(!list.isEmpty())
+-                    {
+-                        this.iconFile = null;
+-                        return;
+-                    }
++                    this.iconFile = Minecraft.getInstance().directoryValidator().validateAndResolveLink(this.iconFile, attributes);
+                     attributes = Files.readAttributes(this.iconFile, BasicFileAttributes.class);
+                 }
+                 if(!attributes.isRegularFile())
+@@ -159,7 +156,7 @@ public class WorldSelectionScreen extends ListMenuScreen
+                     this.iconFile = null;
+                 }
+             }
+-            catch(IOException e)
++            catch(IOException | ContentValidationException e)
+             {
+                 this.iconFile = null;
+             }
+@@ -190,15 +187,15 @@ public class WorldSelectionScreen extends ListMenuScreen
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor extractor, int mouseX, int mouseY, boolean hovered, float partialTick)
++        public void extractContent(GuiGraphicsExtractor extractor, boolean hovered)
+         {
+-            if(this.modifyButton.isMouseOver(mouseX, mouseY)) extractor.fill(this.getX() - 1, this.getY() - 1, this.getX() + 25, this.getY() + 25, 0xFFFFFFFF);
+-            extractor.blit(RenderPipelines.GUI_TEXTURED, this.icon.textureLocation(), this.getX(), this.getY(), 0, 0, 24, 24, 32, 32, 32, 32);
++            if(this.modifyButton.isMouseOver(extractor.mouseX(), extractor.mouseY())) extractor.fill(this.getX() - 1, this.getY() - 1, this.getX() + 25, this.getY() + 25, 0xFFFFFFFF);
++            extractor.blit(GuiPipeline.TEXTURED, this.icon.textureLocation(), this.getX(), this.getY(), 0, 0, 24, 24, 32, 32, 32, 32);
+             extractor.text(WorldSelectionScreen.this.minecraft.font, this.worldName, this.getX() + 30, this.getY() + 3, 0xFFFFFFFF);
+             extractor.text(WorldSelectionScreen.this.minecraft.font, this.folderName, this.getX() + 30, this.getY() + 13, 0xFFFFFFFF);
+             this.modifyButton.setX(this.getX() + this.getWidth() - 61);
+             this.modifyButton.setY(this.getY() + 2);
+-            this.modifyButton.extractRenderState(extractor, mouseX, mouseY, partialTick);
++            this.modifyButton.extractRenderState(extractor);
+         }
+ 
+         private void loadWorldIcon()
+diff --git a/common/src/main/java/com/mrcrayfish/configured/client/screen/widget/CheckBoxButton.java b/common/src/main/java/com/mrcrayfish/configured/client/screen/widget/CheckBoxButton.java
+index 4e69c65..cb82971 100644
+--- a/common/src/main/java/com/mrcrayfish/configured/client/screen/widget/CheckBoxButton.java
++++ b/common/src/main/java/com/mrcrayfish/configured/client/screen/widget/CheckBoxButton.java
+@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.AbstractButton;
+ import net.minecraft.client.gui.narration.NarrationElementOutput;
+ import net.minecraft.client.input.InputWithModifiers;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.CommonComponents;
+ import net.minecraft.resources.Identifier;
+ 
+@@ -38,9 +38,9 @@ public class CheckBoxButton extends AbstractButton
+     }
+ 
+     @Override
+-    public void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks)
++    public void extractContents(GuiGraphicsExtractor extractor)
+     {
+-        extractor.blit(RenderPipelines.GUI_TEXTURED, ICONS, this.getX(), this.getY(), this.isHoveredOrFocused() ? 50 : 36, this.isSelected() ? 49 : 35, 14, 14, 64, 64);
++        extractor.blit(GuiPipeline.TEXTURED, ICONS, this.getX(), this.getY(), (this.isHovered() || this.isFocused()) ? 50 : 36, this.isSelected() ? 49 : 35, 14, 14, 64, 64);
+     }
+ 
+     @Override
+diff --git a/common/src/main/java/com/mrcrayfish/configured/client/screen/widget/ConfiguredButton.java b/common/src/main/java/com/mrcrayfish/configured/client/screen/widget/ConfiguredButton.java
+index 4418eb2..7581cc4 100644
+--- a/common/src/main/java/com/mrcrayfish/configured/client/screen/widget/ConfiguredButton.java
++++ b/common/src/main/java/com/mrcrayfish/configured/client/screen/widget/ConfiguredButton.java
+@@ -29,7 +29,7 @@ public class ConfiguredButton extends Button
+     }
+ 
+     @Override
+-    protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
++    protected void extractContents(GuiGraphicsExtractor extractor)
+     {
+         if(this.visible)
+         {
+diff --git a/common/src/main/java/com/mrcrayfish/configured/client/screen/widget/IconButton.java b/common/src/main/java/com/mrcrayfish/configured/client/screen/widget/IconButton.java
+index 0115ec8..1e24c8c 100644
+--- a/common/src/main/java/com/mrcrayfish/configured/client/screen/widget/IconButton.java
++++ b/common/src/main/java/com/mrcrayfish/configured/client/screen/widget/IconButton.java
+@@ -3,7 +3,7 @@ package com.mrcrayfish.configured.client.screen.widget;
+ import com.mrcrayfish.configured.Constants;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.CommonComponents;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.chat.MutableComponent;
+@@ -35,7 +35,7 @@ public class IconButton extends ConfiguredButton
+     }
+ 
+     @Override
+-    public void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick)
++    public void extractContents(GuiGraphicsExtractor extractor)
+     {
+         super.extractDefaultSprite(extractor);
+         Minecraft mc = Minecraft.getInstance();
+@@ -51,7 +51,7 @@ public class IconButton extends ConfiguredButton
+         if(renderIcon)
+         {
+             int j = ARGB.white(brightness);
+-            extractor.blit(RenderPipelines.GUI_TEXTURED, ICONS, iconX, iconY, this.u, this.v, 11, 11, 64, 64, j); //TODO what happen to blit offset
++            extractor.blit(GuiPipeline.TEXTURED, ICONS, iconX, iconY, this.u, this.v, 11, 11, 64, 64, j); //TODO what happen to blit offset
+         }
+         int textColor = (this.active ? 0xFFFFFFFF : 0xFFA0A0A0) | Mth.ceil(this.alpha * 255.0F) << 24;
+         extractor.text(mc.font, this.label, iconX + 14, iconY + 1, textColor);
+diff --git a/gradle.properties b/gradle.properties
+index 47007ba..e217e0f 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -5,8 +5,8 @@ group=com.mrcrayfish
+ java_version=25
+ 
+ # Common
+-minecraft_version=26.2
+-neo_form_version=26.2-1
++minecraft_version=26.4
++neo_form_version=26.4-1
+ 
+ # Fabric
+ fabric_version=0.152.2+26.2
+@@ -14,8 +14,8 @@ fabric_loader_version=0.19.3
+ fabric_minecraft_version_range=~26.2-
+ 
+ # NeoForge
+-neoforge_version=26.2.0.57
+-neoforge_version_range=[26.2,)
++neoforge_version=26.4.0.32-beta
++neoforge_version_range=[26.4,)
+ neoforge_loader_version_range=[2,)
+ 
+ # Mod options
+@@ -30,7 +30,7 @@ mod_issues=https://github.com/MrCrayfish/Configured/issues
+ mod_license=GNU Lesser General Public License v3.0
+ 
+ # Dependency options
+-framework_version=0.13.24
++framework_version=0.14.6
+ jei_version=30.7.0.40
+ catalogue_version=1.12.3
+ modmenu_version=20.0.0-beta.4
+diff --git a/neoforge/build.gradle b/neoforge/build.gradle
+index 6ac53d3..8de6891 100644
+--- a/neoforge/build.gradle
++++ b/neoforge/build.gradle
+@@ -46,8 +46,8 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
+ 
+ dependencies {
+     implementation "net.neoforged:neoforge:${neoforge_version}"
+-    implementation "com.mrcrayfish:framework-neoforge:${framework_version}+${minecraft_version}"
+-    testmodImplementation "com.mrcrayfish:framework-neoforge:${framework_version}+${minecraft_version}"
++    implementation files("C:/Users/User/Desktop/oalgo/oalgocraft/_build/port-26-4-extra/libs/framework-neoforge-0.14.6+26.4-signed.jar")
++    testmodImplementation files("C:/Users/User/Desktop/oalgo/oalgocraft/_build/port-26-4-extra/libs/framework-neoforge-0.14.6+26.4-signed.jar")
+ 
+     // JEI
+     //compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+diff --git a/neoforge/src/main/java/com/mrcrayfish/configured/client/NeoForgeClientEvents.java b/neoforge/src/main/java/com/mrcrayfish/configured/client/NeoForgeClientEvents.java
+index 7d8d157..04272c1 100644
+--- a/neoforge/src/main/java/com/mrcrayfish/configured/client/NeoForgeClientEvents.java
++++ b/neoforge/src/main/java/com/mrcrayfish/configured/client/NeoForgeClientEvents.java
+@@ -18,7 +18,7 @@ import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+ import net.neoforged.neoforge.client.event.ScreenEvent;
+ import net.neoforged.neoforge.client.gui.modlist.ModListScreen;
+ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+-import org.lwjgl.glfw.GLFW;
++import com.mojang.blaze3d.platform.InputConstants;
+ 
+ /**
+  * Author: MrCrayfish
+@@ -29,7 +29,7 @@ public class NeoForgeClientEvents
+     @SubscribeEvent
+     private static void onKeyPress(InputEvent.Key event)
+     {
+-        if(event.getAction() == GLFW.GLFW_PRESS && ClientHandler.KEY_OPEN_MOD_LIST.isDown())
++        if(event.getAction() == InputConstants.PRESS && ClientHandler.KEY_OPEN_MOD_LIST.isDown())
+         {
+             Minecraft minecraft = Minecraft.getInstance();
+             if(minecraft.player == null)
+diff --git a/neoforge/src/main/java/com/mrcrayfish/configured/impl/neoforge/NeoForgeConfig.java b/neoforge/src/main/java/com/mrcrayfish/configured/impl/neoforge/NeoForgeConfig.java
+index 7a10599..26c3757 100644
+--- a/neoforge/src/main/java/com/mrcrayfish/configured/impl/neoforge/NeoForgeConfig.java
++++ b/neoforge/src/main/java/com/mrcrayfish/configured/impl/neoforge/NeoForgeConfig.java
+@@ -28,8 +28,8 @@ public class NeoForgeConfig implements IModConfig
+ {
+     protected static final EnumMap<ModConfig.Type, ConfigType> TYPE_RESOLVER = Util.make(new EnumMap<>(ModConfig.Type.class), (map) -> {
+         map.put(ModConfig.Type.CLIENT, ConfigType.CLIENT);
+-        map.put(ModConfig.Type.COMMON, ConfigType.UNIVERSAL);
+-        map.put(ModConfig.Type.SERVER, ConfigType.WORLD_SYNC);
++        map.put(ModConfig.Type.LOCAL, ConfigType.UNIVERSAL);
++        map.put(ModConfig.Type.SYNCED, ConfigType.WORLD_SYNC);
+         map.put(ModConfig.Type.STARTUP, ConfigType.UNIVERSAL);
+     });
+ 
+@@ -173,7 +173,7 @@ public class NeoForgeConfig implements IModConfig
+     @Override
+     public Optional<Runnable> restoreDefaultsTask()
+     {
+-        if(this.config.getType() == ModConfig.Type.SERVER && ConfigHelper.isPlayingOnRemoteServer())
++        if(this.config.getType() == ModConfig.Type.SYNCED && ConfigHelper.isPlayingOnRemoteServer())
+             return Optional.empty();
+ 
+         return Optional.ofNullable(NeoForgeConfigHelper.getConfigData(this.config)).map(data -> () -> {
+@@ -193,13 +193,13 @@ public class NeoForgeConfig implements IModConfig
+         if(context.isClient())
+         {
+             return switch(this.config.getType()) {
+-                case CLIENT, COMMON, STARTUP -> {
++                case CLIENT, LOCAL, STARTUP -> {
+                     if(context.isMainMenu() || context.isLocalPlayer()) {
+                         yield ActionResult.success();
+                     }
+                     yield ActionResult.fail();
+                 }
+-                case SERVER -> {
++                case SYNCED -> {
+                     if(context.isMainMenu() || context.isSingleplayer()) {
+                         yield ActionResult.success();
+                     }
+@@ -224,8 +224,8 @@ public class NeoForgeConfig implements IModConfig
+         else if(context.isDedicatedServer())
+         {
+             return switch(this.config.getType()) {
+-                case CLIENT, COMMON, STARTUP -> ActionResult.fail();
+-                case SERVER -> {
++                case CLIENT, LOCAL, STARTUP -> ActionResult.fail();
++                case SYNCED -> {
+                     if(context.isPlayerAnOperator() && context.isDeveloperPlayer()) {
+                         yield ActionResult.success();
+                     }
+@@ -242,7 +242,7 @@ public class NeoForgeConfig implements IModConfig
+         ExecutionContext context = new ExecutionContext(player);
+         if(context.isClient() && context.isPlayingOnRemoteServer())
+         {
+-            if(this.config.getType() == ModConfig.Type.SERVER)
++            if(this.config.getType() == ModConfig.Type.SYNCED)
+             {
+                 return ActionResult.success(Component.translatable("configured.gui.neoforge.players_kicked"));
+             }
+diff --git a/neoforge/src/main/java/com/mrcrayfish/configured/impl/neoforge/NeoForgeConfigProvider.java b/neoforge/src/main/java/com/mrcrayfish/configured/impl/neoforge/NeoForgeConfigProvider.java
+index f8e1508..2bd5008 100644
+--- a/neoforge/src/main/java/com/mrcrayfish/configured/impl/neoforge/NeoForgeConfigProvider.java
++++ b/neoforge/src/main/java/com/mrcrayfish/configured/impl/neoforge/NeoForgeConfigProvider.java
+@@ -23,8 +23,8 @@ public class NeoForgeConfigProvider implements IModConfigProvider
+         // Add Forge configurations
+         Set<IModConfig> configs = new HashSet<>();
+         addForgeConfigSetToMap(context, ModConfig.Type.CLIENT, configs::add);
+-        addForgeConfigSetToMap(context, ModConfig.Type.COMMON, configs::add);
+-        addForgeConfigSetToMap(context, ModConfig.Type.SERVER, configs::add);
++        addForgeConfigSetToMap(context, ModConfig.Type.LOCAL, configs::add);
++        addForgeConfigSetToMap(context, ModConfig.Type.SYNCED, configs::add);
+         addForgeConfigSetToMap(context, ModConfig.Type.STARTUP, configs::add);
+         return configs;
+     }
+diff --git a/neoforge/src/main/java/com/mrcrayfish/configured/network/handler/NeoForgeServerPlayHandler.java b/neoforge/src/main/java/com/mrcrayfish/configured/network/handler/NeoForgeServerPlayHandler.java
+index db8bcb2..bdbf43c 100644
+--- a/neoforge/src/main/java/com/mrcrayfish/configured/network/handler/NeoForgeServerPlayHandler.java
++++ b/neoforge/src/main/java/com/mrcrayfish/configured/network/handler/NeoForgeServerPlayHandler.java
+@@ -46,7 +46,7 @@ public class NeoForgeServerPlayHandler
+             return;
+         }
+ 
+-        if(modConfig.getType() != ModConfig.Type.SERVER)
++        if(modConfig.getType() != ModConfig.Type.SYNCED)
+         {
+             Constants.LOG.warn("{} tried to update a NeoForge config that isn't a server type", player.getName().getString());
+             player.connection.disconnect(Component.translatable("configured.multiplayer.disconnect.bad_config_packet"));
