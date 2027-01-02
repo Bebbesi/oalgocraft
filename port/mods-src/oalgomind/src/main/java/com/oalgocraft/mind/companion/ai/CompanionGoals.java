@@ -156,8 +156,8 @@ public final class CompanionGoals {
             if (!companion.isAlive()) {
                 return false;
             }
-            CompanionTaskQueue q = CompanionTaskQueue.get(companion);
-            return q.hasActiveTask() && !q.isPaused();
+            CompanionTaskQueue q = CompanionTaskQueue.getIfPresent(companion.getUUID());
+            return q != null && q.hasRunnableTask();
         }
 
         @Override
@@ -171,8 +171,29 @@ public final class CompanionGoals {
         }
 
         @Override
+        public void stop() {
+            CompanionTaskQueue q = CompanionTaskQueue.getIfPresent(companion.getUUID());
+            if (q == null || !q.hasActiveTask()) {
+                if (!companion.getActiveTask().isEmpty()) {
+                    companion.setActiveTask("");
+                }
+                if (CompanionTaskQueue.isTransientTaskStatus(companion.getStatusText())) {
+                    companion.setStatusText("Idle");
+                }
+            } else if (q.isPaused()) {
+                CompanionPathNavigator.stop(companion);
+                String curType = q.currentTaskType();
+                companion.setActiveTask(curType != null ? curType + " (paused)" : "");
+                companion.setStatusText("Paused");
+            }
+        }
+
+        @Override
         public void tick() {
-            CompanionTaskQueue.get(companion).tick(companion, TASK_TICK_BUDGET_MS);
+            CompanionTaskQueue q = CompanionTaskQueue.getIfPresent(companion.getUUID());
+            if (q != null) {
+                q.tick(companion, TASK_TICK_BUDGET_MS);
+            }
         }
     }
 
@@ -182,10 +203,17 @@ public final class CompanionGoals {
      */
     private static final class CompanionBehaviorGoal extends Goal {
         private static final int GUARD_SCAN_INTERVAL_TICKS = 4;
+        private static final int STATUS_NONE = 0;
+        private static final int STATUS_SHOOTING = 1;
+        private static final int STATUS_DEFENDING = 2;
+        private static final int STATUS_BLOCKING = 3;
 
         private final OalgoCompanionEntity companion;
         private boolean hadGuardThreat = false;
         private int guardScanCooldown = 0;
+        private LivingEntity lastStatusThreat;
+        private int lastStatusKind = STATUS_NONE;
+        private String lastStatusText = "";
 
         CompanionBehaviorGoal(OalgoCompanionEntity companion) {
             this.companion = companion;
@@ -197,11 +225,16 @@ public final class CompanionGoals {
             if (!companion.isAlive()) {
                 return false;
             }
-            if (CompanionTaskQueue.get(companion).hasActiveTask()
-                    && !CompanionTaskQueue.get(companion).isPaused()) {
+            CompanionTaskQueue q = CompanionTaskQueue.getIfPresent(companion.getUUID());
+            if (q != null && q.hasRunnableTask()) {
                 return false;
             }
-            CompanionActionExecutor.BehaviorMode mode = CompanionActionExecutor.getBehavior(companion.getUUID()).mode;
+            CompanionActionExecutor.BehaviorState state =
+                    CompanionActionExecutor.getBehaviorIfPresent(companion.getUUID());
+            if (state == null) {
+                return false;
+            }
+            CompanionActionExecutor.BehaviorMode mode = state.mode;
             return mode != CompanionActionExecutor.BehaviorMode.IDLE
                     && mode != CompanionActionExecutor.BehaviorMode.STAY;
         }
@@ -217,11 +250,31 @@ public final class CompanionGoals {
         }
 
         @Override
+        public void stop() {
+            guardScanCooldown = 0;
+            clearCachedThreatStatus();
+            if (hadGuardThreat) {
+                hadGuardThreat = false;
+                CompanionTaskQueue q = CompanionTaskQueue.getIfPresent(companion.getUUID());
+                boolean preemptedByAttack = q != null && "attack".equals(q.currentOrNextTaskType());
+                if (!preemptedByAttack) {
+                    CompanionMeleeCombat.disengage(companion);
+                    CompanionRangedCombat.resetCombatState(companion);
+                    companion.setTarget(null);
+                }
+            }
+        }
+
+        @Override
         public void tick() {
             if (!(companion.level() instanceof ServerLevel level)) {
                 return;
             }
-            CompanionActionExecutor.BehaviorState state = CompanionActionExecutor.getBehavior(companion.getUUID());
+            CompanionActionExecutor.BehaviorState state =
+                    CompanionActionExecutor.getBehaviorIfPresent(companion.getUUID());
+            if (state == null) {
+                return;
+            }
 
             switch (state.mode) {
                 case FOLLOW -> tickFollow(level, state);
@@ -230,6 +283,26 @@ public final class CompanionGoals {
                 default -> {
                 }
             }
+        }
+
+        private void clearCachedThreatStatus() {
+            lastStatusThreat = null;
+            lastStatusKind = STATUS_NONE;
+            lastStatusText = "";
+        }
+
+        private void setThreatStatus(LivingEntity threat, int kind) {
+            if (lastStatusThreat != threat || lastStatusKind != kind) {
+                lastStatusThreat = threat;
+                lastStatusKind = kind;
+                String name = threat.getName().getString();
+                lastStatusText = switch (kind) {
+                    case STATUS_SHOOTING -> "Shooting " + name;
+                    case STATUS_BLOCKING -> "Blocking vs " + name;
+                    default -> "Defending vs " + name;
+                };
+            }
+            companion.setStatusText(lastStatusText);
         }
 
         private void tickFollow(ServerLevel level, CompanionActionExecutor.BehaviorState state) {
@@ -300,22 +373,24 @@ public final class CompanionGoals {
 
                 boolean useRanged = CompanionRangedCombat.shouldUseRanged(level, companion, threat);
                 if (useRanged) {
-                    companion.setStatusText("Shooting " + threat.getName().getString());
+                    setThreatStatus(threat, STATUS_SHOOTING);
                     CompanionRangedCombat.RangedStepResult ranged =
                             CompanionRangedCombat.executeRangedStep(level, companion, threat);
                     if (ranged.shouldFallbackToMelee()
                             && !OalgoCompanionEntity.COMBAT_STYLE_RANGED.equals(combatStyle)) {
-                        companion.setStatusText("Defending vs " + threat.getName().getString());
+                        setThreatStatus(threat, STATUS_DEFENDING);
                         CompanionMeleeCombat.MeleeStepResult fallback =
                                 CompanionMeleeCombat.executeMeleeStep(companion, threat, protectedPlayer);
                         if (fallback.isTargetDead() || !threat.isAlive()) {
                             companion.setTarget(null);
                             guardScanCooldown = 0;
+                            clearCachedThreatStatus();
                             CompanionAutoEmoteController.notifyCombatVictory(companion);
                         }
                     } else if (!threat.isAlive()) {
                         companion.setTarget(null);
                         guardScanCooldown = 0;
+                        clearCachedThreatStatus();
                         CompanionAutoEmoteController.notifyCombatVictory(companion);
                     }
                     return;
@@ -323,12 +398,11 @@ public final class CompanionGoals {
 
                 CompanionMeleeCombat.MeleeStepResult melee =
                         CompanionMeleeCombat.executeMeleeStep(companion, threat, protectedPlayer);
-                companion.setStatusText(melee.shieldBlocking()
-                        ? "Blocking vs " + threat.getName().getString()
-                        : "Defending vs " + threat.getName().getString());
+                setThreatStatus(threat, melee.shieldBlocking() ? STATUS_BLOCKING : STATUS_DEFENDING);
                 if (melee.isTargetDead() || !threat.isAlive()) {
                     companion.setTarget(null);
                     guardScanCooldown = 0;
+                    clearCachedThreatStatus();
                     CompanionAutoEmoteController.notifyCombatVictory(companion);
                 }
                 return;
@@ -336,6 +410,7 @@ public final class CompanionGoals {
 
             if (hadGuardThreat) {
                 hadGuardThreat = false;
+                clearCachedThreatStatus();
                 CompanionMeleeCombat.disengage(companion);
                 CompanionRangedCombat.resetCombatState(companion);
                 CompanionAutoEmoteController.notifyCombatVictory(companion);
