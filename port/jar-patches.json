@@ -18958,6 +18958,55 @@
         "--apply",
         "{mods}/Nourished-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_jei_lag_and_cache_26_4.py",
+      "jars": [
+        "JEI-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JEI-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JEI-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_jei_slow_plugins_26_4.py",
+      "jars": [
+        "Macaws-Suite-26.4.jar",
+        "TwilightForest-Suite-26.4.jar",
+        "Mekanism-Suite-26.4.jar",
+        "Supplementaries-Suite-26.4.jar",
+        "Tinkers-Suite-26.4.jar",
+        "Occultism-Suite-26.4.jar",
+        "Magic-Suite-26.4.jar",
+        "AE2-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_jei_session_disk_cache_26_4.py",
+      "jars": [
+        "JEI-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JEI-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JEI-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
