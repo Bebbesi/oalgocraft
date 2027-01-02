@@ -3,7 +3,8 @@ package com.oalgocraft.mind.companion.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.oalgocraft.mind.companion.ai.CompanionGazeTracker;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
-import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
@@ -37,6 +38,18 @@ import net.minecraft.world.entity.player.PlayerSkin;
 public final class OalgoCompanionRenderer
         extends HumanoidMobRenderer<OalgoCompanionEntity, AvatarRenderState, PlayerModel> {
 
+    private static final int MAX_SKIN_CACHE_ENTRIES = 32;
+    private static final int MAX_COMPONENT_CACHE_ENTRIES = 64;
+    private static final Component BADGE_SPEAKING =
+            Component.literal("\u266A Speaking").withStyle(ChatFormatting.AQUA);
+    private static final Component BADGE_LISTENING =
+            Component.literal("\u25CF Listening").withStyle(ChatFormatting.GREEN);
+    private static final ConcurrentHashMap<String, Identifier> SKIN_TEXTURE_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, PlayerSkin> WIDE_SKIN_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, PlayerSkin> SLIM_SKIN_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Component> NAME_TAG_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Component> STATUS_BADGE_CACHE = new ConcurrentHashMap<>();
+
     private final PlayerModel wideModel;
     private final PlayerModel slimModel;
 
@@ -44,21 +57,107 @@ public final class OalgoCompanionRenderer
         OalgoCompanionEntity.setClientGazeTickHook(OalgoCompanionRenderer::onClientEntityGazeTick);
     }
 
+    static void clearRenderCaches() {
+        NAME_TAG_CACHE.clear();
+        STATUS_BADGE_CACHE.clear();
+    }
+
+    private static String normalizeSkinIdFast(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return "antigravity";
+        }
+        return switch (raw) {
+            case "antigravity", "kaira", "engineer", "sentinel", "builder", "scout" -> raw;
+            default -> CompanionClientBridge.normalizeSkinId(raw);
+        };
+    }
+
+    private static Identifier cachedSkinTexture(String normalizedSkinId) {
+        Identifier tex = SKIN_TEXTURE_CACHE.get(normalizedSkinId);
+        if (tex != null) {
+            return tex;
+        }
+        if (SKIN_TEXTURE_CACHE.size() >= MAX_SKIN_CACHE_ENTRIES) {
+            SKIN_TEXTURE_CACHE.clear();
+        }
+        Identifier created = CompanionClientBridge.skinTexture(normalizedSkinId);
+        SKIN_TEXTURE_CACHE.put(normalizedSkinId, created);
+        return created;
+    }
+
+    private static PlayerSkin cachedPlayerSkin(String normalizedSkinId, boolean slim) {
+        ConcurrentHashMap<String, PlayerSkin> cache = slim ? SLIM_SKIN_CACHE : WIDE_SKIN_CACHE;
+        PlayerSkin skin = cache.get(normalizedSkinId);
+        if (skin != null) {
+            return skin;
+        }
+        if (cache.size() >= MAX_SKIN_CACHE_ENTRIES) {
+            cache.clear();
+        }
+        Identifier tex = cachedSkinTexture(normalizedSkinId);
+        PlayerSkin created = new PlayerSkin(
+                new ClientAsset.ResourceTexture(tex, tex),
+                null,
+                null,
+                slim ? PlayerModelType.SLIM : PlayerModelType.WIDE,
+                true
+        );
+        cache.put(normalizedSkinId, created);
+        return created;
+    }
+
+    private static Component cachedNameTag(String displayName) {
+        String safe = displayName == null ? "" : displayName;
+        Component cached = NAME_TAG_CACHE.get(safe);
+        if (cached != null) {
+            return cached;
+        }
+        if (NAME_TAG_CACHE.size() >= MAX_COMPONENT_CACHE_ENTRIES) {
+            NAME_TAG_CACHE.clear();
+        }
+        Component created = Component.literal("[AI] ")
+                .withStyle(ChatFormatting.AQUA)
+                .append(Component.literal(safe).withStyle(ChatFormatting.WHITE));
+        NAME_TAG_CACHE.put(safe, created);
+        return created;
+    }
+
+    private static Component cachedStatusBadge(String statusText) {
+        if (statusText == null || statusText.isEmpty() || "idle".equalsIgnoreCase(statusText)) {
+            return null;
+        }
+        Component cached = STATUS_BADGE_CACHE.get(statusText);
+        if (cached != null) {
+            return cached;
+        }
+        if (statusText.isBlank()) {
+            return null;
+        }
+        if (STATUS_BADGE_CACHE.size() >= MAX_COMPONENT_CACHE_ENTRIES) {
+            STATUS_BADGE_CACHE.clear();
+        }
+        String compact = statusText.length() > 28
+                ? statusText.substring(0, 25) + "..."
+                : statusText;
+        Component created = Component.literal(compact).withStyle(ChatFormatting.GRAY);
+        STATUS_BADGE_CACHE.put(statusText, created);
+        return created;
+    }
+
     private static void onClientEntityGazeTick(OalgoCompanionEntity entity) {
-        if (entity == null || !entity.isAlive() || !FbxCompanionBridge.supportsEntityLookTarget()) {
+        if (entity == null || !entity.isAlive() || !entity.isClientGazeActive()
+                || !FbxCompanionBridge.supportsEntityLookTarget()) {
             return;
         }
         String effectiveModel = FbxCompanionBridge.resolveEffectiveModel(entity.getFbxModel());
         if (effectiveModel.isEmpty()) {
             return;
         }
-        if (entity.isClientGazeActive()) {
-            FbxCompanionBridge.setEntityLookTarget(
-                    entity.getUUID(),
-                    entity.getClientGazeYawDeg(),
-                    entity.getClientGazePitchDeg()
-            );
-        }
+        FbxCompanionBridge.setEntityLookTarget(
+                entity.getUUID(),
+                entity.getClientGazeYawDeg(),
+                entity.getClientGazePitchDeg()
+        );
     }
 
     public OalgoCompanionRenderer(EntityRendererProvider.Context ctx) {
@@ -100,15 +199,8 @@ public final class OalgoCompanionRenderer
         super.extractRenderState(entity, rawState, partialTick);
 
         boolean slim = entity.isSlim();
-        String skinId = CompanionClientBridge.normalizeSkinId(entity.getSkinId());
-        Identifier tex = CompanionClientBridge.skinTexture(skinId);
-        rawState.skin = new PlayerSkin(
-                new ClientAsset.ResourceTexture(tex, tex),
-                null,
-                null,
-                slim ? PlayerModelType.SLIM : PlayerModelType.WIDE,
-                true
-        );
+        String skinId = normalizeSkinIdFast(entity.getSkinId());
+        rawState.skin = cachedPlayerSkin(skinId, slim);
 
         // Enable all outer overlay layers so goggles, hard hats, hoods, pauldrons & headsets render
         rawState.showHat = true;
@@ -191,9 +283,7 @@ public final class OalgoCompanionRenderer
             state.fbxActive = false;
 
             // Ensure [AI] Name nameplate + Speaking/Listening/Task badge stay cleanly visible above FBX avatars.
-            rawState.nameTag = Component.literal("[AI] ")
-                    .withStyle(ChatFormatting.AQUA)
-                    .append(Component.literal(state.displayName).withStyle(ChatFormatting.WHITE));
+            rawState.nameTag = cachedNameTag(state.displayName);
         }
     }
 
@@ -231,25 +321,28 @@ public final class OalgoCompanionRenderer
 
             // Sync outfit/menu state FIRST so a model change's clearEntityState(...) never wipes
             // the freshly applied GoGoLoco, v4 skeletal animation, expression weights, or look-target state.
-            Map<String, Float> rawMenuOverrides = entity.getFbxMenuOverrides();
-            FbxCompanionBridge.ExpressionWeightsRenderParams exprParams =
-                    FbxCompanionBridge.parseExpressionWeightsJson(entity.getFbxExpressionWeightsJson());
-            Map<String, Float> effectiveMenuOverrides = FbxCompanionBridge.isV5Available()
-                    ? FbxCompanionBridge.stripLegacyFallbackExpression(rawMenuOverrides, exprParams)
-                    : rawMenuOverrides;
-            String effectiveMenuKey = (effectiveMenuOverrides == rawMenuOverrides)
-                    ? state.fbxMenuJson
-                    : (state.fbxMenuJson + "|v5expr:" + exprParams.legacyFallbackPath());
+            UUID entityId = entity.getUUID();
+            String liveMenuJson = entity.getFbxMenuJson();
+            state.fbxMenuJson = liveMenuJson;
+            String liveExprJson = entity.getFbxExpressionWeightsJson();
+            boolean v5Available = FbxCompanionBridge.isV5Available();
+            FbxCompanionBridge.ExpressionWeightsRenderParams exprParams = v5Available
+                    ? FbxCompanionBridge.parseExpressionWeightsJson(liveExprJson)
+                    : FbxCompanionBridge.ExpressionWeightsRenderParams.EMPTY;
+            FbxCompanionBridge.EffectiveMenuState effectiveMenu =
+                    FbxCompanionBridge.resolveEffectiveMenuForRender(liveMenuJson, exprParams, v5Available);
             FbxCompanionBridge.syncEntityMenuState(
-                    entity.getUUID(), effectiveModel, effectiveMenuKey, effectiveMenuOverrides);
+                    entityId, effectiveModel, effectiveMenu.menuKey(), effectiveMenu.menuOverrides());
 
             // Forward synced v5 smooth expression crossfade weights right after menu sync so a
             // model switch's clearEntityState(...) immediately restores active smooth expressions.
-            FbxCompanionBridge.syncEntityExpressionWeights(entity.getUUID(), exprParams);
+            if (v5Available) {
+                FbxCompanionBridge.syncEntityExpressionWeightsJson(entityId, liveExprJson);
+            }
 
             // Forward GoGoLoco heightOffset + poseLock before attach() (no-op on older v1 fbxskins builds).
             FbxCompanionBridge.setEntityGoGoLoco(
-                    entity.getUUID(),
+                    entityId,
                     state.fbxPose,
                     state.fbxHeightOffset,
                     state.fbxPoseLock
@@ -260,7 +353,8 @@ public final class OalgoCompanionRenderer
             String liveAnimJson = entity.getAnimationJson();
             String safeLiveAnimJson = liveAnimJson != null ? liveAnimJson : "";
             FbxCompanionBridge.AnimationRenderParams animParams = state.fbxAnimationParams;
-            if (animParams == null || !safeLiveAnimJson.equals(state.fbxAnimationJson)) {
+            if (animParams == null || (safeLiveAnimJson != state.fbxAnimationJson
+                    && !safeLiveAnimJson.equals(state.fbxAnimationJson))) {
                 animParams = FbxCompanionBridge.parseAnimationJson(safeLiveAnimJson);
                 state.fbxAnimationJson = safeLiveAnimJson;
                 state.fbxAnimationParams = animParams;
@@ -271,31 +365,31 @@ public final class OalgoCompanionRenderer
                 state.fbxAnimLayer = animParams.layer();
                 state.fbxAnimStartedAtTick = animParams.startedAtTick();
             }
-            FbxCompanionBridge.syncEntityAnimationState(entity.getUUID(), animParams);
+            FbxCompanionBridge.syncEntityAnimationState(entityId, animParams);
 
             if (state.fbxLookTargetActive) {
                 FbxCompanionBridge.setEntityLookTarget(
-                        entity.getUUID(),
+                        entityId,
                         state.fbxLookTargetYaw,
                         state.fbxLookTargetPitch
                 );
             } else if (animParams.hasLookTarget()) {
                 float relYaw = animParams.targetYaw() != null ? animParams.targetYaw() : 0.0f;
                 float relPitch = animParams.targetPitch() != null ? animParams.targetPitch() : 0.0f;
-                FbxCompanionBridge.setEntityLookTarget(entity.getUUID(), relYaw, relPitch);
+                FbxCompanionBridge.setEntityLookTarget(entityId, relYaw, relPitch);
             }
 
             // Forward synced v5 speaking state + amplitude before attach() (no-op on pre-v5 builds;
             // restores speaking state immediately if a model switch just cleared entity state).
             FbxCompanionBridge.syncEntitySpeakingState(
-                    entity.getUUID(),
+                    entityId,
                     state.speaking,
                     state.voiceAmplitude,
                     entity.tickCount
             );
 
             state.fbxActive = FbxCompanionBridge.attach(
-                    entity, rawState, effectiveModel, state.mouthOpenness, state.fbxPose, effectiveMenuOverrides);
+                    entity, rawState, effectiveModel, state.mouthOpenness, state.fbxPose, effectiveMenu.menuOverrides());
 
             if (state.fbxActive) {
                 float deltaY = FbxCompanionBridge.computeNameplateOffsetY(state.fbxPose, state.fbxHeightOffset);
@@ -312,9 +406,7 @@ public final class OalgoCompanionRenderer
             state.fbxNameplateOffsetY = 0.0f;
         }
         if (rawState.nameTag == null && state.displayName != null && !state.displayName.isBlank()) {
-            rawState.nameTag = Component.literal("[AI] ")
-                    .withStyle(ChatFormatting.AQUA)
-                    .append(Component.literal(state.displayName).withStyle(ChatFormatting.WHITE));
+            rawState.nameTag = cachedNameTag(state.displayName);
         }
     }
 
@@ -362,17 +454,13 @@ public final class OalgoCompanionRenderer
             return;
         }
 
-        Component badge = null;
+        Component badge;
         if (state.speaking) {
-            badge = Component.literal("\u266A Speaking").withStyle(ChatFormatting.AQUA);
+            badge = BADGE_SPEAKING;
         } else if (state.voiceHearing) {
-            badge = Component.literal("\u25CF Listening").withStyle(ChatFormatting.GREEN);
-        } else if (state.statusText != null && !state.statusText.isBlank()
-                && !"idle".equalsIgnoreCase(state.statusText)) {
-            String compact = state.statusText.length() > 28
-                    ? state.statusText.substring(0, 25) + "..."
-                    : state.statusText;
-            badge = Component.literal(compact).withStyle(ChatFormatting.GRAY);
+            badge = BADGE_LISTENING;
+        } else {
+            badge = cachedStatusBadge(state.statusText);
         }
 
         if (badge != null) {
@@ -393,8 +481,8 @@ public final class OalgoCompanionRenderer
     @Override
     public Identifier getTextureLocation(AvatarRenderState rawState) {
         if (rawState instanceof CompanionRenderState state) {
-            return CompanionClientBridge.skinTexture(state.skinId);
+            return cachedSkinTexture(normalizeSkinIdFast(state.skinId));
         }
-        return CompanionClientBridge.skinTexture("antigravity");
+        return cachedSkinTexture("antigravity");
     }
 }
