@@ -1,0 +1,11 @@
+{
+  "id": "port-26-ui-guard-own-buttons",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Leave the buttons of mod screens in their place",
+  "description": "The client no longer moves the buttons that the screens of mods place themselves, for example the side tabs of PneumaticCraft, a button of the TaCZ gun smith table, the Ore Vein Atlas and the Wireless Charging Station, where one switch did not react. Buttons that other mods add are still moved off slots.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}
