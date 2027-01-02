@@ -150,8 +150,8 @@
 		#The amount of liquid a Grindstone Drain can hold (mB).
 		#[@cui:RequiresReload:server]
 		# Default: 1000
-		# Range: > 5000
-		mechanicalGrindstoneFluidCapacity = 5000
+		# Range: > 100
+		mechanicalGrindstoneFluidCapacity = 1000
 
 	#.
 	#Parameters and abilities of enchantment operating components
