@@ -8,6 +8,7 @@ import com.oalgocraft.mind.api.MindContext;
 import java.io.File;
 import java.io.IOException;
 import java.net.SocketAddress;
+import java.nio.file.DirectoryStream;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,12 +22,18 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalLong;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
@@ -75,7 +82,9 @@ import net.minecraft.world.level.storage.LevelStorageSource;
  * controller can be constructed, registered, and unit-tested cleanly on a pure JVM without
  * booting the Minecraft client or tripping dedicated-server classloading.
  */
-public final class WorldSessionController {
+public final class WorldSessionController implements AutoCloseable {
+    private static final Logger LOG = LoggerFactory.getLogger("oalgomind.world_session");
+
     public static final String DEFAULT_FLAT_WORLD_NAME = "oalgomind_qa_flat";
     public static final int VANILLA_FILL_LIMIT = 32_768;
     public static final int DEFAULT_FILL_BOX_VOLUME = 32_000;
@@ -85,14 +94,22 @@ public final class WorldSessionController {
     public static final long PRECHECK_TIMEOUT_MS = 5_000L;
     public static final long TRANSITION_TIMEOUT_MS = 120_000L;
     public static final long DISCONNECT_TIMEOUT_MS = 60_000L;
+    private static final long WATCHDOG_KEEPALIVE_SECONDS = 30L;
 
     /**
      * Global re-entrancy guard preventing concurrent or retry world transitions from executing
      * inside {@code Minecraft.doWorldLoad() -> BlockableEventLoop.managedBlock()}.
      */
+    private static final Object TRANSITION_LOCK = new Object();
     private static final AtomicBoolean TRANSITION_IN_PROGRESS = new AtomicBoolean(false);
+    private static final AtomicLong TRANSITION_GENERATION = new AtomicLong(0L);
     private static volatile String activeTransition = null;
     private static volatile long activeTransitionStartedMs = 0L;
+    private static volatile long activeTransitionStartedNanos = 0L;
+    private static volatile long activeTransitionDeadlineNanos = 0L;
+    private static volatile long activeTransitionToken = 0L;
+    private static volatile ScheduledFuture<?> activeWatchdogFuture = null;
+    private static volatile ScheduledThreadPoolExecutor watchdogExecutor = null;
 
     private static final Pattern SAFE_IDENTIFIER_PATTERN = Pattern.compile("^[a-zA-Z0-9_.:-]+$");
     private static final Pattern SAFE_RULE_VALUE_PATTERN = Pattern.compile("^[a-zA-Z0-9_.-]+$");
@@ -108,6 +125,8 @@ public final class WorldSessionController {
 
     private final MindContext context;
     private final MindMainThreadExecutor executor;
+    private final AtomicBoolean closed = new AtomicBoolean(false);
+    private final CountDownLatch shutdownLatch = new CountDownLatch(1);
 
     public WorldSessionController() {
         this(MindContext.get(), resolveExecutor(MindContext.get()), true);
@@ -159,6 +178,10 @@ public final class WorldSessionController {
      * is scheduled or actively executing on the client thread.
      */
     public static boolean isTransitionInProgress() {
+        if (!TRANSITION_IN_PROGRESS.get()) {
+            return false;
+        }
+        reclaimExpiredTransitionIfNeeded();
         return TRANSITION_IN_PROGRESS.get();
     }
 
@@ -167,28 +190,222 @@ public final class WorldSessionController {
      * {@code join_server}, {@code disconnect}), or {@code null} when idle.
      */
     public static String getActiveTransition() {
+        reclaimExpiredTransitionIfNeeded();
         return activeTransition;
     }
 
-    private static boolean tryBeginTransition(String kind) {
-        if (!TRANSITION_IN_PROGRESS.compareAndSet(false, true)) {
-            return false;
+    /**
+     * Returns {@code true} if the bounded daemon transition watchdog executor is currently running.
+     */
+    public static boolean isWatchdogRunning() {
+        ScheduledThreadPoolExecutor exec = watchdogExecutor;
+        return exec != null && !exec.isShutdown() && !exec.isTerminated();
+    }
+
+    public boolean isClosed() {
+        return closed.get();
+    }
+
+    /**
+     * Unblocks any waiting tick-poll loops immediately, cancels any active transition watchdog,
+     * and shuts down the bounded daemon watchdog executor. Idempotent.
+     */
+    public void shutdown() {
+        if (!closed.compareAndSet(false, true)) {
+            return;
         }
-        activeTransition = kind;
-        activeTransitionStartedMs = System.currentTimeMillis();
+        shutdownLatch.countDown();
+        shutdownWatchdog();
+    }
+
+    @Override
+    public void close() {
+        shutdown();
+    }
+
+    /**
+     * Clears any active world transition and terminates the bounded daemon watchdog executor.
+     */
+    public static void shutdownWatchdog() {
+        ScheduledThreadPoolExecutor execToStop;
+        ScheduledFuture<?> futureToCancel;
+        synchronized (TRANSITION_LOCK) {
+            futureToCancel = activeWatchdogFuture;
+            activeWatchdogFuture = null;
+            activeTransition = null;
+            activeTransitionStartedMs = 0L;
+            activeTransitionStartedNanos = 0L;
+            activeTransitionDeadlineNanos = 0L;
+            activeTransitionToken = 0L;
+            TRANSITION_IN_PROGRESS.set(false);
+            execToStop = watchdogExecutor;
+            watchdogExecutor = null;
+        }
+        if (futureToCancel != null) {
+            futureToCancel.cancel(false);
+        }
+        if (execToStop != null) {
+            execToStop.shutdownNow();
+        }
+    }
+
+    private static long tryBeginTransition(String kind, long timeoutMs) {
+        long safeTimeoutMs = Math.max(1_000L, timeoutMs);
+        long nowNanos = System.nanoTime();
+        synchronized (TRANSITION_LOCK) {
+            if (TRANSITION_IN_PROGRESS.get()) {
+                if (nowNanos - activeTransitionDeadlineNanos < 0L) {
+                    return -1L;
+                }
+                LOG.warn("[oalgomind] Reclaiming expired world transition '{}' after timeout", activeTransition);
+                cancelActiveWatchdogLocked();
+            }
+            long token = TRANSITION_GENERATION.incrementAndGet();
+            activeTransition = kind;
+            activeTransitionStartedMs = System.currentTimeMillis();
+            activeTransitionStartedNanos = nowNanos;
+            activeTransitionDeadlineNanos = nowNanos + TimeUnit.MILLISECONDS.toNanos(safeTimeoutMs);
+            activeTransitionToken = token;
+            TRANSITION_IN_PROGRESS.set(true);
+            return token;
+        }
+    }
+
+    private static void armTransitionWatchdog(long token, String kind, long timeoutMs) {
+        long safeTimeoutMs = Math.max(10L, timeoutMs);
+        synchronized (TRANSITION_LOCK) {
+            if (!TRANSITION_IN_PROGRESS.get() || activeTransitionToken != token) {
+                return;
+            }
+            cancelActiveWatchdogLocked();
+            ScheduledThreadPoolExecutor exec = getOrCreateWatchdogLocked();
+            activeWatchdogFuture = exec.schedule(() -> {
+                boolean cleared = clearTransition(token);
+                if (cleared) {
+                    LOG.warn("[oalgomind] World transition '{}' timed out after {} ms; cleared transition guard",
+                            kind, safeTimeoutMs);
+                }
+            }, safeTimeoutMs, TimeUnit.MILLISECONDS);
+        }
+    }
+
+    private static boolean clearTransition(long token) {
+        ScheduledFuture<?> futureToCancel;
+        synchronized (TRANSITION_LOCK) {
+            if (!TRANSITION_IN_PROGRESS.get() || (token > 0L && activeTransitionToken != token)) {
+                return false;
+            }
+            futureToCancel = activeWatchdogFuture;
+            activeWatchdogFuture = null;
+            activeTransition = null;
+            activeTransitionStartedMs = 0L;
+            activeTransitionStartedNanos = 0L;
+            activeTransitionDeadlineNanos = 0L;
+            activeTransitionToken = 0L;
+            TRANSITION_IN_PROGRESS.set(false);
+        }
+        if (futureToCancel != null) {
+            futureToCancel.cancel(false);
+        }
         return true;
     }
 
-    private static void clearTransition() {
-        activeTransition = null;
-        activeTransitionStartedMs = 0L;
-        TRANSITION_IN_PROGRESS.set(false);
+    private static void reclaimExpiredTransitionIfNeeded() {
+        if (!TRANSITION_IN_PROGRESS.get()) {
+            return;
+        }
+        long nowNanos = System.nanoTime();
+        if (nowNanos - activeTransitionDeadlineNanos < 0L) {
+            return;
+        }
+        ScheduledFuture<?> futureToCancel = null;
+        synchronized (TRANSITION_LOCK) {
+            if (TRANSITION_IN_PROGRESS.get() && nowNanos - activeTransitionDeadlineNanos >= 0L) {
+                LOG.warn("[oalgomind] Clearing expired world transition '{}'", activeTransition);
+                futureToCancel = activeWatchdogFuture;
+                activeWatchdogFuture = null;
+                activeTransition = null;
+                activeTransitionStartedMs = 0L;
+                activeTransitionStartedNanos = 0L;
+                activeTransitionDeadlineNanos = 0L;
+                activeTransitionToken = 0L;
+                TRANSITION_IN_PROGRESS.set(false);
+            }
+        }
+        if (futureToCancel != null) {
+            futureToCancel.cancel(false);
+        }
+    }
+
+    private static ScheduledThreadPoolExecutor getOrCreateWatchdogLocked() {
+        ScheduledThreadPoolExecutor exec = watchdogExecutor;
+        if (exec != null && !exec.isShutdown()) {
+            return exec;
+        }
+        ScheduledThreadPoolExecutor created = new ScheduledThreadPoolExecutor(1, r -> {
+            Thread t = new Thread(r, "oalgomind-world-session-watchdog");
+            t.setDaemon(true);
+            return t;
+        });
+        created.setRemoveOnCancelPolicy(true);
+        created.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
+        created.setKeepAliveTime(WATCHDOG_KEEPALIVE_SECONDS, TimeUnit.SECONDS);
+        created.allowCoreThreadTimeOut(true);
+        watchdogExecutor = created;
+        return created;
+    }
+
+    private static void cancelActiveWatchdogLocked() {
+        ScheduledFuture<?> prev = activeWatchdogFuture;
+        activeWatchdogFuture = null;
+        if (prev != null) {
+            prev.cancel(false);
+        }
+    }
+
+    private static long currentTransitionElapsedMs() {
+        long startedNanos = activeTransitionStartedNanos;
+        if (startedNanos != 0L) {
+            return Math.max(0L, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos));
+        }
+        long startedMs = activeTransitionStartedMs;
+        return startedMs > 0L ? Math.max(0L, System.currentTimeMillis() - startedMs) : 0L;
+    }
+
+    static long beginTransitionWithWatchdogForTest(String kind, long timeoutMs) {
+        long nowNanos = System.nanoTime();
+        long safeTimeoutMs = Math.max(10L, timeoutMs);
+        long token;
+        synchronized (TRANSITION_LOCK) {
+            if (TRANSITION_IN_PROGRESS.get()) {
+                if (nowNanos - activeTransitionDeadlineNanos < 0L) {
+                    return -1L;
+                }
+                cancelActiveWatchdogLocked();
+            }
+            token = TRANSITION_GENERATION.incrementAndGet();
+            activeTransition = kind;
+            activeTransitionStartedMs = System.currentTimeMillis();
+            activeTransitionStartedNanos = nowNanos;
+            activeTransitionDeadlineNanos = nowNanos + TimeUnit.MILLISECONDS.toNanos(safeTimeoutMs);
+            activeTransitionToken = token;
+            TRANSITION_IN_PROGRESS.set(true);
+        }
+        armTransitionWatchdog(token, kind, safeTimeoutMs);
+        return token;
+    }
+
+    static boolean clearTransitionForTest(long token) {
+        return clearTransition(token);
+    }
+
+    int waitForTicksForTest(int waitTicks) {
+        return waitForTicks(false, -1, waitTicks);
     }
 
     private static JsonObject transitionBusyError(String requested) {
         String current = activeTransition;
-        long started = activeTransitionStartedMs;
-        long elapsedMs = started > 0L ? Math.max(0L, System.currentTimeMillis() - started) : 0L;
+        long elapsedMs = currentTransitionElapsedMs();
         JsonObject err = JsonUtil.err(
                 "TRANSITION_IN_PROGRESS",
                 "World transition '" + (current != null ? current : "unknown")
@@ -201,8 +418,7 @@ public final class WorldSessionController {
 
     private static JsonObject loadingStatusFallback() {
         String current = activeTransition;
-        long started = activeTransitionStartedMs;
-        long elapsedMs = started > 0L ? Math.max(0L, System.currentTimeMillis() - started) : 0L;
+        long elapsedMs = currentTransitionElapsedMs();
         JsonObject out = JsonUtil.ok();
         out.addProperty("state", "join_server".equals(current) ? "connecting" : "loading");
         out.addProperty("inWorld", false);
@@ -242,9 +458,11 @@ public final class WorldSessionController {
             return List.of();
         }
         List<SaveEntry> entries = new ArrayList<>();
-        try (Stream<Path> stream = Files.list(savesDir)) {
-            List<Path> children = stream.filter(Files::isDirectory).toList();
-            for (Path dir : children) {
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(savesDir)) {
+            for (Path dir : stream) {
+                if (!Files.isDirectory(dir)) {
+                    continue;
+                }
                 Path namePath = dir.getFileName();
                 if (namePath == null) {
                     continue;
@@ -271,29 +489,40 @@ public final class WorldSessionController {
             return null;
         }
         String name = raw.trim();
-        if (name.isEmpty() || name.length() > 128) {
+        int len = name.length();
+        if (len == 0 || len > 128) {
             return null;
         }
-        if (name.equals(".") || name.equals("..") || name.contains("..")) {
+        char lastChar = name.charAt(len - 1);
+        if (lastChar == '.' || lastChar == ' ') {
             return null;
         }
-        if (name.indexOf('/') >= 0 || name.indexOf('\\') >= 0
-                || name.indexOf('\0') >= 0 || name.indexOf(':') >= 0
-                || name.indexOf('*') >= 0 || name.indexOf('?') >= 0
-                || name.indexOf('"') >= 0 || name.indexOf('<') >= 0
-                || name.indexOf('>') >= 0 || name.indexOf('|') >= 0) {
-            return null;
+        int firstDot = -1;
+        boolean prevDot = false;
+        for (int i = 0; i < len; i++) {
+            char c = name.charAt(i);
+            if (c == '/' || c == '\\' || c == '\0' || c == ':' || c == '*'
+                    || c == '?' || c == '"' || c == '<' || c == '>' || c == '|') {
+                return null;
+            }
+            if (c == '.') {
+                if (prevDot) {
+                    return null;
+                }
+                if (firstDot < 0) {
+                    firstDot = i;
+                }
+                prevDot = true;
+            } else {
+                prevDot = false;
+            }
         }
-        if (name.endsWith(".") || name.endsWith(" ")) {
-            return null;
-        }
-        String upperBase = name.toUpperCase(Locale.ROOT);
-        int dotIdx = upperBase.indexOf('.');
-        if (dotIdx > 0) {
-            upperBase = upperBase.substring(0, dotIdx);
-        }
-        if (RESERVED_WINDOWS_NAMES.contains(upperBase)) {
-            return null;
+        int baseLen = firstDot > 0 ? firstDot : len;
+        if (baseLen == 3 || baseLen == 4) {
+            String upperBase = (baseLen == len ? name : name.substring(0, baseLen)).toUpperCase(Locale.ROOT);
+            if (RESERVED_WINDOWS_NAMES.contains(upperBase)) {
+                return null;
+            }
         }
         return name;
     }
@@ -305,14 +534,30 @@ public final class WorldSessionController {
         if (raw == null) {
             return null;
         }
-        String cmd = raw.trim();
-        while (cmd.startsWith("/")) {
-            cmd = cmd.substring(1).trim();
+        int len = raw.length();
+        int start = 0;
+        while (start < len) {
+            char c = raw.charAt(start);
+            if (c <= ' ' || c == '/') {
+                start++;
+            } else {
+                break;
+            }
         }
-        if (cmd.isEmpty() || cmd.indexOf('\n') >= 0 || cmd.indexOf('\r') >= 0 || cmd.indexOf('\0') >= 0) {
+        int end = len;
+        while (end > start && raw.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        if (start >= end) {
             return null;
         }
-        return cmd;
+        for (int i = start; i < end; i++) {
+            char c = raw.charAt(i);
+            if (c == '\n' || c == '\r' || c == '\0') {
+                return null;
+            }
+        }
+        return (start == 0 && end == len) ? raw : raw.substring(start, end);
     }
 
     /**
@@ -370,15 +615,23 @@ public final class WorldSessionController {
             stepY = Math.min(spanY, Math.max(1, limit / (spanX * spanZ)));
         }
 
-        List<String> commands = new ArrayList<>();
+        int chunksX = (spanX + stepX - 1) / stepX;
+        int chunksY = (spanY + stepY - 1) / stepY;
+        int chunksZ = (spanZ + stepZ - 1) / stepZ;
+        int initialCapacity = Math.max(1, Math.min(4096, chunksX * chunksY * chunksZ));
+        List<String> commands = new ArrayList<>(initialCapacity);
+        StringBuilder sb = new StringBuilder(64 + safeBlock.length());
         for (int y = minY; y <= maxY; y += stepY) {
             int yEnd = Math.min(maxY, y + stepY - 1);
             for (int z = minZ; z <= maxZ; z += stepZ) {
                 int zEnd = Math.min(maxZ, z + stepZ - 1);
                 for (int x = minX; x <= maxX; x += stepX) {
                     int xEnd = Math.min(maxX, x + stepX - 1);
-                    commands.add("fill " + x + " " + y + " " + z + " "
-                            + xEnd + " " + yEnd + " " + zEnd + " " + safeBlock);
+                    sb.setLength(0);
+                    sb.append("fill ").append(x).append(' ').append(y).append(' ').append(z).append(' ')
+                            .append(xEnd).append(' ').append(yEnd).append(' ').append(zEnd).append(' ')
+                            .append(safeBlock);
+                    commands.add(sb.toString());
                 }
             }
         }
@@ -628,7 +881,7 @@ public final class WorldSessionController {
         try {
             return executor.call(ClientBridge::buildStatusJson, PRECHECK_TIMEOUT_MS);
         } catch (TimeoutException e) {
-            if (TRANSITION_IN_PROGRESS.get()) {
+            if (isTransitionInProgress()) {
                 return loadingStatusFallback();
             }
             throw e;
@@ -650,6 +903,9 @@ public final class WorldSessionController {
     }
 
     private JsonObject rpcOpen(JsonObject params) throws Exception {
+        if (closed.get()) {
+            return JsonUtil.err("CONTROLLER_SHUTDOWN", "WorldSessionController has been shut down");
+        }
         String rawName = firstNonBlank(params, "name", "world", "save", "folder");
         String worldName = validateWorldName(rawName);
         if (worldName == null) {
@@ -658,7 +914,8 @@ public final class WorldSessionController {
         }
         boolean disconnectFirst = JsonUtil.getBool(params, "disconnectFirst", true);
 
-        if (!tryBeginTransition("open")) {
+        long transitionToken = tryBeginTransition("open", TRANSITION_TIMEOUT_MS);
+        if (transitionToken < 0L) {
             return transitionBusyError("open");
         }
         boolean scheduled = false;
@@ -670,7 +927,9 @@ public final class WorldSessionController {
             if (!JsonUtil.getBool(precheck, "ok", false)) {
                 return precheck;
             }
+            armTransitionWatchdog(transitionToken, "open", TRANSITION_TIMEOUT_MS);
             ClientBridge.scheduleOpenWorld(
+                    transitionToken,
                     worldName,
                     disconnectFirst,
                     this::onTransitionComplete,
@@ -688,7 +947,7 @@ public final class WorldSessionController {
             return out;
         } catch (Throwable t) {
             if (!scheduled) {
-                clearTransition();
+                clearTransition(transitionToken);
             }
             if (t instanceof Exception ex) {
                 throw ex;
@@ -696,12 +955,15 @@ public final class WorldSessionController {
             throw t;
         } finally {
             if (!scheduled) {
-                clearTransition();
+                clearTransition(transitionToken);
             }
         }
     }
 
     private JsonObject rpcCreateFlat(JsonObject params) throws Exception {
+        if (closed.get()) {
+            return JsonUtil.err("CONTROLLER_SHUTDOWN", "WorldSessionController has been shut down");
+        }
         String rawName = firstNonBlank(params, "name", "folder", "levelName");
         if (rawName == null) {
             rawName = DEFAULT_FLAT_WORLD_NAME;
@@ -741,7 +1003,8 @@ public final class WorldSessionController {
         final String finalDisplayName = displayName;
         final String finalSeedRaw = seedRaw;
 
-        if (!tryBeginTransition("create_flat")) {
+        long transitionToken = tryBeginTransition("create_flat", TRANSITION_TIMEOUT_MS);
+        if (transitionToken < 0L) {
             return transitionBusyError("create_flat");
         }
         boolean scheduled = false;
@@ -755,7 +1018,9 @@ public final class WorldSessionController {
             }
             final long resolvedSeed = precheck.get("seed").getAsLong();
 
+            armTransitionWatchdog(transitionToken, "create_flat", TRANSITION_TIMEOUT_MS);
             ClientBridge.scheduleCreateFlatWorld(
+                    transitionToken,
                     folderName,
                     finalDisplayName,
                     gameModeStr,
@@ -790,7 +1055,7 @@ public final class WorldSessionController {
             return out;
         } catch (Throwable t) {
             if (!scheduled) {
-                clearTransition();
+                clearTransition(transitionToken);
             }
             if (t instanceof Exception ex) {
                 throw ex;
@@ -798,12 +1063,15 @@ public final class WorldSessionController {
             throw t;
         } finally {
             if (!scheduled) {
-                clearTransition();
+                clearTransition(transitionToken);
             }
         }
     }
 
     private JsonObject rpcJoinServer(JsonObject params) throws Exception {
+        if (closed.get()) {
+            return JsonUtil.err("CONTROLLER_SHUTDOWN", "WorldSessionController has been shut down");
+        }
         String address = extractServerAddress(params);
         if (address == null || address.isBlank()) {
             return JsonUtil.err("INVALID_ADDRESS", "Missing server address (address or host[:port])");
@@ -812,7 +1080,8 @@ public final class WorldSessionController {
         boolean lan = JsonUtil.getBool(params, "lan", false);
         boolean disconnectFirst = JsonUtil.getBool(params, "disconnectFirst", true);
 
-        if (!tryBeginTransition("join_server")) {
+        long transitionToken = tryBeginTransition("join_server", TRANSITION_TIMEOUT_MS);
+        if (transitionToken < 0L) {
             return transitionBusyError("join_server");
         }
         boolean scheduled = false;
@@ -828,7 +1097,9 @@ public final class WorldSessionController {
             String host = precheck.get("host").getAsString();
             int port = precheck.get("port").getAsInt();
 
+            armTransitionWatchdog(transitionToken, "join_server", TRANSITION_TIMEOUT_MS);
             ClientBridge.scheduleJoinServer(
+                    transitionToken,
                     address,
                     serverName,
                     lan,
@@ -851,7 +1122,7 @@ public final class WorldSessionController {
             return out;
         } catch (Throwable t) {
             if (!scheduled) {
-                clearTransition();
+                clearTransition(transitionToken);
             }
             if (t instanceof Exception ex) {
                 throw ex;
@@ -859,13 +1130,17 @@ public final class WorldSessionController {
             throw t;
         } finally {
             if (!scheduled) {
-                clearTransition();
+                clearTransition(transitionToken);
             }
         }
     }
 
     private JsonObject rpcDisconnect(JsonObject params) throws Exception {
-        if (!tryBeginTransition("disconnect")) {
+        if (closed.get()) {
+            return JsonUtil.err("CONTROLLER_SHUTDOWN", "WorldSessionController has been shut down");
+        }
+        long transitionToken = tryBeginTransition("disconnect", DISCONNECT_TIMEOUT_MS);
+        if (transitionToken < 0L) {
             return transitionBusyError("disconnect");
         }
         boolean scheduled = false;
@@ -875,7 +1150,9 @@ public final class WorldSessionController {
                 return precheck;
             }
             boolean wasConnected = JsonUtil.getBool(precheck, "wasConnected", false);
+            armTransitionWatchdog(transitionToken, "disconnect", DISCONNECT_TIMEOUT_MS);
             ClientBridge.scheduleDisconnect(
+                    transitionToken,
                     this::onTransitionComplete,
                     this::onTransitionFailed
             );
@@ -891,7 +1168,7 @@ public final class WorldSessionController {
             return out;
         } catch (Throwable t) {
             if (!scheduled) {
-                clearTransition();
+                clearTransition(transitionToken);
             }
             if (t instanceof Exception ex) {
                 throw ex;
@@ -899,7 +1176,7 @@ public final class WorldSessionController {
             throw t;
         } finally {
             if (!scheduled) {
-                clearTransition();
+                clearTransition(transitionToken);
             }
         }
     }
@@ -910,7 +1187,7 @@ public final class WorldSessionController {
         if (cmd == null) {
             return JsonUtil.err("INVALID_COMMAND", "Missing or invalid command");
         }
-        if (TRANSITION_IN_PROGRESS.get()) {
+        if (isTransitionInProgress()) {
             return transitionBusyError("command");
         }
         int waitTicks = Math.max(0, Math.min(MAX_WAIT_TICKS, JsonUtil.getInt(params, "waitTicks", 0)));
@@ -955,7 +1232,7 @@ public final class WorldSessionController {
             return JsonUtil.err("INVALID_PARAMS",
                     "No state parameters supplied (gameMode, time, weather, difficulty, gamerules, teleport, forceload, clearArea)");
         }
-        if (TRANSITION_IN_PROGRESS.get()) {
+        if (isTransitionInProgress()) {
             return transitionBusyError("set_state");
         }
         int waitTicks = Math.max(0, Math.min(MAX_WAIT_TICKS, JsonUtil.getInt(params, "waitTicks", 0)));
@@ -1032,7 +1309,7 @@ public final class WorldSessionController {
             return JsonUtil.err("ARENA_TOO_LARGE",
                     "Arena reset requires " + commands.size() + " commands (maxCommands=" + maxCommands + ")");
         }
-        if (TRANSITION_IN_PROGRESS.get()) {
+        if (isTransitionInProgress()) {
             return transitionBusyError("reset_arena");
         }
 
@@ -1063,7 +1340,7 @@ public final class WorldSessionController {
     }
 
     private JsonObject rpcRespawn(JsonObject params) throws Exception {
-        if (TRANSITION_IN_PROGRESS.get()) {
+        if (isTransitionInProgress()) {
             return transitionBusyError("respawn");
         }
         boolean force = JsonUtil.getBool(params, "force", false);
@@ -1075,7 +1352,7 @@ public final class WorldSessionController {
     }
 
     private JsonObject rpcDismissPause(JsonObject params) throws Exception {
-        if (TRANSITION_IN_PROGRESS.get()) {
+        if (isTransitionInProgress()) {
             return transitionBusyError("dismiss_pause");
         }
         boolean dismissModals = JsonUtil.getBool(params, "dismissModals", true);
@@ -1116,13 +1393,14 @@ public final class WorldSessionController {
     }
 
     private int waitForTicks(boolean hasIntegratedServer, int startTick, int waitTicks) {
-        if (waitTicks <= 0) {
+        if (waitTicks <= 0 || closed.get() || executor.isShutdown()) {
             return 0;
         }
-        long deadlineMs = System.currentTimeMillis() + Math.min(15_000L, waitTicks * 150L + 500L);
+        long budgetMs = Math.min(15_000L, waitTicks * 150L + 500L);
+        long deadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(budgetMs);
         if (hasIntegratedServer && startTick >= 0) {
             int lastTick = startTick;
-            while (System.currentTimeMillis() < deadlineMs) {
+            while (!closed.get() && !executor.isShutdown() && System.nanoTime() - deadlineNanos < 0L) {
                 try {
                     int current = executor.call(ClientBridge::readIntegratedServerTick, 2_000L);
                     if (current >= 0) {
@@ -1136,15 +1414,36 @@ public final class WorldSessionController {
                 } catch (Exception ignored) {
                     break;
                 }
-                if (!sleepQuietly(20L)) {
+                if (!awaitInterruptibly(20L)) {
                     break;
                 }
             }
             return Math.max(0, lastTick - startTick);
         }
         long sleepMs = Math.min(10_000L, waitTicks * 50L);
-        sleepQuietly(sleepMs);
+        long startedNanos = System.nanoTime();
+        if (!awaitInterruptibly(sleepMs)) {
+            long elapsedMs = Math.max(0L, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos));
+            return (int) Math.min(waitTicks, elapsedMs / 50L);
+        }
         return waitTicks;
+    }
+
+    /**
+     * Waits up to {@code ms} milliseconds, returning {@code false} immediately on controller
+     * shutdown or thread interruption so shutdown never stalls on pending tick waits.
+     */
+    private boolean awaitInterruptibly(long ms) {
+        if (ms <= 0L) {
+            return !closed.get() && !executor.isShutdown();
+        }
+        try {
+            boolean shutDownSignaled = shutdownLatch.await(ms, TimeUnit.MILLISECONDS);
+            return !shutDownSignaled && !closed.get() && !executor.isShutdown();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 
     private long queryCurrentLogSeq() {
@@ -1187,16 +1486,6 @@ public final class WorldSessionController {
 
     private static MindMainThreadExecutor resolveExecutor(MindContext ctx) {
         return ctx.findService(MindMainThreadExecutor.class).orElseGet(MindMainThreadExecutor::new);
-    }
-
-    private static boolean sleepQuietly(long ms) {
-        try {
-            Thread.sleep(ms);
-            return true;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return false;
-        }
     }
 
     private static long readLastModifiedMs(Path path) {
@@ -1330,14 +1619,12 @@ public final class WorldSessionController {
             out.addProperty("multiplayer", inWorld && !hasSingleplayer);
             out.addProperty("overlayLoading", overlay != null);
             out.addProperty("overlayClass", overlay != null ? overlay.getClass().getSimpleName() : "");
-            boolean transitioning = TRANSITION_IN_PROGRESS.get();
+            boolean transitioning = isTransitionInProgress();
             out.addProperty("transitionInProgress", transitioning);
             if (transitioning) {
                 String current = activeTransition;
-                long started = activeTransitionStartedMs;
                 out.addProperty("activeTransition", current != null ? current : "unknown");
-                out.addProperty("transitionElapsedMs",
-                        started > 0L ? Math.max(0L, System.currentTimeMillis() - started) : 0L);
+                out.addProperty("transitionElapsedMs", currentTransitionElapsedMs());
             }
 
             if (screen != null) {
@@ -1438,7 +1725,7 @@ public final class WorldSessionController {
             if (inWorld) {
                 return hasSingleplayer ? "in_world_singleplayer" : "in_world_multiplayer";
             }
-            if (TRANSITION_IN_PROGRESS.get()) {
+            if (isTransitionInProgress()) {
                 return "join_server".equals(activeTransition) ? "connecting" : "loading";
             }
             if (screen instanceof ConnectScreen) {
@@ -1518,6 +1805,7 @@ public final class WorldSessionController {
         }
 
         static void scheduleDisconnect(
+                long transitionToken,
                 BiConsumer<String, JsonObject> onComplete,
                 BiConsumer<String, String> onFailure
         ) {
@@ -1533,7 +1821,7 @@ public final class WorldSessionController {
                     restoreTitleOnFailure(mc);
                     onFailure.accept("disconnect", t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName());
                 } finally {
-                    clearTransition();
+                    clearTransition(transitionToken);
                 }
             });
         }
@@ -1562,6 +1850,7 @@ public final class WorldSessionController {
         }
 
         static void scheduleOpenWorld(
+                long transitionToken,
                 String worldName,
                 boolean disconnectFirst,
                 BiConsumer<String, JsonObject> onComplete,
@@ -1593,7 +1882,7 @@ public final class WorldSessionController {
                     restoreTitleOnFailure(mc);
                     onFailure.accept("open", t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName());
                 } finally {
-                    clearTransition();
+                    clearTransition(transitionToken);
                 }
             });
         }
@@ -1630,6 +1919,7 @@ public final class WorldSessionController {
         }
 
         static void scheduleCreateFlatWorld(
+                long transitionToken,
                 String folderName,
                 String displayName,
                 String gameModeStr,
@@ -1717,7 +2007,7 @@ public final class WorldSessionController {
                     onFailure.accept("create_flat",
                             t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName());
                 } finally {
-                    clearTransition();
+                    clearTransition(transitionToken);
                 }
             });
         }
@@ -1752,6 +2042,7 @@ public final class WorldSessionController {
         }
 
         static void scheduleJoinServer(
+                long transitionToken,
                 String address,
                 String serverName,
                 boolean lan,
@@ -1794,7 +2085,7 @@ public final class WorldSessionController {
                     onFailure.accept("join_server",
                             t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName());
                 } finally {
-                    clearTransition();
+                    clearTransition(transitionToken);
                 }
             });
         }

@@ -13,14 +13,13 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
@@ -40,8 +39,6 @@ public final class MacroScriptRunner {
     public static final int MAX_NESTING_DEPTH = 16;
     private static final int DEFAULT_RPC_POLL_INTERVAL_TICKS = 5;
 
-    private static final Pattern FULL_VAR_PATTERN = Pattern.compile("^\\$\\{([A-Za-z0-9_.-]+)}$");
-    private static final Pattern INLINE_VAR_PATTERN = Pattern.compile("\\$\\{([A-Za-z0-9_.-]+)}");
     private static final AtomicLong ID_SEQ = new AtomicLong(1);
 
     private final MindContext context;
@@ -206,13 +203,28 @@ public final class MacroScriptRunner {
     }
 
     private static String nextTaskId(String name) {
-        String slug = name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
-        if (slug.isEmpty()) {
-            slug = "script";
-        } else if (slug.length() > 24) {
-            slug = slug.substring(0, 24);
+        StringBuilder slug = new StringBuilder(24);
+        boolean lastDash = true;
+        if (name != null) {
+            for (int i = 0; i < name.length() && slug.length() < 24; i++) {
+                char c = name.charAt(i);
+                if (c >= 'A' && c <= 'Z') {
+                    c = (char) (c + ('a' - 'A'));
+                }
+                if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                    slug.append(c);
+                    lastDash = false;
+                } else if (!lastDash) {
+                    slug.append('-');
+                    lastDash = true;
+                }
+            }
         }
-        return "macro-" + slug + "-" + ID_SEQ.getAndIncrement();
+        while (!slug.isEmpty() && slug.charAt(slug.length() - 1) == '-') {
+            slug.setLength(slug.length() - 1);
+        }
+        String cleanSlug = slug.isEmpty() ? "script" : slug.toString();
+        return "macro-" + cleanSlug + "-" + ID_SEQ.getAndIncrement();
     }
 
     /** Parses and validates a declarative macro script JSON object. */
@@ -380,20 +392,26 @@ public final class MacroScriptRunner {
         if (template.isJsonPrimitive()) {
             JsonPrimitive prim = template.getAsJsonPrimitive();
             if (!prim.isString()) {
-                return prim.deepCopy();
+                return prim;
             }
             String s = prim.getAsString();
-            Matcher full = FULL_VAR_PATTERN.matcher(s);
-            if (full.matches()) {
-                JsonElement resolved = resolveVariable(full.group(1), vars);
-                return resolved != null ? resolved.deepCopy() : prim.deepCopy();
+            int idx = s.indexOf("${");
+            if (idx < 0 || vars == null || vars.isEmpty()) {
+                return prim;
             }
-            return new JsonPrimitive(interpolateString(s, vars));
+            int len = s.length();
+            if (idx == 0 && len > 3 && s.charAt(len - 1) == '}' && isAllVarChars(s, 2, len - 1)) {
+                JsonElement resolved = resolveVariable(s.substring(2, len - 1), vars);
+                return resolved != null ? resolved.deepCopy() : prim;
+            }
+            String replaced = interpolateString(s, vars);
+            return replaced.equals(s) ? prim : new JsonPrimitive(replaced);
         }
         if (template.isJsonArray()) {
-            JsonArray out = new JsonArray();
-            for (JsonElement el : template.getAsJsonArray()) {
-                out.add(interpolate(el, vars));
+            JsonArray src = template.getAsJsonArray();
+            JsonArray out = new JsonArray(src.size());
+            for (int i = 0; i < src.size(); i++) {
+                out.add(interpolate(src.get(i), vars));
             }
             return out;
         }
@@ -406,18 +424,91 @@ public final class MacroScriptRunner {
 
     /** Substitutes {@code ${var}} placeholders inside a string, leaving unknown variables intact. */
     public static String interpolateString(String input, Map<String, JsonElement> vars) {
-        if (input == null || input.isEmpty() || input.indexOf("${") < 0 || vars == null || vars.isEmpty()) {
-            return input == null ? "" : input;
+        if (input == null || input.isEmpty()) {
+            return "";
         }
-        Matcher m = INLINE_VAR_PATTERN.matcher(input);
-        StringBuilder sb = new StringBuilder(input.length());
-        while (m.find()) {
-            JsonElement resolved = resolveVariable(m.group(1), vars);
-            String replacement = resolved == null ? m.group(0) : elementToString(resolved);
-            m.appendReplacement(sb, Matcher.quoteReplacement(replacement));
+        if (vars == null || vars.isEmpty()) {
+            return input;
         }
-        m.appendTail(sb);
+        int first = input.indexOf("${");
+        if (first < 0) {
+            return input;
+        }
+        int len = input.length();
+        StringBuilder sb = null;
+        int pos = 0;
+        int open = first;
+        while (open >= 0) {
+            int j = open + 2;
+            while (j < len && isVarChar(input.charAt(j))) {
+                j++;
+            }
+            if (j > open + 2 && j < len && input.charAt(j) == '}') {
+                String varPath = input.substring(open + 2, j);
+                JsonElement resolved = resolveVariable(varPath, vars);
+                if (resolved != null) {
+                    if (sb == null) {
+                        sb = new StringBuilder(len + 16);
+                    }
+                    if (open > pos) {
+                        sb.append(input, pos, open);
+                    }
+                    sb.append(elementToString(resolved));
+                    pos = j + 1;
+                }
+                open = input.indexOf("${", j + 1);
+            } else {
+                open = input.indexOf("${", open + 2);
+            }
+        }
+        if (sb == null) {
+            return input;
+        }
+        if (pos < len) {
+            sb.append(input, pos, len);
+        }
         return sb.toString();
+    }
+
+    private static boolean isVarChar(char c) {
+        return (c >= 'a' && c <= 'z')
+                || (c >= 'A' && c <= 'Z')
+                || (c >= '0' && c <= '9')
+                || c == '_' || c == '.' || c == '-';
+    }
+
+    private static boolean isAllVarChars(String s, int start, int end) {
+        for (int i = start; i < end; i++) {
+            if (!isVarChar(s.charAt(i))) {
+                return false;
+            }
+        }
+        return end > start;
+    }
+
+    private static boolean containsPlaceholder(JsonElement el) {
+        if (el == null || el.isJsonNull()) {
+            return false;
+        }
+        if (el.isJsonPrimitive()) {
+            JsonPrimitive prim = el.getAsJsonPrimitive();
+            return prim.isString() && prim.getAsString().indexOf("${") >= 0;
+        }
+        if (el.isJsonArray()) {
+            JsonArray arr = el.getAsJsonArray();
+            for (int i = 0; i < arr.size(); i++) {
+                if (containsPlaceholder(arr.get(i))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        for (var e : el.getAsJsonObject().entrySet()) {
+            if (containsPlaceholder(e.getValue())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Looks up a variable key or dot-path (e.g. {@code stepOut.taskId}) in {@code vars}. */
@@ -445,33 +536,62 @@ public final class MacroScriptRunner {
         if (root == null || dotPath == null || dotPath.isBlank()) {
             return root;
         }
+        int len = dotPath.length();
+        while (len > 0 && dotPath.charAt(len - 1) == '.') {
+            len--;
+        }
+        if (len == 0) {
+            return root;
+        }
         JsonElement cur = root;
-        for (String seg : dotPath.split("\\.")) {
+        int start = 0;
+        while (start < len) {
             if (cur == null || cur.isJsonNull()) {
                 return null;
             }
+            int dot = dotPath.indexOf('.', start);
+            int end = (dot < 0 || dot >= len) ? len : dot;
             if (cur.isJsonObject()) {
                 JsonObject obj = cur.getAsJsonObject();
+                String seg = (start == 0 && end == dotPath.length()) ? dotPath : dotPath.substring(start, end);
                 if (!obj.has(seg)) {
                     return null;
                 }
                 cur = obj.get(seg);
             } else if (cur.isJsonArray()) {
-                try {
-                    int idx = Integer.parseInt(seg);
-                    JsonArray arr = cur.getAsJsonArray();
-                    if (idx < 0 || idx >= arr.size()) {
-                        return null;
-                    }
-                    cur = arr.get(idx);
-                } catch (NumberFormatException e) {
+                int idx = parseNonNegativeInt(dotPath, start, end);
+                if (idx < 0) {
                     return null;
                 }
+                JsonArray arr = cur.getAsJsonArray();
+                if (idx >= arr.size()) {
+                    return null;
+                }
+                cur = arr.get(idx);
             } else {
                 return null;
             }
+            start = end + 1;
         }
         return cur;
+    }
+
+    private static int parseNonNegativeInt(String s, int start, int end) {
+        if (start >= end || (end - start) > 10) {
+            return -1;
+        }
+        long val = 0L;
+        for (int i = start; i < end; i++) {
+            char c = s.charAt(i);
+            if (c < '0' || c > '9') {
+                return -1;
+            }
+            val = val * 10L + (c - '0');
+            if (val > Integer.MAX_VALUE) {
+                return -1;
+            }
+        }
+        return (int) val;
     }
 
     /**
@@ -483,10 +603,19 @@ public final class MacroScriptRunner {
             Minecraft mc,
             MindContext context,
             Map<String, JsonElement> vars) {
+        return evaluateConditionInternal(rawCond, mc, context, vars, false);
+    }
+
+    private static boolean evaluateConditionInternal(
+            JsonObject rawCond,
+            Minecraft mc,
+            MindContext context,
+            Map<String, JsonElement> vars,
+            boolean skipInterpolation) {
         if (rawCond == null) {
             return true;
         }
-        JsonObject cond = interpolate(rawCond, vars).getAsJsonObject();
+        JsonObject cond = skipInterpolation ? rawCond : interpolate(rawCond, vars).getAsJsonObject();
         String type = JsonUtil.getString(cond, "type", "").trim().toLowerCase(Locale.ROOT);
         boolean negate = JsonUtil.getBool(cond, "negate", JsonUtil.getBool(cond, "not", false));
 
@@ -759,6 +888,53 @@ public final class MacroScriptRunner {
         }
     }
 
+    private static final class StepMeta {
+        final boolean methodHasVars;
+        final boolean paramsHasVars;
+        final boolean[] waitCondHasVars;
+        final boolean[] waitCondIsRpcMatch;
+        final int[] waitCondRpcInterval;
+        final boolean anyWaitCondNeedsVars;
+
+        StepMeta(StepSpec step) {
+            this.methodHasVars = step.method.indexOf("${") >= 0;
+            this.paramsHasVars = containsPlaceholder(step.params);
+            int n = step.waitConditions.size();
+            this.waitCondHasVars = new boolean[n];
+            this.waitCondIsRpcMatch = new boolean[n];
+            this.waitCondRpcInterval = new int[n];
+            boolean needsVars = false;
+            int defaultInterval = Math.min(
+                    DEFAULT_RPC_POLL_INTERVAL_TICKS,
+                    Math.max(1, step.waitTimeoutTicks / 2));
+            for (int i = 0; i < n; i++) {
+                JsonObject cond = step.waitConditions.get(i);
+                boolean hasVars = containsPlaceholder(cond);
+                this.waitCondHasVars[i] = hasVars;
+                String cType = JsonUtil.getString(cond, "type", "").trim().toLowerCase(Locale.ROOT);
+                boolean isRpc = "rpc_match".equals(cType);
+                this.waitCondIsRpcMatch[i] = isRpc;
+                this.waitCondRpcInterval[i] = isRpc
+                        ? Math.max(1, JsonUtil.getInt(cond, "evalIntervalTicks", defaultInterval))
+                        : 1;
+                if (hasVars || "var_equals".equals(cType)) {
+                    needsVars = true;
+                }
+            }
+            this.anyWaitCondNeedsVars = needsVars;
+        }
+    }
+
+    private static void indexStepMeta(List<StepSpec> steps, Map<StepSpec, StepMeta> out) {
+        for (StepSpec s : steps) {
+            if (!s.nestedSteps.isEmpty()) {
+                indexStepMeta(s.nestedSteps, out);
+            } else {
+                out.put(s, new StepMeta(s));
+            }
+        }
+    }
+
     /**
      * Non-blocking tick-driven {@link MindTask} executing a parsed {@link ScriptSpec}.
      */
@@ -771,10 +947,17 @@ public final class MacroScriptRunner {
 
         private final Deque<LoopFrame> stack = new ArrayDeque<>();
         private final Map<String, JsonElement> vars = new HashMap<>();
+        private final IdentityHashMap<StepSpec, StepMeta> stepMetaMap = new IdentityHashMap<>();
         private final JsonArray stepResults = new JsonArray();
+
+        private Map<String, JsonElement> cachedVarSnapshot;
+        private boolean varsDirty = true;
+        private int snapshotIteration = -1;
+        private int snapshotStepIndex = -1;
 
         private Phase phase = Phase.NEXT_STEP;
         private StepSpec currentStep;
+        private StepMeta currentStepMeta;
         private int leafRepeatRemaining;
         private int executedSteps;
         private int succeededSteps;
@@ -803,6 +986,7 @@ public final class MacroScriptRunner {
             for (var e : spec.initialVars.entrySet()) {
                 this.vars.put(e.getKey(), e.getValue().deepCopy());
             }
+            indexStepMeta(spec.steps, this.stepMetaMap);
             this.stack.push(new LoopFrame(spec.steps, spec.repeat));
         }
 
@@ -895,6 +1079,7 @@ public final class MacroScriptRunner {
             while (!cancelled.get()) {
                 Phase activePhase;
                 StepSpec step;
+                StepMeta meta;
                 String resolvedMethod = "";
                 JsonObject resolvedParams = null;
                 Map<String, JsonElement> varSnapshot = null;
@@ -914,21 +1099,26 @@ public final class MacroScriptRunner {
                         activePhase = Phase.EXECUTE;
                     }
                     step = currentStep;
+                    meta = currentStepMeta;
                     if (activePhase == Phase.EXECUTE) {
                         attempts++;
                         if (attempts == 1) {
                             currentStepStartMs = System.currentTimeMillis();
                             currentStepTicksWaited = 0;
                         }
-                        varSnapshot = copyVarsLocked();
-                        varSnapshot.put("_iteration", new JsonPrimitive(currentRootIteration));
-                        varSnapshot.put("_stepIndex", new JsonPrimitive(currentStepIndex));
-                        resolvedMethod = interpolateString(step.method, varSnapshot);
-                        resolvedParams = interpolate(step.params, varSnapshot).getAsJsonObject();
-                    } else if (activePhase == Phase.WAIT_UNTIL) {
-                        varSnapshot = copyVarsLocked();
-                        varSnapshot.put("_iteration", new JsonPrimitive(currentRootIteration));
-                        varSnapshot.put("_stepIndex", new JsonPrimitive(currentStepIndex));
+                        if (meta.methodHasVars || meta.paramsHasVars) {
+                            varSnapshot = getOrBuildVarSnapshotLocked();
+                        }
+                        resolvedMethod = meta.methodHasVars
+                                ? interpolateString(step.method, varSnapshot)
+                                : step.method;
+                        if (meta.paramsHasVars) {
+                            resolvedParams = interpolate(step.params, varSnapshot).getAsJsonObject();
+                        } else {
+                            resolvedParams = step.params.size() == 0 ? new JsonObject() : step.params.deepCopy();
+                        }
+                    } else if (activePhase == Phase.WAIT_UNTIL && meta.anyWaitCondNeedsVars) {
+                        varSnapshot = getOrBuildVarSnapshotLocked();
                     }
                 }
 
@@ -968,19 +1158,15 @@ public final class MacroScriptRunner {
                     synchronized (lock) {
                         elapsedSnapshot = waitElapsed;
                     }
-                    for (JsonObject cond : step.waitConditions) {
-                        String cType = JsonUtil.getString(cond, "type", "").trim().toLowerCase(Locale.ROOT);
-                        if ("rpc_match".equals(cType)) {
-                            int defaultInterval = Math.min(
-                                    DEFAULT_RPC_POLL_INTERVAL_TICKS,
-                                    Math.max(1, step.waitTimeoutTicks / 2));
-                            int interval = Math.max(1, JsonUtil.getInt(cond, "evalIntervalTicks", defaultInterval));
-                            if (elapsedSnapshot > 0 && (elapsedSnapshot % interval) != 0) {
-                                allMet = false;
-                                break;
-                            }
+                    List<JsonObject> waitConds = step.waitConditions;
+                    for (int i = 0; i < waitConds.size(); i++) {
+                        if (meta.waitCondIsRpcMatch[i] && elapsedSnapshot > 0
+                                && (elapsedSnapshot % meta.waitCondRpcInterval[i]) != 0) {
+                            allMet = false;
+                            break;
                         }
-                        if (!evaluateCondition(cond, mc, context, varSnapshot)) {
+                        JsonObject cond = waitConds.get(i);
+                        if (!evaluateConditionInternal(cond, mc, context, varSnapshot, !meta.waitCondHasVars[i])) {
                             allMet = false;
                             break;
                         }
@@ -1040,7 +1226,9 @@ public final class MacroScriptRunner {
                     if (status != Status.RUNNING) {
                         return;
                     }
-                    lastStepResult = rpcResult.deepCopy();
+                    // Single owned copy prevents external handler mutation without 3x redundant deep copies.
+                    JsonObject ownedResult = rpcResult.size() == 0 ? new JsonObject() : rpcResult.deepCopy();
+                    lastStepResult = ownedResult;
                     lastStepError = rpcError;
                     if (!rpcError.isEmpty()) {
                         handleStepFailureLocked(step, rpcError);
@@ -1050,7 +1238,8 @@ public final class MacroScriptRunner {
                         return;
                     }
                     if (!step.saveAs.isEmpty()) {
-                        vars.put(step.saveAs, rpcResult.deepCopy());
+                        vars.put(step.saveAs, ownedResult);
+                        varsDirty = true;
                     }
                     if (step.waitTicks > 0) {
                         waitRemaining = step.waitTicks;
@@ -1096,6 +1285,7 @@ public final class MacroScriptRunner {
                     continue;
                 }
                 currentStep = next;
+                currentStepMeta = stepMetaMap.computeIfAbsent(next, StepMeta::new);
                 leafRepeatRemaining = Math.max(0, next.repeat - 1);
                 currentRootIteration = rootIterationLocked();
                 currentStepIndex = executedSteps;
@@ -1103,6 +1293,7 @@ public final class MacroScriptRunner {
                 return true;
             }
             currentStep = null;
+            currentStepMeta = null;
             return false;
         }
 
@@ -1189,16 +1380,26 @@ public final class MacroScriptRunner {
             entry.addProperty("ticksWaited", currentStepTicksWaited);
             entry.addProperty("durationMs", Math.max(0L, System.currentTimeMillis() - currentStepStartMs));
             entry.addProperty("error", error != null ? error : "");
-            entry.add("result", lastStepResult != null ? lastStepResult.deepCopy() : new JsonObject());
+            entry.add("result", lastStepResult != null ? lastStepResult : new JsonObject());
             stepResults.add(entry);
         }
 
-        private Map<String, JsonElement> copyVarsLocked() {
-            Map<String, JsonElement> copy = new HashMap<>(vars.size() + 2);
-            for (var e : vars.entrySet()) {
-                copy.put(e.getKey(), e.getValue().deepCopy());
+        private Map<String, JsonElement> getOrBuildVarSnapshotLocked() {
+            if (!varsDirty && cachedVarSnapshot != null
+                    && snapshotIteration == currentRootIteration
+                    && snapshotStepIndex == currentStepIndex) {
+                return cachedVarSnapshot;
             }
-            return copy;
+            // Values in vars are never mutated after insertion; interpolate() deep-copies resolved elements.
+            Map<String, JsonElement> snapshot = new HashMap<>(vars.size() + 4);
+            snapshot.putAll(vars);
+            snapshot.put("_iteration", new JsonPrimitive(currentRootIteration));
+            snapshot.put("_stepIndex", new JsonPrimitive(currentStepIndex));
+            cachedVarSnapshot = snapshot;
+            snapshotIteration = currentRootIteration;
+            snapshotStepIndex = currentStepIndex;
+            varsDirty = false;
+            return snapshot;
         }
     }
 }
