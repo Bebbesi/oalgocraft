@@ -12,6 +12,7 @@ import com.oalgocraft.mind.api.RpcHandler;
 import com.oalgocraft.mind.core.MindMainThreadExecutor;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
 import java.net.SocketAddress;
 import java.util.ArrayList;
@@ -19,9 +20,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.Callable;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -30,6 +33,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.locale.Language;
 import net.minecraft.network.Connection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -91,9 +95,78 @@ public final class PlayerTelemetryCollector {
     private static final int MAX_CUSTOM_DATA_SNIPPET = 256;
     private static final int MAX_COMPONENT_HINTS = 12;
     private static final long MAIN_THREAD_TIMEOUT_MS = 5000L;
-    private static final Set<String> ALERT_TOPICS = Set.of(
-            "error", "errors", "survival", "toast", "chat", "audio", "log", "task"
-    );
+    private static final double[] POW10 = {
+            1.0, 10.0, 100.0, 1_000.0, 10_000.0, 100_000.0, 1_000_000.0, 10_000_000.0, 100_000_000.0
+    };
+
+    private static final DirtySnapshotCache<JvmPerfKey> JVM_PERF_CACHE = new DirtySnapshotCache<>();
+
+    private record JvmPerfKey(
+            double heapUsedMb,
+            double heapFreeMb,
+            double heapTotalMb,
+            double heapMaxMb,
+            double heapUsagePct,
+            int availableProcessors,
+            int threadCount
+    ) {
+    }
+
+    /**
+     * Thread-safe dirty-checked snapshot cache keyed by an immutable state fingerprint.
+     * Avoids redundant string formatting and JSON construction when telemetry inputs did not change,
+     * while returning a fresh copy so callers can freely mutate response envelopes.
+     */
+    public static final class DirtySnapshotCache<K> {
+        private final Object lock = new Object();
+        private K lastKey;
+        private JsonObject lastSnapshot;
+        private long revision;
+        private long hits;
+        private long misses;
+
+        public JsonObject getOrCompute(K key, Supplier<JsonObject> builder) {
+            synchronized (lock) {
+                if (lastSnapshot != null && Objects.equals(lastKey, key)) {
+                    hits++;
+                    return lastSnapshot.deepCopy();
+                }
+            }
+            JsonObject fresh = builder.get();
+            synchronized (lock) {
+                lastKey = key;
+                lastSnapshot = fresh;
+                revision++;
+                misses++;
+                return fresh != null ? fresh.deepCopy() : null;
+            }
+        }
+
+        public void invalidate() {
+            synchronized (lock) {
+                lastKey = null;
+                lastSnapshot = null;
+            }
+        }
+
+        public long hits() {
+            synchronized (lock) {
+                return hits;
+            }
+        }
+
+        public long misses() {
+            synchronized (lock) {
+                return misses;
+            }
+        }
+
+        public long revision() {
+            synchronized (lock) {
+                return revision;
+            }
+        }
+    }
 
     public PlayerTelemetryCollector() {
         register();
@@ -206,6 +279,7 @@ public final class PlayerTelemetryCollector {
 
     /**
      * Collects pure JVM memory and threading metrics without touching Minecraft classes.
+     * Uses dirty-checked caching to avoid redundant JSON construction when metrics are unchanged.
      */
     public static JsonObject collectJvmPerf() {
         Runtime rt = Runtime.getRuntime();
@@ -213,21 +287,40 @@ public final class PlayerTelemetryCollector {
         long freeBytes = rt.freeMemory();
         long maxBytes = rt.maxMemory();
         long usedBytes = Math.max(0L, totalBytes - freeBytes);
-        double usedMb = usedBytes / (1024.0 * 1024.0);
-        double freeMb = freeBytes / (1024.0 * 1024.0);
-        double totalMb = totalBytes / (1024.0 * 1024.0);
-        double maxMb = maxBytes / (1024.0 * 1024.0);
-        double usagePct = maxMb > 0.0 ? (usedMb / maxMb) * 100.0 : 0.0;
+        double usedMb = round(usedBytes / (1024.0 * 1024.0), 2);
+        double freeMb = round(freeBytes / (1024.0 * 1024.0), 2);
+        double totalMb = round(totalBytes / (1024.0 * 1024.0), 2);
+        double maxMb = round(maxBytes / (1024.0 * 1024.0), 2);
+        double usagePct = maxMb > 0.0 ? round(((usedBytes / (1024.0 * 1024.0)) / (maxBytes / (1024.0 * 1024.0))) * 100.0, 2) : 0.0;
+        int procs = rt.availableProcessors();
+        int threads = Thread.activeCount();
 
-        JsonObject o = new JsonObject();
-        o.addProperty("heapUsedMb", round(usedMb, 2));
-        o.addProperty("heapFreeMb", round(freeMb, 2));
-        o.addProperty("heapTotalMb", round(totalMb, 2));
-        o.addProperty("heapMaxMb", round(maxMb, 2));
-        o.addProperty("heapUsagePct", round(usagePct, 2));
-        o.addProperty("availableProcessors", rt.availableProcessors());
-        o.addProperty("threadCount", Thread.activeCount());
-        return o;
+        JvmPerfKey key = new JvmPerfKey(usedMb, freeMb, totalMb, maxMb, usagePct, procs, threads);
+        return JVM_PERF_CACHE.getOrCompute(key, () -> {
+            JsonObject o = new JsonObject();
+            o.addProperty("heapUsedMb", usedMb);
+            o.addProperty("heapFreeMb", freeMb);
+            o.addProperty("heapTotalMb", totalMb);
+            o.addProperty("heapMaxMb", maxMb);
+            o.addProperty("heapUsagePct", usagePct);
+            o.addProperty("availableProcessors", procs);
+            o.addProperty("threadCount", threads);
+            return o;
+        });
+    }
+
+    public static long jvmPerfCacheHitsForTests() {
+        return JVM_PERF_CACHE.hits();
+    }
+
+    /**
+     * Pure-reflection helper for unit-testing Tough As Nails {@link ClassValue}-cached {@link MethodHandle}s
+     * without Minecraft client bootstrap.
+     */
+    public static JsonObject probeThirstObjectForTests(Object thirst) {
+        JsonObject out = new JsonObject();
+        ModProbes.populateThirstValues(thirst, out);
+        return out;
     }
 
     /**
@@ -243,19 +336,54 @@ public final class PlayerTelemetryCollector {
 
     /**
      * Formats coordinates compactly as {@code "x,y,z"} with 1 decimal place for console/status display.
+     * Avoids regex {@link String#format} overhead on the common fast path while matching its exact output.
      */
     public static String formatCoords(double x, double y, double z) {
-        return String.format(Locale.ROOT, "%.1f,%.1f,%.1f",
-                Double.isFinite(x) ? x : 0.0,
-                Double.isFinite(y) ? y : 0.0,
-                Double.isFinite(z) ? z : 0.0);
+        StringBuilder sb = new StringBuilder(24);
+        appendOneDecimal(sb, Double.isFinite(x) ? x : 0.0);
+        sb.append(',');
+        appendOneDecimal(sb, Double.isFinite(y) ? y : 0.0);
+        sb.append(',');
+        appendOneDecimal(sb, Double.isFinite(z) ? z : 0.0);
+        return sb.toString();
+    }
+
+    private static void appendOneDecimal(StringBuilder sb, double v) {
+        if (v == 0.0) {
+            if (Double.doubleToRawLongBits(v) < 0L) {
+                sb.append("-0.0");
+            } else {
+                sb.append("0.0");
+            }
+            return;
+        }
+        double abs = Math.abs(v);
+        if (abs >= 1e14) {
+            sb.append(String.format(Locale.ROOT, "%.1f", v));
+            return;
+        }
+        double scaled = abs * 10.0;
+        double floor = Math.floor(scaled);
+        double frac = scaled - floor;
+        if (frac > 0.499999 && frac < 0.500001) {
+            sb.append(String.format(Locale.ROOT, "%.1f", v));
+            return;
+        }
+        long tenths = (long) floor + (frac >= 0.5 ? 1L : 0L);
+        if (v < 0.0) {
+            sb.append('-');
+        }
+        sb.append(tenths / 10L).append('.').append(tenths % 10L);
     }
 
     public static double round(double value, int decimals) {
         if (!Double.isFinite(value)) {
             return 0.0;
         }
-        double scale = Math.pow(10.0, Math.max(0, decimals));
+        if (decimals <= 0) {
+            return Math.rint(value);
+        }
+        double scale = decimals < POW10.length ? POW10[decimals] : Math.pow(10.0, decimals);
         return Math.rint(value * scale) / scale;
     }
 
@@ -391,13 +519,14 @@ public final class PlayerTelemetryCollector {
                 continue;
             }
             JsonObject ev = el.getAsJsonObject();
-            String topic = JsonUtil.getString(ev, "topic", "").toLowerCase(Locale.ROOT);
-            String sev = JsonUtil.getString(ev, "severity", "INFO").toUpperCase(Locale.ROOT);
-            boolean highSev = "WARN".equals(sev) || "WARNING".equals(sev)
-                    || "ERROR".equals(sev) || "FATAL".equals(sev);
-            if (highSev || "error".equals(topic) || "errors".equals(topic) || "survival".equals(topic)) {
+            String topic = JsonUtil.getString(ev, "topic", "");
+            String sev = JsonUtil.getString(ev, "severity", "INFO");
+            boolean highSev = "WARN".equalsIgnoreCase(sev) || "WARNING".equalsIgnoreCase(sev)
+                    || "ERROR".equalsIgnoreCase(sev) || "FATAL".equalsIgnoreCase(sev);
+            if (highSev || "error".equalsIgnoreCase(topic) || "errors".equalsIgnoreCase(topic)
+                    || "survival".equalsIgnoreCase(topic)) {
                 prioritized.add(ev);
-            } else if (ALERT_TOPICS.contains(topic)) {
+            } else if (isAlertTopic(topic)) {
                 secondary.add(ev);
             }
             if (prioritized.size() >= maxAlerts) {
@@ -419,10 +548,258 @@ public final class PlayerTelemetryCollector {
         return out;
     }
 
+    private static boolean isAlertTopic(String topic) {
+        return "toast".equalsIgnoreCase(topic)
+                || "chat".equalsIgnoreCase(topic)
+                || "audio".equalsIgnoreCase(topic)
+                || "log".equalsIgnoreCase(topic)
+                || "task".equalsIgnoreCase(topic)
+                || "error".equalsIgnoreCase(topic)
+                || "errors".equalsIgnoreCase(topic)
+                || "survival".equalsIgnoreCase(topic);
+    }
+
     /**
      * Lazy client-side collector isolating all MC 26.4 client &amp; RenderPearl imports.
+     * Uses dirty-checked per-section and per-slot caches to avoid redundant string formatting,
+     * NBT copying, registry lookups, and JSON reconstruction when nothing changed.
      */
     private static final class ClientCollector {
+        private static final EquipmentSlot[] ARMOR_SLOTS = {
+                EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+        };
+        private static final String[] ARMOR_NAMES = {"head", "chest", "legs", "feet"};
+        private static final int SLOT_CACHE_ARMOR_BASE = MAIN_INV_END; // 36..39
+        private static final int SLOT_CACHE_OFFHAND = MAIN_INV_END + 4; // 40
+        private static final int SLOT_CACHE_SELECTED = MAIN_INV_END + 5; // 41
+        private static final int SLOT_CACHE_TOTAL = MAIN_INV_END + 6; // 42
+
+        // Dirty-checked per-slot serialized ItemStack caches (separate for detailed vs compact).
+        private static final SlotCacheEntry[] DETAILED_SLOTS = initSlotCache();
+        private static final SlotCacheEntry[] COMPACT_SLOTS = initSlotCache();
+        private static final AtomicLong SLOT_GENERATION = new AtomicLong(1L);
+
+        // Cached player identity strings (cleared on player change / disconnect).
+        private static LocalPlayer cachedIdentityPlayer;
+        private static Language cachedIdentityLang;
+        private static String cachedPlayerName = "";
+        private static String cachedPlayerUuid = "";
+
+        // Dirty-checked vitals snapshot cache.
+        private static VitalsFingerprint lastVitalsKey;
+        private static JsonObject lastVitalsModVitals;
+        private static JsonObject lastVitalsJson;
+
+        // Dirty-checked full & compact inventory caches.
+        private static LocalPlayer lastFullInvPlayer;
+        private static Language lastFullInvLang;
+        private static int lastFullInvSelectedSlot = -1;
+        private static long lastFullInvSelectedGen = -1L;
+        private static boolean lastFullInvIncludeEmpty;
+        private static boolean lastFullInvIncludeCurios;
+        private static JsonObject lastFullInvJson;
+
+        private static LocalPlayer lastCompactInvPlayer;
+        private static Language lastCompactInvLang;
+        private static int lastCompactInvSelectedSlot = -1;
+        private static long lastCompactInvSelectedGen = -1L;
+        private static JsonObject lastCompactInvJson;
+
+        // Dirty-checked world metadata & snapshot caches.
+        private static Object cachedDimKey;
+        private static String cachedDimStr = "unknown";
+        private static ClientLevel cachedBiomeLevel;
+        private static int cachedBiomeX = Integer.MIN_VALUE;
+        private static int cachedBiomeY = Integer.MIN_VALUE;
+        private static int cachedBiomeZ = Integer.MIN_VALUE;
+        private static String cachedBiomeId = "unknown";
+        private static ClientLevel cachedWorldMetaLevel;
+        private static boolean cachedWorldMetaSp;
+        private static ServerData cachedWorldMetaServerData;
+        private static ClientPacketListener cachedWorldMetaConn;
+        private static WorldMetaCache cachedWorldMeta;
+        private static WorldFingerprint lastWorldKey;
+        private static JsonObject lastWorldJson;
+
+        // Dirty-checked UI info cache.
+        private static Screen cachedUiScreen;
+        private static Component cachedUiTitleComp;
+        private static Language cachedUiLang;
+        private static int cachedUiWidth = -1;
+        private static int cachedUiHeight = -1;
+        private static JsonObject cachedUiJson;
+        private static Screen cachedPerfScreen;
+        private static Component cachedPerfScreenTitleComp;
+        private static Language cachedPerfScreenLang;
+        private static String cachedPerfScreenClass = "";
+        private static String cachedPerfScreenSimple = "";
+        private static String cachedPerfScreenTitle = "";
+
+        // Cached RenderPearl GPU device info (static per GpuDevice identity).
+        private static GpuDevice cachedGpuDevice;
+        private static JsonObject cachedGpuInfoJson;
+
+        private static final class SlotCacheEntry {
+            boolean initialized;
+            boolean empty;
+            ItemStack copy = ItemStack.EMPTY;
+            int slot = Integer.MIN_VALUE;
+            String slotName;
+            Language lang;
+            JsonObject json;
+            long generation;
+
+            void clear() {
+                initialized = false;
+                empty = true;
+                copy = ItemStack.EMPTY;
+                slot = Integer.MIN_VALUE;
+                slotName = null;
+                lang = null;
+                json = null;
+                generation = 0L;
+            }
+
+            boolean matches(ItemStack live, int targetSlot, String targetSlotName, Language currentLang) {
+                if (!initialized || this.slot != targetSlot || this.lang != currentLang
+                        || !Objects.equals(this.slotName, targetSlotName)) {
+                    return false;
+                }
+                boolean liveEmpty = live == null || live.isEmpty();
+                if (liveEmpty) {
+                    return this.empty;
+                }
+                if (this.empty) {
+                    return false;
+                }
+                return this.copy.getCount() == live.getCount()
+                        && ItemStack.isSameItemSameComponents(this.copy, live);
+            }
+
+            boolean updateIfDirty(ItemStack live, int targetSlot, String targetSlotName,
+                                  boolean detailed, Language currentLang) {
+                if (matches(live, targetSlot, targetSlotName, currentLang)) {
+                    return false;
+                }
+                boolean liveEmpty = live == null || live.isEmpty();
+                this.initialized = true;
+                this.empty = liveEmpty;
+                this.copy = liveEmpty ? ItemStack.EMPTY : live.copy();
+                this.slot = targetSlot;
+                this.slotName = targetSlotName;
+                this.lang = currentLang;
+                this.json = serializeItem(live, targetSlot, targetSlotName, detailed);
+                this.generation = SLOT_GENERATION.incrementAndGet();
+                return true;
+            }
+        }
+
+        private record EffectKey(
+                Holder<MobEffect> effect,
+                int amplifier,
+                int duration,
+                boolean infinite,
+                boolean ambient,
+                boolean visible
+        ) {
+        }
+
+        private record VitalsFingerprint(
+                LocalPlayer player,
+                Language lang,
+                double x, double y, double z, double eyeY,
+                int bx, int by, int bz,
+                double vx, double vy, double vz,
+                double yaw, double pitch,
+                int stateMask,
+                int remainingFireTicks,
+                int ticksFrozen,
+                String gameMode,
+                double fallDistance,
+                String vehicleId,
+                double health, double maxHealth, double absorption,
+                int armorValue,
+                int foodLevel, double saturation, boolean needsFood,
+                int airSupply, int maxAir,
+                int xpLevel, double xpProgress, int totalXp,
+                double attackStrengthScale,
+                int selectedSlot,
+                long selectedItemGeneration,
+                List<EffectKey> effects,
+                boolean includeModProbes
+        ) {
+        }
+
+        private record WorldMetaCache(
+                String levelName,
+                String serverName,
+                String serverAddr,
+                String serverLabel,
+                String worldName
+        ) {
+        }
+
+        private record WorldFingerprint(
+                ClientLevel level,
+                String dimStr,
+                String biomeId,
+                int cx, int cz, int bx, int by, int bz,
+                long dayTime, long overworldTime, long gameTime,
+                boolean isDay, boolean isDark, int skyDarken,
+                boolean isRaining, boolean isThundering,
+                double rainLevel, double thunderLevel,
+                String difficulty, boolean difficultyLocked,
+                boolean hasSkyLight, boolean hasCeiling,
+                boolean singleplayer,
+                WorldMetaCache meta,
+                boolean paused
+        ) {
+        }
+
+        private static SlotCacheEntry[] initSlotCache() {
+            SlotCacheEntry[] arr = new SlotCacheEntry[SLOT_CACHE_TOTAL];
+            for (int i = 0; i < arr.length; i++) {
+                arr[i] = new SlotCacheEntry();
+            }
+            return arr;
+        }
+
+        private static void clearWorldCachesIfPopulated() {
+            if (cachedIdentityPlayer == null && lastVitalsJson == null
+                    && lastFullInvJson == null && lastCompactInvJson == null
+                    && lastWorldJson == null) {
+                return;
+            }
+            cachedIdentityPlayer = null;
+            cachedIdentityLang = null;
+            cachedPlayerName = "";
+            cachedPlayerUuid = "";
+            lastVitalsKey = null;
+            lastVitalsModVitals = null;
+            lastVitalsJson = null;
+            lastFullInvPlayer = null;
+            lastFullInvLang = null;
+            lastFullInvSelectedGen = -1L;
+            lastFullInvJson = null;
+            lastCompactInvPlayer = null;
+            lastCompactInvLang = null;
+            lastCompactInvSelectedGen = -1L;
+            lastCompactInvJson = null;
+            cachedBiomeLevel = null;
+            cachedWorldMetaLevel = null;
+            cachedWorldMetaServerData = null;
+            cachedWorldMetaConn = null;
+            cachedWorldMeta = null;
+            lastWorldKey = null;
+            lastWorldJson = null;
+            for (SlotCacheEntry e : DETAILED_SLOTS) {
+                e.clear();
+            }
+            for (SlotCacheEntry e : COMPACT_SLOTS) {
+                e.clear();
+            }
+        }
+
         private ClientCollector() {
         }
 
@@ -434,9 +811,18 @@ public final class PlayerTelemetryCollector {
             }
         }
 
+        private static Language safeLanguage() {
+            try {
+                return Language.getInstance();
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+
         static JsonObject collectVitalsResponse(boolean includeModProbes) {
             Minecraft mc = safeMinecraft();
             if (mc == null || mc.player == null || mc.level == null) {
+                clearWorldCachesIfPopulated();
                 JsonObject o = JsonUtil.err("NOT_IN_WORLD", "Player not in world");
                 o.addProperty("inWorld", false);
                 return o;
@@ -451,6 +837,7 @@ public final class PlayerTelemetryCollector {
         static JsonObject collectInventoryResponse(boolean includeEmpty, boolean includeCurios) {
             Minecraft mc = safeMinecraft();
             if (mc == null || mc.player == null) {
+                clearWorldCachesIfPopulated();
                 JsonObject o = JsonUtil.err("NOT_IN_WORLD", "Player not in world");
                 o.addProperty("inWorld", false);
                 return o;
@@ -488,6 +875,8 @@ public final class PlayerTelemetryCollector {
                         ? collectPlayerInventory(mc.player, true, includeModProbes)
                         : collectCompactInventory(mc.player));
                 snap.add("world", collectWorldInfo(mc, mc.player, mc.level));
+            } else {
+                clearWorldCachesIfPopulated();
             }
             if (includeUi) {
                 snap.add("ui", collectUiInfo(mc));
@@ -502,65 +891,69 @@ public final class PlayerTelemetryCollector {
                 ClientLevel level,
                 boolean includeModProbes
         ) {
-            JsonObject o = new JsonObject();
-            o.addProperty("name", player.getName().getString());
-            o.addProperty("uuid", player.getStringUUID());
-
+            Language lang = safeLanguage();
             Vec3 posVec = player.position();
             BlockPos bp = player.blockPosition();
-            JsonObject pos = new JsonObject();
-            pos.addProperty("x", round(posVec.x, 4));
-            pos.addProperty("y", round(posVec.y, 4));
-            pos.addProperty("z", round(posVec.z, 4));
-            pos.addProperty("eyeY", round(player.getEyePosition().y, 4));
-            pos.addProperty("blockX", bp.getX());
-            pos.addProperty("blockY", bp.getY());
-            pos.addProperty("blockZ", bp.getZ());
-            o.add("position", pos);
-            o.add("pos", pos.deepCopy());
-            o.addProperty("coords", formatCoords(posVec.x, posVec.y, posVec.z));
+            double rx = round(posVec.x, 4);
+            double ry = round(posVec.y, 4);
+            double rz = round(posVec.z, 4);
+            double eyeY = round(player.getEyePosition().y, 4);
+            int bx = bp.getX();
+            int by = bp.getY();
+            int bz = bp.getZ();
 
             Vec3 velVec = player.getDeltaMovement();
-            double hSpeed = Math.hypot(velVec.x, velVec.z);
-            double speed = Math.sqrt(velVec.x * velVec.x + velVec.y * velVec.y + velVec.z * velVec.z);
-            JsonObject vel = new JsonObject();
-            vel.addProperty("x", round(velVec.x, 5));
-            vel.addProperty("y", round(velVec.y, 5));
-            vel.addProperty("z", round(velVec.z, 5));
-            vel.addProperty("horizontalSpeed", round(hSpeed, 5));
-            vel.addProperty("speed", round(speed, 5));
-            o.add("velocity", vel);
+            double vx = round(velVec.x, 5);
+            double vy = round(velVec.y, 5);
+            double vz = round(velVec.z, 5);
+            double yaw = round(player.getYRot(), 3);
+            double pitch = round(player.getXRot(), 3);
 
-            o.addProperty("yaw", round(player.getYRot(), 3));
-            o.addProperty("pitch", round(player.getXRot(), 3));
-
-            o.addProperty("onGround", player.onGround());
-            o.addProperty("inWater", player.isInWater());
-            o.addProperty("underWater", player.isUnderWater());
-            o.addProperty("inLava", player.isInLava());
-            o.addProperty("inPowderSnow", player.isInPowderSnow);
-            o.addProperty("onFire", player.isOnFire());
-            o.addProperty("remainingFireTicks", player.getRemainingFireTicks());
-            o.addProperty("ticksFrozen", player.getTicksFrozen());
-
-            o.addProperty("sneaking", player.isShiftKeyDown());
-            o.addProperty("crouching", player.isCrouching());
-            o.addProperty("sprinting", player.isSprinting());
-            o.addProperty("swimming", player.isSwimming());
             Abilities abilities = player.getAbilities();
-            o.addProperty("flying", abilities != null && abilities.flying);
-            o.addProperty("mayFly", player.mayFly());
-            o.addProperty("invulnerable", abilities != null && abilities.invulnerable);
-            o.addProperty("instabuild", abilities != null && abilities.instabuild);
-            o.addProperty("gliding", player.isFallFlying());
-            o.addProperty("usingItem", player.isUsingItem());
-            o.addProperty("sleeping", player.isSleeping());
-            o.addProperty("dead", player.isDeadOrDying());
-            o.addProperty("gameMode", resolveGameMode(mc, player));
-            o.addProperty("fallDistance", round(player.fallDistance, 3));
-
+            boolean onGround = player.onGround();
+            boolean inWater = player.isInWater();
+            boolean underWater = player.isUnderWater();
+            boolean inLava = player.isInLava();
+            boolean inPowderSnow = player.isInPowderSnow;
+            boolean onFire = player.isOnFire();
+            boolean sneaking = player.isShiftKeyDown();
+            boolean crouching = player.isCrouching();
+            boolean sprinting = player.isSprinting();
+            boolean swimming = player.isSwimming();
+            boolean flying = abilities != null && abilities.flying;
+            boolean mayFly = player.mayFly();
+            boolean invulnerable = abilities != null && abilities.invulnerable;
+            boolean instabuild = abilities != null && abilities.instabuild;
+            boolean gliding = player.isFallFlying();
+            boolean usingItem = player.isUsingItem();
+            boolean sleeping = player.isSleeping();
+            boolean dead = player.isDeadOrDying();
             boolean passenger = player.isPassenger();
-            o.addProperty("isPassenger", passenger);
+            int stateMask = (onGround ? 1 : 0)
+                    | (inWater ? 1 << 1 : 0)
+                    | (underWater ? 1 << 2 : 0)
+                    | (inLava ? 1 << 3 : 0)
+                    | (inPowderSnow ? 1 << 4 : 0)
+                    | (onFire ? 1 << 5 : 0)
+                    | (sneaking ? 1 << 6 : 0)
+                    | (crouching ? 1 << 7 : 0)
+                    | (sprinting ? 1 << 8 : 0)
+                    | (swimming ? 1 << 9 : 0)
+                    | (flying ? 1 << 10 : 0)
+                    | (mayFly ? 1 << 11 : 0)
+                    | (invulnerable ? 1 << 12 : 0)
+                    | (instabuild ? 1 << 13 : 0)
+                    | (gliding ? 1 << 14 : 0)
+                    | (usingItem ? 1 << 15 : 0)
+                    | (sleeping ? 1 << 16 : 0)
+                    | (dead ? 1 << 17 : 0)
+                    | (passenger ? 1 << 18 : 0);
+
+            int remainingFireTicks = player.getRemainingFireTicks();
+            int ticksFrozen = player.getTicksFrozen();
+            String gameMode = resolveGameMode(mc, player);
+            double fallDistance = round(player.fallDistance, 3);
+
             String vehicleId = "";
             if (passenger) {
                 Entity vehicle = player.getVehicle();
@@ -569,71 +962,196 @@ public final class PlayerTelemetryCollector {
                     vehicleId = vKey != null ? vKey.toString() : vehicle.getClass().getSimpleName();
                 }
             }
-            o.addProperty("vehicle", vehicleId);
 
-            o.addProperty("health", round(player.getHealth(), 2));
-            o.addProperty("maxHealth", round(player.getMaxHealth(), 2));
-            o.addProperty("absorption", round(player.getAbsorptionAmount(), 2));
-            o.addProperty("armorValue", player.getArmorValue());
+            double health = round(player.getHealth(), 2);
+            double maxHealth = round(player.getMaxHealth(), 2);
+            double absorption = round(player.getAbsorptionAmount(), 2);
+            int armorValue = player.getArmorValue();
 
             FoodData food = player.getFoodData();
-            if (food != null) {
-                o.addProperty("foodLevel", food.getFoodLevel());
-                o.addProperty("saturation", round(food.getSaturationLevel(), 2));
-                o.addProperty("needsFood", food.needsFood());
-            } else {
-                o.addProperty("foodLevel", 20);
-                o.addProperty("saturation", 0.0);
-                o.addProperty("needsFood", false);
+            int foodLevel = food != null ? food.getFoodLevel() : 20;
+            double saturation = food != null ? round(food.getSaturationLevel(), 2) : 0.0;
+            boolean needsFood = food != null && food.needsFood();
+
+            int airSupply = player.getAirSupply();
+            int maxAir = player.getMaxAirSupply();
+            int xpLevel = player.experienceLevel;
+            double xpProgress = round(player.experienceProgress, 4);
+            int totalXp = player.totalExperience;
+            double attackStrengthScale = round(player.getAttackStrengthScale(0.0f), 4);
+
+            Inventory inv = player.getInventory();
+            int selectedSlot = -1;
+            long selectedItemGen = 0L;
+            if (inv != null) {
+                selectedSlot = inv.getSelectedSlot();
+                SlotCacheEntry selCache = DETAILED_SLOTS[SLOT_CACHE_SELECTED];
+                selCache.updateIfDirty(inv.getSelectedItem(), selectedSlot, "selected", true, lang);
+                selectedItemGen = selCache.generation;
             }
 
-            o.addProperty("airSupply", player.getAirSupply());
-            o.addProperty("maxAir", player.getMaxAirSupply());
-            o.addProperty("xpLevel", player.experienceLevel);
-            o.addProperty("xpProgress", round(player.experienceProgress, 4));
-            o.addProperty("totalXp", player.totalExperience);
-            o.addProperty("attackStrengthScale", round(player.getAttackStrengthScale(0.0f), 4));
+            Collection<MobEffectInstance> activeEffects = player.getActiveEffects();
+            List<EffectKey> effectKeys;
+            if (activeEffects == null || activeEffects.isEmpty()) {
+                effectKeys = List.of();
+            } else {
+                effectKeys = new ArrayList<>(activeEffects.size());
+                for (MobEffectInstance inst : activeEffects) {
+                    if (inst != null) {
+                        effectKeys.add(new EffectKey(
+                                inst.getEffect(),
+                                inst.getAmplifier(),
+                                inst.getDuration(),
+                                inst.isInfiniteDuration(),
+                                inst.isAmbient(),
+                                inst.isVisible()
+                        ));
+                    }
+                }
+            }
+
+            JsonObject liveModVitals = null;
+            if (includeModProbes && ModProbes.hasAnyVitalMod()) {
+                liveModVitals = new JsonObject();
+                liveModVitals.add("nourished", ModProbes.probeNourished(player));
+                liveModVitals.add("toughAsNails", ModProbes.probeToughAsNails(player));
+            }
+
+            VitalsFingerprint key = new VitalsFingerprint(
+                    player, lang,
+                    rx, ry, rz, eyeY, bx, by, bz,
+                    vx, vy, vz, yaw, pitch,
+                    stateMask, remainingFireTicks, ticksFrozen, gameMode, fallDistance, vehicleId,
+                    health, maxHealth, absorption, armorValue,
+                    foodLevel, saturation, needsFood,
+                    airSupply, maxAir, xpLevel, xpProgress, totalXp, attackStrengthScale,
+                    selectedSlot, selectedItemGen, effectKeys, includeModProbes
+            );
+
+            if (lastVitalsJson != null && key.equals(lastVitalsKey)
+                    && Objects.equals(liveModVitals, lastVitalsModVitals)) {
+                return lastVitalsJson.deepCopy();
+            }
+
+            if (cachedIdentityPlayer != player || cachedIdentityLang != lang) {
+                cachedIdentityPlayer = player;
+                cachedIdentityLang = lang;
+                cachedPlayerName = player.getName().getString();
+                cachedPlayerUuid = player.getStringUUID();
+            }
+
+            JsonObject o = new JsonObject();
+            o.addProperty("name", cachedPlayerName);
+            o.addProperty("uuid", cachedPlayerUuid);
+
+            JsonObject pos = new JsonObject();
+            pos.addProperty("x", rx);
+            pos.addProperty("y", ry);
+            pos.addProperty("z", rz);
+            pos.addProperty("eyeY", eyeY);
+            pos.addProperty("blockX", bx);
+            pos.addProperty("blockY", by);
+            pos.addProperty("blockZ", bz);
+            o.add("position", pos);
+            o.add("pos", pos.deepCopy());
+            o.addProperty("coords", formatCoords(posVec.x, posVec.y, posVec.z));
+
+            double hSpeed = Math.hypot(velVec.x, velVec.z);
+            double speed = Math.sqrt(velVec.x * velVec.x + velVec.y * velVec.y + velVec.z * velVec.z);
+            JsonObject vel = new JsonObject();
+            vel.addProperty("x", vx);
+            vel.addProperty("y", vy);
+            vel.addProperty("z", vz);
+            vel.addProperty("horizontalSpeed", round(hSpeed, 5));
+            vel.addProperty("speed", round(speed, 5));
+            o.add("velocity", vel);
+
+            o.addProperty("yaw", yaw);
+            o.addProperty("pitch", pitch);
+
+            o.addProperty("onGround", onGround);
+            o.addProperty("inWater", inWater);
+            o.addProperty("underWater", underWater);
+            o.addProperty("inLava", inLava);
+            o.addProperty("inPowderSnow", inPowderSnow);
+            o.addProperty("onFire", onFire);
+            o.addProperty("remainingFireTicks", remainingFireTicks);
+            o.addProperty("ticksFrozen", ticksFrozen);
+
+            o.addProperty("sneaking", sneaking);
+            o.addProperty("crouching", crouching);
+            o.addProperty("sprinting", sprinting);
+            o.addProperty("swimming", swimming);
+            o.addProperty("flying", flying);
+            o.addProperty("mayFly", mayFly);
+            o.addProperty("invulnerable", invulnerable);
+            o.addProperty("instabuild", instabuild);
+            o.addProperty("gliding", gliding);
+            o.addProperty("usingItem", usingItem);
+            o.addProperty("sleeping", sleeping);
+            o.addProperty("dead", dead);
+            o.addProperty("gameMode", gameMode);
+            o.addProperty("fallDistance", fallDistance);
+
+            o.addProperty("isPassenger", passenger);
+            o.addProperty("vehicle", vehicleId);
+
+            o.addProperty("health", health);
+            o.addProperty("maxHealth", maxHealth);
+            o.addProperty("absorption", absorption);
+            o.addProperty("armorValue", armorValue);
+
+            o.addProperty("foodLevel", foodLevel);
+            o.addProperty("saturation", saturation);
+            o.addProperty("needsFood", needsFood);
+
+            o.addProperty("airSupply", airSupply);
+            o.addProperty("maxAir", maxAir);
+            o.addProperty("xpLevel", xpLevel);
+            o.addProperty("xpProgress", xpProgress);
+            o.addProperty("totalXp", totalXp);
+            o.addProperty("attackStrengthScale", attackStrengthScale);
 
             JsonArray effects = new JsonArray();
-            Collection<MobEffectInstance> activeEffects = player.getActiveEffects();
-            if (activeEffects != null) {
-                for (MobEffectInstance inst : activeEffects) {
-                    if (inst == null) {
-                        continue;
-                    }
-                    JsonObject eObj = new JsonObject();
-                    Holder<MobEffect> holder = inst.getEffect();
-                    String id = holder != null
-                            ? holder.unwrapKey()
-                                .map(k -> k.identifier().toString())
-                                .orElseGet(holder::getRegisteredName)
-                            : "unknown";
-                    eObj.addProperty("id", id);
-                    eObj.addProperty("amplifier", inst.getAmplifier());
-                    eObj.addProperty("duration", inst.getDuration());
-                    eObj.addProperty("infinite", inst.isInfiniteDuration());
-                    eObj.addProperty("ambient", inst.isAmbient());
-                    eObj.addProperty("visible", inst.isVisible());
-                    effects.add(eObj);
-                }
+            for (int i = 0; i < effectKeys.size(); i++) {
+                EffectKey ek = effectKeys.get(i);
+                JsonObject eObj = new JsonObject();
+                Holder<MobEffect> holder = ek.effect();
+                String id = holder != null
+                        ? holder.unwrapKey()
+                            .map(k -> k.identifier().toString())
+                            .orElseGet(holder::getRegisteredName)
+                        : "unknown";
+                eObj.addProperty("id", id);
+                eObj.addProperty("amplifier", ek.amplifier());
+                eObj.addProperty("duration", ek.duration());
+                eObj.addProperty("infinite", ek.infinite());
+                eObj.addProperty("ambient", ek.ambient());
+                eObj.addProperty("visible", ek.visible());
+                effects.add(eObj);
             }
             o.add("effects", effects);
 
-            Inventory inv = player.getInventory();
             if (inv != null) {
-                int selectedSlot = inv.getSelectedSlot();
                 o.addProperty("selectedSlot", selectedSlot);
-                o.add("selectedItem", serializeItem(inv.getSelectedItem(), selectedSlot, "selected", true));
+                o.add("selectedItem", DETAILED_SLOTS[SLOT_CACHE_SELECTED].json.deepCopy());
             }
 
             if (includeModProbes) {
-                JsonObject modVitals = new JsonObject();
-                modVitals.add("nourished", ModProbes.probeNourished(player));
-                modVitals.add("toughAsNails", ModProbes.probeToughAsNails(player));
-                o.add("modVitals", modVitals);
+                if (liveModVitals != null) {
+                    o.add("modVitals", liveModVitals.deepCopy());
+                } else {
+                    JsonObject modVitals = new JsonObject();
+                    modVitals.add("nourished", ModProbes.absentProbeJson());
+                    modVitals.add("toughAsNails", ModProbes.absentProbeJson());
+                    o.add("modVitals", modVitals);
+                }
             }
 
-            return o;
+            lastVitalsKey = key;
+            lastVitalsModVitals = liveModVitals;
+            lastVitalsJson = o;
+            return o.deepCopy();
         }
 
         private static String resolveGameMode(Minecraft mc, LocalPlayer player) {
@@ -670,32 +1188,66 @@ public final class PlayerTelemetryCollector {
                 boolean includeEmpty,
                 boolean includeCurios
         ) {
-            JsonObject o = new JsonObject();
+            Language lang = safeLanguage();
             Inventory inv = player.getInventory();
             int selectedSlot = inv.getSelectedSlot();
-            o.addProperty("selectedSlot", selectedSlot);
-            o.add("selectedItem", serializeItem(inv.getSelectedItem(), selectedSlot, "selected", true));
-
             NonNullList<ItemStack> items = inv.getNonEquipmentItems();
+            int totalSlots = Math.min(MAIN_INV_END, items.size());
+
+            boolean dirty = lastFullInvJson == null
+                    || player != lastFullInvPlayer
+                    || lang != lastFullInvLang
+                    || selectedSlot != lastFullInvSelectedSlot
+                    || includeEmpty != lastFullInvIncludeEmpty
+                    || includeCurios != lastFullInvIncludeCurios
+                    || (includeCurios && ModProbes.isCuriosPresent());
+
+            if (DETAILED_SLOTS[SLOT_CACHE_SELECTED].updateIfDirty(
+                    inv.getSelectedItem(), selectedSlot, "selected", true, lang)
+                    || DETAILED_SLOTS[SLOT_CACHE_SELECTED].generation != lastFullInvSelectedGen) {
+                dirty = true;
+            }
+            for (int i = 0; i < totalSlots; i++) {
+                if (DETAILED_SLOTS[i].updateIfDirty(items.get(i), i, null, true, lang)) {
+                    dirty = true;
+                }
+            }
+            for (int i = 0; i < ARMOR_SLOTS.length; i++) {
+                if (DETAILED_SLOTS[SLOT_CACHE_ARMOR_BASE + i].updateIfDirty(
+                        player.getItemBySlot(ARMOR_SLOTS[i]), -1, ARMOR_NAMES[i], true, lang)) {
+                    dirty = true;
+                }
+            }
+            if (DETAILED_SLOTS[SLOT_CACHE_OFFHAND].updateIfDirty(
+                    player.getItemBySlot(EquipmentSlot.OFFHAND), Inventory.SLOT_OFFHAND, "offhand", true, lang)) {
+                dirty = true;
+            }
+
+            if (!dirty) {
+                return lastFullInvJson.deepCopy();
+            }
+
+            JsonObject o = new JsonObject();
+            o.addProperty("selectedSlot", selectedSlot);
+            o.add("selectedItem", DETAILED_SLOTS[SLOT_CACHE_SELECTED].json.deepCopy());
+
             JsonArray hotbar = new JsonArray();
             JsonArray main = new JsonArray();
-            int totalSlots = Math.min(MAIN_INV_END, items.size());
             int usedSlots = 0;
             int nonEmptyHotbar = 0;
 
             for (int i = 0; i < totalSlots; i++) {
-                ItemStack stack = items.get(i);
-                boolean empty = stack == null || stack.isEmpty();
-                if (!empty) {
+                SlotCacheEntry entry = DETAILED_SLOTS[i];
+                if (!entry.empty) {
                     usedSlots++;
                     if (i < HOTBAR_SIZE) {
                         nonEmptyHotbar++;
                     }
                 }
-                if (empty && !includeEmpty) {
+                if (entry.empty && !includeEmpty) {
                     continue;
                 }
-                JsonObject serialized = serializeItem(stack, i, null, true);
+                JsonObject serialized = entry.json.deepCopy();
                 if (i < HOTBAR_SIZE) {
                     hotbar.add(serialized);
                 } else {
@@ -707,22 +1259,18 @@ public final class PlayerTelemetryCollector {
 
             JsonObject armor = new JsonObject();
             int armorEquipped = 0;
-            EquipmentSlot[] armorSlots = {
-                    EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
-            };
-            String[] armorNames = {"head", "chest", "legs", "feet"};
-            for (int i = 0; i < armorSlots.length; i++) {
-                ItemStack stack = player.getItemBySlot(armorSlots[i]);
-                if (stack != null && !stack.isEmpty()) {
+            for (int i = 0; i < ARMOR_SLOTS.length; i++) {
+                SlotCacheEntry entry = DETAILED_SLOTS[SLOT_CACHE_ARMOR_BASE + i];
+                if (!entry.empty) {
                     armorEquipped++;
                 }
-                armor.add(armorNames[i], serializeItem(stack, -1, armorNames[i], true));
+                armor.add(ARMOR_NAMES[i], entry.json.deepCopy());
             }
             o.add("armor", armor);
 
-            ItemStack offhandStack = player.getItemBySlot(EquipmentSlot.OFFHAND);
-            boolean offhandOccupied = offhandStack != null && !offhandStack.isEmpty();
-            o.add("offhand", serializeItem(offhandStack, Inventory.SLOT_OFFHAND, "offhand", true));
+            SlotCacheEntry offhandEntry = DETAILED_SLOTS[SLOT_CACHE_OFFHAND];
+            boolean offhandOccupied = !offhandEntry.empty;
+            o.add("offhand", offhandEntry.json.deepCopy());
 
             JsonObject summary = new JsonObject();
             summary.addProperty("totalSlots", totalSlots);
@@ -737,51 +1285,101 @@ public final class PlayerTelemetryCollector {
                 o.add("curios", ModProbes.probeCurios(player, includeEmpty));
             }
 
-            return o;
+            lastFullInvPlayer = player;
+            lastFullInvLang = lang;
+            lastFullInvSelectedSlot = selectedSlot;
+            lastFullInvSelectedGen = DETAILED_SLOTS[SLOT_CACHE_SELECTED].generation;
+            lastFullInvIncludeEmpty = includeEmpty;
+            lastFullInvIncludeCurios = includeCurios;
+            lastFullInvJson = o;
+            return o.deepCopy();
         }
 
         private static JsonObject collectCompactInventory(LocalPlayer player) {
-            JsonObject o = new JsonObject();
+            Language lang = safeLanguage();
             Inventory inv = player.getInventory();
             int selectedSlot = inv.getSelectedSlot();
-            o.addProperty("selectedSlot", selectedSlot);
-            o.add("selectedItem", serializeItem(inv.getSelectedItem(), selectedSlot, "selected", false));
-
             NonNullList<ItemStack> items = inv.getNonEquipmentItems();
             int totalSlots = Math.min(MAIN_INV_END, items.size());
+
+            boolean dirty = lastCompactInvJson == null
+                    || player != lastCompactInvPlayer
+                    || lang != lastCompactInvLang
+                    || selectedSlot != lastCompactInvSelectedSlot;
+
+            if (COMPACT_SLOTS[SLOT_CACHE_SELECTED].updateIfDirty(
+                    inv.getSelectedItem(), selectedSlot, "selected", false, lang)
+                    || COMPACT_SLOTS[SLOT_CACHE_SELECTED].generation != lastCompactInvSelectedGen) {
+                dirty = true;
+            }
             int usedSlots = 0;
             int nonEmptyHotbar = 0;
-            JsonArray hotbar = new JsonArray();
             for (int i = 0; i < totalSlots; i++) {
                 ItemStack stack = items.get(i);
-                if (stack != null && !stack.isEmpty()) {
+                boolean nonEmpty = stack != null && !stack.isEmpty();
+                if (nonEmpty) {
                     usedSlots++;
-                    if (i < HOTBAR_SIZE) {
+                }
+                if (i < HOTBAR_SIZE) {
+                    if (nonEmpty) {
                         nonEmptyHotbar++;
-                        hotbar.add(serializeItem(stack, i, null, false));
                     }
+                    if (COMPACT_SLOTS[i].updateIfDirty(stack, i, null, false, lang)) {
+                        dirty = true;
+                    }
+                } else {
+                    SlotCacheEntry slotState = COMPACT_SLOTS[i];
+                    boolean prevEmpty = slotState.initialized ? slotState.empty : true;
+                    if (!slotState.initialized || prevEmpty == nonEmpty) {
+                        slotState.initialized = true;
+                        slotState.empty = !nonEmpty;
+                        dirty = true;
+                    }
+                }
+            }
+            for (int i = 0; i < ARMOR_SLOTS.length; i++) {
+                if (COMPACT_SLOTS[SLOT_CACHE_ARMOR_BASE + i].updateIfDirty(
+                        player.getItemBySlot(ARMOR_SLOTS[i]), -1, ARMOR_NAMES[i], false, lang)) {
+                    dirty = true;
+                }
+            }
+            if (COMPACT_SLOTS[SLOT_CACHE_OFFHAND].updateIfDirty(
+                    player.getItemBySlot(EquipmentSlot.OFFHAND), Inventory.SLOT_OFFHAND, "offhand", false, lang)) {
+                dirty = true;
+            }
+
+            if (!dirty) {
+                return lastCompactInvJson.deepCopy();
+            }
+
+            JsonObject o = new JsonObject();
+            o.addProperty("selectedSlot", selectedSlot);
+            o.add("selectedItem", COMPACT_SLOTS[SLOT_CACHE_SELECTED].json.deepCopy());
+
+            JsonArray hotbar = new JsonArray();
+            int hotbarLimit = Math.min(HOTBAR_SIZE, totalSlots);
+            for (int i = 0; i < hotbarLimit; i++) {
+                SlotCacheEntry entry = COMPACT_SLOTS[i];
+                if (!entry.empty) {
+                    hotbar.add(entry.json.deepCopy());
                 }
             }
             o.add("hotbar", hotbar);
 
             JsonObject armor = new JsonObject();
             int armorEquipped = 0;
-            EquipmentSlot[] armorSlots = {
-                    EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
-            };
-            String[] armorNames = {"head", "chest", "legs", "feet"};
-            for (int i = 0; i < armorSlots.length; i++) {
-                ItemStack stack = player.getItemBySlot(armorSlots[i]);
-                if (stack != null && !stack.isEmpty()) {
+            for (int i = 0; i < ARMOR_SLOTS.length; i++) {
+                SlotCacheEntry entry = COMPACT_SLOTS[SLOT_CACHE_ARMOR_BASE + i];
+                if (!entry.empty) {
                     armorEquipped++;
-                    armor.add(armorNames[i], serializeItem(stack, -1, armorNames[i], false));
+                    armor.add(ARMOR_NAMES[i], entry.json.deepCopy());
                 }
             }
             o.add("armor", armor);
 
-            ItemStack offhand = player.getItemBySlot(EquipmentSlot.OFFHAND);
-            if (offhand != null && !offhand.isEmpty()) {
-                o.add("offhand", serializeItem(offhand, Inventory.SLOT_OFFHAND, "offhand", false));
+            SlotCacheEntry offhandEntry = COMPACT_SLOTS[SLOT_CACHE_OFFHAND];
+            if (!offhandEntry.empty) {
+                o.add("offhand", offhandEntry.json.deepCopy());
             }
 
             o.addProperty("totalSlots", totalSlots);
@@ -789,7 +1387,13 @@ public final class PlayerTelemetryCollector {
             o.addProperty("freeSlots", Math.max(0, totalSlots - usedSlots));
             o.addProperty("nonEmptyHotbar", nonEmptyHotbar);
             o.addProperty("armorEquipped", armorEquipped);
-            return o;
+
+            lastCompactInvPlayer = player;
+            lastCompactInvLang = lang;
+            lastCompactInvSelectedSlot = selectedSlot;
+            lastCompactInvSelectedGen = COMPACT_SLOTS[SLOT_CACHE_SELECTED].generation;
+            lastCompactInvJson = o;
+            return o.deepCopy();
         }
 
         static JsonObject serializeItem(ItemStack stack, int slot, String slotName, boolean detailed) {
@@ -821,11 +1425,11 @@ public final class PlayerTelemetryCollector {
 
             JsonArray enchArr = readEnchantments(
                     stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
-            if (!enchArr.isEmpty()) {
+            if (enchArr != null && !enchArr.isEmpty()) {
                 o.add("enchantments", enchArr);
             }
             JsonArray storedArr = readEnchantments(stack.get(DataComponents.STORED_ENCHANTMENTS));
-            if (!storedArr.isEmpty()) {
+            if (storedArr != null && !storedArr.isEmpty()) {
                 o.add("storedEnchantments", storedArr);
             }
 
@@ -885,10 +1489,10 @@ public final class PlayerTelemetryCollector {
         }
 
         private static JsonArray readEnchantments(ItemEnchantments enchantments) {
-            JsonArray arr = new JsonArray();
             if (enchantments == null || enchantments.isEmpty()) {
-                return arr;
+                return null;
             }
+            JsonArray arr = new JsonArray();
             for (Holder<Enchantment> holder : enchantments.keySet()) {
                 if (holder == null) {
                     continue;
@@ -909,30 +1513,45 @@ public final class PlayerTelemetryCollector {
         }
 
         private static JsonObject collectWorldInfo(Minecraft mc, LocalPlayer player, ClientLevel level) {
-            JsonObject o = new JsonObject();
-            Identifier dimId = level.dimension().identifier();
-            String dimStr = dimId != null ? dimId.toString() : "unknown";
-            o.addProperty("dimension", dimStr);
+            Object dimKey = level.dimension();
+            String dimStr;
+            if (dimKey == cachedDimKey) {
+                dimStr = cachedDimStr;
+            } else {
+                Identifier dimId = level.dimension().identifier();
+                dimStr = dimId != null ? dimId.toString() : "unknown";
+                cachedDimKey = dimKey;
+                cachedDimStr = dimStr;
+            }
 
             BlockPos bp = player.blockPosition();
-            String biomeId = "unknown";
-            try {
-                Holder<Biome> biome = level.getBiome(bp.getX(), bp.getY(), bp.getZ());
-                if (biome != null) {
-                    biomeId = biome.unwrapKey()
-                            .map(k -> k.identifier().toString())
-                            .orElseGet(biome::getRegisteredName);
+            int bx = bp.getX();
+            int by = bp.getY();
+            int bz = bp.getZ();
+            String biomeId;
+            if (level == cachedBiomeLevel && bx == cachedBiomeX && by == cachedBiomeY && bz == cachedBiomeZ) {
+                biomeId = cachedBiomeId;
+            } else {
+                biomeId = "unknown";
+                try {
+                    Holder<Biome> biome = level.getBiome(bx, by, bz);
+                    if (biome != null) {
+                        biomeId = biome.unwrapKey()
+                                .map(k -> k.identifier().toString())
+                                .orElseGet(biome::getRegisteredName);
+                    }
+                } catch (RuntimeException ignored) {
                 }
-            } catch (RuntimeException ignored) {
+                cachedBiomeLevel = level;
+                cachedBiomeX = bx;
+                cachedBiomeY = by;
+                cachedBiomeZ = bz;
+                cachedBiomeId = biomeId;
             }
-            o.addProperty("biome", biomeId);
 
             ChunkPos cp = player.chunkPosition();
-            o.addProperty("chunkX", cp.x());
-            o.addProperty("chunkZ", cp.z());
-            o.addProperty("blockX", bp.getX());
-            o.addProperty("blockY", bp.getY());
-            o.addProperty("blockZ", bp.getZ());
+            int cx = cp.x();
+            int cz = cp.z();
 
             long dayTime = 0L;
             long overworldTime = 0L;
@@ -944,11 +1563,7 @@ public final class PlayerTelemetryCollector {
                 overworldTime = level.getOverworldClockTime();
             } catch (RuntimeException ignored) {
             }
-            o.addProperty("dayTime", dayTime);
-            o.addProperty("overworldTime", overworldTime);
-            o.addProperty("dayTimeMod24000", Math.floorMod(dayTime, 24000L));
-            o.addProperty("dayCount", Math.floorDiv(dayTime, 24000L));
-            o.addProperty("gameTime", level.getGameTime());
+            long gameTime = level.getGameTime();
 
             boolean isDay = true;
             boolean isDark = false;
@@ -957,41 +1572,114 @@ public final class PlayerTelemetryCollector {
                 isDark = level.isDarkOutside();
             } catch (RuntimeException ignored) {
             }
+            int skyDarken = level.getSkyDarken();
+            boolean isRaining = level.isRaining();
+            boolean isThundering = level.isThundering();
+            double rainLevel = round(level.getRainLevel(1.0f), 3);
+            double thunderLevel = round(level.getThunderLevel(1.0f), 3);
+            String difficulty = level.getDifficulty() != null
+                    ? level.getDifficulty().getSerializedName()
+                    : "unknown";
+            boolean difficultyLocked = level.getLevelData() != null
+                    && level.getLevelData().isDifficultyLocked();
+            boolean hasSkyLight = level.dimensionType() != null && level.dimensionType().hasSkyLight();
+            boolean hasCeiling = level.dimensionType() != null && level.dimensionType().hasCeiling();
+            boolean sp = mc.hasSingleplayerServer();
+            boolean paused = mc.isPaused();
+
+            ClientPacketListener conn = sp ? null : mc.getConnection();
+            ServerData serverData = sp ? null : mc.getCurrentServer();
+            if (!sp && serverData == null && conn != null) {
+                serverData = conn.getServerData();
+            }
+            WorldMetaCache meta = cachedWorldMeta;
+            if (meta == null || level != cachedWorldMetaLevel || sp != cachedWorldMetaSp
+                    || serverData != cachedWorldMetaServerData || conn != cachedWorldMetaConn) {
+                meta = resolveWorldMeta(mc, sp, serverData, conn, dimStr);
+                cachedWorldMetaLevel = level;
+                cachedWorldMetaSp = sp;
+                cachedWorldMetaServerData = serverData;
+                cachedWorldMetaConn = conn;
+                cachedWorldMeta = meta;
+            }
+
+            WorldFingerprint key = new WorldFingerprint(
+                    level, dimStr, biomeId, cx, cz, bx, by, bz,
+                    dayTime, overworldTime, gameTime, isDay, isDark, skyDarken,
+                    isRaining, isThundering, rainLevel, thunderLevel,
+                    difficulty, difficultyLocked, hasSkyLight, hasCeiling, sp, meta, paused
+            );
+            if (lastWorldJson != null && key.equals(lastWorldKey)) {
+                return lastWorldJson.deepCopy();
+            }
+
+            JsonObject o = new JsonObject();
+            o.addProperty("dimension", dimStr);
+            o.addProperty("biome", biomeId);
+            o.addProperty("chunkX", cx);
+            o.addProperty("chunkZ", cz);
+            o.addProperty("blockX", bx);
+            o.addProperty("blockY", by);
+            o.addProperty("blockZ", bz);
+            o.addProperty("dayTime", dayTime);
+            o.addProperty("overworldTime", overworldTime);
+            o.addProperty("dayTimeMod24000", Math.floorMod(dayTime, 24000L));
+            o.addProperty("dayCount", Math.floorDiv(dayTime, 24000L));
+            o.addProperty("gameTime", gameTime);
             o.addProperty("isDay", isDay);
             o.addProperty("isDark", isDark);
-            o.addProperty("skyDarken", level.getSkyDarken());
-
-            o.addProperty("isRaining", level.isRaining());
-            o.addProperty("isThundering", level.isThundering());
-            o.addProperty("rainLevel", round(level.getRainLevel(1.0f), 3));
-            o.addProperty("thunderLevel", round(level.getThunderLevel(1.0f), 3));
-
-            o.addProperty("difficulty", level.getDifficulty() != null
-                    ? level.getDifficulty().getSerializedName()
-                    : "unknown");
-            o.addProperty("difficultyLocked", level.getLevelData() != null
-                    && level.getLevelData().isDifficultyLocked());
-            o.addProperty("hasSkyLight", level.dimensionType() != null && level.dimensionType().hasSkyLight());
-            o.addProperty("hasCeiling", level.dimensionType() != null && level.dimensionType().hasCeiling());
-            boolean sp = mc.hasSingleplayerServer();
-            IntegratedServer singleServer = sp ? mc.getSingleplayerServer() : null;
+            o.addProperty("skyDarken", skyDarken);
+            o.addProperty("isRaining", isRaining);
+            o.addProperty("isThundering", isThundering);
+            o.addProperty("rainLevel", rainLevel);
+            o.addProperty("thunderLevel", thunderLevel);
+            o.addProperty("difficulty", difficulty);
+            o.addProperty("difficultyLocked", difficultyLocked);
+            o.addProperty("hasSkyLight", hasSkyLight);
+            o.addProperty("hasCeiling", hasCeiling);
             o.addProperty("singleplayer", sp);
             o.addProperty("state", sp ? "in_world_singleplayer" : "in_world_multiplayer");
+            if (!meta.levelName().isEmpty()) {
+                o.addProperty("levelName", meta.levelName());
+            }
+            if (!meta.serverName().isEmpty()) {
+                o.addProperty("serverName", meta.serverName());
+            }
+            if (!meta.serverAddr().isEmpty()) {
+                o.addProperty("serverAddress", meta.serverAddr());
+            }
+            if (!meta.serverLabel().isEmpty()) {
+                o.addProperty("server", meta.serverLabel());
+            }
+            o.addProperty("worldName", meta.worldName());
+            o.addProperty("paused", paused);
+
+            lastWorldKey = key;
+            lastWorldJson = o;
+            return o.deepCopy();
+        }
+
+        private static WorldMetaCache resolveWorldMeta(
+                Minecraft mc,
+                boolean sp,
+                ServerData serverData,
+                ClientPacketListener conn,
+                String dimStr
+        ) {
+            String levelName = "";
+            String serverName = "";
+            String serverAddr = "";
+            String serverLabel = "";
             String worldName = "";
-            if (sp && singleServer != null && singleServer.getWorldData() != null) {
-                String levelName = safeStr(singleServer.getWorldData().getLevelName()).trim();
-                if (!levelName.isEmpty()) {
-                    worldName = levelName;
-                    o.addProperty("levelName", levelName);
+            if (sp) {
+                IntegratedServer singleServer = mc.getSingleplayerServer();
+                if (singleServer != null && singleServer.getWorldData() != null) {
+                    levelName = safeStr(singleServer.getWorldData().getLevelName()).trim();
+                    if (!levelName.isEmpty()) {
+                        worldName = levelName;
+                    }
                 }
             } else {
-                ClientPacketListener conn = mc.getConnection();
-                ServerData serverData = mc.getCurrentServer();
-                if (serverData == null && conn != null) {
-                    serverData = conn.getServerData();
-                }
-                String serverName = "";
-                String serverAddr = "";
                 if (serverData != null) {
                     serverName = safeStr(serverData.name).trim();
                     serverAddr = safeStr(serverData.ip).trim();
@@ -999,24 +1687,15 @@ public final class PlayerTelemetryCollector {
                 if (serverAddr.isEmpty() && conn != null) {
                     serverAddr = extractRemoteAddress(conn);
                 }
-                if (!serverName.isEmpty()) {
-                    o.addProperty("serverName", serverName);
-                }
-                if (!serverAddr.isEmpty()) {
-                    o.addProperty("serverAddress", serverAddr);
-                }
-                String serverLabel = !serverAddr.isEmpty() ? serverAddr : serverName;
+                serverLabel = !serverAddr.isEmpty() ? serverAddr : serverName;
                 if (!serverLabel.isEmpty()) {
-                    o.addProperty("server", serverLabel);
                     worldName = serverLabel;
                 }
             }
             if (worldName.isEmpty()) {
                 worldName = dimStr;
             }
-            o.addProperty("worldName", worldName);
-            o.addProperty("paused", mc.isPaused());
-            return o;
+            return new WorldMetaCache(levelName, serverName, serverAddr, serverLabel, worldName);
         }
 
         private static String extractRemoteAddress(ClientPacketListener listener) {
@@ -1040,30 +1719,61 @@ public final class PlayerTelemetryCollector {
         }
 
         private static JsonObject collectUiInfo(Minecraft mc) {
-            JsonObject o = new JsonObject();
             Screen screen = (mc != null && mc.gui != null) ? mc.gui.screen() : null;
+            Language lang = safeLanguage();
             if (screen == null) {
+                if (cachedUiJson != null && cachedUiScreen == null && cachedUiWidth == 0 && cachedUiHeight == 0) {
+                    return cachedUiJson.deepCopy();
+                }
+                JsonObject o = new JsonObject();
                 o.addProperty("open", false);
                 o.addProperty("screenClass", "");
                 o.addProperty("simpleName", "");
                 o.addProperty("title", "");
                 o.addProperty("width", 0);
                 o.addProperty("height", 0);
-                return o;
+                cachedUiScreen = null;
+                cachedUiTitleComp = null;
+                cachedUiLang = lang;
+                cachedUiWidth = 0;
+                cachedUiHeight = 0;
+                cachedUiJson = o;
+                return o.deepCopy();
             }
+            Component titleComp = null;
+            try {
+                titleComp = screen.getTitle();
+            } catch (RuntimeException ignored) {
+            }
+            if (cachedUiJson != null
+                    && screen == cachedUiScreen
+                    && screen.width == cachedUiWidth
+                    && screen.height == cachedUiHeight
+                    && titleComp == cachedUiTitleComp
+                    && lang == cachedUiLang) {
+                return cachedUiJson.deepCopy();
+            }
+            JsonObject o = new JsonObject();
             o.addProperty("open", true);
             o.addProperty("screenClass", screen.getClass().getName());
             o.addProperty("simpleName", screen.getClass().getSimpleName());
             String title = "";
-            try {
-                Component t = screen.getTitle();
-                title = t != null ? t.getString() : "";
-            } catch (RuntimeException ignored) {
+            if (titleComp != null) {
+                try {
+                    title = titleComp.getString();
+                } catch (RuntimeException ignored) {
+                }
             }
             o.addProperty("title", title);
             o.addProperty("width", screen.width);
             o.addProperty("height", screen.height);
-            return o;
+            cachedUiScreen = screen;
+            cachedUiTitleComp = titleComp;
+            cachedUiLang = lang;
+            cachedUiWidth = screen.width;
+            cachedUiHeight = screen.height;
+            cachedUiJson = o;
+            return o.deepCopy();
         }
 
         private static JsonObject collectPerfInternal(Minecraft mc) {
@@ -1087,13 +1797,19 @@ public final class PlayerTelemetryCollector {
             try {
                 GpuDevice device = RenderSystem.tryGetDevice();
                 if (device != null) {
-                    DeviceInfo info = device.getDeviceInfo();
-                    if (info != null) {
-                        gpu.addProperty("backend", safeStr(info.backendName()));
-                        gpu.addProperty("name", safeStr(info.name()));
-                        gpu.addProperty("vendor", safeStr(info.vendorName()));
-                        gpu.addProperty("driver", safeStr(info.driverInfo()));
-                        gpu.addProperty("type", info.type() != null ? info.type().toString() : "");
+                    if (device == cachedGpuDevice && cachedGpuInfoJson != null) {
+                        gpu = cachedGpuInfoJson.deepCopy();
+                    } else {
+                        DeviceInfo info = device.getDeviceInfo();
+                        if (info != null) {
+                            gpu.addProperty("backend", safeStr(info.backendName()));
+                            gpu.addProperty("name", safeStr(info.name()));
+                            gpu.addProperty("vendor", safeStr(info.vendorName()));
+                            gpu.addProperty("driver", safeStr(info.driverInfo()));
+                            gpu.addProperty("type", info.type() != null ? info.type().toString() : "");
+                        }
+                        cachedGpuDevice = device;
+                        cachedGpuInfoJson = gpu.deepCopy();
                     }
                 }
             } catch (LinkageError | RuntimeException ignored) {
@@ -1101,17 +1817,42 @@ public final class PlayerTelemetryCollector {
             o.add("gpu", gpu);
 
             Screen screen = mc.gui != null ? mc.gui.screen() : null;
-            o.addProperty("activeScreen", screen != null ? screen.getClass().getName() : "");
-            o.addProperty("activeScreenSimple", screen != null ? screen.getClass().getSimpleName() : "");
-            String screenTitle = "";
-            if (screen != null) {
+            if (screen == null) {
+                cachedPerfScreen = null;
+                cachedPerfScreenTitleComp = null;
+                cachedPerfScreenClass = "";
+                cachedPerfScreenSimple = "";
+                cachedPerfScreenTitle = "";
+                o.addProperty("activeScreen", "");
+                o.addProperty("activeScreenSimple", "");
+                o.addProperty("activeScreenTitle", "");
+            } else {
+                Language lang = safeLanguage();
+                Component titleComp = null;
                 try {
-                    Component t = screen.getTitle();
-                    screenTitle = t != null ? t.getString() : "";
+                    titleComp = screen.getTitle();
                 } catch (RuntimeException ignored) {
                 }
+                if (screen != cachedPerfScreen || titleComp != cachedPerfScreenTitleComp
+                        || lang != cachedPerfScreenLang) {
+                    cachedPerfScreen = screen;
+                    cachedPerfScreenTitleComp = titleComp;
+                    cachedPerfScreenLang = lang;
+                    cachedPerfScreenClass = screen.getClass().getName();
+                    cachedPerfScreenSimple = screen.getClass().getSimpleName();
+                    String st = "";
+                    if (titleComp != null) {
+                        try {
+                            st = titleComp.getString();
+                        } catch (RuntimeException ignored) {
+                        }
+                    }
+                    cachedPerfScreenTitle = st;
+                }
+                o.addProperty("activeScreen", cachedPerfScreenClass);
+                o.addProperty("activeScreenSimple", cachedPerfScreenSimple);
+                o.addProperty("activeScreenTitle", cachedPerfScreenTitle);
             }
-            o.addProperty("activeScreenTitle", screenTitle);
 
             boolean sp = mc.hasSingleplayerServer();
             o.addProperty("singleplayer", sp);
@@ -1196,9 +1937,23 @@ public final class PlayerTelemetryCollector {
         private static volatile boolean tanInit;
         private static MethodHandle tanGetThirst;
         private static MethodHandle tanGetTemperature;
-        private static volatile MethodHandle thirstLevelMethod;
-        private static volatile MethodHandle hydrationLevelMethod;
-        private static volatile MethodHandle exhaustionLevelMethod;
+
+        private record ThirstHandles(MethodHandle getThirst, MethodHandle getHydration, MethodHandle getExhaustion) {
+            static final ThirstHandles EMPTY = new ThirstHandles(null, null, null);
+        }
+
+        private static final ClassValue<ThirstHandles> THIRST_HANDLES_CACHE = new ClassValue<>() {
+            @Override
+            protected ThirstHandles computeValue(Class<?> cls) {
+                MethodHandle thirst = findHandleObject(cls, "getThirst");
+                MethodHandle hydration = findHandleObject(cls, "getHydration");
+                MethodHandle exhaustion = findHandleObject(cls, "getExhaustion");
+                if (thirst == null && hydration == null && exhaustion == null) {
+                    return ThirstHandles.EMPTY;
+                }
+                return new ThirstHandles(thirst, hydration, exhaustion);
+            }
+        };
 
         private static volatile boolean curiosInit;
         private static MethodHandle curiosGetInventory;
@@ -1212,7 +1967,25 @@ public final class PlayerTelemetryCollector {
         private ModProbes() {
         }
 
-        static JsonObject probeNourished(Player player) {
+        static JsonObject absentProbeJson() {
+            JsonObject out = new JsonObject();
+            out.addProperty("present", false);
+            return out;
+        }
+
+        static boolean hasAnyVitalMod() {
+            ensureNourishedInit();
+            ensureTanInit();
+            return nourishedGetTotal != null || nourishedGetTrackingData != null
+                    || tanGetThirst != null || tanGetTemperature != null;
+        }
+
+        static boolean isCuriosPresent() {
+            ensureCuriosInit();
+            return curiosGetInventory != null && curiosGetCurios != null;
+        }
+
+        private static void ensureNourishedInit() {
             if (!nourishedInit) {
                 synchronized (ModProbes.class) {
                     if (!nourishedInit) {
@@ -1233,6 +2006,62 @@ public final class PlayerTelemetryCollector {
                     }
                 }
             }
+        }
+
+        private static void ensureTanInit() {
+            if (!tanInit) {
+                synchronized (ModProbes.class) {
+                    if (!tanInit) {
+                        try {
+                            Class<?> thirstApi = Class.forName("toughasnails.api.thirst.ThirstHelper");
+                            tanGetThirst = findHandle(thirstApi, "getThirst", Player.class);
+                        } catch (Throwable ignored) {
+                            tanGetThirst = null;
+                        }
+                        try {
+                            Class<?> tempApi = Class.forName("toughasnails.api.temperature.TemperatureHelper");
+                            tanGetTemperature = findHandle(tempApi, "getTemperatureForPlayer", Player.class);
+                        } catch (Throwable ignored) {
+                            tanGetTemperature = null;
+                        }
+                        tanInit = true;
+                    }
+                }
+            }
+        }
+
+        private static void ensureCuriosInit() {
+            if (!curiosInit) {
+                synchronized (ModProbes.class) {
+                    if (!curiosInit) {
+                        try {
+                            Class<?> api = Class.forName("top.theillusivec4.curios.api.CuriosApi");
+                            Class<?> livingCls = Class.forName("net.minecraft.world.entity.LivingEntity");
+                            curiosGetInventory = findHandle(api, "getCuriosInventory", livingCls);
+                            Class<?> handlerCls = Class.forName(
+                                    "top.theillusivec4.curios.api.type.capability.ICuriosItemHandler");
+                            curiosGetVisibleSlots = findHandle(handlerCls, "getVisibleSlots");
+                            curiosGetCurios = findHandle(handlerCls, "getCurios");
+                            Class<?> stacksHandlerCls = Class.forName(
+                                    "top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler");
+                            stacksHandlerGetStacks = findHandle(stacksHandlerCls, "getStacks");
+                            stacksHandlerIsVisible = findHandle(stacksHandlerCls, "isVisible");
+                            Class<?> dynCls = Class.forName(
+                                    "top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler");
+                            dynGetSlots = findHandle(dynCls, "getSlots");
+                            dynGetStackInSlot = findHandle(dynCls, "getStackInSlot", int.class);
+                        } catch (Throwable ignored) {
+                            curiosGetInventory = null;
+                        } finally {
+                            curiosInit = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        static JsonObject probeNourished(Player player) {
+            ensureNourishedInit();
             JsonObject out = new JsonObject();
             if (nourishedGetTotal == null && nourishedGetTrackingData == null) {
                 out.addProperty("present", false);
@@ -1269,26 +2098,34 @@ public final class PlayerTelemetryCollector {
             return out;
         }
 
-        static JsonObject probeToughAsNails(Player player) {
-            if (!tanInit) {
-                synchronized (ModProbes.class) {
-                    if (!tanInit) {
-                        try {
-                            Class<?> thirstApi = Class.forName("toughasnails.api.thirst.ThirstHelper");
-                            tanGetThirst = findHandle(thirstApi, "getThirst", Player.class);
-                        } catch (Throwable ignored) {
-                            tanGetThirst = null;
-                        }
-                        try {
-                            Class<?> tempApi = Class.forName("toughasnails.api.temperature.TemperatureHelper");
-                            tanGetTemperature = findHandle(tempApi, "getTemperatureForPlayer", Player.class);
-                        } catch (Throwable ignored) {
-                            tanGetTemperature = null;
-                        }
-                        tanInit = true;
-                    }
-                }
+        static void populateThirstValues(Object thirst, JsonObject out) {
+            if (thirst == null || out == null) {
+                return;
             }
+            ThirstHandles handles = THIRST_HANDLES_CACHE.get(thirst.getClass());
+            if (handles == ThirstHandles.EMPTY) {
+                return;
+            }
+            try {
+                if (handles.getThirst() != null
+                        && handles.getThirst().invokeExact(thirst) instanceof Number n) {
+                    out.addProperty("thirst", n.intValue());
+                }
+                if (handles.getHydration() != null
+                        && handles.getHydration().invokeExact(thirst) instanceof Number n) {
+                    out.addProperty("hydration", round(n.doubleValue(), 2));
+                }
+                if (handles.getExhaustion() != null
+                        && handles.getExhaustion().invokeExact(thirst) instanceof Number n) {
+                    out.addProperty("exhaustion", round(n.doubleValue(), 2));
+                }
+            } catch (Throwable t) {
+                out.addProperty("probeError", t.getClass().getSimpleName());
+            }
+        }
+
+        static JsonObject probeToughAsNails(Player player) {
+            ensureTanInit();
             JsonObject out = new JsonObject();
             if (tanGetThirst == null && tanGetTemperature == null) {
                 out.addProperty("present", false);
@@ -1299,27 +2136,7 @@ public final class PlayerTelemetryCollector {
                 if (tanGetThirst != null) {
                     Object thirst = tanGetThirst.invoke(player);
                     if (thirst != null) {
-                        if (thirstLevelMethod == null) {
-                            thirstLevelMethod = findHandle(thirst.getClass(), "getThirst");
-                        }
-                        if (hydrationLevelMethod == null) {
-                            hydrationLevelMethod = findHandle(thirst.getClass(), "getHydration");
-                        }
-                        if (exhaustionLevelMethod == null) {
-                            exhaustionLevelMethod = findHandle(thirst.getClass(), "getExhaustion");
-                        }
-                        if (thirstLevelMethod != null
-                                && thirstLevelMethod.invoke(thirst) instanceof Number n) {
-                            out.addProperty("thirst", n.intValue());
-                        }
-                        if (hydrationLevelMethod != null
-                                && hydrationLevelMethod.invoke(thirst) instanceof Number n) {
-                            out.addProperty("hydration", round(n.doubleValue(), 2));
-                        }
-                        if (exhaustionLevelMethod != null
-                                && exhaustionLevelMethod.invoke(thirst) instanceof Number n) {
-                            out.addProperty("exhaustion", round(n.doubleValue(), 2));
-                        }
+                        populateThirstValues(thirst, out);
                     }
                 }
                 if (tanGetTemperature != null) {
@@ -1335,33 +2152,7 @@ public final class PlayerTelemetryCollector {
         }
 
         static JsonObject probeCurios(Player player, boolean includeEmpty) {
-            if (!curiosInit) {
-                synchronized (ModProbes.class) {
-                    if (!curiosInit) {
-                        try {
-                            Class<?> api = Class.forName("top.theillusivec4.curios.api.CuriosApi");
-                            Class<?> livingCls = Class.forName("net.minecraft.world.entity.LivingEntity");
-                            curiosGetInventory = findHandle(api, "getCuriosInventory", livingCls);
-                            Class<?> handlerCls = Class.forName(
-                                    "top.theillusivec4.curios.api.type.capability.ICuriosItemHandler");
-                            curiosGetVisibleSlots = findHandle(handlerCls, "getVisibleSlots");
-                            curiosGetCurios = findHandle(handlerCls, "getCurios");
-                            Class<?> stacksHandlerCls = Class.forName(
-                                    "top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler");
-                            stacksHandlerGetStacks = findHandle(stacksHandlerCls, "getStacks");
-                            stacksHandlerIsVisible = findHandle(stacksHandlerCls, "isVisible");
-                            Class<?> dynCls = Class.forName(
-                                    "top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler");
-                            dynGetSlots = findHandle(dynCls, "getSlots");
-                            dynGetStackInSlot = findHandle(dynCls, "getStackInSlot", int.class);
-                        } catch (Throwable ignored) {
-                            curiosGetInventory = null;
-                        } finally {
-                            curiosInit = true;
-                        }
-                    }
-                }
-            }
+            ensureCuriosInit();
             JsonObject out = new JsonObject();
             if (curiosGetInventory == null || curiosGetCurios == null) {
                 out.addProperty("present", false);
@@ -1429,6 +2220,17 @@ public final class PlayerTelemetryCollector {
                 Method m = owner.getMethod(name, params);
                 m.trySetAccessible();
                 return MethodHandles.lookup().unreflect(m);
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+
+        private static MethodHandle findHandleObject(Class<?> owner, String name) {
+            try {
+                Method m = owner.getMethod(name);
+                m.trySetAccessible();
+                return MethodHandles.lookup().unreflect(m)
+                        .asType(MethodType.methodType(Object.class, Object.class));
             } catch (Throwable ignored) {
                 return null;
             }
