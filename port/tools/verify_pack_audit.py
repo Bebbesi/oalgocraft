@@ -3,7 +3,7 @@
 
 Checks:
   1. Live mods/ directory integrity:
-     - Exact expected .jar count (default: 141 for v1.0.72 R2 client pool; override via --expected-count)
+     - Exact expected .jar count (default: 127 for post-s70 R2 client pool; override via --expected-count, e.g. 110 for dedicated server)
      - Every jar is a valid zip archive (CRC testzip == None, no duplicate entries)
      - 0 JAR signature files (META-INF/*.SF, *.RSA, *.DSA, *.EC)
      - Nested META-INF/jarjar/*.jar entries stored uncompressed (ZIP_STORED)
@@ -52,7 +52,7 @@ except ImportError:
 from jar_tools import is_signature_entry
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_EXPECTED_COUNT = 141
+DEFAULT_EXPECTED_COUNT = 127
 DEFAULT_IO_WORKERS = max(1, min(os.cpu_count() or 4, 4))
 DEFAULT_R2_ENDPOINT = os.environ.get("OALGO_R2_ENDPOINT", "")
 DEFAULT_R2_BUCKET = "mod"
@@ -108,8 +108,8 @@ def _inspect_one_jar(jp: Path) -> tuple[str, list[str], list[str]]:
             compressed_jij = [
                 info.filename
                 for info in infos
-                if info.filename.startswith("META-INF/jarjar/")
-                and info.filename.endswith(".jar")
+                if info.filename.lower().startswith("meta-inf/jarjar/")
+                and info.filename.lower().endswith(".jar")
                 and info.compress_type != zipfile.ZIP_STORED
             ]
             if compressed_jij:
