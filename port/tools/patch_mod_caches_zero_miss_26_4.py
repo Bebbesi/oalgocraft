@@ -1568,7 +1568,8 @@ public final class ModCachesZeroMissPatcher implements Opcodes {
         boolean rrDone = findMethod(cnRr, "oalgo$resolvedCache", "()L" + MR_LRU + ";") != null
             && findMethod(cnRr, "oalgo$onSourceDiff", "(Ljava/util/Set;)V") != null
             && hasMethodCall(rrResolve, MR_HELPER, "ensureLoaded", "(L" + MR_RR + ";L" + RECIPE_MGR + ";)V");
-        boolean helperDone = Files.isRegularFile(pHelper);
+        boolean helperDone = Files.isRegularFile(pHelper)
+            && findMethod(readClass(pHelper), "saveToDiskLocked", "(L" + MR_RR + ";Ljava/lang/String;)V") != null;
 
         if (lruDone && srcDone && rrDone && helperDone) {
             return false;
@@ -3975,7 +3976,42 @@ public final class ModCachesZeroMissPatcher implements Opcodes {
     }
 
     private static void emitMarieSaveToDisk(ClassNode cn) {
-        MethodNode m = new MethodNode(ACC_PUBLIC | ACC_STATIC, "saveToDisk",
+        // public static void saveToDisk(RuntimeResolver rr, String fp) -> synchronized on IO_LOCK
+        {
+            MethodNode syncM = new MethodNode(ACC_PUBLIC | ACC_STATIC, "saveToDisk",
+                "(L" + MR_RR + ";Ljava/lang/String;)V", null, null);
+            InsnList sil = syncM.instructions;
+            LabelNode lSyncTryS = new LabelNode();
+            LabelNode lSyncTryE = new LabelNode();
+            LabelNode lSyncCatch = new LabelNode();
+            LabelNode lSyncCatchE = new LabelNode();
+            sil.add(new FieldInsnNode(GETSTATIC, MR_HELPER, "IO_LOCK", "Ljava/lang/Object;"));
+            sil.add(new InsnNode(DUP));
+            sil.add(new VarInsnNode(ASTORE, 2));
+            sil.add(new InsnNode(MONITORENTER));
+            sil.add(lSyncTryS);
+            sil.add(new VarInsnNode(ALOAD, 0));
+            sil.add(new VarInsnNode(ALOAD, 1));
+            sil.add(new MethodInsnNode(INVOKESTATIC, MR_HELPER, "saveToDiskLocked",
+                "(L" + MR_RR + ";Ljava/lang/String;)V", false));
+            sil.add(new VarInsnNode(ALOAD, 2));
+            sil.add(new InsnNode(MONITOREXIT));
+            sil.add(lSyncTryE);
+            sil.add(new InsnNode(RETURN));
+            sil.add(lSyncCatch);
+            sil.add(ffull(new Object[]{MR_RR, STR, OBJ}, THROWABLE));
+            sil.add(new VarInsnNode(ASTORE, 3));
+            sil.add(new VarInsnNode(ALOAD, 2));
+            sil.add(new InsnNode(MONITOREXIT));
+            sil.add(lSyncCatchE);
+            sil.add(new VarInsnNode(ALOAD, 3));
+            sil.add(new InsnNode(ATHROW));
+            syncM.tryCatchBlocks.add(new TryCatchBlockNode(lSyncTryS, lSyncTryE, lSyncCatch, null));
+            syncM.tryCatchBlocks.add(new TryCatchBlockNode(lSyncCatch, lSyncCatchE, lSyncCatch, null));
+            cn.methods.add(syncM);
+        }
+
+        MethodNode m = new MethodNode(ACC_PRIVATE | ACC_STATIC, "saveToDiskLocked",
             "(L" + MR_RR + ";Ljava/lang/String;)V", null, null);
         InsnList il = m.instructions;
         // 0: rr, 1: fp, 2: Map snapshot, 3: ArrayList<Identifier> keys, 4: Path file, 5: Path dir,
