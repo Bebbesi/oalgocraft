@@ -1,5 +1,6 @@
 package com.oalgocraft.mind.companion.ai;
 
+import com.google.gson.JsonObject;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.CatalogItem;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.GoGoLocoState;
 import com.oalgocraft.mind.companion.ai.FbxModelCatalogReader.ModelCatalog;
@@ -534,6 +535,34 @@ public final class CompanionAutoEmoteController {
     }
 
     /**
+     * Encodes smooth expression crossfade weights, {@code blendSec}, and optional server-side
+     * legacy {@code fbxMenu} fallback path into a compact JSON string synced via
+     * {@link OalgoCompanionEntity#setFbxExpressionWeightsJson(String)} so dedicated servers drive
+     * {@code FbxCompanionBridge.setEntityExpressionWeights} on every v5 client while preserving
+     * full legacy {@code fbxMenu} fallback on pre-v5 clients.
+     */
+    public static String encodeSyncedExpressionWeightsJson(
+            Map<String, Float> weights,
+            float blendSec,
+            String legacyFallbackPath
+    ) {
+        Map<String, Float> safeWeights = sanitizeWeightMap(weights);
+        float safeBlend = clampExpressionBlendSec(blendSec);
+        JsonObject root = new JsonObject();
+        root.addProperty("blendSec", Math.round(safeBlend * 1_000.0f) / 1_000.0f);
+        String safeLegacy = legacyFallbackPath == null ? "" : legacyFallbackPath.trim();
+        if (!safeLegacy.isEmpty()) {
+            root.addProperty("legacyPath", safeLegacy);
+        }
+        JsonObject wObj = new JsonObject();
+        for (Map.Entry<String, Float> e : safeWeights.entrySet()) {
+            wObj.addProperty(e.getKey(), e.getValue());
+        }
+        root.add("weights", wObj);
+        return root.toString();
+    }
+
+    /**
      * Returns the recommended smooth crossfade duration (seconds) for {@code expressionHint}.
      */
     public static float recommendedExpressionBlendSec(String expressionHint) {
@@ -1060,6 +1089,8 @@ public final class CompanionAutoEmoteController {
         } finally {
             APPLYING_AUTO_EXPRESSION.set(Boolean.FALSE);
         }
+        companion.setFbxExpressionWeightsJson(encodeSyncedExpressionWeightsJson(
+                plan.weights(), plan.blendSec(), v5Applied ? "" : targetPath));
         return true;
     }
 
@@ -1133,6 +1164,8 @@ public final class CompanionAutoEmoteController {
         }
         if (shouldClearWeights && !companion.level().isClientSide()) {
             pushExpressionWeights(id, Map.of(), SPEAKING_SETTLE_BLEND_SEC);
+            companion.setFbxExpressionWeightsJson(encodeSyncedExpressionWeightsJson(
+                    Map.of(), SPEAKING_SETTLE_BLEND_SEC, ""));
         }
         if (!pathToClear.isEmpty() && !companion.level().isClientSide()) {
             if (companion.getFbxMenuOverrides().getOrDefault(pathToClear, 0.0f) > 0.5f) {
@@ -1340,6 +1373,7 @@ public final class CompanionAutoEmoteController {
 
         String modelKey = CompanionAvatarBrainExecutor.resolveEffectiveModel(companion);
         if (modelKey.isEmpty()) {
+            companion.setFbxExpressionWeightsJson("");
             return;
         }
 
@@ -1347,7 +1381,18 @@ public final class CompanionAutoEmoteController {
         CompanionEmoteSnapshot snapshot = captureSnapshot(companion);
         EmoteDecision decision = evaluate(snapshot, catalog, nowMs);
 
-        if (decision.weightsChanged() || decision.expressionChanged()) {
+        boolean manualOrExternalLocked;
+        String activeLegacyPath;
+        synchronized (state) {
+            boolean externalManual = !state.manualLocked && hasExternalActiveExpression(
+                    catalog, snapshot.currentMenuOverrides(), state.autoAppliedExpression);
+            manualOrExternalLocked = state.manualLocked || externalManual;
+            activeLegacyPath = state.lastLegacyFbxMenuPath;
+        }
+
+        if (manualOrExternalLocked) {
+            companion.setFbxExpressionWeightsJson("");
+        } else if (decision.weightsChanged() || decision.expressionChanged()) {
             boolean v5Applied = pushExpressionWeights(
                     id, decision.expressionWeights(), decision.expressionBlendSec());
             APPLYING_AUTO_EXPRESSION.set(Boolean.TRUE);
@@ -1357,6 +1402,7 @@ public final class CompanionAutoEmoteController {
                     synchronized (state) {
                         staleLegacy = state.lastLegacyFbxMenuPath;
                         state.lastLegacyFbxMenuPath = "";
+                        activeLegacyPath = "";
                     }
                     Map<String, Float> liveOverrides = companion.getFbxMenuOverrides();
                     if (!decision.expressionToClear().isEmpty()
@@ -1376,11 +1422,17 @@ public final class CompanionAutoEmoteController {
                     }
                     synchronized (state) {
                         state.lastLegacyFbxMenuPath = decision.expressionToEnable();
+                        activeLegacyPath = state.lastLegacyFbxMenuPath;
                     }
                 }
             } finally {
                 APPLYING_AUTO_EXPRESSION.set(Boolean.FALSE);
             }
+            companion.setFbxExpressionWeightsJson(encodeSyncedExpressionWeightsJson(
+                    decision.expressionWeights(),
+                    decision.expressionBlendSec(),
+                    v5Applied ? "" : activeLegacyPath
+            ));
         }
 
         if (decision.poseChanged() && decision.targetPose() != null) {

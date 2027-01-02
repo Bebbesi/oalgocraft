@@ -1,5 +1,6 @@
 package com.oalgocraft.mind.companion.client;
 
+import com.oalgocraft.mind.companion.ai.CompanionAutoEmoteController;
 import com.oalgocraft.mind.companion.entity.CompanionRegistry;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.net.CompanionNetworking;
@@ -62,6 +63,7 @@ public final class CompanionClientSetup {
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.EntityInteract.class, CompanionClientSetup::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, CompanionClientSetup::onClientLoggingOut);
         NeoForge.EVENT_BUS.addListener(EntityLeaveLevelEvent.class, CompanionClientSetup::onEntityLeaveLevel);
+        CompanionAutoEmoteController.setExpressionWeightSink(FbxCompanionBridge::setEntityExpressionWeights);
     }
 
     private static void registerRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
@@ -89,15 +91,22 @@ public final class CompanionClientSetup {
         }
         for (Entity entity : mc.level.entitiesForRendering()) {
             if (entity instanceof OalgoCompanionEntity companion) {
+                boolean hasFbxModel = !FbxCompanionBridge.resolveEffectiveModel(companion.getFbxModel()).isEmpty();
                 boolean speaking = companion.isAlive()
                         && companion.isSpeaking()
-                        && !FbxCompanionBridge.resolveEffectiveModel(companion.getFbxModel()).isEmpty();
+                        && hasFbxModel;
                 FbxCompanionBridge.syncEntitySpeakingState(
                         companion.getUUID(),
                         speaking,
                         companion.getVoiceAmplitude(),
                         companion.tickCount
                 );
+                if (companion.isAlive() && hasFbxModel) {
+                    FbxCompanionBridge.syncEntityExpressionWeights(
+                            companion.getUUID(),
+                            FbxCompanionBridge.parseExpressionWeightsJson(companion.getFbxExpressionWeightsJson())
+                    );
+                }
             }
         }
     }

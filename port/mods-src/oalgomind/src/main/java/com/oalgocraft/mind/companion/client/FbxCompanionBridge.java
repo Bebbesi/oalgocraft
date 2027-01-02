@@ -80,10 +80,15 @@ public final class FbxCompanionBridge {
             new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, SmoothLookSnapshot> SMOOTH_LOOK_STATE =
             new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, SyncedExpressionSnapshot> LAST_SYNCED_EXPRESSION_STATE =
+            new ConcurrentHashMap<>();
     private static final Set<UUID> ACTIVE_SPEAKING_TRACKED = ConcurrentHashMap.newKeySet();
     private static final Object INIT_LOCK = new Object();
 
     private record SyncedMenuSnapshot(String modelKey, String menuJson) {
+    }
+
+    private record SyncedExpressionSnapshot(Map<String, Float> weights, float blendSec) {
     }
 
     private record SyncedAnimationSnapshot(
@@ -174,6 +179,26 @@ public final class FbxCompanionBridge {
 
         public boolean hasLookTarget() {
             return targetYaw != null || targetPitch != null;
+        }
+    }
+
+    /**
+     * Parsed client-side FBXCraft v5 smooth expression crossfade parameters synced from the
+     * server's {@code CompanionAutoEmoteController} via {@code OalgoCompanionEntity}.
+     */
+    public record ExpressionWeightsRenderParams(
+            Map<String, Float> weights,
+            float blendSec,
+            String legacyFallbackPath,
+            boolean active
+    ) {
+        public static final ExpressionWeightsRenderParams EMPTY =
+                new ExpressionWeightsRenderParams(Map.of(), DEFAULT_EXPRESSION_BLEND_SEC, "", false);
+
+        public ExpressionWeightsRenderParams {
+            weights = weights == null || weights.isEmpty() ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(weights));
+            blendSec = clampExpressionBlendSec(blendSec);
+            legacyFallbackPath = legacyFallbackPath == null ? "" : legacyFallbackPath.trim();
         }
     }
 
@@ -621,6 +646,7 @@ public final class FbxCompanionBridge {
         MOUTH_STATE.remove(entityId);
         LAST_SYNCED_MENU_STATE.remove(entityId);
         LAST_SYNCED_ANIM_STATE.remove(entityId);
+        LAST_SYNCED_EXPRESSION_STATE.remove(entityId);
         SMOOTH_LOOK_STATE.remove(entityId);
         ACTIVE_SPEAKING_TRACKED.remove(entityId);
         ApiHandles h = resolveHandles();
@@ -645,6 +671,7 @@ public final class FbxCompanionBridge {
         if (LAST_SYNCED_MENU_STATE.containsKey(entityId)
                 || MOUTH_STATE.containsKey(entityId)
                 || LAST_SYNCED_ANIM_STATE.containsKey(entityId)
+                || LAST_SYNCED_EXPRESSION_STATE.containsKey(entityId)
                 || SMOOTH_LOOK_STATE.containsKey(entityId)
                 || ACTIVE_SPEAKING_TRACKED.contains(entityId)) {
             clearEntityState(entityId);
@@ -1313,6 +1340,113 @@ public final class FbxCompanionBridge {
             return setEntitySpeakingState(entityId, false, 0.0f);
         }
         return false;
+    }
+
+    /**
+     * Parses the server-synced smooth expression weight payload JSON produced by
+     * {@code CompanionAutoEmoteController.encodeSyncedExpressionWeightsJson(...)}.
+     * Returns {@link ExpressionWeightsRenderParams#EMPTY} on null, blank, or malformed input.
+     */
+    public static ExpressionWeightsRenderParams parseExpressionWeightsJson(String json) {
+        if (json == null || json.isBlank()) {
+            return ExpressionWeightsRenderParams.EMPTY;
+        }
+        try {
+            JsonElement parsed = JsonParser.parseString(json);
+            if (!parsed.isJsonObject()) {
+                return ExpressionWeightsRenderParams.EMPTY;
+            }
+            JsonObject obj = parsed.getAsJsonObject();
+            float blendSec = DEFAULT_EXPRESSION_BLEND_SEC;
+            JsonElement blendEl = obj.get("blendSec");
+            if (blendEl != null && blendEl.isJsonPrimitive() && blendEl.getAsJsonPrimitive().isNumber()) {
+                blendSec = clampExpressionBlendSec(blendEl.getAsFloat());
+            }
+            String legacyPath = "";
+            JsonElement legacyEl = obj.get("legacyPath");
+            if (legacyEl != null && legacyEl.isJsonPrimitive() && legacyEl.getAsJsonPrimitive().isString()) {
+                legacyPath = legacyEl.getAsString().trim();
+            }
+            Map<String, Float> weights = new LinkedHashMap<>();
+            JsonElement weightsEl = obj.get("weights");
+            if (weightsEl != null && weightsEl.isJsonObject()) {
+                for (Map.Entry<String, JsonElement> e : weightsEl.getAsJsonObject().entrySet()) {
+                    String k = e.getKey();
+                    JsonElement v = e.getValue();
+                    if (k != null && !k.isBlank() && v != null && v.isJsonPrimitive()
+                            && v.getAsJsonPrimitive().isNumber()) {
+                        float f = v.getAsFloat();
+                        if (Float.isFinite(f)) {
+                            float clamped = clampUnitFloat(f);
+                            if (clamped > 0.0f) {
+                                weights.put(k.trim(), clamped);
+                            }
+                        }
+                    }
+                }
+            }
+            return new ExpressionWeightsRenderParams(weights, blendSec, legacyPath, true);
+        } catch (Throwable ignored) {
+            return ExpressionWeightsRenderParams.EMPTY;
+        }
+    }
+
+    /**
+     * Synchronizes server-computed smooth expression weights into FBXCraft v5 on client ticks and
+     * render passes. Deduplicates unchanged payloads for zero-cost steady-state ticks, restores
+     * active expressions immediately after model switches, and cleanly releases back to neutral
+     * when transitioning from active auto-expressions to inactive/manual.
+     */
+    public static boolean syncEntityExpressionWeights(
+            UUID entityId,
+            ExpressionWeightsRenderParams params
+    ) {
+        if (entityId == null || !isV5Available()) {
+            return false;
+        }
+        if (params == null || !params.active()) {
+            if (LAST_SYNCED_EXPRESSION_STATE.remove(entityId) != null) {
+                return setEntityExpressionWeights(entityId, Map.of(), DEFAULT_EXPRESSION_BLEND_SEC);
+            }
+            return false;
+        }
+        SyncedExpressionSnapshot prev = LAST_SYNCED_EXPRESSION_STATE.get(entityId);
+        if (prev != null
+                && Math.abs(prev.blendSec() - params.blendSec()) < 1e-4f
+                && menuMapsEqual(prev.weights(), params.weights())) {
+            return false;
+        }
+        boolean ok = setEntityExpressionWeights(entityId, params.weights(), params.blendSec());
+        if (ok) {
+            if (LAST_SYNCED_EXPRESSION_STATE.size() > MAX_MOUTH_CACHE_ENTRIES) {
+                LAST_SYNCED_EXPRESSION_STATE.clear();
+            }
+            LAST_SYNCED_EXPRESSION_STATE.put(
+                    entityId, new SyncedExpressionSnapshot(params.weights(), params.blendSec()));
+        }
+        return ok;
+    }
+
+    /**
+     * Removes ONLY the server's pre-v5 legacy fallback expression toggle from a client-local copy
+     * of {@code menuOverrides} when FBXCraft v5 smooth expression crossfading is active, so binary
+     * {@code fbxMenu} compatibility overrides for older clients never stomp v5 smooth weight blends
+     * while preserving all outfit toggles and manual player radial expressions intact.
+     */
+    public static Map<String, Float> stripLegacyFallbackExpression(
+            Map<String, Float> menuOverrides,
+            ExpressionWeightsRenderParams params
+    ) {
+        if (menuOverrides == null || menuOverrides.isEmpty() || params == null || !params.active()) {
+            return menuOverrides;
+        }
+        String legacyPath = params.legacyFallbackPath();
+        if (legacyPath.isEmpty() || !menuOverrides.containsKey(legacyPath)) {
+            return menuOverrides;
+        }
+        Map<String, Float> filtered = new LinkedHashMap<>(menuOverrides);
+        filtered.remove(legacyPath);
+        return Collections.unmodifiableMap(filtered);
     }
 
     private static float clampUnitFloat(float value) {
@@ -2051,6 +2185,7 @@ public final class FbxCompanionBridge {
         MOUTH_STATE.clear();
         LAST_SYNCED_MENU_STATE.clear();
         LAST_SYNCED_ANIM_STATE.clear();
+        LAST_SYNCED_EXPRESSION_STATE.clear();
         SMOOTH_LOOK_STATE.clear();
         ACTIVE_SPEAKING_TRACKED.clear();
     }
@@ -2148,6 +2283,7 @@ public final class FbxCompanionBridge {
         MOUTH_STATE.clear();
         LAST_SYNCED_MENU_STATE.clear();
         LAST_SYNCED_ANIM_STATE.clear();
+        LAST_SYNCED_EXPRESSION_STATE.clear();
         SMOOTH_LOOK_STATE.clear();
         ACTIVE_SPEAKING_TRACKED.clear();
     }

@@ -1387,6 +1387,127 @@ class CompanionAnimationV5Test {
         }
     }
 
+    @Test
+    void endToEndSpeakingAmplitudeWiringFromVoiceManagerToFbxBridge() {
+        FakeV5FbxApi.reset();
+        FbxCompanionBridge.setApiClassNameForTest(FakeV5FbxApi.class.getName());
+        Assertions.assertTrue(FbxCompanionBridge.isV5Available());
+
+        UUID companionId = UUID.randomUUID();
+        AtomicLong clockMs = new AtomicLong(10_000L);
+        RecordingVoiceSink sink = new RecordingVoiceSink();
+        CompanionVoiceManager mgr = CompanionVoiceManager.getInstance();
+        mgr.setPlaybackSink(sink);
+        mgr.setClockForTests(clockMs::get);
+
+        // Build a 1.0 s 16 kHz 440 Hz WAV clip so mastered RMS amplitude is strong & smooth.
+        short[] pcm = new short[16_000];
+        for (int i = 0; i < pcm.length; i++) {
+            pcm[i] = (short) Math.round(14_000.0 * Math.sin(2.0 * Math.PI * 440.0 * i / 16_000.0));
+        }
+        byte[] wav = PcmWavCodec.encodeWavMono16(pcm, 16_000);
+
+        // Before audio starts, speaking=true without active audio yields -1.0f -> synthetic fallback.
+        float textOnlyAmp = OalgoCompanionEntity.resolveLiveSpeakingAmplitude(mgr, companionId, true);
+        Assertions.assertEquals(-1.0f, textOnlyAmp, 1e-6f);
+        Assertions.assertTrue(FbxCompanionBridge.syncEntitySpeakingState(companionId, true, textOnlyAmp, 12.0f));
+        Assertions.assertTrue(FakeV5FbxApi.isSpeakingFresh(companionId));
+        Assertions.assertTrue(FakeV5FbxApi.speakingAmplitudeFresh(companionId) > 0.0f);
+
+        // Start audio playback -> OalgoCompanionEntity resolves smoothed RMS from CompanionVoiceManager.
+        Assertions.assertTrue(mgr.speakWavOrPcm(companionId, wav, "wav", "wave4-e2e", false).get("ok").getAsBoolean());
+        clockMs.addAndGet(150L);
+        float smoothed = mgr.getSmoothedSpeakingAmplitude(companionId);
+        float entityAmp = OalgoCompanionEntity.resolveLiveSpeakingAmplitude(mgr, companionId, true);
+        Assertions.assertEquals(smoothed, entityAmp, 1e-6f,
+                "OalgoCompanionEntity must forward CompanionVoiceManager.getSmoothedSpeakingAmplitude");
+        Assertions.assertTrue(entityAmp > 0.05f && entityAmp <= 1.0f,
+                "Expected positive smoothed RMS amplitude, got " + entityAmp);
+
+        // Feed entity amplitude into FbxCompanionBridge -> FakeV5FbxApi.setEntitySpeakingState.
+        Assertions.assertTrue(FbxCompanionBridge.syncEntitySpeakingState(companionId, true, entityAmp, 15.0f));
+        Assertions.assertTrue(FakeV5FbxApi.isSpeakingFresh(companionId));
+        Assertions.assertEquals(entityAmp, FakeV5FbxApi.speakingAmplitudeFresh(companionId), 1e-5f);
+
+        // Finish speech -> resolveLiveSpeakingAmplitude returns -1.0f and bridge sends single clear.
+        Runnable finish = sink.finishCallbacks.get(companionId);
+        Assertions.assertNotNull(finish);
+        finish.run();
+        Assertions.assertEquals(-1.0f, OalgoCompanionEntity.resolveLiveSpeakingAmplitude(mgr, companionId, false), 1e-6f);
+        Assertions.assertTrue(FbxCompanionBridge.syncEntitySpeakingState(companionId, false, -1.0f, 16.0f));
+        Assertions.assertFalse(FakeV5FbxApi.isSpeakingFresh(companionId));
+        Assertions.assertFalse(FbxCompanionBridge.syncEntitySpeakingState(companionId, false, -1.0f, 17.0f),
+                "Second idle sync should be a zero-cost no-op");
+    }
+
+    @Test
+    void endToEndExpressionWeightWiringFromAutoEmoteToFbxBridge() {
+        FakeV5FbxApi.reset();
+        FbxCompanionBridge.setApiClassNameForTest(FakeV5FbxApi.class.getName());
+        Assertions.assertTrue(FbxCompanionBridge.isV5Available());
+
+        UUID companionId = UUID.randomUUID();
+        Map<String, Float> weights = Map.of("Expressions/Happy", 0.85f, "Expressions/Blush", 0.35f);
+
+        // 1) Direct client sink wiring (singleplayer integrated server fast-path).
+        try {
+            CompanionAutoEmoteController.setExpressionWeightSink(FbxCompanionBridge::setEntityExpressionWeights);
+            Assertions.assertTrue(CompanionAutoEmoteController.pushExpressionWeights(companionId, weights, 0.32f));
+            FakeV5FbxApi.ExpressionEntry pushed = FakeV5FbxApi.EXPRESSIONS.get(companionId);
+            Assertions.assertNotNull(pushed);
+            Assertions.assertEquals(0.85f, pushed.weights().get("Expressions/Happy"), 1e-4f);
+            Assertions.assertEquals(0.35f, pushed.weights().get("Expressions/Blush"), 1e-4f);
+            Assertions.assertEquals(0.32f, pushed.blendSec(), 1e-4f);
+        } finally {
+            CompanionAutoEmoteController.setExpressionWeightSink(null);
+        }
+
+        // 2) Dedicated-server SynchedEntityData JSON -> client FbxCompanionBridge wiring + legacy strip.
+        FakeV5FbxApi.reset();
+        String syncedJson = CompanionAutoEmoteController.encodeSyncedExpressionWeightsJson(
+                weights, 0.40f, "Expressions/Happy");
+        FbxCompanionBridge.ExpressionWeightsRenderParams params =
+                FbxCompanionBridge.parseExpressionWeightsJson(syncedJson);
+        Assertions.assertTrue(params.active());
+        Assertions.assertEquals(0.40f, params.blendSec(), 1e-4f);
+        Assertions.assertEquals("Expressions/Happy", params.legacyFallbackPath());
+        Assertions.assertEquals(0.85f, params.weights().get("Expressions/Happy"), 1e-4f);
+        Assertions.assertEquals(0.35f, params.weights().get("Expressions/Blush"), 1e-4f);
+
+        // Stripping server legacy fallback removes ONLY the auto fallback key, preserving outfits & manual keys.
+        Map<String, Float> serverMenu = Map.of(
+                "Outfit/Jacket", 1.0f,
+                "Expressions/Happy", 1.0f,
+                "Expressions/Wink", 1.0f
+        );
+        Map<String, Float> v5Menu = FbxCompanionBridge.stripLegacyFallbackExpression(serverMenu, params);
+        Assertions.assertFalse(v5Menu.containsKey("Expressions/Happy"));
+        Assertions.assertEquals(1.0f, v5Menu.get("Outfit/Jacket"), 1e-6f);
+        Assertions.assertEquals(1.0f, v5Menu.get("Expressions/Wink"), 1e-6f);
+
+        // First sync pushes to FakeV5FbxApi; identical repeat tick is deduplicated (0 extra calls).
+        Assertions.assertTrue(FbxCompanionBridge.syncEntityExpressionWeights(companionId, params));
+        Assertions.assertEquals(1, FakeV5FbxApi.expressionCalls);
+        Assertions.assertFalse(FbxCompanionBridge.syncEntityExpressionWeights(companionId, params));
+        Assertions.assertEquals(1, FakeV5FbxApi.expressionCalls);
+
+        // Model switch calls clearEntityState -> next frame automatically re-applies smooth weights.
+        FbxCompanionBridge.clearEntityState(companionId);
+        Assertions.assertNull(FakeV5FbxApi.EXPRESSIONS.get(companionId));
+        Assertions.assertTrue(FbxCompanionBridge.syncEntityExpressionWeights(companionId, params));
+        Assertions.assertEquals(2, FakeV5FbxApi.expressionCalls);
+        Assertions.assertNotNull(FakeV5FbxApi.EXPRESSIONS.get(companionId));
+
+        // Transitioning to EMPTY (e.g. manual radial lock) releases smooth weights once to neutral.
+        Assertions.assertTrue(FbxCompanionBridge.syncEntityExpressionWeights(
+                companionId, FbxCompanionBridge.ExpressionWeightsRenderParams.EMPTY));
+        Assertions.assertEquals(3, FakeV5FbxApi.expressionCalls);
+        Assertions.assertTrue(FakeV5FbxApi.EXPRESSIONS.get(companionId).weights().isEmpty());
+        Assertions.assertFalse(FbxCompanionBridge.syncEntityExpressionWeights(
+                companionId, FbxCompanionBridge.ExpressionWeightsRenderParams.EMPTY));
+        Assertions.assertEquals(3, FakeV5FbxApi.expressionCalls);
+    }
+
     @SuppressWarnings("unchecked")
     private static void assertValidExpressionWeightPlan(
             Object plan,

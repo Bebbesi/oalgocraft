@@ -167,6 +167,8 @@ public class OalgoCompanionEntity extends PathfinderMob {
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_ANIMATION_JSON =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_EXPRESSION_WEIGHTS_JSON =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_COMBAT_STYLE =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Float> DATA_GAZE_YAW =
@@ -570,6 +572,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
         builder.define(DATA_FAVORITE_OUTFITS_JSON, CompanionProfile.EMPTY_FAVORITE_OUTFITS_JSON);
         builder.define(DATA_VOICE_PROFILE_JSON, CompanionProfile.DEFAULT_VOICE_PROFILE_JSON);
         builder.define(DATA_ANIMATION_JSON, EMPTY_ANIMATION_JSON);
+        builder.define(DATA_EXPRESSION_WEIGHTS_JSON, "");
         builder.define(DATA_COMBAT_STYLE, COMBAT_STYLE_AUTO);
         builder.define(DATA_GAZE_YAW, 0.0F);
         builder.define(DATA_GAZE_PITCH, 0.0F);
@@ -831,7 +834,8 @@ public class OalgoCompanionEntity extends PathfinderMob {
         }
 
         if (isSpeaking()) {
-            float liveAmplitude = CompanionVoiceManager.getInstance().getCurrentPlaybackAmplitude(getUUID());
+            float liveAmplitude = resolveLiveSpeakingAmplitude(
+                    CompanionVoiceManager.getInstance(), getUUID(), true);
             setVoiceAmplitude(liveAmplitude);
         } else if (getVoiceAmplitude() >= 0.0F) {
             setVoiceAmplitude(-1.0F);
@@ -1880,12 +1884,55 @@ public class OalgoCompanionEntity extends PathfinderMob {
         return entityData.get(DATA_VOICE_AMPLITUDE);
     }
 
+    /**
+     * Resolves the real-time speaking amplitude for {@code companionId} from
+     * {@link CompanionVoiceManager#getSmoothedSpeakingAmplitude(UUID)} when audio playback is
+     * active, returning {@code -1.0f} when speaking without a live audio envelope (allowing
+     * client-side synthetic lip-sync fallback) or when not speaking.
+     */
+    public static float resolveLiveSpeakingAmplitude(
+            CompanionVoiceManager voiceMgr,
+            UUID companionId,
+            boolean speaking
+    ) {
+        if (!speaking || voiceMgr == null || companionId == null) {
+            return -1.0F;
+        }
+        if (!voiceMgr.isSpeaking(companionId)) {
+            return -1.0F;
+        }
+        float smoothed = voiceMgr.getSmoothedSpeakingAmplitude(companionId);
+        return Float.isFinite(smoothed) ? Math.max(0.0F, Math.min(1.0F, smoothed)) : 0.0F;
+    }
+
     public void setVoiceAmplitude(float amplitude) {
         float safe = Float.isFinite(amplitude)
                 ? (amplitude < 0.0F ? -1.0F : Math.max(0.0F, Math.min(1.0F, amplitude)))
                 : -1.0F;
         if (Math.abs(entityData.get(DATA_VOICE_AMPLITUDE) - safe) > 1e-4F) {
             entityData.set(DATA_VOICE_AMPLITUDE, safe);
+        }
+    }
+
+    /**
+     * Returns the transient server-synced smooth expression weight payload JSON for FBXCraft v5
+     * ({@code FbxCompanionBridge.setEntityExpressionWeights}), or {@code ""} when inactive/manual.
+     */
+    public String getFbxExpressionWeightsJson() {
+        return entityData.get(DATA_EXPRESSION_WEIGHTS_JSON);
+    }
+
+    /**
+     * Updates the transient server-synced smooth expression weight payload JSON (deduplicated
+     * to avoid unnecessary {@link SynchedEntityData} packets; not persisted to NBT).
+     */
+    public void setFbxExpressionWeightsJson(String json) {
+        String safe = (json == null || json.isBlank()) ? "" : json.trim();
+        if (safe.length() > 2048) {
+            safe = "";
+        }
+        if (!safe.equals(entityData.get(DATA_EXPRESSION_WEIGHTS_JSON))) {
+            entityData.set(DATA_EXPRESSION_WEIGHTS_JSON, safe);
         }
     }
 

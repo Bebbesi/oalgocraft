@@ -230,10 +230,22 @@ public final class OalgoCompanionRenderer
             CompanionClientBridge.ensureFbxCatalogSynced(effectiveModel);
 
             // Sync outfit/menu state FIRST so a model change's clearEntityState(...) never wipes
-            // the freshly applied GoGoLoco, v4 skeletal animation, or look-target state for this frame.
-            Map<String, Float> menuOverrides = entity.getFbxMenuOverrides();
+            // the freshly applied GoGoLoco, v4 skeletal animation, expression weights, or look-target state.
+            Map<String, Float> rawMenuOverrides = entity.getFbxMenuOverrides();
+            FbxCompanionBridge.ExpressionWeightsRenderParams exprParams =
+                    FbxCompanionBridge.parseExpressionWeightsJson(entity.getFbxExpressionWeightsJson());
+            Map<String, Float> effectiveMenuOverrides = FbxCompanionBridge.isV5Available()
+                    ? FbxCompanionBridge.stripLegacyFallbackExpression(rawMenuOverrides, exprParams)
+                    : rawMenuOverrides;
+            String effectiveMenuKey = (effectiveMenuOverrides == rawMenuOverrides)
+                    ? state.fbxMenuJson
+                    : (state.fbxMenuJson + "|v5expr:" + exprParams.legacyFallbackPath());
             FbxCompanionBridge.syncEntityMenuState(
-                    entity.getUUID(), effectiveModel, state.fbxMenuJson, menuOverrides);
+                    entity.getUUID(), effectiveModel, effectiveMenuKey, effectiveMenuOverrides);
+
+            // Forward synced v5 smooth expression crossfade weights right after menu sync so a
+            // model switch's clearEntityState(...) immediately restores active smooth expressions.
+            FbxCompanionBridge.syncEntityExpressionWeights(entity.getUUID(), exprParams);
 
             // Forward GoGoLoco heightOffset + poseLock before attach() (no-op on older v1 fbxskins builds).
             FbxCompanionBridge.setEntityGoGoLoco(
@@ -283,7 +295,7 @@ public final class OalgoCompanionRenderer
             );
 
             state.fbxActive = FbxCompanionBridge.attach(
-                    entity, rawState, effectiveModel, state.mouthOpenness, state.fbxPose, menuOverrides);
+                    entity, rawState, effectiveModel, state.mouthOpenness, state.fbxPose, effectiveMenuOverrides);
 
             if (state.fbxActive) {
                 float deltaY = FbxCompanionBridge.computeNameplateOffsetY(state.fbxPose, state.fbxHeightOffset);
