@@ -3034,6 +3034,26 @@ public final class RecipeKnowledgeIndex {
             return b.items[b.size - 1] == r;
         }
 
+        boolean contains(String key, RecipeSummary r) {
+            int slot = findSlot(key);
+            if (slot < 0) {
+                return false;
+            }
+            Object v = values[slot];
+            if (v instanceof RecipeSummary s) {
+                return s == r;
+            }
+            return ((RecipeBucket) v).containsIdentity(r);
+        }
+
+        void addMaybeScan(String key, RecipeSummary r, boolean scan) {
+            if (scan) {
+                addDedupScan(key, r);
+            } else {
+                add(key, r);
+            }
+        }
+
         private int findSlot(String key) {
             int slot = mixHash(key.hashCode()) & mask;
             while (true) {
@@ -3485,6 +3505,7 @@ public final class RecipeKnowledgeIndex {
                 RecipeSummary r = allArr[i];
                 List<IngredientChoice> ings = r.ingredients();
                 String lastTagAdded = null;
+                boolean demotedThisRecipe = false;
                 for (int j = 0, ingLen = ings.size(); j < ingLen; j++) {
                     IngredientChoice choice = ings.get(j);
                     String normTag = choice.tag(); // Already normalized in IngredientChoice constructor.
@@ -3501,33 +3522,34 @@ public final class RecipeKnowledgeIndex {
                                 tg = new TagGroup(normTag, itemIds, normItems);
                                 tg.uniform = false;
                                 tagGroups.put(normTag, tg);
-                                builder.add(normTag, r);
+                                builder.addMaybeScan(normTag, r, demotedThisRecipe);
                                 for (String item : normItems) {
-                                    builder.add(item, r);
+                                    builder.addMaybeScan(item, r, demotedThisRecipe);
                                 }
                             } else {
                                 String[] normItems = dedupeItemArray(itemIds);
                                 tg = new TagGroup(normTag, itemIds, normItems);
                                 tagGroups.put(normTag, tg);
-                                builder.add(normTag, r);
+                                builder.addMaybeScan(normTag, r, demotedThisRecipe);
                             }
                         } else if (tg.uniform) {
                             if (itemIds == tg.canonicalRaw || sameItems(itemIds, tg.normItems)) {
-                                builder.add(normTag, r);
+                                builder.addMaybeScan(normTag, r, demotedThisRecipe);
                             } else {
                                 demoteTagGroup(tg, builder);
-                                builder.add(normTag, r);
+                                demotedThisRecipe = true;
+                                builder.addDedupScan(normTag, r);
                                 addDivergentTagItems(tg, itemIds, r, builder);
                             }
                         } else {
-                            builder.add(normTag, r);
+                            builder.addMaybeScan(normTag, r, demotedThisRecipe);
                             addDivergentTagItems(tg, itemIds, r, builder);
                         }
                     } else {
                         for (int k = 0, m = itemIds.size(); k < m; k++) {
                             String norm = itemIds.get(k);
                             if (!norm.isEmpty()) {
-                                builder.add(norm, r);
+                                builder.addMaybeScan(norm, r, demotedThisRecipe);
                             }
                         }
                     }
@@ -3539,17 +3561,19 @@ public final class RecipeKnowledgeIndex {
                     if (normTag.isEmpty()) {
                         continue;
                     }
-                    if (normTag.equals(lastTagAdded)) {
+                    if (!demotedThisRecipe && normTag.equals(lastTagAdded)) {
                         continue;
                     }
-                    if (!builder.lastIs(normTag, r)) {
+                    boolean present = demotedThisRecipe ? builder.contains(normTag, r) : builder.lastIs(normTag, r);
+                    if (!present) {
                         if (tagGroups != null) {
                             TagGroup tg = tagGroups.get(normTag);
                             if (tg != null && tg.uniform) {
                                 demoteTagGroup(tg, builder);
+                                demotedThisRecipe = true;
                             }
                         }
-                        builder.add(normTag, r);
+                        builder.addMaybeScan(normTag, r, demotedThisRecipe);
                     }
                 }
             }
@@ -3639,10 +3663,10 @@ public final class RecipeKnowledgeIndex {
                 Collections.addAll(tg.extraUnion, tg.normItems);
             }
             for (int k = 0, m = itemIds.size(); k < m; k++) {
-                String norm = normalizeIngredientLookupKey(itemIds.get(k));
+                String norm = itemIds.get(k);
                 if (!norm.isEmpty()) {
                     tg.extraUnion.add(norm);
-                    builder.add(norm, r);
+                    builder.addDedupScan(norm, r);
                 }
             }
         }

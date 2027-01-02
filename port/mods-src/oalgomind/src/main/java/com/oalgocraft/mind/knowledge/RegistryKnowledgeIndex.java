@@ -2261,10 +2261,12 @@ public final class RegistryKnowledgeIndex {
             this.extrasLower = extrasLower;
             this.tagsLower = tagsLower;
 
-            // 1. Build inverted tagId -> entry indices using two-pass CSR counting.
+            // 1. Build inverted tagId -> entry indices using two-pass CSR counting (deduplicated per entry).
             Map<String, Integer> tagSlotMap = HashMap.newHashMap(Math.min(Math.max(16, count / 4), 2048));
             int[] tagCounts = new int[32];
             String[] tagNames = new String[32];
+            int[] tagLastEntry = new int[32];
+            Arrays.fill(tagLastEntry, -1);
             int uniqueTagCount = 0;
             int totalTagLinks = 0;
 
@@ -2278,16 +2280,22 @@ public final class RegistryKnowledgeIndex {
                         slot = uniqueTagCount++;
                         tagSlotMap.put(t, slot);
                         if (slot == tagCounts.length) {
-                            int nc = tagCounts.length << 1;
+                            int oldLen = tagCounts.length;
+                            int nc = oldLen << 1;
                             tagCounts = Arrays.copyOf(tagCounts, nc);
                             tagNames = Arrays.copyOf(tagNames, nc);
+                            tagLastEntry = Arrays.copyOf(tagLastEntry, nc);
+                            Arrays.fill(tagLastEntry, oldLen, nc, -1);
                         }
                         tagNames[slot] = t;
                     } else {
                         slot = slotObj;
                     }
-                    tagCounts[slot]++;
-                    totalTagLinks++;
+                    if (tagLastEntry[slot] != i) {
+                        tagLastEntry[slot] = i;
+                        tagCounts[slot]++;
+                        totalTagLinks++;
+                    }
                 }
             }
 

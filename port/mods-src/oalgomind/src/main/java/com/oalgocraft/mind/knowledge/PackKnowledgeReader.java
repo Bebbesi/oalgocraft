@@ -2413,8 +2413,8 @@ public final class PackKnowledgeReader {
         }
     }
 
-    private static String readStreamUtf8Bounded(InputStream in, int maxBytes, long sizeHint) throws IOException {
-        if (sizeHint == 0L) {
+    static String readStreamUtf8Bounded(InputStream in, int maxBytes, long sizeHint) throws IOException {
+        if (sizeHint == 0L || maxBytes <= 0) {
             return "";
         }
         if (sizeHint > 0L && sizeHint <= maxBytes) {
@@ -2425,14 +2425,19 @@ public final class PackKnowledgeReader {
             while (off < expected && (read = in.read(direct, off, expected - off)) != -1) {
                 off += read;
             }
-            if (off < expected || in.read() == -1) {
+            if (off < expected || expected == maxBytes) {
                 return new String(direct, 0, off, StandardCharsets.UTF_8);
             }
-            // Stream larger than sizeHint: spill into bounded ByteArrayOutputStream without losing data.
+            int extra = in.read();
+            if (extra == -1) {
+                return new String(direct, 0, off, StandardCharsets.UTF_8);
+            }
+            // Stream larger than sizeHint: preserve the extra byte and spill into bounded ByteArrayOutputStream.
             ByteArrayOutputStream out = new ByteArrayOutputStream(Math.min(maxBytes, expected + 8192));
             out.write(direct, 0, off);
+            out.write(extra);
             byte[] buf = new byte[8192];
-            int remaining = maxBytes - off;
+            int remaining = maxBytes - off - 1;
             while (remaining > 0 && (read = in.read(buf, 0, Math.min(buf.length, remaining))) != -1) {
                 out.write(buf, 0, read);
                 remaining -= read;

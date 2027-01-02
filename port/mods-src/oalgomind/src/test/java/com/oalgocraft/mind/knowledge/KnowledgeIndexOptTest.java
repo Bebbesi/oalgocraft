@@ -17,6 +17,7 @@ import com.oalgocraft.mind.knowledge.RegistryKnowledgeIndex.SearchHit;
 import com.oalgocraft.mind.knowledge.RegistryKnowledgeIndex.SearchResult;
 import com.oalgocraft.mind.knowledge.RegistryKnowledgeIndex.Snapshot;
 import com.oalgocraft.mind.knowledge.RegistryKnowledgeIndex.TagEntry;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -565,6 +566,118 @@ class KnowledgeIndexOptTest {
         JsonArray arr = parsed.getAsJsonArray("typedArr");
         Assertions.assertEquals(3, arr.size());
         Assertions.assertEquals(30L, arr.get(2).getAsLong());
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Verifier Regression Tests (spill byte, duplicate tags CSR, demote dedup)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void readStreamUtf8BoundedPreservesAllBytesOnUnderestimatedSizeHintAndExactMaxBytes() throws Exception {
+        String payload = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
+
+        // 1. Underestimated sizeHint (spill path must NOT drop byte at index 10!)
+        String spilled = PackKnowledgeReader.readStreamUtf8Bounded(
+                new ByteArrayInputStream(bytes), 1024, 10L);
+        Assertions.assertEquals(payload, spilled);
+
+        // 2. Underestimated sizeHint hitting maxBytes cap cleanly (must NOT lose byte at index 10 or exceed maxBytes)
+        String spilledCapped = PackKnowledgeReader.readStreamUtf8Bounded(
+                new ByteArrayInputStream(bytes), 15, 10L);
+        Assertions.assertEquals(payload.substring(0, 15), spilledCapped);
+
+        // 3. Exact maxBytes == sizeHint (must return exact prefix without extra read or overflow)
+        String exactCap = PackKnowledgeReader.readStreamUtf8Bounded(
+                new ByteArrayInputStream(bytes), 10, 10L);
+        Assertions.assertEquals(payload.substring(0, 10), exactCap);
+
+        // 4. Exact sizeHint == actual length
+        String exactLen = PackKnowledgeReader.readStreamUtf8Bounded(
+                new ByteArrayInputStream(bytes), 1024, bytes.length);
+        Assertions.assertEquals(payload, exactLen);
+
+        // 5. Overestimated sizeHint > actual length
+        String overHint = PackKnowledgeReader.readStreamUtf8Bounded(
+                new ByteArrayInputStream(bytes), 1024, bytes.length + 50L);
+        Assertions.assertEquals(payload, overHint);
+    }
+
+    @Test
+    void registryKindSearchIndexDeduplicatesDuplicateEntryTagsWithoutPhantomIndexZero() {
+        // Entry 0 does NOT have tag "c:special_dup"; Entry 1 has duplicate "c:special_dup" twice!
+        List<ItemEntry> items = List.of(
+                new ItemEntry("testmod:entry_zero", "testmod", "entry_zero", "Entry Zero",
+                        "item.testmod.entry_zero", 64, 0, List.of("c:unrelated"), List.of(),
+                        false, 0, 0f, false, false, 0f, 0, 0, false, false, false, 0, 0f, null, null, null, null),
+                new ItemEntry("testmod:entry_one", "testmod", "entry_one", "Entry One",
+                        "item.testmod.entry_one", 64, 0, List.of("c:special_dup", "c:special_dup", "c:special_dup"), List.of(),
+                        false, 0, 0f, false, false, 0f, 0, 0, false, false, false, 0, 0f, null, null, null, null),
+                new ItemEntry("testmod:entry_two", "testmod", "entry_two", "Entry Two",
+                        "item.testmod.entry_two", 64, 0, List.of("c:other"), List.of(),
+                        false, 0, 0f, false, false, 0f, 0, 0, false, false, false, 0, 0f, null, null, null, null)
+        );
+        Snapshot snap = Snapshot.create(
+                System.currentTimeMillis(), 0.1,
+                List.of(new ModEntry("testmod", "Test Mod", "1.0", "", "testmod")),
+                List.of(), items, List.of(), List.of(), List.of(), List.of(),
+                Map.of(), Map.of(), Map.of(), Map.of(), 0);
+
+        // Must ONLY return testmod:entry_one — NEVER phantom entry 0 (testmod:entry_zero)!
+        List<String> tagMembers = RegistryKnowledgeIndex.itemsForTag(snap, "#c:special_dup");
+        Assertions.assertEquals(List.of("testmod:entry_one"), tagMembers);
+
+        SearchResult searchRes = RegistryKnowledgeIndex.searchSnapshot(snap, "#c:special_dup", "item", "", 10);
+        Assertions.assertEquals(1, searchRes.totalMatches());
+        Assertions.assertEquals("testmod:entry_one", searchRes.hits().get(0).id());
+    }
+
+    @Test
+    void recipeLazyInvertedIndexNeverDuplicatesRecipeWhenDemoteMovesRecipeOffBucketTail() {
+        // r0 establishes uniform tag #custom:alloys = [mod:x, mod:y]
+        RecipeSummary r0 = new RecipeSummary(
+                "test:r0", "minecraft:crafting", "integrated_server", "", 0, 0, 0, 0f,
+                List.of(new RecipeOutput("test:out0", 1)),
+                List.of(IngredientChoice.ofTag("#custom:alloys", List.of("mod:x", "mod:y"), 1)),
+                List.of("#custom:alloys"));
+
+        // r1 FIRST adds direct mod:x (builder[mod:x] tail == r1),
+        // THEN triggers demoteTagGroup(#custom:alloys) via divergent [mod:x, mod:y, mod:z] (moving r1 off tail when r0 appends!),
+        // THEN adds mod:x again via addDivergentTagItems AND a trailing direct slot mod:x!
+        RecipeSummary r1 = new RecipeSummary(
+                "test:r1", "minecraft:crafting", "integrated_server", "", 0, 0, 0, 0f,
+                List.of(new RecipeOutput("test:out1", 1)),
+                List.of(
+                        IngredientChoice.ofItem("mod:x", 1),
+                        IngredientChoice.ofTag("#custom:alloys", List.of("mod:x", "mod:y", "mod:z"), 1),
+                        IngredientChoice.ofItem("mod:x", 1)
+                ),
+                List.of("#custom:alloys"));
+
+        // r2 establishes uniform tag #custom:wires = [mod:w], then r3 adds direct mod:w + extraTag #custom:wires + direct mod:w
+        RecipeSummary r2 = new RecipeSummary(
+                "test:r2", "minecraft:crafting", "integrated_server", "", 0, 0, 0, 0f,
+                List.of(new RecipeOutput("test:out2", 1)),
+                List.of(IngredientChoice.ofTag("#custom:wires", List.of("mod:w"), 1)),
+                List.of("#custom:wires"));
+        RecipeSummary r3 = new RecipeSummary(
+                "test:r3", "minecraft:crafting", "integrated_server", "", 0, 0, 0, 0f,
+                List.of(new RecipeOutput("test:out3", 1)),
+                List.of(IngredientChoice.ofItem("mod:w", 1), IngredientChoice.ofItem("mod:w", 1)),
+                List.of("#custom:wires"));
+
+        RecipeIndexSnapshot snap = RecipeKnowledgeIndex.buildIndexes(List.of(r0, r1, r2, r3), Map.of(), "demote");
+
+        List<RecipeSummary> xUses = snap.recipesForIngredient("mod:x");
+        Assertions.assertEquals(2, xUses.size(), "r1 must not be duplicated in mod:x after tag demotion");
+        Assertions.assertEquals(Set.of("test:r0", "test:r1"), Set.of(xUses.get(0).id(), xUses.get(1).id()));
+
+        List<RecipeSummary> alloyUses = snap.recipesForIngredient("#custom:alloys");
+        Assertions.assertEquals(2, alloyUses.size());
+
+        List<RecipeSummary> wUses = snap.recipesForIngredient("mod:w");
+        Assertions.assertEquals(2, wUses.size(), "r3 must not be duplicated in mod:w after extraTags demotion");
+        Assertions.assertEquals(Set.of("test:r2", "test:r3"), Set.of(wUses.get(0).id(), wUses.get(1).id()));
     }
 
     private static void putZipEntry(ZipOutputStream zos, String name, String content) throws IOException {
