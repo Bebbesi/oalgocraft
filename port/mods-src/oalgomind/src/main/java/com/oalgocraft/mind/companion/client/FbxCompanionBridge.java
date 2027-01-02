@@ -51,6 +51,9 @@ public final class FbxCompanionBridge {
     public static final String DEFAULT_ENTITY_ANIMATION_STATE_JSON =
             "{\"active\":false,\"explicitBase\":false,\"explicitOverlay\":false,"
                     + "\"blending\":false,\"baseWeight\":0.0,\"overlayWeight\":0.0}";
+    public static final String DEFAULT_CLIP_SOURCE_INFO_JSON =
+            "{\"totalCount\":0,\"bakedCount\":0,\"proceduralCount\":0,\"loadedBakedCount\":0,"
+                    + "\"packCount\":0,\"bakedRatio\":0.0,\"categories\":[]}";
     public static final float MIN_GOGOLOCO_HEIGHT_OFFSET = -1.0f;
     public static final float MAX_GOGOLOCO_HEIGHT_OFFSET = 1.5f;
     public static final float DEFAULT_ANIMATION_SPEED = 1.0f;
@@ -59,6 +62,9 @@ public final class FbxCompanionBridge {
     public static final float DEFAULT_ANIMATION_BLEND_SEC = 0.30f;
     public static final float MIN_ANIMATION_BLEND_SEC = 0.0f;
     public static final float MAX_ANIMATION_BLEND_SEC = 3.0f;
+    public static final float MIN_EXPRESSION_BLEND_SEC = 0.05f;
+    public static final float MAX_EXPRESSION_BLEND_SEC = 2.0f;
+    public static final float DEFAULT_EXPRESSION_BLEND_SEC = 0.25f;
     public static final float MAX_LOOK_YAW_DEG = 75.0f;
     public static final float MAX_LOOK_PITCH_DEG = 45.0f;
     public static final double DEFAULT_OWNER_LOOK_RANGE = 12.0;
@@ -74,9 +80,15 @@ public final class FbxCompanionBridge {
             new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, SmoothLookSnapshot> SMOOTH_LOOK_STATE =
             new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, SyncedExpressionSnapshot> LAST_SYNCED_EXPRESSION_STATE =
+            new ConcurrentHashMap<>();
+    private static final Set<UUID> ACTIVE_SPEAKING_TRACKED = ConcurrentHashMap.newKeySet();
     private static final Object INIT_LOCK = new Object();
 
     private record SyncedMenuSnapshot(String modelKey, String menuJson) {
+    }
+
+    private record SyncedExpressionSnapshot(Map<String, Float> weights, float blendSec) {
     }
 
     private record SyncedAnimationSnapshot(
@@ -171,6 +183,26 @@ public final class FbxCompanionBridge {
     }
 
     /**
+     * Parsed client-side FBXCraft v5 smooth expression crossfade parameters synced from the
+     * server's {@code CompanionAutoEmoteController} via {@code OalgoCompanionEntity}.
+     */
+    public record ExpressionWeightsRenderParams(
+            Map<String, Float> weights,
+            float blendSec,
+            String legacyFallbackPath,
+            boolean active
+    ) {
+        public static final ExpressionWeightsRenderParams EMPTY =
+                new ExpressionWeightsRenderParams(Map.of(), DEFAULT_EXPRESSION_BLEND_SEC, "", false);
+
+        public ExpressionWeightsRenderParams {
+            weights = weights == null || weights.isEmpty() ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(weights));
+            blendSec = clampExpressionBlendSec(blendSec);
+            legacyFallbackPath = legacyFallbackPath == null ? "" : legacyFallbackPath.trim();
+        }
+    }
+
+    /**
      * Smoothed relative head/eye gaze target in Minecraft degrees ({@code +relYawDeg} = entity's right,
      * {@code +relPitchDeg} = down).
      */
@@ -212,7 +244,11 @@ public final class FbxCompanionBridge {
             MethodHandle clearEntityAnimation,
             MethodHandle listAnimationsJson,
             MethodHandle getEntityAnimationStateJson,
-            MethodHandle setEntityLookTarget
+            MethodHandle setEntityLookTarget,
+            // Optional v5 FbxEntityApi extensions (gracefully null on v1/v2/v3/v4 fbxskins builds)
+            MethodHandle setEntitySpeakingState,
+            MethodHandle setEntityExpressionWeights,
+            MethodHandle getClipSourceInfoJson
     ) {
     }
 
@@ -328,12 +364,24 @@ public final class FbxCompanionBridge {
             MethodHandle setEntityLookTarget = findOptionalStatic(lookup, apiClass, "setEntityLookTarget",
                     MethodType.methodType(boolean.class, UUID.class, float.class, float.class));
 
-            LOG.info("[oalgomind] Optional FBXCraft bridge bound to {} (v2={}, v3Radial={}, v3Preview={}, v4Anim={})",
+            // Optional v5 FbxEntityApi methods (null-safe on v1/v2/v3/v4 fbxskins builds)
+            MethodHandle setEntitySpeakingState = findOptionalStatic(lookup, apiClass, "setEntitySpeakingState",
+                    MethodType.methodType(boolean.class, UUID.class, boolean.class, float.class));
+            MethodHandle setEntityExpressionWeights = findOptionalStatic(lookup, apiClass, "setEntityExpressionWeights",
+                    MethodType.methodType(boolean.class, UUID.class, Map.class, float.class));
+            MethodHandle getClipSourceInfoJson = findOptionalStatic(lookup, apiClass, "getClipSourceInfoJson",
+                    MethodType.methodType(String.class));
+
+            boolean v5Api = setEntitySpeakingState != null
+                    && setEntityExpressionWeights != null
+                    && getClipSourceInfoJson != null;
+            LOG.info("[oalgomind] Optional FBXCraft bridge bound to {} (v2={}, v3Radial={}, v3Preview={}, v4Anim={}, v5Api={})",
                     className,
                     setEntityGoGoLoco != null && applyEntityPreset != null,
                     openEntityRadialMenu != null,
                     renderEntityPreview != null,
-                    setEntityAnimation != null && clearEntityAnimation != null && setEntityLookTarget != null);
+                    setEntityAnimation != null && clearEntityAnimation != null && setEntityLookTarget != null,
+                    v5Api);
             return new ApiHandles(
                     isAvailable,
                     registerExternalModel,
@@ -360,7 +408,10 @@ public final class FbxCompanionBridge {
                     clearEntityAnimation,
                     listAnimationsJson,
                     getEntityAnimationStateJson,
-                    setEntityLookTarget
+                    setEntityLookTarget,
+                    setEntitySpeakingState,
+                    setEntityExpressionWeights,
+                    getClipSourceInfoJson
             );
         } catch (ClassNotFoundException | NoClassDefFoundError ignored) {
             LOG.debug("[oalgomind] Optional FBXCraft API ({}) not present; using 64x64 PNG companion skins", className);
@@ -595,7 +646,9 @@ public final class FbxCompanionBridge {
         MOUTH_STATE.remove(entityId);
         LAST_SYNCED_MENU_STATE.remove(entityId);
         LAST_SYNCED_ANIM_STATE.remove(entityId);
+        LAST_SYNCED_EXPRESSION_STATE.remove(entityId);
         SMOOTH_LOOK_STATE.remove(entityId);
+        ACTIVE_SPEAKING_TRACKED.remove(entityId);
         ApiHandles h = resolveHandles();
         if (h == null || h.clearEntityState == null) {
             return;
@@ -618,7 +671,9 @@ public final class FbxCompanionBridge {
         if (LAST_SYNCED_MENU_STATE.containsKey(entityId)
                 || MOUTH_STATE.containsKey(entityId)
                 || LAST_SYNCED_ANIM_STATE.containsKey(entityId)
-                || SMOOTH_LOOK_STATE.containsKey(entityId)) {
+                || LAST_SYNCED_EXPRESSION_STATE.containsKey(entityId)
+                || SMOOTH_LOOK_STATE.containsKey(entityId)
+                || ACTIVE_SPEAKING_TRACKED.contains(entityId)) {
             clearEntityState(entityId);
         }
     }
@@ -1097,6 +1152,309 @@ public final class FbxCompanionBridge {
             LOG.debug("[oalgomind] FbxEntityApi.setEntityLookTarget failed: {}", t.toString());
             return false;
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // Public Bridge API (v5 optional extensions — Speaking State, Smooth Expressions & Clip Sources)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Returns {@code true} when all three FBXCraft v5 optional MethodHandles
+     * ({@code setEntitySpeakingState}, {@code setEntityExpressionWeights}, and
+     * {@code getClipSourceInfoJson}) are bound and FBXCraft reports available.
+     */
+    public static boolean isV5Available() {
+        ApiHandles h = resolveHandles();
+        if (h == null
+                || h.setEntitySpeakingState == null
+                || h.setEntityExpressionWeights == null
+                || h.getClipSourceInfoJson == null) {
+            return false;
+        }
+        return isAvailable();
+    }
+
+    /**
+     * Forwards per-entity speaking status and normalized RMS amplitude ({@code [0.0, 1.0]}) to
+     * FBXCraft v5 so lip-sync, conversational head-nods, and breathing modulation run natively on
+     * the client with automatic 1.5 s TTL expiry.
+     *
+     * <p>Passing {@code speaking == false} clears active speaking state immediately (passing
+     * {@code 0.0f} amplitude). Gracefully returns {@code false} when {@code fbxskins} is absent,
+     * older than v5, {@code entityId} is {@code null}, or {@code amplitude} is non-finite.
+     */
+    public static boolean setEntitySpeakingState(UUID entityId, boolean speaking, float amplitude) {
+        if (entityId == null || !Float.isFinite(amplitude)) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.setEntitySpeakingState == null) {
+            return false;
+        }
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return false;
+            }
+            float clamped = speaking ? clampUnitFloat(amplitude) : 0.0f;
+            boolean ok = (boolean) h.setEntitySpeakingState.invokeExact(entityId, speaking, clamped);
+            if (ok) {
+                if (speaking) {
+                    if (ACTIVE_SPEAKING_TRACKED.size() > MAX_MOUTH_CACHE_ENTRIES) {
+                        ACTIVE_SPEAKING_TRACKED.clear();
+                    }
+                    ACTIVE_SPEAKING_TRACKED.add(entityId);
+                } else {
+                    ACTIVE_SPEAKING_TRACKED.remove(entityId);
+                }
+            }
+            return ok;
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.setEntitySpeakingState failed: {}", t.toString());
+            return false;
+        }
+    }
+
+    /**
+     * Smoothly crossfades per-entity expression/blendshape weights in {@code [0.0, 1.0]} over
+     * {@code blendSec} (clamped to {@code [0.05, 2.0]} seconds) via FBXCraft v5. Passing an empty
+     * map smoothly fades all active expressions back to neutral.
+     *
+     * <p>Strictly atomic: returns {@code false} without invoking FBXCraft if {@code entityId} or
+     * {@code weights} is {@code null}, {@code blendSec} is non-finite, any entry has a null/blank
+     * key or null/non-finite weight, or {@code fbxskins} is absent / older than v5.
+     */
+    @SuppressWarnings("rawtypes")
+    public static boolean setEntityExpressionWeights(
+            UUID entityId,
+            Map<String, Float> weights,
+            float blendSec
+    ) {
+        if (entityId == null || weights == null || !Float.isFinite(blendSec)) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.setEntityExpressionWeights == null) {
+            return false;
+        }
+        Map<String, Float> sanitized;
+        if (weights.isEmpty()) {
+            sanitized = Map.of();
+        } else {
+            sanitized = new LinkedHashMap<>(weights.size());
+            for (Map.Entry<String, Float> e : weights.entrySet()) {
+                String k = e.getKey();
+                Float v = e.getValue();
+                if (k == null || k.isBlank() || v == null || !Float.isFinite(v)) {
+                    return false;
+                }
+                sanitized.put(k.trim(), clampUnitFloat(v));
+            }
+        }
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return false;
+            }
+            float safeBlend = clampExpressionBlendSec(blendSec);
+            return (boolean) h.setEntityExpressionWeights.invokeExact(entityId, (Map) sanitized, safeBlend);
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.setEntityExpressionWeights failed: {}", t.toString());
+            return false;
+        }
+    }
+
+    /**
+     * Returns FBXCraft v5's clip-source summary JSON (total, baked {@code .fbxanim} vs procedural
+     * counts, loaded baked count, pack count, baked ratio, and per-category breakdowns), or
+     * {@link #DEFAULT_CLIP_SOURCE_INFO_JSON} when {@code fbxskins} is absent or older than v5.
+     */
+    public static String getClipSourceInfoJson() {
+        ApiHandles h = resolveHandles();
+        if (h == null || h.getClipSourceInfoJson == null) {
+            return DEFAULT_CLIP_SOURCE_INFO_JSON;
+        }
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return DEFAULT_CLIP_SOURCE_INFO_JSON;
+            }
+            String raw = (String) h.getClipSourceInfoJson.invokeExact();
+            return (raw == null || raw.isBlank()) ? DEFAULT_CLIP_SOURCE_INFO_JSON : raw;
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.getClipSourceInfoJson failed: {}", t.toString());
+            return DEFAULT_CLIP_SOURCE_INFO_JSON;
+        }
+    }
+
+    /** Clamps an expression crossfade duration to {@code [0.05f, 2.0f]}, mapping non-finite to {@code 0.25f}. */
+    public static float clampExpressionBlendSec(float blendSec) {
+        if (!Float.isFinite(blendSec)) {
+            return DEFAULT_EXPRESSION_BLEND_SEC;
+        }
+        float clamped = Math.max(MIN_EXPRESSION_BLEND_SEC, Math.min(MAX_EXPRESSION_BLEND_SEC, blendSec));
+        return clamped == -0.0f ? 0.0f : clamped;
+    }
+
+    /**
+     * Resolves the effective normalized speaking amplitude in {@code [0.0, 1.0]} from a companion's
+     * synced speaking flag and {@code voiceAmplitude} (falling back to cached mouth openness or
+     * synthetic syllable modulation when {@code voiceAmplitude < 0.0f}).
+     */
+    public static float resolveEffectiveSpeakingAmplitude(
+            UUID entityId,
+            boolean speaking,
+            float voiceAmplitude,
+            float ageTicks
+    ) {
+        if (!speaking) {
+            return 0.0f;
+        }
+        if (Float.isFinite(voiceAmplitude) && voiceAmplitude >= 0.0f) {
+            return clampUnitFloat(voiceAmplitude);
+        }
+        Float cachedMouth = entityId != null ? MOUTH_STATE.get(entityId) : null;
+        if (cachedMouth != null && Float.isFinite(cachedMouth) && cachedMouth > 0.0f) {
+            return clampUnitFloat(cachedMouth);
+        }
+        return computeSpeechMouthOpenness(true, ageTicks, 0.45f);
+    }
+
+    /**
+     * Synchronizes a companion's synced speaking state and amplitude into FBXCraft v5 on client
+     * ticks and render passes. Refreshes continuously while {@code speaking == true} (keeping
+     * FBXCraft's 1.5 s TTL alive with real-time amplitude), immediately sends a single
+     * {@code speaking=false} clear on silence transition, and stays zero-cost when idle.
+     */
+    public static boolean syncEntitySpeakingState(
+            UUID entityId,
+            boolean speaking,
+            float voiceAmplitude,
+            float ageTicks
+    ) {
+        if (entityId == null) {
+            return false;
+        }
+        if (speaking) {
+            float effectiveAmp = resolveEffectiveSpeakingAmplitude(entityId, true, voiceAmplitude, ageTicks);
+            return setEntitySpeakingState(entityId, true, effectiveAmp);
+        }
+        if (ACTIVE_SPEAKING_TRACKED.contains(entityId)) {
+            return setEntitySpeakingState(entityId, false, 0.0f);
+        }
+        return false;
+    }
+
+    /**
+     * Parses the server-synced smooth expression weight payload JSON produced by
+     * {@code CompanionAutoEmoteController.encodeSyncedExpressionWeightsJson(...)}.
+     * Returns {@link ExpressionWeightsRenderParams#EMPTY} on null, blank, or malformed input.
+     */
+    public static ExpressionWeightsRenderParams parseExpressionWeightsJson(String json) {
+        if (json == null || json.isBlank()) {
+            return ExpressionWeightsRenderParams.EMPTY;
+        }
+        try {
+            JsonElement parsed = JsonParser.parseString(json);
+            if (!parsed.isJsonObject()) {
+                return ExpressionWeightsRenderParams.EMPTY;
+            }
+            JsonObject obj = parsed.getAsJsonObject();
+            float blendSec = DEFAULT_EXPRESSION_BLEND_SEC;
+            JsonElement blendEl = obj.get("blendSec");
+            if (blendEl != null && blendEl.isJsonPrimitive() && blendEl.getAsJsonPrimitive().isNumber()) {
+                blendSec = clampExpressionBlendSec(blendEl.getAsFloat());
+            }
+            String legacyPath = "";
+            JsonElement legacyEl = obj.get("legacyPath");
+            if (legacyEl != null && legacyEl.isJsonPrimitive() && legacyEl.getAsJsonPrimitive().isString()) {
+                legacyPath = legacyEl.getAsString().trim();
+            }
+            Map<String, Float> weights = new LinkedHashMap<>();
+            JsonElement weightsEl = obj.get("weights");
+            if (weightsEl != null && weightsEl.isJsonObject()) {
+                for (Map.Entry<String, JsonElement> e : weightsEl.getAsJsonObject().entrySet()) {
+                    String k = e.getKey();
+                    JsonElement v = e.getValue();
+                    if (k != null && !k.isBlank() && v != null && v.isJsonPrimitive()
+                            && v.getAsJsonPrimitive().isNumber()) {
+                        float f = v.getAsFloat();
+                        if (Float.isFinite(f)) {
+                            float clamped = clampUnitFloat(f);
+                            if (clamped > 0.0f) {
+                                weights.put(k.trim(), clamped);
+                            }
+                        }
+                    }
+                }
+            }
+            return new ExpressionWeightsRenderParams(weights, blendSec, legacyPath, true);
+        } catch (Throwable ignored) {
+            return ExpressionWeightsRenderParams.EMPTY;
+        }
+    }
+
+    /**
+     * Synchronizes server-computed smooth expression weights into FBXCraft v5 on client ticks and
+     * render passes. Deduplicates unchanged payloads for zero-cost steady-state ticks, restores
+     * active expressions immediately after model switches, and cleanly releases back to neutral
+     * when transitioning from active auto-expressions to inactive/manual.
+     */
+    public static boolean syncEntityExpressionWeights(
+            UUID entityId,
+            ExpressionWeightsRenderParams params
+    ) {
+        if (entityId == null || !isV5Available()) {
+            return false;
+        }
+        if (params == null || !params.active()) {
+            if (LAST_SYNCED_EXPRESSION_STATE.remove(entityId) != null) {
+                return setEntityExpressionWeights(entityId, Map.of(), DEFAULT_EXPRESSION_BLEND_SEC);
+            }
+            return false;
+        }
+        SyncedExpressionSnapshot prev = LAST_SYNCED_EXPRESSION_STATE.get(entityId);
+        if (prev != null
+                && Math.abs(prev.blendSec() - params.blendSec()) < 1e-4f
+                && menuMapsEqual(prev.weights(), params.weights())) {
+            return false;
+        }
+        boolean ok = setEntityExpressionWeights(entityId, params.weights(), params.blendSec());
+        if (ok) {
+            if (LAST_SYNCED_EXPRESSION_STATE.size() > MAX_MOUTH_CACHE_ENTRIES) {
+                LAST_SYNCED_EXPRESSION_STATE.clear();
+            }
+            LAST_SYNCED_EXPRESSION_STATE.put(
+                    entityId, new SyncedExpressionSnapshot(params.weights(), params.blendSec()));
+        }
+        return ok;
+    }
+
+    /**
+     * Removes ONLY the server's pre-v5 legacy fallback expression toggle from a client-local copy
+     * of {@code menuOverrides} when FBXCraft v5 smooth expression crossfading is active, so binary
+     * {@code fbxMenu} compatibility overrides for older clients never stomp v5 smooth weight blends
+     * while preserving all outfit toggles and manual player radial expressions intact.
+     */
+    public static Map<String, Float> stripLegacyFallbackExpression(
+            Map<String, Float> menuOverrides,
+            ExpressionWeightsRenderParams params
+    ) {
+        if (menuOverrides == null || menuOverrides.isEmpty() || params == null || !params.active()) {
+            return menuOverrides;
+        }
+        String legacyPath = params.legacyFallbackPath();
+        if (legacyPath.isEmpty() || !menuOverrides.containsKey(legacyPath)) {
+            return menuOverrides;
+        }
+        Map<String, Float> filtered = new LinkedHashMap<>(menuOverrides);
+        filtered.remove(legacyPath);
+        return Collections.unmodifiableMap(filtered);
+    }
+
+    private static float clampUnitFloat(float value) {
+        if (!Float.isFinite(value)) {
+            return 0.0f;
+        }
+        float clamped = Math.max(0.0f, Math.min(1.0f, value));
+        return clamped == -0.0f ? 0.0f : clamped;
     }
 
     // -------------------------------------------------------------------------
@@ -1827,7 +2185,9 @@ public final class FbxCompanionBridge {
         MOUTH_STATE.clear();
         LAST_SYNCED_MENU_STATE.clear();
         LAST_SYNCED_ANIM_STATE.clear();
+        LAST_SYNCED_EXPRESSION_STATE.clear();
         SMOOTH_LOOK_STATE.clear();
+        ACTIVE_SPEAKING_TRACKED.clear();
     }
 
     /**
@@ -1923,6 +2283,8 @@ public final class FbxCompanionBridge {
         MOUTH_STATE.clear();
         LAST_SYNCED_MENU_STATE.clear();
         LAST_SYNCED_ANIM_STATE.clear();
+        LAST_SYNCED_EXPRESSION_STATE.clear();
         SMOOTH_LOOK_STATE.clear();
+        ACTIVE_SPEAKING_TRACKED.clear();
     }
 }
