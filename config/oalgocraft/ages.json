@@ -420,7 +420,6 @@
     "immersiveconvergence": 8,
     "immersivecooking": 8,
     "immersiveengineering": 8,
-    "immersivegeology": 8,
     "immersivepetroleum": 8,
     "immersiveposts": 8,
     "immersivetechnology": 9,
@@ -1026,8 +1025,6 @@
     "immersiveengineering:resonanz_engineering": 11,
     "immersiveposts:fence_lead": 10,
     "immersiveposts:fence_uranium": 10,
-    "immersivegeology:drill_head_titanium": 11,
-    "immersivegeology:fence_titanium": 11,
     "immersivetechnology:nuclear_engineering": 10,
     "pipez:gas_pipe": 10,
     "powah:ender_core": 10,
@@ -1052,6 +1049,9 @@
     "ad_astra:sky_stone": 12,
     "immersiveengineering:slab_storage_uranium": 10,
     "oritech:jetpack_exo_elytra": 10,
+    "latexcraft:molten_foundry_steel_ingot": 9,
+    "latexcraft:molten_foundry_tempered_plate": 9,
+    "latexcraft:steel_laminator_armored_plate": 9,
     "supplementaries:altimeter": 3,
     "storagedrawers:copper_storage_upgrade": 3,
     "sophisticatedstorage:basic_to_copper_tier_upgrade": 3,
@@ -3126,50 +3126,6 @@
     {
       "pattern": "create:small_tuff*",
       "age": 3
-    },
-    {
-      "pattern": "immersivegeology:*platinum*",
-      "age": 9
-    },
-    {
-      "pattern": "immersivegeology:*magnesium*",
-      "age": 9
-    },
-    {
-      "pattern": "immersivegeology:*stainless_steel*",
-      "age": 9
-    },
-    {
-      "pattern": "immersivegeology:*industrial_refractory_brick*",
-      "age": 9
-    },
-    {
-      "pattern": "immersivegeology:*osmium*",
-      "age": 10
-    },
-    {
-      "pattern": "immersivegeology:*uranium*",
-      "age": 10
-    },
-    {
-      "pattern": "immersivegeology:*thorium*",
-      "age": 10
-    },
-    {
-      "pattern": "immersivegeology:*titanium*",
-      "age": 11
-    },
-    {
-      "pattern": "immersivegeology:*ilmenite*",
-      "age": 11
-    },
-    {
-      "pattern": "immersivegeology:*anatase*",
-      "age": 11
-    },
-    {
-      "pattern": "immersivegeology:*trconcrete*",
-      "age": 11
     },
     {
       "pattern": "mekanism_extras:*supreme_*",

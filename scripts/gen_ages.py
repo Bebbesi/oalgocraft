@@ -152,8 +152,8 @@ NAMESPACE_AGE = {
     "ae2cs": 11, "fulleng": 11, "schematicenergistics": 11, "appliedtacz": 11,
     "experiencelib": 11, "appex": 11, "wcwt": 11,
     "ae2omnicells": 12, "extendedae_plus": 12, "thunderbolt": 12, "ae2lt": 12,
-    # 2026-12-21: 14 new IE addon namespaces (immersiveengineering: 8 already mapped above)
-    "immersiveconvergence": 8, "immersivepetroleum": 8, "immersivegeology": 8,
+    # 2026-12-21: IE addon namespaces (immersiveengineering: 8 already mapped above)
+    "immersiveconvergence": 8, "immersivepetroleum": 8,
     "immersiveposts": 8, "engineered_schematics": 8, "jeimultiblocks": 8,
     "almostunified_ie": 8, "tmted": 8, "iaie": 8, "ie_pb_processing": 8,
     "immersivetechnology": 9, "more_immersive_wires": 9,
@@ -533,17 +533,6 @@ VANILLA_PATTERNS = [
     {"pattern": "create:tuff_pillar", "age": 3},
     {"pattern": "create:layered_tuff", "age": 3},
     {"pattern": "create:small_tuff*", "age": 3},
-    {"pattern": "immersivegeology:*platinum*", "age": 9},
-    {"pattern": "immersivegeology:*magnesium*", "age": 9},
-    {"pattern": "immersivegeology:*stainless_steel*", "age": 9},
-    {"pattern": "immersivegeology:*industrial_refractory_brick*", "age": 9},
-    {"pattern": "immersivegeology:*osmium*", "age": 10},
-    {"pattern": "immersivegeology:*uranium*", "age": 10},
-    {"pattern": "immersivegeology:*thorium*", "age": 10},
-    {"pattern": "immersivegeology:*titanium*", "age": 11},
-    {"pattern": "immersivegeology:*ilmenite*", "age": 11},
-    {"pattern": "immersivegeology:*anatase*", "age": 11},
-    {"pattern": "immersivegeology:*trconcrete*", "age": 11},
     {"pattern": "mekanism_extras:*supreme_*", "age": 14},
     {"pattern": "mekanism_extras:*cosmic_*", "age": 15},
     {"pattern": "mekanism_extras:*infinite_*", "age": 16},
@@ -876,8 +865,6 @@ def main() -> None:
         "immersiveengineering:resonanz_engineering": 11,
         "immersiveposts:fence_lead": 10,
         "immersiveposts:fence_uranium": 10,
-        "immersivegeology:drill_head_titanium": 11,
-        "immersivegeology:fence_titanium": 11,
         "immersivetechnology:nuclear_engineering": 10,
         "pipez:gas_pipe": 10,
         "powah:ender_core": 10,
@@ -902,6 +889,10 @@ def main() -> None:
         "ad_astra:sky_stone": 12,
         "immersiveengineering:slab_storage_uranium": 10,
         "oritech:jetpack_exo_elytra": 10,
+        # LatexCraft Omega steel alloys are tagged #c:ingots/steel / #c:plates/steel (Age 6); keep explicit Age 9 overrides
+        "latexcraft:molten_foundry_steel_ingot": 9,
+        "latexcraft:molten_foundry_tempered_plate": 9,
+        "latexcraft:steel_laminator_armored_plate": 9,
     })
     # Audited 16-Age rebalance explicit overrides
     rebalance_items = {
@@ -1127,9 +1118,6 @@ def main() -> None:
         8: [
             "sliceanddice:fertilizer_bucket",
             "garnished:boarded_pulp",
-        ],
-        9: [
-            "immersivegeology:prospector_kit_steel",
         ],
         10: [
             "naturesaura:end_city_finder", "naturesaura:ender_access", "naturesaura:ender_crate",
@@ -1555,7 +1543,7 @@ def main() -> None:
     all_namespaces = sorted(set(namespaces) | set(NAMESPACE_AGE))
     config["namespaces"] = {ns: NAMESPACE_AGE.get(ns, 16) for ns in all_namespaces}
     config.setdefault("_comment", "Age locks resolve exempt_items -> exact item -> ordered patterns -> tags -> namespace -> fallback. Unknown namespaces default to Age 16 until mapped.")
-    AGES_FILE.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    AGES_FILE.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     unknown = [ns for ns in namespaces if ns not in NAMESPACE_AGE]
     print(f"Wrote {AGES_FILE.relative_to(ROOT)}: {len(registered)} known items, {len(all_namespaces)} explicit namespaces, {len(unknown)} fail-closed namespace defaults, 16 Ages.")
     if unknown:

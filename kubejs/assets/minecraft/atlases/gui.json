@@ -18,7 +18,6 @@
     {"type": "minecraft:single", "resource": "minecraft:gui/sprites/container/slot/redstone_dust", "sprite": "minecraft:item/empty_slot_redstone_dust"},
     {"type": "minecraft:single", "resource": "minecraft:gui/sprites/container/slot/amethyst_shard", "sprite": "minecraft:item/empty_slot_amethyst_shard"},
     {"type": "minecraft:single", "resource": "ae2:item/empty_slot_block", "sprite": "minecraft:item/empty_slot_block"},
-    {"type": "minecraft:single", "resource": "ae2:item/empty_slot_block"},
     {"type": "minecraft:single", "resource": "deeperdarker:item/empty_slot_shard"},
     {"type": "minecraft:single", "resource": "quark:item/empty_slot_blaze_powder"},
     {"type": "minecraft:single", "resource": "quark:item/empty_slot_dye"},
