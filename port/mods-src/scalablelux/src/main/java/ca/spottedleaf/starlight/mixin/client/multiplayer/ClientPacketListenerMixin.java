@@ -18,9 +18,10 @@ import net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.DataLayer;
+import net.minecraft.world.level.chunk.EmptyLevelChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.lighting.LevelLightEngine;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -66,7 +67,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             )
     )
     private void starlightCallUpdateImmediately(final ClientLevel instance, final Runnable runnable, final Operation<Void> original) {
-        if (this.level.getChunkSource().getLightEngine() instanceof ClientStarLightLightingProvider clientStarLightLightingProvider) {
+        if (this.level != null && this.level.getChunkSource().getLightEngine() instanceof ClientStarLightLightingProvider clientStarLightLightingProvider) {
             runnable.run();
         } else {
             original.call(instance, runnable);
@@ -87,7 +88,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
     )
     private void loadLightDataHook(final LevelLightEngine lightEngine, final LightLayer lightType, final SectionPos pos,
                                    final @Nullable DataLayer nibble, final Operation<Void> original) {
-        if (this.level.getChunkSource().getLightEngine() instanceof ClientStarLightLightingProvider clientStarLightLightingProvider) {
+        if (this.level != null && this.level.getChunkSource().getLightEngine() instanceof ClientStarLightLightingProvider clientStarLightLightingProvider) {
             clientStarLightLightingProvider.scalablelux$clientUpdateLight(lightType, pos, nibble, true);
         } else {
             original.call(lightEngine, lightType, pos, nibble);
@@ -107,7 +108,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             )
     )
     private void unloadLightDataHook(final ClientPacketListener instance, final ClientboundForgetLevelChunkPacket packet, final Operation<Void> original) {
-        if (this.level.getChunkSource().getLightEngine() instanceof ClientStarLightLightingProvider clientStarLightLightingProvider) {
+        if (this.level != null && this.level.getChunkSource().getLightEngine() instanceof ClientStarLightLightingProvider clientStarLightLightingProvider) {
             clientStarLightLightingProvider.scalablelux$clientRemoveLightData(packet.pos());
         } else {
             original.call(instance, packet);
@@ -126,7 +127,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             )
     )
     private void postChunkLoadHookRedirect(final ClientLevel instance, final Runnable runnable, Operation<Void> original) {
-        if (this.level.getChunkSource().getLightEngine() instanceof ClientStarLightLightingProvider clientStarLightLightingProvider) {
+        if (this.level != null && this.level.getChunkSource().getLightEngine() instanceof ClientStarLightLightingProvider clientStarLightLightingProvider) {
             // don't call vanilla's logic, see below
         } else {
             original.call(instance, runnable);
@@ -144,18 +145,18 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             )
     )
     private void postChunkLoadHook(final ClientboundLevelChunkWithLightPacket packet, final CallbackInfo ci) {
-        if (this.level.getChunkSource().getLightEngine() instanceof ClientStarLightLightingProvider clientStarLightLightingProvider) {
+        if (this.level != null && this.level.getChunkSource().getLightEngine() instanceof ClientStarLightLightingProvider clientStarLightLightingProvider) {
             final int chunkX = packet.x();
             final int chunkZ = packet.z();
             final LevelChunk chunk = this.level.getChunkSource().getChunk(chunkX, chunkZ, ChunkStatus.FULL, false);
-            if (chunk == null) {
+            if (chunk == null || chunk instanceof EmptyLevelChunk) {
                 // failed to load
                 return;
             }
             // promote any early-arriving pending light sections before applying packet light data
             clientStarLightLightingProvider.scalablelux$clientChunkLoad(chunk.getPos(), chunk);
-            // load in light data from packet immediately
-            this.applyLightData(chunkX, chunkZ, packet.lightData(), true);
+            // load in light data from packet immediately (enableChunkLight marks the 3x3 column dirty once)
+            this.applyLightData(chunkX, chunkZ, packet.lightData(), false);
 
             // we need this for the update chunk status call, so that it can tell starlight what sections are empty and such
             this.enableChunkLight(chunk, chunkX, chunkZ);
