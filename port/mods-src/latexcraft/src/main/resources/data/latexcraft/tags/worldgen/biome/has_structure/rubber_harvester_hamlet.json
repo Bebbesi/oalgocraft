@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "latexcraft:velvet_rubber_forest",
-    "latexcraft:metallic_canopy_glades"
+    "latexcraft:metallic_canopy_glades",
+    "latexcraft:v3_lush_amber_sap_fen",
+    "latexcraft:v3_lush_dewdrop_latex_meadow",
+    "latexcraft:v3_lush_emerald_gloss_jungle",
+    "latexcraft:v3_lush_primeval_rubber_rainforest"
   ]
 }

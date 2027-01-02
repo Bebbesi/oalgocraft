@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:vulcanite_ingot"
+  },
+  "result": {
+    "id": "latexcraft:vulcanite_block",
+    "count": 1
+  }
+}

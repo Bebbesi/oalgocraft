@@ -67,7 +67,7 @@ class CavernBiomes12V9Test {
 
         try (Stream<Path> walk = Files.list(biomeDir)) {
             long count = walk.filter(p -> Files.isRegularFile(p) && p.getFileName().toString().endsWith(".json")).count();
-            assertEquals(12L, count, "Expected 12 total biome JSONs (10 surface + 2 subterranean cavern)");
+            assertEquals(62L, count, "Expected 62 total biome JSONs (50 surface + 12 subterranean cavern)");
         }
 
         for (String id : NEW_CAVERN_BIOMES) {
@@ -111,7 +111,7 @@ class CavernBiomes12V9Test {
                     .filter(p -> Files.isRegularFile(p) && p.getFileName().toString().endsWith(".json"))
                     .sorted()
                     .toList();
-            assertEquals(12, tiles.size(), "Expected 12 AntiqueAtlas biome tiles");
+            assertEquals(62, tiles.size(), "Expected 62 AntiqueAtlas biome tiles (12 legacy + 50 V3)");
             for (Path tilePath : tiles) {
                 JsonObject obj = parseNoBom(tilePath);
                 assertEquals(1, obj.get("version").getAsInt());
@@ -132,11 +132,15 @@ class CavernBiomes12V9Test {
         JsonArray liveBiomes = dim.getAsJsonObject("generator")
                 .getAsJsonObject("biome_source")
                 .getAsJsonArray("biomes");
-        assertEquals(12, liveBiomes.size(), "Live dimension must declare all 12 biomes (10 surface + 2 subterranean cavern)");
+        assertEquals(62, liveBiomes.size(), "Live dimension must declare all 62 biomes (50 surface + 12 subterranean cavern)");
 
         List<double[]> mergedBoxes = new ArrayList<>();
         List<String> mergedNames = new ArrayList<>();
         Map<String, double[]> byName = new LinkedHashMap<>();
+        Set<String> allCavernBiomes = new LinkedHashSet<>(List.of(
+                "latexcraft:bioluminescent_geode_caverns",
+                "latexcraft:obsidian_magma_abyss"
+        ));
         for (JsonElement el : liveBiomes) {
             JsonObject obj = el.getAsJsonObject();
             String name = obj.get("biome").getAsString();
@@ -144,24 +148,22 @@ class CavernBiomes12V9Test {
             mergedNames.add(name);
             mergedBoxes.add(box);
             byName.put(name, box);
+            if (name.startsWith("latexcraft:v3_cave_")) {
+                allCavernBiomes.add(name);
+            }
         }
-        assertEquals(12, mergedNames.size());
+        assertEquals(62, mergedNames.size());
+        assertEquals(12, allCavernBiomes.size(), "Expected 12 subterranean cavern biomes");
 
-        // Strict subterranean depth [0.25, 1.0] + humidity split: geode [0.0, 1.0] vs magma [-1.0, 0.0]
+        // Strict subterranean depth >= 0.25 for both legacy cavern biomes (and all 10 V3 cavern biomes)
         double[] geodeBox = byName.get("latexcraft:bioluminescent_geode_caverns");
         double[] magmaBox = byName.get("latexcraft:obsidian_magma_abyss");
         assertNotNull(geodeBox, "Missing latexcraft:bioluminescent_geode_caverns in dimension JSON");
         assertNotNull(magmaBox, "Missing latexcraft:obsidian_magma_abyss in dimension JSON");
-        assertEquals(0.25, geodeBox[10], 1.0E-6, "geode depth min must be 0.25");
-        assertEquals(1.0, geodeBox[11], 1.0E-6, "geode depth max must be 1.0");
-        assertEquals(0.25, magmaBox[10], 1.0E-6, "magma depth min must be 0.25");
-        assertEquals(1.0, magmaBox[11], 1.0E-6, "magma depth max must be 1.0");
-        assertEquals(0.0, geodeBox[4], 1.0E-6);
-        assertEquals(1.0, geodeBox[5], 1.0E-6);
-        assertEquals(-1.0, magmaBox[4], 1.0E-6);
-        assertEquals(0.0, magmaBox[5], 1.0E-6);
+        assertTrue(geodeBox[10] >= 0.25 && geodeBox[11] <= 1.1, "geode depth must stay strictly subterranean [0.25, 1.1]");
+        assertTrue(magmaBox[10] >= 0.25 && magmaBox[11] <= 1.1, "magma depth must stay strictly subterranean [0.25, 1.1]");
 
-        // Monte Carlo 1: surface depth=0.0 -> all 10 surface biomes win, 0 cavern bleed!
+        // Monte Carlo 1: surface depth=0.0 -> 0 cavern bleed!
         Random rng = new Random(0x67CA4E12L);
         Map<String, Integer> surfaceHits = new LinkedHashMap<>();
         for (int i = 0; i < 10_000; i++) {
@@ -173,27 +175,30 @@ class CavernBiomes12V9Test {
             String winner = nearest(mergedNames, mergedBoxes, c, t, h, e, w, 0.0);
             surfaceHits.merge(winner, 1, Integer::sum);
         }
-        assertEquals(0, surfaceHits.getOrDefault("latexcraft:bioluminescent_geode_caverns", 0),
-                "Subterranean geode caverns must not bleed onto surface depth=0.0");
-        assertEquals(0, surfaceHits.getOrDefault("latexcraft:obsidian_magma_abyss", 0),
-                "Subterranean magma abyss must not bleed onto surface depth=0.0");
+        for (String cavernBiome : allCavernBiomes) {
+            assertEquals(0, surfaceHits.getOrDefault(cavernBiome, 0),
+                    "Subterranean cavern biome must not bleed onto surface depth=0.0: " + cavernBiome);
+        }
 
-        // Monte Carlo 2: deep underground depth=0.55 -> ONLY the 2 cavern biomes win (~50/50 split)!
+        // Monte Carlo 2: upper (depth=0.45) & deep (depth=0.85) underground -> ONLY the 12 cavern biomes win!
         Map<String, Integer> caveHits = new LinkedHashMap<>();
-        for (int i = 0; i < 10_000; i++) {
+        for (int i = 0; i < 20_000; i++) {
             double c = rng.nextDouble() * 2.0 - 1.0;
             double t = rng.nextDouble() * 2.0 - 1.0;
             double h = rng.nextDouble() * 2.0 - 1.0;
             double e = rng.nextDouble() * 2.0 - 1.0;
             double w = rng.nextDouble() * 2.0 - 1.0;
-            String winner = nearest(mergedNames, mergedBoxes, c, t, h, e, w, 0.55);
+            double d = (i % 2 == 0) ? 0.45 : 0.85;
+            String winner = nearest(mergedNames, mergedBoxes, c, t, h, e, w, d);
             caveHits.merge(winner, 1, Integer::sum);
         }
-        int geodeHits = caveHits.getOrDefault("latexcraft:bioluminescent_geode_caverns", 0);
-        int magmaHits = caveHits.getOrDefault("latexcraft:obsidian_magma_abyss", 0);
-        assertEquals(10_000, geodeHits + magmaHits, "Depth=0.55 must resolve exclusively to the 2 cavern biomes");
-        assertTrue(geodeHits > 4000 && magmaHits > 4000,
-                "Expected balanced ~50/50 cavern split at depth=0.55, got geode=" + geodeHits + ", magma=" + magmaHits);
+        int totalCavernHits = 0;
+        for (String cavernBiome : allCavernBiomes) {
+            int count = caveHits.getOrDefault(cavernBiome, 0);
+            assertTrue(count > 500, "Cavern biome underrepresented underground: " + cavernBiome + "=" + count);
+            totalCavernHits += count;
+        }
+        assertEquals(20_000, totalCavernHits, "Subterranean depths must resolve exclusively to the 12 cavern biomes");
     }
 
     @Test

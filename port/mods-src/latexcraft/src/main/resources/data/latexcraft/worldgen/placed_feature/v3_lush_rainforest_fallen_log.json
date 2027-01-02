@@ -1,0 +1,65 @@
+{
+  "feature": "latexcraft:v3_lush_rainforest_fallen_log",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 2
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:surface_water_depth_filter",
+      "max_water_depth": 0
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air"
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "latexcraft:dim_rubber_grass",
+              "latexcraft:glossy_obsidian_turf",
+              "latexcraft:latex_basin_mud",
+              "latexcraft:vulcanized_cobble",
+              "latexcraft:rubber_waste_rock",
+              "latexcraft:citadel_slate_block",
+              "latexcraft:crimson_resin_stone",
+              "latexcraft:vulcanized_basalt",
+              "latexcraft:metallic_rubber_shale",
+              "latexcraft:striated_rubber_strata",
+              "latexcraft:mossy_vulcanized_cobble",
+              "latexcraft:resin_veined_slate",
+              "latexcraft:pearlescent_latex_shale",
+              "latexcraft:goo_infused_basalt",
+              "latexcraft:rose_quartz_veined_slate",
+              "latexcraft:velvet_mossy_obsidian",
+              "latexcraft:glowing_mycelium_turf",
+              "latexcraft:mossy_rubber_slate",
+              "latexcraft:cured_resin_amber_block",
+              "latexcraft:cracked_amethyst_basalt"
+            ],
+            "offset": [
+              0,
+              -1,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

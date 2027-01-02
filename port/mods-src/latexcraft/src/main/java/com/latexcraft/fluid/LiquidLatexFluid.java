@@ -64,7 +64,10 @@ public abstract class LiquidLatexFluid extends BaseFlowingFluid {
     @Override
     public boolean move(LivingEntity entity, Vec3 movementVector, double gravity) {
         double oldY = entity.getY();
-        entity.moveRelative(LiquidLatexFluidType.SWIM_ACCELERATION, movementVector);
+        float accel = entity.isSprinting()
+                ? LiquidLatexFluidType.SWIM_ACCELERATION * LiquidLatexFluidType.SPRINT_SWIM_MULTIPLIER
+                : LiquidLatexFluidType.SWIM_ACCELERATION;
+        entity.moveRelative(accel, movementVector);
         entity.move(MoverType.SELF, entity.getDeltaMovement());
 
         Vec3 current = entity.getDeltaMovement();
@@ -80,7 +83,7 @@ public abstract class LiquidLatexFluid extends BaseFlowingFluid {
 
         // Allow entities to climb cleanly out onto an adjacent 1-block ledge.
         if (entity.horizontalCollision && entity.isFree(nextVx, nextVy + 0.6 - entity.getY() + oldY, nextVz)) {
-            entity.setDeltaMovement(nextVx, 0.28, nextVz);
+            entity.setDeltaMovement(nextVx, 0.30, nextVz);
         }
         return true;
     }

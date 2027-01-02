@@ -5,6 +5,7 @@ import ca.spottedleaf.starlight.common.light.SWMRNibbleArray;
 import ca.spottedleaf.starlight.common.light.StarLightEngine;
 import ca.spottedleaf.starlight.common.light.StarLightInterface;
 import ca.spottedleaf.starlight.common.light.StarLightLightingProvider;
+import ca.spottedleaf.starlight.common.thread.GlobalExecutors;
 import ca.spottedleaf.starlight.common.util.CoordinateUtils;
 import ca.spottedleaf.starlight.common.util.WorldUtil;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
@@ -31,7 +32,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
 
 public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLightEngine implements StarLightLightingProvider {
 
@@ -43,6 +43,7 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
     protected final Long2ObjectOpenHashMap<SWMRNibbleArray[]> skyLightMap = new Long2ObjectOpenHashMap<>(0);
 
     private final Long2IntOpenHashMap scalablelux$chunksBeingWorkedOn = new Long2IntOpenHashMap();
+    private volatile boolean closed;
 
     public ThreadedLevelLightEngineVanillaInterface(
             final LightChunkGetter lightChunkGetter,
@@ -62,10 +63,18 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
     }
 
     private void scalablelux$queueTaskForSection(final int chunkX, final int chunkY, final int chunkZ,
-                                                 final Supplier<StarLightInterface.LightQueue.ChunkTasks> runnable) {
-        final ServerLevel world = (ServerLevel)this.scalablelux$getLightEngine().getWorld();
+                                                 @Nullable final ChunkAccess preloadedCenter,
+                                                 @Nullable final BlockPos blockChangePos,
+                                                 @Nullable final SectionPos sectionChangePos,
+                                                 final boolean sectionEmpty) {
+        if (this.closed) {
+            return;
+        }
+        if (!(this.scalablelux$getLightEngine().getWorld() instanceof ServerLevel world)) {
+            return;
+        }
 
-        final ChunkAccess center = this.scalablelux$getLightEngine().getAnyChunkNow(chunkX, chunkZ);
+        final ChunkAccess center = preloadedCenter != null ? preloadedCenter : this.scalablelux$getLightEngine().getAnyChunkNow(chunkX, chunkZ);
         if (center == null || !center.getPersistedStatus().isOrAfter(ChunkStatus.LIGHT)) {
             // do not accept updates in unlit chunks, unless we might be generating a chunk. thanks to the amazing
             // chunk scheduling, we could be lighting and generating a chunk at the same time
@@ -75,21 +84,27 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
         if (!ChunkSystemHooks.isNonFullTicket() && center.getPersistedStatus() != ChunkStatus.FULL) { // TODO check if getHighestGeneratedStatus() is a better idea
             // do not keep chunk loaded, we are probably in a gen thread
             // if we proceed to add a ticket the chunk will be loaded, which is not what we want (avoid cascading gen)
-            runnable.get();
+            if (blockChangePos != null) {
+                this.lightEngine.blockChange(blockChangePos);
+            } else if (sectionChangePos != null) {
+                this.lightEngine.sectionChange(sectionChangePos, sectionEmpty);
+            }
             return;
         }
 
         if (!ChunkSystemHooks.isTicketThreadSafe() && !world.getChunkSource().chunkMap.mainThreadExecutor.isSameThread()) {
-            // ticket logic is not safe to run off-main, re-schedule
+            // ticket logic is not safe to run off-main, re-schedule (pass null preloadedCenter so chunk status is re-verified)
             world.getChunkSource().chunkMap.mainThreadExecutor.execute(() -> {
-                this.scalablelux$queueTaskForSection(chunkX, chunkY, chunkZ, runnable);
+                this.scalablelux$queueTaskForSection(chunkX, chunkY, chunkZ, null, blockChangePos, sectionChangePos, sectionEmpty);
             });
             return;
         }
 
         final long key = CoordinateUtils.getChunkKey(chunkX, chunkZ);
 
-        final StarLightInterface.LightQueue.ChunkTasks updateFuture = runnable.get();
+        final StarLightInterface.LightQueue.ChunkTasks updateFuture = blockChangePos != null
+                ? this.lightEngine.blockChange(blockChangePos)
+                : (sectionChangePos != null ? this.lightEngine.sectionChange(sectionChangePos, sectionEmpty) : null);
 
         if (updateFuture == null) {
             // not scheduled
@@ -105,30 +120,56 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
         }
 
         final ChunkPos pos = new ChunkPos(chunkX, chunkZ);
-        synchronized (this.scalablelux$chunksBeingWorkedOn) {
-            final int references = this.scalablelux$chunksBeingWorkedOn.addTo(key, 1);
-            if (references == 0) {
-                // ticket add inside synchronized to prevent removeLightTicket racing ahead of addLightTicket
-                try {
-                    ChunkSystemHooks.addLightTicket(world, pos);
-                } catch (Throwable t) {
-                    this.scalablelux$chunksBeingWorkedOn.remove(key);
-                    throw t;
+        final boolean addedTicketRef;
+        try {
+            synchronized (this.scalablelux$chunksBeingWorkedOn) {
+                if (this.closed) {
+                    addedTicketRef = false;
+                } else {
+                    final int references = this.scalablelux$chunksBeingWorkedOn.addTo(key, 1);
+                    if (references == 0) {
+                        // ticket add inside synchronized to prevent removeLightTicket racing ahead of addLightTicket
+                        try {
+                            ChunkSystemHooks.addLightTicket(world, pos);
+                        } catch (Throwable t) {
+                            this.scalablelux$chunksBeingWorkedOn.remove(key);
+                            throw t;
+                        }
+                    }
+                    addedTicketRef = true;
                 }
             }
+        } catch (Throwable t) {
+            synchronized (updateFuture) {
+                updateFuture.isTicketAdded = false;
+            }
+            throw t;
         }
 
-        final CompletableFuture<Void> future;
-        if (ChunkSystemHooks.isTicketThreadSafe()) {
-            future = updateFuture.onComplete.whenComplete((final Void ignore, final Throwable thr) -> this.releaseChunkTicketRef(world, key, pos));
-        } else {
-            future = updateFuture.onComplete.whenCompleteAsync((final Void ignore, final Throwable thr) -> this.releaseChunkTicketRef(world, key, pos), world.getChunkSource().chunkMap.mainThreadExecutor);
-        }
-        future.whenComplete((final Void ignore, final Throwable thr) -> {
-            if (thr != null) {
-                LOGGER.error("Failed to remove ticket level for post chunk task " + pos, thr);
+        if (!addedTicketRef) {
+            synchronized (updateFuture) {
+                updateFuture.isTicketAdded = false;
             }
-        });
+            return;
+        }
+
+        if (ChunkSystemHooks.isTicketThreadSafe()) {
+            updateFuture.onComplete.whenComplete((final Void ignore, final Throwable thr) -> {
+                try {
+                    this.releaseChunkTicketRef(world, key, pos);
+                } catch (Throwable releaseThr) {
+                    LOGGER.error("Failed to remove ticket level for post chunk task {}", pos, releaseThr);
+                }
+            });
+        } else {
+            updateFuture.onComplete.whenCompleteAsync((final Void ignore, final Throwable thr) -> {
+                try {
+                    this.releaseChunkTicketRef(world, key, pos);
+                } catch (Throwable releaseThr) {
+                    LOGGER.error("Failed to remove ticket level for post chunk task {}", pos, releaseThr);
+                }
+            }, world.getChunkSource().chunkMap.mainThreadExecutor);
+        }
     }
 
     private void releaseChunkTicketRef(final ServerLevel world, final long key, final ChunkPos pos) {
@@ -146,6 +187,9 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
 
     @Override
     public void checkBlock(BlockPos pos) {
+        if (this.closed) {
+            return;
+        }
         // Redirect scheduling call away from the vanilla light engine, as well as enforce
         // that chunk neighbors are loaded before the processing can occur
         final Level world = this.lightEngine.getWorld();
@@ -160,9 +204,7 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
         }
 
         final BlockPos posCopy = pos.immutable();
-        this.scalablelux$queueTaskForSection(chunkX, posCopy.getY() >> 4, chunkZ, () -> {
-            return this.lightEngine.blockChange(posCopy);
-        });
+        this.scalablelux$queueTaskForSection(chunkX, posCopy.getY() >> 4, chunkZ, center, posCopy, null, false);
     }
 
     @Override
@@ -177,6 +219,9 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
 
     @Override
     public void updateSectionStatus(SectionPos pos, boolean sectionEmpty) {
+        if (this.closed) {
+            return;
+        }
         // Redirect to schedule for our own logic, as well as ensure 1 radius neighbors are loaded
         // Note: Our scheduling logic will discard this call if the chunk is not lit, unloaded, or not at LIGHT stage yet.
         final Level world = this.lightEngine.getWorld();
@@ -190,9 +235,7 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
             return;
         }
 
-        this.scalablelux$queueTaskForSection(chunkX, pos.getY(), chunkZ, () -> {
-            return this.lightEngine.sectionChange(pos, sectionEmpty);
-        });
+        this.scalablelux$queueTaskForSection(chunkX, pos.getY(), chunkZ, center, null, pos, sectionEmpty);
     }
 
     @Override
@@ -290,11 +333,13 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
 
     @Override
     public void close() {
+        this.closed = true;
         this.lightEngine.clearAllChunkTasks();
         final Level world = this.lightEngine.getWorld();
         if (world instanceof ServerLevel serverLevel) {
             final long[] keys;
             synchronized (this.scalablelux$chunksBeingWorkedOn) {
+                this.closed = true;
                 if (this.scalablelux$chunksBeingWorkedOn.isEmpty()) {
                     keys = null;
                 } else {
@@ -314,6 +359,7 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
             }
         } else {
             synchronized (this.scalablelux$chunksBeingWorkedOn) {
+                this.closed = true;
                 this.scalablelux$chunksBeingWorkedOn.clear();
             }
         }
@@ -334,6 +380,9 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
 
     @Override
     public CompletableFuture<ChunkAccess> lightChunk(ChunkAccess chunk, boolean lit) {
+        if (this.closed) {
+            return CompletableFuture.completedFuture(chunk);
+        }
         // Route to new logic to either light or just load the data
 
         final ChunkPos chunkPos = chunk.getPos();
@@ -367,6 +416,13 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
 
     @Override
     public CompletableFuture<?> waitForPendingTasks(int chunkX, int chunkZ) {
-        return this.lightEngine.syncFuture(chunkX, chunkZ);
+        final CompletableFuture<Void> future = this.lightEngine.syncFuture(chunkX, chunkZ);
+        if (!future.isDone() && !this.closed) {
+            this.tryScheduleUpdate();
+            if (this.lightEngine.needsScheduling() && GlobalExecutors.ENABLED) {
+                this.lightEngine.propagateChanges();
+            }
+        }
+        return future;
     }
 }

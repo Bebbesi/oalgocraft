@@ -665,11 +665,12 @@ class StructureNbtIntegrityTest {
                 "v66_apotheosis_mega_dungeons.json",
                 "v67_grand_arena_and_basilica.json"
         );
-        Set<String> allValidStructures = Set.copyOf(ModIdsV2.STRUCTURE_IDS);
+        Set<String> allValidStructures = new HashSet<>(ModIdsV2.STRUCTURE_IDS);
+        allValidStructures.addAll(com.latexcraft.v3.V3TestRegistrySupport.allDiskStructureIds(dataRoot));
         Path setDir = dataRoot.resolve("worldgen/structure_set");
         try (Stream<Path> walk = Files.list(setDir)) {
             List<Path> sets = walk.filter(p -> p.toString().endsWith(".json")).toList();
-            assertEquals(35, sets.size(), "Expected 35 calibrated structure_set JSONs");
+            assertEquals(54, sets.size(), "Expected 54 calibrated structure_set JSONs (35 legacy + 19 Wave 2 V3)");
             for (Path ss : sets) {
                 String fn = ss.getFileName().toString();
                 JsonObject obj = parseJsonNoBom(ss);
@@ -677,7 +678,31 @@ class StructureNbtIntegrityTest {
                 int spacing = pl.get("spacing").getAsInt();
                 int separation = pl.get("separation").getAsInt();
                 int salt = pl.get("salt").getAsInt();
-                if (megaSets.contains(fn)) {
+                if (fn.startsWith("v3_boss_arenas_")) {
+                    assertTrue(spacing >= 100 && spacing <= 116, fn + ": V3 boss arena spacing out of [100..116]: " + spacing);
+                    assertTrue(separation >= 50 && separation <= 58 && separation < spacing,
+                            fn + ": V3 boss arena separation out of [50..58]: " + separation);
+                } else if (fn.startsWith("v3_str_col_")) {
+                    assertTrue(spacing >= 86 && spacing <= 96, fn + ": V3 colossal spacing out of [86..96]: " + spacing);
+                    assertTrue(separation >= 42 && separation <= 48 && separation < spacing,
+                            fn + ": V3 colossal separation out of [42..48]: " + separation);
+                } else if (fn.startsWith("v3_str_lg_")) {
+                    assertTrue(spacing >= 52 && spacing <= 68, fn + ": V3 large spacing out of [52..68]: " + spacing);
+                    assertTrue(separation >= 24 && separation <= 32 && separation < spacing,
+                            fn + ": V3 large separation out of [24..32]: " + separation);
+                } else if (fn.equals("v3_str_dungeons.json")) {
+                    assertTrue(spacing >= 40 && spacing <= 48, fn + ": V3 dungeon spacing out of [40..48]: " + spacing);
+                    assertTrue(separation >= 18 && separation <= 24 && separation < spacing,
+                            fn + ": V3 dungeon separation out of [18..24]: " + separation);
+                } else if (fn.startsWith("v3_str_md_")) {
+                    assertTrue(spacing >= 34 && spacing <= 44, fn + ": V3 medium spacing out of [34..44]: " + spacing);
+                    assertTrue(separation >= 16 && separation <= 22 && separation < spacing,
+                            fn + ": V3 medium separation out of [16..22]: " + separation);
+                } else if (fn.startsWith("v3_str_sm_")) {
+                    assertTrue(spacing >= 22 && spacing <= 30, fn + ": V3 small spacing out of [22..30]: " + spacing);
+                    assertTrue(separation >= 10 && separation <= 14 && separation < spacing,
+                            fn + ": V3 small separation out of [10..14]: " + separation);
+                } else if (megaSets.contains(fn)) {
                     assertTrue(spacing >= 36 && spacing <= 48, fn + ": mega spacing out of [36..48]: " + spacing);
                     assertTrue(separation >= 16 && separation <= 24 && separation < spacing,
                             fn + ": mega separation out of [16..24]: " + separation);
@@ -712,7 +737,7 @@ class StructureNbtIntegrityTest {
                 }
             }
         }
-        assertEquals(allValidStructures, covered, "Structure sets must cover all 88 structures");
+        assertEquals(allValidStructures, covered, "Structure sets must cover all 206 structures (140 legacy + 66 Wave 2 V3)");
     }
 
     // -------------------------------------------------------------------------

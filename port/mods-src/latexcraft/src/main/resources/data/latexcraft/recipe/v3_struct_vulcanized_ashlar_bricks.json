@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "VB",
+    "BV"
+  ],
+  "key": {
+    "V": "latexcraft:vulcanized_basalt",
+    "B": "latexcraft:vulcanized_basalt_bricks"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_vulcanized_ashlar_bricks",
+    "count": 4
+  }
+}

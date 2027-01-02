@@ -11,6 +11,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Supplier;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
  * Gives the memory of the data fixer back once nothing has been converted for a while.
@@ -18,6 +21,12 @@ import java.util.function.Supplier;
  * <p>DFU remembers every compiled rule in static maps that it never empties. They hold the types and
  * rules of the fixer, so after the first old structure template {@link LazyDataFixer} could drop its
  * reference without freeing anything. The maps only save time: a missing entry is computed again.
+ *
+ * <p>During server and client boot, {@link #pinBoot()} holds the materialized DFU across modloading,
+ * datapack loading, and world creation until {@code Done} ({@link ServerStartedEvent}) so the idle
+ * window cannot evict DFU mid-boot and trigger a costly second rebuild (~1.7 s). Once boot finishes,
+ * {@link #unpinBoot()} restores normal idle eviction so ~380–500 MB of DFU schemas are still freed
+ * during steady-state gameplay.
  */
 public final class DataFixerCaches {
     static final long DEFAULT_IDLE_SECONDS = 60L;
@@ -26,6 +35,7 @@ public final class DataFixerCaches {
     /** Held for reading while converting. The release only tries to write: conversions never queue behind it. */
     private static final ReentrantReadWriteLock IN_USE = new ReentrantReadWriteLock();
     private static final AtomicBoolean CHECK_SCHEDULED = new AtomicBoolean();
+    private static final AtomicBoolean BOOT_PINNED = new AtomicBoolean();
     private static final List<Map<?, ?>> CACHES = findCaches();
     private static volatile long lastUse;
 
@@ -46,6 +56,51 @@ public final class DataFixerCaches {
         } catch (NumberFormatException ignored) {
             return DEFAULT_IDLE_SECONDS;
         }
+    }
+
+    /**
+     * Pins the materialized DFU and its rule caches against idle eviction while boot / world load
+     * is still in progress. Safe to call repeatedly.
+     */
+    public static void pinBoot() {
+        BOOT_PINNED.set(true);
+        lastUse = System.nanoTime();
+    }
+
+    /**
+     * Releases the boot pin (e.g. when the server logs {@code Done} and fires
+     * {@link ServerStartedEvent}, or on client load complete) and schedules normal idle eviction.
+     */
+    public static void unpinBoot() {
+        boolean wasPinned = BOOT_PINNED.getAndSet(false);
+        if (!wasPinned) {
+            return;
+        }
+        lastUse = System.nanoTime();
+        boolean materialized = LazyDataFixer.isMaterialized() || cachedEntries() > 0;
+        if (materialized && CHECK_SCHEDULED.compareAndSet(false, true)) {
+            checkAfter(IDLE_NANOS);
+        }
+        OalgoCraft.LOG.debug(
+                "[oalgocraft-perf] Released DFU boot pin (materialized={}, cachedRules={})",
+                LazyDataFixer.isMaterialized(),
+                cachedEntries());
+    }
+
+    public static boolean isBootPinned() {
+        return BOOT_PINNED.get();
+    }
+
+    public static void onServerAboutToStart(ServerAboutToStartEvent event) {
+        pinBoot();
+    }
+
+    public static void onServerStarted(ServerStartedEvent event) {
+        unpinBoot();
+    }
+
+    public static void onServerStopped(ServerStoppedEvent event) {
+        unpinBoot();
     }
 
     /** Runs a conversion; the caches stay until it is over. Can be nested. */
@@ -78,6 +133,11 @@ public final class DataFixerCaches {
 
     private static void checkAfter(long nanos) {
         CompletableFuture.delayedExecutor(nanos, TimeUnit.NANOSECONDS).execute(() -> {
+            if (BOOT_PINNED.get()) {
+                CHECK_SCHEDULED.set(false);
+                // Re-check lazily when unpinBoot() runs; no busy timer polling during long boots.
+                return;
+            }
             long left = remainingIdleNanos(System.nanoTime());
             if (left > 0) {
                 checkAfter(left);
@@ -85,7 +145,7 @@ public final class DataFixerCaches {
             }
             CHECK_SCHEDULED.set(false);
             long retryDelay = releaseIfIdle();
-            if (retryDelay > 0 && CHECK_SCHEDULED.compareAndSet(false, true)) {
+            if (retryDelay > 0 && !BOOT_PINNED.get() && CHECK_SCHEDULED.compareAndSet(false, true)) {
                 checkAfter(retryDelay);
             }
         });
@@ -95,18 +155,29 @@ public final class DataFixerCaches {
         return IDLE_NANOS - (nowNanos - lastUse);
     }
 
+    /** Test hook to simulate elapsed idle time without sleeping. */
+    static void setLastUseForTests(long lastUseNanos) {
+        lastUse = lastUseNanos;
+    }
+
     /**
-     * Releases caches only if no conversion is running and at least {@link #IDLE_NANOS} have
-     * elapsed since {@link #lastUse}, re-checked while holding the write lock so a delayed timer
-     * never evicts freshly used caches.
+     * Releases caches only if boot is not pinned, no conversion is running, and at least
+     * {@link #IDLE_NANOS} have elapsed since {@link #lastUse}, re-checked while holding the write
+     * lock so a delayed timer never evicts freshly used caches.
      *
      * @return {@code 0} if released, or a positive delay in nanoseconds to check again
      */
     static long releaseIfIdle() {
+        if (BOOT_PINNED.get()) {
+            return IDLE_NANOS;
+        }
         if (!IN_USE.writeLock().tryLock()) {
             return IDLE_NANOS;
         }
         try {
+            if (BOOT_PINNED.get()) {
+                return IDLE_NANOS;
+            }
             long left = remainingIdleNanos(System.nanoTime());
             if (left > 0) {
                 return left;

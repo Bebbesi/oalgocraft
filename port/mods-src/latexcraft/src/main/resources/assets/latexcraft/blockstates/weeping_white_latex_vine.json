@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "part=single": {
+      "model": "latexcraft:block/weeping_white_latex_vine"
+    },
+    "part=top": {
+      "model": "latexcraft:block/weeping_white_latex_vine"
+    },
+    "part=middle": {
+      "model": "latexcraft:block/weeping_white_latex_vine",
+      "y": 90
+    },
+    "part=bottom": {
+      "model": "latexcraft:block/weeping_white_latex_vine",
+      "y": 180
+    }
+  }
+}

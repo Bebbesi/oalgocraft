@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/v3_juggernaut_summon_altar"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/v3_juggernaut_summon_altar",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/v3_juggernaut_summon_altar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/v3_juggernaut_summon_altar",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#latexcraft:obsidian_spirewood_logs"
+  ],
+  "result": {
+    "id": "latexcraft:obsidian_spirewood_planks",
+    "count": 4
+  }
+}

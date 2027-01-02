@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:molten_foundry_steel_ingot",
+  "secondary": "latexcraft:molten_foundry_slag_catalyst",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:molten_foundry_tempered_plate",
+    "count": 2
+  },
+  "cooking_time": 220,
+  "experience": 1.2,
+  "group": "molten_foundry_tempered_plate"
+}

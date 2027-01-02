@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_geo_gem_amethyst_budding_core",
+    "latexcraft:v3_geo_gem_cinnabar_budding_core",
+    "latexcraft:v3_geo_gem_phosphor_budding_core",
+    "latexcraft:v3_geo_gem_prismatic_budding_core",
+    "latexcraft:v3_geo_gem_silicone_budding_core",
+    "latexcraft:v3_geo_gem_vulcanite_budding_core"
+  ]
+}

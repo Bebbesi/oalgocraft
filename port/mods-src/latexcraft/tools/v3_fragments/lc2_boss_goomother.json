@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-boss-goomother",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.boss.goomother.ModGooMotherBossV3",
+      "method": "register",
+      "game_events_method": "registerGameEvents",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.boss.goomother.client.ModGooMotherBossV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "structure": [
+      "v3_goomother_summon_altar"
+    ],
+    "relics": [
+      "v3_goomother_brood_core"
+    ],
+    "spawn_eggs": [
+      "v3_primordial_goomother_spawn_egg"
+    ]
+  },
+  "tags": {
+    "c:entity_type/bosses": [
+      "latexcraft:v3_primordial_goomother"
+    ],
+    "minecraft:block/mineable/pickaxe": [
+      "latexcraft:v3_goomother_summon_altar"
+    ],
+    "minecraft:block/needs_diamond_tool": [
+      "latexcraft:v3_goomother_summon_altar"
+    ],
+    "minecraft:block/wither_immune": [
+      "latexcraft:v3_goomother_summon_altar"
+    ]
+  },
+  "sounds_extra": {
+    "v3_goomother_idle": {
+      "subtitle": "subtitles.latexcraft.v3_goomother_idle",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_goomother_idle",
+          "volume": 0.58,
+          "attenuation_distance": 24
+        }
+      ]
+    },
+    "v3_goomother_roar": {
+      "subtitle": "subtitles.latexcraft.v3_goomother_roar",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_goomother_roar",
+          "volume": 0.84,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_goomother_eruption": {
+      "subtitle": "subtitles.latexcraft.v3_goomother_eruption",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_goomother_eruption",
+          "volume": 0.85,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_goomother_floodwave": {
+      "subtitle": "subtitles.latexcraft.v3_goomother_floodwave",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_goomother_floodwave",
+          "volume": 0.82,
+          "attenuation_distance": 28
+        }
+      ]
+    },
+    "v3_goomother_vortex": {
+      "subtitle": "subtitles.latexcraft.v3_goomother_vortex",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_goomother_vortex",
+          "volume": 0.82,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_goomother_death": {
+      "subtitle": "subtitles.latexcraft.v3_goomother_death",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_goomother_death",
+          "volume": 0.86,
+          "attenuation_distance": 32
+        }
+      ]
+    }
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_primordial_goomother": "Primordial Goo-Mother Hive",
+    "block.latexcraft.v3_goomother_summon_altar": "Brood Nexus Summoning Altar",
+    "item.latexcraft.v3_goomother_summon_altar": "Brood Nexus Summoning Altar",
+    "item.latexcraft.v3_goomother_brood_core": "Primordial Brood Core",
+    "item.latexcraft.v3_primordial_goomother_spawn_egg": "Primordial Goo-Mother Hive Spawn Egg",
+    "tooltip.latexcraft.v3_goomother_brood_core.lore": "Pulsing bioluminescent heart torn from the Primordial Goo-Mother Hive in the Deep Cavern Brood Nexus.",
+    "tooltip.latexcraft.v3_goomother_brood_core.buff": "Hive Resonance: Regeneration II (15s), Absorption III (45s), Resistance I (30s) & Night Vision (60s).",
+    "tooltip.latexcraft.v3_goomother_brood_core.use": "Right-click to channel primordial latex vitality (45s cooldown), or offer at a Brood Nexus Altar.",
+    "message.latexcraft.v3_goomother_brood_core.pulse": "The Primordial Brood Core surges with subterranean latex vitality!",
+    "message.latexcraft.v3_goomother_summon_altar.summoned": "The Deep Cavern trembles — The Primordial Goo-Mother Hive awakens!",
+    "message.latexcraft.v3_goomother_summon_altar.peaceful": "The Primordial Goo-Mother Hive cannot be summoned on Peaceful difficulty.",
+    "message.latexcraft.v3_goomother_summon_altar.boss_active": "A Primordial Goo-Mother Hive already dominates this cavern!",
+    "message.latexcraft.v3_goomother_summon_altar.cooldown": "The Brood Nexus Altar is still regenerating (%s s remaining).",
+    "message.latexcraft.v3_goomother_summon_altar.needs_catalyst": "Offer a Processed Latex Orb, Liquid Latex Bucket, Brood Core, Eye of Ender, or Nether Star to re-awaken the hive.",
+    "message.latexcraft.v3_primordial_goomother.phase2": "The Primordial Goo-Mother Hive ruptures its brood sacs — acidic spores fill the cavern!",
+    "message.latexcraft.v3_primordial_goomother.phase3": "The Abyssal Maw splits wide — the Primordial Goo-Mother Hive enters Rampage!",
+    "message.latexcraft.v3_primordial_goomother.rampage": "The Primordial Goo-Mother Hive unleashes a subterranean rampage!",
+    "message.latexcraft.v3_primordial_goomother.arena_unsealed": "The Brood Nexus seals shatter — the arena perimeter is unsealed!",
+    "subtitles.latexcraft.v3_goomother_idle": "Primordial Goo-Mother Hive pulses",
+    "subtitles.latexcraft.v3_goomother_roar": "Primordial Goo-Mother Hive roars",
+    "subtitles.latexcraft.v3_goomother_eruption": "Ten-tendril seismic floor eruption",
+    "subtitles.latexcraft.v3_goomother_floodwave": "Viscous latex goo floodwave surges",
+    "subtitles.latexcraft.v3_goomother_vortex": "Abyssal maw gravity pull howls",
+    "subtitles.latexcraft.v3_goomother_death": "Primordial Goo-Mother Hive collapses"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_primordial_goomother": "Alveare Madre-Goo Primordiale",
+    "block.latexcraft.v3_goomother_summon_altar": "Altare di Evocazione del Nesso della Covata",
+    "item.latexcraft.v3_goomother_summon_altar": "Altare di Evocazione del Nesso della Covata",
+    "item.latexcraft.v3_goomother_brood_core": "Nucleo della Covata Primordiale",
+    "item.latexcraft.v3_primordial_goomother_spawn_egg": "Uovo Generatore di Alveare Madre-Goo Primordiale",
+    "tooltip.latexcraft.v3_goomother_brood_core.lore": "Cuore bioluminescente pulsante strappato all'Alveare Madre-Goo Primordiale nel Nesso della Covata Profonda.",
+    "tooltip.latexcraft.v3_goomother_brood_core.buff": "Risonanza dell'Alveare: Rigenerazione II (15s), Assorbimento III (45s), Resistenza I (30s) e Visione Notturna (60s).",
+    "tooltip.latexcraft.v3_goomother_brood_core.use": "Clic destro per canalizzare la vitalità del Lattice primordiale (ricarica 45s), o offri a un Altare del Nesso della Covata.",
+    "message.latexcraft.v3_goomother_brood_core.pulse": "Il Nucleo della Covata Primordiale pulsa di vitalità del Lattice sotterraneo!",
+    "message.latexcraft.v3_goomother_summon_altar.summoned": "La Caverna Profonda trema — L'Alveare Madre-Goo Primordiale si risveglia!",
+    "message.latexcraft.v3_goomother_summon_altar.peaceful": "L'Alveare Madre-Goo Primordiale non può essere evocato in difficoltà Pacifica.",
+    "message.latexcraft.v3_goomother_summon_altar.boss_active": "Un Alveare Madre-Goo Primordiale domina già questa caverna!",
+    "message.latexcraft.v3_goomother_summon_altar.cooldown": "L'Altare del Nesso della Covata si sta ancora rigenerando (%s s rimanenti).",
+    "message.latexcraft.v3_goomother_summon_altar.needs_catalyst": "Offri una Sfera di Lattice Lavorato, un Secchio di Lattice Liquido, un Nucleo della Covata, un Occhio di Ender o una Stella del Nether per risvegliare l'alveare.",
+    "message.latexcraft.v3_primordial_goomother.phase2": "L'Alveare Madre-Goo Primordiale lacera le sue sacche — spore acide invadono la caverna!",
+    "message.latexcraft.v3_primordial_goomother.phase3": "Le Fauci Abissali si spalancano — l'Alveare Madre-Goo Primordiale entra in Furia!",
+    "message.latexcraft.v3_primordial_goomother.rampage": "L'Alveare Madre-Goo Primordiale scatena una furia sotterranea!",
+    "message.latexcraft.v3_primordial_goomother.arena_unsealed": "I sigilli del Nesso della Covata si infrangono — il perimetro dell'arena è dissigillato!",
+    "subtitles.latexcraft.v3_goomother_idle": "Alveare Madre-Goo Primordiale pulsa",
+    "subtitles.latexcraft.v3_goomother_roar": "Alveare Madre-Goo Primordiale ruggisce",
+    "subtitles.latexcraft.v3_goomother_eruption": "Eruzione sismica dei dieci tentacoli",
+    "subtitles.latexcraft.v3_goomother_floodwave": "Onda viscosa di goo di Lattice avanza",
+    "subtitles.latexcraft.v3_goomother_vortex": "Attrazione gravitazionale delle fauci abissali",
+    "subtitles.latexcraft.v3_goomother_death": "Alveare Madre-Goo Primordiale collassa"
+  }
+}

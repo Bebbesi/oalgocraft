@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_prismatic_crystal_stag_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -8992584
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -5755292
+      }
+    ]
+  }
+}

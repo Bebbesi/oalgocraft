@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "M",
+    "G",
+    "M"
+  ],
+  "key": {
+    "M": "latexcraft:v3_struct_temple_monolith_block",
+    "G": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_fluted_temple_column",
+    "count": 2
+  }
+}

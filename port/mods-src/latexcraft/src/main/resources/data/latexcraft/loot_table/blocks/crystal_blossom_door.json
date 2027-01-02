@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "latexcraft:blocks/crystal_blossom_door",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:crystal_blossom_door",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "latexcraft:crystal_blossom_door",
+            "state": {
+              "half": "lower"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:vulcanized_rubber",
+  "core": [
+    "minecraft:copper_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:redstone"
+  ],
+  "min_pressure": 150,
+  "result": {
+    "id": "latexcraft:polymer_extruder_cable",
+    "count": 4
+  },
+  "byproduct": {
+    "id": "latexcraft:latex_strap",
+    "count": 1
+  },
+  "byproduct_chance": 0.2,
+  "extrusion_time": 120,
+  "fe_per_tick": 32,
+  "experience": 0.45,
+  "group": "polymer_extruder_cable"
+}

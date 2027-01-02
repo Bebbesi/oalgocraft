@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:rubber_steel_ingot",
+  "layer": "latexcraft:steel_laminator_composite_sheet",
+  "fluid_amount": 0,
+  "result": {
+    "id": "latexcraft:steel_laminator_armored_plate",
+    "count": 1
+  },
+  "pressing_time": 160,
+  "experience": 0.8,
+  "group": "steel_laminator_armored_plate"
+}

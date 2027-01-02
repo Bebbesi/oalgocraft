@@ -6,6 +6,7 @@ import com.oalgocraft.core.compat.NourishedReadmeBridge;
 import com.oalgocraft.core.events.TemptRangeAttributeCompat;
 import com.oalgocraft.core.network.ModNetwork;
 import com.oalgocraft.core.perf.BlockStateCacheDedup;
+import com.oalgocraft.core.perf.DataFixerCaches;
 import com.oalgocraft.core.perf.MixinCacheCleaner;
 import com.oalgocraft.core.perf.ValueInterner;
 import com.oalgocraft.core.progression.QuestAgeProgression;
@@ -18,6 +19,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
@@ -27,6 +29,9 @@ public final class OalgoCraft {
     public static final Logger LOG = LogUtils.getLogger();
 
     public OalgoCraft(IEventBus modBus) {
+        // Pin DataFixerUpper across boot until ServerStartedEvent ("Done") on servers or
+        // FMLLoadCompleteEvent on clients so idle eviction never forces a second DFU rebuild mid-boot.
+        DataFixerCaches.pinBoot();
         NourishedReadmeBridge.materializeBundledReadmes();
         modBus.addListener(ModNetwork::register);
         modBus.addListener(EventPriority.LOWEST, LegacyDataMapBridge::onModifyDefaultComponents);
@@ -37,6 +42,9 @@ public final class OalgoCraft {
         modBus.addListener(EventPriority.LOWEST, TemptRangeAttributeCompat::onModifyEntityAttributes);
         modBus.addListener(EventPriority.LOWEST, OalgoCraft::onLoadComplete);
         NeoForge.EVENT_BUS.addListener(LegacyDataMapBridge::onTagsUpdated);
+        NeoForge.EVENT_BUS.addListener(DataFixerCaches::onServerAboutToStart);
+        NeoForge.EVENT_BUS.addListener(DataFixerCaches::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(DataFixerCaches::onServerStopped);
         QuestAgeProgression.registerCompletionListener();
         GravestoneCuriosSupport.registerEvents();
     }
@@ -49,6 +57,11 @@ public final class OalgoCraft {
             BlockStateCacheDedup.clearAfterBoot();
             ValueInterner.clearBootTables();
             MixinCacheCleaner.pruneOnceAfterLoadComplete();
+            // Dedicated servers keep DFU pinned until ServerStartedEvent ("Done") after world load.
+            // Clients release here (and re-pin during integrated server startup via ServerAboutToStartEvent).
+            if (FMLEnvironment.getDist() == null || !FMLEnvironment.getDist().isDedicatedServer()) {
+                DataFixerCaches.unpinBoot();
+            }
         });
     }
 }

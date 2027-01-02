@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "primary": "minecraft:basalt",
+  "fluid_kind": "any_latex",
+  "fluid_amount": 250,
+  "min_heat": 260,
+  "result": {
+    "id": "latexcraft:vulcanized_basalt",
+    "count": 4
+  },
+  "cooking_time": 140,
+  "fe_per_tick": 32,
+  "experience": 0.45,
+  "group": "vulcanized_basalt"
+}

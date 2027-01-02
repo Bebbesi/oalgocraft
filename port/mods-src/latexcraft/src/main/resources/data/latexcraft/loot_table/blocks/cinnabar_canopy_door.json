@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "latexcraft:blocks/cinnabar_canopy_door",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:cinnabar_canopy_door",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "latexcraft:cinnabar_canopy_door",
+            "state": {
+              "half": "lower"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

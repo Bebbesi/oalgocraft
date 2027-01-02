@@ -3,6 +3,11 @@
   "values": [
     "latexcraft:gilded_obsidian_wall",
     "latexcraft:amethyst_crystal_wall",
-    "latexcraft:vulcanized_basalt_wall"
+    "latexcraft:vulcanized_basalt_wall",
+    "latexcraft:v3_struct_obsidian_fortress_wall",
+    "latexcraft:v3_struct_ribbed_bulkhead_wall",
+    "latexcraft:v3_struct_sunken_phosphor_wall",
+    "latexcraft:v3_struct_temple_monolith_wall",
+    "latexcraft:v3_struct_vulcanized_ashlar_wall"
   ]
 }

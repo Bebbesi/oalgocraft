@@ -1,0 +1,114 @@
+{
+  "type": "minecraft:overlay",
+  "features": [
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 3
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:amethyst_latex_geode_core",
+                  "weight": 4
+                },
+                {
+                  "data": "latexcraft:cracked_amethyst_basalt",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:amethyst_geode_bricks",
+                  "weight": 2
+                }
+              ]
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:obsidian_crystal_cluster_tall",
+                  "weight": 4
+                },
+                {
+                  "data": "latexcraft:rose_crystal_spire",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:crimson_crystal_cluster",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:chrome_mineral_cluster",
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": []
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "type": "minecraft:weighted",
+          "entries": [
+            {
+              "data": "latexcraft:glowing_resin_geode_bud",
+              "weight": 4
+            },
+            {
+              "data": "latexcraft:obsidian_latex_crystal",
+              "weight": 3
+            }
+          ]
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_block_tag",
+                "tag": "minecraft:air"
+              },
+              {
+                "type": "minecraft:has_sturdy_face",
+                "direction": "up",
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

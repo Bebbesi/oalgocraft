@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:rubber_steel_blade",
+  "fluid_type": "any_goo",
+  "fluid_amount": 1000,
+  "required_pressure": 800,
+  "result": {
+    "id": "latexcraft:cult_goo_glaive",
+    "count": 1
+  },
+  "curing_time": 260,
+  "fe_per_tick": 40,
+  "experience": 1.8,
+  "preserve_components": true,
+  "group": "curing_autoclave",
+  "reagent": "latexcraft:phosphor_crystal"
+}

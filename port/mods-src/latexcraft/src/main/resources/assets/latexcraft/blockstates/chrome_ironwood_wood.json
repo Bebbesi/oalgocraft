@@ -1,0 +1,134 @@
+{
+  "variants": {
+    "axis=x": [
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood",
+        "x": 90,
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v2",
+        "x": 90,
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v3",
+        "x": 90,
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v4",
+        "x": 90,
+        "y": 90,
+        "weight": 3
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood",
+        "y": 0,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v2",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v2",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v2",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v3",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v3",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v3",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v3",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v4",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v4",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v4",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v4",
+        "y": 270,
+        "weight": 3
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood",
+        "x": 90,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v2",
+        "x": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v3",
+        "x": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_wood_v4",
+        "x": 90,
+        "weight": 3
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:v3_decor_bone_rubber_chandelier"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "latexcraft:blocks/v3_decor_bone_rubber_chandelier"
+}

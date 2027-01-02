@@ -1,0 +1,743 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-bio-lush-10",
+  "lang_en": {
+    "biome.latexcraft.v3_lush_primeval_rubber_rainforest": "Primeval Rubber Rainforest",
+    "biome.latexcraft.v3_lush_weeping_white_canopy": "Weeping White Canopy",
+    "biome.latexcraft.v3_lush_emerald_gloss_jungle": "Emerald Gloss Jungle",
+    "biome.latexcraft.v3_lush_elastomer_mangroves": "Elastomer Mangroves",
+    "biome.latexcraft.v3_lush_amber_sap_fen": "Amber Sap Fen",
+    "biome.latexcraft.v3_lush_velvet_moss_highlands": "Velvet Moss Highlands",
+    "biome.latexcraft.v3_lush_giant_canopy_sanctuary": "Giant Canopy Sanctuary",
+    "biome.latexcraft.v3_lush_dewdrop_latex_meadow": "Dewdrop Latex Meadow",
+    "biome.latexcraft.v3_lush_overgrown_vine_gorge": "Overgrown Vine Gorge",
+    "biome.latexcraft.v3_lush_silkbark_oldgrowth": "Silkbark Oldgrowth"
+  },
+  "lang_it": {
+    "biome.latexcraft.v3_lush_primeval_rubber_rainforest": "Foresta Pluviale di Gomma Primordiale",
+    "biome.latexcraft.v3_lush_weeping_white_canopy": "Volta Piangente di Lattice Bianco",
+    "biome.latexcraft.v3_lush_emerald_gloss_jungle": "Giungla Lucida di Smeraldo",
+    "biome.latexcraft.v3_lush_elastomer_mangroves": "Mangrovie d'Elastomero",
+    "biome.latexcraft.v3_lush_amber_sap_fen": "Torbiera di Linfa d'Ambra",
+    "biome.latexcraft.v3_lush_velvet_moss_highlands": "Altopiani di Muschio Vellutato",
+    "biome.latexcraft.v3_lush_giant_canopy_sanctuary": "Santuario della Volta Gigante",
+    "biome.latexcraft.v3_lush_dewdrop_latex_meadow": "Prateria di Rugiada di Lattice",
+    "biome.latexcraft.v3_lush_overgrown_vine_gorge": "Gola Rigogliosa delle Liane",
+    "biome.latexcraft.v3_lush_silkbark_oldgrowth": "Foresta Antica di Corteccia di Seta"
+  },
+  "tags": {
+    "latexcraft:worldgen/biome/is_latex_dimension": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/is_lush_latex": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_bioluminescent_arboretum": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_bioluminescent_mushroom_sanctum": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_glowing_mushroom_grotto": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_subterranean_fungus_village": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_subterranean_waterfall_shrine": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_crystal_geode_chapel": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_underground_resin_cistern": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_abyssal_brood_hive": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_abyssal_labyrinth_vault": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_prismatic_geode_nexus": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/velvet_canopy_treehouse": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/overgrown_botanical_greenhouse": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_velvet_moss_highlands"
+    ],
+    "latexcraft:worldgen/biome/has_structure/resin_sap_collector_shrine": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_giant_canopy_sanctuary"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mossy_latex_waystone_arch": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/velvet_moonlight_pagoda": [
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/velvet_royal_conservatory": [
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/amethyst_crystal_botanical_dome": [
+      "latexcraft:v3_lush_silkbark_oldgrowth",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_velvet_moss_highlands"
+    ],
+    "latexcraft:worldgen/biome/has_structure/chrome_arbor_gazebo": [
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_giant_canopy_sanctuary"
+    ],
+    "latexcraft:worldgen/biome/has_structure/chrome_botanical_atrium": [
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_giant_canopy_sanctuary"
+    ],
+    "latexcraft:worldgen/biome/has_structure/rubber_harvester_hamlet": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_amber_sap_fen"
+    ],
+    "latexcraft:worldgen/biome/has_structure/velvet_royal_stables_pavilion": [
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_velvet_moss_highlands"
+    ],
+    "latexcraft:worldgen/biome/has_structure/velvet_opera_pavilion": [
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_dewdrop_latex_meadow"
+    ],
+    "latexcraft:worldgen/biome/has_structure/rose_crystal_wind_chime_tower": [
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_velvet_imperial_palace": [
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_obsidian_empress_palace": [
+      "latexcraft:v3_lush_silkbark_oldgrowth",
+      "latexcraft:v3_lush_velvet_moss_highlands"
+    ],
+    "latexcraft:worldgen/biome/has_structure/marsh_weeping_willow_pagoda": [
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen"
+    ],
+    "latexcraft:worldgen/biome/has_structure/marsh_bioluminescent_lantern_bridge": [
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_overgrown_vine_gorge"
+    ],
+    "latexcraft:worldgen/biome/has_structure/marsh_lantern_pier_village": [
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_amber_sap_fen"
+    ],
+    "latexcraft:worldgen/biome/has_structure/pearlescent_stilt_outpost": [
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_weeping_white_canopy"
+    ],
+    "latexcraft:worldgen/biome/has_structure/pearlescent_lotus_monastery": [
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_weeping_white_canopy"
+    ],
+    "latexcraft:worldgen/biome/has_structure/pearlescent_grand_pagoda_bridge": [
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_weeping_white_canopy"
+    ],
+    "latexcraft:worldgen/biome/has_structure/bioluminescent_tide_shrine": [
+      "latexcraft:v3_lush_elastomer_mangroves"
+    ],
+    "latexcraft:worldgen/biome/has_structure/glowing_resin_alchemist_hut": [
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_emerald_gloss_jungle"
+    ],
+    "latexcraft:worldgen/biome/has_structure/crimson_alchemist_greenhouse": [
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_emerald_gloss_jungle"
+    ],
+    "latexcraft:worldgen/biome/has_structure/abyss_canyon_suspension_bridge": [
+      "latexcraft:v3_lush_overgrown_vine_gorge"
+    ],
+    "latexcraft:worldgen/biome/has_structure/abyssal_canyon_watch_bridge": [
+      "latexcraft:v3_lush_overgrown_vine_gorge"
+    ],
+    "latexcraft:worldgen/biome/has_structure/collapsed_goo_aqueduct": [
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_elastomer_mangroves"
+    ],
+    "latexcraft:worldgen/biome/has_structure/grand_obsidian_viaduct_bridge": [
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_velvet_moss_highlands"
+    ],
+    "latexcraft:worldgen/biome/has_structure/abyssal_overlook_balcony": [
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_velvet_moss_highlands"
+    ]
+  },
+  "biome_entries": [
+    {
+      "biome": "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "category": "lush",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          0.35,
+          0.85
+        ],
+        "humidity": [
+          0.55,
+          1.0
+        ],
+        "continentalness": [
+          0.05,
+          0.65
+        ],
+        "erosion": [
+          -0.2,
+          0.45
+        ],
+        "depth": 0.0,
+        "weirdness": [
+          -1.0,
+          0.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:dim_rubber_grass",
+        "under_block": "latexcraft:latex_basin_mud",
+        "underwater_block": "latexcraft:latex_basin_mud"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:dim_rubber_grass",
+        "top_alt": "latexcraft:glossy_obsidian_turf",
+        "subsurface": "latexcraft:latex_basin_mud",
+        "deep": "latexcraft:vulcanized_cobble",
+        "steep": "latexcraft:vulcanized_basalt",
+        "ceiling": "latexcraft:mossy_vulcanized_cobble",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_lush_weeping_white_canopy",
+      "category": "lush",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          -0.65,
+          -0.1
+        ],
+        "humidity": [
+          0.5,
+          1.0
+        ],
+        "continentalness": [
+          -0.1,
+          0.6
+        ],
+        "erosion": [
+          0.0,
+          0.6
+        ],
+        "depth": 0.0,
+        "weirdness": [
+          -1.0,
+          0.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:glossy_obsidian_turf",
+        "under_block": "latexcraft:pearlescent_latex_shale",
+        "underwater_block": "latexcraft:pearlescent_latex_shale"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:glossy_obsidian_turf",
+        "top_alt": "latexcraft:pearlescent_latex_shale",
+        "subsurface": "latexcraft:pearlescent_latex_shale",
+        "deep": "latexcraft:metallic_rubber_shale",
+        "steep": "latexcraft:pearlescent_latex_shale",
+        "ceiling": "latexcraft:pearlescent_latex_shale",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_lush_emerald_gloss_jungle",
+      "category": "lush",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          0.35,
+          0.85
+        ],
+        "humidity": [
+          0.55,
+          1.0
+        ],
+        "continentalness": [
+          0.05,
+          0.65
+        ],
+        "erosion": [
+          -0.2,
+          0.45
+        ],
+        "depth": 0.0,
+        "weirdness": [
+          0.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:dim_rubber_grass",
+        "under_block": "latexcraft:mossy_rubber_slate",
+        "underwater_block": "latexcraft:latex_basin_mud"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:dim_rubber_grass",
+        "top_alt": "latexcraft:glowing_mycelium_turf",
+        "subsurface": "latexcraft:mossy_rubber_slate",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:mossy_vulcanized_cobble",
+        "ceiling": "latexcraft:mossy_rubber_slate",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_lush_elastomer_mangroves",
+      "category": "lush",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          0.2,
+          0.85
+        ],
+        "humidity": [
+          0.5,
+          1.0
+        ],
+        "continentalness": [
+          -0.3,
+          0.05
+        ],
+        "erosion": [
+          0.2,
+          1.0
+        ],
+        "depth": 0.0,
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:latex_basin_mud",
+        "under_block": "latexcraft:latex_basin_mud",
+        "underwater_block": "latexcraft:latex_basin_mud"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:latex_basin_mud",
+        "top_alt": "latexcraft:dim_rubber_grass",
+        "subsurface": "latexcraft:latex_basin_mud",
+        "deep": "latexcraft:vulcanized_cobble",
+        "steep": "latexcraft:mossy_vulcanized_cobble",
+        "ceiling": "latexcraft:latex_basin_mud",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_lush_amber_sap_fen",
+      "category": "lush",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          -0.15,
+          0.25
+        ],
+        "humidity": [
+          0.55,
+          1.0
+        ],
+        "continentalness": [
+          -0.25,
+          0.2
+        ],
+        "erosion": [
+          0.35,
+          1.0
+        ],
+        "depth": 0.0,
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:mossy_rubber_slate",
+        "under_block": "latexcraft:latex_basin_mud",
+        "underwater_block": "latexcraft:latex_basin_mud"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:mossy_rubber_slate",
+        "top_alt": "latexcraft:cured_resin_amber_block",
+        "subsurface": "latexcraft:latex_basin_mud",
+        "deep": "latexcraft:resin_veined_slate",
+        "steep": "latexcraft:crimson_resin_stone",
+        "ceiling": "latexcraft:resin_veined_slate",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_lush_velvet_moss_highlands",
+      "category": "lush",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          -0.85,
+          -0.15
+        ],
+        "humidity": [
+          0.25,
+          1.0
+        ],
+        "continentalness": [
+          0.2,
+          1.0
+        ],
+        "erosion": [
+          -0.85,
+          -0.25
+        ],
+        "depth": 0.0,
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:velvet_mossy_obsidian",
+        "under_block": "latexcraft:mossy_rubber_slate",
+        "underwater_block": "latexcraft:mossy_vulcanized_cobble"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:velvet_mossy_obsidian",
+        "top_alt": "latexcraft:dim_rubber_grass",
+        "subsurface": "latexcraft:mossy_rubber_slate",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:vulcanized_basalt",
+        "ceiling": "latexcraft:velvet_mossy_obsidian",
+        "shore": "latexcraft:mossy_vulcanized_cobble"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "category": "lush",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          -0.15,
+          0.35
+        ],
+        "humidity": [
+          0.45,
+          1.0
+        ],
+        "continentalness": [
+          0.35,
+          1.0
+        ],
+        "erosion": [
+          -0.25,
+          0.35
+        ],
+        "depth": 0.0,
+        "weirdness": [
+          -1.0,
+          0.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:glossy_obsidian_turf",
+        "under_block": "latexcraft:mossy_rubber_slate",
+        "underwater_block": "latexcraft:latex_basin_mud"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:glossy_obsidian_turf",
+        "top_alt": "latexcraft:glowing_mycelium_turf",
+        "subsurface": "latexcraft:mossy_rubber_slate",
+        "deep": "latexcraft:striated_rubber_strata",
+        "steep": "latexcraft:vulcanized_basalt",
+        "ceiling": "latexcraft:velvet_mossy_obsidian",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "category": "lush",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          -0.2,
+          0.35
+        ],
+        "humidity": [
+          0.15,
+          0.55
+        ],
+        "continentalness": [
+          0.05,
+          0.75
+        ],
+        "erosion": [
+          0.35,
+          1.0
+        ],
+        "depth": 0.0,
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:dim_rubber_grass",
+        "under_block": "latexcraft:pearlescent_latex_shale",
+        "underwater_block": "latexcraft:pearlescent_latex_shale"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:dim_rubber_grass",
+        "top_alt": "latexcraft:glossy_obsidian_turf",
+        "subsurface": "latexcraft:pearlescent_latex_shale",
+        "deep": "latexcraft:rubber_waste_rock",
+        "steep": "latexcraft:mossy_vulcanized_cobble",
+        "ceiling": "latexcraft:pearlescent_latex_shale",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_lush_overgrown_vine_gorge",
+      "category": "lush",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          -0.1,
+          0.45
+        ],
+        "humidity": [
+          0.3,
+          0.9
+        ],
+        "continentalness": [
+          -0.05,
+          0.75
+        ],
+        "erosion": [
+          -0.65,
+          -0.15
+        ],
+        "depth": 0.0,
+        "weirdness": [
+          0.1,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:mossy_vulcanized_cobble",
+        "under_block": "latexcraft:mossy_rubber_slate",
+        "underwater_block": "latexcraft:latex_basin_mud"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:mossy_vulcanized_cobble",
+        "top_alt": "latexcraft:dim_rubber_grass",
+        "subsurface": "latexcraft:mossy_rubber_slate",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:velvet_mossy_obsidian",
+        "ceiling": "latexcraft:mossy_vulcanized_cobble",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_lush_silkbark_oldgrowth",
+      "category": "lush",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          -0.65,
+          -0.1
+        ],
+        "humidity": [
+          0.5,
+          1.0
+        ],
+        "continentalness": [
+          0.15,
+          1.0
+        ],
+        "erosion": [
+          -0.25,
+          0.35
+        ],
+        "depth": 0.0,
+        "weirdness": [
+          0.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:velvet_mossy_obsidian",
+        "under_block": "latexcraft:mossy_rubber_slate",
+        "underwater_block": "latexcraft:pearlescent_latex_shale"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:velvet_mossy_obsidian",
+        "top_alt": "latexcraft:glowing_mycelium_turf",
+        "subsurface": "latexcraft:mossy_rubber_slate",
+        "deep": "latexcraft:rose_quartz_veined_slate",
+        "steep": "latexcraft:cracked_amethyst_basalt",
+        "ceiling": "latexcraft:velvet_mossy_obsidian",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    }
+  ]
+}

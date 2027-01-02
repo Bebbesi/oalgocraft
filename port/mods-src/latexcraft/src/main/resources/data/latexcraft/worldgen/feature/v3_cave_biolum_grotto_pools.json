@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:lake",
+  "barrier": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:glowing_mycelium_turf",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:cracked_amethyst_basalt",
+        "weight": 3
+      },
+      {
+        "data": "latexcraft:pearlescent_latex_shale",
+        "weight": 3
+      }
+    ]
+  },
+  "can_place_feature": {
+    "type": "minecraft:true"
+  },
+  "can_replace_with_air_or_fluid": {
+    "type": "minecraft:not",
+    "predicate": {
+      "type": "minecraft:matching_block_tag",
+      "tag": "minecraft:features_cannot_replace"
+    }
+  },
+  "can_replace_with_barrier": {
+    "type": "minecraft:not",
+    "predicate": {
+      "type": "minecraft:matching_block_tag",
+      "tag": "minecraft:features_cannot_replace"
+    }
+  },
+  "fluid": {
+    "id": "latexcraft:liquid_goo_block",
+    "properties": {
+      "level": "0"
+    }
+  }
+}

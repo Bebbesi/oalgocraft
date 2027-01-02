@@ -1,0 +1,16 @@
+{
+  "fallback": "latexcraft:v3_str_dung_flooded_biolum_vault_caps",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "latexcraft:v3_str_dung_flooded_biolum_vault_side_room",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    }
+  ]
+}

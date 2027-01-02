@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_top_left_open",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bottom": "latexcraft:block/weeping_white_latex_door_bottom",
+    "top": "latexcraft:block/weeping_white_latex_door_top"
+  }
+}

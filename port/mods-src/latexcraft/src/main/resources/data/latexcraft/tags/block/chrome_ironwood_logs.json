@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:chrome_ironwood_log",
+    "latexcraft:chrome_ironwood_wood",
+    "latexcraft:stripped_chrome_ironwood_log",
+    "latexcraft:stripped_chrome_ironwood_wood"
+  ]
+}

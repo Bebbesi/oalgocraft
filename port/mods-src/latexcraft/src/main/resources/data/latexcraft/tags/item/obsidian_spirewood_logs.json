@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:obsidian_spirewood_log",
+    "latexcraft:obsidian_spirewood_wood",
+    "latexcraft:stripped_obsidian_spirewood_log",
+    "latexcraft:stripped_obsidian_spirewood_wood"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "activated=false,facing=north": {
+      "model": "latexcraft:block/v3_goomother_summon_altar"
+    },
+    "activated=true,facing=north": {
+      "model": "latexcraft:block/v3_goomother_summon_altar_activated"
+    },
+    "activated=false,facing=east": {
+      "model": "latexcraft:block/v3_goomother_summon_altar",
+      "y": 90
+    },
+    "activated=true,facing=east": {
+      "model": "latexcraft:block/v3_goomother_summon_altar_activated",
+      "y": 90
+    },
+    "activated=false,facing=south": {
+      "model": "latexcraft:block/v3_goomother_summon_altar",
+      "y": 180
+    },
+    "activated=true,facing=south": {
+      "model": "latexcraft:block/v3_goomother_summon_altar_activated",
+      "y": 180
+    },
+    "activated=false,facing=west": {
+      "model": "latexcraft:block/v3_goomother_summon_altar",
+      "y": 270
+    },
+    "activated=true,facing=west": {
+      "model": "latexcraft:block/v3_goomother_summon_altar_activated",
+      "y": 270
+    }
+  }
+}

@@ -38,4 +38,13 @@ class BurnerFuelTest {
         fire.setRemaining(-5);
         assertEquals(0, fire.remaining());
     }
+
+    @Test
+    void nonPositiveFuelAdditionDoesNotReduceBurnTime() {
+        BurnerFuel fire = new BurnerFuel();
+        fire.add(100);
+        fire.add(0);
+        fire.add(-50);
+        assertEquals(100, fire.remaining());
+    }
 }

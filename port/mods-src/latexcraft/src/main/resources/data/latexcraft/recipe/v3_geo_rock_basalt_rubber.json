@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "FB",
+    "BF"
+  ],
+  "key": {
+    "F": "latexcraft:v3_geo_rock_fractured_basalt",
+    "B": "latexcraft:vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:v3_geo_rock_basalt_rubber",
+    "count": 4
+  }
+}

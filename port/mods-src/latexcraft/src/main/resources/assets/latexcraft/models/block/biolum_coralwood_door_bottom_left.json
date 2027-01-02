@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bottom": "latexcraft:block/biolum_coralwood_door_bottom",
+    "top": "latexcraft:block/biolum_coralwood_door_top"
+  }
+}

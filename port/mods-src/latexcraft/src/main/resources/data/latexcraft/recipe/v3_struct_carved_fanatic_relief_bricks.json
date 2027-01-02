@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GAG",
+    "AAA",
+    "GAG"
+  ],
+  "key": {
+    "A": "latexcraft:v3_struct_vulcanized_ashlar_bricks",
+    "G": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_carved_fanatic_relief_bricks",
+    "count": 6
+  }
+}

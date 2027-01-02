@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_struct_cracked_temple_bricks_0",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_cracked_temple_bricks_1",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_cracked_temple_bricks_2",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/v3_struct_cracked_temple_bricks_3",
+        "weight": 2
+      }
+    ]
+  }
+}

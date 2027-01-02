@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SA",
+    "AS"
+  ],
+  "key": {
+    "S": "latexcraft:pearlescent_latex_shale",
+    "A": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_opalescent_tile",
+    "count": 4
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "latexcraft:blocks/hollow_root_giant_log",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:hollow_root_giant_log"
+        }
+      ]
+    }
+  ]
+}

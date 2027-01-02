@@ -56,13 +56,59 @@ public final class SaveUtil {
         }
 
         final int minLightSection = WorldUtil.getMinLightSection(serverLevel);
-        ListIterator<SerializableChunkData.SectionData> iterator = data.sectionData().listIterator(); // mutable in vanilla
+        final int totalLightSections = WorldUtil.getTotalLightSections(serverLevel);
+        injectLightSections(minLightSection, totalLightSections, blockNibbleSaveStates, skyNibbleSaveStates, data.sectionData());
+    }
+
+    public static void injectLightSections(
+            final int minLightSection,
+            final int totalLightSections,
+            final SWMRNibbleArray.SaveState[] blockNibbleSaveStates,
+            final SWMRNibbleArray.SaveState[] skyNibbleSaveStates,
+            final List<SerializableChunkData.SectionData> sectionDataList
+    ) {
+        final boolean[] present = new boolean[totalLightSections];
+        ListIterator<SerializableChunkData.SectionData> iterator = sectionDataList.listIterator();
         while (iterator.hasNext()) {
             SerializableChunkData.SectionData sectionData = iterator.next();
             int index = sectionData.y() - minLightSection;
+            if (index >= 0 && index < totalLightSections) {
+                present[index] = true;
+            }
             byte[] blockRaw = (index >= 0 && index < blockNibbleSaveStates.length && blockNibbleSaveStates[index] != null) ? blockNibbleSaveStates[index].data : null;
             byte[] skyRaw = (index >= 0 && index < skyNibbleSaveStates.length && skyNibbleSaveStates[index] != null) ? skyNibbleSaveStates[index].data : null;
             iterator.set(new SerializableChunkData.SectionData(sectionData.y(), sectionData.chunkSection(), blockRaw != null ? new DataLayer(blockRaw) : null, skyRaw != null ? new DataLayer(skyRaw) : null));
+        }
+
+        // MC 26.4 SerializableChunkData.copyOf omits padding sections (minLightSection / maxLightSection)
+        // when vanilla light reads are stubbed out; synthesize any missing sections that carry light data
+        // in ascending Y order so boundary block/sky light is never dropped on save.
+        for (int index = 0; index < totalLightSections; index++) {
+            if (present[index]) {
+                continue;
+            }
+            byte[] blockRaw = (index < blockNibbleSaveStates.length && blockNibbleSaveStates[index] != null) ? blockNibbleSaveStates[index].data : null;
+            byte[] skyRaw = (index < skyNibbleSaveStates.length && skyNibbleSaveStates[index] != null) ? skyNibbleSaveStates[index].data : null;
+            if (blockRaw == null && skyRaw == null) {
+                continue;
+            }
+            final int sectionY = minLightSection + index;
+            final SerializableChunkData.SectionData extra = new SerializableChunkData.SectionData(
+                    sectionY,
+                    null,
+                    blockRaw != null ? new DataLayer(blockRaw) : null,
+                    skyRaw != null ? new DataLayer(skyRaw) : null
+            );
+            final int size = sectionDataList.size();
+            if (size == 0 || sectionY > sectionDataList.get(size - 1).y()) {
+                sectionDataList.add(extra);
+            } else {
+                int insertAt = 0;
+                while (insertAt < size && sectionDataList.get(insertAt).y() < sectionY) {
+                    insertAt++;
+                }
+                sectionDataList.add(insertAt, extra);
+            }
         }
     }
 

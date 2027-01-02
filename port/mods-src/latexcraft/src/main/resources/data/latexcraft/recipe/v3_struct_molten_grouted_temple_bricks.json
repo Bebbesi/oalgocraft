@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AAA",
+    "AMA",
+    "AAA"
+  ],
+  "key": {
+    "A": "latexcraft:v3_struct_vulcanized_ashlar_bricks",
+    "M": "minecraft:magma_cream"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_molten_grouted_temple_bricks",
+    "count": 8
+  }
+}

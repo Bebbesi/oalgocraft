@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:chrome_mineral_cluster",
+  "secondary": "minecraft:iron_ingot",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:molten_foundry_steel_ingot",
+    "count": 2
+  },
+  "cooking_time": 220,
+  "experience": 1.2,
+  "group": "molten_foundry_steel_ingot"
+}

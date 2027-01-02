@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "latexcraft:block/v3_struct_ribbed_bulkhead_0",
+    "top": "latexcraft:block/v3_struct_ribbed_bulkhead_0",
+    "side": "latexcraft:block/v3_struct_ribbed_bulkhead_0"
+  }
+}

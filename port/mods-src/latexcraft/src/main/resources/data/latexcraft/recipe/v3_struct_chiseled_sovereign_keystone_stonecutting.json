@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:v3_struct_temple_monolith_block",
+  "result": {
+    "id": "latexcraft:v3_struct_chiseled_sovereign_keystone",
+    "count": 1
+  }
+}

@@ -203,4 +203,50 @@ class AgeJeiRefreshTest {
         assertEquals(List.of("iron_ingot"), restored);
         assertEquals(Set.of("oak_log", "iron_ingot"), jeiVisible);
     }
+
+    @Test
+    void removesAll13886AgeHiddenStacksInSingleBulkPassWithZeroRedundantLockChecks() {
+        AgeJeiVisibility<String, String> visibility = new AgeJeiVisibility<>(s -> s, String::isEmpty);
+        int totalVisible = 20_000;
+        int lockedCount = 13_886;
+        List<String> allStacks = new ArrayList<>(totalVisible);
+        Set<String> locked = new java.util.HashSet<>(lockedCount * 2);
+        for (int i = 0; i < totalVisible; i++) {
+            String id = "mod:item_" + i;
+            allStacks.add(id);
+            if (i < lockedCount) {
+                locked.add(id);
+            }
+        }
+
+        java.util.concurrent.atomic.AtomicInteger removeCalls = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger addCalls = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger lockChecks = new java.util.concurrent.atomic.AtomicInteger();
+        List<Integer> removedBatchSizes = new ArrayList<>();
+
+        int visibleAfter = visibility.refresh(
+                true,
+                true,
+                () -> allStacks,
+                stack -> {
+                    lockChecks.incrementAndGet();
+                    return locked.contains(stack);
+                },
+                null,
+                show -> addCalls.incrementAndGet(),
+                null,
+                hide -> {
+                    removeCalls.incrementAndGet();
+                    removedBatchSizes.add(hide.size());
+                }
+        );
+
+        assertEquals(1, removeCalls.get(), "all 13,886 age-hidden stacks must be removed in ONE single bulk pass");
+        assertEquals(List.of(lockedCount), removedBatchSizes);
+        assertEquals(0, addCalls.get());
+        assertEquals(lockedCount, visibility.hiddenStackCount());
+        assertEquals(totalVisible - lockedCount, visibleAfter);
+        assertEquals(totalVisible, lockChecks.get(),
+                "newly hidden stacks must NOT be re-evaluated a second time inside the same pass");
+    }
 }

@@ -355,17 +355,19 @@ class CristelLibStructureParityTest {
             setFiles = walk.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList();
         }
 
-        assertEquals(35, setFiles.size(), "Expected exactly 35 LatexCraft structure_set JSONs");
+        assertEquals(54, setFiles.size(), "Expected 54 LatexCraft structure_set JSONs (35 legacy + 19 Wave 2 V3)");
 
         Set<String> foundSetIds = new HashSet<>();
         Set<Integer> salts = new HashSet<>();
         Set<String> coveredStructures = new HashSet<>();
+        Set<String> allDiskStructures = com.latexcraft.v3.V3TestRegistrySupport.allDiskStructureIds(dataRoot);
 
         for (Path ssPath : setFiles) {
             String fn = ssPath.getFileName().toString();
             String setId = fn.substring(0, fn.length() - ".json".length());
             assertTrue(foundSetIds.add(setId), "Duplicate structure_set id: " + setId);
-            assertTrue(EXPECTED_STRUCTURE_SETS.containsKey(setId), "Unexpected structure_set: " + setId);
+            boolean isLegacySet = EXPECTED_STRUCTURE_SETS.containsKey(setId);
+            assertTrue(isLegacySet || setId.startsWith("v3_"), "Unexpected non-V3 structure_set: " + setId);
 
             JsonObject obj = parseJsonNoBom(ssPath);
             JsonObject pl = obj.getAsJsonObject("placement");
@@ -388,7 +390,25 @@ class CristelLibStructureParityTest {
                 assertEquals(expected[1], separation, setId + ": separation mismatch");
             }
 
-            if (MEGA_SETS.contains(setId)) {
+            if (setId.startsWith("v3_boss_arenas_")) {
+                assertTrue(spacing >= 100 && spacing <= 116, setId + ": V3 boss arena spacing out of [100..116]: " + spacing);
+                assertTrue(separation >= 50 && separation <= 58, setId + ": V3 boss arena separation out of [50..58]: " + separation);
+            } else if (setId.startsWith("v3_str_col_")) {
+                assertTrue(spacing >= 86 && spacing <= 96, setId + ": V3 colossal spacing out of [86..96]: " + spacing);
+                assertTrue(separation >= 42 && separation <= 48, setId + ": V3 colossal separation out of [42..48]: " + separation);
+            } else if (setId.startsWith("v3_str_lg_")) {
+                assertTrue(spacing >= 52 && spacing <= 68, setId + ": V3 large spacing out of [52..68]: " + spacing);
+                assertTrue(separation >= 24 && separation <= 32, setId + ": V3 large separation out of [24..32]: " + separation);
+            } else if (setId.equals("v3_str_dungeons")) {
+                assertTrue(spacing >= 40 && spacing <= 48, setId + ": V3 dungeon spacing out of [40..48]: " + spacing);
+                assertTrue(separation >= 18 && separation <= 24, setId + ": V3 dungeon separation out of [18..24]: " + separation);
+            } else if (setId.startsWith("v3_str_md_")) {
+                assertTrue(spacing >= 34 && spacing <= 44, setId + ": V3 medium spacing out of [34..44]: " + spacing);
+                assertTrue(separation >= 16 && separation <= 22, setId + ": V3 medium separation out of [16..22]: " + separation);
+            } else if (setId.startsWith("v3_str_sm_")) {
+                assertTrue(spacing >= 22 && spacing <= 30, setId + ": V3 small spacing out of [22..30]: " + spacing);
+                assertTrue(separation >= 10 && separation <= 14, setId + ": V3 small separation out of [10..14]: " + separation);
+            } else if (MEGA_SETS.contains(setId)) {
                 assertTrue(spacing >= 36 && spacing <= 52, setId + ": mega spacing out of [36..52]: " + spacing);
                 assertTrue(separation >= 18 && separation <= 26, setId + ": mega separation out of [18..26]: " + separation);
             } else if (MAJOR_SETS.contains(setId)) {
@@ -424,16 +444,20 @@ class CristelLibStructureParityTest {
                 int weight = entry.get("weight").getAsInt();
                 assertTrue(weight >= 1, setId + ": weight must be >= 1 for " + ref);
                 String structId = ref.substring("latexcraft:".length());
+                assertTrue(allDiskStructures.contains(structId), setId + ": references missing structure " + ref);
                 assertTrue(setMembers.add(structId), setId + ": duplicate structure in set: " + structId);
                 assertTrue(coveredStructures.add(structId), "Structure assigned to multiple sets: " + structId);
             }
 
-            assertEquals(EXPECTED_STRUCTURE_SETS.get(setId), setMembers,
-                    setId + ": structure membership mismatch");
+            if (isLegacySet) {
+                assertEquals(EXPECTED_STRUCTURE_SETS.get(setId), setMembers,
+                        setId + ": legacy structure membership mismatch");
+            }
         }
 
-        assertEquals(EXPECTED_STRUCTURE_SETS.keySet(), foundSetIds, "Structure set IDs mismatch");
-        assertEquals(140, coveredStructures.size(), "Expected exactly 140 structures across all 35 sets");
+        assertTrue(foundSetIds.containsAll(EXPECTED_STRUCTURE_SETS.keySet()), "Missing legacy structure set ID(s)");
+        assertEquals(206, coveredStructures.size(), "Expected all 206 structures across all 54 sets (140 legacy + 66 Wave 2 V3)");
+        assertEquals(allDiskStructures, coveredStructures, "Every worldgen/structure/*.json on disk must be covered by a structure_set");
 
         // Verify zero salt collisions against every other mod's CristelLib placement config in the repo
         Path cristelRoot = repoRoot.resolve("config/cristellib");
@@ -515,8 +539,8 @@ class CristelLibStructureParityTest {
             }
         }
 
-        assertEquals(35, expectedSetIds.size(), "Expected 35 structure sets");
-        assertEquals(140, totalEnabledStructures, "Expected 140 enabled structures in CristelLib toggle config");
+        assertEquals(54, expectedSetIds.size(), "Expected 54 structure sets (35 legacy + 19 Wave 2 V3)");
+        assertEquals(206, totalEnabledStructures, "Expected 206 enabled structures in CristelLib toggle config (140 legacy + 66 Wave 2 V3)");
         assertEquals(expectedSetIds, placementCfg.keySet(),
                 "CristelLib structure_placement_config.json5 has extra or missing structure sets");
         assertEquals(expectedSetIds, toggleCfg.keySet(),
@@ -564,10 +588,18 @@ class CristelLibStructureParityTest {
             }
         }
 
-        // Verify every worldgen/structure/*.json currently present on disk is covered by one of the 35 sets
+        // Verify every worldgen/structure/*.json currently present on disk is covered by one of the 54 sets
         Set<String> allSetMembers = new HashSet<>();
-        for (Set<String> members : EXPECTED_STRUCTURE_SETS.values()) {
-            allSetMembers.addAll(members);
+        try (Stream<Path> walk = Files.list(structureSetDir)) {
+            for (Path ssPath : walk.filter(p -> p.getFileName().toString().endsWith(".json")).toList()) {
+                JsonObject ssObj = parseJsonNoBom(ssPath);
+                for (JsonElement stEl : ssObj.getAsJsonArray("structures")) {
+                    allSetMembers.add(stEl.getAsJsonObject().get("structure").getAsString().substring("latexcraft:".length()));
+                }
+            }
+        }
+        for (Set<String> legacyMembers : EXPECTED_STRUCTURE_SETS.values()) {
+            assertTrue(allSetMembers.containsAll(legacyMembers), "Missing legacy structure(s) from structure_sets");
         }
         Path structuresDir = dataRoot.resolve("worldgen/structure");
         assertTrue(Files.isDirectory(structuresDir), "Missing structures dir: " + structuresDir);
@@ -576,7 +608,7 @@ class CristelLibStructureParityTest {
                 String fn = sp.getFileName().toString();
                 String structId = fn.substring(0, fn.length() - ".json".length());
                 assertTrue(allSetMembers.contains(structId),
-                        "Structure on disk is not wired into any of the 35 structure_sets: " + structId);
+                        "Structure on disk is not wired into any of the 54 structure_sets: " + structId);
 
                 JsonObject sObj = parseJsonNoBom(sp);
                 JsonElement biomesEl = sObj.get("biomes");

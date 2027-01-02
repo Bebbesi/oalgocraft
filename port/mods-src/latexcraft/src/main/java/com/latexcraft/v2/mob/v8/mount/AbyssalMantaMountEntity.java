@@ -5,6 +5,7 @@ import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.fluid.ModFluidsV2;
 import com.latexcraft.v2.fluid.V2LiquidBlock;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
@@ -733,6 +734,23 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
     @Override
     protected SoundEvent getAmbientSound() {
         return this.isSyncedInLiquid() ? SoundEvents.DOLPHIN_SWIM : ModSoundsV2.SWOOPER_IDLE.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 320;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.50F;
     }
 
     @Override

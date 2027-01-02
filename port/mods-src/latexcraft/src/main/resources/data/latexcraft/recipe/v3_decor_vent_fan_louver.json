@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "RIR",
+    "SHS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:industrial_steel_railing",
+    "I": "minecraft:iron_bars",
+    "H": "latexcraft:caution_trim_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_vent_fan_louver",
+    "count": 2
+  }
+}

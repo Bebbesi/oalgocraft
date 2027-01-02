@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  S",
+    " RS",
+    "VR "
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:steel_ring",
+    "V": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:infusion_chamber_weapon_blank"
+  }
+}

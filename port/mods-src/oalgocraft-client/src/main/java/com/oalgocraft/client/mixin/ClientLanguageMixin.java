@@ -39,7 +39,7 @@ public abstract class ClientLanguageMixin {
             boolean defaultRightToLeft,
             CallbackInfoReturnable<ClientLanguage> cir) {
         OALGO$PENDING_FP.remove();
-        if (!LanguageDiskCache.isEnabled() || resourceManager == null || languageStack == null || languageStack.isEmpty()) {
+        if (!LanguageDiskCache.shouldUseDiskCache() || resourceManager == null || languageStack == null || languageStack.isEmpty()) {
             return;
         }
         try {
@@ -80,7 +80,11 @@ public abstract class ClientLanguageMixin {
                 return;
             }
             Map<String, String> storage = accessor.oalgo$getStorage();
-            if (storage != null && !LanguageDiskCache.isLazyDynamicMap(storage) && !storage.isEmpty()) {
+            if (LanguageDiskCache.isLazyDynamicMap(storage)) {
+                LanguageDiskCache.markDynamicLanguagesObserved();
+                return;
+            }
+            if (storage != null && !storage.isEmpty()) {
                 LanguageDiskCache.save(PackFingerprint.resolveCacheDir(), languageStack, fp, storage);
             }
         } catch (Throwable ignored) {

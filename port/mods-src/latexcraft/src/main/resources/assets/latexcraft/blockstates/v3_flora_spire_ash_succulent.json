@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_spire_ash_succulent"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ash_succulent",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ash_succulent",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ash_succulent",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ash_succulent_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ash_succulent_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ash_succulent_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ash_succulent_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ash_succulent_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ash_succulent_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ash_succulent_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ash_succulent_var3",
+        "y": 270
+      }
+    ]
+  }
+}

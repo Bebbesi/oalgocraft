@@ -1,7 +1,63 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/glossy_latex_tile"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/glossy_latex_tile",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/glossy_latex_tile",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/glossy_latex_tile",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/glossy_latex_tile",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/glossy_latex_tile_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/glossy_latex_tile_v2",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/glossy_latex_tile_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/glossy_latex_tile_v2",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/glossy_latex_tile_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/glossy_latex_tile_v3",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/glossy_latex_tile_v3",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/glossy_latex_tile_v3",
+        "y": 270,
+        "weight": 3
+      }
+    ]
   }
 }

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:vulcanized_basalt",
+    "latexcraft:citadel_slate_block",
+    "latexcraft:goo_infused_basalt",
+    "latexcraft:velvet_mossy_obsidian",
+    "latexcraft:resin_veined_slate",
+    "latexcraft:rose_quartz_veined_slate"
+  ]
+}

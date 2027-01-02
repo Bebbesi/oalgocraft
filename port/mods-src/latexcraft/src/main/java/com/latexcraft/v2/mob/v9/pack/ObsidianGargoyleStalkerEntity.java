@@ -1,6 +1,7 @@
 package com.latexcraft.v2.mob.v9.pack;
 
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -236,7 +237,19 @@ public final class ObsidianGargoyleStalkerEntity extends Monster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSoundsV2.V7_WRAITH_CHIME.get();
+        return ModSoundsV2.V9_GARGOYLE_SCREECH.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 260;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
     }
 
     @Override
@@ -251,7 +264,7 @@ public final class ObsidianGargoyleStalkerEntity extends Monster {
 
     @Override
     protected float getSoundVolume() {
-        return 0.72F;
+        return 0.62F;
     }
 
     /** Zero-GC swoop-dive attack goal with safe world-border and build-height clamping. */

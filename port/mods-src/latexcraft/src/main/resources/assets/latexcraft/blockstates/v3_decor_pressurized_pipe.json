@@ -1,0 +1,138 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "pressurized": "true"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_core"
+      }
+    },
+    {
+      "when": {
+        "pressurized": "false"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_core_idle"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "pressurized": "true"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_arm"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "pressurized": "false"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_arm_idle"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "pressurized": "true"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "pressurized": "false"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_arm_idle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "pressurized": "true"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "pressurized": "false"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_arm_idle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "pressurized": "true"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "pressurized": "false"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_arm_idle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "pressurized": "true"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "pressurized": "false"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_arm_idle",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "pressurized": "true"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_arm",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "pressurized": "false"
+      },
+      "apply": {
+        "model": "latexcraft:block/v3_decor_pressurized_pipe_arm_idle",
+        "x": 90
+      }
+    }
+  ]
+}

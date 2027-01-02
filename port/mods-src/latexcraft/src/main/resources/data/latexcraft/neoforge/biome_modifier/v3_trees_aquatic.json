@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_aquatic_latex",
+  "features": [
+    "latexcraft:v3_tree_biolum_coralwood_young",
+    "latexcraft:v3_tree_biolum_coralwood_tall",
+    "latexcraft:v3_tree_biolum_coralwood_stilt_reef",
+    "latexcraft:v3_tree_biolum_coralwood_twin_glow",
+    "latexcraft:v3_tree_tendril_mangrove_young",
+    "latexcraft:v3_tree_tendril_mangrove_tall",
+    "latexcraft:v3_tree_tendril_mangrove_leaning",
+    "latexcraft:v3_tree_tendril_mangrove_tangled_twin"
+  ],
+  "step": "vegetal_decoration"
+}

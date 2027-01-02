@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "latexcraft:blocks/biolum_coralwood_door",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:biolum_coralwood_door",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "latexcraft:biolum_coralwood_door",
+            "state": {
+              "half": "lower"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

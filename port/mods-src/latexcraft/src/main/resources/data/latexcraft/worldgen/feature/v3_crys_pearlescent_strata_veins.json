@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:ore",
+  "size": 16,
+  "discard_chance_on_air_exposure": 0.0,
+  "targets": [
+    {
+      "state": "latexcraft:pearlescent_latex_shale",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "latexcraft:latex_ore_replaceables"
+      }
+    }
+  ]
+}

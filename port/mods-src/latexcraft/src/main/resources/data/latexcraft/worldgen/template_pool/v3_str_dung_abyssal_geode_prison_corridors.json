@@ -1,0 +1,27 @@
+{
+  "fallback": "latexcraft:v3_str_dung_abyssal_geode_prison_caps",
+  "elements": [
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "latexcraft:v3_str_dung_abyssal_geode_prison_corridor_a",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "latexcraft:v3_str_dung_abyssal_geode_prison_corridor_b",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    }
+  ]
+}

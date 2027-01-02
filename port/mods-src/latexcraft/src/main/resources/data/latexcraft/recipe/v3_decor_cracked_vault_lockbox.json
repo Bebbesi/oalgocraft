@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SGS",
+    "OCO",
+    "SSS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "G": "minecraft:gold_ingot",
+    "O": "latexcraft:cracked_vulcanized_basalt_bricks",
+    "C": "latexcraft:obsidian_latex_crystal"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_cracked_vault_lockbox",
+    "count": 1
+  }
+}

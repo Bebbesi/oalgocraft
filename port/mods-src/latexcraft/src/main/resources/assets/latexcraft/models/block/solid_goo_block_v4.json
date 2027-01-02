@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "latexcraft:block/solid_goo_block_v4"
+  },
+  "render_type": "minecraft:translucent"
+}

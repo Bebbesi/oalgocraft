@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/obsidian_spirewood_sapling"
+      },
+      {
+        "model": "latexcraft:block/obsidian_spirewood_sapling",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/obsidian_spirewood_sapling",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/obsidian_spirewood_sapling",
+        "y": 270
+      }
+    ]
+  }
+}

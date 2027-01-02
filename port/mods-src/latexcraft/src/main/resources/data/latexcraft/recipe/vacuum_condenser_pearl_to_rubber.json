@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:vacuum_condenser_rubber_pearl",
+    "latexcraft:vacuum_condenser_rubber_pearl"
+  ],
+  "result": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 3
+  }
+}

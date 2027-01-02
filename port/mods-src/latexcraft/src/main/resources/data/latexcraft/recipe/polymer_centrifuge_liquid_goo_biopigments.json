@@ -1,0 +1,20 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input_fluid": "any_goo",
+  "input_fluid_amount": 1000,
+  "primary_output": {
+    "id": "latexcraft:latex_goo_ball",
+    "count": 3
+  },
+  "byproduct_output": {
+    "id": "latexcraft:phosphor_dust",
+    "count": 2
+  },
+  "byproduct_chance": 0.8,
+  "output_fluid": "latexcraft:black_liquid_latex",
+  "output_fluid_amount": 500,
+  "process_time": 180,
+  "fe_per_tick": 24,
+  "experience": 0.6,
+  "group": "polymer_centrifuge"
+}

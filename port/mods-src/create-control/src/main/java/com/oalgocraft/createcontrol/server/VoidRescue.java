@@ -5,8 +5,11 @@ import com.oalgocraft.createcontrol.CreateControl;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.ControlledContraptionEntity;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.function.BooleanSupplier;
+import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -38,6 +41,10 @@ public final class VoidRescue {
     private static final int NO_FALL_DAMAGE_TICKS = 30 * 20;
     /** A machine that falls from the top of the world can end up inside the ground, with the player. */
     private static final int BURIED_TICKS = 20;
+    /** Upper rescue Y cap in roofed dimensions (e.g. Nether bedrock roof sits at Y=127). */
+    static final int CEILING_RESCUE_CAP = 112;
+    /** Highest feet Y considered when escaping suffocation in roofed dimensions. */
+    static final int CEILING_ESCAPE_MAX_Y = 122;
     /** Rescued players by name. */
     private static final Map<String, Protection> PROTECTED = new HashMap<>();
     private static final Predicate<BlockState> IS_BEDROCK = state -> state.is(Blocks.BEDROCK);
@@ -56,32 +63,81 @@ public final class VoidRescue {
         private int buried;
     }
 
+    /**
+     * Clamps the configured rescue Y so players and ships never teleport above build height or above a bedrock roof
+     * (such as the Nether ceiling at Y=127).
+     */
+    static int targetRescueY(int configuredY, int minY, int maxY, boolean hasCeiling) {
+        int ceiling = hasCeiling ? Math.min(maxY - 16, CEILING_RESCUE_CAP) : maxY - 4;
+        return Math.min(configuredY, Math.max(minY + 1, ceiling));
+    }
+
+    /**
+     * Finds the nearest 2-block open pocket (feet at y, head at y + 1) inside {@code [minY, maxY]} starting from
+     * {@code startY} and searching outward.
+     */
+    static OptionalInt findSafePocketY(int startY, int minY, int maxY, IntPredicate isOpen) {
+        if (minY >= maxY) {
+            return OptionalInt.empty();
+        }
+        int maxFeetY = maxY - 1;
+        int center = Math.clamp(startY, minY, maxFeetY);
+        int maxOffset = Math.max(center - minY, maxFeetY - center);
+        for (int offset = 0; offset <= maxOffset; offset++) {
+            int up = center + offset;
+            if (up <= maxFeetY && isOpen.test(up) && isOpen.test(up + 1)) {
+                return OptionalInt.of(up);
+            }
+            if (offset > 0) {
+                int down = center - offset;
+                if (down >= minY && isOpen.test(down) && isOpen.test(down + 1)) {
+                    return OptionalInt.of(down);
+                }
+            }
+        }
+        return OptionalInt.empty();
+    }
+
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        if (SABLE) {
+        if (SABLE && SableMachines.hasRescued()) {
             SableMachines.checkRescued();
         }
-        tickProtection(event.getServer());
+        MinecraftServer server = event.getServer();
+        if (!PROTECTED.isEmpty()) {
+            tickProtection(server);
+        }
         if (!ControlConfig.rescueFromVoid()) {
+            if (SABLE) {
+                SableMachines.clearLastShips();
+            }
             return;
         }
-        int rescueHeight = ControlConfig.rescueHeight();
-        int now = event.getServer().getTickCount();
-        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+        List<ServerPlayer> players = server.getPlayerList().getPlayers();
+        if (players.isEmpty()) {
+            return;
+        }
+        int now = server.getTickCount();
+        for (int i = 0, n = players.size(); i < n; i++) {
+            ServerPlayer player = players.get(i);
             if (SABLE && SableMachines.isMoving(player)) {
                 continue;
             }
             // A player in a seat of a ship can have the coordinates of the place where Sable stores the ship's blocks.
             Vec3 feet = SABLE ? SableMachines.remember(player, now) : player.position();
-            if (feet.y < player.level().getMinY() && rescueHeight > player.level().getMinY() && player.isAlive()
-                    && !player.isSpectator() && hasBedrockFloor(player.level(), feet)) {
-                rescue(player, feet, rescueHeight);
+            ServerLevel level = player.level();
+            int minY = level.getMinY();
+            if (feet.y < minY && player.isAlive() && !player.isSpectator()) {
+                int rescueHeight = targetRescueY(ControlConfig.rescueHeight(), minY, level.getMaxY(), level.dimensionType().hasCeiling());
+                if (rescueHeight > minY && hasBedrockFloor(level, feet)) {
+                    rescue(player, feet, rescueHeight);
+                }
             }
         }
     }
 
     private static void rescue(ServerPlayer player, Vec3 feet, int height) {
-        if (!(SABLE && SableMachines.lift(player, height)) && !liftContraption(player, height - feet.y)) {
+        if (!(SABLE && SableMachines.lift(player, height)) && !liftContraption(player, height - feet.y, height)) {
             return;
         }
         CreateControl.LOGGER.info("{} fell below the bedrock on a machine at {} {} {} in {}: both moved to Y {}", player.getGameProfile().name(),
@@ -89,11 +145,11 @@ public final class VoidRescue {
     }
 
     /** For everybody who was moved, not only the player who fell first. */
-    static void welcomeBack(ServerPlayer player) {
+    static void welcomeBack(ServerPlayer player, int rescueHeight) {
         player.resetFallDistance();
         PROTECTED.put(player.getGameProfile().name(), new Protection());
         player.sendSystemMessage(Component.translatableWithFallback("create_control.rescued",
-                "You fell below the bedrock: you and your machine are back at Y %s.", ControlConfig.rescueHeight()));
+                "You fell below the bedrock: you and your machine are back at Y %s.", rescueHeight));
     }
 
     @SubscribeEvent
@@ -119,10 +175,33 @@ public final class VoidRescue {
             if (protection.buried >= BURIED_TICKS) {
                 protection.buried = 0;
                 player.stopRiding();
-                player.teleportTo(player.getX(), player.level().getHeight(Heightmap.Types.MOTION_BLOCKING, eyes.getX(), eyes.getZ()), player.getZ());
+                player.teleportTo(player.getX(), escapeBuriedY(player.level(), eyes), player.getZ());
             }
             return false;
         });
+    }
+
+    private static double escapeBuriedY(ServerLevel level, BlockPos eyes) {
+        if (!level.dimensionType().hasCeiling()) {
+            return Math.min(level.getHeight(Heightmap.Types.MOTION_BLOCKING, eyes.getX(), eyes.getZ()), level.getMaxY() - 1);
+        }
+        int minY = level.getMinY() + 2;
+        int maxY = Math.min(level.getMaxY() - 2, CEILING_ESCAPE_MAX_Y);
+        BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+        OptionalInt dryPocket = findSafePocketY(eyes.getY(), minY, maxY, y -> {
+            probe.set(eyes.getX(), y, eyes.getZ());
+            return level.isLoaded(probe)
+                    && !level.getBlockState(probe).isSuffocating(level, probe)
+                    && level.getFluidState(probe).isEmpty();
+        });
+        if (dryPocket.isPresent()) {
+            return dryPocket.getAsInt();
+        }
+        OptionalInt openPocket = findSafePocketY(eyes.getY(), minY, maxY, y -> {
+            probe.set(eyes.getX(), y, eyes.getZ());
+            return level.isLoaded(probe) && !level.getBlockState(probe).isSuffocating(level, probe);
+        });
+        return openPocket.orElse(Math.clamp(eyes.getY(), minY, Math.max(minY, maxY - 1)));
     }
 
     /** A player who dies or leaves must not pull the old ship along later. */
@@ -156,7 +235,7 @@ public final class VoidRescue {
     }
 
     /** Create's own contraptions, for example on a minecart. A bearing or pulley holds its contraption, so those stay. */
-    private static boolean liftContraption(ServerPlayer player, double lift) {
+    private static boolean liftContraption(ServerPlayer player, double lift, int rescueHeight) {
         for (AbstractContraptionEntity contraption : player.level().getEntitiesOfClass(AbstractContraptionEntity.class,
                 player.getBoundingBox().inflate(1), contraption -> !(contraption instanceof ControlledContraptionEntity))) {
             Entity root = contraption.getRootVehicle();
@@ -165,11 +244,11 @@ public final class VoidRescue {
             root.teleportTo(root.getX(), root.getY() + lift, root.getZ());
             if (!riding) {
                 player.teleportTo(player.getX(), player.getY() + lift, player.getZ());
-                welcomeBack(player);
+                welcomeBack(player, rescueHeight);
             }
             root.getIndirectPassengers().forEach(passenger -> {
                 if (passenger instanceof ServerPlayer other) {
-                    welcomeBack(other);
+                    welcomeBack(other, rescueHeight);
                 }
             });
             return true;

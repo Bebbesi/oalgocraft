@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:v3_struct_riveted_ferro_plating",
+  "result": {
+    "id": "latexcraft:v3_struct_riveted_ferro_slab",
+    "count": 2
+  }
+}

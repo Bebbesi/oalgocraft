@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_slab",
+  "key": {
+    "#": "latexcraft:banyan_rubber_planks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "latexcraft:banyan_rubber_slab",
+    "count": 6
+  }
+}

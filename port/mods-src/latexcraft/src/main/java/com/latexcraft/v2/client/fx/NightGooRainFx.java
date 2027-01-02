@@ -80,8 +80,8 @@ public final class NightGooRainFx {
     private static final double MIN_SPAWN_HEIGHT = 15.0;
     private static final double MAX_SPAWN_HEIGHT = 27.0;
     private static final double DESPAWN_DIST_SQ = 38.0 * 38.0;
-    private static final int MIN_TICKS_BETWEEN_SPLASH_SFX = 4;
-    private static final int MIN_TICKS_BETWEEN_WHISTLE_SFX = 20;
+    private static final int MIN_TICKS_BETWEEN_SPLASH_SFX = 26;
+    private static final int MIN_TICKS_BETWEEN_WHISTLE_SFX = 85;
 
     // Reusable immutable DustParticleOptions per color (zero per-tick heap allocation)
     private static final DustParticleOptions[] ORB_CORE_PARTICLES = {
@@ -519,7 +519,7 @@ public final class NightGooRainFx {
                         sx, sy - 4.0, sz,
                         whistle,
                         SoundSource.AMBIENT,
-                        (0.16f + rand.nextFloat() * 0.08f) * volScale,
+                        (0.09f + rand.nextFloat() * 0.05f) * volScale,
                         0.90f + rand.nextFloat() * 0.24f,
                         false
                 );
@@ -572,7 +572,7 @@ public final class NightGooRainFx {
             lastSplashSfxTick = gameTime;
             SoundEvent splashSound = resolveSplashSound();
             if (splashSound != null) {
-                float volume = 0.24f + rand.nextFloat() * 0.14f;
+                float volume = 0.14f + rand.nextFloat() * 0.08f;
                 float pitch = 0.86f + rand.nextFloat() * 0.30f;
                 level.playLocalSound(x, y, z, splashSound, SoundSource.AMBIENT, volume, pitch, false);
             }

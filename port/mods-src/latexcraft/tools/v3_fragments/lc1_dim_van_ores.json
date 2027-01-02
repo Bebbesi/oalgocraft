@@ -1,0 +1,553 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-dim-van-ores",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.ore.vanilla.ModVanillaDimOresV3",
+      "method": "register",
+      "order": 20
+    }
+  ],
+  "creative_tab_items": {
+    "ores": [
+      "vulcanized_coal_ore",
+      "abyssal_coal_ore",
+      "vulcanized_iron_ore",
+      "abyssal_iron_ore",
+      "vulcanized_copper_ore",
+      "abyssal_copper_ore",
+      "vulcanized_gold_ore",
+      "abyssal_gold_ore",
+      "vulcanized_redstone_ore",
+      "abyssal_redstone_ore",
+      "vulcanized_lapis_ore",
+      "abyssal_lapis_ore",
+      "vulcanized_diamond_ore",
+      "abyssal_diamond_ore",
+      "vulcanized_emerald_ore",
+      "abyssal_emerald_ore",
+      "vulcanized_zinc_ore",
+      "abyssal_zinc_ore",
+      "vulcanized_aluminum_ore",
+      "abyssal_aluminum_ore",
+      "vulcanized_nickel_ore",
+      "abyssal_nickel_ore",
+      "vulcanized_silver_ore",
+      "abyssal_silver_ore",
+      "vulcanized_platinum_ore",
+      "abyssal_platinum_ore"
+    ]
+  },
+  "lang_en": {
+    "block.latexcraft.vulcanized_coal_ore": "Vulcanized Coal Ore",
+    "block.latexcraft.abyssal_coal_ore": "Abyssal Coal Ore",
+    "block.latexcraft.vulcanized_iron_ore": "Vulcanized Iron Ore",
+    "block.latexcraft.abyssal_iron_ore": "Abyssal Iron Ore",
+    "block.latexcraft.vulcanized_copper_ore": "Vulcanized Copper Ore",
+    "block.latexcraft.abyssal_copper_ore": "Abyssal Copper Ore",
+    "block.latexcraft.vulcanized_gold_ore": "Vulcanized Gold Ore",
+    "block.latexcraft.abyssal_gold_ore": "Abyssal Gold Ore",
+    "block.latexcraft.vulcanized_redstone_ore": "Vulcanized Redstone Ore",
+    "block.latexcraft.abyssal_redstone_ore": "Abyssal Redstone Ore",
+    "block.latexcraft.vulcanized_lapis_ore": "Vulcanized Lapis Lazuli Ore",
+    "block.latexcraft.abyssal_lapis_ore": "Abyssal Lapis Lazuli Ore",
+    "block.latexcraft.vulcanized_diamond_ore": "Vulcanized Diamond Ore",
+    "block.latexcraft.abyssal_diamond_ore": "Abyssal Diamond Ore",
+    "block.latexcraft.vulcanized_emerald_ore": "Vulcanized Emerald Ore",
+    "block.latexcraft.abyssal_emerald_ore": "Abyssal Emerald Ore",
+    "block.latexcraft.vulcanized_zinc_ore": "Vulcanized Zinc Ore",
+    "block.latexcraft.abyssal_zinc_ore": "Abyssal Zinc Ore",
+    "block.latexcraft.vulcanized_aluminum_ore": "Vulcanized Aluminum Ore",
+    "block.latexcraft.abyssal_aluminum_ore": "Abyssal Aluminum Ore",
+    "block.latexcraft.vulcanized_nickel_ore": "Vulcanized Nickel Ore",
+    "block.latexcraft.abyssal_nickel_ore": "Abyssal Nickel Ore",
+    "block.latexcraft.vulcanized_silver_ore": "Vulcanized Silver Ore",
+    "block.latexcraft.abyssal_silver_ore": "Abyssal Silver Ore",
+    "block.latexcraft.vulcanized_platinum_ore": "Vulcanized Platinum Ore",
+    "block.latexcraft.abyssal_platinum_ore": "Abyssal Platinum Ore"
+  },
+  "lang_it": {
+    "block.latexcraft.vulcanized_coal_ore": "Minerale di carbone vulcanizzato",
+    "block.latexcraft.abyssal_coal_ore": "Minerale di carbone abissale",
+    "block.latexcraft.vulcanized_iron_ore": "Minerale di ferro vulcanizzato",
+    "block.latexcraft.abyssal_iron_ore": "Minerale di ferro abissale",
+    "block.latexcraft.vulcanized_copper_ore": "Minerale di rame vulcanizzato",
+    "block.latexcraft.abyssal_copper_ore": "Minerale di rame abissale",
+    "block.latexcraft.vulcanized_gold_ore": "Minerale d'oro vulcanizzato",
+    "block.latexcraft.abyssal_gold_ore": "Minerale d'oro abissale",
+    "block.latexcraft.vulcanized_redstone_ore": "Minerale di redstone vulcanizzato",
+    "block.latexcraft.abyssal_redstone_ore": "Minerale di redstone abissale",
+    "block.latexcraft.vulcanized_lapis_ore": "Minerale di lapislazzuli vulcanizzato",
+    "block.latexcraft.abyssal_lapis_ore": "Minerale di lapislazzuli abissale",
+    "block.latexcraft.vulcanized_diamond_ore": "Minerale di diamante vulcanizzato",
+    "block.latexcraft.abyssal_diamond_ore": "Minerale di diamante abissale",
+    "block.latexcraft.vulcanized_emerald_ore": "Minerale di smeraldo vulcanizzato",
+    "block.latexcraft.abyssal_emerald_ore": "Minerale di smeraldo abissale",
+    "block.latexcraft.vulcanized_zinc_ore": "Minerale di zinco vulcanizzato",
+    "block.latexcraft.abyssal_zinc_ore": "Minerale di zinco abissale",
+    "block.latexcraft.vulcanized_aluminum_ore": "Minerale di alluminio vulcanizzato",
+    "block.latexcraft.abyssal_aluminum_ore": "Minerale di alluminio abissale",
+    "block.latexcraft.vulcanized_nickel_ore": "Minerale di nichel vulcanizzato",
+    "block.latexcraft.abyssal_nickel_ore": "Minerale di nichel abissale",
+    "block.latexcraft.vulcanized_silver_ore": "Minerale d'argento vulcanizzato",
+    "block.latexcraft.abyssal_silver_ore": "Minerale d'argento abissale",
+    "block.latexcraft.vulcanized_platinum_ore": "Minerale di platino vulcanizzato",
+    "block.latexcraft.abyssal_platinum_ore": "Minerale di platino abissale"
+  },
+  "tags": {
+    "latexcraft:block/vulcanized_ore_replaceables": [
+      "latexcraft:rubber_waste_rock",
+      "latexcraft:vulcanized_cobble",
+      "latexcraft:citadel_slate_block",
+      "latexcraft:pearlescent_latex_shale",
+      "latexcraft:mossy_vulcanized_cobble",
+      "latexcraft:striated_rubber_strata",
+      "latexcraft:resin_veined_slate",
+      "latexcraft:rose_quartz_veined_slate",
+      "latexcraft:latex_basin_mud",
+      {
+        "id": "latexcraft:v3_geo_rock_rough_vulcanized",
+        "required": false
+      },
+      {
+        "id": "latexcraft:v3_geo_rock_layered_shale",
+        "required": false
+      },
+      {
+        "id": "latexcraft:v3_geo_rock_ash_dusted",
+        "required": false
+      },
+      {
+        "id": "latexcraft:v3_geo_rock_mossy_vulcanized",
+        "required": false
+      }
+    ],
+    "latexcraft:block/abyssal_ore_replaceables": [
+      "latexcraft:vulcanized_basalt",
+      "latexcraft:crimson_resin_stone",
+      "latexcraft:metallic_rubber_shale",
+      "latexcraft:goo_infused_basalt",
+      "latexcraft:velvet_mossy_obsidian",
+      {
+        "id": "latexcraft:v3_geo_rock_abyssal_stone",
+        "required": false
+      },
+      {
+        "id": "latexcraft:v3_geo_rock_fractured_basalt",
+        "required": false
+      },
+      {
+        "id": "latexcraft:v3_geo_rock_basalt_rubber",
+        "required": false
+      },
+      {
+        "id": "latexcraft:v3_geo_rock_obsidian_cobble",
+        "required": false
+      }
+    ],
+    "latexcraft:block/latex_ore_replaceables": [
+      "#latexcraft:vulcanized_ore_replaceables",
+      "#latexcraft:abyssal_ore_replaceables"
+    ],
+    "minecraft:block/mineable/pickaxe": [
+      "latexcraft:vulcanized_coal_ore",
+      "latexcraft:abyssal_coal_ore",
+      "latexcraft:vulcanized_iron_ore",
+      "latexcraft:abyssal_iron_ore",
+      "latexcraft:vulcanized_copper_ore",
+      "latexcraft:abyssal_copper_ore",
+      "latexcraft:vulcanized_gold_ore",
+      "latexcraft:abyssal_gold_ore",
+      "latexcraft:vulcanized_redstone_ore",
+      "latexcraft:abyssal_redstone_ore",
+      "latexcraft:vulcanized_lapis_ore",
+      "latexcraft:abyssal_lapis_ore",
+      "latexcraft:vulcanized_diamond_ore",
+      "latexcraft:abyssal_diamond_ore",
+      "latexcraft:vulcanized_emerald_ore",
+      "latexcraft:abyssal_emerald_ore",
+      "latexcraft:vulcanized_zinc_ore",
+      "latexcraft:abyssal_zinc_ore",
+      "latexcraft:vulcanized_aluminum_ore",
+      "latexcraft:abyssal_aluminum_ore",
+      "latexcraft:vulcanized_nickel_ore",
+      "latexcraft:abyssal_nickel_ore",
+      "latexcraft:vulcanized_silver_ore",
+      "latexcraft:abyssal_silver_ore",
+      "latexcraft:vulcanized_platinum_ore",
+      "latexcraft:abyssal_platinum_ore"
+    ],
+    "minecraft:block/coal_ores": [
+      "latexcraft:vulcanized_coal_ore",
+      "latexcraft:abyssal_coal_ore"
+    ],
+    "minecraft:item/coal_ores": [
+      "latexcraft:vulcanized_coal_ore",
+      "latexcraft:abyssal_coal_ore"
+    ],
+    "c:block/ores": [
+      "latexcraft:vulcanized_coal_ore",
+      "latexcraft:abyssal_coal_ore",
+      "latexcraft:vulcanized_iron_ore",
+      "latexcraft:abyssal_iron_ore",
+      "latexcraft:vulcanized_copper_ore",
+      "latexcraft:abyssal_copper_ore",
+      "latexcraft:vulcanized_gold_ore",
+      "latexcraft:abyssal_gold_ore",
+      "latexcraft:vulcanized_redstone_ore",
+      "latexcraft:abyssal_redstone_ore",
+      "latexcraft:vulcanized_lapis_ore",
+      "latexcraft:abyssal_lapis_ore",
+      "latexcraft:vulcanized_diamond_ore",
+      "latexcraft:abyssal_diamond_ore",
+      "latexcraft:vulcanized_emerald_ore",
+      "latexcraft:abyssal_emerald_ore",
+      "latexcraft:vulcanized_zinc_ore",
+      "latexcraft:abyssal_zinc_ore",
+      "latexcraft:vulcanized_aluminum_ore",
+      "latexcraft:abyssal_aluminum_ore",
+      "latexcraft:vulcanized_nickel_ore",
+      "latexcraft:abyssal_nickel_ore",
+      "latexcraft:vulcanized_silver_ore",
+      "latexcraft:abyssal_silver_ore",
+      "latexcraft:vulcanized_platinum_ore",
+      "latexcraft:abyssal_platinum_ore"
+    ],
+    "c:item/ores": [
+      "latexcraft:vulcanized_coal_ore",
+      "latexcraft:abyssal_coal_ore",
+      "latexcraft:vulcanized_iron_ore",
+      "latexcraft:abyssal_iron_ore",
+      "latexcraft:vulcanized_copper_ore",
+      "latexcraft:abyssal_copper_ore",
+      "latexcraft:vulcanized_gold_ore",
+      "latexcraft:abyssal_gold_ore",
+      "latexcraft:vulcanized_redstone_ore",
+      "latexcraft:abyssal_redstone_ore",
+      "latexcraft:vulcanized_lapis_ore",
+      "latexcraft:abyssal_lapis_ore",
+      "latexcraft:vulcanized_diamond_ore",
+      "latexcraft:abyssal_diamond_ore",
+      "latexcraft:vulcanized_emerald_ore",
+      "latexcraft:abyssal_emerald_ore",
+      "latexcraft:vulcanized_zinc_ore",
+      "latexcraft:abyssal_zinc_ore",
+      "latexcraft:vulcanized_aluminum_ore",
+      "latexcraft:abyssal_aluminum_ore",
+      "latexcraft:vulcanized_nickel_ore",
+      "latexcraft:abyssal_nickel_ore",
+      "latexcraft:vulcanized_silver_ore",
+      "latexcraft:abyssal_silver_ore",
+      "latexcraft:vulcanized_platinum_ore",
+      "latexcraft:abyssal_platinum_ore"
+    ],
+    "c:block/ores/coal": [
+      "latexcraft:vulcanized_coal_ore",
+      "latexcraft:abyssal_coal_ore"
+    ],
+    "c:item/ores/coal": [
+      "latexcraft:vulcanized_coal_ore",
+      "latexcraft:abyssal_coal_ore"
+    ],
+    "c:block/ores_in_ground/vulcanized_rock": [
+      "latexcraft:vulcanized_coal_ore",
+      "latexcraft:vulcanized_iron_ore",
+      "latexcraft:vulcanized_copper_ore",
+      "latexcraft:vulcanized_gold_ore",
+      "latexcraft:vulcanized_redstone_ore",
+      "latexcraft:vulcanized_lapis_ore",
+      "latexcraft:vulcanized_diamond_ore",
+      "latexcraft:vulcanized_emerald_ore",
+      "latexcraft:vulcanized_zinc_ore",
+      "latexcraft:vulcanized_aluminum_ore",
+      "latexcraft:vulcanized_nickel_ore",
+      "latexcraft:vulcanized_silver_ore",
+      "latexcraft:vulcanized_platinum_ore"
+    ],
+    "c:item/ores_in_ground/vulcanized_rock": [
+      "latexcraft:vulcanized_coal_ore",
+      "latexcraft:vulcanized_iron_ore",
+      "latexcraft:vulcanized_copper_ore",
+      "latexcraft:vulcanized_gold_ore",
+      "latexcraft:vulcanized_redstone_ore",
+      "latexcraft:vulcanized_lapis_ore",
+      "latexcraft:vulcanized_diamond_ore",
+      "latexcraft:vulcanized_emerald_ore",
+      "latexcraft:vulcanized_zinc_ore",
+      "latexcraft:vulcanized_aluminum_ore",
+      "latexcraft:vulcanized_nickel_ore",
+      "latexcraft:vulcanized_silver_ore",
+      "latexcraft:vulcanized_platinum_ore"
+    ],
+    "c:block/ore_rates/singular": [
+      "latexcraft:vulcanized_coal_ore",
+      "latexcraft:abyssal_coal_ore",
+      "latexcraft:vulcanized_iron_ore",
+      "latexcraft:abyssal_iron_ore",
+      "latexcraft:vulcanized_gold_ore",
+      "latexcraft:abyssal_gold_ore",
+      "latexcraft:vulcanized_diamond_ore",
+      "latexcraft:abyssal_diamond_ore",
+      "latexcraft:vulcanized_emerald_ore",
+      "latexcraft:abyssal_emerald_ore",
+      "latexcraft:vulcanized_zinc_ore",
+      "latexcraft:abyssal_zinc_ore",
+      "latexcraft:vulcanized_aluminum_ore",
+      "latexcraft:abyssal_aluminum_ore",
+      "latexcraft:vulcanized_nickel_ore",
+      "latexcraft:abyssal_nickel_ore",
+      "latexcraft:vulcanized_silver_ore",
+      "latexcraft:abyssal_silver_ore",
+      "latexcraft:vulcanized_platinum_ore",
+      "latexcraft:abyssal_platinum_ore"
+    ],
+    "c:item/ore_rates/singular": [
+      "latexcraft:vulcanized_coal_ore",
+      "latexcraft:abyssal_coal_ore",
+      "latexcraft:vulcanized_iron_ore",
+      "latexcraft:abyssal_iron_ore",
+      "latexcraft:vulcanized_gold_ore",
+      "latexcraft:abyssal_gold_ore",
+      "latexcraft:vulcanized_diamond_ore",
+      "latexcraft:abyssal_diamond_ore",
+      "latexcraft:vulcanized_emerald_ore",
+      "latexcraft:abyssal_emerald_ore",
+      "latexcraft:vulcanized_zinc_ore",
+      "latexcraft:abyssal_zinc_ore",
+      "latexcraft:vulcanized_aluminum_ore",
+      "latexcraft:abyssal_aluminum_ore",
+      "latexcraft:vulcanized_nickel_ore",
+      "latexcraft:abyssal_nickel_ore",
+      "latexcraft:vulcanized_silver_ore",
+      "latexcraft:abyssal_silver_ore",
+      "latexcraft:vulcanized_platinum_ore",
+      "latexcraft:abyssal_platinum_ore"
+    ],
+    "c:block/ores_in_ground/abyssal_rubberstone": [
+      "latexcraft:abyssal_coal_ore",
+      "latexcraft:abyssal_iron_ore",
+      "latexcraft:abyssal_copper_ore",
+      "latexcraft:abyssal_gold_ore",
+      "latexcraft:abyssal_redstone_ore",
+      "latexcraft:abyssal_lapis_ore",
+      "latexcraft:abyssal_diamond_ore",
+      "latexcraft:abyssal_emerald_ore",
+      "latexcraft:abyssal_zinc_ore",
+      "latexcraft:abyssal_aluminum_ore",
+      "latexcraft:abyssal_nickel_ore",
+      "latexcraft:abyssal_silver_ore",
+      "latexcraft:abyssal_platinum_ore"
+    ],
+    "c:item/ores_in_ground/abyssal_rubberstone": [
+      "latexcraft:abyssal_coal_ore",
+      "latexcraft:abyssal_iron_ore",
+      "latexcraft:abyssal_copper_ore",
+      "latexcraft:abyssal_gold_ore",
+      "latexcraft:abyssal_redstone_ore",
+      "latexcraft:abyssal_lapis_ore",
+      "latexcraft:abyssal_diamond_ore",
+      "latexcraft:abyssal_emerald_ore",
+      "latexcraft:abyssal_zinc_ore",
+      "latexcraft:abyssal_aluminum_ore",
+      "latexcraft:abyssal_nickel_ore",
+      "latexcraft:abyssal_silver_ore",
+      "latexcraft:abyssal_platinum_ore"
+    ],
+    "minecraft:block/needs_stone_tool": [
+      "latexcraft:vulcanized_iron_ore",
+      "latexcraft:abyssal_iron_ore",
+      "latexcraft:vulcanized_copper_ore",
+      "latexcraft:abyssal_copper_ore",
+      "latexcraft:vulcanized_lapis_ore",
+      "latexcraft:abyssal_lapis_ore",
+      "latexcraft:vulcanized_aluminum_ore",
+      "latexcraft:abyssal_aluminum_ore"
+    ],
+    "minecraft:block/iron_ores": [
+      "latexcraft:vulcanized_iron_ore",
+      "latexcraft:abyssal_iron_ore"
+    ],
+    "minecraft:item/iron_ores": [
+      "latexcraft:vulcanized_iron_ore",
+      "latexcraft:abyssal_iron_ore"
+    ],
+    "c:block/ores/iron": [
+      "latexcraft:vulcanized_iron_ore",
+      "latexcraft:abyssal_iron_ore"
+    ],
+    "c:item/ores/iron": [
+      "latexcraft:vulcanized_iron_ore",
+      "latexcraft:abyssal_iron_ore"
+    ],
+    "minecraft:block/copper_ores": [
+      "latexcraft:vulcanized_copper_ore",
+      "latexcraft:abyssal_copper_ore"
+    ],
+    "minecraft:item/copper_ores": [
+      "latexcraft:vulcanized_copper_ore",
+      "latexcraft:abyssal_copper_ore"
+    ],
+    "c:block/ores/copper": [
+      "latexcraft:vulcanized_copper_ore",
+      "latexcraft:abyssal_copper_ore"
+    ],
+    "c:item/ores/copper": [
+      "latexcraft:vulcanized_copper_ore",
+      "latexcraft:abyssal_copper_ore"
+    ],
+    "c:block/ore_rates/dense": [
+      "latexcraft:vulcanized_copper_ore",
+      "latexcraft:abyssal_copper_ore",
+      "latexcraft:vulcanized_redstone_ore",
+      "latexcraft:abyssal_redstone_ore",
+      "latexcraft:vulcanized_lapis_ore",
+      "latexcraft:abyssal_lapis_ore"
+    ],
+    "c:item/ore_rates/dense": [
+      "latexcraft:vulcanized_copper_ore",
+      "latexcraft:abyssal_copper_ore",
+      "latexcraft:vulcanized_redstone_ore",
+      "latexcraft:abyssal_redstone_ore",
+      "latexcraft:vulcanized_lapis_ore",
+      "latexcraft:abyssal_lapis_ore"
+    ],
+    "minecraft:block/needs_iron_tool": [
+      "latexcraft:vulcanized_gold_ore",
+      "latexcraft:abyssal_gold_ore",
+      "latexcraft:vulcanized_redstone_ore",
+      "latexcraft:abyssal_redstone_ore",
+      "latexcraft:vulcanized_diamond_ore",
+      "latexcraft:abyssal_diamond_ore",
+      "latexcraft:vulcanized_emerald_ore",
+      "latexcraft:abyssal_emerald_ore",
+      "latexcraft:vulcanized_zinc_ore",
+      "latexcraft:abyssal_zinc_ore",
+      "latexcraft:vulcanized_nickel_ore",
+      "latexcraft:abyssal_nickel_ore",
+      "latexcraft:vulcanized_silver_ore",
+      "latexcraft:abyssal_silver_ore",
+      "latexcraft:vulcanized_platinum_ore",
+      "latexcraft:abyssal_platinum_ore"
+    ],
+    "minecraft:block/gold_ores": [
+      "latexcraft:vulcanized_gold_ore",
+      "latexcraft:abyssal_gold_ore"
+    ],
+    "minecraft:item/gold_ores": [
+      "latexcraft:vulcanized_gold_ore",
+      "latexcraft:abyssal_gold_ore"
+    ],
+    "c:block/ores/gold": [
+      "latexcraft:vulcanized_gold_ore",
+      "latexcraft:abyssal_gold_ore"
+    ],
+    "c:item/ores/gold": [
+      "latexcraft:vulcanized_gold_ore",
+      "latexcraft:abyssal_gold_ore"
+    ],
+    "minecraft:block/redstone_ores": [
+      "latexcraft:vulcanized_redstone_ore",
+      "latexcraft:abyssal_redstone_ore"
+    ],
+    "minecraft:item/redstone_ores": [
+      "latexcraft:vulcanized_redstone_ore",
+      "latexcraft:abyssal_redstone_ore"
+    ],
+    "c:block/ores/redstone": [
+      "latexcraft:vulcanized_redstone_ore",
+      "latexcraft:abyssal_redstone_ore"
+    ],
+    "c:item/ores/redstone": [
+      "latexcraft:vulcanized_redstone_ore",
+      "latexcraft:abyssal_redstone_ore"
+    ],
+    "minecraft:block/lapis_ores": [
+      "latexcraft:vulcanized_lapis_ore",
+      "latexcraft:abyssal_lapis_ore"
+    ],
+    "minecraft:item/lapis_ores": [
+      "latexcraft:vulcanized_lapis_ore",
+      "latexcraft:abyssal_lapis_ore"
+    ],
+    "c:block/ores/lapis": [
+      "latexcraft:vulcanized_lapis_ore",
+      "latexcraft:abyssal_lapis_ore"
+    ],
+    "c:item/ores/lapis": [
+      "latexcraft:vulcanized_lapis_ore",
+      "latexcraft:abyssal_lapis_ore"
+    ],
+    "minecraft:block/diamond_ores": [
+      "latexcraft:vulcanized_diamond_ore",
+      "latexcraft:abyssal_diamond_ore"
+    ],
+    "minecraft:item/diamond_ores": [
+      "latexcraft:vulcanized_diamond_ore",
+      "latexcraft:abyssal_diamond_ore"
+    ],
+    "c:block/ores/diamond": [
+      "latexcraft:vulcanized_diamond_ore",
+      "latexcraft:abyssal_diamond_ore"
+    ],
+    "c:item/ores/diamond": [
+      "latexcraft:vulcanized_diamond_ore",
+      "latexcraft:abyssal_diamond_ore"
+    ],
+    "minecraft:block/emerald_ores": [
+      "latexcraft:vulcanized_emerald_ore",
+      "latexcraft:abyssal_emerald_ore"
+    ],
+    "minecraft:item/emerald_ores": [
+      "latexcraft:vulcanized_emerald_ore",
+      "latexcraft:abyssal_emerald_ore"
+    ],
+    "c:block/ores/emerald": [
+      "latexcraft:vulcanized_emerald_ore",
+      "latexcraft:abyssal_emerald_ore"
+    ],
+    "c:item/ores/emerald": [
+      "latexcraft:vulcanized_emerald_ore",
+      "latexcraft:abyssal_emerald_ore"
+    ],
+    "c:block/ores/zinc": [
+      "latexcraft:vulcanized_zinc_ore",
+      "latexcraft:abyssal_zinc_ore"
+    ],
+    "c:item/ores/zinc": [
+      "latexcraft:vulcanized_zinc_ore",
+      "latexcraft:abyssal_zinc_ore"
+    ],
+    "c:block/ores/aluminum": [
+      "latexcraft:vulcanized_aluminum_ore",
+      "latexcraft:abyssal_aluminum_ore"
+    ],
+    "c:item/ores/aluminum": [
+      "latexcraft:vulcanized_aluminum_ore",
+      "latexcraft:abyssal_aluminum_ore"
+    ],
+    "c:block/ores/nickel": [
+      "latexcraft:vulcanized_nickel_ore",
+      "latexcraft:abyssal_nickel_ore"
+    ],
+    "c:item/ores/nickel": [
+      "latexcraft:vulcanized_nickel_ore",
+      "latexcraft:abyssal_nickel_ore"
+    ],
+    "c:block/ores/silver": [
+      "latexcraft:vulcanized_silver_ore",
+      "latexcraft:abyssal_silver_ore"
+    ],
+    "c:item/ores/silver": [
+      "latexcraft:vulcanized_silver_ore",
+      "latexcraft:abyssal_silver_ore"
+    ],
+    "c:block/ores/platinum": [
+      "latexcraft:vulcanized_platinum_ore",
+      "latexcraft:abyssal_platinum_ore"
+    ],
+    "c:item/ores/platinum": [
+      "latexcraft:vulcanized_platinum_ore",
+      "latexcraft:abyssal_platinum_ore"
+    ]
+  }
+}

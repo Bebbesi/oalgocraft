@@ -322,10 +322,11 @@ class V2AssetsAndSchemaIntegrityTest {
         assertFalse(Files.exists(dataRoot.resolve("worldgen/dimension")),
                 "MC 26.4 dimension JSON must live in data/latexcraft/dimension/, not worldgen/dimension/");
 
-        // Collect all valid known latexcraft IDs (v1 + v2 + datapack file stems + fluid/auxiliary IDs)
+        // Collect all valid known latexcraft IDs (v1 + v2 + v3 + datapack file stems + fluid/auxiliary IDs)
         Set<String> validLatexCraftIds = new HashSet<>();
         validLatexCraftIds.addAll(ModIds.ALL_CANONICAL_IDS);
         validLatexCraftIds.addAll(ModIdsV2.ALL_V2_CANONICAL_IDS);
+        validLatexCraftIds.addAll(com.latexcraft.v3.V3TestRegistrySupport.allV3CanonicalIds());
         validLatexCraftIds.add("root");
         validLatexCraftIds.add("vacbed_seat");
         validLatexCraftIds.add("cross_seat");
@@ -613,6 +614,10 @@ class V2AssetsAndSchemaIntegrityTest {
             }
         } else if (node.isJsonObject()) {
             for (Map.Entry<String, JsonElement> e : node.getAsJsonObject().entrySet()) {
+                // MC minecraft:vertical_gradient random_name is a PRNG seed identifier, not a registry ID
+                if ("random_name".equals(e.getKey())) {
+                    continue;
+                }
                 collectLatexCraftIdStrings(e.getValue(), out);
             }
         } else if (node.isJsonArray()) {

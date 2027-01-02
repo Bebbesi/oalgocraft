@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:v3_juggernaut_reactor_core",
+  "reagent": "latexcraft:aether_elastomer_ingot",
+  "fluid_type": "molten_latex",
+  "fluid_amount": 2000,
+  "required_pressure": 960,
+  "result": {
+    "id": "latexcraft:v3_juggernaut_pilebunker_gauntlet",
+    "count": 1
+  },
+  "curing_time": 480,
+  "fe_per_tick": 64,
+  "experience": 4.0,
+  "preserve_components": false,
+  "group": "v3_juggernaut_pilebunker_gauntlet_autoclave"
+}

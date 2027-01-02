@@ -1,0 +1,24 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:vulcanizer_elastomer_plate",
+  "core": [
+    "latexcraft:chrome_ferrite_plate",
+    "latexcraft:chrome_ferrite_ingot",
+    "latexcraft:ferro_polymer_ingot",
+    "latexcraft:rubber_steel_ingot"
+  ],
+  "min_pressure": 550,
+  "result": {
+    "id": "latexcraft:polymer_extruder_weapon_chassis",
+    "count": 1
+  },
+  "byproduct": {
+    "id": "latexcraft:rubber_steel_nugget",
+    "count": 3
+  },
+  "byproduct_chance": 0.4,
+  "extrusion_time": 190,
+  "fe_per_tick": 48,
+  "experience": 0.9,
+  "group": "polymer_extruder_weapon_chassis"
+}

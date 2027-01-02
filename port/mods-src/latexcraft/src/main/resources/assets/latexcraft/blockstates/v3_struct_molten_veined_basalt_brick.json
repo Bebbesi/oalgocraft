@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_struct_molten_veined_basalt_brick_0",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_molten_veined_basalt_brick_1",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_molten_veined_basalt_brick_2",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/v3_struct_molten_veined_basalt_brick_3",
+        "weight": 2
+      }
+    ]
+  }
+}

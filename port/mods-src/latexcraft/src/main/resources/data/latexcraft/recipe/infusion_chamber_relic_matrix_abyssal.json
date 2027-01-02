@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:abyssal_latexite_ingot",
+  "core": "latexcraft:polished_obsidian_quartz",
+  "fluid_amount": 1000,
+  "min_pressure": 450,
+  "result": {
+    "id": "latexcraft:infusion_chamber_relic_matrix",
+    "count": 2
+  },
+  "processing_time": 260,
+  "experience": 1.4,
+  "group": "infusion_chamber_relic_matrix",
+  "catalyst": "latexcraft:aether_elastomer_shard"
+}

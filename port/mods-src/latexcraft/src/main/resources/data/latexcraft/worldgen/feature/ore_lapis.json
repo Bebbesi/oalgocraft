@@ -4,10 +4,17 @@
   "size": 7,
   "targets": [
     {
-      "state": "minecraft:deepslate_lapis_ore",
+      "state": "latexcraft:vulcanized_lapis_ore",
       "target": {
         "predicate_type": "minecraft:tag_match",
-        "tag": "latexcraft:latex_ore_replaceables"
+        "tag": "latexcraft:vulcanized_ore_replaceables"
+      }
+    },
+    {
+      "state": "latexcraft:abyssal_lapis_ore",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "latexcraft:abyssal_ore_replaceables"
       }
     }
   ]

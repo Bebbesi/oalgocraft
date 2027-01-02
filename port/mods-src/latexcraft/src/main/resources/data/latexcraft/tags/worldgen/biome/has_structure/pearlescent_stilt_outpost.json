@@ -4,6 +4,8 @@
     {
       "id": "latexcraft:pearlescent_latex_marsh",
       "required": false
-    }
+    },
+    "latexcraft:v3_lush_elastomer_mangroves",
+    "latexcraft:v3_lush_weeping_white_canopy"
   ]
 }

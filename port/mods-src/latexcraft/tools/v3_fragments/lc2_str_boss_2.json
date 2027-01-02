@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-str-boss-2",
+  "lang_en": {
+    "structure.latexcraft.v3_boss_arena_abyssal_maw": "Abyssal Maw Sunken Colosseum",
+    "structure.latexcraft.v3_boss_arena_titan_foundry": "Titan Ferro-Polymer Foundry Hall"
+  },
+  "lang_it": {
+    "structure.latexcraft.v3_boss_arena_abyssal_maw": "Colosseo Sommerso delle Fauci Abissali",
+    "structure.latexcraft.v3_boss_arena_titan_foundry": "Fonderia Colossale del Titano Ferro-Polimerico"
+  },
+  "tags": {
+    "latexcraft:worldgen/structure/v3_boss_arenas": [
+      "latexcraft:v3_boss_arena_abyssal_maw",
+      "latexcraft:v3_boss_arena_titan_foundry"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_boss_arena_abyssal_maw": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_sunken_resin_atoll"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_boss_arena_titan_foundry": [
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_crys_electro_polymer_marsh",
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes"
+    ]
+  },
+  "structure_metadata": {
+    "tier": "boss_mega_arena",
+    "structure_set": "latexcraft:v3_boss_arenas_2",
+    "spacing": 104,
+    "separation": 54,
+    "salt": 1847293617,
+    "structures": [
+      {
+        "id": "latexcraft:v3_boss_arena_abyssal_maw",
+        "boss": "latexcraft:v3_abyssal_kraken_empress",
+        "summon_altar": "latexcraft:v3_kraken_summon_altar",
+        "altar_assembled_coords": [
+          36,
+          8,
+          36
+        ],
+        "altar_core_local_coords": [
+          21,
+          8,
+          21
+        ],
+        "assembled_footprint": [
+          73,
+          38,
+          73
+        ],
+        "piece_count": 9,
+        "pieces": [
+          "latexcraft:v3_boss_arena_abyssal_core",
+          "latexcraft:v3_boss_arena_abyssal_north_vault",
+          "latexcraft:v3_boss_arena_abyssal_south_gate",
+          "latexcraft:v3_boss_arena_abyssal_west_gallery",
+          "latexcraft:v3_boss_arena_abyssal_east_gallery",
+          "latexcraft:v3_boss_arena_abyssal_nw_bastion",
+          "latexcraft:v3_boss_arena_abyssal_ne_bastion",
+          "latexcraft:v3_boss_arena_abyssal_sw_bastion",
+          "latexcraft:v3_boss_arena_abyssal_se_bastion"
+        ],
+        "heightmap": "OCEAN_FLOOR_WG",
+        "foundation_depth": 7,
+        "fluid_logged": true,
+        "sealed_trim_blocks": 1764,
+        "chest_count": 8,
+        "loot_tables": [
+          "latexcraft:chests/v3_boss_arena_abyssal_maw/vault",
+          "latexcraft:chests/v3_boss_arena_abyssal_maw/gallery"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_boss_arena_titan_foundry",
+        "boss": "latexcraft:v3_ferro_juggernaut",
+        "summon_altar": "latexcraft:v3_juggernaut_summon_altar",
+        "altar_assembled_coords": [
+          36,
+          8,
+          36
+        ],
+        "altar_core_local_coords": [
+          21,
+          8,
+          21
+        ],
+        "assembled_footprint": [
+          73,
+          38,
+          73
+        ],
+        "piece_count": 9,
+        "pieces": [
+          "latexcraft:v3_boss_arena_foundry_core",
+          "latexcraft:v3_boss_arena_foundry_north_vault",
+          "latexcraft:v3_boss_arena_foundry_south_gate",
+          "latexcraft:v3_boss_arena_foundry_west_forge",
+          "latexcraft:v3_boss_arena_foundry_east_manifold",
+          "latexcraft:v3_boss_arena_foundry_nw_stack",
+          "latexcraft:v3_boss_arena_foundry_ne_stack",
+          "latexcraft:v3_boss_arena_foundry_sw_stack",
+          "latexcraft:v3_boss_arena_foundry_se_stack"
+        ],
+        "heightmap": "WORLD_SURFACE_WG",
+        "foundation_depth": 7,
+        "fluid_logged": false,
+        "sealed_trim_blocks": 1175,
+        "chest_count": 8,
+        "loot_tables": [
+          "latexcraft:chests/v3_boss_arena_titan_foundry/vault",
+          "latexcraft:chests/v3_boss_arena_titan_foundry/armory"
+        ]
+      }
+    ]
+  }
+}

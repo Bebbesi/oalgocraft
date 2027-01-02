@@ -42,12 +42,13 @@
       }
 
       // 1b. Create Mixing — Heated Vulcanized Rubber from Liquid Latex (parity with Vulcanizer fluid recipe)
+      //     Accepts #c:latex (LatexCraft liquid latex/goo + optional Industrial Foregoing latex when loaded).
       if (allItemsExist(['latexcraft:liquid_latex_bucket', 'latexcraft:vulcanized_rubber'])) {
         event.custom({
           type: 'create:mixing',
           heat_requirement: 'heated',
           ingredients: [
-            { ingredient: 'latexcraft:liquid_latex', amount: 500 },
+            { ingredient: '#c:latex', amount: 500 },
             '#minecraft:coals'
           ],
           results: [{ id: 'latexcraft:vulcanized_rubber', count: 3 }]

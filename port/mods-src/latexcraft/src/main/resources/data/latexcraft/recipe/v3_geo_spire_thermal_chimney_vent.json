@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "R R",
+    "RMR",
+    "RRR"
+  ],
+  "key": {
+    "R": "latexcraft:v3_geo_rock_fractured_basalt",
+    "M": "latexcraft:v3_geo_rock_molten_veined"
+  },
+  "result": {
+    "id": "latexcraft:v3_geo_spire_thermal_chimney_vent",
+    "count": 2
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:infusion_chamber_weapon_blank",
+  "core": "latexcraft:matriarch_prismatic_crown",
+  "fluid_amount": 2500,
+  "min_pressure": 750,
+  "result": {
+    "id": "latexcraft:matriarch_prismatic_staff",
+    "count": 1
+  },
+  "processing_time": 420,
+  "experience": 2.75,
+  "group": "matriarch_prismatic_staff",
+  "catalyst": "latexcraft:bio_synthesizer_neon_core"
+}

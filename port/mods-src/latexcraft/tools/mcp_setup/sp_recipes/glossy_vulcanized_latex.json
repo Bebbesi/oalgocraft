@@ -1,0 +1,85 @@
+[
+  {
+    "type": "group",
+    "name": "20_AO_CREVICES",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Latex_Crevice_AO",
+        "base_color": [0.012, 0.012, 0.016],
+        "channels": {
+          "Roughness": 0.175
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "10_SEAMS_AND_CURVATURE",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Crimson_Vulcanized_Piping_Accent",
+        "base_color": [0.34, 0.022, 0.048],
+        "channels": {
+          "Roughness": 0.115
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Latex_Seam_Edge_Highlight",
+        "base_color": [0.076, 0.075, 0.084],
+        "channels": {
+          "Roughness": 0.105
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "00_VULCANIZED_LATEX_BASE",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Latex_Sheen_Breakup",
+        "channels": {
+          "Roughness": 0.135
+        },
+        "active_channels": ["Roughness"]
+      },
+      {
+        "type": "fill",
+        "name": "Latex_MicroPore_Normal",
+        "channels": {
+          "Height": 0.0
+        },
+        "active_channels": ["Height"]
+      },
+      {
+        "type": "fill",
+        "name": "Obsidian_Latex_Core",
+        "base_color": [0.038, 0.041, 0.053],
+        "channels": {
+          "Roughness": 0.135,
+          "Metallic": 0.0,
+          "Height": 0.0
+        }
+      }
+    ]
+  }
+]

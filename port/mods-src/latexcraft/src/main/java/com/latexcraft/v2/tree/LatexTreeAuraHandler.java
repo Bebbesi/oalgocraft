@@ -187,7 +187,7 @@ public final class LatexTreeAuraHandler {
                 player.blockPosition(),
                 ModSoundsV2.GOO_HEAL_PULSE.get(),
                 SoundSource.PLAYERS,
-                0.7f,
+                0.42f,
                 0.95f + level.getRandom().nextFloat() * 0.1f
         );
         level.sendParticles(

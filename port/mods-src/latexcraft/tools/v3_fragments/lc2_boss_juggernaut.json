@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-boss-juggernaut",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.boss.juggernaut.ModBossJuggernautV3",
+      "method": "register",
+      "game_events_method": "registerGameEvents",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.boss.juggernaut.client.ModBossJuggernautV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "structure": [
+      "v3_juggernaut_summon_altar"
+    ],
+    "relics": [
+      "v3_juggernaut_reactor_core"
+    ],
+    "spawn_eggs": [
+      "v3_ferro_juggernaut_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_ferro_juggernaut": "Ferro-Polymer Juggernaut",
+    "item.latexcraft.v3_ferro_juggernaut_spawn_egg": "Ferro-Polymer Juggernaut Spawn Egg",
+    "block.latexcraft.v3_juggernaut_summon_altar": "Juggernaut Foundry Summon Console",
+    "item.latexcraft.v3_juggernaut_summon_altar": "Juggernaut Foundry Summon Console",
+    "item.latexcraft.v3_juggernaut_reactor_core": "Juggernaut Reactor Core",
+    "tooltip.latexcraft.v3_juggernaut_summon_altar.lore": "Industrial reactor ignition dais forged for the Titan Foundry Citadel Arena.",
+    "tooltip.latexcraft.v3_juggernaut_summon_altar.usage": "Right-click to ignite the foundry core and awaken the Ferro-Polymer Juggernaut.",
+    "tooltip.latexcraft.v3_juggernaut_reactor_core.lore": "Superheated amber-steel furnace heart pried from the defeated Ferro-Polymer Juggernaut.",
+    "tooltip.latexcraft.v3_juggernaut_reactor_core.usage": "Apex foundry boss trophy and high-pressure industrial synthesis core.",
+    "message.latexcraft.v3_juggernaut_summon_altar.awakened": "The Titan Foundry ignites! Ferro-Polymer Juggernaut breaks free of its clamps!",
+    "message.latexcraft.v3_juggernaut_summon_altar.boss_active": "A Ferro-Polymer Juggernaut is already operational in this arena!",
+    "message.latexcraft.v3_juggernaut_summon_altar.cooldown": "Foundry hydraulic manifolds recharging (%ss remaining).",
+    "message.latexcraft.v3_juggernaut_summon_altar.peaceful": "The Ferro-Polymer Juggernaut cannot be awakened on Peaceful difficulty.",
+    "message.latexcraft.v3_ferro_juggernaut.phase2": "Ferro-Polymer Juggernaut engages Twin Pressurized Latex Cannons and Shielding Stance!",
+    "message.latexcraft.v3_ferro_juggernaut.phase3": "WARNING: Ferro-Polymer Juggernaut enters Reactor Overdrive Steam-Vent Fury!",
+    "message.latexcraft.v3_ferro_juggernaut.arena_unsealed": "Reactor shutdown confirmed — Titan Foundry Citadel Arena seals disengaged!",
+    "subtitles.latexcraft.v3_juggernaut_idle": "Ferro-Polymer Juggernaut hydraulics hiss",
+    "subtitles.latexcraft.v3_juggernaut_stomp": "Ferro-Polymer Juggernaut seismic stomp",
+    "subtitles.latexcraft.v3_juggernaut_charge": "Ferro-Polymer Juggernaut pilebunker surges",
+    "subtitles.latexcraft.v3_juggernaut_cannon": "Pressurized latex cannons fire",
+    "subtitles.latexcraft.v3_juggernaut_shield": "Industrial armor shielding locks",
+    "subtitles.latexcraft.v3_juggernaut_overdrive": "Juggernaut reactor vents overdrive steam",
+    "subtitles.latexcraft.v3_juggernaut_hurt": "Ferro-Polymer Juggernaut armor clangs",
+    "subtitles.latexcraft.v3_juggernaut_death": "Ferro-Polymer Juggernaut reactor collapses"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_ferro_juggernaut": "Colosso Ferro-Polimerico",
+    "item.latexcraft.v3_ferro_juggernaut_spawn_egg": "Uovo Generatore di Colosso Ferro-Polimerico",
+    "block.latexcraft.v3_juggernaut_summon_altar": "Console di Evocazione della Fonderia",
+    "item.latexcraft.v3_juggernaut_summon_altar": "Console di Evocazione della Fonderia",
+    "item.latexcraft.v3_juggernaut_reactor_core": "Nucleo Reattore del Colosso",
+    "tooltip.latexcraft.v3_juggernaut_summon_altar.lore": "Altare industriale di accensione forgiato per l'Arena della Cittadella Fonderia.",
+    "tooltip.latexcraft.v3_juggernaut_summon_altar.usage": "Clic destro per accendere il reattore e risvegliare il Colosso Ferro-Polimerico.",
+    "tooltip.latexcraft.v3_juggernaut_reactor_core.lore": "Cuore di fornace in acciaio-ambra strappato al Colosso Ferro-Polimerico sconfitto.",
+    "tooltip.latexcraft.v3_juggernaut_reactor_core.usage": "Trofeo supremo del boss della fonderia e nucleo per sintesi industriale in Lattice.",
+    "message.latexcraft.v3_juggernaut_summon_altar.awakened": "La Fonderia dei Titani si accende! Il Colosso Ferro-Polimerico spezza i morsetti!",
+    "message.latexcraft.v3_juggernaut_summon_altar.boss_active": "Un Colosso Ferro-Polimerico e gia attivo in questa arena!",
+    "message.latexcraft.v3_juggernaut_summon_altar.cooldown": "Collettori idraulici della fonderia in ricarica (%ss rimanenti).",
+    "message.latexcraft.v3_juggernaut_summon_altar.peaceful": "Il Colosso Ferro-Polimerico non puo essere evocato in difficolta Pacifica.",
+    "message.latexcraft.v3_ferro_juggernaut.phase2": "Il Colosso Ferro-Polimerico attiva i Cannoni Gemelli al Lattice Pressurizzato e la Postura Scudo!",
+    "message.latexcraft.v3_ferro_juggernaut.phase3": "ALLARME: Il Colosso Ferro-Polimerico entra in Sovraccarico Reattore e Furia a Vapore!",
+    "message.latexcraft.v3_ferro_juggernaut.arena_unsealed": "Spegnimento reattore confermato — i sigilli dell'Arena della Cittadella Fonderia sono sbloccati!",
+    "subtitles.latexcraft.v3_juggernaut_idle": "Idraulica del Colosso Ferro-Polimerico sibila",
+    "subtitles.latexcraft.v3_juggernaut_stomp": "Pestone sismico del Colosso Ferro-Polimerico",
+    "subtitles.latexcraft.v3_juggernaut_charge": "Ariete idraulico del Colosso scatta in carica",
+    "subtitles.latexcraft.v3_juggernaut_cannon": "Cannoni al Lattice pressurizzato sparano",
+    "subtitles.latexcraft.v3_juggernaut_shield": "Corazza scudo industriale si blocca",
+    "subtitles.latexcraft.v3_juggernaut_overdrive": "Reattore del Colosso scarica vapore in sovraccarico",
+    "subtitles.latexcraft.v3_juggernaut_hurt": "Corazza del Colosso Ferro-Polimerico risuona",
+    "subtitles.latexcraft.v3_juggernaut_death": "Reattore del Colosso Ferro-Polimerico collassa"
+  },
+  "tags": {
+    "minecraft:block/mineable/pickaxe": [
+      "latexcraft:v3_juggernaut_summon_altar"
+    ],
+    "minecraft:block/needs_iron_tool": [
+      "latexcraft:v3_juggernaut_summon_altar"
+    ],
+    "minecraft:block/wither_immune": [
+      "latexcraft:v3_juggernaut_summon_altar"
+    ],
+    "c:entity_type/bosses": [
+      "latexcraft:v3_ferro_juggernaut"
+    ],
+    "latexcraft:entity_type/v3_bosses": [
+      "latexcraft:v3_ferro_juggernaut"
+    ],
+    "latexcraft:item/v3_boss_cores": [
+      "latexcraft:v3_juggernaut_reactor_core"
+    ],
+    "minecraft:entity_type/fall_damage_immune": [
+      "latexcraft:v3_ferro_juggernaut"
+    ]
+  },
+  "sounds_extra": {
+    "v3_juggernaut_idle": {
+      "subtitle": "subtitles.latexcraft.v3_juggernaut_idle",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_juggernaut_idle",
+          "volume": 0.55,
+          "attenuation_distance": 24
+        }
+      ]
+    },
+    "v3_juggernaut_stomp": {
+      "subtitle": "subtitles.latexcraft.v3_juggernaut_stomp",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_juggernaut_stomp",
+          "volume": 0.84,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_juggernaut_charge": {
+      "subtitle": "subtitles.latexcraft.v3_juggernaut_charge",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_juggernaut_charge",
+          "volume": 0.82,
+          "attenuation_distance": 28
+        }
+      ]
+    },
+    "v3_juggernaut_cannon": {
+      "subtitle": "subtitles.latexcraft.v3_juggernaut_cannon",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_juggernaut_cannon",
+          "volume": 0.80,
+          "attenuation_distance": 28
+        }
+      ]
+    },
+    "v3_juggernaut_shield": {
+      "subtitle": "subtitles.latexcraft.v3_juggernaut_shield",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_juggernaut_shield",
+          "volume": 0.78,
+          "attenuation_distance": 24
+        }
+      ]
+    },
+    "v3_juggernaut_overdrive": {
+      "subtitle": "subtitles.latexcraft.v3_juggernaut_overdrive",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_juggernaut_overdrive",
+          "volume": 0.86,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_juggernaut_hurt": {
+      "subtitle": "subtitles.latexcraft.v3_juggernaut_hurt",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_juggernaut_hurt",
+          "volume": 0.76,
+          "attenuation_distance": 24
+        }
+      ]
+    },
+    "v3_juggernaut_death": {
+      "subtitle": "subtitles.latexcraft.v3_juggernaut_death",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_juggernaut_death",
+          "volume": 0.86,
+          "attenuation_distance": 32
+        }
+      ]
+    }
+  }
+}

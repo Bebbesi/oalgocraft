@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 1304339463,
+    "separation": 12,
+    "spacing": 26
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_sm_sunken_phosphor_buoy",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_reef_lantern_shrine",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_tidal_coral_cairn",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_abyssal_sonar_marker",
+      "weight": 3
+    }
+  ]
+}

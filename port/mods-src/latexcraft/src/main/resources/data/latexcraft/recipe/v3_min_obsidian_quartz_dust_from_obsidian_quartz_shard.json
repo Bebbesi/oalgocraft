@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:obsidian_quartz_shard"
+  ],
+  "result": {
+    "id": "latexcraft:obsidian_quartz_dust",
+    "count": 1
+  }
+}

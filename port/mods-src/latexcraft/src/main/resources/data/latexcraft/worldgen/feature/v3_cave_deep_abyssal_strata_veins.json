@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 24,
+  "targets": [
+    {
+      "state": "latexcraft:cracked_amethyst_basalt",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:vulcanized_basalt"
+      }
+    },
+    {
+      "state": "latexcraft:cracked_rose_quartz_basalt",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:crimson_resin_stone"
+      }
+    },
+    {
+      "state": "latexcraft:goo_infused_basalt",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:rubber_waste_rock"
+      }
+    },
+    {
+      "state": "latexcraft:velvet_mossy_obsidian",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:citadel_slate_block"
+      }
+    }
+  ]
+}

@@ -3,7 +3,6 @@ package com.oalgocraft.core.cache.atlas;
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 
-import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -15,6 +14,7 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileTime;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -34,12 +34,18 @@ import java.util.zip.CRC32;
  * bin-packing completely and reconstructs {@code TextureAtlasSprite} entries in O(N) with
  * byte-for-byte identical coordinates.</p>
  *
+ * <p>Maintains a {@value #MAX_SLOTS_PER_ATLAS}-slot LRU per atlas so toggling resource packs,
+ * shaders, or pack builds hits immediately without triggering multi-second re-stitches, and
+ * validates HIT files in lockstep directly over the raw byte buffer with zero per-sprite String or
+ * HashMap allocations.</p>
+ *
  * <p>Disable via {@code -Doalgocraft.cache.atlas=false}.</p>
  */
 public final class AtlasStitchCache {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String DISABLE_PROPERTY = "oalgocraft.cache.atlas";
     public static final String CACHE_DIR_NAME = ".oalgocraft-cache";
+    public static final int MAX_SLOTS_PER_ATLAS = 3;
     private static final int MAGIC = 0x4F415343; // "OASC"
     private static final int FORMAT_VERSION = 3;
 
@@ -66,6 +72,20 @@ public final class AtlasStitchCache {
     ) {
     }
 
+    /**
+     * Zero-HashMap layout returned by {@link #tryLoadFast(Path, Request)} whose {@code xs[i]}/{@code ys[i]}
+     * correspond 1:1 with {@code request.sortedSprites().get(i)}.
+     */
+    public record FastCachedLayout(
+            int atlasWidth,
+            int atlasHeight,
+            int mipLevel,
+            int padding,
+            int[] xs,
+            int[] ys
+    ) {
+    }
+
     public record Request(
             String atlasLocation,
             int maxTextureSize,
@@ -86,6 +106,13 @@ public final class AtlasStitchCache {
     }
 
     /**
+     * Request paired with {@code sortedToOriginalIndex[i]} mapping each index in
+     * {@code request.sortedSprites()} back to its index in the caller's original sprite list.
+     */
+    public record IndexedRequest(Request request, int[] sortedToOriginalIndex) {
+    }
+
+    /**
      * Builds a canonical cache lookup request. Returns {@code null} if {@code sprites} is empty
      * or contains duplicate sprite IDs (falls back cleanly to vanilla stitching).
      */
@@ -97,23 +124,60 @@ public final class AtlasStitchCache {
             int padding,
             List<SpriteDim> sprites
     ) {
+        IndexedRequest indexed = buildIndexedRequest(
+                atlasLocation, maxTextureSize, mipLevel, anisotropyBit, padding, sprites);
+        return indexed == null ? null : indexed.request();
+    }
+
+    /**
+     * Builds a canonical cache lookup request along with the permutation from sorted order back to
+     * the input {@code sprites} list so callers can reconstruct sprite placements without a HashMap.
+     */
+    public static IndexedRequest buildIndexedRequest(
+            String atlasLocation,
+            int maxTextureSize,
+            int mipLevel,
+            int anisotropyBit,
+            int padding,
+            List<SpriteDim> sprites
+    ) {
         if (atlasLocation == null || sprites == null || sprites.isEmpty()) {
             return null;
         }
-        List<SpriteDim> sorted = new ArrayList<>(sprites);
-        sorted.sort(Comparator.comparing(SpriteDim::id)
-                .thenComparingInt(SpriteDim::width)
-                .thenComparingInt(SpriteDim::height));
+        int n = sprites.size();
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) {
+            order[i] = i;
+        }
+        Arrays.sort(order, (a, b) -> {
+            SpriteDim sa = sprites.get(a);
+            SpriteDim sb = sprites.get(b);
+            int cmp = sa.id().compareTo(sb.id());
+            if (cmp != 0) {
+                return cmp;
+            }
+            cmp = Integer.compare(sa.width(), sb.width());
+            return cmp != 0 ? cmp : Integer.compare(sa.height(), sb.height());
+        });
 
-        for (int i = 1; i < sorted.size(); i++) {
-            if (sorted.get(i).id().equals(sorted.get(i - 1).id())) {
+        List<SpriteDim> sorted = new ArrayList<>(n);
+        int[] sortedToOrig = new int[n];
+        String prevId = null;
+        for (int i = 0; i < n; i++) {
+            int origIdx = order[i];
+            SpriteDim dim = sprites.get(origIdx);
+            if (prevId != null && dim.id().equals(prevId)) {
                 return null;
             }
+            prevId = dim.id();
+            sorted.add(dim);
+            sortedToOrig[i] = origIdx;
         }
 
         byte[] hash = computeFingerprint(atlasLocation, maxTextureSize, mipLevel, anisotropyBit, padding, sorted);
         String shortHex = toHexPrefix(hash, 8); // 16 hex chars
-        return new Request(atlasLocation, maxTextureSize, mipLevel, anisotropyBit, padding, sorted, hash, shortHex);
+        Request req = new Request(atlasLocation, maxTextureSize, mipLevel, anisotropyBit, padding, sorted, hash, shortHex);
+        return new IndexedRequest(req, sortedToOrig);
     }
 
     /**
@@ -147,10 +211,12 @@ public final class AtlasStitchCache {
     }
 
     /**
-     * Attempts to load and strictly validate a cached stitch layout from {@code cacheDir}.
-     * Corrupt, truncated, or mismatched files are automatically deleted and {@code null} is returned.
+     * Attempts to load and strictly validate a cached stitch layout from {@code cacheDir} into
+     * parallel coordinate arrays ({@link FastCachedLayout}) aligned 1:1 with
+     * {@code request.sortedSprites()}, performing lockstep byte verification with zero per-sprite
+     * String or HashMap allocations.
      */
-    public static CachedLayout tryLoad(Path cacheDir, Request request) {
+    public static FastCachedLayout tryLoadFast(Path cacheDir, Request request) {
         if (!isEnabled() || cacheDir == null || request == null) {
             return null;
         }
@@ -162,104 +228,197 @@ public final class AtlasStitchCache {
         try {
             byte[] allBytes = Files.readAllBytes(file);
             if (allBytes.length < 4 + 4 + 32 + 20 + 4) {
-                LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=truncated len={}", request.atlasLocation(), allBytes.length);
+                LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=truncated len={}",
+                        request.atlasLocation(), allBytes.length);
                 deleteQuietly(file);
                 return null;
             }
             int payloadLen = allBytes.length - 4;
-            int storedCrc = ((allBytes[payloadLen] & 0xFF) << 24)
-                    | ((allBytes[payloadLen + 1] & 0xFF) << 16)
-                    | ((allBytes[payloadLen + 2] & 0xFF) << 8)
-                    | (allBytes[payloadLen + 3] & 0xFF);
+            int storedCrc = readIntBE(allBytes, payloadLen);
             CRC32 crc = new CRC32();
             crc.update(allBytes, 0, payloadLen);
             if ((int) crc.getValue() != storedCrc) {
-                LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=crc_mismatch", request.atlasLocation());
+                LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=crc_mismatch",
+                        request.atlasLocation());
                 deleteQuietly(file);
                 return null;
             }
 
-            try (DataInputStream in = new DataInputStream(
-                    new BufferedInputStream(new ByteArrayInputStream(allBytes, 0, payloadLen)))) {
-                int magic = in.readInt();
-                int version = in.readInt();
-                if (magic != MAGIC || version != FORMAT_VERSION) {
-                    LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=bad_header", request.atlasLocation());
-                    deleteQuietly(file);
-                    return null;
-                }
-                byte[] storedHash = new byte[32];
-                in.readFully(storedHash);
-                if (!Arrays.equals(storedHash, request.sha256())) {
-                    LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=sha256_mismatch", request.atlasLocation());
-                    deleteQuietly(file);
-                    return null;
-                }
-                int atlasWidth = in.readInt();
-                int atlasHeight = in.readInt();
-                int mipLevel = in.readInt();
-                int padding = in.readInt();
-                int count = in.readInt();
+            int pos = 0;
+            int magic = readIntBE(allBytes, pos);
+            pos += 4;
+            int version = readIntBE(allBytes, pos);
+            pos += 4;
+            if (magic != MAGIC || version != FORMAT_VERSION) {
+                LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=bad_header",
+                        request.atlasLocation());
+                deleteQuietly(file);
+                return null;
+            }
+            if (!Arrays.equals(allBytes, pos, pos + 32, request.sha256(), 0, 32)) {
+                LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=sha256_mismatch",
+                        request.atlasLocation());
+                deleteQuietly(file);
+                return null;
+            }
+            pos += 32;
 
-                if (atlasWidth <= 0 || atlasHeight <= 0
-                        || atlasWidth > request.maxTextureSize()
-                        || atlasHeight > request.maxTextureSize()
-                        || mipLevel < 0
-                        || mipLevel > request.mipLevel()
-                        || padding < 0
-                        || count != request.sortedSprites().size()) {
+            int atlasWidth = readIntBE(allBytes, pos);
+            pos += 4;
+            int atlasHeight = readIntBE(allBytes, pos);
+            pos += 4;
+            int mipLevel = readIntBE(allBytes, pos);
+            pos += 4;
+            int padding = readIntBE(allBytes, pos);
+            pos += 4;
+            int count = readIntBE(allBytes, pos);
+            pos += 4;
+
+            List<SpriteDim> sortedSprites = request.sortedSprites();
+            if (atlasWidth <= 0 || atlasHeight <= 0
+                    || atlasWidth > request.maxTextureSize()
+                    || atlasHeight > request.maxTextureSize()
+                    || mipLevel < 0
+                    || mipLevel > request.mipLevel()
+                    || padding < 0
+                    || count != sortedSprites.size()) {
+                LOGGER.info(
+                        "[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=meta_mismatch size={}x{} mip={} reqMip={} pad={} count={}",
+                        request.atlasLocation(), atlasWidth, atlasHeight, mipLevel, request.mipLevel(), padding, count
+                );
+                deleteQuietly(file);
+                return null;
+            }
+
+            int[] xs = new int[count];
+            int[] ys = new int[count];
+            long doublePad = (long) padding * 2L;
+            for (int i = 0; i < count; i++) {
+                if (pos + 2 > payloadLen) {
+                    LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=truncated_entry",
+                            request.atlasLocation());
+                    deleteQuietly(file);
+                    return null;
+                }
+                int utfLen = ((allBytes[pos] & 0xFF) << 8) | (allBytes[pos + 1] & 0xFF);
+                pos += 2;
+                if (pos + utfLen + 16 > payloadLen) {
+                    LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=truncated_entry",
+                            request.atlasLocation());
+                    deleteQuietly(file);
+                    return null;
+                }
+                SpriteDim expected = sortedSprites.get(i);
+                if (!matchesModifiedUtf8(allBytes, pos, utfLen, expected.id())) {
+                    LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=sprite_mismatch id={}",
+                            request.atlasLocation(), expected.id());
+                    deleteQuietly(file);
+                    return null;
+                }
+                pos += utfLen;
+                int x = readIntBE(allBytes, pos);
+                pos += 4;
+                int y = readIntBE(allBytes, pos);
+                pos += 4;
+                int w = readIntBE(allBytes, pos);
+                pos += 4;
+                int h = readIntBE(allBytes, pos);
+                pos += 4;
+
+                if (w != expected.width() || h != expected.height()) {
+                    LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=sprite_mismatch id={}",
+                            request.atlasLocation(), expected.id());
+                    deleteQuietly(file);
+                    return null;
+                }
+                if (x < 0 || y < 0 || w <= 0 || h <= 0
+                        || (long) x + w + doublePad > atlasWidth
+                        || (long) y + h + doublePad > atlasHeight) {
                     LOGGER.info(
-                            "[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=meta_mismatch size={}x{} mip={} reqMip={} pad={} count={}",
-                            request.atlasLocation(), atlasWidth, atlasHeight, mipLevel, request.mipLevel(), padding, count
+                            "[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=bounds id={} x={} y={} w={} h={} pad={} atlas={}x{}",
+                            request.atlasLocation(), expected.id(), x, y, w, h, padding, atlasWidth, atlasHeight
                     );
                     deleteQuietly(file);
                     return null;
                 }
-
-                Map<String, Placement> placements = new HashMap<>(count * 2);
-                for (int i = 0; i < count; i++) {
-                    String id = in.readUTF();
-                    int x = in.readInt();
-                    int y = in.readInt();
-                    int w = in.readInt();
-                    int h = in.readInt();
-                    if (x < 0 || y < 0 || w <= 0 || h <= 0
-                            || (long) x + w + (long) padding * 2 > atlasWidth
-                            || (long) y + h + (long) padding * 2 > atlasHeight) {
-                        LOGGER.info(
-                                "[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=bounds id={} x={} y={} w={} h={} pad={} atlas={}x{}",
-                                request.atlasLocation(), id, x, y, w, h, padding, atlasWidth, atlasHeight
-                        );
-                        deleteQuietly(file);
-                        return null;
-                    }
-                    placements.put(id, new Placement(x, y, w, h));
-                }
-
-                if (in.read() != -1 || placements.size() != count) {
-                    LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=trailing_or_count", request.atlasLocation());
-                    deleteQuietly(file);
-                    return null;
-                }
-
-                // Verify every requested sprite exists with identical dimensions
-                for (SpriteDim dim : request.sortedSprites()) {
-                    Placement p = placements.get(dim.id());
-                    if (p == null || p.width() != dim.width() || p.height() != dim.height()) {
-                        LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=sprite_mismatch id={}", request.atlasLocation(), dim.id());
-                        deleteQuietly(file);
-                        return null;
-                    }
-                }
-
-                int clampedMip = Math.min(mipLevel, computeClampedMipLevel(mipLevel, request.sortedSprites()));
-                return new CachedLayout(atlasWidth, atlasHeight, clampedMip, padding, placements);
+                xs[i] = x;
+                ys[i] = y;
             }
+
+            if (pos != payloadLen) {
+                LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=trailing_or_count",
+                        request.atlasLocation());
+                deleteQuietly(file);
+                return null;
+            }
+
+            touchQuietly(file);
+            int clampedMip = Math.min(mipLevel, computeClampedMipLevel(mipLevel, sortedSprites));
+            return new FastCachedLayout(atlasWidth, atlasHeight, clampedMip, padding, xs, ys);
         } catch (Throwable t) {
-            LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=exception err={}", request.atlasLocation(), t.toString());
+            LOGGER.info("[oalgocraft-cache] AtlasStitchCache: REJECT atlas={} reason=exception err={}",
+                    request.atlasLocation(), t.toString());
             deleteQuietly(file);
             return null;
         }
+    }
+
+    /**
+     * Attempts to load and strictly validate a cached stitch layout from {@code cacheDir}.
+     * Corrupt, truncated, or mismatched files are automatically deleted and {@code null} is returned.
+     */
+    public static CachedLayout tryLoad(Path cacheDir, Request request) {
+        FastCachedLayout fast = tryLoadFast(cacheDir, request);
+        if (fast == null) {
+            return null;
+        }
+        List<SpriteDim> sorted = request.sortedSprites();
+        int count = sorted.size();
+        Map<String, Placement> placements = HashMap.newHashMap(count);
+        int[] xs = fast.xs();
+        int[] ys = fast.ys();
+        for (int i = 0; i < count; i++) {
+            SpriteDim dim = sorted.get(i);
+            placements.put(dim.id(), new Placement(xs[i], ys[i], dim.width(), dim.height()));
+        }
+        return new CachedLayout(fast.atlasWidth(), fast.atlasHeight(), fast.mipLevel(), fast.padding(), placements);
+    }
+
+    private static boolean matchesModifiedUtf8(byte[] buf, int off, int utfLen, String expected) throws IOException {
+        int strLen = expected.length();
+        // Fast path: 99.99% of Minecraft sprite IDs are pure printable ASCII (0x01..0x7F).
+        if (utfLen == strLen) {
+            boolean allAscii = true;
+            for (int i = 0; i < strLen; i++) {
+                byte b = buf[off + i];
+                if ((b & 0x80) != 0) {
+                    allAscii = false;
+                    break;
+                }
+                char c = expected.charAt(i);
+                if (c == 0 || c >= 0x80 || (byte) c != b) {
+                    return false;
+                }
+            }
+            if (allAscii) {
+                return true;
+            }
+        }
+        // Fallback for non-ASCII / modified-UTF8 sprite IDs: decode via DataInputStream.readUTF.
+        byte[] framed = new byte[utfLen + 2];
+        framed[0] = (byte) (utfLen >>> 8);
+        framed[1] = (byte) utfLen;
+        System.arraycopy(buf, off, framed, 2, utfLen);
+        try (DataInputStream dis = new DataInputStream(new ByteArrayInputStream(framed))) {
+            return expected.equals(dis.readUTF());
+        }
+    }
+
+    private static int readIntBE(byte[] b, int off) {
+        return ((b[off] & 0xFF) << 24)
+                | ((b[off + 1] & 0xFF) << 16)
+                | ((b[off + 2] & 0xFF) << 8)
+                | (b[off + 3] & 0xFF);
     }
 
     private static void logIfStaleHashExists(Path cacheDir, Request request) {
@@ -269,13 +428,15 @@ public final class AtlasStitchCache {
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(cacheDir, request.sanitizedAtlasPrefix() + "*.bin")) {
             for (Path p : ds) {
                 LOGGER.info(
-                        "[oalgocraft-cache] AtlasStitchCache: HASH_CHANGED atlas={} expected={} found={} sprites={} mip={} aniso={}",
+                        "[oalgocraft-cache] AtlasStitchCache: HASH_CHANGED atlas={} expected={} found={} sprites={} maxSize={} mip={} aniso={} pad={}",
                         request.atlasLocation(),
                         request.shortHex(),
                         p.getFileName(),
                         request.sortedSprites().size(),
+                        request.maxTextureSize(),
                         request.mipLevel(),
-                        request.anisotropyBit()
+                        request.anisotropyBit(),
+                        request.padding()
                 );
                 return;
             }
@@ -284,8 +445,8 @@ public final class AtlasStitchCache {
     }
 
     /**
-     * Atomically persists a verified stitch layout to {@code cacheDir} and prunes stale
-     * cache files for the same atlas.
+     * Atomically persists a verified stitch layout to {@code cacheDir} and prunes excess stale
+     * cache files beyond the {@value #MAX_SLOTS_PER_ATLAS}-slot per-atlas LRU.
      */
     public static boolean save(
             Path cacheDir,
@@ -381,13 +542,41 @@ public final class AtlasStitchCache {
         }
     }
 
+    /**
+     * Retains {@code keepFileName} plus up to {@code MAX_SLOTS_PER_ATLAS - 1} most recently used
+     * layouts for the same atlas so toggling resource packs, shaders, or builds hits immediately.
+     */
     private static void pruneStaleFiles(Path cacheDir, String prefix, String keepFileName) {
+        record SlotFile(Path path, long mtimeMillis) {}
+        List<SlotFile> others = new ArrayList<>();
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(cacheDir, prefix + "*.bin")) {
             for (Path p : ds) {
-                if (!p.getFileName().toString().equals(keepFileName)) {
-                    deleteQuietly(p);
+                if (keepFileName.equals(p.getFileName().toString())) {
+                    continue;
                 }
+                long mtime = 0L;
+                try {
+                    mtime = Files.getLastModifiedTime(p).toMillis();
+                } catch (IOException ignored) {
+                }
+                others.add(new SlotFile(p, mtime));
             }
+        } catch (IOException ignored) {
+            return;
+        }
+        int maxOthers = Math.max(0, MAX_SLOTS_PER_ATLAS - 1);
+        if (others.size() <= maxOthers) {
+            return;
+        }
+        others.sort(Comparator.comparingLong(SlotFile::mtimeMillis).reversed());
+        for (int i = maxOthers; i < others.size(); i++) {
+            deleteQuietly(others.get(i).path());
+        }
+    }
+
+    private static void touchQuietly(Path path) {
+        try {
+            Files.setLastModifiedTime(path, FileTime.fromMillis(System.currentTimeMillis()));
         } catch (IOException ignored) {
         }
     }
@@ -423,17 +612,19 @@ public final class AtlasStitchCache {
     ) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            updateInt(md, FORMAT_VERSION);
-            updateString(md, atlasLocation);
-            updateInt(md, maxTextureSize);
-            updateInt(md, mipLevel);
-            updateInt(md, anisotropyBit);
-            updateInt(md, padding);
-            updateInt(md, sortedSprites.size());
-            for (SpriteDim dim : sortedSprites) {
-                updateString(md, dim.id());
-                updateInt(md, dim.width());
-                updateInt(md, dim.height());
+            byte[] scratch = new byte[260];
+            updateInt(md, scratch, FORMAT_VERSION);
+            updateString(md, scratch, atlasLocation);
+            updateInt(md, scratch, maxTextureSize);
+            updateInt(md, scratch, mipLevel);
+            updateInt(md, scratch, anisotropyBit);
+            updateInt(md, scratch, padding);
+            updateInt(md, scratch, sortedSprites.size());
+            for (int i = 0, n = sortedSprites.size(); i < n; i++) {
+                SpriteDim dim = sortedSprites.get(i);
+                updateString(md, scratch, dim.id());
+                updateInt(md, scratch, dim.width());
+                updateInt(md, scratch, dim.height());
             }
             return md.digest();
         } catch (NoSuchAlgorithmException e) {
@@ -441,16 +632,37 @@ public final class AtlasStitchCache {
         }
     }
 
-    private static void updateInt(MessageDigest md, int v) {
-        md.update((byte) (v >>> 24));
-        md.update((byte) (v >>> 16));
-        md.update((byte) (v >>> 8));
-        md.update((byte) v);
+    private static void updateInt(MessageDigest md, byte[] scratch, int v) {
+        scratch[0] = (byte) (v >>> 24);
+        scratch[1] = (byte) (v >>> 16);
+        scratch[2] = (byte) (v >>> 8);
+        scratch[3] = (byte) v;
+        md.update(scratch, 0, 4);
     }
 
-    private static void updateString(MessageDigest md, String s) {
+    private static void updateString(MessageDigest md, byte[] scratch, String s) {
+        int len = s.length();
+        if (len + 4 <= scratch.length) {
+            boolean ascii = true;
+            for (int i = 0; i < len; i++) {
+                char c = s.charAt(i);
+                if (c >= 0x80) {
+                    ascii = false;
+                    break;
+                }
+                scratch[4 + i] = (byte) c;
+            }
+            if (ascii) {
+                scratch[0] = (byte) (len >>> 24);
+                scratch[1] = (byte) (len >>> 16);
+                scratch[2] = (byte) (len >>> 8);
+                scratch[3] = (byte) len;
+                md.update(scratch, 0, 4 + len);
+                return;
+            }
+        }
         byte[] bytes = s.getBytes(StandardCharsets.UTF_8);
-        updateInt(md, bytes.length);
+        updateInt(md, scratch, bytes.length);
         md.update(bytes);
     }
 

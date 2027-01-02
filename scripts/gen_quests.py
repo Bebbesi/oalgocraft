@@ -26,6 +26,7 @@ AGE_KEYS = [
     "renaissance", "industrial", "electrical", "atomic", "futuristic",
     "cosmic", "divine", "dimensional", "oblivion", "singularity",
 ]
+EXTRA_CHAPTERS = ("latexcraft_omega",)
 AGE_TITLES = [
     "Primitive Age", "Stone Age", "Copper Age", "Bronze Age", "Iron Age",
     "Medieval Age", "Renaissance Age", "Industrial Age", "Electrical Age",
@@ -1737,7 +1738,19 @@ def source_content() -> None:
         path.write_text(json.dumps(chapter, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
-def quest_ids(chapters: list[dict[str, Any]]) -> tuple[dict[str, int], dict[int, int]]:
+def load_extra_chapters() -> list[dict[str, Any]]:
+    extras: list[dict[str, Any]] = []
+    for name in EXTRA_CHAPTERS:
+        p = CONTENT / f"{name}.json"
+        if p.is_file():
+            extras.append(json.loads(p.read_text(encoding="utf-8")))
+    return extras
+
+
+def quest_ids(
+    chapters: list[dict[str, Any]],
+    extra_chapters: list[dict[str, Any]] | None = None,
+) -> tuple[dict[str, int], dict[int, int]]:
     ids: dict[str, int] = {}
     chapter_ids: dict[int, int] = {}
     used: set[int] = set()
@@ -1748,6 +1761,17 @@ def quest_ids(chapters: list[dict[str, Any]]) -> tuple[dict[str, int], dict[int,
         used.add(cid)
         chapter_ids[age] = cid
         for q in chapter["quests"]:
+            qid = stable_id("quest:" + q["key"])
+            if qid in used:
+                raise RuntimeError("deterministic ID collision")
+            used.add(qid)
+            ids[q["key"]] = qid
+    for ech in extra_chapters or []:
+        cid = stable_id(f"chapter:{ech['key']}")
+        if cid in used:
+            raise RuntimeError("deterministic ID collision")
+        used.add(cid)
+        for q in ech["quests"]:
             qid = stable_id("quest:" + q["key"])
             if qid in used:
                 raise RuntimeError("deterministic ID collision")
@@ -1778,6 +1802,21 @@ def _lane_hint(slug: str) -> float:
         return 8.0
     if slug.startswith("frontier_extra_") or slug == "orbital_routes":
         return 10.0
+    # LatexCraft Omega semantic bands (top: minerals, mid: machines & weapons, bottom: abyss/dungeons/bosses).
+    if slug in ("lco_vulcanized_dim_ores", "lco_tier2_industrial_minerals", "lco_tier3_catalyst_minerals", "lco_tier4_abyssal_omega_minerals"):
+        return -6.0
+    if slug in ("lco_molten_black_lava",):
+        return -3.0
+    if slug in ("lco_enter_omega_dimension", "lco_omega_sovereign_apotheosis"):
+        return 0.0
+    if slug.startswith("lco_machine_"):
+        return -1.5
+    if slug.startswith("lco_v3_"):
+        return 1.5
+    if slug in ("lco_bioluminescent_abyss", "lco_deep_cavern_strata", "lco_deep_subterranean_dungeons", "lco_fanatic_cathedrals", "lco_omega_boss_compass"):
+        return 5.0
+    if slug.startswith("lco_boss_"):
+        return 6.0
     return 1.0
 
 
@@ -2652,18 +2691,24 @@ def _anneal_to_target(
     return state.to_pos(), (bcr, bth)
 
 
-def compute_chapter_layout(chapter: dict[str, Any]) -> dict[str, tuple[float, float]]:
+def compute_chapter_layout(
+    chapter: dict[str, Any],
+    entry_key: str | None = None,
+    finale_key: str | None = None,
+) -> dict[str, tuple[float, float]]:
     """DAG-aware left-to-right tree layout guaranteeing zero overlaps, zero backward edges, and zero crossings."""
     age = chapter["age"]
     prefix = f"a{age:02d}_"
+    start_key = entry_key or chapter.get("entry_quest") or f"{prefix}start"
+    complete_key = finale_key or chapter.get("finale_quest") or f"{prefix}complete"
     quests = chapter["quests"]
     key_set = {q["key"] for q in quests}
     sizes: dict[str, float] = {}
     hidden_fan_in: set[str] = set()
     for q in quests:
         k = q["key"]
-        is_complete = k.endswith("_complete")
-        is_start = k.endswith("_start")
+        is_complete = k == complete_key or k.endswith("_complete")
+        is_start = k == start_key or k.endswith("_start")
         shape = q.get("shape") or ("rsquare" if q.get("mandatory", True) else "circle")
         sizes[k] = 1.75 if is_complete else (1.5 if is_start else (1.35 if shape == "gear" else (1.15 if shape == "diamond" else 1.0)))
         if is_complete or q.get("hide_dependency_lines") is True:
@@ -2701,7 +2746,6 @@ def compute_chapter_layout(chapter: dict[str, Any]) -> dict[str, tuple[float, fl
         if k not in hidden_fan_in:
             calc_col(k)
 
-    complete_key = f"{prefix}complete"
     if complete_key in key_set:
         pre_max = max((col[k] for k in col if k != complete_key), default=0)
         col[complete_key] = pre_max + 1
@@ -2820,21 +2864,34 @@ def compute_chapter_layout(chapter: dict[str, Any]) -> dict[str, tuple[float, fl
     for u, v in vis_edges:
         if pos[v][0] <= pos[u][0]:
             raise RuntimeError(f"Age {age}: backward visible edge {u} ({pos[u]}) -> {v} ({pos[v]})")
-    if f"{prefix}start" in pos:
-        sy = pos[f"{prefix}start"][1]
+    if start_key in pos:
+        sy = pos[start_key][1]
         if abs(sy) > 0.01:
             pos = {k: (x, round((y - sy) * 4.0) / 4.0) for k, (x, y) in pos.items()}
     return pos
 
 
-def emit_chapter(age: int, chapter: dict[str, Any], id_map: dict[str, int], chapter_id: int) -> str:
-    pos = compute_chapter_layout(chapter)
+def emit_chapter(
+    age: int,
+    chapter: dict[str, Any],
+    id_map: dict[str, int],
+    chapter_id: int,
+    *,
+    filename: str | None = None,
+    order_index: int | None = None,
+    tags: list[str] | None = None,
+    entry_key: str | None = None,
+    finale_key: str | None = None,
+) -> str:
+    start_key = entry_key or chapter.get("entry_quest") or f"a{age:02d}_start"
+    complete_key = finale_key or chapter.get("finale_quest") or f"a{age:02d}_complete"
+    pos = compute_chapter_layout(chapter, entry_key=start_key, finale_key=complete_key)
     quests_out: list[dict[str, Any]] = []
     for q in chapter["quests"]:
         qid = id_map[q["key"]]
         x, y = pos[q["key"]]
-        is_complete = q["key"].endswith("_complete")
-        is_start = q["key"].endswith("_start")
+        is_complete = q["key"] == complete_key or q["key"].endswith("_complete")
+        is_start = q["key"] == start_key or q["key"].endswith("_start")
         shape = q.get("shape") or ("rsquare" if q["mandatory"] else "circle")
         qo: dict[str, Any] = {
             "id": code_id(qid),
@@ -2932,11 +2989,11 @@ def emit_chapter(age: int, chapter: dict[str, Any], id_map: dict[str, int], chap
     doc = {
         "id": code_id(chapter_id),
         "group": "",
-        "order_index": age - 1,
-        "filename": f"{age:02d}_{AGE_KEYS[age - 1]}",
+        "order_index": (age - 1) if order_index is None else order_index,
+        "filename": filename or f"{age:02d}_{AGE_KEYS[age - 1]}",
         "icon": {"id": chapter.get("icon", THEME_ITEMS[age]), "count": 1},
-        "tags": [f"age_{age:02d}"],
-        "autofocus_id": code_id(id_map[f"a{age:02d}_start"]),
+        "tags": tags if tags is not None else [f"age_{age:02d}"],
+        "autofocus_id": code_id(id_map[start_key]),
         "default_quest_shape": "rsquare",
         "default_hide_dependency_lines": False,
         "quests": quests_out,
@@ -2944,11 +3001,14 @@ def emit_chapter(age: int, chapter: dict[str, Any], id_map: dict[str, int], chap
     return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
 
 
-def emit_lang(chapters: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:
+def emit_lang(
+    chapters: list[dict[str, Any]],
+    extra_chapters: list[dict[str, Any]] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     en: dict[str, Any] = {}
     it: dict[str, Any] = {}
-    for age, chapter in enumerate(chapters, 1):
-        cid = code_id(stable_id(f"chapter:{AGE_KEYS[age - 1]}"))
+
+    def _add_chapter_lang(cid: str, age: int, chapter: dict[str, Any]) -> None:
         en[f"chapter.{cid}.title"] = chapter["chapter_title"]
         en[f"chapter.{cid}.subtitle"] = chapter["chapter_subtitle"]
         it[f"chapter.{cid}.title"] = chapter.get("chapter_title_it", AGE_TITLES_IT[age - 1])
@@ -2967,6 +3027,11 @@ def emit_lang(chapters: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str,
                 thex = code_id(stable_id("task:" + q["key"] + f":{ti}"))
                 en[f"task.{thex}.title"] = task.get("title", q["title"])
                 it[f"task.{thex}.title"] = task.get("title_it", q.get("title_it", q["title"]))
+
+    for age, chapter in enumerate(chapters, 1):
+        _add_chapter_lang(code_id(stable_id(f"chapter:{AGE_KEYS[age - 1]}")), age, chapter)
+    for ech in extra_chapters or []:
+        _add_chapter_lang(code_id(stable_id(f"chapter:{ech['key']}")), int(ech["age"]), ech)
     return en, it
 
 
@@ -3036,11 +3101,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.rebuild_content or not all(p.is_file() for p in existing_content):
         source_content()
     chapters = [json.loads((CONTENT / f"age_{age:02d}.json").read_text(encoding="utf-8")) for age in range(1, 17)]
+    extra_chapters = load_extra_chapters()
     try:
-        from check_quest_content import Index, AgeResolver, validate
+        from check_quest_content import Index, AgeResolver, validate, validate_extra_chapters
         idx = Index()
         resolver = AgeResolver(ages_json=args.ages_json, item_ages=args.item_ages)
-        errors, warnings, stats = validate({i: chapter for i, chapter in enumerate(chapters, 1)}, idx, resolver)
+        ch_map = {i: chapter for i, chapter in enumerate(chapters, 1)}
+        errors, warnings, stats = validate(ch_map, idx, resolver, extra_chapters=extra_chapters)
+        ex_errs, ex_warns, _ex_counts = validate_extra_chapters(extra_chapters, ch_map, idx, resolver)
+        errors += ex_errs
+        warnings += ex_warns
     except Exception as exc:  # noqa: BLE001
         print(f"Quest source validation could not run: {exc}", file=sys.stderr)
         return 1
@@ -3053,7 +3123,7 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(f" - {w}" for w in warnings[:60]))
         if args.strict_warnings:
             return 1
-    id_map, chapter_map = quest_ids(chapters)
+    id_map, chapter_map = quest_ids(chapters, extra_chapters=extra_chapters)
     chapter_dir = QUESTS / "chapters"
     lang_dir = QUESTS / "lang"
     chapter_dir.mkdir(parents=True, exist_ok=True)
@@ -3065,8 +3135,26 @@ def main(argv: list[str] | None = None) -> int:
         (chapter_dir / fname).write_text(
             emit_chapter(age, chapter, id_map, chapter_map[age]), encoding="utf-8", newline="\n"
         )
+    for idx_ex, ech in enumerate(extra_chapters):
+        stem = ech.get("filename") or ech["key"]
+        cid = stable_id(f"chapter:{ech['key']}")
+        (chapter_dir / f"{stem}.json5").write_text(
+            emit_chapter(
+                int(ech["age"]),
+                ech,
+                id_map,
+                cid,
+                filename=stem,
+                order_index=int(ech.get("order_index", 16 + idx_ex)),
+                tags=list(ech.get("tags", [f"age_{int(ech['age']):02d}", ech["key"]])),
+                entry_key=ech.get("entry_quest"),
+                finale_key=ech.get("finale_quest"),
+            ),
+            encoding="utf-8",
+            newline="\n",
+        )
     emit_data_json5()
-    en, it = emit_lang(chapters)
+    en, it = emit_lang(chapters, extra_chapters=extra_chapters)
     from gen_codex import emit as emit_codex
     groups, cx_en, cx_it, cx_count = emit_codex(id_map, chapter_dir, item_ages_override=args.item_ages)
     en.update(cx_en)
@@ -3092,7 +3180,9 @@ def main(argv: list[str] | None = None) -> int:
     (ROOT / "config" / "oalgocraft" / "age_unlock_quests.json").write_text(
         json.dumps(unlocks, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
-    print(f"Generated 16 FTB Quests chapters, {sum(len(c['quests']) for c in chapters)} quests, and {len(unlocks)} Age unlock links.")
+    extra_q_count = sum(len(c["quests"]) for c in extra_chapters)
+    print(f"Generated 16 FTB Quests Age chapters + {len(extra_chapters)} extra chapter(s), "
+          f"{sum(len(c['quests']) for c in chapters) + extra_q_count} quests, and {len(unlocks)} Age unlock links.")
     print(f"Codex: {cx_count} curated optional quests in {len(groups)} chapter groups.")
     return 0
 

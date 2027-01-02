@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 1304117231,
+    "separation": 11,
+    "spacing": 24
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_sm_molten_vent_shrine",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_emissive_spire_waystone",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_obsidian_lava_obelisk",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_cinder_explorer_camp",
+      "weight": 3
+    }
+  ]
+}

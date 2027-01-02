@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_spawn_costs",
+  "biomes": "#latexcraft:is_abyssal_latex",
+  "entity_types": "latexcraft:v3_biolum_latex_shark",
+  "spawn_cost": {
+    "charge": 0.5,
+    "energy_budget": 0.65
+  }
+}

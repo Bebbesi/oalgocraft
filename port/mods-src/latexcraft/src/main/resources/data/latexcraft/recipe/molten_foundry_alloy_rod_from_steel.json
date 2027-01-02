@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:molten_foundry_steel_ingot",
+  "secondary": "latexcraft:steel_ring",
+  "fluid_amount": 150,
+  "result": {
+    "id": "latexcraft:molten_foundry_alloy_rod",
+    "count": 4
+  },
+  "cooking_time": 160,
+  "experience": 0.7,
+  "group": "molten_foundry_alloy_rod"
+}

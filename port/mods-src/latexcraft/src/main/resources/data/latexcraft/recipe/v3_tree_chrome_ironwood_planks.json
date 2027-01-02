@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#latexcraft:chrome_ironwood_logs"
+  ],
+  "result": {
+    "id": "latexcraft:chrome_ironwood_planks",
+    "count": 4
+  }
+}
