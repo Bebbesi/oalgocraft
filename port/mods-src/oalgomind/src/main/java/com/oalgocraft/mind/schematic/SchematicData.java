@@ -33,14 +33,8 @@ import java.util.stream.Stream;
 public final class SchematicData {
     private static final int MAX_WALK_DEPTH = 6;
     private static final int MAX_CACHE_ENTRIES = 64;
-    private static final Set<String> AIR_IDS = Set.of(
-            "minecraft:air",
-            "minecraft:cave_air",
-            "minecraft:void_air",
-            "minecraft:structure_void"
-    );
 
-    private record CachedSpec(FileTime mtime, SchematicSpec spec) {
+    private record CachedSpec(FileTime mtime, long size, SchematicSpec spec) {
     }
 
     private final List<Path> searchDirs = new CopyOnWriteArrayList<>();
@@ -123,43 +117,90 @@ public final class SchematicData {
     }
 
     /**
-     * Parses a schematic using an mtime-validated LRU cache.
+     * Parses a schematic using an mtime- and size-validated LRU cache.
      */
     public SchematicSpec parseCached(Path path) throws IOException {
         Path normalized = path.toAbsolutePath().normalize();
         FileTime mtime = Files.getLastModifiedTime(normalized);
+        long size = Files.size(normalized);
         CachedSpec hit = cache.get(normalized);
-        if (hit != null && hit.mtime().equals(mtime)) {
+        if (hit != null && hit.size() == size && hit.mtime().equals(mtime)) {
             return hit.spec();
         }
         SchematicSpec spec = parse(normalized);
-        cache.put(normalized, new CachedSpec(mtime, spec));
+        cache.put(normalized, new CachedSpec(mtime, size, spec));
         return spec;
+    }
+
+    /**
+     * Counts non-air blocks in {@code spec} in O(N) using a palette-indexed air lookup array
+     * so {@link #isAir(String)} is evaluated at most once per unique palette entry.
+     */
+    public static int countNonAir(SchematicSpec spec) {
+        if (spec == null || spec.palette() == null || spec.blocks() == null) {
+            return 0;
+        }
+        List<String> palette = spec.palette();
+        int paletteSize = palette.size();
+        if (paletteSize == 0) {
+            return 0;
+        }
+        boolean[] paletteAir = new boolean[paletteSize];
+        for (int i = 0; i < paletteSize; i++) {
+            paletteAir[i] = isAir(palette.get(i));
+        }
+        int count = 0;
+        for (BlockEntry entry : spec.blocks()) {
+            if (entry == null) {
+                continue;
+            }
+            int idx = entry.paletteIndex();
+            if (idx >= 0 && idx < paletteSize && !paletteAir[idx]) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /**
      * Computes a Bill of Materials ({@code blockId -> count}) excluding air/void blocks and
      * stripping blockstate {@code [...]} properties, sorted descending by count (ties alphabetical).
+     * Uses a palette-indexed primitive counter so string stripping and map aggregation run O(P)
+     * over unique palette entries rather than O(N) over every block.
      */
     public static Map<String, Integer> computeBom(SchematicSpec spec) {
         if (spec == null || spec.palette() == null || spec.blocks() == null) {
             return Collections.emptyMap();
         }
         List<String> palette = spec.palette();
-        Map<String, Integer> counts = new HashMap<>();
+        int paletteSize = palette.size();
+        if (paletteSize == 0) {
+            return Collections.emptyMap();
+        }
+        int[] paletteCounts = new int[paletteSize];
         for (BlockEntry entry : spec.blocks()) {
             if (entry == null) {
                 continue;
             }
             int idx = entry.paletteIndex();
-            if (idx < 0 || idx >= palette.size()) {
+            if (idx >= 0 && idx < paletteSize) {
+                paletteCounts[idx]++;
+            }
+        }
+        Map<String, Integer> counts = new HashMap<>(Math.min(paletteSize * 2, 256));
+        for (int i = 0; i < paletteSize; i++) {
+            int c = paletteCounts[i];
+            if (c <= 0) {
                 continue;
             }
-            String baseId = stripProperties(palette.get(idx));
+            String baseId = stripProperties(palette.get(i));
             if (isAir(baseId)) {
                 continue;
             }
-            counts.merge(baseId, 1, Integer::sum);
+            counts.merge(baseId, c, Integer::sum);
+        }
+        if (counts.isEmpty()) {
+            return Collections.emptyMap();
         }
         List<Map.Entry<String, Integer>> sorted = new ArrayList<>(counts.entrySet());
         sorted.sort(Comparator.comparingInt(Map.Entry<String, Integer>::getValue)
@@ -234,21 +275,59 @@ public final class SchematicData {
 
     /**
      * Strips blockstate properties ({@code [facing=north,...]}) returning the base block ID.
+     * Avoids allocating a new {@link String} when no bracket or surrounding whitespace is present.
      */
     public static String stripProperties(String state) {
-        if (state == null) {
+        if (state == null || state.isEmpty()) {
             return "";
         }
         int bracket = state.indexOf('[');
-        return (bracket >= 0 ? state.substring(0, bracket) : state).trim();
+        int end = bracket >= 0 ? bracket : state.length();
+        int start = 0;
+        while (start < end && state.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && state.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        if (start == 0 && end == state.length()) {
+            return state;
+        }
+        return start >= end ? "" : state.substring(start, end);
     }
 
     /**
      * Returns {@code true} for blank, air, cave_air, void_air, or structure_void blockstates.
+     * Zero-allocation fast path without intermediate {@code substring}/{@code trim} objects.
      */
     public static boolean isAir(String state) {
-        String id = stripProperties(state);
-        return id.isEmpty() || AIR_IDS.contains(id);
+        if (state == null || state.isEmpty()) {
+            return true;
+        }
+        int bracket = state.indexOf('[');
+        int end = bracket >= 0 ? bracket : state.length();
+        int start = 0;
+        while (start < end && state.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && state.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        int len = end - start;
+        if (len <= 0) {
+            return true;
+        }
+        if (len == 13) {
+            return state.regionMatches(start, "minecraft:air", 0, 13);
+        }
+        if (len == 18) {
+            return state.regionMatches(start, "minecraft:cave_air", 0, 18)
+                    || state.regionMatches(start, "minecraft:void_air", 0, 18);
+        }
+        if (len == 24) {
+            return state.regionMatches(start, "minecraft:structure_void", 0, 24);
+        }
+        return false;
     }
 
     /**
