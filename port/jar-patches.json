@@ -18972,6 +18972,20 @@
         "--apply",
         "{mods}/Nourished-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_puffish_skills_ui_hook_26_4.py",
+      "jars": [
+        "Puffish-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Puffish-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Puffish-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
