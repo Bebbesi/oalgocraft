@@ -517,8 +517,13 @@ public sealed class PackSyncService : IDisposable
             }
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             if (existed)
-                ClearReadOnlyIfPresent(destination);
-            entry.ExtractToFile(destination, overwrite: true);
+            {
+                ExtractOrPreserveIfIdentical(entry, destination, ct);
+            }
+            else
+            {
+                entry.ExtractToFile(destination, overwrite: true);
+            }
             if (!existed)
             {
                 var lowCoreHost = ProcessorCount <= ClientSetupService.FourCoreMaxLogicalProcessors;
@@ -855,7 +860,10 @@ public sealed class PackSyncService : IDisposable
             ? expectedDigest["sha256:".Length..].Trim()
             : null;
         var hasMd5 = TryExtractSinglePartMd5(expectedMd5Etag, out var wantMd5);
-        using var sha256 = wantSha256 is not null ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256) : null;
+        var checkExistingIdentical = File.Exists(destination);
+        using var sha256 = (wantSha256 is not null || checkExistingIdentical)
+            ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256)
+            : null;
         using var md5 = hasMd5 ? IncrementalHash.CreateHash(HashAlgorithmName.MD5) : null;
         var buffer = ArrayPool<byte>.Shared.Rent(1 << 16);
         try
@@ -896,12 +904,17 @@ public sealed class PackSyncService : IDisposable
                     throw new InvalidDataException(
                         $"{Path.GetFileName(destination)} arrived incomplete ({total} of {expectedSize} bytes). Try again.");
             }
+            byte[]? downloadedSha256 = null;
             if (sha256 is not null)
             {
-                var got = Convert.ToHexString(sha256.GetHashAndReset());
-                if (!got.Equals(wantSha256, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException(
-                        $"{Path.GetFileName(destination)} failed SHA-256 verification. Try again.");
+                downloadedSha256 = sha256.GetHashAndReset();
+                if (wantSha256 is not null)
+                {
+                    var got = Convert.ToHexString(downloadedSha256);
+                    if (!got.Equals(wantSha256, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException(
+                            $"{Path.GetFileName(destination)} failed SHA-256 verification. Try again.");
+                }
             }
             if (md5 is not null)
             {
@@ -909,6 +922,13 @@ public sealed class PackSyncService : IDisposable
                 if (!got.Equals(wantMd5, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException(
                         $"{Path.GetFileName(destination)} failed ETag MD5 verification. Try again.");
+            }
+            // Hash-compare before overwriting an existing file so Repair / re-downloads of identical
+            // JARs or pack files preserve mtime and never trigger false PackIndex/Tag/AOT cache misses.
+            if (downloadedSha256 is not null &&
+                await LocalFileMatchesSha256Async(destination, new FileInfo(part).Length, downloadedSha256, ct))
+            {
+                return;
             }
             await MoveFileWithRetryAsync(part, destination, ct);
         }
@@ -929,6 +949,129 @@ public sealed class PackSyncService : IDisposable
     private static bool IsParkedJarPresent(string modsDirectory, string fileName) =>
         File.Exists(Path.Combine(modsDirectory, PotatoModeService.DisabledModsFolderName, fileName)) ||
         File.Exists(Path.Combine(modsDirectory, ShaderConflictGuard.DisabledShadersFolderName, fileName));
+
+    private static void ExtractOrPreserveIfIdentical(ZipArchiveEntry entry, string destination, CancellationToken ct)
+    {
+        const long InMemoryCompareLimit = 4L << 20; // 4 MiB
+        long existingLength;
+        try
+        {
+            existingLength = new FileInfo(destination).Length;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            existingLength = -1;
+        }
+
+        if (existingLength == entry.Length && entry.Length >= 0)
+        {
+            if (entry.Length <= InMemoryCompareLimit)
+            {
+                var entryBytes = new byte[entry.Length];
+                using (var entryStream = entry.Open())
+                {
+                    var offset = 0;
+                    while (offset < entryBytes.Length)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        var read = entryStream.Read(entryBytes, offset, entryBytes.Length - offset);
+                        if (read <= 0)
+                            break;
+                        offset += read;
+                    }
+                    if (offset != entryBytes.Length)
+                        entryBytes = entryBytes[..offset];
+                }
+                var entrySha256 = SHA256.HashData(entryBytes);
+                if (LocalFileMatchesSha256(destination, entryBytes.Length, entrySha256))
+                    return; // Byte-identical: preserve existing file and its mtime untouched.
+
+                ClearReadOnlyIfPresent(destination);
+                File.WriteAllBytes(destination, entryBytes);
+                return;
+            }
+
+            // Large file (> 4 MiB): stream once into a sibling .part file while hashing, then skip move if identical.
+            var part = $"{destination}.{Environment.ProcessId}.{Guid.NewGuid():N}.part";
+            try
+            {
+                byte[] entrySha256;
+                long written = 0;
+                using (var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256))
+                using (var entryStream = entry.Open())
+                using (var partStream = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
+                {
+                    var buffer = ArrayPool<byte>.Shared.Rent(1 << 16);
+                    try
+                    {
+                        int read;
+                        while ((read = entryStream.Read(buffer, 0, 1 << 16)) > 0)
+                        {
+                            ct.ThrowIfCancellationRequested();
+                            hasher.AppendData(buffer, 0, read);
+                            partStream.Write(buffer, 0, read);
+                            written += read;
+                        }
+                    }
+                    finally
+                    {
+                        ArrayPool<byte>.Shared.Return(buffer);
+                    }
+                    entrySha256 = hasher.GetHashAndReset();
+                }
+
+                if (LocalFileMatchesSha256(destination, written, entrySha256))
+                    return; // Byte-identical: preserve existing file and its mtime untouched.
+
+                MoveFileWithRetry(part, destination);
+                return;
+            }
+            finally
+            {
+                TryDeleteFile(part);
+            }
+        }
+
+        ClearReadOnlyIfPresent(destination);
+        entry.ExtractToFile(destination, overwrite: true);
+    }
+
+    private static bool LocalFileMatchesSha256(string path, long expectedLength, byte[] expectedSha256)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists || info.Length != expectedLength)
+                return false;
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16,
+                FileOptions.SequentialScan);
+            var digest = SHA256.HashData(stream);
+            return CryptographicOperations.FixedTimeEquals(digest, expectedSha256);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private static async Task<bool> LocalFileMatchesSha256Async(
+        string path, long expectedLength, byte[] expectedSha256, CancellationToken ct)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists || info.Length != expectedLength)
+                return false;
+            await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16,
+                FileOptions.Asynchronous | FileOptions.SequentialScan);
+            var digest = await SHA256.HashDataAsync(stream, ct);
+            return CryptographicOperations.FixedTimeEquals(digest, expectedSha256);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
 
     private static async Task<bool> LocalFileMatchesMd5Async(string path, string expectedMd5Hex, CancellationToken ct)
     {

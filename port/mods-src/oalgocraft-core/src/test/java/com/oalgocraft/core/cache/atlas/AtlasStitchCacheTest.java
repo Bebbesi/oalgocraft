@@ -68,35 +68,115 @@ class AtlasStitchCacheTest {
     }
 
     @Test
-    void fingerprintInvalidatesOnSpriteChangeAndPrunesOldFile() throws Exception {
+    void fingerprintInvalidatesOnSpriteChangeAndRetainsThreeSlotLru() throws Exception {
         AtlasStitchCache.Request req1 = AtlasStitchCache.buildRequest(
                 "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, sampleSprites()
         );
         assertNotNull(req1);
         assertTrue(AtlasStitchCache.save(tempDir, req1, 256, 128, samplePlacements()));
-        Path oldFile = tempDir.resolve(req1.fileName());
-        assertTrue(Files.exists(oldFile));
+        Path f1 = tempDir.resolve(req1.fileName());
+        assertTrue(Files.exists(f1));
 
-        // Change one sprite dimension -> different fingerprint -> cache miss
-        List<AtlasStitchCache.SpriteDim> updatedSprites = List.of(
+        // Slot 2: change one sprite dimension -> different fingerprint -> cache miss, req1 retained in 3-slot LRU
+        List<AtlasStitchCache.SpriteDim> sprites2 = List.of(
                 new AtlasStitchCache.SpriteDim("minecraft:block/stone", 32, 32),
                 new AtlasStitchCache.SpriteDim("minecraft:block/dirt", 16, 16),
                 new AtlasStitchCache.SpriteDim("create:block/brass_casing", 32, 32),
                 new AtlasStitchCache.SpriteDim("minecraft:missingno", 16, 16)
         );
         AtlasStitchCache.Request req2 = AtlasStitchCache.buildRequest(
-                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, updatedSprites
+                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, sprites2
         );
         assertNotNull(req2);
         assertNotEquals(req1.fileName(), req2.fileName());
         assertNull(AtlasStitchCache.tryLoad(tempDir, req2));
 
-        // Saving updated layout prunes old stale file for the same atlas
-        Map<String, AtlasStitchCache.Placement> updatedPlacements = new HashMap<>(samplePlacements());
-        updatedPlacements.put("minecraft:block/stone", new AtlasStitchCache.Placement(0, 0, 32, 32));
-        assertTrue(AtlasStitchCache.save(tempDir, req2, 256, 256, updatedPlacements));
-        assertFalse(Files.exists(oldFile));
-        assertTrue(Files.exists(tempDir.resolve(req2.fileName())));
+        Map<String, AtlasStitchCache.Placement> placements2 = new HashMap<>(samplePlacements());
+        placements2.put("minecraft:block/stone", new AtlasStitchCache.Placement(0, 0, 32, 32));
+        assertTrue(AtlasStitchCache.save(tempDir, req2, 256, 256, placements2));
+        Path f2 = tempDir.resolve(req2.fileName());
+        assertTrue(Files.exists(f1), "3-slot LRU must retain previous layout on toggle");
+        assertTrue(Files.exists(f2));
+
+        // Slot 3
+        List<AtlasStitchCache.SpriteDim> sprites3 = List.of(
+                new AtlasStitchCache.SpriteDim("minecraft:block/stone", 64, 64),
+                new AtlasStitchCache.SpriteDim("minecraft:block/dirt", 16, 16),
+                new AtlasStitchCache.SpriteDim("create:block/brass_casing", 32, 32),
+                new AtlasStitchCache.SpriteDim("minecraft:missingno", 16, 16)
+        );
+        AtlasStitchCache.Request req3 = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, sprites3
+        );
+        assertNotNull(req3);
+        Map<String, AtlasStitchCache.Placement> placements3 = new HashMap<>(samplePlacements());
+        placements3.put("minecraft:block/stone", new AtlasStitchCache.Placement(0, 0, 64, 64));
+        assertTrue(AtlasStitchCache.save(tempDir, req3, 256, 256, placements3));
+        Path f3 = tempDir.resolve(req3.fileName());
+
+        // Stagger mtimes cleanly so LRU order is deterministic: f2 (oldest) < f3 < f1 (touched on toggle-back HIT)
+        long base = System.currentTimeMillis() - 60_000L;
+        Files.setLastModifiedTime(f1, java.nio.file.attribute.FileTime.fromMillis(base));
+        Files.setLastModifiedTime(f2, java.nio.file.attribute.FileTime.fromMillis(base + 1_000L));
+        Files.setLastModifiedTime(f3, java.nio.file.attribute.FileTime.fromMillis(base + 5_000L));
+
+        // Toggle back to req1 -> instant HIT and refreshes f1's LRU timestamp above f2 & f3!
+        assertNotNull(AtlasStitchCache.tryLoadFast(tempDir, req1), "toggling back to slot 1 must HIT");
+
+        // Slot 4 -> must evict f2 (least recently used), keeping exact 3 slots {f1, f3, f4}!
+        List<AtlasStitchCache.SpriteDim> sprites4 = List.of(
+                new AtlasStitchCache.SpriteDim("minecraft:block/stone", 128, 128),
+                new AtlasStitchCache.SpriteDim("minecraft:block/dirt", 16, 16),
+                new AtlasStitchCache.SpriteDim("create:block/brass_casing", 32, 32),
+                new AtlasStitchCache.SpriteDim("minecraft:missingno", 16, 16)
+        );
+        AtlasStitchCache.Request req4 = AtlasStitchCache.buildRequest(
+                "minecraft:textures/atlas/blocks.png", 16384, 4, 0, 16, sprites4
+        );
+        assertNotNull(req4);
+        Map<String, AtlasStitchCache.Placement> placements4 = new HashMap<>(samplePlacements());
+        placements4.put("minecraft:block/stone", new AtlasStitchCache.Placement(0, 0, 128, 128));
+        assertTrue(AtlasStitchCache.save(tempDir, req4, 256, 256, placements4));
+        Path f4 = tempDir.resolve(req4.fileName());
+
+        assertTrue(Files.exists(f1), "recently hit slot 1 must be retained");
+        assertFalse(Files.exists(f2), "least-recently-used slot 2 must be evicted on 4th layout");
+        assertTrue(Files.exists(f3), "slot 3 must be retained");
+        assertTrue(Files.exists(f4), "newly saved slot 4 must be retained");
+    }
+
+    @Test
+    void lockstepFastLoadReconstructsExactCoordinatesIncludingNonAsciiIds() {
+        List<AtlasStitchCache.SpriteDim> unsorted = List.of(
+                new AtlasStitchCache.SpriteDim("mod:item/café_cup", 16, 16),
+                new AtlasStitchCache.SpriteDim("minecraft:missingno", 16, 16),
+                new AtlasStitchCache.SpriteDim("create:block/brass_casing", 32, 32)
+        );
+        Map<String, AtlasStitchCache.Placement> placements = Map.of(
+                "mod:item/café_cup", new AtlasStitchCache.Placement(0, 0, 16, 16),
+                "minecraft:missingno", new AtlasStitchCache.Placement(16, 0, 16, 16),
+                "create:block/brass_casing", new AtlasStitchCache.Placement(32, 0, 32, 32)
+        );
+
+        AtlasStitchCache.IndexedRequest indexed = AtlasStitchCache.buildIndexedRequest(
+                "minecraft:textures/atlas/items.png", 32768, 0, 0, 0, unsorted
+        );
+        assertNotNull(indexed);
+        assertTrue(AtlasStitchCache.save(tempDir, indexed.request(), 128, 64, 0, 0, placements));
+
+        AtlasStitchCache.FastCachedLayout fast = AtlasStitchCache.tryLoadFast(tempDir, indexed.request());
+        assertNotNull(fast);
+        assertEquals(128, fast.atlasWidth());
+        assertEquals(64, fast.atlasHeight());
+        assertEquals(unsorted.size(), fast.xs().length);
+
+        int[] perm = indexed.sortedToOriginalIndex();
+        for (int i = 0; i < perm.length; i++) {
+            AtlasStitchCache.SpriteDim orig = unsorted.get(perm[i]);
+            AtlasStitchCache.Placement exp = placements.get(orig.id());
+            assertEquals(exp.x(), fast.xs()[i]);
+            assertEquals(exp.y(), fast.ys()[i]);
+        }
     }
 
     @Test

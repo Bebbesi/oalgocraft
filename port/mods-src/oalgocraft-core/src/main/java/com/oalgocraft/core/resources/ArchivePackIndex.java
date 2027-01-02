@@ -93,6 +93,27 @@ public final class ArchivePackIndex {
     }
 
     /**
+     * Returns {@code true} if any namespace in this index contains at least one file entry whose
+     * relative path starts with {@code pathPrefix} (e.g. {@code "tags/"}). Executes in
+     * O(namespaces * log N) with zero heap allocations and zero ZIP I/O.
+     */
+    public boolean hasAnyEntryWithPrefix(String pathPrefix) {
+        if (pathPrefix == null || pathPrefix.isEmpty() || this.entriesByNamespace.isEmpty()) {
+            return false;
+        }
+        for (String[] entries : this.entriesByNamespace.values()) {
+            if (entries == null || entries.length == 0) {
+                continue;
+            }
+            int idx = findPrefixStart(entries, pathPrefix);
+            if (idx < entries.length && entries[idx].startsWith(pathPrefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Returns the archive root prefix for the given pack prefix and {@link PackType}, e.g.
      * {@code "data/"} or {@code "datapacks/sub/data/"}.
      */
