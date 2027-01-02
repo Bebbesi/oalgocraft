@@ -18378,6 +18378,20 @@
       ]
     },
     {
+      "script": "patch_create_addon_blank_screens_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_create_esl_tx_adapter_26_4.py",
       "jars": [
         "Create-Suite-26.4.jar"
