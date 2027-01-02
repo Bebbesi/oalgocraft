@@ -18734,6 +18734,20 @@
         "--apply",
         "{mods}/Magic-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_mekmm_chemicals_init_26_4.py",
+      "jars": [
+        "Mekanism-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Mekanism-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Mekanism-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
