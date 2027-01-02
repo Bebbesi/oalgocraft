@@ -2,16 +2,21 @@ package com.oalgocraft.mind.knowledge;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.core.MindMainThreadExecutor;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.AbstractList;
+import java.util.AbstractMap;
+import java.util.AbstractSet;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -19,18 +24,22 @@ import java.util.ConcurrentModificationException;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.RandomAccess;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
@@ -117,6 +126,73 @@ public final class RecipeKnowledgeIndex {
     };
     private static final MethodHandle[] NO_OUTPUT_HANDLES = new MethodHandle[0];
     private static final Map<Class<?>, MethodHandle[]> RECIPE_OUTPUT_HANDLE_CACHE = new ConcurrentHashMap<>();
+    private static final VarHandle OBJ_ARRAY_VH = MethodHandles.arrayElementVarHandle(Object[].class);
+
+    // Immutable Gson JsonPrimitive flyweights to avoid per-node boxing/JsonPrimitive churn in toJson().
+    private static final JsonPrimitive JSON_TRUE = new JsonPrimitive(Boolean.TRUE);
+    private static final int JSON_INT_CACHE_MAX = 256;
+    private static final JsonPrimitive[] JSON_INT_CACHE = buildJsonIntCache();
+    private static final JsonPrimitive JSON_TYPE_CRAFTING = new JsonPrimitive("minecraft:crafting");
+    private static final JsonPrimitive JSON_TYPE_SMELTING = new JsonPrimitive("minecraft:smelting");
+    private static final JsonPrimitive JSON_TYPE_BLASTING = new JsonPrimitive("minecraft:blasting");
+    private static final JsonPrimitive JSON_TYPE_SMOKING = new JsonPrimitive("minecraft:smoking");
+    private static final JsonPrimitive JSON_TYPE_CAMPFIRE = new JsonPrimitive("minecraft:campfire_cooking");
+    private static final JsonPrimitive JSON_TYPE_STONECUTTING = new JsonPrimitive("minecraft:stonecutting");
+    private static final JsonPrimitive JSON_TYPE_SMITHING = new JsonPrimitive("minecraft:smithing");
+    private static final JsonPrimitive JSON_TYPE_BREWING = new JsonPrimitive("minecraft:brewing");
+
+    private static JsonPrimitive[] buildJsonIntCache() {
+        JsonPrimitive[] arr = new JsonPrimitive[JSON_INT_CACHE_MAX + 1];
+        for (int i = 0; i <= JSON_INT_CACHE_MAX; i++) {
+            arr[i] = new JsonPrimitive(i);
+        }
+        return arr;
+    }
+
+    private static final int JSON_STR_CACHE_MASK = 511;
+    private static final JsonPrimitive[] JSON_STR_CACHE = new JsonPrimitive[JSON_STR_CACHE_MASK + 1];
+
+    private static final ThreadLocal<TreeBuildState> TREE_STATE_POOL =
+            ThreadLocal.withInitial(() -> new TreeBuildState(DEFAULT_MAX_TREE_NODES, MAX_TREE_DEPTH));
+    private static final ThreadLocal<RawMaterialAccumulator> RAW_ACC_POOL =
+            ThreadLocal.withInitial(RawMaterialAccumulator::new);
+
+    private static JsonPrimitive jsonString(String s) {
+        if (s == null || s.isEmpty()) {
+            return JSON_EMPTY_STRING;
+        }
+        int slot = mixHash(s.hashCode()) & JSON_STR_CACHE_MASK;
+        JsonPrimitive cached = (JsonPrimitive) OBJ_ARRAY_VH.getAcquire(JSON_STR_CACHE, slot);
+        if (cached != null) {
+            String cs = cached.getAsString();
+            if (cs == s || cs.equals(s)) {
+                return cached;
+            }
+        }
+        JsonPrimitive fresh = new JsonPrimitive(s);
+        OBJ_ARRAY_VH.setRelease(JSON_STR_CACHE, slot, fresh);
+        return fresh;
+    }
+
+    private static final JsonPrimitive JSON_EMPTY_STRING = new JsonPrimitive("");
+
+    private static JsonPrimitive jsonInt(int v) {
+        return (v >= 0 && v <= JSON_INT_CACHE_MAX) ? JSON_INT_CACHE[v] : new JsonPrimitive(v);
+    }
+
+    private static JsonPrimitive jsonRecipeType(String type) {
+        return switch (type) {
+            case "minecraft:crafting" -> JSON_TYPE_CRAFTING;
+            case "minecraft:smelting" -> JSON_TYPE_SMELTING;
+            case "minecraft:blasting" -> JSON_TYPE_BLASTING;
+            case "minecraft:smoking" -> JSON_TYPE_SMOKING;
+            case "minecraft:campfire_cooking" -> JSON_TYPE_CAMPFIRE;
+            case "minecraft:stonecutting" -> JSON_TYPE_STONECUTTING;
+            case "minecraft:smithing" -> JSON_TYPE_SMITHING;
+            case "minecraft:brewing" -> JSON_TYPE_BREWING;
+            default -> new JsonPrimitive(type);
+        };
+    }
 
     private final MindContext context;
     private final Object rebuildLock = new Object();
@@ -283,22 +359,27 @@ public final class RecipeKnowledgeIndex {
         boolean refresh = JsonUtil.getBool(params, "refresh", false);
 
         RecipeIndexSnapshot snapshot = ensureIndexed(refresh, includeJei && refresh);
-        List<RecipeSummary> collected = new ArrayList<>(snapshot.byOutput().getOrDefault(itemId, List.of()));
+        List<RecipeSummary> baseList = snapshot.byOutput().getOrDefault(itemId, List.of());
         boolean jeiUsed = false;
         boolean jeiAvailable = JeiRecipeBridge.isAvailable();
+        List<RecipeSummary> filtered;
         if (includeJei && jeiAvailable) {
             List<RecipeSummary> jeiMatches = queryJeiByFocus(itemId, true, MAX_JEI_FOCUS_TOTAL_RECIPES);
             if (!jeiMatches.isEmpty()) {
                 jeiUsed = true;
-                collected = mergeRecipeLists(collected, jeiMatches);
+                List<RecipeSummary> merged = mergeRecipeLists(baseList, jeiMatches);
+                filtered = filterByType(merged, typeFilter);
+                filtered.sort(RECIPE_DISPLAY_ORDER);
+            } else {
+                filtered = typeFilter.isEmpty() ? baseList : filterByType(baseList, typeFilter);
             }
+        } else {
+            // Snapshot buckets are already sorted in RECIPE_DISPLAY_ORDER.
+            filtered = typeFilter.isEmpty() ? baseList : filterByType(baseList, typeFilter);
         }
 
-        List<RecipeSummary> filtered = filterByType(collected, typeFilter);
-        filtered.sort(RECIPE_DISPLAY_ORDER);
-
-        JsonArray arr = new JsonArray();
         int count = Math.min(limit, filtered.size());
+        JsonArray arr = new JsonArray(count);
         for (int i = 0; i < count; i++) {
             arr.add(filtered.get(i).toJson());
         }
@@ -332,22 +413,26 @@ public final class RecipeKnowledgeIndex {
         boolean refresh = JsonUtil.getBool(params, "refresh", false);
 
         RecipeIndexSnapshot snapshot = ensureIndexed(refresh, includeJei && refresh);
-        List<RecipeSummary> collected = new ArrayList<>(snapshot.byIngredient().getOrDefault(lookupKey, List.of()));
+        List<RecipeSummary> baseList = snapshot.byIngredient().getOrDefault(lookupKey, List.of());
         boolean jeiUsed = false;
         boolean jeiAvailable = JeiRecipeBridge.isAvailable();
+        List<RecipeSummary> filtered;
         if (includeJei && jeiAvailable && !lookupKey.startsWith("#")) {
             List<RecipeSummary> jeiMatches = queryJeiByFocus(lookupKey, false, MAX_JEI_FOCUS_TOTAL_RECIPES);
             if (!jeiMatches.isEmpty()) {
                 jeiUsed = true;
-                collected = mergeRecipeLists(collected, jeiMatches);
+                List<RecipeSummary> merged = mergeRecipeLists(baseList, jeiMatches);
+                filtered = filterByType(merged, typeFilter);
+                filtered.sort(RECIPE_DISPLAY_ORDER);
+            } else {
+                filtered = typeFilter.isEmpty() ? baseList : filterByType(baseList, typeFilter);
             }
+        } else {
+            filtered = typeFilter.isEmpty() ? baseList : filterByType(baseList, typeFilter);
         }
 
-        List<RecipeSummary> filtered = filterByType(collected, typeFilter);
-        filtered.sort(RECIPE_DISPLAY_ORDER);
-
-        JsonArray arr = new JsonArray();
         int count = Math.min(limit, filtered.size());
+        JsonArray arr = new JsonArray(count);
         for (int i = 0; i < count; i++) {
             arr.add(filtered.get(i).toJson());
         }
@@ -390,27 +475,38 @@ public final class RecipeKnowledgeIndex {
             graph = augmented;
         }
 
-        TreeBuildState stats = new TreeBuildState(DEFAULT_MAX_TREE_NODES);
-        Set<String> visiting = new LinkedHashSet<>();
-        RecipeTreeNode root = buildNode(itemId, requestedCount, 0, maxDepth, graph, visiting, stats);
-        Map<String, Integer> rawMaterials = collectRawMaterials(root);
+        TreeBuildState stats = acquireTreeState(DEFAULT_MAX_TREE_NODES, maxDepth);
+        CompactRecipeMap compactGraph = (graph instanceof CompactRecipeMap crm) ? crm : null;
+        RecipeTreeNode root;
+        int nodeCount;
+        boolean truncated;
+        List<String> cycles;
+        try {
+            root = buildNode(itemId, requestedCount, 0, maxDepth, graph, compactGraph, stats);
+            nodeCount = stats.nodeCount;
+            truncated = stats.truncated;
+            cycles = (stats.cycleItems == null || stats.cycleItems.isEmpty())
+                    ? List.of()
+                    : List.copyOf(stats.cycleItems);
+        } finally {
+            stats.release();
+        }
 
         JsonObject rawJson = new JsonObject();
-        for (Map.Entry<String, Integer> e : rawMaterials.entrySet()) {
-            rawJson.addProperty(e.getKey(), e.getValue());
-        }
-        JsonArray cyclesJson = new JsonArray();
-        for (String c : stats.cycleItems) {
-            cyclesJson.add(c);
+        writeRawMaterialsJson(root, rawJson);
+        boolean hasCycles = !cycles.isEmpty();
+        JsonArray cyclesJson = new JsonArray(cycles.size());
+        for (int i = 0, n = cycles.size(); i < n; i++) {
+            cyclesJson.add(cycles.get(i));
         }
 
         JsonObject out = JsonUtil.ok();
         out.addProperty("item", itemId);
         out.addProperty("count", requestedCount);
         out.addProperty("maxDepth", maxDepth);
-        out.addProperty("nodeCount", stats.nodeCount);
-        out.addProperty("truncated", stats.truncated);
-        out.addProperty("cycleDetected", !stats.cycleItems.isEmpty());
+        out.addProperty("nodeCount", nodeCount);
+        out.addProperty("truncated", truncated);
+        out.addProperty("cycleDetected", hasCycles);
         out.add("cycleItems", cyclesJson);
         out.add("rawMaterials", rawJson);
         out.add("tree", root.toJson());
@@ -433,17 +529,18 @@ public final class RecipeKnowledgeIndex {
         allTypes.sort(Comparator.comparingInt(RecipeTypeStats::count).reversed()
                 .thenComparing(RecipeTypeStats::type));
 
-        JsonArray typesJson = new JsonArray();
+        JsonArray typesJson = new JsonArray(Math.min(limit, allTypes.size()));
         int matched = 0;
-        for (RecipeTypeStats typeStats : allTypes) {
+        for (int i = 0, n = allTypes.size(); i < n; i++) {
+            RecipeTypeStats typeStats = allTypes.get(i);
             if (!query.isEmpty()) {
-                boolean hit = typeStats.type().toLowerCase(Locale.ROOT).contains(query)
-                        || typeStats.title().toLowerCase(Locale.ROOT).contains(query);
+                boolean hit = typeStats.type().contains(query)
+                        || containsIgnoreCaseAscii(typeStats.title(), query);
                 if (!hit) {
                     continue;
                 }
             }
-            if (!sourceFilter.isEmpty() && !typeStats.source().toLowerCase(Locale.ROOT).contains(sourceFilter)) {
+            if (!sourceFilter.isEmpty() && !containsIgnoreCaseAscii(typeStats.source(), sourceFilter)) {
                 continue;
             }
             matched++;
@@ -573,8 +670,9 @@ public final class RecipeKnowledgeIndex {
     }
 
     private void rebuildMergedLocked(String preferredSource) {
-        Map<String, RecipeSummary> dedup = new LinkedHashMap<>();
-        List<String> sources = new ArrayList<>();
+        int expectedTotal = baseSnapshot.totalRecipes() + eventRecipes.size() + jeiSweepRecipes.size();
+        Map<String, RecipeSummary> dedup = LinkedHashMap.newLinkedHashMap(Math.max(16, expectedTotal));
+        List<String> sources = new ArrayList<>(3);
 
         if (baseSnapshot.totalRecipes() > 0) {
             addAllDeduplicated(dedup, baseSnapshot.allRecipes());
@@ -717,7 +815,7 @@ public final class RecipeKnowledgeIndex {
         if (holders == null || holders.isEmpty()) {
             return List.of();
         }
-        List<RecipeSummary> results = new ArrayList<>(Math.min(holders.size(), 1024));
+        List<RecipeSummary> results = new ArrayList<>(holders.size());
         for (RecipeHolder<?> holder : holders) {
             if (holder == null || holder.value() == null) {
                 continue;
@@ -874,8 +972,25 @@ public final class RecipeKnowledgeIndex {
         if (slot == null) {
             return;
         }
-        List<String> itemIds = new ArrayList<>();
-        Set<String> foundTags = new LinkedHashSet<>();
+        if (slot instanceof SlotDisplay.ItemSlotDisplay itemSlot) {
+            String id = resolveItemHolderId(itemSlot.item());
+            if (!id.isEmpty()) {
+                ingredients.add(IngredientChoice.ofItem(id, 1));
+            }
+            return;
+        }
+        if (slot instanceof SlotDisplay.ItemStackSlotDisplay stackSlot) {
+            ItemStackTemplate template = stackSlot.stack();
+            if (template != null) {
+                String id = resolveItemHolderId(template.item());
+                if (!id.isEmpty()) {
+                    ingredients.add(IngredientChoice.ofItem(id, 1));
+                }
+            }
+            return;
+        }
+        List<String> itemIds = new ArrayList<>(4);
+        Set<String> foundTags = new LinkedHashSet<>(2);
         collectSlotDisplayItems(slot, itemIds, foundTags, displayCtx, 0);
         if (itemIds.isEmpty() && foundTags.isEmpty()) {
             return;
@@ -893,37 +1008,49 @@ public final class RecipeKnowledgeIndex {
         if (ingredient == null || ingredient.isEmpty()) {
             return;
         }
-        List<String> itemIds = new ArrayList<>();
-        Set<String> foundTags = new LinkedHashSet<>();
+        List<String> itemIds = new ArrayList<>(4);
+        Set<String> foundTags = null;
         try {
             HolderSet<Item> values = ingredient.getValues();
             if (values != null) {
-                values.unwrapKey().ifPresent(key -> {
-                    String tagStr = "#" + key.location();
-                    foundTags.add(tagStr);
-                });
-                values.stream().limit(MAX_TAG_INDEX_ITEMS).forEach(holder -> {
+                Optional<net.minecraft.tags.TagKey<Item>> keyOpt = values.unwrapKey();
+                if (keyOpt.isPresent()) {
+                    foundTags = new LinkedHashSet<>(2);
+                    foundTags.add("#" + keyOpt.get().location());
+                }
+                int count = 0;
+                for (Holder<Item> holder : values) {
+                    if (count >= MAX_TAG_INDEX_ITEMS) {
+                        break;
+                    }
                     String id = resolveItemHolderId(holder);
                     if (!id.isEmpty()) {
                         itemIds.add(id);
+                        count++;
                     }
-                });
+                }
             }
         } catch (Throwable ignored) {
             // Fallback to SlotDisplay below.
         }
-        if (itemIds.isEmpty() && foundTags.isEmpty()) {
+        if (itemIds.isEmpty() && (foundTags == null || foundTags.isEmpty())) {
             try {
+                if (foundTags == null) {
+                    foundTags = new LinkedHashSet<>(2);
+                }
                 collectSlotDisplayItems(ingredient.display(), itemIds, foundTags, displayCtx, 0);
             } catch (Throwable ignored) {
                 // Ignore custom ingredient display errors.
             }
         }
-        if (itemIds.isEmpty() && foundTags.isEmpty()) {
+        if (itemIds.isEmpty() && (foundTags == null || foundTags.isEmpty())) {
             return;
         }
-        tags.addAll(foundTags);
-        String primaryTag = foundTags.isEmpty() ? "" : foundTags.iterator().next();
+        String primaryTag = "";
+        if (foundTags != null && !foundTags.isEmpty()) {
+            tags.addAll(foundTags);
+            primaryTag = foundTags.iterator().next();
+        }
         ingredients.add(new IngredientChoice(dedupeLimited(itemIds, MAX_TAG_STORE_ITEMS), 1, primaryTag));
     }
 
@@ -972,13 +1099,58 @@ public final class RecipeKnowledgeIndex {
     }
 
     private static String extractFirstItemId(SlotDisplay slot, ContextMap displayCtx) {
-        if (slot == null) {
+        return extractFirstItemId(slot, displayCtx, 0);
+    }
+
+    private static String extractFirstItemId(SlotDisplay slot, ContextMap displayCtx, int depth) {
+        if (slot == null || depth > MAX_DISPLAY_RECURSION) {
             return "";
         }
-        List<String> ids = new ArrayList<>();
-        Set<String> tags = new LinkedHashSet<>();
-        collectSlotDisplayItems(slot, ids, tags, displayCtx, 0);
-        return ids.isEmpty() ? "" : ids.get(0);
+        if (slot instanceof SlotDisplay.ItemSlotDisplay itemSlot) {
+            return resolveItemHolderId(itemSlot.item());
+        }
+        if (slot instanceof SlotDisplay.ItemStackSlotDisplay stackSlot) {
+            ItemStackTemplate template = stackSlot.stack();
+            return template != null ? resolveItemHolderId(template.item()) : "";
+        }
+        if (slot instanceof SlotDisplay.TagSlotDisplay tagSlot) {
+            HolderSet<Item> holderSet = tagSlot.tag();
+            if (holderSet != null) {
+                for (Holder<Item> holder : holderSet) {
+                    String id = resolveItemHolderId(holder);
+                    if (!id.isEmpty()) {
+                        return id;
+                    }
+                }
+            }
+            return "";
+        }
+        if (slot instanceof SlotDisplay.Composite composite) {
+            for (SlotDisplay sub : composite.contents()) {
+                String id = extractFirstItemId(sub, displayCtx, depth + 1);
+                if (!id.isEmpty()) {
+                    return id;
+                }
+            }
+            return "";
+        }
+        if (slot instanceof SlotDisplay.WithRemainder withRem) {
+            return extractFirstItemId(withRem.input(), displayCtx, depth + 1);
+        }
+        if (slot instanceof SlotDisplay.OnlyWithComponent onlyWith) {
+            return extractFirstItemId(onlyWith.source(), displayCtx, depth + 1);
+        }
+        if (displayCtx != null) {
+            try {
+                ItemStack first = slot.resolveForFirstStack(displayCtx);
+                if (first != null && !first.isEmpty()) {
+                    return resolveItemId(first.getItem());
+                }
+            } catch (Throwable ignored) {
+                // Ignore custom SlotDisplay resolve errors.
+            }
+        }
+        return "";
     }
 
     private static void collectSlotDisplayItems(
@@ -1007,12 +1179,15 @@ public final class RecipeKnowledgeIndex {
             HolderSet<Item> holderSet = tagSlot.tag();
             if (holderSet != null) {
                 holderSet.unwrapKey().ifPresent(key -> tags.add("#" + key.location()));
-                holderSet.stream().limit(MAX_TAG_INDEX_ITEMS - itemIds.size()).forEach(holder -> {
+                for (Holder<Item> holder : holderSet) {
+                    if (itemIds.size() >= MAX_TAG_INDEX_ITEMS) {
+                        break;
+                    }
                     String id = resolveItemHolderId(holder);
                     if (!id.isEmpty()) {
                         itemIds.add(id);
                     }
-                });
+                }
             }
         } else if (slot instanceof SlotDisplay.Composite composite) {
             for (SlotDisplay sub : composite.contents()) {
@@ -1216,74 +1391,185 @@ public final class RecipeKnowledgeIndex {
             Collection<RecipeSummary> recipes,
             Map<String, TypeMeta> extraTypeMeta,
             String source) {
-        Map<String, RecipeSummary> dedup = new LinkedHashMap<>();
-        if (recipes != null) {
-            addAllDeduplicated(dedup, recipes);
+        String sourceLabel = (source == null || source.isBlank()) ? "unknown" : source;
+        boolean hasExtraMeta = extraTypeMeta != null && !extraTypeMeta.isEmpty();
+        if ((recipes == null || recipes.isEmpty()) && !hasExtraMeta) {
+            return RecipeIndexSnapshot.empty(sourceLabel);
         }
 
-        List<RecipeSummary> all = new ArrayList<>(dedup.values());
-        Map<String, List<RecipeSummary>> byOutputMut = new HashMap<>();
-        Map<String, List<RecipeSummary>> byIngredientMut = new HashMap<>();
-        Map<String, MutableTypeBucket> byTypeMut = new TreeMap<>();
+        // 1. Single-pass deduplication into flat array with open-addressed (type, id) hash table.
+        int incomingSize = recipes != null ? recipes.size() : 0;
+        RecipeSummary[] allArr;
+        if (incomingSize == 0) {
+            allArr = EMPTY_RECIPES;
+        } else {
+            RecipeSummary[] allBuf = new RecipeSummary[incomingSize];
+            int allCount = 0;
+            int dedupCap = tableSizeFor(incomingSize);
+            int[] dedupSlots = new int[dedupCap];
+            int dedupMask = dedupCap - 1;
+            Map<String, Integer> anonDedup = null;
 
-        for (RecipeSummary r : all) {
-            String typeKey = normalizeTypeId(r.type());
-            MutableTypeBucket bucket = byTypeMut.computeIfAbsent(
-                    typeKey, k -> new MutableTypeBucket(k, "", r.source()));
-            bucket.record(r);
-
-            Set<String> seenOutputs = new HashSet<>();
-            for (RecipeOutput out : r.outputs()) {
-                String outId = normalizeItemId(out.itemId());
-                if (!outId.isEmpty() && seenOutputs.add(outId)) {
-                    byOutputMut.computeIfAbsent(outId, k -> new ArrayList<>()).add(r);
+            if (recipes instanceof List<RecipeSummary> list && recipes instanceof RandomAccess) {
+                for (int i = 0; i < incomingSize; i++) {
+                    RecipeSummary r = list.get(i);
+                    if (r == null) {
+                        continue;
+                    }
+                    String id = r.id();
+                    if (!id.isEmpty()) {
+                        String type = r.type();
+                        int slot = mixHash(id.hashCode() ^ (type.hashCode() * 31)) & dedupMask;
+                        while (true) {
+                            int cur = dedupSlots[slot];
+                            if (cur == 0) {
+                                allBuf[allCount] = r;
+                                dedupSlots[slot] = allCount + 1;
+                                allCount++;
+                                break;
+                            }
+                            RecipeSummary existing = allBuf[cur - 1];
+                            if (existing.id().equals(id) && existing.type().equals(type)) {
+                                if (r.richness() > existing.richness()) {
+                                    allBuf[cur - 1] = r;
+                                }
+                                break;
+                            }
+                            slot = (slot + 1) & dedupMask;
+                        }
+                    } else {
+                        if (anonDedup == null) {
+                            anonDedup = new HashMap<>(8);
+                        }
+                        String key = r.dedupeKey();
+                        Integer prevIdx = anonDedup.get(key);
+                        if (prevIdx == null) {
+                            anonDedup.put(key, allCount);
+                            allBuf[allCount++] = r;
+                        } else if (r.richness() > allBuf[prevIdx].richness()) {
+                            allBuf[prevIdx] = r;
+                        }
+                    }
                 }
-            }
-
-            Set<String> seenInputs = new HashSet<>();
-            for (IngredientChoice choice : r.ingredients()) {
-                if (!choice.tag().isEmpty() && seenInputs.add(choice.tag())) {
-                    byIngredientMut.computeIfAbsent(choice.tag(), k -> new ArrayList<>()).add(r);
-                }
-                for (String ingId : choice.itemIds()) {
-                    String norm = normalizeIngredientLookupKey(ingId);
-                    if (!norm.isEmpty() && seenInputs.add(norm)) {
-                        byIngredientMut.computeIfAbsent(norm, k -> new ArrayList<>()).add(r);
+            } else {
+                for (RecipeSummary r : recipes) {
+                    if (r == null) {
+                        continue;
+                    }
+                    String id = r.id();
+                    if (!id.isEmpty()) {
+                        String type = r.type();
+                        int slot = mixHash(id.hashCode() ^ (type.hashCode() * 31)) & dedupMask;
+                        while (true) {
+                            int cur = dedupSlots[slot];
+                            if (cur == 0) {
+                                allBuf[allCount] = r;
+                                dedupSlots[slot] = allCount + 1;
+                                allCount++;
+                                break;
+                            }
+                            RecipeSummary existing = allBuf[cur - 1];
+                            if (existing.id().equals(id) && existing.type().equals(type)) {
+                                if (r.richness() > existing.richness()) {
+                                    allBuf[cur - 1] = r;
+                                }
+                                break;
+                            }
+                            slot = (slot + 1) & dedupMask;
+                        }
+                    } else {
+                        if (anonDedup == null) {
+                            anonDedup = new HashMap<>(8);
+                        }
+                        String key = r.dedupeKey();
+                        Integer prevIdx = anonDedup.get(key);
+                        if (prevIdx == null) {
+                            anonDedup.put(key, allCount);
+                            allBuf[allCount++] = r;
+                        } else if (r.richness() > allBuf[prevIdx].richness()) {
+                            allBuf[prevIdx] = r;
+                        }
                     }
                 }
             }
-            for (String tag : r.ingredientTags()) {
-                String normTag = normalizeIngredientLookupKey(tag);
-                if (!normTag.isEmpty() && seenInputs.add(normTag)) {
-                    byIngredientMut.computeIfAbsent(normTag, k -> new ArrayList<>()).add(r);
+            allArr = (allCount == 0) ? EMPTY_RECIPES
+                    : (allCount == allBuf.length ? allBuf : Arrays.copyOf(allBuf, allCount));
+        }
+
+        // 2. Single-pass build of pre-sized byOutput (CompactRecipeMap) and byType buckets.
+        //    byIngredient + tagId->items inverted indices are built lazily on first access.
+        CompactRecipeMapBuilder byOutputBuilder = new CompactRecipeMapBuilder(Math.max(16, allArr.length));
+        Map<String, MutableTypeBucket> byTypeMut = HashMap.newHashMap(
+                hasExtraMeta ? Math.max(16, extraTypeMeta.size() + 8) : 16);
+
+        for (int i = 0, len = allArr.length; i < len; i++) {
+            RecipeSummary r = allArr[i];
+            String typeKey = r.type(); // Already normalized in RecipeSummary constructor.
+            MutableTypeBucket bucket = byTypeMut.get(typeKey);
+            if (bucket == null) {
+                bucket = new MutableTypeBucket(typeKey, "", r.source());
+                byTypeMut.put(typeKey, bucket);
+            }
+            bucket.record(r);
+
+            List<RecipeOutput> outputs = r.outputs();
+            int outLen = outputs.size();
+            if (outLen == 1) {
+                String outId = outputs.get(0).itemId(); // Already normalized in RecipeOutput constructor.
+                if (!outId.isEmpty()) {
+                    byOutputBuilder.add(outId, r);
+                }
+            } else {
+                for (int j = 0; j < outLen; j++) {
+                    String outId = outputs.get(j).itemId();
+                    if (!outId.isEmpty()) {
+                        byOutputBuilder.add(outId, r);
+                    }
                 }
             }
         }
 
-        if (extraTypeMeta != null) {
+        if (hasExtraMeta) {
             for (Map.Entry<String, TypeMeta> entry : extraTypeMeta.entrySet()) {
                 String typeKey = normalizeTypeId(entry.getKey());
                 TypeMeta meta = entry.getValue();
-                MutableTypeBucket bucket = byTypeMut.computeIfAbsent(
-                        typeKey, k -> new MutableTypeBucket(k, meta.title(), meta.source()));
+                MutableTypeBucket bucket = byTypeMut.get(typeKey);
+                if (bucket == null) {
+                    bucket = new MutableTypeBucket(typeKey, meta.title(), meta.source());
+                    byTypeMut.put(typeKey, bucket);
+                }
                 bucket.mergeMeta(meta);
             }
         }
 
-        Map<String, List<RecipeSummary>> byOutput = freezeListMap(byOutputMut);
-        Map<String, List<RecipeSummary>> byIngredient = freezeListMap(byIngredientMut);
-        Map<String, RecipeTypeStats> byType = new LinkedHashMap<>();
-        for (MutableTypeBucket b : byTypeMut.values()) {
-            byType.put(b.type, b.freeze());
+        Map<String, List<RecipeSummary>> byOutput = byOutputBuilder.size() == 0
+                ? Map.of()
+                : byOutputBuilder.freeze();
+        Map<String, List<RecipeSummary>> byIngredient = allArr.length == 0
+                ? Map.of()
+                : new LazyInvertedRecipeMap(allArr);
+
+        Map<String, RecipeTypeStats> byType;
+        if (byTypeMut.isEmpty()) {
+            byType = Map.of();
+        } else {
+            MutableTypeBucket[] typeArr = byTypeMut.values().toArray(new MutableTypeBucket[0]);
+            Arrays.sort(typeArr, Comparator.comparing(b -> b.type));
+            Map<String, RecipeTypeStats> sortedByType = LinkedHashMap.newLinkedHashMap(typeArr.length);
+            for (MutableTypeBucket b : typeArr) {
+                sortedByType.put(b.type, b.freeze());
+            }
+            byType = Collections.unmodifiableMap(sortedByType);
         }
 
+        List<RecipeSummary> allList = allArr.length == 0 ? List.of() : new FixedList<>(allArr);
         return new RecipeIndexSnapshot(
-                source == null || source.isBlank() ? "unknown" : source,
-                all.size(),
-                Collections.unmodifiableList(all),
+                sourceLabel,
+                allArr.length,
+                allList,
                 byOutput,
                 byIngredient,
-                Collections.unmodifiableMap(byType));
+                byType);
     }
 
     /**
@@ -1319,9 +1605,24 @@ public final class RecipeKnowledgeIndex {
         int safeDepth = clamp(maxDepth, 0, MAX_TREE_DEPTH);
         int safeMaxNodes = clamp(maxNodes, 1, MAX_TREE_NODES_CAP);
         Map<String, List<RecipeSummary>> safeGraph = byOutput != null ? byOutput : Map.of();
-        TreeBuildState state = new TreeBuildState(safeMaxNodes);
-        Set<String> visiting = new LinkedHashSet<>();
-        return buildNode(normalizedTarget, safeCount, 0, safeDepth, safeGraph, visiting, state);
+        CompactRecipeMap compactGraph = (safeGraph instanceof CompactRecipeMap crm) ? crm : null;
+        TreeBuildState state = acquireTreeState(safeMaxNodes, safeDepth);
+        try {
+            return buildNode(normalizedTarget, safeCount, 0, safeDepth, safeGraph, compactGraph, state);
+        } finally {
+            state.release();
+        }
+    }
+
+    private static TreeBuildState acquireTreeState(int maxNodes, int maxDepth) {
+        TreeBuildState pooled = TREE_STATE_POOL.get();
+        if (!pooled.inUse && pooled.visitingStack.length > maxDepth) {
+            pooled.reset(maxNodes);
+            return pooled;
+        }
+        TreeBuildState fresh = new TreeBuildState(maxNodes, maxDepth);
+        fresh.inUse = true;
+        return fresh;
     }
 
     private static RecipeTreeNode buildNode(
@@ -1330,26 +1631,44 @@ public final class RecipeKnowledgeIndex {
             int depth,
             int maxDepth,
             Map<String, List<RecipeSummary>> byOutput,
-            Set<String> visiting,
+            CompactRecipeMap compactGraph,
             TreeBuildState state) {
         state.nodeCount++;
         if (itemId == null || itemId.isEmpty()) {
             return new RecipeTreeNode("", requiredCount, depth, false, false, true,
                     "", "", 0, 0, List.of());
         }
-        if (visiting.contains(itemId)) {
-            state.cycleItems.add(itemId);
+        if (state.isVisiting(itemId)) {
+            state.recordCycle(itemId);
             return new RecipeTreeNode(itemId, requiredCount, depth, true, false, false,
                     "", "", 0, 0, List.of());
         }
 
-        List<RecipeSummary> candidates = byOutput.getOrDefault(itemId, List.of());
-        if (candidates.isEmpty()) {
-            return new RecipeTreeNode(itemId, requiredCount, depth, false, false, true,
-                    "", "", 0, 0, List.of());
+        RecipeSummary chosen;
+        if (compactGraph != null) {
+            Object raw = compactGraph.getRawForTree(itemId);
+            if (raw == null) {
+                return new RecipeTreeNode(itemId, requiredCount, depth, false, false, true,
+                        "", "", 0, 0, List.of());
+            }
+            if (raw instanceof RecipeSummary single) {
+                chosen = single;
+            } else if (raw instanceof RecipeBucket bucket) {
+                chosen = selectBestRecipeFromArray(itemId, bucket.items, bucket.size, state);
+            } else {
+                @SuppressWarnings("unchecked")
+                List<RecipeSummary> list = (List<RecipeSummary>) raw;
+                chosen = selectBestRecipe(itemId, list, state);
+            }
+        } else {
+            List<RecipeSummary> candidates = byOutput.get(itemId);
+            if (candidates == null || candidates.isEmpty()) {
+                return new RecipeTreeNode(itemId, requiredCount, depth, false, false, true,
+                        "", "", 0, 0, List.of());
+            }
+            chosen = selectBestRecipe(itemId, candidates, state);
         }
 
-        RecipeSummary chosen = selectBestRecipe(itemId, candidates, visiting);
         if (chosen == null || chosen.ingredients().isEmpty()) {
             return new RecipeTreeNode(itemId, requiredCount, depth, false, false, true,
                     chosen != null ? chosen.id() : "",
@@ -1372,31 +1691,97 @@ public final class RecipeKnowledgeIndex {
                     chosen.id(), chosen.type(), outCount, batches, List.of());
         }
 
-        // Aggregate duplicate ingredients within the selected recipe (e.g., 3 iron_ingot + 2 stick).
-        Map<String, Integer> aggregated = new LinkedHashMap<>();
-        for (IngredientChoice choice : chosen.ingredients()) {
-            String ingId = pickPreferredIngredient(choice, visiting, byOutput);
+        List<IngredientChoice> ingredients = chosen.ingredients();
+        int ingLen = ingredients.size();
+
+        // Fast path for single-ingredient recipes: zero scratch stack or array churn.
+        if (ingLen == 1) {
+            IngredientChoice singleChoice = ingredients.get(0);
+            String ingId = pickPreferredIngredient(singleChoice, state, byOutput, compactGraph);
+            if (ingId.isEmpty()) {
+                return new RecipeTreeNode(itemId, requiredCount, depth, false, false, false,
+                        chosen.id(), chosen.type(), outCount, batches, List.of());
+            }
+            int childRequired = saturatingMul(Math.max(1, singleChoice.count()), batches);
+            state.pushVisiting(itemId);
+            RecipeTreeNode child;
+            try {
+                child = buildNode(ingId, childRequired, depth + 1, maxDepth, byOutput, compactGraph, state);
+            } finally {
+                state.popVisiting();
+            }
+            return new RecipeTreeNode(itemId, requiredCount, depth, false, false, false,
+                    chosen.id(), chosen.type(), outCount, batches, List.of(child));
+        }
+
+        // Aggregate duplicate ingredients directly in TreeBuildState's reusable flat scratch stack.
+        int base = state.scratchTop;
+        state.ensureScratchCapacity(base + ingLen);
+        String[] sIds = state.scratchIds;
+        int[] sCounts = state.scratchCounts;
+        int unique = 0;
+        for (int i = 0; i < ingLen; i++) {
+            IngredientChoice choice = ingredients.get(i);
+            String ingId = pickPreferredIngredient(choice, state, byOutput, compactGraph);
             if (ingId.isEmpty()) {
                 continue;
             }
             int qty = Math.max(1, choice.count());
-            aggregated.merge(ingId, qty, RecipeKnowledgeIndex::saturatingAdd);
-        }
-
-        visiting.add(itemId);
-        List<RecipeTreeNode> children = new ArrayList<>(aggregated.size());
-        try {
-            for (Map.Entry<String, Integer> entry : aggregated.entrySet()) {
-                if (state.nodeCount >= state.maxNodes) {
-                    state.truncated = true;
+            int found = -1;
+            for (int u = 0; u < unique; u++) {
+                String existing = sIds[base + u];
+                if (existing == ingId || existing.equals(ingId)) {
+                    found = u;
                     break;
                 }
-                int childRequired = saturatingMul(entry.getValue(), batches);
-                children.add(buildNode(
-                        entry.getKey(), childRequired, depth + 1, maxDepth, byOutput, visiting, state));
+            }
+            if (found >= 0) {
+                sCounts[base + found] = saturatingAdd(sCounts[base + found], qty);
+            } else {
+                sIds[base + unique] = ingId;
+                sCounts[base + unique] = qty;
+                unique++;
+            }
+        }
+
+        state.scratchTop = base + unique;
+        state.pushVisiting(itemId);
+        List<RecipeTreeNode> children;
+        try {
+            if (unique == 0) {
+                children = List.of();
+            } else if (unique == 1) {
+                int childRequired = saturatingMul(state.scratchCounts[base], batches);
+                children = List.of(buildNode(
+                        state.scratchIds[base], childRequired, depth + 1, maxDepth, byOutput, compactGraph, state));
+            } else {
+                RecipeTreeNode[] childArr = new RecipeTreeNode[unique];
+                int built = 0;
+                for (int u = 0; u < unique; u++) {
+                    if (state.nodeCount >= state.maxNodes) {
+                        state.truncated = true;
+                        break;
+                    }
+                    // Re-read state arrays in case a deeper recursive frame grew the scratch stack.
+                    String cid = state.scratchIds[base + u];
+                    int cqty = state.scratchCounts[base + u];
+                    int childRequired = saturatingMul(cqty, batches);
+                    childArr[built++] = buildNode(
+                            cid, childRequired, depth + 1, maxDepth, byOutput, compactGraph, state);
+                }
+                if (built == 0) {
+                    children = List.of();
+                } else if (built == 1) {
+                    children = List.of(childArr[0]);
+                } else if (built == childArr.length) {
+                    children = new FixedList<>(childArr);
+                } else {
+                    children = new FixedList<>(Arrays.copyOf(childArr, built));
+                }
             }
         } finally {
-            visiting.remove(itemId);
+            state.popVisiting();
+            state.scratchTop = base;
         }
 
         return new RecipeTreeNode(
@@ -1410,36 +1795,25 @@ public final class RecipeKnowledgeIndex {
                 chosen.type(),
                 outCount,
                 batches,
-                Collections.unmodifiableList(children));
+                children);
     }
 
     private static RecipeSummary selectBestRecipe(
             String targetItem,
             List<RecipeSummary> candidates,
-            Set<String> visiting) {
+            TreeBuildState state) {
+        int n = candidates.size();
+        if (n == 1) {
+            return candidates.get(0);
+        }
         RecipeSummary best = null;
         int bestScore = Integer.MAX_VALUE;
-        for (RecipeSummary r : candidates) {
+        for (int i = 0; i < n; i++) {
+            RecipeSummary r = candidates.get(i);
             if (r == null) {
                 continue;
             }
-            boolean referencesAncestor = false;
-            for (IngredientChoice c : r.ingredients()) {
-                String p = c.primaryItemId();
-                if (p.equals(targetItem) || visiting.contains(p)) {
-                    referencesAncestor = true;
-                    break;
-                }
-            }
-            int score = 0;
-            if (referencesAncestor) {
-                score += 10_000;
-            }
-            score += recipeTypePriority(r.type()) * 100;
-            if ("jei".equals(r.source())) {
-                score += 50;
-            }
-            score += Math.min(40, r.ingredients().size());
+            int score = scoreCandidateRecipe(r, targetItem, state);
             if (best == null
                     || score < bestScore
                     || (score == bestScore && r.id().compareTo(best.id()) < 0)) {
@@ -1450,54 +1824,136 @@ public final class RecipeKnowledgeIndex {
         return best;
     }
 
+    private static RecipeSummary selectBestRecipeFromArray(
+            String targetItem,
+            RecipeSummary[] candidates,
+            int count,
+            TreeBuildState state) {
+        if (count == 1) {
+            return candidates[0];
+        }
+        RecipeSummary best = null;
+        int bestScore = Integer.MAX_VALUE;
+        for (int i = 0; i < count; i++) {
+            RecipeSummary r = candidates[i];
+            if (r == null) {
+                continue;
+            }
+            int score = scoreCandidateRecipe(r, targetItem, state);
+            if (best == null
+                    || score < bestScore
+                    || (score == bestScore && r.id().compareTo(best.id()) < 0)) {
+                best = r;
+                bestScore = score;
+            }
+        }
+        return best;
+    }
+
+    private static int scoreCandidateRecipe(RecipeSummary r, String targetItem, TreeBuildState state) {
+        boolean referencesAncestor = false;
+        List<IngredientChoice> ings = r.ingredients();
+        int ingSize = ings.size();
+        for (int j = 0; j < ingSize; j++) {
+            String p = ings.get(j).primaryItemId();
+            if (p.equals(targetItem) || state.isVisiting(p)) {
+                referencesAncestor = true;
+                break;
+            }
+        }
+        int score = referencesAncestor ? 10_000 : 0;
+        score += recipeTypePriority(r.type()) * 100;
+        if ("jei".equals(r.source())) {
+            score += 50;
+        }
+        score += Math.min(40, ingSize);
+        return score;
+    }
+
     private static String pickPreferredIngredient(
             IngredientChoice choice,
-            Set<String> visiting,
-            Map<String, List<RecipeSummary>> byOutput) {
+            TreeBuildState state,
+            Map<String, List<RecipeSummary>> byOutput,
+            CompactRecipeMap compactGraph) {
         List<String> ids = choice.itemIds();
-        if (ids.isEmpty()) {
+        int n = ids.size();
+        if (n == 0) {
             return choice.tag();
         }
-        // Prefer first item that doesn't loop back into an ancestor; prefer items with a recipe or raw vanilla items.
-        String fallback = normalizeIngredientLookupKey(ids.get(0));
-        for (String raw : ids) {
-            String norm = normalizeIngredientLookupKey(raw);
-            if (!norm.isEmpty() && !visiting.contains(norm)) {
-                if (norm.startsWith("minecraft:") || !byOutput.containsKey(norm)) {
+        if (n == 1) {
+            return ids.get(0);
+        }
+        // Single pass: prefer first non-visiting vanilla/base item, else first non-visiting, else ids[0].
+        String firstFallback = ids.get(0);
+        String firstNonVisiting = null;
+        for (int i = 0; i < n; i++) {
+            String norm = ids.get(i);
+            if (!norm.isEmpty() && !state.isVisiting(norm)) {
+                boolean hasRecipe = compactGraph != null
+                        ? compactGraph.containsKey(norm)
+                        : byOutput.containsKey(norm);
+                if (norm.startsWith("minecraft:") || !hasRecipe) {
                     return norm;
                 }
-                fallback = norm;
+                if (firstNonVisiting == null) {
+                    firstNonVisiting = norm;
+                }
             }
         }
-        for (String raw : ids) {
-            String norm = normalizeIngredientLookupKey(raw);
-            if (!norm.isEmpty() && !visiting.contains(norm)) {
-                return norm;
-            }
-        }
-        return fallback;
+        return firstNonVisiting != null ? firstNonVisiting : (firstFallback != null ? firstFallback : "");
     }
 
     /**
      * Sums leaf {@code baseMaterial} requirements across a resolved {@link RecipeTreeNode}.
      */
     public static Map<String, Integer> collectRawMaterials(RecipeTreeNode root) {
-        Map<String, Integer> totals = new TreeMap<>();
-        if (root != null) {
-            accumulateRaw(root, totals);
+        if (root == null) {
+            return Map.of();
         }
-        return Collections.unmodifiableMap(totals);
+        RawMaterialAccumulator acc = acquireRawAccumulator();
+        try {
+            accumulateRaw(root, acc);
+            return acc.freezeSorted();
+        } finally {
+            acc.release();
+        }
     }
 
-    private static void accumulateRaw(RecipeTreeNode node, Map<String, Integer> totals) {
-        if (node.children().isEmpty()) {
+    private static void writeRawMaterialsJson(RecipeTreeNode root, JsonObject out) {
+        if (root == null) {
+            return;
+        }
+        RawMaterialAccumulator acc = acquireRawAccumulator();
+        try {
+            accumulateRaw(root, acc);
+            acc.writeSortedToJson(out);
+        } finally {
+            acc.release();
+        }
+    }
+
+    private static RawMaterialAccumulator acquireRawAccumulator() {
+        RawMaterialAccumulator pooled = RAW_ACC_POOL.get();
+        if (!pooled.inUse) {
+            pooled.reset();
+            return pooled;
+        }
+        RawMaterialAccumulator fresh = new RawMaterialAccumulator();
+        fresh.inUse = true;
+        return fresh;
+    }
+
+    private static void accumulateRaw(RecipeTreeNode node, RawMaterialAccumulator acc) {
+        List<RecipeTreeNode> children = node.children();
+        int n = children.size();
+        if (n == 0) {
             if ((node.baseMaterial() || node.depthLimited()) && !node.cycle() && !node.itemId().isEmpty()) {
-                totals.merge(node.itemId(), node.requiredCount(), RecipeKnowledgeIndex::saturatingAdd);
+                acc.add(node.itemId(), node.requiredCount());
             }
             return;
         }
-        for (RecipeTreeNode child : node.children()) {
-            accumulateRaw(child, totals);
+        for (int i = 0; i < n; i++) {
+            accumulateRaw(children.get(i), acc);
         }
     }
 
@@ -1508,8 +1964,9 @@ public final class RecipeKnowledgeIndex {
         if (root.cycle()) {
             return true;
         }
-        for (RecipeTreeNode child : root.children()) {
-            if (containsCycle(child)) {
+        List<RecipeTreeNode> children = root.children();
+        for (int i = 0, n = children.size(); i < n; i++) {
+            if (containsCycle(children.get(i))) {
                 return true;
             }
         }
@@ -1520,11 +1977,18 @@ public final class RecipeKnowledgeIndex {
     // Deduplication, Normalization & Math Helpers
     // -------------------------------------------------------------------------
 
-    private static final Comparator<RecipeSummary> RECIPE_DISPLAY_ORDER =
-            Comparator.comparingInt((RecipeSummary r) -> recipeTypePriority(r.type()))
-                    .thenComparing(RecipeSummary::source)
-                    .thenComparing(RecipeSummary::type)
-                    .thenComparing(RecipeSummary::id);
+    private static final RecipeSummary[] EMPTY_RECIPES = new RecipeSummary[0];
+    private static final String[] EMPTY_STRINGS = new String[0];
+
+    private static final Comparator<RecipeSummary> RECIPE_DISPLAY_ORDER = (a, b) -> {
+        int c = Integer.compare(recipeTypePriority(a.type()), recipeTypePriority(b.type()));
+        if (c != 0) return c;
+        c = a.source().compareTo(b.source());
+        if (c != 0) return c;
+        c = a.type().compareTo(b.type());
+        if (c != 0) return c;
+        return a.id().compareTo(b.id());
+    };
 
     private static int recipeTypePriority(String type) {
         if (type == null) {
@@ -1541,6 +2005,21 @@ public final class RecipeKnowledgeIndex {
         };
     }
 
+    private static int mixHash(int x) {
+        int h = x * 0x9E3779B9;
+        return h ^ (h >>> 16);
+    }
+
+    private static int tableSizeFor(int expectedEntries) {
+        // Target load factor <= 0.65 (at least 1.5x expected entries, rounded up to power of 2).
+        long needed = Math.max(16L, ((long) expectedEntries * 3L) / 2L + 2L);
+        if (needed >= (1L << 30)) {
+            return 1 << 30;
+        }
+        int cap = Integer.highestOneBit((int) needed - 1) << 1;
+        return Math.max(16, cap);
+    }
+
     private static void addAllDeduplicated(Map<String, RecipeSummary> target, Collection<RecipeSummary> incoming) {
         for (RecipeSummary r : incoming) {
             if (r == null) {
@@ -1555,7 +2034,7 @@ public final class RecipeKnowledgeIndex {
     }
 
     private static List<RecipeSummary> mergeRecipeLists(List<RecipeSummary> a, List<RecipeSummary> b) {
-        Map<String, RecipeSummary> dedup = new LinkedHashMap<>();
+        Map<String, RecipeSummary> dedup = LinkedHashMap.newLinkedHashMap(a.size() + b.size());
         addAllDeduplicated(dedup, a);
         addAllDeduplicated(dedup, b);
         return new ArrayList<>(dedup.values());
@@ -1565,9 +2044,10 @@ public final class RecipeKnowledgeIndex {
         if (typeFilter == null || typeFilter.isEmpty()) {
             return new ArrayList<>(list);
         }
-        List<RecipeSummary> out = new ArrayList<>();
-        for (RecipeSummary r : list) {
-            String rt = normalizeTypeId(r.type());
+        List<RecipeSummary> out = new ArrayList<>(Math.min(list.size(), 16));
+        for (int i = 0, n = list.size(); i < n; i++) {
+            RecipeSummary r = list.get(i);
+            String rt = r.type(); // Already normalized in RecipeSummary constructor.
             if (rt.equals(typeFilter) || rt.contains(typeFilter)) {
                 out.add(r);
             }
@@ -1579,29 +2059,55 @@ public final class RecipeKnowledgeIndex {
         if (eventTypes == null || eventTypes.isEmpty()) {
             return Map.of();
         }
-        Map<String, TypeMeta> out = new LinkedHashMap<>();
+        Map<String, TypeMeta> out = LinkedHashMap.newLinkedHashMap(eventTypes.size());
         for (Map.Entry<String, String> e : eventTypes.entrySet()) {
             out.put(e.getKey(), new TypeMeta("", e.getValue(), 0));
         }
         return out;
     }
 
-    private static Map<String, List<RecipeSummary>> freezeListMap(Map<String, List<RecipeSummary>> raw) {
-        Map<String, List<RecipeSummary>> frozen = new HashMap<>(raw.size());
-        for (Map.Entry<String, List<RecipeSummary>> e : raw.entrySet()) {
-            List<RecipeSummary> list = e.getValue();
-            list.sort(RECIPE_DISPLAY_ORDER);
-            frozen.put(e.getKey(), Collections.unmodifiableList(list));
-        }
-        return Collections.unmodifiableMap(frozen);
-    }
-
     private static List<String> dedupeLimited(List<String> input, int limit) {
-        if (input == null || input.isEmpty()) {
+        if (input == null || input.isEmpty() || limit <= 0) {
             return List.of();
         }
-        LinkedHashSet<String> set = new LinkedHashSet<>();
-        for (String s : input) {
+        int inSize = input.size();
+        if (inSize == 1) {
+            String s = input.get(0);
+            if (s == null || s.isBlank()) {
+                return List.of();
+            }
+            return List.of(normalizeIngredientLookupKey(s));
+        }
+        if (inSize <= 8) {
+            String[] buf = new String[Math.min(inSize, limit)];
+            int count = 0;
+            for (int i = 0; i < inSize; i++) {
+                String s = input.get(i);
+                if (s == null || s.isBlank()) {
+                    continue;
+                }
+                String norm = normalizeIngredientLookupKey(s);
+                boolean dup = false;
+                for (int j = 0; j < count; j++) {
+                    if (buf[j].equals(norm)) {
+                        dup = true;
+                        break;
+                    }
+                }
+                if (!dup) {
+                    buf[count++] = norm;
+                    if (count >= limit) {
+                        break;
+                    }
+                }
+            }
+            if (count == 0) return List.of();
+            if (count == 1) return List.of(buf[0]);
+            return new FixedList<>(count == buf.length ? buf : Arrays.copyOf(buf, count));
+        }
+        LinkedHashSet<String> set = LinkedHashSet.newLinkedHashSet(Math.min(inSize, limit));
+        for (int i = 0; i < inSize; i++) {
+            String s = input.get(i);
             if (s != null && !s.isBlank()) {
                 set.add(normalizeIngredientLookupKey(s));
                 if (set.size() >= limit) {
@@ -1609,53 +2115,190 @@ public final class RecipeKnowledgeIndex {
                 }
             }
         }
-        return Collections.unmodifiableList(new ArrayList<>(set));
+        return set.isEmpty() ? List.of() : new FixedList<>(set.toArray(new String[0]));
     }
 
     public static String normalizeItemId(String raw) {
-        if (raw == null) {
+        if (raw == null || raw.isEmpty()) {
             return "";
         }
-        String s = raw.trim().toLowerCase(Locale.ROOT);
-        if (s.isEmpty()) {
+        int len = raw.length();
+        int start = 0;
+        while (start < len && raw.charAt(start) <= ' ') {
+            start++;
+        }
+        if (start == len) {
             return "";
         }
-        if (s.startsWith("#")) {
-            return normalizeIngredientLookupKey(s);
+        int end = len;
+        while (end > start && raw.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        boolean needsLower = false;
+        int colonIdx = -1;
+        for (int i = start; i < end; i++) {
+            char c = raw.charAt(i);
+            if ((c >= 'A' && c <= 'Z') || c >= 128) {
+                needsLower = true;
+            } else if (c == ':' && colonIdx < 0) {
+                colonIdx = i;
+            }
+        }
+        char first = raw.charAt(start);
+        if (first == '#') {
+            if (!needsLower && start == 0 && end == len && colonIdx >= 1) {
+                return raw;
+            }
+            String s = (start == 0 && end == len) ? raw : raw.substring(start, end);
+            if (needsLower) {
+                s = s.toLowerCase(Locale.ROOT);
+            }
+            int bodyColon = s.indexOf(':', 1);
+            return bodyColon >= 1 ? s : "#minecraft:" + s.substring(1);
+        }
+        if (!needsLower && start == 0 && end == len && colonIdx >= 0) {
+            return raw;
+        }
+        String s = (start == 0 && end == len) ? raw : raw.substring(start, end);
+        if (needsLower) {
+            s = s.toLowerCase(Locale.ROOT);
+            colonIdx = s.indexOf(':');
+        } else if (colonIdx >= 0) {
+            colonIdx -= start;
         }
         if (s.startsWith("fluid:")) {
             return s;
         }
-        return s.indexOf(':') >= 0 ? s : "minecraft:" + s;
+        return colonIdx >= 0 ? s : "minecraft:" + s;
     }
 
     private static String normalizeIngredientLookupKey(String raw) {
-        if (raw == null) {
-            return "";
-        }
-        String s = raw.trim().toLowerCase(Locale.ROOT);
-        if (s.isEmpty()) {
-            return "";
-        }
-        if (s.startsWith("#")) {
-            String body = s.substring(1);
-            return body.indexOf(':') >= 0 ? "#" + body : "#minecraft:" + body;
-        }
-        if (s.startsWith("fluid:")) {
-            return s;
-        }
-        return s.indexOf(':') >= 0 ? s : "minecraft:" + s;
+        return normalizeItemId(raw);
     }
 
     public static String normalizeTypeId(String raw) {
-        if (raw == null) {
+        if (raw == null || raw.isEmpty()) {
             return "unknown";
         }
-        String s = raw.trim().toLowerCase(Locale.ROOT);
-        if (s.isEmpty()) {
+        int len = raw.length();
+        int start = 0;
+        while (start < len && raw.charAt(start) <= ' ') {
+            start++;
+        }
+        if (start == len) {
             return "unknown";
         }
-        return s.indexOf(':') >= 0 ? s : "minecraft:" + s;
+        int end = len;
+        while (end > start && raw.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        boolean needsLower = false;
+        int colonIdx = -1;
+        for (int i = start; i < end; i++) {
+            char c = raw.charAt(i);
+            if ((c >= 'A' && c <= 'Z') || c >= 128) {
+                needsLower = true;
+            } else if (c == ':' && colonIdx < 0) {
+                colonIdx = i;
+            }
+        }
+        if (!needsLower && start == 0 && end == len && colonIdx >= 0) {
+            return raw;
+        }
+        String s = (start == 0 && end == len) ? raw : raw.substring(start, end);
+        if (needsLower) {
+            s = s.toLowerCase(Locale.ROOT);
+            colonIdx = s.indexOf(':');
+        } else if (colonIdx >= 0) {
+            colonIdx -= start;
+        }
+        return colonIdx >= 0 ? s : "minecraft:" + s;
+    }
+
+    private static String trimLowerAsciiFast(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return "";
+        }
+        int len = raw.length();
+        int start = 0;
+        while (start < len && raw.charAt(start) <= ' ') {
+            start++;
+        }
+        if (start == len) {
+            return "";
+        }
+        int end = len;
+        while (end > start && raw.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        boolean needsLower = false;
+        for (int i = start; i < end; i++) {
+            char c = raw.charAt(i);
+            if ((c >= 'A' && c <= 'Z') || c >= 128) {
+                needsLower = true;
+                break;
+            }
+        }
+        if (!needsLower) {
+            return (start == 0 && end == len) ? raw : raw.substring(start, end);
+        }
+        String sub = (start == 0 && end == len) ? raw : raw.substring(start, end);
+        return sub.toLowerCase(Locale.ROOT);
+    }
+
+    private static boolean containsIgnoreCaseAscii(String haystack, String needleLower) {
+        if (needleLower.isEmpty()) {
+            return true;
+        }
+        if (haystack == null || haystack.length() < needleLower.length()) {
+            return false;
+        }
+        int nLen = needleLower.length();
+        int max = haystack.length() - nLen;
+        char first = needleLower.charAt(0);
+        for (int i = 0; i <= max; i++) {
+            char c = haystack.charAt(i);
+            if (c >= 'A' && c <= 'Z') {
+                c = (char) (c + 32);
+            }
+            if (c == first) {
+                int j = 1;
+                while (j < nLen) {
+                    char hc = haystack.charAt(i + j);
+                    if (hc >= 'A' && hc <= 'Z') {
+                        hc = (char) (hc + 32);
+                    }
+                    if (hc != needleLower.charAt(j)) {
+                        break;
+                    }
+                    j++;
+                }
+                if (j == nLen) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static <T> List<T> immutableListNoCopy(List<T> input) {
+        if (input == null || input.isEmpty()) {
+            return List.of();
+        }
+        if (input instanceof FixedList<T>) {
+            return input;
+        }
+        String clsName = input.getClass().getName();
+        if (clsName.startsWith("java.util.ImmutableCollections$")) {
+            return input;
+        }
+        if (input.size() == 1) {
+            T elem = input.get(0);
+            return elem != null ? List.of(elem) : Collections.singletonList(null);
+        }
+        @SuppressWarnings("unchecked")
+        T[] arr = (T[]) input.toArray();
+        return new FixedList<>(arr);
     }
 
     private static String normalizeTypeFilter(String raw) {
@@ -1715,16 +2358,57 @@ public final class RecipeKnowledgeIndex {
         public JsonObject toJson() {
             JsonObject o = new JsonObject();
             o.addProperty("item", itemId);
-            o.addProperty("count", count);
+            o.add("count", jsonInt(count));
             return o;
         }
     }
 
+    private static List<String> normalizeStringListNoCopy(List<String> input) {
+        if (input == null || input.isEmpty()) {
+            return List.of();
+        }
+        int n = input.size();
+        if (n == 1) {
+            String raw = input.get(0);
+            String norm = normalizeIngredientLookupKey(raw);
+            if (raw == norm && (input instanceof FixedList<String>
+                    || input.getClass().getName().startsWith("java.util.ImmutableCollections$"))) {
+                return input;
+            }
+            return List.of(norm);
+        }
+        boolean allSame = (input instanceof FixedList<String>
+                || input.getClass().getName().startsWith("java.util.ImmutableCollections$"));
+        String[] copy = null;
+        for (int i = 0; i < n; i++) {
+            String raw = input.get(i);
+            String norm = normalizeIngredientLookupKey(raw);
+            if (copy != null) {
+                copy[i] = norm;
+            } else if (!allSame || raw != norm) {
+                copy = new String[n];
+                for (int j = 0; j < i; j++) {
+                    copy[j] = input.get(j);
+                }
+                copy[i] = norm;
+            }
+        }
+        return copy == null ? input : new FixedList<>(copy);
+    }
+
     public record IngredientChoice(List<String> itemIds, int count, String tag) {
         public IngredientChoice {
-            itemIds = itemIds == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(itemIds));
+            itemIds = normalizeStringListNoCopy(itemIds);
             count = Math.max(1, count);
-            tag = tag == null ? "" : tag.trim().toLowerCase(Locale.ROOT);
+            if (tag == null || tag.isEmpty()) {
+                tag = "";
+            } else if (tag.charAt(0) == '#') {
+                tag = normalizeIngredientLookupKey(tag);
+            } else {
+                String trimmed = tag.trim();
+                tag = trimmed.isEmpty() ? "" : normalizeIngredientLookupKey(
+                        trimmed.charAt(0) == '#' ? trimmed : "#" + trimmed);
+            }
         }
 
         public static IngredientChoice ofItem(String itemId) {
@@ -1751,18 +2435,18 @@ public final class RecipeKnowledgeIndex {
 
         public JsonObject toJson() {
             JsonObject o = new JsonObject();
-            o.addProperty("count", count);
+            o.add("count", jsonInt(count));
             if (!tag.isEmpty()) {
                 o.addProperty("tag", tag);
             }
-            JsonArray arr = new JsonArray();
             int cap = Math.min(MAX_TAG_JSON_ITEMS, itemIds.size());
+            JsonArray arr = new JsonArray(cap);
             for (int i = 0; i < cap; i++) {
                 arr.add(itemIds.get(i));
             }
             o.add("items", arr);
             if (itemIds.size() > cap) {
-                o.addProperty("totalItems", itemIds.size());
+                o.add("totalItems", jsonInt(itemIds.size()));
             }
             return o;
         }
@@ -1785,10 +2469,9 @@ public final class RecipeKnowledgeIndex {
             type = normalizeTypeId(type);
             source = source == null || source.isBlank() ? "unknown" : source.trim();
             station = station == null ? "" : station.trim();
-            outputs = outputs == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(outputs));
-            ingredients = ingredients == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(ingredients));
-            ingredientTags = ingredientTags == null ? List.of()
-                    : Collections.unmodifiableList(new ArrayList<>(ingredientTags));
+            outputs = immutableListNoCopy(outputs);
+            ingredients = immutableListNoCopy(ingredients);
+            ingredientTags = normalizeStringListNoCopy(ingredientTags);
         }
 
         /**
@@ -1800,11 +2483,15 @@ public final class RecipeKnowledgeIndex {
                 String outputItem,
                 int outputCount,
                 List<String> ingredientIds) {
-            List<IngredientChoice> choices = new ArrayList<>();
-            if (ingredientIds != null) {
-                for (String ing : ingredientIds) {
-                    choices.add(IngredientChoice.ofItem(ing, 1));
+            List<IngredientChoice> choices;
+            if (ingredientIds == null || ingredientIds.isEmpty()) {
+                choices = List.of();
+            } else {
+                IngredientChoice[] arr = new IngredientChoice[ingredientIds.size()];
+                for (int i = 0; i < arr.length; i++) {
+                    arr[i] = IngredientChoice.ofItem(ingredientIds.get(i), 1);
                 }
+                choices = new FixedList<>(arr);
             }
             return new RecipeSummary(
                     id,
@@ -1821,25 +2508,35 @@ public final class RecipeKnowledgeIndex {
         }
 
         public int outputCountFor(String itemId) {
+            int n = outputs.size();
+            if (n == 0) {
+                return 1;
+            }
+            if (n == 1) {
+                return Math.max(1, outputs.get(0).count());
+            }
             String norm = normalizeItemId(itemId);
-            for (RecipeOutput out : outputs) {
+            for (int i = 0; i < n; i++) {
+                RecipeOutput out = outputs.get(i);
                 if (out.itemId().equals(norm)) {
                     return Math.max(1, out.count());
                 }
             }
-            return outputs.isEmpty() ? 1 : Math.max(1, outputs.get(0).count());
+            return Math.max(1, outputs.get(0).count());
         }
 
         String dedupeKey() {
             if (!id.isEmpty()) {
                 return type + "|" + id;
             }
-            StringBuilder sb = new StringBuilder(type).append("|anon|");
-            for (RecipeOutput o : outputs) {
+            StringBuilder sb = new StringBuilder(type.length() + 48).append(type).append("|anon|");
+            for (int i = 0, n = outputs.size(); i < n; i++) {
+                RecipeOutput o = outputs.get(i);
                 sb.append(o.itemId()).append('x').append(o.count()).append(',');
             }
             sb.append("<-");
-            for (IngredientChoice c : ingredients) {
+            for (int i = 0, n = ingredients.size(); i < n; i++) {
+                IngredientChoice c = ingredients.get(i);
                 sb.append(c.primaryItemId()).append('x').append(c.count()).append(',');
             }
             return sb.toString();
@@ -1859,37 +2556,37 @@ public final class RecipeKnowledgeIndex {
         public JsonObject toJson() {
             JsonObject o = new JsonObject();
             o.addProperty("id", id);
-            o.addProperty("type", type);
+            o.add("type", jsonRecipeType(type));
             o.addProperty("source", source);
             if (!station.isEmpty()) {
                 o.addProperty("station", station);
             }
             if (width > 0 && height > 0) {
-                o.addProperty("width", width);
-                o.addProperty("height", height);
+                o.add("width", jsonInt(width));
+                o.add("height", jsonInt(height));
             }
             if (durationTicks > 0) {
-                o.addProperty("durationTicks", durationTicks);
+                o.add("durationTicks", jsonInt(durationTicks));
             }
             if (experience > 0f) {
                 o.addProperty("experience", experience);
             }
-            JsonArray outs = new JsonArray();
-            for (RecipeOutput out : outputs) {
-                outs.add(out.toJson());
+            JsonArray outs = new JsonArray(outputs.size());
+            for (int i = 0, n = outputs.size(); i < n; i++) {
+                outs.add(outputs.get(i).toJson());
             }
             o.add("outputs", outs);
 
-            JsonArray ings = new JsonArray();
-            for (IngredientChoice ing : ingredients) {
-                ings.add(ing.toJson());
+            JsonArray ings = new JsonArray(ingredients.size());
+            for (int i = 0, n = ingredients.size(); i < n; i++) {
+                ings.add(ingredients.get(i).toJson());
             }
             o.add("ingredients", ings);
 
             if (!ingredientTags.isEmpty()) {
-                JsonArray tagsArr = new JsonArray();
-                for (String t : ingredientTags) {
-                    tagsArr.add(t);
+                JsonArray tagsArr = new JsonArray(ingredientTags.size());
+                for (int i = 0, n = ingredientTags.size(); i < n; i++) {
+                    tagsArr.add(ingredientTags.get(i));
                 }
                 o.add("tags", tagsArr);
             }
@@ -1916,24 +2613,27 @@ public final class RecipeKnowledgeIndex {
             title = title == null ? "" : title;
             source = source == null ? "unknown" : source;
             count = Math.max(0, count);
-            samples = samples == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(samples));
+            samples = immutableListNoCopy(samples);
         }
 
         public JsonObject toJson() {
             JsonObject o = new JsonObject();
-            o.addProperty("type", type);
+            o.add("type", jsonRecipeType(type));
             if (!title.isEmpty()) {
                 o.addProperty("title", title);
             }
             o.addProperty("source", source);
-            o.addProperty("count", count);
-            JsonArray arr = new JsonArray();
-            for (RecipeSummary s : samples) {
+            o.add("count", jsonInt(count));
+            JsonArray arr = new JsonArray(samples.size());
+            for (int i = 0, n = samples.size(); i < n; i++) {
+                RecipeSummary s = samples.get(i);
                 JsonObject compact = new JsonObject();
                 compact.addProperty("id", s.id());
-                JsonArray outs = new JsonArray();
-                for (RecipeOutput ro : s.outputs()) {
-                    outs.add(ro.itemId() + (ro.count() > 1 ? "x" + ro.count() : ""));
+                List<RecipeOutput> roList = s.outputs();
+                JsonArray outs = new JsonArray(roList.size());
+                for (int j = 0, m = roList.size(); j < m; j++) {
+                    RecipeOutput ro = roList.get(j);
+                    outs.add(ro.count() > 1 ? ro.itemId() + "x" + ro.count() : ro.itemId());
                 }
                 compact.add("outputs", outs);
                 arr.add(compact);
@@ -1959,6 +2659,43 @@ public final class RecipeKnowledgeIndex {
                     Map.of(),
                     Map.of());
         }
+
+        /**
+         * Lazily built inverted {@code #tagId -> List<itemId>} index derived from indexed recipes.
+         */
+        public Map<String, List<String>> tagToItems() {
+            if (byIngredient instanceof LazyInvertedRecipeMap lazy) {
+                return lazy.tagToItems();
+            }
+            return buildTagToItemsFallback(allRecipes);
+        }
+
+        /**
+         * O(1) lookup of member item IDs for a tag (with or without leading {@code #}).
+         */
+        public List<String> itemsForTag(String tagId) {
+            if (tagId == null || tagId.isBlank()) {
+                return List.of();
+            }
+            String norm = normalizeIngredientLookupKey(tagId.startsWith("#") ? tagId : "#" + tagId);
+            return tagToItems().getOrDefault(norm, List.of());
+        }
+
+        /**
+         * O(1) lookup of recipes producing {@code itemId} (auto-normalizes namespace).
+         */
+        public List<RecipeSummary> recipesForOutput(String itemId) {
+            String norm = normalizeItemId(itemId);
+            return norm.isEmpty() ? List.of() : byOutput.getOrDefault(norm, List.of());
+        }
+
+        /**
+         * O(1) lookup of recipes consuming {@code itemIdOrTag} (auto-normalizes namespace/tag prefix).
+         */
+        public List<RecipeSummary> recipesForIngredient(String itemIdOrTag) {
+            String norm = normalizeIngredientLookupKey(itemIdOrTag);
+            return norm.isEmpty() ? List.of() : byIngredient.getOrDefault(norm, List.of());
+        }
     }
 
     public record RecipeTreeNode(
@@ -1975,34 +2712,35 @@ public final class RecipeKnowledgeIndex {
             List<RecipeTreeNode> children) {
         public JsonObject toJson() {
             JsonObject o = new JsonObject();
-            o.addProperty("item", itemId);
-            o.addProperty("requiredCount", requiredCount);
-            o.addProperty("depth", depth);
+            o.add("item", jsonString(itemId));
+            o.add("requiredCount", jsonInt(requiredCount));
+            o.add("depth", jsonInt(depth));
             if (cycle) {
-                o.addProperty("cycle", true);
+                o.add("cycle", JSON_TRUE);
             }
             if (depthLimited) {
-                o.addProperty("depthLimited", true);
+                o.add("depthLimited", JSON_TRUE);
             }
             if (baseMaterial) {
-                o.addProperty("baseMaterial", true);
+                o.add("baseMaterial", JSON_TRUE);
             }
             if (!recipeId.isEmpty()) {
-                o.addProperty("recipeId", recipeId);
+                o.add("recipeId", jsonString(recipeId));
             }
             if (!recipeType.isEmpty()) {
-                o.addProperty("recipeType", recipeType);
+                o.add("recipeType", jsonRecipeType(recipeType));
             }
             if (outputCount > 0) {
-                o.addProperty("outputCount", outputCount);
+                o.add("outputCount", jsonInt(outputCount));
             }
             if (batches > 0) {
-                o.addProperty("batches", batches);
+                o.add("batches", jsonInt(batches));
             }
-            if (!children.isEmpty()) {
-                JsonArray arr = new JsonArray();
-                for (RecipeTreeNode child : children) {
-                    arr.add(child.toJson());
+            int childCount = children.size();
+            if (childCount > 0) {
+                JsonArray arr = new JsonArray(childCount);
+                for (int i = 0; i < childCount; i++) {
+                    arr.add(children.get(i).toJson());
                 }
                 o.add("children", arr);
             }
@@ -2011,42 +2749,144 @@ public final class RecipeKnowledgeIndex {
     }
 
     private static final class TreeBuildState {
-        final int maxNodes;
+        int maxNodes;
         int nodeCount;
         boolean truncated;
-        final Set<String> cycleItems = new LinkedHashSet<>();
+        boolean inUse;
+        Set<String> cycleItems;
 
-        TreeBuildState(int maxNodes) {
+        final String[] visitingStack;
+        int visitingDepth;
+
+        String[] scratchIds = new String[32];
+        int[] scratchCounts = new int[32];
+        int scratchTop;
+
+        TreeBuildState(int maxNodes, int maxDepth) {
             this.maxNodes = maxNodes;
+            this.visitingStack = new String[maxDepth + 1];
+        }
+
+        void reset(int maxNodes) {
+            this.maxNodes = maxNodes;
+            this.nodeCount = 0;
+            this.truncated = false;
+            this.inUse = true;
+            this.visitingDepth = 0;
+            this.scratchTop = 0;
+            if (this.cycleItems != null) {
+                this.cycleItems.clear();
+            }
+        }
+
+        void release() {
+            Arrays.fill(visitingStack, 0, visitingDepth, null);
+            Arrays.fill(scratchIds, 0, scratchTop, null);
+            this.visitingDepth = 0;
+            this.scratchTop = 0;
+            if (this.cycleItems != null) {
+                this.cycleItems.clear();
+            }
+            this.inUse = false;
+        }
+
+        boolean isVisiting(String itemId) {
+            for (int i = visitingDepth - 1; i >= 0; i--) {
+                String v = visitingStack[i];
+                if (v == itemId || v.equals(itemId)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        void pushVisiting(String itemId) {
+            visitingStack[visitingDepth++] = itemId;
+        }
+
+        void popVisiting() {
+            visitingStack[--visitingDepth] = null;
+        }
+
+        void recordCycle(String itemId) {
+            if (cycleItems == null) {
+                cycleItems = new LinkedHashSet<>(4);
+            }
+            cycleItems.add(itemId);
+        }
+
+        void ensureScratchCapacity(int minCap) {
+            if (minCap <= scratchIds.length) {
+                return;
+            }
+            int newCap = Math.max(minCap, scratchIds.length << 1);
+            scratchIds = Arrays.copyOf(scratchIds, newCap);
+            scratchCounts = Arrays.copyOf(scratchCounts, newCap);
         }
     }
 
     private static final class MutableTypeBucket {
         final String type;
         String title;
-        final Set<String> sources = new LinkedHashSet<>();
+        String firstSource;
+        String secondSource;
+        Set<String> extraSources;
         int count;
         int reportedCount;
-        final List<RecipeSummary> samples = new ArrayList<>();
-        final Set<String> sampleOutputs = new HashSet<>();
+        final RecipeSummary[] samples = new RecipeSummary[MAX_SAMPLES_PER_TYPE];
+        final String[] sampleOutputs = new String[MAX_SAMPLES_PER_TYPE];
+        int sampleCount;
 
         MutableTypeBucket(String type, String title, String source) {
             this.type = type;
             this.title = title == null ? "" : title;
             if (source != null && !source.isBlank()) {
-                this.sources.add(source);
+                this.firstSource = source;
             }
+        }
+
+        private void addSource(String src) {
+            if (src == null || src.isBlank()) {
+                return;
+            }
+            if (firstSource == null) {
+                firstSource = src;
+                return;
+            }
+            if (firstSource.equals(src)) {
+                return;
+            }
+            if (secondSource == null) {
+                secondSource = src;
+                return;
+            }
+            if (secondSource.equals(src)) {
+                return;
+            }
+            if (extraSources == null) {
+                extraSources = new LinkedHashSet<>(4);
+                extraSources.add(firstSource);
+                extraSources.add(secondSource);
+            }
+            extraSources.add(src);
         }
 
         void record(RecipeSummary r) {
             count++;
-            if (r.source() != null && !r.source().isBlank()) {
-                sources.add(r.source());
-            }
-            if (samples.size() < MAX_SAMPLES_PER_TYPE) {
+            addSource(r.source());
+            if (sampleCount < MAX_SAMPLES_PER_TYPE) {
                 String outKey = r.outputs().isEmpty() ? r.id() : r.outputs().get(0).itemId();
-                if (sampleOutputs.add(outKey) || samples.isEmpty()) {
-                    samples.add(r);
+                boolean duplicate = false;
+                for (int i = 0; i < sampleCount; i++) {
+                    if (sampleOutputs[i].equals(outKey)) {
+                        duplicate = true;
+                        break;
+                    }
+                }
+                if (!duplicate || sampleCount == 0) {
+                    sampleOutputs[sampleCount] = outKey;
+                    samples[sampleCount] = r;
+                    sampleCount++;
                 }
             }
         }
@@ -2056,14 +2896,1191 @@ public final class RecipeKnowledgeIndex {
                 title = meta.title();
             }
             if (!meta.source().isBlank() && !meta.source().equals("unknown")) {
-                sources.add(meta.source());
+                addSource(meta.source());
             }
             reportedCount = Math.max(reportedCount, meta.reportedCount());
         }
 
         RecipeTypeStats freeze() {
-            String src = sources.isEmpty() ? "unknown" : String.join("+", sources);
-            return new RecipeTypeStats(type, title, src, Math.max(count, reportedCount), samples);
+            String src;
+            if (extraSources != null) {
+                src = String.join("+", extraSources);
+            } else if (secondSource != null) {
+                src = firstSource + "+" + secondSource;
+            } else if (firstSource != null) {
+                src = firstSource;
+            } else {
+                src = "unknown";
+            }
+            List<RecipeSummary> frozenSamples;
+            if (sampleCount == 0) {
+                frozenSamples = List.of();
+            } else if (sampleCount == 1) {
+                frozenSamples = List.of(samples[0]);
+            } else {
+                frozenSamples = new FixedList<>(Arrays.copyOf(samples, sampleCount));
+            }
+            return new RecipeTypeStats(type, title, src, Math.max(count, reportedCount), frozenSamples);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Pre-Sized Compact Flat Collections & Lazy Inverted Recipe/Tag Indices
+    // -------------------------------------------------------------------------
+
+    private static final class FixedList<T> extends AbstractList<T> implements RandomAccess {
+        private final T[] data;
+
+        FixedList(T[] data) {
+            this.data = data;
+        }
+
+        @Override
+        public T get(int index) {
+            return data[index];
+        }
+
+        @Override
+        public int size() {
+            return data.length;
+        }
+
+        @Override
+        public Object[] toArray() {
+            return Arrays.copyOf(data, data.length, Object[].class);
+        }
+    }
+
+    private static final class RecipeBucket {
+        RecipeSummary[] items;
+        int size;
+
+        RecipeBucket(RecipeSummary first, RecipeSummary second) {
+            this.items = new RecipeSummary[4];
+            this.items[0] = first;
+            this.items[1] = second;
+            this.size = 2;
+        }
+
+        void addIfNotLast(RecipeSummary r) {
+            if (items[size - 1] == r) {
+                return;
+            }
+            if (size == items.length) {
+                items = Arrays.copyOf(items, size << 1);
+            }
+            items[size++] = r;
+        }
+
+        void addUnchecked(RecipeSummary r) {
+            if (size == items.length) {
+                items = Arrays.copyOf(items, size << 1);
+            }
+            items[size++] = r;
+        }
+
+        boolean containsIdentity(RecipeSummary r) {
+            for (int i = 0; i < size; i++) {
+                if (items[i] == r) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    /**
+     * Single-pass open-addressed accumulator that freezes in O(1) directly into an immutable
+     * {@link CompactRecipeMap} with zero second-copy HashMap allocation and zero per-recipe HashSet churn.
+     */
+    private static final class CompactRecipeMapBuilder {
+        private String[] keys;
+        private Object[] values; // RecipeSummary (count=1) or RecipeBucket (count>=2)
+        private int mask;
+        private int size;
+        private int threshold;
+
+        CompactRecipeMapBuilder(int expectedKeys) {
+            int cap = tableSizeFor(expectedKeys);
+            this.keys = new String[cap];
+            this.values = new Object[cap];
+            this.mask = cap - 1;
+            this.threshold = (cap * 2) / 3;
+        }
+
+        int size() {
+            return size;
+        }
+
+        boolean containsKey(String key) {
+            return findSlot(key) >= 0;
+        }
+
+        Object getRaw(String key) {
+            int slot = findSlot(key);
+            return slot >= 0 ? values[slot] : null;
+        }
+
+        boolean lastIs(String key, RecipeSummary r) {
+            int slot = findSlot(key);
+            if (slot < 0) {
+                return false;
+            }
+            Object v = values[slot];
+            if (v instanceof RecipeSummary s) {
+                return s == r;
+            }
+            RecipeBucket b = (RecipeBucket) v;
+            return b.items[b.size - 1] == r;
+        }
+
+        private int findSlot(String key) {
+            int slot = mixHash(key.hashCode()) & mask;
+            while (true) {
+                String k = keys[slot];
+                if (k == null) {
+                    return -1;
+                }
+                if (k == key || k.equals(key)) {
+                    return slot;
+                }
+                slot = (slot + 1) & mask;
+            }
+        }
+
+        void add(String key, RecipeSummary r) {
+            int slot = mixHash(key.hashCode()) & mask;
+            while (true) {
+                String k = keys[slot];
+                if (k == null) {
+                    keys[slot] = key;
+                    values[slot] = r;
+                    if (++size >= threshold) {
+                        rehash();
+                    }
+                    return;
+                }
+                if (k == key || k.equals(key)) {
+                    Object v = values[slot];
+                    if (v instanceof RecipeSummary single) {
+                        if (single == r) {
+                            return;
+                        }
+                        values[slot] = new RecipeBucket(single, r);
+                    } else {
+                        ((RecipeBucket) v).addIfNotLast(r);
+                    }
+                    return;
+                }
+                slot = (slot + 1) & mask;
+            }
+        }
+
+        void addDedupScan(String key, RecipeSummary r) {
+            int slot = mixHash(key.hashCode()) & mask;
+            while (true) {
+                String k = keys[slot];
+                if (k == null) {
+                    keys[slot] = key;
+                    values[slot] = r;
+                    if (++size >= threshold) {
+                        rehash();
+                    }
+                    return;
+                }
+                if (k == key || k.equals(key)) {
+                    Object v = values[slot];
+                    if (v instanceof RecipeSummary single) {
+                        if (single == r) {
+                            return;
+                        }
+                        values[slot] = new RecipeBucket(single, r);
+                    } else {
+                        RecipeBucket b = (RecipeBucket) v;
+                        if (b.items[b.size - 1] != r && !b.containsIdentity(r)) {
+                            b.addUnchecked(r);
+                        }
+                    }
+                    return;
+                }
+                slot = (slot + 1) & mask;
+            }
+        }
+
+        private void rehash() {
+            String[] oldKeys = keys;
+            Object[] oldVals = values;
+            int newCap = oldKeys.length << 1;
+            int newMask = newCap - 1;
+            String[] newKeys = new String[newCap];
+            Object[] newVals = new Object[newCap];
+            for (int i = 0; i < oldKeys.length; i++) {
+                String k = oldKeys[i];
+                if (k != null) {
+                    int slot = mixHash(k.hashCode()) & newMask;
+                    while (newKeys[slot] != null) {
+                        slot = (slot + 1) & newMask;
+                    }
+                    newKeys[slot] = k;
+                    newVals[slot] = oldVals[i];
+                }
+            }
+            this.keys = newKeys;
+            this.values = newVals;
+            this.mask = newMask;
+            this.threshold = (newCap * 2) / 3;
+        }
+
+        CompactRecipeMap freeze() {
+            return new CompactRecipeMap(keys, values, size);
+        }
+    }
+
+    /**
+     * Immutable open-addressed {@code Map<String, List<RecipeSummary>>} with lock-free lazy per-bucket
+     * sorting and {@link List} materialization via {@link VarHandle} acquire/release CAS.
+     */
+    private static final class CompactRecipeMap extends AbstractMap<String, List<RecipeSummary>> {
+        private final String[] keys;
+        private final Object[] values;
+        private final int mask;
+        private final int size;
+
+        CompactRecipeMap(String[] keys, Object[] values, int size) {
+            this.keys = keys;
+            this.values = values;
+            this.mask = keys.length - 1;
+            this.size = size;
+        }
+
+        @Override
+        public int size() {
+            return size;
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return size == 0;
+        }
+
+        int findSlot(Object key) {
+            if (!(key instanceof String s)) {
+                return -1;
+            }
+            int slot = mixHash(s.hashCode()) & mask;
+            while (true) {
+                String k = keys[slot];
+                if (k == null) {
+                    return -1;
+                }
+                if (k == s || k.equals(s)) {
+                    return slot;
+                }
+                slot = (slot + 1) & mask;
+            }
+        }
+
+        @Override
+        public boolean containsKey(Object key) {
+            return findSlot(key) >= 0;
+        }
+
+        Object getRawForTree(String key) {
+            int slot = findSlot(key);
+            return slot >= 0 ? OBJ_ARRAY_VH.getAcquire(values, slot) : null;
+        }
+
+        @Override
+        public List<RecipeSummary> get(Object key) {
+            int slot = findSlot(key);
+            return slot >= 0 ? materialize(slot) : null;
+        }
+
+        @Override
+        public List<RecipeSummary> getOrDefault(Object key, List<RecipeSummary> defaultValue) {
+            int slot = findSlot(key);
+            return slot >= 0 ? materialize(slot) : defaultValue;
+        }
+
+        @SuppressWarnings("unchecked")
+        List<RecipeSummary> materialize(int slot) {
+            Object v = OBJ_ARRAY_VH.getAcquire(values, slot);
+            if (v instanceof List<?> list) {
+                return (List<RecipeSummary>) list;
+            }
+            if (v instanceof RecipeSummary single) {
+                List<RecipeSummary> list = List.of(single);
+                Object witness = OBJ_ARRAY_VH.compareAndExchange(values, slot, single, list);
+                return witness == single ? list : (List<RecipeSummary>) witness;
+            }
+            RecipeBucket bucket = (RecipeBucket) v;
+            RecipeSummary[] sorted = Arrays.copyOf(bucket.items, bucket.size);
+            Arrays.sort(sorted, RECIPE_DISPLAY_ORDER);
+            List<RecipeSummary> list = new FixedList<>(sorted);
+            Object witness = OBJ_ARRAY_VH.compareAndExchange(values, slot, bucket, list);
+            return witness == bucket ? list : (List<RecipeSummary>) witness;
+        }
+
+        String[] rawKeys() {
+            return keys;
+        }
+
+        @Override
+        public void forEach(BiConsumer<? super String, ? super List<RecipeSummary>> action) {
+            Objects.requireNonNull(action);
+            for (int i = 0; i < keys.length; i++) {
+                String k = keys[i];
+                if (k != null) {
+                    action.accept(k, materialize(i));
+                }
+            }
+        }
+
+        @Override
+        public Set<String> keySet() {
+            return new AbstractSet<>() {
+                @Override
+                public int size() {
+                    return size;
+                }
+
+                @Override
+                public boolean contains(Object o) {
+                    return findSlot(o) >= 0;
+                }
+
+                @Override
+                public Iterator<String> iterator() {
+                    return new Iterator<>() {
+                        private int idx = advance(0);
+
+                        private int advance(int from) {
+                            while (from < keys.length && keys[from] == null) {
+                                from++;
+                            }
+                            return from;
+                        }
+
+                        @Override
+                        public boolean hasNext() {
+                            return idx < keys.length;
+                        }
+
+                        @Override
+                        public String next() {
+                            if (idx >= keys.length) {
+                                throw new NoSuchElementException();
+                            }
+                            String k = keys[idx];
+                            idx = advance(idx + 1);
+                            return k;
+                        }
+                    };
+                }
+            };
+        }
+
+        @Override
+        public Set<Entry<String, List<RecipeSummary>>> entrySet() {
+            return new AbstractSet<>() {
+                @Override
+                public int size() {
+                    return size;
+                }
+
+                @Override
+                public Iterator<Entry<String, List<RecipeSummary>>> iterator() {
+                    return new Iterator<>() {
+                        private int idx = advance(0);
+
+                        private int advance(int from) {
+                            while (from < keys.length && keys[from] == null) {
+                                from++;
+                            }
+                            return from;
+                        }
+
+                        @Override
+                        public boolean hasNext() {
+                            return idx < keys.length;
+                        }
+
+                        @Override
+                        public Entry<String, List<RecipeSummary>> next() {
+                            if (idx >= keys.length) {
+                                throw new NoSuchElementException();
+                            }
+                            int cur = idx;
+                            idx = advance(cur + 1);
+                            return new SimpleImmutableEntry<>(keys[cur], materialize(cur));
+                        }
+                    };
+                }
+            };
+        }
+    }
+
+    /**
+     * Lazy, thread-safe two-level inverted index storing:
+     * <ul>
+     *   <li>{@code itemId -> recipes} (direct ingredients) and {@code #tagId -> recipes} in a pre-sized
+     *       {@link CompactRecipeMap}</li>
+     *   <li>{@code #tagId -> items} and reverse {@code itemId -> #tagIds} so hundreds of recipes sharing
+     *       a tag like {@code #minecraft:planks} or {@code #c:ingots} never duplicate recipe lists per member</li>
+     * </ul>
+     */
+    private static final class LazyInvertedRecipeMap extends AbstractMap<String, List<RecipeSummary>> {
+        private static final class TagGroup {
+            final String tagId;
+            final List<String> canonicalRaw;
+            String[] normItems;
+            boolean uniform = true;
+            Set<String> extraUnion;
+
+            TagGroup(String tagId, List<String> canonicalRaw, String[] normItems) {
+                this.tagId = tagId;
+                this.canonicalRaw = canonicalRaw;
+                this.normItems = normItems;
+            }
+        }
+
+        private static final class Materialized {
+            final CompactRecipeMap directAndTag;
+            final Map<String, Object> itemToUniformTags; // itemId -> String (1 tag) or String[] (N tags)
+            final Map<String, List<String>> tagToItems;
+            final int totalDistinctKeys;
+            volatile ConcurrentHashMap<String, List<RecipeSummary>> mergedCache;
+
+            Materialized(
+                    CompactRecipeMap directAndTag,
+                    Map<String, Object> itemToUniformTags,
+                    Map<String, List<String>> tagToItems,
+                    int totalDistinctKeys) {
+                this.directAndTag = directAndTag;
+                this.itemToUniformTags = itemToUniformTags;
+                this.tagToItems = tagToItems;
+                this.totalDistinctKeys = totalDistinctKeys;
+            }
+
+            List<RecipeSummary> lookup(Object key) {
+                if (!(key instanceof String s)) {
+                    return null;
+                }
+                List<RecipeSummary> direct = directAndTag.get(s);
+                Object tagRef = itemToUniformTags.isEmpty() ? null : itemToUniformTags.get(s);
+                if (tagRef == null) {
+                    return direct;
+                }
+                if (direct == null && tagRef instanceof String singleTag) {
+                    return directAndTag.get(singleTag);
+                }
+                ConcurrentHashMap<String, List<RecipeSummary>> cache = mergedCache;
+                if (cache == null) {
+                    synchronized (this) {
+                        cache = mergedCache;
+                        if (cache == null) {
+                            cache = new ConcurrentHashMap<>(16);
+                            mergedCache = cache;
+                        }
+                    }
+                }
+                List<RecipeSummary> cached = cache.get(s);
+                if (cached != null) {
+                    return cached;
+                }
+                List<RecipeSummary> merged = mergeItemWithTags(direct, tagRef);
+                List<RecipeSummary> prev = cache.putIfAbsent(s, merged);
+                return prev != null ? prev : merged;
+            }
+
+            private List<RecipeSummary> mergeItemWithTags(List<RecipeSummary> direct, Object tagRef) {
+                int est = direct != null ? direct.size() : 0;
+                List<RecipeSummary> firstTagList = null;
+                String[] multiTags = null;
+                if (tagRef instanceof String st) {
+                    firstTagList = directAndTag.get(st);
+                    if (firstTagList != null) {
+                        est += firstTagList.size();
+                    }
+                } else {
+                    multiTags = (String[]) tagRef;
+                    for (String t : multiTags) {
+                        List<RecipeSummary> tl = directAndTag.get(t);
+                        if (tl != null) {
+                            est += tl.size();
+                        }
+                    }
+                }
+                Set<RecipeSummary> seen = Collections.newSetFromMap(new java.util.IdentityHashMap<>(Math.max(8, est)));
+                List<RecipeSummary> out = new ArrayList<>(Math.max(4, est));
+                if (direct != null) {
+                    for (int i = 0, n = direct.size(); i < n; i++) {
+                        RecipeSummary r = direct.get(i);
+                        if (seen.add(r)) {
+                            out.add(r);
+                        }
+                    }
+                }
+                if (firstTagList != null) {
+                    for (int i = 0, n = firstTagList.size(); i < n; i++) {
+                        RecipeSummary r = firstTagList.get(i);
+                        if (seen.add(r)) {
+                            out.add(r);
+                        }
+                    }
+                } else if (multiTags != null) {
+                    for (String t : multiTags) {
+                        List<RecipeSummary> tl = directAndTag.get(t);
+                        if (tl != null) {
+                            for (int i = 0, n = tl.size(); i < n; i++) {
+                                RecipeSummary r = tl.get(i);
+                                if (seen.add(r)) {
+                                    out.add(r);
+                                }
+                            }
+                        }
+                    }
+                }
+                if (out.isEmpty()) {
+                    return List.of();
+                }
+                if (out.size() == 1) {
+                    return List.of(out.get(0));
+                }
+                RecipeSummary[] arr = out.toArray(new RecipeSummary[0]);
+                Arrays.sort(arr, RECIPE_DISPLAY_ORDER);
+                return new FixedList<>(arr);
+            }
+        }
+
+        private final RecipeSummary[] recipes;
+        private volatile Materialized state;
+
+        LazyInvertedRecipeMap(RecipeSummary[] recipes) {
+            this.recipes = recipes;
+        }
+
+        private Materialized ensureBuilt() {
+            Materialized m = state;
+            if (m != null) {
+                return m;
+            }
+            synchronized (this) {
+                m = state;
+                if (m != null) {
+                    return m;
+                }
+                m = build(recipes);
+                state = m;
+                return m;
+            }
+        }
+
+        private static Materialized build(RecipeSummary[] allArr) {
+            int expectedKeys = Math.max(32, Math.min(allArr.length / 4 + 32, 16_384));
+            CompactRecipeMapBuilder builder = new CompactRecipeMapBuilder(expectedKeys);
+            Map<String, TagGroup> tagGroups = null;
+
+            for (int i = 0, len = allArr.length; i < len; i++) {
+                RecipeSummary r = allArr[i];
+                List<IngredientChoice> ings = r.ingredients();
+                String lastTagAdded = null;
+                for (int j = 0, ingLen = ings.size(); j < ingLen; j++) {
+                    IngredientChoice choice = ings.get(j);
+                    String normTag = choice.tag(); // Already normalized in IngredientChoice constructor.
+                    List<String> itemIds = choice.itemIds(); // Already normalized in IngredientChoice constructor.
+                    if (!normTag.isEmpty()) {
+                        lastTagAdded = normTag;
+                        if (tagGroups == null) {
+                            tagGroups = HashMap.newHashMap(16);
+                        }
+                        TagGroup tg = tagGroups.get(normTag);
+                        if (tg == null) {
+                            if (builder.containsKey(normTag)) {
+                                String[] normItems = dedupeItemArray(itemIds);
+                                tg = new TagGroup(normTag, itemIds, normItems);
+                                tg.uniform = false;
+                                tagGroups.put(normTag, tg);
+                                builder.add(normTag, r);
+                                for (String item : normItems) {
+                                    builder.add(item, r);
+                                }
+                            } else {
+                                String[] normItems = dedupeItemArray(itemIds);
+                                tg = new TagGroup(normTag, itemIds, normItems);
+                                tagGroups.put(normTag, tg);
+                                builder.add(normTag, r);
+                            }
+                        } else if (tg.uniform) {
+                            if (itemIds == tg.canonicalRaw || sameItems(itemIds, tg.normItems)) {
+                                builder.add(normTag, r);
+                            } else {
+                                demoteTagGroup(tg, builder);
+                                builder.add(normTag, r);
+                                addDivergentTagItems(tg, itemIds, r, builder);
+                            }
+                        } else {
+                            builder.add(normTag, r);
+                            addDivergentTagItems(tg, itemIds, r, builder);
+                        }
+                    } else {
+                        for (int k = 0, m = itemIds.size(); k < m; k++) {
+                            String norm = itemIds.get(k);
+                            if (!norm.isEmpty()) {
+                                builder.add(norm, r);
+                            }
+                        }
+                    }
+                }
+
+                List<String> extraTags = r.ingredientTags();
+                for (int j = 0, tLen = extraTags.size(); j < tLen; j++) {
+                    String normTag = extraTags.get(j); // Already normalized in RecipeSummary constructor.
+                    if (normTag.isEmpty()) {
+                        continue;
+                    }
+                    if (normTag.equals(lastTagAdded)) {
+                        continue;
+                    }
+                    if (!builder.lastIs(normTag, r)) {
+                        if (tagGroups != null) {
+                            TagGroup tg = tagGroups.get(normTag);
+                            if (tg != null && tg.uniform) {
+                                demoteTagGroup(tg, builder);
+                            }
+                        }
+                        builder.add(normTag, r);
+                    }
+                }
+            }
+
+            if (tagGroups == null || tagGroups.isEmpty()) {
+                CompactRecipeMap frozen = builder.freeze();
+                return new Materialized(frozen, Map.of(), Map.of(), frozen.size());
+            }
+
+            Map<String, List<String>> tagToItemsMut = HashMap.newHashMap(tagGroups.size());
+            Map<String, Object> itemToUniformTags = HashMap.newHashMap(tagGroups.size() * 4);
+            int extraItemKeys = 0;
+
+            for (TagGroup tg : tagGroups.values()) {
+                List<String> itemsList;
+                if (tg.extraUnion != null) {
+                    itemsList = new FixedList<>(tg.extraUnion.toArray(new String[0]));
+                } else if (tg.normItems.length == 0) {
+                    itemsList = List.of();
+                } else if (tg.normItems.length == 1) {
+                    itemsList = List.of(tg.normItems[0]);
+                } else {
+                    itemsList = new FixedList<>(tg.normItems);
+                }
+                tagToItemsMut.put(tg.tagId, itemsList);
+
+                if (tg.uniform && tg.normItems.length > 0) {
+                    for (String item : tg.normItems) {
+                        Object prev = itemToUniformTags.get(item);
+                        if (prev == null) {
+                            itemToUniformTags.put(item, tg.tagId);
+                            if (!builder.containsKey(item)) {
+                                extraItemKeys++;
+                            }
+                        } else if (prev instanceof String prevTag) {
+                            if (!prevTag.equals(tg.tagId)) {
+                                itemToUniformTags.put(item, new String[]{prevTag, tg.tagId});
+                            }
+                        } else {
+                            String[] arr = (String[]) prev;
+                            boolean exists = false;
+                            for (String t : arr) {
+                                if (t.equals(tg.tagId)) {
+                                    exists = true;
+                                    break;
+                                }
+                            }
+                            if (!exists) {
+                                String[] grown = Arrays.copyOf(arr, arr.length + 1);
+                                grown[arr.length] = tg.tagId;
+                                itemToUniformTags.put(item, grown);
+                            }
+                        }
+                    }
+                }
+            }
+
+            CompactRecipeMap frozen = builder.freeze();
+            return new Materialized(
+                    frozen,
+                    itemToUniformTags.isEmpty() ? Map.of() : Collections.unmodifiableMap(itemToUniformTags),
+                    Collections.unmodifiableMap(tagToItemsMut),
+                    frozen.size() + extraItemKeys);
+        }
+
+        private static void demoteTagGroup(TagGroup tg, CompactRecipeMapBuilder builder) {
+            tg.uniform = false;
+            Object prior = builder.getRaw(tg.tagId);
+            if (prior instanceof RecipeSummary single) {
+                for (String item : tg.normItems) {
+                    builder.addDedupScan(item, single);
+                }
+            } else if (prior instanceof RecipeBucket bucket) {
+                for (int rIdx = 0; rIdx < bucket.size; rIdx++) {
+                    RecipeSummary pr = bucket.items[rIdx];
+                    for (String item : tg.normItems) {
+                        builder.addDedupScan(item, pr);
+                    }
+                }
+            }
+        }
+
+        private static void addDivergentTagItems(
+                TagGroup tg, List<String> itemIds, RecipeSummary r, CompactRecipeMapBuilder builder) {
+            if (tg.extraUnion == null) {
+                tg.extraUnion = LinkedHashSet.newLinkedHashSet(tg.normItems.length + itemIds.size());
+                Collections.addAll(tg.extraUnion, tg.normItems);
+            }
+            for (int k = 0, m = itemIds.size(); k < m; k++) {
+                String norm = normalizeIngredientLookupKey(itemIds.get(k));
+                if (!norm.isEmpty()) {
+                    tg.extraUnion.add(norm);
+                    builder.add(norm, r);
+                }
+            }
+        }
+
+        private static String[] dedupeItemArray(List<String> itemIds) {
+            int n = itemIds.size();
+            if (n == 0) {
+                return EMPTY_STRINGS;
+            }
+            String[] out = new String[n];
+            int count = 0;
+            for (int i = 0; i < n; i++) {
+                String norm = itemIds.get(i);
+                if (norm.isEmpty()) {
+                    continue;
+                }
+                boolean dup = false;
+                for (int j = 0; j < count; j++) {
+                    if (out[j].equals(norm)) {
+                        dup = true;
+                        break;
+                    }
+                }
+                if (!dup) {
+                    out[count++] = norm;
+                }
+            }
+            if (count == 0) {
+                return EMPTY_STRINGS;
+            }
+            return count == out.length ? out : Arrays.copyOf(out, count);
+        }
+
+        private static boolean sameItems(List<String> incoming, String[] canonicalNorm) {
+            if (incoming.size() != canonicalNorm.length) {
+                return false;
+            }
+            for (int i = 0; i < canonicalNorm.length; i++) {
+                String item = incoming.get(i);
+                if (item != canonicalNorm[i] && !item.equals(canonicalNorm[i])) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        Map<String, List<String>> tagToItems() {
+            return ensureBuilt().tagToItems;
+        }
+
+        @Override
+        public int size() {
+            return ensureBuilt().totalDistinctKeys;
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return ensureBuilt().totalDistinctKeys == 0;
+        }
+
+        @Override
+        public boolean containsKey(Object key) {
+            Materialized m = ensureBuilt();
+            return m.directAndTag.containsKey(key) || m.itemToUniformTags.containsKey(key);
+        }
+
+        @Override
+        public List<RecipeSummary> get(Object key) {
+            return ensureBuilt().lookup(key);
+        }
+
+        @Override
+        public List<RecipeSummary> getOrDefault(Object key, List<RecipeSummary> defaultValue) {
+            List<RecipeSummary> res = ensureBuilt().lookup(key);
+            return res != null ? res : defaultValue;
+        }
+
+        @Override
+        public Set<String> keySet() {
+            Materialized m = ensureBuilt();
+            if (m.itemToUniformTags.isEmpty()) {
+                return m.directAndTag.keySet();
+            }
+            return new AbstractSet<>() {
+                @Override
+                public int size() {
+                    return m.totalDistinctKeys;
+                }
+
+                @Override
+                public boolean contains(Object o) {
+                    return m.directAndTag.containsKey(o) || m.itemToUniformTags.containsKey(o);
+                }
+
+                @Override
+                public Iterator<String> iterator() {
+                    return new Iterator<>() {
+                        private final Iterator<String> directIt = m.directAndTag.keySet().iterator();
+                        private final Iterator<String> extraIt = m.itemToUniformTags.keySet().iterator();
+                        private String nextExtra = advanceExtra();
+
+                        private String advanceExtra() {
+                            while (extraIt.hasNext()) {
+                                String cand = extraIt.next();
+                                if (!m.directAndTag.containsKey(cand)) {
+                                    return cand;
+                                }
+                            }
+                            return null;
+                        }
+
+                        @Override
+                        public boolean hasNext() {
+                            return directIt.hasNext() || nextExtra != null;
+                        }
+
+                        @Override
+                        public String next() {
+                            if (directIt.hasNext()) {
+                                return directIt.next();
+                            }
+                            if (nextExtra != null) {
+                                String cur = nextExtra;
+                                nextExtra = advanceExtra();
+                                return cur;
+                            }
+                            throw new NoSuchElementException();
+                        }
+                    };
+                }
+            };
+        }
+
+        @Override
+        public Set<Entry<String, List<RecipeSummary>>> entrySet() {
+            Materialized m = ensureBuilt();
+            if (m.itemToUniformTags.isEmpty()) {
+                return m.directAndTag.entrySet();
+            }
+            return new AbstractSet<>() {
+                @Override
+                public int size() {
+                    return m.totalDistinctKeys;
+                }
+
+                @Override
+                public Iterator<Entry<String, List<RecipeSummary>>> iterator() {
+                    Iterator<String> keyIt = keySet().iterator();
+                    return new Iterator<>() {
+                        @Override
+                        public boolean hasNext() {
+                            return keyIt.hasNext();
+                        }
+
+                        @Override
+                        public Entry<String, List<RecipeSummary>> next() {
+                            String k = keyIt.next();
+                            return new SimpleImmutableEntry<>(k, m.lookup(k));
+                        }
+                    };
+                }
+            };
+        }
+    }
+
+    private static Map<String, List<String>> buildTagToItemsFallback(List<RecipeSummary> recipes) {
+        if (recipes == null || recipes.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, LinkedHashSet<String>> map = new HashMap<>();
+        for (int i = 0, n = recipes.size(); i < n; i++) {
+            RecipeSummary r = recipes.get(i);
+            for (IngredientChoice c : r.ingredients()) {
+                if (!c.tag().isEmpty() && !c.itemIds().isEmpty()) {
+                    String normTag = normalizeIngredientLookupKey(c.tag());
+                    LinkedHashSet<String> set = map.computeIfAbsent(normTag, k -> new LinkedHashSet<>());
+                    for (String id : c.itemIds()) {
+                        String norm = normalizeIngredientLookupKey(id);
+                        if (!norm.isEmpty()) {
+                            set.add(norm);
+                        }
+                    }
+                }
+            }
+        }
+        if (map.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, List<String>> out = HashMap.newHashMap(map.size());
+        for (Map.Entry<String, LinkedHashSet<String>> e : map.entrySet()) {
+            out.put(e.getKey(), new FixedList<>(e.getValue().toArray(new String[0])));
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /**
+     * Zero-boxing flat accumulator for {@link #collectRawMaterials(RecipeTreeNode)}.
+     */
+    private static final class RawMaterialAccumulator {
+        private static final int LINEAR_LIMIT = 24;
+
+        private String[] keys = new String[16];
+        private int[] counts = new int[16];
+        private int size;
+        private int[] indexTable; // Lazily allocated only if size exceeds LINEAR_LIMIT.
+        private int tableMask;
+        boolean inUse;
+
+        void reset() {
+            this.size = 0;
+            this.inUse = true;
+            if (this.indexTable != null) {
+                Arrays.fill(this.indexTable, 0);
+            }
+        }
+
+        void release() {
+            Arrays.fill(keys, 0, size, null);
+            this.size = 0;
+            if (this.indexTable != null) {
+                if (this.indexTable.length > 256) {
+                    this.indexTable = null;
+                } else {
+                    Arrays.fill(this.indexTable, 0);
+                }
+            }
+            if (this.keys.length > 128) {
+                this.keys = new String[16];
+                this.counts = new int[16];
+            }
+            this.inUse = false;
+        }
+
+        void add(String key, int delta) {
+            if (indexTable != null) {
+                int slot = mixHash(key.hashCode()) & tableMask;
+                while (true) {
+                    int entry = indexTable[slot];
+                    if (entry == 0) {
+                        int idx = append(key, delta);
+                        indexTable[slot] = idx + 1;
+                        if (size * 3 >= indexTable.length * 2) {
+                            rebuildIndexTable(indexTable.length << 1);
+                        }
+                        return;
+                    }
+                    int idx = entry - 1;
+                    if (keys[idx] == key || keys[idx].equals(key)) {
+                        counts[idx] = saturatingAdd(counts[idx], delta);
+                        return;
+                    }
+                    slot = (slot + 1) & tableMask;
+                }
+            }
+            for (int i = 0; i < size; i++) {
+                if (keys[i] == key || keys[i].equals(key)) {
+                    counts[i] = saturatingAdd(counts[i], delta);
+                    return;
+                }
+            }
+            append(key, delta);
+            if (size >= LINEAR_LIMIT) {
+                rebuildIndexTable(64);
+            }
+        }
+
+        private int append(String key, int delta) {
+            if (size == keys.length) {
+                int newCap = keys.length << 1;
+                keys = Arrays.copyOf(keys, newCap);
+                counts = Arrays.copyOf(counts, newCap);
+            }
+            int idx = size++;
+            keys[idx] = key;
+            counts[idx] = Math.max(0, delta);
+            return idx;
+        }
+
+        private void rebuildIndexTable(int newCap) {
+            int[] table = new int[newCap];
+            int mask = newCap - 1;
+            for (int i = 0; i < size; i++) {
+                int slot = mixHash(keys[i].hashCode()) & mask;
+                while (table[slot] != 0) {
+                    slot = (slot + 1) & mask;
+                }
+                table[slot] = i + 1;
+            }
+            this.indexTable = table;
+            this.tableMask = mask;
+        }
+
+        private void sortInPlace() {
+            if (size <= 1) {
+                return;
+            }
+            if (size <= 32) {
+                // Insertion sort for tiny BOMs (typical 4..16 leaves): zero auxiliary allocations.
+                for (int i = 1; i < size; i++) {
+                    String k = keys[i];
+                    int c = counts[i];
+                    int j = i - 1;
+                    while (j >= 0 && keys[j].compareTo(k) > 0) {
+                        keys[j + 1] = keys[j];
+                        counts[j + 1] = counts[j];
+                        j--;
+                    }
+                    keys[j + 1] = k;
+                    counts[j + 1] = c;
+                }
+            } else {
+                Integer[] order = new Integer[size];
+                for (int i = 0; i < size; i++) {
+                    order[i] = i;
+                }
+                Arrays.sort(order, Comparator.comparing(i -> keys[i]));
+                String[] sk = new String[size];
+                int[] sc = new int[size];
+                for (int i = 0; i < size; i++) {
+                    int idx = order[i];
+                    sk[i] = keys[idx];
+                    sc[i] = counts[idx];
+                }
+                keys = sk;
+                counts = sc;
+            }
+        }
+
+        Map<String, Integer> freezeSorted() {
+            if (size == 0) {
+                return Map.of();
+            }
+            if (size == 1) {
+                return Map.of(keys[0], counts[0]);
+            }
+            sortInPlace();
+            // Always copy out because RawMaterialAccumulator arrays are pooled & reused.
+            String[] fk = Arrays.copyOf(keys, size);
+            int[] fc = Arrays.copyOf(counts, size);
+            return new SortedStringIntMap(fk, fc);
+        }
+
+        void writeSortedToJson(JsonObject out) {
+            if (size == 0) {
+                return;
+            }
+            sortInPlace();
+            for (int i = 0; i < size; i++) {
+                out.add(keys[i], jsonInt(counts[i]));
+            }
+        }
+    }
+
+    /**
+     * Compact immutable alphabetically-sorted {@code Map<String, Integer>} backed by parallel arrays.
+     */
+    private static final class SortedStringIntMap extends AbstractMap<String, Integer> {
+        private final String[] keys;
+        private final int[] values;
+
+        SortedStringIntMap(String[] keys, int[] values) {
+            this.keys = keys;
+            this.values = values;
+        }
+
+        private int findIndex(Object key) {
+            if (!(key instanceof String s)) {
+                return -1;
+            }
+            if (keys.length <= 8) {
+                for (int i = 0; i < keys.length; i++) {
+                    if (keys[i].equals(s)) {
+                        return i;
+                    }
+                }
+                return -1;
+            }
+            return Arrays.binarySearch(keys, s);
+        }
+
+        @Override
+        public int size() {
+            return keys.length;
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return keys.length == 0;
+        }
+
+        @Override
+        public boolean containsKey(Object key) {
+            return findIndex(key) >= 0;
+        }
+
+        @Override
+        public Integer get(Object key) {
+            int idx = findIndex(key);
+            return idx >= 0 ? Integer.valueOf(values[idx]) : null;
+        }
+
+        @Override
+        public void forEach(BiConsumer<? super String, ? super Integer> action) {
+            Objects.requireNonNull(action);
+            for (int i = 0; i < keys.length; i++) {
+                action.accept(keys[i], Integer.valueOf(values[i]));
+            }
+        }
+
+        @Override
+        public Set<Entry<String, Integer>> entrySet() {
+            return new AbstractSet<>() {
+                @Override
+                public int size() {
+                    return keys.length;
+                }
+
+                @Override
+                public Iterator<Entry<String, Integer>> iterator() {
+                    return new Iterator<>() {
+                        private int idx;
+
+                        @Override
+                        public boolean hasNext() {
+                            return idx < keys.length;
+                        }
+
+                        @Override
+                        public Entry<String, Integer> next() {
+                            if (idx >= keys.length) {
+                                throw new NoSuchElementException();
+                            }
+                            int i = idx++;
+                            return new SimpleImmutableEntry<>(keys[i], Integer.valueOf(values[i]));
+                        }
+                    };
+                }
+            };
         }
     }
 
@@ -2458,17 +4475,30 @@ public final class RecipeKnowledgeIndex {
             return Optional.empty();
         }
 
+        private static final MethodHandle NO_FLUID_HANDLE = MethodHandles.constant(Object.class, null);
+        private static final Map<Class<?>, MethodHandle> FLUID_GETTER_CACHE = new ConcurrentHashMap<>();
+
         private static String extractReflectiveFluidKey(Object ingredient) {
             if (ingredient == null) {
                 return "";
             }
-            String clsName = ingredient.getClass().getName();
-            if (!clsName.contains("FluidStack")) {
+            Class<?> cls = ingredient.getClass();
+            MethodHandle mh = FLUID_GETTER_CACHE.computeIfAbsent(cls, c -> {
+                if (!c.getName().contains("FluidStack")) {
+                    return NO_FLUID_HANDLE;
+                }
+                try {
+                    Method getFluid = c.getMethod("getFluid");
+                    return MethodHandles.publicLookup().unreflect(getFluid);
+                } catch (Throwable ignored) {
+                    return NO_FLUID_HANDLE;
+                }
+            });
+            if (mh == NO_FLUID_HANDLE) {
                 return "";
             }
             try {
-                Method getFluid = ingredient.getClass().getMethod("getFluid");
-                Object fluid = getFluid.invoke(ingredient);
+                Object fluid = mh.invoke(ingredient);
                 if (fluid instanceof net.minecraft.world.level.material.Fluid f) {
                     Identifier key = BuiltInRegistries.FLUID.getKey(f);
                     if (key != null) {

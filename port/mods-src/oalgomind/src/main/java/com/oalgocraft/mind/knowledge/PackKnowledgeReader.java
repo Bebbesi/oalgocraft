@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -28,7 +29,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -68,12 +68,7 @@ public final class PackKnowledgeReader {
     private static final int MAX_EXCERPT_CHARS = 800;
     private static final int DEFAULT_AGE_DETAIL_LIMIT = 50;
 
-    private static final Pattern PATCHOULI_FORMAT = Pattern.compile("\\$\\([^)]*\\)");
-    private static final Pattern MODONOMICON_COLOR = Pattern.compile("\\[#\\]\\([^)]*\\)");
-    private static final Pattern MARKDOWN_LINK = Pattern.compile("\\[([^\\]]+)\\]\\([^)]*\\)");
-    private static final Pattern MULTI_SPACE = Pattern.compile("\\s+");
     private static final Pattern AGE_TAG_PATTERN = Pattern.compile("^age_(\\d+)$", Pattern.CASE_INSENSITIVE);
-    private static final Pattern WHITESPACE_SPLIT = Pattern.compile("\\s+");
 
     private static final Pattern PATCHOULI_JAR_PATH =
             Pattern.compile("^assets/([^/]+)/patchouli_books/([^/]+)/(.+)\\.json$");
@@ -258,23 +253,49 @@ public final class PackKnowledgeReader {
         int limit = clamp(JsonUtil.getInt(params, "limit", DEFAULT_QUEST_LIMIT), 1, MAX_QUEST_LIMIT);
 
         String[] terms = tokenize(query);
-        String chapterLower = chapterFilter != null ? chapterFilter.toLowerCase(Locale.ROOT) : null;
+        String qLower = query != null ? toLowerAsciiFast(query) : null;
+        String chapterLower = chapterFilter != null ? toLowerAsciiFast(chapterFilter) : null;
 
-        List<ScoredQuest> scored = new ArrayList<>();
-        for (QuestEntry quest : snapshot.quests()) {
-            if (!"all".equals(sourceFilter) && !sourceFilter.isEmpty()
-                    && !quest.source().equalsIgnoreCase(sourceFilter)) {
-                continue;
+        List<QuestEntry> allQuests = snapshot.quests();
+        List<ScoredQuest> scored = new ArrayList<>(Math.min(limit * 2, 64));
+        TrigramIndex trigIdx = (terms.length > 0 && allQuests.size() > 64) ? snapshot.trigramIndex() : null;
+        int[] candidates = trigIdx != null ? trigIdx.narrowCandidates(terms) : null;
+
+        if (candidates != null) {
+            for (int c = 0; c < candidates.length; c++) {
+                QuestEntry quest = allQuests.get(candidates[c]);
+                if (!"all".equals(sourceFilter) && !sourceFilter.isEmpty()
+                        && !quest.source().equalsIgnoreCase(sourceFilter)) {
+                    continue;
+                }
+                if (ageFilter > 0 && quest.age() != ageFilter) {
+                    continue;
+                }
+                if (chapterLower != null && !matchesChapter(quest, chapterLower)) {
+                    continue;
+                }
+                int score = scoreQuest(quest, qLower, terms);
+                if (score > 0) {
+                    scored.add(new ScoredQuest(quest, score));
+                }
             }
-            if (ageFilter > 0 && quest.age() != ageFilter) {
-                continue;
-            }
-            if (chapterLower != null && !matchesChapter(quest, chapterLower)) {
-                continue;
-            }
-            int score = terms.length == 0 ? sourceRankBoost(quest.source()) : scoreQuest(quest, query, terms);
-            if (score > 0) {
-                scored.add(new ScoredQuest(quest, score));
+        } else {
+            for (int i = 0, n = allQuests.size(); i < n; i++) {
+                QuestEntry quest = allQuests.get(i);
+                if (!"all".equals(sourceFilter) && !sourceFilter.isEmpty()
+                        && !quest.source().equalsIgnoreCase(sourceFilter)) {
+                    continue;
+                }
+                if (ageFilter > 0 && quest.age() != ageFilter) {
+                    continue;
+                }
+                if (chapterLower != null && !matchesChapter(quest, chapterLower)) {
+                    continue;
+                }
+                int score = terms.length == 0 ? sourceRankBoost(quest.source()) : scoreQuest(quest, qLower, terms);
+                if (score > 0) {
+                    scored.add(new ScoredQuest(quest, score));
+                }
             }
         }
 
@@ -283,8 +304,8 @@ public final class PackKnowledgeReader {
                 .thenComparing(s -> s.quest().chapterTitle())
                 .thenComparing(s -> s.quest().title()));
 
-        JsonArray results = new JsonArray();
         int returned = Math.min(limit, scored.size());
+        JsonArray results = new JsonArray(returned);
         for (int i = 0; i < returned; i++) {
             ScoredQuest sq = scored.get(i);
             JsonObject obj = sq.quest().toJson();
@@ -306,9 +327,10 @@ public final class PackKnowledgeReader {
         out.add("results", results);
 
         if (query == null && chapterFilter == null) {
-            JsonArray chapterSummaries = new JsonArray();
-            for (ChapterInfo ch : snapshot.chapters()) {
-                chapterSummaries.add(ch.toJson());
+            List<ChapterInfo> chapters = snapshot.chapters();
+            JsonArray chapterSummaries = new JsonArray(chapters.size());
+            for (int i = 0, n = chapters.size(); i < n; i++) {
+                chapterSummaries.add(chapters.get(i).toJson());
             }
             out.add("chapters", chapterSummaries);
         }
@@ -327,18 +349,41 @@ public final class PackKnowledgeReader {
         int excerptChars = clamp(JsonUtil.getInt(params, "excerptChars", DEFAULT_EXCERPT_CHARS), 60, MAX_EXCERPT_CHARS);
 
         String[] terms = tokenize(query);
-        List<ScoredGuide> scored = new ArrayList<>();
-        for (GuideDoc doc : snapshot.docs()) {
-            if (!modFilter.isEmpty() && !doc.modId().toLowerCase(Locale.ROOT).equals(modFilter)
-                    && !doc.modId().toLowerCase(Locale.ROOT).contains(modFilter)) {
-                continue;
+        String qLower = query != null ? toLowerAsciiFast(query) : null;
+        List<GuideDoc> allDocs = snapshot.docs();
+        List<ScoredGuide> scored = new ArrayList<>(Math.min(limit * 2, 64));
+        TrigramIndex trigIdx = (terms.length > 0 && allDocs.size() > 64) ? snapshot.trigramIndex() : null;
+        int[] candidates = trigIdx != null ? trigIdx.narrowCandidates(terms) : null;
+
+        if (candidates != null) {
+            for (int c = 0; c < candidates.length; c++) {
+                GuideDoc doc = allDocs.get(candidates[c]);
+                if (!modFilter.isEmpty() && !doc.modIdLower().equals(modFilter)
+                        && !doc.modIdLower().contains(modFilter)) {
+                    continue;
+                }
+                if (!formatFilter.isEmpty() && !doc.format().equalsIgnoreCase(formatFilter)) {
+                    continue;
+                }
+                int score = scoreGuide(doc, qLower, terms);
+                if (score > 0) {
+                    scored.add(new ScoredGuide(doc, score));
+                }
             }
-            if (!formatFilter.isEmpty() && !doc.format().equalsIgnoreCase(formatFilter)) {
-                continue;
-            }
-            int score = terms.length == 0 ? 10 : scoreGuide(doc, query, terms);
-            if (score > 0) {
-                scored.add(new ScoredGuide(doc, score));
+        } else {
+            for (int i = 0, n = allDocs.size(); i < n; i++) {
+                GuideDoc doc = allDocs.get(i);
+                if (!modFilter.isEmpty() && !doc.modIdLower().equals(modFilter)
+                        && !doc.modIdLower().contains(modFilter)) {
+                    continue;
+                }
+                if (!formatFilter.isEmpty() && !doc.format().equalsIgnoreCase(formatFilter)) {
+                    continue;
+                }
+                int score = terms.length == 0 ? 10 : scoreGuide(doc, qLower, terms);
+                if (score > 0) {
+                    scored.add(new ScoredGuide(doc, score));
+                }
             }
         }
 
@@ -346,8 +391,8 @@ public final class PackKnowledgeReader {
                 .thenComparing(s -> s.doc().modId())
                 .thenComparing(s -> s.doc().title()));
 
-        JsonArray results = new JsonArray();
         int returned = Math.min(limit, scored.size());
+        JsonArray results = new JsonArray(returned);
         for (int i = 0; i < returned; i++) {
             ScoredGuide sg = scored.get(i);
             GuideDoc doc = sg.doc();
@@ -359,7 +404,7 @@ public final class PackKnowledgeReader {
             obj.addProperty("locale", doc.locale());
             obj.addProperty("source", doc.source());
             obj.addProperty("path", doc.path());
-            obj.addProperty("excerpt", buildExcerpt(doc.text(), terms, excerptChars));
+            obj.addProperty("excerpt", buildExcerpt(doc.text(), doc.textLower(), terms, excerptChars));
             if (terms.length > 0) {
                 obj.addProperty("score", sg.score());
             }
@@ -389,8 +434,10 @@ public final class PackKnowledgeReader {
         boolean recipesOnly = JsonUtil.getBool(params, "recipesOnly", false);
         int limit = clamp(JsonUtil.getInt(params, "limit", DEFAULT_KUBEJS_LIMIT), 1, MAX_KUBEJS_LIMIT);
 
-        JsonArray scriptsArr = new JsonArray();
-        for (KubeJsScript script : snapshot.scripts()) {
+        List<KubeJsScript> scripts = snapshot.scripts();
+        JsonArray scriptsArr = new JsonArray(scripts.size());
+        for (int i = 0, n = scripts.size(); i < n; i++) {
+            KubeJsScript script = scripts.get(i);
             if (!scopeMatches(script.scope(), scopeParam)) {
                 continue;
             }
@@ -399,30 +446,31 @@ public final class PackKnowledgeReader {
 
         JsonObject out = JsonUtil.ok();
         out.addProperty("present", snapshot.present());
-        out.addProperty("scriptCount", snapshot.scripts().size());
+        out.addProperty("scriptCount", scripts.size());
         out.add("scopeCounts", mapToJsonCounts(snapshot.scopeCounts()));
         out.add("scripts", scriptsArr);
 
         if (query != null || recipesOnly) {
             String effectiveScope = scopeParam.isEmpty() ? "recipes" : scopeParam;
             String[] terms = tokenize(query);
-            JsonArray matches = new JsonArray();
+            JsonArray matches = new JsonArray(Math.min(limit, 32));
             int totalMatches = 0;
 
-            for (KubeJsScript script : snapshot.scripts()) {
+            for (int sIdx = 0, sn = scripts.size(); sIdx < sn; sIdx++) {
+                KubeJsScript script = scripts.get(sIdx);
                 if (!scopeMatches(script.scope(), effectiveScope)) {
                     continue;
                 }
                 List<String> lines = script.lines();
-                for (int i = 0; i < lines.size(); i++) {
-                    String line = lines.get(i);
-                    String action = detectRecipeAction(line);
+                String[] lineActions = script.lineActions();
+                for (int i = 0, ln = lines.size(); i < ln; i++) {
+                    String action = i < lineActions.length ? lineActions[i] : null;
                     if (recipesOnly && action == null) {
                         continue;
                     }
+                    String line = lines.get(i);
                     if (terms.length > 0) {
-                        String lower = line.toLowerCase(Locale.ROOT);
-                        if (!containsAllTerms(lower, terms)) {
+                        if (!containsAllTermsIgnoreCase(line, terms)) {
                             continue;
                         }
                     } else if (action == null) {
@@ -732,13 +780,13 @@ public final class PackKnowledgeReader {
                             name,
                             color,
                             unlockQuests.get(id),
-                            sortedCopy(modsByAge.get(id)),
-                            sortedCopy(itemsByAge.get(id)),
-                            sortedCopy(dimsByAge.get(id)),
-                            sortedCopy(tagsByAge.get(id)),
+                            immutableCopy(modsByAge.get(id)),
+                            immutableCopy(itemsByAge.get(id)),
+                            immutableCopy(dimsByAge.get(id)),
+                            immutableCopy(tagsByAge.get(id)),
                             immutableCopy(patternsByAge.get(id)),
-                            sortedCopy(structIdsByAge.get(id)),
-                            sortedCopy(structModsByAge.get(id)),
+                            immutableCopy(structIdsByAge.get(id)),
+                            immutableCopy(structModsByAge.get(id)),
                             immutableCopy(structPatternsByAge.get(id))
                     );
                     ageDefs.add(def);
@@ -908,8 +956,8 @@ public final class PackKnowledgeReader {
     }
 
     private static JsonArray searchAges(AgesSnapshot ages, String keyword, int limit) {
-        String q = keyword.toLowerCase(Locale.ROOT);
-        JsonArray matches = new JsonArray();
+        String q = toLowerAsciiFast(keyword);
+        JsonArray matches = new JsonArray(Math.min(limit, 32));
         addAgeMapMatches(matches, ages, "namespace", ages.namespaces(), q, limit);
         addAgeMapMatches(matches, ages, "item", ages.items(), q, limit);
         addAgeMapMatches(matches, ages, "dimension", ages.dimensions(), q, limit);
@@ -918,7 +966,8 @@ public final class PackKnowledgeReader {
             if (matches.size() >= limit) {
                 break;
             }
-            if (pr.pattern().toLowerCase(Locale.ROOT).contains(q)) {
+            // PatternRule.pattern() is already normalized to lowercase in readPatternIndex().
+            if (pr.pattern().contains(q)) {
                 matches.add(ageMatchObj("pattern", pr.pattern(), pr.age(), ages));
             }
         }
@@ -928,7 +977,7 @@ public final class PackKnowledgeReader {
             if (matches.size() >= limit) {
                 break;
             }
-            if (pr.pattern().toLowerCase(Locale.ROOT).contains(q)) {
+            if (pr.pattern().contains(q)) {
                 matches.add(ageMatchObj("structure_pattern", pr.pattern(), pr.age(), ages));
             }
         }
@@ -941,7 +990,8 @@ public final class PackKnowledgeReader {
             if (out.size() >= limit) {
                 return;
             }
-            if (e.getKey().toLowerCase(Locale.ROOT).contains(q)) {
+            // Keys from readIntMap() are already normalized to lowercase.
+            if (e.getKey().contains(q)) {
                 out.add(ageMatchObj(kind, e.getKey(), e.getValue(), ages));
             }
         }
@@ -1193,7 +1243,7 @@ public final class PackKnowledgeReader {
                         qTitle = tasks.get(0);
                     }
 
-                    quests.add(new QuestEntry(
+                    quests.add(QuestEntry.of(
                             qId,
                             chapterId,
                             filename,
@@ -1304,7 +1354,7 @@ public final class PackKnowledgeReader {
         addStringArray(qObj.get("dependencies"), deps);
         List<String> tasks = extractFtbTasks(qObj.get("tasks"), Map.of());
         List<String> rewards = extractFtbRewards(qObj.get("rewards"), Map.of());
-        quests.add(new QuestEntry(id, chapterId, chapterFile, chapterTitle, title, subtitle, desc, icon,
+        quests.add(QuestEntry.of(id, chapterId, chapterFile, chapterTitle, title, subtitle, desc, icon,
                 age, source, List.copyOf(deps), List.copyOf(tasks), List.copyOf(rewards)));
     }
 
@@ -1391,27 +1441,37 @@ public final class PackKnowledgeReader {
     }
 
     private static boolean matchesChapter(QuestEntry q, String chapterLower) {
-        return q.chapterId().toLowerCase(Locale.ROOT).equals(chapterLower)
-                || q.chapterFile().toLowerCase(Locale.ROOT).contains(chapterLower)
-                || q.chapterTitle().toLowerCase(Locale.ROOT).contains(chapterLower);
+        return q.chapterIdLower().equals(chapterLower)
+                || q.chapterFileLower().contains(chapterLower)
+                || q.chapterTitleLower().contains(chapterLower);
     }
 
-    private static int scoreQuest(QuestEntry q, String rawQuery, String[] terms) {
-        String qLower = rawQuery.toLowerCase(Locale.ROOT);
-        String idLower = q.id().toLowerCase(Locale.ROOT);
-        String titleLower = q.title().toLowerCase(Locale.ROOT);
-        String subLower = q.subtitle().toLowerCase(Locale.ROOT);
-        String chLower = (q.chapterTitle() + " " + q.chapterFile()).toLowerCase(Locale.ROOT);
-        String descLower = q.description().toLowerCase(Locale.ROOT);
-        String iconLower = q.icon().toLowerCase(Locale.ROOT);
-        String tasksLower = String.join(" ", q.tasks()).toLowerCase(Locale.ROOT);
-        String rewardsLower = String.join(" ", q.rewards()).toLowerCase(Locale.ROOT);
-        String combined = idLower + " " + titleLower + " " + subLower + " " + chLower
-                + " " + descLower + " " + iconLower + " " + tasksLower + " " + rewardsLower;
+    private static boolean questContainsTerm(QuestEntry q, String term) {
+        return q.titleLower().contains(term)
+                || q.tasksLower().contains(term)
+                || q.descLower().contains(term)
+                || q.chapterCombinedLower().contains(term)
+                || q.rewardsLower().contains(term)
+                || q.subLower().contains(term)
+                || q.iconLower().contains(term)
+                || q.idLower().contains(term);
+    }
 
-        if (!containsAllTerms(combined, terms)) {
-            return 0;
+    private static int scoreQuest(QuestEntry q, String qLower, String[] terms) {
+        for (int i = 0; i < terms.length; i++) {
+            if (!questContainsTerm(q, terms[i])) {
+                return 0;
+            }
         }
+        String idLower = q.idLower();
+        String titleLower = q.titleLower();
+        String subLower = q.subLower();
+        String chLower = q.chapterCombinedLower();
+        String descLower = q.descLower();
+        String iconLower = q.iconLower();
+        String tasksLower = q.tasksLower();
+        String rewardsLower = q.rewardsLower();
+
         int score = sourceRankBoost(q.source());
         if (idLower.equals(qLower)) {
             score += 200;
@@ -1429,7 +1489,8 @@ public final class PackKnowledgeReader {
         if (rewardsLower.contains(qLower)) {
             score += 50;
         }
-        for (String t : terms) {
+        for (int i = 0; i < terms.length; i++) {
+            String t = terms[i];
             if (titleLower.contains(t)) {
                 score += 25;
             }
@@ -1534,7 +1595,7 @@ public final class PackKnowledgeReader {
                     String raw = readUtf8Bounded(p, MAX_TEXT_FILE_BYTES);
                     String title = extractMarkdownTitle(raw, stripExtension(p.getFileName().toString()));
                     String clean = cleanMarkdown(raw);
-                    GuideDoc doc = new GuideDoc(title, "oalgocraft", "documentation", "markdown",
+                    GuideDoc doc = GuideDoc.of(title, "oalgocraft", "documentation", "markdown",
                             "en_us", "documentation", rel, boundText(clean));
                     addGuideDoc(docs, sourceCounts, formatCounts, doc);
                 } catch (Exception ex) {
@@ -1566,8 +1627,9 @@ public final class PackKnowledgeReader {
                 jarsScanned++;
                 String jarName = jarPath.getFileName().toString();
                 try (ZipFile zf = new ZipFile(jarPath.toFile(), StandardCharsets.UTF_8)) {
-                    List<ZipEntry> matchedEntries = new ArrayList<>();
+                    List<MatchedZipGuide> matchedEntries = new ArrayList<>();
                     Set<String> modonomiconMods = new HashSet<>();
+                    Set<String> englishBases = null;
                     Enumeration<? extends ZipEntry> entries = zf.entries();
                     while (entries.hasMoreElements()) {
                         ZipEntry ze = entries.nextElement();
@@ -1576,18 +1638,37 @@ public final class PackKnowledgeReader {
                         }
                         String name = ze.getName();
                         if (name.contains("/patchouli_books/") && name.endsWith(".json")) {
-                            if (PATCHOULI_JAR_PATH.matcher(name).matches()) {
-                                matchedEntries.add(ze);
+                            Matcher mp = PATCHOULI_JAR_PATH.matcher(name);
+                            if (mp.matches()) {
+                                String loc = detectLocale(name);
+                                matchedEntries.add(new MatchedZipGuide(ze, name, "patchouli", mp.group(1), mp.group(2), loc));
+                                if ("en_us".equals(loc)) {
+                                    if (englishBases == null) englishBases = new HashSet<>();
+                                    englishBases.add(name.replace("/en_us/", "/<LOC>/"));
+                                }
                             }
                         } else if (name.contains("/guideme_guides/") && name.endsWith(".md")) {
-                            if (GUIDEME_JAR_PATH.matcher(name).matches()) {
-                                matchedEntries.add(ze);
+                            Matcher mg = GUIDEME_JAR_PATH.matcher(name);
+                            if (mg.matches()) {
+                                String loc = detectLocale(name);
+                                matchedEntries.add(new MatchedZipGuide(ze, name, "guideme", mg.group(1), mg.group(2), loc));
+                                if ("en_us".equals(loc)) {
+                                    if (englishBases == null) englishBases = new HashSet<>();
+                                    englishBases.add(name.replace("/en_us/", "/<LOC>/"));
+                                }
                             }
                         } else if (name.contains("/modonomicon/") && !name.contains("/font/") && name.endsWith(".json")) {
-                            Matcher m = MODONOMICON_JAR_PATH.matcher(name);
-                            if (m.matches()) {
-                                matchedEntries.add(ze);
-                                modonomiconMods.add(m.group(1));
+                            Matcher mm = MODONOMICON_JAR_PATH.matcher(name);
+                            if (mm.matches()) {
+                                String modId = mm.group(1);
+                                String book = mm.group(2) != null ? mm.group(2) : "default";
+                                String loc = detectLocale(name);
+                                matchedEntries.add(new MatchedZipGuide(ze, name, "modonomicon", modId, book, loc));
+                                modonomiconMods.add(modId);
+                                if ("en_us".equals(loc)) {
+                                    if (englishBases == null) englishBases = new HashSet<>();
+                                    englishBases.add(name.replace("/en_us/", "/<LOC>/"));
+                                }
                             }
                         }
                     }
@@ -1597,7 +1678,9 @@ public final class PackKnowledgeReader {
                     }
                     jarsWithGuides++;
 
-                    Map<String, Map<String, String>> modLangs = new HashMap<>();
+                    Map<String, Map<String, String>> modLangs = modonomiconMods.isEmpty()
+                            ? Map.of()
+                            : HashMap.newHashMap(modonomiconMods.size());
                     for (String modId : modonomiconMods) {
                         Map<String, String> lang = loadZipLang(zf, "assets/" + modId + "/lang/en_us.json");
                         if (!lang.isEmpty()) {
@@ -1605,62 +1688,49 @@ public final class PackKnowledgeReader {
                         }
                     }
 
-                    // Prefer en_us when a book contains multiple locales
-                    Set<String> englishBases = new HashSet<>();
-                    for (ZipEntry ze : matchedEntries) {
-                        String n = ze.getName();
-                        if (n.contains("/en_us/")) {
-                            englishBases.add(n.replace("/en_us/", "/<LOC>/"));
-                        }
-                    }
-
-                    for (ZipEntry ze : matchedEntries) {
+                    for (int i = 0, n = matchedEntries.size(); i < n; i++) {
                         if (docs.size() >= MAX_GUIDE_DOCS) {
                             truncated[0] = true;
                             break;
                         }
-                        String name = ze.getName();
-                        String locale = detectLocale(name);
-                        if (!"en_us".equals(locale) && !"neutral".equals(locale)) {
-                            String normalized = name.replace("/" + locale + "/", "/<LOC>/");
+                        MatchedZipGuide mg = matchedEntries.get(i);
+                        String locale = mg.locale();
+                        if (englishBases != null && !"en_us".equals(locale) && !"neutral".equals(locale)) {
+                            String normalized = mg.name().replace("/" + locale + "/", "/<LOC>/");
                             if (englishBases.contains(normalized)) {
                                 continue;
                             }
                         }
                         try {
-                            Matcher mp = PATCHOULI_JAR_PATH.matcher(name);
-                            if (mp.matches()) {
-                                String raw = readZipUtf8Bounded(zf, ze, MAX_TEXT_FILE_BYTES);
-                                GuideDoc doc = parsePatchouliJson(mp.group(1), mp.group(2),
-                                        jarName + "!" + name, locale, "mod_jar", raw);
-                                if (doc != null) {
+                            String raw = readZipUtf8Bounded(zf, mg.entry(), MAX_TEXT_FILE_BYTES);
+                            String fullPath = jarName + "!" + mg.name();
+                            switch (mg.format()) {
+                                case "patchouli" -> {
+                                    GuideDoc doc = parsePatchouliJson(mg.modId(), mg.book(),
+                                            fullPath, locale, "mod_jar", raw);
+                                    if (doc != null) {
+                                        addGuideDoc(docs, sourceCounts, formatCounts, doc);
+                                    }
+                                }
+                                case "guideme" -> {
+                                    String fallbackTitle = stripExtension(lastSegment(mg.name()));
+                                    String title = extractMarkdownTitle(raw, fallbackTitle);
+                                    GuideDoc doc = GuideDoc.of(title, mg.modId(), mg.book(), "guideme",
+                                            locale, "mod_jar", fullPath, boundText(cleanMarkdown(raw)));
                                     addGuideDoc(docs, sourceCounts, formatCounts, doc);
                                 }
-                                continue;
-                            }
-                            Matcher mg = GUIDEME_JAR_PATH.matcher(name);
-                            if (mg.matches()) {
-                                String raw = readZipUtf8Bounded(zf, ze, MAX_TEXT_FILE_BYTES);
-                                String fallbackTitle = stripExtension(lastSegment(name));
-                                String title = extractMarkdownTitle(raw, fallbackTitle);
-                                GuideDoc doc = new GuideDoc(title, mg.group(1), mg.group(2), "guideme",
-                                        locale, "mod_jar", jarName + "!" + name, boundText(cleanMarkdown(raw)));
-                                addGuideDoc(docs, sourceCounts, formatCounts, doc);
-                                continue;
-                            }
-                            Matcher mm = MODONOMICON_JAR_PATH.matcher(name);
-                            if (mm.matches()) {
-                                String raw = readZipUtf8Bounded(zf, ze, MAX_TEXT_FILE_BYTES);
-                                Map<String, String> lang = modLangs.getOrDefault(mm.group(1), Map.of());
-                                String bookName = mm.group(2) != null ? mm.group(2) : "default";
-                                GuideDoc doc = parseModonomiconJson(mm.group(1), bookName,
-                                        jarName + "!" + name, locale, raw, lang);
-                                if (doc != null) {
-                                    addGuideDoc(docs, sourceCounts, formatCounts, doc);
+                                case "modonomicon" -> {
+                                    Map<String, String> lang = modLangs.getOrDefault(mg.modId(), Map.of());
+                                    GuideDoc doc = parseModonomiconJson(mg.modId(), mg.book(),
+                                            fullPath, locale, raw, lang);
+                                    if (doc != null) {
+                                        addGuideDoc(docs, sourceCounts, formatCounts, doc);
+                                    }
                                 }
+                                default -> { }
                             }
                         } catch (Exception ex) {
-                            LOG.debug("Failed reading guide entry {} in {}: {}", name, jarName, ex.getMessage());
+                            LOG.debug("Failed reading guide entry {} in {}: {}", mg.name(), jarName, ex.getMessage());
                         }
                     }
                 } catch (Exception ex) {
@@ -1722,7 +1792,7 @@ public final class PackKnowledgeReader {
         if (clean.isEmpty() && title.equals(fallbackTitle)) {
             return null;
         }
-        return new GuideDoc(cleanGuideFormatting(title), modId, book, "patchouli", locale, source, path,
+        return GuideDoc.of(cleanGuideFormatting(title), modId, book, "patchouli", locale, source, path,
                 boundText(clean));
     }
 
@@ -1753,7 +1823,7 @@ public final class PackKnowledgeReader {
         if (clean.isEmpty()) {
             return null;
         }
-        return new GuideDoc(cleanGuideFormatting(title), modId, book, "modonomicon", locale, "mod_jar", path,
+        return GuideDoc.of(cleanGuideFormatting(title), modId, book, "modonomicon", locale, "mod_jar", path,
                 boundText(clean));
     }
 
@@ -1767,7 +1837,7 @@ public final class PackKnowledgeReader {
             if (!(el instanceof JsonObject obj)) {
                 return Map.of();
             }
-            Map<String, String> out = new HashMap<>();
+            Map<String, String> out = HashMap.newHashMap(obj.size());
             for (Map.Entry<String, JsonElement> e : obj.entrySet()) {
                 if (e.getValue().isJsonPrimitive()) {
                     out.put(e.getKey(), e.getValue().getAsString());
@@ -1786,14 +1856,15 @@ public final class PackKnowledgeReader {
         return lang.getOrDefault(value, value);
     }
 
-    private static int scoreGuide(GuideDoc doc, String rawQuery, String[] terms) {
-        String qLower = rawQuery.toLowerCase(Locale.ROOT);
-        String titleLower = doc.title().toLowerCase(Locale.ROOT);
-        String textLower = doc.text().toLowerCase(Locale.ROOT);
-        String metaLower = (doc.modId() + " " + doc.book() + " " + doc.path()).toLowerCase(Locale.ROOT);
-        String combined = titleLower + " " + metaLower + " " + textLower;
-        if (!containsAllTerms(combined, terms)) {
-            return 0;
+    private static int scoreGuide(GuideDoc doc, String qLower, String[] terms) {
+        String titleLower = doc.titleLower();
+        String textLower = doc.textLower();
+        String metaLower = doc.metaLower();
+        for (int i = 0; i < terms.length; i++) {
+            String t = terms[i];
+            if (!titleLower.contains(t) && !textLower.contains(t) && !metaLower.contains(t)) {
+                return 0;
+            }
         }
         int score = 1;
         if (titleLower.equals(qLower)) {
@@ -1807,7 +1878,8 @@ public final class PackKnowledgeReader {
         if ("en_us".equals(doc.locale())) {
             score += 5;
         }
-        for (String t : terms) {
+        for (int i = 0; i < terms.length; i++) {
+            String t = terms[i];
             if (titleLower.contains(t)) {
                 score += 24;
             }
@@ -1819,7 +1891,7 @@ public final class PackKnowledgeReader {
         return score;
     }
 
-    private static String buildExcerpt(String text, String[] terms, int maxChars) {
+    private static String buildExcerpt(String text, String textLower, String[] terms, int maxChars) {
         if (text == null || text.isEmpty()) {
             return "";
         }
@@ -1827,9 +1899,8 @@ public final class PackKnowledgeReader {
             return text;
         }
         int hit = -1;
-        String lower = text.toLowerCase(Locale.ROOT);
-        for (String t : terms) {
-            int idx = lower.indexOf(t);
+        for (int i = 0; i < terms.length; i++) {
+            int idx = textLower.indexOf(terms[i]);
             if (idx >= 0 && (hit < 0 || idx < hit)) {
                 hit = idx;
             }
@@ -1849,7 +1920,7 @@ public final class PackKnowledgeReader {
                 end = lastSpace;
             }
         }
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder((end - start) + 6);
         if (start > 0) {
             sb.append("...");
         }
@@ -1900,19 +1971,22 @@ public final class PackKnowledgeReader {
                 long bytes = Files.size(p);
                 String raw = readUtf8Bounded(p, MAX_TEXT_FILE_BYTES);
                 List<String> lines = raw.lines().toList();
+                int lineCount = lines.size();
+                String[] lineActions = new String[lineCount];
                 Set<String> actions = new LinkedHashSet<>();
-                for (String line : lines) {
-                    String action = detectRecipeAction(line);
+                for (int i = 0; i < lineCount; i++) {
+                    String action = detectRecipeAction(lines.get(i));
                     if (action != null) {
+                        lineActions[i] = action;
                         actions.add(action);
                     }
                 }
-                scripts.add(new KubeJsScript(rel, p.getFileName().toString(), scope, bytes, lines.size(),
-                        List.copyOf(actions), lines));
+                scripts.add(new KubeJsScript(rel, p.getFileName().toString(), scope, bytes, lineCount,
+                        List.copyOf(actions), lines, lineActions));
             } catch (Exception ex) {
                 LOG.debug("Failed reading KubeJS script {}: {}", p, ex.getMessage());
                 scripts.add(new KubeJsScript(rel, p.getFileName().toString(), scope, 0L, 0,
-                        List.of(), List.of()));
+                        List.of(), List.of(), EMPTY_STRING_ARRAY));
             }
         }
         return new KubeJsSnapshot(true, List.copyOf(scripts), Collections.unmodifiableMap(scopeCounts));
@@ -1943,11 +2017,33 @@ public final class PackKnowledgeReader {
     }
 
     private static String detectRecipeAction(String line) {
-        String trimmed = line.trim();
-        if (trimmed.isEmpty() || trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) {
+        if (line == null || line.isEmpty()) {
             return null;
         }
-        for (RecipeActionRule rule : RECIPE_ACTION_RULES) {
+        int len = line.length();
+        int start = 0;
+        while (start < len && line.charAt(start) <= ' ') {
+            start++;
+        }
+        if (start >= len) {
+            return null;
+        }
+        char c0 = line.charAt(start);
+        if (c0 == '*' || (c0 == '/' && start + 1 < len && (line.charAt(start + 1) == '/' || line.charAt(start + 1) == '*'))) {
+            return null;
+        }
+        // Fast structural pre-filter: every non-JEI rule requires '.' or '('; skip pure braces/assignments quickly.
+        boolean hasDot = line.indexOf('.', start) >= 0;
+        if (!hasDot && !containsIgnoreCaseAscii(line, "jei")
+                && !line.contains("hideItems") && !line.contains("addItems")) {
+            return null;
+        }
+        String trimmed = start == 0 ? line : line.substring(start);
+        for (int i = 0, n = RECIPE_ACTION_RULES.size(); i < n; i++) {
+            RecipeActionRule rule = RECIPE_ACTION_RULES.get(i);
+            if (!hasDot && !"jei".equals(rule.action())) {
+                continue;
+            }
             if (rule.pattern().matcher(trimmed).find()) {
                 return rule.action();
             }
@@ -2067,7 +2163,27 @@ public final class PackKnowledgeReader {
 
         private String parseQuotedString(char quote) {
             i++; // opening quote
-            StringBuilder sb = new StringBuilder();
+            int start = i;
+            // Fast path: scan for closing quote without allocating a StringBuilder when no escapes appear.
+            while (i < n) {
+                char c = s.charAt(i);
+                if (c == quote) {
+                    String result = s.substring(start, i);
+                    i++;
+                    return result;
+                }
+                if (c == '\\') {
+                    break;
+                }
+                i++;
+            }
+            if (i >= n) {
+                return s.substring(start, n);
+            }
+            StringBuilder sb = new StringBuilder(Math.max(16, (i - start) + 16));
+            if (i > start) {
+                sb.append(s, start, i);
+            }
             while (i < n) {
                 char c = s.charAt(i++);
                 if (c == quote) {
@@ -2093,9 +2209,8 @@ public final class PackKnowledgeReader {
                         }
                         case 'u' -> {
                             if (i + 4 <= n) {
-                                String hex = s.substring(i, i + 4);
                                 try {
-                                    sb.append((char) Integer.parseInt(hex, 16));
+                                    sb.append((char) Integer.parseInt(s, i, i + 4, 16));
                                     i += 4;
                                 } catch (NumberFormatException ex) {
                                     sb.append("\\u");
@@ -2125,52 +2240,90 @@ public final class PackKnowledgeReader {
                 }
                 i++;
             }
-            String token = s.substring(start, i).trim();
-            if (token.isEmpty()) {
+            int end = i;
+            while (end > start && s.charAt(end - 1) <= ' ') {
+                end--;
+            }
+            while (start < end && s.charAt(start) <= ' ') {
+                start++;
+            }
+            int len = end - start;
+            if (len == 0) {
                 return JsonNull.INSTANCE;
             }
+            char first = s.charAt(start);
+            if ((first >= '0' && first <= '9') || first == '-' || first == '+' || first == '.') {
+                return parseNumberOrBareSlice(s, start, end);
+            }
+            if (len == 4) {
+                if (s.regionMatches(start, "true", 0, 4) || s.regionMatches(start, "TRUE", 0, 4)) {
+                    return JSON_TRUE;
+                }
+                if (s.regionMatches(start, "null", 0, 4) || s.regionMatches(start, "NULL", 0, 4)) {
+                    return JsonNull.INSTANCE;
+                }
+            } else if (len == 5) {
+                if (s.regionMatches(start, "false", 0, 5) || s.regionMatches(start, "FALSE", 0, 5)) {
+                    return JSON_FALSE;
+                }
+            }
+            String token = s.substring(start, end);
             return switch (token) {
-                case "true", "TRUE" -> new JsonPrimitive(true);
-                case "false", "FALSE" -> new JsonPrimitive(false);
-                case "null", "NULL" -> JsonNull.INSTANCE;
                 case "NaN" -> new JsonPrimitive(Double.NaN);
                 case "Infinity", "+Infinity" -> new JsonPrimitive(Double.POSITIVE_INFINITY);
                 case "-Infinity" -> new JsonPrimitive(Double.NEGATIVE_INFINITY);
-                default -> parseNumberOrString(token);
+                default -> new JsonPrimitive(token);
             };
         }
 
-        private static JsonElement parseNumberOrString(String token) {
-            if (token.startsWith("0x") || token.startsWith("0X")
-                    || token.startsWith("-0x") || token.startsWith("-0X")) {
-                try {
-                    return new JsonPrimitive(Long.decode(token));
-                } catch (NumberFormatException ignored) {
-                    return new JsonPrimitive(token);
+        private static final JsonPrimitive JSON_TRUE = new JsonPrimitive(Boolean.TRUE);
+        private static final JsonPrimitive JSON_FALSE = new JsonPrimitive(Boolean.FALSE);
+
+        private static JsonElement parseNumberOrBareSlice(String s, int start, int end) {
+            int len = end - start;
+            // Handle 0x / -0x hex literals
+            if (len >= 3) {
+                int p = s.charAt(start) == '-' ? start + 1 : start;
+                if (p + 2 < end && s.charAt(p) == '0' && (s.charAt(p + 1) == 'x' || s.charAt(p + 1) == 'X')) {
+                    String token = s.substring(start, end);
+                    try {
+                        return new JsonPrimitive(Long.decode(token));
+                    } catch (NumberFormatException ignored) {
+                        return new JsonPrimitive(token);
+                    }
                 }
             }
-            String stripped = token;
-            char last = token.charAt(token.length() - 1);
+            char last = s.charAt(end - 1);
             boolean hasIntSuffix = last == 'L' || last == 'l' || last == 'b' || last == 'B'
                     || last == 's' || last == 'S';
             boolean hasFloatSuffix = last == 'd' || last == 'D' || last == 'f' || last == 'F';
-            if ((hasIntSuffix || hasFloatSuffix) && token.length() > 1) {
-                stripped = token.substring(0, token.length() - 1);
-            }
-            if (!stripped.isEmpty()) {
-                char first = stripped.charAt(0);
-                boolean looksNumeric = (first >= '0' && first <= '9') || first == '-' || first == '+' || first == '.';
-                if (looksNumeric) {
-                    try {
-                        if (!hasFloatSuffix && stripped.indexOf('.') < 0
-                                && stripped.indexOf('e') < 0 && stripped.indexOf('E') < 0) {
-                            return new JsonPrimitive(Long.parseLong(stripped));
+            int numEnd = ((hasIntSuffix || hasFloatSuffix) && len > 1) ? end - 1 : end;
+            if (numEnd > start) {
+                boolean isFloat = hasFloatSuffix;
+                if (!isFloat) {
+                    for (int k = start; k < numEnd; k++) {
+                        char ch = s.charAt(k);
+                        if (ch == '.' || ch == 'e' || ch == 'E') {
+                            isFloat = true;
+                            break;
                         }
-                        return new JsonPrimitive(Double.parseDouble(stripped));
-                    } catch (NumberFormatException ignored) {
-                        // Fall through to bare string
                     }
                 }
+                try {
+                    if (!isFloat) {
+                        return new JsonPrimitive(Long.parseLong(s, start, numEnd, 10));
+                    }
+                    return new JsonPrimitive(Double.parseDouble(s.substring(start, numEnd)));
+                } catch (NumberFormatException ignored) {
+                    // Fall through to bare string
+                }
+            }
+            String token = s.substring(start, end);
+            if ("-Infinity".equals(token)) {
+                return new JsonPrimitive(Double.NEGATIVE_INFINITY);
+            }
+            if ("+Infinity".equals(token)) {
+                return new JsonPrimitive(Double.POSITIVE_INFINITY);
             }
             return new JsonPrimitive(token);
         }
@@ -2242,19 +2395,52 @@ public final class PackKnowledgeReader {
     }
 
     private static String readUtf8Bounded(Path path, int maxBytes) throws IOException {
+        long fileSize = -1L;
+        try {
+            fileSize = Files.size(path);
+        } catch (IOException ignored) {
+            // Fall back to streaming read.
+        }
         try (InputStream in = Files.newInputStream(path)) {
-            return readStreamUtf8Bounded(in, maxBytes);
+            return readStreamUtf8Bounded(in, maxBytes, fileSize);
         }
     }
 
     private static String readZipUtf8Bounded(ZipFile zf, ZipEntry ze, int maxBytes) throws IOException {
+        long entrySize = ze.getSize();
         try (InputStream in = zf.getInputStream(ze)) {
-            return readStreamUtf8Bounded(in, maxBytes);
+            return readStreamUtf8Bounded(in, maxBytes, entrySize);
         }
     }
 
-    private static String readStreamUtf8Bounded(InputStream in, int maxBytes) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
+    private static String readStreamUtf8Bounded(InputStream in, int maxBytes, long sizeHint) throws IOException {
+        if (sizeHint == 0L) {
+            return "";
+        }
+        if (sizeHint > 0L && sizeHint <= maxBytes) {
+            int expected = (int) sizeHint;
+            byte[] direct = new byte[expected];
+            int off = 0;
+            int read;
+            while (off < expected && (read = in.read(direct, off, expected - off)) != -1) {
+                off += read;
+            }
+            if (off < expected || in.read() == -1) {
+                return new String(direct, 0, off, StandardCharsets.UTF_8);
+            }
+            // Stream larger than sizeHint: spill into bounded ByteArrayOutputStream without losing data.
+            ByteArrayOutputStream out = new ByteArrayOutputStream(Math.min(maxBytes, expected + 8192));
+            out.write(direct, 0, off);
+            byte[] buf = new byte[8192];
+            int remaining = maxBytes - off;
+            while (remaining > 0 && (read = in.read(buf, 0, Math.min(buf.length, remaining))) != -1) {
+                out.write(buf, 0, read);
+                remaining -= read;
+            }
+            return out.toString(StandardCharsets.UTF_8);
+        }
+        int initCap = (sizeHint > 0L) ? Math.min(maxBytes, (int) Math.min(sizeHint, 65_536L)) : 4096;
+        ByteArrayOutputStream out = new ByteArrayOutputStream(initCap);
         byte[] buf = new byte[8192];
         int remaining = maxBytes;
         int read;
@@ -2471,40 +2657,178 @@ public final class PackKnowledgeReader {
     }
 
     private static String extractMarkdownTitle(String raw, String fallback) {
-        for (String line : raw.lines().toList()) {
-            String trimmed = line.trim();
-            if (trimmed.startsWith("#")) {
-                String t = trimmed.replaceFirst("^#+\\s*", "").trim();
-                if (!t.isEmpty()) {
-                    return t;
+        if (raw == null || raw.isEmpty()) {
+            return fallback;
+        }
+        int len = raw.length();
+        int pos = 0;
+        while (pos < len) {
+            int nl = raw.indexOf('\n', pos);
+            int lineEnd = nl >= 0 ? nl : len;
+            int s = pos;
+            while (s < lineEnd && raw.charAt(s) <= ' ') {
+                s++;
+            }
+            if (s < lineEnd && raw.charAt(s) == '#') {
+                while (s < lineEnd && raw.charAt(s) == '#') {
+                    s++;
+                }
+                while (s < lineEnd && raw.charAt(s) <= ' ') {
+                    s++;
+                }
+                int e = lineEnd;
+                while (e > s && raw.charAt(e - 1) <= ' ') {
+                    e--;
+                }
+                if (e > s) {
+                    return raw.substring(s, e);
                 }
             }
+            pos = nl >= 0 ? nl + 1 : len;
         }
         return fallback;
     }
 
     private static String cleanMarkdown(String raw) {
-        String noFrontMatter = raw;
+        if (raw == null || raw.isEmpty()) {
+            return "";
+        }
+        int start = 0;
         if (raw.startsWith("---")) {
-            int end = raw.indexOf("\n---", 3);
-            if (end > 0) {
-                noFrontMatter = raw.substring(end + 4);
+            int endFm = raw.indexOf("\n---", 3);
+            if (endFm > 0) {
+                start = endFm + 4;
             }
         }
-        String text = MARKDOWN_LINK.matcher(noFrontMatter).replaceAll("$1");
-        text = text.replace('`', ' ').replaceAll("[#*_>]+", " ");
-        return MULTI_SPACE.matcher(text).replaceAll(" ").trim();
+        int len = raw.length();
+        StringBuilder sb = new StringBuilder(Math.min(len - start, MAX_GUIDE_TEXT_CHARS));
+        boolean prevSpace = true;
+        int i = start;
+        while (i < len) {
+            char c = raw.charAt(i);
+            if (c == '[') {
+                int closeBracket = raw.indexOf(']', i + 1);
+                if (closeBracket > i + 1 && closeBracket + 1 < len && raw.charAt(closeBracket + 1) == '(') {
+                    int closeParen = raw.indexOf(')', closeBracket + 2);
+                    if (closeParen > closeBracket + 1) {
+                        for (int k = i + 1; k < closeBracket; k++) {
+                            char lc = raw.charAt(k);
+                            if (Character.isWhitespace(lc) || lc == '`' || lc == '#' || lc == '*' || lc == '_' || lc == '>') {
+                                if (!prevSpace) {
+                                    sb.append(' ');
+                                    prevSpace = true;
+                                }
+                            } else {
+                                sb.append(lc);
+                                prevSpace = false;
+                            }
+                        }
+                        i = closeParen + 1;
+                        continue;
+                    }
+                }
+            }
+            if (Character.isWhitespace(c) || c == '`' || c == '#' || c == '*' || c == '_' || c == '>') {
+                if (!prevSpace) {
+                    sb.append(' ');
+                    prevSpace = true;
+                }
+            } else {
+                sb.append(c);
+                prevSpace = false;
+            }
+            i++;
+        }
+        int outLen = sb.length();
+        if (outLen > 0 && sb.charAt(outLen - 1) == ' ') {
+            sb.setLength(outLen - 1);
+        }
+        return sb.toString();
     }
 
     private static String cleanGuideFormatting(String raw) {
         if (raw == null || raw.isEmpty()) {
             return "";
         }
-        String text = PATCHOULI_FORMAT.matcher(raw).replaceAll(" ");
-        text = MODONOMICON_COLOR.matcher(text).replaceAll("");
-        text = MARKDOWN_LINK.matcher(text).replaceAll("$1");
-        text = text.replace("\\n", " ").replace("**", "").replace("__", "");
-        return MULTI_SPACE.matcher(text).replaceAll(" ").trim();
+        int len = raw.length();
+        StringBuilder sb = new StringBuilder(Math.min(len, MAX_GUIDE_TEXT_CHARS));
+        boolean prevSpace = true;
+        int i = 0;
+        while (i < len) {
+            char c = raw.charAt(i);
+            // Patchouli format codes: $(...) -> space
+            if (c == '$' && i + 1 < len && raw.charAt(i + 1) == '(') {
+                int close = raw.indexOf(')', i + 2);
+                if (close > i + 1) {
+                    if (!prevSpace) {
+                        sb.append(' ');
+                        prevSpace = true;
+                    }
+                    i = close + 1;
+                    continue;
+                }
+            }
+            // Modonomicon color code [#](...) -> empty, or Markdown link [label](url) -> label
+            if (c == '[') {
+                if (i + 3 < len && raw.charAt(i + 1) == '#' && raw.charAt(i + 2) == ']' && raw.charAt(i + 3) == '(') {
+                    int close = raw.indexOf(')', i + 4);
+                    if (close > i + 3) {
+                        i = close + 1;
+                        continue;
+                    }
+                }
+                int closeBracket = raw.indexOf(']', i + 1);
+                if (closeBracket > i + 1 && closeBracket + 1 < len && raw.charAt(closeBracket + 1) == '(') {
+                    int closeParen = raw.indexOf(')', closeBracket + 2);
+                    if (closeParen > closeBracket + 1) {
+                        for (int k = i + 1; k < closeBracket; k++) {
+                            char lc = raw.charAt(k);
+                            if (Character.isWhitespace(lc)) {
+                                if (!prevSpace) {
+                                    sb.append(' ');
+                                    prevSpace = true;
+                                }
+                            } else {
+                                sb.append(lc);
+                                prevSpace = false;
+                            }
+                        }
+                        i = closeParen + 1;
+                        continue;
+                    }
+                }
+            }
+            // Literal \n -> space
+            if (c == '\\' && i + 1 < len && raw.charAt(i + 1) == 'n') {
+                if (!prevSpace) {
+                    sb.append(' ');
+                    prevSpace = true;
+                }
+                i += 2;
+                continue;
+            }
+            // Strip ** and __
+            if ((c == '*' && i + 1 < len && raw.charAt(i + 1) == '*')
+                    || (c == '_' && i + 1 < len && raw.charAt(i + 1) == '_')) {
+                i += 2;
+                continue;
+            }
+            if (Character.isWhitespace(c)) {
+                if (!prevSpace) {
+                    sb.append(' ');
+                    prevSpace = true;
+                }
+            } else {
+                sb.append(c);
+                prevSpace = false;
+            }
+            i++;
+        }
+        int outLen = sb.length();
+        if (outLen > 0 && sb.charAt(outLen - 1) == ' ') {
+            sb.setLength(outLen - 1);
+        }
+        return sb.toString();
     }
 
     private static void appendIfPresent(StringBuilder sb, String text) {
@@ -2520,27 +2844,101 @@ public final class PackKnowledgeReader {
         return text.length() <= MAX_GUIDE_TEXT_CHARS ? text : text.substring(0, MAX_GUIDE_TEXT_CHARS);
     }
 
-    private static String[] tokenize(String query) {
-        if (query == null || query.isBlank()) {
-            return new String[0];
+    private static final String[] EMPTY_STRING_ARRAY = new String[0];
+
+    private static String toLowerAsciiFast(String s) {
+        if (s == null || s.isEmpty()) {
+            return "";
         }
-        String[] raw = WHITESPACE_SPLIT.split(query.trim().toLowerCase(Locale.ROOT));
-        List<String> out = new ArrayList<>(raw.length);
-        for (String tok : raw) {
-            if (!tok.isEmpty()) {
-                out.add(tok);
+        for (int i = 0, n = s.length(); i < n; i++) {
+            char c = s.charAt(i);
+            if ((c >= 'A' && c <= 'Z') || c >= 128) {
+                return s.toLowerCase(Locale.ROOT);
             }
         }
-        return out.toArray(new String[0]);
+        return s;
     }
 
-    private static boolean containsAllTerms(String haystackLower, String[] terms) {
-        for (String t : terms) {
-            if (!haystackLower.contains(t)) {
+    private static String[] tokenize(String query) {
+        if (query == null || query.isEmpty()) {
+            return EMPTY_STRING_ARRAY;
+        }
+        String norm = toLowerAsciiFast(query.trim());
+        if (norm.isEmpty()) {
+            return EMPTY_STRING_ARRAY;
+        }
+        int len = norm.length();
+        int count = 0;
+        int i = 0;
+        while (i < len) {
+            while (i < len && Character.isWhitespace(norm.charAt(i))) i++;
+            if (i < len) {
+                count++;
+                while (i < len && !Character.isWhitespace(norm.charAt(i))) i++;
+            }
+        }
+        if (count == 0) {
+            return EMPTY_STRING_ARRAY;
+        }
+        if (count == 1) {
+            return new String[]{norm};
+        }
+        String[] out = new String[count];
+        int idx = 0;
+        i = 0;
+        while (i < len) {
+            while (i < len && Character.isWhitespace(norm.charAt(i))) i++;
+            int start = i;
+            while (i < len && !Character.isWhitespace(norm.charAt(i))) i++;
+            if (i > start) {
+                out[idx++] = norm.substring(start, i);
+            }
+        }
+        return out;
+    }
+
+    private static boolean containsAllTermsIgnoreCase(String haystack, String[] terms) {
+        for (int i = 0; i < terms.length; i++) {
+            if (!containsIgnoreCaseAscii(haystack, terms[i])) {
                 return false;
             }
         }
         return true;
+    }
+
+    private static boolean containsIgnoreCaseAscii(String haystack, String needleLower) {
+        int nLen = needleLower.length();
+        if (nLen == 0) {
+            return true;
+        }
+        if (haystack == null || haystack.length() < nLen) {
+            return false;
+        }
+        int max = haystack.length() - nLen;
+        char first = needleLower.charAt(0);
+        for (int i = 0; i <= max; i++) {
+            char c = haystack.charAt(i);
+            if (c >= 'A' && c <= 'Z') {
+                c = (char) (c + 32);
+            }
+            if (c == first) {
+                int j = 1;
+                while (j < nLen) {
+                    char hc = haystack.charAt(i + j);
+                    if (hc >= 'A' && hc <= 'Z') {
+                        hc = (char) (hc + 32);
+                    }
+                    if (hc != needleLower.charAt(j)) {
+                        break;
+                    }
+                    j++;
+                }
+                if (j == nLen) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static int countOccurrences(String haystack, String needle) {
@@ -2627,20 +3025,12 @@ public final class PackKnowledgeReader {
         return Math.max(min, Math.min(max, value));
     }
 
-    private static List<String> sortedCopy(List<String> list) {
-        if (list == null || list.isEmpty()) {
-            return List.of();
-        }
-        TreeSet<String> sorted = new TreeSet<>(list);
-        return List.copyOf(sorted);
-    }
-
     private static List<String> immutableCopy(List<String> list) {
         return (list == null || list.isEmpty()) ? List.of() : List.copyOf(list);
     }
 
     private static JsonArray toJsonStringArray(java.util.Collection<String> values) {
-        JsonArray arr = new JsonArray();
+        JsonArray arr = new JsonArray(values.size());
         for (String v : values) {
             arr.add(v);
         }
@@ -2648,8 +3038,8 @@ public final class PackKnowledgeReader {
     }
 
     private static JsonArray toJsonStringArrayCapped(List<String> values, int limit) {
-        JsonArray arr = new JsonArray();
         int n = Math.min(limit, values.size());
+        JsonArray arr = new JsonArray(n);
         for (int i = 0; i < n; i++) {
             arr.add(values.get(i));
         }
@@ -2835,6 +3225,15 @@ public final class PackKnowledgeReader {
         }
     }
 
+    private record MatchedZipGuide(
+            ZipEntry entry,
+            String name,
+            String format,
+            String modId,
+            String book,
+            String locale
+    ) { }
+
     private record QuestEntry(
             String id,
             String chapterId,
@@ -2848,8 +3247,57 @@ public final class PackKnowledgeReader {
             String source,
             List<String> dependencies,
             List<String> tasks,
-            List<String> rewards
+            List<String> rewards,
+            String idLower,
+            String chapterIdLower,
+            String chapterFileLower,
+            String chapterTitleLower,
+            String chapterCombinedLower,
+            String titleLower,
+            String subLower,
+            String descLower,
+            String iconLower,
+            String tasksLower,
+            String rewardsLower
     ) {
+        static QuestEntry of(
+                String id,
+                String chapterId,
+                String chapterFile,
+                String chapterTitle,
+                String title,
+                String subtitle,
+                String description,
+                String icon,
+                int age,
+                String source,
+                List<String> dependencies,
+                List<String> tasks,
+                List<String> rewards
+        ) {
+            String chTitleLower = toLowerAsciiFast(chapterTitle);
+            String chFileLower = toLowerAsciiFast(chapterFile);
+            String chCombined = chTitleLower.isEmpty() ? chFileLower
+                    : (chFileLower.isEmpty() ? chTitleLower : chTitleLower + " " + chFileLower);
+            String tasksLower = tasks.isEmpty() ? "" : toLowerAsciiFast(String.join(" ", tasks));
+            String rewardsLower = rewards.isEmpty() ? "" : toLowerAsciiFast(String.join(" ", rewards));
+            return new QuestEntry(
+                    id, chapterId, chapterFile, chapterTitle, title, subtitle, description, icon,
+                    age, source, dependencies, tasks, rewards,
+                    toLowerAsciiFast(id),
+                    toLowerAsciiFast(chapterId),
+                    chFileLower,
+                    chTitleLower,
+                    chCombined,
+                    toLowerAsciiFast(title),
+                    toLowerAsciiFast(subtitle),
+                    toLowerAsciiFast(description),
+                    toLowerAsciiFast(icon),
+                    tasksLower,
+                    rewardsLower
+            );
+        }
+
         JsonObject toJson() {
             JsonObject o = new JsonObject();
             o.addProperty("id", id);
@@ -2879,13 +3327,47 @@ public final class PackKnowledgeReader {
 
     private record ScoredQuest(QuestEntry quest, int score) { }
 
-    private record QuestsSnapshot(
-            List<String> rootsFound,
-            List<ChapterInfo> chapters,
-            List<QuestEntry> quests,
-            int langKeyCount,
-            int parseErrors
-    ) { }
+    private static final class QuestsSnapshot {
+        private final List<String> rootsFound;
+        private final List<ChapterInfo> chapters;
+        private final List<QuestEntry> quests;
+        private final int langKeyCount;
+        private final int parseErrors;
+        private volatile TrigramIndex trigramIndex;
+
+        QuestsSnapshot(
+                List<String> rootsFound,
+                List<ChapterInfo> chapters,
+                List<QuestEntry> quests,
+                int langKeyCount,
+                int parseErrors
+        ) {
+            this.rootsFound = rootsFound;
+            this.chapters = chapters;
+            this.quests = quests;
+            this.langKeyCount = langKeyCount;
+            this.parseErrors = parseErrors;
+        }
+
+        List<String> rootsFound() { return rootsFound; }
+        List<ChapterInfo> chapters() { return chapters; }
+        List<QuestEntry> quests() { return quests; }
+        int langKeyCount() { return langKeyCount; }
+        int parseErrors() { return parseErrors; }
+
+        TrigramIndex trigramIndex() {
+            TrigramIndex idx = trigramIndex;
+            if (idx != null) return idx;
+            synchronized (this) {
+                idx = trigramIndex;
+                if (idx == null) {
+                    idx = TrigramIndex.buildForQuests(quests);
+                    trigramIndex = idx;
+                }
+                return idx;
+            }
+        }
+    }
 
     private record GuideDoc(
             String title,
@@ -2895,19 +3377,343 @@ public final class PackKnowledgeReader {
             String locale,
             String source,
             String path,
-            String text
-    ) { }
+            String text,
+            String titleLower,
+            String modIdLower,
+            String metaLower,
+            String textLower
+    ) {
+        static GuideDoc of(
+                String title,
+                String modId,
+                String book,
+                String format,
+                String locale,
+                String source,
+                String path,
+                String text
+        ) {
+            String modLower = toLowerAsciiFast(modId);
+            String metaLower = modLower + " " + toLowerAsciiFast(book) + " " + toLowerAsciiFast(path);
+            return new GuideDoc(
+                    title, modId, book, format, locale, source, path, text,
+                    toLowerAsciiFast(title),
+                    modLower,
+                    metaLower,
+                    toLowerAsciiFast(text)
+            );
+        }
+    }
 
     private record ScoredGuide(GuideDoc doc, int score) { }
 
-    private record GuidesSnapshot(
-            List<GuideDoc> docs,
-            Map<String, Integer> sourceCounts,
-            Map<String, Integer> formatCounts,
-            int jarsScanned,
-            int jarsWithGuides,
-            boolean truncated
-    ) { }
+    private static final class GuidesSnapshot {
+        private final List<GuideDoc> docs;
+        private final Map<String, Integer> sourceCounts;
+        private final Map<String, Integer> formatCounts;
+        private final int jarsScanned;
+        private final int jarsWithGuides;
+        private final boolean truncated;
+        private volatile TrigramIndex trigramIndex;
+
+        GuidesSnapshot(
+                List<GuideDoc> docs,
+                Map<String, Integer> sourceCounts,
+                Map<String, Integer> formatCounts,
+                int jarsScanned,
+                int jarsWithGuides,
+                boolean truncated
+        ) {
+            this.docs = docs;
+            this.sourceCounts = sourceCounts;
+            this.formatCounts = formatCounts;
+            this.jarsScanned = jarsScanned;
+            this.jarsWithGuides = jarsWithGuides;
+            this.truncated = truncated;
+        }
+
+        List<GuideDoc> docs() { return docs; }
+        Map<String, Integer> sourceCounts() { return sourceCounts; }
+        Map<String, Integer> formatCounts() { return formatCounts; }
+        int jarsScanned() { return jarsScanned; }
+        int jarsWithGuides() { return jarsWithGuides; }
+        boolean truncated() { return truncated; }
+
+        TrigramIndex trigramIndex() {
+            TrigramIndex idx = trigramIndex;
+            if (idx != null) return idx;
+            synchronized (this) {
+                idx = trigramIndex;
+                if (idx == null) {
+                    idx = TrigramIndex.buildForGuides(docs);
+                    trigramIndex = idx;
+                }
+                return idx;
+            }
+        }
+    }
+
+    /**
+     * Lazy CSR 3-gram ASCII inverted index for {@link QuestsSnapshot} and {@link GuidesSnapshot}.
+     * Guarantees zero false negatives: any document containing an ASCII search term of length >= 3
+     * is guaranteed to appear in the posting slice of every 3-gram of that term.
+     */
+    private static final class TrigramIndex {
+        private static final int[] EMPTY_INT = new int[0];
+
+        private final int docCount;
+        private final int[] keys;
+        private final int[] offsets;
+        private final int[] counts;
+        private final int mask;
+        private final int[] postings;
+
+        private TrigramIndex(int docCount, int[] keys, int[] offsets, int[] counts, int mask, int[] postings) {
+            this.docCount = docCount;
+            this.keys = keys;
+            this.offsets = offsets;
+            this.counts = counts;
+            this.mask = mask;
+            this.postings = postings;
+        }
+
+        static TrigramIndex buildForQuests(List<QuestEntry> quests) {
+            int n = quests.size();
+            Builder b = new Builder(n, Math.min(n * 16, 32768));
+            for (int i = 0; i < n; i++) {
+                QuestEntry q = quests.get(i);
+                b.countField(q.idLower(), i);
+                b.countField(q.titleLower(), i);
+                b.countField(q.subLower(), i);
+                b.countField(q.chapterCombinedLower(), i);
+                b.countField(q.descLower(), i);
+                b.countField(q.iconLower(), i);
+                b.countField(q.tasksLower(), i);
+                b.countField(q.rewardsLower(), i);
+            }
+            b.preparePass2();
+            for (int i = 0; i < n; i++) {
+                QuestEntry q = quests.get(i);
+                b.fillField(q.idLower(), i);
+                b.fillField(q.titleLower(), i);
+                b.fillField(q.subLower(), i);
+                b.fillField(q.chapterCombinedLower(), i);
+                b.fillField(q.descLower(), i);
+                b.fillField(q.iconLower(), i);
+                b.fillField(q.tasksLower(), i);
+                b.fillField(q.rewardsLower(), i);
+            }
+            return b.freeze();
+        }
+
+        static TrigramIndex buildForGuides(List<GuideDoc> docs) {
+            int n = docs.size();
+            Builder b = new Builder(n, Math.min(n * 32, 65536));
+            for (int i = 0; i < n; i++) {
+                GuideDoc d = docs.get(i);
+                b.countField(d.titleLower(), i);
+                b.countField(d.metaLower(), i);
+                b.countField(d.textLower(), i);
+            }
+            b.preparePass2();
+            for (int i = 0; i < n; i++) {
+                GuideDoc d = docs.get(i);
+                b.fillField(d.titleLower(), i);
+                b.fillField(d.metaLower(), i);
+                b.fillField(d.textLower(), i);
+            }
+            return b.freeze();
+        }
+
+        /**
+         * Returns a narrowed candidate document ID array for {@code terms}, an empty array if
+         * definitely zero documents can match, or {@code null} if full scan is cheaper/required.
+         */
+        int[] narrowCandidates(String[] terms) {
+            int bestSlot = -1;
+            int bestCount = Integer.MAX_VALUE;
+            for (int i = 0; i < terms.length; i++) {
+                String tok = terms[i];
+                int tLen = tok.length();
+                if (tLen < 3 || !isPureAscii(tok)) {
+                    continue;
+                }
+                for (int p = 0; p <= tLen - 3; p++) {
+                    int key = encodeTrigram(tok, p);
+                    if (key == 0) continue;
+                    int slot = findSlot(key);
+                    if (slot < 0) {
+                        return EMPTY_INT;
+                    }
+                    int c = counts[slot];
+                    if (c < bestCount) {
+                        bestCount = c;
+                        bestSlot = slot;
+                    }
+                }
+            }
+            if (bestSlot < 0 || bestCount >= (docCount >>> 1)) {
+                return null;
+            }
+            int off = offsets[bestSlot];
+            return Arrays.copyOfRange(postings, off, off + bestCount);
+        }
+
+        private int findSlot(int key) {
+            int slot = mixHash(key) & mask;
+            while (true) {
+                int k = keys[slot];
+                if (k == 0) return -1;
+                if (k == key) return slot;
+                slot = (slot + 1) & mask;
+            }
+        }
+
+        private static final class Builder {
+            final int docCount;
+            int[] keys;
+            int[] counts;
+            int[] lastDoc;
+            int mask;
+            int distinct;
+            int threshold;
+            int totalPostings;
+            int[] offsets;
+            int[] cursor;
+            int[] postings;
+
+            Builder(int docCount, int expectedTrigrams) {
+                this.docCount = docCount;
+                int cap = tableSizeFor(expectedTrigrams);
+                this.keys = new int[cap];
+                this.counts = new int[cap];
+                this.lastDoc = new int[cap];
+                Arrays.fill(this.lastDoc, -1);
+                this.mask = cap - 1;
+                this.threshold = (cap * 2) / 3;
+            }
+
+            void countField(String s, int doc) {
+                if (s == null) return;
+                int len = s.length();
+                if (len < 3) return;
+                for (int p = 0; p <= len - 3; p++) {
+                    int key = encodeTrigram(s, p);
+                    if (key == 0) continue;
+                    int slot = mixHash(key) & mask;
+                    while (true) {
+                        int k = keys[slot];
+                        if (k == 0) {
+                            keys[slot] = key;
+                            counts[slot] = 1;
+                            lastDoc[slot] = doc;
+                            totalPostings++;
+                            if (++distinct >= threshold) {
+                                rehash();
+                            }
+                            break;
+                        }
+                        if (k == key) {
+                            if (lastDoc[slot] != doc) {
+                                lastDoc[slot] = doc;
+                                counts[slot]++;
+                                totalPostings++;
+                            }
+                            break;
+                        }
+                        slot = (slot + 1) & mask;
+                    }
+                }
+            }
+
+            private void rehash() {
+                int newCap = keys.length << 1;
+                int newMask = newCap - 1;
+                int[] nk = new int[newCap];
+                int[] nc = new int[newCap];
+                int[] nl = new int[newCap];
+                Arrays.fill(nl, -1);
+                for (int i = 0; i < keys.length; i++) {
+                    int ok = keys[i];
+                    if (ok != 0) {
+                        int slot = mixHash(ok) & newMask;
+                        while (nk[slot] != 0) slot = (slot + 1) & newMask;
+                        nk[slot] = ok;
+                        nc[slot] = counts[i];
+                        nl[slot] = lastDoc[i];
+                    }
+                }
+                keys = nk;
+                counts = nc;
+                lastDoc = nl;
+                mask = newMask;
+                threshold = (newCap * 2) / 3;
+            }
+
+            void preparePass2() {
+                offsets = new int[keys.length];
+                cursor = new int[keys.length];
+                int running = 0;
+                for (int i = 0; i < keys.length; i++) {
+                    if (keys[i] != 0) {
+                        offsets[i] = running;
+                        cursor[i] = running;
+                        running += counts[i];
+                    }
+                }
+                postings = new int[totalPostings];
+                Arrays.fill(lastDoc, -1);
+            }
+
+            void fillField(String s, int doc) {
+                if (s == null) return;
+                int len = s.length();
+                if (len < 3) return;
+                for (int p = 0; p <= len - 3; p++) {
+                    int key = encodeTrigram(s, p);
+                    if (key == 0) continue;
+                    int slot = mixHash(key) & mask;
+                    while (keys[slot] != key) {
+                        slot = (slot + 1) & mask;
+                    }
+                    if (lastDoc[slot] != doc) {
+                        lastDoc[slot] = doc;
+                        postings[cursor[slot]++] = doc;
+                    }
+                }
+            }
+
+            TrigramIndex freeze() {
+                return new TrigramIndex(docCount, keys, offsets, counts, mask, postings);
+            }
+        }
+
+        private static int encodeTrigram(String s, int pos) {
+            int c0 = s.charAt(pos);
+            int c1 = s.charAt(pos + 1);
+            int c2 = s.charAt(pos + 2);
+            if ((c0 | c1 | c2) >= 128) return 0;
+            return ((c0 << 14) | (c1 << 7) | c2) + 1;
+        }
+
+        private static boolean isPureAscii(String s) {
+            for (int i = 0, n = s.length(); i < n; i++) {
+                if (s.charAt(i) >= 128) return false;
+            }
+            return true;
+        }
+
+        private static int mixHash(int x) {
+            int h = x * 0x9E3779B9;
+            return h ^ (h >>> 16);
+        }
+
+        private static int tableSizeFor(int expected) {
+            long needed = Math.max(64L, ((long) expected * 3L) / 2L + 2L);
+            if (needed >= (1L << 24)) return 1 << 24;
+            return Math.max(64, Integer.highestOneBit((int) needed - 1) << 1);
+        }
+    }
 
     private record KubeJsScript(
             String relativePath,
@@ -2916,7 +3722,8 @@ public final class PackKnowledgeReader {
             long bytes,
             int lineCount,
             List<String> actions,
-            List<String> lines
+            List<String> lines,
+            String[] lineActions
     ) {
         JsonObject toSummaryJson() {
             JsonObject o = new JsonObject();
