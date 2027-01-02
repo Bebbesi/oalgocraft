@@ -10,8 +10,10 @@ import com.oalgocraft.mind.companion.net.CompanionNetworking;
 import java.text.Normalizer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -289,7 +291,33 @@ public final class CompanionAnimationController {
         }
 
         public String toJsonString() {
-            return toJson().toString();
+            StringBuilder sb = JSON_STRING_BUILDER.get();
+            sb.setLength(0);
+            sb.append("{\"animId\":");
+            appendJsonString(sb, animId);
+            sb.append(",\"speed\":").append(round3(speed));
+            sb.append(",\"blendSec\":").append(round3(blendSec));
+            sb.append(",\"loop\":").append(loop);
+            sb.append(",\"layer\":");
+            appendJsonString(sb, layer);
+            sb.append(",\"durationSec\":").append(round3(durationSec));
+            sb.append(",\"startedAtTick\":").append(startedAtTick);
+            sb.append(",\"expressionHint\":");
+            appendJsonString(sb, expressionHint);
+            sb.append(",\"targetUuid\":");
+            appendJsonString(sb, targetUuid);
+            if (targetYaw != null) {
+                sb.append(",\"targetYaw\":").append(round3(targetYaw.floatValue()));
+            }
+            if (targetPitch != null) {
+                sb.append(",\"targetPitch\":").append(round3(targetPitch.floatValue()));
+            }
+            sb.append('}');
+            String out = sb.toString();
+            if (sb.capacity() > 2048) {
+                JSON_STRING_BUILDER.set(new StringBuilder(256));
+            }
+            return out;
         }
     }
 
@@ -466,13 +494,504 @@ public final class CompanionAnimationController {
         EMOTE
     }
 
+    /**
+     * Pre-indexed catalog record eliminating all per-query Normalizer, regex, lowercase, split,
+     * and JsonObject serialization allocations on hot animation lookup &amp; blend paths.
+     */
+    private static final class IndexedEntry {
+        final AnimationEntry entry;
+        final Optional<AnimationEntry> optional;
+        final String id;
+        final String normId;
+        final String normDisplay;
+        final String[] normAliases;
+        final String[] compactAliases;
+        final int[] aliasLens;
+        final long[] aliasCharMasks;
+        final long idDisplayMask;
+        final long idDisplayBigramLo;
+        final long idDisplayBigramHi;
+        final long aliasesCharMaskUnion;
+        final long aliasesBigramLo;
+        final long aliasesBigramHi;
+        final int minAliasLen;
+        final int maxAliasLen;
+        final String searchableBlob;
+        final long searchableCharMask;
+        final long blobBigramLo;
+        final long blobBigramHi;
+        final int[] longAliasPrefix5;
+        final long prefix5Bloom;
+        final BlendClass blendClass;
+        final boolean deepRest;
+        final boolean posePrefix;
+        final JsonObject cachedJson;
+
+        IndexedEntry(AnimationEntry entry) {
+            this.entry = entry;
+            this.optional = Optional.of(entry);
+            this.id = entry.id();
+            this.normId = normalizeToken(entry.id());
+            this.normDisplay = normalizeToken(entry.displayName());
+            this.idDisplayMask = charBitmask(this.normId) | charBitmask(this.normDisplay);
+            long[] idDispBloom = new long[2];
+            accumulateBigrams(this.normId, idDispBloom);
+            accumulateBigrams(this.normDisplay, idDispBloom);
+            this.idDisplayBigramLo = idDispBloom[0];
+            this.idDisplayBigramHi = idDispBloom[1];
+
+            List<String> rawAliases = entry.aliases();
+            List<String> normList = new ArrayList<>(rawAliases.size());
+            int minLen = Integer.MAX_VALUE;
+            int maxLen = 0;
+            long unionMask = 0L;
+            StringBuilder blob = new StringBuilder(256);
+            blob.append(this.id).append('\0')
+                    .append(this.normDisplay).append('\0')
+                    .append(entry.category()).append('\0')
+                    .append(entry.subcategory());
+
+            long[] blobBloom = new long[2];
+            accumulateBigrams(this.id, blobBloom);
+            accumulateBigrams(this.normDisplay, blobBloom);
+            accumulateBigrams(entry.category(), blobBloom);
+            accumulateBigrams(entry.subcategory(), blobBloom);
+            long[] aliasBloom = new long[2];
+
+            int[] tmpPrefixes = new int[32];
+            int prefixCount = 0;
+
+            for (String alias : rawAliases) {
+                String na = normalizeToken(alias);
+                if (na.isEmpty()) {
+                    continue;
+                }
+                normList.add(na);
+                int len = na.length();
+                if (len < minLen) {
+                    minLen = len;
+                }
+                if (len > maxLen) {
+                    maxLen = len;
+                }
+                blob.append('\0').append(na);
+                accumulateBigrams(na, aliasBloom);
+                accumulateBigrams(na, blobBloom);
+
+                // Extract unique 5-char word prefixes for O(1) stem matching in tokenPresentInEntry
+                if (len >= 5) {
+                    int pos = 0;
+                    while (pos < len) {
+                        int sp = na.indexOf(' ', pos);
+                        int end = sp < 0 ? len : sp;
+                        if (end - pos >= 5) {
+                            int p5 = packPrefix5(na, pos);
+                            if (p5 >= 0) {
+                                if (prefixCount == tmpPrefixes.length) {
+                                    tmpPrefixes = Arrays.copyOf(tmpPrefixes, tmpPrefixes.length * 2);
+                                }
+                                tmpPrefixes[prefixCount++] = p5;
+                            }
+                        }
+                        if (sp < 0) {
+                            break;
+                        }
+                        pos = sp + 1;
+                    }
+                }
+            }
+
+            int n = normList.size();
+            this.normAliases = normList.toArray(new String[n]);
+            this.compactAliases = new String[n];
+            this.aliasLens = new int[n];
+            this.aliasCharMasks = new long[n];
+            for (int i = 0; i < n; i++) {
+                String na = this.normAliases[i];
+                this.compactAliases[i] = stripSpaces(na);
+                this.aliasLens[i] = na.length();
+                long m = charBitmask(na);
+                this.aliasCharMasks[i] = m;
+                unionMask |= m;
+            }
+            this.aliasesCharMaskUnion = unionMask;
+            this.aliasesBigramLo = aliasBloom[0];
+            this.aliasesBigramHi = aliasBloom[1];
+            this.minAliasLen = minLen;
+            this.maxAliasLen = maxLen;
+            this.searchableBlob = blob.toString();
+            this.searchableCharMask = charBitmask(this.searchableBlob);
+            this.blobBigramLo = blobBloom[0];
+            this.blobBigramHi = blobBloom[1];
+
+            if (prefixCount == 0) {
+                this.longAliasPrefix5 = new int[0];
+                this.prefix5Bloom = 0L;
+            } else {
+                Arrays.sort(tmpPrefixes, 0, prefixCount);
+                int unique = 1;
+                for (int i = 1; i < prefixCount; i++) {
+                    if (tmpPrefixes[i] != tmpPrefixes[unique - 1]) {
+                        tmpPrefixes[unique++] = tmpPrefixes[i];
+                    }
+                }
+                this.longAliasPrefix5 = Arrays.copyOf(tmpPrefixes, unique);
+                long bloom = 0L;
+                for (int i = 0; i < unique; i++) {
+                    bloom |= prefix5BloomBits(this.longAliasPrefix5[i]);
+                }
+                this.prefix5Bloom = bloom;
+            }
+
+            this.blendClass = computeBlendClassForEntry(entry);
+            this.deepRest = isDeepRestClip(this.id);
+            this.posePrefix = this.id.startsWith("pose_");
+            this.cachedJson = entry.toJson();
+        }
+
+        boolean hasLongAliasPrefix5(int prefix5) {
+            int[] arr = this.longAliasPrefix5;
+            int n = arr.length;
+            if (n <= 8) {
+                for (int i = 0; i < n; i++) {
+                    if (arr[i] == prefix5) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            return Arrays.binarySearch(arr, prefix5) >= 0;
+        }
+    }
+
+    /**
+     * Zero-allocation open-addressed lookup table supporting both raw {@code char[]} normalized
+     * queries and space-stripped compact queries directly from {@link QueryScratch}.
+     */
+    private static final class CharArrayLookupTable<V> {
+        private final String[] keys;
+        private final Object[] values;
+        private final int mask;
+
+        CharArrayLookupTable(Map<String, V> source) {
+            int cap = 16;
+            int minCap = Math.max(16, source.size() * 2 + 1);
+            while (cap < minCap) {
+                cap <<= 1;
+            }
+            this.keys = new String[cap];
+            this.values = new Object[cap];
+            this.mask = cap - 1;
+            for (Map.Entry<String, V> e : source.entrySet()) {
+                String k = e.getKey();
+                int idx = smearHash(k.hashCode()) & mask;
+                while (keys[idx] != null) {
+                    idx = (idx + 1) & mask;
+                }
+                keys[idx] = k;
+                values[idx] = e.getValue();
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        V getChars(char[] buf, int len) {
+            int h = 0;
+            for (int i = 0; i < len; i++) {
+                h = 31 * h + buf[i];
+            }
+            int idx = smearHash(h) & mask;
+            while (true) {
+                String k = keys[idx];
+                if (k == null) {
+                    return null;
+                }
+                if (equalsChars(k, buf, len)) {
+                    return (V) values[idx];
+                }
+                idx = (idx + 1) & mask;
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        V getCompactChars(char[] buf, int len, int compactLen) {
+            int h = 0;
+            for (int i = 0; i < len; i++) {
+                char c = buf[i];
+                if (c != ' ') {
+                    h = 31 * h + c;
+                }
+            }
+            int idx = smearHash(h) & mask;
+            while (true) {
+                String k = keys[idx];
+                if (k == null) {
+                    return null;
+                }
+                if (k.length() == compactLen && equalsCompact(k, buf, len)) {
+                    return (V) values[idx];
+                }
+                idx = (idx + 1) & mask;
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        V getTrimmedLowerAscii(String raw) {
+            int start = 0;
+            int end = raw.length();
+            while (start < end && raw.charAt(start) <= ' ') {
+                start++;
+            }
+            while (end > start && raw.charAt(end - 1) <= ' ') {
+                end--;
+            }
+            int len = end - start;
+            if (len <= 0) {
+                return null;
+            }
+            int h = 0;
+            for (int i = start; i < end; i++) {
+                char c = raw.charAt(i);
+                if (c >= 128) {
+                    return null;
+                }
+                if (c >= 'A' && c <= 'Z') {
+                    c = (char) (c + 32);
+                }
+                h = 31 * h + c;
+            }
+            int idx = smearHash(h) & mask;
+            while (true) {
+                String k = keys[idx];
+                if (k == null) {
+                    return null;
+                }
+                if (k.length() == len && equalsLowerSliceAscii(k, raw, start, len)) {
+                    return (V) values[idx];
+                }
+                idx = (idx + 1) & mask;
+            }
+        }
+
+        private static int smearHash(int h) {
+            h ^= (h >>> 16);
+            return h * 0x7FEB352D;
+        }
+    }
+
+    /**
+     * Thread-local reusable normalization and token-span scratch eliminating all per-query
+     * regex, {@code String.split}, and temporary list/array allocations in fuzzy fallback.
+     */
+    private static final class QueryScratch {
+        char[] normBuf = new char[128];
+        int normLen = 0;
+        int compactLen = 0;
+        long qMask = 0L;
+        long qBigramLo = 0L;
+        long qBigramHi = 0L;
+        int[] tokStart = new int[32];
+        int[] tokLen = new int[32];
+        long[] tokMask = new long[32];
+        long[] tokBigramLo = new long[32];
+        long[] tokBigramHi = new long[32];
+        int[] tokPrefix5 = new int[32];
+        long[] tokPrefix5Bloom = new long[32];
+        int meaningfulCount = 0;
+        int[] scoredIdx = new int[256];
+        int[] scoredVal = new int[256];
+
+        void ensureNormCap(int needed) {
+            if (normBuf.length < needed) {
+                normBuf = new char[Math.max(needed, normBuf.length * 2)];
+            }
+        }
+
+        void ensureTokenCap(int needed) {
+            if (tokStart.length < needed) {
+                int next = Math.max(needed, tokStart.length * 2);
+                tokStart = Arrays.copyOf(tokStart, next);
+                tokLen = Arrays.copyOf(tokLen, next);
+                tokMask = Arrays.copyOf(tokMask, next);
+                tokBigramLo = Arrays.copyOf(tokBigramLo, next);
+                tokBigramHi = Arrays.copyOf(tokBigramHi, next);
+                tokPrefix5 = Arrays.copyOf(tokPrefix5, next);
+                tokPrefix5Bloom = Arrays.copyOf(tokPrefix5Bloom, next);
+            }
+        }
+
+        void ensureScoredCap(int needed) {
+            if (scoredIdx.length < needed) {
+                int next = Math.max(needed, scoredIdx.length * 2);
+                scoredIdx = new int[next];
+                scoredVal = new int[next];
+            }
+        }
+
+        int normalizeInto(String raw) {
+            int rawLen = raw.length();
+            ensureNormCap(rawLen);
+            int out = 0;
+            boolean lastSep = false;
+            boolean nonAscii = false;
+            for (int i = 0; i < rawLen; i++) {
+                char c = raw.charAt(i);
+                if (c >= 128) {
+                    nonAscii = true;
+                    break;
+                }
+                if (c >= 'A' && c <= 'Z') {
+                    normBuf[out++] = (char) (c + 32);
+                    lastSep = false;
+                } else if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                    normBuf[out++] = c;
+                    lastSep = false;
+                } else if (c == '_' || c == '-' || c == ' ' || (c >= '\t' && c <= '\r')
+                        || Character.isWhitespace(c)) {
+                    if (!lastSep && out > 0) {
+                        normBuf[out++] = ' ';
+                        lastSep = true;
+                    }
+                }
+            }
+            if (nonAscii) {
+                String decomposed = Normalizer.normalize(
+                        raw.trim().toLowerCase(Locale.ROOT), Normalizer.Form.NFD);
+                int dLen = decomposed.length();
+                ensureNormCap(dLen);
+                out = 0;
+                lastSep = false;
+                for (int i = 0; i < dLen; i++) {
+                    char c = decomposed.charAt(i);
+                    if (Character.getType(c) == Character.NON_SPACING_MARK) {
+                        continue;
+                    }
+                    if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                        normBuf[out++] = c;
+                        lastSep = false;
+                    } else if (c == '_' || c == '-' || Character.isWhitespace(c)) {
+                        if (!lastSep && out > 0) {
+                            normBuf[out++] = ' ';
+                            lastSep = true;
+                        }
+                    }
+                }
+            }
+            while (out > 0 && normBuf[out - 1] == ' ') {
+                out--;
+            }
+            this.normLen = out;
+            return out;
+        }
+
+        void prepareTokensAndMasks() {
+            int len = this.normLen;
+            char[] buf = this.normBuf;
+            long mask = 0L;
+            long qBLo = 0L;
+            long qBHi = 0L;
+            for (int i = 0; i + 1 < len; i++) {
+                int bit = bigramBitIndex(buf[i], buf[i + 1]);
+                if (bit < 64) {
+                    qBLo |= (1L << bit);
+                } else {
+                    qBHi |= (1L << (bit - 64));
+                }
+            }
+            int compact = 0;
+            int tokCount = 0;
+            int pos = 0;
+            while (pos < len) {
+                int start = pos;
+                long tMask = 0L;
+                long tBLo = 0L;
+                long tBHi = 0L;
+                char prevC = 0;
+                while (pos < len) {
+                    char c = buf[pos];
+                    if (c == ' ') {
+                        mask |= (1L << 36);
+                        break;
+                    }
+                    if (pos > start) {
+                        int bit = bigramBitIndex(prevC, c);
+                        if (bit < 64) {
+                            tBLo |= (1L << bit);
+                        } else {
+                            tBHi |= (1L << (bit - 64));
+                        }
+                    }
+                    prevC = c;
+                    long cBit = charBit(c);
+                    tMask |= cBit;
+                    mask |= cBit;
+                    compact++;
+                    pos++;
+                }
+                int tLen = pos - start;
+                if (tLen >= 2) {
+                    ensureTokenCap(tokCount + 1);
+                    tokStart[tokCount] = start;
+                    tokLen[tokCount] = tLen;
+                    tokMask[tokCount] = tMask;
+                    tokBigramLo[tokCount] = tBLo;
+                    tokBigramHi[tokCount] = tBHi;
+                    if (tLen >= 5) {
+                        int p5 = packPrefix5(buf, start);
+                        tokPrefix5[tokCount] = p5;
+                        tokPrefix5Bloom[tokCount] = p5 >= 0 ? prefix5BloomBits(p5) : 0L;
+                    } else {
+                        tokPrefix5[tokCount] = -1;
+                        tokPrefix5Bloom[tokCount] = 0L;
+                    }
+                    tokCount++;
+                }
+                while (pos < len && buf[pos] == ' ') {
+                    mask |= (1L << 36);
+                    pos++;
+                }
+            }
+            this.qMask = mask;
+            this.qBigramLo = qBLo;
+            this.qBigramHi = qBHi;
+            this.compactLen = compact;
+            this.meaningfulCount = tokCount;
+        }
+    }
+
+    private static final ThreadLocal<QueryScratch> QUERY_SCRATCH =
+            ThreadLocal.withInitial(QueryScratch::new);
+    private static final ThreadLocal<StringBuilder> JSON_STRING_BUILDER =
+            ThreadLocal.withInitial(() -> new StringBuilder(256));
+
     private static final Map<String, AnimationEntry> CATALOG;
+    private static final List<AnimationEntry> ALL_ENTRIES_LIST;
+    private static final IndexedEntry[] ALL_INDEXED;
+    private static final Map<String, IndexedEntry> INDEXED_BY_ID;
     private static final Map<String, List<AnimationEntry>> BY_CATEGORY;
+    private static final Map<String, Integer> CATEGORY_COUNTS;
     private static final List<AnimationEntry> ALL_DANCES;
     private static final List<AnimationEntry> ALL_HUGS;
     private static final List<AnimationEntry> ALL_CARESSES;
+    private static final IndexedEntry[] ALL_DANCES_INDEXED;
+    private static final IndexedEntry[] ALL_HUGS_INDEXED;
+    private static final IndexedEntry[] ALL_CARESSES_INDEXED;
     private static final Map<String, String> EXACT_ALIAS_INDEX;
     private static final Map<String, String> SHORTHAND_DEFAULTS;
+    private static final Map<String, Optional<AnimationEntry>> FAST_RAW_INDEX;
+    private static final Map<String, IndexedEntry> BLEND_RAW_INDEX;
+    private static final CharArrayLookupTable<Optional<AnimationEntry>> EXACT_ID_TABLE;
+    private static final CharArrayLookupTable<Optional<AnimationEntry>> EXACT_NORM_TABLE;
+    private static final CharArrayLookupTable<Optional<AnimationEntry>> COMPACT_ALIAS_TABLE;
+    private static final Map<String, List<AnimationEntry>> CATEGORY_FILTER_INDEX;
+    private static final Map<String, IndexedEntry[]> INDEXED_CATEGORY_INDEX;
+    private static final Map<String, String> DANCE_FAMILY_INDEX;
+
+    private static volatile int catalogVersion = 1;
+    private static volatile int cachedJsonVersion = -1;
+    private static volatile JsonObject cachedCategoriesJson;
+    private static volatile JsonObject cachedAllAnimationsJson;
+    private static final ConcurrentHashMap<String, JsonObject> CACHED_CATEGORY_JSON = new ConcurrentHashMap<>();
+    private static final int MAX_CACHED_CATEGORY_JSON_ENTRIES = 64;
 
     private static final ConcurrentHashMap<UUID, RuntimeAnimState> STATES = new ConcurrentHashMap<>();
 
@@ -480,44 +999,329 @@ public final class CompanionAnimationController {
         Map<String, AnimationEntry> cat = new LinkedHashMap<>();
         registerAll16Packs(cat);
         CATALOG = Collections.unmodifiableMap(cat);
+        ALL_ENTRIES_LIST = List.copyOf(CATALOG.values());
 
         Map<String, List<AnimationEntry>> byCat = new LinkedHashMap<>();
         List<AnimationEntry> dances = new ArrayList<>();
         List<AnimationEntry> hugs = new ArrayList<>();
         List<AnimationEntry> caresses = new ArrayList<>();
         Map<String, String> aliasIdx = new LinkedHashMap<>();
+        IndexedEntry[] allIdx = new IndexedEntry[CATALOG.size()];
+        Map<String, IndexedEntry> byIdIdx = new HashMap<>(CATALOG.size() * 2);
+        List<IndexedEntry> dancesIdx = new ArrayList<>();
+        List<IndexedEntry> hugsIdx = new ArrayList<>();
+        List<IndexedEntry> caressesIdx = new ArrayList<>();
+        Map<String, List<IndexedEntry>> byCatIdx = new LinkedHashMap<>();
 
+        int entryPos = 0;
         for (AnimationEntry e : CATALOG.values()) {
+            IndexedEntry ie = new IndexedEntry(e);
+            allIdx[entryPos++] = ie;
+            byIdIdx.put(e.id(), ie);
+
             byCat.computeIfAbsent(e.category(), k -> new ArrayList<>()).add(e);
+            byCatIdx.computeIfAbsent(e.category(), k -> new ArrayList<>()).add(ie);
             if (e.isDance()) {
                 dances.add(e);
+                dancesIdx.add(ie);
             }
             if (e.isHug()) {
                 hugs.add(e);
+                hugsIdx.add(ie);
             }
             if (e.isCaress()) {
                 caresses.add(e);
+                caressesIdx.add(ie);
             }
-            aliasIdx.putIfAbsent(normalizeToken(e.id()), e.id());
-            aliasIdx.putIfAbsent(normalizeToken(e.displayName()), e.id());
-            for (String alias : e.aliases()) {
-                String norm = normalizeToken(alias);
-                if (!norm.isEmpty()) {
-                    aliasIdx.putIfAbsent(norm, e.id());
-                }
+            aliasIdx.putIfAbsent(ie.normId, e.id());
+            aliasIdx.putIfAbsent(ie.normDisplay, e.id());
+            for (String na : ie.normAliases) {
+                aliasIdx.putIfAbsent(na, e.id());
             }
         }
 
         Map<String, List<AnimationEntry>> frozenByCat = new LinkedHashMap<>();
+        Map<String, Integer> counts = new LinkedHashMap<>();
         for (Map.Entry<String, List<AnimationEntry>> en : byCat.entrySet()) {
-            frozenByCat.put(en.getKey(), Collections.unmodifiableList(en.getValue()));
+            List<AnimationEntry> frozen = List.copyOf(en.getValue());
+            frozenByCat.put(en.getKey(), frozen);
+            counts.put(en.getKey(), frozen.size());
         }
+        ALL_INDEXED = allIdx;
+        INDEXED_BY_ID = Collections.unmodifiableMap(byIdIdx);
         BY_CATEGORY = Collections.unmodifiableMap(frozenByCat);
-        ALL_DANCES = Collections.unmodifiableList(dances);
-        ALL_HUGS = Collections.unmodifiableList(hugs);
-        ALL_CARESSES = Collections.unmodifiableList(caresses);
+        CATEGORY_COUNTS = Collections.unmodifiableMap(counts);
+        ALL_DANCES = List.copyOf(dances);
+        ALL_HUGS = List.copyOf(hugs);
+        ALL_CARESSES = List.copyOf(caresses);
+        ALL_DANCES_INDEXED = dancesIdx.toArray(new IndexedEntry[0]);
+        ALL_HUGS_INDEXED = hugsIdx.toArray(new IndexedEntry[0]);
+        ALL_CARESSES_INDEXED = caressesIdx.toArray(new IndexedEntry[0]);
         EXACT_ALIAS_INDEX = Collections.unmodifiableMap(aliasIdx);
         SHORTHAND_DEFAULTS = createShorthandDefaults();
+
+        // Build exact O(1) lookup tables preserving strict CATALOG -> SHORTHAND -> EXACT_ALIAS precedence
+        Map<String, Optional<AnimationEntry>> idMap = new LinkedHashMap<>(CATALOG.size() * 2);
+        Map<String, Optional<AnimationEntry>> normMap = new LinkedHashMap<>(EXACT_ALIAS_INDEX.size() * 2);
+        Map<String, Optional<AnimationEntry>> fastRaw = new HashMap<>(EXACT_ALIAS_INDEX.size() * 3);
+        Map<String, IndexedEntry> blendRaw = new HashMap<>(EXACT_ALIAS_INDEX.size() * 3);
+        Map<String, Optional<AnimationEntry>> compactMap = new LinkedHashMap<>(EXACT_ALIAS_INDEX.size() * 2);
+
+        for (IndexedEntry ie : ALL_INDEXED) {
+            idMap.put(ie.id, ie.optional);
+            fastRaw.put(ie.id, ie.optional);
+            blendRaw.put(ie.id, ie);
+        }
+        for (Map.Entry<String, String> sh : SHORTHAND_DEFAULTS.entrySet()) {
+            IndexedEntry ie = INDEXED_BY_ID.get(sh.getValue());
+            if (ie != null) {
+                normMap.putIfAbsent(sh.getKey(), ie.optional);
+                fastRaw.putIfAbsent(sh.getKey(), ie.optional);
+                blendRaw.putIfAbsent(sh.getKey(), ie);
+                String underscored = sh.getKey().replace(' ', '_');
+                fastRaw.putIfAbsent(underscored, ie.optional);
+                blendRaw.putIfAbsent(underscored, ie);
+            }
+        }
+        for (Map.Entry<String, String> al : EXACT_ALIAS_INDEX.entrySet()) {
+            IndexedEntry ie = INDEXED_BY_ID.get(al.getValue());
+            if (ie != null) {
+                normMap.putIfAbsent(al.getKey(), ie.optional);
+                fastRaw.putIfAbsent(al.getKey(), ie.optional);
+                blendRaw.putIfAbsent(al.getKey(), ie);
+            }
+        }
+        // Also pre-index raw lowercase trimmed aliases when they resolve identically via exact precedence
+        for (IndexedEntry ie : ALL_INDEXED) {
+            for (String rawAlias : ie.entry.aliases()) {
+                String rawLow = rawAlias.trim().toLowerCase(Locale.ROOT);
+                if (!rawLow.isEmpty() && !fastRaw.containsKey(rawLow)) {
+                    String norm = normalizeToken(rawLow);
+                    Optional<AnimationEntry> expected = normMap.get(norm);
+                    if (expected != null) {
+                        fastRaw.put(rawLow, expected);
+                        IndexedEntry expIdx = INDEXED_BY_ID.get(expected.get().id());
+                        if (expIdx != null) {
+                            blendRaw.putIfAbsent(rawLow, expIdx);
+                        }
+                    }
+                }
+            }
+            for (String compact : ie.compactAliases) {
+                if (!compact.isEmpty()) {
+                    compactMap.putIfAbsent(compact, ie.optional);
+                }
+            }
+        }
+
+        FAST_RAW_INDEX = Collections.unmodifiableMap(fastRaw);
+        BLEND_RAW_INDEX = Collections.unmodifiableMap(blendRaw);
+        EXACT_ID_TABLE = new CharArrayLookupTable<>(idMap);
+        EXACT_NORM_TABLE = new CharArrayLookupTable<>(normMap);
+        COMPACT_ALIAS_TABLE = new CharArrayLookupTable<>(compactMap);
+
+        DANCE_FAMILY_INDEX = buildDanceFamilyIndex();
+        CATEGORY_FILTER_INDEX = buildCategoryFilterIndex();
+        INDEXED_CATEGORY_INDEX = buildIndexedCategoryIndex(byCatIdx);
+        ensureJsonCachesUpToDate();
+    }
+
+    private static Map<String, String> buildDanceFamilyIndex() {
+        Map<String, String> m = new HashMap<>(64);
+        for (String k : List.of("dance pop", "pop", "kpop", "disco", "idol", "pop dance", "danza pop")) {
+            m.put(k, "dance_pop");
+        }
+        for (String k : List.of("dance cute", "cute", "kawaii", "carina", "dolce", "cute dance", "danza carina")) {
+            m.put(k, "dance_cute");
+        }
+        for (String k : List.of("dance electronic", "electronic", "electro", "edm", "rave", "cyber",
+                "elettronica", "electronic dance", "danza elettronica")) {
+            m.put(k, "dance_electronic");
+        }
+        for (String k : List.of("dance classical", "classical", "classica", "ballet", "balletto", "ballroom",
+                "elegante", "classical dance", "danza classica")) {
+            m.put(k, "dance_classical");
+        }
+        for (String k : List.of("dance hiphop", "hiphop", "hip hop", "street", "break",
+                "hip hop dance", "danza hip hop")) {
+            m.put(k, "dance_hiphop");
+        }
+        for (String k : List.of("dance acrobatic", "acrobatic", "acrobatica", "acro", "show",
+                "acrobatic dance", "danza acrobatica")) {
+            m.put(k, "dance_acrobatic");
+        }
+        return Map.copyOf(m);
+    }
+
+    private static Map<String, List<AnimationEntry>> buildCategoryFilterIndex() {
+        Map<String, List<AnimationEntry>> m = new HashMap<>(128);
+        for (Map.Entry<String, List<AnimationEntry>> en : BY_CATEGORY.entrySet()) {
+            m.put(en.getKey(), en.getValue());
+            m.put(normalizeToken(en.getKey()), en.getValue());
+        }
+        for (String k : List.of("", "all", "tutte", "tutti")) {
+            m.put(k, ALL_ENTRIES_LIST);
+        }
+        for (String k : List.of("hug", "hugs", "abbraccio", "abbracci")) {
+            m.put(k, ALL_HUGS);
+        }
+        for (String k : List.of("caress", "caresses", "carezza", "carezze", "headpat", "cuddle", "coccole")) {
+            m.put(k, ALL_CARESSES);
+        }
+        List<AnimationEntry> affection = BY_CATEGORY.getOrDefault("affection", List.of());
+        m.put("affection", affection);
+        m.put("affetto", affection);
+
+        for (String k : List.of("dance", "dances", "danza", "danze", "ballo", "balli")) {
+            m.put(k, ALL_DANCES);
+        }
+        for (Map.Entry<String, String> df : DANCE_FAMILY_INDEX.entrySet()) {
+            m.put(df.getKey(), BY_CATEGORY.getOrDefault(df.getValue(), List.of()));
+        }
+
+        List<AnimationEntry> combatAll = new ArrayList<>();
+        combatAll.addAll(BY_CATEGORY.getOrDefault("combat_melee", List.of()));
+        combatAll.addAll(BY_CATEGORY.getOrDefault("combat_ranged", List.of()));
+        List<AnimationEntry> frozenCombat = List.copyOf(combatAll);
+        m.put("combat", frozenCombat);
+        m.put("combattimento", frozenCombat);
+
+        List<AnimationEntry> melee = BY_CATEGORY.getOrDefault("combat_melee", List.of());
+        for (String k : List.of("melee", "mischia", "spada", "sword", "combattimento mischia")) {
+            m.put(k, melee);
+        }
+        List<AnimationEntry> ranged = BY_CATEGORY.getOrDefault("combat_ranged", List.of());
+        for (String k : List.of("ranged", "gun", "bow", "sparo", "distanza", "combattimento distanza")) {
+            m.put(k, ranged);
+        }
+        List<AnimationEntry> loco = BY_CATEGORY.getOrDefault("locomotion", List.of());
+        for (String k : List.of("idle", "movement", "movimento", "locomotion", "move", "walk")) {
+            m.put(k, loco);
+        }
+        List<AnimationEntry> work = BY_CATEGORY.getOrDefault("work", List.of());
+        for (String k : List.of("work", "lavoro", "crafting", "mining", "mine", "craft", "build")) {
+            m.put(k, work);
+        }
+        List<AnimationEntry> surv = BY_CATEGORY.getOrDefault("survival", List.of());
+        for (String k : List.of("survival", "surv", "sopravvivenza", "eat", "drink")) {
+            m.put(k, surv);
+        }
+        List<AnimationEntry> social = BY_CATEGORY.getOrDefault("social", List.of());
+        m.put("social", social);
+        m.put("sociale", social);
+
+        List<AnimationEntry> emotional = BY_CATEGORY.getOrDefault("emotional", List.of());
+        for (String k : List.of("emotional", "emotion", "emotions", "emozioni", "emozionale", "mood")) {
+            m.put(k, emotional);
+        }
+        List<AnimationEntry> emotes = new ArrayList<>();
+        emotes.addAll(social);
+        emotes.addAll(emotional);
+        List<AnimationEntry> frozenEmotes = List.copyOf(emotes);
+        m.put("emote", frozenEmotes);
+        m.put("emotes", frozenEmotes);
+
+        List<AnimationEntry> relax = BY_CATEGORY.getOrDefault("relax", List.of());
+        for (String k : List.of("relax", "riposo", "sit", "lay")) {
+            m.put(k, relax);
+        }
+        List<AnimationEntry> fantasy = BY_CATEGORY.getOrDefault("fantasy", List.of());
+        for (String k : List.of("fantasy", "magic", "magia")) {
+            m.put(k, fantasy);
+        }
+        List<AnimationEntry> poses = new ArrayList<>();
+        poses.addAll(relax);
+        poses.addAll(fantasy);
+        List<AnimationEntry> frozenPoses = List.copyOf(poses);
+        for (String k : List.of("pose", "poses", "pose relax", "relax fantasy")) {
+            m.put(k, frozenPoses);
+        }
+        return Map.copyOf(m);
+    }
+
+    private static Map<String, IndexedEntry[]> buildIndexedCategoryIndex(
+            Map<String, List<IndexedEntry>> byCatIdx
+    ) {
+        Map<String, IndexedEntry[]> m = new HashMap<>(128);
+        for (Map.Entry<String, List<AnimationEntry>> en : CATEGORY_FILTER_INDEX.entrySet()) {
+            List<AnimationEntry> entries = en.getValue();
+            if (entries == ALL_ENTRIES_LIST) {
+                m.put(en.getKey(), ALL_INDEXED);
+            } else if (entries == ALL_DANCES) {
+                m.put(en.getKey(), ALL_DANCES_INDEXED);
+            } else if (entries == ALL_HUGS) {
+                m.put(en.getKey(), ALL_HUGS_INDEXED);
+            } else if (entries == ALL_CARESSES) {
+                m.put(en.getKey(), ALL_CARESSES_INDEXED);
+            } else {
+                IndexedEntry[] arr = new IndexedEntry[entries.size()];
+                for (int i = 0; i < entries.size(); i++) {
+                    arr[i] = INDEXED_BY_ID.get(entries.get(i).id());
+                }
+                m.put(en.getKey(), arr);
+            }
+        }
+        return Map.copyOf(m);
+    }
+
+    private static void ensureJsonCachesUpToDate() {
+        int ver = catalogVersion;
+        if (cachedJsonVersion == ver && cachedAllAnimationsJson != null && cachedCategoriesJson != null) {
+            return;
+        }
+        synchronized (CACHED_CATEGORY_JSON) {
+            if (cachedJsonVersion == ver && cachedAllAnimationsJson != null && cachedCategoriesJson != null) {
+                return;
+            }
+            JsonObject cats = new JsonObject();
+            for (Map.Entry<String, Integer> e : CATEGORY_COUNTS.entrySet()) {
+                cats.addProperty(e.getKey(), e.getValue());
+            }
+            cats.addProperty("hug", ALL_HUGS.size());
+            cats.addProperty("caress", ALL_CARESSES.size());
+            cats.addProperty("dance", ALL_DANCES.size());
+
+            JsonObject allJson = buildListAnimationsJsonObject("all", "", ALL_INDEXED, cats);
+            CACHED_CATEGORY_JSON.clear();
+            CACHED_CATEGORY_JSON.put("all", allJson);
+            for (String key : List.of("hug", "caress", "dance", "combat", "emote", "pose")) {
+                IndexedEntry[] pool = INDEXED_CATEGORY_INDEX.get(key);
+                if (pool != null) {
+                    CACHED_CATEGORY_JSON.put(key, buildListAnimationsJsonObject(key, "", pool, cats));
+                }
+            }
+            for (String catKey : BY_CATEGORY.keySet()) {
+                IndexedEntry[] pool = INDEXED_CATEGORY_INDEX.get(catKey);
+                if (pool != null) {
+                    CACHED_CATEGORY_JSON.put(catKey, buildListAnimationsJsonObject(catKey, "", pool, cats));
+                }
+            }
+            cachedCategoriesJson = cats;
+            cachedAllAnimationsJson = allJson;
+            cachedJsonVersion = ver;
+        }
+    }
+
+    private static JsonObject buildListAnimationsJsonObject(
+            String categoryLabel,
+            String safeQuery,
+            IndexedEntry[] matched,
+            JsonObject cats
+    ) {
+        JsonObject o = JsonUtil.ok();
+        o.addProperty("count", matched.length);
+        o.addProperty("totalCatalogSize", CATALOG.size());
+        o.addProperty("category", categoryLabel);
+        if (!safeQuery.isEmpty()) {
+            o.addProperty("query", safeQuery);
+        }
+        o.add("categories", cats);
+        JsonArray arr = new JsonArray(matched.length);
+        for (int i = 0; i < matched.length; i++) {
+            arr.add(matched[i].cachedJson);
+        }
+        o.add("animations", arr);
+        return o;
     }
 
     private static Map<String, String> createShorthandDefaults() {
@@ -605,25 +1409,43 @@ public final class CompanionAnimationController {
     }
 
     public static Map<String, Integer> categoryCounts() {
-        Map<String, Integer> counts = new LinkedHashMap<>();
-        for (Map.Entry<String, List<AnimationEntry>> e : BY_CATEGORY.entrySet()) {
-            counts.put(e.getKey(), e.getValue().size());
-        }
-        return Collections.unmodifiableMap(counts);
+        return CATEGORY_COUNTS;
     }
 
     public static Optional<AnimationEntry> getAnimation(String canonicalId) {
-        if (canonicalId == null || canonicalId.isBlank()) {
+        if (canonicalId == null || canonicalId.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(CATALOG.get(canonicalId.trim().toLowerCase(Locale.ROOT)));
+        IndexedEntry fast = INDEXED_BY_ID.get(canonicalId);
+        if (fast != null) {
+            return fast.optional;
+        }
+        Optional<AnimationEntry> ciHit = EXACT_ID_TABLE.getTrimmedLowerAscii(canonicalId);
+        if (ciHit != null) {
+            return ciHit;
+        }
+        String trimmed = canonicalId.trim();
+        if (trimmed.isEmpty()) {
+            return Optional.empty();
+        }
+        IndexedEntry ie = INDEXED_BY_ID.get(trimmed.toLowerCase(Locale.ROOT));
+        return ie != null ? ie.optional : Optional.empty();
     }
 
     /**
      * Resolves an animation clip from an exact ID or bilingual Italian/English alias or phrase.
+     * Pre-indexed O(1) exact/shorthand/alias lookup with zero-allocation fuzzy fallback.
      */
     public static Optional<AnimationEntry> resolveAnimation(String query) {
-        return resolveFromPool(query, CATALOG.values());
+        if (query == null || query.isEmpty()) {
+            return Optional.empty();
+        }
+        // O(1) fast exact hit on raw canonical ID, shorthand, or alias (0 bytes allocated)
+        Optional<AnimationEntry> fast = FAST_RAW_INDEX.get(query);
+        if (fast != null) {
+            return fast;
+        }
+        return resolveFullCatalogSlow(query);
     }
 
     /**
@@ -631,74 +1453,94 @@ public final class CompanionAnimationController {
      * {@code "caress"}, {@code "dance"}, {@code "dance_cute"}, {@code "combat"}).
      */
     public static Optional<AnimationEntry> resolveAnimationInCategory(String query, String categoryOrSub) {
-        List<AnimationEntry> pool = filterByCategory(categoryOrSub);
-        if (pool.isEmpty()) {
+        IndexedEntry[] pool = filterIndexedByCategory(categoryOrSub);
+        if (pool.length == 0) {
             return Optional.empty();
         }
         if (query == null || query.isBlank()) {
-            return Optional.of(pool.get(0));
+            return pool[0].optional;
         }
-        return resolveFromPool(query, pool);
+        return resolveFromIndexedPool(query, pool, pool == ALL_INDEXED);
     }
 
     /**
      * Lists animations filtered by optional {@code category} and optional fuzzy bilingual {@code query}.
      */
     public static List<AnimationEntry> listAnimations(String category, String query) {
-        List<AnimationEntry> base = filterByCategory(category);
-        if (query == null || query.isBlank()) {
-            return base;
+        if (query == null || query.isEmpty()) {
+            return filterByCategory(category);
         }
-        String normQ = normalizeToken(query);
-        if (normQ.isEmpty()) {
-            return base;
+        IndexedEntry[] base = filterIndexedByCategory(category);
+        if (base.length == 0) {
+            return List.of();
         }
-        List<ScoredEntry> scored = new ArrayList<>();
-        for (AnimationEntry e : base) {
-            int score = scoreMatch(e, normQ);
-            if (score > 0) {
-                scored.add(new ScoredEntry(e, score));
-            }
+        QueryScratch qs = QUERY_SCRATCH.get();
+        if (qs.normalizeInto(query) == 0) {
+            return filterByCategory(category);
         }
-        scored.sort((a, b) -> {
-            int cmp = Integer.compare(b.score, a.score);
-            return cmp != 0 ? cmp : a.entry.id().compareTo(b.entry.id());
-        });
-        List<AnimationEntry> out = new ArrayList<>(scored.size());
-        for (ScoredEntry s : scored) {
-            out.add(s.entry);
+        qs.prepareTokensAndMasks();
+        int matchCount = scoreAndSortPool(base, qs);
+        if (matchCount == 0) {
+            return List.of();
+        }
+        List<AnimationEntry> out = new ArrayList<>(matchCount);
+        int[] indices = qs.scoredIdx;
+        for (int i = 0; i < matchCount; i++) {
+            out.add(base[indices[i]].entry);
         }
         return out;
     }
 
     /**
      * Builds the structured JSON response for {@code companion.list_animations}.
+     * Pre-cached for full-catalog and category-only queries (rebuilt only if catalog changes).
      */
     public static JsonObject listAnimationsJson(String category, String query) {
-        String safeCat = category == null ? "" : category.trim().toLowerCase(Locale.ROOT);
-        String safeQuery = query == null ? "" : query.trim();
-        List<AnimationEntry> matched = listAnimations(safeCat, safeQuery);
+        boolean catEmpty = (category == null || category.isEmpty());
+        boolean queryEmpty = (query == null || query.isEmpty());
+        ensureJsonCachesUpToDate();
+        if (catEmpty && queryEmpty) {
+            return cachedAllAnimationsJson;
+        }
+
+        String safeCat = catEmpty ? "" : category.trim().toLowerCase(Locale.ROOT);
+        String safeQuery = queryEmpty ? "" : query.trim();
+
+        if (safeQuery.isEmpty()) {
+            if (safeCat.isEmpty() || "all".equals(safeCat)) {
+                return cachedAllAnimationsJson;
+            }
+            JsonObject cached = CACHED_CATEGORY_JSON.get(safeCat);
+            if (cached != null) {
+                return cached;
+            }
+            IndexedEntry[] matched = filterIndexedByCategory(safeCat);
+            JsonObject built = buildListAnimationsJsonObject(safeCat, "", matched, cachedCategoriesJson);
+            if (CACHED_CATEGORY_JSON.size() < MAX_CACHED_CATEGORY_JSON_ENTRIES) {
+                CACHED_CATEGORY_JSON.putIfAbsent(safeCat, built);
+            }
+            return built;
+        }
+
+        IndexedEntry[] base = filterIndexedByCategory(safeCat);
+        String catLabel = safeCat.isEmpty() ? "all" : safeCat;
+        QueryScratch qs = QUERY_SCRATCH.get();
+        if (qs.normalizeInto(safeQuery) == 0) {
+            return buildListAnimationsJsonObject(catLabel, safeQuery, base, cachedCategoriesJson);
+        }
+        qs.prepareTokensAndMasks();
+        int matchCount = scoreAndSortPool(base, qs);
 
         JsonObject o = JsonUtil.ok();
-        o.addProperty("count", matched.size());
+        o.addProperty("count", matchCount);
         o.addProperty("totalCatalogSize", CATALOG.size());
-        o.addProperty("category", safeCat.isEmpty() ? "all" : safeCat);
-        if (!safeQuery.isEmpty()) {
-            o.addProperty("query", safeQuery);
-        }
-
-        JsonObject cats = new JsonObject();
-        for (Map.Entry<String, Integer> e : categoryCounts().entrySet()) {
-            cats.addProperty(e.getKey(), e.getValue());
-        }
-        cats.addProperty("hug", ALL_HUGS.size());
-        cats.addProperty("caress", ALL_CARESSES.size());
-        cats.addProperty("dance", ALL_DANCES.size());
-        o.add("categories", cats);
-
-        JsonArray arr = new JsonArray();
-        for (AnimationEntry e : matched) {
-            arr.add(e.toJson());
+        o.addProperty("category", catLabel);
+        o.addProperty("query", safeQuery);
+        o.add("categories", cachedCategoriesJson);
+        JsonArray arr = new JsonArray(matchCount);
+        int[] indices = qs.scoredIdx;
+        for (int i = 0; i < matchCount; i++) {
+            arr.add(base[indices[i]].cachedJson);
         }
         o.add("animations", arr);
         return o;
@@ -725,7 +1567,7 @@ public final class CompanionAnimationController {
             return pickNonRepeating(pool, history);
         }
 
-        Optional<AnimationEntry> resolved = resolveFromPool(style, ALL_DANCES);
+        Optional<AnimationEntry> resolved = resolveFromIndexedPool(style, ALL_DANCES_INDEXED, false);
         if (resolved.isPresent()) {
             recordRecent(history, resolved.get().id());
             return resolved.get();
@@ -749,7 +1591,7 @@ public final class CompanionAnimationController {
         if (norm.equals("random") || norm.equals("any") || norm.equals("casuale")) {
             return pickNonRepeating(ALL_HUGS, history);
         }
-        Optional<AnimationEntry> resolved = resolveFromPool(style, ALL_HUGS);
+        Optional<AnimationEntry> resolved = resolveFromIndexedPool(style, ALL_HUGS_INDEXED, false);
         if (resolved.isPresent()) {
             recordRecent(history, resolved.get().id());
             return resolved.get();
@@ -777,7 +1619,7 @@ public final class CompanionAnimationController {
         if (norm.equals("random") || norm.equals("any") || norm.equals("casuale")) {
             return pickNonRepeating(ALL_CARESSES, history);
         }
-        Optional<AnimationEntry> resolved = resolveFromPool(style, ALL_CARESSES);
+        Optional<AnimationEntry> resolved = resolveFromIndexedPool(style, ALL_CARESSES_INDEXED, false);
         if (resolved.isPresent()) {
             recordRecent(history, resolved.get().id());
             return resolved.get();
@@ -796,7 +1638,18 @@ public final class CompanionAnimationController {
     }
 
     public static AnimationState parseAnimationState(String json) {
-        if (json == null || json.isBlank()) {
+        if (json == null || json.isEmpty()) {
+            return AnimationState.AUTO;
+        }
+        AnimationState fast = tryParseAnimationStateFast(json);
+        if (fast != null) {
+            return fast;
+        }
+        return parseAnimationStateWithGson(json);
+    }
+
+    private static AnimationState parseAnimationStateWithGson(String json) {
+        if (json.isBlank()) {
             return AnimationState.AUTO;
         }
         try {
@@ -826,6 +1679,308 @@ public final class CompanionAnimationController {
         } catch (Throwable ignored) {
             return AnimationState.AUTO;
         }
+    }
+
+    /**
+     * Zero-AST fast parser for flat {@link AnimationState} JSON objects. Returns {@code null}
+     * to fall back to Gson whenever escape sequences, nested objects/arrays, or unusual syntax occur.
+     */
+    private static AnimationState tryParseAnimationStateFast(String json) {
+        int len = json.length();
+        int i = skipWs(json, 0, len);
+        if (i >= len) {
+            return AnimationState.AUTO;
+        }
+        if (json.charAt(i) != '{') {
+            return null;
+        }
+        i = skipWs(json, i + 1, len);
+
+        String animId = ANIM_AUTO;
+        float speed = DEFAULT_SPEED;
+        float blendSec = DEFAULT_BLEND_SEC;
+        boolean loop = true;
+        String layer = LAYER_FULL_BODY;
+        float durationSec = 0.0f;
+        long startedAtTick = 0L;
+        String expressionHint = "";
+        String targetUuid = "";
+        Float targetYaw = null;
+        Float targetPitch = null;
+
+        if (i < len && json.charAt(i) == '}') {
+            i = skipWs(json, i + 1, len);
+            return i == len ? AnimationState.AUTO : null;
+        }
+
+        while (i < len) {
+            if (json.charAt(i) != '"') {
+                return null;
+            }
+            int keyStart = i + 1;
+            int keyEnd = findPlainStringEnd(json, keyStart, len);
+            if (keyEnd < 0) {
+                return null;
+            }
+            i = skipWs(json, keyEnd + 1, len);
+            if (i >= len || json.charAt(i) != ':') {
+                return null;
+            }
+            i = skipWs(json, i + 1, len);
+            if (i >= len) {
+                return null;
+            }
+
+            char vc = json.charAt(i);
+            int keyLen = keyEnd - keyStart;
+            if (vc == '"') {
+                int valStart = i + 1;
+                int valEnd = findPlainStringEnd(json, valStart, len);
+                if (valEnd < 0) {
+                    return null;
+                }
+                i = valEnd + 1;
+                if (keyLen == 6 && json.regionMatches(keyStart, "animId", 0, 6)) {
+                    animId = matchKnownAnimIdSlice(json, valStart, valEnd);
+                } else if (keyLen == 5 && json.regionMatches(keyStart, "layer", 0, 5)) {
+                    layer = matchKnownLayerSlice(json, valStart, valEnd);
+                } else if (keyLen == 14 && json.regionMatches(keyStart, "expressionHint", 0, 14)) {
+                    expressionHint = valStart == valEnd ? "" : json.substring(valStart, valEnd);
+                } else if (keyLen == 10 && json.regionMatches(keyStart, "targetUuid", 0, 10)) {
+                    targetUuid = valStart == valEnd ? "" : json.substring(valStart, valEnd);
+                } else if (keyLen == 5 || keyLen == 8 || keyLen == 11 || keyLen == 13 || keyLen == 4
+                        || keyLen == 9) {
+                    // Numeric/bool field supplied as string -> fall back to Gson for exact coercions
+                    return null;
+                }
+            } else if (vc == '{' || vc == '[') {
+                return null;
+            } else {
+                int valStart = i;
+                while (i < len) {
+                    char c = json.charAt(i);
+                    if (c == ',' || c == '}' || c <= ' ') {
+                        break;
+                    }
+                    i++;
+                }
+                int valEnd = i;
+                int valLen = valEnd - valStart;
+                if (valLen <= 0) {
+                    return null;
+                }
+                boolean isNull = valLen == 4 && json.regionMatches(valStart, "null", 0, 4);
+                if (!isNull) {
+                    if (keyLen == 4 && json.regionMatches(keyStart, "loop", 0, 4)) {
+                        if (valLen == 4 && json.regionMatches(valStart, "true", 0, 4)) {
+                            loop = true;
+                        } else if (valLen == 5 && json.regionMatches(valStart, "false", 0, 5)) {
+                            loop = false;
+                        } else {
+                            return null;
+                        }
+                    } else if (keyLen == 5 && json.regionMatches(keyStart, "speed", 0, 5)) {
+                        speed = (float) parseFastDouble(json, valStart, valEnd);
+                        if (!Float.isFinite(speed)) return null;
+                    } else if (keyLen == 8 && json.regionMatches(keyStart, "blendSec", 0, 8)) {
+                        blendSec = (float) parseFastDouble(json, valStart, valEnd);
+                        if (!Float.isFinite(blendSec)) return null;
+                    } else if (keyLen == 11 && json.regionMatches(keyStart, "durationSec", 0, 11)) {
+                        durationSec = (float) parseFastDouble(json, valStart, valEnd);
+                        if (!Float.isFinite(durationSec)) return null;
+                    } else if (keyLen == 13 && json.regionMatches(keyStart, "startedAtTick", 0, 13)) {
+                        long parsedTick = parseFastLong(json, valStart, valEnd);
+                        if (parsedTick == Long.MIN_VALUE) return null;
+                        startedAtTick = parsedTick;
+                    } else if (keyLen == 9 && json.regionMatches(keyStart, "targetYaw", 0, 9)) {
+                        double d = parseFastDouble(json, valStart, valEnd);
+                        if (!Double.isFinite(d)) return null;
+                        targetYaw = (float) d;
+                    } else if (keyLen == 11 && json.regionMatches(keyStart, "targetPitch", 0, 11)) {
+                        double d = parseFastDouble(json, valStart, valEnd);
+                        if (!Double.isFinite(d)) return null;
+                        targetPitch = (float) d;
+                    }
+                }
+            }
+
+            i = skipWs(json, i, len);
+            if (i >= len) {
+                return null;
+            }
+            char sep = json.charAt(i);
+            if (sep == ',') {
+                i = skipWs(json, i + 1, len);
+            } else if (sep == '}') {
+                i = skipWs(json, i + 1, len);
+                if (i != len) {
+                    return null;
+                }
+                return new AnimationState(animId, speed, blendSec, loop, layer, durationSec,
+                        startedAtTick, expressionHint, targetUuid, targetYaw, targetPitch);
+            } else {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private static String matchKnownAnimIdSlice(String s, int start, int end) {
+        int len = end - start;
+        if (len == 4 && s.regionMatches(start, ANIM_AUTO, 0, 4)) {
+            return ANIM_AUTO;
+        }
+        return s.substring(start, end);
+    }
+
+    private static String matchKnownLayerSlice(String s, int start, int end) {
+        int len = end - start;
+        if (len == 9 && s.regionMatches(start, LAYER_FULL_BODY, 0, 9)) return LAYER_FULL_BODY;
+        if (len == 10 && s.regionMatches(start, LAYER_UPPER_BODY, 0, 10)) return LAYER_UPPER_BODY;
+        if (len == 10 && s.regionMatches(start, LAYER_LOWER_BODY, 0, 10)) return LAYER_LOWER_BODY;
+        if (len == 9 && s.regionMatches(start, LAYER_ARMS_ONLY, 0, 9)) return LAYER_ARMS_ONLY;
+        if (len == 9 && s.regionMatches(start, LAYER_HEAD_ONLY, 0, 9)) return LAYER_HEAD_ONLY;
+        if (len == 10 && s.regionMatches(start, LAYER_HANDS_ONLY, 0, 10)) return LAYER_HANDS_ONLY;
+        if (len == 13 && s.regionMatches(start, LAYER_LEFT_ARM_ONLY, 0, 13)) return LAYER_LEFT_ARM_ONLY;
+        if (len == 14 && s.regionMatches(start, LAYER_RIGHT_ARM_ONLY, 0, 14)) return LAYER_RIGHT_ARM_ONLY;
+        if (len == 14 && s.regionMatches(start, LAYER_TAIL_EARS_ONLY, 0, 14)) return LAYER_TAIL_EARS_ONLY;
+        return s.substring(start, end);
+    }
+
+    private static int skipWs(String s, int idx, int len) {
+        while (idx < len && s.charAt(idx) <= ' ') {
+            idx++;
+        }
+        return idx;
+    }
+
+    private static int findPlainStringEnd(String s, int start, int len) {
+        for (int i = start; i < len; i++) {
+            char c = s.charAt(i);
+            if (c == '"') {
+                return i;
+            }
+            if (c == '\\' || c < 0x20) {
+                return -1;
+            }
+        }
+        return -1;
+    }
+
+    private static long parseFastLong(String s, int start, int end) {
+        if (start >= end) {
+            return Long.MIN_VALUE;
+        }
+        boolean neg = false;
+        int i = start;
+        if (s.charAt(i) == '-') {
+            neg = true;
+            i++;
+            if (i >= end) {
+                return Long.MIN_VALUE;
+            }
+        }
+        if (end - i > 18) {
+            return Long.MIN_VALUE;
+        }
+        long val = 0L;
+        for (; i < end; i++) {
+            char c = s.charAt(i);
+            if (c < '0' || c > '9') {
+                return Long.MIN_VALUE;
+            }
+            val = val * 10L + (c - '0');
+        }
+        return neg ? -val : val;
+    }
+
+    private static double parseFastDouble(String s, int start, int end) {
+        if (start >= end) {
+            return Double.NaN;
+        }
+        int i = start;
+        boolean neg = false;
+        char first = s.charAt(i);
+        if (first == '-') {
+            neg = true;
+            i++;
+            if (i >= end) {
+                return Double.NaN;
+            }
+        }
+        long intPart = 0L;
+        int digits = 0;
+        while (i < end) {
+            char c = s.charAt(i);
+            if (c >= '0' && c <= '9') {
+                if (digits >= 15) {
+                    return Double.NaN;
+                }
+                intPart = intPart * 10L + (c - '0');
+                digits++;
+                i++;
+            } else {
+                break;
+            }
+        }
+        if (digits == 0) {
+            return Double.NaN;
+        }
+        if (i == end) {
+            return neg ? -intPart : intPart;
+        }
+        if (s.charAt(i) != '.') {
+            return Double.NaN;
+        }
+        i++;
+        long fracPart = 0L;
+        double scale = 1.0;
+        int fracDigits = 0;
+        while (i < end) {
+            char c = s.charAt(i);
+            if (c >= '0' && c <= '9') {
+                if (fracDigits >= 9) {
+                    return Double.NaN;
+                }
+                fracPart = fracPart * 10L + (c - '0');
+                scale *= 10.0;
+                fracDigits++;
+                i++;
+            } else {
+                return Double.NaN;
+            }
+        }
+        if (fracDigits == 0) {
+            return Double.NaN;
+        }
+        double res = intPart + (fracPart / scale);
+        return neg ? -res : res;
+    }
+
+    private static void appendJsonString(StringBuilder sb, String s) {
+        sb.append('"');
+        for (int i = 0, n = s.length(); i < n; i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"' -> sb.append("\\\"");
+                case '\\' -> sb.append("\\\\");
+                case '\b' -> sb.append("\\b");
+                case '\f' -> sb.append("\\f");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c < 0x20) {
+                        sb.append("\\u00");
+                        sb.append(Character.forDigit((c >>> 4) & 0xF, 16));
+                        sb.append(Character.forDigit(c & 0xF, 16));
+                    } else {
+                        sb.append(c);
+                    }
+                }
+            }
+        }
+        sb.append('"');
     }
 
     /**
@@ -925,9 +2080,15 @@ public final class CompanionAnimationController {
         double safeCompEye = (Double.isFinite(companionEyeHeight) && companionEyeHeight > 0.1)
                 ? companionEyeHeight : OalgoCompanionEntity.EYE_HEIGHT;
         double aimY = targetY + safeTargetEye * 0.92;
-        float[] angles = computeFacingAngles(standX, standY + safeCompEye, standZ, targetX, aimY, targetZ);
+        double dx = targetX - standX;
+        double dy = aimY - (standY + safeCompEye);
+        double dz = targetZ - standZ;
+        double horiz = Math.hypot(dx, dz);
+        float yaw = horiz > 1e-6 ? wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz))) : 0.0f;
+        float pitch = (float) Math.max(-60.0, Math.min(60.0,
+                -Math.toDegrees(Math.atan2(dy, Math.max(1e-4, horiz)))));
 
-        return new ProximityAlignment(standX, standY, standZ, angles[0], angles[1], safeDist);
+        return new ProximityAlignment(standX, standY, standZ, yaw, pitch, safeDist);
     }
 
     public static ProximityAlignment computeHugAlignment(
@@ -1014,10 +2175,40 @@ public final class CompanionAnimationController {
      * </ul>
      */
     public static float recommendedBlendSec(String prevClipId, String nextClipId) {
-        String prevNorm = canonicalizeForBlend(prevClipId);
-        String nextNorm = canonicalizeForBlend(nextClipId);
-        BlendClass prev = classifyForBlend(prevNorm);
-        BlendClass next = classifyForBlend(nextNorm);
+        IndexedEntry prevEntry = lookupIndexedForBlend(prevClipId);
+        IndexedEntry nextEntry = lookupIndexedForBlend(nextClipId);
+
+        BlendClass prev;
+        String prevNorm;
+        boolean prevDeepRest;
+        boolean prevPosePrefix;
+        if (prevEntry != null) {
+            prev = prevEntry.blendClass;
+            prevNorm = prevEntry.id;
+            prevDeepRest = prevEntry.deepRest;
+            prevPosePrefix = prevEntry.posePrefix;
+        } else {
+            prevNorm = canonicalizeForBlendSlow(prevClipId);
+            prev = classifyForBlendSlow(prevNorm);
+            prevDeepRest = isDeepRestClip(prevNorm);
+            prevPosePrefix = prevNorm.startsWith("pose_");
+        }
+
+        BlendClass next;
+        String nextNorm;
+        boolean nextDeepRest;
+        boolean nextPosePrefix;
+        if (nextEntry != null) {
+            next = nextEntry.blendClass;
+            nextNorm = nextEntry.id;
+            nextDeepRest = nextEntry.deepRest;
+            nextPosePrefix = nextEntry.posePrefix;
+        } else {
+            nextNorm = canonicalizeForBlendSlow(nextClipId);
+            next = classifyForBlendSlow(nextNorm);
+            nextDeepRest = isDeepRestClip(nextNorm);
+            nextPosePrefix = nextNorm.startsWith("pose_");
+        }
 
         // 1. Urgent flinch / recoil always snaps immediately (0.10–0.14s)
         if (next == BlendClass.FLINCH_RECOIL) {
@@ -1076,10 +2267,10 @@ public final class CompanionAnimationController {
         // 5. Calm idle shifts & restful relax poses (0.50–0.65s)
         if ((prev == BlendClass.IDLE_SHIFT || prev == BlendClass.AUTO)
                 && (next == BlendClass.IDLE_SHIFT || next == BlendClass.AUTO)) {
-            if (isDeepRestClip(prevNorm) || isDeepRestClip(nextNorm)) {
+            if (prevDeepRest || nextDeepRest) {
                 return 0.65f;
             }
-            if (prevNorm.startsWith("pose_") || nextNorm.startsWith("pose_")) {
+            if (prevPosePrefix || nextPosePrefix) {
                 return 0.60f;
             }
             if (prev == BlendClass.IDLE_SHIFT && next == BlendClass.IDLE_SHIFT) {
@@ -1102,21 +2293,31 @@ public final class CompanionAnimationController {
             return 0.24f;
         }
         if (next == BlendClass.EMOTE) {
-            AnimationEntry entry = CATALOG.get(nextNorm);
+            AnimationEntry entry = nextEntry != null ? nextEntry.entry : CATALOG.get(nextNorm);
             return entry != null ? clampBlendSec(entry.defaultBlendSec()) : DEFAULT_BLEND_SEC;
         }
         return DEFAULT_BLEND_SEC;
     }
 
-    private static String canonicalizeForBlend(String rawClipId) {
-        if (rawClipId == null || rawClipId.isBlank()) {
+    private static IndexedEntry lookupIndexedForBlend(String rawClipId) {
+        if (rawClipId == null || rawClipId.isEmpty() || ANIM_AUTO.equals(rawClipId)) {
+            return null;
+        }
+        return BLEND_RAW_INDEX.get(rawClipId);
+    }
+
+    private static String canonicalizeForBlendSlow(String rawClipId) {
+        if (rawClipId == null || rawClipId.isEmpty() || ANIM_AUTO.equals(rawClipId)) {
+            return ANIM_AUTO;
+        }
+        if (rawClipId.isBlank()) {
             return ANIM_AUTO;
         }
         String trimmed = rawClipId.trim().toLowerCase(Locale.ROOT);
         if (trimmed.equals(ANIM_AUTO) || trimmed.equals("none") || trimmed.equals("off") || trimmed.equals("clear")) {
             return ANIM_AUTO;
         }
-        if (CATALOG.containsKey(trimmed)) {
+        if (INDEXED_BY_ID.containsKey(trimmed)) {
             return trimmed;
         }
         String norm = normalizeToken(trimmed);
@@ -1131,44 +2332,54 @@ public final class CompanionAnimationController {
         return trimmed;
     }
 
-    private static BlendClass classifyForBlend(String clipId) {
-        if (clipId == null || clipId.isEmpty() || ANIM_AUTO.equals(clipId)) {
-            return BlendClass.AUTO;
-        }
+    private static BlendClass computeBlendClassForEntry(AnimationEntry entry) {
+        String clipId = entry.id();
         if (clipId.equals("combat_hit_flinch") || clipId.equals("combat_pistol_recoil")
                 || clipId.equals("combat_rifle_recoil") || clipId.equals("emote_surprised_jump")
                 || clipId.contains("flinch") || clipId.contains("recoil")) {
             return BlendClass.FLINCH_RECOIL;
         }
-        AnimationEntry entry = CATALOG.get(clipId);
-        if (entry != null) {
-            String cat = entry.category();
-            if ("combat_melee".equals(cat) || "combat_ranged".equals(cat)) {
-                return BlendClass.COMBAT_ACTIVE;
-            }
-            if ("affection".equals(cat)) {
-                return isGentleAffectionClip(clipId) ? BlendClass.AFFECTION_GENTLE : BlendClass.AFFECTION;
-            }
-            if ("dance_classical".equals(cat)) {
-                return BlendClass.DANCE_GRACEFUL;
-            }
-            if (entry.isDance()) {
-                return BlendClass.DANCE;
-            }
-            if ("relax".equals(cat) || "idle".equals(entry.subcategory())
-                    || clipId.equals("pose_meditate_float")
-                    || clipId.equals("surv_sleep_breathe")
-                    || clipId.equals("emote_yawn_stretch")
-                    || clipId.equals("emote_bored_sigh")) {
-                return BlendClass.IDLE_SHIFT;
-            }
-            if ("work".equals(cat)) {
-                return BlendClass.WORK;
-            }
-            if ("locomotion".equals(cat)) {
-                return BlendClass.LOCOMOTION_MOVE;
-            }
-            return BlendClass.EMOTE;
+        String cat = entry.category();
+        if ("combat_melee".equals(cat) || "combat_ranged".equals(cat)) {
+            return BlendClass.COMBAT_ACTIVE;
+        }
+        if ("affection".equals(cat)) {
+            return isGentleAffectionClip(clipId) ? BlendClass.AFFECTION_GENTLE : BlendClass.AFFECTION;
+        }
+        if ("dance_classical".equals(cat)) {
+            return BlendClass.DANCE_GRACEFUL;
+        }
+        if (entry.isDance()) {
+            return BlendClass.DANCE;
+        }
+        if ("relax".equals(cat) || "idle".equals(entry.subcategory())
+                || clipId.equals("pose_meditate_float")
+                || clipId.equals("surv_sleep_breathe")
+                || clipId.equals("emote_yawn_stretch")
+                || clipId.equals("emote_bored_sigh")) {
+            return BlendClass.IDLE_SHIFT;
+        }
+        if ("work".equals(cat)) {
+            return BlendClass.WORK;
+        }
+        if ("locomotion".equals(cat)) {
+            return BlendClass.LOCOMOTION_MOVE;
+        }
+        return BlendClass.EMOTE;
+    }
+
+    private static BlendClass classifyForBlendSlow(String clipId) {
+        if (clipId == null || clipId.isEmpty() || ANIM_AUTO.equals(clipId)) {
+            return BlendClass.AUTO;
+        }
+        IndexedEntry ie = INDEXED_BY_ID.get(clipId);
+        if (ie != null) {
+            return ie.blendClass;
+        }
+        if (clipId.equals("combat_hit_flinch") || clipId.equals("combat_pistol_recoil")
+                || clipId.equals("combat_rifle_recoil") || clipId.equals("emote_surprised_jump")
+                || clipId.contains("flinch") || clipId.contains("recoil")) {
+            return BlendClass.FLINCH_RECOIL;
         }
         // Heuristic fallback for custom/unlisted clip names
         if (clipId.startsWith("combat_")) {
@@ -2884,7 +4095,13 @@ public final class CompanionAnimationController {
     // -------------------------------------------------------------------------
 
     public static String normalizeLayer(String rawLayer) {
-        if (rawLayer == null || rawLayer.isBlank()) {
+        if (rawLayer == null || rawLayer.isEmpty()) {
+            return LAYER_FULL_BODY;
+        }
+        if (VALID_LAYERS.contains(rawLayer)) {
+            return rawLayer;
+        }
+        if (rawLayer.isBlank()) {
             return LAYER_FULL_BODY;
         }
         String norm = rawLayer.trim().toUpperCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
@@ -2929,7 +4146,30 @@ public final class CompanionAnimationController {
     }
 
     private static String normalizeAnimId(String raw) {
-        if (raw == null || raw.isBlank()) {
+        if (raw == null || raw.isEmpty()) {
+            return ANIM_AUTO;
+        }
+        if (ANIM_AUTO.equals(raw)) {
+            return ANIM_AUTO;
+        }
+        int len = raw.length();
+        boolean fastClean = raw.charAt(0) > ' ' && raw.charAt(len - 1) > ' ';
+        if (fastClean) {
+            for (int i = 0; i < len; i++) {
+                char c = raw.charAt(i);
+                if ((c >= 'A' && c <= 'Z') || c >= 128) {
+                    fastClean = false;
+                    break;
+                }
+            }
+            if (fastClean) {
+                if (raw.equals("none") || raw.equals("off") || raw.equals("clear")) {
+                    return ANIM_AUTO;
+                }
+                return raw;
+            }
+        }
+        if (raw.isBlank()) {
             return ANIM_AUTO;
         }
         String trimmed = raw.trim().toLowerCase(Locale.ROOT);
@@ -2969,255 +4209,510 @@ public final class CompanionAnimationController {
     }
 
     private static List<AnimationEntry> filterByCategory(String rawCategory) {
-        if (rawCategory == null || rawCategory.isBlank()) {
-            return new ArrayList<>(CATALOG.values());
+        if (rawCategory == null || rawCategory.isEmpty()) {
+            return ALL_ENTRIES_LIST;
+        }
+        List<AnimationEntry> direct = CATEGORY_FILTER_INDEX.get(rawCategory);
+        if (direct != null) {
+            return direct;
         }
         String norm = normalizeToken(rawCategory);
-        if (norm.isEmpty() || norm.equals("all") || norm.equals("tutte") || norm.equals("tutti")) {
-            return new ArrayList<>(CATALOG.values());
+        if (norm.isEmpty()) {
+            return ALL_ENTRIES_LIST;
         }
-        if (norm.equals("hug") || norm.equals("hugs") || norm.equals("abbraccio") || norm.equals("abbracci")) {
-            return ALL_HUGS;
-        }
-        if (norm.equals("caress") || norm.equals("caresses") || norm.equals("carezza") || norm.equals("carezze")
-                || norm.equals("headpat") || norm.equals("cuddle") || norm.equals("coccole")) {
-            return ALL_CARESSES;
-        }
-        if (norm.equals("affection") || norm.equals("affetto")) {
-            return BY_CATEGORY.getOrDefault("affection", List.of());
-        }
-        if (norm.equals("dance") || norm.equals("dances") || norm.equals("danza") || norm.equals("danze")
-                || norm.equals("ballo") || norm.equals("balli")) {
-            return ALL_DANCES;
-        }
-        String danceFamily = mapDanceFamilyQuery(norm);
-        if (danceFamily != null) {
-            return BY_CATEGORY.getOrDefault(danceFamily, List.of());
-        }
-        if (norm.equals("combat") || norm.equals("combattimento")) {
-            List<AnimationEntry> both = new ArrayList<>();
-            both.addAll(BY_CATEGORY.getOrDefault("combat_melee", List.of()));
-            both.addAll(BY_CATEGORY.getOrDefault("combat_ranged", List.of()));
-            return both;
-        }
-        if (norm.equals("melee") || norm.equals("mischia") || norm.equals("spada") || norm.equals("sword")
-                || norm.equals("combattimento mischia")) {
-            return BY_CATEGORY.getOrDefault("combat_melee", List.of());
-        }
-        if (norm.equals("ranged") || norm.equals("gun") || norm.equals("bow") || norm.equals("sparo")
-                || norm.equals("distanza") || norm.equals("combattimento distanza")) {
-            return BY_CATEGORY.getOrDefault("combat_ranged", List.of());
-        }
-        if (norm.equals("idle") || norm.equals("movement") || norm.equals("movimento") || norm.equals("locomotion")
-                || norm.equals("move") || norm.equals("walk")) {
-            return BY_CATEGORY.getOrDefault("locomotion", List.of());
-        }
-        if (norm.equals("work") || norm.equals("lavoro") || norm.equals("crafting") || norm.equals("mining")
-                || norm.equals("mine") || norm.equals("craft") || norm.equals("build")) {
-            return BY_CATEGORY.getOrDefault("work", List.of());
-        }
-        if (norm.equals("survival") || norm.equals("surv") || norm.equals("sopravvivenza")
-                || norm.equals("eat") || norm.equals("drink")) {
-            return BY_CATEGORY.getOrDefault("survival", List.of());
-        }
-        if (norm.equals("social") || norm.equals("sociale")) {
-            return BY_CATEGORY.getOrDefault("social", List.of());
-        }
-        if (norm.equals("emotional") || norm.equals("emotion") || norm.equals("emotions") || norm.equals("emozioni")
-                || norm.equals("emozionale") || norm.equals("mood")) {
-            return BY_CATEGORY.getOrDefault("emotional", List.of());
-        }
-        if (norm.equals("emote") || norm.equals("emotes")) {
-            List<AnimationEntry> emotes = new ArrayList<>();
-            emotes.addAll(BY_CATEGORY.getOrDefault("social", List.of()));
-            emotes.addAll(BY_CATEGORY.getOrDefault("emotional", List.of()));
-            return emotes;
-        }
-        if (norm.equals("relax") || norm.equals("riposo") || norm.equals("sit") || norm.equals("lay")) {
-            return BY_CATEGORY.getOrDefault("relax", List.of());
-        }
-        if (norm.equals("fantasy") || norm.equals("magic") || norm.equals("magia")) {
-            return BY_CATEGORY.getOrDefault("fantasy", List.of());
-        }
-        if (norm.equals("pose") || norm.equals("poses") || norm.equals("pose relax") || norm.equals("relax fantasy")) {
-            List<AnimationEntry> poses = new ArrayList<>();
-            poses.addAll(BY_CATEGORY.getOrDefault("relax", List.of()));
-            poses.addAll(BY_CATEGORY.getOrDefault("fantasy", List.of()));
-            return poses;
+        List<AnimationEntry> found = CATEGORY_FILTER_INDEX.get(norm);
+        if (found != null) {
+            return found;
         }
         return BY_CATEGORY.getOrDefault(norm.replace(' ', '_'), List.of());
     }
+
+    private static IndexedEntry[] filterIndexedByCategory(String rawCategory) {
+        if (rawCategory == null || rawCategory.isEmpty()) {
+            return ALL_INDEXED;
+        }
+        IndexedEntry[] direct = INDEXED_CATEGORY_INDEX.get(rawCategory);
+        if (direct != null) {
+            return direct;
+        }
+        String norm = normalizeToken(rawCategory);
+        if (norm.isEmpty()) {
+            return ALL_INDEXED;
+        }
+        IndexedEntry[] found = INDEXED_CATEGORY_INDEX.get(norm);
+        if (found != null) {
+            return found;
+        }
+        IndexedEntry[] underscored = INDEXED_CATEGORY_INDEX.get(norm.replace(' ', '_'));
+        return underscored != null ? underscored : EMPTY_INDEXED_ARRAY;
+    }
+
+    private static final IndexedEntry[] EMPTY_INDEXED_ARRAY = new IndexedEntry[0];
 
     private static String mapDanceFamilyQuery(String norm) {
         if (norm == null || norm.isEmpty()) {
             return null;
         }
-        if (norm.equals("dance pop") || norm.equals("pop") || norm.equals("kpop") || norm.equals("disco")
-                || norm.equals("idol") || norm.equals("pop dance") || norm.equals("danza pop")) {
-            return "dance_pop";
-        }
-        if (norm.equals("dance cute") || norm.equals("cute") || norm.equals("kawaii") || norm.equals("carina")
-                || norm.equals("dolce") || norm.equals("cute dance") || norm.equals("danza carina")) {
-            return "dance_cute";
-        }
-        if (norm.equals("dance electronic") || norm.equals("electronic") || norm.equals("electro")
-                || norm.equals("edm") || norm.equals("rave") || norm.equals("cyber") || norm.equals("elettronica")
-                || norm.equals("electronic dance") || norm.equals("danza elettronica")) {
-            return "dance_electronic";
-        }
-        if (norm.equals("dance classical") || norm.equals("classical") || norm.equals("classica")
-                || norm.equals("ballet") || norm.equals("balletto") || norm.equals("ballroom")
-                || norm.equals("elegante") || norm.equals("classical dance") || norm.equals("danza classica")) {
-            return "dance_classical";
-        }
-        if (norm.equals("dance hiphop") || norm.equals("hiphop") || norm.equals("hip hop")
-                || norm.equals("street") || norm.equals("break") || norm.equals("hip hop dance")
-                || norm.equals("danza hip hop")) {
-            return "dance_hiphop";
-        }
-        if (norm.equals("dance acrobatic") || norm.equals("acrobatic") || norm.equals("acrobatica")
-                || norm.equals("acro") || norm.equals("show") || norm.equals("acrobatic dance")
-                || norm.equals("danza acrobatica")) {
-            return "dance_acrobatic";
-        }
-        return null;
+        return DANCE_FAMILY_INDEX.get(norm);
     }
 
-    private record ScoredEntry(AnimationEntry entry, int score) {
-    }
-
-    private static Optional<AnimationEntry> resolveFromPool(String query, Iterable<AnimationEntry> pool) {
-        if (query == null || query.isBlank()) {
+    private static Optional<AnimationEntry> resolveFullCatalogSlow(String query) {
+        // 1. Case-insensitive/trimmed canonical ID check (zero-alloc for ASCII)
+        Optional<AnimationEntry> idHit = EXACT_ID_TABLE.getTrimmedLowerAscii(query);
+        if (idHit != null) {
+            return idHit;
+        }
+        // 2. Normalize directly into thread-local char[] (zero-alloc for ASCII)
+        QueryScratch qs = QUERY_SCRATCH.get();
+        int normLen = qs.normalizeInto(query);
+        if (normLen == 0) {
             return Optional.empty();
         }
-        String trimmedLow = query.trim().toLowerCase(Locale.ROOT);
-        String normQ = normalizeToken(query);
-        if (normQ.isEmpty()) {
-            return Optional.empty();
+        // 3. Exact shorthand & normalized alias lookup directly on char[] (zero-alloc)
+        Optional<AnimationEntry> normHit = EXACT_NORM_TABLE.getChars(qs.normBuf, normLen);
+        if (normHit != null) {
+            return normHit;
         }
+        qs.prepareTokensAndMasks();
 
-        // Fast exact match in full catalog (canonical ID -> FBXCraft v5 shorthand -> exact alias)
-        if (pool == CATALOG.values()) {
-            AnimationEntry direct = CATALOG.get(trimmedLow);
-            if (direct != null) {
-                return Optional.of(direct);
-            }
-            String shorthandHit = SHORTHAND_DEFAULTS.get(normQ);
-            if (shorthandHit != null) {
-                return Optional.ofNullable(CATALOG.get(shorthandHit));
-            }
-            String aliasHit = EXACT_ALIAS_INDEX.get(normQ);
-            if (aliasHit != null) {
-                return Optional.ofNullable(CATALOG.get(aliasHit));
+        // 4. Compact-alias exact match (score 900) cannot be beaten when meaningfulCount < 5
+        if (qs.meaningfulCount < 5) {
+            Optional<AnimationEntry> compactHit =
+                    COMPACT_ALIAS_TABLE.getCompactChars(qs.normBuf, normLen, qs.compactLen);
+            if (compactHit != null) {
+                return compactHit;
             }
         }
 
-        AnimationEntry best = null;
+        // 5. Zero-allocation pre-indexed fuzzy fallback across all 192 entries
+        IndexedEntry best = null;
         int bestScore = 0;
-        for (AnimationEntry e : pool) {
-            int score = scoreMatch(e, normQ);
+        boolean checkCompactInLoop = qs.meaningfulCount >= 5;
+        IndexedEntry[] all = ALL_INDEXED;
+        for (int i = 0, n = all.length; i < n; i++) {
+            IndexedEntry ie = all[i];
+            int score = scoreMatchIndexed(ie, qs, true, checkCompactInLoop);
             if (score > bestScore) {
                 bestScore = score;
-                best = e;
+                best = ie;
             }
         }
-        return Optional.ofNullable(best);
+        return best != null ? best.optional : Optional.empty();
     }
 
-    private static int scoreMatch(AnimationEntry e, String normQ) {
-        String normId = normalizeToken(e.id());
-        if (normId.equals(normQ)) {
-            return 1000;
+    private static Optional<AnimationEntry> resolveFromIndexedPool(
+            String query,
+            IndexedEntry[] pool,
+            boolean isFullCatalog
+    ) {
+        if (query == null || query.isEmpty() || pool.length == 0) {
+            return Optional.empty();
         }
-        String compactId = normId.replace("_", "");
-        String compactQ = normQ.replace("_", "").replace(" ", "");
-        if (compactId.equals(compactQ)) {
-            return 960;
+        if (isFullCatalog) {
+            return resolveAnimation(query);
         }
-        String normDisplay = normalizeToken(e.displayName());
-        if (normDisplay.equals(normQ)) {
-            return 940;
+        QueryScratch qs = QUERY_SCRATCH.get();
+        int normLen = qs.normalizeInto(query);
+        if (normLen == 0) {
+            return Optional.empty();
         }
-        for (String alias : e.aliases()) {
-            String na = normalizeToken(alias);
-            if (na.equals(normQ)) {
-                return 920;
+        qs.prepareTokensAndMasks();
+
+        IndexedEntry best = null;
+        int bestScore = 0;
+        for (int i = 0, n = pool.length; i < n; i++) {
+            IndexedEntry ie = pool[i];
+            int score = scoreMatchIndexed(ie, qs, false, true);
+            if (score > bestScore) {
+                bestScore = score;
+                best = ie;
             }
-            if (na.replace(" ", "").replace("_", "").equals(compactQ)) {
-                return 900;
+        }
+        return best != null ? best.optional : Optional.empty();
+    }
+
+    private static int scoreAndSortPool(IndexedEntry[] base, QueryScratch qs) {
+        int n = base.length;
+        qs.ensureScoredCap(n);
+        int[] idxs = qs.scoredIdx;
+        int[] vals = qs.scoredVal;
+        int count = 0;
+        for (int i = 0; i < n; i++) {
+            int score = scoreMatchIndexed(base[i], qs, false, true);
+            if (score > 0) {
+                idxs[count] = i;
+                vals[count] = score;
+                count++;
+            }
+        }
+        // Insertion sort (count <= 192, typically < 25; zero object allocations)
+        for (int i = 1; i < count; i++) {
+            int keyIdx = idxs[i];
+            int keyScore = vals[i];
+            String keyId = base[keyIdx].id;
+            int j = i - 1;
+            while (j >= 0) {
+                int cmp = Integer.compare(vals[j], keyScore);
+                if (cmp > 0 || (cmp == 0 && base[idxs[j]].id.compareTo(keyId) <= 0)) {
+                    break;
+                }
+                idxs[j + 1] = idxs[j];
+                vals[j + 1] = vals[j];
+                j--;
+            }
+            idxs[j + 1] = keyIdx;
+            vals[j + 1] = keyScore;
+        }
+        return count;
+    }
+
+    private static int scoreMatchIndexed(
+            IndexedEntry ie,
+            QueryScratch qs,
+            boolean skipExactNorm,
+            boolean checkCompactAliases
+    ) {
+        char[] qBuf = qs.normBuf;
+        int qLen = qs.normLen;
+        int compactLen = qs.compactLen;
+        long qMask = qs.qMask;
+
+        if (!skipExactNorm) {
+            if (equalsChars(ie.normId, qBuf, qLen)) {
+                return 1000;
+            }
+            if (ie.normId.length() == compactLen && equalsCompact(ie.normId, qBuf, qLen)) {
+                return 960;
+            }
+            if (equalsChars(ie.normDisplay, qBuf, qLen)) {
+                return 940;
+            }
+            String[] aliases = ie.normAliases;
+            String[] compacts = ie.compactAliases;
+            for (int i = 0, n = aliases.length; i < n; i++) {
+                if (equalsChars(aliases[i], qBuf, qLen)) {
+                    return 920;
+                }
+                if (compacts[i].length() == compactLen && equalsCompact(compacts[i], qBuf, qLen)) {
+                    return 900;
+                }
+            }
+        } else if (checkCompactAliases) {
+            String[] compacts = ie.compactAliases;
+            for (int i = 0, n = compacts.length; i < n; i++) {
+                if (compacts[i].length() == compactLen && equalsCompact(compacts[i], qBuf, qLen)) {
+                    return 900;
+                }
             }
         }
 
         int best = 0;
-        if (normId.startsWith(normQ) || normDisplay.startsWith(normQ)) {
-            best = Math.max(best, 760);
-        } else if (normId.contains(normQ) || normDisplay.contains(normQ)) {
-            best = Math.max(best, 640);
+        long qBLo = qs.qBigramLo;
+        long qBHi = qs.qBigramHi;
+        if ((ie.idDisplayMask & qMask) == qMask
+                && (ie.idDisplayBigramLo & qBLo) == qBLo
+                && (ie.idDisplayBigramHi & qBHi) == qBHi) {
+            if (startsWithChars(ie.normId, qBuf, qLen) || startsWithChars(ie.normDisplay, qBuf, qLen)) {
+                best = 760;
+            } else if (containsChars(ie.normId, qBuf, qLen) || containsChars(ie.normDisplay, qBuf, qLen)) {
+                best = 640;
+            }
         }
 
-        for (String alias : e.aliases()) {
-            String na = normalizeToken(alias);
-            if (na.isEmpty()) {
-                continue;
-            }
-            if (na.startsWith(normQ)) {
-                int lenBonus = Math.min(60, normQ.length() * 5);
-                best = Math.max(best, 660 + lenBonus);
-            } else if (normQ.startsWith(na)) {
-                int lenBonus = Math.min(50, na.length() * 4);
-                best = Math.max(best, 440 + lenBonus);
-            } else if (na.contains(normQ)) {
-                int lenBonus = Math.min(50, normQ.length() * 4);
-                best = Math.max(best, 560 + lenBonus);
-            } else if (normQ.contains(na)) {
-                int lenBonus = Math.min(40, na.length() * 3);
-                best = Math.max(best, 400 + lenBonus);
+        boolean canAliasContainQ = qLen < ie.maxAliasLen
+                && (ie.aliasesCharMaskUnion & qMask) == qMask
+                && (ie.aliasesBigramLo & qBLo) == qBLo
+                && (ie.aliasesBigramHi & qBHi) == qBHi;
+        boolean canQContainAlias = qLen > ie.minAliasLen;
+        if (canAliasContainQ || canQContainAlias) {
+            String[] aliases = ie.normAliases;
+            int[] aLens = ie.aliasLens;
+            long[] aMasks = ie.aliasCharMasks;
+            for (int i = 0, n = aLens.length; i < n; i++) {
+                int aLen = aLens[i];
+                if (aLen > qLen) {
+                    if (canAliasContainQ && (aMasks[i] & qMask) == qMask) {
+                        String na = aliases[i];
+                        if (startsWithChars(na, qBuf, qLen)) {
+                            int sc = 660 + Math.min(60, qLen * 5);
+                            if (sc > best) {
+                                best = sc;
+                            }
+                        } else if (containsChars(na, qBuf, qLen)) {
+                            int sc = 560 + Math.min(50, qLen * 4);
+                            if (sc > best) {
+                                best = sc;
+                            }
+                        }
+                    }
+                } else if (aLen < qLen) {
+                    if (canQContainAlias && (qMask & aMasks[i]) == aMasks[i]) {
+                        String na = aliases[i];
+                        if (charsStartsWithString(qBuf, qLen, na)) {
+                            int sc = 440 + Math.min(50, aLen * 4);
+                            if (sc > best) {
+                                best = sc;
+                            }
+                        } else if (charsContainsString(qBuf, qLen, na)) {
+                            int sc = 400 + Math.min(40, aLen * 3);
+                            if (sc > best) {
+                                best = sc;
+                            }
+                        }
+                    }
+                }
             }
         }
 
         // Token-overlap fuzzy score across id + displayName + aliases + category/subcategory
-        String[] qTokens = normQ.split("[_\\s]+");
-        if (qTokens.length > 0) {
-            int meaningfulTokens = 0;
+        int meaningfulTokens = qs.meaningfulCount;
+        if (meaningfulTokens > 0) {
             int matchedTokens = 0;
-            for (String qt : qTokens) {
-                if (qt.length() < 2) {
-                    continue;
+            long blobMask = ie.searchableCharMask;
+            long bBLo = ie.blobBigramLo;
+            long bBHi = ie.blobBigramHi;
+            String blob = ie.searchableBlob;
+            long p5Bloom = ie.prefix5Bloom;
+            for (int t = 0; t < meaningfulTokens; t++) {
+                long tMask = qs.tokMask[t];
+                long tBLo = qs.tokBigramLo[t];
+                long tBHi = qs.tokBigramHi[t];
+                int tLen = qs.tokLen[t];
+                boolean hit = ((blobMask & tMask) == tMask)
+                        && ((bBLo & tBLo) == tBLo)
+                        && ((bBHi & tBHi) == tBHi)
+                        && containsCharsRange(blob, qBuf, qs.tokStart[t], tLen);
+                if (!hit && tLen >= 5) {
+                    long bloom = qs.tokPrefix5Bloom[t];
+                    if (bloom != 0L && (p5Bloom & bloom) == bloom) {
+                        hit = ie.hasLongAliasPrefix5(qs.tokPrefix5[t]);
+                    }
                 }
-                meaningfulTokens++;
-                if (tokenPresentInEntry(e, qt)) {
+                if (hit) {
                     matchedTokens++;
                 }
             }
-            if (meaningfulTokens > 0 && matchedTokens > 0) {
+            if (matchedTokens > 0) {
                 int tokenScore;
                 if (matchedTokens == meaningfulTokens && meaningfulTokens >= 2) {
                     tokenScore = 820 + matchedTokens * 20;
                 } else {
                     tokenScore = (matchedTokens * 480) / meaningfulTokens + matchedTokens * 25;
                 }
-                best = Math.max(best, tokenScore);
+                if (tokenScore > best) {
+                    best = tokenScore;
+                }
             }
         }
         return best;
     }
 
-    private static boolean tokenPresentInEntry(AnimationEntry e, String token) {
-        if (e.id().contains(token) || normalizeToken(e.displayName()).contains(token)
-                || e.category().contains(token) || e.subcategory().contains(token)) {
+    private static int bigramBitIndex(char c0, char c1) {
+        return (((c0 * 31) ^ (c1 * 131)) & 127);
+    }
+
+    private static void accumulateBigrams(String s, long[] bloom2) {
+        int n = s.length();
+        for (int i = 0; i + 1 < n; i++) {
+            int bit = bigramBitIndex(s.charAt(i), s.charAt(i + 1));
+            if (bit < 64) {
+                bloom2[0] |= (1L << bit);
+            } else {
+                bloom2[1] |= (1L << (bit - 64));
+            }
+        }
+    }
+
+    private static long charBit(char c) {
+        if (c >= 'a' && c <= 'z') {
+            return 1L << (c - 'a');
+        }
+        if (c >= '0' && c <= '9') {
+            return 1L << (26 + (c - '0'));
+        }
+        if (c == ' ') {
+            return 1L << 36;
+        }
+        return 0L;
+    }
+
+    private static long charBitmask(String s) {
+        long m = 0L;
+        for (int i = 0, n = s.length(); i < n; i++) {
+            m |= charBit(s.charAt(i));
+        }
+        return m;
+    }
+
+    private static int packPrefix5(String s, int offset) {
+        int acc = 0;
+        for (int i = 0; i < 5; i++) {
+            int code = alnumCode(s.charAt(offset + i));
+            if (code < 0) {
+                return -1;
+            }
+            acc = (acc << 6) | code;
+        }
+        return acc;
+    }
+
+    private static int packPrefix5(char[] buf, int offset) {
+        int acc = 0;
+        for (int i = 0; i < 5; i++) {
+            int code = alnumCode(buf[offset + i]);
+            if (code < 0) {
+                return -1;
+            }
+            acc = (acc << 6) | code;
+        }
+        return acc;
+    }
+
+    private static int alnumCode(char c) {
+        if (c >= 'a' && c <= 'z') {
+            return c - 'a';
+        }
+        if (c >= '0' && c <= '9') {
+            return 26 + (c - '0');
+        }
+        return -1;
+    }
+
+    private static long prefix5BloomBits(int p5) {
+        int h1 = p5 * 0x9E3779B9;
+        int h2 = Integer.rotateLeft(p5 ^ (p5 >>> 13), 11) * 0x85EBCA6B;
+        return (1L << (h1 & 63)) | (1L << (h2 & 63));
+    }
+
+    private static String stripSpaces(String s) {
+        int firstSpace = s.indexOf(' ');
+        if (firstSpace < 0) {
+            return s;
+        }
+        int len = s.length();
+        char[] out = new char[len];
+        int p = 0;
+        for (int i = 0; i < len; i++) {
+            char c = s.charAt(i);
+            if (c != ' ') {
+                out[p++] = c;
+            }
+        }
+        return new String(out, 0, p);
+    }
+
+    private static boolean equalsChars(String s, char[] buf, int len) {
+        if (s.length() != len) {
+            return false;
+        }
+        for (int i = 0; i < len; i++) {
+            if (s.charAt(i) != buf[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean equalsCompact(String compactKey, char[] buf, int len) {
+        int kIdx = 0;
+        int kLen = compactKey.length();
+        for (int i = 0; i < len; i++) {
+            char c = buf[i];
+            if (c == ' ') {
+                continue;
+            }
+            if (kIdx >= kLen || compactKey.charAt(kIdx) != c) {
+                return false;
+            }
+            kIdx++;
+        }
+        return kIdx == kLen;
+    }
+
+    private static boolean equalsLowerSliceAscii(String lowerKey, String raw, int start, int len) {
+        for (int i = 0; i < len; i++) {
+            char c = raw.charAt(start + i);
+            if (c >= 'A' && c <= 'Z') {
+                c = (char) (c + 32);
+            }
+            if (lowerKey.charAt(i) != c) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean startsWithChars(String s, char[] buf, int len) {
+        if (s.length() < len) {
+            return false;
+        }
+        for (int i = 0; i < len; i++) {
+            if (s.charAt(i) != buf[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean containsChars(String s, char[] buf, int len) {
+        return containsCharsRange(s, buf, 0, len);
+    }
+
+    private static boolean containsCharsRange(String haystack, char[] needle, int nStart, int nLen) {
+        if (nLen == 0) {
             return true;
         }
-        String stem = token.length() >= 5 ? token.substring(0, 5) : token;
-        for (String alias : e.aliases()) {
-            String na = normalizeToken(alias);
-            if (na.contains(token)) {
+        int hLen = haystack.length();
+        int limit = hLen - nLen;
+        if (limit < 0) {
+            return false;
+        }
+        char first = needle[nStart];
+        int pos = haystack.indexOf(first, 0);
+        while (pos >= 0 && pos <= limit) {
+            int j = 1;
+            while (j < nLen && haystack.charAt(pos + j) == needle[nStart + j]) {
+                j++;
+            }
+            if (j == nLen) {
                 return true;
             }
-            if (token.length() >= 5 && na.length() >= 5) {
-                for (String aw : na.split(" ")) {
-                    if (aw.length() >= 5 && (token.startsWith(aw) || aw.startsWith(stem))) {
-                        return true;
-                    }
+            pos = haystack.indexOf(first, pos + 1);
+        }
+        return false;
+    }
+
+    private static boolean charsStartsWithString(char[] buf, int len, String prefix) {
+        int pLen = prefix.length();
+        if (len < pLen) {
+            return false;
+        }
+        for (int i = 0; i < pLen; i++) {
+            if (buf[i] != prefix.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean charsContainsString(char[] buf, int len, String needle) {
+        int nLen = needle.length();
+        if (nLen == 0) {
+            return true;
+        }
+        int limit = len - nLen;
+        if (limit < 0) {
+            return false;
+        }
+        char first = needle.charAt(0);
+        for (int i = 0; i <= limit; i++) {
+            if (buf[i] == first) {
+                int j = 1;
+                while (j < nLen && buf[i + j] == needle.charAt(j)) {
+                    j++;
+                }
+                if (j == nLen) {
+                    return true;
                 }
             }
         }
@@ -3228,17 +4723,22 @@ public final class CompanionAnimationController {
         if (pool.isEmpty()) {
             return CATALOG.get("dance_pop_bounce");
         }
-        List<AnimationEntry> candidates = new ArrayList<>();
-        if (history != null) {
-            synchronized (history) {
-                for (AnimationEntry e : pool) {
+        if (history == null) {
+            return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
+        }
+        List<AnimationEntry> candidates = null;
+        synchronized (history) {
+            if (!history.isEmpty()) {
+                candidates = new ArrayList<>(pool.size());
+                for (int i = 0, n = pool.size(); i < n; i++) {
+                    AnimationEntry e = pool.get(i);
                     if (!history.contains(e.id())) {
                         candidates.add(e);
                     }
                 }
             }
         }
-        List<AnimationEntry> source = candidates.isEmpty() ? pool : candidates;
+        List<AnimationEntry> source = (candidates == null || candidates.isEmpty()) ? pool : candidates;
         AnimationEntry chosen = source.get(ThreadLocalRandom.current().nextInt(source.size()));
         recordRecent(history, chosen.id());
         return chosen;
@@ -3258,9 +4758,58 @@ public final class CompanionAnimationController {
     }
 
     private static String normalizeToken(String raw) {
-        if (raw == null || raw.isBlank()) {
+        if (raw == null || raw.isEmpty()) {
             return "";
         }
+        int len = raw.length();
+        // Zero-allocation check if raw is already canonical ASCII normalized
+        boolean alreadyNormalized = true;
+        boolean hasNonAscii = false;
+        boolean lastWasSpace = true;
+        for (int i = 0; i < len; i++) {
+            char c = raw.charAt(i);
+            if (c >= 128) {
+                hasNonAscii = true;
+                alreadyNormalized = false;
+                break;
+            }
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                lastWasSpace = false;
+            } else if (c == ' ' && !lastWasSpace && i + 1 < len) {
+                lastWasSpace = true;
+            } else {
+                alreadyNormalized = false;
+            }
+        }
+        if (alreadyNormalized) {
+            return lastWasSpace ? "" : raw;
+        }
+        if (!hasNonAscii) {
+            char[] out = new char[len];
+            int p = 0;
+            boolean lastSep = false;
+            for (int i = 0; i < len; i++) {
+                char c = raw.charAt(i);
+                if (c >= 'A' && c <= 'Z') {
+                    out[p++] = (char) (c + 32);
+                    lastSep = false;
+                } else if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                    out[p++] = c;
+                    lastSep = false;
+                } else if (c == '_' || c == '-' || c == ' ' || (c >= '\t' && c <= '\r')
+                        || Character.isWhitespace(c)) {
+                    if (!lastSep && p > 0) {
+                        out[p++] = ' ';
+                        lastSep = true;
+                    }
+                }
+            }
+            while (p > 0 && out[p - 1] == ' ') {
+                p--;
+            }
+            return p == 0 ? "" : new String(out, 0, p);
+        }
+
         String decomposed = Normalizer.normalize(raw.trim().toLowerCase(Locale.ROOT), Normalizer.Form.NFD);
         StringBuilder sb = new StringBuilder(decomposed.length());
         boolean lastSep = false;
