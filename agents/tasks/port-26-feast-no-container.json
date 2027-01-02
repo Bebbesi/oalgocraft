@@ -1,0 +1,11 @@
+{
+  "id": "port-26-feast-no-container",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the crash when a feast without a serving dish is clicked",
+  "description": "A right click on a Stuffed Shulker (Ender's Delight) or, with an item in the hand, on a Popcorn Box (Corn Delight) closed the game. A portion that needs no dish can be taken with any hand again.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched FarmersDelight-Suite-26.4.jar still has to be published."
+}

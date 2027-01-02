@@ -1,0 +1,11 @@
+{
+  "id": "port-26-mekmm-gas-crash",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Make the gases of Mekanism More Machine work",
+  "description": "The Ambient Gas Collector of Mekanism More Machine stopped with an error on its first tick, and the replicators could not use UU matter.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched Mekanism-Suite-26.4.jar still has to be published."
+}

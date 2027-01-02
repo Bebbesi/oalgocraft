@@ -1,0 +1,1 @@
+- **port-26:** Opening the Reactor Rod Input of Create Nuclear no longer throws the player out of the world.
