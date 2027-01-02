@@ -58,6 +58,12 @@ public final class CompanionAutoEmoteController {
     public static final long COMBAT_HOLD_MS = 4_000L;
     public static final long HAPPY_DECAY_MS = 5_500L;
     public static final long DELIGHTED_DECAY_MS = 6_500L;
+    /**
+     * Maximum bounded duration (ms) for any transient closed-eye reaction
+     * ({@code Soft Smile}, {@code Laugh}, {@code Sleepy}, {@code Blush}) before settling back
+     * cleanly to an open-eyed expression ({@code Smile} or neutral).
+     */
+    public static final long MAX_CLOSED_EYE_EXPRESSION_MS = 2_500L;
     public static final int TICK_INTERVAL_TICKS = 5;
 
     /** Default smoothstep expression crossfade duration (seconds) matching FBXCraft v5 bounds. */
@@ -87,49 +93,49 @@ public final class CompanionAutoEmoteController {
     private static final String FBX_BRIDGE_CLASS =
             "com.oalgocraft.mind.companion.client.FbxCompanionBridge";
     private static final List<String> COMBAT_CANDIDATES =
-            List.of("Angry", "Fierce", "Mad", "Sneer", "Squint");
+            List.of("Angry", "Fierce", "Mad", "Sneer");
     private static final List<String> SURPRISED_CANDIDATES =
             List.of("Surprised", "Wide Eyes", "Shock", "Sad");
     private static final List<String> SAD_CANDIDATES =
-            List.of("Sad", "Pout", "Surprised", "Half-Lidded");
+            List.of("Sad", "Pout", "Surprised");
     private static final List<String> DELIGHTED_CANDIDATES =
-            List.of("Heart Eyes", "Happy", "Smile", "Blush", "Soft Smile");
+            List.of("Heart Eyes", "Happy", "Smile");
     private static final List<String> HAPPY_CANDIDATES =
-            List.of("Smile", "Happy", "Soft Smile", "Laugh");
+            List.of("Smile", "Happy");
     private static final List<String> WARM_BLUSH_CANDIDATES =
-            List.of("Blush", "Soft Smile", "Heart Eyes", "Smile", "Happy");
+            List.of("Smile", "Happy", "Heart Eyes");
     private static final List<String> SOFT_SMILE_CANDIDATES =
-            List.of("Soft Smile", "Smile", "Happy", "Blush");
+            List.of("Smile", "Happy");
     private static final List<String> LAUGH_CANDIDATES =
-            List.of("Laugh", "Happy", "Smile", "Soft Smile");
+            List.of("Laugh", "Happy", "Smile");
     private static final List<String> SMIRK_CANDIDATES =
             List.of("Smirk", "Flirty", "Smile", "Happy", "Blep");
     private static final List<String> BLEP_CANDIDATES =
-            List.of("Blep", "Smirk", "Smile", "Happy", "Blush");
+            List.of("Blep", "Smirk", "Smile", "Happy");
     private static final List<String> OWO_CANDIDATES =
             List.of("OwO", "Blep", "Surprised", "Happy", "Smile");
     private static final List<String> SLEEPY_CANDIDATES =
-            List.of("Sleepy", "Half-Lidded", "Tired", "Soft Smile", "Sad");
+            List.of("Sleepy", "Sad", "Pout");
     private static final List<String> POUT_CANDIDATES =
-            List.of("Pout", "Sad", "Blush", "Angry");
+            List.of("Pout", "Sad", "Angry");
     private static final List<String> FLIRTY_CANDIDATES =
-            List.of("Flirty", "Smirk", "Wink", "Blush", "Smile", "Happy");
+            List.of("Flirty", "Smirk", "Smile", "Happy");
     private static final List<String> FOCUSED_CANDIDATES =
-            List.of("Focused", "Determined", "Squint", "Smirk", "Soft Smile", "Smile", "Angry", "Mad");
+            List.of("Focused", "Determined", "Smirk", "Smile", "Happy", "Angry", "Mad");
     private static final List<String> CURIOUS_CANDIDATES =
-            List.of("Curious", "Soft Smile", "Smile", "Surprised", "Happy");
+            List.of("Curious", "Smile", "Surprised", "Happy");
     private static final List<String> EXCITED_CANDIDATES =
-            List.of("Excited", "Happy", "Laugh", "Smile", "Heart Eyes");
+            List.of("Excited", "Happy", "Smile", "Heart Eyes");
     private static final List<String> DETERMINED_CANDIDATES =
             List.of("Determined", "Fierce", "Focused", "Smirk", "Angry", "Mad");
     private static final List<String> TIRED_CANDIDATES =
-            List.of("Tired", "Sleepy", "Half-Lidded", "Sad", "Soft Smile");
+            List.of("Tired", "Sad", "Pout");
     private static final List<String> SCARED_CANDIDATES =
             List.of("Scared", "Surprised", "Wide Eyes", "Shock", "Sad");
     private static final List<String> WINK_CANDIDATES =
             List.of("Wink", "Flirty", "Smirk", "Smile", "Happy");
     private static final List<String> SPEAKING_ACCENT_CANDIDATES =
-            List.of("Blush", "Happy", "Curious", "Soft Smile", "Smile");
+            List.of("Happy", "Smile", "Curious");
 
     private record ExpressionHintRecipe(
             String canonicalHint,
@@ -345,71 +351,71 @@ public final class CompanionAutoEmoteController {
     private static Map<String, ExpressionHintRecipe> buildHintRecipes() {
         Map<String, ExpressionHintRecipe> map = new LinkedHashMap<>();
         registerRecipe(map, new ExpressionHintRecipe(
-                "Happy", List.of("Happy", "Smile", "Soft Smile", "Laugh"), 0.95f,
-                List.of("Blush"), 0.25f, 0.28f));
+                "Happy", List.of("Happy", "Smile"), 0.95f,
+                List.of("Smile"), 0.25f, 0.28f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Smile", HAPPY_CANDIDATES, 0.85f,
-                List.of("Soft Smile", "Blush"), 0.20f, 0.30f));
+                List.of("Happy"), 0.20f, 0.30f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Soft Smile", SOFT_SMILE_CANDIDATES, 0.62f,
-                List.of("Blush"), 0.24f, 0.42f));
+                List.of("Happy"), 0.20f, 0.42f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Laugh", LAUGH_CANDIDATES, 1.00f,
-                List.of("Blush", "Happy"), 0.35f, 0.22f));
+                List.of("Happy", "Smile"), 0.35f, 0.22f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Blush", WARM_BLUSH_CANDIDATES, 0.90f,
-                List.of("Soft Smile", "Smile"), 0.38f, 0.35f));
+                List.of("Smile", "Happy"), 0.38f, 0.35f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Heart Eyes", DELIGHTED_CANDIDATES, 1.00f,
-                List.of("Blush", "Smile"), 0.42f, 0.26f));
+                List.of("Smile", "Happy"), 0.42f, 0.26f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Surprised", SURPRISED_CANDIDATES, 0.95f,
                 List.of(), 0.0f, 0.16f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Angry", COMBAT_CANDIDATES, 0.95f,
-                List.of("Squint", "Fierce"), 0.30f, 0.18f));
+                List.of("Fierce"), 0.30f, 0.18f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Sad", SAD_CANDIDATES, 0.85f,
                 List.of("Pout"), 0.25f, 0.45f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Smirk", SMIRK_CANDIDATES, 0.85f,
-                List.of("Wink"), 0.20f, 0.26f));
+                List.of("Smile"), 0.20f, 0.26f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Blep", BLEP_CANDIDATES, 0.95f,
-                List.of("Smile", "Blush"), 0.25f, 0.22f));
+                List.of("Smile", "Happy"), 0.25f, 0.22f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "OwO", OWO_CANDIDATES, 0.95f,
-                List.of("Blush", "Smile"), 0.30f, 0.22f));
+                List.of("Smile", "Happy"), 0.30f, 0.22f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Sleepy", SLEEPY_CANDIDATES, 0.85f,
-                List.of("Soft Smile"), 0.20f, 0.55f));
+                List.of(), 0.0f, 0.55f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Pout", POUT_CANDIDATES, 0.85f,
-                List.of("Blush"), 0.30f, 0.32f));
+                List.of("Sad"), 0.30f, 0.32f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Flirty", FLIRTY_CANDIDATES, 0.88f,
-                List.of("Blush", "Wink"), 0.38f, 0.32f));
+                List.of("Smirk", "Smile"), 0.38f, 0.32f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Focused", FOCUSED_CANDIDATES, 0.72f,
-                List.of("Squint", "Determined"), 0.22f, 0.30f));
+                List.of("Determined", "Smirk"), 0.22f, 0.30f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Curious", CURIOUS_CANDIDATES, 0.68f,
-                List.of("Surprised", "Blush"), 0.28f, 0.32f));
+                List.of("Surprised", "Smile"), 0.28f, 0.32f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Excited", EXCITED_CANDIDATES, 1.00f,
-                List.of("Blush", "Smile"), 0.40f, 0.20f));
+                List.of("Heart Eyes", "Smile"), 0.40f, 0.20f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Determined", DETERMINED_CANDIDATES, 0.78f,
                 List.of("Angry", "Smirk"), 0.30f, 0.24f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Tired", TIRED_CANDIDATES, 0.78f,
-                List.of("Sad", "Half-Lidded"), 0.25f, 0.55f));
+                List.of("Sad"), 0.25f, 0.55f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Scared", SCARED_CANDIDATES, 0.90f,
                 List.of("Sad"), 0.35f, 0.16f));
         registerRecipe(map, new ExpressionHintRecipe(
                 "Wink", WINK_CANDIDATES, 0.90f,
-                List.of("Smile", "Blush"), 0.32f, 0.22f));
+                List.of("Smile", "Happy"), 0.32f, 0.22f));
         return Collections.unmodifiableMap(map);
     }
 
@@ -652,6 +658,10 @@ public final class CompanionAutoEmoteController {
         Map<String, Float> interactionExpressionWeights = Map.of();
         float interactionExpressionBlendSec = DEFAULT_EXPRESSION_BLEND_SEC;
         long interactionExpressionUntilMs = 0L;
+        String closedEyeAnimHint = "";
+        long closedEyeAnimStartedAtMs = 0L;
+        String externalClosedEyePath = "";
+        long externalClosedEyeSeenAtMs = 0L;
         Mood lastMood = Mood.NEUTRAL;
 
         boolean wasSpeaking = false;
@@ -695,6 +705,26 @@ public final class CompanionAutoEmoteController {
         }
         float clamped = Math.max(MIN_EXPRESSION_BLEND_SEC, Math.min(MAX_EXPRESSION_BLEND_SEC, blendSec));
         return clamped == -0.0f ? 0.0f : clamped;
+    }
+
+    /**
+     * Returns {@code true} if {@code pathOrHint} names a closed-eye expression
+     * ({@code Soft Smile}, {@code Laugh}, {@code Sleepy}, or {@code Blush}) that must never be
+     * picked as a resting/default expression or held indefinitely past
+     * {@link #MAX_CLOSED_EYE_EXPRESSION_MS}.
+     */
+    public static boolean isClosedEyeExpression(String pathOrHint) {
+        if (pathOrHint == null || pathOrHint.isBlank()) {
+            return false;
+        }
+        String norm = normalizeHintKey(pathOrHint);
+        int slash = norm.lastIndexOf('/');
+        String leaf = slash >= 0 ? norm.substring(slash + 1).trim() : norm;
+        return leaf.equals("soft smile")
+                || leaf.equals("softsmile")
+                || leaf.equals("laugh")
+                || leaf.equals("sleepy")
+                || leaf.equals("blush");
     }
 
     /**
@@ -1157,7 +1187,7 @@ public final class CompanionAutoEmoteController {
             primary = findFirstExpression(catalog, recipe.primaryCandidates());
         }
         if (primary.isEmpty()) {
-            primary = findFirstExpression(catalog, SOFT_SMILE_CANDIDATES);
+            primary = findFirstExpression(catalog, HAPPY_CANDIDATES);
         }
         if (primary.isEmpty()) {
             return ExpressionWeightPlan.NEUTRAL;
@@ -1256,7 +1286,7 @@ public final class CompanionAutoEmoteController {
         double t = Double.isFinite(speakingElapsedSec) ? Math.max(0.0, speakingElapsedSec) : 0.0;
 
         if (safeBase.isNeutral()) {
-            Optional<CatalogItem> warmPrimary = findFirstExpression(catalog, SOFT_SMILE_CANDIDATES);
+            Optional<CatalogItem> warmPrimary = findFirstExpression(catalog, HAPPY_CANDIDATES);
             if (warmPrimary.isEmpty()) {
                 return ExpressionWeightPlan.NEUTRAL;
             }
@@ -1460,7 +1490,12 @@ public final class CompanionAutoEmoteController {
         synchronized (state) {
             state.manualLocked = true;
             state.manualExpressionPath = trimmed;
-            state.manualExpiresAtMs = durationSec > 0 ? (nowMs + durationSec * 1000L) : 0L;
+            if (isClosedEyeExpression(trimmed)) {
+                long requestedMs = durationSec > 0 ? (durationSec * 1_000L) : MAX_CLOSED_EYE_EXPRESSION_MS;
+                state.manualExpiresAtMs = nowMs + Math.min(requestedMs, MAX_CLOSED_EYE_EXPRESSION_MS);
+            } else {
+                state.manualExpiresAtMs = durationSec > 0 ? (nowMs + durationSec * 1_000L) : 0L;
+            }
             state.autoAppliedExpression = "";
             state.lastLegacyFbxMenuPath = "";
             state.interactionExpressionPath = "";
@@ -1468,6 +1503,10 @@ public final class CompanionAutoEmoteController {
             state.interactionExpressionWeights = Map.of();
             state.interactionExpressionBlendSec = DEFAULT_EXPRESSION_BLEND_SEC;
             state.interactionExpressionUntilMs = 0L;
+            state.closedEyeAnimHint = "";
+            state.closedEyeAnimStartedAtMs = 0L;
+            state.externalClosedEyePath = "";
+            state.externalClosedEyeSeenAtMs = 0L;
             state.lastExpressionWeights = Map.of();
             state.lastSpeakingWeights = Map.of();
             state.speakingEndedAtMs = 0L;
@@ -1497,6 +1536,10 @@ public final class CompanionAutoEmoteController {
             state.interactionExpressionWeights = Map.of();
             state.interactionExpressionBlendSec = DEFAULT_EXPRESSION_BLEND_SEC;
             state.interactionExpressionUntilMs = 0L;
+            state.closedEyeAnimHint = "";
+            state.closedEyeAnimStartedAtMs = 0L;
+            state.externalClosedEyePath = "";
+            state.externalClosedEyeSeenAtMs = 0L;
             state.lastExpressionWeights = Map.of();
             state.lastSpeakingWeights = Map.of();
             state.speakingEndedAtMs = 0L;
@@ -1656,7 +1699,7 @@ public final class CompanionAutoEmoteController {
             if (state.manualLocked && (state.manualExpiresAtMs <= 0L || nowMs < state.manualExpiresAtMs)) {
                 return false;
             }
-            if (hasExternalActiveExpression(catalog, companion.getFbxMenuOverrides(), state.autoAppliedExpression)) {
+            if (hasExternalActiveExpression(catalog, companion.getFbxMenuOverrides(), state.autoAppliedExpression, "")) {
                 return false;
             }
             if (!state.autoAppliedExpression.isEmpty() && !state.autoAppliedExpression.equals(targetPath)) {
@@ -1664,11 +1707,15 @@ public final class CompanionAutoEmoteController {
             }
             staleLegacy = state.lastLegacyFbxMenuPath;
             int safeDurSec = Math.max(2, Math.min(300, durationSec > 0 ? durationSec : 4));
+            long durationMs = safeDurSec * 1_000L;
+            if (isClosedEyeExpression(expressionHint) || isClosedEyeExpression(targetPath)) {
+                durationMs = Math.min(durationMs, MAX_CLOSED_EYE_EXPRESSION_MS);
+            }
             state.interactionExpressionPath = targetPath;
             state.interactionExpressionHint = expressionHint.trim();
             state.interactionExpressionWeights = plan.weights();
             state.interactionExpressionBlendSec = plan.blendSec();
-            state.interactionExpressionUntilMs = nowMs + safeDurSec * 1000L;
+            state.interactionExpressionUntilMs = nowMs + durationMs;
             state.autoAppliedExpression = targetPath;
             state.lastExpressionWeights = plan.weights();
             state.lastExpressionBlendSec = plan.blendSec();
@@ -1997,7 +2044,7 @@ public final class CompanionAutoEmoteController {
         String activeLegacyPath;
         synchronized (state) {
             boolean externalManual = !state.manualLocked && hasExternalActiveExpression(
-                    catalog, snapshot.currentMenuOverrides(), state.autoAppliedExpression);
+                    catalog, snapshot.currentMenuOverrides(), state.autoAppliedExpression, decision.expressionToClear());
             manualOrExternalLocked = state.manualLocked || externalManual;
             activeLegacyPath = state.lastLegacyFbxMenuPath;
         }
@@ -2167,8 +2214,38 @@ public final class CompanionAutoEmoteController {
             state.lastMood = mood;
 
             if (!state.manualLocked) {
-                boolean externalManualExprActive = hasExternalActiveExpression(
-                        catalog, snapshot.currentMenuOverrides(), state.autoAppliedExpression);
+                Optional<String> externalExprOpt = findExternalActiveExpression(
+                        catalog, snapshot.currentMenuOverrides(), state.autoAppliedExpression, exprToClear);
+                boolean externalManualExprActive = false;
+                if (externalExprOpt.isPresent()) {
+                    String extPath = externalExprOpt.get();
+                    if (isClosedEyeExpression(extPath)) {
+                        if (!extPath.equals(state.externalClosedEyePath)) {
+                            state.externalClosedEyePath = extPath;
+                            state.externalClosedEyeSeenAtMs = nowMs;
+                            externalManualExprActive = true;
+                        } else if ((nowMs - state.externalClosedEyeSeenAtMs) < MAX_CLOSED_EYE_EXPRESSION_MS) {
+                            externalManualExprActive = true;
+                        } else {
+                            // Stale or elapsed closed-eye toggle in fbxMenu -> clear cleanly back to open eyes.
+                            state.externalClosedEyePath = "";
+                            state.externalClosedEyeSeenAtMs = 0L;
+                            if (exprToClear.isEmpty()) {
+                                exprToClear = extPath;
+                            }
+                            exprChanged = true;
+                            manualExpiredNow = true;
+                            externalManualExprActive = false;
+                        }
+                    } else {
+                        state.externalClosedEyePath = "";
+                        state.externalClosedEyeSeenAtMs = 0L;
+                        externalManualExprActive = true;
+                    }
+                } else {
+                    state.externalClosedEyePath = "";
+                    state.externalClosedEyeSeenAtMs = 0L;
+                }
 
                 boolean interactionHolding = !state.interactionExpressionPath.isEmpty()
                         && nowMs < state.interactionExpressionUntilMs;
@@ -2187,6 +2264,8 @@ public final class CompanionAutoEmoteController {
                     state.interactionExpressionWeights = Map.of();
                     state.interactionExpressionBlendSec = DEFAULT_EXPRESSION_BLEND_SEC;
                     state.interactionExpressionUntilMs = 0L;
+                    state.closedEyeAnimHint = "";
+                    state.closedEyeAnimStartedAtMs = 0L;
                     state.wasSpeaking = false;
                     state.speakingEndedAtMs = 0L;
                     state.lastSpeakingWeights = Map.of();
@@ -2204,7 +2283,7 @@ public final class CompanionAutoEmoteController {
                     resolvedBlendSec = DEFAULT_EXPRESSION_BLEND_SEC;
                 } else if (!externalManualExprActive) {
                     ExpressionWeightPlan basePlan = resolveBaseExpressionPlanLocked(
-                            snapshot, catalog, state, mood, interactionHolding);
+                            snapshot, catalog, state, mood, interactionHolding, nowMs);
                     ExpressionWeightPlan finalPlan = applySpeakingLifecycleLocked(
                             snapshot, catalog, state, basePlan, mood, nowMs);
 
@@ -2309,7 +2388,8 @@ public final class CompanionAutoEmoteController {
             ModelCatalog catalog,
             CompanionEmoteState state,
             Mood mood,
-            boolean interactionHolding
+            boolean interactionHolding,
+            long nowMs
     ) {
         if (interactionHolding) {
             if (!state.interactionExpressionWeights.isEmpty()) {
@@ -2341,9 +2421,32 @@ public final class CompanionAutoEmoteController {
         if (!animHint.isEmpty() && (!urgentMood || isUrgentOrDefensiveHint(animHint))) {
             ExpressionWeightPlan hintPlan = resolveExpressionWeightsForHint(catalog, animHint);
             if (!hintPlan.isNeutral()) {
+                boolean closedEye = isClosedEyeExpression(animHint)
+                        || isClosedEyeExpression(hintPlan.primaryExpressionPath());
+                if (closedEye) {
+                    String normHint = normalizeHintKey(animHint);
+                    if (!normHint.equals(state.closedEyeAnimHint)) {
+                        state.closedEyeAnimHint = normHint;
+                        state.closedEyeAnimStartedAtMs = nowMs;
+                    }
+                    if ((nowMs - state.closedEyeAnimStartedAtMs) >= MAX_CLOSED_EYE_EXPRESSION_MS) {
+                        if (mood != Mood.NEUTRAL) {
+                            return resolveMoodExpressionPlan(catalog, mood);
+                        }
+                        if ("sleepy".equals(normHint)) {
+                            return ExpressionWeightPlan.NEUTRAL;
+                        }
+                        return resolveExpressionWeightsForHint(catalog, "Smile");
+                    }
+                } else {
+                    state.closedEyeAnimHint = "";
+                    state.closedEyeAnimStartedAtMs = 0L;
+                }
                 return hintPlan;
             }
         }
+        state.closedEyeAnimHint = "";
+        state.closedEyeAnimStartedAtMs = 0L;
         return resolveMoodExpressionPlan(catalog, mood);
     }
 
@@ -2523,7 +2626,9 @@ public final class CompanionAutoEmoteController {
         if (key.contains("happy") || key.contains("glad")) {
             return HINT_RECIPES.get("happy");
         }
-        if (key.contains("smile") || key.contains("warm") || key.contains("friendly")) {
+        if (key.contains("smile") || key.contains("warm") || key.contains("friendly")
+                || key.contains("calm") || key.contains("relax") || key.contains("idle")
+                || key.contains("gentle")) {
             return HINT_RECIPES.get("smile");
         }
         return null;
@@ -2885,26 +2990,44 @@ public final class CompanionAutoEmoteController {
 
     /**
      * Returns {@code true} if the companion's live menu overrides contain an active expression
-     * toggle that was NOT applied by this controller (e.g. toggled manually via radial wheel).
+     * toggle that was NOT applied by this controller (e.g. toggled manually via radial wheel),
+     * excluding {@code autoAppliedExpression} and any expression currently being cleared.
      */
     private static boolean hasExternalActiveExpression(
             ModelCatalog catalog,
             Map<String, Float> overrides,
-            String autoAppliedExpression
+            String autoAppliedExpression,
+            String clearingExpression
+    ) {
+        return findExternalActiveExpression(catalog, overrides, autoAppliedExpression, clearingExpression).isPresent();
+    }
+
+    private static Optional<String> findExternalActiveExpression(
+            ModelCatalog catalog,
+            Map<String, Float> overrides,
+            String autoAppliedExpression,
+            String clearingExpression
     ) {
         if (catalog == null || catalog.isEmpty() || overrides == null || overrides.isEmpty()) {
-            return false;
+            return Optional.empty();
         }
+        String closedEyeCandidate = null;
         for (CatalogItem expr : catalog.expressions()) {
-            if (expr.path().equals(autoAppliedExpression)) {
+            String path = expr.path();
+            if (path.equals(autoAppliedExpression) || path.equals(clearingExpression)) {
                 continue;
             }
-            Float val = overrides.get(expr.path());
+            Float val = overrides.get(path);
             if (val != null && val > 0.5f) {
-                return true;
+                if (!isClosedEyeExpression(path)) {
+                    return Optional.of(path);
+                }
+                if (closedEyeCandidate == null) {
+                    closedEyeCandidate = path;
+                }
             }
         }
-        return false;
+        return Optional.ofNullable(closedEyeCandidate);
     }
 
     private static CompanionEmoteState stateOf(UUID id) {

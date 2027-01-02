@@ -1,5 +1,7 @@
 package com.oalgocraft.mind;
 
+import com.oalgocraft.mind.companion.ai.CompanionAnimationController;
+import com.oalgocraft.mind.companion.ai.CompanionAnimationController.AnimationEntry;
 import com.oalgocraft.mind.companion.ai.CompanionAutoEmoteController;
 import com.oalgocraft.mind.companion.ai.CompanionAutoEmoteController.CompanionEmoteSnapshot;
 import com.oalgocraft.mind.companion.ai.CompanionAutoEmoteController.EmoteDecision;
@@ -57,6 +59,33 @@ class CompanionAutoEmoteControllerTest {
                 {"path": "Face/Mad", "kind": "toggle", "group": "face", "shapes": {"BrowsDown": 1.0}},
                 {"path": "Face/Sad", "kind": "toggle", "group": "face", "shapes": {"BrowsUp": 1.0}},
                 {"path": "Face/Smile", "kind": "toggle", "group": "face", "shapes": {"MouthSmile": 1.0}}
+              ]
+            }
+            """;
+
+    private static final String AZY_LIKE_AVATAR_JSON = """
+            {
+              "scale": 1.0,
+              "menu": [
+                {"path": "Expressions/Smile", "kind": "toggle", "group": "expr", "shapes": {"Smile": 1.0}},
+                {"path": "Expressions/Happy", "kind": "toggle", "group": "expr", "shapes": {"Smile Some Teeth": 1.0}},
+                {"path": "Expressions/Angry", "kind": "toggle", "group": "expr", "shapes": {"Angry": 1.0}},
+                {"path": "Expressions/Sad", "kind": "toggle", "group": "expr", "shapes": {"Sad": 1.0}},
+                {"path": "Expressions/Surprised", "kind": "toggle", "group": "expr", "shapes": {"Suprised": 1.0}},
+                {"path": "Expressions/Blep", "kind": "toggle", "group": "expr", "shapes": {"Blep": 1.0}},
+                {"path": "Expressions/OwO", "kind": "toggle", "group": "expr", "shapes": {"OwO": 1.0}},
+                {"path": "Expressions/Smirk", "kind": "toggle", "group": "expr", "shapes": {"Spy Face": 1.0}},
+                {"path": "Expressions/More/Laugh", "kind": "toggle", "group": "expr", "shapes": {"Laugh": 1.0}},
+                {"path": "Expressions/More/Soft Smile", "kind": "toggle", "group": "expr", "shapes": {"Nagomi": 1.0}},
+                {"path": "Expressions/More/Flirty (Ara)", "kind": "toggle", "group": "expr", "shapes": {"Ara": 1.0}},
+                {"path": "Expressions/More/Pout", "kind": "toggle", "group": "expr", "shapes": {"CheekPuff": 1.0}},
+                {"path": "Expressions/More/Blush", "kind": "toggle", "group": "expr", "shapes": {"Nagomi": 0.8, "EyeSquint": 0.25}},
+                {"path": "Expressions/More/Sleepy", "kind": "toggle", "group": "expr", "shapes": {"Jitome": 0.9, "Nagomi": 0.35}},
+                {"path": "Expressions/Eyes/Heart Eyes", "kind": "toggle", "shapes": {"Heart Eyes": 1.0}},
+                {"path": "Expressions/Eyes/Wide Eyes", "kind": "toggle", "group": "expr_eyes", "shapes": {"EyeWide": 1.0}},
+                {"path": "Expressions/Eyes/Squint", "kind": "toggle", "group": "expr_eyes", "shapes": {"EyeSquint": 1.0}},
+                {"path": "Expressions/Eyes/Half-Lidded", "kind": "toggle", "group": "expr_eyes", "shapes": {"Jitome": 1.0}},
+                {"path": "Expressions/Eyes/Fierce", "kind": "toggle", "group": "expr_eyes", "shapes": {"Fierce": 1.0}}
               ]
             }
             """;
@@ -616,5 +645,146 @@ class CompanionAutoEmoteControllerTest {
             Assertions.assertFalse(raw.contains("dev/fbxskins"),
                     "FBXCraft bytecode leak in CompanionAutoEmoteController");
         }
+    }
+
+    private static void assertNoClosedEyeExpression(String context, String primaryPath, Map<String, Float> weights) {
+        Assertions.assertFalse(CompanionAutoEmoteController.isClosedEyeExpression(primaryPath),
+                context + ": primary expression must keep eyes open, got " + primaryPath);
+        if (weights != null) {
+            for (String key : weights.keySet()) {
+                Assertions.assertFalse(CompanionAutoEmoteController.isClosedEyeExpression(key),
+                        context + ": expression weight key must keep eyes open, got " + key + " in " + weights);
+            }
+        }
+    }
+
+    @Test
+    void restingIdleCalmCuriousFocusedFriendlyAndSpeakingMoodsNeverEmitClosedEyeExpressions() {
+        ModelCatalog azy = FbxModelCatalogReader.parseCatalog("azy_like", AZY_LIKE_AVATAR_JSON, null);
+        ModelCatalog full = fullCatalog();
+        ModelCatalog minimal = minimalCatalog();
+
+        // 1. All autonomous Mood values must resolve exclusively to open-eyed expressions & accents.
+        for (ModelCatalog cat : List.of(azy, full, minimal)) {
+            for (Mood mood : Mood.values()) {
+                ExpressionWeightPlan moodPlan = CompanionAutoEmoteController.resolveMoodExpressionPlan(cat, mood);
+                assertNoClosedEyeExpression("Mood." + mood + " on " + cat.modelKey(),
+                        moodPlan.primaryExpressionPath(), moodPlan.weights());
+            }
+        }
+
+        // 2. Resting/calm/friendly/curious/focused/happy/excited/tired/unknown hints must NEVER pick
+        //    Soft Smile, Sleepy, Laugh, or Blush on an avatar that defines those toggles.
+        List<String> openEyeHints = List.of(
+                "Smile", "Happy", "Calm", "Idle", "Relaxed", "Friendly", "Warm", "Gentle",
+                "Curious", "Focused", "Determined", "Excited", "Heart Eyes", "Smirk",
+                "Blep", "OwO", "Surprised", "Angry", "Sad", "Pout", "Tired", "Scared",
+                "UnknownCustomMood"
+        );
+        for (String hint : openEyeHints) {
+            ExpressionWeightPlan plan = CompanionAutoEmoteController.resolveExpressionWeightsForHint(azy, hint);
+            assertNoClosedEyeExpression("hint=" + hint, plan.primaryExpressionPath(), plan.weights());
+        }
+
+        // 3. Conversational speaking in neutral idle must pulse open-eyed Smile/Happy, NEVER Soft Smile/Blush.
+        UUID speakId = UUID.randomUUID();
+        long t0 = 200_000L;
+        for (int i = 0; i < 6; i++) {
+            EmoteDecision d = CompanionAutoEmoteController.evaluate(
+                    baseSnapshot(speakId).withSpeaking(true, 0.25f + 0.12f * i), azy, t0 + i * 350L);
+            assertNoClosedEyeExpression("speaking tick " + i, d.expressionToEnable(), d.expressionWeights());
+            Assertions.assertTrue(d.expressionWeights().containsKey("Expressions/Smile"),
+                    "Speaking in neutral idle should use open-eyed Expressions/Smile, got " + d.expressionWeights());
+        }
+
+        // 4. Resting, idle, walking, and survival clips in CompanionAnimationController must keep eyes open.
+        List<String> restingClips = List.of(
+                "idle_relaxed_breathe", "idle_curious_shift", "idle_playful_sway",
+                "idle_alert_ready", "idle_tired_slouch", "idle_look_around",
+                "walk_natural", "jog_brisk", "sprint_lean",
+                "surv_drink_potion", "surv_heal_glow", "surv_wipe_sweat", "surv_read_book_map",
+                "hug_comfort", "hug_cradle"
+        );
+        for (String clipId : restingClips) {
+            AnimationEntry entry = CompanionAnimationController.getAnimation(clipId).orElseThrow();
+            ExpressionWeightPlan clipPlan = CompanionAutoEmoteController.resolveExpressionWeightsForHint(
+                    azy, entry.expressionHint());
+            assertNoClosedEyeExpression("clip=" + clipId + " hint=" + entry.expressionHint(),
+                    clipPlan.primaryExpressionPath(), clipPlan.weights());
+        }
+    }
+
+    @Test
+    void transientClosedEyeReactionsAreBoundedTo2500MsAndSettleCleanlyToOpenEyes() {
+        ModelCatalog azy = FbxModelCatalogReader.parseCatalog("azy_like", AZY_LIKE_AVATAR_JSON, null);
+        long t0 = 300_000L;
+
+        // 1. Looping closed-eye animation hint (Laugh / Sleepy / Blush / Soft Smile) is strictly bounded <= 2.5s.
+        for (String closedHint : List.of("Laugh", "Sleepy", "Blush", "Soft Smile")) {
+            UUID id = UUID.randomUUID();
+            CompanionEmoteSnapshot snap = baseSnapshot(id).withExpressionHint(closedHint);
+
+            EmoteDecision start = CompanionAutoEmoteController.evaluate(snap, azy, t0);
+            Assertions.assertTrue(CompanionAutoEmoteController.isClosedEyeExpression(start.expressionToEnable()),
+                    "Expected brief initial transient reaction for " + closedHint);
+
+            // Still inside 2.5s window at +1500ms -> allowed briefly.
+            EmoteDecision mid = CompanionAutoEmoteController.evaluate(snap, azy, t0 + 1_500L);
+            Assertions.assertFalse(mid.expressionChanged());
+
+            // At +2500ms -> MUST settle cleanly back to open-eyed Smile or neutral and clear closed-eye toggle!
+            EmoteDecision settled = CompanionAutoEmoteController.evaluate(
+                    snap, azy, t0 + CompanionAutoEmoteController.MAX_CLOSED_EYE_EXPRESSION_MS);
+            Assertions.assertTrue(settled.expressionChanged(),
+                    "Closed-eye hint " + closedHint + " must settle at <= 2.5s");
+            Assertions.assertTrue(CompanionAutoEmoteController.isClosedEyeExpression(settled.expressionToClear()),
+                    "Expected closed-eye path cleared for " + closedHint + ", got " + settled.expressionToClear());
+            assertNoClosedEyeExpression("settled " + closedHint,
+                    settled.expressionToEnable(), settled.expressionWeights());
+            if ("Sleepy".equals(closedHint)) {
+                Assertions.assertTrue(settled.expressionWeights().isEmpty(),
+                        "Sleepy should settle cleanly to neutral");
+                Assertions.assertEquals("", settled.expressionToEnable());
+            } else {
+                Assertions.assertEquals("Expressions/Smile", settled.expressionToEnable(),
+                        closedHint + " should settle cleanly to open-eyed Smile");
+            }
+        }
+
+        // 2. Manual/RPC closed-eye expression (even with durationSec=0 or 15s) is capped to <= 2.5s
+        //    AND clears cleanly even while currentMenuOverrides still contains the closed-eye key = 1.0!
+        UUID manualId = UUID.randomUUID();
+        CompanionAutoEmoteController.notifyManualExpression(manualId, "Expressions/More/Soft Smile", 0, t0);
+        CompanionEmoteSnapshot withStaleMenu = new CompanionEmoteSnapshot(
+                manualId, CompanionProfile.ROLE_ASSISTANT, true, true, 20,
+                20.0f, 20.0f, false, false, false, false, false, true, false, "", false,
+                Map.of("Expressions/More/Soft Smile", 1.0f));
+        Assertions.assertTrue(CompanionAutoEmoteController.isManualExpressionLocked(manualId, t0 + 1_000L));
+        Assertions.assertFalse(CompanionAutoEmoteController.isManualExpressionLocked(
+                manualId, t0 + CompanionAutoEmoteController.MAX_CLOSED_EYE_EXPRESSION_MS));
+
+        EmoteDecision manualExpired = CompanionAutoEmoteController.evaluate(
+                withStaleMenu, azy, t0 + CompanionAutoEmoteController.MAX_CLOSED_EYE_EXPRESSION_MS);
+        Assertions.assertTrue(manualExpired.expressionChanged());
+        Assertions.assertEquals("Expressions/More/Soft Smile", manualExpired.expressionToClear());
+        Assertions.assertEquals("", manualExpired.expressionToEnable());
+        Assertions.assertTrue(manualExpired.expressionWeights().isEmpty());
+
+        // 3. Stale persisted NBT closed-eye entry (not tracked by auto-emote or manual lock) auto-clears by 2.5s.
+        UUID staleId = UUID.randomUUID();
+        CompanionEmoteSnapshot staleNbtSnap = new CompanionEmoteSnapshot(
+                staleId, CompanionProfile.ROLE_ASSISTANT, true, true, 20,
+                20.0f, 20.0f, false, false, false, false, false, true, false, "", false,
+                Map.of("Expressions/More/Soft Smile", 1.0f));
+        EmoteDecision firstSeen = CompanionAutoEmoteController.evaluate(staleNbtSnap, azy, t0);
+        Assertions.assertFalse(firstSeen.expressionChanged());
+
+        EmoteDecision autoCleared = CompanionAutoEmoteController.evaluate(
+                staleNbtSnap, azy, t0 + CompanionAutoEmoteController.MAX_CLOSED_EYE_EXPRESSION_MS);
+        Assertions.assertTrue(autoCleared.expressionChanged(),
+                "Stale closed-eye NBT toggle must auto-clear after <= 2.5s");
+        Assertions.assertEquals("Expressions/More/Soft Smile", autoCleared.expressionToClear());
+        assertNoClosedEyeExpression("stale NBT cleared",
+                autoCleared.expressionToEnable(), autoCleared.expressionWeights());
     }
 }
