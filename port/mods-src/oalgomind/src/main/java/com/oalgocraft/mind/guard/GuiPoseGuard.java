@@ -9,8 +9,9 @@ import org.joml.Matrix3x2fStack;
 
 /**
  * Captures and unwinds {@link Matrix3x2fStack} depth on {@link GuiGraphicsExtractor} using a
- * cached {@link MethodHandle} so Crash Shield screen and container guard mixins never leak
- * unbalanced {@code pushMatrix()} frames when modded UI code throws.
+ * cached {@link MethodHandle} with zero per-frame and zero per-unwind allocations so Crash Shield
+ * screen and container guard mixins never leak unbalanced {@code pushMatrix()} frames when modded
+ * UI code throws.
  */
 public final class GuiPoseGuard {
     private static final MethodHandle MATRIX_CURR_GETTER = resolveMatrixCurrGetter();
@@ -29,6 +30,10 @@ public final class GuiPoseGuard {
             CrashShieldState.rethrowIfFatal(ignored);
             return null;
         }
+    }
+
+    public static boolean isAvailable() {
+        return MATRIX_CURR_GETTER != null;
     }
 
     public static int captureDepth(GuiGraphicsExtractor graphics) {
@@ -62,14 +67,21 @@ public final class GuiPoseGuard {
             return 0;
         }
         try {
-            return CrashShieldState.unwindDepth(
-                    savedDepth,
-                    () -> {
-                        int d = captureDepth(stack);
-                        return d < 0 ? savedDepth : d;
-                    },
-                    stack::popMatrix
-            );
+            int initial = (int) MATRIX_CURR_GETTER.invokeExact(stack);
+            if (initial <= savedDepth) {
+                return 0;
+            }
+            int maxPops = initial - savedDepth;
+            int popped = 0;
+            while (popped < maxPops) {
+                int current = (int) MATRIX_CURR_GETTER.invokeExact(stack);
+                if (current <= savedDepth) {
+                    break;
+                }
+                stack.popMatrix();
+                popped++;
+            }
+            return popped;
         } catch (Throwable ignored) {
             CrashShieldState.rethrowIfFatal(ignored);
             return 0;
