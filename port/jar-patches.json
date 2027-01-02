@@ -18818,6 +18818,20 @@
         "--apply",
         "{mods}/IronsSpellbooks-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_skyaesthetics_exoconfig_26_4.py",
+      "jars": [
+        "SkyAesthetics-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/SkyAesthetics-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/SkyAesthetics-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
