@@ -18832,6 +18832,20 @@
         "--apply",
         "{mods}/SkyAesthetics-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_iceberg_entitycollector_26_4.py",
+      "jars": [
+        "Iceberg-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Iceberg-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Iceberg-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
