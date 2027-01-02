@@ -603,10 +603,12 @@ public final class CompanionWorldQuery {
 
                     // Categorize point-of-interest blocks.
                     BlockCategory cat = info.baseCategory;
-                    if (cat == BlockCategory.NONE && state.hasBlockEntity()) {
+                    if (cat == BlockCategory.NONE && state.hasBlockEntity()
+                            && !CompanionStorageNetworkBridge.isProtectedNonStorageBlockId(blockId)) {
                         cursor.set(wx, y, wz);
                         BlockEntity be = level.getBlockEntity(cursor);
-                        if (be instanceof Container) {
+                        if (be instanceof Container
+                                && !CompanionStorageNetworkBridge.isProtectedNonStorageContainer(state, be, blockId)) {
                             cat = BlockCategory.CHEST;
                         }
                     }
@@ -1686,9 +1688,10 @@ public final class CompanionWorldQuery {
 
     private static BlockCategory categorizeBlock(ServerLevel level, BlockPos pos, BlockState state, String blockId) {
         boolean isContainer = false;
-        if (state.hasBlockEntity()) {
+        if (state.hasBlockEntity() && !CompanionStorageNetworkBridge.isProtectedNonStorageBlockId(blockId)) {
             BlockEntity be = level.getBlockEntity(pos);
-            isContainer = be instanceof Container;
+            isContainer = be instanceof Container
+                    && !CompanionStorageNetworkBridge.isProtectedNonStorageContainer(state, be, blockId);
         }
         return categorizeBlockId(blockId, state.is(BlockTags.LOGS), state.is(BlockTags.ORES), isContainer);
     }

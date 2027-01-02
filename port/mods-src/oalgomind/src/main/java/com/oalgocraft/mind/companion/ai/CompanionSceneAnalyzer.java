@@ -1344,7 +1344,7 @@ public final class CompanionSceneAnalyzer {
                     boolean isLog = (flags & SEM_MODDED_LOG) != 0 || state.is(BlockTags.LOGS);
                     boolean isTerminal = (flags & SEM_TERMINAL) != 0;
                     boolean isStorage = isTerminal || (flags & SEM_STORAGE_ID) != 0
-                            || isContainerBlockEntity(level, cursor, state, flags);
+                            || isContainerBlockEntity(level, cursor, state, blockId, flags);
                     boolean isMachine = (flags & SEM_MACHINE) != 0;
 
                     if (sawGlass && !sawOutdoorBeyondGlass) {
@@ -1790,13 +1790,21 @@ public final class CompanionSceneAnalyzer {
         return CompanionWorldQuery.describeBlockColorIt(blockId, rgbHex);
     }
 
-    private static boolean isContainerBlockEntity(ServerLevel level, BlockPos pos, BlockState state, int blockFlags) {
-        if (!state.hasBlockEntity() || (blockFlags & SEM_WORKSTATION) != 0) {
+    private static boolean isContainerBlockEntity(
+            ServerLevel level,
+            BlockPos pos,
+            BlockState state,
+            String blockId,
+            int blockFlags
+    ) {
+        if (!state.hasBlockEntity() || (blockFlags & (SEM_WORKSTATION | SEM_MACHINE)) != 0
+                || CompanionStorageNetworkBridge.isProtectedNonStorageBlockId(blockId)) {
             return false;
         }
         try {
             BlockEntity be = level.getBlockEntity(pos);
-            return be instanceof Container;
+            return be instanceof Container
+                    && !CompanionStorageNetworkBridge.isProtectedNonStorageContainer(state, be, blockId);
         } catch (Throwable ignored) {
             return false;
         }

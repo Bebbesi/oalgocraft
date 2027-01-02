@@ -4708,10 +4708,18 @@ public final class CompanionSchematicStudio {
                     if (!(be instanceof Container container)) {
                         continue;
                     }
+                    BlockState beState = level.getBlockState(mpos);
+                    Identifier beBid = BuiltInRegistries.BLOCK.getKey(beState.getBlock());
+                    String beBlockId = beBid != null ? beBid.toString() : "";
+                    if (CompanionStorageNetworkBridge.isProtectedNonStorageContainer(beState, be, beBlockId)) {
+                        continue;
+                    }
                     boolean changed = false;
                     for (int i = 0; i < container.getContainerSize() && remaining > 0; i++) {
                         ItemStack stack = container.getItem(i);
-                        if (stack.isEmpty() || !matchesTargetItem(stack, normItem, blockAsItem)) {
+                        if (stack.isEmpty()
+                                || !CompanionStorageNetworkBridge.canSafelyReadOrExtractSlot(container, i, stack)
+                                || !matchesTargetItem(stack, normItem, blockAsItem)) {
                             continue;
                         }
                         int want = Math.min(remaining, stack.getCount());
@@ -4776,9 +4784,16 @@ public final class CompanionSchematicStudio {
                         }
                         BlockEntity be = level.getBlockEntity(mpos);
                         if (be instanceof Container container) {
+                            BlockState beState = level.getBlockState(mpos);
+                            Identifier beBid = BuiltInRegistries.BLOCK.getKey(beState.getBlock());
+                            String beBlockId = beBid != null ? beBid.toString() : "";
+                            if (CompanionStorageNetworkBridge.isProtectedNonStorageContainer(beState, be, beBlockId)) {
+                                continue;
+                            }
                             for (int i = 0; i < container.getContainerSize(); i++) {
                                 ItemStack st = container.getItem(i);
-                                if (!st.isEmpty()) {
+                                if (!st.isEmpty()
+                                        && CompanionStorageNetworkBridge.canSafelyReadOrExtractSlot(container, i, st)) {
                                     String id = itemIdOf(st);
                                     if (!id.isEmpty()) {
                                         available.merge(id, st.getCount(), Integer::sum);

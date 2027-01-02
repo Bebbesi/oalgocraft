@@ -2237,28 +2237,7 @@ public final class CompanionActionExecutor {
     }
 
     private static ItemStack insertIntoVanillaContainer(Container container, ItemStack stack) {
-        ItemStack remaining = stack.copy();
-        for (int i = 0; i < container.getContainerSize() && !remaining.isEmpty(); i++) {
-            ItemStack cur = container.getItem(i);
-            if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, remaining)) {
-                int space = Math.min(cur.getMaxStackSize(), container.getMaxStackSize()) - cur.getCount();
-                if (space > 0) {
-                    int move = Math.min(space, remaining.getCount());
-                    cur.grow(move);
-                    remaining.shrink(move);
-                    container.setItem(i, cur);
-                }
-            }
-        }
-        for (int i = 0; i < container.getContainerSize() && !remaining.isEmpty(); i++) {
-            if (container.getItem(i).isEmpty() && container.canPlaceItem(i, remaining)) {
-                int move = Math.min(remaining.getMaxStackSize(), container.getMaxStackSize());
-                move = Math.min(move, remaining.getCount());
-                container.setItem(i, remaining.copyWithCount(move));
-                remaining.shrink(move);
-            }
-        }
-        return remaining.isEmpty() ? ItemStack.EMPTY : remaining;
+        return CompanionStorageNetworkBridge.insertIntoVanillaContainer(container, stack);
     }
 
     private static boolean matchesStackQuery(ItemStack stack, String query) {
