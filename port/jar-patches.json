@@ -18916,6 +18916,48 @@
         "--apply",
         "{mods}/papi-neoforge-26.4-1.4.2.jar"
       ]
+    },
+    {
+      "script": "patch_pnc_compressor_debug_spam_26_4.py",
+      "jars": [
+        "TechPower-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TechPower-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TechPower-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_crn_timejump_debug_spam_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_marielib_dup_compat_spam_26_4.py",
+      "jars": [
+        "Nourished-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Nourished-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Nourished-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
