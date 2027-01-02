@@ -1,0 +1,2973 @@
+﻿diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 59ed1ee..abcccf4 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -39,6 +39,8 @@ stonecutter {
+         }
+ 
+         // See https://stonecutter.kikugie.dev/wiki/v2/guides/tools/minecraft-changes
++        match("26.4", "neoforge")
++        /*
+         match("26.3", "fabric", "neoforge")
+         match("26.2", "fabric", "neoforge")
+         match("26.1", "fabric", "neoforge")
+@@ -53,6 +55,7 @@ stonecutter {
+         match("1.20.4", "fabric", "neoforge")
+         match("1.20.2", "fabric") // ModDevGradle has no NeoForge 20.2 support
+         match("1.20.1", "fabric", "forge")
++        */
+     }
+ }
+ 
+diff --git a/src/main/java/dev/utherhel/attributification/Attributifaction.java b/src/main/java/dev/utherhel/attributification/Attributifaction.java
+index 434041d..ae5d6d9 100644
+--- a/src/main/java/dev/utherhel/attributification/Attributifaction.java
++++ b/src/main/java/dev/utherhel/attributification/Attributifaction.java
+@@ -33,15 +33,15 @@ private Attributifaction() {
+     public static void init(AttributificationConfig platformConfig) {
+         // Detect platform
+         //? if fabric {
+-        isFabric = true;
++        /*isFabric = true;
+         String platform = "Fabric";
+-        //?} else if forge {
++        *///?} else if forge {
+         /*isFabric = false;
+         String platform = "Forge";
+         *///?} else {
+-        /*isFabric = false;
++        isFabric = false;
+         String platform = "NeoForge";
+-        *///?}
++        //?}
+         AttributificationLogger.info("Running on platform: " + platform);
+ 
+         synchronized (RELOAD_LOCK) {
+diff --git a/src/main/java/dev/utherhel/attributification/attribute/CompiledMapping.java b/src/main/java/dev/utherhel/attributification/attribute/CompiledMapping.java
+index 3dd05ba..ae2ca22 100644
+--- a/src/main/java/dev/utherhel/attributification/attribute/CompiledMapping.java
++++ b/src/main/java/dev/utherhel/attributification/attribute/CompiledMapping.java
+@@ -4,7 +4,7 @@
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Locale;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ /**
+  * Immutable record of a compiled attribute mapping from a datapack JSON file.
+@@ -95,7 +95,7 @@ public static boolean isValidId(String id) {
+         int colon = id.indexOf(':');
+         if (colon <= 0 || colon == id.length() - 1) return false;
+         try {
+-            return ResourceLocation.tryParse(id.replace('*', 'a')) != null;
++            return Identifier.tryParse(id.replace('*', 'a')) != null;
+         } catch (RuntimeException e) {
+             return false;
+         }
+diff --git a/src/main/java/dev/utherhel/attributification/attribute/MappingLoader.java b/src/main/java/dev/utherhel/attributification/attribute/MappingLoader.java
+index bab1e32..0590453 100644
+--- a/src/main/java/dev/utherhel/attributification/attribute/MappingLoader.java
++++ b/src/main/java/dev/utherhel/attributification/attribute/MappingLoader.java
+@@ -21,7 +21,7 @@
+ import java.util.Set;
+ import java.util.UUID;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.packs.resources.Resource;
+ import net.minecraft.server.packs.resources.ResourceManager;
+ 
+@@ -126,7 +126,7 @@ private static SyncMappingsPayload loadLocked(ResourceManager resourceManager) {
+         // Also load datapack config first
+         DatapackConfigLoader.load(resourceManager);
+ 
+-        Map<ResourceLocation, Resource> resources = resourceManager.listResources(
++        Map<Identifier, Resource> resources = resourceManager.listResources(
+             DIRECTORY,
+             id -> id.getPath().endsWith(".json")
+         );
+@@ -137,10 +137,10 @@ private static SyncMappingsPayload loadLocked(ResourceManager resourceManager) {
+ 
+         // Sorted so that when two datapacks define the same source, which one
+         // wins is deterministic instead of depending on map iteration order.
+-        List<ResourceLocation> fileIds = new ArrayList<>(resources.keySet());
+-        fileIds.sort(ResourceLocation::compareTo);
++        List<Identifier> fileIds = new ArrayList<>(resources.keySet());
++        fileIds.sort(Identifier::compareTo);
+ 
+-        for (ResourceLocation fileId : fileIds) {
++        for (Identifier fileId : fileIds) {
+             int[] fileProblems = {0};
+             List<CompiledMapping> fromFile = readFile(fileId, resources.get(fileId), fileProblems);
+             result.addAll(fromFile);
+@@ -187,7 +187,7 @@ private static SyncMappingsPayload loadLocked(ResourceManager resourceManager) {
+     }
+ 
+     /** The mappings of one file; whatever is wrong with the file is logged and counted, never thrown. */
+-    private static List<CompiledMapping> readFile(ResourceLocation fileId, Resource resource, int[] problems) {
++    private static List<CompiledMapping> readFile(Identifier fileId, Resource resource, int[] problems) {
+         List<CompiledMapping> out = new ArrayList<>();
+         try {
+             String text = readText(fileId, resource);
+@@ -236,7 +236,7 @@ private static List<CompiledMapping> readFile(ResourceLocation fileId, Resource
+     }
+ 
+     /** The file as text, or null (logged) when it is too large to be a mapping file. */
+-    private static String readText(ResourceLocation fileId, Resource resource) throws IOException {
++    private static String readText(Identifier fileId, Resource resource) throws IOException {
+         byte[] bytes;
+         try (InputStream in = resource.open()) {
+             bytes = in.readNBytes(MAX_FILE_BYTES + 1);
+@@ -301,7 +301,7 @@ private static void summarize(int entries, List<CompiledMapping> compiled, List<
+     private static List<String> registeredAttributeIds() {
+         List<String> ids = new ArrayList<>();
+         try {
+-            for (ResourceLocation id : BuiltInRegistries.ATTRIBUTE.keySet()) {
++            for (Identifier id : BuiltInRegistries.ATTRIBUTE.keySet()) {
+                 ids.add(id.toString());
+             }
+         } catch (Exception e) {
+diff --git a/src/main/java/dev/utherhel/attributification/client/gui/AttributeSearchScreen.java b/src/main/java/dev/utherhel/attributification/client/gui/AttributeSearchScreen.java
+index e7d842c..a3ef525 100644
+--- a/src/main/java/dev/utherhel/attributification/client/gui/AttributeSearchScreen.java
++++ b/src/main/java/dev/utherhel/attributification/client/gui/AttributeSearchScreen.java
+@@ -7,15 +7,15 @@
+ import java.util.Locale;
+ import java.util.function.Consumer;
+ //? if fabric {
+-import net.fabricmc.api.EnvType;
++/*import net.fabricmc.api.EnvType;
+ import net.fabricmc.api.Environment;
+-//?}
++*///?}
+ import net.minecraft.ChatFormatting;
+ //? if >=1.21.11 {
+-/*import net.minecraft.util.Util;
+-*///?} else {
+-import net.minecraft.Util;
+-//?}
++import net.minecraft.util.Util;
++//?} else {
++/*import net.minecraft.Util;
++*///?}
+ import net.minecraft.client.Minecraft;
+ import dev.utherhel.attributification.client.gui.compat.*;
+ import net.minecraft.client.gui.components.Button;
+@@ -36,8 +36,8 @@
+  * screen opened.
+  */
+ //? if fabric {
+-@Environment(EnvType.CLIENT)
+-//?}
++/*@Environment(EnvType.CLIENT)
++*///?}
+ class AttributeSearchScreen extends CompatScreen {
+ 
+     // GLFW key codes; 26.3 no longer puts LWJGL GLFW on the compile classpath
+diff --git a/src/main/java/dev/utherhel/attributification/client/gui/EditableMapping.java b/src/main/java/dev/utherhel/attributification/client/gui/EditableMapping.java
+index ca3fab1..98f1044 100644
+--- a/src/main/java/dev/utherhel/attributification/client/gui/EditableMapping.java
++++ b/src/main/java/dev/utherhel/attributification/client/gui/EditableMapping.java
+@@ -13,12 +13,12 @@
+ import java.util.Map;
+ import java.util.Set;
+ //? if fabric {
+-import net.fabricmc.api.EnvType;
++/*import net.fabricmc.api.EnvType;
+ import net.fabricmc.api.Environment;
+-//?}
++*///?}
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ /**
+  * Mutable client-side model of a single mapping entry, plus (de)serialization
+@@ -31,8 +31,8 @@
+  * original place, so editing a file in-game never silently drops data.
+  */
+ //? if fabric {
+-@Environment(EnvType.CLIENT)
+-//?}
++/*@Environment(EnvType.CLIENT)
++*///?}
+ final class EditableMapping {
+ 
+     private static final Gson GSON = new GsonBuilder()
+@@ -284,7 +284,7 @@ static IdState idState(String value, Set<String> known) {
+         if (id.isEmpty()) return IdState.EMPTY;
+         if (
+             id.indexOf(':') <= 0 ||
+-            ResourceLocation.tryParse(id.replace('*', 'x')) == null
++            Identifier.tryParse(id.replace('*', 'x')) == null
+         ) {
+             return IdState.INVALID;
+         }
+@@ -596,7 +596,7 @@ private static void writeIds(
+ import java.util.Set;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ /^*
+  * Mutable client-side model of a single mapping entry, plus (de)serialization
+@@ -859,7 +859,7 @@ static IdState idState(String value, Set<String> known) {
+         if (id.isEmpty()) return IdState.EMPTY;
+         if (
+             id.indexOf(':') <= 0 ||
+-            ResourceLocation.tryParse(id.replace('*', 'x')) == null
++            Identifier.tryParse(id.replace('*', 'x')) == null
+         ) {
+             return IdState.INVALID;
+         }
+diff --git a/src/main/java/dev/utherhel/attributification/client/gui/EditorMode.java b/src/main/java/dev/utherhel/attributification/client/gui/EditorMode.java
+index 81a3c56..63ee538 100644
+--- a/src/main/java/dev/utherhel/attributification/client/gui/EditorMode.java
++++ b/src/main/java/dev/utherhel/attributification/client/gui/EditorMode.java
+@@ -2,9 +2,9 @@
+ 
+ //? if >=1.20.5 {
+ //? if fabric {
+-import net.fabricmc.api.EnvType;
++/*import net.fabricmc.api.EnvType;
+ import net.fabricmc.api.Environment;
+-//?}
++*///?}
+ 
+ /**
+  * How {@link MappingEditorScreen} treats the file it has open.
+@@ -15,8 +15,8 @@
+  * one rather than a change to it, which is what {@link #OVERRIDE} communicates.
+  */
+ //? if fabric {
+-@Environment(EnvType.CLIENT)
+-//?}
++/*@Environment(EnvType.CLIENT)
++*///?}
+ enum EditorMode {
+     /** A file in the world datapack — saving updates it in place. */
+     EDIT,
+diff --git a/src/main/java/dev/utherhel/attributification/client/gui/MappingEditorScreen.java b/src/main/java/dev/utherhel/attributification/client/gui/MappingEditorScreen.java
+index ca20ef8..2748a8a 100644
+--- a/src/main/java/dev/utherhel/attributification/client/gui/MappingEditorScreen.java
++++ b/src/main/java/dev/utherhel/attributification/client/gui/MappingEditorScreen.java
+@@ -6,9 +6,9 @@
+ import java.util.ArrayList;
+ import java.util.List;
+ //? if fabric {
+-import net.fabricmc.api.EnvType;
++/*import net.fabricmc.api.EnvType;
+ import net.fabricmc.api.Environment;
+-//?}
++*///?}
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.client.Minecraft;
+ import dev.utherhel.attributification.client.gui.compat.*;
+@@ -33,8 +33,8 @@
+  * entries all ask first; a save counts as done only when the server says so.
+  */
+ //? if fabric {
+-@Environment(EnvType.CLIENT)
+-//?}
++/*@Environment(EnvType.CLIENT)
++*///?}
+ class MappingEditorScreen extends CompatScreen {
+ 
+     private final MappingsScreen parent;
+@@ -220,12 +220,12 @@ private void send() {
+             int count = EditableMapping.countComplete(entries);
+             if (minecraft != null && minecraft.player != null) {
+                 //? if >=26.1 {
+-                /*minecraft.player.sendSystemMessage(Component.translatable(
++                minecraft.player.sendSystemMessage(Component.translatable(
+                     "gui.attributification.mappings.too_large", count));
+-                *///?} else {
+-                minecraft.player.displayClientMessage(Component.translatable(
++                //?} else {
++                /*minecraft.player.displayClientMessage(Component.translatable(
+                     "gui.attributification.mappings.too_large", count), false);
+-                //?}
++                *///?}
+             }
+             setStatus(
+                 Component.translatable(
+@@ -353,10 +353,10 @@ void reload() {
+ 
+         void scrollToBottom() {
+             //? if >=1.21.4 {
+-            /*setScrollAmount(maxScrollAmount());
+-            *///?} else {
+-            setScrollAmount(getMaxScroll());
+-            //?}
++            setScrollAmount(maxScrollAmount());
++            //?} else {
++            /*setScrollAmount(getMaxScroll());
++            *///?}
+         }
+     }
+ 
+diff --git a/src/main/java/dev/utherhel/attributification/client/gui/MappingEntryScreen.java b/src/main/java/dev/utherhel/attributification/client/gui/MappingEntryScreen.java
+index 26bc616..85e9fbb 100644
+--- a/src/main/java/dev/utherhel/attributification/client/gui/MappingEntryScreen.java
++++ b/src/main/java/dev/utherhel/attributification/client/gui/MappingEntryScreen.java
+@@ -7,9 +7,9 @@
+ import java.util.Map;
+ import java.util.function.Consumer;
+ //? if fabric {
+-import net.fabricmc.api.EnvType;
++/*import net.fabricmc.api.EnvType;
+ import net.fabricmc.api.Environment;
+-//?}
++*///?}
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.client.Minecraft;
+ import dev.utherhel.attributification.client.gui.compat.*;
+@@ -39,8 +39,8 @@
+  * drop it.  The row list is only rebuilt on explicit add/remove presses.
+  */
+ //? if fabric {
+-@Environment(EnvType.CLIENT)
+-//?}
++/*@Environment(EnvType.CLIENT)
++*///?}
+ class MappingEntryScreen extends CompatScreen {
+ 
+     private static final int ROW_H = 24;
+@@ -278,10 +278,10 @@ public int getRowWidth() {
+          */
+         void rebuild() {
+             //? if >=1.21.4 {
+-            /*double scroll = scrollAmount();
+-            *///?} else {
+-            double scroll = getScrollAmount();
+-            //?}
++            double scroll = scrollAmount();
++            //?} else {
++            /*double scroll = getScrollAmount();
++            *///?}
+             clearEntries();
+             idRows.clear();
+             numberRows.clear();
+@@ -353,11 +353,11 @@ void rebuild() {
+                     "gui.attributification.mappings.mode",
+                     width ->
+                         //? if >=1.21.11 {
+-                        /*CycleButton.<EditableMapping.Mode>builder(EditableMapping.Mode::label, mapping.mode)
+-                        *///?} else {
+-                        CycleButton.<EditableMapping.Mode>builder(EditableMapping.Mode::label)
++                        CycleButton.<EditableMapping.Mode>builder(EditableMapping.Mode::label, mapping.mode)
++                        //?} else {
++                        /*CycleButton.<EditableMapping.Mode>builder(EditableMapping.Mode::label)
+                             .withInitialValue(mapping.mode)
+-                        //?}
++                        *///?}
+                             .withValues(EditableMapping.Mode.values())
+                             .displayOnlyValue()
+                             .withTooltip(mode -> Tooltip.create(mode.description()))
+@@ -381,11 +381,11 @@ void rebuild() {
+                     "gui.attributification.mappings.operation_conversion",
+                     width ->
+                         //? if >=1.21.11 {
+-                        /*CycleButton.<EditableMapping.OpConversion>builder(EditableMapping.OpConversion::label, mapping.operationConversion)
+-                        *///?} else {
+-                        CycleButton.<EditableMapping.OpConversion>builder(EditableMapping.OpConversion::label)
++                        CycleButton.<EditableMapping.OpConversion>builder(EditableMapping.OpConversion::label, mapping.operationConversion)
++                        //?} else {
++                        /*CycleButton.<EditableMapping.OpConversion>builder(EditableMapping.OpConversion::label)
+                             .withInitialValue(mapping.operationConversion)
+-                        //?}
++                        *///?}
+                             .withValues(EditableMapping.OpConversion.values())
+                             .displayOnlyValue()
+                             .withTooltip(op -> Tooltip.create(
+@@ -459,7 +459,7 @@ public List<? extends NarratableEntry> narratables() {
+             return List.of(
+                 new NarratableEntry() {
+                     @Override
+-                    public NarratableEntry.NarrationPriority narrationPriority() {
++                    public NarratableEntry.NarrationPriority narrationPriority(net.minecraft.client.gui.narration.NarrationTrigger trigger) {
+                         return NarratableEntry.NarrationPriority.HOVERED;
+                     }
+ 
+diff --git a/src/main/java/dev/utherhel/attributification/client/gui/MappingsScreen.java b/src/main/java/dev/utherhel/attributification/client/gui/MappingsScreen.java
+index 7cd4830..5003a32 100644
+--- a/src/main/java/dev/utherhel/attributification/client/gui/MappingsScreen.java
++++ b/src/main/java/dev/utherhel/attributification/client/gui/MappingsScreen.java
+@@ -8,15 +8,15 @@
+ import java.util.List;
+ import java.util.Set;
+ //? if fabric {
+-import net.fabricmc.api.EnvType;
++/*import net.fabricmc.api.EnvType;
+ import net.fabricmc.api.Environment;
+-//?}
++*///?}
+ import net.minecraft.ChatFormatting;
+ //? if >=1.21.11 {
+-/*import net.minecraft.util.Util;
+-*///?} else {
+-import net.minecraft.Util;
+-//?}
++import net.minecraft.util.Util;
++//?} else {
++/*import net.minecraft.Util;
++*///?}
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+ import dev.utherhel.attributification.client.gui.compat.*;
+@@ -42,8 +42,8 @@
+  * {@link #deliverOpResult}; nothing is reported as done before that.
+  */
+ //? if fabric {
+-@Environment(EnvType.CLIENT)
+-//?}
++/*@Environment(EnvType.CLIENT)
++*///?}
+ public class MappingsScreen extends CompatScreen {
+ 
+     // ── Platform bridge ───────────────────────────────────────────────────
+@@ -388,7 +388,7 @@ protected void init() {
+         // Latin letters, digits, '_' and '-' only: Minecraft rejects anything
+         // else in a datapack path, which would break the whole pack.
+         //? if >=26.1 {
+-        /*// EditBox lost setFilter: undo any edit that adds a character the name may not contain
++        // EditBox lost setFilter: undo any edit that adds a character the name may not contain
+         String[] lastValid = { "" };
+         newFileField.setResponder(value -> {
+             if (!MappingFileNames.isTypeable(value)) {
+@@ -398,10 +398,10 @@ protected void init() {
+             lastValid[0] = value;
+             refreshButtons();
+         });
+-        *///?} else {
+-        newFileField.setFilter(MappingFileNames::isTypeable);
++        //?} else {
++        /*newFileField.setFilter(MappingFileNames::isTypeable);
+         newFileField.setResponder(value -> refreshButtons());
+-        //?}
++        *///?}
+         top.addChild(newFileField);
+ 
+         createButton = top.addChild(
+@@ -521,7 +521,7 @@ private void refreshButtons() {
+         );
+ 
+         boolean hasLegacy = legacyMappingsCount > 0;
+-        convertButton.visible = hasLegacy;
++        convertButton.setVisible(hasLegacy);
+         convertButton.active = hasLegacy && convertTicks == 0;
+         convertButton.setMessage(
+             Component.translatable(
+@@ -1350,7 +1350,7 @@ private void refreshButtons() {
+         );
+ 
+         boolean hasLegacy = legacyMappingsCount > 0;
+-        convertButton.visible = hasLegacy;
++        convertButton.setVisible(hasLegacy);
+         convertButton.active = hasLegacy && convertTicks == 0;
+         convertButton.setMessage(
+             Component.translatable(
+diff --git a/src/main/java/dev/utherhel/attributification/client/gui/compat/ClientScreens.java b/src/main/java/dev/utherhel/attributification/client/gui/compat/ClientScreens.java
+index b4c25e0..0de424c 100644
+--- a/src/main/java/dev/utherhel/attributification/client/gui/compat/ClientScreens.java
++++ b/src/main/java/dev/utherhel/attributification/client/gui/compat/ClientScreens.java
+@@ -11,18 +11,18 @@ private ClientScreens() {}
+ 
+     public static void open(Screen screen) {
+         //? if >=26.2 {
+-        /*Minecraft.getInstance().gui.setScreen(screen);
+-        *///?} else {
+-        Minecraft.getInstance().setScreen(screen);
+-        //?}
++        Minecraft.getInstance().gui.setScreen(screen);
++        //?} else {
++        /*Minecraft.getInstance().setScreen(screen);
++        *///?}
+     }
+ 
+     public static Screen current() {
+         //? if >=26.2 {
+-        /*return Minecraft.getInstance().gui.screen();
+-        *///?} else {
+-        return Minecraft.getInstance().screen;
+-        //?}
++        return Minecraft.getInstance().gui.screen();
++        //?} else {
++        /*return Minecraft.getInstance().screen;
++        *///?}
+     }
+ }
+ //?}
+diff --git a/src/main/java/dev/utherhel/attributification/client/gui/compat/CompatContainerEntry.java b/src/main/java/dev/utherhel/attributification/client/gui/compat/CompatContainerEntry.java
+index d769185..1cc37b9 100644
+--- a/src/main/java/dev/utherhel/attributification/client/gui/compat/CompatContainerEntry.java
++++ b/src/main/java/dev/utherhel/attributification/client/gui/compat/CompatContainerEntry.java
+@@ -3,10 +3,10 @@
+ //? if >=1.20.5 {
+ import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+ //? if >=26.1 {
+-/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+-*///?} else {
+-import net.minecraft.client.gui.GuiGraphics;
+-//?}
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++//?} else {
++/*import net.minecraft.client.gui.GuiGraphics;
++*///?}
+ 
+ /**
+  * {@link ContainerObjectSelectionList.Entry} with one render signature for all versions.
+@@ -21,23 +21,23 @@ protected abstract void renderEntry(
+     );
+ 
+     //? if >=26.1 {
+-    /*@Override
+-    public final void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float delta) {
++    @Override
++    public final void extractContent(GuiGraphicsExtractor g, boolean hovered) {
+         renderEntry(new GuiGfx(g), getContentX(), getContentY(), getContentWidth(), getContentHeight(),
+-            mouseX, mouseY, hovered, delta);
++            g.mouseX(), g.mouseY(), hovered, 0f);
+     }
+-    *///?} else if >=1.21.9 {
++    //?} else if >=1.21.9 {
+     /*@Override
+     public final void renderContent(GuiGraphics g, int mouseX, int mouseY, boolean hovered, float delta) {
+         renderEntry(new GuiGfx(g), getContentX(), getContentY(), getContentWidth(), getContentHeight(),
+             mouseX, mouseY, hovered, delta);
+     }
+     *///?} else {
+-    @Override
++    /*@Override
+     public final void render(GuiGraphics g, int index, int y, int x, int width, int height,
+                              int mouseX, int mouseY, boolean hovered, float delta) {
+         renderEntry(new GuiGfx(g), x, y, width, height, mouseX, mouseY, hovered, delta);
+     }
+-    //?}
++    *///?}
+ }
+ //?}
+diff --git a/src/main/java/dev/utherhel/attributification/client/gui/compat/CompatObjectEntry.java b/src/main/java/dev/utherhel/attributification/client/gui/compat/CompatObjectEntry.java
+index 3936773..3830e52 100644
+--- a/src/main/java/dev/utherhel/attributification/client/gui/compat/CompatObjectEntry.java
++++ b/src/main/java/dev/utherhel/attributification/client/gui/compat/CompatObjectEntry.java
+@@ -3,13 +3,13 @@
+ //? if >=1.20.5 {
+ import net.minecraft.client.gui.components.ObjectSelectionList;
+ //? if >=26.1 {
+-/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+-*///?} else {
+-import net.minecraft.client.gui.GuiGraphics;
+-//?}
+-//? if >=1.21.9 {
+-/*import net.minecraft.client.input.MouseButtonEvent;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++//?} else {
++/*import net.minecraft.client.gui.GuiGraphics;
+ *///?}
++//? if >=1.21.9 {
++import net.minecraft.client.input.MouseButtonEvent;
++//?}
+ 
+ /**
+  * {@link ObjectSelectionList.Entry} with one render and click signature for all versions.
+@@ -24,7 +24,7 @@ protected abstract void renderEntry(
+     /** One mouse click on a row, in whichever form the version delivers it. */
+     public static final class Click {
+         //? if >=1.21.9 {
+-        /*private final MouseButtonEvent event;
++        private final MouseButtonEvent event;
+         private final boolean doubleClick;
+ 
+         private Click(MouseButtonEvent event, boolean doubleClick) {
+@@ -43,8 +43,8 @@ public double y() {
+         public int button() {
+             return event.button();
+         }
+-        *///?} else {
+-        private final double x;
++        //?} else {
++        /*private final double x;
+         private final double y;
+         private final int button;
+ 
+@@ -65,7 +65,7 @@ public double y() {
+         public int button() {
+             return button;
+         }
+-        //?}
++        *///?}
+     }
+ 
+     /** Handles a click on the row; the default keeps the vanilla behaviour. */
+@@ -74,45 +74,45 @@ protected boolean onClick(Click click) {
+     }
+ 
+     //? if >=26.1 {
+-    /*@Override
+-    public final void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float delta) {
++    @Override
++    public final void extractContent(GuiGraphicsExtractor g, boolean hovered) {
+         renderEntry(new GuiGfx(g), getContentX(), getContentY(), getContentWidth(), getContentHeight(),
+-            mouseX, mouseY, hovered, delta);
++            g.mouseX(), g.mouseY(), hovered, 0f);
+     }
+-    *///?} else if >=1.21.9 {
++    //?} else if >=1.21.9 {
+     /*@Override
+     public final void renderContent(GuiGraphics g, int mouseX, int mouseY, boolean hovered, float delta) {
+         renderEntry(new GuiGfx(g), getContentX(), getContentY(), getContentWidth(), getContentHeight(),
+             mouseX, mouseY, hovered, delta);
+     }
+     *///?} else {
+-    @Override
++    /*@Override
+     public final void render(GuiGraphics g, int index, int y, int x, int width, int height,
+                              int mouseX, int mouseY, boolean hovered, float delta) {
+         renderEntry(new GuiGfx(g), x, y, width, height, mouseX, mouseY, hovered, delta);
+     }
+-    //?}
++    *///?}
+ 
+     //? if >=1.21.9 {
+-    /*@Override
++    @Override
+     public final boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+         return onClick(new Click(event, doubleClick));
+     }
+ 
+-    /^* The vanilla handling of the click passed to {@link #onClick}. ^/
++    /** The vanilla handling of the click passed to {@link #onClick}. */
+     protected final boolean vanillaClick(Click click) {
+         return super.mouseClicked(click.event, click.doubleClick);
+     }
+-    *///?} else {
+-    @Override
++    //?} else {
++    /*@Override
+     public final boolean mouseClicked(double mouseX, double mouseY, int button) {
+         return onClick(new Click(mouseX, mouseY, button));
+     }
+ 
+-    /** The vanilla handling of the click passed to {@link #onClick}. */
++    /^* The vanilla handling of the click passed to {@link #onClick}. ^/
+     protected final boolean vanillaClick(Click click) {
+         return super.mouseClicked(click.x, click.y, click.button);
+     }
+-    //?}
++    *///?}
+ }
+ //?}
+diff --git a/src/main/java/dev/utherhel/attributification/client/gui/compat/CompatScreen.java b/src/main/java/dev/utherhel/attributification/client/gui/compat/CompatScreen.java
+index 9aeac53..ff896d9 100644
+--- a/src/main/java/dev/utherhel/attributification/client/gui/compat/CompatScreen.java
++++ b/src/main/java/dev/utherhel/attributification/client/gui/compat/CompatScreen.java
+@@ -4,13 +4,13 @@
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.network.chat.Component;
+ //? if >=26.1 {
+-/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+-*///?} else {
+-import net.minecraft.client.gui.GuiGraphics;
+-//?}
+-//? if >=1.21.9 {
+-/*import net.minecraft.client.input.KeyEvent;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++//?} else {
++/*import net.minecraft.client.gui.GuiGraphics;
+ *///?}
++//? if >=1.21.9 {
++import net.minecraft.client.input.KeyEvent;
++//?}
+ 
+ /**
+  * Screen base that hides the version-specific render and key signatures.
+@@ -30,30 +30,30 @@ protected boolean onKeyPressed(int keyCode, int scanCode, int modifiers) {
+     }
+ 
+     //? if >=26.1 {
+-    /*@Override
+-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+-        super.extractRenderState(g, mouseX, mouseY, delta);
+-        renderOverlay(new GuiGfx(g), mouseX, mouseY, delta);
+-    }
+-    *///?} else {
+     @Override
++    public void extractRenderState(GuiGraphicsExtractor g) {
++        super.extractRenderState(g);
++        renderOverlay(new GuiGfx(g), g.mouseX(), g.mouseY(), 0f);
++    }
++    //?} else {
++    /*@Override
+     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+         super.render(g, mouseX, mouseY, delta);
+         renderOverlay(new GuiGfx(g), mouseX, mouseY, delta);
+     }
+-    //?}
++    *///?}
+ 
+     //? if >=1.21.9 {
+-    /*@Override
++    @Override
+     public boolean keyPressed(KeyEvent event) {
+         // 26.3 dropped the scan code from KeyEvent; the screens only look at the key code
+         return onKeyPressed(event.key(), 0, event.modifiers()) || super.keyPressed(event);
+     }
+-    *///?} else {
+-    @Override
++    //?} else {
++    /*@Override
+     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+         return onKeyPressed(keyCode, scanCode, modifiers) || super.keyPressed(keyCode, scanCode, modifiers);
+     }
+-    //?}
++    *///?}
+ }
+ //?}
+diff --git a/src/main/java/dev/utherhel/attributification/client/gui/compat/GuiGfx.java b/src/main/java/dev/utherhel/attributification/client/gui/compat/GuiGfx.java
+index b478d0e..bc37a45 100644
+--- a/src/main/java/dev/utherhel/attributification/client/gui/compat/GuiGfx.java
++++ b/src/main/java/dev/utherhel/attributification/client/gui/compat/GuiGfx.java
+@@ -5,10 +5,10 @@
+ import net.minecraft.client.gui.components.Renderable;
+ import net.minecraft.network.chat.Component;
+ //? if >=26.1 {
+-/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+-*///?} else {
+-import net.minecraft.client.gui.GuiGraphics;
+-//?}
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++//?} else {
++/*import net.minecraft.client.gui.GuiGraphics;
++*///?}
+ 
+ /**
+  * The few drawing calls the editor screens need, over the version's draw context:
+@@ -17,38 +17,38 @@
+ public final class GuiGfx {
+ 
+     //? if >=26.1 {
+-    /*private final GuiGraphicsExtractor g;
++    private final GuiGraphicsExtractor g;
+ 
+     public GuiGfx(GuiGraphicsExtractor g) {
+         this.g = g;
+     }
+-    *///?} else {
+-    private final GuiGraphics g;
++    //?} else {
++    /*private final GuiGraphics g;
+ 
+     public GuiGfx(GuiGraphics g) {
+         this.g = g;
+     }
+-    //?}
++    *///?}
+ 
+     /** Draws text with a shadow and returns the x right after it. */
+     public int text(Font font, Component text, int x, int y, int color) {
+         //? if >=26.1 {
+-        /*g.text(font, text, x, y, color);
++        g.text(font, text, x, y, color);
+         return x + font.width(text);
+-        *///?} else if >=1.21.6 {
++        //?} else if >=1.21.6 {
+         /*g.drawString(font, text, x, y, color);
+         return x + font.width(text);
+         *///?} else {
+-        return g.drawString(font, text, x, y, color);
+-        //?}
++        /*return g.drawString(font, text, x, y, color);
++        *///?}
+     }
+ 
+     public void centeredText(Font font, Component text, int centerX, int y, int color) {
+         //? if >=26.1 {
+-        /*g.centeredText(font, text, centerX, y, color);
+-        *///?} else {
+-        g.drawCenteredString(font, text, centerX, y, color);
+-        //?}
++        g.centeredText(font, text, centerX, y, color);
++        //?} else {
++        /*g.drawCenteredString(font, text, centerX, y, color);
++        *///?}
+     }
+ 
+     public void enableScissor(int x1, int y1, int x2, int y2) {
+@@ -62,10 +62,10 @@ public void disableScissor() {
+     /** Renders a child widget that is not registered with the screen (list rows own theirs). */
+     public void render(Renderable widget, int mouseX, int mouseY, float delta) {
+         //? if >=26.1 {
+-        /*widget.extractRenderState(g, mouseX, mouseY, delta);
+-        *///?} else {
+-        widget.render(g, mouseX, mouseY, delta);
+-        //?}
++        widget.extractRenderState(g);
++        //?} else {
++        /*widget.render(g, mouseX, mouseY, delta);
++        *///?}
+     }
+ }
+ //?}
+diff --git a/src/main/java/dev/utherhel/attributification/config/DatapackConfigLoader.java b/src/main/java/dev/utherhel/attributification/config/DatapackConfigLoader.java
+index 0310955..8f3b673 100644
+--- a/src/main/java/dev/utherhel/attributification/config/DatapackConfigLoader.java
++++ b/src/main/java/dev/utherhel/attributification/config/DatapackConfigLoader.java
+@@ -13,7 +13,7 @@
+ import java.util.List;
+ import java.util.Locale;
+ import java.util.Map;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.packs.PackResources;
+ import net.minecraft.server.packs.resources.Resource;
+ import net.minecraft.server.packs.resources.ResourceManager;
+@@ -69,7 +69,7 @@ public static void load(ResourceManager resourceManager) {
+ 
+     /** Every config.json of every pack, highest pack priority first. */
+     private static List<Candidate> findConfigs(ResourceManager resourceManager) {
+-        Map<ResourceLocation, List<Resource>> stacks = resourceManager.listResourceStacks(
++        Map<Identifier, List<Resource>> stacks = resourceManager.listResourceStacks(
+             "attributification",
+             id -> id.getPath().equals(FILE_PATH)
+         );
+@@ -83,9 +83,9 @@ private static List<Candidate> findConfigs(ResourceManager resourceManager) {
+         }
+ 
+         List<Candidate> candidates = new ArrayList<>();
+-        List<ResourceLocation> ids = new ArrayList<>(stacks.keySet());
+-        ids.sort(ResourceLocation::compareTo);
+-        for (ResourceLocation id : ids) {
++        List<Identifier> ids = new ArrayList<>(stacks.keySet());
++        ids.sort(Identifier::compareTo);
++        for (Identifier id : ids) {
+             List<Resource> stack = stacks.get(id);
+             // A stack is ordered from the lowest to the highest priority as well
+             for (int i = 0; i < stack.size(); i++) {
+@@ -158,5 +158,5 @@ public static boolean hasOverride() {
+         return logLevelOverride != null;
+     }
+ 
+-    private record Candidate(ResourceLocation id, Resource resource, int priority) {}
++    private record Candidate(Identifier id, Resource resource, int priority) {}
+ }
+diff --git a/src/main/java/dev/utherhel/attributification/fabric/AttributificationFabric.java b/src/main/java/dev/utherhel/attributification/fabric/AttributificationFabric.java
+index 3c4e654..43f5f0f 100644
+--- a/src/main/java/dev/utherhel/attributification/fabric/AttributificationFabric.java
++++ b/src/main/java/dev/utherhel/attributification/fabric/AttributificationFabric.java
+@@ -1,14 +1,14 @@
+ package dev.utherhel.attributification.fabric;
+ 
+ //? if fabric {
+-import dev.kikugie.fletching_table.fabric.Entrypoint;
++/*import dev.kikugie.fletching_table.fabric.Entrypoint;
+ import dev.utherhel.attributification.Attributifaction;
+ import dev.utherhel.attributification.attribute.MappingLoader;
+ import dev.utherhel.attributification.fabric.config.AttributificationFabricConfig;
+ import net.fabricmc.api.ModInitializer;
+ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+ import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.packs.PackType;
+ import net.minecraft.server.packs.resources.ResourceManager;
+ 
+@@ -37,16 +37,16 @@ public void onInitialize() {
+         ).registerReloadListener(
+             new SimpleSynchronousResourceReloadListener() {
+                 @Override
+-                public ResourceLocation getFabricId() {
++                public Identifier getFabricId() {
+                     //? if >=1.20.5 {
+                     //? if >=1.21 {
+-                    return ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, "mappings");
++                    return Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, "mappings");
+                     //?} else {
+-                    /*return new ResourceLocation(Attributifaction.MOD_ID, "mappings");
+-                    *///?}
++                    /^return new Identifier(Attributifaction.MOD_ID, "mappings");
++                    ^///?}
+                     //?} else {
+-                    /*return new ResourceLocation(Attributifaction.MOD_ID, "mappings");
+-                    *///?}
++                    /^return new Identifier(Attributifaction.MOD_ID, "mappings");
++                    ^///?}
+                 }
+ 
+                 @Override
+@@ -58,4 +58,4 @@ public void onResourceManagerReload(ResourceManager manager) {
+         );
+     }
+ }
+-//?}
++*///?}
+diff --git a/src/main/java/dev/utherhel/attributification/fabric/client/gui/AttributificationFabricClientGuiSetup.java b/src/main/java/dev/utherhel/attributification/fabric/client/gui/AttributificationFabricClientGuiSetup.java
+index a5e1779..8d5d02b 100644
+--- a/src/main/java/dev/utherhel/attributification/fabric/client/gui/AttributificationFabricClientGuiSetup.java
++++ b/src/main/java/dev/utherhel/attributification/fabric/client/gui/AttributificationFabricClientGuiSetup.java
+@@ -1,7 +1,7 @@
+ package dev.utherhel.attributification.fabric.client.gui;
+ 
+ //? if fabric && >=1.20.5 {
+-import dev.kikugie.fletching_table.fabric.Entrypoint;
++/*import dev.kikugie.fletching_table.fabric.Entrypoint;
+ import dev.utherhel.attributification.client.gui.MappingsScreen;
+ import dev.utherhel.attributification.gui.network.*;
+ import dev.utherhel.attributification.attribute.MappingSync;
+@@ -139,7 +139,7 @@ public void convertLegacyMappings() {
+ 
+     private static volatile boolean integratedServerRunning;
+ }
+-//?}
++*///?}
+ //? if fabric && <1.20.5 {
+ /*import dev.kikugie.fletching_table.fabric.Entrypoint;
+ import dev.utherhel.attributification.client.gui.MappingsScreen;
+@@ -261,7 +261,7 @@ public void convertLegacyMappings() {
+     private static void sendToServer(Object payload) {
+         FriendlyByteBuf buf = PacketByteBufs.create();
+         java.util.function.Consumer<FriendlyByteBuf> encoder;
+-        java.util.function.Supplier<net.minecraft.resources.ResourceLocation> idSupplier;
++        java.util.function.Supplier<net.minecraft.resources.Identifier> idSupplier;
+ 
+         if (payload instanceof RequestMappingFilesPayload p) {
+             encoder = p::encode;
+diff --git a/src/main/java/dev/utherhel/attributification/fabric/config/AttributificationFabricConfig.java b/src/main/java/dev/utherhel/attributification/fabric/config/AttributificationFabricConfig.java
+index 1767c23..19ca212 100644
+--- a/src/main/java/dev/utherhel/attributification/fabric/config/AttributificationFabricConfig.java
++++ b/src/main/java/dev/utherhel/attributification/fabric/config/AttributificationFabricConfig.java
+@@ -1,7 +1,7 @@
+ package dev.utherhel.attributification.fabric.config;
+ 
+ //? if fabric {
+-import com.google.gson.Gson;
++/*import com.google.gson.Gson;
+ import com.google.gson.GsonBuilder;
+ import com.google.gson.JsonObject;
+ import com.google.gson.JsonParser;
+@@ -14,12 +14,12 @@
+ import java.nio.file.Path;
+ import net.fabricmc.loader.api.FabricLoader;
+ 
+-/**
++/^*
+  * Fabric-specific configuration that reads/writes {@code config/attributification.json}.
+  * <p>
+  * Only stores {@code debug.logLevel}. Attribute mappings are loaded from datapacks.
+  * The file is read at startup and again on every datapack reload ({@code /reload}).
+- */
++ ^/
+ public class AttributificationFabricConfig implements AttributificationConfig {
+ 
+     private static final Gson GSON = new GsonBuilder()
+@@ -33,10 +33,10 @@ public class AttributificationFabricConfig implements AttributificationConfig {
+ 
+     public AttributificationFabricConfig() {}
+ 
+-    /**
++    /^*
+      * Loads the config from the JSON file, or creates defaults if the file doesn't exist.
+      * A file that cannot be read keeps the level that is currently in use.
+-     */
++     ^/
+     public void load() {
+         if (Files.exists(CONFIG_PATH)) {
+             try {
+@@ -89,9 +89,9 @@ public void load() {
+         }
+     }
+ 
+-    /**
++    /^*
+      * Saves the current config to the JSON file.
+-     */
++     ^/
+     public void save() {
+         try {
+             Files.createDirectories(CONFIG_PATH.getParent());
+@@ -117,4 +117,4 @@ public LogLevel getPlatformLogLevel() {
+         return logLevel;
+     }
+ }
+-//?}
++*///?}
+diff --git a/src/main/java/dev/utherhel/attributification/fabric/gui/AttributificationFabricCommand.java b/src/main/java/dev/utherhel/attributification/fabric/gui/AttributificationFabricCommand.java
+index a2f9381..35c6142 100644
+--- a/src/main/java/dev/utherhel/attributification/fabric/gui/AttributificationFabricCommand.java
++++ b/src/main/java/dev/utherhel/attributification/fabric/gui/AttributificationFabricCommand.java
+@@ -1,7 +1,7 @@
+ package dev.utherhel.attributification.fabric.gui;
+ 
+ //? if fabric && >=1.20.5 {
+-import dev.utherhel.attributification.gui.network.AdminGate;
++/*import dev.utherhel.attributification.gui.network.AdminGate;
+ import dev.utherhel.attributification.gui.network.OpenGuiPayload;
+ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+@@ -42,7 +42,7 @@ public static void register() {
+     }
+     private AttributificationFabricCommand() {}
+ }
+-//?}
++*///?}
+ //? if fabric && <1.20.5 {
+ /*import com.mojang.brigadier.CommandDispatcher;
+ import dev.utherhel.attributification.gui.network.AdminGate;
+diff --git a/src/main/java/dev/utherhel/attributification/fabric/gui/AttributificationFabricPayloadHandler.java b/src/main/java/dev/utherhel/attributification/fabric/gui/AttributificationFabricPayloadHandler.java
+index d78a8f1..5a583c0 100644
+--- a/src/main/java/dev/utherhel/attributification/fabric/gui/AttributificationFabricPayloadHandler.java
++++ b/src/main/java/dev/utherhel/attributification/fabric/gui/AttributificationFabricPayloadHandler.java
+@@ -1,7 +1,7 @@
+ package dev.utherhel.attributification.fabric.gui;
+ 
+ //? if fabric && >=1.20.5 {
+-import dev.utherhel.attributification.attribute.MappingSync;
++/*import dev.utherhel.attributification.attribute.MappingSync;
+ import dev.utherhel.attributification.gui.MappingFileNames;
+ import dev.utherhel.attributification.gui.MappingFileService;
+ import dev.utherhel.attributification.gui.network.AdminGate;
+@@ -28,36 +28,36 @@
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.server.level.ServerPlayer;
+ 
+-/**
++/^*
+  * Fabric side of the mapping editor's packets: registers them, checks {@link AdminGate} and hands every
+  * request to {@link MappingFileService}, answering each save, delete, convert and read (refusals included)
+  * with a {@link MappingOpResultPayload}.
+- */
++ ^/
+ public final class AttributificationFabricPayloadHandler {
+ 
+     private static volatile MinecraftServer currentServer;
+ 
+     private static PayloadTypeRegistry<RegistryFriendlyByteBuf> s2c() {
+         //? if >=26.1 {
+-        /*return PayloadTypeRegistry.clientboundPlay();
+-        *///?} else {
+-        return PayloadTypeRegistry.playS2C();
+-        //?}
++        return PayloadTypeRegistry.clientboundPlay();
++        //?} else {
++        /^return PayloadTypeRegistry.playS2C();
++        ^///?}
+     }
+ 
+     private static PayloadTypeRegistry<RegistryFriendlyByteBuf> c2s() {
+         //? if >=26.1 {
+-        /*return PayloadTypeRegistry.serverboundPlay();
+-        *///?} else {
+-        return PayloadTypeRegistry.playC2S();
+-        //?}
++        return PayloadTypeRegistry.serverboundPlay();
++        //?} else {
++        /^return PayloadTypeRegistry.playC2S();
++        ^///?}
+     }
+ 
+-    /** A request, run on the server thread. */
++    /^* A request, run on the server thread. ^/
+     private interface Handler<T> {
+         void handle(T payload, ServerPlayer player, MinecraftServer server);
+     }
+@@ -141,7 +141,7 @@ public static void register() {
+             if (!allowed(player, MappingOpResultPayload.OP_READ, "")) return;
+             List<String> attributes = BuiltInRegistries.ATTRIBUTE.keySet()
+                 .stream()
+-                .map(ResourceLocation::toString)
++                .map(Identifier::toString)
+                 .sorted()
+                 .toList();
+             ServerPlayNetworking.send(player, new AttributesListPayload(attributes));
+@@ -158,11 +158,11 @@ public static void register() {
+         });
+     }
+ 
+-    /**
++    /^*
+      * Whether {@code player}'s client speaks this version of the editor packets (they carry the version in
+      * their ids, see {@link dev.utherhel.attributification.gui.network.MappingProtocol}). False for a client
+      * without the mod or with a different version: the editor must not be opened for it.
+-     */
++     ^/
+     public static boolean canUseEditor(ServerPlayer player) {
+         return ServerPlayNetworking.canSend(player, OpenGuiPayload.ID)
+             && ServerPlayNetworking.canSend(player, MappingOpResultPayload.ID);
+@@ -185,7 +185,7 @@ private static boolean allowedWrite(ServerPlayer player, String op, String fileI
+         return false;
+     }
+ 
+-    /** The id to echo back: the valid form of what the client sent, or "" when it is not a valid id. */
++    /^* The id to echo back: the valid form of what the client sent, or "" when it is not a valid id. ^/
+     private static String safeId(String raw) {
+         String id = MappingFileNames.toValidId(raw);
+         return id == null ? "" : id;
+@@ -211,7 +211,7 @@ private static void sendSync(ServerPlayer player, SyncMappingsPayload payload) {
+ 
+     private AttributificationFabricPayloadHandler() {}
+ }
+-//?}
++*///?}
+ //? if fabric && <1.20.5 {
+ /*import dev.utherhel.attributification.attribute.MappingSync;
+ import dev.utherhel.attributification.gui.MappingFileNames;
+@@ -241,7 +241,7 @@ private AttributificationFabricPayloadHandler() {}
+ import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.server.level.ServerPlayer;
+ 
+@@ -259,7 +259,7 @@ private interface Handler<T> {
+         void handle(T payload, ServerPlayer player, MinecraftServer server);
+     }
+ 
+-    private static <T> void receive(ResourceLocation id, java.util.function.Function<FriendlyByteBuf, T> decoder, Handler<T> handler) {
++    private static <T> void receive(Identifier id, java.util.function.Function<FriendlyByteBuf, T> decoder, Handler<T> handler) {
+         ServerPlayNetworking.registerGlobalReceiver(id, (server, player, connection, buf, responseSender) -> {
+             T payload = decoder.apply(buf);
+             server.execute(() -> handler.handle(payload, player, server));
+@@ -307,7 +307,7 @@ public static void register() {
+             if (!allowed(player, MappingOpResultPayload.OP_READ, "")) return;
+             List<String> attributes = BuiltInRegistries.ATTRIBUTE.keySet()
+                 .stream()
+-                .map(ResourceLocation::toString)
++                .map(Identifier::toString)
+                 .sorted()
+                 .toList();
+             send(player, AttributesListPayload.ID, new AttributesListPayload(attributes)::encode);
+@@ -405,7 +405,7 @@ private static void sendSync(ServerPlayer player, SyncMappingsPayload payload) {
+         }
+     }
+ 
+-    private static void send(ServerPlayer player, ResourceLocation id, Consumer<FriendlyByteBuf> encoder) {
++    private static void send(ServerPlayer player, Identifier id, Consumer<FriendlyByteBuf> encoder) {
+         FriendlyByteBuf buf = PacketByteBufs.create();
+         encoder.accept(buf);
+         ServerPlayNetworking.send(player, id, buf);
+diff --git a/src/main/java/dev/utherhel/attributification/forge/gui/AttributificationPayloadHandler.java b/src/main/java/dev/utherhel/attributification/forge/gui/AttributificationPayloadHandler.java
+index 84600a1..25b84d4 100644
+--- a/src/main/java/dev/utherhel/attributification/forge/gui/AttributificationPayloadHandler.java
++++ b/src/main/java/dev/utherhel/attributification/forge/gui/AttributificationPayloadHandler.java
+@@ -29,7 +29,7 @@
+ import java.util.function.Supplier;
+ import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.server.level.ServerPlayer;
+ //? if forge {
+@@ -65,7 +65,7 @@ public final class AttributificationPayloadHandler {
+     private static final String PROTOCOL_VERSION = String.valueOf(MappingProtocol.VERSION);
+ 
+     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
+-        .named(ResourceLocation.tryBuild(Attributifaction.MOD_ID, "main"))
++        .named(Identifier.tryBuild(Attributifaction.MOD_ID, "main"))
+         .clientAcceptedVersions(NetworkRegistry.acceptMissingOr(PROTOCOL_VERSION))
+         .serverAcceptedVersions(NetworkRegistry.acceptMissingOr(PROTOCOL_VERSION))
+         .networkProtocolVersion(() -> PROTOCOL_VERSION)
+@@ -263,7 +263,7 @@ private static void handleRequestAttributes(ServerPlayer sender, RequestAttribut
+ 
+         List<String> attrs = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.keySet()
+             .stream()
+-            .map(ResourceLocation::toString)
++            .map(Identifier::toString)
+             .sorted()
+             .toList();
+         sendTo(player, new AttributesListPayload(attrs));
+diff --git a/src/main/java/dev/utherhel/attributification/forge/network/NetworkRegistry.java b/src/main/java/dev/utherhel/attributification/forge/network/NetworkRegistry.java
+index 048333c..6c8abbd 100644
+--- a/src/main/java/dev/utherhel/attributification/forge/network/NetworkRegistry.java
++++ b/src/main/java/dev/utherhel/attributification/forge/network/NetworkRegistry.java
+@@ -3,7 +3,7 @@
+ //? if neoforge && <1.20.5 {
+ /*import java.util.function.Predicate;
+ import java.util.function.Supplier;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ // Forge's NetworkRegistry.ChannelBuilder for SimpleChannel. The accepted-version predicates are not
+ // used: NeoForge negotiates the channel by its version, and the channel is optional (SimpleChannel.register),
+@@ -19,14 +19,14 @@ public static Predicate<String> acceptMissingOr(String protocolVersion) {
+ 
+     public static final class ChannelBuilder {
+ 
+-        private final ResourceLocation name;
++        private final Identifier name;
+         private Supplier<String> version = () -> "1";
+ 
+-        private ChannelBuilder(ResourceLocation name) {
++        private ChannelBuilder(Identifier name) {
+             this.name = name;
+         }
+ 
+-        public static ChannelBuilder named(ResourceLocation name) {
++        public static ChannelBuilder named(Identifier name) {
+             return new ChannelBuilder(name);
+         }
+ 
+diff --git a/src/main/java/dev/utherhel/attributification/forge/network/SimpleChannel.java b/src/main/java/dev/utherhel/attributification/forge/network/SimpleChannel.java
+index e58399c..ecb8d37 100644
+--- a/src/main/java/dev/utherhel/attributification/forge/network/SimpleChannel.java
++++ b/src/main/java/dev/utherhel/attributification/forge/network/SimpleChannel.java
+@@ -11,7 +11,7 @@
+ import java.util.function.Supplier;
+ import net.minecraft.network.FriendlyByteBuf;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.neoforged.neoforge.network.event.RegisterPayloadHandlerEvent;
+ import net.neoforged.neoforge.network.registration.IPayloadRegistrar;
+@@ -20,12 +20,12 @@
+ // every message becomes a payload "<channel path>/<index>" that wraps the message object.
+ public final class SimpleChannel {
+ 
+-    private final ResourceLocation name;
++    private final Identifier name;
+     private final String version;
+     private final List<Message<?>> messages = new ArrayList<>();
+     private final Map<Class<?>, Message<?>> byType = new HashMap<>();
+ 
+-    SimpleChannel(ResourceLocation name, String version) {
++    SimpleChannel(Identifier name, String version) {
+         this.name = name;
+         this.version = version;
+     }
+@@ -41,7 +41,7 @@ public <T> void registerMessage(
+     ) {
+         NetworkDirection flow = direction.orElseThrow(() ->
+             new IllegalArgumentException("Message " + type.getName() + " needs a direction"));
+-        ResourceLocation id = new ResourceLocation(name.getNamespace(), name.getPath() + "/" + index);
++        Identifier id = new Identifier(name.getNamespace(), name.getPath() + "/" + index);
+         Message<T> message = new Message<>(id, flow, encoder, decoder, handler);
+         messages.add(message);
+         byType.put(type, message);
+@@ -94,13 +94,13 @@ public void write(FriendlyByteBuf buf) {
+         }
+ 
+         @Override
+-        public ResourceLocation id() {
++        public Identifier id() {
+             return message.id();
+         }
+     }
+ 
+     record Message<T>(
+-        ResourceLocation id,
++        Identifier id,
+         NetworkDirection direction,
+         BiConsumer<T, FriendlyByteBuf> encoder,
+         Function<FriendlyByteBuf, T> decoder,
+diff --git a/src/main/java/dev/utherhel/attributification/gui/DatapackMeta.java b/src/main/java/dev/utherhel/attributification/gui/DatapackMeta.java
+index 6a81996..fa7fd1a 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/DatapackMeta.java
++++ b/src/main/java/dev/utherhel/attributification/gui/DatapackMeta.java
+@@ -28,15 +28,15 @@ public static JsonObject worldPack(String description) {
+         JsonObject pack = new JsonObject();
+         pack.addProperty("description", description);
+         //? if >=1.21.9 {
+-        /*// 1.21.9+ packs declare a supported range instead of a single pack_format
++        // 1.21.9+ packs declare a supported range instead of a single pack_format
+         int major = SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA).major();
+         pack.addProperty("min_format", major);
+         pack.addProperty("max_format", major);
+-        *///?} else if >=1.21.6 {
++        //?} else if >=1.21.6 {
+         /*pack.addProperty("pack_format", SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA));
+         *///?} else {
+-        pack.addProperty("pack_format", SharedConstants.getCurrentVersion().getPackVersion(PackType.SERVER_DATA));
+-        //?}
++        /*pack.addProperty("pack_format", SharedConstants.getCurrentVersion().getPackVersion(PackType.SERVER_DATA));
++        *///?}
+         return pack;
+     }
+ 
+diff --git a/src/main/java/dev/utherhel/attributification/gui/MappingFileService.java b/src/main/java/dev/utherhel/attributification/gui/MappingFileService.java
+index b3c9956..0434661 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/MappingFileService.java
++++ b/src/main/java/dev/utherhel/attributification/gui/MappingFileService.java
+@@ -25,7 +25,7 @@
+ import java.util.concurrent.ConcurrentHashMap;
+ import java.util.concurrent.TimeUnit;
+ import java.util.concurrent.atomic.AtomicBoolean;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.server.packs.repository.PackRepository;
+@@ -127,11 +127,11 @@ public static List<MappingFileEntry> listFiles(MinecraftServer server) {
+         }
+         ResourceManager resources = server.getResourceManager();
+         if (resources != null) {
+-            Map<ResourceLocation, Resource> found = resources.listResources(
++            Map<Identifier, Resource> found = resources.listResources(
+                 MappingFileNames.MAPPINGS_DIR,
+                 location -> location.getPath().endsWith(MappingFileNames.EXTENSION)
+             );
+-            for (ResourceLocation location : found.keySet()) {
++            for (Identifier location : found.keySet()) {
+                 String id = MappingFileNames.id(
+                     location.getNamespace(),
+                     location.getPath().substring(MappingFileNames.MAPPINGS_DIR.length() + 1)
+@@ -171,7 +171,7 @@ public static Read read(MinecraftServer server, String fileId) {
+                 }
+             }
+             ResourceManager resources = server.getResourceManager();
+-            ResourceLocation location = ResourceLocation.tryBuild(
++            Identifier location = Identifier.tryBuild(
+                 MappingFileNames.namespaceOf(id),
+                 MappingFileNames.MAPPINGS_DIR + "/" + MappingFileNames.fileNameOf(id)
+             );
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/AdminGate.java b/src/main/java/dev/utherhel/attributification/gui/network/AdminGate.java
+index 1b6b6a2..1128c62 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/AdminGate.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/AdminGate.java
+@@ -7,8 +7,8 @@
+ import net.minecraft.commands.CommandSourceStack;
+ import net.minecraft.server.level.ServerPlayer;
+ //? if >=1.21.11 {
+-/*import net.minecraft.server.permissions.Permissions;
+-*///?}
++import net.minecraft.server.permissions.Permissions;
++//?}
+ 
+ /**
+  * Server-side permission check for the mapping editor's client-to-server requests.
+@@ -65,18 +65,18 @@ private static void logRefusal(ServerPlayer player) {
+ 
+     public static boolean isOperator(ServerPlayer player) {
+         //? if >=1.21.11 {
+-        /*return player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+-        *///?} else {
+-        return player.hasPermissions(PERMISSION_LEVEL);
+-        //?}
++        return player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
++        //?} else {
++        /*return player.hasPermissions(PERMISSION_LEVEL);
++        *///?}
+     }
+ 
+     /** For {@code .requires(...)} of the editor command. */
+     public static boolean isOperator(CommandSourceStack source) {
+         //? if >=1.21.11 {
+-        /*return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+-        *///?} else {
+-        return source.hasPermission(PERMISSION_LEVEL);
+-        //?}
++        return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
++        //?} else {
++        /*return source.hasPermission(PERMISSION_LEVEL);
++        *///?}
+     }
+ }
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/AttributesListPayload.java b/src/main/java/dev/utherhel/attributification/gui/network/AttributesListPayload.java
+index 1d23284..a5f03f4 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/AttributesListPayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/AttributesListPayload.java
+@@ -4,7 +4,7 @@
+ import java.util.ArrayList;
+ import java.util.List;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -25,9 +25,9 @@ public record AttributesListPayload(List<String> attributes) implements CustomPa
+     //? if >=1.20.5 {
+     public static final Type<AttributesListPayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("attributes_list"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("attributes_list"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("attributes_list"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("attributes_list"))
+         *///?}
+     );
+ 
+@@ -39,7 +39,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("attributes_list"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("attributes_list"));
+     *///?}
+ 
+     public static AttributesListPayload decode(FriendlyByteBuf buf) {
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/ConvertLegacyMappingsPayload.java b/src/main/java/dev/utherhel/attributification/gui/network/ConvertLegacyMappingsPayload.java
+index 7ab298c..769f7bb 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/ConvertLegacyMappingsPayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/ConvertLegacyMappingsPayload.java
+@@ -2,7 +2,7 @@
+ 
+ import dev.utherhel.attributification.Attributifaction;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -21,9 +21,9 @@ public record ConvertLegacyMappingsPayload() implements CustomPacketPayload {
+     //? if >=1.20.5 {
+     public static final Type<ConvertLegacyMappingsPayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("convert_legacy_mappings"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("convert_legacy_mappings"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("convert_legacy_mappings"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("convert_legacy_mappings"))
+         *///?}
+     );
+ 
+@@ -35,7 +35,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("convert_legacy_mappings"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("convert_legacy_mappings"));
+     *///?}
+ 
+     public static ConvertLegacyMappingsPayload decode(FriendlyByteBuf buf) {
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/DeleteMappingFilePayload.java b/src/main/java/dev/utherhel/attributification/gui/network/DeleteMappingFilePayload.java
+index 53bb7bc..039d8b4 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/DeleteMappingFilePayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/DeleteMappingFilePayload.java
+@@ -2,7 +2,7 @@
+ 
+ import dev.utherhel.attributification.Attributifaction;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -22,9 +22,9 @@ public record DeleteMappingFilePayload(String fileName) implements CustomPacketP
+     //? if >=1.20.5 {
+     public static final Type<DeleteMappingFilePayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("delete_mapping_file"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("delete_mapping_file"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("delete_mapping_file"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("delete_mapping_file"))
+         *///?}
+     );
+ 
+@@ -36,7 +36,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("delete_mapping_file"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("delete_mapping_file"));
+     *///?}
+ 
+     public static DeleteMappingFilePayload decode(FriendlyByteBuf buf) {
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/LegacyMappingsFoundPayload.java b/src/main/java/dev/utherhel/attributification/gui/network/LegacyMappingsFoundPayload.java
+index 57ff86d..a8c2c07 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/LegacyMappingsFoundPayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/LegacyMappingsFoundPayload.java
+@@ -2,7 +2,7 @@
+ 
+ import dev.utherhel.attributification.Attributifaction;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -23,9 +23,9 @@ public record LegacyMappingsFoundPayload(int count) implements CustomPacketPaylo
+     //? if >=1.20.5 {
+     public static final Type<LegacyMappingsFoundPayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("legacy_mappings_found"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("legacy_mappings_found"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("legacy_mappings_found"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("legacy_mappings_found"))
+         *///?}
+     );
+ 
+@@ -37,7 +37,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("legacy_mappings_found"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("legacy_mappings_found"));
+     *///?}
+ 
+     public static LegacyMappingsFoundPayload decode(FriendlyByteBuf buf) {
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/MappingFileContentPayload.java b/src/main/java/dev/utherhel/attributification/gui/network/MappingFileContentPayload.java
+index 7665405..95e2002 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/MappingFileContentPayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/MappingFileContentPayload.java
+@@ -2,7 +2,7 @@
+ 
+ import dev.utherhel.attributification.Attributifaction;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -23,9 +23,9 @@ public record MappingFileContentPayload(String fileName, String jsonContent) imp
+     //? if >=1.20.5 {
+     public static final Type<MappingFileContentPayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("mapping_file_content"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("mapping_file_content"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("mapping_file_content"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("mapping_file_content"))
+         *///?}
+     );
+ 
+@@ -37,7 +37,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("mapping_file_content"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("mapping_file_content"));
+     *///?}
+ 
+     public static MappingFileContentPayload decode(FriendlyByteBuf buf) {
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/MappingFilesListPayload.java b/src/main/java/dev/utherhel/attributification/gui/network/MappingFilesListPayload.java
+index 12022af..826ad06 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/MappingFilesListPayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/MappingFilesListPayload.java
+@@ -4,7 +4,7 @@
+ import java.util.ArrayList;
+ import java.util.List;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -24,9 +24,9 @@ public record MappingFilesListPayload(List<MappingFileEntry> files) implements C
+     //? if >=1.20.5 {
+     public static final Type<MappingFilesListPayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("mapping_files_list"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("mapping_files_list"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("mapping_files_list"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("mapping_files_list"))
+         *///?}
+     );
+ 
+@@ -38,7 +38,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("mapping_files_list"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("mapping_files_list"));
+     *///?}
+ 
+     public static MappingFilesListPayload decode(FriendlyByteBuf buf) {
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/MappingOpResultPayload.java b/src/main/java/dev/utherhel/attributification/gui/network/MappingOpResultPayload.java
+index 31d3d97..4fd831b 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/MappingOpResultPayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/MappingOpResultPayload.java
+@@ -2,7 +2,7 @@
+ 
+ import dev.utherhel.attributification.Attributifaction;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -32,9 +32,9 @@ public record MappingOpResultPayload(String op, String fileId, boolean ok, Strin
+     //? if >=1.20.5 {
+     public static final Type<MappingOpResultPayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("mapping_op_result"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("mapping_op_result"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("mapping_op_result"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("mapping_op_result"))
+         *///?}
+     );
+ 
+@@ -46,7 +46,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("mapping_op_result"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("mapping_op_result"));
+     *///?}
+ 
+     public static MappingOpResultPayload decode(FriendlyByteBuf buf) {
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/OpenGuiPayload.java b/src/main/java/dev/utherhel/attributification/gui/network/OpenGuiPayload.java
+index 210f48e..5f826e9 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/OpenGuiPayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/OpenGuiPayload.java
+@@ -2,7 +2,7 @@
+ 
+ import dev.utherhel.attributification.Attributifaction;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -20,9 +20,9 @@ public record OpenGuiPayload() implements CustomPacketPayload {
+     //? if >=1.20.5 {
+     public static final Type<OpenGuiPayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("open_gui"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("open_gui"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("open_gui"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("open_gui"))
+         *///?}
+     );
+ 
+@@ -34,7 +34,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("open_gui"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("open_gui"));
+     *///?}
+ 
+     public static OpenGuiPayload decode(FriendlyByteBuf buf) {
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/RequestAttributesListPayload.java b/src/main/java/dev/utherhel/attributification/gui/network/RequestAttributesListPayload.java
+index 0a28531..4a3c2b3 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/RequestAttributesListPayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/RequestAttributesListPayload.java
+@@ -2,7 +2,7 @@
+ 
+ import dev.utherhel.attributification.Attributifaction;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -21,9 +21,9 @@ public record RequestAttributesListPayload() implements CustomPacketPayload {
+     //? if >=1.20.5 {
+     public static final Type<RequestAttributesListPayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("request_attributes_list"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("request_attributes_list"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("request_attributes_list"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("request_attributes_list"))
+         *///?}
+     );
+ 
+@@ -35,7 +35,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("request_attributes_list"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("request_attributes_list"));
+     *///?}
+ 
+     public static RequestAttributesListPayload decode(FriendlyByteBuf buf) {
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/RequestMappingFileContentPayload.java b/src/main/java/dev/utherhel/attributification/gui/network/RequestMappingFileContentPayload.java
+index 2786086..28f5f47 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/RequestMappingFileContentPayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/RequestMappingFileContentPayload.java
+@@ -2,7 +2,7 @@
+ 
+ import dev.utherhel.attributification.Attributifaction;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -22,9 +22,9 @@ public record RequestMappingFileContentPayload(String fileName) implements Custo
+     //? if >=1.20.5 {
+     public static final Type<RequestMappingFileContentPayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("request_mapping_file_content"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("request_mapping_file_content"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("request_mapping_file_content"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("request_mapping_file_content"))
+         *///?}
+     );
+ 
+@@ -36,7 +36,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("request_mapping_file_content"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("request_mapping_file_content"));
+     *///?}
+ 
+     public static RequestMappingFileContentPayload decode(FriendlyByteBuf buf) {
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/RequestMappingFilesPayload.java b/src/main/java/dev/utherhel/attributification/gui/network/RequestMappingFilesPayload.java
+index 3194e01..1470773 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/RequestMappingFilesPayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/RequestMappingFilesPayload.java
+@@ -2,7 +2,7 @@
+ 
+ import dev.utherhel.attributification.Attributifaction;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -20,9 +20,9 @@ public record RequestMappingFilesPayload() implements CustomPacketPayload {
+     //? if >=1.20.5 {
+     public static final Type<RequestMappingFilesPayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("request_mapping_files"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("request_mapping_files"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("request_mapping_files"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("request_mapping_files"))
+         *///?}
+     );
+ 
+@@ -34,7 +34,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("request_mapping_files"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("request_mapping_files"));
+     *///?}
+ 
+     public static RequestMappingFilesPayload decode(FriendlyByteBuf buf) {
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/SaveMappingFilePayload.java b/src/main/java/dev/utherhel/attributification/gui/network/SaveMappingFilePayload.java
+index b7b9653..924c664 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/SaveMappingFilePayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/SaveMappingFilePayload.java
+@@ -2,7 +2,7 @@
+ 
+ import dev.utherhel.attributification.Attributifaction;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -27,9 +27,9 @@ public record SaveMappingFilePayload(String fileName, byte[] compressedJson) imp
+     //? if >=1.20.5 {
+     public static final Type<SaveMappingFilePayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("save_mapping_file"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("save_mapping_file"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("save_mapping_file"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("save_mapping_file"))
+         *///?}
+     );
+ 
+@@ -41,7 +41,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("save_mapping_file"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("save_mapping_file"));
+     *///?}
+ 
+     /** Client side: compresses {@code jsonContent} for the packet. */
+diff --git a/src/main/java/dev/utherhel/attributification/gui/network/SyncMappingsPayload.java b/src/main/java/dev/utherhel/attributification/gui/network/SyncMappingsPayload.java
+index 57ce4da..6f67183 100644
+--- a/src/main/java/dev/utherhel/attributification/gui/network/SyncMappingsPayload.java
++++ b/src/main/java/dev/utherhel/attributification/gui/network/SyncMappingsPayload.java
+@@ -2,7 +2,7 @@
+ 
+ import dev.utherhel.attributification.Attributifaction;
+ import net.minecraft.network.FriendlyByteBuf;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //? if >=1.20.5 {
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+@@ -26,9 +26,9 @@ public record SyncMappingsPayload(String token, String jsonContent) implements C
+     //? if >=1.20.5 {
+     public static final Type<SyncMappingsPayload> ID = new Type<>(
+         //? if >=1.21 {
+-        ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("sync_mappings"))
++        Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, MappingProtocol.path("sync_mappings"))
+         //?} else {
+-        /*new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("sync_mappings"))
++        /*new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("sync_mappings"))
+         *///?}
+     );
+ 
+@@ -40,7 +40,7 @@ public Type<? extends CustomPacketPayload> type() {
+         return ID;
+     }
+     //?} else {
+-    /*public static final ResourceLocation ID = new ResourceLocation(Attributifaction.MOD_ID, MappingProtocol.path("sync_mappings"));
++    /*public static final Identifier ID = new Identifier(Attributifaction.MOD_ID, MappingProtocol.path("sync_mappings"));
+     *///?}
+ 
+     public static SyncMappingsPayload decode(FriendlyByteBuf buf) {
+diff --git a/src/main/java/dev/utherhel/attributification/mixin/AttributeContainerMixin.java b/src/main/java/dev/utherhel/attributification/mixin/AttributeContainerMixin.java
+index 79df6d9..9a376cf 100644
+--- a/src/main/java/dev/utherhel/attributification/mixin/AttributeContainerMixin.java
++++ b/src/main/java/dev/utherhel/attributification/mixin/AttributeContainerMixin.java
+@@ -16,7 +16,7 @@
+ import java.util.Map;
+ import java.util.UUID;
+ import net.minecraft.core.Holder;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.ai.attributes.Attribute;
+ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+ import net.minecraft.world.entity.ai.attributes.AttributeMap;
+@@ -294,12 +294,12 @@ private void deferWhileCreating(AttributeInstance instance, CallbackInfo ci) {
+      * base value is not one of them, so they see target units.
+      */
+     //? if >=1.21.6 {
+-    /*@Inject(method = {"getAttributesToSync", "getAttributesToUpdate", "getSyncableAttributes", "pack", "resetBaseValue"}, at = @At("HEAD"), require = 5)
+-    *///?} else if >=1.21.4 {
++    @Inject(method = {"getAttributesToSync", "getAttributesToUpdate", "getSyncableAttributes", "pack", "resetBaseValue"}, at = @At("HEAD"), require = 5)
++    //?} else if >=1.21.4 {
+     /*@Inject(method = {"getAttributesToSync", "getAttributesToUpdate", "getSyncableAttributes", "save", "resetBaseValue"}, at = @At("HEAD"), require = 5)
+     *///?} else if >=1.21 {
+-    @Inject(method = {"getAttributesToSync", "getAttributesToUpdate", "getSyncableAttributes", "save"}, at = @At("HEAD"), require = 4)
+-    //?} else {
++    /*@Inject(method = {"getAttributesToSync", "getAttributesToUpdate", "getSyncableAttributes", "save"}, at = @At("HEAD"), require = 4)
++    *///?} else {
+     /*@Inject(method = {"getDirtyAttributes", "getSyncableAttributes", "save"}, at = @At("HEAD"), require = 3)
+     *///?}
+     private void clearPendingBeforeRead(CallbackInfoReturnable<?> cir) {
+@@ -402,7 +402,7 @@ private void redirectHasAttribute(Holder<Attribute> attribute, CallbackInfoRetur
+     private void redirectHasModifier(
+         Holder<Attribute> attribute,
+         //? if >=1.21 {
+-        ResourceLocation id,
++        Identifier id,
+         //?} else {
+         /*UUID id,
+         *///?}
+@@ -423,7 +423,7 @@ private void redirectHasModifier(
+     private void redirectGetModifierValue(
+         Holder<Attribute> attribute,
+         //? if >=1.21 {
+-        ResourceLocation id,
++        Identifier id,
+         //?} else {
+         /*UUID id,
+         *///?}
+@@ -480,7 +480,7 @@ private void removeRedirectedModifiers(Multimap<Holder<Attribute>, AttributeModi
+             AttributeInstance instance = attributes.get(partner);
+             if (instance != null && instance != except) {
+                 //? if >=1.21 {
+-                instance.removeModifier((ResourceLocation) modifierId);
++                instance.removeModifier((Identifier) modifierId);
+                 //?} else {
+                 /*instance.removeModifier((UUID) modifierId);
+                 *///?}
+diff --git a/src/main/java/dev/utherhel/attributification/mixin/AttributeMapLoadMixin.java b/src/main/java/dev/utherhel/attributification/mixin/AttributeMapLoadMixin.java
+index 995577e..71cef9c 100644
+--- a/src/main/java/dev/utherhel/attributification/mixin/AttributeMapLoadMixin.java
++++ b/src/main/java/dev/utherhel/attributification/mixin/AttributeMapLoadMixin.java
+@@ -5,11 +5,11 @@
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import dev.utherhel.attributification.util.AttributeMapAccess;
+ //? if >=1.21.6 {
+-/*import java.util.List;
++import java.util.List;
+ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+-*///?} else {
+-import net.minecraft.nbt.ListTag;
+-//?}
++//?} else {
++/*import net.minecraft.nbt.ListTag;
++*///?}
+ import net.minecraft.world.entity.ai.attributes.AttributeMap;
+ import org.spongepowered.asm.mixin.Mixin;
+ 
+@@ -22,12 +22,12 @@
+ public abstract class AttributeMapLoadMixin {
+ 
+     //? if >=1.21.6 {
+-    /*@WrapMethod(method = "apply")
++    @WrapMethod(method = "apply")
+     private void suspendWhileLoading(List<AttributeInstance.Packed> saved, Operation<Void> original) {
+-    *///?} else {
+-    @WrapMethod(method = "load")
++    //?} else {
++    /*@WrapMethod(method = "load")
+     private void suspendWhileLoading(ListTag saved, Operation<Void> original) {
+-    //?}
++    *///?}
+         AttributeMapAccess self = (AttributeMapAccess) this;
+         self.attributification$suspend(null);
+         self.attributification$beforeLoad();
+@@ -40,10 +40,10 @@ private void suspendWhileLoading(ListTag saved, Operation<Void> original) {
+     }
+ 
+     //? if >=1.21.2 {
+-    /*@WrapMethod(method = {"assignAllValues", "assignBaseValues", "assignPermanentModifiers"})
+-    *///?} else if >=1.21 {
+-    @WrapMethod(method = {"assignAllValues", "assignBaseValues"})
+-    //?} else {
++    @WrapMethod(method = {"assignAllValues", "assignBaseValues", "assignPermanentModifiers"})
++    //?} else if >=1.21 {
++    /*@WrapMethod(method = {"assignAllValues", "assignBaseValues"})
++    *///?} else {
+     /*@WrapMethod(method = "assignValues")
+     *///?}
+     private void suspendWhileCopying(AttributeMap other, Operation<Void> original) {
+diff --git a/src/main/java/dev/utherhel/attributification/mixin/EntityAttributeInstanceMixin.java b/src/main/java/dev/utherhel/attributification/mixin/EntityAttributeInstanceMixin.java
+index eb95ee2..6a041f6 100644
+--- a/src/main/java/dev/utherhel/attributification/mixin/EntityAttributeInstanceMixin.java
++++ b/src/main/java/dev/utherhel/attributification/mixin/EntityAttributeInstanceMixin.java
+@@ -9,7 +9,7 @@
+ import dev.utherhel.attributification.util.ModifierRedirect;
+ import java.util.Map;
+ import java.util.UUID;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+ import org.spongepowered.asm.mixin.Final;
+@@ -112,7 +112,7 @@ private void forwardReplacedModifier(AttributeModifier modifier, CallbackInfo ci
+      */
+     @Inject(method = "getModifier", at = @At("RETURN"), cancellable = true)
+     //? if >=1.21 {
+-    private void forwardedModifier(ResourceLocation id, CallbackInfoReturnable<AttributeModifier> cir) {
++    private void forwardedModifier(Identifier id, CallbackInfoReturnable<AttributeModifier> cir) {
+     //?} else {
+     /*private void forwardedModifier(UUID id, CallbackInfoReturnable<AttributeModifier> cir) {
+     *///?}
+@@ -127,7 +127,7 @@ private void forwardedModifier(ResourceLocation id, CallbackInfoReturnable<Attri
+ 
+     //? if >=1.21 {
+     @Inject(method = "hasModifier", at = @At("RETURN"), cancellable = true)
+-    private void hasForwardedModifier(ResourceLocation id, CallbackInfoReturnable<Boolean> cir) {
++    private void hasForwardedModifier(Identifier id, CallbackInfoReturnable<Boolean> cir) {
+         if (cir.getReturnValueZ()) return;
+         ModifierRedirect pending = ModifierRedirect.peek((AttributeInstance) (Object) this);
+         AttributeInstance target = pending != null ? pending.forwardTarget() : null;
+@@ -174,19 +174,19 @@ private void valueInSourceUnits(CallbackInfoReturnable<Double> cir) {
+      * is dropped, so the saved base value and modifiers stay in target units.
+      */
+     //? if >=1.21.6 {
+-    /*@Inject(method = "pack", at = @At("HEAD"))
+-    *///?} else {
+-    @Inject(method = "save", at = @At("HEAD"))
+-    //?}
++    @Inject(method = "pack", at = @At("HEAD"))
++    //?} else {
++    /*@Inject(method = "save", at = @At("HEAD"))
++    *///?}
+     private void clearPendingBeforeSave(CallbackInfoReturnable<?> cir) {
+         ModifierRedirect.clear();
+     }
+ 
+     //? if >=1.21.6 {
+-    /*@Inject(method = {"apply", "replaceFrom"}, at = @At("HEAD"), require = 2)
+-    *///?} else {
+-    @Inject(method = {"load", "replaceFrom"}, at = @At("HEAD"), require = 2)
+-    //?}
++    @Inject(method = {"apply", "replaceFrom"}, at = @At("HEAD"), require = 2)
++    //?} else {
++    /*@Inject(method = {"load", "replaceFrom"}, at = @At("HEAD"), require = 2)
++    *///?}
+     private void clearPendingBeforeLoad(CallbackInfo ci) {
+         ModifierRedirect.clear();
+     }
+@@ -211,8 +211,8 @@ private void removeFromPartners(AttributeModifier modifier, CallbackInfo ci) {
+     }
+ 
+     //? if >=1.21 {
+-    @Inject(method = "removeModifier(Lnet/minecraft/resources/ResourceLocation;)Z", at = @At("HEAD"))
+-    private void removeFromPartnersById(ResourceLocation id, CallbackInfoReturnable<Boolean> cir) {
++    @Inject(method = "removeModifier(Lnet/minecraft/resources/Identifier;)Z", at = @At("HEAD"))
++    private void removeFromPartnersById(Identifier id, CallbackInfoReturnable<Boolean> cir) {
+         removeIdFromPartners(id);
+     }
+     //?} else {
+diff --git a/src/main/java/dev/utherhel/attributification/mixin/ItemStackMixin.java b/src/main/java/dev/utherhel/attributification/mixin/ItemStackMixin.java
+index cbcbb55..41c8071 100644
+--- a/src/main/java/dev/utherhel/attributification/mixin/ItemStackMixin.java
++++ b/src/main/java/dev/utherhel/attributification/mixin/ItemStackMixin.java
+@@ -8,9 +8,9 @@
+ import dev.utherhel.attributification.util.AttributeUtils;
+ import java.util.function.BiConsumer;
+ //? if >=1.21.6 {
+-/*import net.minecraft.world.item.component.ItemAttributeModifiers;
++import net.minecraft.world.item.component.ItemAttributeModifiers;
+ import org.apache.commons.lang3.function.TriConsumer;
+-*///?}
++//?}
+ import net.minecraft.core.Holder;
+ import net.minecraft.world.entity.ai.attributes.Attribute;
+ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+@@ -31,7 +31,7 @@ public class ItemStackMixin {
+         ThreadLocal.withInitial(() -> false);
+ 
+     //? if >=1.21.6 {
+-    /*@ModifyArg(
++    @ModifyArg(
+         method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V",
+         at = @At(
+             value = "INVOKE",
+@@ -56,11 +56,11 @@ private TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers
+             }
+         };
+     }
+-    *///?} else if >=1.21 {
+-    /**
++    //?} else if >=1.21 {
++    /*/^*
+      * Wraps the consumer to convert source → target for tooltip display
+      * This targets the AttributeModifiersComponent.applyModifiers call inside applyAttributeModifier
+-     */
++     ^/
+     @ModifyArg(
+         method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V",
+         at = @At(
+@@ -80,7 +80,7 @@ > wrapConsumerForTooltip(
+     ) {
+         return wrapBiConsumer(original);
+     }
+-    //?}
++    *///?}
+ 
+     //? if >=1.21 {
+     /**
+@@ -91,18 +91,18 @@ > wrapConsumerForTooltip(
+      */
+     @ModifyArg(
+         //? if >=1.21.6 {
+-        /*method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V",
+-        *///?} else {
+-        method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V",
+-        //?}
++        method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V",
++        //?} else {
++        /*method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V",
++        *///?}
+         at = @At(
+             value = "INVOKE",
+             target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;forEachModifier(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V"
+         ),
+         //? if neoforge {
+-        /*// A no-op on NeoForge (see wrapBiConsumer): do not fail if a NeoForge patch moves this call
++        // A no-op on NeoForge (see wrapBiConsumer): do not fail if a NeoForge patch moves this call
+         require = 0,
+-        *///?}
++        //?}
+         index = 2
+     )
+     private BiConsumer<
+@@ -124,8 +124,8 @@ > wrapEnchantmentConsumerForTooltip(
+             target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;forEachModifier(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V"
+         ),
+         //? if neoforge {
+-        /*require = 0,
+-        *///?}
++        require = 0,
++        //?}
+         index = 2
+     )
+     private BiConsumer<
+diff --git a/src/main/java/dev/utherhel/attributification/neoforge/AttributificationNeoForge.java b/src/main/java/dev/utherhel/attributification/neoforge/AttributificationNeoForge.java
+index 1877442..b0bac0a 100644
+--- a/src/main/java/dev/utherhel/attributification/neoforge/AttributificationNeoForge.java
++++ b/src/main/java/dev/utherhel/attributification/neoforge/AttributificationNeoForge.java
+@@ -1,7 +1,7 @@
+ package dev.utherhel.attributification.neoforge;
+ 
+ //? if neoforge && >=1.20.5 {
+-/*import dev.utherhel.attributification.Attributifaction;
++import dev.utherhel.attributification.Attributifaction;
+ import dev.utherhel.attributification.attribute.MappingLoader;
+ import dev.utherhel.attributification.neoforge.config.AttributificationNeoForgeConfig;
+ import dev.utherhel.attributification.neoforge.gui.AttributificationPayloadHandler;
+@@ -12,11 +12,11 @@
+ import net.neoforged.fml.common.Mod;
+ import net.neoforged.neoforge.common.NeoForge;
+ //? if >=1.21.4 {
+-/^import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+-^///?} else {
+-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+-//?}
++//?} else {
++/*import net.neoforged.neoforge.event.AddReloadListenerEvent;
++*///?}
+ import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+ import dev.utherhel.attributification.attribute.MappingSync;
+ import net.minecraft.server.MinecraftServer;
+@@ -61,9 +61,9 @@ public AttributificationNeoForge(
+         };
+     }
+ 
+-    /^*
++    /**
+      * A player joined: sends the server's mappings (a reload reaches everyone through MappingSync.broadcaster).
+-     ^/
++     */
+     @SubscribeEvent
+     public void onDatapackSync(OnDatapackSyncEvent event) {
+         ServerPlayer joined = event.getPlayer();
+@@ -72,23 +72,23 @@ public void onDatapackSync(OnDatapackSyncEvent event) {
+         }
+     }
+ 
+-    /^*
++    /**
+      * Registers our datapack reload listener.
+      * Called on server start and /reload.
+-     ^/
++     */
+     //? if >=1.21.4 {
+-    /^@SubscribeEvent
++    @SubscribeEvent
+     public void onAddReloadListener(AddServerReloadListenersEvent event) {
+         event.addListener(
+-            ResourceLocation.fromNamespaceAndPath(Attributifaction.MOD_ID, "mappings"),
++            Identifier.fromNamespaceAndPath(Attributifaction.MOD_ID, "mappings"),
+             (ResourceManagerReloadListener) MappingLoader::load
+         );
+     }
+-    ^///?} else {
+-    @SubscribeEvent
++    //?} else {
++    /*@SubscribeEvent
+     public void onAddReloadListener(AddReloadListenerEvent event) {
+         event.addListener((ResourceManagerReloadListener) MappingLoader::load);
+     }
+-    //?}
++    *///?}
+ }
+-*///?}
++//?}
+diff --git a/src/main/java/dev/utherhel/attributification/neoforge/AttributificationNeoForgeEvents.java b/src/main/java/dev/utherhel/attributification/neoforge/AttributificationNeoForgeEvents.java
+index a8c0bc4..b2b164b 100644
+--- a/src/main/java/dev/utherhel/attributification/neoforge/AttributificationNeoForgeEvents.java
++++ b/src/main/java/dev/utherhel/attributification/neoforge/AttributificationNeoForgeEvents.java
+@@ -1,7 +1,7 @@
+ package dev.utherhel.attributification.neoforge;
+ 
+ //? if neoforge && >=1.20.5 {
+-/*import dev.utherhel.attributification.AttributeUnifier;
++import dev.utherhel.attributification.AttributeUnifier;
+ import dev.utherhel.attributification.Attributifaction;
+ import dev.utherhel.attributification.AttributificationLogger;
+ import dev.utherhel.attributification.config.AttributeMappingEntry;
+@@ -9,7 +9,7 @@
+ import java.util.ArrayList;
+ import java.util.List;
+ import net.minecraft.core.Holder;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.EquipmentSlotGroup;
+ import net.minecraft.world.entity.ai.attributes.Attribute;
+ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+@@ -17,20 +17,20 @@
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
+ 
+-/^*
++/**
+  * Handles NeoForge-specific events for attribute conversion.
+  * <p>
+  * On NeoForge, item attribute modifiers pass through {@link ItemAttributeModifierEvent}.
+  * We intercept this to convert source → target modifiers at the gameplay level.
+- ^/
++ */
+ public final class AttributificationNeoForgeEvents {
+ 
+     private AttributificationNeoForgeEvents() {}
+ 
+-    /^*
++    /**
+      * Called when item attribute modifiers are being computed.
+      * Converts source → target modifiers to ensure gameplay unification.
+-     ^/
++     */
+     @SubscribeEvent
+     public static void onItemAttributeModifiers(
+         ItemAttributeModifierEvent event
+@@ -50,12 +50,12 @@ public static void onItemAttributeModifiers(
+             AttributeModifier modifier = entry.modifier();
+             EquipmentSlotGroup slot = entry.slot();
+         //?} else {
+-        /^// NeoForge 20.x fires the event once per equipment slot with a plain multimap
++        /*// NeoForge 20.x fires the event once per equipment slot with a plain multimap
+         for (var entry : modifiers.entries()) {
+             Holder<Attribute> attribute = entry.getKey();
+             AttributeModifier modifier = entry.getValue();
+             EquipmentSlotGroup slot = null;
+-        ^///?}
++        *///?}
+ 
+             String sourceId = AttributeUtils.getAttributeId(attribute);
+             if (sourceId == null || !unifier.shouldUnify(sourceId)) continue;
+@@ -125,15 +125,15 @@ public static void onItemAttributeModifiers(
+                 conv.slot()
+             );
+             //?} else {
+-            /^event.removeModifier(conv.sourceAttribute(), conv.sourceModifier());
++            /*event.removeModifier(conv.sourceAttribute(), conv.sourceModifier());
+             event.addModifier(conv.targetAttribute(), conv.convertedModifier());
+-            ^///?}
++            *///?}
+         }
+     }
+ 
+-    /^*
++    /**
+      * Internal record for queued modifier conversions.
+-     ^/
++     */
+     private record Conversion(
+         Holder<Attribute> sourceAttribute,
+         AttributeModifier sourceModifier,
+@@ -142,4 +142,4 @@ private record Conversion(
+         EquipmentSlotGroup slot
+     ) {}
+ }
+-*///?}
++//?}
+diff --git a/src/main/java/dev/utherhel/attributification/neoforge/client/gui/AttributificationClientGuiSetup.java b/src/main/java/dev/utherhel/attributification/neoforge/client/gui/AttributificationClientGuiSetup.java
+index 18ae8c1..3d6e9d7 100644
+--- a/src/main/java/dev/utherhel/attributification/neoforge/client/gui/AttributificationClientGuiSetup.java
++++ b/src/main/java/dev/utherhel/attributification/neoforge/client/gui/AttributificationClientGuiSetup.java
+@@ -1,7 +1,7 @@
+ package dev.utherhel.attributification.neoforge.client.gui;
+ 
+ //? if neoforge && >=1.20.5 {
+-/*import dev.utherhel.attributification.Attributifaction;
++import dev.utherhel.attributification.Attributifaction;
+ import dev.utherhel.attributification.client.gui.MappingsScreen;
+ import dev.utherhel.attributification.gui.network.*;
+ import dev.utherhel.attributification.neoforge.gui.AttributificationPayloadHandler;
+@@ -13,20 +13,20 @@
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ //? if >=1.21.6 {
+-/^import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+-^///?} else {
+-import net.neoforged.neoforge.network.PacketDistributor;
+-//?}
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
++//?} else {
++/*import net.neoforged.neoforge.network.PacketDistributor;
++*///?}
+ 
+-/^*
++/**
+  * Client-side setup that wires network payload callbacks to open the common {@link MappingsScreen}.
+- ^/
++ */
+ // NeoForge 20.6 puts subscribers on the game bus unless told otherwise; FMLClientSetupEvent is a mod bus event
+ //? if >=1.21 {
+ @EventBusSubscriber(modid = Attributifaction.MOD_ID, value = Dist.CLIENT)
+ //?} else {
+-/^@EventBusSubscriber(modid = Attributifaction.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+-^///?}
++/*@EventBusSubscriber(modid = Attributifaction.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
++*///?}
+ public final class AttributificationClientGuiSetup {
+ 
+     private static volatile boolean integratedServerRunning;
+@@ -38,10 +38,10 @@ private static void sendToServer(CustomPacketPayload payload) {
+         ClientPacketListener connection = Minecraft.getInstance().getConnection();
+         if (connection == null || !connection.hasChannel(payload)) return;
+         //? if >=1.21.6 {
+-        /^ClientPacketDistributor.sendToServer(payload);
+-        ^///?} else {
+-        PacketDistributor.sendToServer(payload);
+-        //?}
++        ClientPacketDistributor.sendToServer(payload);
++        //?} else {
++        /*PacketDistributor.sendToServer(payload);
++        *///?}
+     }
+ 
+     @SubscribeEvent
+@@ -153,4 +153,4 @@ public void convertLegacyMappings() {
+         });
+     }
+ }
+-*///?}
++//?}
+diff --git a/src/main/java/dev/utherhel/attributification/neoforge/config/AttributificationNeoForgeConfig.java b/src/main/java/dev/utherhel/attributification/neoforge/config/AttributificationNeoForgeConfig.java
+index 6224834..b1551ee 100644
+--- a/src/main/java/dev/utherhel/attributification/neoforge/config/AttributificationNeoForgeConfig.java
++++ b/src/main/java/dev/utherhel/attributification/neoforge/config/AttributificationNeoForgeConfig.java
+@@ -1,18 +1,18 @@
+ package dev.utherhel.attributification.neoforge.config;
+ 
+ //? if neoforge && >=1.20.5 {
+-/*import dev.utherhel.attributification.config.AttributificationConfig;
++import dev.utherhel.attributification.config.AttributificationConfig;
+ import dev.utherhel.attributification.config.LogLevel;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.config.ModConfig;
+ import net.neoforged.neoforge.common.ModConfigSpec;
+ 
+-/^*
++/**
+  * NeoForge-specific configuration using {@link ModConfigSpec} (TOML).
+  * <p>
+  * Only stores {@code debug.logLevel}. Attribute mappings are loaded from datapacks.
+  * The spec is registered with {@link ModConfig.Type#COMMON} during mod construction.
+- ^/
++ */
+ public final class AttributificationNeoForgeConfig
+     implements AttributificationConfig
+ {
+@@ -29,36 +29,36 @@ private AttributificationNeoForgeConfig(ModConfigSpec.Builder builder) {
+         this.spec = builder.build();
+     }
+ 
+-    /^*
++    /**
+      * Creates the config, builds the spec, and registers it on the given mod container.
+      *
+      * @param container the mod container to register the config with
+-     ^/
++     */
+     public static AttributificationNeoForgeConfig createAndRegister(
+         ModContainer container
+     ) {
+         AttributificationNeoForgeConfig config =
+             new AttributificationNeoForgeConfig(new ModConfigSpec.Builder());
+         //? if >=26.3 {
+-        /^// FML 12 renamed COMMON (per-side file in config/) to LOCAL
++        // FML 12 renamed COMMON (per-side file in config/) to LOCAL
+         container.registerConfig(ModConfig.Type.LOCAL, config.spec);
+-        ^///?} else {
+-        container.registerConfig(ModConfig.Type.COMMON, config.spec);
+-        //?}
++        //?} else {
++        /*container.registerConfig(ModConfig.Type.COMMON, config.spec);
++        *///?}
+         return config;
+     }
+ 
+-    /^* Until NeoForge has loaded the file, the default level is used. ^/
++    /** Until NeoForge has loaded the file, the default level is used. */
+     @Override
+     public LogLevel getPlatformLogLevel() {
+         return spec.isLoaded() ? logLevelValue.get() : LogLevel.WARNINGS;
+     }
+ 
+-    /^*
++    /**
+      * Returns the underlying {@link ModConfigSpec} for reference.
+-     ^/
++     */
+     public ModConfigSpec getSpec() {
+         return spec;
+     }
+ }
+-*///?}
++//?}
+diff --git a/src/main/java/dev/utherhel/attributification/neoforge/gui/AttributificationCommand.java b/src/main/java/dev/utherhel/attributification/neoforge/gui/AttributificationCommand.java
+index 81f6881..479a9e9 100644
+--- a/src/main/java/dev/utherhel/attributification/neoforge/gui/AttributificationCommand.java
++++ b/src/main/java/dev/utherhel/attributification/neoforge/gui/AttributificationCommand.java
+@@ -1,7 +1,7 @@
+ package dev.utherhel.attributification.neoforge.gui;
+ 
+ //? if neoforge && >=1.20.5 {
+-/*import dev.utherhel.attributification.Attributifaction;
++import dev.utherhel.attributification.Attributifaction;
+ import dev.utherhel.attributification.gui.network.AdminGate;
+ import dev.utherhel.attributification.gui.network.OpenGuiPayload;
+ import net.minecraft.commands.CommandSourceStack;
+@@ -13,13 +13,13 @@
+ 
+ import static net.minecraft.commands.Commands.literal;
+ 
+-/^*
++/**
+  * Registers the {@code /attributification gui} command on the NeoForge server.
+  * <p>
+  * Sends an {@link OpenGuiPayload} to the executing player, which the client
+  * handles by opening the mappings editor screen. Fails for the console and for
+  * a client that does not have the mod.
+- ^/
++ */
+ @EventBusSubscriber(modid = Attributifaction.MOD_ID)
+ public final class AttributificationCommand {
+ 
+@@ -53,4 +53,4 @@ public static void onRegisterCommands(RegisterCommandsEvent event) {
+         );
+     }
+ }
+-*///?}
++//?}
+diff --git a/src/main/java/dev/utherhel/attributification/neoforge/gui/AttributificationPayloadHandler.java b/src/main/java/dev/utherhel/attributification/neoforge/gui/AttributificationPayloadHandler.java
+index 48144e5..81411cb 100644
+--- a/src/main/java/dev/utherhel/attributification/neoforge/gui/AttributificationPayloadHandler.java
++++ b/src/main/java/dev/utherhel/attributification/neoforge/gui/AttributificationPayloadHandler.java
+@@ -1,7 +1,7 @@
+ package dev.utherhel.attributification.neoforge.gui;
+ 
+ //? if neoforge && >=1.20.5 {
+-/*import dev.utherhel.attributification.Attributifaction;
++import dev.utherhel.attributification.Attributifaction;
+ import dev.utherhel.attributification.AttributificationLogger;
+ import dev.utherhel.attributification.gui.MappingFileNames;
+ import dev.utherhel.attributification.gui.MappingFileService;
+@@ -18,7 +18,7 @@
+ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+ import net.neoforged.neoforge.network.handling.IPayloadContext;
+ 
+-/^*
++/**
+  * Server-side handler for Attributification GUI network payloads.
+  * <p>
+  * Registers all custom payloads in {@link RegisterPayloadHandlersEvent}. The client-to-server
+@@ -30,7 +30,7 @@
+  * <p>
+  * Client-bound payloads delegate to static callbacks set by
+  * {@link dev.utherhel.attributification.neoforge.client.gui.AttributificationClientGuiSetup}.
+- ^/
++ */
+ public final class AttributificationPayloadHandler {
+ 
+     // Operations and message keys: MappingOpResultPayload.OP_* and MappingFileService.KEY_*, the same on every loader
+@@ -49,10 +49,10 @@ public final class AttributificationPayloadHandler {
+ 
+     private AttributificationPayloadHandler() {}
+ 
+-    /^*
++    /**
+      * Registers all custom payloads.
+      * Called on both logical sides during mod construction.
+-     ^/
++     */
+     @SubscribeEvent
+     public static void register(final RegisterPayloadHandlersEvent event) {
+         // The editor and sync packet version (MappingProtocol), the same number as Fabric's channel ids.
+@@ -150,20 +150,20 @@ public static void register(final RegisterPayloadHandlersEvent event) {
+         );
+     }
+ 
+-    /^*
++    /**
+      * Sends a payload to a player if their connection has its channel (the channel is optional,
+      * so a player without the mod does not). Use this for every server → client payload.
+-     ^/
++     */
+     public static void sendTo(ServerPlayer player, CustomPacketPayload payload) {
+         if (player != null && player.connection != null && player.connection.hasChannel(payload)) {
+             PacketDistributor.sendToPlayer(player, payload);
+         }
+     }
+ 
+-    /^*
++    /**
+      * Whether {@code player}'s client speaks this version of the editor packets: a client without the mod or
+      * with another channel version (MappingProtocol) has neither channel. The editor must not open otherwise.
+-     ^/
++     */
+     public static boolean canUseEditor(ServerPlayer player) {
+         return player != null && player.connection != null
+             && player.connection.hasChannel(OpenGuiPayload.ID)
+@@ -280,7 +280,7 @@ private static void handleRequestAttributesList(
+             List<String> attrs =
+                 net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.keySet()
+                     .stream()
+-                    .map(net.minecraft.resources.ResourceLocation::toString)
++                    .map(net.minecraft.resources.Identifier::toString)
+                     .sorted()
+                     .toList();
+             sendTo(player, new AttributesListPayload(attrs));
+@@ -322,10 +322,10 @@ private static void handleConvertLegacyMappings(
+ 
+     // ── Helpers ─────────────────────────────────────────────────────────
+ 
+-    /^*
++    /**
+      * The sender if it is an operator; otherwise answers the request with a
+      * {@code no_permission} result (write requests also in chat) and returns null.
+-     ^/
++     */
+     private static ServerPlayer allowedSender(IPayloadContext context, String op, String fileId) {
+         if (!(context.player() instanceof ServerPlayer player)) return null;
+         if (AdminGate.isAllowed(player)) return player;
+@@ -377,10 +377,10 @@ private static <T> void deliver(IPayloadContext context, Consumer<T> callback, T
+         }
+     }
+ 
+-    /^*
++    /**
+      * Runs the task on the main thread. Since NeoForge 20.5 handlers already run there, so the
+      * task runs right away; a failure is logged instead of being lost in the returned future.
+-     ^/
++     */
+     private static void runOnMain(IPayloadContext context, Runnable task) {
+         context.enqueueWork(task).exceptionally(e -> {
+             AttributificationLogger.error("Could not handle a mapping editor or mapping sync packet; please report this with the error below", e);
+@@ -388,4 +388,4 @@ private static void runOnMain(IPayloadContext context, Runnable task) {
+         });
+     }
+ }
+-*///?}
++//?}
+diff --git a/src/main/java/dev/utherhel/attributification/neoforge/mixin/NeoForgeAttributeUtilMixin.java b/src/main/java/dev/utherhel/attributification/neoforge/mixin/NeoForgeAttributeUtilMixin.java
+index 74e60a7..133ec84 100644
+--- a/src/main/java/dev/utherhel/attributification/neoforge/mixin/NeoForgeAttributeUtilMixin.java
++++ b/src/main/java/dev/utherhel/attributification/neoforge/mixin/NeoForgeAttributeUtilMixin.java
+@@ -1,7 +1,7 @@
+ package dev.utherhel.attributification.neoforge.mixin;
+ 
+ //? if neoforge && >=1.21 {
+-/*import com.google.common.collect.LinkedListMultimap;
++import com.google.common.collect.LinkedListMultimap;
+ import com.google.common.collect.Multimap;
+ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+@@ -24,7 +24,7 @@
+ import java.util.Map;
+ import java.util.function.Consumer;
+ 
+-/^*
++/**
+  * NeoForge-specific mixin that intercepts {@link AttributeUtil#applyTextFor}
+  * to convert source → target attribute modifiers in tooltip rendering.
+  * <p>
+@@ -39,7 +39,7 @@
+  * converted twice. What this mixin still converts: enchantment modifiers
+  * ({@code EnchantmentHelper.forEachModifier}, which bypasses the event) and maps that other mods pass to
+  * {@code applyTextFor} themselves.
+- ^/
++ */
+ @Mixin(AttributeUtil.class)
+ @MixinEnvironment(value = "neoforge", type = MixinEnvironment.Env.CLIENT)
+ public class NeoForgeAttributeUtilMixin {
+@@ -47,11 +47,11 @@ public class NeoForgeAttributeUtilMixin {
+     @Unique
+     private static final ThreadLocal<Boolean> isProcessing = ThreadLocal.withInitial(() -> false);
+ 
+-    /^*
++    /**
+      * Wraps {@code applyTextFor} to convert source → target modifiers before tooltip rendering.
+      * The caller's map is never changed (it is public API and may be immutable): when something is
+      * converted, the original method gets a copy with the converted entries in the same order.
+-     ^/
++     */
+     @WrapMethod(method = "applyTextFor")
+     private static void wrapApplyTextFor(
+             ItemStack stack,
+@@ -128,4 +128,4 @@ private static void wrapApplyTextFor(
+         }
+     }
+ }
+-*///?}
++//?}
+diff --git a/src/main/java/dev/utherhel/attributification/selftest/ClientCompat.java b/src/main/java/dev/utherhel/attributification/selftest/ClientCompat.java
+index f97611c..49fe358 100644
+--- a/src/main/java/dev/utherhel/attributification/selftest/ClientCompat.java
++++ b/src/main/java/dev/utherhel/attributification/selftest/ClientCompat.java
+@@ -19,19 +19,19 @@ private ClientCompat() {
+ 
+     static Screen screen(Minecraft mc) {
+ //? if >=26.2 {
+-/*        return mc.gui.screen();
+-*///?} else {
+-        return mc.screen;
+-//?}
++        return mc.gui.screen();
++//?} else {
++        /*return mc.screen;
++*///?}
+     }
+ 
+     /** The loading overlay (resource reload), null when none is shown. */
+     static Overlay overlay(Minecraft mc) {
+ //? if >=26.2 {
+-/*        return mc.gui.overlay();
+-*///?} else {
+-        return mc.getOverlay();
+-//?}
++        return mc.gui.overlay();
++//?} else {
++        /*return mc.getOverlay();
++*///?}
+     }
+ 
+     static boolean onTitleScreen(Minecraft mc) {
+@@ -49,12 +49,12 @@ static String screenName(Minecraft mc) {
+     static void screenshot(Minecraft mc, Path out) throws Exception {
+         Files.createDirectories(out.getParent());
+ //? if >=26.2 {
+-/*        Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), img -> write(img, out));
+-*///?} else if >=1.21.5 {
+-/*        Screenshot.takeScreenshot(mc.getMainRenderTarget(), img -> write(img, out));
++        Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), img -> write(img, out));
++//?} else if >=1.21.5 {
++        /*Screenshot.takeScreenshot(mc.getMainRenderTarget(), img -> write(img, out));
+ *///?} else {
+-        write(Screenshot.takeScreenshot(mc.getMainRenderTarget()), out);
+-//?}
++        /*write(Screenshot.takeScreenshot(mc.getMainRenderTarget()), out);
++*///?}
+     }
+ 
+     private static void write(NativeImage img, Path out) {
+diff --git a/src/main/java/dev/utherhel/attributification/selftest/ClientSelfTest.java b/src/main/java/dev/utherhel/attributification/selftest/ClientSelfTest.java
+index e7563df..65fb1ce 100644
+--- a/src/main/java/dev/utherhel/attributification/selftest/ClientSelfTest.java
++++ b/src/main/java/dev/utherhel/attributification/selftest/ClientSelfTest.java
+@@ -152,10 +152,10 @@ private static void connect(Minecraft mc, String target) throws Exception {
+                 Object parent = net.minecraft.client.gui.screens.TitleScreen.class.getConstructor().newInstance();
+                 net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) c.newInstance(parent, mc, host, port);
+                 //? if >=26.2 {
+-                /*mc.setScreenAndShow(screen);
+-                *///?} else {
+-                mc.setScreen(screen);
+-                //?}
++                mc.setScreenAndShow(screen);
++                //?} else {
++                /*mc.setScreen(screen);
++                *///?}
+                 return;
+             }
+         }
+diff --git a/src/main/java/dev/utherhel/attributification/selftest/Probe.java b/src/main/java/dev/utherhel/attributification/selftest/Probe.java
+index b65ce8e..c09df16 100644
+--- a/src/main/java/dev/utherhel/attributification/selftest/Probe.java
++++ b/src/main/java/dev/utherhel/attributification/selftest/Probe.java
+@@ -26,7 +26,7 @@ public static List<Entity> tagged(MinecraftServer server, String tag) {
+ //? if >=1.16 {
+         for (Entity e : server.overworld().getAllEntities()) {
+ //?} else {
+-/*        for (Entity e : server.getLevel(net.minecraft.world.level.dimension.DimensionType.OVERWORLD).getEntities(null, x -> true)) {
++        /*for (Entity e : server.getLevel(net.minecraft.world.level.dimension.DimensionType.OVERWORLD).getEntities(null, x -> true)) {
+ *///?}
+             if (e != null && TestCompat.tags(e).contains(tag)) out.add(e);
+         }
+diff --git a/src/main/java/dev/utherhel/attributification/selftest/Scenarios.java b/src/main/java/dev/utherhel/attributification/selftest/Scenarios.java
+index 9f8aa1d..31dbb86 100644
+--- a/src/main/java/dev/utherhel/attributification/selftest/Scenarios.java
++++ b/src/main/java/dev/utherhel/attributification/selftest/Scenarios.java
+@@ -514,20 +514,20 @@ static net.minecraft.world.entity.ai.attributes.AttributeMap freshMap(LivingEnti
+     /** The map's saved attributes, as an entity save writes them. */
+     static Object saveMap(net.minecraft.world.entity.ai.attributes.AttributeMap map) {
+         //? if >=1.21.6 {
+-        /*return map.pack();
+-        *///?} else {
+-        return map.save();
+-        //?}
++        return map.pack();
++        //?} else {
++        /*return map.save();
++        *///?}
+     }
+ 
+     /** Loads attributes saved by {@link #saveMap}, as an entity load reads them. */
+     @SuppressWarnings("unchecked")
+     static void loadMap(net.minecraft.world.entity.ai.attributes.AttributeMap map, Object saved) {
+         //? if >=1.21.6 {
+-        /*map.apply((List<net.minecraft.world.entity.ai.attributes.AttributeInstance.Packed>) saved);
+-        *///?} else {
+-        map.load((net.minecraft.nbt.ListTag) saved);
+-        //?}
++        map.apply((List<net.minecraft.world.entity.ai.attributes.AttributeInstance.Packed>) saved);
++        //?} else {
++        /*map.load((net.minecraft.nbt.ListTag) saved);
++        *///?}
+     }
+ 
+     /** Adds +2 through getAttribute(source): the created target gets +4 ({@code targetValue}), the source reads {@code sourceValue}. */
+diff --git a/src/main/java/dev/utherhel/attributification/selftest/TestCompat.java b/src/main/java/dev/utherhel/attributification/selftest/TestCompat.java
+index 114e7e4..7b36d20 100644
+--- a/src/main/java/dev/utherhel/attributification/selftest/TestCompat.java
++++ b/src/main/java/dev/utherhel/attributification/selftest/TestCompat.java
+@@ -12,7 +12,7 @@
+ import net.minecraft.core.Holder;
+ //?}
+ //? if >=1.21 {
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ //?}
+ 
+ /**
+@@ -26,10 +26,10 @@ private TestCompat() {
+ 
+     static String versionName() {
+ //? if >=1.21.6 {
+-/*        return SharedConstants.getCurrentVersion().name();
+-*///?} else {
+-        return SharedConstants.getCurrentVersion().getName();
+-//?}
++        return SharedConstants.getCurrentVersion().name();
++//?} else {
++        /*return SharedConstants.getCurrentVersion().getName();
++*///?}
+     }
+ 
+     /** Runs a console command as the server (permission level 4, output suppressed). */
+@@ -40,20 +40,20 @@ static void command(MinecraftServer server, String command) {
+     /** Scoreboard tags of an entity. */
+     static Set<String> tags(Entity e) {
+ //? if >=26.1 {
+-/*        return e.entityTags();
+-*///?} else {
+-        return e.getTags();
+-//?}
++        return e.entityTags();
++//?} else {
++        /*return e.getTags();
++*///?}
+     }
+ 
+     /** Vanilla attribute id as commands and datapacks spell it: "generic." / "player." prefixes were dropped in 1.21.2. */
+     static String attributeId(String name) {
+ //? if >=1.21.2 {
+-/*        return "minecraft:" + name;
+-*///?} else {
+-        return "minecraft:" + (name.equals("block_interaction_range") || name.equals("entity_interaction_range")
++        return "minecraft:" + name;
++//?} else {
++        /*return "minecraft:" + (name.equals("block_interaction_range") || name.equals("entity_interaction_range")
+             || name.equals("block_break_speed") ? "player." : "generic.") + name;
+-//?}
++*///?}
+     }
+ 
+     // ---------------------------------------------------------------- Attributification scenes
+@@ -64,7 +64,7 @@ static Attribute attr(Holder<Attribute> a) {
+         return a.value();
+     }
+ //?} else {
+-/*    static Attribute attr(Attribute a) {
++    /*static Attribute attr(Attribute a) {
+         return a;
+     }
+ *///?}
+@@ -77,13 +77,13 @@ static String id(Attribute a) {
+     /** A modifier with a stable id: ADD_VALUE, or ADD_MULTIPLIED_BASE when {@code multiplyBase}. */
+     static AttributeModifier modifier(String name, double amount, boolean multiplyBase) {
+ //? if >=1.21 {
+-        return new AttributeModifier(ResourceLocation.fromNamespaceAndPath("modtest", name), amount,
++        return new AttributeModifier(Identifier.fromNamespaceAndPath("modtest", name), amount,
+             multiplyBase ? AttributeModifier.Operation.ADD_MULTIPLIED_BASE : AttributeModifier.Operation.ADD_VALUE);
+ //?} else if >=1.20.5 {
+-/*        return new AttributeModifier(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name, amount,
++        /*return new AttributeModifier(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name, amount,
+             multiplyBase ? AttributeModifier.Operation.ADD_MULTIPLIED_BASE : AttributeModifier.Operation.ADD_VALUE);
+ *///?} else {
+-/*        return new AttributeModifier(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name, amount,
++        /*return new AttributeModifier(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name, amount,
+             multiplyBase ? AttributeModifier.Operation.MULTIPLY_BASE : AttributeModifier.Operation.ADDITION);
+ *///?}
+     }
+@@ -93,7 +93,7 @@ static void addOrUpdateTransient(AttributeInstance instance, AttributeModifier m
+ //? if >=1.20.5 {
+         instance.addOrUpdateTransientModifier(modifier);
+ //?} else {
+-/*        instance.removeModifier(modifier.getId());
++        /*instance.removeModifier(modifier.getId());
+         instance.addTransientModifier(modifier);
+ *///?}
+     }
+@@ -103,7 +103,7 @@ static void removeModifier(AttributeInstance instance, AttributeModifier modifie
+ //? if >=1.20.5 {
+         instance.removeModifier(modifier);
+ //?} else {
+-/*        instance.removeModifier(modifier.getId());
++        /*instance.removeModifier(modifier.getId());
+ *///?}
+     }
+ 
+@@ -112,7 +112,7 @@ static String attributesNbt(String id, double base) {
+ //? if >=1.21 {
+         return "attributes:[{id:\"" + id + "\",base:" + base + "d}]";
+ //?} else {
+-/*        return "Attributes:[{Name:\"" + id + "\",Base:" + base + "d}]";
++        /*return "Attributes:[{Name:\"" + id + "\",Base:" + base + "d}]";
+ *///?}
+     }
+ }
+diff --git a/src/main/java/dev/utherhel/attributification/util/AttributeMapAccess.java b/src/main/java/dev/utherhel/attributification/util/AttributeMapAccess.java
+index d6325e1..8f735df 100644
+--- a/src/main/java/dev/utherhel/attributification/util/AttributeMapAccess.java
++++ b/src/main/java/dev/utherhel/attributification/util/AttributeMapAccess.java
+@@ -7,7 +7,7 @@ public interface AttributeMapAccess {
+ 
+     /**
+      * Removes the modifier with this id from the instances of these attributes that already exist in the map,
+-     * skipping {@code except}. The id is a ResourceLocation/Identifier (1.21+) or a UUID (older).
++     * skipping {@code except}. The id is a Identifier/Identifier (1.21+) or a UUID (older).
+      */
+     void attributification$removeModifierFrom(Object[] attributes, Object modifierId, AttributeInstance except);
+ 
+diff --git a/src/main/java/dev/utherhel/attributification/util/AttributeUtils.java b/src/main/java/dev/utherhel/attributification/util/AttributeUtils.java
+index 6305f95..a880b74 100644
+--- a/src/main/java/dev/utherhel/attributification/util/AttributeUtils.java
++++ b/src/main/java/dev/utherhel/attributification/util/AttributeUtils.java
+@@ -7,7 +7,7 @@
+ import java.util.concurrent.ConcurrentHashMap;
+ import net.minecraft.core.Holder;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.ai.attributes.Attribute;
+ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+ 
+@@ -21,7 +21,7 @@
+ public class AttributeUtils {
+     
+     // Cache for parsed attribute ids; Optional.empty() remembers an id that is not a valid resource location
+-    private static final ConcurrentHashMap<String, Optional<ResourceLocation>> identifierCache = new ConcurrentHashMap<>();
++    private static final ConcurrentHashMap<String, Optional<Identifier>> identifierCache = new ConcurrentHashMap<>();
+     
+     // Shared cache for RegistryEntry<EntityAttribute> -> String ID mapping (used by all mixins)
+     // This avoids repeated registry lookups in hot paths
+@@ -54,10 +54,10 @@ public static String getAttributeId(Holder<Attribute> attribute) {
+         return attributeIdCache.computeIfAbsent(attribute, attr -> 
+             attr.unwrapKey().map(key -> key.
+                 //? if >=1.21.11 {
+-                /*identifier()
+-                *///?} else {
+-                location()
+-                //?}
++                identifier()
++                //?} else {
++                /*location()
++                *///?}
+                 .toString()).orElse(null)
+         );
+     }
+@@ -80,7 +80,7 @@ public static String getAttributeIdDirect(Attribute attribute) {
+             return cached;
+         }
+ 
+-        ResourceLocation id = BuiltInRegistries.ATTRIBUTE.getKey(attribute);
++        Identifier id = BuiltInRegistries.ATTRIBUTE.getKey(attribute);
+         if (id == null) {
+             return null;
+         }
+@@ -102,8 +102,8 @@ public static Holder<Attribute> getAttributeByName(String attributeId) {
+         }
+         
+         // tryParse returns null instead of throwing, so an invalid id is parsed once and remembered
+-        ResourceLocation location = identifierCache
+-            .computeIfAbsent(attributeId, id -> Optional.ofNullable(ResourceLocation.tryParse(id)))
++        Identifier location = identifierCache
++            .computeIfAbsent(attributeId, id -> Optional.ofNullable(Identifier.tryParse(id)))
+             .orElse(null);
+         if (location == null) {
+             return null;
+@@ -111,10 +111,10 @@ public static Holder<Attribute> getAttributeByName(String attributeId) {
+ 
+         try {
+             //? if >=1.21.2 {
+-            /*return BuiltInRegistries.ATTRIBUTE.get(location).orElse(null);
+-            *///?} else {
+-            return BuiltInRegistries.ATTRIBUTE.getHolder(location).orElse(null);
+-            //?}
++            return BuiltInRegistries.ATTRIBUTE.get(location).orElse(null);
++            //?} else {
++            /*return BuiltInRegistries.ATTRIBUTE.getHolder(location).orElse(null);
++            *///?}
+         } catch (Exception e) {
+             return null;
+         }
+@@ -227,7 +227,7 @@ public static void clearCaches() {
+ import java.util.Optional;
+ import java.util.concurrent.ConcurrentHashMap;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.ai.attributes.Attribute;
+ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+ 
+@@ -241,7 +241,7 @@ public static void clearCaches() {
+ public class AttributeUtils {
+     
+     // Cache for parsed attribute ids; Optional.empty() remembers an id that is not a valid resource location
+-    private static final ConcurrentHashMap<String, Optional<ResourceLocation>> identifierCache = new ConcurrentHashMap<>();
++    private static final ConcurrentHashMap<String, Optional<Identifier>> identifierCache = new ConcurrentHashMap<>();
+     
+     // Shared cache for EntityAttribute -> String ID mapping (used by all mixins)
+     // This avoids repeated registry lookups in hot paths
+@@ -268,7 +268,7 @@ public static String getAttributeId(Attribute attribute) {
+         }
+         
+         return attributeIdCache.computeIfAbsent(attribute, attr -> {
+-            ResourceLocation id = BuiltInRegistries.ATTRIBUTE.getKey(attr);
++            Identifier id = BuiltInRegistries.ATTRIBUTE.getKey(attr);
+             return id != null ? id.toString() : null;
+         });
+     }
+@@ -286,8 +286,8 @@ public static Attribute getAttributeByName(String attributeId) {
+         }
+         
+         // tryParse returns null instead of throwing, so an invalid id is parsed once and remembered
+-        ResourceLocation location = identifierCache
+-            .computeIfAbsent(attributeId, id -> Optional.ofNullable(ResourceLocation.tryParse(id)))
++        Identifier location = identifierCache
++            .computeIfAbsent(attributeId, id -> Optional.ofNullable(Identifier.tryParse(id)))
+             .orElse(null);
+         if (location == null) {
+             return null;
+diff --git a/stonecutter.gradle.kts b/stonecutter.gradle.kts
+index a80d0a6..8f5db60 100644
+--- a/stonecutter.gradle.kts
++++ b/stonecutter.gradle.kts
+@@ -1,13 +1,13 @@
+ import me.modmuss50.mpp.ReleaseType
+ 
+ plugins {
+-    id("net.neoforged.moddev") version "2.0.148" apply false
++    id("net.neoforged.moddev") version "2.0.150" apply false
+     id("net.neoforged.moddev.legacyforge") version "2.0.148" apply false
+     id("me.modmuss50.mod-publish-plugin") version "2.2.1"
+     id("co.uzzu.dotenv.gradle") version "4.0.0"
+ }
+ 
+-stonecutter active "1.21.1-fabric"
++stonecutter active "26.4-neoforge"
+ 
+ // See https://stonecutter.kikugie.dev/wiki/config/params
+ stonecutter parameters {
+@@ -37,11 +37,7 @@ stonecutter parameters {
+     }
+ }
+ 
+-// README.md reaches the Modrinth page from one version only (build.*.gradle.kts): it has to be a real version
+-val descriptionVariant: String = sc.properties["publish.modrinth_description_variant"]
+-if (sc.properties.getAs<Boolean>("publish.modrinth") && subprojects.none { it.name == descriptionVariant }) {
+-    throw GradleException("publish.modrinth_description_variant = \"$descriptionVariant\" is not one of the versions")
+-}
++// descriptionVariant check disabled for 26.4-neoforge only build
+ 
+ publishMods {
+     val token: String? = env.fetchOrNull("GITHUB_TOKEN")
+diff --git a/stonecutter.properties.toml b/stonecutter.properties.toml
+index fbb3928..95c2a3a 100644
+--- a/stonecutter.properties.toml
++++ b/stonecutter.properties.toml
+@@ -35,6 +35,14 @@ mod.pack_supported = ""
+ 
+ # mod.mc_compat and mod.loader_compat go into fabric.mod.json / mods.toml / neoforge.mods.toml
+ 
++["26.4"]
++mod.mc_releases = ["26.4"]
++
++[neoforge."26.4"]
++mod.mc_compat = "[26.4]"
++mod.loader_compat = "[26.4.0.32-beta,)"
++deps.neo_loader = "26.4.0.32-beta"
++
+ ["26.3"]
+ # List of releases to be marked compatible on Modrinth/Curseforge
+ mod.mc_releases = ["26.3"]
