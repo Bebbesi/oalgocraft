@@ -897,10 +897,13 @@ public static partial class PotatoModeService
 
         var root = LoadJsonObjectOrEmpty(path);
         var states = GetOrCreateObject(root, "states");
+        // Keep graphics_state="default" so Alt-Tab/focus transitions never trigger LevelRenderer.allChanged() ->
+        // Sodium ChunkBuilder teardown & re-mesh storms (Potato Mode already applies minimal graphics statically
+        // via options.txt while keeping unfocused FPS throttling active).
         var unfocused = GetOrCreateObject(states, "unfocused");
-        unfocused["graphics_state"] = "minimal";
+        unfocused["graphics_state"] = "default";
         var invisible = GetOrCreateObject(states, "invisible");
-        invisible["graphics_state"] = "minimal";
+        invisible["graphics_state"] = "default";
         WriteJson(path, root);
     }
 

@@ -141,21 +141,92 @@ public sealed class MinecraftLaunchServiceTests : IDisposable
     }
 
     [Fact]
-    public void AddJava25CompatibilityFlags_DeduplicatesExistingMetadataFlags()
+    public void AddJava25CompatibilityFlags_AddsNativeAccessAndUnsafeFlagsAndDeduplicatesExistingMetadata()
     {
         var args = new List<string> { "--enable-native-access=ALL-UNNAMED" };
         MinecraftLaunchService.AddJava25CompatibilityFlags(args, 25);
         Assert.Single(args, a => a.StartsWith("--enable-native-access", StringComparison.Ordinal));
+        Assert.Contains("--enable-native-access=ALL-UNNAMED", args);
+        Assert.Single(args, a => a.StartsWith("--illegal-native-access", StringComparison.Ordinal));
+        Assert.Contains("--illegal-native-access=allow", args);
         Assert.Single(args, a => a.StartsWith("--sun-misc-unsafe-memory-access", StringComparison.Ordinal));
+        Assert.Contains("--sun-misc-unsafe-memory-access=allow", args);
+
+        // Dynamic child-layer FML modules must not be passed to boot-layer --enable-native-access (causes JDK 25
+        // "WARNING: Unknown module" at startup without enabling native access in FML's child gameLayer).
+        var enableNativeArg = Assert.Single(args, a => a.StartsWith("--enable-native-access", StringComparison.Ordinal));
+        foreach (var childLayerModule in new[] { "minecraft", "sodium", "kairavk", "rsls", "oalgocraft_client", "dungeonconfig", "voicechat", "distanthorizons" })
+            Assert.DoesNotContain(childLayerModule, enableNativeArg, StringComparison.Ordinal);
 
         // Second call stays idempotent
         MinecraftLaunchService.AddJava25CompatibilityFlags(args, 25);
-        Assert.Equal(2, args.Count);
+        Assert.Equal(3, args.Count);
+
+        // Explicit metadata override for --illegal-native-access is preserved without duplication
+        var customArgs = new List<string> { "--illegal-native-access=warn" };
+        MinecraftLaunchService.AddJava25CompatibilityFlags(customArgs, 25);
+        Assert.Single(customArgs, a => a.StartsWith("--illegal-native-access", StringComparison.Ordinal));
+        Assert.Contains("--illegal-native-access=warn", customArgs);
+        Assert.Contains("--enable-native-access=ALL-UNNAMED", customArgs);
+        Assert.Contains("--sun-misc-unsafe-memory-access=allow", customArgs);
 
         // Java 21 adds nothing
         var args21 = new List<string>();
         MinecraftLaunchService.AddJava25CompatibilityFlags(args21, 21);
         Assert.Empty(args21);
+    }
+
+    [Fact]
+    public void AddProfileJvmArguments_OmitsVanillaLog4jConfig_AndAppliesJava25Flags()
+    {
+        var logConfigDir = Path.Combine(_tempRoot, "assets", "log_configs");
+        Directory.CreateDirectory(logConfigDir);
+        File.WriteAllText(Path.Combine(logConfigDir, "client-1.21.2.xml"), "<Configuration/>");
+
+        using var baseDoc = JsonDocument.Parse("""
+            {
+              "arguments": {
+                "jvm": [
+                  "-Djava.library.path=${natives_directory}",
+                  "-cp",
+                  "${classpath}"
+                ]
+              },
+              "logging": {
+                "client": {
+                  "argument": "-Dlog4j.configurationFile=${path}",
+                  "file": {
+                    "id": "client-1.21.2.xml"
+                  },
+                  "type": "log4j2-xml"
+                }
+              }
+            }
+            """);
+        using var forgeDoc = JsonDocument.Parse("""
+            {
+              "arguments": {
+                "jvm": [
+                  "-Dfml.earlyprogresswindow=true"
+                ]
+              }
+            }
+            """);
+        var placeholders = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["${natives_directory}"] = Path.Combine(_tempRoot, "natives"),
+            ["${classpath}"] = "loader.jar"
+        };
+
+        var startInfo = new ProcessStartInfo();
+        MinecraftLaunchService.AddProfileJvmArguments(startInfo, baseDoc.RootElement, forgeDoc.RootElement, placeholders, javaMajor: 25);
+
+        Assert.DoesNotContain(startInfo.ArgumentList, a => a.Contains("log4j.configurationFile", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(startInfo.ArgumentList, a => a.Contains("client-1.21.2.xml", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains("-Dfml.earlyprogresswindow=true", startInfo.ArgumentList);
+        Assert.Contains("--enable-native-access=ALL-UNNAMED", startInfo.ArgumentList);
+        Assert.Contains("--illegal-native-access=allow", startInfo.ArgumentList);
+        Assert.Contains("--sun-misc-unsafe-memory-access=allow", startInfo.ArgumentList);
     }
 
     [Fact]
