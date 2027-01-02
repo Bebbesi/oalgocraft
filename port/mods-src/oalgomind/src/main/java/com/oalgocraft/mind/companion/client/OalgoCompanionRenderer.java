@@ -253,6 +253,15 @@ public final class OalgoCompanionRenderer
                 FbxCompanionBridge.setEntityLookTarget(entity.getUUID(), relYaw, relPitch);
             }
 
+            // Forward synced v5 speaking state + amplitude before attach() (no-op on pre-v5 builds;
+            // restores speaking state immediately if a model switch just cleared entity state).
+            FbxCompanionBridge.syncEntitySpeakingState(
+                    entity.getUUID(),
+                    state.speaking,
+                    state.voiceAmplitude,
+                    entity.tickCount
+            );
+
             state.fbxActive = FbxCompanionBridge.attach(
                     entity, rawState, effectiveModel, state.mouthOpenness, state.fbxPose, menuOverrides);
 

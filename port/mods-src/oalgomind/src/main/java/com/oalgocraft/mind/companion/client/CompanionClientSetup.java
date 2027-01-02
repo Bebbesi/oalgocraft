@@ -75,6 +75,31 @@ public final class CompanionClientSetup {
         Minecraft mc = Minecraft.getInstance();
         CompanionKeybinds.onClientTick(mc);
         CompanionClientPovStreamer.onClientTick(mc);
+        tickCompanionFbxSpeakingStates(mc);
+    }
+
+    /**
+     * Client-tick hook streaming every loaded {@link OalgoCompanionEntity}'s synced speaking flag
+     * and live voice amplitude into {@link FbxCompanionBridge#syncEntitySpeakingState} at 20 TPS
+     * so FBXCraft v5 speaking telemetry and its 1.5 s auto-expiry stay continuously synchronized.
+     */
+    public static void tickCompanionFbxSpeakingStates(Minecraft mc) {
+        if (mc == null || mc.level == null || !FbxCompanionBridge.isV5Available()) {
+            return;
+        }
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof OalgoCompanionEntity companion) {
+                boolean speaking = companion.isAlive()
+                        && companion.isSpeaking()
+                        && !FbxCompanionBridge.resolveEffectiveModel(companion.getFbxModel()).isEmpty();
+                FbxCompanionBridge.syncEntitySpeakingState(
+                        companion.getUUID(),
+                        speaking,
+                        companion.getVoiceAmplitude(),
+                        companion.tickCount
+                );
+            }
+        }
     }
 
     private static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
