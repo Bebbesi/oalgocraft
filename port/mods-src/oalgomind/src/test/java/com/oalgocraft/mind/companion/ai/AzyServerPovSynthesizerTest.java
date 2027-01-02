@@ -4,15 +4,24 @@ import com.google.gson.JsonObject;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -402,6 +411,272 @@ class AzyServerPovSynthesizerTest {
                 "AzyServerPovSynthesizer must have ZERO net.minecraft.client.* imports");
         assertFalse(content.contains("import net.neoforged.neoforge.client."),
                 "AzyServerPovSynthesizer must have ZERO net.neoforged.neoforge.client.* imports");
+        assertFalse(content.contains("import dev.fbxskins."),
+                "AzyServerPovSynthesizer must have ZERO dev.fbxskins.* imports");
+    }
+
+    @Test
+    void fastJpegEncoderMatchesHighPsnrAcrossStandardAndOddDimensions() throws IOException {
+        int[][] dims = {{160, 90}, {320, 180}, {640, 360}, {161, 91}, {325, 183}};
+        for (int[] dim : dims) {
+            int w = dim[0];
+            int h = dim[1];
+            int[] pixels = new int[w * h];
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int r = (x * 220) / Math.max(1, w) + 18;
+                    int g = (y * 200) / Math.max(1, h) + 28;
+                    int b = ((x + y) * 180) / Math.max(1, w + h) + 32;
+                    // Add sharp color blocks simulating Minecraft voxel edges.
+                    if (x > w / 3 && x < (w * 2) / 3 && y > h / 3 && y < (h * 2) / 3) {
+                        r = 240;
+                        g = 148;
+                        b = 188;
+                    }
+                    pixels[y * w + x] = (r << 16) | (g << 8) | b;
+                }
+            }
+
+            byte[] jpg78 = AzyServerPovSynthesizer.encodeJpeg(pixels, w, h, 0.78f);
+            byte[] jpg92 = AzyServerPovSynthesizer.encodeJpeg(pixels, w, h, 0.92f);
+            assertValidJpeg(jpg78, w, h);
+            assertValidJpeg(jpg92, w, h);
+            assertTrue(jpg92.length >= jpg78.length,
+                    "Q=0.92 should be >= Q=0.78 for " + w + "x" + h);
+
+            double psnr78 = computePsnr(pixels, ImageIO.read(new ByteArrayInputStream(jpg78)), w, h);
+            double psnr92 = computePsnr(pixels, ImageIO.read(new ByteArrayInputStream(jpg92)), w, h);
+            assertTrue(psnr78 >= 33.0, "Expected crisp PSNR >= 33 dB at Q=0.78 for " + w + "x" + h + ", got " + psnr78);
+            assertTrue(psnr92 >= 38.0, "Expected high PSNR >= 38 dB at Q=0.92 for " + w + "x" + h + ", got " + psnr92);
+        }
+
+        // BufferedImage overload also works cleanly.
+        BufferedImage bi = new BufferedImage(176, 99, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < 99; y++) {
+            for (int x = 0; x < 176; x++) {
+                bi.setRGB(x, y, 0xFF000000 | ((x & 0xFF) << 16) | ((y & 0xFF) << 8) | 0x80);
+            }
+        }
+        byte[] biJpg = AzyServerPovSynthesizer.encodeJpeg(bi, 0.80f);
+        assertValidJpeg(biJpg, 176, 99);
+    }
+
+    @Test
+    void fastPngEncoderIsLosslessBitExact() throws IOException {
+        int[][] dims = {{160, 90}, {321, 181}};
+        for (int[] dim : dims) {
+            int w = dim[0];
+            int h = dim[1];
+            int[] pixels = new int[w * h];
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    pixels[y * w + x] = (((x * 13) & 0xFF) << 16) | (((y * 17) & 0xFF) << 8) | (((x ^ y) * 7) & 0xFF);
+                }
+            }
+            byte[] png = AzyServerPovSynthesizer.encodePng(pixels, w, h);
+            assertNotNull(png);
+            assertTrue(png.length > 64);
+            // PNG magic signature 89 50 4E 47 0D 0A 1A 0A
+            assertEquals((byte) 0x89, png[0]);
+            assertEquals((byte) 'P', png[1]);
+            assertEquals((byte) 'N', png[2]);
+            assertEquals((byte) 'G', png[3]);
+
+            BufferedImage decoded = ImageIO.read(new ByteArrayInputStream(png));
+            assertNotNull(decoded);
+            assertEquals(w, decoded.getWidth());
+            assertEquals(h, decoded.getHeight());
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    assertEquals(pixels[y * w + x], decoded.getRGB(x, y) & 0x00FFFFFF,
+                            "PNG pixel mismatch at (" + x + "," + y + ")");
+                }
+            }
+        }
+    }
+
+    @Test
+    void emptySectionSkippingProducesBitExactPixelsComparedToStepByStepDda() throws IOException {
+        SyntheticWorld fastWorld = buildRealisticTestWorld();
+        // Wrap the exact same voxels with isSectionAir disabled to verify O(1) section-jump equivalence.
+        AzyServerPovSynthesizer.VoxelWorld stepByStepWorld = new AzyServerPovSynthesizer.VoxelWorld() {
+            @Override
+            public int minY() {
+                return fastWorld.minY();
+            }
+
+            @Override
+            public int maxY() {
+                return fastWorld.maxY();
+            }
+
+            @Override
+            public boolean isSectionAir(int x, int y, int z) {
+                return false;
+            }
+
+            @Override
+            public AzyServerPovSynthesizer.VoxelMaterial sampleBlock(int x, int y, int z) {
+                return fastWorld.sampleBlock(x, y, z);
+            }
+        };
+
+        float[][] angles = {{0f, 0f}, {22.5f, -18f}, {-35f, 12f}, {135f, -5f}};
+        for (float[] ang : angles) {
+            AzyServerPovSynthesizer.SynthesizedPovFrame fFast = AzyServerPovSynthesizer.renderScene(
+                    fastWorld, List.of(), 0.5, 65.62, 0.5, ang[0], ang[1], 78f, 48.0,
+                    320, 180, 0.90f, 6000L, 0f, 0f, "minecraft:overworld");
+            AzyServerPovSynthesizer.SynthesizedPovFrame fSlow = AzyServerPovSynthesizer.renderScene(
+                    stepByStepWorld, List.of(), 0.5, 65.62, 0.5, ang[0], ang[1], 78f, 48.0,
+                    320, 180, 0.90f, 6000L, 0f, 0f, "minecraft:overworld");
+
+            assertEquals(fSlow.crosshair().blockId(), fFast.crosshair().blockId());
+            assertEquals(fSlow.crosshair().behindGlassBlockId(), fFast.crosshair().behindGlassBlockId());
+            assertEquals(fSlow.crosshair().distance(), fFast.crosshair().distance(), 1e-4);
+            assertArrayEquals(fSlow.jpegBytes(), fFast.jpegBytes(),
+                    "Section-skipping DDA must match step-by-step DDA byte-for-byte at yaw="
+                            + ang[0] + ", pitch=" + ang[1]);
+        }
+    }
+
+    @Test
+    void offTickBoundedLowPriorityDaemonExecutorOffloadsJpegPngAndRenderScene() throws Exception {
+        ThreadPoolExecutor exec = AzyServerPovSynthesizer.encodeExecutor();
+        assertNotNull(exec);
+        assertTrue(exec.allowsCoreThreadTimeOut(), "Encode executor should allow idle core thread timeout");
+        int queueCap = exec.getQueue().size() + exec.getQueue().remainingCapacity();
+        assertEquals(AzyServerPovSynthesizer.ENCODE_EXECUTOR_QUEUE_CAPACITY, queueCap,
+                "Encode executor must use a strictly bounded queue");
+
+        // Verify worker thread is daemon, low priority, and off the calling thread.
+        AtomicReference<Thread> workerRef = new AtomicReference<>();
+        CompletableFuture<Void> probe = CompletableFuture.runAsync(() -> workerRef.set(Thread.currentThread()), exec);
+        probe.get(5, TimeUnit.SECONDS);
+        Thread worker = workerRef.get();
+        assertNotNull(worker);
+        assertTrue(worker.isDaemon(), "POV encoder threads must be daemon threads");
+        assertTrue(worker.getPriority() <= Thread.NORM_PRIORITY - 2,
+                "POV encoder threads must be low priority, got " + worker.getPriority());
+        assertTrue(worker.getName().startsWith("OalgoMind-POV-Encode-"),
+                "Unexpected worker name: " + worker.getName());
+        assertFalse(worker == Thread.currentThread(), "Must execute off the caller thread");
+
+        int w = 160;
+        int h = 90;
+        int[] px = new int[w * h];
+        for (int i = 0; i < px.length; i++) {
+            px[i] = ((i * 5) & 0xFF) << 16 | ((i * 3) & 0xFF) << 8 | 0x90;
+        }
+        byte[] asyncJpg = AzyServerPovSynthesizer.encodeJpegAsync(px, w, h, 0.78f).get(5, TimeUnit.SECONDS);
+        assertValidJpeg(asyncJpg, w, h);
+
+        byte[] asyncPng = AzyServerPovSynthesizer.encodePngAsync(px, w, h).get(5, TimeUnit.SECONDS);
+        BufferedImage decodedPng = ImageIO.read(new ByteArrayInputStream(asyncPng));
+        assertNotNull(decodedPng);
+        assertEquals(w, decodedPng.getWidth());
+        assertEquals(h, decodedPng.getHeight());
+
+        SyntheticWorld world = buildRealisticTestWorld();
+        AzyServerPovSynthesizer.SynthesizedPovFrame asyncFrame = AzyServerPovSynthesizer.renderSceneAsync(
+                world, List.of(), 0.5, 65.62, 0.5, 0f, 0f, 78f, 48.0,
+                320, 180, 0.78f, 6000L, 0f, 0f, "minecraft:overworld").get(5, TimeUnit.SECONDS);
+        assertValidJpeg(asyncFrame.jpegBytes(), 320, 180);
+        assertEquals("minecraft:glass", asyncFrame.crosshair().blockId());
+
+        // Verify bounded queue rejects cleanly under overload without hanging futures.
+        CountDownLatch hold = new CountDownLatch(1);
+        List<CountDownLatch> doneLatches = new ArrayList<>();
+        boolean sawRejection = false;
+        try {
+            int maxFill = exec.getMaximumPoolSize() + AzyServerPovSynthesizer.ENCODE_EXECUTOR_QUEUE_CAPACITY + 4;
+            for (int i = 0; i < maxFill; i++) {
+                CountDownLatch taskDone = new CountDownLatch(1);
+                try {
+                    exec.execute(() -> {
+                        try {
+                            hold.await(5, TimeUnit.SECONDS);
+                        } catch (InterruptedException ignored) {
+                            Thread.currentThread().interrupt();
+                        } finally {
+                            taskDone.countDown();
+                        }
+                    });
+                    doneLatches.add(taskDone);
+                } catch (RejectedExecutionException rex) {
+                    sawRejection = true;
+                    break;
+                }
+            }
+            if (!sawRejection) {
+                CompletableFuture<byte[]> overflow = AzyServerPovSynthesizer.encodeJpegAsync(px, w, h, 0.78f);
+                sawRejection = overflow.isCompletedExceptionally();
+            }
+            assertTrue(sawRejection, "Bounded encode executor must apply backpressure when queue is full");
+        } finally {
+            hold.countDown();
+            for (CountDownLatch dl : doneLatches) {
+                assertTrue(dl.await(5, TimeUnit.SECONDS), "Queued encode worker should drain cleanly");
+            }
+        }
+    }
+
+    @Test
+    void steadyStateShadeAndSkyAllocateZeroBytesAndRenderSceneCutsHeapChurn() throws IOException {
+        java.lang.management.ThreadMXBean baseMx = ManagementFactory.getThreadMXBean();
+        if (!(baseMx instanceof com.sun.management.ThreadMXBean sunMx)
+                || !sunMx.isThreadAllocatedMemorySupported()) {
+            return;
+        }
+        if (!sunMx.isThreadAllocatedMemoryEnabled()) {
+            sunMx.setThreadAllocatedMemoryEnabled(true);
+        }
+
+        String[] blocks = {
+                "minecraft:cherry_leaves", "minecraft:grass_block", "minecraft:bricks",
+                "minecraft:stone", "minecraft:water", "biomesoplenty:jacaranda_leaves"
+        };
+        long sink = 0L;
+        for (int w = 0; w < 20; w++) {
+            for (int i = 0; i < 1000; i++) {
+                sink ^= AzyServerPovSynthesizer.shadeBlockRgb(
+                        blocks[i % blocks.length], 0x708090, i % 6, (i & 15) / 16.0, ((i >> 4) & 15) / 16.0);
+            }
+            for (int i = 0; i < 200; i++) {
+                sink ^= AzyServerPovSynthesizer.computeSkyRgb(
+                        0.1, (i % 100) / 100.0, 0.9, 6000L, 0f, 0f, "minecraft:overworld");
+            }
+        }
+        long before = sunMx.getCurrentThreadAllocatedBytes();
+        for (int i = 0; i < 10_000; i++) {
+            sink ^= AzyServerPovSynthesizer.shadeBlockRgb(
+                    blocks[i % blocks.length], 0x708090, i % 6, (i & 15) / 16.0, ((i >> 4) & 15) / 16.0);
+        }
+        for (int i = 0; i < 2_000; i++) {
+            sink ^= AzyServerPovSynthesizer.computeSkyRgb(
+                    0.1, (i % 100) / 100.0, 0.9, 6000L, 0f, 0f, "minecraft:overworld");
+        }
+        long shadeDelta = sunMx.getCurrentThreadAllocatedBytes() - before;
+        assertEquals(0L, shadeDelta,
+                "Steady-state shadeBlockRgb (10k) + computeSkyRgb (2k) must allocate 0 bytes, got " + shadeDelta);
+
+        // Verify renderScene 320x180 allocates < 48 KB/frame (down from 1.72 MB baseline!).
+        SyntheticWorld world = buildRealisticTestWorld();
+        for (int i = 0; i < 4; i++) {
+            sink ^= AzyServerPovSynthesizer.renderScene(
+                    world, List.of(), 0.5, 65.62, 0.5, i * 3f, -2f, 78f, 48.0,
+                    320, 180, 0.78f, 6000L, 0f, 0f, "minecraft:overworld").jpegBytes().length;
+        }
+        long rBefore = sunMx.getCurrentThreadAllocatedBytes();
+        int frames = 4;
+        for (int i = 0; i < frames; i++) {
+            sink ^= AzyServerPovSynthesizer.renderScene(
+                    world, List.of(), 0.5, 65.62, 0.5, i * 3f, -2f, 78f, 48.0,
+                    320, 180, 0.78f, 6000L, 0f, 0f, "minecraft:overworld").jpegBytes().length;
+        }
+        long perFrameBytes = (sunMx.getCurrentThreadAllocatedBytes() - rBefore) / frames;
+        assertTrue(perFrameBytes < 48_000L,
+                "320x180 renderScene calling-thread alloc should be < 48 KB/frame, got " + perFrameBytes + " B");
+        assertTrue(sink != Long.MIN_VALUE);
     }
 
     // =========================================================================
@@ -565,6 +840,29 @@ class AzyServerPovSynthesizerTest {
 
     private static int blue(int rgb) {
         return rgb & 0xFF;
+    }
+
+    private static double computePsnr(int[] expectedRgb, BufferedImage decoded, int w, int h) {
+        assertNotNull(decoded);
+        assertEquals(w, decoded.getWidth());
+        assertEquals(h, decoded.getHeight());
+        double sse = 0.0;
+        for (int y = 0; y < h; y++) {
+            int row = y * w;
+            for (int x = 0; x < w; x++) {
+                int exp = expectedRgb[row + x];
+                int got = decoded.getRGB(x, y);
+                int dr = red(exp) - red(got);
+                int dg = green(exp) - green(got);
+                int db = blue(exp) - blue(got);
+                sse += dr * dr + dg * dg + db * db;
+            }
+        }
+        double mse = sse / (3.0 * w * h);
+        if (mse <= 1e-9) {
+            return 99.0;
+        }
+        return 10.0 * Math.log10((255.0 * 255.0) / mse);
     }
 
     private static double luminance(int rgb) {
