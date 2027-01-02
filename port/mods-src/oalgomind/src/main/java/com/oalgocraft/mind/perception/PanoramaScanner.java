@@ -16,6 +16,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
@@ -65,6 +66,10 @@ public final class PanoramaScanner implements MindTask {
     public static final float DEFAULT_QUALITY = 0.78f;
     public static final double DEFAULT_RAYCAST_DIST = 48.0;
     private static final int PER_VIEW_TIMEOUT_TICKS = 100;
+    private static final Color SHEET_BG_COLOR = new Color(18, 20, 26);
+    private static final Color BADGE_BG_COLOR = new Color(0, 0, 0, 175);
+    private static final Color BADGE_FG_COLOR = new Color(235, 245, 255);
+    private static final Font BADGE_FONT = new Font(Font.MONOSPACED, Font.BOLD, 12);
 
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.vision");
     private static volatile ExecutorService stitchExecutor;
@@ -98,6 +103,9 @@ public final class PanoramaScanner implements MindTask {
     }
 
     public record TileInput(BufferedImage image, String label) {
+    }
+
+    private record RawTileInput(byte[] encodedBytes, int viewIndex, String label) {
     }
 
     public record Config(
@@ -145,19 +153,21 @@ public final class PanoramaScanner implements MindTask {
         private static double[] parsePitches(JsonObject params) {
             if (params != null && params.has("pitches") && params.get("pitches").isJsonArray()) {
                 JsonArray arr = params.getAsJsonArray("pitches");
-                if (!arr.isEmpty()) {
-                    List<Double> list = new ArrayList<>();
-                    for (JsonElement el : arr) {
+                int n = arr.size();
+                if (n > 0) {
+                    double[] tmp = new double[n];
+                    int count = 0;
+                    for (int i = 0; i < n; i++) {
                         try {
-                            double v = el.getAsDouble();
+                            double v = arr.get(i).getAsDouble();
                             if (Double.isFinite(v)) {
-                                list.add(clampPitch(v));
+                                tmp[count++] = clampPitch(v);
                             }
                         } catch (Exception ignored) {
                         }
                     }
-                    if (!list.isEmpty()) {
-                        return list.stream().mapToDouble(Double::doubleValue).toArray();
+                    if (count > 0) {
+                        return count == n ? tmp : Arrays.copyOf(tmp, count);
                     }
                 }
             }
@@ -186,7 +196,7 @@ public final class PanoramaScanner implements MindTask {
     private final AtomicBoolean poseCaptured = new AtomicBoolean(false);
     private final AtomicBoolean poseRestored = new AtomicBoolean(false);
     private final List<JsonObject> viewsJson = new ArrayList<>();
-    private final List<TileInput> stitchTiles = new ArrayList<>();
+    private final List<RawTileInput> stitchTiles = new ArrayList<>();
 
     private volatile Phase phase = Phase.INIT;
     private volatile String errorMessage = "";
@@ -489,15 +499,11 @@ public final class PanoramaScanner implements MindTask {
         }
 
         if (config.contactSheet()) {
-            try {
-                BufferedImage img = ImageIO.read(new ByteArrayInputStream(frame.bytes()));
-                if (img != null) {
-                    synchronized (stitchTiles) {
-                        stitchTiles.add(new TileInput(img, label));
-                    }
+            byte[] rawBytes = frame.bytes();
+            if (rawBytes != null && rawBytes.length > 0) {
+                synchronized (stitchTiles) {
+                    stitchTiles.add(new RawTileInput(rawBytes, view.index(), label));
                 }
-            } catch (IOException e) {
-                LOG.warn("[oalgomind] Failed decoding tile {} for contact sheet: {}", view.index(), e.getMessage());
             }
         }
 
@@ -515,23 +521,23 @@ public final class PanoramaScanner implements MindTask {
     }
 
     private void startStitching() {
-        List<TileInput> tilesCopy;
+        List<RawTileInput> rawTilesCopy;
         synchronized (stitchTiles) {
-            tilesCopy = new ArrayList<>(stitchTiles);
+            rawTilesCopy = new ArrayList<>(stitchTiles);
             stitchTiles.clear();
         }
         int cols = config.pitches().length > 1 && config.angles() <= 8
                 ? config.angles()
-                : (int) Math.ceil(Math.sqrt(Math.max(1, tilesCopy.size())));
-        JsonArray viewsArray = new JsonArray();
-        for (JsonObject v : viewsJson) {
-            viewsArray.add(v);
+                : (int) Math.ceil(Math.sqrt(Math.max(1, rawTilesCopy.size())));
+        JsonArray viewsArray = new JsonArray(viewsJson.size());
+        for (int i = 0, n = viewsJson.size(); i < n; i++) {
+            viewsArray.add(viewsJson.get(i));
         }
         Path saveDir = resolvedSaveDir;
         String taskId = id;
         String format = config.format();
         float quality = config.quality();
-        boolean makeSheet = config.contactSheet() && !tilesCopy.isEmpty();
+        boolean makeSheet = config.contactSheet() && !rawTilesCopy.isEmpty();
         boolean includeBase64 = config.includeBase64();
         long elapsedBase = startedAtMs;
         int angles = config.angles();
@@ -549,26 +555,42 @@ public final class PanoramaScanner implements MindTask {
 
             if (makeSheet) {
                 try {
-                    BufferedImage sheet = buildContactSheet(tilesCopy, cols);
-                    byte[] sheetBytes = VisionCaptureService.encodeBufferedImage(sheet, format, quality);
-                    JsonObject sheetMeta = new JsonObject();
-                    sheetMeta.addProperty("width", sheet.getWidth());
-                    sheetMeta.addProperty("height", sheet.getHeight());
-                    sheetMeta.addProperty("cols", cols);
-                    sheetMeta.addProperty("rows", (int) Math.ceil((double) tilesCopy.size() / Math.max(1, cols)));
-                    sheetMeta.addProperty("format", format);
-                    sheetMeta.addProperty("contentType", VisionCaptureService.contentTypeFor(format));
-                    sheetMeta.addProperty("bytes", sheetBytes.length);
-                    if (includeBase64) {
-                        sheetMeta.addProperty("base64", Base64.getEncoder().encodeToString(sheetBytes));
+                    List<TileInput> decodedTiles = new ArrayList<>(rawTilesCopy.size());
+                    for (int i = 0, n = rawTilesCopy.size(); i < n; i++) {
+                        RawTileInput raw = rawTilesCopy.get(i);
+                        try {
+                            BufferedImage img = ImageIO.read(new ByteArrayInputStream(raw.encodedBytes()));
+                            if (img != null) {
+                                decodedTiles.add(new TileInput(img, raw.label()));
+                            }
+                        } catch (IOException e) {
+                            LOG.warn("[oalgomind] Failed decoding tile {} for contact sheet: {}",
+                                    raw.viewIndex(), e.getMessage());
+                        }
                     }
-                    if (saveDir != null) {
-                        String ext = "jpeg".equals(format) ? "jpg" : "png";
-                        Path sheetPath = saveDir.resolve("pano_" + taskId + "_contact_sheet." + ext);
-                        VisionCaptureService.writeBytesAtomically(sheetPath, sheetBytes);
-                        sheetMeta.addProperty("path", sheetPath.toString());
+                    if (!decodedTiles.isEmpty()) {
+                        int effCols = Math.max(1, Math.min(decodedTiles.size(), cols));
+                        BufferedImage sheet = buildContactSheet(decodedTiles, effCols);
+                        byte[] sheetBytes = VisionCaptureService.encodeBufferedImage(sheet, format, quality);
+                        JsonObject sheetMeta = new JsonObject();
+                        sheetMeta.addProperty("width", sheet.getWidth());
+                        sheetMeta.addProperty("height", sheet.getHeight());
+                        sheetMeta.addProperty("cols", effCols);
+                        sheetMeta.addProperty("rows", (int) Math.ceil((double) decodedTiles.size() / effCols));
+                        sheetMeta.addProperty("format", format);
+                        sheetMeta.addProperty("contentType", VisionCaptureService.contentTypeFor(format));
+                        sheetMeta.addProperty("bytes", sheetBytes.length);
+                        if (includeBase64) {
+                            sheetMeta.addProperty("base64", Base64.getEncoder().encodeToString(sheetBytes));
+                        }
+                        if (saveDir != null) {
+                            String ext = "jpeg".equals(format) ? "jpg" : "png";
+                            Path sheetPath = saveDir.resolve("pano_" + taskId + "_contact_sheet." + ext);
+                            VisionCaptureService.writeBytesAtomically(sheetPath, sheetBytes);
+                            sheetMeta.addProperty("path", sheetPath.toString());
+                        }
+                        out.add("contactSheet", sheetMeta);
                     }
-                    out.add("contactSheet", sheetMeta);
                 } catch (Throwable t) {
                     out.addProperty("contactSheetError", t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName());
                 }
@@ -758,10 +780,10 @@ public final class PanoramaScanner implements MindTask {
         BufferedImage sheet = new BufferedImage(cols * tileW, rows * tileH, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = sheet.createGraphics();
         try {
-            g.setColor(new Color(18, 20, 26));
+            g.setColor(SHEET_BG_COLOR);
             g.fillRect(0, 0, sheet.getWidth(), sheet.getHeight());
             g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-            g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 12));
+            g.setFont(BADGE_FONT);
 
             for (int i = 0; i < tiles.size(); i++) {
                 TileInput tile = tiles.get(i);
@@ -775,9 +797,9 @@ public final class PanoramaScanner implements MindTask {
                 String label = tile.label() != null ? tile.label() : ("#" + i);
                 int badgeW = Math.min(tileW - 4, Math.max(60, label.length() * 7 + 10));
                 g.setClip(ox + 2, oy + 2, Math.max(1, badgeW), Math.min(18, Math.max(1, tileH - 2)));
-                g.setColor(new Color(0, 0, 0, 175));
+                g.setColor(BADGE_BG_COLOR);
                 g.fillRect(ox + 2, oy + 2, badgeW, 18);
-                g.setColor(new Color(235, 245, 255));
+                g.setColor(BADGE_FG_COLOR);
                 g.drawString(label, ox + 6, oy + 15);
                 g.setClip(null);
             }
@@ -788,6 +810,9 @@ public final class PanoramaScanner implements MindTask {
     }
 
     public static double wrapYaw(double yawDeg) {
+        if (yawDeg >= -180.0 && yawDeg <= 180.0) {
+            return yawDeg;
+        }
         double y = yawDeg % 360.0;
         if (y > 180.0) {
             y -= 360.0;
@@ -802,20 +827,34 @@ public final class PanoramaScanner implements MindTask {
     }
 
     private static String formatTileLabel(ViewSpec view, JsonObject raycast) {
-        String hit = "MISS";
+        StringBuilder sb = new StringBuilder(48);
+        sb.append('#').append(view.index())
+                .append(" y").append(Math.round(view.yawDeg()))
+                .append(" p").append(Math.round(view.pitchDeg()))
+                .append(' ');
         if (raycast != null) {
             String type = JsonUtil.getString(raycast, "type", "MISS");
-            double dist = JsonUtil.getDouble(raycast, "distance", 0.0);
             if ("BLOCK".equals(type)) {
+                double dist = JsonUtil.getDouble(raycast, "distance", 0.0);
                 String bid = JsonUtil.getString(raycast, "blockId", "");
                 int colon = bid.indexOf(':');
-                String shortId = colon >= 0 ? bid.substring(colon + 1) : bid;
-                hit = shortId + " " + Math.round(dist) + "m";
-            } else if ("ENTITY".equals(type)) {
-                hit = JsonUtil.getString(raycast, "name", "entity") + " " + Math.round(dist) + "m";
+                if (colon >= 0) {
+                    sb.append(bid, colon + 1, bid.length());
+                } else {
+                    sb.append(bid);
+                }
+                sb.append(' ').append(Math.round(dist)).append('m');
+                return sb.toString();
+            }
+            if ("ENTITY".equals(type)) {
+                double dist = JsonUtil.getDouble(raycast, "distance", 0.0);
+                sb.append(JsonUtil.getString(raycast, "name", "entity"))
+                        .append(' ').append(Math.round(dist)).append('m');
+                return sb.toString();
             }
         }
-        return String.format(Locale.ROOT, "#%d y%.0f p%.0f %s", view.index(), view.yawDeg(), view.pitchDeg(), hit);
+        sb.append("MISS");
+        return sb.toString();
     }
 
     private void publishEvent(String action, String severity, JsonObject data) {
