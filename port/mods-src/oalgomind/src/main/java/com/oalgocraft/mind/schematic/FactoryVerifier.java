@@ -11,17 +11,22 @@ import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.api.MindTask;
 import com.oalgocraft.mind.api.RpcHandler;
+import com.oalgocraft.mind.api.SchematicSpec;
+import com.oalgocraft.mind.api.SchematicSpec.BlockEntry;
+import com.oalgocraft.mind.schematic.NbtSchematicParser.CompactBlockList;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -150,9 +155,78 @@ public final class FactoryVerifier {
             "progress", "Progress"
     };
 
+    private static final String[] MULTIBLOCK_PROP_KEYS = {
+            "assembled", "formed", "complete", "in_structure"
+    };
+
+    private static final String[] CAP_ENERGY_KEYS = {
+            "amount", "maxAmount", "stored", "energy"
+    };
+
+    private static final String[] SIDE_ENERGY_KEYS = {
+            "amount", "stored", "energy", "value"
+    };
+
+    private static final String[] MEK_ENERGY_KEYS = {
+            "EnergyContainers", "energy_containers"
+    };
+
+    private static final String[] NESTED_ENERGY_PATHS = {
+            "EnergyStorage.EnergyStored", "EnergyStorage.energy",
+            "energyStorage.energy", "energyStorage.energyStored",
+            "energy_storage.energy", "energy.stored", "energy.amount",
+            "energy_container.stored", "energyContainer.stored", "buffer.energy",
+            "opStorage.energy", "opStorage.energyStored", "opStorage.op", "opStorage.stored",
+            "forgeEnergy.energy",
+            "zcvase_payload.multiblockData.energyStored", "zcvase_payload.multiblockData.energy"
+    };
+
+    private static final String[][] NESTED_ENERGY_SEGMENTS = preSplitPaths(NESTED_ENERGY_PATHS);
+
+    private static final String[] ITEM_WRAPPER_KEYS = {
+            "Stack", "stack", "Item", "item"
+    };
+
+    private static final String[] TITANIUM_FLUID_KEYS = {
+            "tank", "latex", "water", "inputFluid", "outputFluid"
+    };
+
+    private static final String[] FLUID_WRAPPER_KEYS = {
+            "TankContent", "tankContent"
+    };
+
+    private static final String[] CAP_SIDE_NAMES = {
+            "null", "down", "up", "north", "south", "east", "west"
+    };
+
+    private static final String[] NESTED_PRESSURE_PATHS = {
+            "AirHandler.Air", "AirHandler.air",
+            "airHandler.Air", "airHandler.air",
+            "AirHandler.Pressure", "AirHandler.pressure",
+            "airHandler.Pressure", "airHandler.pressure",
+            "pnc.Air", "pnc.air",
+            "pnc.Pressure", "pnc.pressure"
+    };
+
+    private static final String[][] NESTED_PRESSURE_SEGMENTS = preSplitPaths(NESTED_PRESSURE_PATHS);
+
+    private static final String[] PATH_NETWORK_SPEED = {"Network", "Speed"};
+    private static final String[] PATH_KINETIC_SPEED = {"kinetic", "speed"};
+    private static final String[] PATH_ZCVASE_MULTIBLOCK = {"zcvase_payload", "multiblockData"};
+
+    private static final JsonObject EMPTY_JSON = new JsonObject();
+
     private static final Set<String> AIR_IDS = Set.of(
             "", "air", "minecraft:air", "minecraft:cave_air", "minecraft:void_air"
     );
+
+    private static String[][] preSplitPaths(String[] paths) {
+        String[][] out = new String[paths.length][];
+        for (int i = 0; i < paths.length; i++) {
+            out[i] = paths[i].split("\\.");
+        }
+        return out;
+    }
 
     private final MindContext context;
     private final AtomicReference<ManifestBundle> cachedManifest = new AtomicReference<>();
@@ -325,10 +399,10 @@ public final class FactoryVerifier {
         Double nested = findExactKeyNumberRecursive(nbt, KINETIC_KEYS, 3);
         if (nested != null) return nested;
         // Common nested Create keys
-        JsonElement net = queryJsonPath(nbt, "Network.Speed");
+        JsonElement net = querySimplePath(nbt, PATH_NETWORK_SPEED);
         Double netSpeed = asFiniteDouble(net);
         if (netSpeed != null) return netSpeed;
-        return asFiniteDouble(queryJsonPath(snap, "kinetic.speed"));
+        return asFiniteDouble(querySimplePath(snap, PATH_KINETIC_SPEED));
     }
 
     private static JsonObject evalMultiblock(
@@ -385,7 +459,7 @@ public final class FactoryVerifier {
         }
 
         // Check block properties (e.g. assembled=true, formed=true, complete=true, in_structure=true)
-        for (String propKey : new String[]{"assembled", "formed", "complete", "in_structure"}) {
+        for (String propKey : MULTIBLOCK_PROP_KEYS) {
             if (props.has(propKey)) {
                 String pv = normLower(asString(props.get(propKey)));
                 details.addProperty("property." + propKey, pv);
@@ -476,7 +550,7 @@ public final class FactoryVerifier {
         }
 
         // BigReactors / ExtremeReactors ZeroCore v26.4: zcvase_payload.multiblockData
-        JsonElement zcMb = queryJsonPath(afterNbt, "zcvase_payload.multiblockData");
+        JsonElement zcMb = querySimplePath(afterNbt, PATH_ZCVASE_MULTIBLOCK);
         if (zcMb != null && zcMb.isJsonObject()) {
             JsonObject mbObj = zcMb.getAsJsonObject();
             details.addProperty("obj.zcvase_payload.multiblockData", "object(" + mbObj.size() + ")");
@@ -535,8 +609,8 @@ public final class FactoryVerifier {
             }
         }
         if (nbt != null && nbt.has("id")) {
-            String beId = normLower(JsonUtil.getString(nbt, "id", ""));
-            if (beId.endsWith("_dummy")) {
+            String beId = JsonUtil.getString(nbt, "id", "");
+            if (endsWithIgnoreCaseAscii(beId, "_dummy")) {
                 return true;
             }
         }
@@ -596,7 +670,7 @@ public final class FactoryVerifier {
                     if (Boolean.TRUE.equals(f)) return true;
                 }
             }
-            if (k.toLowerCase(Locale.ROOT).contains("multiblock") || k.toLowerCase(Locale.ROOT).contains("controller")) {
+            if (containsIgnoreCaseAscii(k, "multiblock") || containsIgnoreCaseAscii(k, "controller")) {
                 Boolean deep = findNestedMultiblockFlag(child, maxDepth - 1);
                 if (Boolean.TRUE.equals(deep)) return true;
             }
@@ -871,8 +945,9 @@ public final class FactoryVerifier {
 
         // Matched source comparisons: Transfer API EnergyHandler vs same-side EnergyHandler vs NBT keys (NEVER mix!).
         List<NamedDoublePair> pairs = new ArrayList<>();
+        Double bCap = null;
         if (path.isEmpty()) {
-            Double bCap = beforeData != null ? extractCapabilityEnergy(beforeData) : null;
+            bCap = beforeData != null ? extractCapabilityEnergy(beforeData) : null;
             Double aCap = extractCapabilityEnergy(afterData);
             if (bCap != null || aCap != null) {
                 pairs.add(new NamedDoublePair("capabilities", "capabilities.energy", bCap, aCap));
@@ -882,11 +957,27 @@ public final class FactoryVerifier {
 
         Map<String, Double> bNbtMap = beforeData != null ? extractNbtEnergyReadings(beforeData, path) : Collections.emptyMap();
         Map<String, Double> aNbtMap = extractNbtEnergyReadings(afterData, path);
-        Set<String> allKeys = new LinkedHashSet<>();
-        allKeys.addAll(aNbtMap.keySet());
-        allKeys.addAll(bNbtMap.keySet());
-        for (String k : allKeys) {
-            pairs.add(new NamedDoublePair("nbt", k, bNbtMap.get(k), aNbtMap.get(k)));
+        if (!aNbtMap.isEmpty() || !bNbtMap.isEmpty()) {
+            if (bNbtMap.isEmpty()) {
+                for (Map.Entry<String, Double> e : aNbtMap.entrySet()) {
+                    pairs.add(new NamedDoublePair("nbt", e.getKey(), null, e.getValue()));
+                }
+            } else if (aNbtMap.isEmpty()) {
+                for (Map.Entry<String, Double> e : bNbtMap.entrySet()) {
+                    pairs.add(new NamedDoublePair("nbt", e.getKey(), e.getValue(), null));
+                }
+            } else {
+                for (Map.Entry<String, Double> e : aNbtMap.entrySet()) {
+                    String k = e.getKey();
+                    pairs.add(new NamedDoublePair("nbt", k, bNbtMap.get(k), e.getValue()));
+                }
+                for (Map.Entry<String, Double> e : bNbtMap.entrySet()) {
+                    String k = e.getKey();
+                    if (!aNbtMap.containsKey(k)) {
+                        pairs.add(new NamedDoublePair("nbt", k, e.getValue(), null));
+                    }
+                }
+            }
         }
 
         if (pairs.isEmpty()) {
@@ -895,8 +986,7 @@ public final class FactoryVerifier {
         }
 
         NamedDoublePair primary = null;
-        boolean anyBeforeEnergy = (beforeData != null && path.isEmpty() && extractCapabilityEnergy(beforeData) != null)
-                || !bNbtMap.isEmpty();
+        boolean anyBeforeEnergy = (bCap != null) || !bNbtMap.isEmpty();
         for (NamedDoublePair p : pairs) {
             if (p.after == null || !Double.isFinite(p.after)) continue;
             if (drain && (p.before == null || !Double.isFinite(p.before))) continue;
@@ -1140,7 +1230,7 @@ public final class FactoryVerifier {
     // -------------------------------------------------------------------------
 
     private static JsonObject extractNbtView(JsonObject snap) {
-        if (snap == null) return new JsonObject();
+        if (snap == null) return EMPTY_JSON;
         JsonObject nbt = getObject(snap, "nbt");
         return nbt != null ? nbt : snap;
     }
@@ -1170,7 +1260,7 @@ public final class FactoryVerifier {
     }
 
     private static JsonObject extractProperties(JsonObject snap) {
-        if (snap == null) return new JsonObject();
+        if (snap == null) return EMPTY_JSON;
         JsonObject props = getObject(snap, "properties");
         if (props != null) return props;
         JsonObject block = getObject(snap, "block");
@@ -1189,17 +1279,24 @@ public final class FactoryVerifier {
     }
 
     private static JsonObject parseBracketProperties(String stateStr) {
-        JsonObject out = new JsonObject();
-        if (stateStr == null) return out;
+        if (stateStr == null) return EMPTY_JSON;
         int l = stateStr.indexOf('[');
         int r = stateStr.lastIndexOf(']');
-        if (l < 0 || r <= l + 1) return out;
-        String inner = stateStr.substring(l + 1, r);
-        for (String pair : inner.split(",")) {
-            int eq = pair.indexOf('=');
-            if (eq > 0 && eq < pair.length() - 1) {
-                out.addProperty(pair.substring(0, eq).trim(), pair.substring(eq + 1).trim());
+        if (l < 0 || r <= l + 1) return EMPTY_JSON;
+        JsonObject out = new JsonObject();
+        int i = l + 1;
+        while (i < r) {
+            int comma = stateStr.indexOf(',', i);
+            int end = (comma < 0 || comma > r) ? r : comma;
+            int eq = stateStr.indexOf('=', i);
+            if (eq > i && eq < end - 1) {
+                String k = trimmedSlice(stateStr, i, eq);
+                String v = trimmedSlice(stateStr, eq + 1, end);
+                if (!k.isEmpty() && !v.isEmpty()) {
+                    out.addProperty(k, v);
+                }
             }
+            i = end + 1;
         }
         return out;
     }
@@ -1245,7 +1342,7 @@ public final class FactoryVerifier {
         JsonObject eo = energyEl.getAsJsonObject();
 
         // Check explicit amount/maxAmount first; NEVER sum across sides (shared buffer!).
-        for (String k : new String[]{"amount", "maxAmount", "stored", "energy"}) {
+        for (String k : CAP_ENERGY_KEYS) {
             Double v = asFiniteDouble(eo.get(k));
             if (v != null) return v;
         }
@@ -1270,7 +1367,7 @@ public final class FactoryVerifier {
         if (d != null) return d;
         if (el != null && el.isJsonObject()) {
             JsonObject o = el.getAsJsonObject();
-            for (String k : new String[]{"amount", "stored", "energy", "value"}) {
+            for (String k : SIDE_ENERGY_KEYS) {
                 Double v = asFiniteDouble(o.get(k));
                 if (v != null) return v;
             }
@@ -1279,8 +1376,7 @@ public final class FactoryVerifier {
     }
 
     private static Map<String, Double> extractNbtEnergyReadings(JsonObject snap, String path) {
-        Map<String, Double> out = new LinkedHashMap<>();
-        if (snap == null) return out;
+        if (snap == null) return Collections.emptyMap();
         JsonObject nbt = extractNbtView(snap);
 
         if (!path.isEmpty()) {
@@ -1289,22 +1385,21 @@ public final class FactoryVerifier {
             if (v == null && el != null && el.isJsonObject()) {
                 v = extractNestedEnergyValue(el.getAsJsonObject());
             }
-            if (v != null) {
-                out.put(path, v);
-            }
-            return out;
+            return v != null ? Collections.singletonMap(path, v) : Collections.emptyMap();
         }
 
+        Map<String, Double> out = null;
         for (String k : ENERGY_KEYS) {
             Double v = asFiniteDouble(nbt.get(k));
-            if (v == null) v = asFiniteDouble(snap.get(k));
+            if (v == null && nbt != snap) v = asFiniteDouble(snap.get(k));
             if (v != null) {
+                if (out == null) out = new LinkedHashMap<>(8);
                 out.put(k, v);
             }
         }
 
         // Mekanism EnergyContainers / energy_containers: [{stored:"12345.0"}]
-        for (String mekKey : new String[]{"EnergyContainers", "energy_containers"}) {
+        for (String mekKey : MEK_ENERGY_KEYS) {
             JsonElement mek = nbt.get(mekKey);
             if (mek != null && mek.isJsonArray()) {
                 double sum = 0.0;
@@ -1318,26 +1413,23 @@ public final class FactoryVerifier {
                         }
                     }
                 }
-                if (found) out.put(mekKey, sum);
+                if (found) {
+                    if (out == null) out = new LinkedHashMap<>(8);
+                    out.put(mekKey, sum);
+                }
             }
         }
 
-        // Nested mod energy storages
-        String[] nestedPaths = {
-                "EnergyStorage.EnergyStored", "EnergyStorage.energy",
-                "energyStorage.energy", "energyStorage.energyStored",
-                "energy_storage.energy", "energy.stored", "energy.amount",
-                "energy_container.stored", "energyContainer.stored", "buffer.energy",
-                "opStorage.energy", "opStorage.energyStored", "opStorage.op", "opStorage.stored",
-                "forgeEnergy.energy",
-                "zcvase_payload.multiblockData.energyStored", "zcvase_payload.multiblockData.energy"
-        };
-        for (String np : nestedPaths) {
-            Double v = asFiniteDouble(queryJsonPath(nbt, np));
-            if (v != null) out.put(np, v);
+        // Nested mod energy storages (pre-split segments -> zero regex/substring parsing)
+        for (int i = 0; i < NESTED_ENERGY_SEGMENTS.length; i++) {
+            Double v = asFiniteDouble(querySimplePath(nbt, NESTED_ENERGY_SEGMENTS[i]));
+            if (v != null) {
+                if (out == null) out = new LinkedHashMap<>(8);
+                out.put(NESTED_ENERGY_PATHS[i], v);
+            }
         }
 
-        return out;
+        return out != null ? out : Collections.emptyMap();
     }
 
     private static Double extractNestedEnergyValue(JsonObject obj) {
@@ -1426,31 +1518,34 @@ public final class FactoryVerifier {
             if (el == null || el.isJsonNull()) return null;
             return parseItemElement(el);
         }
-        Map<String, Long> combined = new LinkedHashMap<>();
-        long total = 0;
+        Map<String, Long> combined = null;
+        long[] total = null;
         boolean foundAny = false;
         for (String key : ITEM_CONTAINER_KEYS) {
-            JsonElement el = nbt.has(key) ? nbt.get(key) : snap.get(key);
+            JsonElement el = nbt.has(key) ? nbt.get(key) : (nbt != snap ? snap.get(key) : null);
             if (el != null && !el.isJsonNull()) {
-                ItemInventory inv = parseItemElement(el);
-                if (inv != null) {
-                    foundAny = true;
-                    total += inv.total;
-                    for (Map.Entry<String, Long> e : inv.counts.entrySet()) {
-                        combined.merge(e.getKey(), e.getValue(), Long::sum);
-                    }
+                foundAny = true;
+                if (combined == null) {
+                    combined = new LinkedHashMap<>(8);
+                    total = new long[]{0L};
                 }
+                accumulateItems(el, combined, total, 0);
             }
         }
-        return foundAny ? new ItemInventory(total, combined) : null;
+        if (!foundAny) return null;
+        return (total[0] == 0L && combined.isEmpty())
+                ? ItemInventory.EMPTY
+                : new ItemInventory(total[0], combined);
     }
 
     private static ItemInventory parseItemElement(JsonElement el) {
         if (el == null || el.isJsonNull()) return null;
-        Map<String, Long> counts = new LinkedHashMap<>();
+        Map<String, Long> counts = new LinkedHashMap<>(8);
         long[] total = {0L};
         accumulateItems(el, counts, total, 0);
-        return new ItemInventory(total[0], counts);
+        return (total[0] == 0L && counts.isEmpty())
+                ? ItemInventory.EMPTY
+                : new ItemInventory(total[0], counts);
     }
 
     private static void accumulateItems(JsonElement el, Map<String, Long> counts, long[] total, int depth) {
@@ -1498,7 +1593,7 @@ public final class FactoryVerifier {
             return;
         }
         // EnderIO / RefinedStorage wrappers: { Stack: {...} } or { item: {...} } or { Item: {...} }
-        for (String wrapper : new String[]{"Stack", "stack", "Item", "item"}) {
+        for (String wrapper : ITEM_WRAPPER_KEYS) {
             if (obj.has(wrapper) && obj.get(wrapper).isJsonObject()) {
                 accumulateItems(obj.get(wrapper), counts, total, depth + 1);
                 return;
@@ -1585,66 +1680,72 @@ public final class FactoryVerifier {
             if (el == null || el.isJsonNull()) return null;
             return parseFluidElement(el);
         }
-        Map<String, Long> amounts = new LinkedHashMap<>();
-        long total = 0;
+        Map<String, Long> amounts = null;
+        long[] total = null;
         boolean found = false;
         for (String key : FLUID_CONTAINER_KEYS) {
-            JsonElement el = nbt.has(key) ? nbt.get(key) : snap.get(key);
+            JsonElement el = nbt.has(key) ? nbt.get(key) : (nbt != snap ? snap.get(key) : null);
             if (el != null && !el.isJsonNull()) {
-                FluidInventory inv = parseFluidElement(el);
-                if (inv != null) {
-                    found = true;
-                    total += inv.totalMb;
-                    for (Map.Entry<String, Long> e : inv.amounts.entrySet()) {
-                        amounts.merge(e.getKey(), e.getValue(), Long::sum);
-                    }
+                found = true;
+                if (amounts == null) {
+                    amounts = new LinkedHashMap<>(4);
+                    total = new long[]{0L};
                 }
+                accumulateFluidOrScalar(el, amounts, total);
             }
         }
         // Titanium / Industrial Foregoing: TitaniumData.{tank,latex,water,inputFluid,outputFluid}
         JsonObject tiData = getObject(nbt, "TitaniumData");
         if (tiData != null) {
-            for (String tk : new String[]{"tank", "latex", "water", "inputFluid", "outputFluid"}) {
+            for (String tk : TITANIUM_FLUID_KEYS) {
                 JsonElement el = tiData.get(tk);
                 if (el != null && !el.isJsonNull()) {
-                    FluidInventory inv = parseFluidElement(el);
-                    if (inv != null) {
-                        found = true;
-                        total += inv.totalMb;
-                        for (Map.Entry<String, Long> e : inv.amounts.entrySet()) {
-                            amounts.merge(e.getKey(), e.getValue(), Long::sum);
-                        }
+                    found = true;
+                    if (amounts == null) {
+                        amounts = new LinkedHashMap<>(4);
+                        total = new long[]{0L};
                     }
+                    accumulateFluidOrScalar(el, amounts, total);
                 }
             }
         }
         // Only fall back to bare root scalar amount/Amount/mb/mB when NO structured tank key matched (zero double-counting).
         if (!found) {
             for (String key : FLUID_SCALAR_FALLBACK_KEYS) {
-                JsonElement el = nbt.has(key) ? nbt.get(key) : snap.get(key);
+                JsonElement el = nbt.has(key) ? nbt.get(key) : (nbt != snap ? snap.get(key) : null);
                 if (el != null && !el.isJsonNull()) {
-                    FluidInventory inv = parseFluidElement(el);
-                    if (inv != null) {
-                        found = true;
-                        total += inv.totalMb;
-                        break;
-                    }
+                    return parseFluidElement(el);
                 }
             }
+            return null;
         }
-        return found ? new FluidInventory(total, amounts) : null;
+        return (total[0] == 0L && amounts.isEmpty())
+                ? FluidInventory.EMPTY
+                : new FluidInventory(total[0], amounts);
+    }
+
+    private static void accumulateFluidOrScalar(JsonElement el, Map<String, Long> amounts, long[] total) {
+        Long scalar = asFiniteLong(el);
+        if (scalar != null) {
+            total[0] += Math.max(0L, scalar);
+            return;
+        }
+        accumulateFluids(el, amounts, total, 0);
     }
 
     private static FluidInventory parseFluidElement(JsonElement el) {
         if (el == null || el.isJsonNull()) return null;
         Long scalar = asFiniteLong(el);
         if (scalar != null) {
-            return new FluidInventory(Math.max(0L, scalar), Map.of());
+            long v = Math.max(0L, scalar);
+            return v == 0L ? FluidInventory.EMPTY : new FluidInventory(v, Map.of());
         }
-        Map<String, Long> amounts = new LinkedHashMap<>();
+        Map<String, Long> amounts = new LinkedHashMap<>(4);
         long[] total = {0L};
         accumulateFluids(el, amounts, total, 0);
-        return new FluidInventory(total[0], amounts);
+        return (total[0] == 0L && amounts.isEmpty())
+                ? FluidInventory.EMPTY
+                : new FluidInventory(total[0], amounts);
     }
 
     private static void accumulateFluids(JsonElement el, Map<String, Long> amounts, long[] total, int depth) {
@@ -1663,7 +1764,7 @@ public final class FactoryVerifier {
             return;
         }
         // Create Basin/Spout/FluidTank wrapper: { TankContent: { Variant: { fluid: "minecraft:lava" }, Amount: 1000 } }
-        for (String wrapper : new String[]{"TankContent", "tankContent"}) {
+        for (String wrapper : FLUID_WRAPPER_KEYS) {
             if (obj.has(wrapper) && obj.get(wrapper).isJsonObject()) {
                 accumulateFluids(obj.get(wrapper), amounts, total, depth + 1);
                 return;
@@ -1745,7 +1846,7 @@ public final class FactoryVerifier {
         JsonObject bSides = getCapabilitySides(beforeData, "items", "item_handlers");
         JsonObject aSides = getCapabilitySides(afterData, "items", "item_handlers");
         if (bSides == null || aSides == null) return;
-        for (String side : new String[]{"null", "down", "up", "north", "south", "east", "west"}) {
+        for (String side : CAP_SIDE_NAMES) {
             if (!bSides.has(side) || !aSides.has(side)) continue;
             ItemInventory bi = parseItemSide(bSides.get(side));
             ItemInventory ai = parseItemSide(aSides.get(side));
@@ -1760,7 +1861,7 @@ public final class FactoryVerifier {
         JsonObject bSides = getCapabilitySides(beforeData, "fluids", "fluid_handlers");
         JsonObject aSides = getCapabilitySides(afterData, "fluids", "fluid_handlers");
         if (bSides == null || aSides == null) return;
-        for (String side : new String[]{"null", "down", "up", "north", "south", "east", "west"}) {
+        for (String side : CAP_SIDE_NAMES) {
             if (!bSides.has(side) || !aSides.has(side)) continue;
             FluidInventory bi = parseFluidSide(bSides.get(side));
             FluidInventory ai = parseFluidSide(aSides.get(side));
@@ -1775,7 +1876,7 @@ public final class FactoryVerifier {
         JsonObject bSides = getCapabilitySides(beforeData, "energy", "energy");
         JsonObject aSides = getCapabilitySides(afterData, "energy", "energy");
         if (bSides == null || aSides == null) return;
-        for (String side : new String[]{"null", "down", "up", "north", "south", "east", "west"}) {
+        for (String side : CAP_SIDE_NAMES) {
             if (!bSides.has(side) || !aSides.has(side)) continue;
             Double bv = extractEnergyFromSideObj(bSides.get(side));
             Double av = extractEnergyFromSideObj(aSides.get(side));
@@ -1842,88 +1943,151 @@ public final class FactoryVerifier {
     }
 
     private static Map<String, Double> extractPressureReadings(JsonObject snap, String path) {
-        Map<String, Double> out = new LinkedHashMap<>();
-        if (snap == null) return out;
+        if (snap == null) return Collections.emptyMap();
         JsonObject nbt = extractNbtView(snap);
         if (!path.isEmpty()) {
             Double v = asFiniteDouble(queryEither(nbt, snap, path));
-            if (v != null) out.put(path, v);
-            return out;
+            return v != null ? Collections.singletonMap(path, v) : Collections.emptyMap();
         }
+        Map<String, Double> out = null;
         for (String k : PRESSURE_KEYS) {
             Double v = asFiniteDouble(nbt.get(k));
-            if (v == null) v = asFiniteDouble(snap.get(k));
-            if (v != null) out.put(k, v);
+            if (v == null && nbt != snap) v = asFiniteDouble(snap.get(k));
+            if (v != null) {
+                if (out == null) out = new LinkedHashMap<>(4);
+                out.put(k, v);
+            }
         }
-        String[] nested = {
-                "AirHandler.Air", "AirHandler.air",
-                "airHandler.Air", "airHandler.air",
-                "AirHandler.Pressure", "AirHandler.pressure",
-                "airHandler.Pressure", "airHandler.pressure",
-                "pnc.Air", "pnc.air",
-                "pnc.Pressure", "pnc.pressure"
-        };
-        for (String np : nested) {
-            Double v = asFiniteDouble(queryJsonPath(nbt, np));
-            if (v != null) out.put(np, v);
+        for (int i = 0; i < NESTED_PRESSURE_SEGMENTS.length; i++) {
+            Double v = asFiniteDouble(querySimplePath(nbt, NESTED_PRESSURE_SEGMENTS[i]));
+            if (v != null) {
+                if (out == null) out = new LinkedHashMap<>(4);
+                out.put(NESTED_PRESSURE_PATHS[i], v);
+            }
         }
-        return out;
+        return out != null ? out : Collections.emptyMap();
     }
 
     // -------------------------------------------------------------------------
     // Generic JSON & matching helpers
     // -------------------------------------------------------------------------
 
+    private static JsonElement querySimplePath(JsonElement root, String[] segments) {
+        JsonElement cur = root;
+        for (int i = 0; i < segments.length; i++) {
+            if (cur == null || !cur.isJsonObject()) return null;
+            cur = cur.getAsJsonObject().get(segments[i]);
+        }
+        return cur;
+    }
+
     /** Dot/bracket path lookup on a {@link JsonElement} (e.g. {@code "FluidTanks[0].stored.amount"}). */
     public static JsonElement queryJsonPath(JsonElement root, String dotPath) {
-        if (root == null || dotPath == null || dotPath.isBlank()) {
+        if (root == null || dotPath == null) {
             return root;
         }
+        int len = dotPath.length();
+        int start = 0;
+        while (start < len && dotPath.charAt(start) <= ' ') start++;
+        int end = len;
+        while (end > start && dotPath.charAt(end - 1) <= ' ') end--;
+        if (start == end) {
+            return root;
+        }
+
+        // Fast path: single key segment with no '.' and no '[' (most common case).
+        int firstDot = dotPath.indexOf('.', start);
+        int firstBr = dotPath.indexOf('[', start);
+        if ((firstDot < 0 || firstDot >= end) && (firstBr < 0 || firstBr >= end)) {
+            if (root.isJsonObject()) {
+                String key = (start == 0 && end == len) ? dotPath : dotPath.substring(start, end);
+                return root.getAsJsonObject().get(key);
+            }
+            if (root.isJsonArray()) {
+                int idx = parseNonNegativeInt(dotPath, start, end);
+                if (idx < 0) return null;
+                JsonArray arr = root.getAsJsonArray();
+                return idx < arr.size() ? arr.get(idx) : null;
+            }
+            return null;
+        }
+
         JsonElement cur = root;
-        String[] parts = dotPath.trim().split("\\.");
-        for (String rawPart : parts) {
+        int segStart = start;
+        while (segStart <= end) {
             if (cur == null || cur.isJsonNull()) return null;
-            String part = rawPart.trim();
-            while (!part.isEmpty()) {
-                int br = part.indexOf('[');
-                if (br > 0) {
-                    String key = part.substring(0, br);
-                    cur = cur.isJsonObject() ? cur.getAsJsonObject().get(key) : null;
-                    part = part.substring(br);
-                } else if (br == 0) {
-                    int end = part.indexOf(']');
-                    if (end < 0) return null;
-                    String idxStr = part.substring(1, end).trim();
-                    int idx;
-                    try {
-                        idx = Integer.parseInt(idxStr);
-                    } catch (NumberFormatException e) {
-                        return null;
+            int dot = dotPath.indexOf('.', segStart);
+            int segEnd = (dot < 0 || dot >= end) ? end : dot;
+
+            int pStart = segStart;
+            int pEnd = segEnd;
+            while (pStart < pEnd && dotPath.charAt(pStart) <= ' ') pStart++;
+            while (pEnd > pStart && dotPath.charAt(pEnd - 1) <= ' ') pEnd--;
+
+            while (pStart < pEnd) {
+                while (pStart < pEnd && dotPath.charAt(pStart) <= ' ') pStart++;
+                if (pStart >= pEnd) break;
+                if (cur == null || cur.isJsonNull()) return null;
+                int br = dotPath.indexOf('[', pStart);
+                if (br >= 0 && br < pEnd) {
+                    if (br > pStart) {
+                        if (!cur.isJsonObject()) return null;
+                        cur = cur.getAsJsonObject().get(trimmedSlice(dotPath, pStart, br));
+                        pStart = br;
+                    } else {
+                        int close = dotPath.indexOf(']', pStart + 1);
+                        if (close < 0 || close >= pEnd) return null;
+                        int idx = parseNonNegativeIntTrimmed(dotPath, pStart + 1, close);
+                        if (idx < 0 || !cur.isJsonArray()) return null;
+                        JsonArray arr = cur.getAsJsonArray();
+                        if (idx >= arr.size()) return null;
+                        cur = arr.get(idx);
+                        pStart = close + 1;
                     }
-                    if (!cur.isJsonArray()) return null;
-                    JsonArray arr = cur.getAsJsonArray();
-                    if (idx < 0 || idx >= arr.size()) return null;
-                    cur = arr.get(idx);
-                    part = part.substring(end + 1);
                 } else {
                     if (cur.isJsonObject()) {
-                        cur = cur.getAsJsonObject().get(part);
+                        cur = cur.getAsJsonObject().get(dotPath.substring(pStart, pEnd));
                     } else if (cur.isJsonArray()) {
-                        try {
-                            int idx = Integer.parseInt(part);
-                            JsonArray arr = cur.getAsJsonArray();
-                            cur = (idx >= 0 && idx < arr.size()) ? arr.get(idx) : null;
-                        } catch (NumberFormatException e) {
-                            return null;
-                        }
+                        int idx = parseNonNegativeInt(dotPath, pStart, pEnd);
+                        if (idx < 0) return null;
+                        JsonArray arr = cur.getAsJsonArray();
+                        cur = idx < arr.size() ? arr.get(idx) : null;
                     } else {
                         return null;
                     }
-                    part = "";
+                    pStart = pEnd;
                 }
             }
+            if (dot < 0 || dot >= end) break;
+            segStart = dot + 1;
         }
         return cur;
+    }
+
+    private static int parseNonNegativeIntTrimmed(String s, int start, int end) {
+        while (start < end && s.charAt(start) <= ' ') start++;
+        while (end > start && s.charAt(end - 1) <= ' ') end--;
+        return parseNonNegativeInt(s, start, end);
+    }
+
+    private static int parseNonNegativeInt(String s, int start, int end) {
+        if (start >= end) return -1;
+        int val = 0;
+        for (int i = start; i < end; i++) {
+            char c = s.charAt(i);
+            if (c < '0' || c > '9') return -1;
+            if (val > 214_748_364) return -1;
+            int next = val * 10 + (c - '0');
+            if (next < 0) return -1;
+            val = next;
+        }
+        return val;
+    }
+
+    private static String trimmedSlice(String s, int start, int end) {
+        while (start < end && s.charAt(start) <= ' ') start++;
+        while (end > start && s.charAt(end - 1) <= ' ') end--;
+        return start == end ? "" : s.substring(start, end);
     }
 
     private static JsonElement queryEither(JsonObject nbt, JsonObject snap, String path) {
@@ -1950,12 +2114,100 @@ public final class FactoryVerifier {
     }
 
     private static boolean matchesResourceId(String actual, String expected) {
-        String a = normLower(actual);
-        String e = normLower(expected);
-        if (a.isEmpty() || e.isEmpty()) return false;
-        if (a.equals(e)) return true;
-        // Allow short item/block/fluid name without namespace (e.g. "gravel" matches "minecraft:gravel")
-        return !e.contains(":") && a.endsWith(":" + e);
+        if (actual == null || expected == null) return false;
+        int aStart = 0;
+        int aEnd = actual.length();
+        while (aStart < aEnd && actual.charAt(aStart) <= ' ') aStart++;
+        while (aEnd > aStart && actual.charAt(aEnd - 1) <= ' ') aEnd--;
+        int eStart = 0;
+        int eEnd = expected.length();
+        while (eStart < eEnd && expected.charAt(eStart) <= ' ') eStart++;
+        while (eEnd > eStart && expected.charAt(eEnd - 1) <= ' ') eEnd--;
+
+        int aLen = aEnd - aStart;
+        int eLen = eEnd - eStart;
+        if (aLen == 0 || eLen == 0) return false;
+
+        boolean nonAscii = false;
+        boolean eHasColon = false;
+        for (int i = eStart; i < eEnd; i++) {
+            char c = expected.charAt(i);
+            if (c == ':') eHasColon = true;
+            if (c >= 128) nonAscii = true;
+        }
+        if (!nonAscii) {
+            for (int i = aStart; i < aEnd; i++) {
+                if (actual.charAt(i) >= 128) {
+                    nonAscii = true;
+                    break;
+                }
+            }
+        }
+        if (nonAscii) {
+            String a = normLower(actual);
+            String e = normLower(expected);
+            if (a.equals(e)) return true;
+            return !e.contains(":") && a.endsWith(":" + e);
+        }
+
+        if (aLen == eLen && equalsIgnoreCaseAsciiRange(actual, aStart, expected, eStart, eLen)) {
+            return true;
+        }
+        if (!eHasColon && aLen > eLen && actual.charAt(aEnd - eLen - 1) == ':') {
+            return equalsIgnoreCaseAsciiRange(actual, aEnd - eLen, expected, eStart, eLen);
+        }
+        return false;
+    }
+
+    private static boolean equalsIgnoreCaseAsciiRange(String a, int aOff, String b, int bOff, int len) {
+        for (int i = 0; i < len; i++) {
+            char ca = a.charAt(aOff + i);
+            char cb = b.charAt(bOff + i);
+            if (ca == cb) continue;
+            if (ca >= 'A' && ca <= 'Z') ca = (char) (ca + 32);
+            if (cb >= 'A' && cb <= 'Z') cb = (char) (cb + 32);
+            if (ca != cb) return false;
+        }
+        return true;
+    }
+
+    private static boolean containsIgnoreCaseAscii(String hay, String needleLower) {
+        if (hay == null || needleLower == null) return false;
+        int nLen = needleLower.length();
+        int maxStart = hay.length() - nLen;
+        if (maxStart < 0) return false;
+        char first = needleLower.charAt(0);
+        for (int i = 0; i <= maxStart; i++) {
+            char c = hay.charAt(i);
+            if (c >= 'A' && c <= 'Z') c = (char) (c + 32);
+            if (c != first) continue;
+            boolean match = true;
+            for (int j = 1; j < nLen; j++) {
+                char hj = hay.charAt(i + j);
+                if (hj >= 'A' && hj <= 'Z') hj = (char) (hj + 32);
+                if (hj != needleLower.charAt(j)) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) return true;
+        }
+        return false;
+    }
+
+    private static boolean endsWithIgnoreCaseAscii(String s, String suffixLower) {
+        if (s == null || suffixLower == null) return false;
+        int end = s.length();
+        while (end > 0 && s.charAt(end - 1) <= ' ') end--;
+        int sLen = suffixLower.length();
+        if (end < sLen) return false;
+        int off = end - sLen;
+        for (int i = 0; i < sLen; i++) {
+            char c = s.charAt(off + i);
+            if (c >= 'A' && c <= 'Z') c = (char) (c + 32);
+            if (c != suffixLower.charAt(i)) return false;
+        }
+        return true;
     }
 
     private static String normalizeDirection(String direction) {
@@ -2043,7 +2295,25 @@ public final class FactoryVerifier {
     }
 
     private static String normLower(String s) {
-        return s == null ? "" : s.trim().toLowerCase(Locale.ROOT);
+        if (s == null) return "";
+        int len = s.length();
+        int start = 0;
+        while (start < len && s.charAt(start) <= ' ') start++;
+        int end = len;
+        while (end > start && s.charAt(end - 1) <= ' ') end--;
+        if (start == end) return "";
+        boolean needsLower = false;
+        for (int i = start; i < end; i++) {
+            char c = s.charAt(i);
+            if ((c >= 'A' && c <= 'Z') || c >= 128) {
+                needsLower = true;
+                break;
+            }
+        }
+        if (!needsLower) {
+            return (start == 0 && end == len) ? s : s.substring(start, end);
+        }
+        return s.substring(start, end).toLowerCase(Locale.ROOT);
     }
 
     private static String fmtNum(Double v) {
@@ -2482,9 +2752,32 @@ public final class FactoryVerifier {
     }
 
     private List<JsonObject> captureAll(VerifyPlan plan) {
-        List<JsonObject> snaps = new ArrayList<>(plan.checks.size());
-        for (CheckItem ci : plan.checks) {
-            snaps.add(captureSnapshot(ci.worldX, ci.worldY, ci.worldZ, plan.dimension));
+        int n = plan.checks.size();
+        if (n == 0) {
+            return Collections.emptyList();
+        }
+        if (n == 1) {
+            CheckItem ci = plan.checks.get(0);
+            return List.of(captureSnapshot(ci.worldX, ci.worldY, ci.worldZ, plan.dimension));
+        }
+        int[] xs = new int[n];
+        int[] ys = new int[n];
+        int[] zs = new int[n];
+        for (int i = 0; i < n; i++) {
+            CheckItem ci = plan.checks.get(i);
+            xs[i] = ci.worldX;
+            ys[i] = ci.worldY;
+            zs[i] = ci.worldZ;
+        }
+        List<JsonObject> snaps = LiveWorldBridge.captureBatch(xs, ys, zs, plan.dimension);
+        for (int i = 0; i < snaps.size(); i++) {
+            JsonObject snapshot = snaps.get(i);
+            if (!snapshot.has("nbt") || getObject(snapshot, "nbt") == null) {
+                enrichFromRaycastRpc("raycast.block_entity", xs[i], ys[i], zs[i], plan.dimension, snapshot, true);
+            }
+            if (!snapshot.has("capabilities") || getObject(snapshot, "capabilities") == null) {
+                enrichFromRaycastRpc("raycast.capabilities", xs[i], ys[i], zs[i], plan.dimension, snapshot, false);
+            }
         }
         return snaps;
     }
@@ -2854,14 +3147,15 @@ public final class FactoryVerifier {
         }
 
         List<String> increasedFrom(ItemInventory before) {
-            List<String> out = new ArrayList<>();
+            List<String> out = null;
             for (Map.Entry<String, Long> e : counts.entrySet()) {
                 long prev = before.counts.getOrDefault(e.getKey(), 0L);
                 if (e.getValue() > prev) {
+                    if (out == null) out = new ArrayList<>(4);
                     out.add(e.getKey() + ":" + prev + "->" + e.getValue());
                 }
             }
-            return out;
+            return out != null ? out : Collections.emptyList();
         }
     }
 
@@ -2879,14 +3173,15 @@ public final class FactoryVerifier {
         }
 
         List<String> increasedFrom(FluidInventory before) {
-            List<String> out = new ArrayList<>();
+            List<String> out = null;
             for (Map.Entry<String, Long> e : amounts.entrySet()) {
                 long prev = before.amounts.getOrDefault(e.getKey(), 0L);
                 if (e.getValue() > prev) {
+                    if (out == null) out = new ArrayList<>(4);
                     out.add(e.getKey() + ":" + prev + "->" + e.getValue());
                 }
             }
-            return out;
+            return out != null ? out : Collections.emptyList();
         }
     }
 
@@ -2945,9 +3240,35 @@ public final class FactoryVerifier {
             int part2Count,
             int totalChecks,
             int totalGuiTargets,
-            Map<String, Integer> proofTypeCounts
+            Map<String, Integer> proofTypeCounts,
+            Map<String, FactoryEntry> byLowerName
     ) {
+        ManifestBundle(
+                List<FactoryEntry> entries,
+                List<String> sources,
+                int part1Count,
+                int part2Count,
+                int totalChecks,
+                int totalGuiTargets,
+                Map<String, Integer> proofTypeCounts
+        ) {
+            this(entries, sources, part1Count, part2Count, totalChecks, totalGuiTargets,
+                    proofTypeCounts, indexByLowerName(entries));
+        }
+
+        private static Map<String, FactoryEntry> indexByLowerName(List<FactoryEntry> entries) {
+            Map<String, FactoryEntry> idx = HashMap.newHashMap(entries.size());
+            for (FactoryEntry e : entries) {
+                idx.putIfAbsent(normLower(e.name), e);
+            }
+            return idx;
+        }
+
         FactoryEntry findByName(String name) {
+            if (name == null) return null;
+            FactoryEntry hit = byLowerName.get(normLower(name));
+            if (hit != null) return hit;
+            // Fallback for any non-trimmed caller name (preserving exact equalsIgnoreCase semantics).
             for (FactoryEntry e : entries) {
                 if (e.name.equalsIgnoreCase(name)) return e;
             }
@@ -3020,10 +3341,800 @@ public final class FactoryVerifier {
     }
 
     // -------------------------------------------------------------------------
+    // Compact palette-indexed schematic grid & structural placement verifier (pure Java)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Pure-Java world/reference blockstate sampler used by {@link #verifySchematicPlacement} and
+     * {@link #verifyGridPlacement} without requiring Minecraft classloading or {@code BlockPos} boxing.
+     */
+    @FunctionalInterface
+    public interface BlockStateSampler {
+        String blockStateAt(int worldX, int worldY, int worldZ);
+    }
+
+    /** Single block mismatch discovered during structural schematic verification. */
+    public record SchematicMismatch(int x, int y, int z, String expected, String actual) {
+    }
+
+    /** Summary result of verifying a placed schematic against actual block states. */
+    public record SchematicVerificationResult(
+            int totalExpected,
+            int matched,
+            int missing,
+            int mismatched,
+            List<SchematicMismatch> sampleMismatches
+    ) {
+        public boolean passed() {
+            return totalExpected > 0 && missing == 0 && mismatched == 0;
+        }
+
+        public double matchRatio() {
+            return totalExpected > 0 ? (double) matched / totalExpected : 1.0;
+        }
+
+        public JsonObject toJson() {
+            JsonObject o = new JsonObject();
+            o.addProperty("passed", passed());
+            o.addProperty("totalExpected", totalExpected);
+            o.addProperty("matched", matched);
+            o.addProperty("missing", missing);
+            o.addProperty("mismatched", mismatched);
+            o.addProperty("matchRatio", matchRatio());
+            JsonArray samples = new JsonArray();
+            for (SchematicMismatch m : sampleMismatches) {
+                JsonObject mo = new JsonObject();
+                mo.addProperty("x", m.x());
+                mo.addProperty("y", m.y());
+                mo.addProperty("z", m.z());
+                mo.addProperty("expected", m.expected());
+                mo.addProperty("actual", m.actual());
+                samples.add(mo);
+            }
+            o.add("sampleMismatches", samples);
+            return o;
+        }
+    }
+
+    /**
+     * Compact palette-indexed 3D voxel lookup structure backed by flat primitive arrays
+     * ({@code byte[]} for &le;127 palette entries, {@code short[]} for &le;32,767, {@code int[]} above,
+     * or a zero-boxing open-addressed primitive coordinate table when sparse/out-of-bounds).
+     * Replaces boxed {@code HashMap<BlockPos, String>} during large schematic inspection and verification.
+     */
+    public static final class CompactSchematicGrid {
+        private static final int DENSE_VOLUME_LIMIT = 16_777_216;
+
+        private final int sizeX;
+        private final int sizeY;
+        private final int sizeZ;
+        private final String[] paletteStates;
+        private final String[] paletteBaseIds;
+        private final boolean[] paletteIsAir;
+        private final int nonAirCount;
+
+        private final byte[] byteCells;
+        private final short[] shortCells;
+        private final int[] intCells;
+        private final PrimitiveCoordTable sparseCells;
+
+        private CompactSchematicGrid(
+                int sizeX,
+                int sizeY,
+                int sizeZ,
+                String[] paletteStates,
+                String[] paletteBaseIds,
+                boolean[] paletteIsAir,
+                int nonAirCount,
+                byte[] byteCells,
+                short[] shortCells,
+                int[] intCells,
+                PrimitiveCoordTable sparseCells
+        ) {
+            this.sizeX = sizeX;
+            this.sizeY = sizeY;
+            this.sizeZ = sizeZ;
+            this.paletteStates = paletteStates;
+            this.paletteBaseIds = paletteBaseIds;
+            this.paletteIsAir = paletteIsAir;
+            this.nonAirCount = nonAirCount;
+            this.byteCells = byteCells;
+            this.shortCells = shortCells;
+            this.intCells = intCells;
+            this.sparseCells = sparseCells;
+        }
+
+        public static CompactSchematicGrid fromSpec(SchematicSpec spec) {
+            if (spec == null) {
+                return new CompactSchematicGrid(0, 0, 0, new String[0], new String[0], new boolean[0],
+                        0, null, null, null, null);
+            }
+            List<String> palList = spec.palette() != null ? spec.palette() : Collections.emptyList();
+            int palSize = palList.size();
+            String[] states = new String[palSize];
+            String[] baseIds = new String[palSize];
+            boolean[] isAir = new boolean[palSize];
+            for (int i = 0; i < palSize; i++) {
+                String s = palList.get(i);
+                states[i] = s != null ? s : "minecraft:air";
+                String base = SchematicData.stripProperties(states[i]);
+                baseIds[i] = base;
+                isAir[i] = base.isEmpty() || AIR_IDS.contains(normLower(base))
+                        || "minecraft:structure_void".equals(base);
+            }
+
+            List<BlockEntry> blocks = spec.blocks();
+            int blockCount = blocks != null ? blocks.size() : 0;
+            int sx = Math.max(0, spec.sizeX());
+            int sy = Math.max(0, spec.sizeY());
+            int sz = Math.max(0, spec.sizeZ());
+            long volLong = (long) sx * sy * sz;
+
+            boolean canUseDense = sx > 0 && sy > 0 && sz > 0 && volLong <= DENSE_VOLUME_LIMIT;
+            if (canUseDense && blockCount > 0) {
+                // Verify all non-air blocks lie inside [0..sx) x [0..sy) x [0..sz).
+                if (blocks instanceof CompactBlockList compact) {
+                    for (int i = 0; i < blockCount; i++) {
+                        int p = compact.paletteIndexAt(i);
+                        if (p < 0 || p >= palSize || isAir[p]) continue;
+                        int x = compact.xAt(i);
+                        int y = compact.yAt(i);
+                        int z = compact.zAt(i);
+                        if (x < 0 || x >= sx || y < 0 || y >= sy || z < 0 || z >= sz) {
+                            canUseDense = false;
+                            break;
+                        }
+                    }
+                } else {
+                    for (int i = 0; i < blockCount; i++) {
+                        BlockEntry b = blocks.get(i);
+                        if (b == null) continue;
+                        int p = b.paletteIndex();
+                        if (p < 0 || p >= palSize || isAir[p]) continue;
+                        if (b.x() < 0 || b.x() >= sx || b.y() < 0 || b.y() >= sy || b.z() < 0 || b.z() >= sz) {
+                            canUseDense = false;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (canUseDense) {
+                int vol = (int) volLong;
+                int nonAir = 0;
+                if (palSize <= Byte.MAX_VALUE) {
+                    byte[] cells = new byte[vol];
+                    Arrays.fill(cells, (byte) -1);
+                    if (blocks instanceof CompactBlockList compact) {
+                        for (int i = 0; i < blockCount; i++) {
+                            int p = compact.paletteIndexAt(i);
+                            if (p < 0 || p >= palSize || isAir[p]) continue;
+                            int idx = (compact.yAt(i) * sz + compact.zAt(i)) * sx + compact.xAt(i);
+                            if (cells[idx] < 0) nonAir++;
+                            cells[idx] = (byte) p;
+                        }
+                    } else if (blocks != null) {
+                        for (int i = 0; i < blockCount; i++) {
+                            BlockEntry b = blocks.get(i);
+                            if (b == null) continue;
+                            int p = b.paletteIndex();
+                            if (p < 0 || p >= palSize || isAir[p]) continue;
+                            int idx = (b.y() * sz + b.z()) * sx + b.x();
+                            if (cells[idx] < 0) nonAir++;
+                            cells[idx] = (byte) p;
+                        }
+                    }
+                    return new CompactSchematicGrid(sx, sy, sz, states, baseIds, isAir, nonAir,
+                            cells, null, null, null);
+                }
+                if (palSize <= Short.MAX_VALUE) {
+                    short[] cells = new short[vol];
+                    Arrays.fill(cells, (short) -1);
+                    if (blocks instanceof CompactBlockList compact) {
+                        for (int i = 0; i < blockCount; i++) {
+                            int p = compact.paletteIndexAt(i);
+                            if (p < 0 || p >= palSize || isAir[p]) continue;
+                            int idx = (compact.yAt(i) * sz + compact.zAt(i)) * sx + compact.xAt(i);
+                            if (cells[idx] < 0) nonAir++;
+                            cells[idx] = (short) p;
+                        }
+                    } else if (blocks != null) {
+                        for (int i = 0; i < blockCount; i++) {
+                            BlockEntry b = blocks.get(i);
+                            if (b == null) continue;
+                            int p = b.paletteIndex();
+                            if (p < 0 || p >= palSize || isAir[p]) continue;
+                            int idx = (b.y() * sz + b.z()) * sx + b.x();
+                            if (cells[idx] < 0) nonAir++;
+                            cells[idx] = (short) p;
+                        }
+                    }
+                    return new CompactSchematicGrid(sx, sy, sz, states, baseIds, isAir, nonAir,
+                            null, cells, null, null);
+                }
+                int[] cells = new int[vol];
+                Arrays.fill(cells, -1);
+                if (blocks instanceof CompactBlockList compact) {
+                    for (int i = 0; i < blockCount; i++) {
+                        int p = compact.paletteIndexAt(i);
+                        if (p < 0 || p >= palSize || isAir[p]) continue;
+                        int idx = (compact.yAt(i) * sz + compact.zAt(i)) * sx + compact.xAt(i);
+                        if (cells[idx] < 0) nonAir++;
+                        cells[idx] = p;
+                    }
+                } else if (blocks != null) {
+                    for (int i = 0; i < blockCount; i++) {
+                        BlockEntry b = blocks.get(i);
+                        if (b == null) continue;
+                        int p = b.paletteIndex();
+                        if (p < 0 || p >= palSize || isAir[p]) continue;
+                        int idx = (b.y() * sz + b.z()) * sx + b.x();
+                        if (cells[idx] < 0) nonAir++;
+                        cells[idx] = p;
+                    }
+                }
+                return new CompactSchematicGrid(sx, sy, sz, states, baseIds, isAir, nonAir,
+                        null, null, cells, null);
+            }
+
+            // Sparse zero-boxing primitive open-addressed coordinate table fallback.
+            PrimitiveCoordTable sparse = new PrimitiveCoordTable(Math.max(16, blockCount));
+            if (blocks instanceof CompactBlockList compact) {
+                for (int i = 0; i < blockCount; i++) {
+                    int p = compact.paletteIndexAt(i);
+                    if (p < 0 || p >= palSize || isAir[p]) continue;
+                    sparse.put(compact.xAt(i), compact.yAt(i), compact.zAt(i), p);
+                }
+            } else if (blocks != null) {
+                for (int i = 0; i < blockCount; i++) {
+                    BlockEntry b = blocks.get(i);
+                    if (b == null) continue;
+                    int p = b.paletteIndex();
+                    if (p < 0 || p >= palSize || isAir[p]) continue;
+                    sparse.put(b.x(), b.y(), b.z(), p);
+                }
+            }
+            return new CompactSchematicGrid(sx, sy, sz, states, baseIds, isAir, sparse.size(),
+                    null, null, null, sparse);
+        }
+
+        public int sizeX() { return sizeX; }
+        public int sizeY() { return sizeY; }
+        public int sizeZ() { return sizeZ; }
+        public int paletteSize() { return paletteStates.length; }
+        public int nonAirCount() { return nonAirCount; }
+        public boolean isDense() { return sparseCells == null && (byteCells != null || shortCells != null || intCells != null); }
+
+        public int storageBytesPerVoxel() {
+            if (byteCells != null) return 1;
+            if (shortCells != null) return 2;
+            if (intCells != null) return 4;
+            return 0;
+        }
+
+        public long estimatedMemoryBytes() {
+            if (byteCells != null) return byteCells.length;
+            if (shortCells != null) return (long) shortCells.length * 2L;
+            if (intCells != null) return (long) intCells.length * 4L;
+            if (sparseCells != null) return sparseCells.estimatedMemoryBytes();
+            return 0L;
+        }
+
+        public int paletteIndexAt(int x, int y, int z) {
+            if (sparseCells != null) {
+                return sparseCells.getOrDefault(x, y, z, -1);
+            }
+            if (x < 0 || x >= sizeX || y < 0 || y >= sizeY || z < 0 || z >= sizeZ) {
+                return -1;
+            }
+            int idx = (y * sizeZ + z) * sizeX + x;
+            if (byteCells != null) return byteCells[idx];
+            if (shortCells != null) return shortCells[idx];
+            if (intCells != null) return intCells[idx];
+            return -1;
+        }
+
+        public String blockStateAt(int x, int y, int z) {
+            int p = paletteIndexAt(x, y, z);
+            return p >= 0 ? paletteStates[p] : "minecraft:air";
+        }
+
+        public String baseBlockIdAt(int x, int y, int z) {
+            int p = paletteIndexAt(x, y, z);
+            return p >= 0 ? paletteBaseIds[p] : "minecraft:air";
+        }
+
+        public int[] computePaletteCounts() {
+            int[] counts = new int[paletteStates.length];
+            if (byteCells != null) {
+                for (byte v : byteCells) {
+                    if (v >= 0) counts[v]++;
+                }
+            } else if (shortCells != null) {
+                for (short v : shortCells) {
+                    if (v >= 0) counts[v]++;
+                }
+            } else if (intCells != null) {
+                for (int v : intCells) {
+                    if (v >= 0) counts[v]++;
+                }
+            } else if (sparseCells != null) {
+                sparseCells.accumulateCounts(counts);
+            }
+            return counts;
+        }
+    }
+
+    /** Zero-boxing open-addressed primitive {@code (x, y, z) -> paletteIndex} hash table. */
+    private static final class PrimitiveCoordTable {
+        private int[] xs;
+        private int[] ys;
+        private int[] zs;
+        private int[] valsPlusOne; // 0 = empty slot, else paletteIndex + 1
+        private int mask;
+        private int size;
+        private int threshold;
+
+        PrimitiveCoordTable(int expected) {
+            int cap = 16;
+            int target = Math.max(16, (int) ((expected / 0.65f) + 1));
+            while (cap < target && cap < (1 << 28)) {
+                cap <<= 1;
+            }
+            this.xs = new int[cap];
+            this.ys = new int[cap];
+            this.zs = new int[cap];
+            this.valsPlusOne = new int[cap];
+            this.mask = cap - 1;
+            this.threshold = (int) (cap * 0.65f);
+        }
+
+        int size() {
+            return size;
+        }
+
+        long estimatedMemoryBytes() {
+            return (long) xs.length * 16L;
+        }
+
+        void put(int x, int y, int z, int paletteIndex) {
+            if (size >= threshold) {
+                rehash();
+            }
+            int slot = hashCoord(x, y, z) & mask;
+            while (true) {
+                int v = valsPlusOne[slot];
+                if (v == 0) {
+                    xs[slot] = x;
+                    ys[slot] = y;
+                    zs[slot] = z;
+                    valsPlusOne[slot] = paletteIndex + 1;
+                    size++;
+                    return;
+                }
+                if (xs[slot] == x && ys[slot] == y && zs[slot] == z) {
+                    valsPlusOne[slot] = paletteIndex + 1;
+                    return;
+                }
+                slot = (slot + 1) & mask;
+            }
+        }
+
+        int getOrDefault(int x, int y, int z, int fallback) {
+            if (size == 0) return fallback;
+            int slot = hashCoord(x, y, z) & mask;
+            while (true) {
+                int v = valsPlusOne[slot];
+                if (v == 0) return fallback;
+                if (xs[slot] == x && ys[slot] == y && zs[slot] == z) {
+                    return v - 1;
+                }
+                slot = (slot + 1) & mask;
+            }
+        }
+
+        void accumulateCounts(int[] counts) {
+            int[] v = valsPlusOne;
+            for (int i = 0; i < v.length; i++) {
+                int p1 = v[i];
+                if (p1 > 0) {
+                    counts[p1 - 1]++;
+                }
+            }
+        }
+
+        private void rehash() {
+            int[] ox = xs, oy = ys, oz = zs, ov = valsPlusOne;
+            int newCap = ox.length << 1;
+            int[] nx = new int[newCap];
+            int[] ny = new int[newCap];
+            int[] nz = new int[newCap];
+            int[] nv = new int[newCap];
+            int nMask = newCap - 1;
+            for (int i = 0; i < ox.length; i++) {
+                int v = ov[i];
+                if (v != 0) {
+                    int slot = hashCoord(ox[i], oy[i], oz[i]) & nMask;
+                    while (nv[slot] != 0) {
+                        slot = (slot + 1) & nMask;
+                    }
+                    nx[slot] = ox[i];
+                    ny[slot] = oy[i];
+                    nz[slot] = oz[i];
+                    nv[slot] = v;
+                }
+            }
+            xs = nx;
+            ys = ny;
+            zs = nz;
+            valsPlusOne = nv;
+            mask = nMask;
+            threshold = (int) (newCap * 0.65f);
+        }
+
+        private static int hashCoord(int x, int y, int z) {
+            int h = x * 0x9E3779B9 ^ y * 0x85EBCA6B ^ z * 0xC2B2AE35;
+            h ^= (h >>> 16);
+            return h;
+        }
+    }
+
+    /** Builds a compact palette-indexed primitive 3D grid from a parsed {@link SchematicSpec}. */
+    public static CompactSchematicGrid buildCompactGrid(SchematicSpec spec) {
+        return CompactSchematicGrid.fromSpec(spec);
+    }
+
+    /**
+     * Verifies every non-air block of a {@link SchematicSpec} against {@code sampler} using direct
+     * primitive-array iteration (zero {@code BlockPos} or {@code HashMap} allocations).
+     */
+    public static SchematicVerificationResult verifySchematicPlacement(
+            SchematicSpec spec,
+            int originX,
+            int originY,
+            int originZ,
+            BlockStateSampler sampler,
+            boolean matchProperties,
+            int maxMismatchSamples
+    ) {
+        if (spec == null || spec.palette() == null || spec.blocks() == null || sampler == null) {
+            return new SchematicVerificationResult(0, 0, 0, 0, Collections.emptyList());
+        }
+        List<String> palList = spec.palette();
+        int palSize = palList.size();
+        String[] palStates = new String[palSize];
+        String[] palBaseIds = new String[palSize];
+        boolean[] palIsAir = new boolean[palSize];
+        for (int i = 0; i < palSize; i++) {
+            String s = palList.get(i);
+            palStates[i] = s != null ? s : "minecraft:air";
+            String base = SchematicData.stripProperties(palStates[i]);
+            palBaseIds[i] = base;
+            palIsAir[i] = base.isEmpty() || AIR_IDS.contains(normLower(base))
+                    || "minecraft:structure_void".equals(base);
+        }
+
+        int total = 0;
+        int matched = 0;
+        int missing = 0;
+        int mismatched = 0;
+        int cap = Math.max(0, maxMismatchSamples);
+        List<SchematicMismatch> samples = cap > 0 ? new ArrayList<>(Math.min(cap, 32)) : Collections.emptyList();
+
+        List<BlockEntry> blocks = spec.blocks();
+        int n = blocks.size();
+        if (blocks instanceof CompactBlockList compact) {
+            for (int i = 0; i < n; i++) {
+                int p = compact.paletteIndexAt(i);
+                if (p < 0 || p >= palSize || palIsAir[p]) continue;
+                int x = compact.xAt(i);
+                int y = compact.yAt(i);
+                int z = compact.zAt(i);
+                total++;
+                String actual = sampler.blockStateAt(originX + x, originY + y, originZ + z);
+                if (actual == null || isAirStateFast(actual)) {
+                    missing++;
+                    if (samples.size() < cap) {
+                        samples.add(new SchematicMismatch(x, y, z,
+                                matchProperties ? palStates[p] : palBaseIds[p],
+                                actual != null ? actual : "minecraft:air"));
+                    }
+                } else if (matchesExpectedBlockState(actual, palStates[p], palBaseIds[p], matchProperties)) {
+                    matched++;
+                } else {
+                    mismatched++;
+                    if (samples.size() < cap) {
+                        samples.add(new SchematicMismatch(x, y, z,
+                                matchProperties ? palStates[p] : palBaseIds[p], actual));
+                    }
+                }
+            }
+        } else {
+            for (int i = 0; i < n; i++) {
+                BlockEntry b = blocks.get(i);
+                if (b == null) continue;
+                int p = b.paletteIndex();
+                if (p < 0 || p >= palSize || palIsAir[p]) continue;
+                int x = b.x();
+                int y = b.y();
+                int z = b.z();
+                total++;
+                String actual = sampler.blockStateAt(originX + x, originY + y, originZ + z);
+                if (actual == null || isAirStateFast(actual)) {
+                    missing++;
+                    if (samples.size() < cap) {
+                        samples.add(new SchematicMismatch(x, y, z,
+                                matchProperties ? palStates[p] : palBaseIds[p],
+                                actual != null ? actual : "minecraft:air"));
+                    }
+                } else if (matchesExpectedBlockState(actual, palStates[p], palBaseIds[p], matchProperties)) {
+                    matched++;
+                } else {
+                    mismatched++;
+                    if (samples.size() < cap) {
+                        samples.add(new SchematicMismatch(x, y, z,
+                                matchProperties ? palStates[p] : palBaseIds[p], actual));
+                    }
+                }
+            }
+        }
+
+        return new SchematicVerificationResult(total, matched, missing, mismatched,
+                samples.isEmpty() ? Collections.emptyList() : Collections.unmodifiableList(samples));
+    }
+
+    /**
+     * Verifies a pre-built {@link CompactSchematicGrid} directly over its flat primitive arrays
+     * in cache-friendly {@code (y, z, x)} order with zero per-block heap allocations.
+     */
+    public static SchematicVerificationResult verifyGridPlacement(
+            CompactSchematicGrid grid,
+            int originX,
+            int originY,
+            int originZ,
+            BlockStateSampler sampler,
+            boolean matchProperties,
+            int maxMismatchSamples
+    ) {
+        if (grid == null || sampler == null || grid.nonAirCount == 0) {
+            return new SchematicVerificationResult(0, 0, 0, 0, Collections.emptyList());
+        }
+        String[] palStates = grid.paletteStates;
+        String[] palBaseIds = grid.paletteBaseIds;
+        int total = 0;
+        int matched = 0;
+        int missing = 0;
+        int mismatched = 0;
+        int cap = Math.max(0, maxMismatchSamples);
+        List<SchematicMismatch> samples = cap > 0 ? new ArrayList<>(Math.min(cap, 32)) : Collections.emptyList();
+
+        if (grid.sparseCells != null) {
+            PrimitiveCoordTable t = grid.sparseCells;
+            int[] xs = t.xs, ys = t.ys, zs = t.zs, vp1 = t.valsPlusOne;
+            for (int i = 0; i < vp1.length; i++) {
+                int p1 = vp1[i];
+                if (p1 <= 0) continue;
+                int p = p1 - 1;
+                int x = xs[i], y = ys[i], z = zs[i];
+                total++;
+                String actual = sampler.blockStateAt(originX + x, originY + y, originZ + z);
+                if (actual == null || isAirStateFast(actual)) {
+                    missing++;
+                    if (samples.size() < cap) {
+                        samples.add(new SchematicMismatch(x, y, z,
+                                matchProperties ? palStates[p] : palBaseIds[p],
+                                actual != null ? actual : "minecraft:air"));
+                    }
+                } else if (matchesExpectedBlockState(actual, palStates[p], palBaseIds[p], matchProperties)) {
+                    matched++;
+                } else {
+                    mismatched++;
+                    if (samples.size() < cap) {
+                        samples.add(new SchematicMismatch(x, y, z,
+                                matchProperties ? palStates[p] : palBaseIds[p], actual));
+                    }
+                }
+            }
+        } else {
+            int sx = grid.sizeX;
+            int sy = grid.sizeY;
+            int sz = grid.sizeZ;
+            byte[] bCells = grid.byteCells;
+            short[] sCells = grid.shortCells;
+            int[] iCells = grid.intCells;
+            int idx = 0;
+            for (int y = 0; y < sy; y++) {
+                int wy = originY + y;
+                for (int z = 0; z < sz; z++) {
+                    int wz = originZ + z;
+                    for (int x = 0; x < sx; x++, idx++) {
+                        int p = bCells != null ? bCells[idx]
+                                : (sCells != null ? sCells[idx] : iCells[idx]);
+                        if (p < 0) continue;
+                        total++;
+                        String actual = sampler.blockStateAt(originX + x, wy, wz);
+                        if (actual == null || isAirStateFast(actual)) {
+                            missing++;
+                            if (samples.size() < cap) {
+                                samples.add(new SchematicMismatch(x, y, z,
+                                        matchProperties ? palStates[p] : palBaseIds[p],
+                                        actual != null ? actual : "minecraft:air"));
+                            }
+                        } else if (matchesExpectedBlockState(actual, palStates[p], palBaseIds[p], matchProperties)) {
+                            matched++;
+                        } else {
+                            mismatched++;
+                            if (samples.size() < cap) {
+                                samples.add(new SchematicMismatch(x, y, z,
+                                        matchProperties ? palStates[p] : palBaseIds[p], actual));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return new SchematicVerificationResult(total, matched, missing, mismatched,
+                samples.isEmpty() ? Collections.emptyList() : Collections.unmodifiableList(samples));
+    }
+
+    private static boolean isAirStateFast(String state) {
+        int len = state.length();
+        int br = state.indexOf('[');
+        int end = br >= 0 ? br : len;
+        int start = 0;
+        while (start < end && state.charAt(start) <= ' ') start++;
+        while (end > start && state.charAt(end - 1) <= ' ') end--;
+        int idLen = end - start;
+        if (idLen == 0) return true;
+        // Fast length-filtered ASCII checks against air/cave_air/void_air/structure_void.
+        return switch (idLen) {
+            case 3 -> equalsIgnoreCaseAsciiRange(state, start, "air", 0, 3);
+            case 13 -> equalsIgnoreCaseAsciiRange(state, start, "minecraft:air", 0, 13);
+            case 18 -> equalsIgnoreCaseAsciiRange(state, start, "minecraft:cave_air", 0, 18)
+                    || equalsIgnoreCaseAsciiRange(state, start, "minecraft:void_air", 0, 18);
+            case 24 -> equalsIgnoreCaseAsciiRange(state, start, "minecraft:structure_void", 0, 24);
+            default -> false;
+        };
+    }
+
+    private static boolean matchesExpectedBlockState(
+            String actual, String expectedState, String expectedBaseId, boolean matchProperties) {
+        if (matchProperties) {
+            if (actual.equals(expectedState)) return true;
+            return actual.length() == expectedState.length()
+                    && equalsIgnoreCaseAsciiRange(actual, 0, expectedState, 0, actual.length());
+        }
+        int br = actual.indexOf('[');
+        int end = br >= 0 ? br : actual.length();
+        int start = 0;
+        while (start < end && actual.charAt(start) <= ' ') start++;
+        while (end > start && actual.charAt(end - 1) <= ' ') end--;
+        int len = end - start;
+        if (len != expectedBaseId.length()) {
+            return false;
+        }
+        return equalsIgnoreCaseAsciiRange(actual, start, expectedBaseId, 0, len);
+    }
+
+    // -------------------------------------------------------------------------
     // Isolated MC 26.4 / NeoForge 26.4 Transfer API runtime bridge
     // -------------------------------------------------------------------------
 
     private static final class LiveWorldBridge {
+        private static final Direction[] SNAPSHOT_DIRS = buildSnapshotDirs();
+
+        private static Direction[] buildSnapshotDirs() {
+            Direction[] vals = Direction.values();
+            Direction[] out = new Direction[vals.length + 1];
+            out[0] = null;
+            System.arraycopy(vals, 0, out, 1, vals.length);
+            return out;
+        }
+
+        private static final ClassValue<ZeroCoreReflectCache> ZEROCORE_CACHE = new ClassValue<>() {
+            @Override
+            protected ZeroCoreReflectCache computeValue(Class<?> type) {
+                return ZeroCoreReflectCache.inspect(type);
+            }
+        };
+
+        private static final class ZeroCoreReflectCache {
+            final Method isMachineAssembled;
+            final Method isConnected;
+            final Method isMultiblockSaveDelegate;
+            final Method getMultiblockController;
+            final Method isAssembled;
+            final Method isAssembledAndActive;
+            final Method isMachineActive;
+            final Method getFuelAmount;
+            final Method getWasteAmount;
+            final Method getFuelHeatValue;
+            final Method getReactorHeatValue;
+            final Method getRotorSpeed;
+            final Method isInductorEngaged;
+            final Method getEnergyGeneratedLastTick;
+            final Method getRotorEfficiencyLastTick;
+            final Method getEnergyStored;
+            final Object forgeEnergyEnumArg;
+
+            private ZeroCoreReflectCache(
+                    Method isMachineAssembled, Method isConnected, Method isMultiblockSaveDelegate,
+                    Method getMultiblockController, Method isAssembled, Method isAssembledAndActive,
+                    Method isMachineActive, Method getFuelAmount, Method getWasteAmount,
+                    Method getFuelHeatValue, Method getReactorHeatValue, Method getRotorSpeed,
+                    Method isInductorEngaged, Method getEnergyGeneratedLastTick,
+                    Method getRotorEfficiencyLastTick, Method getEnergyStored, Object forgeEnergyEnumArg) {
+                this.isMachineAssembled = isMachineAssembled;
+                this.isConnected = isConnected;
+                this.isMultiblockSaveDelegate = isMultiblockSaveDelegate;
+                this.getMultiblockController = getMultiblockController;
+                this.isAssembled = isAssembled;
+                this.isAssembledAndActive = isAssembledAndActive;
+                this.isMachineActive = isMachineActive;
+                this.getFuelAmount = getFuelAmount;
+                this.getWasteAmount = getWasteAmount;
+                this.getFuelHeatValue = getFuelHeatValue;
+                this.getReactorHeatValue = getReactorHeatValue;
+                this.getRotorSpeed = getRotorSpeed;
+                this.isInductorEngaged = isInductorEngaged;
+                this.getEnergyGeneratedLastTick = getEnergyGeneratedLastTick;
+                this.getRotorEfficiencyLastTick = getRotorEfficiencyLastTick;
+                this.getEnergyStored = getEnergyStored;
+                this.forgeEnergyEnumArg = forgeEnergyEnumArg;
+            }
+
+            static ZeroCoreReflectCache inspect(Class<?> type) {
+                Method energyStoredMethod = null;
+                Object feEnum = null;
+                try {
+                    for (Method m : type.getMethods()) {
+                        if (!"getEnergyStored".equals(m.getName()) || m.getParameterCount() != 1) continue;
+                        Class<?> pt = m.getParameterTypes()[0];
+                        if (pt.isEnum()) {
+                            for (Object c : pt.getEnumConstants()) {
+                                if ("ForgeEnergy".equals(String.valueOf(c))) {
+                                    energyStoredMethod = m;
+                                    feEnum = c;
+                                    break;
+                                }
+                            }
+                        }
+                        if (energyStoredMethod != null) break;
+                    }
+                } catch (Throwable ignored) {
+                    // Safe ignore
+                }
+                return new ZeroCoreReflectCache(
+                        findZeroArg(type, "isMachineAssembled"),
+                        findZeroArg(type, "isConnected"),
+                        findZeroArg(type, "isMultiblockSaveDelegate"),
+                        findZeroArg(type, "getMultiblockController"),
+                        findZeroArg(type, "isAssembled"),
+                        findZeroArg(type, "isAssembledAndActive"),
+                        findZeroArg(type, "isMachineActive"),
+                        findZeroArg(type, "getFuelAmount"),
+                        findZeroArg(type, "getWasteAmount"),
+                        findZeroArg(type, "getFuelHeatValue"),
+                        findZeroArg(type, "getReactorHeatValue"),
+                        findZeroArg(type, "getRotorSpeed"),
+                        findZeroArg(type, "isInductorEngaged"),
+                        findZeroArg(type, "getEnergyGeneratedLastTick"),
+                        findZeroArg(type, "getRotorEfficiencyLastTick"),
+                        energyStoredMethod,
+                        feEnum
+                );
+            }
+
+            private static Method findZeroArg(Class<?> type, String name) {
+                try {
+                    Method m = type.getMethod(name);
+                    return m.getParameterCount() == 0 ? m : null;
+                } catch (Throwable ignored) {
+                    return null;
+                }
+            }
+        }
+
         private LiveWorldBridge() {
         }
 
@@ -3096,6 +4207,74 @@ public final class FactoryVerifier {
             } catch (Exception e) {
                 return JsonUtil.err("SNAPSHOT_ERROR", "Snapshot failed at (" + x + "," + y + "," + z + "): " + e.getMessage());
             }
+        }
+
+        static List<JsonObject> captureBatch(int[] xs, int[] ys, int[] zs, String dimension) {
+            int n = xs.length;
+            try {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc == null) {
+                    List<JsonObject> errs = new ArrayList<>(n);
+                    for (int i = 0; i < n; i++) {
+                        errs.add(JsonUtil.err("NO_CLIENT", "Minecraft instance is null"));
+                    }
+                    return errs;
+                }
+
+                if (mc.hasSingleplayerServer()) {
+                    IntegratedServer srv = mc.getSingleplayerServer();
+                    if (srv != null) {
+                        Supplier<List<JsonObject>> task = () -> {
+                            ServerLevel level = resolveServerLevel(srv, mc.level, dimension);
+                            if (level == null) {
+                                List<JsonObject> errs = new ArrayList<>(n);
+                                for (int i = 0; i < n; i++) {
+                                    errs.add(JsonUtil.err("NO_LEVEL", "ServerLevel unavailable"));
+                                }
+                                return errs;
+                            }
+                            return captureBatchFromLevel(level, xs, ys, zs, true);
+                        };
+                        return srv.isSameThread()
+                                ? task.get()
+                                : srv.submit(task).get(SNAPSHOT_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+                    }
+                }
+
+                Supplier<List<JsonObject>> clientTask = () -> {
+                    ClientLevel level = mc.level;
+                    if (level == null) {
+                        List<JsonObject> errs = new ArrayList<>(n);
+                        for (int i = 0; i < n; i++) {
+                            errs.add(JsonUtil.err("NO_WORLD", "Client is not in a world"));
+                        }
+                        return errs;
+                    }
+                    return captureBatchFromLevel(level, xs, ys, zs, false);
+                };
+                return mc.isSameThread()
+                        ? clientTask.get()
+                        : mc.submit(clientTask).get(SNAPSHOT_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+            } catch (Exception e) {
+                List<JsonObject> errs = new ArrayList<>(n);
+                for (int i = 0; i < n; i++) {
+                    errs.add(JsonUtil.err("SNAPSHOT_ERROR",
+                            "Batch snapshot failed at (" + xs[i] + "," + ys[i] + "," + zs[i] + "): " + e.getMessage()));
+                }
+                return errs;
+            }
+        }
+
+        private static List<JsonObject> captureBatchFromLevel(
+                Level level, int[] xs, int[] ys, int[] zs, boolean authoritative) {
+            int n = xs.length;
+            List<JsonObject> out = new ArrayList<>(n);
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+            for (int i = 0; i < n; i++) {
+                cursor.set(xs[i], ys[i], zs[i]);
+                out.add(captureFromLevel(level, cursor, authoritative));
+            }
+            return out;
         }
 
         private static ServerLevel resolveServerLevel(IntegratedServer srv, ClientLevel clientLevel, String dim) {
@@ -3180,67 +4359,67 @@ public final class FactoryVerifier {
 
         private static JsonObject captureZeroCoreMultiblock(BlockEntity be) {
             try {
-                var isAsmMethod = be.getClass().getMethod("isMachineAssembled");
-                if (isAsmMethod.getParameterCount() != 0) return null;
-                Object asmRaw = isAsmMethod.invoke(be);
+                ZeroCoreReflectCache beCache = ZEROCORE_CACHE.get(be.getClass());
+                if (beCache.isMachineAssembled == null) return null;
+                Object asmRaw = beCache.isMachineAssembled.invoke(be);
                 if (!(asmRaw instanceof Boolean assembled)) return null;
 
                 JsonObject mb = new JsonObject();
                 mb.addProperty("provider", "zerocore");
                 mb.addProperty("assembled", assembled);
 
-                Boolean connected = invokeBoolZeroArg(be, "isConnected");
+                Boolean connected = invokeBoolMethod(be, beCache.isConnected);
                 if (connected != null) mb.addProperty("connected", connected);
-                Boolean delegate = invokeBoolZeroArg(be, "isMultiblockSaveDelegate");
+                Boolean delegate = invokeBoolMethod(be, beCache.isMultiblockSaveDelegate);
                 if (delegate != null) mb.addProperty("saveDelegate", delegate);
 
-                try {
-                    var getCtrl = be.getClass().getMethod("getMultiblockController");
-                    Object optObj = getCtrl.invoke(be);
-                    Object ctrl = (optObj instanceof Optional<?> opt) ? opt.orElse(null) : optObj;
-                    if (ctrl != null) {
-                        Boolean ctrlAsm = invokeBoolZeroArg(ctrl, "isAssembled");
-                        if (ctrlAsm != null) {
-                            mb.addProperty("assembled", assembled && ctrlAsm);
+                if (beCache.getMultiblockController != null) {
+                    try {
+                        Object optObj = beCache.getMultiblockController.invoke(be);
+                        Object ctrl = (optObj instanceof Optional<?> opt) ? opt.orElse(null) : optObj;
+                        if (ctrl != null) {
+                            ZeroCoreReflectCache ctrlCache = ZEROCORE_CACHE.get(ctrl.getClass());
+                            Boolean ctrlAsm = invokeBoolMethod(ctrl, ctrlCache.isAssembled);
+                            if (ctrlAsm != null) {
+                                mb.addProperty("assembled", assembled && ctrlAsm);
+                            }
+                            Boolean active = invokeBoolMethod(ctrl, ctrlCache.isAssembledAndActive);
+                            if (active == null) active = invokeBoolMethod(ctrl, ctrlCache.isMachineActive);
+                            if (active != null) mb.addProperty("active", active);
+
+                            Double fuel = invokeDoubleMethod(ctrl, ctrlCache.getFuelAmount);
+                            if (fuel != null) mb.addProperty("fuelAmount", fuel);
+                            Double waste = invokeDoubleMethod(ctrl, ctrlCache.getWasteAmount);
+                            if (waste != null) mb.addProperty("wasteAmount", waste);
+                            Double fuelHeat = invokeOptionalDoubleMethod(ctrl, ctrlCache.getFuelHeatValue);
+                            if (fuelHeat != null) mb.addProperty("fuelHeat", fuelHeat);
+                            Double reactorHeat = invokeOptionalDoubleMethod(ctrl, ctrlCache.getReactorHeatValue);
+                            if (reactorHeat != null) mb.addProperty("reactorHeat", reactorHeat);
+                            Double rpm = invokeDoubleMethod(ctrl, ctrlCache.getRotorSpeed);
+                            if (rpm != null) mb.addProperty("rotorSpeedRpm", rpm);
+                            Boolean coils = invokeBoolMethod(ctrl, ctrlCache.isInductorEngaged);
+                            if (coils != null) mb.addProperty("coilsEngaged", coils);
+                            Double energyTick = invokeDoubleMethod(ctrl, ctrlCache.getEnergyGeneratedLastTick);
+                            if (energyTick != null) mb.addProperty("energyPerTick", energyTick);
+                            Double rotorEff = invokeDoubleMethod(ctrl, ctrlCache.getRotorEfficiencyLastTick);
+                            if (rotorEff != null) mb.addProperty("rotorEfficiency", rotorEff);
+
+                            Double storedFe = invokeZeroCoreEnergyStored(ctrl, ctrlCache);
+                            if (storedFe != null) mb.addProperty("energyStored", storedFe);
                         }
-                        Boolean active = invokeBoolZeroArg(ctrl, "isAssembledAndActive");
-                        if (active == null) active = invokeBoolZeroArg(ctrl, "isMachineActive");
-                        if (active != null) mb.addProperty("active", active);
-
-                        Double fuel = invokeDoubleZeroArg(ctrl, "getFuelAmount");
-                        if (fuel != null) mb.addProperty("fuelAmount", fuel);
-                        Double waste = invokeDoubleZeroArg(ctrl, "getWasteAmount");
-                        if (waste != null) mb.addProperty("wasteAmount", waste);
-                        Double fuelHeat = invokeOptionalDoubleZeroArg(ctrl, "getFuelHeatValue");
-                        if (fuelHeat != null) mb.addProperty("fuelHeat", fuelHeat);
-                        Double reactorHeat = invokeOptionalDoubleZeroArg(ctrl, "getReactorHeatValue");
-                        if (reactorHeat != null) mb.addProperty("reactorHeat", reactorHeat);
-                        Double rpm = invokeDoubleZeroArg(ctrl, "getRotorSpeed");
-                        if (rpm != null) mb.addProperty("rotorSpeedRpm", rpm);
-                        Boolean coils = invokeBoolZeroArg(ctrl, "isInductorEngaged");
-                        if (coils != null) mb.addProperty("coilsEngaged", coils);
-                        Double energyTick = invokeDoubleZeroArg(ctrl, "getEnergyGeneratedLastTick");
-                        if (energyTick != null) mb.addProperty("energyPerTick", energyTick);
-                        Double rotorEff = invokeDoubleZeroArg(ctrl, "getRotorEfficiencyLastTick");
-                        if (rotorEff != null) mb.addProperty("rotorEfficiency", rotorEff);
-
-                        Double storedFe = invokeZeroCoreEnergyStored(ctrl);
-                        if (storedFe != null) mb.addProperty("energyStored", storedFe);
+                    } catch (Throwable ignored) {
+                        // Controller inspection is additive telemetry; part-level assembled remains authoritative.
                     }
-                } catch (Throwable ignored) {
-                    // Controller inspection is additive telemetry; part-level assembled remains authoritative.
                 }
                 return mb;
-            } catch (NoSuchMethodException ignored) {
-                return null;
             } catch (Throwable ignored) {
                 return null;
             }
         }
 
-        private static Boolean invokeBoolZeroArg(Object target, String name) {
+        private static Boolean invokeBoolMethod(Object target, Method m) {
+            if (m == null) return null;
             try {
-                var m = target.getClass().getMethod(name);
                 Object r = m.invoke(target);
                 return (r instanceof Boolean b) ? b : null;
             } catch (Throwable ignored) {
@@ -3248,9 +4427,9 @@ public final class FactoryVerifier {
             }
         }
 
-        private static Double invokeDoubleZeroArg(Object target, String name) {
+        private static Double invokeDoubleMethod(Object target, Method m) {
+            if (m == null) return null;
             try {
-                var m = target.getClass().getMethod(name);
                 Object r = m.invoke(target);
                 if (r instanceof Number n) {
                     double d = n.doubleValue();
@@ -3262,9 +4441,9 @@ public final class FactoryVerifier {
             }
         }
 
-        private static Double invokeOptionalDoubleZeroArg(Object target, String name) {
+        private static Double invokeOptionalDoubleMethod(Object target, Method m) {
+            if (m == null) return null;
             try {
-                var m = target.getClass().getMethod(name);
                 Object r = m.invoke(target);
                 if (r instanceof Number n) {
                     double d = n.doubleValue();
@@ -3284,33 +4463,20 @@ public final class FactoryVerifier {
             }
         }
 
-        private static Double invokeZeroCoreEnergyStored(Object ctrl) {
+        private static Double invokeZeroCoreEnergyStored(Object ctrl, ZeroCoreReflectCache cache) {
+            if (cache.getEnergyStored == null || cache.forgeEnergyEnumArg == null) return null;
             try {
-                for (var m : ctrl.getClass().getMethods()) {
-                    if (!"getEnergyStored".equals(m.getName()) || m.getParameterCount() != 1) continue;
-                    Class<?> pt = m.getParameterTypes()[0];
-                    Object arg = null;
-                    if (pt.isEnum()) {
-                        for (Object c : pt.getEnumConstants()) {
-                            if ("ForgeEnergy".equals(String.valueOf(c))) {
-                                arg = c;
-                                break;
-                            }
-                        }
-                    }
-                    if (arg == null) continue;
-                    Object wa = m.invoke(ctrl, arg);
-                    if (wa instanceof Number n) {
+                Object wa = cache.getEnergyStored.invoke(ctrl, cache.forgeEnergyEnumArg);
+                if (wa instanceof Number n) {
+                    double d = n.doubleValue();
+                    return Double.isFinite(d) ? d : null;
+                }
+                if (wa != null) {
+                    var dv = wa.getClass().getMethod("doubleValue");
+                    Object dr = dv.invoke(wa);
+                    if (dr instanceof Number n) {
                         double d = n.doubleValue();
                         return Double.isFinite(d) ? d : null;
-                    }
-                    if (wa != null) {
-                        var dv = wa.getClass().getMethod("doubleValue");
-                        Object dr = dv.invoke(wa);
-                        if (dr instanceof Number n) {
-                            double d = n.doubleValue();
-                            return Double.isFinite(d) ? d : null;
-                        }
                     }
                 }
             } catch (Throwable ignored) {
@@ -3325,16 +4491,13 @@ public final class FactoryVerifier {
 
         private static JsonObject captureCapabilities(Level level, BlockPos pos, BlockState state, BlockEntity be) {
             JsonObject caps = new JsonObject();
-            List<Direction> dirs = new ArrayList<>(7);
-            dirs.add(null);
-            Collections.addAll(dirs, Direction.values());
 
             // EnergyHandler (take max across sides/null — shared buffer!)
             JsonObject energySides = new JsonObject();
             long maxEnergy = -1L;
             long maxCap = -1L;
             boolean hasEnergy = false;
-            for (Direction dir : dirs) {
+            for (Direction dir : SNAPSHOT_DIRS) {
                 try {
                     EnergyHandler eh = level.getCapability(Capabilities.Energy.BLOCK, pos, state, be, dir);
                     if (eh == null) continue;
@@ -3363,9 +4526,9 @@ public final class FactoryVerifier {
             JsonObject itemSides = new JsonObject();
             boolean hasItems = false;
             long bestItemTotal = -1L;
-            JsonObject bestItemCounts = new JsonObject();
-            JsonArray bestItemSlots = new JsonArray();
-            for (Direction dir : dirs) {
+            JsonObject bestItemCounts = null;
+            JsonArray bestItemSlots = null;
+            for (Direction dir : SNAPSHOT_DIRS) {
                 try {
                     ResourceHandler<ItemResource> ih = level.getCapability(Capabilities.Item.BLOCK, pos, state, be, dir);
                     if (ih == null) continue;
@@ -3400,8 +4563,8 @@ public final class FactoryVerifier {
                     if (sideTotal > bestItemTotal || dir == null) {
                         if (dir == null || !itemSides.has("null")) {
                             bestItemTotal = sideTotal;
-                            bestItemCounts = countsObj.deepCopy();
-                            bestItemSlots = slotsArr.deepCopy();
+                            bestItemCounts = countsObj;
+                            bestItemSlots = slotsArr;
                         }
                     }
                 } catch (Throwable ignored) {
@@ -3411,8 +4574,8 @@ public final class FactoryVerifier {
             if (hasItems) {
                 JsonObject io = new JsonObject();
                 io.addProperty("totalCount", Math.max(0L, bestItemTotal));
-                io.add("counts", bestItemCounts);
-                io.add("slots", bestItemSlots);
+                io.add("counts", bestItemCounts != null ? bestItemCounts.deepCopy() : new JsonObject());
+                io.add("slots", bestItemSlots != null ? bestItemSlots.deepCopy() : new JsonArray());
                 io.add("sides", itemSides);
                 caps.add("items", io);
             }
@@ -3421,9 +4584,9 @@ public final class FactoryVerifier {
             JsonObject fluidSides = new JsonObject();
             boolean hasFluids = false;
             long bestFluidTotal = -1L;
-            JsonObject bestFluidAmounts = new JsonObject();
-            JsonArray bestTanks = new JsonArray();
-            for (Direction dir : dirs) {
+            JsonObject bestFluidAmounts = null;
+            JsonArray bestTanks = null;
+            for (Direction dir : SNAPSHOT_DIRS) {
                 try {
                     ResourceHandler<FluidResource> fh = level.getCapability(Capabilities.Fluid.BLOCK, pos, state, be, dir);
                     if (fh == null) continue;
@@ -3458,8 +4621,8 @@ public final class FactoryVerifier {
                     if (sideTotal > bestFluidTotal || dir == null) {
                         if (dir == null || !fluidSides.has("null")) {
                             bestFluidTotal = sideTotal;
-                            bestFluidAmounts = amtsObj.deepCopy();
-                            bestTanks = tanksArr.deepCopy();
+                            bestFluidAmounts = amtsObj;
+                            bestTanks = tanksArr;
                         }
                     }
                 } catch (Throwable ignored) {
@@ -3469,8 +4632,8 @@ public final class FactoryVerifier {
             if (hasFluids) {
                 JsonObject fo = new JsonObject();
                 fo.addProperty("totalMb", Math.max(0L, bestFluidTotal));
-                fo.add("amounts", bestFluidAmounts);
-                fo.add("tanks", bestTanks);
+                fo.add("amounts", bestFluidAmounts != null ? bestFluidAmounts.deepCopy() : new JsonObject());
+                fo.add("tanks", bestTanks != null ? bestTanks.deepCopy() : new JsonArray());
                 fo.add("sides", fluidSides);
                 caps.add("fluids", fo);
             }
