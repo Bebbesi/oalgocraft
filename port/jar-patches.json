@@ -18748,6 +18748,20 @@
         "--apply",
         "{mods}/Mekanism-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_rftools_card_clicks_26_4.py",
+      "jars": [
+        "McJty-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/McJty-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/McJty-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
