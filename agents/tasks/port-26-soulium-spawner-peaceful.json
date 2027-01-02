@@ -1,0 +1,11 @@
+{
+  "id": "port-26-soulium-spawner-peaceful",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the crash when a Soulium Spawner is used for a monster on Peaceful",
+  "description": "On Peaceful, putting the essence of a monster into a Soulium Spawner (Mystical Agriculture) closed the game, and the world closed again each time the block came into view. The spawner now shows no mob in that case.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched Mystical-Suite-26.4.jar still has to be published."
+}

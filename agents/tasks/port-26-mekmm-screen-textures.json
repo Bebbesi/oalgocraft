@@ -1,0 +1,11 @@
+{
+  "id": "port-26-mekmm-screen-textures",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Repair the screens of three Mekanism add-ons",
+  "description": "No more pink and black squares in the factories and wireless stations of Mekanism More Machine and in the laser turrets. The output slots of the Planting Station and the inventory of the Compact Fusion Reactor lie in the right place.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched Mekanism-Suite-26.4.jar still has to be published."
+}
