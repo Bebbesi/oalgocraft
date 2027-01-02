@@ -1,6 +1,7 @@
 package com.oalgocraft.client;
 
 import com.oalgocraft.client.adastra.AdAstraModels;
+import com.oalgocraft.client.compat.StaleClientReferences;
 import com.oalgocraft.client.ctl.OalgoControlServer;
 import com.oalgocraft.client.render.DeferredSpriteCloseHelper;
 import com.oalgocraft.client.render.gui.OalgoGuiBlockRenderState;
@@ -47,5 +48,6 @@ public final class OalgoCraftClient {
         });
         NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, event ->
                 DeferredSpriteCloseHelper.flushAllImmediate());
+        StaleClientReferences.register();
     }
 }

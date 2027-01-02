@@ -127,6 +127,10 @@ public final class CompanionActionExecutor {
         }
     }
 
+    public static void clearAllBehaviors() {
+        BEHAVIORS.clear();
+    }
+
     public static boolean isValidCombatStyle(String raw) {
         return raw != null && VALID_COMBAT_STYLES.contains(raw.trim().toLowerCase(Locale.ROOT));
     }
