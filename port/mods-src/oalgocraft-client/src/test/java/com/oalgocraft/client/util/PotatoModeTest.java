@@ -602,7 +602,8 @@ final class PotatoModeTest {
 
         double potatoMiB = rawAtlasBytesPotato / (1024.0 * 1024.0);
         double normalTotalMiB = (rawAtlasBytesNormal + rawPbrBytesEliminated) / (1024.0 * 1024.0);
-        assertTrue(potatoMiB <= 6.0,
+        // LatexCraft Omega expands to 62 biomes / 979 items / 1,342+ block albedos (~6.24 MiB capped at <=32px).
+        assertTrue(potatoMiB <= 8.0,
                 "LatexCraft Potato Mode block+item atlas footprint too high: " + potatoMiB + " MiB");
         assertTrue(rawAtlasBytesPotato * 5L < (rawAtlasBytesNormal + rawPbrBytesEliminated),
                 "Potato Mode should cut LatexCraft block+item raw RGBA by >80% (was " + normalTotalMiB + " MiB -> " + potatoMiB + " MiB)");
