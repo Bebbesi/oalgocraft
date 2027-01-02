@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-aqua-reef-life",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.aqua.reef.ModAquaReefMobsV3",
+      "method": "register",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.aqua.reef.client.ModAquaReefMobsV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "misc": [
+      "v3_crystal_reef_seahorse_silicone_shard",
+      "v3_phosphor_nautilus_shell",
+      "v3_glowing_sea_dragon_amber_droplet"
+    ],
+    "spawn_eggs": [
+      "v3_crystal_reef_seahorse_spawn_egg",
+      "v3_phosphor_nautilus_spawn_egg",
+      "v3_glowing_sea_dragon_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_crystal_reef_seahorse": "Crystal Reef Seahorse",
+    "entity.latexcraft.v3_glowing_sea_dragon": "Glowing Sea Dragon",
+    "entity.latexcraft.v3_phosphor_nautilus": "Phosphor Nautilus",
+    "item.latexcraft.v3_crystal_reef_seahorse_silicone_shard": "Crystal Reef Silicone Shard",
+    "item.latexcraft.v3_crystal_reef_seahorse_spawn_egg": "Crystal Reef Seahorse Spawn Egg",
+    "item.latexcraft.v3_glowing_sea_dragon_amber_droplet": "Prismatic Amber Droplet",
+    "item.latexcraft.v3_glowing_sea_dragon_spawn_egg": "Glowing Sea Dragon Spawn Egg",
+    "item.latexcraft.v3_phosphor_nautilus_shell": "Phosphor Nautilus Shell",
+    "item.latexcraft.v3_phosphor_nautilus_spawn_egg": "Phosphor Nautilus Spawn Egg"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_crystal_reef_seahorse": "Cavalluccio della Barriera Cristallina",
+    "entity.latexcraft.v3_glowing_sea_dragon": "Drago Marino Luminescente",
+    "entity.latexcraft.v3_phosphor_nautilus": "Nautilo Fosforescente",
+    "item.latexcraft.v3_crystal_reef_seahorse_silicone_shard": "Scheggia di Silicone della Barriera di Lattice",
+    "item.latexcraft.v3_crystal_reef_seahorse_spawn_egg": "Uovo Generatore di Cavalluccio della Barriera Cristallina",
+    "item.latexcraft.v3_glowing_sea_dragon_amber_droplet": "Goccia di Ambra Prismatica di Lattice",
+    "item.latexcraft.v3_glowing_sea_dragon_spawn_egg": "Uovo Generatore di Drago Marino Luminescente",
+    "item.latexcraft.v3_phosphor_nautilus_shell": "Conchiglia di Nautilo Fosforescente",
+    "item.latexcraft.v3_phosphor_nautilus_spawn_egg": "Uovo Generatore di Nautilo Fosforescente"
+  },
+  "tags": {
+    "latexcraft:entity_type/v3_aqua_reef_creatures": [
+      "latexcraft:v3_crystal_reef_seahorse",
+      "latexcraft:v3_phosphor_nautilus",
+      "latexcraft:v3_glowing_sea_dragon"
+    ],
+    "latexcraft:item/v3_aqua_reef_drops": [
+      "latexcraft:v3_crystal_reef_seahorse_silicone_shard",
+      "latexcraft:v3_phosphor_nautilus_shell",
+      "latexcraft:v3_glowing_sea_dragon_amber_droplet"
+    ],
+    "minecraft:entity_type/aquatic": [
+      "latexcraft:v3_crystal_reef_seahorse",
+      "latexcraft:v3_phosphor_nautilus",
+      "latexcraft:v3_glowing_sea_dragon"
+    ],
+    "minecraft:entity_type/can_breathe_under_water": [
+      "latexcraft:v3_crystal_reef_seahorse",
+      "latexcraft:v3_phosphor_nautilus",
+      "latexcraft:v3_glowing_sea_dragon"
+    ]
+  }
+}

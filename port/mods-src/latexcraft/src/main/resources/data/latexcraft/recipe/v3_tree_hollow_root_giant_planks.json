@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#latexcraft:hollow_root_giant_logs"
+  ],
+  "result": {
+    "id": "latexcraft:hollow_root_giant_planks",
+    "count": 4
+  }
+}

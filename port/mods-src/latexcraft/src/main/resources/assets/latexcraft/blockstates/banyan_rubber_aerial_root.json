@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "part=single": {
+      "model": "latexcraft:block/banyan_rubber_aerial_root"
+    },
+    "part=top": {
+      "model": "latexcraft:block/banyan_rubber_aerial_root"
+    },
+    "part=middle": {
+      "model": "latexcraft:block/banyan_rubber_aerial_root",
+      "y": 90
+    },
+    "part=bottom": {
+      "model": "latexcraft:block/banyan_rubber_aerial_root",
+      "y": 180
+    }
+  }
+}

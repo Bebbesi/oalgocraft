@@ -1,0 +1,27 @@
+{
+  "feature": "latexcraft:v3_volc_molten_latex_cliff_cascade",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 48
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 72
+        },
+        "max_inclusive": {
+          "absolute": 176
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ISI",
+    "SRS",
+    "ISI"
+  ],
+  "key": {
+    "I": "minecraft:iron_nugget",
+    "S": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:rubber_steel_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_riveted_ferro_plating",
+    "count": 6
+  }
+}

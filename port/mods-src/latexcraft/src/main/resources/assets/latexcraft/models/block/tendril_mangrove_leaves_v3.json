@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/leaves",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "all": "latexcraft:block/tendril_mangrove_leaves_v3",
+    "particle": "latexcraft:block/tendril_mangrove_leaves_v3"
+  }
+}

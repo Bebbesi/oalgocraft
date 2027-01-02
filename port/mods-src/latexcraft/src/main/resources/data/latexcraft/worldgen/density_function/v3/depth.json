@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:gradient",
+  "axis": "y",
+  "from_coordinate": -56,
+  "from_value": 1.1,
+  "to_coordinate": 24,
+  "to_value": 0.0
+}

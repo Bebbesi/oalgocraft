@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CBC",
+    "BGB",
+    "CBC"
+  ],
+  "key": {
+    "C": "latexcraft:citadel_slate_block",
+    "B": "latexcraft:vulcanized_basalt_bricks",
+    "G": "minecraft:glow_ink_sac"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_sunken_phosphor_bricks",
+    "count": 6
+  }
+}

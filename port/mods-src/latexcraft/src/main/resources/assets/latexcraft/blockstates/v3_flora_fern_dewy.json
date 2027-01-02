@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_fern_dewy"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_dewy",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_dewy",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_dewy",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_dewy_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_dewy_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_dewy_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_dewy_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_dewy_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_dewy_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_dewy_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_dewy_var3",
+        "y": 270
+      }
+    ]
+  }
+}

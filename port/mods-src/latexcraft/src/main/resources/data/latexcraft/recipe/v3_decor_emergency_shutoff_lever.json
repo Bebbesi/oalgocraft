@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SRS",
+    "VLV",
+    "SHS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "R": "minecraft:redstone_torch",
+    "V": "latexcraft:crimson_latex_block",
+    "L": "minecraft:lever",
+    "H": "latexcraft:hazard_rubber_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_emergency_shutoff_lever",
+    "count": 2
+  }
+}

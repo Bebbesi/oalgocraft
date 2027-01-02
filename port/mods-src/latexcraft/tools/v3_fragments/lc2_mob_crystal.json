@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-mob-crystal",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.crystal.ModCrystalMobsV3",
+      "method": "register",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.crystal.client.ModCrystalMobsV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "spawn_eggs": [
+      "v3_ferro_polymer_sentinel_spawn_egg",
+      "v3_prismatic_crystal_stag_spawn_egg",
+      "v3_chrome_drone_automaton_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_ferro_polymer_sentinel": "Ferro-Polymer Sentinel",
+    "entity.latexcraft.v3_prismatic_crystal_stag": "Prismatic Crystal Stag",
+    "entity.latexcraft.v3_chrome_drone_automaton": "Chrome-Latex Drone Automaton",
+    "item.latexcraft.v3_ferro_polymer_sentinel_spawn_egg": "Ferro-Polymer Sentinel Spawn Egg",
+    "item.latexcraft.v3_prismatic_crystal_stag_spawn_egg": "Prismatic Crystal Stag Spawn Egg",
+    "item.latexcraft.v3_chrome_drone_automaton_spawn_egg": "Chrome-Latex Drone Automaton Spawn Egg",
+    "subtitles.latexcraft.v3_ferro_polymer_sentinel_pulse": "Ferro-polymer sentinel discharges shield pulse",
+    "subtitles.latexcraft.v3_prismatic_crystal_stag_chime": "Prismatic crystal stag antlers resonate",
+    "subtitles.latexcraft.v3_chrome_drone_automaton_scan": "Chrome-latex drone sweeps perimeter"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_ferro_polymer_sentinel": "Sentinella Ferro-Polimerica",
+    "entity.latexcraft.v3_prismatic_crystal_stag": "Cervo di Cristallo Prismatico",
+    "entity.latexcraft.v3_chrome_drone_automaton": "Automa Drone in Cromo-Lattice",
+    "item.latexcraft.v3_ferro_polymer_sentinel_spawn_egg": "Uovo Generatore di Sentinella Ferro-Polimerica",
+    "item.latexcraft.v3_prismatic_crystal_stag_spawn_egg": "Uovo Generatore di Cervo di Cristallo Prismatico",
+    "item.latexcraft.v3_chrome_drone_automaton_spawn_egg": "Uovo Generatore di Automa Drone in Cromo-Lattice",
+    "subtitles.latexcraft.v3_ferro_polymer_sentinel_pulse": "Sentinella ferro-polimerica scarica impulso di scudo",
+    "subtitles.latexcraft.v3_prismatic_crystal_stag_chime": "Palchi del cervo di cristallo prismatico risuonano",
+    "subtitles.latexcraft.v3_chrome_drone_automaton_scan": "Automa drone in cromo-lattice scansiona il perimetro"
+  },
+  "tags": {
+    "minecraft:entity_type/fall_damage_immune": [
+      "latexcraft:v3_chrome_drone_automaton"
+    ],
+    "latexcraft:entity_type/v3_crystal_mobs": [
+      "latexcraft:v3_ferro_polymer_sentinel",
+      "latexcraft:v3_prismatic_crystal_stag",
+      "latexcraft:v3_chrome_drone_automaton"
+    ]
+  },
+  "sounds_extra": {
+    "v3_ferro_polymer_sentinel_pulse": {
+      "subtitle": "subtitles.latexcraft.v3_ferro_polymer_sentinel_pulse",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_ferro_polymer_sentinel_pulse",
+          "volume": 0.55,
+          "attenuation_distance": 20
+        }
+      ]
+    },
+    "v3_prismatic_crystal_stag_chime": {
+      "subtitle": "subtitles.latexcraft.v3_prismatic_crystal_stag_chime",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_prismatic_crystal_stag_chime",
+          "volume": 0.5,
+          "attenuation_distance": 18
+        }
+      ]
+    },
+    "v3_chrome_drone_automaton_scan": {
+      "subtitle": "subtitles.latexcraft.v3_chrome_drone_automaton_scan",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_chrome_drone_automaton_scan",
+          "volume": 0.48,
+          "attenuation_distance": 16
+        }
+      ]
+    }
+  }
+}

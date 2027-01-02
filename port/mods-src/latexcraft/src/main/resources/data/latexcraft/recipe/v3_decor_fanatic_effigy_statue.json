@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " O ",
+    "LCL",
+    "BBB"
+  ],
+  "key": {
+    "O": "latexcraft:obsidian_latex_crystal",
+    "L": "latexcraft:black_latex_block",
+    "C": "latexcraft:crimson_latex_block",
+    "B": "latexcraft:chiseled_vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_fanatic_effigy_statue",
+    "count": 1
+  }
+}

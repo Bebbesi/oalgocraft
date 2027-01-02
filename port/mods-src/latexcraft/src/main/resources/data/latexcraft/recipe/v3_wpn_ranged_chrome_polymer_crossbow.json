@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CPC",
+    "EXR",
+    " S "
+  ],
+  "key": {
+    "C": "latexcraft:chrome_ferrite_plate",
+    "P": "latexcraft:elastium_sheet",
+    "E": "latexcraft:elastium_ingot",
+    "X": "minecraft:crossbow",
+    "R": "latexcraft:infusion_chamber_coil_cell",
+    "S": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:v3_chrome_polymer_crossbow",
+    "count": 1
+  }
+}

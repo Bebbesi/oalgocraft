@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/obsidian_spirewood_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/obsidian_spirewood_planks"
+    },
+    "type=top": {
+      "model": "latexcraft:block/obsidian_spirewood_slab_top"
+    }
+  }
+}

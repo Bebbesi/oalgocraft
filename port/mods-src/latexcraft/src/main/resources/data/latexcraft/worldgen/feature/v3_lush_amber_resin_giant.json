@@ -1,0 +1,7 @@
+{
+  "type": "latexcraft:crimson_resin_tree",
+  "min_height": 10,
+  "max_height": 16,
+  "fork_count": 4,
+  "tendril_chance": 0.4
+}

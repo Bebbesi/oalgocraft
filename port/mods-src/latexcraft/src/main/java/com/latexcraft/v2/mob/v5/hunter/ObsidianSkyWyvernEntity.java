@@ -3,6 +3,7 @@ package com.latexcraft.v2.mob.v5.hunter;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -334,8 +335,20 @@ public class ObsidianSkyWyvernEntity extends Monster {
     }
 
     @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.62F;
+    }
+
+    @Override
     public int getAmbientSoundInterval() {
-        return 140;
+        return 260;
     }
 
     @Override
@@ -471,7 +484,7 @@ public class ObsidianSkyWyvernEntity extends Monster {
                                 this.wyvern.getZ(),
                                 ModSoundsV2.SWOOPER_SWOOP.get(),
                                 SoundSource.HOSTILE,
-                                1.0F,
+                                0.76F,
                                 1.12F);
                     }
                 }

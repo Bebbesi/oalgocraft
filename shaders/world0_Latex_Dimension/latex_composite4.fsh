@@ -68,6 +68,7 @@ uniform float caveDetection;
 
 uniform float eyeAltitude;
 uniform float sunElevation;
+uniform vec3 fogColor;
 
 float ld(float depth) {
 	return 1.0 / (zMults.y - depth * zMults.z);		// (-depth * (far - near)) = (2.0 * near)/ld - far - near
@@ -389,15 +390,77 @@ void main() {
   ////// --------------- distort texcoords as a refraction effect
   vec2 refractedCoord = texcoord;
 
-  ////// --------------- MAIN COLOR BUFFER
+	////// --------------- MAIN COLOR BUFFER
 	#ifdef FAKE_REFRACTION_EFFECT
 		vec3 color = (albedo.a >= 0.01 && dot(tangentNormals, tangentNormals) > 1e-8)
 			? doRefractionEffect(refractedCoord, tangentNormals.xy, linearDistance, isReflectiveEntity)
 			: texelFetch(colortex3, ivec2(gl_FragCoord.xy), 0).rgb;
 	#else
-		// vec3 color = texture2D(colortex3, refractedCoord).rgb;
 		vec3 color = texelFetch(colortex3, ivec2(refractedCoord/texelSize),0).rgb;
 	#endif
+
+	////// --------------- MOLTEN BLACK LATEX HEAT SHIMMER (depth-guarded convective haze)
+	#ifdef OVERWORLD_SHADER
+		if (isEyeInWater == 0 && linearDistance < 50.0) {
+			ivec2 pxCoord = ivec2(gl_FragCoord.xy);
+			ivec2 c1Max = textureSize(colortex1, 0) - 1;
+			ivec2 d0Max = textureSize(depthtex0, 0) - 1;
+			ivec2 c3Max = textureSize(colortex3, 0) - 1;
+
+			float selfMask = decodeVec2(texelFetch(colortex1, clamp(pxCoord, ivec2(0), c1Max), 0).a).y;
+			bool selfMolten = abs(selfMask - 0.65) < 0.01;
+
+			int plumeStep1 = max(int(round(viewHeight * 0.011)), 4);
+			int plumeStep2 = max(int(round(viewHeight * 0.024)), 9);
+			ivec2 tap1 = clamp(pxCoord - ivec2(0, plumeStep1), ivec2(0), c1Max);
+			ivec2 tap2 = clamp(pxCoord - ivec2(0, plumeStep2), ivec2(0), c1Max);
+
+			float maskBelow1 = decodeVec2(texelFetch(colortex1, tap1, 0).a).y;
+			float maskBelow2 = decodeVec2(texelFetch(colortex1, tap2, 0).a).y;
+			float depthBelow1 = texelFetch(depthtex0, clamp(tap1, ivec2(0), d0Max), 0).x;
+			float depthBelow2 = texelFetch(depthtex0, clamp(tap2, ivec2(0), d0Max), 0).x;
+
+			// Depth guard prevents background lava behind a foreground wall/weapon from warping the foreground
+			float heatFactor = selfMolten ? 0.55 : 0.0;
+			if (abs(maskBelow1 - 0.65) < 0.01 && depthBelow1 <= z + 0.0025) {
+				heatFactor = max(heatFactor, 0.92);
+			}
+			if (abs(maskBelow2 - 0.65) < 0.01 && depthBelow2 <= z + 0.0025) {
+				heatFactor = max(heatFactor, 0.58);
+			}
+
+			if (heatFactor > 0.01) {
+				float distFade = smoothstep(50.0, 3.0, linearDistance);
+				vec2 edgeFade = clamp(min((1.0 - refractedCoord) / 0.04, refractedCoord / 0.04), 0.0, 1.0);
+				float shimmerMask = heatFactor * distFade * edgeFade.x * edgeFade.y;
+				float ht = frameTimeCounter * 4.2;
+				float waveX = sin(refractedCoord.y * 145.0 - ht * 1.45 + refractedCoord.x * 28.0) * 0.65
+					+ cos(refractedCoord.y * 230.0 - ht * 2.10 - refractedCoord.x * 42.0) * 0.35;
+				float waveY = cos(refractedCoord.x * 110.0 + refractedCoord.y * 95.0 - ht * 1.75) * 0.50;
+				vec2 heatOffset = vec2(waveX, waveY * 0.65) * (0.0019 * shimmerMask);
+				vec2 heatUV = clamp(refractedCoord + heatOffset, vec2(0.0), vec2(1.0));
+				ivec2 heatPx = clamp(ivec2(heatUV / texelSize), ivec2(0), c3Max);
+				float heatSampleDepth = texelFetch(depthtex0, clamp(heatPx, ivec2(0), d0Max), 0).x;
+				if (heatSampleDepth >= z - 0.003 || selfMolten) {
+					vec3 shimmerCol = texelFetch(colortex3, heatPx, 0).rgb;
+					if (!any(isnan(shimmerCol)) && !any(isinf(shimmerCol))) {
+						color = mix(color, shimmerCol, clamp(shimmerMask * 0.85, 0.0, 0.85));
+					}
+				}
+				// Subtle volcanic ember thermal haze right above active molten latex pools
+				if (!selfMolten) {
+					color += vec3(0.042, 0.007, 0.014) * (shimmerMask * (0.35 + 0.65 * cavernDepthFactor));
+				}
+			}
+		}
+	#endif
+
+	// Smooth 62-biome atmosphere fog color decoded from Minecraft / LatexDimensionAtmosphereV3
+	vec3 safeFogSrgb = (any(isnan(fogColor)) || any(isinf(fogColor))) ? vec3(0.88, 0.48, 0.60) : clamp(fogColor, 0.0, 1.0);
+	vec3 biomeFogLinear = toLinear(safeFogSrgb);
+	float biomeFogLuma = luma(biomeFogLinear);
+	bool hasValidBiomeFog = biomeFogLuma > 0.004;
+	vec3 biomeFogChroma = hasValidBiomeFog ? clamp(biomeFogLinear / max(biomeFogLuma, 0.08), vec3(0.25), vec3(1.85)) : vec3(1.0);
 
 	vec4 TranslucentShader = texture2D(colortex2, texcoord);
 	// color = vec3(texcoord-0.5,0.0) * mat3(gbufferModelViewInverse);
@@ -470,9 +533,13 @@ void main() {
 		vec3 ambUw = max(texelFetch(colortex4, ivec2(0, 37), 0).rgb, vec3(0.0)) / 1200.0;
 		float uwEnergy = clamp(luma(ambUw) * 0.85, mix(0.14, 0.42, uwDayMix), 0.95);
 		vec3 openWaterTint = mix(vec3(0.036, 0.052, 0.135), vec3(0.042, 0.155, 0.235), uwDayMix) * mix(0.48, 1.0, surfaceLightFactor);
+		if (hasValidBiomeFog) {
+			// Gently harmonize underwater water tint across all 10 bioluminescent aquatic & coastal biomes
+			openWaterTint = mix(openWaterTint, openWaterTint * mix(vec3(1.0), biomeFogChroma, 0.35), 0.55);
+		}
 		vec3 caveWaterTint = vec3(0.018, 0.010, 0.042);
 		vec3 uwScatterColor = mix(caveWaterTint, openWaterTint * uwEnergy, cavernSkyMask) * uwVerticalShade;
-		float scatterBlend = clamp(uwDepthScatter * 0.68 * (1.0 - 0.55 * uwEmissivePop), 0.0, 0.62);
+		float scatterBlend = clamp(uwDepthScatter * 0.68 * (1.0 - 0.62 * uwEmissivePop), 0.0, 0.60);
 		color.rgb = mix(color.rgb, uwScatterColor, scatterBlend);
 
 		// Keep foreground razor-sharp underwater (avoid Bliss's murky 0.5x bloomy-fog washout)
@@ -542,6 +609,10 @@ void main() {
 			vec3 moltenAbyssMist = vec3(0.062, 0.016, 0.022);
 			vec3 cavernMistColor = mix(baseCavernMist, geodeCavernMist, cavernBioLight * 0.68);
 			cavernMistColor = mix(cavernMistColor, moltenAbyssMist, moltenWarmth * 0.72) * verticalShade;
+			if (hasValidBiomeFog) {
+				// Smoothly honor subterranean biome palettes (flooded biolum grottos vs molten magma vaults vs root tunnels)
+				cavernMistColor = mix(cavernMistColor, clamp(biomeFogLinear * 0.14, vec3(0.010), vec3(0.095)) * verticalShade, 0.30);
+			}
 
 			// Preserve razor-sharp emissive glow pop (lava, geodes, crystals, lanterns, beacons, neon, vents)
 			float emissivePop = smoothstep(0.28, 1.35, emissiveLuma);
@@ -583,6 +654,10 @@ void main() {
 				vec3 twilightTint = mix(vec3(1.06, 0.40, 0.78), vec3(1.56, 0.72, 0.56), sunScatter);
 				vec3 nightTint = vec3(0.60, 0.20, 0.56);
 				vec3 mistHue = mix(mix(nightTint, dayTint, latexDayMix), twilightTint, latexTwilight * 0.55);
+				if (hasValidBiomeFog) {
+					// Smooth 62-biome surface fog transition across lush jungles, volcanic calderas, abyssal coasts & crystal plains
+					mistHue = mix(mistHue, biomeFogChroma * mix(0.65, 1.28, latexDayMix), 0.34);
+				}
 
 				float mistEnergy = max(luma(ambLight) * 1.15 + luma(sunLight) * (0.30 + 0.45 * sunScatter), mix(0.065, 0.38, latexDayMix));
 				vec3 mistRadiance = mistHue * mistEnergy;
@@ -616,9 +691,11 @@ void main() {
 		}
 	#endif
   
-////// --------------- lava (incandescent obsidian-amber molten abyss immersion)
+////// --------------- lava / molten black latex (incandescent obsidian-crimson molten abyss immersion)
 	if (isEyeInWater == 2){
-		color.rgb = mix(color.rgb, vec3(0.26, 0.042, 0.008), 1.0 - exp(-10.0 * clamp(linearDistance * 0.5, 0.0, 1.0)) * 0.5);
+		float moltenPulse = 0.90 + 0.10 * sin(frameTimeCounter * 2.2);
+		vec3 moltenImmersion = vec3(0.24, 0.028, 0.052) * moltenPulse;
+		color.rgb = mix(color.rgb, moltenImmersion, 1.0 - exp(-10.0 * clamp(linearDistance * 0.5, 0.0, 1.0)) * 0.5);
 		bloomyFogMult = 0.0;
 	}
 

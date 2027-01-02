@@ -1,0 +1,16 @@
+{
+  "fallback": "latexcraft:v3_str_dung_fanatic_catacombs_caps",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "latexcraft:v3_str_dung_fanatic_catacombs_side_room",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    }
+  ]
+}

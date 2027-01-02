@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-wpn-ranged",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.weapon.ranged.ModRangedWeaponsV3",
+      "method": "register",
+      "game_events_method": "registerGameEvents",
+      "order": 70
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.weapon.ranged.client.ModRangedWeaponsV3Client",
+      "method": "initClient",
+      "order": 70
+    }
+  ],
+  "creative_tab_items": {
+    "weapons": [
+      "v3_vulcanized_rail_harpoon",
+      "v3_chrome_polymer_crossbow",
+      "v3_tendril_grapple_whip",
+      "v3_molten_core_staff",
+      "v3_abyssal_biolum_trident"
+    ]
+  },
+  "tags": {
+    "minecraft:item/enchantable/durability": [
+      "latexcraft:v3_vulcanized_rail_harpoon",
+      "latexcraft:v3_chrome_polymer_crossbow",
+      "latexcraft:v3_tendril_grapple_whip",
+      "latexcraft:v3_molten_core_staff",
+      "latexcraft:v3_abyssal_biolum_trident"
+    ],
+    "minecraft:item/enchantable/weapon": [
+      "latexcraft:v3_tendril_grapple_whip",
+      "latexcraft:v3_molten_core_staff",
+      "latexcraft:v3_abyssal_biolum_trident"
+    ],
+    "minecraft:item/enchantable/crossbow": [
+      "latexcraft:v3_chrome_polymer_crossbow"
+    ],
+    "minecraft:item/enchantable/trident": [
+      "latexcraft:v3_abyssal_biolum_trident"
+    ],
+    "minecraft:entity_type/impact_projectiles": [
+      "latexcraft:v3_wpn_ranged_rail_harpoon_projectile",
+      "latexcraft:v3_wpn_ranged_pressurized_bolt",
+      "latexcraft:v3_wpn_ranged_tendril_grapple",
+      "latexcraft:v3_wpn_ranged_molten_glob",
+      "latexcraft:v3_wpn_ranged_abyssal_trident"
+    ]
+  },
+  "lang_en": {
+    "item.latexcraft.v3_vulcanized_rail_harpoon": "Vulcanized Rail Harpoon",
+    "item.latexcraft.v3_chrome_polymer_crossbow": "Chrome-Polymer Repeating Crossbow",
+    "item.latexcraft.v3_tendril_grapple_whip": "Elastic Tendril Grapple Whip",
+    "item.latexcraft.v3_molten_core_staff": "Molten Core Conduit Staff",
+    "item.latexcraft.v3_abyssal_biolum_trident": "Abyssal Bioluminescent Trident",
+    "entity.latexcraft.v3_wpn_ranged_rail_harpoon_projectile": "Vulcanized Rail Harpoon Spear",
+    "entity.latexcraft.v3_wpn_ranged_pressurized_bolt": "Pressurized Chrome-Polymer Bolt",
+    "entity.latexcraft.v3_wpn_ranged_tendril_grapple": "Elastic Latex Grapple Tendril",
+    "entity.latexcraft.v3_wpn_ranged_molten_glob": "Molten Black-Latex Glob",
+    "entity.latexcraft.v3_wpn_ranged_abyssal_trident": "Abyssal Bioluminescent Trident",
+    "tooltip.latexcraft.v3_vulcanized_rail_harpoon.lore": "High-velocity pneumatic rubber-steel rail cannon engineered for land and trench hunting.",
+    "tooltip.latexcraft.v3_vulcanized_rail_harpoon.ability": "Right-Click — Rail Harpoon (1.4s CD): Pierces up to 3 targets with zero water drag and reels enemies inward.",
+    "tooltip.latexcraft.v3_vulcanized_rail_harpoon.passive": "Deals boosted aquatic damage in water or liquid latex and coats struck foes in Black Goo.",
+    "tooltip.latexcraft.v3_chrome_polymer_crossbow.lore": "Pressurized chrome-ferrite repeating crossbow tensioned with high-modulus elastium limbs.",
+    "tooltip.latexcraft.v3_chrome_polymer_crossbow.ability": "Right-Click — 3-Bolt Burst (1.8s Swift Reload): Fires 3 rapid pressurized bolts that pierce burst immunity.",
+    "tooltip.latexcraft.v3_chrome_polymer_crossbow.passive": "Bolts coat targets in Black Goo and Slowness; Speed or Haste accelerates reload to 1.2s.",
+    "tooltip.latexcraft.v3_tendril_grapple_whip.lore": "Braided high-tensile latex tendril lash anchored to a rubber-steel winch handle.",
+    "tooltip.latexcraft.v3_tendril_grapple_whip.ability": "Right-Click: 7m Elastic Lash coats targets in Black Goo. Shift+Right-Click: Launches 22m grapple pulling you to blocks or mobs.",
+    "tooltip.latexcraft.v3_tendril_grapple_whip.passive": "Full 7.0-block attack reach; grappling grants brief Slow Falling to cushion landings.",
+    "tooltip.latexcraft.v3_molten_core_staff.lore": "Volcanic obsidian-quartz conduit staff channeling pressurized molten black latex.",
+    "tooltip.latexcraft.v3_molten_core_staff.ability": "Right-Click — Molten Latex Glob (2.5s CD): Fires an explosive molten glob that coats and scorches hostiles in a 3.8m radius.",
+    "tooltip.latexcraft.v3_molten_core_staff.passive": "Fireproof conduit; melee blows ignite foes and coat them in burning Black Goo.",
+    "tooltip.latexcraft.v3_abyssal_biolum_trident.lore": "Deep-sea abyssal-latexite trident infused with pulsing cyan-violet bioluminescence.",
+    "tooltip.latexcraft.v3_abyssal_biolum_trident.ability": "Right-Click — Bioluminescent Throw (2.2s CD): Unleashes an arcing 5m lightning burst on impact and recalls cleanly.",
+    "tooltip.latexcraft.v3_abyssal_biolum_trident.passive": "Holding submerged grants Dolphin's Grace, Conduit Power and Speed; throwing underwater triggers a hydro-glide surge."
+  },
+  "lang_it": {
+    "item.latexcraft.v3_vulcanized_rail_harpoon": "Arpione a Rotaia Vulcanizzato",
+    "item.latexcraft.v3_chrome_polymer_crossbow": "Balestra a Ripetizione Cromo-Polimerica",
+    "item.latexcraft.v3_tendril_grapple_whip": "Frusta Rampino a Tentacolo di Lattice",
+    "item.latexcraft.v3_molten_core_staff": "Bastone Condotto Nucleo Fuso",
+    "item.latexcraft.v3_abyssal_biolum_trident": "Tridente Abissale Bioluminescente",
+    "entity.latexcraft.v3_wpn_ranged_rail_harpoon_projectile": "Lancia dell'Arpione a Rotaia",
+    "entity.latexcraft.v3_wpn_ranged_pressurized_bolt": "Dardo Cromo-Polimerico Pressurizzato",
+    "entity.latexcraft.v3_wpn_ranged_tendril_grapple": "Tentacolo Rampino Elastico di Lattice",
+    "entity.latexcraft.v3_wpn_ranged_molten_glob": "Globo di Lattice Nero Fuso",
+    "entity.latexcraft.v3_wpn_ranged_abyssal_trident": "Tridente Abissale Bioluminescente",
+    "tooltip.latexcraft.v3_vulcanized_rail_harpoon.lore": "Cannone pneumatico a rotaia in gomma-acciaio ad alta velocità progettato per la caccia su terra e negli abissi.",
+    "tooltip.latexcraft.v3_vulcanized_rail_harpoon.ability": "Tasto Destro — Arpione a Rotaia (1.4s ricarica): Trafigge fino a 3 bersagli senza attrito in acqua e riavvolge i nemici verso di te.",
+    "tooltip.latexcraft.v3_vulcanized_rail_harpoon.passive": "Infligge danni acquatici potenziati in acqua o lattice liquido e ricopre i bersagli colpiti di Gelatina Nera.",
+    "tooltip.latexcraft.v3_chrome_polymer_crossbow.lore": "Balestra a ripetizione in cromo-ferrite pressurizzata con flettenti elastici in elastio ad alto modulo.",
+    "tooltip.latexcraft.v3_chrome_polymer_crossbow.ability": "Tasto Destro — Raffica da 3 Dardi (1.8s ricarica rapida): Scaglia 3 dardi pressurizzati in rapida sequenza perforando l'invulnerabilità.",
+    "tooltip.latexcraft.v3_chrome_polymer_crossbow.passive": "I dardi rivestono i bersagli di Gelatina Nera e Lentezza; Velocità o Sollecitudine riducono la ricarica a 1.2s.",
+    "tooltip.latexcraft.v3_tendril_grapple_whip.lore": "Sferza intrecciata in tentacolo elastico di lattice ad alta tensione fissata a un verricello in gomma-acciaio.",
+    "tooltip.latexcraft.v3_tendril_grapple_whip.ability": "Tasto Destro: Sferzata elastica da 7m che ricopre di Gelatina Nera. Maiusc+Tasto Destro: Lancia un rampino da 22m verso blocchi o nemici.",
+    "tooltip.latexcraft.v3_tendril_grapple_whip.passive": "Portata d'attacco completa di 7.0 blocchi; il rampino conferisce breve Caduta Lenta per atterraggi sicuri.",
+    "tooltip.latexcraft.v3_molten_core_staff.lore": "Bastone condotto vulcanico in quarzo-ossidiana che incanala lattice nero fuso pressurizzato.",
+    "tooltip.latexcraft.v3_molten_core_staff.ability": "Tasto Destro — Globo di Lattice Fuso (2.5s ricarica): Scaglia un globo esplosivo che riveste e ustiona i nemici in un raggio di 3.8m.",
+    "tooltip.latexcraft.v3_molten_core_staff.passive": "Condotto ignifugo; i colpi in mischia incendiano i nemici e li rivestono di Gelatina Nera rovente.",
+    "tooltip.latexcraft.v3_abyssal_biolum_trident.lore": "Tridente abissale in latticite profonda infuso con bioluminescenza pulsante ciano-viola.",
+    "tooltip.latexcraft.v3_abyssal_biolum_trident.ability": "Tasto Destro — Lancio Bioluminescente (2.2s ricarica): Scatena una scarica fulminante da 5m all'impatto e torna al lanciatore.",
+    "tooltip.latexcraft.v3_abyssal_biolum_trident.passive": "Impugnato sott'acqua conferisce Grazia del Delfino, Potere del Condotto e Velocità; il lancio subacqueo genera una spinta idro-planante."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "latexcraft:floating_lotus_lantern"
+        },
+        "weight": 5
+      },
+      {
+        "data": {
+          "id": "latexcraft:bioluminescent_lily_pad",
+          "properties": {
+            "waterlogged": "false",
+            "latex_fluid": "none"
+          }
+        },
+        "weight": 5
+      },
+      {
+        "data": {
+          "id": "latexcraft:resin_lotus"
+        },
+        "weight": 3
+      }
+    ]
+  }
+}

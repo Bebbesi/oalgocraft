@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SHS",
+    "GTG",
+    "SVS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "H": "minecraft:hopper",
+    "G": "latexcraft:containment_glass",
+    "T": "latexcraft:latex_tap",
+    "V": "latexcraft:latex_vat"
+  },
+  "result": {
+    "id": "latexcraft:vacuum_latex_condenser"
+  }
+}

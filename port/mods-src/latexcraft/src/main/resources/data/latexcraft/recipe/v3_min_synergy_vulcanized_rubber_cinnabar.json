@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:latex_sheet",
+    "latexcraft:latex_sheet",
+    "latexcraft:cinnabar_dust"
+  ],
+  "result": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 4
+  }
+}

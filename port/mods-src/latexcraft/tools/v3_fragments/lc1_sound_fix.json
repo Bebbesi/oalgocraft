@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-sound-fix",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.audio.LatexSoundThrottle",
+      "method": null,
+      "game_events_method": "registerGameEvents",
+      "order": 15
+    }
+  ]
+}

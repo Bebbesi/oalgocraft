@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_geo_rock_abyssal_stone",
+    "latexcraft:v3_geo_rock_ash_dusted",
+    "latexcraft:v3_geo_rock_basalt_rubber",
+    "latexcraft:v3_geo_rock_cinder_slab",
+    "latexcraft:v3_geo_rock_emissive_cracked",
+    "latexcraft:v3_geo_rock_fractured_basalt",
+    "latexcraft:v3_geo_rock_gloss_polished",
+    "latexcraft:v3_geo_rock_layered_shale",
+    "latexcraft:v3_geo_rock_molten_veined",
+    "latexcraft:v3_geo_rock_mossy_vulcanized",
+    "latexcraft:v3_geo_rock_obsidian_cobble",
+    "latexcraft:v3_geo_rock_rough_vulcanized"
+  ]
+}

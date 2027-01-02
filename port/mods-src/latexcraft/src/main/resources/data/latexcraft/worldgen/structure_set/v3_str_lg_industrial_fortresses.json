@@ -1,0 +1,26 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "other_set": "latexcraft:leviathan_citadel",
+      "chunk_count": 4
+    },
+    "salt": 1342177283,
+    "separation": 26,
+    "spacing": 56
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_lg_rubber_steel_refinery",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_lg_ferro_garrison",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_lg_sovereign_viaduct",
+      "weight": 3
+    }
+  ]
+}

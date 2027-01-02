@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_struct_vulcanized_ashlar_bricks_0",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_vulcanized_ashlar_bricks_1",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_vulcanized_ashlar_bricks_2",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/v3_struct_vulcanized_ashlar_bricks_3",
+        "weight": 2
+      }
+    ]
+  }
+}

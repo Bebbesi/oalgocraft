@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_cave_molten_latex_magma_vault",
+    "latexcraft:v3_cave_vulcanized_dripstone_chasm",
+    "latexcraft:v3_cave_deep_elastomer_core",
+    "latexcraft:v3_cave_obsidian_root_tunnels",
+    "latexcraft:obsidian_magma_abyss",
+    "latexcraft:v3_volc_molten_latex_caldera",
+    "latexcraft:v3_volc_black_lava_cascade_chasm",
+    "latexcraft:v3_volc_magma_vein_pillars",
+    "latexcraft:v3_volc_obsidian_spire_wastes",
+    "latexcraft:v3_volc_sulfur_vent_basin",
+    "latexcraft:v3_volc_cinder_rubber_crags",
+    "latexcraft:obsidian_spire_highlands"
+  ]
+}

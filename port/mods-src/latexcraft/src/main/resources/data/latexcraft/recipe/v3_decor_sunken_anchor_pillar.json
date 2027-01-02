@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " R ",
+    "SCS",
+    "CBC"
+  ],
+  "key": {
+    "R": "latexcraft:steel_ring",
+    "S": "latexcraft:rubber_steel_ingot",
+    "C": "minecraft:copper_ingot",
+    "B": "latexcraft:citadel_slate_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_sunken_anchor_pillar",
+    "count": 1
+  }
+}

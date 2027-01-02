@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "OL",
+    "LO"
+  ],
+  "key": {
+    "O": "minecraft:obsidian",
+    "L": "latexcraft:black_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_obsidian_latex_fortress_brick",
+    "count": 4
+  }
+}

@@ -299,7 +299,7 @@ public class LeviathanAltarBlock extends Block implements EntityBlock {
         double cy = pos.getY() + 1.0;
         double cz = pos.getZ() + 0.5;
 
-        level.playSound(null, pos, ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.0F, 0.92F);
+        level.playSound(null, pos, ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.10F, 0.92F);
 
         LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
         if (bolt != null) {

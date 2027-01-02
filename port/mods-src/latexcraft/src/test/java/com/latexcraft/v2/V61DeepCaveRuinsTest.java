@@ -505,7 +505,8 @@ class V61DeepCaveRuinsTest {
             for (JsonElement el : tag.getAsJsonArray("values")) {
                 biomes.add(el.getAsString());
             }
-            assertEquals(ALL_TEN_BIOMES, biomes, id + ": must cover all 10 latex_dimension biomes");
+            com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                    ALL_TEN_BIOMES, biomes, dataRoot, id);
 
             // 4. V61 Chest Loot Table JSON
             Path ltPath = dataRoot.resolve("loot_table/chests/v61/" + id + ".json");

@@ -39,24 +39,27 @@ public final class LiquidLatexFluidType {
     public static final float FOG_START_DISTANCE = 0.25f;
     public static final float FOG_END_DISTANCE = 4.5f;
 
-    /** Slow viscous fluid drag (water is ~0.8f; lower = heavier drag). */
-    public static final float VISCOSITY_DRAG = 0.58f;
+    /** Smooth viscous fluid drag (water is ~0.8f; tuned so players wade smoothly at ~80% walk speed). */
+    public static final float VISCOSITY_DRAG = 0.80f;
 
-    /** Viscous movement damping applied each tick to entities wading in liquid latex. */
-    public static final double HORIZONTAL_DAMPING = 0.62;
-    public static final double VERTICAL_DAMPING = 0.68;
+    /** Responsive movement damping applied each tick to entities wading in liquid latex. */
+    public static final double HORIZONTAL_DAMPING = 0.78;
+    public static final double VERTICAL_DAMPING = 0.80;
 
     /** Gentle upward buoyancy acceleration countering gravity in liquid latex. */
-    public static final double BUOYANCY_UPWARD_ACCEL = 0.012;
+    public static final double BUOYANCY_UPWARD_ACCEL = 0.014;
 
-    /** Gentle swim-up impulse when holding jump in liquid latex. */
-    public static final double SWIM_UP_ACCEL = 0.032;
+    /** Responsive swim-up impulse when holding jump in liquid latex. */
+    public static final double SWIM_UP_ACCEL = 0.045;
 
-    /** Horizontal swim acceleration passed to {@code Entity.moveRelative}. */
-    public static final float SWIM_ACCELERATION = 0.016f;
+    /** Horizontal swim acceleration passed to {@code Entity.moveRelative} (~80.6% normal walk speed). */
+    public static final float SWIM_ACCELERATION = 0.039f;
 
-    /** Sluggish item entity velocity multiplier inside liquid latex. */
-    public static final double ITEM_MOVEMENT_MULTIPLIER = 0.82;
+    /** Sprint acceleration multiplier while wading/swimming in liquid latex. */
+    public static final float SPRINT_SWIM_MULTIPLIER = 1.22f;
+
+    /** Item entity velocity multiplier inside liquid latex. */
+    public static final double ITEM_MOVEMENT_MULTIPLIER = 0.90;
 
     /** Liquid latex cushions falls completely. */
     public static final float FALL_DISTANCE_MULTIPLIER = 0.0f;

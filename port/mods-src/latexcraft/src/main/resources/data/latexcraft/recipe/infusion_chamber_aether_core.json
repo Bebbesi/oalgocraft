@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:infusion_chamber_relic_matrix",
+  "core": "latexcraft:amethyst_latex_geode_core",
+  "fluid_amount": 1500,
+  "min_pressure": 600,
+  "result": {
+    "id": "latexcraft:infusion_chamber_aether_core",
+    "count": 1
+  },
+  "processing_time": 320,
+  "experience": 1.6,
+  "group": "infusion_chamber_aether_core",
+  "catalyst": "latexcraft:vacuum_condenser_mist_canister"
+}

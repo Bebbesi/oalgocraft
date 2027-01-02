@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_bush_velvet_hedgerow"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_velvet_hedgerow",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_velvet_hedgerow",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_velvet_hedgerow",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_velvet_hedgerow_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_velvet_hedgerow_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_velvet_hedgerow_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_velvet_hedgerow_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_velvet_hedgerow_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_velvet_hedgerow_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_velvet_hedgerow_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_velvet_hedgerow_var3",
+        "y": 270
+      }
+    ]
+  }
+}

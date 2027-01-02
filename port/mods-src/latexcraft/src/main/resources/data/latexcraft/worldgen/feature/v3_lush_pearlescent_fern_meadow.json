@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:chrome_orchid",
+        "weight": 6
+      },
+      {
+        "data": "latexcraft:luminous_goo_bell",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:velvet_orchid_cluster",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:metallic_fern",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:velvet_moss_carpet",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:rubber_clover_carpet",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:glossy_tall_grass",
+        "weight": 4
+      }
+    ]
+  }
+}

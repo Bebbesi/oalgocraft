@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_struct_acoustic_rubber_panel_0",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/v3_struct_acoustic_rubber_panel_1",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_acoustic_rubber_panel_2",
+        "weight": 3
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:lake",
+  "barrier": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:vulcanized_basalt",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:v3_geo_rock_molten_veined",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:goo_infused_basalt",
+        "weight": 3
+      },
+      {
+        "data": "latexcraft:cracked_rose_quartz_basalt",
+        "weight": 2
+      }
+    ]
+  },
+  "can_place_feature": {
+    "type": "minecraft:true"
+  },
+  "can_replace_with_air_or_fluid": {
+    "type": "minecraft:not",
+    "predicate": {
+      "type": "minecraft:matching_block_tag",
+      "tag": "minecraft:features_cannot_replace"
+    }
+  },
+  "can_replace_with_barrier": {
+    "type": "minecraft:not",
+    "predicate": {
+      "type": "minecraft:matching_block_tag",
+      "tag": "minecraft:features_cannot_replace"
+    }
+  },
+  "fluid": {
+    "id": "latexcraft:molten_latex_block",
+    "properties": {
+      "level": "0"
+    }
+  }
+}

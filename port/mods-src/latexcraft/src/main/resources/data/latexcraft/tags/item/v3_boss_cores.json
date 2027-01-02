@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_inquisitor_seal_relic",
+    "latexcraft:v3_juggernaut_reactor_core",
+    "latexcraft:v3_kraken_abyssal_pearl",
+    "latexcraft:v3_obsidian_leviathan_heart",
+    "latexcraft:v3_seraph_prism_crown"
+  ]
+}

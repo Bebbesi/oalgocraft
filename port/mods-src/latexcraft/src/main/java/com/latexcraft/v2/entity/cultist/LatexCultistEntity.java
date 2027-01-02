@@ -7,6 +7,7 @@ import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import com.latexcraft.v2.weapon.bolas.ChainBolasProjectileEntity;
 import com.latexcraft.v2.weapon.bolas.ModBolasWeaponV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -263,7 +264,7 @@ public class LatexCultistEntity extends Monster {
                     this.getZ(),
                     ModSoundsV2.CULTIST_CHANT.get(),
                     SoundSource.HOSTILE,
-                    1.05F,
+                    0.77F,
                     0.92F + this.random.nextFloat() * 0.16F);
             serverLevel.sendParticles(
                     VIOLET_GOO_DUST,
@@ -438,7 +439,7 @@ public class LatexCultistEntity extends Monster {
                 this.getZ(),
                 ModSoundsV2.BOLAS_THROW.get(),
                 SoundSource.HOSTILE,
-                1.0F,
+                0.76F,
                 0.92F + this.random.nextFloat() * 0.16F);
         serverLevel.sendParticles(
                 CYAN_SIGIL_DUST,
@@ -487,8 +488,20 @@ public class LatexCultistEntity extends Monster {
     }
 
     @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.62F;
+    }
+
+    @Override
     public int getAmbientSoundInterval() {
-        return 180;
+        return 260;
     }
 
     @Override

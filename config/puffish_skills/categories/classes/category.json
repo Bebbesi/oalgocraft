@@ -1,20 +1,50 @@
 {
  "title": {
   "translate": "oalgocraft.class.category",
-  "fallback": "Class"
+  "fallback": "Constellation"
  },
  "description": {
   "translate": "oalgocraft.class.category.desc",
-  "fallback": "Pick one class. Earn points from fighting, mining, crafting and from every Age you complete."
+  "fallback": "Awaken the Origin Nexus and combine any branches simultaneously. Earn points from every gameplay loop and every completed Age."
  },
  "icon": {
-  "type": "item",
+  "type": "texture",
   "data": {
-   "item": "minecraft:netherite_sword"
+   "texture": "oalgocraft:textures/gui/skills/nexus_origin.png"
   }
  },
  "background": "textures/gui/advancements/backgrounds/adventure.png",
+ "colors": {
+  "connections": {
+   "locked": {
+    "fill": "#263047",
+    "stroke": "#141A29"
+   },
+   "available": {
+    "fill": "#6C82B0",
+    "stroke": "#2C3B5E"
+   },
+   "affordable": {
+    "fill": "#F5D06B",
+    "stroke": "#7A5B14"
+   },
+   "unlocked": {
+    "fill": "#9FE0FF",
+    "stroke": "#2A6B8F"
+   },
+   "excluded": {
+    "fill": "#4A2028",
+    "stroke": "#240D12"
+   }
+  },
+  "points": {
+   "fill": "#FFE8A3",
+   "stroke": "#5C430E"
+  }
+ },
  "unlocked_by_default": true,
- "exclusive_root": true,
- "starting_points": 1
+ "exclusive_root": false,
+ "starting_points": 2,
+ "spent_points_limit": 110,
+ "erase_on_death": false
 }

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,powered=false": {
+      "model": "latexcraft:block/v3_decor_emergency_shutoff_lever"
+    },
+    "facing=north,powered=true": {
+      "model": "latexcraft:block/v3_decor_emergency_shutoff_lever_engaged"
+    },
+    "facing=east,powered=false": {
+      "model": "latexcraft:block/v3_decor_emergency_shutoff_lever",
+      "y": 90
+    },
+    "facing=east,powered=true": {
+      "model": "latexcraft:block/v3_decor_emergency_shutoff_lever_engaged",
+      "y": 90
+    },
+    "facing=south,powered=false": {
+      "model": "latexcraft:block/v3_decor_emergency_shutoff_lever",
+      "y": 180
+    },
+    "facing=south,powered=true": {
+      "model": "latexcraft:block/v3_decor_emergency_shutoff_lever_engaged",
+      "y": 180
+    },
+    "facing=west,powered=false": {
+      "model": "latexcraft:block/v3_decor_emergency_shutoff_lever",
+      "y": 270
+    },
+    "facing=west,powered=true": {
+      "model": "latexcraft:block/v3_decor_emergency_shutoff_lever_engaged",
+      "y": 270
+    }
+  }
+}

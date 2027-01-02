@@ -1,7 +1,63 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/crimson_latex_block"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/crimson_latex_block",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/crimson_latex_block",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/crimson_latex_block",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/crimson_latex_block",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/crimson_latex_block_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_latex_block_v2",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_latex_block_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_latex_block_v2",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_latex_block_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_latex_block_v3",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_latex_block_v3",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_latex_block_v3",
+        "y": 270,
+        "weight": 3
+      }
+    ]
   }
 }

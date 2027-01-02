@@ -99,6 +99,37 @@ class DataFixerCachesTest {
     }
 
     @Test
+    void bootPinPreventsMidBootEvictionAndDoubleDfuBuildUntilDone() {
+        try {
+            DataFixerCaches.pinBoot();
+            assertTrue(DataFixerCaches.isBootPinned());
+
+            convertOldStructure();
+            assertTrue(LazyDataFixer.isMaterialized());
+            int buildsAfterFirst = LazyDataFixer.buildCount();
+
+            // Simulate >60s elapsing during long server boot before "Done" (ServerStartedEvent)
+            DataFixerCaches.setLastUseForTests(System.nanoTime() - DataFixerCaches.IDLE_NANOS * 3L);
+            long pinnedRetry = DataFixerCaches.releaseIfIdle();
+            assertTrue(pinnedRetry > 0L, "DFU must NOT be evicted while boot pin is active");
+            assertTrue(LazyDataFixer.isMaterialized(), "materialized DFU must remain pinned across boot");
+
+            // World-load conversion reuses DFU #1 with zero rebuild
+            convertOldStructure();
+            assertEquals(buildsAfterFirst, LazyDataFixer.buildCount(), "boot-pinned DFU must never build twice");
+
+            // Server logs "Done" -> unpinBoot(); once post-Done idle window elapses, DFU releases cleanly
+            DataFixerCaches.unpinBoot();
+            assertFalse(DataFixerCaches.isBootPinned());
+            DataFixerCaches.setLastUseForTests(System.nanoTime() - DataFixerCaches.IDLE_NANOS * 3L);
+            assertEquals(0L, DataFixerCaches.releaseIfIdle(), "unpinned idle DFU must release cleanly");
+            assertFalse(LazyDataFixer.isMaterialized());
+        } finally {
+            DataFixerCaches.unpinBoot();
+        }
+    }
+
+    @Test
     void conversionsOnManyWorkersSurviveReleases() throws Exception {
         CompoundTag expected = convertOldStructure();
         try (ForkJoinPool workers = new ForkJoinPool(4)) {

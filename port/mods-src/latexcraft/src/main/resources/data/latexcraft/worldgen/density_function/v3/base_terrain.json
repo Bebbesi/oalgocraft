@@ -1,0 +1,210 @@
+{
+  "type": "minecraft:add",
+  "left": {
+    "type": "minecraft:add",
+    "left": {
+      "type": "minecraft:gradient",
+      "axis": "y",
+      "from_coordinate": -52,
+      "from_value": 2.0,
+      "to_coordinate": -32,
+      "to_value": 0.0
+    },
+    "right": {
+      "type": "minecraft:gradient",
+      "axis": "y",
+      "from_coordinate": 268,
+      "from_value": 0.0,
+      "to_coordinate": 308,
+      "to_value": -4.2
+    }
+  },
+  "right": {
+    "type": "minecraft:add",
+    "left": {
+      "type": "minecraft:mul",
+      "left": {
+        "type": "minecraft:add",
+        "left": {
+          "type": "minecraft:gradient",
+          "axis": "y",
+          "from_coordinate": -64,
+          "from_value": 2.4,
+          "to_coordinate": 320,
+          "to_value": -2.4
+        },
+        "right": "latexcraft:v3/terrain_offset"
+      },
+      "right": "latexcraft:v3/terrain_factor"
+    },
+    "right": {
+      "type": "minecraft:add",
+      "left": {
+        "type": "minecraft:mul",
+        "left": {
+          "type": "minecraft:old_blended_noise",
+          "smear_scale_multiplier": 6.0,
+          "xz_factor": 76.0,
+          "xz_scale": 0.2,
+          "y_factor": 150.0,
+          "y_scale": 0.16
+        },
+        "right": 0.125
+      },
+      "right": {
+        "type": "minecraft:mul",
+        "left": {
+          "type": "minecraft:mul",
+          "left": {
+            "type": "minecraft:gradient",
+            "axis": "y",
+            "from_coordinate": 68,
+            "from_value": 0.0,
+            "to_coordinate": 78,
+            "to_value": 1.0
+          },
+          "right": {
+            "type": "minecraft:gradient",
+            "axis": "y",
+            "from_coordinate": 244,
+            "from_value": 1.0,
+            "to_coordinate": 272,
+            "to_value": 0.0
+          }
+        },
+        "right": {
+          "type": "minecraft:add",
+          "left": {
+            "type": "minecraft:mul",
+            "left": {
+              "type": "minecraft:cache",
+              "input": {
+                "type": "minecraft:spline",
+                "spline": {
+                  "coordinate": "latexcraft:v3/continents",
+                  "points": [
+                    { "location": -0.34, "value": 0.14, "derivative": 0.0 },
+                    { "location": -0.16, "value": 0.56, "derivative": 0.0 },
+                    {
+                      "location": 0.04,
+                      "value": {
+                        "coordinate": "latexcraft:v3/erosion",
+                        "points": [
+                          {
+                            "location": -0.3,
+                            "value": {
+                              "coordinate": "latexcraft:v3/peaks_valleys",
+                              "points": [
+                                { "location": -1.0, "value": 0.14, "derivative": 0.0 },
+                                { "location": -0.62, "value": 0.92, "derivative": 0.0 },
+                                { "location": -0.2, "value": 0.72, "derivative": 0.0 },
+                                { "location": 0.35, "value": 0.78, "derivative": 0.0 },
+                                { "location": 0.8, "value": 0.62, "derivative": 0.0 },
+                                { "location": 1.0, "value": 0.38, "derivative": 0.0 }
+                              ]
+                            },
+                            "derivative": 0.0
+                          },
+                          {
+                            "location": 0.04,
+                            "value": {
+                              "coordinate": "latexcraft:v3/peaks_valleys",
+                              "points": [
+                                { "location": -1.0, "value": 0.1, "derivative": 0.0 },
+                                { "location": -0.55, "value": 0.76, "derivative": 0.0 },
+                                { "location": -0.05, "value": 0.32, "derivative": 0.0 },
+                                { "location": 0.5, "value": 0.62, "derivative": 0.0 },
+                                { "location": 0.95, "value": 0.42, "derivative": 0.0 }
+                              ]
+                            },
+                            "derivative": 0.0
+                          },
+                          {
+                            "location": 0.34,
+                            "value": 0.06,
+                            "derivative": 0.0
+                          }
+                        ]
+                      },
+                      "derivative": 0.0
+                    }
+                  ]
+                }
+              }
+            },
+            "right": {
+              "type": "minecraft:clamp",
+              "input": {
+                "type": "minecraft:mul",
+                "left": {
+                  "type": "minecraft:old_blended_noise",
+                  "smear_scale_multiplier": 8.0,
+                  "xz_factor": 56.0,
+                  "xz_scale": 0.24,
+                  "y_factor": 115.0,
+                  "y_scale": 0.2
+                },
+                "right": 0.68
+              },
+              "min": -0.4,
+              "max": 0.4
+            }
+          },
+          "right": {
+            "type": "minecraft:mul",
+            "left": {
+              "type": "minecraft:cache",
+              "input": {
+                "type": "minecraft:spline",
+                "spline": {
+                  "coordinate": "latexcraft:v3/continents",
+                  "points": [
+                    { "location": -0.3, "value": 0.0, "derivative": 0.0 },
+                    { "location": -0.14, "value": 0.08, "derivative": 0.0 },
+                    {
+                      "location": 0.05,
+                      "value": {
+                        "coordinate": "latexcraft:v3/erosion",
+                        "points": [
+                          { "location": -0.3, "value": 0.13, "derivative": 0.0 },
+                          { "location": 0.05, "value": 0.095, "derivative": 0.0 },
+                          { "location": 0.34, "value": 0.03, "derivative": 0.0 }
+                        ]
+                      },
+                      "derivative": 0.0
+                    }
+                  ]
+                }
+              }
+            },
+            "right": {
+              "type": "minecraft:domain_warp",
+              "input": {
+                "type": "minecraft:gradient",
+                "axis": "y",
+                "from_coordinate": 0,
+                "from_value": -1.0,
+                "to_coordinate": 8,
+                "to_value": 1.0,
+                "tiling": "mirrored_repeat"
+              },
+              "offset_y": {
+                "type": "minecraft:mul",
+                "left": {
+                  "type": "minecraft:cache",
+                  "input": {
+                    "type": "minecraft:noise",
+                    "noise": "minecraft:surface",
+                    "xz_scale": 0.3,
+                    "y_scale": 0.0
+                  }
+                },
+                "right": 5.5
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:infusion_chamber_weapon_blank",
+  "core": "latexcraft:chrome_mineral_cluster",
+  "fluid_amount": 750,
+  "min_pressure": 200,
+  "result": {
+    "id": "latexcraft:rubber_steel_blade",
+    "count": 1
+  },
+  "processing_time": 220,
+  "experience": 0.85,
+  "group": "rubber_steel_blade",
+  "catalyst": "latexcraft:latex_strap"
+}

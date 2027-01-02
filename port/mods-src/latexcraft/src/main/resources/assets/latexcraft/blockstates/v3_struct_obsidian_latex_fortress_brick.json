@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_struct_obsidian_latex_fortress_brick_0",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_obsidian_latex_fortress_brick_1",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_obsidian_latex_fortress_brick_2",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/v3_struct_obsidian_latex_fortress_brick_3",
+        "weight": 2
+      }
+    ]
+  }
+}

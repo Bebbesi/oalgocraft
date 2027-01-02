@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:v3_struct_ribbed_bulkhead",
+  "result": {
+    "id": "latexcraft:v3_struct_ribbed_bulkhead_wall",
+    "count": 1
+  }
+}

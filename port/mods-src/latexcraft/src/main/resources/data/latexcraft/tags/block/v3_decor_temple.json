@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_decor_chain_censer",
+    "latexcraft:v3_decor_conduit_obelisk",
+    "latexcraft:v3_decor_emissive_rune_pedestal",
+    "latexcraft:v3_decor_fanatic_banner_totem",
+    "latexcraft:v3_decor_fanatic_effigy_statue",
+    "latexcraft:v3_decor_obsidian_brazier_black",
+    "latexcraft:v3_decor_obsidian_brazier_crimson",
+    "latexcraft:v3_decor_obsidian_brazier_cyan",
+    "latexcraft:v3_decor_ornate_temple_lectern",
+    "latexcraft:v3_decor_ritual_offering_basin",
+    "latexcraft:v3_decor_rose_window",
+    "latexcraft:v3_decor_suspended_cage_lantern",
+    "latexcraft:v3_decor_velvet_altar_carpet",
+    "latexcraft:v3_decor_wall_sconce_biolum",
+    "latexcraft:v3_decor_wall_sconce_molten"
+  ]
+}

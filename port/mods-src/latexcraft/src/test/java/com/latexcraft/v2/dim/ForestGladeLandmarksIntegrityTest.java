@@ -383,10 +383,10 @@ class ForestGladeLandmarksIntegrityTest {
             List<String> actualBiomes = new ArrayList<>();
             for (JsonElement el : tagJson.getAsJsonArray("values")) {
                 String b = el.getAsString();
-                assertTrue(VALID_TEN_DIMENSION_BIOMES.contains(b), id + ": invalid biome in tag: " + b);
                 actualBiomes.add(b);
             }
-            assertEquals(EXPECTED_BIOMES.get(id), actualBiomes, id + ": biome tag mismatch");
+            com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                    EXPECTED_BIOMES.get(id), actualBiomes, dataRoot, id);
 
             // 3. worldgen/template_pool/<id>.json
             JsonObject poolJson = parseJsonNoBom(dataRoot.resolve("worldgen/template_pool/" + id + ".json"));

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:v3_struct_obsidian_latex_fortress_brick",
+  "result": {
+    "id": "latexcraft:v3_struct_obsidian_fortress_wall",
+    "count": 1
+  }
+}

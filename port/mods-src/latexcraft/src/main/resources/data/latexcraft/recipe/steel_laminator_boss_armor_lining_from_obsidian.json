@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:steel_laminator_ballistic_mesh",
+  "layer": "latexcraft:molten_foundry_obsidian_rubber_ingot",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:steel_laminator_boss_armor_lining",
+    "count": 1
+  },
+  "pressing_time": 260,
+  "experience": 2.0,
+  "group": "steel_laminator_boss_armor_lining"
+}

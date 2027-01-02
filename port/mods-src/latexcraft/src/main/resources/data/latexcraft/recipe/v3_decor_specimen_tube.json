@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SCS",
+    "GLG",
+    "SRS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "C": "latexcraft:cyan_neon_tube",
+    "G": "latexcraft:containment_glass",
+    "L": "latexcraft:latex_goo_ball",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_specimen_tube",
+    "count": 1
+  }
+}

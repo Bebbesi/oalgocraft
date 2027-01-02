@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/obsidian_spirewood_log_v4",
+    "side": "latexcraft:block/obsidian_spirewood_log_v4"
+  }
+}

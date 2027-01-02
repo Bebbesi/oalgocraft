@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    " R ",
+    "RRR"
+  ],
+  "key": {
+    "G": "latexcraft:v3_geo_gem_amethyst_cluster_medium",
+    "R": "latexcraft:v3_geo_rock_gloss_polished"
+  },
+  "result": {
+    "id": "latexcraft:v3_geo_spire_crystal_crowned_pinnacle",
+    "count": 2
+  }
+}

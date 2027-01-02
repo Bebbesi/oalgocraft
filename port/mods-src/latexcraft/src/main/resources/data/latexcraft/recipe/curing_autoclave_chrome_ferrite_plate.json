@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:chrome_ferrite_ingot",
+  "fluid_type": "any_latex",
+  "fluid_amount": 400,
+  "required_pressure": 550,
+  "result": {
+    "id": "latexcraft:chrome_ferrite_plate",
+    "count": 2
+  },
+  "curing_time": 180,
+  "fe_per_tick": 28,
+  "experience": 0.7,
+  "preserve_components": false,
+  "group": "curing_autoclave",
+  "reagent": "latexcraft:vulcanite_dust"
+}

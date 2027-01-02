@@ -31,8 +31,8 @@ public final class ShowerBowlLogic {
     /** HP restored per gentle shower heal pulse. */
     public static final float SHOWER_HEAL_AMOUNT = LatexV2Contracts.GOO_COATED_HEAL_AMOUNT;
 
-    /** Ticks between {@code shower_spray} ambient SFX loops while running. */
-    public static final int SHOWER_SOUND_INTERVAL_TICKS = 16;
+    /** Ticks between {@code shower_spray} ambient SFX loops while running (matches 2.65s clip without stacking). */
+    public static final int SHOWER_SOUND_INTERVAL_TICKS = 52;
 
     /** Ticks between status effect refreshes for entities standing under the shower curtain. */
     public static final int SHOWER_EFFECT_REFRESH_TICKS = 10;

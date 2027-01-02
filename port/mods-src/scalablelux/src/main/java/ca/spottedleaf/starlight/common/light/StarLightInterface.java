@@ -1,6 +1,7 @@
 package ca.spottedleaf.starlight.common.light;
 
 import ca.spottedleaf.starlight.common.chunk.ExtendedChunk;
+import ca.spottedleaf.starlight.common.config.Config;
 import ca.spottedleaf.starlight.common.thread.GlobalExecutors;
 import ca.spottedleaf.starlight.common.thread.SchedulingUtil;
 import ca.spottedleaf.starlight.common.util.CoordinateUtils;
@@ -16,7 +17,6 @@ import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -54,6 +54,7 @@ public final class StarLightInterface {
 
     protected final ArrayDeque<SkyStarLightEngine> cachedSkyPropagators;
     protected final ArrayDeque<BlockStarLightEngine> cachedBlockPropagators;
+    private final int maxCachedEngines;
 
     protected final LightQueue lightQueue;
 
@@ -77,6 +78,7 @@ public final class StarLightInterface {
         this.cachedSkyPropagators = hasSkyLight && lightAccess != null ? new ArrayDeque<>() : null;
         this.cachedBlockPropagators = hasBlockLight && lightAccess != null ? new ArrayDeque<>() : null;
         this.isClientSide = !(this.world instanceof ServerLevel);
+        this.maxCachedEngines = this.isClientSide ? 2 : Math.max(4, Config.PARALLELISM + 2);
         if (this.world == null) {
             this.minSection = -4;
             this.maxSection = 19;
@@ -140,7 +142,12 @@ public final class StarLightInterface {
 //                    return null;
 //                }
 
-                return ((ExtendedChunk)chunk).scalablelux$getSkyNibbles()[sectionY - StarLightInterface.this.minLightSection].toVanillaNibble();
+                final SWMRNibbleArray[] nibbles = ((ExtendedChunk)chunk).scalablelux$getSkyNibbles();
+                final int idx = sectionY - StarLightInterface.this.minLightSection;
+                if (nibbles == null || idx < 0 || idx >= nibbles.length || nibbles[idx] == null) {
+                    return null;
+                }
+                return nibbles[idx].toVanillaNibble();
             }
 
             @Override
@@ -189,7 +196,12 @@ public final class StarLightInterface {
                     return null;
                 }
 
-                return ((ExtendedChunk)chunk).scalablelux$getBlockNibbles()[pos.getY() - StarLightInterface.this.minLightSection].toVanillaNibble();
+                final SWMRNibbleArray[] nibbles = ((ExtendedChunk)chunk).scalablelux$getBlockNibbles();
+                final int idx = pos.getY() - StarLightInterface.this.minLightSection;
+                if (nibbles == null || idx < 0 || idx >= nibbles.length || nibbles[idx] == null) {
+                    return null;
+                }
+                return nibbles[idx].toVanillaNibble();
             }
 
             @Override
@@ -241,10 +253,17 @@ public final class StarLightInterface {
         }
 
         final SWMRNibbleArray[] nibbles = ((ExtendedChunk)chunk).scalablelux$getSkyNibbles();
-        final SWMRNibbleArray immediate = nibbles[sectionY - minLightSection];
+        final int immediateIdx = sectionY - minLightSection;
+        if (nibbles == null || immediateIdx < 0 || immediateIdx >= nibbles.length) {
+            return 15;
+        }
+        final SWMRNibbleArray immediate = nibbles[immediateIdx];
 
-        if (!immediate.isNullNibbleVisible()) {
-            return immediate.getVisible(x, y, z);
+        if (immediate != null) {
+            final int immediateLevel = immediate.getVisibleNonNull(x, y, z);
+            if (immediateLevel >= 0) {
+                return immediateLevel;
+            }
         }
 
         final boolean[] emptinessMap = ((ExtendedChunk)chunk).scalablelux$getSkyEmptinessMap();
@@ -267,9 +286,16 @@ public final class StarLightInterface {
         // this nibble is going to depend solely on the skylight data above it
         // find first non-null data above (there does exist one, as we just found it above)
         for (int currY = sectionY + 1; currY <= maxLightSection; ++currY) {
-            final SWMRNibbleArray nibble = nibbles[currY - minLightSection];
-            if (!nibble.isNullNibbleVisible()) {
-                return nibble.getVisible(x, 0, z);
+            final int currIdx = currY - minLightSection;
+            if (currIdx >= nibbles.length) {
+                break;
+            }
+            final SWMRNibbleArray nibble = nibbles[currIdx];
+            if (nibble != null) {
+                final int level = nibble.getVisibleNonNull(x, 0, z);
+                if (level >= 0) {
+                    return level;
+                }
             }
         }
 
@@ -295,8 +321,13 @@ public final class StarLightInterface {
             return 0;
         }
 
-        final SWMRNibbleArray nibble = ((ExtendedChunk)chunk).scalablelux$getBlockNibbles()[cy - minLightSection];
-        return nibble.getVisible(blockPos.getX(), y, blockPos.getZ());
+        final SWMRNibbleArray[] nibbles = ((ExtendedChunk)chunk).scalablelux$getBlockNibbles();
+        final int idx = cy - minLightSection;
+        if (nibbles == null || idx < 0 || idx >= nibbles.length) {
+            return 0;
+        }
+        final SWMRNibbleArray nibble = nibbles[idx];
+        return nibble == null ? 0 : nibble.getVisible(blockPos.getX(), y, blockPos.getZ());
     }
 
     public int getRawBrightness(final BlockPos pos, final int ambientDarkness) {
@@ -322,21 +353,25 @@ public final class StarLightInterface {
     public boolean hasSectionSkyLight(SectionPos sectionPos) {
         final ChunkAccess chunk = this.getAnyChunkNow(sectionPos.x(), sectionPos.z());
 
-        if (sectionPos.y() > this.maxLightSection || sectionPos.y() < this.minLightSection) {
+        if (chunk == null || sectionPos.y() > this.maxLightSection || sectionPos.y() < this.minLightSection) {
             return false;
         }
 
-        return chunk != null && !((ExtendedChunk) chunk).scalablelux$getSkyNibbles()[sectionPos.y() - this.minLightSection].isNullNibbleVisible();
+        final SWMRNibbleArray[] nibbles = ((ExtendedChunk) chunk).scalablelux$getSkyNibbles();
+        final int idx = sectionPos.y() - this.minLightSection;
+        return nibbles != null && idx >= 0 && idx < nibbles.length && nibbles[idx] != null && !nibbles[idx].isNullNibbleVisible();
     }
 
     public boolean hasSectionBlockLight(SectionPos sectionPos) {
         final ChunkAccess chunk = this.getAnyChunkNow(sectionPos.x(), sectionPos.z());
 
-        if (sectionPos.y() > this.maxLightSection || sectionPos.y() < this.minLightSection) {
+        if (chunk == null || sectionPos.y() > this.maxLightSection || sectionPos.y() < this.minLightSection) {
             return false;
         }
 
-        return chunk != null && !((ExtendedChunk) chunk).scalablelux$getBlockNibbles()[sectionPos.y() - this.minLightSection].isNullNibbleVisible();
+        final SWMRNibbleArray[] nibbles = ((ExtendedChunk) chunk).scalablelux$getBlockNibbles();
+        final int idx = sectionPos.y() - this.minLightSection;
+        return nibbles != null && idx >= 0 && idx < nibbles.length && nibbles[idx] != null && !nibbles[idx].isNullNibbleVisible();
     }
 
     public boolean isClientSide() {
@@ -379,11 +414,13 @@ public final class StarLightInterface {
     }
 
     protected final void releaseSkyLightEngine(final SkyStarLightEngine engine) {
-        if (this.cachedSkyPropagators == null) {
+        if (engine == null || this.cachedSkyPropagators == null) {
             return;
         }
         synchronized (this.cachedSkyPropagators) {
-            this.cachedSkyPropagators.addFirst(engine);
+            if (this.cachedSkyPropagators.size() < this.maxCachedEngines) {
+                this.cachedSkyPropagators.addFirst(engine);
+            }
         }
     }
 
@@ -403,11 +440,13 @@ public final class StarLightInterface {
     }
 
     protected final void releaseBlockLightEngine(final BlockStarLightEngine engine) {
-        if (this.cachedBlockPropagators == null) {
+        if (engine == null || this.cachedBlockPropagators == null) {
             return;
         }
         synchronized (this.cachedBlockPropagators) {
-            this.cachedBlockPropagators.addFirst(engine);
+            if (this.cachedBlockPropagators.size() < this.maxCachedEngines) {
+                this.cachedBlockPropagators.addFirst(engine);
+            }
         }
     }
 
@@ -583,6 +622,16 @@ public final class StarLightInterface {
         } else if (this.lightQueue instanceof ConcurrentLightQueue concurrentLightQueue) {
             concurrentLightQueue.clearAll();
         }
+        if (this.cachedSkyPropagators != null) {
+            synchronized (this.cachedSkyPropagators) {
+                this.cachedSkyPropagators.clear();
+            }
+        }
+        if (this.cachedBlockPropagators != null) {
+            synchronized (this.cachedBlockPropagators) {
+                this.cachedBlockPropagators.clear();
+            }
+        }
     }
 
     public CompletableFuture<Void> syncFuture(final int chunkX, final int chunkZ) {
@@ -596,20 +645,23 @@ public final class StarLightInterface {
         }
 
         if (this.lightQueue instanceof ConcurrentLightQueue) {
-            this.schedulePropagation0((ThreadedLevelLightEngine) this.lightEngine);
+            this.schedulePropagation0();
             return;
         }
 
-        SimpleLightQueue queue = (SimpleLightQueue) this.lightQueue;
+        final SimpleLightQueue queue = (SimpleLightQueue) this.lightQueue;
+        LightQueue.ChunkTasks task = queue.removeFirstTask();
+        if (task == null) {
+            return;
+        }
 
         final SkyStarLightEngine skyEngine = this.getSkyLightEngine();
         final BlockStarLightEngine blockEngine = this.getBlockLightEngine();
 
         try {
-            LightQueue.ChunkTasks task;
-            while ((task = queue.removeFirstTask()) != null) {
+            do {
                 handleUpdateInternal(task, skyEngine, blockEngine);
-            }
+            } while ((task = queue.removeFirstTask()) != null);
         } finally {
             this.releaseSkyLightEngine(skyEngine);
             this.releaseBlockLightEngine(blockEngine);
@@ -628,7 +680,7 @@ public final class StarLightInterface {
     private static final CompletableFuture<Void> COMPLETED_FUTURE = CompletableFuture.completedFuture(null);
     private final int instanceId = INSTANCE_COUNTER.getAndIncrement();
 
-    private void schedulePropagation0(ThreadedLevelLightEngine threadedLevelLightEngine) {
+    private void schedulePropagation0() {
         final ConcurrentLightQueue queue = (ConcurrentLightQueue) this.lightQueue;
         while (true) {
             final long pos;
@@ -649,23 +701,25 @@ public final class StarLightInterface {
                     this.instanceId,
                     () -> {
                         try {
-                            final SkyStarLightEngine skyEngine = this.getSkyLightEngine();
-                            final BlockStarLightEngine blockEngine = this.getBlockLightEngine();
-                            try {
-                                final LightQueue.ChunkTasks tasks = queue.takeTask(pos);
-                                if (tasks != null) {
+                            final LightQueue.ChunkTasks tasks = queue.takeTask(pos);
+                            if (tasks != null) {
+                                final SkyStarLightEngine skyEngine = this.getSkyLightEngine();
+                                final BlockStarLightEngine blockEngine = this.getBlockLightEngine();
+                                try {
                                     handleUpdateInternal(tasks, skyEngine, blockEngine);
-                                    if (queue.hasDirtyPositions()) {
-                                        threadedLevelLightEngine.tryScheduleUpdate();
-                                    }
+                                } finally {
+                                    this.releaseSkyLightEngine(skyEngine);
+                                    this.releaseBlockLightEngine(blockEngine);
                                 }
-                            } finally {
-                                this.releaseSkyLightEngine(skyEngine);
-                                this.releaseBlockLightEngine(blockEngine);
                             }
                         } catch (Throwable t) {
                             LOGGER.error("[ScalableLux] Light propagation failed for chunk ({}, {})",
                                     CoordinateUtils.getChunkX(pos), CoordinateUtils.getChunkZ(pos), t);
+                        } finally {
+                            // Drain newly dirtied positions directly (immune to ThreadedLevelLightEngine.scheduled race & exceptions).
+                            if (queue.hasDirtyPositions()) {
+                                this.schedulePropagation0();
+                            }
                         }
                     },
                     CoordinateUtils.getChunkX(pos),
@@ -925,6 +979,7 @@ public final class StarLightInterface {
             }
             synchronized (this.dirtyPosLock) {
                 this.dirtyPos.clear();
+                this.dirtyPos.trim(64);
                 this.hasDirty = false;
             }
             for (final ChunkTasks tasks : drained) {
@@ -1148,7 +1203,7 @@ public final class StarLightInterface {
         CompletableFuture<Void> getChunkSyncFuture(int chunkX, int chunkZ);
 
         public static final class ChunkTasks {
-            public final LongOpenHashSet changedPositions = new LongOpenHashSet();
+            public final LongOpenHashSet changedPositions = new LongOpenHashSet(2);
             public Boolean[] changedSectionSet;
             public ShortOpenHashSet queuedEdgeChecksSky;
             public ShortOpenHashSet queuedEdgeChecksBlock;

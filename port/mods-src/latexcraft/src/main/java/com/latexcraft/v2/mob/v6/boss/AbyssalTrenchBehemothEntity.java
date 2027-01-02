@@ -4,6 +4,7 @@ import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import com.latexcraft.v2.fluid.ModFluidsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -388,7 +389,7 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
             this.sonarCooldown = 140;
             setWindupProgress(0.25F);
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.CAVE_DEEP_RESONANCE.get(), SoundSource.HOSTILE, 2.0F, 0.62F);
+                    null, this.blockPosition(), ModSoundsV2.CAVE_DEEP_RESONANCE.get(), SoundSource.HOSTILE, 1.02F, 0.62F);
             return;
         }
 
@@ -398,9 +399,9 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
             this.whirlpoolCooldown = phase2 ? 155 : 195;
             setWhirlpoolActive(true);
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.TANK_DIVE_SPLASH.get(), SoundSource.HOSTILE, 1.8F, 0.68F);
+                    null, this.blockPosition(), ModSoundsV2.TANK_DIVE_SPLASH.get(), SoundSource.HOSTILE, 0.98F, 0.68F);
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.6F, 0.78F);
+                    null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 0.93F, 0.78F);
             return;
         }
 
@@ -410,7 +411,7 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
             this.inkPulseCooldown = phase2 ? 68 : 92;
             setWindupProgress(0.25F);
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.V3_AQUATIC_GLIDE_BUBBLE.get(), SoundSource.HOSTILE, 1.7F, 0.65F);
+                    null, this.blockPosition(), ModSoundsV2.V3_AQUATIC_GLIDE_BUBBLE.get(), SoundSource.HOSTILE, 0.95F, 0.65F);
         }
     }
 
@@ -422,7 +423,7 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
         this.addEffect(new MobEffectInstance(MobEffects.SPEED, 240, 0, false, false));
         this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 140, 0, false, false));
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.V3_SOVEREIGN_PHASE_TRANSITION.get(), SoundSource.HOSTILE, 2.3F, 0.82F);
+                null, this.blockPosition(), ModSoundsV2.V3_SOVEREIGN_PHASE_TRANSITION.get(), SoundSource.HOSTILE, 1.09F, 0.82F);
         executeSonarShockwave(serverLevel);
     }
 
@@ -488,9 +489,9 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
         this.recoveryTicks = 15;
         serverLevel.broadcastEntityEvent(this, EVENT_INK_PULSE);
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.TANK_SPLASH_BLACK.get(), SoundSource.HOSTILE, 2.0F, 0.65F);
+                null, this.blockPosition(), ModSoundsV2.TANK_SPLASH_BLACK.get(), SoundSource.HOSTILE, 1.02F, 0.65F);
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 1.7F, 0.85F);
+                null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 0.95F, 0.85F);
 
         double radius = AbyssalTrenchBehemothMath.INK_PULSE_RADIUS;
         AABB box = this.getBoundingBox().inflate(radius, 3.8, radius);
@@ -532,9 +533,9 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
         this.recoveryTicks = 18;
         serverLevel.broadcastEntityEvent(this, EVENT_SONAR_WAVE);
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.CAVE_DEEP_RESONANCE.get(), SoundSource.HOSTILE, 2.2F, 0.88F);
+                null, this.blockPosition(), ModSoundsV2.CAVE_DEEP_RESONANCE.get(), SoundSource.HOSTILE, 1.06F, 0.88F);
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.0F, 0.94F);
+                null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.02F, 0.94F);
 
         double yawRad = this.getYRot() * Mth.DEG_TO_RAD;
         double fwdX = -Math.sin(yawRad);
@@ -634,7 +635,7 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
                     this.blockPosition(),
                     ModSoundsV2.V5_ANGLER_SNAP.get(),
                     SoundSource.HOSTILE,
-                    1.55F,
+                    0.92F,
                     0.72F
             );
         }
@@ -713,7 +714,7 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
         if (this.level() instanceof ServerLevel serverLevel) {
             clearBossBar();
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.V3_BOSS_DEFEAT_FANFARE.get(), SoundSource.HOSTILE, 2.2F, 0.92F);
+                    null, this.blockPosition(), ModSoundsV2.V3_BOSS_DEFEAT_FANFARE.get(), SoundSource.HOSTILE, 1.06F, 0.92F);
             if (canEmitServerBurst()
                     && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
                 serverLevel.sendParticles(BIOLUM_CYAN_DUST, this.getX(), this.getY() + 1.4, this.getZ(), 6, 1.4, 1.0, 1.4, 0.09);
@@ -789,6 +790,18 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
     }
 
     @Override
+    public int getAmbientSoundInterval() {
+        return 360;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return ModSoundsV2.CAVE_DEEP_RESONANCE.get();
     }
@@ -805,6 +818,6 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
 
     @Override
     protected float getSoundVolume() {
-        return 1.45F;
+        return 0.85F;
     }
 }

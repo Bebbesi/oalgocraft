@@ -158,6 +158,7 @@ class CompatManifestAndDataTest {
         int standaloneCount = 0;
         Set<String> validOwnContent = new HashSet<>(ModIds.ALL_CANONICAL_IDS);
         validOwnContent.addAll(ModIdsV2.ALL_V2_CANONICAL_IDS);
+        validOwnContent.addAll(com.latexcraft.v3.V3TestRegistrySupport.allV3CanonicalIds());
 
         for (Path recipeFile : recipeFiles) {
             String raw = Files.readString(recipeFile, StandardCharsets.UTF_8);

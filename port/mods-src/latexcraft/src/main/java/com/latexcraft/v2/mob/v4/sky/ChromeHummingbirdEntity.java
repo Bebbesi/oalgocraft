@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v4.sky;
 
 import com.latexcraft.ModSounds;
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -293,7 +294,19 @@ public final class ChromeHummingbirdEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSoundsV2.DIM_CRYSTAL_CHIME.get();
+        return ModSoundsV2.V4_HUMMINGBIRD_CHIRP.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 320;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
     }
 
     @Override

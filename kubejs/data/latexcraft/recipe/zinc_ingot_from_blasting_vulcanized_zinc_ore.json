@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "group": "zinc_ingot",
+  "ingredient": "latexcraft:vulcanized_zinc_ore",
+  "result": {
+    "id": "create:zinc_ingot"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_struct_opalescent_tile_0",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_opalescent_tile_1",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_opalescent_tile_2",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/v3_struct_opalescent_tile_3",
+        "weight": 2
+      }
+    ]
+  }
+}

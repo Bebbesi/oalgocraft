@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "AGA",
+    "SHS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "A": "latexcraft:cured_resin_amber_block",
+    "G": "latexcraft:containment_glass",
+    "H": "latexcraft:hazard_striped_concrete"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_hazard_beacon",
+    "count": 2
+  }
+}

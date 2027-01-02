@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:v3_struct_vulcanized_ashlar_bricks"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_vulcanized_ashlar_slab",
+    "count": 6
+  }
+}

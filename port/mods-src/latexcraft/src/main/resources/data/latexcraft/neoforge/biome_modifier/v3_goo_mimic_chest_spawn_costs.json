@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_spawn_costs",
+  "biomes": "#latexcraft:is_cavern_latex",
+  "entity_types": "latexcraft:v3_goo_mimic_chest",
+  "spawn_cost": {
+    "energy_budget": 0.40,
+    "charge": 0.75
+  }
+}

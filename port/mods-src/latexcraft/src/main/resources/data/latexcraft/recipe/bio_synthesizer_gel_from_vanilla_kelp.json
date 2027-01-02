@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "minecraft:kelp",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 2
+  },
+  "processing_time": 180,
+  "experience": 0.35,
+  "group": "bio_synthesizer_gel",
+  "secondary": "minecraft:glow_berries",
+  "byproduct": {
+    "id": "minecraft:glow_ink_sac",
+    "count": 1
+  },
+  "byproduct_chance": 0.15
+}

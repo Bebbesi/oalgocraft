@@ -7,13 +7,19 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Pure-Java content catalog for The Latex Codex ({@code latexcraft:latex_codex}) — Definitive Masterwork Edition:
- * 18 chapters, 60 double-page spreads (120 pages), and 20 real crafting grids matching the mod's
- * JSON recipes verbatim.
+ * Pure-Java content catalog for The Latex Codex ({@code latexcraft:latex_codex}) — Codex V4 Omega
+ * Masterwork Edition: 26 chapters (18 Classic Volume I + 8 Omega V4 Volume II), 78 double-page
+ * spreads (156 pages), and 20 real crafting grids matching the mod's JSON recipes verbatim.
  *
  * <p>Zero Minecraft client references — safe for dedicated servers and headless JUnit tests.
  */
 public final class LatexCodexData {
+
+    /** Classic Volume I chapter count (Chapters I–XVIII, 9-left / 9-right bookmark spine). */
+    public static final int CLASSIC_CHAPTER_COUNT = 18;
+
+    /** Maximum chapter rows displayed per interactive Table of Contents tab page. */
+    public static final int TOC_MAX_ROWS_PER_PAGE = 9;
 
     /** Chapter metadata rendered as a left-edge bookmark tab and clickable TOC entry. */
     public record Chapter(
@@ -88,7 +94,16 @@ public final class LatexCodexData {
             new Chapter("living_world_and_relics",           "latexcraft:obsidian_sovereign_throne",   0x52F2A8, "codex.latexcraft.ch.living_world_and_relics.title",           "codex.latexcraft.ch.living_world_and_relics.sub",           37),
             new Chapter("apex_sovereigns_and_alchemy",       "latexcraft:sovereign_summon_altar",      0xFF9F43, "codex.latexcraft.ch.apex_sovereigns_and_alchemy.title",       "codex.latexcraft.ch.apex_sovereigns_and_alchemy.sub",       40),
             new Chapter("primordial_sovereigns_and_monuments","latexcraft:archon_eclipse_halo",         0x38E8FF, "codex.latexcraft.ch.primordial_sovereigns_and_monuments.title","codex.latexcraft.ch.primordial_sovereigns_and_monuments.sub",43),
-            new Chapter("centennial_arsenal_and_gallery",    "latexcraft:archon_eclipse_scythe",       0xFF6BE6, "codex.latexcraft.ch.centennial_arsenal_and_gallery.title",    "codex.latexcraft.ch.centennial_arsenal_and_gallery.sub",    52)
+            new Chapter("centennial_arsenal_and_gallery",    "latexcraft:archon_eclipse_scythe",       0xFF6BE6, "codex.latexcraft.ch.centennial_arsenal_and_gallery.title",    "codex.latexcraft.ch.centennial_arsenal_and_gallery.sub",    52),
+            // Volume II — Codex V4 Omega Expansion (Chapters XIX–XXVI, symmetric 4-left / 4-right bookmark spine)
+            new Chapter("omega_dimension",                   "latexcraft:molten_latex_bucket",                  0xFF4B2B, "codex.latexcraft.ch.omega_dimension.title",                   "codex.latexcraft.ch.omega_dimension.sub",                   60),
+            new Chapter("omega_ores_minerals",               "latexcraft:aether_elastomer_ingot",               0x34E8B8, "codex.latexcraft.ch.omega_ores_minerals.title",               "codex.latexcraft.ch.omega_ores_minerals.sub",               62),
+            new Chapter("omega_machines",                    "latexcraft:industrial_vulcanizer",                0xF5A623, "codex.latexcraft.ch.omega_machines.title",                    "codex.latexcraft.ch.omega_machines.sub",                    65),
+            new Chapter("omega_fauna",                       "latexcraft:v3_luminous_manta_ray_spawn_egg",      0x2BE4FF, "codex.latexcraft.ch.omega_fauna.title",                       "codex.latexcraft.ch.omega_fauna.sub",                       67),
+            new Chapter("omega_weapons_gear",                "latexcraft:v3_omega_boss_locator_compass",        0xFF427A, "codex.latexcraft.ch.omega_weapons_gear.title",                "codex.latexcraft.ch.omega_weapons_gear.sub",                70),
+            new Chapter("omega_bosses_arenas",               "latexcraft:v3_obsidian_leviathan_heart",          0xFFB830, "codex.latexcraft.ch.omega_bosses_arenas.title",               "codex.latexcraft.ch.omega_bosses_arenas.sub",               72),
+            new Chapter("omega_fbx_goo",                     "latexcraft:tactical_gas_mask",                    0xC864FF, "codex.latexcraft.ch.omega_fbx_goo.title",                     "codex.latexcraft.ch.omega_fbx_goo.sub",                     75),
+            new Chapter("omega_atlas_craft",                 "latexcraft:v3_decor_crystal_resonance_bell",      0x5AE69C, "codex.latexcraft.ch.omega_atlas_craft.title",                 "codex.latexcraft.ch.omega_atlas_craft.sub",                 77)
     );
 
     // 20 exact recipes matching src/main/resources/data/latexcraft/recipe/*.json
@@ -1930,6 +1945,603 @@ public final class LatexCodexData {
                             "codex.latexcraft.s59.r.tip",
                             false
                     )
+            ),
+            // =================================================================
+            // Volume II — Codex V4 Omega Chapters (Chapters XIX–XXVI, Spreads 60–77)
+            // =================================================================
+            // Spread 60 — Ch. XIX: 62-Biome Dimension Atlas + Deep -64..320 Caverns
+            new Spread(60, "omega_dimension",
+                    new PageSpec(
+                            "codex.latexcraft.s60.l.title",
+                            "codex.latexcraft.s60.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:banyan_rubber_log",
+                                    "latexcraft:weeping_white_latex_log",
+                                    "latexcraft:v3_geo_spire_emissive_obsidian_needle",
+                                    "latexcraft:v3_flora_aqua_neon_kelp",
+                                    "latexcraft:v3_geo_gem_prismatic_cluster_large",
+                                    "latexcraft:v3_geo_rock_molten_veined"
+                            ),
+                            "codex.latexcraft.s60.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s60.r.title",
+                            "codex.latexcraft.s60.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_geo_spire_rubber_stalactite",
+                                    "latexcraft:v3_geo_spire_rubber_stalagmite",
+                                    "latexcraft:v3_flora_fungi_cave_umbrella",
+                                    "latexcraft:v3_geo_rock_abyssal_stone",
+                                    "latexcraft:v3_geo_gem_vulcanite_cluster_large",
+                                    "latexcraft:v3_geo_spire_thermal_chimney_vent"
+                            ),
+                            "codex.latexcraft.s60.r.tip",
+                            false
+                    )
+            ),
+            // Spread 61 — Ch. XIX: Molten Black Latex Lava + Fluidity Overhaul & Heat Armor
+            new Spread(61, "omega_dimension",
+                    new PageSpec(
+                            "codex.latexcraft.s61.l.title",
+                            "codex.latexcraft.s61.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:molten_latex_bucket",
+                                    "latexcraft:vulcanized_basalt",
+                                    "latexcraft:crimson_resin_stone",
+                                    "latexcraft:v3_geo_rock_molten_veined",
+                                    "latexcraft:v3_geo_spire_molten_vein_spike",
+                                    "latexcraft:molten_latex_foundry"
+                            ),
+                            "codex.latexcraft.s61.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s61.r.title",
+                            "codex.latexcraft.s61.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:black_liquid_latex_bucket",
+                                    "latexcraft:white_liquid_latex_bucket",
+                                    "latexcraft:liquid_goo_bucket",
+                                    "latexcraft:molten_latex_bucket",
+                                    "latexcraft:rubber_steel_chestplate",
+                                    "latexcraft:sovereign_abyssal_chestplate"
+                            ),
+                            "codex.latexcraft.s61.r.tip",
+                            false
+                    )
+            ),
+            // Spread 62 — Ch. XX: 26 Dimension Vanilla & Tech Ores + Tag Parity & Centrifuge
+            new Spread(62, "omega_ores_minerals",
+                    new PageSpec(
+                            "codex.latexcraft.s62.l.title",
+                            "codex.latexcraft.s62.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:vulcanized_iron_ore",
+                                    "latexcraft:vulcanized_copper_ore",
+                                    "latexcraft:vulcanized_gold_ore",
+                                    "latexcraft:abyssal_diamond_ore",
+                                    "latexcraft:abyssal_emerald_ore",
+                                    "latexcraft:abyssal_platinum_ore"
+                            ),
+                            "codex.latexcraft.s62.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s62.r.title",
+                            "codex.latexcraft.s62.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:vulcanized_zinc_ore",
+                                    "latexcraft:vulcanized_aluminum_ore",
+                                    "latexcraft:vulcanized_nickel_ore",
+                                    "latexcraft:abyssal_silver_ore",
+                                    "latexcraft:vulcanized_redstone_ore",
+                                    "latexcraft:abyssal_lapis_ore"
+                            ),
+                            "codex.latexcraft.s62.r.tip",
+                            false
+                    )
+            ),
+            // Spread 63 — Ch. XX: 6 Core LatexCraft Minerals + 6 Deep & Apex Minerals
+            new Spread(63, "omega_ores_minerals",
+                    new PageSpec(
+                            "codex.latexcraft.s63.l.title",
+                            "codex.latexcraft.s63.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:vulcanite_ingot",
+                                    "latexcraft:carbon_black_dust",
+                                    "latexcraft:elastium_ingot",
+                                    "latexcraft:chrome_ferrite_ingot",
+                                    "latexcraft:cinnabar_crystal",
+                                    "latexcraft:phosphor_crystal"
+                            ),
+                            "codex.latexcraft.s63.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s63.r.title",
+                            "codex.latexcraft.s63.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:abyssal_latexite_ingot",
+                                    "latexcraft:polished_obsidian_quartz",
+                                    "latexcraft:silicone_beryl_crystal",
+                                    "latexcraft:ferro_polymer_ingot",
+                                    "latexcraft:prismatic_amber_gem",
+                                    "latexcraft:aether_elastomer_ingot"
+                            ),
+                            "codex.latexcraft.s63.r.tip",
+                            false
+                    )
+            ),
+            // Spread 64 — Ch. XX: 24 Vulcanized/Abyssal Mineral Strata + Refined Plates & Sheets
+            new Spread(64, "omega_ores_minerals",
+                    new PageSpec(
+                            "codex.latexcraft.s64.l.title",
+                            "codex.latexcraft.s64.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:vulcanized_vulcanite_ore",
+                                    "latexcraft:vulcanized_elastium_ore",
+                                    "latexcraft:vulcanized_cinnabar_resin_ore",
+                                    "latexcraft:abyssal_latexite_ore",
+                                    "latexcraft:abyssal_prismatic_amber_ore",
+                                    "latexcraft:abyssal_aether_elastomer_ore"
+                            ),
+                            "codex.latexcraft.s64.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s64.r.title",
+                            "codex.latexcraft.s64.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:elastium_sheet",
+                                    "latexcraft:chrome_ferrite_plate",
+                                    "latexcraft:ferro_polymer_plate",
+                                    "latexcraft:refined_silicone",
+                                    "latexcraft:molten_foundry_obsidian_rubber_ingot",
+                                    "latexcraft:steel_laminator_boss_armor_lining"
+                            ),
+                            "codex.latexcraft.s64.r.tip",
+                            false
+                    )
+            ),
+            // Spread 65 — Ch. XXI: Industrial Vulcanizer & Extruder + Molten Foundry & Laminator
+            new Spread(65, "omega_machines",
+                    new PageSpec(
+                            "codex.latexcraft.s65.l.title",
+                            "codex.latexcraft.s65.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:industrial_vulcanizer",
+                                    "latexcraft:polymer_extruder",
+                                    "latexcraft:vulcanizer_hardened_core",
+                                    "latexcraft:vulcanizer_elastomer_plate",
+                                    "latexcraft:polymer_extruder_weapon_chassis",
+                                    "latexcraft:polymer_extruder_armor_plate"
+                            ),
+                            "codex.latexcraft.s65.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s65.r.title",
+                            "codex.latexcraft.s65.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:molten_latex_foundry",
+                                    "latexcraft:steel_rubber_laminator",
+                                    "latexcraft:molten_foundry_steel_ingot",
+                                    "latexcraft:molten_foundry_structural_beam",
+                                    "latexcraft:steel_laminator_armored_plate",
+                                    "latexcraft:steel_laminator_ballistic_mesh"
+                            ),
+                            "codex.latexcraft.s65.r.tip",
+                            false
+                    )
+            ),
+            // Spread 66 — Ch. XXI: Centrifuge & Curing Autoclave + Synthesizer, Infuser & Condenser
+            new Spread(66, "omega_machines",
+                    new PageSpec(
+                            "codex.latexcraft.s66.l.title",
+                            "codex.latexcraft.s66.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:polymer_centrifuge",
+                                    "latexcraft:curing_autoclave",
+                                    "latexcraft:vulcanite_dust",
+                                    "latexcraft:ferro_polymer_dust",
+                                    "latexcraft:aether_elastomer_dust",
+                                    "latexcraft:steel_laminator_hydraulic_seal"
+                            ),
+                            "codex.latexcraft.s66.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s66.r.title",
+                            "codex.latexcraft.s66.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:bio_resin_synthesizer",
+                                    "latexcraft:latex_steel_infuser",
+                                    "latexcraft:vacuum_latex_condenser",
+                                    "latexcraft:bio_synthesizer_neon_core",
+                                    "latexcraft:infusion_chamber_relic_matrix",
+                                    "latexcraft:vacuum_condenser_rubber_pearl"
+                            ),
+                            "codex.latexcraft.s66.r.tip",
+                            false
+                    )
+            ),
+            // Spread 67 — Ch. XXII: Bioluminescent Reefs (8) + Benthic & Predators (7) = 15 Aquatic
+            new Spread(67, "omega_fauna",
+                    new PageSpec(
+                            "codex.latexcraft.s67.l.title",
+                            "codex.latexcraft.s67.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_opalescent_koi_shoal_spawn_egg",
+                                    "latexcraft:v3_luminous_manta_ray_spawn_egg",
+                                    "latexcraft:v3_neon_jellyfish_drifter_spawn_egg",
+                                    "latexcraft:v3_phantom_comb_jelly_spawn_egg",
+                                    "latexcraft:v3_crystal_reef_seahorse_spawn_egg",
+                                    "latexcraft:v3_phosphor_nautilus_spawn_egg"
+                            ),
+                            "codex.latexcraft.s67.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s67.r.title",
+                            "codex.latexcraft.s67.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_rubber_shell_crab_spawn_egg",
+                                    "latexcraft:v3_trench_lantern_squid_spawn_egg",
+                                    "latexcraft:v3_glowing_sea_dragon_spawn_egg",
+                                    "latexcraft:v3_abyssal_angler_eel_spawn_egg",
+                                    "latexcraft:v3_biolum_latex_shark_spawn_egg",
+                                    "latexcraft:v3_radiant_sea_serpent_spawn_egg"
+                            ),
+                            "codex.latexcraft.s67.r.tip",
+                            false
+                    )
+            ),
+            // Spread 68 — Ch. XXII: Lush & Volcanic Wildlife (8) + Crystal & Cavern Mobs (6)
+            new Spread(68, "omega_fauna",
+                    new PageSpec(
+                            "codex.latexcraft.s68.l.title",
+                            "codex.latexcraft.s68.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_canopy_latex_glider_spawn_egg",
+                                    "latexcraft:v3_velvet_stalker_lynx_spawn_egg",
+                                    "latexcraft:v3_amber_sap_beetle_spawn_egg",
+                                    "latexcraft:v3_molten_latex_strider_spawn_egg",
+                                    "latexcraft:v3_obsidian_spire_golem_spawn_egg",
+                                    "latexcraft:v3_cinder_ember_wisp_spawn_egg"
+                            ),
+                            "codex.latexcraft.s68.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s68.r.title",
+                            "codex.latexcraft.s68.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_prismatic_crystal_stag_spawn_egg",
+                                    "latexcraft:v3_ferro_polymer_sentinel_spawn_egg",
+                                    "latexcraft:v3_chrome_drone_automaton_spawn_egg",
+                                    "latexcraft:v3_cavern_echo_stalker_spawn_egg",
+                                    "latexcraft:v3_goo_mimic_chest_spawn_egg",
+                                    "latexcraft:v3_subterranean_drill_worm_spawn_egg"
+                            ),
+                            "codex.latexcraft.s68.r.tip",
+                            false
+                    )
+            ),
+            // Spread 69 — Ch. XXII: The 4 Fanatic Orders + Aquatic & Mob Reagents
+            new Spread(69, "omega_fauna",
+                    new PageSpec(
+                            "codex.latexcraft.s69.l.title",
+                            "codex.latexcraft.s69.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_fanatic_acolyte_spawn_egg",
+                                    "latexcraft:v3_fanatic_flagellant_spawn_egg",
+                                    "latexcraft:v3_fanatic_cenobite_warden_spawn_egg",
+                                    "latexcraft:v3_fanatic_chorister_spawn_egg",
+                                    "latexcraft:v3_fanatic_cloth",
+                                    "latexcraft:v3_decor_fanatic_banner_totem"
+                            ),
+                            "codex.latexcraft.s69.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s69.r.title",
+                            "codex.latexcraft.s69.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_luminous_manta_membrane",
+                                    "latexcraft:v3_biolum_latex_shark_scale",
+                                    "latexcraft:v3_radiant_sea_serpent_core",
+                                    "latexcraft:v3_phosphor_nautilus_shell",
+                                    "latexcraft:v3_glowing_sea_dragon_amber_droplet",
+                                    "latexcraft:v3_cinder_ember_wisp_dust"
+                            ),
+                            "codex.latexcraft.s69.r.tip",
+                            false
+                    )
+            ),
+            // Spread 70 — Ch. XXIII: 5 Heavy 3D Melee Weapons + 5 Ranged & Conduit Arms
+            new Spread(70, "omega_weapons_gear",
+                    new PageSpec(
+                            "codex.latexcraft.s70.l.title",
+                            "codex.latexcraft.s70.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_molten_latex_flail",
+                                    "latexcraft:v3_rubber_steel_greatsword",
+                                    "latexcraft:v3_fanatic_censer_scythe",
+                                    "latexcraft:v3_elastic_shock_hammer",
+                                    "latexcraft:v3_pressurized_latex_sawblade",
+                                    "latexcraft:polymer_extruder_weapon_chassis"
+                            ),
+                            "codex.latexcraft.s70.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s70.r.title",
+                            "codex.latexcraft.s70.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_vulcanized_rail_harpoon",
+                                    "latexcraft:v3_chrome_polymer_crossbow",
+                                    "latexcraft:v3_tendril_grapple_whip",
+                                    "latexcraft:v3_molten_core_staff",
+                                    "latexcraft:v3_abyssal_biolum_trident",
+                                    "latexcraft:infusion_chamber_weapon_blank"
+                            ),
+                            "codex.latexcraft.s70.r.tip",
+                            false
+                    )
+            ),
+            // Spread 71 — Ch. XXIII: 6 Boss-Tier Apex Arms + Shields, Grappling Hook & Boss Compass
+            new Spread(71, "omega_weapons_gear",
+                    new PageSpec(
+                            "codex.latexcraft.s71.l.title",
+                            "codex.latexcraft.s71.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_leviathan_magma_cleaver",
+                                    "latexcraft:v3_inquisitor_judgment_halberd",
+                                    "latexcraft:v3_kraken_abyssal_scepter",
+                                    "latexcraft:v3_juggernaut_pilebunker_gauntlet",
+                                    "latexcraft:v3_seraph_prismatic_lance",
+                                    "latexcraft:v3_goomother_hive_blade"
+                            ),
+                            "codex.latexcraft.s71.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s71.r.title",
+                            "codex.latexcraft.s71.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_ferro_polymer_riot_shield",
+                                    "latexcraft:v3_prismatic_barrier_aegis",
+                                    "latexcraft:v3_elastomer_grappling_hook",
+                                    "latexcraft:v3_omega_boss_locator_compass",
+                                    "latexcraft:elastium_ingot",
+                                    "latexcraft:aether_elastomer_ingot"
+                            ),
+                            "codex.latexcraft.s71.r.tip",
+                            false
+                    )
+            ),
+            // Spread 72 — Ch. XXIV: Giant Bosses I–IV (Leviathan, Inquisitor, Kraken, Juggernaut)
+            new Spread(72, "omega_bosses_arenas",
+                    new PageSpec(
+                            "codex.latexcraft.s72.l.title",
+                            "codex.latexcraft.s72.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_obsidian_leviathan_spawn_egg",
+                                    "latexcraft:v3_leviathan_summon_altar",
+                                    "latexcraft:v3_obsidian_leviathan_heart",
+                                    "latexcraft:v3_arch_inquisitor_spawn_egg",
+                                    "latexcraft:v3_inquisitor_summon_altar",
+                                    "latexcraft:v3_inquisitor_seal_relic"
+                            ),
+                            "codex.latexcraft.s72.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s72.r.title",
+                            "codex.latexcraft.s72.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_abyssal_kraken_empress_spawn_egg",
+                                    "latexcraft:v3_kraken_summon_altar",
+                                    "latexcraft:v3_kraken_abyssal_pearl",
+                                    "latexcraft:v3_ferro_juggernaut_spawn_egg",
+                                    "latexcraft:v3_juggernaut_summon_altar",
+                                    "latexcraft:v3_juggernaut_reactor_core"
+                            ),
+                            "codex.latexcraft.s72.r.tip",
+                            false
+                    )
+            ),
+            // Spread 73 — Ch. XXIV: Giant Bosses V–VI (Seraph, Goo-Mother) + 6 Mega-Arenas & Ward Seals
+            new Spread(73, "omega_bosses_arenas",
+                    new PageSpec(
+                            "codex.latexcraft.s73.l.title",
+                            "codex.latexcraft.s73.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_prismatic_seraph_spawn_egg",
+                                    "latexcraft:v3_seraph_summon_altar",
+                                    "latexcraft:v3_seraph_prism_crown",
+                                    "latexcraft:v3_primordial_goomother_spawn_egg",
+                                    "latexcraft:v3_goomother_summon_altar",
+                                    "latexcraft:v3_goomother_brood_core"
+                            ),
+                            "codex.latexcraft.s73.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s73.r.title",
+                            "codex.latexcraft.s73.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_struct_arena_sealed_trim",
+                                    "latexcraft:v3_struct_caldera_arena_pillar",
+                                    "latexcraft:v3_struct_abyssal_sanctuary_pillar",
+                                    "latexcraft:v3_decor_boss_trophy_plinth",
+                                    "latexcraft:v3_omega_boss_locator_compass",
+                                    "latexcraft:v3_decor_ancient_seal_monolith"
+                            ),
+                            "codex.latexcraft.s73.r.tip",
+                            false
+                    )
+            ),
+            // Spread 74 — Ch. XXIV: 3 Colossal Fanatic Cathedrals + 3 Megastructures & 6 Underground Dungeons
+            new Spread(74, "omega_bosses_arenas",
+                    new PageSpec(
+                            "codex.latexcraft.s74.l.title",
+                            "codex.latexcraft.s74.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_struct_carved_fanatic_relief_bricks",
+                                    "latexcraft:v3_struct_fluted_temple_column",
+                                    "latexcraft:v3_struct_gothic_arch_trim",
+                                    "latexcraft:v3_decor_rose_window",
+                                    "latexcraft:v3_decor_fanatic_effigy_statue",
+                                    "latexcraft:v3_decor_ornate_temple_lectern"
+                            ),
+                            "codex.latexcraft.s74.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s74.r.title",
+                            "codex.latexcraft.s74.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_struct_ribbed_bulkhead",
+                                    "latexcraft:v3_struct_sunken_phosphor_bricks",
+                                    "latexcraft:v3_struct_obsidian_latex_fortress_brick",
+                                    "latexcraft:v3_decor_bulkhead_door",
+                                    "latexcraft:v3_decor_cracked_vault_lockbox",
+                                    "latexcraft:v3_decor_illuminated_waystone"
+                            ),
+                            "codex.latexcraft.s74.r.tip",
+                            false
+                    )
+            ),
+            // Spread 75 — Ch. XXV: Multi-Profile FBX Outfits (Callie DEFAULT & Zae humanoid_slim) + Tuning
+            new Spread(75, "omega_fbx_goo",
+                    new PageSpec(
+                            "codex.latexcraft.s75.l.title",
+                            "codex.latexcraft.s75.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:latex_catsuit_chest",
+                                    "latexcraft:latex_catsuit_leggings",
+                                    "latexcraft:latex_gloves",
+                                    "latexcraft:latex_boots",
+                                    "latexcraft:latex_heels",
+                                    "latexcraft:latex_harness"
+                            ),
+                            "codex.latexcraft.s75.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s75.r.title",
+                            "codex.latexcraft.s75.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:gas_mask",
+                                    "latexcraft:tactical_gas_mask",
+                                    "latexcraft:latex_collar",
+                                    "latexcraft:reinforced_collar",
+                                    "latexcraft:rubber_steel_helmet",
+                                    "latexcraft:rubber_steel_chestplate"
+                            ),
+                            "codex.latexcraft.s75.r.tip",
+                            false
+                    )
+            ),
+            // Spread 76 — Ch. XXV: Dual Goo Coating System (FBX + Vanilla) + 4 Visual Goo Variants
+            new Spread(76, "omega_fbx_goo",
+                    new PageSpec(
+                            "codex.latexcraft.s76.l.title",
+                            "codex.latexcraft.s76.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:goo_sprayer",
+                                    "latexcraft:latex_goo_ball",
+                                    "latexcraft:black_liquid_latex_bucket",
+                                    "latexcraft:white_liquid_latex_bucket",
+                                    "latexcraft:liquid_goo_bucket",
+                                    "latexcraft:molten_latex_bucket"
+                            ),
+                            "codex.latexcraft.s76.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s76.r.title",
+                            "codex.latexcraft.s76.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:latex_shower",
+                                    "latexcraft:bio_synthesizer_gel",
+                                    "latexcraft:v3_flora_vine_dripping_black",
+                                    "latexcraft:v3_flora_vine_white_silk",
+                                    "latexcraft:v3_flora_vine_glowing_spore",
+                                    "latexcraft:v3_decor_specimen_tube"
+                            ),
+                            "codex.latexcraft.s76.r.tip",
+                            false
+                    )
+            ),
+            // Spread 77 — Ch. XXVI: 40 Trees, Flora & Arch Kit + 206 CristelLib Atlas, Audio & Shaders
+            new Spread(77, "omega_atlas_craft",
+                    new PageSpec(
+                            "codex.latexcraft.s77.l.title",
+                            "codex.latexcraft.s77.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:banyan_rubber_planks",
+                                    "latexcraft:crystal_blossom_leaves",
+                                    "latexcraft:v3_flora_fungi_cyan_lantern",
+                                    "latexcraft:v3_struct_vulcanized_ashlar_bricks",
+                                    "latexcraft:v3_decor_obsidian_brazier_crimson",
+                                    "latexcraft:v3_decor_jelly_lantern"
+                            ),
+                            "codex.latexcraft.s77.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s77.r.title",
+                            "codex.latexcraft.s77.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:v3_decor_crystal_resonance_bell",
+                                    "latexcraft:v3_decor_conduit_obelisk",
+                                    "latexcraft:v3_decor_control_console",
+                                    "latexcraft:v3_decor_abyssal_sonar_buoy",
+                                    "latexcraft:v3_omega_boss_locator_compass",
+                                    "latexcraft:latex_codex"
+                            ),
+                            "codex.latexcraft.s77.r.tip",
+                            false
+                    )
             )
     );
 
@@ -1979,6 +2591,63 @@ public final class LatexCodexData {
     public static int chapterNumber(Chapter chapter) {
         int idx = CHAPTERS.indexOf(chapter);
         return idx < 0 ? 1 : (idx + 1);
+    }
+
+    /** Returns total dual-spine bookmark volumes (Volume I: Ch. I–XVIII, Volume II Omega: Ch. XIX–XXVI). */
+    public static int volumeCount() {
+        return CHAPTERS.size() > CLASSIC_CHAPTER_COUNT ? 2 : 1;
+    }
+
+    public static int clampVolume(int volume) {
+        return Math.max(0, Math.min(volumeCount() - 1, volume));
+    }
+
+    public static int volumeForChapterIndex(int chapterIndex) {
+        return chapterIndex < CLASSIC_CHAPTER_COUNT ? 0 : 1;
+    }
+
+    public static int volumeForChapter(Chapter chapter) {
+        int idx = CHAPTERS.indexOf(chapter);
+        return volumeForChapterIndex(Math.max(0, idx));
+    }
+
+    /** Returns the ordered chapters belonging to the given bookmark spine volume (0 = I–XVIII, 1 = XIX–XXVI). */
+    public static List<Chapter> chaptersInVolume(int volume) {
+        int clamped = clampVolume(volume);
+        if (clamped == 0) {
+            return CHAPTERS.subList(0, Math.min(CLASSIC_CHAPTER_COUNT, CHAPTERS.size()));
+        }
+        return CHAPTERS.subList(Math.min(CLASSIC_CHAPTER_COUNT, CHAPTERS.size()), CHAPTERS.size());
+    }
+
+    /** Returns the left-spine tab count for a volume (9 for Vol. I 9L/9R; 4 for Vol. II 4L/4R). */
+    public static int leftTabCountForVolume(int volume) {
+        int count = chaptersInVolume(volume).size();
+        return (count + 1) / 2;
+    }
+
+    /** Returns total paginated Table of Contents pages (each showing at most {@link #TOC_MAX_ROWS_PER_PAGE} rows). */
+    public static int tocPageCount() {
+        if (CHAPTERS.isEmpty()) {
+            return 1;
+        }
+        return (CHAPTERS.size() + TOC_MAX_ROWS_PER_PAGE - 1) / TOC_MAX_ROWS_PER_PAGE;
+    }
+
+    public static int clampTocPage(int tocPage) {
+        return Math.max(0, Math.min(tocPageCount() - 1, tocPage));
+    }
+
+    public static int tocPageForChapterIndex(int chapterIndex) {
+        return clampTocPage(Math.max(0, chapterIndex) / TOC_MAX_ROWS_PER_PAGE);
+    }
+
+    /** Returns the chapters displayed on the given 0-based Table of Contents page. */
+    public static List<Chapter> chaptersForTocPage(int tocPage) {
+        int clamped = clampTocPage(tocPage);
+        int start = clamped * TOC_MAX_ROWS_PER_PAGE;
+        int end = Math.min(CHAPTERS.size(), start + TOC_MAX_ROWS_PER_PAGE);
+        return CHAPTERS.subList(start, end);
     }
 
     /** Returns every non-empty item ID referenced by tabs, recipes, or showcase strips. */

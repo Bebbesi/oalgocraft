@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SNS",
+    "BVB",
+    "COC"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_block",
+    "N": "latexcraft:bio_synthesizer_neon_core",
+    "B": "latexcraft:pressurized_latex_pipe",
+    "V": "latexcraft:vulcanizer",
+    "C": "latexcraft:obsidian_latex_crystal",
+    "O": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "latexcraft:latex_steel_infuser"
+  }
+}

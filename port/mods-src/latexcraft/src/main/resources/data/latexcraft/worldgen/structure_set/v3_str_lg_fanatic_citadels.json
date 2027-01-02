@@ -1,0 +1,26 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "other_set": "latexcraft:leviathan_citadel",
+      "chunk_count": 4
+    },
+    "salt": 1342891037,
+    "separation": 28,
+    "spacing": 58
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_lg_fanatic_monastery",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_lg_zealot_inquisition_hall",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_lg_crystal_amphitheater",
+      "weight": 3
+    }
+  ]
+}

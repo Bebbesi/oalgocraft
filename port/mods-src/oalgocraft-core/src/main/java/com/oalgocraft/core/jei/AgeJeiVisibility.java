@@ -15,6 +15,9 @@ import java.util.function.Supplier;
  * Pure (JEI-API-free) visibility state tracker used by {@link AgeJeiPlugin} so disconnect/logout
  * guards and rejoin refresh behavior stay decoupled from optional {@code compileOnly} JEI classes
  * and remain directly unit-testable without a running Minecraft client or bound item components.
+ *
+ * <p>Guarantees that all age-hidden stacks (e.g. 13,886+ stacks on join) are partitioned in one
+ * pass and removed via a single bulk {@code removeAtRuntime} call with zero per-stack filter churn.
  */
 final class AgeJeiVisibility<K, S> {
     private static final class MultiStacks<S> extends ArrayList<S> {
@@ -29,7 +32,7 @@ final class AgeJeiVisibility<K, S> {
     private final Predicate<S> isEmpty;
     // JEI's getAllItemStacks() omits stacks removed at runtime, so we cache them to restore when Age advances.
     // Single-stack keys store the S instance directly; keys with 2+ stacks promote to MultiStacks<S>.
-    private final Map<K, Object> hiddenStacks = new HashMap<>();
+    private final Map<K, Object> hiddenStacks = new HashMap<>(4096);
     private boolean initialSyncDone;
 
     AgeJeiVisibility(Function<S, K> keyExtractor, Predicate<S> isEmpty) {
@@ -44,6 +47,10 @@ final class AgeJeiVisibility<K, S> {
     void clear() {
         hiddenStacks.clear();
         initialSyncDone = false;
+    }
+
+    boolean isInitialSyncDone() {
+        return initialSyncDone;
     }
 
     int hiddenItemCount() {
@@ -99,18 +106,17 @@ final class AgeJeiVisibility<K, S> {
     }
 
     /**
-     * Reconciles visible and cached-hidden stacks against {@code isLocked}.
-     * <ul>
-     *   <li>When items are restored via {@code addAtRuntime}, {@code refreshAtRuntime} is invoked
-     *       immediately afterwards so JEI rebuilds its {@code ListElementInfo} / Lucene search
-     *       index now that locked items' real display names (previously masked to {@code "???"}
-     *       by {@code ItemStackHoverNameMixin}) are exposed.</li>
-     *   <li>On the first active refresh after {@link #clear()} (i.e. right after JEI runtime
-     *       startup), any currently-visible unlocked stack matching {@code needsInitialRefresh}
-     *       (for example Age &gt; 1 stacks if {@code AgeSyncPacket} or Creative mode raced ahead
-     *       of {@code onRuntimeAvailable} after {@code JeiGuiStarter} already indexed them as
-     *       {@code "???"}) is also passed to {@code refreshAtRuntime} once.</li>
-     * </ul>
+     * Reconciles visible and cached-hidden stacks against {@code isLocked} in a single bulk pass:
+     * <ol>
+     *   <li>First checks previously-hidden stacks and collects any newly unlocked stacks into a
+     *       single {@code show} batch (skipping newly hidden stacks that have not been inserted yet).</li>
+     *   <li>Next scans currently visible stacks once, partitioning newly locked stacks into a single
+     *       {@code hide} batch and (on the first pass) any unlocked stacks needing display-name
+     *       refresh into {@code initialRefresh}.</li>
+     *   <li>Emits at most ONE bulk {@code addAtRuntime}, ONE bulk {@code refreshAtRuntime}, and ONE
+     *       bulk {@code removeAtRuntime} call so JEI updates its filter/visibility in bulk rather
+     *       than per-stack.</li>
+     * </ol>
      */
     @SuppressWarnings("unchecked")
     int refresh(
@@ -130,32 +136,9 @@ final class AgeJeiVisibility<K, S> {
         boolean firstPass = !initialSyncDone;
         initialSyncDone = true;
 
-        Collection<S> visible = visibleSupplier.get();
-        int visibleCount = visible.size();
-        List<S> hide = visibleCount > 64 ? new ArrayList<>(Math.min(visibleCount, 1024)) : new ArrayList<>();
-        List<S> show = hiddenStacks.isEmpty() ? new ArrayList<>() : new ArrayList<>(Math.min(hiddenStacks.size(), 1024));
-        List<S> initialRefresh = firstPass && needsInitialRefresh != null ? new ArrayList<>() : null;
-
-        // 1. Check currently visible stacks and hide any newly locked items (caching them for later restore).
-        for (S stack : visible) {
-            if (stack == null || isEmpty.test(stack)) continue;
-            if (isLocked.test(stack)) {
-                K key = keyExtractor.apply(stack);
-                Object existing = hiddenStacks.get(key);
-                if (existing == null) {
-                    hiddenStacks.put(key, stack);
-                } else if (existing instanceof MultiStacks<?> multi) {
-                    ((MultiStacks<S>) multi).add(stack);
-                } else {
-                    hiddenStacks.put(key, new MultiStacks<>((S) existing, stack));
-                }
-                hide.add(stack);
-            } else if (initialRefresh != null && needsInitialRefresh.test(stack)) {
-                initialRefresh.add(stack);
-            }
-        }
-
-        // 2. Check cached hidden stacks and restore any that are now unlocked.
+        // 1. Check previously cached hidden stacks FIRST so newly hidden stacks from step 2 are
+        //    never re-evaluated a second time inside the same pass.
+        List<S> show = hiddenStacks.isEmpty() ? List.of() : new ArrayList<>(Math.min(hiddenStacks.size(), 4096));
         if (!hiddenStacks.isEmpty()) {
             Iterator<Map.Entry<K, Object>> it = hiddenStacks.entrySet().iterator();
             while (it.hasNext()) {
@@ -176,6 +159,33 @@ final class AgeJeiVisibility<K, S> {
             }
         }
 
+        // 2. Scan currently visible stacks once and collect every newly locked stack into a single bulk list.
+        Collection<S> visible = visibleSupplier.get();
+        int visibleCount = visible.size();
+        int hideCap = visibleCount > 1024 ? Math.min(visibleCount, 16_384)
+                : (visibleCount > 64 ? Math.min(visibleCount, 1024) : 16);
+        List<S> hide = new ArrayList<>(hideCap);
+        List<S> initialRefresh = firstPass && needsInitialRefresh != null ? new ArrayList<>() : null;
+
+        for (S stack : visible) {
+            if (stack == null || isEmpty.test(stack)) continue;
+            if (isLocked.test(stack)) {
+                K key = keyExtractor.apply(stack);
+                Object existing = hiddenStacks.get(key);
+                if (existing == null) {
+                    hiddenStacks.put(key, stack);
+                } else if (existing instanceof MultiStacks<?> multi) {
+                    ((MultiStacks<S>) multi).add(stack);
+                } else {
+                    hiddenStacks.put(key, new MultiStacks<>((S) existing, stack));
+                }
+                hide.add(stack);
+            } else if (initialRefresh != null && needsInitialRefresh.test(stack)) {
+                initialRefresh.add(stack);
+            }
+        }
+
+        // 3. Emit single bulk JEI mutations (zero per-stack filter churn).
         if (!show.isEmpty()) {
             addAtRuntime.accept(show);
         }
@@ -191,7 +201,9 @@ final class AgeJeiVisibility<K, S> {
                 refreshAtRuntime.accept(initialRefresh);
             }
         }
-        if (!hide.isEmpty()) removeAtRuntime.accept(hide);
+        if (!hide.isEmpty()) {
+            removeAtRuntime.accept(hide);
+        }
         return Math.max(0, visibleCount - hide.size() + show.size());
     }
 }

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/hollow_root_giant_planks",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/hollow_root_giant_planks_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/hollow_root_giant_planks_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/hollow_root_giant_planks_v4",
+        "weight": 3
+      }
+    ]
+  }
+}

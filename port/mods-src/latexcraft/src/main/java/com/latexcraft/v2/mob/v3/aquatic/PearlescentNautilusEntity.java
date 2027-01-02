@@ -1,6 +1,7 @@
 package com.latexcraft.v2.mob.v3.aquatic;
 
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -267,6 +268,18 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
     }
 
     @Override
+    public int getAmbientSoundInterval() {
+        return 320;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return ModSoundsV2.TANK_SPLASH_WHITE.get();
     }
@@ -283,7 +296,7 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
 
     @Override
     protected float getSoundVolume() {
-        return 0.55F;
+        return 0.50F;
     }
 
     /** Rhythmic siphon jet-propulsion swimming goal across water and liquid-latex basins. */

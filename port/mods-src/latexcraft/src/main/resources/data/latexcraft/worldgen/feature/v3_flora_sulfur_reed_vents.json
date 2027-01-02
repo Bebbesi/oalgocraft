@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:block_column",
+  "allowed_placement": {
+    "type": "minecraft:matching_block_tag",
+    "tag": "minecraft:air"
+  },
+  "direction": "up",
+  "layers": [
+    {
+      "height": 1,
+      "provider": {
+        "id": "latexcraft:v3_flora_spire_sulfur_reed",
+        "properties": {
+          "part": "bottom"
+        }
+      }
+    },
+    {
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 0,
+        "max_inclusive": 2
+      },
+      "provider": {
+        "id": "latexcraft:v3_flora_spire_sulfur_reed",
+        "properties": {
+          "part": "middle"
+        }
+      }
+    },
+    {
+      "height": 1,
+      "provider": {
+        "id": "latexcraft:v3_flora_spire_sulfur_reed",
+        "properties": {
+          "part": "top"
+        }
+      }
+    }
+  ],
+  "prioritize_tip": true
+}

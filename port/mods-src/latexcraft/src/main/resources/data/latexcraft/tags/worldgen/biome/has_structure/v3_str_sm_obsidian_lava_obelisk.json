@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_volc_black_lava_cascade_chasm",
+    "latexcraft:v3_volc_charred_polymer_canyon",
+    "latexcraft:v3_volc_molten_latex_caldera",
+    "latexcraft:v3_volc_obsidian_spire_wastes"
+  ]
+}

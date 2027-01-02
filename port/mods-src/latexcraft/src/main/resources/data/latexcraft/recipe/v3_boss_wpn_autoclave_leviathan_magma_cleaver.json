@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:v3_obsidian_leviathan_heart",
+  "reagent": "latexcraft:aether_elastomer_ingot",
+  "fluid_type": "molten_latex",
+  "fluid_amount": 2000,
+  "required_pressure": 920,
+  "result": {
+    "id": "latexcraft:v3_leviathan_magma_cleaver",
+    "count": 1
+  },
+  "curing_time": 460,
+  "fe_per_tick": 64,
+  "experience": 3.8,
+  "preserve_components": false,
+  "group": "v3_leviathan_magma_cleaver_autoclave"
+}

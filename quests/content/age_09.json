@@ -1826,12 +1826,12 @@
       "description": [
         "Combine 4 Obsidian, 4 Vulcanized Rubber, and 1 Rubber Steel Block to forge Vulcanized Portal Frames for your gateway to The Latex Dimension.",
         "Build a rectangular frame and ignite it with Flint and Steel, a Fire Charge, a Processed Latex Orb, or a Black Liquid Latex Bucket.",
-        "Step through to explore 12 handcrafted biomes (10 surface + 2 deep cavern), glowing vaulted caverns, and 140 towering architectural landmarks."
+        "Step through to explore 62 handcrafted biomes (50 surface and 12 deep cavern), Molten Black Latex Lava calderas, and 206 architectural landmarks, then open the LatexCraft Omega chapter to track all 12 minerals, 9 industrial machines, and 6 Giant Bosses."
       ],
       "description_it": [
         "Combina 4 Ossidiana, 4 Gomma Vulcanizzata e 1 Blocco di Acciaio Gommato per forgiare i Telai del Portale Vulcanizzato verso la Dimensione del Lattice.",
         "Costruisci una cornice rettangolare e accendila con Acciarino, Carica di Fuoco, Sfera di Lattice Lavorato o un Secchio di Lattice Nero.",
-        "Attraversa il portale per esplorare 12 biomi curati a mano (10 di superficie + 2 caverne profonde), caverne luminose e 140 grandi monumenti."
+        "Attraversa il portale per esplorare 62 biomi curati a mano (50 di superficie e 12 caverne profonde), caldere di Lava di Lattice Nero Fuso e 206 monumenti, poi apri il capitolo LatexCraft Omega per i 12 minerali, 9 macchine industriali e 6 Boss Giganti."
       ],
       "category": "Dimensions",
       "mandatory": true,
@@ -1873,14 +1873,14 @@
       "subtitle": "Optional Exploration · LatexCraft 3/4",
       "subtitle_it": "Esplorazione Facoltativa · LatexCraft 3/4",
       "description": [
-        "Across all 12 biomes (10 surface + 2 deep cavern biomes) stand 140 handcrafted structures across 35 sets, including 15 colossal Mega-Dungeons.",
+        "Across all 62 biomes (50 surface and 12 deep cavern biomes) stand 206 handcrafted structures, including 15 colossal Mega-Dungeons, 3 Colossal Fanatic Cathedrals, 3 Megastructures, 6 Underground Dungeons, and 6 Boss Mega-Arenas.",
         "Raid the Obsidian Sovereign Colosseum, Bioluminescent Geode Basilica, Sunken Sovereign Basilica, Abyssal Brood Hive, Prime Containment Nexus, and Crimson Seraph Sanctuary.",
-        "Bring ranged firepower, Golden Carrots, and an Explorer's Compass or Abyssal Structure Compass to chart both surface monuments and vaulted deep caverns."
+        "Bring ranged firepower, Golden Carrots, and an Explorer's Compass, Abyssal Structure Compass, or Omega Boss Locator Compass to chart every surface monument and deep cavern."
       ],
       "description_it": [
-        "Tra i 12 biomi (10 di superficie + 2 di caverne profonde) sorgono 140 strutture artigianali in 35 set, inclusi 15 colossali Mega-Dungeon.",
+        "Tra i 62 biomi (50 di superficie e 12 di caverne profonde) sorgono 206 strutture artigianali, inclusi 15 Mega-Dungeon, 3 Cattedrali Fanatiche Colossali, 3 Megastrutture, 6 Dungeon Sotterranei e 6 Mega-Arene dei Boss.",
         "Assalta il Colosseo del Sovrano d'Ossidiana, la Basilica dei Geodi Bioluminescenti, la Basilica del Sovrano Sommerso, l'Alveare della Progenitrice, il Nexus di Contenimento e il Santuario del Serafino Cremisi.",
-        "Porta armi a distanza, Carote d'Oro e una Bussola dell'Esploratore o la Bussola Abissale per localizzare monumenti di superficie e caverne profonde."
+        "Porta armi a distanza, Carote d'Oro e una Bussola dell'Esploratore, Bussola Abissale o Bussola Localizzatrice Boss Omega per localizzare monumenti di superficie e caverne profonde."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -1891,8 +1891,8 @@
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Survey the 12 Biomes, 140 Structures and 15 Mega-Dungeons",
-          "title_it": "Esplora i 12 Biomi, 140 Strutture e 15 Mega-Dungeon"
+          "title": "Survey the 62 Biomes, 206 Structures and 15 Mega-Dungeons",
+          "title_it": "Esplora i 62 Biomi, 206 Strutture e 15 Mega-Dungeon"
         }
       ],
       "rewards": [
@@ -1921,12 +1921,12 @@
       "description": [
         "Eleven apex bosses guard the secrets of The Latex Dimension: the Latex Leviathan summoned at its Altar, plus the 10 Multi-Phase Sovereigns inside their Mega-Dungeons.",
         "Overcome the Abyssal Tentacle Sovereign, Cavern Brood Mother, Chrome Architect Warden, Crimson Seraph Hydra, and the six higher Sovereigns to claim Epic Boss Trophies and Signature Boss Weapons.",
-        "Display your Trophies on sculpted pedestals or forge them into Boss Relic Charms for passive aquatic, cavern, kinetic, and radiant buffs."
+        "Display your Trophies on sculpted pedestals, forge Boss Relic Charms, and open the LatexCraft Omega chapter to challenge all 6 Colossal Giant Bosses in their dedicated Mega-Arenas."
       ],
       "description_it": [
         "Undici boss supremi custodiscono i segreti della Dimensione del Lattice: il Leviatano del Lattice evocato al suo Altare, più i 10 Sovrani multi-fase nei loro Mega-Dungeon.",
         "Sconfiggi il Sovrano Abissale, la Progenitrice delle Caverne, il Custode Architetto Cromato, l'Idra Serafino Cremisi e gli altri sei Sovrani per ottenere Trofei Epici e Armi dei Boss.",
-        "Esponi i Trofei sui piedistalli scolpiti o forgiali in Amuleti Reliquia dei Boss per bonus passivi acquatici, sotterranei, cinetici e radiosi."
+        "Esponi i Trofei sui piedistalli, forgia Amuleti Reliquia dei Boss e apri il capitolo LatexCraft Omega per sfidare tutti i 6 Boss Giganti Colossali nelle loro Mega-Arene dedicate."
       ],
       "category": "Bosses",
       "mandatory": false,

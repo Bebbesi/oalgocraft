@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:spring_feature",
+  "state": {
+    "id": "latexcraft:liquid_goo",
+    "properties": {
+      "level": "8",
+      "source": "true"
+    }
+  },
+  "requires_block_below": true,
+  "rock_count": 4,
+  "hole_count": 1,
+  "valid_blocks": [
+    "latexcraft:vulcanized_basalt",
+    "latexcraft:rubber_waste_rock",
+    "latexcraft:crimson_resin_stone",
+    "latexcraft:resin_veined_slate",
+    "latexcraft:striated_rubber_strata",
+    "latexcraft:mossy_vulcanized_cobble",
+    "latexcraft:velvet_mossy_obsidian",
+    "latexcraft:mossy_rubber_slate",
+    "latexcraft:pearlescent_latex_shale",
+    "latexcraft:metallic_rubber_shale",
+    "latexcraft:citadel_slate_block",
+    "latexcraft:goo_infused_basalt",
+    "latexcraft:cracked_amethyst_basalt",
+    "latexcraft:glossy_obsidian_turf",
+    "latexcraft:dim_rubber_grass"
+  ]
+}

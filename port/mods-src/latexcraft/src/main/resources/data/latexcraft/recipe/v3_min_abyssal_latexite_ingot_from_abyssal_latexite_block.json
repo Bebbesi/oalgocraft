@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:abyssal_latexite_block"
+  ],
+  "result": {
+    "id": "latexcraft:abyssal_latexite_ingot",
+    "count": 9
+  }
+}

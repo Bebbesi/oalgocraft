@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SHS",
+    " S ",
+    "SHS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "H": "latexcraft:hazard_rubber_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_hazard_steel_girder",
+    "count": 4
+  }
+}

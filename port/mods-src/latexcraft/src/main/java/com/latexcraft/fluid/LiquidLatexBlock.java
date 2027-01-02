@@ -12,8 +12,8 @@ import net.minecraft.world.level.material.FlowingFluid;
 /**
  * In-world liquid block for {@link LiquidLatexFluid} ({@code latexcraft:liquid_latex_block}).
  *
- * <p>Cushions entity falls cleanly and relies on {@link LiquidLatexFluid#move} for viscous
- * movement and gentle buoyancy.
+ * <p>Cushions entity falls cleanly and intentionally avoids {@code makeStuckInBlock} cobweb traps,
+ * relying on {@link LiquidLatexFluid#move} for smooth ~80% normal movement speed and gentle buoyancy.
  */
 public class LiquidLatexBlock extends LiquidBlock {
     public LiquidLatexBlock(FlowingFluid fluid, BlockBehaviour.Properties properties) {

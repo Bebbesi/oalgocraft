@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:steel_laminator_armored_plate",
+  "layer": "latexcraft:amethyst_latex_geode_core",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:steel_laminator_boss_armor_lining",
+    "count": 2
+  },
+  "pressing_time": 280,
+  "experience": 2.2,
+  "group": "steel_laminator_boss_armor_lining"
+}

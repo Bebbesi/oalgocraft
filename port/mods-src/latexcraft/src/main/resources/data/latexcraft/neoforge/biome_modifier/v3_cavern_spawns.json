@@ -1,0 +1,25 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#latexcraft:is_cavern_latex",
+  "spawners": [
+    {
+      "type": "latexcraft:v3_cavern_echo_stalker",
+      "weight": 16,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    },
+    {
+      "type": "latexcraft:v3_goo_mimic_chest",
+      "weight": 8,
+      "count": 1
+    },
+    {
+      "type": "latexcraft:v3_subterranean_drill_worm",
+      "weight": 9,
+      "count": 1
+    }
+  ]
+}

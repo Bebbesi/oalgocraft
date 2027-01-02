@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SGS",
+    "GTG",
+    "SGS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "G": "minecraft:glass",
+    "T": "latexcraft:tinted_containment_glass"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_armored_blast_window",
+    "count": 4
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": [
+    "latexcraft:vulcanized_gold_ore",
+    "latexcraft:abyssal_gold_ore",
+    "minecraft:raw_gold"
+  ],
+  "primary_output": {
+    "id": "minecraft:gold_ingot",
+    "count": 2
+  },
+  "byproduct_output": {
+    "id": "latexcraft:cinnabar_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.4,
+  "process_time": 160,
+  "fe_per_tick": 24,
+  "experience": 0.6,
+  "group": "polymer_centrifuge"
+}

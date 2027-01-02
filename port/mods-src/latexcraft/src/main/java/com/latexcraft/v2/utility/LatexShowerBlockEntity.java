@@ -5,6 +5,7 @@ import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import com.latexcraft.v2.fluid.ModFluidsV2;
 import com.latexcraft.v2.tank.LatexTankBlockEntity;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
@@ -204,13 +205,15 @@ public class LatexShowerBlockEntity extends BlockEntity {
         LatexShowerBlock.ShowerLiquid stateLiquid = LatexShowerBlock.ShowerLiquid.fromLogic(activeLiquid);
         updateBlockState(level, pos, state, true, stateLiquid);
 
-        if (ShowerBowlLogic.shouldPlaySpraySound(tick)) {
+        if (ShowerBowlLogic.shouldPlaySpraySound(tick)
+                && LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                        level, pos, 3, LatexSoundThrottle.CHANNEL_SHOWER_SPRAY, LatexSoundThrottle.SHOWER_SPRAY_COOLDOWN_TICKS)) {
             level.playSound(
                     null,
                     pos,
                     ModSoundsV2.SHOWER_SPRAY.get(),
                     SoundSource.BLOCKS,
-                    0.55f,
+                    0.35f,
                     0.95f + level.getRandom().nextFloat() * 0.12f
             );
         }
@@ -273,13 +276,15 @@ public class LatexShowerBlockEntity extends BlockEntity {
             }
         }
 
-        if (healedAny) {
+        if (healedAny
+                && LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                        level, pos, 3, LatexSoundThrottle.CHANNEL_SHOWER_HEAL, LatexSoundThrottle.SHOWER_HEAL_COOLDOWN_TICKS)) {
             level.playSound(
                     null,
                     pos,
                     ModSoundsV2.GOO_HEAL_PULSE.get(),
                     SoundSource.BLOCKS,
-                    0.5f,
+                    0.32f,
                     1.05f
             );
         }

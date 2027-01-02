@@ -3,6 +3,7 @@ package com.latexcraft.v2.mob.v5.boss;
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -313,7 +314,7 @@ public class VulcanizedTitanColossusEntity extends Monster {
                 this.getZ(),
                 ModSoundsV2.LEVIATHAN_ROAR.get(),
                 SoundSource.HOSTILE,
-                2.4F,
+                1.11F,
                 0.62F);
         level.playSound(
                 null,
@@ -322,7 +323,7 @@ public class VulcanizedTitanColossusEntity extends Monster {
                 this.getZ(),
                 ModSoundsV2.JUGGERNAUT_SLAM.get(),
                 SoundSource.HOSTILE,
-                2.0F,
+                1.02F,
                 0.68F);
 
         if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
@@ -369,7 +370,7 @@ public class VulcanizedTitanColossusEntity extends Monster {
                 this.getZ(),
                 ModSoundsV2.VACBED_HISS.get(),
                 SoundSource.HOSTILE,
-                1.5F,
+                0.91F,
                 0.65F);
     }
 
@@ -458,8 +459,8 @@ public class VulcanizedTitanColossusEntity extends Monster {
         double cx = this.getX();
         double cy = this.getY();
         double cz = this.getZ();
-        level.playSound(null, cx, cy, cz, ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 2.2F, 0.66F);
-        level.playSound(null, cx, cy, cz, ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 1.8F, 0.72F);
+        level.playSound(null, cx, cy, cz, ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 1.06F, 0.66F);
+        level.playSound(null, cx, cy, cz, ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 0.98F, 0.72F);
 
         if (level.hasNearbyAlivePlayer(cx, cy, cz, 64.0)) {
             for (int s = 1; s <= 10; s++) {
@@ -498,8 +499,8 @@ public class VulcanizedTitanColossusEntity extends Monster {
         double cx = this.getX();
         double cy = this.getY();
         double cz = this.getZ();
-        level.playSound(null, cx, cy, cz, ModSoundsV2.TANK_SPLASH_BLACK.get(), SoundSource.HOSTILE, 1.9F, 0.68F);
-        level.playSound(null, cx, cy, cz, ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 1.7F, 0.78F);
+        level.playSound(null, cx, cy, cz, ModSoundsV2.TANK_SPLASH_BLACK.get(), SoundSource.HOSTILE, 1.00F, 0.68F);
+        level.playSound(null, cx, cy, cz, ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 0.95F, 0.78F);
 
         spawnRingParticles(level, VulcanizedTitanColossusMath.SHOCKWAVE_RADIUS * 0.55, MAGMA_CRIMSON_DUST, 22);
         spawnRingParticles(level, VulcanizedTitanColossusMath.SHOCKWAVE_RADIUS * 0.92, MOLTEN_AMBER_DUST, 28);
@@ -528,7 +529,7 @@ public class VulcanizedTitanColossusEntity extends Monster {
         double cx = this.getX();
         double cy = this.getY();
         double cz = this.getZ();
-        level.playSound(null, cx, cy, cz, ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 2.0F, pitch);
+        level.playSound(null, cx, cy, cz, ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 1.02F, pitch);
 
         spawnRingParticles(level, ringRadius, MOLTEN_AMBER_DUST, 28);
         spawnRingParticles(level, ringRadius, WHITE_HOT_SPARK, 14);
@@ -590,7 +591,7 @@ public class VulcanizedTitanColossusEntity extends Monster {
                     this.getZ(),
                     ModSoundsV2.GRATE_CLANK.get(),
                     SoundSource.HOSTILE,
-                    1.25F,
+                    0.86F,
                     0.56F + this.random.nextFloat() * 0.12F);
             if (serverLevel.hasNearbyAlivePlayer(living.getX(), living.getY(), living.getZ(), 64.0)) {
                 serverLevel.sendParticles(
@@ -690,7 +691,7 @@ public class VulcanizedTitanColossusEntity extends Monster {
         if (this.level() instanceof ServerLevel serverLevel) {
             clearBossBar();
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.JUGGERNAUT_DEATH.get(), SoundSource.HOSTILE, 2.5F, 0.56F);
+                    null, this.blockPosition(), ModSoundsV2.JUGGERNAUT_DEATH.get(), SoundSource.HOSTILE, 1.13F, 0.56F);
             double cx = this.getX();
             double cy = this.getY() + 2.2;
             double cz = this.getZ();
@@ -805,8 +806,20 @@ public class VulcanizedTitanColossusEntity extends Monster {
     }
 
     @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.85F;
+    }
+
+    @Override
     public int getAmbientSoundInterval() {
-        return 175;
+        return 360;
     }
 
     @Override

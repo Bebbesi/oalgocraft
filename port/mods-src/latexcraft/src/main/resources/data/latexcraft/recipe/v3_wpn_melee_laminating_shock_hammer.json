@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:rubber_steel_maul",
+  "layer": "latexcraft:elastium_block",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:v3_elastic_shock_hammer",
+    "count": 1
+  },
+  "pressing_time": 240,
+  "experience": 1.35,
+  "group": "v3_wpn_melee_weapons"
+}

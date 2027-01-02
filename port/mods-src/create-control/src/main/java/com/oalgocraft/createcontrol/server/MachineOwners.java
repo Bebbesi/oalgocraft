@@ -68,6 +68,7 @@ public final class MachineOwners {
         if (blockEntity.hasLevel() && !blockEntity.getLevel().isClientSide() && !blockEntity.hasData(CreateControl.OWNER)
                 && MachineScanner.isCreateMachine(blockEntity)) {
             blockEntity.setData(CreateControl.OWNER, name);
+            blockEntity.setChanged();
         }
     }
 
@@ -108,7 +109,7 @@ public final class MachineOwners {
         return votes.isEmpty() ? "" : Collections.max(votes.entrySet(), Map.Entry.comparingByValue()).getKey();
     }
 
-    private static String savedOwner(@Nullable CompoundTag blockEntityTag) {
+    static String savedOwner(@Nullable CompoundTag blockEntityTag) {
         return blockEntityTag == null ? "" : blockEntityTag.getCompoundOrEmpty(AttachmentHolder.ATTACHMENTS_NBT_KEY)
                 .getCompoundOrEmpty(CreateControl.MOD_ID + ":owner").getStringOr("name", "");
     }

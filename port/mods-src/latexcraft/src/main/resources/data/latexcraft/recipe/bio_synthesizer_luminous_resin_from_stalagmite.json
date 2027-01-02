@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:luminous_amber_stalagmite",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_luminous_resin",
+    "count": 2
+  },
+  "processing_time": 180,
+  "experience": 0.6,
+  "group": "bio_synthesizer_luminous_resin",
+  "secondary": "latexcraft:bio_synthesizer_gel",
+  "byproduct": {
+    "id": "minecraft:glowstone_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.25
+}

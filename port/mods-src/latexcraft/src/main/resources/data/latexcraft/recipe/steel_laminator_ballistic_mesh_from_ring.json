@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:steel_ring",
+  "layer": "latexcraft:vulcanized_rubber",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:steel_laminator_ballistic_mesh",
+    "count": 2
+  },
+  "pressing_time": 160,
+  "experience": 0.85,
+  "group": "steel_laminator_ballistic_mesh"
+}

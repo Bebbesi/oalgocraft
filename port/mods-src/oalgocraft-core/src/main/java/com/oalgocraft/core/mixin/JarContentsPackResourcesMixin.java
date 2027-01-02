@@ -1,6 +1,7 @@
 package com.oalgocraft.core.mixin;
 
 import com.oalgocraft.core.resources.ArchivePackIndex;
+import com.oalgocraft.core.resources.IndexedPackResources;
 import com.oalgocraft.core.resources.StripedZipFilePool;
 import java.nio.file.Path;
 import net.minecraft.resources.Identifier;
@@ -35,7 +36,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * never indexed and always execute vanilla {@code JarContentsPackResources} logic.
  */
 @Mixin(JarContentsPackResources.class)
-public abstract class JarContentsPackResourcesMixin {
+public abstract class JarContentsPackResourcesMixin implements IndexedPackResources {
     @Shadow
     @Final
     private static Logger LOGGER;
@@ -190,6 +191,15 @@ public abstract class JarContentsPackResourcesMixin {
         boolean ok = prefixOk && ArchivePackIndex.isIndexableJarContents(this.contents);
         this.oalgocraft$indexableState = ok ? (byte) 1 : (byte) -1;
         return ok;
+    }
+
+    @Override
+    public ArchivePackIndex oalgo$getOrBuildPackIndex(PackType type) {
+        if ((type != PackType.CLIENT_RESOURCES && type != PackType.SERVER_DATA)
+                || !this.oalgocraft$isIndexable()) {
+            return null;
+        }
+        return this.oalgocraft$getOrBuildIndex(type);
     }
 
     @Unique

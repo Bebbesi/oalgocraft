@@ -1,0 +1,201 @@
+{
+  "type": "minecraft:tree",
+  "trunk_provider": {
+    "id": "latexcraft:chrome_latex_log",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "trunk_placer": {
+    "type": "minecraft:upwards_branching_trunk_placer",
+    "base_height": 5,
+    "height_rand_a": 2,
+    "height_rand_b": 5,
+    "extra_branch_steps": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 1,
+      "max_inclusive": 5
+    },
+    "extra_branch_length": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 1,
+      "max_inclusive": 2
+    },
+    "place_branch_per_log_probability": 0.55,
+    "can_grow_through": [
+      "latexcraft:latex_basin_mud",
+      "latexcraft:dim_rubber_grass",
+      "latexcraft:glossy_obsidian_turf",
+      "latexcraft:mossy_rubber_slate",
+      "latexcraft:mossy_vulcanized_cobble",
+      "latexcraft:velvet_moss_carpet",
+      "latexcraft:rubber_clover_carpet",
+      "latexcraft:latex_tree_log",
+      "latexcraft:chrome_latex_log",
+      "latexcraft:latex_tree_leaves",
+      "latexcraft:chrome_latex_leaves",
+      "latexcraft:glowing_banyan_roots",
+      "latexcraft:black_liquid_latex_block",
+      "latexcraft:liquid_goo_block"
+    ]
+  },
+  "root_placer": {
+    "type": "minecraft:mangrove_root_placer",
+    "trunk_offset_y": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 3,
+      "max_inclusive": 5
+    },
+    "root_provider": {
+      "id": "latexcraft:chrome_latex_log",
+      "properties": {
+        "axis": "y"
+      }
+    },
+    "above_root_placement": {
+      "above_root_placement_chance": 0.4,
+      "above_root_provider": {
+        "id": "latexcraft:velvet_moss_carpet"
+      }
+    },
+    "mangrove_root_placement": {
+      "can_grow_through": [
+        "latexcraft:latex_basin_mud",
+        "latexcraft:dim_rubber_grass",
+        "latexcraft:glossy_obsidian_turf",
+        "latexcraft:mossy_rubber_slate",
+        "latexcraft:mossy_vulcanized_cobble",
+        "latexcraft:velvet_moss_carpet",
+        "latexcraft:rubber_clover_carpet",
+        "latexcraft:latex_tree_log",
+        "latexcraft:chrome_latex_log",
+        "latexcraft:latex_tree_leaves",
+        "latexcraft:chrome_latex_leaves",
+        "latexcraft:glowing_banyan_roots",
+        "latexcraft:black_liquid_latex_block",
+        "latexcraft:liquid_goo_block"
+      ],
+      "muddy_roots_in": [
+        "latexcraft:latex_basin_mud",
+        "latexcraft:dim_rubber_grass",
+        "latexcraft:glossy_obsidian_turf"
+      ],
+      "muddy_roots_provider": {
+        "id": "latexcraft:latex_basin_mud"
+      },
+      "max_root_width": 6,
+      "max_root_length": 13,
+      "random_skew_chance": 0.25
+    }
+  },
+  "foliage_provider": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "latexcraft:chrome_latex_leaves",
+          "properties": {
+            "distance": "7",
+            "persistent": "false",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "latexcraft:latex_tree_leaves",
+          "properties": {
+            "distance": "7",
+            "persistent": "false",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 4
+      }
+    ]
+  },
+  "foliage_placer": {
+    "type": "minecraft:random_spread_foliage_placer",
+    "radius": 3,
+    "offset": 0,
+    "foliage_height": 3,
+    "leaf_placement_attempts": 80
+  },
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size",
+    "limit": 3,
+    "upper_size": 2
+  },
+  "below_trunk_provider": {
+    "type": "minecraft:rule_based",
+    "rules": [
+      {
+        "if_true": {
+          "type": "minecraft:matching_blocks",
+          "blocks": [
+            "latexcraft:dim_rubber_grass",
+            "latexcraft:glossy_obsidian_turf",
+            "latexcraft:latex_basin_mud",
+            "latexcraft:vulcanized_cobble",
+            "latexcraft:rubber_waste_rock",
+            "latexcraft:citadel_slate_block",
+            "latexcraft:crimson_resin_stone",
+            "latexcraft:vulcanized_basalt",
+            "latexcraft:metallic_rubber_shale",
+            "latexcraft:striated_rubber_strata",
+            "latexcraft:mossy_vulcanized_cobble",
+            "latexcraft:resin_veined_slate",
+            "latexcraft:pearlescent_latex_shale",
+            "latexcraft:goo_infused_basalt",
+            "latexcraft:rose_quartz_veined_slate",
+            "latexcraft:velvet_mossy_obsidian",
+            "latexcraft:glowing_mycelium_turf",
+            "latexcraft:mossy_rubber_slate",
+            "latexcraft:cured_resin_amber_block",
+            "latexcraft:cracked_amethyst_basalt"
+          ]
+        },
+        "then": {
+          "id": "latexcraft:latex_basin_mud"
+        }
+      }
+    ]
+  },
+  "ignore_vines": true,
+  "decorators": [
+    {
+      "type": "minecraft:attached_to_leaves",
+      "probability": 0.28,
+      "exclusion_radius_xz": 1,
+      "exclusion_radius_y": 0,
+      "required_empty_blocks": 2,
+      "directions": [
+        "down"
+      ],
+      "block_provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": {
+              "id": "latexcraft:glowing_banyan_roots",
+              "properties": {
+                "waterlogged": "false"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "id": "latexcraft:weeping_rose_willow_vines",
+              "properties": {
+                "waterlogged": "false"
+              }
+            },
+            "weight": 2
+          }
+        ]
+      }
+    }
+  ]
+}

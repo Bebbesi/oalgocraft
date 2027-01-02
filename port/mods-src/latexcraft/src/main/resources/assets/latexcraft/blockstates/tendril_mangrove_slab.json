@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/tendril_mangrove_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/tendril_mangrove_planks"
+    },
+    "type=top": {
+      "model": "latexcraft:block/tendril_mangrove_slab_top"
+    }
+  }
+}
