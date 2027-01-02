@@ -6,11 +6,15 @@ import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.api.UiSnapshot;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -18,9 +22,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractCycleButton;
@@ -70,7 +74,6 @@ public final class UiIntrospector {
     public static final int MAX_WIDGETS = 1024;
     private static final int MAX_TOOLTIP_LINES = 40;
     private static final int MAX_TOOLTIP_LINE_LEN = 300;
-    private static final int MAX_CUSTOM_CACHE = 512;
     private static final int MAX_SUMMARY_WIDGETS = 100;
     private static final int MAX_SUMMARY_SLOTS = 120;
     private static final int MAX_SUMMARY_EXTRAS_LEN = 1200;
@@ -81,26 +84,108 @@ public final class UiIntrospector {
             "inspect", "inspectScreen", "collect", "collectExtras", "extract", "adapt", "getModExtras", "readExtras"
     };
 
-    private static final Field WIDGET_TOOLTIP_FIELD = findField(AbstractWidget.class, "tooltip");
-    private static final Field TOOLTIP_TITLE_FIELD = findField(Tooltip.class, "title");
-    private static final Field TOOLTIP_MESSAGES_FIELD = findField(Tooltip.class, "messages");
-    private static final Field EDITBOX_MAXLEN_FIELD = findField(EditBox.class, "maxLength");
-    private static final Field EDITBOX_EDITABLE_FIELD = findField(EditBox.class, "isEditable");
-    private static final Field EDITBOX_HINT_FIELD = findField(EditBox.class, "hint");
-    private static final Field MLE_PLACEHOLDER_FIELD = findField(MultiLineEditBox.class, "placeholder");
-    private static final Field SLIDER_VALUE_FIELD = findField(AbstractSliderButton.class, "value");
-    private static final Field CYCLE_INDEX_FIELD = findField(AbstractCycleButton.class, "index");
-    private static final Field MENU_DATA_SLOTS_FIELD = findField(AbstractContainerMenu.class, "dataSlots");
-    private static final Method CONTAINER_HOVERED_WIDGET_METHOD =
-            findZeroArgMethod(AbstractContainerScreen.class, "getHoveredSlot");
+    private static final MethodHandle WIDGET_TOOLTIP_GETTER =
+            findFieldGetter(AbstractWidget.class, "tooltip", Object.class);
+    private static final MethodHandle TOOLTIP_TITLE_GETTER =
+            findFieldGetter(Tooltip.class, "title", Object.class);
+    private static final MethodHandle TOOLTIP_MESSAGES_GETTER =
+            findFieldGetter(Tooltip.class, "messages", Object.class);
+    private static final MethodHandle EDITBOX_MAXLEN_GETTER =
+            findFieldGetter(EditBox.class, "maxLength", int.class);
+    private static final MethodHandle EDITBOX_EDITABLE_GETTER =
+            findFieldGetter(EditBox.class, "isEditable", boolean.class);
+    private static final MethodHandle EDITBOX_HINT_GETTER =
+            findFieldGetter(EditBox.class, "hint", Object.class);
+    private static final MethodHandle MLE_PLACEHOLDER_GETTER =
+            findFieldGetter(MultiLineEditBox.class, "placeholder", Object.class);
+    private static final MethodHandle SLIDER_VALUE_GETTER =
+            findFieldGetter(AbstractSliderButton.class, "value", double.class);
+    private static final MethodHandle CYCLE_INDEX_GETTER =
+            findFieldGetter(AbstractCycleButton.class, "index", int.class);
+    private static final MethodHandle MENU_DATA_SLOTS_GETTER =
+            findFieldGetter(AbstractContainerMenu.class, "dataSlots", Object.class);
+    private static final MethodHandle CONTAINER_HOVERED_WIDGET_HANDLE =
+            findZeroArgHandle(AbstractContainerScreen.class, "getHoveredSlot", Object.class);
 
-    private static final Map<Class<?>, CustomProbe> CUSTOM_PROBE_CACHE = new ConcurrentHashMap<>();
+    private static final ClassValue<CustomProbe> CUSTOM_PROBE_CACHE = new ClassValue<>() {
+        @Override
+        protected CustomProbe computeValue(Class<?> type) {
+            return CustomProbe.build(type);
+        }
+    };
+
+    private static final ClassValue<AdapterBinding> ADAPTER_BINDING_CACHE = new ClassValue<>() {
+        @Override
+        protected AdapterBinding computeValue(Class<?> owner) {
+            return AdapterBinding.resolve(owner);
+        }
+    };
+
+    private static final ClassValue<String> CONTAINER_SECTION_CACHE = new ClassValue<>() {
+        @Override
+        protected String computeValue(Class<?> cls) {
+            String name = cls.getSimpleName().toLowerCase(Locale.ROOT);
+            if (name.contains("result") || name.contains("output")) return "result";
+            if (name.contains("fuel")) return "fuel";
+            if (name.contains("input") || name.contains("ingredient")) return "input";
+            if (name.contains("craft")) return "crafting_grid";
+            if (name.contains("armor") || name.contains("equip")) return "equipment";
+            return "container";
+        }
+    };
+
+    private record AdapterBinding(MethodHandle handle, int arity) {
+        static final AdapterBinding NONE = new AdapterBinding(null, 0);
+
+        static AdapterBinding resolve(Class<?> owner) {
+            MethodHandles.Lookup lookup = MethodHandles.lookup();
+            Method[] methods = owner.getMethods();
+            // Prefer 2-arg (Screen, AbstractContainerMenu), then 1-arg (Screen)
+            for (String name : ADAPTER_METHOD_NAMES) {
+                for (Method m : methods) {
+                    if (!m.getName().equals(name) || !JsonObject.class.isAssignableFrom(m.getReturnType())) {
+                        continue;
+                    }
+                    Class<?>[] p = m.getParameterTypes();
+                    if (p.length == 2
+                            && p[0].isAssignableFrom(Screen.class)
+                            && p[1].isAssignableFrom(AbstractContainerMenu.class)) {
+                        try {
+                            MethodHandle mh = lookup.unreflect(m).asType(MethodType.methodType(
+                                    Object.class, Object.class, Screen.class, AbstractContainerMenu.class));
+                            return new AdapterBinding(mh, 2);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                }
+            }
+            for (String name : ADAPTER_METHOD_NAMES) {
+                for (Method m : methods) {
+                    if (!m.getName().equals(name) || !JsonObject.class.isAssignableFrom(m.getReturnType())) {
+                        continue;
+                    }
+                    Class<?>[] p = m.getParameterTypes();
+                    if (p.length == 1 && p[0].isAssignableFrom(Screen.class)) {
+                        try {
+                            MethodHandle mh = lookup.unreflect(m).asType(MethodType.methodType(
+                                    Object.class, Object.class, Screen.class));
+                            return new AdapterBinding(mh, 1);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                }
+            }
+            return NONE;
+        }
+    }
+
+    private record CachedSummary(UiSnapshot snapshot, boolean includeEmpty, String summary) {
+    }
 
     private volatile Class<?> cachedAdapterClass;
     private volatile boolean adapterLookupFailed;
-    private volatile Method cachedAdapterMethod;
-    private volatile Class<?> cachedAdapterMethodOwner;
-    private volatile int cachedAdapterArity;
+    private volatile CachedSummary cachedSummary;
+    private final AtomicLong summaryCacheHits = new AtomicLong();
 
     public UiIntrospector() {
     }
@@ -216,7 +301,7 @@ public final class UiIntrospector {
         boolean includeEmpty = JsonUtil.getBool(params, "includeEmpty", false);
 
         UiSnapshot snapshot = runOnClientThread(() -> captureSnapshot(includeTooltips, includeHidden));
-        String summary = formatSummary(snapshot, includeEmpty);
+        String summary = formatSummaryCached(snapshot, includeEmpty);
 
         JsonObject out = JsonUtil.ok();
         out.addProperty("open", snapshot.open());
@@ -229,6 +314,28 @@ public final class UiIntrospector {
         out.addProperty("summary", summary);
         out.addProperty("chars", summary.length());
         return out;
+    }
+
+    /**
+     * Dirty-checked wrapper over {@link #formatSummary(UiSnapshot, boolean)} that avoids
+     * reformatting unchanged snapshots.
+     */
+    public String formatSummaryCached(UiSnapshot snapshot, boolean includeEmpty) {
+        if (snapshot == null || !snapshot.open()) {
+            return "SCREEN: CLOSED";
+        }
+        CachedSummary prev = cachedSummary;
+        if (prev != null && prev.includeEmpty == includeEmpty && prev.snapshot.equals(snapshot)) {
+            summaryCacheHits.incrementAndGet();
+            return prev.summary;
+        }
+        String formatted = formatSummary(snapshot, includeEmpty);
+        cachedSummary = new CachedSummary(snapshot, includeEmpty, formatted);
+        return formatted;
+    }
+
+    public long summaryCacheHitsForTests() {
+        return summaryCacheHits.get();
     }
 
     // ---- Core capture ----
@@ -374,7 +481,7 @@ public final class UiIntrospector {
 
         boolean recurseChildren = true;
         if (node instanceof AbstractWidget widget) {
-            boolean visible = safeBool(() -> widget.isVisible(), true);
+            boolean visible = safeWidgetVisible(widget);
             if (!includeHidden && !visible) {
                 return;
             }
@@ -429,10 +536,10 @@ public final class UiIntrospector {
         o.addProperty("centerX", x + width / 2);
         o.addProperty("centerY", y + height / 2);
         o.addProperty("message", message);
-        o.addProperty("active", safeBool(w::isActive, true));
+        o.addProperty("active", safeWidgetActive(w));
         o.addProperty("visible", visible);
-        o.addProperty("focused", safeBool(w::isFocused, false));
-        o.addProperty("hovered", safeBool(w::isHovered, false));
+        o.addProperty("focused", safeWidgetFocused(w));
+        o.addProperty("hovered", safeWidgetHovered(w));
         o.addProperty("custom", false);
 
         if (w instanceof SlotWidget sw) {
@@ -451,35 +558,49 @@ public final class UiIntrospector {
                 }
             }
         } else if (w instanceof EditBox box) {
-            o.addProperty("value", safeString(box::getValue));
-            o.addProperty("canConsumeInput", safeBool(box::canConsumeInput, false));
-            o.addProperty("bordered", safeBool(box::isBordered, true));
-            Integer maxLen = readIntField(box, EDITBOX_MAXLEN_FIELD);
-            if (maxLen != null) {
-                o.addProperty("maxLength", maxLen);
+            o.addProperty("value", safeEditBoxValue(box));
+            o.addProperty("canConsumeInput", safeEditBoxCanConsume(box));
+            o.addProperty("bordered", safeEditBoxBordered(box));
+            if (EDITBOX_MAXLEN_GETTER != null) {
+                try {
+                    o.addProperty("maxLength", (int) EDITBOX_MAXLEN_GETTER.invokeExact(box));
+                } catch (Throwable ignored) {
+                }
             }
-            Boolean editable = readBoolField(box, EDITBOX_EDITABLE_FIELD);
-            if (editable != null) {
-                o.addProperty("editable", editable);
+            if (EDITBOX_EDITABLE_GETTER != null) {
+                try {
+                    o.addProperty("editable", (boolean) EDITBOX_EDITABLE_GETTER.invokeExact(box));
+                } catch (Throwable ignored) {
+                }
             }
-            Component hint = readComponentField(box, EDITBOX_HINT_FIELD);
-            if (hint != null) {
-                String hintText = safeComponentText(hint);
-                if (!hintText.isEmpty()) {
-                    o.addProperty("hint", hintText);
+            if (EDITBOX_HINT_GETTER != null) {
+                try {
+                    Object rawHint = EDITBOX_HINT_GETTER.invokeExact(box);
+                    if (rawHint instanceof Component hint) {
+                        String hintText = safeComponentText(hint);
+                        if (!hintText.isEmpty()) {
+                            o.addProperty("hint", hintText);
+                        }
+                    }
+                } catch (Throwable ignored) {
                 }
             }
         } else if (w instanceof MultiLineEditBox mle) {
-            o.addProperty("value", safeString(mle::getValue));
-            Component placeholder = readComponentField(mle, MLE_PLACEHOLDER_FIELD);
-            if (placeholder != null) {
-                String phText = safeComponentText(placeholder);
-                if (!phText.isEmpty()) {
-                    o.addProperty("hint", phText);
+            o.addProperty("value", safeMleValue(mle));
+            if (MLE_PLACEHOLDER_GETTER != null) {
+                try {
+                    Object rawPh = MLE_PLACEHOLDER_GETTER.invokeExact(mle);
+                    if (rawPh instanceof Component placeholder) {
+                        String phText = safeComponentText(placeholder);
+                        if (!phText.isEmpty()) {
+                            o.addProperty("hint", phText);
+                        }
+                    }
+                } catch (Throwable ignored) {
                 }
             }
         } else if (w instanceof Checkbox cb) {
-            o.addProperty("selected", safeBool(cb::selected, false));
+            o.addProperty("selected", safeCheckboxSelected(cb));
         } else if (w instanceof AbstractCycleButton<?> cycle) {
             Object val = null;
             try {
@@ -489,19 +610,26 @@ public final class UiIntrospector {
             if (val != null) {
                 o.addProperty("value", String.valueOf(val));
             }
-            Integer cycleIdx = readIntField(cycle, CYCLE_INDEX_FIELD);
-            if (cycleIdx != null) {
-                o.addProperty("cycleIndex", cycleIdx);
+            if (CYCLE_INDEX_GETTER != null) {
+                try {
+                    o.addProperty("cycleIndex", (int) CYCLE_INDEX_GETTER.invokeExact(cycle));
+                } catch (Throwable ignored) {
+                }
             }
         } else if (w instanceof AbstractSliderButton slider) {
-            Double sliderVal = readDoubleField(slider, SLIDER_VALUE_FIELD);
-            if (sliderVal != null && Double.isFinite(sliderVal)) {
-                o.addProperty("value", sliderVal);
+            if (SLIDER_VALUE_GETTER != null) {
+                try {
+                    double sliderVal = (double) SLIDER_VALUE_GETTER.invokeExact(slider);
+                    if (Double.isFinite(sliderVal)) {
+                        o.addProperty("value", sliderVal);
+                    }
+                } catch (Throwable ignored) {
+                }
             }
         } else if (w instanceof AbstractSelectionList<?> list) {
-            o.addProperty("scrollAmount", safeDouble(list::scrollAmount, 0.0));
-            o.addProperty("maxScrollAmount", safeInt(list::maxScrollAmount, 0));
-            o.addProperty("rowWidth", safeInt(list::getRowWidth, 0));
+            o.addProperty("scrollAmount", safeScrollAmount(list));
+            o.addProperty("maxScrollAmount", safeMaxScrollAmount(list));
+            o.addProperty("rowWidth", safeRowWidth(list));
             int childCount = 0;
             try {
                 List<?> rows = list.children();
@@ -516,9 +644,9 @@ public final class UiIntrospector {
             }
             o.addProperty("hasSelection", sel != null);
         } else if (w instanceof AbstractScrollArea scroll) {
-            o.addProperty("scrollAmount", safeDouble(scroll::scrollAmount, 0.0));
-            o.addProperty("maxScrollAmount", safeInt(scroll::maxScrollAmount, 0));
-            o.addProperty("scrollbarWidth", safeInt(scroll::scrollbarWidth, 0));
+            o.addProperty("scrollAmount", safeScrollAmount(scroll));
+            o.addProperty("maxScrollAmount", safeMaxScrollAmount(scroll));
+            o.addProperty("scrollbarWidth", safeScrollbarWidth(scroll));
         }
 
         if (includeTooltips) {
@@ -547,34 +675,61 @@ public final class UiIntrospector {
     private record CustomResult(JsonObject json, boolean hidden) {
     }
 
+    /**
+     * Pure-reflection custom widget inspection entry point for unit tests.
+     */
+    public static JsonObject inspectCustomWidgetForTest(Object obj,
+                                                        int index,
+                                                        int depth,
+                                                        String source,
+                                                        boolean includeTooltips,
+                                                        boolean includeHidden) {
+        if (obj == null) {
+            return null;
+        }
+        return describeCustomWidgetStatic(obj, index, depth, source, includeTooltips, includeHidden).json;
+    }
+
     private CustomResult describeCustomWidget(Object obj,
                                               int index,
                                               int depth,
                                               String source,
                                               boolean includeTooltips,
                                               boolean includeHidden) {
+        return describeCustomWidgetStatic(obj, index, depth, source, includeTooltips, includeHidden);
+    }
+
+    private static CustomResult describeCustomWidgetStatic(Object obj,
+                                                           int index,
+                                                           int depth,
+                                                           String source,
+                                                           boolean includeTooltips,
+                                                           boolean includeHidden) {
         CustomProbe probe = getCustomProbe(obj.getClass());
-        Boolean visible = probe.readBool(obj, probe.visibleField, probe.visibleMethod);
+        if (!probe.hasAnyProperty) {
+            return new CustomResult(null, false);
+        }
+        Boolean visible = probe.readBool(obj, probe.visibleAccessor);
         if (visible != null && !visible && !includeHidden) {
             return new CustomResult(null, true);
         }
 
-        Integer x = probe.readInt(obj, probe.xField, probe.xMethod);
-        Integer y = probe.readInt(obj, probe.yField, probe.yMethod);
-        Integer w = probe.readInt(obj, probe.widthField, probe.widthMethod);
-        Integer h = probe.readInt(obj, probe.heightField, probe.heightMethod);
+        Integer x = probe.readInt(obj, probe.xAccessor);
+        Integer y = probe.readInt(obj, probe.yAccessor);
+        Integer w = probe.readInt(obj, probe.widthAccessor);
+        Integer h = probe.readInt(obj, probe.heightAccessor);
         boolean hasBounds = isValidBounds(x, y, w, h);
 
-        String message = probe.readText(obj, probe.messageField, probe.messageMethod);
-        String value = probe.readValue(obj, probe.valueField, probe.valueMethod);
-        Boolean selected = probe.readBool(obj, probe.selectedField, probe.selectedMethod);
-        JsonArray tooltip = includeTooltips ? probe.readTooltip(obj) : new JsonArray();
+        String message = probe.readText(obj, probe.messageAccessor);
+        String value = probe.readValue(obj, probe.valueAccessor);
+        Boolean selected = probe.readBool(obj, probe.selectedAccessor);
+        JsonArray tooltip = includeTooltips ? probe.readTooltip(obj) : null;
 
         boolean hasSignal = hasBounds
                 || (message != null && !message.isEmpty())
                 || (value != null && !value.isEmpty())
                 || selected != null
-                || !tooltip.isEmpty();
+                || (tooltip != null && !tooltip.isEmpty());
         if (!hasSignal) {
             return new CustomResult(null, false);
         }
@@ -583,9 +738,9 @@ public final class UiIntrospector {
         o.addProperty("index", index);
         o.addProperty("depth", depth);
         o.addProperty("source", source);
-        o.addProperty("kind", inferCustomKind(obj.getClass()));
-        o.addProperty("class", obj.getClass().getName());
-        o.addProperty("simpleClass", obj.getClass().getSimpleName());
+        o.addProperty("kind", probe.kind);
+        o.addProperty("class", probe.className);
+        o.addProperty("simpleClass", probe.simpleClassName);
         if (hasBounds) {
             o.addProperty("x", x);
             o.addProperty("y", y);
@@ -606,15 +761,15 @@ public final class UiIntrospector {
         if (selected != null) {
             o.addProperty("selected", selected);
         }
-        Boolean active = probe.readBool(obj, probe.activeField, probe.activeMethod);
+        Boolean active = probe.readBool(obj, probe.activeAccessor);
         o.addProperty("active", active == null || active);
         o.addProperty("visible", visible == null || visible);
-        Boolean focused = probe.readBool(obj, probe.focusedField, probe.focusedMethod);
+        Boolean focused = probe.readBool(obj, probe.focusedAccessor);
         o.addProperty("focused", Boolean.TRUE.equals(focused));
-        Boolean hovered = probe.readBool(obj, probe.hoveredField, probe.hoveredMethod);
+        Boolean hovered = probe.readBool(obj, probe.hoveredAccessor);
         o.addProperty("hovered", Boolean.TRUE.equals(hovered));
         o.addProperty("custom", true);
-        if (!tooltip.isEmpty()) {
+        if (tooltip != null && !tooltip.isEmpty()) {
             o.add("tooltip", tooltip);
         }
         return new CustomResult(o, false);
@@ -631,22 +786,10 @@ public final class UiIntrospector {
             }
         }
         CustomProbe probe = getCustomProbe(node.getClass());
-        if (probe.childrenMethod != null) {
-            try {
-                Object res = probe.childrenMethod.invoke(node);
-                if (res instanceof Collection<?> col && !col.isEmpty()) {
-                    return new ArrayList<>(col);
-                }
-            } catch (Throwable ignored) {
-            }
-        }
-        if (probe.childrenField != null) {
-            try {
-                Object res = probe.childrenField.get(node);
-                if (res instanceof Collection<?> col && !col.isEmpty()) {
-                    return new ArrayList<>(col);
-                }
-            } catch (Throwable ignored) {
+        if (probe.childrenAccessor != null) {
+            Object res = probe.childrenAccessor.read(node);
+            if (res instanceof Collection<?> col && !col.isEmpty()) {
+                return new ArrayList<>(col);
             }
         }
         return List.of();
@@ -660,11 +803,11 @@ public final class UiIntrospector {
                                           int hoveredSlotIndex,
                                           Minecraft mc,
                                           boolean includeTooltips) {
-        List<JsonObject> result = new ArrayList<>();
         if (menu == null || menu.slots == null) {
-            return result;
+            return new ArrayList<>();
         }
         List<Slot> slotList = safeCopy(menu.slots);
+        List<JsonObject> result = new ArrayList<>(slotList.size());
         for (int i = 0; i < slotList.size(); i++) {
             Slot slot = slotList.get(i);
             if (slot == null) {
@@ -678,15 +821,15 @@ public final class UiIntrospector {
             int sx = guiLeft + slot.x;
             int sy = guiTop + slot.y;
             s.addProperty("index", idx);
-            s.addProperty("containerSlot", safeInt(slot::getContainerSlot, -1));
+            s.addProperty("containerSlot", safeSlotContainerSlot(slot));
             s.addProperty("x", slot.x);
             s.addProperty("y", slot.y);
             s.addProperty("screenX", sx);
             s.addProperty("screenY", sy);
             s.addProperty("centerX", sx + 8);
             s.addProperty("centerY", sy + 8);
-            s.addProperty("active", safeBool(slot::isActive, true));
-            s.addProperty("fake", safeBool(slot::isFake, false));
+            s.addProperty("active", safeSlotActive(slot));
+            s.addProperty("fake", safeSlotFake(slot));
             s.addProperty("hovered", idx == hoveredSlotIndex && hoveredSlotIndex >= 0);
             s.addProperty("containerSection", inferContainerSection(slot));
             s.addProperty("empty", empty);
@@ -699,21 +842,7 @@ public final class UiIntrospector {
                 s.addProperty("maxDamage", 0);
                 s.addProperty("displayName", "");
             } else {
-                JsonObject itemJson = serializeItemStack(stack, mc, includeTooltips);
-                s.addProperty("itemId", JsonUtil.getString(itemJson, "itemId", ""));
-                s.addProperty("count", JsonUtil.getInt(itemJson, "count", 0));
-                s.addProperty("maxStackSize", JsonUtil.getInt(itemJson, "maxStackSize", 0));
-                s.addProperty("damage", JsonUtil.getInt(itemJson, "damage", 0));
-                s.addProperty("maxDamage", JsonUtil.getInt(itemJson, "maxDamage", 0));
-                s.addProperty("damaged", JsonUtil.getBool(itemJson, "damaged", false));
-                s.addProperty("enchanted", JsonUtil.getBool(itemJson, "enchanted", false));
-                s.addProperty("displayName", JsonUtil.getString(itemJson, "displayName", ""));
-                if (itemJson.has("customName")) {
-                    s.addProperty("customName", JsonUtil.getString(itemJson, "customName", ""));
-                }
-                if (includeTooltips && itemJson.has("tooltipLines")) {
-                    s.add("tooltipLines", itemJson.get("tooltipLines"));
-                }
+                populateItemStackFields(s, stack, mc, includeTooltips);
             }
             result.add(s);
         }
@@ -730,7 +859,7 @@ public final class UiIntrospector {
         }
         Container c = slot.container;
         if (c instanceof Inventory) {
-            int cs = safeInt(slot::getContainerSlot, -1);
+            int cs = safeSlotContainerSlot(slot);
             if (cs >= 0 && cs < Inventory.SELECTION_SIZE) return "hotbar";
             if (cs >= Inventory.SELECTION_SIZE && cs < Inventory.INVENTORY_SIZE) return "inventory";
             if (cs == Inventory.SLOT_OFFHAND) return "offhand";
@@ -740,12 +869,7 @@ public final class UiIntrospector {
         if (c instanceof CraftingContainer) return "crafting_grid";
         if (c instanceof ResultContainer) return "result";
         if (c != null) {
-            String name = c.getClass().getSimpleName().toLowerCase(Locale.ROOT);
-            if (name.contains("result") || name.contains("output")) return "result";
-            if (name.contains("fuel")) return "fuel";
-            if (name.contains("input") || name.contains("ingredient")) return "input";
-            if (name.contains("craft")) return "crafting_grid";
-            if (name.contains("armor") || name.contains("equip")) return "equipment";
+            return CONTAINER_SECTION_CACHE.get(c.getClass());
         }
         return "container";
     }
@@ -756,13 +880,18 @@ public final class UiIntrospector {
         }
         JsonObject o = new JsonObject();
         o.addProperty("empty", false);
+        populateItemStackFields(o, stack, mc, includeTooltips);
+        return o;
+    }
+
+    private static void populateItemStackFields(JsonObject o, ItemStack stack, Minecraft mc, boolean includeTooltips) {
         o.addProperty("itemId", itemIdOf(stack));
         o.addProperty("count", stack.getCount());
-        o.addProperty("maxStackSize", safeInt(stack::getMaxStackSize, 64));
-        o.addProperty("damage", safeInt(stack::getDamageValue, 0));
-        o.addProperty("maxDamage", safeInt(stack::getMaxDamage, 0));
-        o.addProperty("damaged", safeBool(stack::isDamaged, false));
-        o.addProperty("enchanted", safeBool(stack::isEnchanted, false));
+        o.addProperty("maxStackSize", safeStackMaxSize(stack));
+        o.addProperty("damage", safeStackDamage(stack));
+        o.addProperty("maxDamage", safeStackMaxDamage(stack));
+        o.addProperty("damaged", safeStackDamaged(stack));
+        o.addProperty("enchanted", safeStackEnchanted(stack));
         o.addProperty("displayName", safeComponentText(safeHoverName(stack)));
         try {
             Component custom = stack.getCustomName();
@@ -777,7 +906,6 @@ public final class UiIntrospector {
                 o.add("tooltipLines", lines);
             }
         }
-        return o;
     }
 
     private static JsonObject emptyItemJson() {
@@ -857,13 +985,13 @@ public final class UiIntrospector {
                 return null;
             }
             Object adapter = serviceOpt.get();
-            Method method = resolveAdapterMethod(adapter.getClass());
-            if (method == null) {
+            AdapterBinding binding = ADAPTER_BINDING_CACHE.get(adapter.getClass());
+            if (binding == null || binding.handle == null) {
                 return null;
             }
-            Object raw = cachedAdapterArity == 2
-                    ? method.invoke(adapter, screen, menu)
-                    : method.invoke(adapter, screen);
+            Object raw = binding.arity == 2
+                    ? binding.handle.invokeExact(adapter, screen, menu)
+                    : binding.handle.invokeExact(adapter, screen);
             if (raw instanceof JsonObject jo) {
                 return jo.deepCopy();
             }
@@ -894,52 +1022,13 @@ public final class UiIntrospector {
         }
     }
 
-    private Method resolveAdapterMethod(Class<?> owner) {
-        if (cachedAdapterMethod != null && cachedAdapterMethodOwner == owner) {
-            return cachedAdapterMethod;
-        }
-        // Prefer 2-arg (Screen, AbstractContainerMenu), then 1-arg (Screen)
-        for (String name : ADAPTER_METHOD_NAMES) {
-            for (Method m : owner.getMethods()) {
-                if (!m.getName().equals(name) || !JsonObject.class.isAssignableFrom(m.getReturnType())) {
-                    continue;
-                }
-                Class<?>[] p = m.getParameterTypes();
-                if (p.length == 2
-                        && p[0].isAssignableFrom(Screen.class)
-                        && p[1].isAssignableFrom(AbstractContainerMenu.class)) {
-                    cachedAdapterMethod = m;
-                    cachedAdapterMethodOwner = owner;
-                    cachedAdapterArity = 2;
-                    return m;
-                }
-            }
-        }
-        for (String name : ADAPTER_METHOD_NAMES) {
-            for (Method m : owner.getMethods()) {
-                if (!m.getName().equals(name) || !JsonObject.class.isAssignableFrom(m.getReturnType())) {
-                    continue;
-                }
-                Class<?>[] p = m.getParameterTypes();
-                if (p.length == 1 && p[0].isAssignableFrom(Screen.class)) {
-                    cachedAdapterMethod = m;
-                    cachedAdapterMethodOwner = owner;
-                    cachedAdapterArity = 1;
-                    return m;
-                }
-            }
-        }
-        return null;
-    }
-
-    @SuppressWarnings("unchecked")
     private static JsonArray readMenuDataSlots(AbstractContainerMenu menu) {
         JsonArray arr = new JsonArray();
-        if (MENU_DATA_SLOTS_FIELD == null) {
+        if (MENU_DATA_SLOTS_GETTER == null) {
             return arr;
         }
         try {
-            Object raw = MENU_DATA_SLOTS_FIELD.get(menu);
+            Object raw = MENU_DATA_SLOTS_GETTER.invokeExact(menu);
             if (raw instanceof List<?> list) {
                 int limit = Math.min(list.size(), 64);
                 for (int i = 0; i < limit; i++) {
@@ -1013,14 +1102,29 @@ public final class UiIntrospector {
                 }
                 sb.append(')');
             }
-            List<String> flags = new ArrayList<>(4);
-            if (!JsonUtil.getBool(w, "active", true)) flags.add("disabled");
-            if (!JsonUtil.getBool(w, "visible", true)) flags.add("hidden");
-            if (JsonUtil.getBool(w, "focused", false)) flags.add("focused");
-            if (JsonUtil.getBool(w, "hovered", false)) flags.add("hovered");
-            if (JsonUtil.getBool(w, "custom", false)) flags.add("custom");
-            if (!flags.isEmpty()) {
-                sb.append(" [").append(String.join(",", flags)).append(']');
+            boolean anyFlag = false;
+            if (!JsonUtil.getBool(w, "active", true)) {
+                sb.append(" [disabled");
+                anyFlag = true;
+            }
+            if (!JsonUtil.getBool(w, "visible", true)) {
+                sb.append(anyFlag ? ",hidden" : " [hidden");
+                anyFlag = true;
+            }
+            if (JsonUtil.getBool(w, "focused", false)) {
+                sb.append(anyFlag ? ",focused" : " [focused");
+                anyFlag = true;
+            }
+            if (JsonUtil.getBool(w, "hovered", false)) {
+                sb.append(anyFlag ? ",hovered" : " [hovered");
+                anyFlag = true;
+            }
+            if (JsonUtil.getBool(w, "custom", false)) {
+                sb.append(anyFlag ? ",custom" : " [custom");
+                anyFlag = true;
+            }
+            if (anyFlag) {
+                sb.append(']');
             }
         }
         if (widgets.size() > wShown) {
@@ -1186,11 +1290,11 @@ public final class UiIntrospector {
 
     private static JsonArray extractAbstractWidgetTooltip(AbstractWidget w) {
         JsonArray arr = new JsonArray();
-        if (WIDGET_TOOLTIP_FIELD == null) {
+        if (WIDGET_TOOLTIP_GETTER == null) {
             return arr;
         }
         try {
-            Object holderObj = WIDGET_TOOLTIP_FIELD.get(w);
+            Object holderObj = WIDGET_TOOLTIP_GETTER.invokeExact(w);
             if (holderObj instanceof WidgetTooltipHolder holder) {
                 Tooltip tip = holder.get();
                 if (tip != null) {
@@ -1203,18 +1307,21 @@ public final class UiIntrospector {
     }
 
     private static void appendTooltipObject(Tooltip tip, JsonArray arr) {
-        if (TOOLTIP_TITLE_FIELD != null) {
-            Component title = readComponentField(tip, TOOLTIP_TITLE_FIELD);
-            if (title != null) {
-                String t = truncate(safeComponentText(title), MAX_TOOLTIP_LINE_LEN);
-                if (!t.isEmpty()) {
-                    arr.add(t);
+        if (TOOLTIP_TITLE_GETTER != null) {
+            try {
+                Object titleObj = TOOLTIP_TITLE_GETTER.invokeExact(tip);
+                if (titleObj instanceof Component title) {
+                    String t = truncate(safeComponentText(title), MAX_TOOLTIP_LINE_LEN);
+                    if (!t.isEmpty()) {
+                        arr.add(t);
+                    }
                 }
+            } catch (Throwable ignored) {
             }
         }
-        if (TOOLTIP_MESSAGES_FIELD != null) {
+        if (TOOLTIP_MESSAGES_GETTER != null) {
             try {
-                Object msgs = TOOLTIP_MESSAGES_FIELD.get(tip);
+                Object msgs = TOOLTIP_MESSAGES_GETTER.invokeExact(tip);
                 if (msgs instanceof List<?> list) {
                     for (Object line : list) {
                         if (arr.size() >= MAX_TOOLTIP_LINES) {
@@ -1287,9 +1394,9 @@ public final class UiIntrospector {
             return cs.getRawHoveredSlot();
         } catch (Throwable ignored) {
         }
-        if (CONTAINER_HOVERED_WIDGET_METHOD != null) {
+        if (CONTAINER_HOVERED_WIDGET_HANDLE != null) {
             try {
-                Object sw = CONTAINER_HOVERED_WIDGET_METHOD.invoke(cs);
+                Object sw = CONTAINER_HOVERED_WIDGET_HANDLE.invokeExact(cs);
                 if (sw instanceof SlotWidget slotWidget) {
                     return slotWidget.slot();
                 }
@@ -1355,130 +1462,319 @@ public final class UiIntrospector {
         }
     }
 
-    // ---- Custom widget reflection cache ----
+    // ---- Custom widget ClassValue + MethodHandle reflection cache ----
 
     private static CustomProbe getCustomProbe(Class<?> cls) {
-        CustomProbe existing = CUSTOM_PROBE_CACHE.get(cls);
-        if (existing != null) {
-            return existing;
+        return CUSTOM_PROBE_CACHE.get(cls);
+    }
+
+    private static final class PropertyAccessor {
+        private final MethodHandle methodHandle;
+        private final Method fallbackMethod;
+        private final MethodHandle fieldHandle;
+        private final Field fallbackField;
+
+        PropertyAccessor(MethodHandle methodHandle, Method fallbackMethod,
+                         MethodHandle fieldHandle, Field fallbackField) {
+            this.methodHandle = methodHandle;
+            this.fallbackMethod = fallbackMethod;
+            this.fieldHandle = fieldHandle;
+            this.fallbackField = fallbackField;
         }
-        CustomProbe built = CustomProbe.build(cls);
-        if (CUSTOM_PROBE_CACHE.size() < MAX_CUSTOM_CACHE) {
-            CUSTOM_PROBE_CACHE.putIfAbsent(cls, built);
+
+        Object read(Object obj) {
+            if (methodHandle != null) {
+                try {
+                    Object v = methodHandle.invokeExact(obj);
+                    if (v != null) {
+                        return v;
+                    }
+                } catch (Throwable ignored) {
+                }
+            } else if (fallbackMethod != null) {
+                try {
+                    Object v = fallbackMethod.invoke(obj);
+                    if (v != null) {
+                        return v;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            if (fieldHandle != null) {
+                try {
+                    return fieldHandle.invokeExact(obj);
+                } catch (Throwable ignored) {
+                }
+            } else if (fallbackField != null) {
+                try {
+                    return fallbackField.get(obj);
+                } catch (Throwable ignored) {
+                }
+            }
+            return null;
         }
-        return built;
+
+        Integer readInt(Object obj) {
+            if (methodHandle != null) {
+                try {
+                    Object v = methodHandle.invokeExact(obj);
+                    if (v instanceof Number n) return n.intValue();
+                } catch (Throwable ignored) {
+                }
+            } else if (fallbackMethod != null) {
+                try {
+                    Object v = fallbackMethod.invoke(obj);
+                    if (v instanceof Number n) return n.intValue();
+                } catch (Throwable ignored) {
+                }
+            }
+            if (fieldHandle != null) {
+                try {
+                    Object v = fieldHandle.invokeExact(obj);
+                    if (v instanceof Number n) return n.intValue();
+                } catch (Throwable ignored) {
+                }
+            } else if (fallbackField != null) {
+                try {
+                    Object v = fallbackField.get(obj);
+                    if (v instanceof Number n) return n.intValue();
+                } catch (Throwable ignored) {
+                }
+            }
+            return null;
+        }
+
+        Boolean readBool(Object obj) {
+            if (methodHandle != null) {
+                try {
+                    Object v = methodHandle.invokeExact(obj);
+                    if (v instanceof Boolean b) return b;
+                } catch (Throwable ignored) {
+                }
+            } else if (fallbackMethod != null) {
+                try {
+                    Object v = fallbackMethod.invoke(obj);
+                    if (v instanceof Boolean b) return b;
+                } catch (Throwable ignored) {
+                }
+            }
+            if (fieldHandle != null) {
+                try {
+                    Object v = fieldHandle.invokeExact(obj);
+                    if (v instanceof Boolean b) return b;
+                } catch (Throwable ignored) {
+                }
+            } else if (fallbackField != null) {
+                try {
+                    Object v = fallbackField.get(obj);
+                    if (v instanceof Boolean b) return b;
+                } catch (Throwable ignored) {
+                }
+            }
+            return null;
+        }
     }
 
     private static final class CustomProbe {
-        Field xField, yField, widthField, heightField;
-        Field messageField, valueField, tooltipField;
-        Field activeField, visibleField, focusedField, hoveredField, selectedField;
-        Field childrenField;
+        final String kind;
+        final String className;
+        final String simpleClassName;
+        final PropertyAccessor xAccessor;
+        final PropertyAccessor yAccessor;
+        final PropertyAccessor widthAccessor;
+        final PropertyAccessor heightAccessor;
+        final PropertyAccessor messageAccessor;
+        final PropertyAccessor valueAccessor;
+        final PropertyAccessor tooltipAccessor;
+        final PropertyAccessor activeAccessor;
+        final PropertyAccessor visibleAccessor;
+        final PropertyAccessor focusedAccessor;
+        final PropertyAccessor hoveredAccessor;
+        final PropertyAccessor selectedAccessor;
+        final PropertyAccessor childrenAccessor;
+        final boolean hasAnyProperty;
 
-        Method xMethod, yMethod, widthMethod, heightMethod;
-        Method messageMethod, valueMethod, tooltipMethod;
-        Method activeMethod, visibleMethod, focusedMethod, hoveredMethod, selectedMethod;
-        Method childrenMethod;
+        private CustomProbe(Class<?> cls,
+                            PropertyAccessor xAccessor,
+                            PropertyAccessor yAccessor,
+                            PropertyAccessor widthAccessor,
+                            PropertyAccessor heightAccessor,
+                            PropertyAccessor messageAccessor,
+                            PropertyAccessor valueAccessor,
+                            PropertyAccessor tooltipAccessor,
+                            PropertyAccessor activeAccessor,
+                            PropertyAccessor visibleAccessor,
+                            PropertyAccessor focusedAccessor,
+                            PropertyAccessor hoveredAccessor,
+                            PropertyAccessor selectedAccessor,
+                            PropertyAccessor childrenAccessor) {
+            this.kind = inferCustomKind(cls);
+            this.className = cls.getName();
+            this.simpleClassName = cls.getSimpleName();
+            this.xAccessor = xAccessor;
+            this.yAccessor = yAccessor;
+            this.widthAccessor = widthAccessor;
+            this.heightAccessor = heightAccessor;
+            this.messageAccessor = messageAccessor;
+            this.valueAccessor = valueAccessor;
+            this.tooltipAccessor = tooltipAccessor;
+            this.activeAccessor = activeAccessor;
+            this.visibleAccessor = visibleAccessor;
+            this.focusedAccessor = focusedAccessor;
+            this.hoveredAccessor = hoveredAccessor;
+            this.selectedAccessor = selectedAccessor;
+            this.childrenAccessor = childrenAccessor;
+            this.hasAnyProperty = xAccessor != null || yAccessor != null
+                    || widthAccessor != null || heightAccessor != null
+                    || messageAccessor != null || valueAccessor != null
+                    || tooltipAccessor != null || selectedAccessor != null
+                    || visibleAccessor != null || activeAccessor != null
+                    || focusedAccessor != null || hoveredAccessor != null;
+        }
 
         static CustomProbe build(Class<?> cls) {
-            CustomProbe p = new CustomProbe();
-            p.xField = findAnyField(cls, "x", "left", "posX", "xPos", "leftPos");
-            p.yField = findAnyField(cls, "y", "top", "posY", "yPos", "topPos");
-            p.widthField = findAnyField(cls, "width", "w", "sizeX", "xSize");
-            p.heightField = findAnyField(cls, "height", "h", "sizeY", "ySize");
-            p.messageField = findAnyField(cls, "message", "text", "label", "title", "caption");
-            p.valueField = findAnyField(cls, "value", "currentValue", "searchText", "query");
-            p.tooltipField = findAnyField(cls, "tooltip", "toolTip", "tooltipLines", "tooltips");
-            p.activeField = findAnyField(cls, "active", "enabled");
-            p.visibleField = findAnyField(cls, "visible", "shown");
-            p.focusedField = findAnyField(cls, "focused", "isFocused");
-            p.hoveredField = findAnyField(cls, "hovered", "isHovered");
-            p.selectedField = findAnyField(cls, "selected", "checked", "toggled");
-            p.childrenField = findAnyField(cls, "children", "widgets");
+            // Single superclass walk indexing declared instance fields & 0-arg methods (zero NoSuch* exceptions).
+            Map<String, Field> fieldMap = new HashMap<>(32);
+            Map<String, Method> methodMap = new HashMap<>(32);
+            Class<?> cur = cls;
+            while (cur != null && cur != Object.class) {
+                try {
+                    for (Field f : cur.getDeclaredFields()) {
+                        if (!Modifier.isStatic(f.getModifiers())) {
+                            fieldMap.putIfAbsent(f.getName(), f);
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+                try {
+                    for (Method m : cur.getDeclaredMethods()) {
+                        if (!Modifier.isStatic(m.getModifiers()) && m.getParameterCount() == 0) {
+                            methodMap.putIfAbsent(m.getName(), m);
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+                cur = cur.getSuperclass();
+            }
 
-            p.xMethod = findAnyZeroArgMethod(cls, "getX", "x", "getLeft");
-            p.yMethod = findAnyZeroArgMethod(cls, "getY", "y", "getTop");
-            p.widthMethod = findAnyZeroArgMethod(cls, "getWidth", "width");
-            p.heightMethod = findAnyZeroArgMethod(cls, "getHeight", "height");
-            p.messageMethod = findAnyZeroArgMethod(cls, "getMessage", "getText", "getTitle", "getLabel");
-            p.valueMethod = findAnyZeroArgMethod(cls, "getValue", "getSearchText", "getQuery");
-            p.tooltipMethod = findAnyZeroArgMethod(cls, "getTooltip", "getTooltips", "getTooltipLines");
-            p.activeMethod = findAnyZeroArgMethod(cls, "isActive", "isEnabled");
-            p.visibleMethod = findAnyZeroArgMethod(cls, "isVisible");
-            p.focusedMethod = findAnyZeroArgMethod(cls, "isFocused");
-            p.hoveredMethod = findAnyZeroArgMethod(cls, "isHovered", "isMouseOver");
-            p.selectedMethod = findAnyZeroArgMethod(cls, "isSelected", "selected", "isChecked", "isToggled");
-            p.childrenMethod = findAnyZeroArgMethod(cls, "children", "getChildren", "widgets", "getWidgets");
-            return p;
+            MethodHandles.Lookup lookup = MethodHandles.lookup();
+            return new CustomProbe(
+                    cls,
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"getX", "x", "getLeft"},
+                            new String[]{"x", "left", "posX", "xPos", "leftPos"}),
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"getY", "y", "getTop"},
+                            new String[]{"y", "top", "posY", "yPos", "topPos"}),
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"getWidth", "width"},
+                            new String[]{"width", "w", "sizeX", "xSize"}),
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"getHeight", "height"},
+                            new String[]{"height", "h", "sizeY", "ySize"}),
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"getMessage", "getText", "getTitle", "getLabel"},
+                            new String[]{"message", "text", "label", "title", "caption"}),
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"getValue", "getSearchText", "getQuery"},
+                            new String[]{"value", "currentValue", "searchText", "query"}),
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"getTooltip", "getTooltips", "getTooltipLines"},
+                            new String[]{"tooltip", "toolTip", "tooltipLines", "tooltips"}),
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"isActive", "isEnabled"},
+                            new String[]{"active", "enabled"}),
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"isVisible"},
+                            new String[]{"visible", "shown"}),
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"isFocused"},
+                            new String[]{"focused", "isFocused"}),
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"isHovered", "isMouseOver"},
+                            new String[]{"hovered", "isHovered"}),
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"isSelected", "selected", "isChecked", "isToggled"},
+                            new String[]{"selected", "checked", "toggled"}),
+                    buildAccessor(lookup, methodMap, fieldMap,
+                            new String[]{"children", "getChildren", "widgets", "getWidgets"},
+                            new String[]{"children", "widgets"})
+            );
         }
 
-        Integer readInt(Object obj, Field f, Method m) {
+        private static PropertyAccessor buildAccessor(MethodHandles.Lookup lookup,
+                                                      Map<String, Method> methodMap,
+                                                      Map<String, Field> fieldMap,
+                                                      String[] methodNames,
+                                                      String[] fieldNames) {
+            Method m = null;
+            for (String mn : methodNames) {
+                Method cand = methodMap.get(mn);
+                if (cand != null) {
+                    m = cand;
+                    break;
+                }
+            }
+            Field f = null;
+            for (String fn : fieldNames) {
+                Field cand = fieldMap.get(fn);
+                if (cand != null) {
+                    f = cand;
+                    break;
+                }
+            }
+            if (m == null && f == null) {
+                return null;
+            }
+            MethodHandle mh = null;
+            Method fbMethod = null;
             if (m != null) {
                 try {
-                    Object v = m.invoke(obj);
-                    if (v instanceof Number n) return n.intValue();
+                    m.setAccessible(true);
+                    try {
+                        mh = lookup.unreflect(m).asType(MethodType.methodType(Object.class, Object.class));
+                    } catch (Throwable ignored) {
+                        fbMethod = m;
+                    }
                 } catch (Throwable ignored) {
                 }
             }
+            MethodHandle fh = null;
+            Field fbField = null;
             if (f != null) {
                 try {
-                    Object v = f.get(obj);
-                    if (v instanceof Number n) return n.intValue();
+                    f.setAccessible(true);
+                    try {
+                        fh = lookup.unreflectGetter(f).asType(MethodType.methodType(Object.class, Object.class));
+                    } catch (Throwable ignored) {
+                        fbField = f;
+                    }
                 } catch (Throwable ignored) {
                 }
             }
-            return null;
+            if (mh == null && fbMethod == null && fh == null && fbField == null) {
+                return null;
+            }
+            return new PropertyAccessor(mh, fbMethod, fh, fbField);
         }
 
-        Boolean readBool(Object obj, Field f, Method m) {
-            if (m != null) {
-                try {
-                    Object v = m.invoke(obj);
-                    if (v instanceof Boolean b) return b;
-                } catch (Throwable ignored) {
-                }
-            }
-            if (f != null) {
-                try {
-                    Object v = f.get(obj);
-                    if (v instanceof Boolean b) return b;
-                } catch (Throwable ignored) {
-                }
-            }
-            return null;
+        Integer readInt(Object obj, PropertyAccessor acc) {
+            return acc != null ? acc.readInt(obj) : null;
         }
 
-        String readText(Object obj, Field f, Method m) {
-            Object raw = null;
-            if (m != null) {
-                try {
-                    raw = m.invoke(obj);
-                } catch (Throwable ignored) {
-                }
-            }
-            if (raw == null && f != null) {
-                try {
-                    raw = f.get(obj);
-                } catch (Throwable ignored) {
-                }
-            }
-            return stringifyTextObject(raw);
+        Boolean readBool(Object obj, PropertyAccessor acc) {
+            return acc != null ? acc.readBool(obj) : null;
         }
 
-        String readValue(Object obj, Field f, Method m) {
-            Object raw = null;
-            if (m != null) {
-                try {
-                    raw = m.invoke(obj);
-                } catch (Throwable ignored) {
-                }
+        String readText(Object obj, PropertyAccessor acc) {
+            return acc != null ? stringifyTextObject(acc.read(obj)) : null;
+        }
+
+        String readValue(Object obj, PropertyAccessor acc) {
+            if (acc == null) {
+                return null;
             }
-            if (raw == null && f != null) {
-                try {
-                    raw = f.get(obj);
-                } catch (Throwable ignored) {
-                }
-            }
+            Object raw = acc.read(obj);
             if (raw == null) {
                 return null;
             }
@@ -1493,19 +1789,10 @@ public final class UiIntrospector {
 
         JsonArray readTooltip(Object obj) {
             JsonArray arr = new JsonArray();
-            Object raw = null;
-            if (tooltipMethod != null) {
-                try {
-                    raw = tooltipMethod.invoke(obj);
-                } catch (Throwable ignored) {
-                }
+            if (tooltipAccessor == null) {
+                return arr;
             }
-            if (raw == null && tooltipField != null) {
-                try {
-                    raw = tooltipField.get(obj);
-                } catch (Throwable ignored) {
-                }
-            }
+            Object raw = tooltipAccessor.read(obj);
             if (raw == null) {
                 return arr;
             }
@@ -1567,14 +1854,15 @@ public final class UiIntrospector {
 
     // ---- Reflection utilities ----
 
-    private static Field findField(Class<?> cls, String name) {
+    private static MethodHandle findFieldGetter(Class<?> cls, String name, Class<?> returnType) {
         Class<?> cur = cls;
         while (cur != null && cur != Object.class) {
             try {
                 Field f = cur.getDeclaredField(name);
                 if (!Modifier.isStatic(f.getModifiers())) {
                     f.setAccessible(true);
-                    return f;
+                    return MethodHandles.lookup().unreflectGetter(f)
+                            .asType(MethodType.methodType(returnType, cls));
                 }
             } catch (NoSuchFieldException ignored) {
             } catch (Throwable ignored) {
@@ -1585,24 +1873,15 @@ public final class UiIntrospector {
         return null;
     }
 
-    private static Field findAnyField(Class<?> cls, String... names) {
-        for (String name : names) {
-            Field f = findField(cls, name);
-            if (f != null) {
-                return f;
-            }
-        }
-        return null;
-    }
-
-    private static Method findZeroArgMethod(Class<?> cls, String name) {
+    private static MethodHandle findZeroArgHandle(Class<?> cls, String name, Class<?> returnType) {
         Class<?> cur = cls;
         while (cur != null && cur != Object.class) {
             try {
                 Method m = cur.getDeclaredMethod(name);
                 if (!Modifier.isStatic(m.getModifiers())) {
                     m.setAccessible(true);
-                    return m;
+                    return MethodHandles.lookup().unreflect(m)
+                            .asType(MethodType.methodType(returnType, cls));
                 }
             } catch (NoSuchMethodException ignored) {
             } catch (Throwable ignored) {
@@ -1611,53 +1890,6 @@ public final class UiIntrospector {
             cur = cur.getSuperclass();
         }
         return null;
-    }
-
-    private static Method findAnyZeroArgMethod(Class<?> cls, String... names) {
-        for (String name : names) {
-            Method m = findZeroArgMethod(cls, name);
-            if (m != null) {
-                return m;
-            }
-        }
-        return null;
-    }
-
-    private static Integer readIntField(Object target, Field field) {
-        if (field == null) return null;
-        try {
-            return field.getInt(target);
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
-
-    private static Double readDoubleField(Object target, Field field) {
-        if (field == null) return null;
-        try {
-            return field.getDouble(target);
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
-
-    private static Boolean readBoolField(Object target, Field field) {
-        if (field == null) return null;
-        try {
-            return field.getBoolean(target);
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
-
-    private static Component readComponentField(Object target, Field field) {
-        if (field == null) return null;
-        try {
-            Object val = field.get(target);
-            return val instanceof Component c ? c : null;
-        } catch (Throwable ignored) {
-            return null;
-        }
     }
 
     // ---- Small utility helpers ----
@@ -1684,8 +1916,19 @@ public final class UiIntrospector {
     }
 
     private static String singleLine(String s) {
-        if (s == null) return "";
-        return s.replace('\r', ' ').replace('\n', ' ').trim();
+        if (s == null || s.isEmpty()) return "";
+        int len = s.length();
+        boolean needsChange = s.charAt(0) <= ' ' || s.charAt(len - 1) <= ' ';
+        if (!needsChange) {
+            for (int i = 0; i < len; i++) {
+                char c = s.charAt(i);
+                if (c == '\r' || c == '\n') {
+                    needsChange = true;
+                    break;
+                }
+            }
+        }
+        return needsChange ? s.replace('\r', ' ').replace('\n', ' ').trim() : s;
     }
 
     private static String truncate(String s, int max) {
@@ -1701,56 +1944,87 @@ public final class UiIntrospector {
         }
     }
 
-    private static boolean safeBool(BooleanSupplierSafe fn, boolean fallback) {
-        try {
-            return fn.get();
-        } catch (Throwable ignored) {
-            return fallback;
-        }
+    private static boolean safeWidgetVisible(AbstractWidget w) {
+        try { return w.isVisible(); } catch (Throwable ignored) { return true; }
     }
 
-    private static int safeInt(IntSupplierSafe fn, int fallback) {
-        try {
-            return fn.get();
-        } catch (Throwable ignored) {
-            return fallback;
-        }
+    private static boolean safeWidgetActive(AbstractWidget w) {
+        try { return w.isActive(); } catch (Throwable ignored) { return true; }
     }
 
-    private static double safeDouble(DoubleSupplierSafe fn, double fallback) {
-        try {
-            return fn.get();
-        } catch (Throwable ignored) {
-            return fallback;
-        }
+    private static boolean safeWidgetFocused(AbstractWidget w) {
+        try { return w.isFocused(); } catch (Throwable ignored) { return false; }
     }
 
-    private static String safeString(StringSupplierSafe fn) {
-        try {
-            String s = fn.get();
-            return s != null ? s : "";
-        } catch (Throwable ignored) {
-            return "";
-        }
+    private static boolean safeWidgetHovered(AbstractWidget w) {
+        try { return w.isHovered(); } catch (Throwable ignored) { return false; }
     }
 
-    @FunctionalInterface
-    private interface BooleanSupplierSafe {
-        boolean get();
+    private static String safeEditBoxValue(EditBox box) {
+        try { String s = box.getValue(); return s != null ? s : ""; } catch (Throwable ignored) { return ""; }
     }
 
-    @FunctionalInterface
-    private interface IntSupplierSafe {
-        int get();
+    private static boolean safeEditBoxCanConsume(EditBox box) {
+        try { return box.canConsumeInput(); } catch (Throwable ignored) { return false; }
     }
 
-    @FunctionalInterface
-    private interface DoubleSupplierSafe {
-        double get();
+    private static boolean safeEditBoxBordered(EditBox box) {
+        try { return box.isBordered(); } catch (Throwable ignored) { return true; }
     }
 
-    @FunctionalInterface
-    private interface StringSupplierSafe {
-        String get();
+    private static String safeMleValue(MultiLineEditBox mle) {
+        try { String s = mle.getValue(); return s != null ? s : ""; } catch (Throwable ignored) { return ""; }
+    }
+
+    private static boolean safeCheckboxSelected(Checkbox cb) {
+        try { return cb.selected(); } catch (Throwable ignored) { return false; }
+    }
+
+    private static double safeScrollAmount(AbstractScrollArea scroll) {
+        try { return scroll.scrollAmount(); } catch (Throwable ignored) { return 0.0; }
+    }
+
+    private static int safeMaxScrollAmount(AbstractScrollArea scroll) {
+        try { return scroll.maxScrollAmount(); } catch (Throwable ignored) { return 0; }
+    }
+
+    private static int safeRowWidth(AbstractSelectionList<?> list) {
+        try { return list.getRowWidth(); } catch (Throwable ignored) { return 0; }
+    }
+
+    private static int safeScrollbarWidth(AbstractScrollArea scroll) {
+        try { return scroll.scrollbarWidth(); } catch (Throwable ignored) { return 0; }
+    }
+
+    private static int safeSlotContainerSlot(Slot slot) {
+        try { return slot.getContainerSlot(); } catch (Throwable ignored) { return -1; }
+    }
+
+    private static boolean safeSlotActive(Slot slot) {
+        try { return slot.isActive(); } catch (Throwable ignored) { return true; }
+    }
+
+    private static boolean safeSlotFake(Slot slot) {
+        try { return slot.isFake(); } catch (Throwable ignored) { return false; }
+    }
+
+    private static int safeStackMaxSize(ItemStack stack) {
+        try { return stack.getMaxStackSize(); } catch (Throwable ignored) { return 64; }
+    }
+
+    private static int safeStackDamage(ItemStack stack) {
+        try { return stack.getDamageValue(); } catch (Throwable ignored) { return 0; }
+    }
+
+    private static int safeStackMaxDamage(ItemStack stack) {
+        try { return stack.getMaxDamage(); } catch (Throwable ignored) { return 0; }
+    }
+
+    private static boolean safeStackDamaged(ItemStack stack) {
+        try { return stack.isDamaged(); } catch (Throwable ignored) { return false; }
+    }
+
+    private static boolean safeStackEnchanted(ItemStack stack) {
+        try { return stack.isEnchanted(); } catch (Throwable ignored) { return false; }
     }
 }
