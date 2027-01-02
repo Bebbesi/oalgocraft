@@ -18308,6 +18308,20 @@
       ]
     },
     {
+      "script": "patch_create_threshold_switch_crash_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_fd_item_ability_cache_26_4.py",
       "jars": [
         "FarmersDelight-Suite-26.4.jar"
