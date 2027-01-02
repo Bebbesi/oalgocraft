@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_volcanic_latex",
+  "features": [
+    "latexcraft:v3_tree_obsidian_spirewood_young",
+    "latexcraft:v3_tree_obsidian_spirewood_tall",
+    "latexcraft:v3_tree_obsidian_spirewood_gnarled",
+    "latexcraft:v3_tree_obsidian_spirewood_glowing_sap",
+    "latexcraft:v3_tree_ash_rubber_pine_young",
+    "latexcraft:v3_tree_ash_rubber_pine_tall",
+    "latexcraft:v3_tree_ash_rubber_pine_gnarled",
+    "latexcraft:v3_tree_ash_rubber_pine_twin_spire"
+  ],
+  "step": "vegetal_decoration"
+}

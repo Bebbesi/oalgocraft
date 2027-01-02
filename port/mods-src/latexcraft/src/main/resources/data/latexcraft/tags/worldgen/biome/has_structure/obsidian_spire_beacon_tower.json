@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "latexcraft:obsidian_spire_highlands"
+    "latexcraft:obsidian_spire_highlands",
+    "latexcraft:v3_volc_emissive_needle_badlands",
+    "latexcraft:v3_volc_obsidian_spire_wastes"
   ]
 }

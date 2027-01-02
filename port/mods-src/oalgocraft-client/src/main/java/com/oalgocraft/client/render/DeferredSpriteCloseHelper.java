@@ -30,8 +30,8 @@ import org.slf4j.LoggerFactory;
  */
 public final class DeferredSpriteCloseHelper {
     public static final String PROPERTY_NAME = "oalgocraft.client.deferSpriteClose";
-    public static final int DEFAULT_GRACE_TICKS = 60;
-    public static final int MAX_PENDING_BATCHES = 32;
+    public static final int DEFAULT_GRACE_TICKS = 120;
+    public static final int MAX_PENDING_BATCHES = 128;
 
     private static final Logger LOGGER = LoggerFactory.getLogger("oalgocraft-atlas");
     private static final boolean ENABLED = resolveEnabled(System.getProperty(PROPERTY_NAME));

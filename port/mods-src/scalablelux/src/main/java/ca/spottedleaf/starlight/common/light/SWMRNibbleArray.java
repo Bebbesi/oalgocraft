@@ -45,11 +45,23 @@ public final class SWMRNibbleArray {
         pool.addFirst(bytes);
     }
 
+    public static void clearThreadLocalPool() {
+        WORKING_BYTES_POOL.remove();
+    }
+
     public static SWMRNibbleArray fromVanilla(final DataLayer nibble) {
         if (nibble == null) {
             return new SWMRNibbleArray(null, true);
         } else if (nibble.isEmpty()) {
             return new SWMRNibbleArray();
+        } else if (nibble.isDefinitelyHomogenous()) {
+            final int value = nibble.get(0, 0, 0) & 0xF;
+            if (value == 0) {
+                return new SWMRNibbleArray();
+            }
+            final byte[] bytes = new byte[ARRAY_SIZE];
+            Arrays.fill(bytes, (byte) (value | (value << 4)));
+            return new SWMRNibbleArray(bytes);
         } else {
             return new SWMRNibbleArray(nibble.getData().clone()); // make sure we don't write to the parameter later
         }
@@ -175,18 +187,44 @@ public final class SWMRNibbleArray {
         return true;
     }
 
+    protected static boolean isAllFull(final byte[] data) {
+        int i = 0;
+        final int longBound = data.length & ~7;
+        for (; i < longBound; i += 8) {
+            if ((long) LONG_ARRAY_VIEW.get(data, i) != -1L) {
+                return false;
+            }
+        }
+        for (; i < data.length; ++i) {
+            if (data[i] != (byte) -1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isBottomLayerAllZero(final byte[] data) {
+        // y == 0 occupies indices [0, 256) -> bytes [0, 128) = 16 longs
+        for (int i = 0; i < 128; i += 8) {
+            if ((long) LONG_ARRAY_VIEW.get(data, i) != 0L) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     // operation type: updating on src, updating on other
     public void extrudeLower(final SWMRNibbleArray other) {
         if (other.stateUpdating == INIT_STATE_NULL) {
             throw new IllegalArgumentException();
         }
 
-        if (other.storageUpdating == null) {
+        final byte[] src = other.storageUpdating;
+        if (src == null || isBottomLayerAllZero(src)) {
             this.setUninitialised();
             return;
         }
 
-        final byte[] src = other.storageUpdating;
         final byte[] into;
 
         if (!this.updatingDirty) {
@@ -201,13 +239,12 @@ public final class SWMRNibbleArray {
             into = this.storageUpdating;
         }
 
-        final int start = 0;
-        final int end = (15 | (15 << 4)) >>> 1;
-
-        /* x | (z << 4) | (y << 8) */
-        for (int y = 0; y <= 15; ++y) {
-            System.arraycopy(src, start, into, y << (8 - 1), end - start + 1);
-        }
+        /* x | (z << 4) | (y << 8): replicate y = 0 (128 bytes) to y = 1..15 via doubling copy */
+        System.arraycopy(src, 0, into, 0, 128);
+        System.arraycopy(into, 0, into, 128, 128);
+        System.arraycopy(into, 0, into, 256, 256);
+        System.arraycopy(into, 0, into, 512, 512);
+        System.arraycopy(into, 0, into, 1024, 1024);
     }
 
     // operation type: updating
@@ -343,24 +380,26 @@ public final class SWMRNibbleArray {
         }
 
         synchronized (this) {
-            if (this.stateUpdating == INIT_STATE_NULL || this.stateUpdating == INIT_STATE_UNINIT) {
+            final int nextState = this.stateUpdating;
+            if (nextState == INIT_STATE_NULL || nextState == INIT_STATE_UNINIT) {
+                // Publish stateVisible BEFORE nulling storageVisible so lock-free readers
+                // using getVisibleNonNull() never observe (non-NULL state, null storage) on INIT -> NULL.
+                this.stateVisible = nextState;
                 this.storageVisible = null;
+                this.updatingDirty = false;
             } else {
                 if (this.storageVisible == null) {
-                    this.storageVisible = this.storageUpdating.clone();
-                } else {
-                    if (this.storageUpdating != this.storageVisible) {
-                        System.arraycopy(this.storageUpdating, 0, this.storageVisible, 0, ARRAY_SIZE);
-                    }
-                }
-
-                if (this.storageUpdating != this.storageVisible) {
+                    // First publication: storageUpdating is exclusively owned (never seen by readers),
+                    // so transfer ownership directly without cloning 2 KiB.
+                    this.storageVisible = this.storageUpdating;
+                } else if (this.storageUpdating != this.storageVisible) {
+                    System.arraycopy(this.storageUpdating, 0, this.storageVisible, 0, ARRAY_SIZE);
                     freeBytes(this.storageUpdating);
+                    this.storageUpdating = this.storageVisible;
                 }
-                this.storageUpdating = this.storageVisible;
+                this.updatingDirty = false;
+                this.stateVisible = nextState;
             }
-            this.updatingDirty = false;
-            this.stateVisible = this.stateUpdating;
         }
 
         return true;
@@ -375,8 +414,16 @@ public final class SWMRNibbleArray {
                     return null;
                 case INIT_STATE_UNINIT:
                     return new DataLayer();
-                case INIT_STATE_INIT:
-                    return new DataLayer(this.storageVisible.clone());
+                case INIT_STATE_INIT: {
+                    final byte[] data = this.storageVisible;
+                    if (isAllZero(data)) {
+                        return new DataLayer();
+                    }
+                    if (isAllFull(data)) {
+                        return new DataLayer(15);
+                    }
+                    return new DataLayer(data.clone());
+                }
                 default:
                     throw new IllegalStateException();
             }
@@ -423,6 +470,36 @@ public final class SWMRNibbleArray {
         return ((value >>> ((index & 1) << 2)) & 0xF);
     }
 
+    /**
+     * Lock-free linearizable read returning the visible light level in {@code [0, 15]} when the
+     * visible state is non-null, or {@code -1} when the visible state is {@link #INIT_STATE_NULL}.
+     */
+    // operation type: visible
+    public int getVisibleNonNull(final int x, final int y, final int z) {
+        return this.getVisibleNonNull((x & 15) | ((z & 15) << 4) | ((y & 15) << 8));
+    }
+
+    // operation type: visible
+    public int getVisibleNonNull(final int index) {
+        for (;;) {
+            final byte[] visibleBytes = this.storageVisible;
+            if (visibleBytes != null) {
+                final byte value = visibleBytes[index >>> 1];
+                return (value >>> ((index & 1) << 2)) & 0xF;
+            }
+            final int state = this.stateVisible;
+            if (state == INIT_STATE_NULL) {
+                return -1;
+            }
+            if (state == INIT_STATE_UNINIT) {
+                return 0;
+            }
+            // Writer concurrently transitioned NULL/UNINIT -> INIT/HIDDEN between the
+            // storageVisible load and stateVisible load; retry until a consistent snapshot is observed.
+            Thread.onSpinWait();
+        }
+    }
+
     // operation type: updating
     public void set(final int x, final int y, final int z, final int value) {
         this.set((x & 15) | ((z & 15) << 4) | ((y & 15) << 8), value);
@@ -430,13 +507,22 @@ public final class SWMRNibbleArray {
 
     // operation type: updating
     public void set(final int index, final int value) {
-        if (!this.updatingDirty) {
-            this.swapUpdatingAndMarkDirty();
-        }
         final int shift = (index & 1) << 2;
         final int i = index >>> 1;
-
-        this.storageUpdating[i] = (byte)((this.storageUpdating[i] & (0xF0 >>> shift)) | (value << shift));
+        final int masked = value & 0xF;
+        if (!this.updatingDirty) {
+            final byte[] existing = this.storageUpdating;
+            if (existing == null) {
+                if (masked == 0 && this.stateUpdating == INIT_STATE_UNINIT) {
+                    return;
+                }
+            } else if (((existing[i] >>> shift) & 0xF) == masked) {
+                return;
+            }
+            this.swapUpdatingAndMarkDirty();
+        }
+        final byte[] storage = this.storageUpdating;
+        storage[i] = (byte) ((storage[i] & (0xF0 >>> shift)) | (masked << shift));
     }
 
     public static final class SaveState {

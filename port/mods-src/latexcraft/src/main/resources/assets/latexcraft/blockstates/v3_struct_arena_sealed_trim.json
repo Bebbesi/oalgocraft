@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sealed=false": {
+      "model": "latexcraft:block/v3_struct_arena_sealed_trim"
+    },
+    "sealed=true": {
+      "model": "latexcraft:block/v3_struct_arena_sealed_trim_sealed"
+    }
+  }
+}

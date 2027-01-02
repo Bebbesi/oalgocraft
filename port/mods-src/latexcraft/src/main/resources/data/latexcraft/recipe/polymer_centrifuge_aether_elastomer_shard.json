@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": "latexcraft:aether_elastomer_shard",
+  "primary_output": {
+    "id": "latexcraft:aether_elastomer_dust",
+    "count": 2
+  },
+  "byproduct_output": {
+    "id": "latexcraft:prismatic_amber_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.5,
+  "process_time": 220,
+  "fe_per_tick": 36,
+  "experience": 1.1,
+  "group": "polymer_centrifuge"
+}

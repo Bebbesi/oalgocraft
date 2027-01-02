@@ -18677,34 +18677,6 @@
       ]
     },
     {
-      "script": "patch_kairavk_shadow_sort_skip_26_4.py",
-      "jars": [
-        "kaira-fractal-vulkan-26.4-1.0.0.jar"
-      ],
-      "check": [
-        "--check",
-        "{mods}/kaira-fractal-vulkan-26.4-1.0.0.jar"
-      ],
-      "apply": [
-        "--apply",
-        "{mods}/kaira-fractal-vulkan-26.4-1.0.0.jar"
-      ]
-    },
-    {
-      "script": "patch_kairavk_null_anim_info_26_4.py",
-      "jars": [
-        "kaira-fractal-vulkan-26.4-1.0.0.jar"
-      ],
-      "check": [
-        "--check",
-        "{mods}/kaira-fractal-vulkan-26.4-1.0.0.jar"
-      ],
-      "apply": [
-        "--apply",
-        "{mods}/kaira-fractal-vulkan-26.4-1.0.0.jar"
-      ]
-    },
-    {
       "script": "patch_iris_shadow_be_cull_26_4.py",
       "jars": [
         "iris-neoforge-1.12.5+mc26.4.1.jar",
@@ -18971,6 +18943,87 @@
       "apply": [
         "--apply",
         "{mods}/Nourished-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_puffish_skills_ui_hook_26_4.py",
+      "jars": [
+        "Puffish-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Puffish-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Puffish-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_mod_caches_zero_miss_26_4.py",
+      "jars": [
+        "Supplementaries-Suite-26.4.jar",
+        "Nourished-Suite-26.4.jar",
+        "Firearms-Suite-26.4.jar",
+        "Darkhax-Suite-26.4.jar",
+        "moreculling-neoforge-26.4-1.10.0-beta.1.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_jei_lag_and_cache_26_4.py",
+      "jars": [
+        "JEI-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JEI-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JEI-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_jei_slow_plugins_26_4.py",
+      "jars": [
+        "Macaws-Suite-26.4.jar",
+        "TwilightForest-Suite-26.4.jar",
+        "Mekanism-Suite-26.4.jar",
+        "Supplementaries-Suite-26.4.jar",
+        "Tinkers-Suite-26.4.jar",
+        "Occultism-Suite-26.4.jar",
+        "Magic-Suite-26.4.jar",
+        "AE2-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_jei_session_disk_cache_26_4.py",
+      "jars": [
+        "JEI-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JEI-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JEI-Suite-26.4.jar"
       ]
     },
     {

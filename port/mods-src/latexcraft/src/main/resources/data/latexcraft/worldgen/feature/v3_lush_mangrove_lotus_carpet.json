@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:resin_lotus",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:floating_lotus_lantern",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:bioluminescent_lily_pad",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:rubber_lily_cluster",
+        "weight": 4
+      }
+    ]
+  }
+}

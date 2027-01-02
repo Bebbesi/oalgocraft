@@ -1,0 +1,34 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 42,
+    "separation": 20,
+    "salt": 986412379
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_dung_fanatic_catacombs",
+      "weight": 1
+    },
+    {
+      "structure": "latexcraft:v3_str_dung_flooded_biolum_vault",
+      "weight": 1
+    },
+    {
+      "structure": "latexcraft:v3_str_dung_molten_crucible_mines",
+      "weight": 1
+    },
+    {
+      "structure": "latexcraft:v3_str_dung_abyssal_geode_prison",
+      "weight": 1
+    },
+    {
+      "structure": "latexcraft:v3_str_dung_containment_sublevel9",
+      "weight": 1
+    },
+    {
+      "structure": "latexcraft:v3_str_dung_deep_elastomer_reliquary",
+      "weight": 1
+    }
+  ]
+}

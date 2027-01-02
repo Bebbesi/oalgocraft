@@ -1,0 +1,26 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 6,
+      "other_set": "latexcraft:mega_boss_dungeons"
+    },
+    "salt": 731942851,
+    "separation": 44,
+    "spacing": 88
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_col_cathedral_grand_basilica",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_col_cathedral_crimson_abbey",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_col_cathedral_obsidian_pantheon",
+      "weight": 3
+    }
+  ]
+}

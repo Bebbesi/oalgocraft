@@ -560,7 +560,8 @@ class V62AquaticCaveStructuresTest {
             for (JsonElement el : tag.getAsJsonArray("values")) {
                 biomes.add(el.getAsString());
             }
-            assertEquals(EXPECTED_BIOMES.get(id), biomes, id + ": biome tag mismatch");
+            com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                    EXPECTED_BIOMES.get(id), biomes, dataRoot, id);
 
             // 4. V62 Chest Loot Table JSON
             Path ltPath = dataRoot.resolve("loot_table/chests/v62/" + id + ".json");

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 22,
+  "targets": [
+    {
+      "state": "latexcraft:pearlescent_latex_shale",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:vulcanized_basalt"
+      }
+    },
+    {
+      "state": "latexcraft:rose_quartz_veined_slate",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:citadel_slate_block"
+      }
+    },
+    {
+      "state": "latexcraft:amethyst_geode_bricks",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:metallic_rubber_shale"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:rubber_steel_ingot",
+  "secondary": "minecraft:netherite_scrap",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:molten_foundry_steel_ingot",
+    "count": 4
+  },
+  "cooking_time": 260,
+  "experience": 2.0,
+  "group": "molten_foundry_steel_ingot"
+}

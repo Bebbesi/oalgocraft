@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:abyssal_kelp_frond",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 2
+  },
+  "processing_time": 160,
+  "experience": 0.45,
+  "group": "bio_synthesizer_gel",
+  "secondary": "minecraft:glow_ink_sac",
+  "byproduct": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 1
+  },
+  "byproduct_chance": 0.25
+}

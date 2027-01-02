@@ -1,6 +1,7 @@
 package com.latexcraft.v2.mob.v8.pack;
 
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -224,7 +225,19 @@ public final class ObsidianLanternOwlEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSoundsV2.V4_WISP_CHIME.get();
+        return ModSoundsV2.V8_OWL_HOOT.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 320;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
     }
 
     @Override
@@ -239,7 +252,7 @@ public final class ObsidianLanternOwlEntity extends PathfinderMob {
 
     @Override
     protected float getSoundVolume() {
-        return 0.65F;
+        return 0.50F;
     }
 
     /** Zero-GC twilight soaring & circling goal with primitive waypoint coordinates. */

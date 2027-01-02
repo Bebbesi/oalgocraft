@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 1384729277,
+    "separation": 17,
+    "spacing": 36
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_md_pressurized_pump_station",
+      "weight": 4
+    },
+    {
+      "structure": "latexcraft:v3_str_md_rubber_vulcanizing_outpost",
+      "weight": 4
+    },
+    {
+      "structure": "latexcraft:v3_str_md_chrome_telemetry_tower",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_md_breached_containment_bunker",
+      "weight": 3
+    }
+  ]
+}

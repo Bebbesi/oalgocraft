@@ -1,5 +1,6 @@
 # Game instances, build output and runtime data (generated, very large, may hold account/session data)
 _build/
+build/qa_live/
 _client/
 _server/
 _dedicated/
@@ -17,6 +18,9 @@ port/mods-src/**/run-full/
 port/mods-src/**/run-server/
 port/mods-src/**/.idea/
 port/mods-src/**/out/
+port/mods-src/latexcraft/config/
+port/mods-src/latexcraft/tools/*.local.json
+port/mods-src/latexcraft/tools/mcp_setup/*.local.json
 
 # Third-party mod binaries (large; redistribute via their own sources)
 mods/

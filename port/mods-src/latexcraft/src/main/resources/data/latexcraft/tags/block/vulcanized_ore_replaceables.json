@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:rubber_waste_rock",
+    "latexcraft:vulcanized_cobble",
+    "latexcraft:citadel_slate_block",
+    "latexcraft:pearlescent_latex_shale",
+    "latexcraft:mossy_vulcanized_cobble",
+    "latexcraft:striated_rubber_strata",
+    "latexcraft:resin_veined_slate",
+    "latexcraft:rose_quartz_veined_slate",
+    "latexcraft:latex_basin_mud",
+    {
+      "id": "latexcraft:v3_geo_rock_rough_vulcanized",
+      "required": false
+    },
+    {
+      "id": "latexcraft:v3_geo_rock_layered_shale",
+      "required": false
+    },
+    {
+      "id": "latexcraft:v3_geo_rock_ash_dusted",
+      "required": false
+    },
+    {
+      "id": "latexcraft:v3_geo_rock_mossy_vulcanized",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_cave_aquifer_newt_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -2561297
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -13049672
+      }
+    ]
+  }
+}

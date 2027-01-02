@@ -3,6 +3,16 @@
   "values": [
     "latexcraft:latex_tree_sapling",
     "latexcraft:chrome_latex_sapling",
-    "latexcraft:crimson_resin_sapling"
+    "latexcraft:crimson_resin_sapling",
+    "latexcraft:ash_rubber_pine_sapling",
+    "latexcraft:banyan_rubber_sapling",
+    "latexcraft:biolum_coralwood_sapling",
+    "latexcraft:chrome_ironwood_sapling",
+    "latexcraft:cinnabar_canopy_sapling",
+    "latexcraft:crystal_blossom_sapling",
+    "latexcraft:hollow_root_giant_sapling",
+    "latexcraft:obsidian_spirewood_sapling",
+    "latexcraft:tendril_mangrove_sapling",
+    "latexcraft:weeping_white_latex_sapling"
   ]
 }

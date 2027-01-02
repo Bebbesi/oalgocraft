@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:rubber_steel_ingot",
+  "min_pressure": 200,
+  "result": {
+    "id": "latexcraft:steel_ring",
+    "count": 6
+  },
+  "byproduct": {
+    "id": "latexcraft:rubber_steel_nugget",
+    "count": 1
+  },
+  "byproduct_chance": 0.3,
+  "extrusion_time": 120,
+  "fe_per_tick": 32,
+  "experience": 0.45,
+  "group": "steel_ring"
+}

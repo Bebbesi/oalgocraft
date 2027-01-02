@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#latexcraft:biolum_coralwood_logs"
+  ],
+  "result": {
+    "id": "latexcraft:biolum_coralwood_planks",
+    "count": 4
+  }
+}

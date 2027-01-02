@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "latexcraft:block/v3_struct_sunken_phosphor_bricks_0"
+  }
+}

@@ -181,29 +181,57 @@ final class PackIndexCacheTest {
             assertTrue(files.noneMatch(p -> p.getFileName().toString().endsWith(".tmp")));
         }
 
-        // Warm hit
+        // Warm hit #1: hits process-lifetime in-memory cache (0 disk reads!)
         PackIndexData hit = cache.get(fp1);
         assertNotNull(hit);
         assertEquals(Set.of("mod"), hit.namespaces());
         assertArrayEquals(new String[] {"tags/a.json"}, hit.entriesByNamespace().get("mod"));
         assertEquals(1, cache.totalHits());
+        assertEquals(1, cache.totalMemoryHits());
+        assertEquals(0, cache.totalDiskHits());
 
-        // Invalidation 1: mtime changes (same file size!)
+        // Simulated fresh JVM boot (clear memory cache): hits disk tier!
+        cache.clearMemoryCache();
+        PackIndexData diskHit = cache.get(fp1);
+        assertNotNull(diskHit);
+        assertEquals(2, cache.totalHits());
+        assertEquals(1, cache.totalDiskHits());
+
+        // EOCD fallback: mtime changes on byte-identical ZIP -> HIT via EOCD verification, mtime refreshed!
         Files.setLastModifiedTime(jar, FileTime.fromMillis(fp1.roots().getFirst().mtimeMillis() + 60_000L));
         PackIndexFingerprint fpMtime = PackIndexFingerprint.forSingleArchive(jar, "data/");
         assertNotNull(fpMtime);
         assertEquals(fp1.cacheKeyHex(), fpMtime.cacheKeyHex());
-        assertNull(cache.get(fpMtime), "mtime change must invalidate cached index");
-        assertFalse(Files.exists(cacheFile), "stale cache file must be deleted on mismatch");
+        cache.clearMemoryCache();
+        PackIndexData eocdHit = cache.get(fpMtime);
+        assertNotNull(eocdHit, "identical ZIP with only mtime changed must HIT via EOCD fallback");
+        assertEquals(1, cache.totalEocdHits());
+        assertTrue(Files.exists(cacheFile), "EOCD-verified cache file must be refreshed, not deleted");
 
-        // Re-populate after mtime invalidation
-        cache.put(fpMtime, d1, 500_000L);
+        // Next cold-memory boot with the refreshed mtime hits directly without needing EOCD again!
+        cache.clearMemoryCache();
         assertNotNull(cache.get(fpMtime));
+        assertEquals(1, cache.totalEocdHits(), "refreshed mtime header must hit directly without repeating EOCD");
+
+        // Invalidation 1: same file size, DIFFERENT ZIP bytes + new mtime -> EOCD mismatch -> MISS!
+        writeZip(jar, Map.of("data/mod/tags/z.json", "9"));
+        Files.setLastModifiedTime(jar, FileTime.fromMillis(fpMtime.roots().getFirst().mtimeMillis() + 120_000L));
+        PackIndexFingerprint fpSameSizeDiffContent = PackIndexFingerprint.forSingleArchive(jar, "data/");
+        assertNotNull(fpSameSizeDiffContent);
+        assertEquals(fpMtime.roots().getFirst().sizeBytes(), fpSameSizeDiffContent.roots().getFirst().sizeBytes());
+        cache.clearMemoryCache();
+        assertNull(cache.get(fpSameSizeDiffContent), "modified ZIP of identical file size must invalidate via EOCD");
+        assertFalse(Files.exists(cacheFile), "stale cache file must be deleted on EOCD mismatch");
+
+        // Re-populate after content invalidation
+        cache.put(fpSameSizeDiffContent, d1, 500_000L);
+        assertNotNull(cache.get(fpSameSizeDiffContent));
 
         // Invalidation 2: file size changes
         writeZip(jar, Map.of("data/mod/tags/a.json", "1", "data/mod/tags/b.json", "22222"));
         PackIndexFingerprint fpSize = PackIndexFingerprint.forSingleArchive(jar, "data/");
         assertNotNull(fpSize);
+        cache.clearMemoryCache();
         assertNull(cache.get(fpSize), "size change must invalidate cached index");
         assertFalse(Files.exists(cacheFile), "stale cache file must be deleted on size mismatch");
 
@@ -320,6 +348,8 @@ final class PackIndexCacheTest {
         }
         assertEquals(1, testCache.totalMisses());
         assertEquals(1, testCache.totalHits());
+        assertEquals(1, testCache.totalMemoryHits(), "reconnect in same JVM must serve from memory with 0 disk reads");
+        assertEquals(0, testCache.totalDiskHits());
 
         // Modify archive -> invalidates cache and reloads new entries
         writeZip(zipPath, Map.of(
@@ -435,5 +465,82 @@ final class PackIndexCacheTest {
         assertNotNull(decoded);
         assertEquals(original.namespaces(), decoded.namespaces());
         assertArrayEquals(paths, decoded.entriesByNamespace().get("demo"));
+    }
+
+    @Test
+    void processLifetimeMemoryCacheServesZeroDiskReadsAcrossCloseAndReconnect() throws Exception {
+        Path cacheDir = tempDir.resolve("mem-tier-cache");
+        PackIndexDiskCache cache = new PackIndexDiskCache(cacheDir, true, false);
+        PackIndexDiskCache.setDefaultInstanceForTests(cache);
+
+        Path jar = writeZip(tempDir.resolve("reconnect.jar"), Map.of("data/mod/tags/a.json", "{}"));
+        PackIndexFingerprint fp = PackIndexFingerprint.forSingleArchive(jar, "data/");
+        assertNotNull(fp);
+
+        // Cold open -> writes memory + disk
+        try (FilePackResources p1 = new FilePackResources(
+                info("rec"), new FilePackResources.SharedZipFileAccess(jar.toFile()), "")) {
+            assertEquals(Set.of("mod"), p1.getNamespaces(PackType.SERVER_DATA));
+        }
+        assertEquals(1, cache.totalMisses());
+        assertTrue(Files.isRegularFile(cache.cacheFileFor(fp)));
+
+        // Delete disk file to prove reconnect serves strictly from memory tier with 0 disk reads!
+        Files.delete(cache.cacheFileFor(fp));
+        try (FilePackResources p2 = new FilePackResources(
+                info("rec"), new FilePackResources.SharedZipFileAccess(jar.toFile()), "")) {
+            assertEquals(Set.of("mod"), p2.getNamespaces(PackType.SERVER_DATA));
+        }
+        assertEquals(1, cache.totalMemoryHits());
+        assertEquals(0, cache.totalDiskHits());
+        assertEquals(1, cache.totalMisses());
+    }
+
+    @Test
+    void jijKeyNormalizationPreventsOrphansAndPrunerBoundsOldBins() throws Exception {
+        Path jijDir1 = tempDir.resolve(".cache").resolve("jij")
+                .resolve("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
+        Path jijDir2 = tempDir.resolve(".cache").resolve("jij")
+                .resolve("fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210");
+        Files.createDirectories(jijDir1);
+        Files.createDirectories(jijDir2);
+
+        Path jarV1 = writeZip(jijDir1.resolve("veil-neoforge.jar"), Map.of("assets/veil/a.json", "1"));
+        Path jarV2 = writeZip(jijDir2.resolve("veil-neoforge.jar"), Map.of("assets/veil/a.json", "22"));
+
+        PackIndexFingerprint fp1 = PackIndexFingerprint.forSingleArchive(jarV1, "assets/");
+        PackIndexFingerprint fp2 = PackIndexFingerprint.forSingleArchive(jarV2, "assets/");
+        assertNotNull(fp1);
+        assertNotNull(fp2);
+        assertEquals(fp1.cacheKeyHex(), fp2.cacheKeyHex(),
+                "JiJ content-hash directory must be stripped so updated JiJ overwrites its .bin in place");
+
+        // Verify orphan pruner deletes aged files and bounds excess files while preserving active memory entries
+        Path cacheDir = tempDir.resolve("orphan-prune");
+        PackIndexDiskCache cache = new PackIndexDiskCache(cacheDir, true, false);
+        cache.put(fp2, new PackIndexData(Set.of("veil"), Map.of("veil", new String[] {"a.json"})), 100L);
+        Path activeFile = cache.cacheFileFor(fp2);
+        long now = System.currentTimeMillis();
+        // Even if active file mtime is old, active memory entry must NEVER be pruned
+        Files.setLastModifiedTime(activeFile, FileTime.fromMillis(now - 30L * 86_400_000L));
+
+        // Create 6 inactive orphan .bin files (2 aged >14d, 4 recent) + 1 stale .tmp
+        for (int i = 0; i < 6; i++) {
+            Path orphan = cacheDir.resolve(String.format("pack_index_%024d.bin", i + 1));
+            Files.write(orphan, new byte[] {1, 2, 3, 4});
+            long ageMs = i < 2 ? 20L * 86_400_000L : (6 - i) * 60_000L;
+            Files.setLastModifiedTime(orphan, FileTime.fromMillis(now - ageMs));
+        }
+        Path staleTmp = cacheDir.resolve("pack_index_deadbeef.bin.123.tmp");
+        Files.write(staleTmp, new byte[] {1});
+        Files.setLastModifiedTime(staleTmp, FileTime.fromMillis(now - 2L * 3_600_000L));
+
+        int pruned = cache.pruneOrphans(3, 14L * 86_400_000L);
+        assertEquals(4, pruned, "must delete 2 aged orphans + 2 oldest excess orphans to keep <= 3 bins");
+        assertTrue(Files.exists(activeFile), "active memory-cached .bin must never be deleted");
+        assertFalse(Files.exists(staleTmp), "stale .tmp older than 1h must be cleaned");
+        try (Stream<Path> remaining = Files.list(cacheDir)) {
+            assertEquals(3L, remaining.filter(p -> p.getFileName().toString().endsWith(".bin")).count());
+        }
     }
 }

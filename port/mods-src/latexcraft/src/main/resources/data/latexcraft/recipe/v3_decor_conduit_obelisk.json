@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    "OGO",
+    "BBB"
+  ],
+  "key": {
+    "C": "latexcraft:amethyst_latex_geode_core",
+    "O": "latexcraft:obsidian_latex_crystal",
+    "G": "minecraft:gold_ingot",
+    "B": "latexcraft:vulcanized_basalt_bricks"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_conduit_obelisk",
+    "count": 1
+  }
+}

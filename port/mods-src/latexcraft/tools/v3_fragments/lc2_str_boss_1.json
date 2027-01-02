@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-str-boss-1",
+  "lang_en": {
+    "structure.latexcraft.v3_boss_arena_caldera_crucible": "Caldera Crucible Boss Arena",
+    "structure.latexcraft.v3_boss_arena_fanatic_basilica": "Grand Fanatic Basilica Boss Arena"
+  },
+  "lang_it": {
+    "structure.latexcraft.v3_boss_arena_caldera_crucible": "Arena del Boss Crogiolo della Caldera in Lattice",
+    "structure.latexcraft.v3_boss_arena_fanatic_basilica": "Grande Basilica Fanatica Arena del Boss in Lattice"
+  },
+  "tags": {
+    "latexcraft:worldgen/structure/v3_boss_arenas": [
+      "latexcraft:v3_boss_arena_caldera_crucible",
+      "latexcraft:v3_boss_arena_fanatic_basilica"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_boss_arena_caldera_crucible": [
+      "latexcraft:obsidian_spire_highlands",
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:v3_volc_sulfur_vent_basin"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_boss_arena_fanatic_basilica": [
+      "latexcraft:crimson_resin_grottos",
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_crys_violet_resonant_dunes"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "R R",
+    "N N"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:steel_ring",
+    "N": "latexcraft:rubber_steel_nugget"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_hanging_hook_rack",
+    "count": 2
+  }
+}

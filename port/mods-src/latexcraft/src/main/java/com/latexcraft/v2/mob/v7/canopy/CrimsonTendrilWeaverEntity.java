@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v7.canopy;
 
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -218,7 +219,7 @@ public final class CrimsonTendrilWeaverEntity extends Monster {
         this.lashAnimTicks = LASH_ANIM_TICKS;
         this.snareCooldownTicks = SNARE_COOLDOWN_TICKS;
         level.broadcastEntityEvent(this, EVENT_SNARE_LASH);
-        this.playSound(ModSoundsV2.WEAVER_SPIT.get(), 0.95F, 0.78F + this.random.nextFloat() * 0.22F);
+        this.playSound(ModSoundsV2.WEAVER_SPIT.get(), 0.75F, 0.78F + this.random.nextFloat() * 0.22F);
 
         double dx = this.getX() - target.getX();
         double dz = this.getZ() - target.getZ();
@@ -268,6 +269,23 @@ public final class CrimsonTendrilWeaverEntity extends Monster {
     @Override
     protected SoundEvent getAmbientSound() {
         return ModSoundsV2.WEAVER_IDLE.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 260;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.62F;
     }
 
     @Override

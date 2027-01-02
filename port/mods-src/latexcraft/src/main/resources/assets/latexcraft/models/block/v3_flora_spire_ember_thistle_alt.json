@@ -1,0 +1,515 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "latexcraft:block/v3_flora_spire_ember_thistle",
+    "particle": "latexcraft:block/v3_flora_spire_ember_thistle"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        68,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        68,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "base_crown",
+      "from": [
+        5.75,
+        0.0,
+        4.75
+      ],
+      "to": [
+        11.35,
+        2.2,
+        10.35
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.25,
+            12.25,
+            8.75,
+            13.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.25,
+            12.25,
+            8.75,
+            13.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.25,
+            12.25,
+            8.75,
+            13.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.25,
+            12.25,
+            8.75,
+            13.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            12.25,
+            8.75,
+            13.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            12.25,
+            8.75,
+            13.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "spire_stalk",
+      "from": [
+        6.95,
+        2.2,
+        5.95
+      ],
+      "to": [
+        10.15,
+        6.94,
+        9.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.75,
+            7.5,
+            8.75,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            6.75,
+            7.5,
+            8.75,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            6.75,
+            7.5,
+            8.75,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            6.75,
+            7.5,
+            8.75,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            6.75,
+            7.5,
+            8.75,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            6.75,
+            7.5,
+            8.75,
+            9.5
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "bloom_heart",
+      "from": [
+        5.95,
+        6.94,
+        4.95
+      ],
+      "to": [
+        11.15,
+        10.14,
+        10.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "spire_wings_0",
+      "from": [
+        1.45,
+        0.0,
+        7.55
+      ],
+      "to": [
+        15.65,
+        13.66,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          6.83,
+          7.55
+        ],
+        "axis": "y",
+        "angle": 45.0,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "spire_wings_1",
+      "from": [
+        1.45,
+        0.0,
+        7.55
+      ],
+      "to": [
+        15.65,
+        13.66,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          6.83,
+          7.55
+        ],
+        "axis": "y",
+        "angle": -45.0,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "spire_accent_0",
+      "from": [
+        2.45,
+        0.5,
+        7.55
+      ],
+      "to": [
+        14.65,
+        12.29,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          6.39,
+          7.55
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "spire_accent_1",
+      "from": [
+        2.45,
+        0.5,
+        7.55
+      ],
+      "to": [
+        14.65,
+        12.29,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          6.39,
+          7.55
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

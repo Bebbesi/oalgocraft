@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SR",
+    "RS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_block",
+    "R": "latexcraft:black_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_chrome_deck_tile",
+    "count": 4
+  }
+}

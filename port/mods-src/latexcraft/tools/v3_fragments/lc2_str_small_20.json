@@ -1,0 +1,743 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-str-small-20",
+  "structure_biome_tags": {
+    "v3_str_sm_molten_vent_shrine": [
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_magma_vein_pillars"
+    ],
+    "v3_str_sm_emissive_spire_waystone": [
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:v3_volc_magma_vein_pillars"
+    ],
+    "v3_str_sm_obsidian_lava_obelisk": [
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_charred_polymer_canyon"
+    ],
+    "v3_str_sm_cinder_explorer_camp": [
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_vulcanized_ash_flats",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_sulfur_vent_basin"
+    ],
+    "v3_str_sm_rubber_tapper_shack": [
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_silkbark_oldgrowth",
+      "latexcraft:v3_lush_dewdrop_latex_meadow"
+    ],
+    "v3_str_sm_weeping_canopy_shrine": [
+      "latexcraft:v3_lush_weeping_white_canopy",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_velvet_moss_highlands"
+    ],
+    "v3_str_sm_amber_sap_collecting_post": [
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_dewdrop_latex_meadow"
+    ],
+    "v3_str_sm_mossy_vine_gazebo": [
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_silkbark_oldgrowth"
+    ],
+    "v3_str_sm_sunken_phosphor_buoy": [
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon"
+    ],
+    "v3_str_sm_reef_lantern_shrine": [
+      "latexcraft:v3_aqua_neon_coral_goo_reef",
+      "latexcraft:v3_aqua_sunken_resin_atoll",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea"
+    ],
+    "v3_str_sm_tidal_coral_cairn": [
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_crystal_shore_sea",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_neon_coral_goo_reef"
+    ],
+    "v3_str_sm_abyssal_sonar_marker": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea"
+    ],
+    "v3_str_sm_fanatic_roadside_totem": [
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_sovereign_crown_plateau"
+    ],
+    "v3_str_sm_prismatic_crystal_cairn": [
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_crys_violet_resonant_dunes",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe"
+    ],
+    "v3_str_sm_chrome_relay_pylon": [
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_crys_electro_polymer_marsh"
+    ],
+    "v3_str_sm_mirror_flat_altar": [
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_crys_violet_resonant_dunes"
+    ],
+    "v3_str_sm_cavern_drill_cache": [
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm",
+      "latexcraft:v3_cave_abyssal_geode_labyrinth"
+    ],
+    "v3_str_sm_spore_lantern_shrine": [
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers"
+    ],
+    "v3_str_sm_subterranean_goo_trap_alcove": [
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm",
+      "latexcraft:v3_cave_flooded_biolum_grotto"
+    ],
+    "v3_str_sm_catacomb_bone_reliquary": [
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core"
+    ]
+  },
+  "structure_tags": {
+    "v3_small_structures": [
+      "latexcraft:v3_str_sm_molten_vent_shrine",
+      "latexcraft:v3_str_sm_emissive_spire_waystone",
+      "latexcraft:v3_str_sm_obsidian_lava_obelisk",
+      "latexcraft:v3_str_sm_cinder_explorer_camp",
+      "latexcraft:v3_str_sm_rubber_tapper_shack",
+      "latexcraft:v3_str_sm_weeping_canopy_shrine",
+      "latexcraft:v3_str_sm_amber_sap_collecting_post",
+      "latexcraft:v3_str_sm_mossy_vine_gazebo",
+      "latexcraft:v3_str_sm_sunken_phosphor_buoy",
+      "latexcraft:v3_str_sm_reef_lantern_shrine",
+      "latexcraft:v3_str_sm_tidal_coral_cairn",
+      "latexcraft:v3_str_sm_abyssal_sonar_marker",
+      "latexcraft:v3_str_sm_fanatic_roadside_totem",
+      "latexcraft:v3_str_sm_prismatic_crystal_cairn",
+      "latexcraft:v3_str_sm_chrome_relay_pylon",
+      "latexcraft:v3_str_sm_mirror_flat_altar",
+      "latexcraft:v3_str_sm_cavern_drill_cache",
+      "latexcraft:v3_str_sm_spore_lantern_shrine",
+      "latexcraft:v3_str_sm_subterranean_goo_trap_alcove",
+      "latexcraft:v3_str_sm_catacomb_bone_reliquary"
+    ]
+  },
+  "structures_catalog": [
+    {
+      "id": "latexcraft:v3_str_sm_molten_vent_shrine",
+      "slug": "v3_str_sm_molten_vent_shrine",
+      "theme": "volcanic",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_volcanic",
+      "size": [
+        11,
+        14,
+        11
+      ],
+      "nbt_bytes": 2754,
+      "palette_size": 30,
+      "block_count": 660,
+      "skirt_depth": 5,
+      "fluid_logged": false,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_molten_vent_shrine",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_molten_vent_shrine",
+      "biomes": [
+        "latexcraft:v3_volc_molten_latex_caldera",
+        "latexcraft:v3_volc_sulfur_vent_basin",
+        "latexcraft:v3_volc_black_lava_cascade_chasm",
+        "latexcraft:v3_volc_magma_vein_pillars"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_emissive_spire_waystone",
+      "slug": "v3_str_sm_emissive_spire_waystone",
+      "theme": "volcanic",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_volcanic",
+      "size": [
+        9,
+        17,
+        9
+      ],
+      "nbt_bytes": 2121,
+      "palette_size": 31,
+      "block_count": 436,
+      "skirt_depth": 5,
+      "fluid_logged": false,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_emissive_spire_waystone",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_emissive_spire_waystone",
+      "biomes": [
+        "latexcraft:v3_volc_emissive_needle_badlands",
+        "latexcraft:v3_volc_obsidian_spire_wastes",
+        "latexcraft:v3_volc_shattered_gloss_monoliths",
+        "latexcraft:v3_volc_magma_vein_pillars"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_obsidian_lava_obelisk",
+      "slug": "v3_str_sm_obsidian_lava_obelisk",
+      "theme": "volcanic",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_volcanic",
+      "size": [
+        9,
+        16,
+        9
+      ],
+      "nbt_bytes": 2226,
+      "palette_size": 21,
+      "block_count": 551,
+      "skirt_depth": 5,
+      "fluid_logged": false,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_obsidian_lava_obelisk",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_obsidian_lava_obelisk",
+      "biomes": [
+        "latexcraft:v3_volc_obsidian_spire_wastes",
+        "latexcraft:v3_volc_black_lava_cascade_chasm",
+        "latexcraft:v3_volc_molten_latex_caldera",
+        "latexcraft:v3_volc_charred_polymer_canyon"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_cinder_explorer_camp",
+      "slug": "v3_str_sm_cinder_explorer_camp",
+      "theme": "volcanic",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_volcanic",
+      "size": [
+        13,
+        12,
+        11
+      ],
+      "nbt_bytes": 3604,
+      "palette_size": 27,
+      "block_count": 1017,
+      "skirt_depth": 5,
+      "fluid_logged": false,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_cinder_explorer_camp",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_cinder_explorer_camp",
+      "biomes": [
+        "latexcraft:v3_volc_cinder_rubber_crags",
+        "latexcraft:v3_volc_vulcanized_ash_flats",
+        "latexcraft:v3_volc_charred_polymer_canyon",
+        "latexcraft:v3_volc_sulfur_vent_basin"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_rubber_tapper_shack",
+      "slug": "v3_str_sm_rubber_tapper_shack",
+      "theme": "lush",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_lush",
+      "size": [
+        11,
+        13,
+        11
+      ],
+      "nbt_bytes": 2771,
+      "palette_size": 26,
+      "block_count": 703,
+      "skirt_depth": 5,
+      "fluid_logged": false,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_rubber_tapper_shack",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_rubber_tapper_shack",
+      "biomes": [
+        "latexcraft:v3_lush_primeval_rubber_rainforest",
+        "latexcraft:v3_lush_emerald_gloss_jungle",
+        "latexcraft:v3_lush_silkbark_oldgrowth",
+        "latexcraft:v3_lush_dewdrop_latex_meadow"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_weeping_canopy_shrine",
+      "slug": "v3_str_sm_weeping_canopy_shrine",
+      "theme": "lush",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_lush",
+      "size": [
+        11,
+        15,
+        11
+      ],
+      "nbt_bytes": 2244,
+      "palette_size": 26,
+      "block_count": 531,
+      "skirt_depth": 5,
+      "fluid_logged": false,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_weeping_canopy_shrine",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_weeping_canopy_shrine",
+      "biomes": [
+        "latexcraft:v3_lush_weeping_white_canopy",
+        "latexcraft:v3_lush_giant_canopy_sanctuary",
+        "latexcraft:v3_lush_velvet_moss_highlands"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_amber_sap_collecting_post",
+      "slug": "v3_str_sm_amber_sap_collecting_post",
+      "theme": "lush",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_lush",
+      "size": [
+        11,
+        13,
+        9
+      ],
+      "nbt_bytes": 2239,
+      "palette_size": 25,
+      "block_count": 541,
+      "skirt_depth": 5,
+      "fluid_logged": false,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_amber_sap_collecting_post",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_amber_sap_collecting_post",
+      "biomes": [
+        "latexcraft:v3_lush_amber_sap_fen",
+        "latexcraft:v3_lush_elastomer_mangroves",
+        "latexcraft:v3_lush_dewdrop_latex_meadow"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_mossy_vine_gazebo",
+      "slug": "v3_str_sm_mossy_vine_gazebo",
+      "theme": "lush",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_lush",
+      "size": [
+        11,
+        14,
+        11
+      ],
+      "nbt_bytes": 2300,
+      "palette_size": 23,
+      "block_count": 557,
+      "skirt_depth": 5,
+      "fluid_logged": false,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_mossy_vine_gazebo",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_mossy_vine_gazebo",
+      "biomes": [
+        "latexcraft:v3_lush_overgrown_vine_gorge",
+        "latexcraft:v3_lush_velvet_moss_highlands",
+        "latexcraft:v3_lush_giant_canopy_sanctuary",
+        "latexcraft:v3_lush_emerald_gloss_jungle",
+        "latexcraft:v3_lush_silkbark_oldgrowth"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_sunken_phosphor_buoy",
+      "slug": "v3_str_sm_sunken_phosphor_buoy",
+      "theme": "aquatic",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_aquatic",
+      "size": [
+        9,
+        16,
+        9
+      ],
+      "nbt_bytes": 1412,
+      "palette_size": 19,
+      "block_count": 267,
+      "skirt_depth": 5,
+      "fluid_logged": true,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_sunken_phosphor_buoy",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_sunken_phosphor_buoy",
+      "biomes": [
+        "latexcraft:v3_aqua_midnight_jellyfish_sea",
+        "latexcraft:v3_aqua_luminous_kelp_abyss",
+        "latexcraft:v3_aqua_sunken_resin_atoll",
+        "latexcraft:v3_aqua_opalescent_latex_lagoon"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_reef_lantern_shrine",
+      "slug": "v3_str_sm_reef_lantern_shrine",
+      "theme": "aquatic",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_aquatic",
+      "size": [
+        11,
+        13,
+        11
+      ],
+      "nbt_bytes": 2320,
+      "palette_size": 20,
+      "block_count": 593,
+      "skirt_depth": 5,
+      "fluid_logged": true,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_reef_lantern_shrine",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_reef_lantern_shrine",
+      "biomes": [
+        "latexcraft:v3_aqua_neon_coral_goo_reef",
+        "latexcraft:v3_aqua_sunken_resin_atoll",
+        "latexcraft:v3_aqua_luminous_kelp_abyss",
+        "latexcraft:v3_aqua_midnight_jellyfish_sea"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_tidal_coral_cairn",
+      "slug": "v3_str_sm_tidal_coral_cairn",
+      "theme": "aquatic",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_aquatic",
+      "size": [
+        9,
+        13,
+        9
+      ],
+      "nbt_bytes": 1829,
+      "palette_size": 19,
+      "block_count": 406,
+      "skirt_depth": 5,
+      "fluid_logged": true,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_tidal_coral_cairn",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_tidal_coral_cairn",
+      "biomes": [
+        "latexcraft:v3_aqua_phosphor_tidepools",
+        "latexcraft:v3_aqua_crystal_shore_sea",
+        "latexcraft:v3_aqua_glowing_estuary",
+        "latexcraft:v3_aqua_opalescent_latex_lagoon",
+        "latexcraft:v3_aqua_neon_coral_goo_reef"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_abyssal_sonar_marker",
+      "slug": "v3_str_sm_abyssal_sonar_marker",
+      "theme": "aquatic",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_aquatic",
+      "size": [
+        9,
+        15,
+        9
+      ],
+      "nbt_bytes": 1586,
+      "palette_size": 19,
+      "block_count": 331,
+      "skirt_depth": 5,
+      "fluid_logged": true,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_abyssal_sonar_marker",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_abyssal_sonar_marker",
+      "biomes": [
+        "latexcraft:v3_aqua_bioluminescent_trench",
+        "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+        "latexcraft:v3_aqua_luminous_kelp_abyss",
+        "latexcraft:v3_aqua_midnight_jellyfish_sea"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_fanatic_roadside_totem",
+      "slug": "v3_str_sm_fanatic_roadside_totem",
+      "theme": "crystal",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_crystal",
+      "size": [
+        9,
+        15,
+        9
+      ],
+      "nbt_bytes": 1773,
+      "palette_size": 22,
+      "block_count": 361,
+      "skirt_depth": 5,
+      "fluid_logged": false,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_fanatic_roadside_totem",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_fanatic_roadside_totem",
+      "biomes": [
+        "latexcraft:v3_crys_fanatic_cathedral_wastes",
+        "latexcraft:v3_crys_cinnabar_crystal_steppe",
+        "latexcraft:v3_crys_sovereign_crown_plateau"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_prismatic_crystal_cairn",
+      "slug": "v3_str_sm_prismatic_crystal_cairn",
+      "theme": "crystal",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_crystal",
+      "size": [
+        11,
+        15,
+        11
+      ],
+      "nbt_bytes": 1951,
+      "palette_size": 19,
+      "block_count": 461,
+      "skirt_depth": 5,
+      "fluid_logged": false,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_prismatic_crystal_cairn",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_prismatic_crystal_cairn",
+      "biomes": [
+        "latexcraft:v3_crys_prismatic_quartz_spirelands",
+        "latexcraft:v3_crys_violet_resonant_dunes",
+        "latexcraft:v3_crys_cinnabar_crystal_steppe"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_chrome_relay_pylon",
+      "slug": "v3_str_sm_chrome_relay_pylon",
+      "theme": "crystal",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_crystal",
+      "size": [
+        9,
+        17,
+        9
+      ],
+      "nbt_bytes": 1757,
+      "palette_size": 23,
+      "block_count": 359,
+      "skirt_depth": 5,
+      "fluid_logged": false,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_chrome_relay_pylon",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_chrome_relay_pylon",
+      "biomes": [
+        "latexcraft:v3_crys_chrome_monolith_plains",
+        "latexcraft:v3_crys_shattered_containment_grounds",
+        "latexcraft:v3_crys_electro_polymer_marsh"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_mirror_flat_altar",
+      "slug": "v3_str_sm_mirror_flat_altar",
+      "theme": "crystal",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_crystal",
+      "size": [
+        11,
+        13,
+        11
+      ],
+      "nbt_bytes": 2149,
+      "palette_size": 15,
+      "block_count": 555,
+      "skirt_depth": 5,
+      "fluid_logged": false,
+      "underground": false,
+      "loot_table": "latexcraft:chests/v3_str_sm_mirror_flat_altar",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_mirror_flat_altar",
+      "biomes": [
+        "latexcraft:v3_crys_mirror_gloss_salt_flats",
+        "latexcraft:v3_crys_alabaster_rubber_terraces",
+        "latexcraft:v3_crys_sovereign_crown_plateau",
+        "latexcraft:v3_crys_violet_resonant_dunes"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_cavern_drill_cache",
+      "slug": "v3_str_sm_cavern_drill_cache",
+      "theme": "cavern",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_cavern",
+      "size": [
+        11,
+        10,
+        11
+      ],
+      "nbt_bytes": 3730,
+      "palette_size": 17,
+      "block_count": 1166,
+      "skirt_depth": 2,
+      "fluid_logged": false,
+      "underground": true,
+      "loot_table": "latexcraft:chests/v3_str_sm_cavern_drill_cache",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_cavern_drill_cache",
+      "biomes": [
+        "latexcraft:v3_cave_deep_elastomer_core",
+        "latexcraft:v3_cave_molten_latex_magma_vault",
+        "latexcraft:v3_cave_vulcanized_dripstone_chasm",
+        "latexcraft:v3_cave_abyssal_geode_labyrinth"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_spore_lantern_shrine",
+      "slug": "v3_str_sm_spore_lantern_shrine",
+      "theme": "cavern",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_cavern",
+      "size": [
+        11,
+        11,
+        11
+      ],
+      "nbt_bytes": 4107,
+      "palette_size": 22,
+      "block_count": 1291,
+      "skirt_depth": 2,
+      "fluid_logged": false,
+      "underground": true,
+      "loot_table": "latexcraft:chests/v3_str_sm_spore_lantern_shrine",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_spore_lantern_shrine",
+      "biomes": [
+        "latexcraft:v3_cave_spore_lantern_hollows",
+        "latexcraft:v3_cave_flooded_biolum_grotto",
+        "latexcraft:v3_cave_hanging_tendril_caverns",
+        "latexcraft:v3_cave_liquid_white_aquifers"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_subterranean_goo_trap_alcove",
+      "slug": "v3_str_sm_subterranean_goo_trap_alcove",
+      "theme": "cavern",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_cavern",
+      "size": [
+        11,
+        10,
+        11
+      ],
+      "nbt_bytes": 3722,
+      "palette_size": 20,
+      "block_count": 1166,
+      "skirt_depth": 2,
+      "fluid_logged": false,
+      "underground": true,
+      "loot_table": "latexcraft:chests/v3_str_sm_subterranean_goo_trap_alcove",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_subterranean_goo_trap_alcove",
+      "biomes": [
+        "latexcraft:v3_cave_hanging_tendril_caverns",
+        "latexcraft:v3_cave_obsidian_root_tunnels",
+        "latexcraft:v3_cave_vulcanized_dripstone_chasm",
+        "latexcraft:v3_cave_flooded_biolum_grotto"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_catacomb_bone_reliquary",
+      "slug": "v3_str_sm_catacomb_bone_reliquary",
+      "theme": "cavern",
+      "tier": "small",
+      "structure_set": "latexcraft:v3_str_sm_cavern",
+      "size": [
+        11,
+        11,
+        11
+      ],
+      "nbt_bytes": 3974,
+      "palette_size": 18,
+      "block_count": 1289,
+      "skirt_depth": 2,
+      "fluid_logged": false,
+      "underground": true,
+      "loot_table": "latexcraft:chests/v3_str_sm_catacomb_bone_reliquary",
+      "biome_tag": "#latexcraft:has_structure/v3_str_sm_catacomb_bone_reliquary",
+      "biomes": [
+        "latexcraft:v3_cave_sunken_fanatic_catacombs",
+        "latexcraft:v3_cave_obsidian_root_tunnels",
+        "latexcraft:v3_cave_abyssal_geode_labyrinth",
+        "latexcraft:v3_cave_deep_elastomer_core"
+      ]
+    }
+  ],
+  "structure_sets_catalog": [
+    {
+      "id": "latexcraft:v3_str_sm_volcanic",
+      "slug": "v3_str_sm_volcanic",
+      "tier": "small",
+      "theme": "volcanic",
+      "spacing": 24,
+      "separation": 11,
+      "salt": 1304117231,
+      "structures": [
+        "latexcraft:v3_str_sm_molten_vent_shrine",
+        "latexcraft:v3_str_sm_emissive_spire_waystone",
+        "latexcraft:v3_str_sm_obsidian_lava_obelisk",
+        "latexcraft:v3_str_sm_cinder_explorer_camp"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_lush",
+      "slug": "v3_str_sm_lush",
+      "tier": "small",
+      "theme": "lush",
+      "spacing": 24,
+      "separation": 11,
+      "salt": 1304228347,
+      "structures": [
+        "latexcraft:v3_str_sm_rubber_tapper_shack",
+        "latexcraft:v3_str_sm_weeping_canopy_shrine",
+        "latexcraft:v3_str_sm_amber_sap_collecting_post",
+        "latexcraft:v3_str_sm_mossy_vine_gazebo"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_aquatic",
+      "slug": "v3_str_sm_aquatic",
+      "tier": "small",
+      "theme": "aquatic",
+      "spacing": 26,
+      "separation": 12,
+      "salt": 1304339463,
+      "structures": [
+        "latexcraft:v3_str_sm_sunken_phosphor_buoy",
+        "latexcraft:v3_str_sm_reef_lantern_shrine",
+        "latexcraft:v3_str_sm_tidal_coral_cairn",
+        "latexcraft:v3_str_sm_abyssal_sonar_marker"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_crystal",
+      "slug": "v3_str_sm_crystal",
+      "tier": "small",
+      "theme": "crystal",
+      "spacing": 24,
+      "separation": 11,
+      "salt": 1304450579,
+      "structures": [
+        "latexcraft:v3_str_sm_fanatic_roadside_totem",
+        "latexcraft:v3_str_sm_prismatic_crystal_cairn",
+        "latexcraft:v3_str_sm_chrome_relay_pylon",
+        "latexcraft:v3_str_sm_mirror_flat_altar"
+      ]
+    },
+    {
+      "id": "latexcraft:v3_str_sm_cavern",
+      "slug": "v3_str_sm_cavern",
+      "tier": "small",
+      "theme": "cavern",
+      "spacing": 22,
+      "separation": 10,
+      "salt": 1304561693,
+      "structures": [
+        "latexcraft:v3_str_sm_cavern_drill_cache",
+        "latexcraft:v3_str_sm_spore_lantern_shrine",
+        "latexcraft:v3_str_sm_subterranean_goo_trap_alcove",
+        "latexcraft:v3_str_sm_catacomb_bone_reliquary"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:polymer_extruder_tubing",
+  "core": "minecraft:iron_bars",
+  "min_pressure": 240,
+  "result": {
+    "id": "latexcraft:industrial_vent_block",
+    "count": 3
+  },
+  "extrusion_time": 130,
+  "fe_per_tick": 32,
+  "experience": 0.5,
+  "group": "industrial_vent_block"
+}

@@ -56,15 +56,15 @@ class LatexCodexTest {
 
     @Test
     void navigationMathAndChaptersAreConsistent() {
-        assertEquals(18, LatexCodexData.chapters().size());
-        assertEquals(60, LatexCodexData.spreadCount());
+        assertEquals(26, LatexCodexData.chapters().size());
+        assertEquals(78, LatexCodexData.spreadCount());
 
         assertEquals(0, LatexCodexData.clampSpread(-5));
-        assertEquals(59, LatexCodexData.clampSpread(999));
+        assertEquals(77, LatexCodexData.clampSpread(999));
         assertEquals(0, LatexCodexData.prevSpread(0));
         assertEquals(1, LatexCodexData.nextSpread(0));
-        assertEquals(59, LatexCodexData.nextSpread(59));
-        assertEquals(58, LatexCodexData.prevSpread(59));
+        assertEquals(77, LatexCodexData.nextSpread(77));
+        assertEquals(76, LatexCodexData.prevSpread(77));
 
         Set<String> seenChapters = new HashSet<>();
         Set<String> seenIcons = new HashSet<>();
@@ -78,8 +78,44 @@ class LatexCodexTest {
         }
         assertEquals("primordial_sovereigns_and_monuments", LatexCodexData.chapters().get(16).id());
         assertEquals(43, LatexCodexData.chapters().get(16).firstSpreadIndex());
-        assertEquals("centennial_arsenal_and_gallery", LatexCodexData.chapters().getLast().id());
-        assertEquals(52, LatexCodexData.chapters().getLast().firstSpreadIndex());
+        assertEquals("centennial_arsenal_and_gallery", LatexCodexData.chapters().get(17).id());
+        assertEquals(52, LatexCodexData.chapters().get(17).firstSpreadIndex());
+        // Codex V4 Omega Chapters XIX–XXVI
+        assertEquals("omega_dimension", LatexCodexData.chapters().get(18).id());
+        assertEquals(60, LatexCodexData.chapters().get(18).firstSpreadIndex());
+        assertEquals("omega_ores_minerals", LatexCodexData.chapters().get(19).id());
+        assertEquals(62, LatexCodexData.chapters().get(19).firstSpreadIndex());
+        assertEquals("omega_machines", LatexCodexData.chapters().get(20).id());
+        assertEquals(65, LatexCodexData.chapters().get(20).firstSpreadIndex());
+        assertEquals("omega_fauna", LatexCodexData.chapters().get(21).id());
+        assertEquals(67, LatexCodexData.chapters().get(21).firstSpreadIndex());
+        assertEquals("omega_weapons_gear", LatexCodexData.chapters().get(22).id());
+        assertEquals(70, LatexCodexData.chapters().get(22).firstSpreadIndex());
+        assertEquals("omega_bosses_arenas", LatexCodexData.chapters().get(23).id());
+        assertEquals(72, LatexCodexData.chapters().get(23).firstSpreadIndex());
+        assertEquals("omega_fbx_goo", LatexCodexData.chapters().get(24).id());
+        assertEquals(75, LatexCodexData.chapters().get(24).firstSpreadIndex());
+        assertEquals("omega_atlas_craft", LatexCodexData.chapters().getLast().id());
+        assertEquals(77, LatexCodexData.chapters().getLast().firstSpreadIndex());
+
+        // Dual-volume spine & 3-page paginated TOC math
+        assertEquals(2, LatexCodexData.volumeCount());
+        assertEquals(18, LatexCodexData.chaptersInVolume(0).size());
+        assertEquals(8, LatexCodexData.chaptersInVolume(1).size());
+        assertEquals(9, LatexCodexData.leftTabCountForVolume(0));
+        assertEquals(4, LatexCodexData.leftTabCountForVolume(1));
+        assertEquals(3, LatexCodexData.tocPageCount());
+        assertEquals(9, LatexCodexData.chaptersForTocPage(0).size());
+        assertEquals(9, LatexCodexData.chaptersForTocPage(1).size());
+        assertEquals(8, LatexCodexData.chaptersForTocPage(2).size());
+        Set<String> tocCovered = new HashSet<>();
+        for (int p = 0; p < LatexCodexData.tocPageCount(); p++) {
+            for (LatexCodexData.Chapter ch : LatexCodexData.chaptersForTocPage(p)) {
+                assertTrue(tocCovered.add(ch.id()), "Duplicate chapter across TOC pages: " + ch.id());
+            }
+        }
+        assertEquals(seenChapters, tocCovered, "Paginated TOC must cover 100% of chapters");
+
         for (int i = 0; i < LatexCodexData.spreadCount(); i++) {
             LatexCodexData.Spread sp = LatexCodexData.spreads().get(i);
             assertEquals(i, sp.index(), "Spread index must match list position");
@@ -94,9 +130,11 @@ class LatexCodexTest {
     void allReferencedItemsResolveToValidLatexCraftOrVanillaIds() {
         Set<String> validLatexItems = new HashSet<>(ModIds.ALL_CANONICAL_IDS);
         validLatexItems.addAll(ModIdsV2.ALL_V2_CANONICAL_IDS);
+        validLatexItems.addAll(com.latexcraft.v3.V3TestRegistrySupport.allV3ItemIds());
+        validLatexItems.addAll(com.latexcraft.v3.ModV3CreativeEntries.CURATED_V3_ITEM_IDS);
 
         Set<String> referenced = LatexCodexData.allReferencedItemIds();
-        assertTrue(referenced.size() >= 120, "Expected rich v1+v2+v3 Track-E item coverage across Codex, got " + referenced.size());
+        assertTrue(referenced.size() >= 250, "Expected rich v1+v2+v3+Omega V4 item coverage across Codex, got " + referenced.size());
 
         // Verify key v1.0.56 + Phase-2 + Track-E v3 showcase & recipe items are explicitly featured in Codex
         for (String featuredId : List.of(
@@ -239,7 +277,46 @@ class LatexCodexTest {
                 "latexcraft:obsidian_pipe_organ",
                 "latexcraft:amethyst_crystal_globe",
                 "latexcraft:velvet_mossy_obsidian",
-                "latexcraft:glowing_spore_blossom_hanging"
+                "latexcraft:glowing_spore_blossom_hanging",
+                // Codex V4 Omega featured items across all 8 Omega chapters
+                "latexcraft:molten_latex_bucket",
+                "latexcraft:vulcanized_iron_ore",
+                "latexcraft:abyssal_diamond_ore",
+                "latexcraft:vulcanite_ingot",
+                "latexcraft:elastium_ingot",
+                "latexcraft:aether_elastomer_ingot",
+                "latexcraft:industrial_vulcanizer",
+                "latexcraft:polymer_extruder",
+                "latexcraft:molten_latex_foundry",
+                "latexcraft:steel_rubber_laminator",
+                "latexcraft:polymer_centrifuge",
+                "latexcraft:curing_autoclave",
+                "latexcraft:bio_resin_synthesizer",
+                "latexcraft:latex_steel_infuser",
+                "latexcraft:vacuum_latex_condenser",
+                "latexcraft:v3_luminous_manta_ray_spawn_egg",
+                "latexcraft:v3_biolum_latex_shark_spawn_egg",
+                "latexcraft:v3_molten_latex_strider_spawn_egg",
+                "latexcraft:v3_fanatic_cenobite_warden_spawn_egg",
+                "latexcraft:v3_leviathan_magma_cleaver",
+                "latexcraft:v3_ferro_polymer_riot_shield",
+                "latexcraft:v3_prismatic_barrier_aegis",
+                "latexcraft:v3_elastomer_grappling_hook",
+                "latexcraft:v3_omega_boss_locator_compass",
+                "latexcraft:v3_obsidian_leviathan_spawn_egg",
+                "latexcraft:v3_arch_inquisitor_spawn_egg",
+                "latexcraft:v3_abyssal_kraken_empress_spawn_egg",
+                "latexcraft:v3_ferro_juggernaut_spawn_egg",
+                "latexcraft:v3_prismatic_seraph_spawn_egg",
+                "latexcraft:v3_primordial_goomother_spawn_egg",
+                "latexcraft:v3_leviathan_summon_altar",
+                "latexcraft:v3_inquisitor_summon_altar",
+                "latexcraft:v3_kraken_summon_altar",
+                "latexcraft:v3_juggernaut_summon_altar",
+                "latexcraft:v3_seraph_summon_altar",
+                "latexcraft:v3_goomother_summon_altar",
+                "latexcraft:tactical_gas_mask",
+                "latexcraft:latex_heels"
         )) {
             assertTrue(referenced.contains(featuredId), "Codex missing showcase/recipe item: " + featuredId);
         }
@@ -278,6 +355,19 @@ class LatexCodexTest {
                 }
             }
         }
+        // Also overlay the Codex V4 V3 fragment so tests pass both before and after merge_v3_fragments.py
+        Path v4Frag = findProjectRoot().resolve("tools/v3_fragments/lc3_codex_v4.json");
+        if (Files.isRegularFile(v4Frag)) {
+            String fragRaw = Files.readString(v4Frag, StandardCharsets.UTF_8);
+            assertFalse(fragRaw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in lc3_codex_v4.json");
+            JsonObject fragRoot = JsonParser.parseString(fragRaw).getAsJsonObject();
+            String langField = "en_us".equals(locale) ? "lang_en" : "lang_it";
+            if (fragRoot.has(langField)) {
+                for (var entry : fragRoot.getAsJsonObject(langField).entrySet()) {
+                    base.add(entry.getKey(), entry.getValue());
+                }
+            }
+        }
         return base;
     }
 
@@ -294,8 +384,20 @@ class LatexCodexTest {
                 "item.latexcraft.latex_codex",
                 "tooltip.latexcraft.latex_codex.desc",
                 "tooltip.latexcraft.latex_codex.hint",
+                "tooltip.latexcraft.latex_codex.v4.desc",
+                "tooltip.latexcraft.latex_codex.v4.hint",
                 "gui.latexcraft.codex.title",
                 "gui.latexcraft.codex.toc_hint",
+                "gui.latexcraft.codex.toc_tab_core",
+                "gui.latexcraft.codex.toc_tab_atlas",
+                "gui.latexcraft.codex.toc_tab_omega",
+                "gui.latexcraft.codex.toc_tab_core.tip",
+                "gui.latexcraft.codex.toc_tab_atlas.tip",
+                "gui.latexcraft.codex.toc_tab_omega.tip",
+                "gui.latexcraft.codex.vol_classic_short",
+                "gui.latexcraft.codex.vol_omega_short",
+                "gui.latexcraft.codex.vol_switch_to_omega",
+                "gui.latexcraft.codex.vol_switch_to_classic",
                 "gui.latexcraft.codex.prev",
                 "gui.latexcraft.codex.next",
                 "gui.latexcraft.codex.home",
@@ -309,12 +411,17 @@ class LatexCodexTest {
             assertTrue(itIt.has(key) && !itIt.get(key).getAsString().isBlank(), "Missing it_it key: " + key);
         }
 
-        // Verify Codex tooltip advertises the exact 120-page (60-spread) Definitive Masterwork length in both EN & IT
+        // Verify Codex V4 tooltip advertises the exact 26-chapter / 156-page Omega length in both EN & IT
         String pageCountStr = String.valueOf(LatexCodexData.spreadCount() * 2);
-        assertTrue(enUs.get("tooltip.latexcraft.latex_codex.hint").getAsString().contains(pageCountStr),
-                "EN codex tooltip hint must advertise " + pageCountStr + " pages");
-        assertTrue(itIt.get("tooltip.latexcraft.latex_codex.hint").getAsString().contains(pageCountStr),
-                "IT codex tooltip hint must advertise " + pageCountStr + " pages");
+        String chapterCountStr = String.valueOf(LatexCodexData.chapters().size());
+        assertTrue(enUs.get("tooltip.latexcraft.latex_codex.v4.hint").getAsString().contains(pageCountStr),
+                "EN codex V4 tooltip hint must advertise " + pageCountStr + " pages");
+        assertTrue(itIt.get("tooltip.latexcraft.latex_codex.v4.hint").getAsString().contains(pageCountStr),
+                "IT codex V4 tooltip hint must advertise " + pageCountStr + " pages");
+        assertTrue(enUs.get("tooltip.latexcraft.latex_codex.v4.hint").getAsString().contains(chapterCountStr),
+                "EN codex V4 tooltip hint must advertise " + chapterCountStr + " chapters");
+        assertTrue(itIt.get("tooltip.latexcraft.latex_codex.v4.hint").getAsString().contains(chapterCountStr),
+                "IT codex V4 tooltip hint must advertise " + chapterCountStr + " chapters");
     }
 
     @Test
@@ -330,10 +437,14 @@ class LatexCodexTest {
             String code = lang.getKey();
             JsonObject dict = lang.getValue();
             for (LatexCodexData.Spread sp : LatexCodexData.spreads()) {
-                for (LatexCodexData.PageSpec page : List.of(sp.left(), sp.right())) {
+                for (boolean isRight : new boolean[]{false, true}) {
+                    LatexCodexData.PageSpec page = isRight ? sp.right() : sp.left();
                     String title = dict.get(page.titleKey()).getAsString();
-                    assertTrue(estimateMcPixelWidth(title) <= 145,
-                            code + " title exceeds 145px (" + page.titleKey() + "): " + title);
+                    int titleMax = (isRight && sp.index() >= 60)
+                            ? com.latexcraft.book.client.LatexCodexScreen.RIGHT_PAGE_TITLE_MAX_W
+                            : 145;
+                    assertTrue(estimateMcPixelWidth(title) <= titleMax,
+                            code + " title exceeds " + titleMax + "px (" + page.titleKey() + "): " + title);
 
                     String body = dict.get(page.bodyKey()).getAsString();
                     int maxLines = page.recipe() != null ? 8 : 12;

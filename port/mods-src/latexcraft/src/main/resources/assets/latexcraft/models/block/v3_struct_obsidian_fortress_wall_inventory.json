@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "latexcraft:block/v3_struct_obsidian_latex_fortress_brick_0"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " R ",
+    "CBC",
+    "SKS"
+  ],
+  "key": {
+    "R": "latexcraft:steel_ring",
+    "C": "minecraft:copper_ingot",
+    "B": "latexcraft:cyan_neon_tube",
+    "S": "latexcraft:rubber_steel_ingot",
+    "K": "latexcraft:citadel_slate_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_abyssal_sonar_buoy",
+    "count": 1
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_geo_gem_amethyst_bud_small",
+    "latexcraft:v3_geo_gem_amethyst_budding_core",
+    "latexcraft:v3_geo_gem_amethyst_cluster_large",
+    "latexcraft:v3_geo_gem_amethyst_cluster_medium",
+    "latexcraft:v3_geo_gem_cinnabar_bud_small",
+    "latexcraft:v3_geo_gem_cinnabar_budding_core",
+    "latexcraft:v3_geo_gem_cinnabar_cluster_large",
+    "latexcraft:v3_geo_gem_cinnabar_cluster_medium",
+    "latexcraft:v3_geo_gem_phosphor_bud_small",
+    "latexcraft:v3_geo_gem_phosphor_budding_core",
+    "latexcraft:v3_geo_gem_phosphor_cluster_large",
+    "latexcraft:v3_geo_gem_phosphor_cluster_medium",
+    "latexcraft:v3_geo_gem_prismatic_bud_small",
+    "latexcraft:v3_geo_gem_prismatic_budding_core",
+    "latexcraft:v3_geo_gem_prismatic_cluster_large",
+    "latexcraft:v3_geo_gem_prismatic_cluster_medium",
+    "latexcraft:v3_geo_gem_silicone_bud_small",
+    "latexcraft:v3_geo_gem_silicone_budding_core",
+    "latexcraft:v3_geo_gem_silicone_cluster_large",
+    "latexcraft:v3_geo_gem_silicone_cluster_medium",
+    "latexcraft:v3_geo_gem_vulcanite_bud_small",
+    "latexcraft:v3_geo_gem_vulcanite_budding_core",
+    "latexcraft:v3_geo_gem_vulcanite_cluster_large",
+    "latexcraft:v3_geo_gem_vulcanite_cluster_medium"
+  ]
+}

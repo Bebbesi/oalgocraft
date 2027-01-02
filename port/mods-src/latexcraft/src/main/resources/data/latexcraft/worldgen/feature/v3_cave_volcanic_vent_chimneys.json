@@ -1,0 +1,93 @@
+{
+  "type": "minecraft:overlay",
+  "features": [
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 4
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:vulcanized_basalt",
+                  "weight": 4
+                },
+                {
+                  "data": "latexcraft:goo_infused_basalt",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:cracked_goo_vent",
+                  "weight": 2
+                }
+              ]
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:volcanic_obsidian_vent_cap",
+              "properties": {
+                "waterlogged": "false"
+              }
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": []
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:hydrothermal_vent_chimney",
+          "properties": {
+            "waterlogged": "false",
+            "latex_fluid": "none"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_block_tag",
+                "tag": "minecraft:air"
+              },
+              {
+                "type": "minecraft:has_sturdy_face",
+                "direction": "up",
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

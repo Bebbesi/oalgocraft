@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:elastium_ingot",
+  "fluid_type": "any_latex",
+  "fluid_amount": 400,
+  "required_pressure": 450,
+  "result": {
+    "id": "latexcraft:elastium_sheet",
+    "count": 3
+  },
+  "curing_time": 160,
+  "fe_per_tick": 24,
+  "experience": 0.6,
+  "preserve_components": false,
+  "group": "curing_autoclave",
+  "reagent": "latexcraft:latex_sheet"
+}

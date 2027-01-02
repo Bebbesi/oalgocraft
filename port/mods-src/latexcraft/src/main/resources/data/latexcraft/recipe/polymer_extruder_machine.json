@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SFS",
+    "PMP",
+    "SRS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "F": "minecraft:hopper",
+    "P": "minecraft:piston",
+    "M": "latexcraft:vulcanizer_elastomer_plate",
+    "R": "latexcraft:rubber_steel_grate"
+  },
+  "result": {
+    "id": "latexcraft:polymer_extruder",
+    "count": 1
+  }
+}

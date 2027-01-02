@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:latex_sheet",
+  "core": [
+    "minecraft:quartz",
+    "latexcraft:silicone_beryl_crystal",
+    "minecraft:iron_nugget"
+  ],
+  "min_pressure": 120,
+  "result": {
+    "id": "latexcraft:latex_panel",
+    "count": 4
+  },
+  "extrusion_time": 110,
+  "fe_per_tick": 28,
+  "experience": 0.35,
+  "group": "latex_panel"
+}

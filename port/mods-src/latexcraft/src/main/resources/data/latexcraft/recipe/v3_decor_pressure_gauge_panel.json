@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SRS",
+    "GCG",
+    "SHS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "R": "minecraft:redstone",
+    "G": "minecraft:glass_pane",
+    "C": "minecraft:clock",
+    "H": "latexcraft:caution_trim_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_pressure_gauge_panel",
+    "count": 2
+  }
+}

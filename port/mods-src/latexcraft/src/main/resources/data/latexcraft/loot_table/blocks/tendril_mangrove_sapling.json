@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "latexcraft:blocks/tendril_mangrove_sapling",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:tendril_mangrove_sapling"
+        }
+      ]
+    }
+  ]
+}

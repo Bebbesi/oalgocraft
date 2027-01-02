@@ -602,7 +602,8 @@ class V67DeepCavernWondersATest {
             for (JsonElement el : tag.getAsJsonArray("values")) {
                 biomes.add(el.getAsString());
             }
-            assertEquals(ALL_12_BIOMES, biomes, id + ": expected all 12 latex_dimension biomes incl. 2 deep cavern biomes");
+            assertTrue(biomes.containsAll(ALL_12_BIOMES),
+                    id + ": expected all 12 legacy latex_dimension biomes incl. 2 deep cavern biomes, got " + biomes);
 
             Path ltPath = dataRoot.resolve("loot_table/chests/v67/" + id + ".json");
             String ltRaw = readUtf8NoBom(ltPath);

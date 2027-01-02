@@ -352,17 +352,32 @@ final class Audit68ClientRenderAndFxTest {
     @Test
     void codexTocRowsHaveNinePixelPitchZeroDescenderOverlapAndStayWithinPageBounds() throws IOException {
         int chapters = LatexCodexData.chapters().size();
-        assertEquals(18, chapters);
+        assertEquals(26, chapters);
+        assertEquals(3, LatexCodexData.tocPageCount());
 
+        assertTrue(LatexCodexScreen.TOC_TAB_BAR_Y >= 32,
+                "TOC_TAB_BAR_Y must sit cleanly below header rule at y=31");
+        assertTrue(LatexCodexScreen.TOC_ROW_START_Y >= LatexCodexScreen.TOC_TAB_BAR_Y + LatexCodexScreen.TOC_TAB_BAR_H,
+                "TOC_ROW_START_Y must sit cleanly below TOC tab bar");
         assertTrue(LatexCodexScreen.TOC_ROW_STEP >= 9,
                 "TOC_ROW_STEP must be >= 9 (font.lineHeight) to avoid 1px row overlap, got "
                         + LatexCodexScreen.TOC_ROW_STEP);
-        assertTrue(LatexCodexScreen.TOC_ROW_START_Y >= 32,
-                "TOC_ROW_START_Y must sit cleanly below header rule at y=31");
+        assertTrue(LatexCodexScreen.TOC_ROW_CARD_H <= LatexCodexScreen.TOC_ROW_STEP,
+                "TOC_ROW_CARD_H must fit inside TOC_ROW_STEP");
+        assertTrue(LatexCodexScreen.RIGHT_PAGE_TITLE_MAX_W <= 141,
+                "Right-page title width must preserve >= 4px clearance before Close X at x=336");
 
-        int tocBottom = LatexCodexScreen.TOC_ROW_START_Y + chapters * LatexCodexScreen.TOC_ROW_STEP;
-        assertTrue(tocBottom <= LatexCodexScreen.TOC_TIP_Y,
-                "18 TOC rows bottom (" + tocBottom + ") collides with TOC_TIP_Y (" + LatexCodexScreen.TOC_TIP_Y + ")");
+        int totalRowsAcrossPages = 0;
+        for (int p = 0; p < LatexCodexData.tocPageCount(); p++) {
+            int rows = LatexCodexData.chaptersForTocPage(p).size();
+            assertTrue(rows >= 1 && rows <= LatexCodexData.TOC_MAX_ROWS_PER_PAGE,
+                    "Unexpected row count on TOC page " + p + ": " + rows);
+            int tocBottom = LatexCodexScreen.TOC_ROW_START_Y + rows * LatexCodexScreen.TOC_ROW_STEP;
+            assertTrue(tocBottom <= LatexCodexScreen.TOC_TIP_Y,
+                    "TOC page " + p + " bottom (" + tocBottom + ") collides with TOC_TIP_Y (" + LatexCodexScreen.TOC_TIP_Y + ")");
+            totalRowsAcrossPages += rows;
+        }
+        assertEquals(chapters, totalRowsAcrossPages, "Paginated TOC must cover all 26 chapters");
 
         int tipBottom = LatexCodexScreen.TOC_TIP_Y + LatexCodexScreen.TOC_TIP_H;
         assertTrue(tipBottom <= 207,
@@ -371,6 +386,8 @@ final class Audit68ClientRenderAndFxTest {
         String screenSrc = readMainJava("book/client/LatexCodexScreen.java");
         assertTrue(screenSrc.contains("plainSubstrByWidth("),
                 "Compact TOC tip bar must clamp single-line text width cleanly without overflowing vertically");
+        assertTrue(screenSrc.contains("LatexUiKit.drawEllipsizedText("),
+                "Codex titles & TOC rows must clamp cleanly via LatexUiKit.drawEllipsizedText");
     }
 
     private static String readMainJava(String relPath) throws IOException {

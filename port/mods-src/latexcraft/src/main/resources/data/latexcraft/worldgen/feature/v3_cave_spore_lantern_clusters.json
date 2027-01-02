@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "latexcraft:bioluminescent_hanging_lantern",
+          "properties": {
+            "hanging": "true",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "latexcraft:glowing_spore_blossom_hanging",
+          "properties": {
+            "waterlogged": "false"
+          }
+        },
+        "weight": 5
+      },
+      {
+        "data": {
+          "id": "latexcraft:crimson_hanging_lantern_vine",
+          "properties": {
+            "waterlogged": "false"
+          }
+        },
+        "weight": 3
+      }
+    ]
+  }
+}

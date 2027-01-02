@@ -65,6 +65,9 @@ IGNORED_ITEMS = [
     "nuclearcraftneohaul:fertile_isotope_uranium_block",              # NC fertile isotope block, not plain uranium storage
     "nuclearcraftneohaul:fertile_isotope_plutonium_block",            # NC fertile isotope block, not plain plutonium storage
     "nuclearcraftneohaul:fertile_isotope_neptunium_block",            # NC fertile isotope block, not plain neptunium storage
+    "latexcraft:molten_foundry_steel_ingot",                          # LatexCraft molten-latex steel alloy, required by Foundry/Laminator recipes
+    "latexcraft:molten_foundry_tempered_plate",                       # LatexCraft tempered crucible plate, required by Laminator recipes
+    "latexcraft:steel_laminator_armored_plate",                       # LatexCraft armored rubber-steel plate, required by V3 weapons/Laminator
 ]
 IGNORED_ITEMS_SET = frozenset(IGNORED_ITEMS)
 ITEM_ID_RE = re.compile(r"['\"]([a-z0-9_.-]+:[a-z0-9_/.-]+)['\"]")

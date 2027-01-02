@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-mob-lush",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.lush.ModLushMobsV3",
+      "method": "register",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.lush.client.ModLushMobsV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "spawn_eggs": [
+      "v3_rubber_vine_lurker_spawn_egg",
+      "v3_canopy_latex_glider_spawn_egg",
+      "v3_amber_sap_beetle_spawn_egg",
+      "v3_velvet_stalker_lynx_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_rubber_vine_lurker": "Rubber-Vine Lurker",
+    "item.latexcraft.v3_rubber_vine_lurker_spawn_egg": "Rubber-Vine Lurker Spawn Egg",
+    "entity.latexcraft.v3_canopy_latex_glider": "Canopy Latex Glider",
+    "item.latexcraft.v3_canopy_latex_glider_spawn_egg": "Canopy Latex Glider Spawn Egg",
+    "entity.latexcraft.v3_amber_sap_beetle": "Amber-Sap Beetle",
+    "item.latexcraft.v3_amber_sap_beetle_spawn_egg": "Amber-Sap Beetle Spawn Egg",
+    "entity.latexcraft.v3_velvet_stalker_lynx": "Velvet Stalker Lynx",
+    "item.latexcraft.v3_velvet_stalker_lynx_spawn_egg": "Velvet Stalker Lynx Spawn Egg"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_rubber_vine_lurker": "Insidiatore di Liana di Lattice",
+    "item.latexcraft.v3_rubber_vine_lurker_spawn_egg": "Uovo Generatore di Insidiatore di Liana di Lattice",
+    "entity.latexcraft.v3_canopy_latex_glider": "Aliante di Lattice delle Chiome",
+    "item.latexcraft.v3_canopy_latex_glider_spawn_egg": "Uovo Generatore di Aliante di Lattice delle Chiome",
+    "entity.latexcraft.v3_amber_sap_beetle": "Scarabeo della Linfa d'Ambra",
+    "item.latexcraft.v3_amber_sap_beetle_spawn_egg": "Uovo Generatore di Scarabeo della Linfa d'Ambra",
+    "entity.latexcraft.v3_velvet_stalker_lynx": "Lince Inseguitrice di Lattice Vellutato",
+    "item.latexcraft.v3_velvet_stalker_lynx_spawn_egg": "Uovo Generatore di Lince Inseguitrice di Lattice Vellutato"
+  },
+  "tags": {
+    "latexcraft:entity_type/v3_lush_mobs": [
+      "latexcraft:v3_rubber_vine_lurker",
+      "latexcraft:v3_canopy_latex_glider",
+      "latexcraft:v3_amber_sap_beetle",
+      "latexcraft:v3_velvet_stalker_lynx"
+    ]
+  }
+}

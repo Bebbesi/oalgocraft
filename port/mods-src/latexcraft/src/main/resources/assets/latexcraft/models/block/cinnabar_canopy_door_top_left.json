@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bottom": "latexcraft:block/cinnabar_canopy_door_bottom",
+    "top": "latexcraft:block/cinnabar_canopy_door_top"
+  }
+}

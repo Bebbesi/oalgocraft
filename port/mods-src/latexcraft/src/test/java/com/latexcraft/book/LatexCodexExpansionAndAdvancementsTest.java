@@ -195,6 +195,28 @@ class LatexCodexExpansionAndAdvancementsTest {
                 assertFalse(hasUnescapedPercent(itVal), "Unescaped '%' in IT overlay key " + key + ": " + itVal);
             }
         }
+        // Validate Codex V4 Omega V3 fragment strictly (UTF-8 no BOM, 100% EN/IT parity, clean 'Lattice' Italian)
+        Path v4Frag = root.resolve("tools/v3_fragments/lc3_codex_v4.json");
+        assertTrue(Files.isRegularFile(v4Frag), "Missing Codex V4 fragment: " + v4Frag);
+        String v4Raw = Files.readString(v4Frag, StandardCharsets.UTF_8);
+        assertFalse(v4Raw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in lc3_codex_v4.json");
+        JsonObject v4Obj = JsonParser.parseString(v4Raw).getAsJsonObject();
+        JsonObject v4En = v4Obj.getAsJsonObject("lang_en");
+        JsonObject v4It = v4Obj.getAsJsonObject("lang_it");
+        assertNotNull(v4En);
+        assertNotNull(v4It);
+        assertEquals(v4En.keySet(), v4It.keySet(), "lc3_codex_v4.json lang_en and lang_it must have 100% parity");
+        assertTrue(v4En.size() >= 130, "Expected comprehensive Codex V4 bilingual coverage, got " + v4En.size());
+        for (String key : v4En.keySet()) {
+            String enVal = v4En.get(key).getAsString();
+            String itVal = v4It.get(key).getAsString();
+            assertFalse(enVal.isBlank(), "Blank EN Codex V4 value: " + key);
+            assertFalse(itVal.isBlank(), "Blank IT Codex V4 value: " + key);
+            assertFalse(enVal.equals(itVal), "Untranslated EN==IT Codex V4 key: " + key);
+            assertFalse(hasUnescapedPercent(enVal), "Unescaped '%' in EN Codex V4 key " + key);
+            assertFalse(hasUnescapedPercent(itVal), "Unescaped '%' in IT Codex V4 key " + key);
+            assertFalse(itVal.contains("Dimensione del Latex"), "Use 'Lattice' instead of 'Dimensione del Latex' in " + key);
+        }
     }
 
     private static boolean hasUnescapedPercent(String s) {
@@ -211,30 +233,59 @@ class LatexCodexExpansionAndAdvancementsTest {
     }
 
     @Test
-    void eighteenChaptersFitCleanlyInSymmetricNineNineDualSpineTabsAndTocBudgets() {
+    void codexV4TwentySixChaptersFitCleanlyInDualVolumeSymmetricSpinesAndPaginatedTocBudgets() {
         int chapterCount = LatexCodexData.chapters().size();
-        assertEquals(18, chapterCount);
+        assertEquals(26, chapterCount);
+        assertEquals(2, LatexCodexData.volumeCount());
 
-        // Symmetric 9-left / 9-right dual-spine bookmark tabs: TAB_Y_START=13, TAB_STEP=23, TAB_H=22 inside BOOK_H=232
-        int leftTabs = 9;
-        int rightTabs = chapterCount - leftTabs;
-        assertEquals(9, rightTabs, "Expected symmetric 9-left / 9-right dual-spine bookmark layout");
-        int leftBottom = 13 + (leftTabs - 1) * 23 + 22;
-        int rightBottom = 13 + (rightTabs - 1) * 23 + 22;
-        assertEquals(leftBottom, rightBottom, "Left and right bookmark spines must be symmetrically aligned");
-        assertEquals(13, 232 - leftBottom, "Expected exact symmetric 13px top & bottom spine margins");
-        assertTrue(leftBottom <= 232, "Left bookmark tabs overflow 232px book height: " + leftBottom);
-        assertTrue(rightBottom <= 232, "Right bookmark tabs overflow 232px book height: " + rightBottom);
+        // Volume I (Ch. I–XVIII): symmetric 9-left / 9-right dual-spine tabs inside BOOK_H=232
+        int vol1Total = LatexCodexData.chaptersInVolume(0).size();
+        int vol1Left = LatexCodexData.leftTabCountForVolume(0);
+        int vol1Right = vol1Total - vol1Left;
+        assertEquals(18, vol1Total);
+        assertEquals(9, vol1Left);
+        assertEquals(9, vol1Right, "Expected symmetric 9-left / 9-right Volume I spine layout");
+        int vol1LeftBottom = 13 + (vol1Left - 1) * 23 + 22;
+        int vol1RightBottom = 13 + (vol1Right - 1) * 23 + 22;
+        assertEquals(vol1LeftBottom, vol1RightBottom, "Volume I left/right bookmark spines must align");
+        assertEquals(13, 232 - vol1LeftBottom, "Expected exact symmetric 13px top & bottom spine margins");
+        assertTrue(vol1LeftBottom <= 232);
 
-        // TOC rows on Spread 0 right page: TOC_ROW_START_Y=33, TOC_ROW_STEP=9 (33..195, >= font.lineHeight=9), compact tip bar 196..207
+        // Volume II Omega V4 (Ch. XIX–XXVI): symmetric 4-left / 4-right dual-spine tabs inside BOOK_H=232
+        int vol2Total = LatexCodexData.chaptersInVolume(1).size();
+        int vol2Left = LatexCodexData.leftTabCountForVolume(1);
+        int vol2Right = vol2Total - vol2Left;
+        assertEquals(8, vol2Total);
+        assertEquals(4, vol2Left);
+        assertEquals(4, vol2Right, "Expected symmetric 4-left / 4-right Volume II Omega spine layout");
+        int vol2LeftBottom = 13 + (vol2Left - 1) * 23 + 22;
+        int vol2RightBottom = 13 + (vol2Right - 1) * 23 + 22;
+        assertEquals(vol2LeftBottom, vol2RightBottom, "Volume II left/right bookmark spines must align");
+        assertTrue(vol2LeftBottom <= 232, "Volume II bookmark tabs overflow 232px book height: " + vol2LeftBottom);
+
+        // Paginated 3-tab Interactive TOC on Spread 0 right page:
+        // Tab bar 33..44, max 9 rows/page at 16px pitch (14px card + 2px spacing) -> 47..191 <= 196, tip bar 196..207
+        int tabBarTop = com.latexcraft.book.client.LatexCodexScreen.TOC_TAB_BAR_Y;
+        int tabBarBottom = tabBarTop + com.latexcraft.book.client.LatexCodexScreen.TOC_TAB_BAR_H;
         int firstTocRowTop = com.latexcraft.book.client.LatexCodexScreen.TOC_ROW_START_Y;
         int rowStep = com.latexcraft.book.client.LatexCodexScreen.TOC_ROW_STEP;
-        int lastTocRowBottom = firstTocRowTop + chapterCount * rowStep;
+        int cardH = com.latexcraft.book.client.LatexCodexScreen.TOC_ROW_CARD_H;
         int compactTipTop = com.latexcraft.book.client.LatexCodexScreen.TOC_TIP_Y;
         int compactTipBottom = compactTipTop + com.latexcraft.book.client.LatexCodexScreen.TOC_TIP_H;
-        assertTrue(rowStep >= 9, "TOC_ROW_STEP must be >= 9px (font.lineHeight) to prevent 1px descender overlap: " + rowStep);
-        assertTrue(firstTocRowTop >= 32, "Expected clean top margin below header rule at y=31: " + firstTocRowTop);
-        assertTrue(lastTocRowBottom <= compactTipTop, "TOC rows collide with compact tip bar at y=" + compactTipTop + ": " + lastTocRowBottom);
+
+        assertTrue(tabBarTop >= 32, "TOC tab bar must sit cleanly below header rule at y=31: " + tabBarTop);
+        assertTrue(firstTocRowTop >= tabBarBottom + 2, "TOC rows must clear TOC tab bar cleanly: " + firstTocRowTop);
+        assertTrue(rowStep >= 9, "TOC_ROW_STEP must be >= 9px (font.lineHeight): " + rowStep);
+        assertTrue(cardH <= rowStep, "TOC row card height must fit inside TOC_ROW_STEP: " + cardH);
+
+        for (int p = 0; p < LatexCodexData.tocPageCount(); p++) {
+            int rows = LatexCodexData.chaptersForTocPage(p).size();
+            assertTrue(rows >= 1 && rows <= LatexCodexData.TOC_MAX_ROWS_PER_PAGE,
+                    "Unexpected row count on TOC page " + p + ": " + rows);
+            int lastRowBottom = firstTocRowTop + rows * rowStep;
+            assertTrue(lastRowBottom <= compactTipTop,
+                    "TOC page " + p + " bottom (" + lastRowBottom + ") collides with compact tip bar at y=" + compactTipTop);
+        }
         assertTrue(compactTipBottom <= 207, "Compact TOC tip bar overflows footer boundary at y=207: " + compactTipBottom);
     }
 }

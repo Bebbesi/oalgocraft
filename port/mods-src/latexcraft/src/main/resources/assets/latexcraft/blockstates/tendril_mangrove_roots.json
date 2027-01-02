@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/tendril_mangrove_roots"
+      },
+      {
+        "model": "latexcraft:block/tendril_mangrove_roots",
+        "y": 90
+      }
+    ]
+  }
+}

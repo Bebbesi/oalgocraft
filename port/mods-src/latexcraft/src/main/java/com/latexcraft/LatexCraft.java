@@ -15,6 +15,8 @@ import com.latexcraft.v2.entity.goo.ModMobGooV2;
 import com.latexcraft.v2.fluid.V2LiquidBlock;
 import com.latexcraft.v2.nature.LatexFluidLogMigrationHandler;
 import com.latexcraft.v2.tree.ModLatexTreeV2;
+import com.latexcraft.v3.ModV3Bootstrap;
+import com.latexcraft.v3.client.ModV3ClientBootstrap;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -34,6 +36,7 @@ public final class LatexCraft {
 
     public LatexCraft(IEventBus modEventBus, ModContainer modContainer) {
         ModRegistries.registerAll(modEventBus);
+        ModV3Bootstrap.registerAll(modEventBus);
 
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.LOCAL, ModConfig.COMMON_SPEC);
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, ModConfig.CLIENT_SPEC);
@@ -59,12 +62,14 @@ public final class LatexCraft {
         V2LiquidBlock.registerEvents(NeoForge.EVENT_BUS);
         LatexFluidLogMigrationHandler.registerEvents(NeoForge.EVENT_BUS);
         ModDimensionV2.registerGameEvents(NeoForge.EVENT_BUS);
+        ModV3Bootstrap.registerGameEvents(NeoForge.EVENT_BUS);
 
         // Client-only rendering, HUD, fluid visuals, FBX wearables, shader polish, and keybinds (guarded by Dist.CLIENT)
         if (FMLEnvironment.getDist().isClient()) {
             LatexClientSetup.initClient(modEventBus);
             LatexV2ClientSetup.initClient(modEventBus);
             LatexFbxPolishInit.initClient(modEventBus, modContainer);
+            ModV3ClientBootstrap.initClient(modEventBus);
         }
 
         boolean hasIf = ModList.get().isLoaded(ModIds.MOD_INDUSTRIAL_FOREGOING);

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FCF",
+    "RFR"
+  ],
+  "key": {
+    "F": "latexcraft:ferro_polymer_ingot",
+    "C": "latexcraft:carbon_black_dust",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:ferro_polymer_plate",
+    "count": 2
+  }
+}

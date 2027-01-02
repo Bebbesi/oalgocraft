@@ -67,11 +67,20 @@ public final class FbxClientHooks {
 
     private static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel().isClientSide()) {
-            FbxBoneAccessor.clear();
+            clearClientTransientCaches();
         }
     }
 
     private static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        clearClientTransientCaches();
+    }
+
+    /**
+     * Releases per-session client FBX bone anchors, {@link FbxSkinsRuntime} fast-path
+     * {@code SkinModel} slots, and the render thread's {@link FbxRetargeter} {@code WORKSPACE}
+     * {@code FastPlanCache} on client disconnect and client level unload.
+     */
+    static void clearClientTransientCaches() {
         FbxBoneAccessor.clear();
         FbxSkinsBridge.clearRuntimeCaches();
     }

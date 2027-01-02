@@ -1,6 +1,7 @@
 package ca.spottedleaf.starlight.common.thread;
 
 import ca.spottedleaf.starlight.common.config.Config;
+import ca.spottedleaf.starlight.common.light.SWMRNibbleArray;
 import ca.spottedleaf.starlight.interndep.flowsched.executor.ExecutorManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -32,7 +33,12 @@ public class GlobalExecutors {
                 thread -> {
                     thread.setDaemon(true);
                     thread.setName("scalablelux-%d".formatted(prioritizedSchedulerCounter.getAndIncrement()));
+                    thread.setPriority(Math.max(Thread.MIN_PRIORITY, Thread.NORM_PRIORITY - 1));
+                    thread.setUncaughtExceptionHandler((t, ex) ->
+                            LOGGER.error("[ScalableLux] Uncaught exception in worker thread {}", t.getName(), ex));
                 },
+                null,
+                SWMRNibbleArray::clearThreadLocalPool,
                 4
         );
     }

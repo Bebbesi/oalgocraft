@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:vacuum_condenser_mist_canister",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_neon_core",
+    "count": 2
+  },
+  "processing_time": 220,
+  "experience": 0.95,
+  "group": "bio_synthesizer_neon_core",
+  "secondary": "latexcraft:bio_synthesizer_luminous_resin",
+  "byproduct": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 1
+  },
+  "byproduct_chance": 0.3
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "latexcraft:blocks/hollow_root_giant_door",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:hollow_root_giant_door",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "latexcraft:hollow_root_giant_door",
+            "state": {
+              "half": "lower"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

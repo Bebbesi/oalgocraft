@@ -1,6 +1,7 @@
 package com.latexcraft.machine;
 
 import com.latexcraft.compat.ifcompat.IndustrialForegoingCompat;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -193,24 +194,30 @@ public final class VulcanizerBlock extends BaseEntityBlock {
 
         // Low-volume industrial curing sound: soft autoclave fire crackle + occasional gentle steam sizzle
         double soundRoll = random.nextDouble();
-        if (soundRoll < 0.07) {
-            level.playLocalSound(
-                    cx, cy + 0.45, cz,
-                    SoundEvents.FURNACE_FIRE_CRACKLE,
-                    SoundSource.BLOCKS,
-                    0.42F,
-                    0.88F + random.nextFloat() * 0.24F,
-                    false
-            );
-        } else if (soundRoll < 0.13) {
-            level.playLocalSound(
-                    cx, cy + 0.75, cz,
-                    SoundEvents.FIRE_EXTINGUISH,
-                    SoundSource.BLOCKS,
-                    0.12F,
-                    1.65F + random.nextFloat() * 0.35F,
-                    false
-            );
+        if (soundRoll < 0.13
+                && LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                        level, pos, 3,
+                        LatexSoundThrottle.CHANNEL_MACHINE_AMBIENT,
+                        LatexSoundThrottle.MACHINE_AMBIENT_COOLDOWN_TICKS)) {
+            if (soundRoll < 0.07) {
+                level.playLocalSound(
+                        cx, cy + 0.45, cz,
+                        SoundEvents.FURNACE_FIRE_CRACKLE,
+                        SoundSource.BLOCKS,
+                        0.42F,
+                        0.88F + random.nextFloat() * 0.24F,
+                        false
+                );
+            } else {
+                level.playLocalSound(
+                        cx, cy + 0.75, cz,
+                        SoundEvents.FIRE_EXTINGUISH,
+                        SoundSource.BLOCKS,
+                        0.12F,
+                        1.65F + random.nextFloat() * 0.35F,
+                        false
+                );
+            }
         }
 
         Direction facing = state.getValue(FACING);

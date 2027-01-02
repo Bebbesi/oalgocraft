@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GCG",
+    "ORO",
+    "BBB"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "C": "latexcraft:obsidian_latex_crystal",
+    "O": "latexcraft:chiseled_vulcanized_basalt",
+    "R": "latexcraft:crimson_crystal_cluster",
+    "B": "latexcraft:vulcanized_basalt_bricks"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_ancient_seal_monolith",
+    "count": 1
+  }
+}

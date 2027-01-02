@@ -886,6 +886,88 @@ public sealed class PackSyncServiceTests : IDisposable
         Assert.Equal("mine", await File.ReadAllTextAsync(Config("players-own.toml")));
     }
 
+    [Fact]
+    public async Task SyncAsync_RepairAndUnpack_PreserveMtimeOnIdenticalFiles_AndOverwriteChangedFiles()
+    {
+        var paths = CreatePaths();
+        var modsDir = Path.Combine(paths.GameDirectory, "mods");
+        var cfgDir = Path.Combine(paths.GameDirectory, "config");
+        Directory.CreateDirectory(modsDir);
+        Directory.CreateDirectory(cfgDir);
+
+        var intactJarBytes = Encoding.UTF8.GetBytes("intact-mod-jar-bytes-" + new string('A', 256));
+        var fixedJarBytes = Encoding.UTF8.GetBytes("repaired-jar-payload-" + new string('B', 256));
+        var corruptJarBytes = Encoding.UTF8.GetBytes("CORRUPT!-jar-payload-" + new string('X', 256));
+        Assert.Equal(fixedJarBytes.Length, corruptJarBytes.Length);
+
+        var intactJarPath = Path.Combine(modsDir, "Intact.jar");
+        var corruptJarPath = Path.Combine(modsDir, "Corrupt.jar");
+        var unchangedCfgPath = Path.Combine(cfgDir, "unchanged.toml");
+        var changedCfgPath = Path.Combine(cfgDir, "changed.toml");
+
+        await File.WriteAllBytesAsync(intactJarPath, intactJarBytes);
+        await File.WriteAllBytesAsync(corruptJarPath, corruptJarBytes);
+        await File.WriteAllTextAsync(unchangedCfgPath, "enabled = true\n");
+        await File.WriteAllTextAsync(changedCfgPath, "version = 1\n");
+
+        var originalMtime = new DateTime(2025, 6, 15, 12, 30, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(intactJarPath, originalMtime);
+        File.SetLastWriteTimeUtc(corruptJarPath, originalMtime);
+        File.SetLastWriteTimeUtc(unchangedCfgPath, originalMtime);
+        File.SetLastWriteTimeUtc(changedCfgPath, originalMtime);
+
+        var zipBytes = BuildZip(new Dictionary<string, string>
+        {
+            ["config/unchanged.toml"] = "enabled = true\n",
+            ["config/changed.toml"] = "version = 2\n"
+        });
+        var zipSha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(zipBytes)).ToLowerInvariant();
+        var releaseJson = $$"""
+            {"tag_name":"v2.0.0","assets":[{"id":99,"name":"modpack.zip","size":{{zipBytes.Length}},
+             "digest":"sha256:{{zipSha}}",
+             "browser_download_url":"https://github.com/Bebbesi/oalgocraft/releases/download/v2.0.0/modpack.zip"}]}
+            """;
+
+        var listing = new[]
+        {
+            Mod("Intact.jar", intactJarBytes.Length, "etag-multipart-1", "intact.jar"),
+            Mod("Corrupt.jar", fixedJarBytes.Length, "etag-multipart-2", "corrupt.jar")
+        };
+
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            if (request.RequestUri!.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(releaseJson, Encoding.UTF8, "application/json")
+                });
+            var file = Path.GetFileName(request.RequestUri.AbsolutePath);
+            return Task.FromResult(file switch
+            {
+                "modpack.zip" => BytesResponse(zipBytes),
+                "intact.jar" => BytesResponse(intactJarBytes),
+                "corrupt.jar" => BytesResponse(fixedJarBytes),
+                _ => new HttpResponseMessage(HttpStatusCode.NotFound)
+            });
+        });
+
+        using var sync = new PackSyncService(paths, handler) { ProcessorCount = 16 };
+        await sync.SyncAsync(new SequenceModListingClient(listing), reinstall: true,
+            new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None);
+
+        // Identical files MUST keep their exact original mtime so game caches never falsely invalidate on Repair.
+        Assert.Equal(originalMtime, File.GetLastWriteTimeUtc(intactJarPath));
+        Assert.Equal(originalMtime, File.GetLastWriteTimeUtc(unchangedCfgPath));
+        Assert.Equal(intactJarBytes, await File.ReadAllBytesAsync(intactJarPath));
+        Assert.Equal("enabled = true\n", await File.ReadAllTextAsync(unchangedCfgPath));
+
+        // Corrupt / changed files MUST still be overwritten cleanly.
+        Assert.Equal(fixedJarBytes, await File.ReadAllBytesAsync(corruptJarPath));
+        Assert.True(File.GetLastWriteTimeUtc(corruptJarPath) > originalMtime);
+        Assert.Equal("version = 2\n", await File.ReadAllTextAsync(changedCfgPath));
+        Assert.True(File.GetLastWriteTimeUtc(changedCfgPath) > originalMtime);
+    }
+
     private sealed class UnavailableListingClient : IModListingClient
     {
         public Task<ModListingFetchResult> GetModListingAsync(string? ifNoneMatch = null, CancellationToken ct = default) =>

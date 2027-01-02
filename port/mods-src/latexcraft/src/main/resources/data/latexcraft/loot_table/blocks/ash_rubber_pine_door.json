@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "latexcraft:blocks/ash_rubber_pine_door",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:ash_rubber_pine_door",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "latexcraft:ash_rubber_pine_door",
+            "state": {
+              "half": "lower"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

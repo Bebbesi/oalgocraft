@@ -27,21 +27,32 @@ public record MachinePagePayload(boolean open, boolean admin, boolean measuring,
                                  Optional<Component> notice) implements CustomPacketPayload {
     public static final Type<MachinePagePayload> TYPE = new Type<>(ControlNetwork.id("machine_page"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MachinePagePayload> STREAM_CODEC =
-            StreamCodec.ofMember(MachinePagePayload::write, MachinePagePayload::read);
-    private static final StreamCodec<RegistryFriendlyByteBuf, List<MachineEntry>> ROWS =
-            MachineEntry.STREAM_CODEC.apply(ByteBufCodecs.list(MachineQuery.MAX_LIMIT));
+            codec(ComponentSerialization.STREAM_CODEC);
 
-    private static MachinePagePayload read(RegistryFriendlyByteBuf buf) {
-        return new MachinePagePayload(buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), ROWS.decode(buf), buf.readVarInt(),
-                buf.readVarInt(), buf.readFloat(), buf.readVarInt(), buf.readFloat(), buf.readFloat(),
-                buf.readBoolean() ? Optional.of(ComponentSerialization.STREAM_CODEC.decode(buf)) : Optional.empty());
+    static StreamCodec<RegistryFriendlyByteBuf, MachinePagePayload> codec(
+            StreamCodec<? super RegistryFriendlyByteBuf, Component> componentCodec) {
+        StreamCodec<RegistryFriendlyByteBuf, List<MachineEntry>> rowsCodec =
+                MachineEntry.codec(componentCodec).apply(ByteBufCodecs.list(MachineQuery.MAX_LIMIT));
+        return StreamCodec.of(
+                (buf, payload) -> payload.write(buf, rowsCodec, componentCodec),
+                buf -> read(buf, rowsCodec, componentCodec));
     }
 
-    private void write(RegistryFriendlyByteBuf buf) {
+    private static MachinePagePayload read(RegistryFriendlyByteBuf buf,
+                                           StreamCodec<RegistryFriendlyByteBuf, List<MachineEntry>> rowsCodec,
+                                           StreamCodec<? super RegistryFriendlyByteBuf, Component> componentCodec) {
+        return new MachinePagePayload(buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), rowsCodec.decode(buf), buf.readVarInt(),
+                buf.readVarInt(), buf.readFloat(), buf.readVarInt(), buf.readFloat(), buf.readFloat(),
+                buf.readBoolean() ? Optional.of(componentCodec.decode(buf)) : Optional.empty());
+    }
+
+    private void write(RegistryFriendlyByteBuf buf,
+                       StreamCodec<RegistryFriendlyByteBuf, List<MachineEntry>> rowsCodec,
+                       StreamCodec<? super RegistryFriendlyByteBuf, Component> componentCodec) {
         buf.writeBoolean(this.open);
         buf.writeBoolean(this.admin);
         buf.writeBoolean(this.measuring);
-        ROWS.encode(buf, this.rows);
+        rowsCodec.encode(buf, this.rows);
         buf.writeVarInt(this.offset);
         buf.writeVarInt(this.matchCount);
         buf.writeFloat(this.matchMicros);
@@ -49,7 +60,7 @@ public record MachinePagePayload(boolean open, boolean admin, boolean measuring,
         buf.writeFloat(this.totalMicros);
         buf.writeFloat(this.mspt);
         buf.writeBoolean(this.notice.isPresent());
-        this.notice.ifPresent(notice -> ComponentSerialization.STREAM_CODEC.encode(buf, notice));
+        this.notice.ifPresent(notice -> componentCodec.encode(buf, notice));
     }
 
     @Override

@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_fern_tall"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_tall",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_tall",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_tall",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_tall_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_tall_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_tall_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_tall_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_tall_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_tall_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_tall_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fern_tall_var3",
+        "y": 270
+      }
+    ]
+  }
+}

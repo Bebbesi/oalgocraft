@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cyan_lantern"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cyan_lantern",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cyan_lantern",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cyan_lantern",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cyan_lantern_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cyan_lantern_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cyan_lantern_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cyan_lantern_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cyan_lantern_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cyan_lantern_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cyan_lantern_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cyan_lantern_var3",
+        "y": 270
+      }
+    ]
+  }
+}

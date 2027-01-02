@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": "latexcraft:carbon_shale_chunk",
+  "primary_output": {
+    "id": "latexcraft:carbon_black_dust",
+    "count": 2
+  },
+  "byproduct_output": {
+    "id": "latexcraft:vulcanite_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.4,
+  "process_time": 130,
+  "fe_per_tick": 20,
+  "experience": 0.35,
+  "group": "polymer_centrifuge"
+}

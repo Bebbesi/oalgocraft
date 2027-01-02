@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_slab",
+  "key": {
+    "#": "latexcraft:hollow_root_giant_planks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "latexcraft:hollow_root_giant_slab",
+    "count": 6
+  }
+}

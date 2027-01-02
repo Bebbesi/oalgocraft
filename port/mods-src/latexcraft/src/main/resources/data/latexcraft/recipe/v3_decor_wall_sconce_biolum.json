@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    "SRS",
+    " O "
+  ],
+  "key": {
+    "C": "latexcraft:glowing_latex_coral_fan",
+    "S": "latexcraft:rubber_steel_nugget",
+    "R": "latexcraft:steel_ring",
+    "O": "latexcraft:polished_citadel_slate"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_wall_sconce_biolum",
+    "count": 2
+  }
+}

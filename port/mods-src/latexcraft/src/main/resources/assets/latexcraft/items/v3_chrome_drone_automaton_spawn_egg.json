@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_chrome_drone_automaton_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -3615522
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -15315868
+      }
+    ]
+  }
+}

@@ -9,31 +9,47 @@ public class WorkerThread extends Thread {
 
     private final ExecutorManager executorManager;
     private final Runnable threadPrologue;
+    private final Runnable threadEpilogue;
     private volatile boolean shutdown = false;
 
     public WorkerThread(ExecutorManager executorManager, Runnable threadPrologue) {
+        this(executorManager, threadPrologue, null);
+    }
+
+    public WorkerThread(ExecutorManager executorManager, Runnable threadPrologue, Runnable threadEpilogue) {
         this.executorManager = executorManager;
         this.threadPrologue = threadPrologue;
+        this.threadEpilogue = threadEpilogue;
     }
 
     @Override
     public void run() {
-        if (this.threadPrologue != null) {
-            try {
-                this.threadPrologue.run();
-            } catch (Throwable t) {
-                LOGGER.error("Error in threadPrologue", t);
+        try {
+            if (this.threadPrologue != null) {
+                try {
+                    this.threadPrologue.run();
+                } catch (Throwable t) {
+                    LOGGER.error("Error in threadPrologue", t);
+                }
             }
-        }
 
-        while (true) {
-            this.executorManager.waitObj.acquireUninterruptibly();
+            while (true) {
+                this.executorManager.waitObj.acquireUninterruptibly();
 
-            if (this.shutdown) {
-                return;
+                if (this.shutdown) {
+                    return;
+                }
+                while (!this.shutdown && !pollTasks()) {
+                    Thread.onSpinWait();
+                }
             }
-            while (!this.shutdown && !pollTasks()) {
-                Thread.onSpinWait();
+        } finally {
+            if (this.threadEpilogue != null) {
+                try {
+                    this.threadEpilogue.run();
+                } catch (Throwable t) {
+                    LOGGER.error("Error in threadEpilogue", t);
+                }
             }
         }
     }

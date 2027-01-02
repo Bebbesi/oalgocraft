@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:latex_sheet",
+  "layer": "latexcraft:vulcanized_rubber",
+  "fluid_amount": 0,
+  "result": {
+    "id": "latexcraft:steel_laminator_composite_sheet",
+    "count": 2
+  },
+  "pressing_time": 120,
+  "experience": 0.5,
+  "group": "steel_laminator_composite_sheet"
+}

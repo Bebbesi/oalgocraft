@@ -22,9 +22,10 @@ public final class MemOptConfig {
 
     public static final boolean ENCODER_CACHE_CLEAR =
             ALL_PERF_ENABLED && readBoolean("oalgocraft.mem.encoderCacheClear", true);
-    // Disabled by default: clearing GenerationChunkHolder.futures on border proto-chunks races
-    // with concurrent ChunkGenerationTask steps ("IllegalStateException: Parent chunk missing" at
-    // ChunkMap.applyStep:631 -> Server thread deadlock in getChunkBlocking). Opt-in via property.
+    // Gated opt-in by default: ProtoChunkReleaseHelper now enforces both a radius-8 neighbor
+    // dependency guard (no neighbor within 8 chunks with task != null || generationRefCount > 0 ||
+    // ticketLevel <= 33) and a 200-tick idle threshold to prevent ChunkMap.applyStep parent-chunk
+    // races. TODO(W13): keep default false until flight/teleport soak test proves 0 deadlocks.
     public static final boolean RELEASE_PROTOCHUNKS =
             ALL_PERF_ENABLED && readBoolean("oalgocraft.mem.releaseProtoChunks", false);
     public static final boolean WALL_SHAPE_DEDUP =

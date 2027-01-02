@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " V ",
+    "SPS",
+    "SRS"
+  ],
+  "key": {
+    "V": "latexcraft:crimson_latex_block",
+    "S": "latexcraft:rubber_steel_ingot",
+    "P": "latexcraft:liquid_latex_bucket",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_fluid_manifold_hub",
+    "count": 1
+  }
+}

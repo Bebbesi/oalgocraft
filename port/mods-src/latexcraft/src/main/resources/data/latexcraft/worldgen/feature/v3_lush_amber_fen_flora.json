@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:glowing_resin_bush",
+        "weight": 6
+      },
+      {
+        "data": "latexcraft:crimson_spore_cap",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:crimson_velvet_cap_fungus",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:latex_bulb_plant",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:velvet_moss_carpet",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:rubber_fern",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:glossy_tall_grass",
+        "weight": 4
+      }
+    ]
+  }
+}

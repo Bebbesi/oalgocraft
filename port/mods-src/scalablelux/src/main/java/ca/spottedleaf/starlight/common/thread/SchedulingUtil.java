@@ -6,6 +6,9 @@ import ca.spottedleaf.starlight.interndep.flowsched.executor.LockToken;
 public class SchedulingUtil {
 
     public static void scheduleTask(int ownerTag, Runnable task, int x, int z, int radius) {
+        if (radius < 0) {
+            throw new IllegalArgumentException("radius must be non-negative: " + radius);
+        }
         final int side = radius * 2 + 1;
         final LockToken[] lockTokens = new LockToken[side * side];
         int idx = 0;

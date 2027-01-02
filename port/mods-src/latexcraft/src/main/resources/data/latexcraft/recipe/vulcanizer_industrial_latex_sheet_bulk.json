@@ -1,0 +1,14 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "fluid_kind": "any_latex",
+  "fluid_amount": 500,
+  "min_heat": 80,
+  "result": {
+    "id": "latexcraft:latex_sheet",
+    "count": 5
+  },
+  "cooking_time": 110,
+  "fe_per_tick": 24,
+  "experience": 0.35,
+  "group": "latex_sheet"
+}

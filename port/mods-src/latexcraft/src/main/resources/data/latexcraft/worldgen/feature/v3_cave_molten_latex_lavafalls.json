@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:spring_feature",
+  "requires_block_below": true,
+  "rock_count": 4,
+  "hole_count": 1,
+  "state": {
+    "id": "latexcraft:molten_latex",
+    "properties": {
+      "level": "8",
+      "source": "true"
+    }
+  },
+  "valid_blocks": [
+    "latexcraft:vulcanized_basalt",
+    "latexcraft:goo_infused_basalt",
+    "latexcraft:crimson_resin_stone",
+    "latexcraft:resin_veined_slate",
+    "latexcraft:striated_rubber_strata",
+    "latexcraft:metallic_rubber_shale",
+    "latexcraft:pearlescent_latex_shale",
+    "latexcraft:rubber_waste_rock",
+    "latexcraft:vulcanized_cobble",
+    "latexcraft:mossy_vulcanized_cobble",
+    "latexcraft:citadel_slate_block",
+    "latexcraft:glossy_obsidian_turf",
+    "latexcraft:velvet_mossy_obsidian",
+    "latexcraft:cracked_amethyst_basalt",
+    "latexcraft:cracked_rose_quartz_basalt",
+    "latexcraft:rose_quartz_veined_slate",
+    "latexcraft:mossy_rubber_slate",
+    "latexcraft:glowing_mycelium_turf",
+    "latexcraft:amethyst_geode_bricks",
+    "latexcraft:iridescent_obsidian_pillar_rock",
+    "latexcraft:latex_basin_mud",
+    "latexcraft:citadel_slate_tiles",
+    "latexcraft:vulcanized_basalt_bricks",
+    "latexcraft:cracked_vulcanized_basalt_bricks"
+  ]
+}

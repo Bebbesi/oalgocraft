@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "latexcraft:block/v3_struct_temple_flagstone_paving_3"
+  }
+}

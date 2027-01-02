@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "latexcraft:latex_basin",
-    "latexcraft:pearlescent_latex_marsh"
+    "latexcraft:pearlescent_latex_marsh",
+    "latexcraft:v3_aqua_luminous_kelp_abyss",
+    "latexcraft:v3_aqua_midnight_jellyfish_sea"
   ]
 }

@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-molten-fluid",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.fluid.ModMoltenFluidV3",
+      "method": "register",
+      "game_events_method": "registerGameEvents",
+      "order": 10
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.fluid.client.MoltenLatexFluidClient",
+      "method": "initClient",
+      "order": 10
+    }
+  ],
+  "creative_tab_items": {
+    "fluids": [
+      "molten_latex_bucket"
+    ]
+  },
+  "lang_en": {
+    "block.latexcraft.molten_latex_block": "Molten Black Latex Lava",
+    "fluid.latexcraft.molten_latex": "Molten Black Latex Lava",
+    "fluid.latexcraft.molten_latex_flowing": "Flowing Molten Black Latex Lava",
+    "fluid_type.latexcraft.molten_latex": "Molten Black Latex Lava",
+    "item.latexcraft.molten_latex_bucket": "Molten Black Latex Bucket",
+    "tooltip.latexcraft.molten_latex_bucket.fuel": "High-Energy Fuel: Smelts %s items",
+    "tooltip.latexcraft.molten_latex_bucket.machines": "Powers Vulcanizers & Molten Latex Foundries"
+  },
+  "lang_it": {
+    "block.latexcraft.molten_latex_block": "Lava di Lattice Nero Fuso",
+    "fluid.latexcraft.molten_latex": "Lava di Lattice Nero Fuso",
+    "fluid.latexcraft.molten_latex_flowing": "Lava di Lattice Nero Fuso Scorrevole",
+    "fluid_type.latexcraft.molten_latex": "Lava di Lattice Nero Fuso",
+    "item.latexcraft.molten_latex_bucket": "Secchio di Lattice Nero Fuso",
+    "tooltip.latexcraft.molten_latex_bucket.fuel": "Carburante ad Alta Energia: Fonde %s oggetti",
+    "tooltip.latexcraft.molten_latex_bucket.machines": "Alimenta Vulcanizzatori e Fonderie di Lattice Fuso"
+  },
+  "tags": {
+    "latexcraft:fluid/molten_latex": [
+      "latexcraft:molten_latex",
+      "latexcraft:molten_latex_flowing"
+    ],
+    "c:fluid/molten_latex": [
+      "latexcraft:molten_latex",
+      "latexcraft:molten_latex_flowing"
+    ],
+    "c:item/buckets/molten_latex": [
+      "latexcraft:molten_latex_bucket"
+    ]
+  }
+}

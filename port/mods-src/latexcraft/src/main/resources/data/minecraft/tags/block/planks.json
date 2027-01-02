@@ -3,6 +3,16 @@
   "values": [
     "latexcraft:latex_tree_planks",
     "latexcraft:chrome_latex_planks",
-    "latexcraft:crimson_resin_planks"
+    "latexcraft:crimson_resin_planks",
+    "latexcraft:ash_rubber_pine_planks",
+    "latexcraft:banyan_rubber_planks",
+    "latexcraft:biolum_coralwood_planks",
+    "latexcraft:chrome_ironwood_planks",
+    "latexcraft:cinnabar_canopy_planks",
+    "latexcraft:crystal_blossom_planks",
+    "latexcraft:hollow_root_giant_planks",
+    "latexcraft:obsidian_spirewood_planks",
+    "latexcraft:tendril_mangrove_planks",
+    "latexcraft:weeping_white_latex_planks"
   ]
 }

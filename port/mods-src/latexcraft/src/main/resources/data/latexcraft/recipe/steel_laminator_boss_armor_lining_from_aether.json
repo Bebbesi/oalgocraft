@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:aether_elastomer_ingot",
+  "layer": "latexcraft:steel_laminator_ballistic_mesh",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:steel_laminator_boss_armor_lining",
+    "count": 2
+  },
+  "pressing_time": 260,
+  "experience": 2.6,
+  "group": "steel_laminator_boss_armor_lining"
+}

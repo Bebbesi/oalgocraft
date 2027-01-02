@@ -118,14 +118,27 @@ final class MachineActions {
     /** Two free blocks close to the machine, so an admin does not end up inside a wall. */
     private static BlockPos freeSpotNear(ServerLevel level, BlockPos pos) {
         for (BlockPos spot : BlockPos.withinBoxByManhattanDistance(pos, 3, 4, 3)) {
-            if (isFree(level, spot) && isFree(level, spot.above()) && !isFree(level, spot.below())) {
+            if (isFree(level, spot) && isFree(level, spot.above()) && isSolidGround(level, spot.below())) {
                 return spot.immutable();
             }
         }
-        return pos.above();
+        return clampFallbackPos(pos, level.getMinY(), level.getMaxY());
+    }
+
+    static BlockPos clampFallbackPos(BlockPos pos, int minY, int maxY) {
+        int clampedY = Math.clamp(pos.getY() + 1, minY + 1, Math.max(minY + 1, maxY - 2));
+        return new BlockPos(pos.getX(), clampedY, pos.getZ());
     }
 
     private static boolean isFree(ServerLevel level, BlockPos pos) {
-        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getFluidState(pos).isEmpty();
+        return level.isLoaded(pos)
+                && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+                && level.getFluidState(pos).isEmpty();
+    }
+
+    private static boolean isSolidGround(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos)
+                && (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+                || !level.getFluidState(pos).isEmpty());
     }
 }

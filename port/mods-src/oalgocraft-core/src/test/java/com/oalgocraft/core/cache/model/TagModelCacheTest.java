@@ -347,6 +347,9 @@ class TagModelCacheTest {
                                 ((PackResources.ResourceOutput) args[3]).accept(file, data);
                             }
                             return null;
+                        case "getMetadataSection":
+                        case "close":
+                            return null;
                         default:
                             throw new UnsupportedOperationException(method.getName());
                     }
@@ -370,6 +373,155 @@ class TagModelCacheTest {
             return HexFormat.of().formatHex(md.digest());
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
+        }
+    }
+
+    private static Path writeZip(Path target, Map<String, String> entries) throws IOException {
+        try (java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(Files.newOutputStream(target))) {
+            for (Map.Entry<String, String> e : entries.entrySet()) {
+                zos.putNextEntry(new java.util.zip.ZipEntry(e.getKey()));
+                zos.write(e.getValue().getBytes(StandardCharsets.UTF_8));
+                zos.closeEntry();
+            }
+        }
+        return target;
+    }
+
+    private static net.minecraft.server.packs.PackLocationInfo packInfo(String id) {
+        return new net.minecraft.server.packs.PackLocationInfo(
+                id,
+                net.minecraft.network.chat.Component.literal(id),
+                net.minecraft.server.packs.repository.PackSource.BUILT_IN,
+                java.util.Optional.empty());
+    }
+
+    private static PackResources emptyVirtualPack(String id) {
+        return (PackResources) Proxy.newProxyInstance(PackResources.class.getClassLoader(),
+                new Class<?>[]{PackResources.class}, (proxy, method, args) -> switch (method.getName()) {
+                    case "getNamespaces" -> Set.of("spelunkery");
+                    case "packId" -> id;
+                    case "listResources" -> null;
+                    case "getResource" -> null;
+                    case "getMetadataSection" -> null;
+                    case "close" -> null;
+                    default -> throw new UnsupportedOperationException(method.getName());
+                });
+    }
+
+    @Test
+    void bypassesClientResourcesAndNonTagDirectoriesCompletely(@TempDir Path tempDir) {
+        TagModelCache.setCacheDirForTests(tempDir);
+        TagModelCache.resetCountersForTests();
+        try (var clientRm = new net.minecraft.server.packs.resources.MultiPackResourceManager(
+                net.minecraft.server.packs.PackType.CLIENT_RESOURCES, List.of());
+             var serverRm = new net.minecraft.server.packs.resources.MultiPackResourceManager(
+                net.minecraft.server.packs.PackType.SERVER_DATA, List.of())) {
+            assertEquals(net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
+                    TagPackFingerprint.resolvePackType(clientRm));
+            assertEquals(net.minecraft.server.packs.PackType.SERVER_DATA,
+                    TagPackFingerprint.resolvePackType(serverRm));
+
+            assertFalse(TagModelCache.isCacheable("tags/block", clientRm),
+                    "CLIENT_RESOURCES TagLoader must always be bypassed");
+            assertFalse(TagModelCache.isCacheable("flare/modules", clientRm),
+                    "Veil client flare/quasar TagLoader must be bypassed");
+            assertFalse(TagModelCache.isCacheable("flare/modules", serverRm),
+                    "Non-tags/ directories must be bypassed so content-scoped tags/ fingerprint stays sound");
+            assertTrue(TagModelCache.isCacheable("tags/block", serverRm));
+
+            assertNull(TagModelCache.tryLoad("flare/modules", clientRm));
+            assertNull(TagModelCache.tryLoad("tags/block", clientRm));
+            TagModelCache.store("flare/modules", clientRm, Map.of());
+            assertEquals(0, TagModelCache.totalHits());
+            assertEquals(0, TagModelCache.totalMisses());
+            assertNull(TagModelCache.flushSummaryNowForTests());
+        } finally {
+            TagModelCache.setCacheDirForTests(null);
+            TagModelCache.resetCountersForTests();
+        }
+    }
+
+    @Test
+    void contentScopedServerFingerprintHitsWarmAcrossNonTagModsEmptyVirtualOrderAndHashSetValues(@TempDir Path tempDir)
+            throws Exception {
+        TagModelCache.setCacheDirForTests(tempDir.resolve("tag-cache"));
+        TagModelCache.resetCountersForTests();
+        try {
+            Path taggedJar = writeZip(tempDir.resolve("tagged_mod.jar"), Map.of(
+                    "data/demo/tags/block/ores.json", "{\"values\":[\"minecraft:stone\"]}"));
+            Path clientOnlyJarV1 = writeZip(tempDir.resolve("mezz_config_gui.jar"), Map.of(
+                    "assets/mezz_config/textures/gui.png", "png-v1",
+                    "data/mezz_config/recipe/noop.json", "{}"));
+
+            Identifier dynTagId = Identifier.fromNamespaceAndPath("create", "tags/item/runtime_generated/wood.json");
+            // Simulate Create dynamic_data HashSet iteration order flipping between Run 1 and Run 2!
+            PackResources dynPackRun1 = virtualPack(dynTagId,
+                    () -> new ByteArrayInputStream("{\"values\":[\"macabre:dried_wood\",\"macabre:dried_log\"]}".getBytes(StandardCharsets.UTF_8)));
+            PackResources dynPackRun2 = virtualPack(dynTagId,
+                    () -> new ByteArrayInputStream("{\"values\":[\"macabre:dried_log\",\"macabre:dried_wood\"]}".getBytes(StandardCharsets.UTF_8)));
+            PackResources dynPackChanged = virtualPack(dynTagId,
+                    () -> new ByteArrayInputStream("{\"values\":[\"macabre:dried_log\",\"macabre:dried_wood\",\"macabre:extra\"]}".getBytes(StandardCharsets.UTF_8)));
+            PackResources emptySpelunkery = emptyVirtualPack("spelunkery:generated_pack");
+
+            // Boot 1 (cold): [taggedJar, clientOnlyJarV1, emptySpelunkery, dynPackRun1]
+            String fpRun1;
+            try (var fpTagged1 = new net.minecraft.server.packs.FilePackResources(
+                         packInfo("tagged"), new net.minecraft.server.packs.FilePackResources.SharedZipFileAccess(taggedJar.toFile()), "");
+                 var fpUi1 = new net.minecraft.server.packs.FilePackResources(
+                         packInfo("mezz"), new net.minecraft.server.packs.FilePackResources.SharedZipFileAccess(clientOnlyJarV1.toFile()), "");
+                 var rm1 = new net.minecraft.server.packs.resources.MultiPackResourceManager(
+                         net.minecraft.server.packs.PackType.SERVER_DATA,
+                         List.of(fpTagged1, fpUi1, emptySpelunkery, dynPackRun1))) {
+                fpRun1 = TagPackFingerprint.forResourceManager(rm1);
+                assertNull(TagModelCache.tryLoad("tags/block", rm1));
+                Map<Identifier, List<net.minecraft.tags.TagLoader.EntryWithSource>> built = Map.of(
+                        Identifier.fromNamespaceAndPath("demo", "ores"),
+                        List.of(new net.minecraft.tags.TagLoader.EntryWithSource(
+                                net.minecraft.tags.TagEntry.element(Identifier.parse("minecraft:stone")),
+                                "tagged", false)));
+                TagModelCache.store("tags/block", rm1, built);
+            }
+            assertEquals(0, TagModelCache.totalHits());
+            assertEquals(1, TagModelCache.totalMisses());
+
+            // Update client-only JAR (still 0 tags/), reorder emptySpelunkery AFTER dynPack, and flip dynPack HashSet order!
+            writeZip(clientOnlyJarV1, Map.of("assets/mezz_config/textures/gui.png", "png-v2-completely-different-size"));
+
+            // Boot 2 (warm): MUST produce exact same fingerprint and achieve 100% HIT / 0 MISS!
+            try (var fpTagged2 = new net.minecraft.server.packs.FilePackResources(
+                         packInfo("tagged"), new net.minecraft.server.packs.FilePackResources.SharedZipFileAccess(taggedJar.toFile()), "");
+                 var fpUi2 = new net.minecraft.server.packs.FilePackResources(
+                         packInfo("mezz"), new net.minecraft.server.packs.FilePackResources.SharedZipFileAccess(clientOnlyJarV1.toFile()), "");
+                 var rm2 = new net.minecraft.server.packs.resources.MultiPackResourceManager(
+                         net.minecraft.server.packs.PackType.SERVER_DATA,
+                         List.of(fpTagged2, fpUi2, dynPackRun2, emptySpelunkery))) {
+                String fpRun2 = TagPackFingerprint.forResourceManager(rm2);
+                assertEquals(fpRun1, fpRun2,
+                        "Non-tag mod update, empty virtual pack reorder, and HashSet value order must NOT invalidate server tags");
+
+                var loaded = TagModelCache.tryLoad("tags/block", rm2);
+                assertNotNull(loaded, "Warm server reload must HIT TagModelCache");
+                assertEquals(1, loaded.size());
+            }
+            assertEquals(1, TagModelCache.totalHits());
+            assertEquals(1, TagModelCache.totalMisses());
+            String summary = TagModelCache.flushSummaryNowForTests();
+            assertNotNull(summary);
+            assertTrue(summary.contains("hits=1 misses=1"), summary);
+
+            // Boot 3: real tag content addition in dynamic pack MUST invalidate!
+            try (var fpTagged3 = new net.minecraft.server.packs.FilePackResources(
+                         packInfo("tagged"), new net.minecraft.server.packs.FilePackResources.SharedZipFileAccess(taggedJar.toFile()), "");
+                 var rm3 = new net.minecraft.server.packs.resources.MultiPackResourceManager(
+                         net.minecraft.server.packs.PackType.SERVER_DATA,
+                         List.of(fpTagged3, dynPackChanged))) {
+                assertNotEquals(fpRun1, TagPackFingerprint.forResourceManager(rm3),
+                        "Real tag value addition must invalidate TagPackFingerprint");
+                assertNull(TagModelCache.tryLoad("tags/block", rm3));
+            }
+        } finally {
+            TagModelCache.setCacheDirForTests(null);
+            TagModelCache.resetCountersForTests();
         }
     }
 }

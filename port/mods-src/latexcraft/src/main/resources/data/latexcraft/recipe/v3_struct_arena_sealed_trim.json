@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "OGO",
+    "FCF",
+    "OGO"
+  ],
+  "key": {
+    "O": "minecraft:obsidian",
+    "G": "latexcraft:gilded_obsidian_bricks",
+    "F": "latexcraft:v3_struct_obsidian_latex_fortress_brick",
+    "C": "minecraft:crying_obsidian"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_arena_sealed_trim",
+    "count": 4
+  }
+}

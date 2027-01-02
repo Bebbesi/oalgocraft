@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_abyssal_angler_eel_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -16181982
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -13969696
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#latexcraft:is_flooded_cavern_latex",
+  "spawners": [
+    {
+      "type": "latexcraft:v3_cave_aquifer_newt",
+      "weight": 30,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      }
+    }
+  ]
+}

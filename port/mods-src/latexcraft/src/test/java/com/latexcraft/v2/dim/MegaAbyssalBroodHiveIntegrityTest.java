@@ -552,7 +552,8 @@ class MegaAbyssalBroodHiveIntegrityTest {
         for (JsonElement el : tagObj.getAsJsonArray("values")) {
             tagBiomes.add(el.getAsString());
         }
-        assertEquals(EXPECTED_10_BIOMES, tagBiomes, "Biome tag must cover all 10 latex_dimension biomes");
+        com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                EXPECTED_10_BIOMES, tagBiomes, dataRoot, STRUCTURE_ID);
 
         // 4 Curated Chest Loot Tables
         List<String> stems = List.of(

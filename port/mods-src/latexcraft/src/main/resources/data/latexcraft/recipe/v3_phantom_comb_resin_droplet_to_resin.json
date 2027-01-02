@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DD",
+    "DD"
+  ],
+  "key": {
+    "D": "latexcraft:v3_phantom_comb_resin_droplet"
+  },
+  "result": {
+    "id": "latexcraft:bio_synthesizer_luminous_resin",
+    "count": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_cinder_ember_wisp",
+    "latexcraft:v3_molten_latex_strider",
+    "latexcraft:v3_obsidian_leviathan",
+    "latexcraft:v3_obsidian_spire_golem",
+    "latexcraft:v3_thermal_vent_pup",
+    "latexcraft:v3_volcanic_magma_slime"
+  ]
+}

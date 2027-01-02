@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_struct_ribbed_bulkhead_0",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/v3_struct_ribbed_bulkhead_1",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_ribbed_bulkhead_2",
+        "weight": 3
+      }
+    ]
+  }
+}

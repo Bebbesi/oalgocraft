@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:ferro_polymer_ingot",
+  "secondary": "latexcraft:raw_vulcanite",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:molten_foundry_steel_ingot",
+    "count": 3
+  },
+  "cooking_time": 200,
+  "experience": 1.45,
+  "group": "molten_foundry_steel_ingot"
+}

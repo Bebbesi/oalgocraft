@@ -1,0 +1,66 @@
+[
+  {
+    "type": "group",
+    "name": "10_ARCH_AO",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Crimson_Sole_Crevice_AO",
+        "base_color": [0.18, 0.010, 0.025],
+        "channels": {
+          "Roughness": 0.20
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "00_CRIMSON_LACQUER_SOLE",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Lacquer_Edge_Specular",
+        "base_color": [0.688, 0.072, 0.132],
+        "channels": {
+          "Roughness": 0.10
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Lacquer_Sheen_Breakup",
+        "channels": {
+          "Roughness": 0.125
+        },
+        "active_channels": ["Roughness"]
+      },
+      {
+        "type": "fill",
+        "name": "Lacquer_MicroPore_Polish",
+        "channels": {
+          "Height": 0.0
+        },
+        "active_channels": ["Height"]
+      },
+      {
+        "type": "fill",
+        "name": "Signature_Ruby_Lacquer_Core",
+        "base_color": [0.568, 0.049, 0.097],
+        "channels": {
+          "Roughness": 0.125,
+          "Metallic": 0.0,
+          "Height": 0.0
+        }
+      }
+    ]
+  }
+]

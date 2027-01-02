@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cave_umbrella"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cave_umbrella",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cave_umbrella",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cave_umbrella",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cave_umbrella_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cave_umbrella_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cave_umbrella_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cave_umbrella_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cave_umbrella_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cave_umbrella_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cave_umbrella_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_cave_umbrella_var3",
+        "y": 270
+      }
+    ]
+  }
+}

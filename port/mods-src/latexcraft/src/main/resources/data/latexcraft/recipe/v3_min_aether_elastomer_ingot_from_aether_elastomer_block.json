@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:aether_elastomer_block"
+  ],
+  "result": {
+    "id": "latexcraft:aether_elastomer_ingot",
+    "count": 9
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/raw_ferro_polymer_block"
+      },
+      {
+        "model": "latexcraft:block/raw_ferro_polymer_block",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/raw_ferro_polymer_block",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/raw_ferro_polymer_block",
+        "y": 270
+      }
+    ]
+  }
+}

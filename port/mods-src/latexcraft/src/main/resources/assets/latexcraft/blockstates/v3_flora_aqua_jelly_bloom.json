@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_aqua_jelly_bloom"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_jelly_bloom",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_jelly_bloom",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_jelly_bloom",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_jelly_bloom_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_jelly_bloom_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_jelly_bloom_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_jelly_bloom_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_jelly_bloom_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_jelly_bloom_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_jelly_bloom_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_jelly_bloom_var3",
+        "y": 270
+      }
+    ]
+  }
+}
