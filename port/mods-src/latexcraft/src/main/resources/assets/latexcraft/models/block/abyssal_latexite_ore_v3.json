@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "latexcraft:block/abyssal_latexite_ore_v3"
+  }
+}

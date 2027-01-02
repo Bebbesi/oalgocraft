@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:v3_crystal_reef_seahorse_silicone_shard",
+    "latexcraft:v3_crystal_reef_seahorse_silicone_shard"
+  ],
+  "result": {
+    "id": "latexcraft:refined_silicone",
+    "count": 1
+  }
+}

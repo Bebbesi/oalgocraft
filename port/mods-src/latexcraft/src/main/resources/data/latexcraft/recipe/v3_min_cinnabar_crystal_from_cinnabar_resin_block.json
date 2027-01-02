@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:cinnabar_resin_block"
+  ],
+  "result": {
+    "id": "latexcraft:cinnabar_crystal",
+    "count": 9
+  }
+}

@@ -2,6 +2,7 @@ package com.latexcraft;
 
 import com.latexcraft.v2.ModCreativeTabV2;
 import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v3.ModV3CreativeEntries;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -167,6 +168,33 @@ public final class ModCreativeTab {
         return List.copyOf(unified);
     }
 
+    /**
+     * Pure-Java unified ordering resolver extending {@link #resolveUnifiedItemPaths(Collection, Collection)}
+     * with LatexCraft V3 creative-tab entries in {@link ModV3CreativeEntries}'s curated category order,
+     * with zero duplicates.
+     */
+    public static List<String> resolveUnifiedItemPaths(
+            Collection<String> v1RegisteredPaths,
+            Collection<String> v2AvailablePaths,
+            Collection<String> v3AvailablePaths
+    ) {
+        List<String> v1v2 = resolveUnifiedItemPaths(v1RegisteredPaths, v2AvailablePaths);
+        List<String> v3Ordered = ModV3CreativeEntries.resolveOrderedV3ItemPaths(v3AvailablePaths);
+        List<String> unified = new ArrayList<>(v1v2.size() + v3Ordered.size());
+        Set<String> emitted = new HashSet<>(v1v2.size() + v3Ordered.size());
+        for (String path : v1v2) {
+            if (emitted.add(path)) {
+                unified.add(path);
+            }
+        }
+        for (String path : v3Ordered) {
+            if (emitted.add(path)) {
+                unified.add(path);
+            }
+        }
+        return List.copyOf(unified);
+    }
+
     private static void populateDisplayItems(
             CreativeModeTab.ItemDisplayParameters parameters,
             CreativeModeTab.Output output
@@ -179,7 +207,11 @@ public final class ModCreativeTab {
             }
         }
 
-        Set<Item> emittedItems = new HashSet<>(registeredByPath.size() + ModIdsV2.ALL_V2_ITEM_IDS.size());
+        Set<Item> emittedItems = new HashSet<>(
+                registeredByPath.size()
+                        + ModIdsV2.ALL_V2_ITEM_IDS.size()
+                        + ModV3CreativeEntries.CURATED_V3_ITEM_IDS.size()
+        );
         for (String path : resolveOrderedItemPaths(registeredByPath.keySet())) {
             Item item = registeredByPath.get(path);
             if (item != null && emittedItems.add(item)) {
@@ -188,6 +220,13 @@ public final class ModCreativeTab {
         }
         for (String path : ModCreativeTabV2.resolveOrderedV2ItemPaths(ModIdsV2.ALL_V2_ITEM_IDS)) {
             BuiltInRegistries.ITEM.getOptional(ModIdsV2.id(path)).ifPresent(item -> {
+                if (item != Items.AIR && emittedItems.add(item)) {
+                    output.accept(item);
+                }
+            });
+        }
+        for (String path : ModV3CreativeEntries.CURATED_V3_ITEM_IDS) {
+            BuiltInRegistries.ITEM.getOptional(ModIds.id(path)).ifPresent(item -> {
                 if (item != Items.AIR && emittedItems.add(item)) {
                     output.accept(item);
                 }

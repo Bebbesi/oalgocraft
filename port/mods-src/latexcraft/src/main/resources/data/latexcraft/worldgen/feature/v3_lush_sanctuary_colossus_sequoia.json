@@ -1,0 +1,8 @@
+{
+  "type": "latexcraft:giant_latex_sequoia",
+  "min_height": 24,
+  "max_height": 36,
+  "canopy_tiers": 5,
+  "tendril_chance": 0.44,
+  "resin_node_chance": 0.34
+}

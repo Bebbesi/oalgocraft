@@ -612,6 +612,61 @@ class CliAndPowerShellTests(unittest.TestCase):
             self.assertNotEqual(r3.returncode, 0)
             self.assertTrue(rad.is_file(), "Radiante must remain active when no Iris JAR exists")
 
+    def test_kairavk_excluded_from_packaging_and_purged_by_server_loader(self):
+        import zipfile
+        self.assertTrue(package.is_deprecated_mod_jar("kaira-fractal-vulkan-26.4-1.0.0.jar"))
+        self.assertTrue(package.is_deprecated_mod_jar("KairaVK-1.0.0.jar"))
+        self.assertFalse(package.is_deprecated_mod_jar("_oalgomind-1.0.0-mc26.4.jar"))
+        self.assertFalse(package.is_deprecated_mod_jar("iris-neoforge-1.12.5+mc26.4.1.jar"))
+        self.assertFalse(package.is_server_jar("kaira-fractal-vulkan-26.4-1.0.0.jar"))
+        self.assertFalse(server_loader.is_server_mod({"filename": "kaira-fractal-vulkan-26.4-1.0.0.jar", "server_side": "required"}))
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "repo"
+            (root / "config" / "oalgomind" / "schematics").mkdir(parents=True)
+            (root / "config" / "pack.toml").write_text("ok = true\n", encoding="utf-8")
+            (root / "config" / "kaira_vk_pipeline_cache.kfnx4").write_bytes(b"kvk-cache")
+            (root / "config" / "oalgomind" / "schematics" / "kaira_dream_bedroom_7x9.json").write_text("{}", encoding="utf-8")
+            outdir = Path(d) / "out"
+            zip_path, _count, _digest = package.build_modpack_zip(outdir, root=root)
+            with zipfile.ZipFile(zip_path) as zf:
+                names = set(zf.namelist())
+                self.assertIn("config/pack.toml", names)
+                self.assertIn("config/oalgomind/schematics/kaira_dream_bedroom_7x9.json", names)
+                self.assertNotIn("config/kaira_vk_pipeline_cache.kfnx4", names)
+
+            srv = Path(d) / "srv"
+            (srv / "mods").mkdir(parents=True)
+            (srv / "config" / "oalgomind" / "schematics").mkdir(parents=True)
+            (srv / "config" / "kairavk").mkdir(parents=True)
+            (srv / "local" / "crash_assistant" / "mod_data_cache_v5").mkdir(parents=True)
+
+            kvk_jar = srv / "mods" / "kaira-fractal-vulkan-26.4-1.0.0.jar"
+            kvk_dis = srv / "mods" / "kairavk-1.0.0.jar.disabled"
+            keep_jar = srv / "mods" / "Create-Suite-26.4.jar"
+            kvk_cache = srv / "config" / "kaira_vk_pipeline_cache.kfnx4"
+            kvk_dir_cfg = srv / "config" / "kairavk" / "options.toml"
+            keep_oalgomind = srv / "config" / "oalgomind" / "schematics" / "kaira_dream_bedroom_7x9.json"
+            kvk_crash = srv / "local" / "crash_assistant" / "mod_data_cache_v5" / "kaira-fractal-vulkan-26.4-1.0.0.jar.mod_data.json"
+            keep_crash = srv / "local" / "crash_assistant" / "mod_data_cache_v5" / "Create-Suite-26.4.jar.mod_data.json"
+
+            for p in (kvk_jar, kvk_dis, keep_jar, kvk_cache, kvk_dir_cfg, keep_oalgomind, kvk_crash, keep_crash):
+                p.write_bytes(b"data")
+
+            state = {"mods": {"kaira-fractal-vulkan-26.4-1.0.0.jar": {"size": 4, "mtime": 0}}, "files": {}}
+            with mock.patch.object(server_loader, "ROOT", root):
+                server_loader.sync_pack_files(srv, state)
+
+            self.assertFalse(kvk_jar.exists())
+            self.assertFalse(kvk_dis.exists())
+            self.assertFalse(kvk_cache.exists())
+            self.assertFalse((srv / "config" / "kairavk").exists())
+            self.assertFalse(kvk_crash.exists())
+            self.assertNotIn("kaira-fractal-vulkan-26.4-1.0.0.jar", state["mods"])
+            self.assertTrue(keep_jar.exists())
+            self.assertTrue(keep_oalgomind.exists())
+            self.assertTrue(keep_crash.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

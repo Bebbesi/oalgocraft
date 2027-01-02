@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "latexcraft:luminous_amber_stalagmite",
+          "properties": {
+            "waterlogged": "false"
+          }
+        },
+        "weight": 5
+      },
+      {
+        "data": {
+          "id": "latexcraft:glowing_resin_geode_bud",
+          "properties": {
+            "waterlogged": "false"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "latexcraft:obsidian_crystal_cluster_tall",
+          "properties": {
+            "waterlogged": "false"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:crimson_spore_cap",
+        "weight": 3
+      },
+      {
+        "data": "latexcraft:black_latex_mushroom",
+        "weight": 3
+      }
+    ]
+  }
+}

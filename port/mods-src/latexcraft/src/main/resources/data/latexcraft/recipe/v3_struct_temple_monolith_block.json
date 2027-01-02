@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "VV",
+    "VL"
+  ],
+  "key": {
+    "V": "latexcraft:vulcanized_basalt",
+    "L": "latexcraft:black_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_temple_monolith_block",
+    "count": 4
+  }
+}

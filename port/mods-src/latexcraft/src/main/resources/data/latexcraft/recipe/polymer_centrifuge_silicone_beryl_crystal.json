@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": "latexcraft:silicone_beryl_crystal",
+  "primary_output": {
+    "id": "latexcraft:silicone_beryl_dust",
+    "count": 2
+  },
+  "byproduct_output": {
+    "id": "latexcraft:refined_silicone",
+    "count": 1
+  },
+  "byproduct_chance": 0.45,
+  "process_time": 160,
+  "fe_per_tick": 24,
+  "experience": 0.6,
+  "group": "polymer_centrifuge"
+}

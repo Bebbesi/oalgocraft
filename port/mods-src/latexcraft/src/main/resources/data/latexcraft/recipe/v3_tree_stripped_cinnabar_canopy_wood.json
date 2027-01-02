@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "key": {
+    "#": "latexcraft:stripped_cinnabar_canopy_log"
+  },
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "result": {
+    "id": "latexcraft:stripped_cinnabar_canopy_wood",
+    "count": 3
+  }
+}

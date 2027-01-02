@@ -1,0 +1,366 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:add",
+    "left": {
+      "type": "minecraft:spline",
+      "spline": {
+        "coordinate": "latexcraft:v3/continents",
+        "points": [
+          {
+            "location": -1.0,
+            "value": {
+              "coordinate": "latexcraft:v3/peaks_valleys",
+              "points": [
+                { "location": -1.0, "value": -1.24, "derivative": 0.0 },
+                { "location": -0.2, "value": -1.16, "derivative": 0.0 },
+                { "location": 0.45, "value": -1.04, "derivative": 0.0 },
+                { "location": 0.85, "value": -0.92, "derivative": 0.0 },
+                { "location": 1.0, "value": -0.84, "derivative": 0.0 }
+              ]
+            },
+            "derivative": 0.0
+          },
+          {
+            "location": -0.56,
+            "value": {
+              "coordinate": "latexcraft:v3/peaks_valleys",
+              "points": [
+                { "location": -1.0, "value": -1.08, "derivative": 0.0 },
+                { "location": -0.2, "value": -0.98, "derivative": 0.0 },
+                { "location": 0.35, "value": -0.86, "derivative": 0.0 },
+                { "location": 0.8, "value": -0.76, "derivative": 0.0 },
+                { "location": 1.0, "value": -0.68, "derivative": 0.0 }
+              ]
+            },
+            "derivative": 0.0
+          },
+          {
+            "location": -0.32,
+            "value": {
+              "coordinate": "latexcraft:v3/peaks_valleys",
+              "points": [
+                { "location": -1.0, "value": -0.94, "derivative": 0.0 },
+                { "location": -0.2, "value": -0.82, "derivative": 0.0 },
+                { "location": 0.3, "value": -0.75, "derivative": 0.0 },
+                { "location": 0.75, "value": -0.66, "derivative": 0.0 },
+                { "location": 1.0, "value": -0.56, "derivative": 0.0 }
+              ]
+            },
+            "derivative": 0.0
+          },
+          {
+            "location": -0.16,
+            "value": {
+              "coordinate": "latexcraft:v3/erosion",
+              "points": [
+                {
+                  "location": -0.32,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.88, "derivative": 0.0 },
+                      { "location": -0.6, "value": -0.64, "derivative": 0.0 },
+                      { "location": 0.0, "value": -0.1, "derivative": 0.0 },
+                      { "location": 0.6, "value": 0.45, "derivative": 0.0 },
+                      { "location": 1.0, "value": 0.82, "derivative": 0.0 }
+                    ]
+                  },
+                  "derivative": 0.0
+                },
+                {
+                  "location": 0.05,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.86, "derivative": 0.0 },
+                      { "location": -0.4, "value": -0.68, "derivative": 0.0 },
+                      { "location": 0.2, "value": -0.45, "derivative": 0.0 },
+                      { "location": 0.7, "value": -0.2, "derivative": 0.0 },
+                      { "location": 1.0, "value": 0.02, "derivative": 0.0 }
+                    ]
+                  },
+                  "derivative": 0.0
+                },
+                {
+                  "location": 0.35,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.86, "derivative": 0.0 },
+                      { "location": -0.3, "value": -0.74, "derivative": 0.0 },
+                      { "location": 0.4, "value": -0.68, "derivative": 0.0 },
+                      { "location": 1.0, "value": -0.56, "derivative": 0.0 }
+                    ]
+                  },
+                  "derivative": 0.0
+                }
+              ]
+            },
+            "derivative": 0.0
+          },
+          {
+            "location": 0.12,
+            "value": {
+              "coordinate": "latexcraft:v3/erosion",
+              "points": [
+                {
+                  "location": -0.45,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.9, "derivative": 0.0 },
+                      { "location": -0.74, "value": -0.7, "derivative": 0.0 },
+                      { "location": -0.4, "value": -0.15, "derivative": 0.0 },
+                      { "location": 0.15, "value": 0.5, "derivative": 0.0 },
+                      {
+                        "location": 0.58,
+                        "value": {
+                          "coordinate": "latexcraft:v3/ridges",
+                          "points": [
+                            { "location": -0.15, "value": 0.92, "derivative": 0.0 },
+                            { "location": 0.15, "value": 1.1, "derivative": 0.0 }
+                          ]
+                        },
+                        "derivative": 0.0
+                      },
+                      {
+                        "location": 0.85,
+                        "value": {
+                          "coordinate": "latexcraft:v3/ridges",
+                          "points": [
+                            { "location": -0.18, "value": 1.08, "derivative": 0.0 },
+                            { "location": 0.18, "value": 1.3, "derivative": 0.0 }
+                          ]
+                        },
+                        "derivative": 0.0
+                      },
+                      {
+                        "location": 1.0,
+                        "value": {
+                          "coordinate": "latexcraft:v3/ridges",
+                          "points": [
+                            { "location": -0.2, "value": 0.88, "derivative": 0.0 },
+                            { "location": 0.2, "value": 1.4, "derivative": 0.0 }
+                          ]
+                        },
+                        "derivative": 0.0
+                      }
+                    ]
+                  },
+                  "derivative": 0.0
+                },
+                {
+                  "location": -0.22,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.88, "derivative": 0.0 },
+                      { "location": -0.68, "value": -0.68, "derivative": 0.0 },
+                      { "location": -0.25, "value": -0.28, "derivative": 0.0 },
+                      { "location": 0.3, "value": 0.18, "derivative": 0.0 },
+                      { "location": 0.75, "value": 0.62, "derivative": 0.0 },
+                      { "location": 1.0, "value": 0.88, "derivative": 0.0 }
+                    ]
+                  },
+                  "derivative": 0.0
+                },
+                {
+                  "location": 0.04,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.92, "derivative": 0.0 },
+                      { "location": -0.74, "value": -0.76, "derivative": 0.0 },
+                      { "location": -0.35, "value": -0.58, "derivative": 0.0 },
+                      { "location": 0.2, "value": -0.32, "derivative": 0.0 },
+                      { "location": 0.7, "value": 0.04, "derivative": 0.0 },
+                      { "location": 1.0, "value": 0.3, "derivative": 0.0 }
+                    ]
+                  },
+                  "derivative": 0.0
+                },
+                {
+                  "location": 0.32,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.88, "derivative": 0.0 },
+                      { "location": -0.65, "value": -0.74, "derivative": 0.0 },
+                      { "location": 0.1, "value": -0.71, "derivative": 0.0 },
+                      { "location": 0.65, "value": -0.66, "derivative": 0.0 },
+                      { "location": 1.0, "value": -0.5, "derivative": 0.0 }
+                    ]
+                  },
+                  "derivative": 0.0
+                },
+                {
+                  "location": 0.75,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.85, "derivative": 0.0 },
+                      { "location": -0.55, "value": -0.74, "derivative": 0.0 },
+                      { "location": 0.3, "value": -0.72, "derivative": 0.0 },
+                      { "location": 1.0, "value": -0.62, "derivative": 0.0 }
+                    ]
+                  },
+                  "derivative": 0.0
+                }
+              ]
+            },
+            "derivative": 0.0
+          },
+          {
+            "location": 0.55,
+            "value": {
+              "coordinate": "latexcraft:v3/erosion",
+              "points": [
+                {
+                  "location": -0.45,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.86, "derivative": 0.0 },
+                      { "location": -0.72, "value": -0.62, "derivative": 0.0 },
+                      { "location": -0.35, "value": -0.02, "derivative": 0.0 },
+                      { "location": 0.18, "value": 0.62, "derivative": 0.0 },
+                      {
+                        "location": 0.58,
+                        "value": {
+                          "coordinate": "latexcraft:v3/ridges",
+                          "points": [
+                            { "location": -0.15, "value": 1.04, "derivative": 0.0 },
+                            { "location": 0.15, "value": 1.22, "derivative": 0.0 }
+                          ]
+                        },
+                        "derivative": 0.0
+                      },
+                      {
+                        "location": 0.85,
+                        "value": {
+                          "coordinate": "latexcraft:v3/ridges",
+                          "points": [
+                            { "location": -0.18, "value": 1.18, "derivative": 0.0 },
+                            { "location": 0.18, "value": 1.38, "derivative": 0.0 }
+                          ]
+                        },
+                        "derivative": 0.0
+                      },
+                      {
+                        "location": 1.0,
+                        "value": {
+                          "coordinate": "latexcraft:v3/ridges",
+                          "points": [
+                            { "location": -0.2, "value": 0.94, "derivative": 0.0 },
+                            { "location": 0.2, "value": 1.48, "derivative": 0.0 }
+                          ]
+                        },
+                        "derivative": 0.0
+                      }
+                    ]
+                  },
+                  "derivative": 0.0
+                },
+                {
+                  "location": -0.2,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.85, "derivative": 0.0 },
+                      { "location": -0.65, "value": -0.62, "derivative": 0.0 },
+                      { "location": -0.2, "value": -0.18, "derivative": 0.0 },
+                      { "location": 0.35, "value": 0.32, "derivative": 0.0 },
+                      { "location": 0.8, "value": 0.74, "derivative": 0.0 },
+                      { "location": 1.0, "value": 0.98, "derivative": 0.0 }
+                    ]
+                  },
+                  "derivative": 0.0
+                },
+                {
+                  "location": 0.06,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.9, "derivative": 0.0 },
+                      { "location": -0.7, "value": -0.72, "derivative": 0.0 },
+                      { "location": -0.3, "value": -0.5, "derivative": 0.0 },
+                      { "location": 0.25, "value": -0.2, "derivative": 0.0 },
+                      { "location": 0.75, "value": 0.16, "derivative": 0.0 },
+                      { "location": 1.0, "value": 0.42, "derivative": 0.0 }
+                    ]
+                  },
+                  "derivative": 0.0
+                },
+                {
+                  "location": 0.34,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.86, "derivative": 0.0 },
+                      { "location": -0.6, "value": -0.72, "derivative": 0.0 },
+                      { "location": 0.15, "value": -0.68, "derivative": 0.0 },
+                      { "location": 0.7, "value": -0.6, "derivative": 0.0 },
+                      { "location": 1.0, "value": -0.44, "derivative": 0.0 }
+                    ]
+                  },
+                  "derivative": 0.0
+                },
+                {
+                  "location": 0.75,
+                  "value": {
+                    "coordinate": "latexcraft:v3/peaks_valleys",
+                    "points": [
+                      { "location": -1.0, "value": -0.84, "derivative": 0.0 },
+                      { "location": -0.5, "value": -0.73, "derivative": 0.0 },
+                      { "location": 0.35, "value": -0.7, "derivative": 0.0 },
+                      { "location": 1.0, "value": -0.58, "derivative": 0.0 }
+                    ]
+                  },
+                  "derivative": 0.0
+                }
+              ]
+            },
+            "derivative": 0.0
+          }
+        ]
+      }
+    },
+    "right": {
+      "type": "minecraft:add",
+      "left": "latexcraft:v3/spire_jaggedness",
+      "right": {
+        "type": "minecraft:mul",
+        "left": {
+          "type": "minecraft:spline",
+          "spline": {
+            "coordinate": "latexcraft:v3/continents",
+            "points": [
+              { "location": -1.0, "value": 0.12, "derivative": 0.0 },
+              { "location": -0.52, "value": 0.16, "derivative": 0.0 },
+              { "location": -0.32, "value": 0.1, "derivative": 0.0 },
+              { "location": -0.18, "value": 0.0, "derivative": 0.0 }
+            ]
+          }
+        },
+        "right": {
+          "type": "minecraft:clamp",
+          "input": {
+            "type": "minecraft:add",
+            "left": {
+              "type": "minecraft:noise",
+              "noise": "minecraft:surface",
+              "xz_scale": 0.38,
+              "y_scale": 0.0,
+              "shift_x": "minecraft:shift_x",
+              "shift_z": "minecraft:shift_z"
+            },
+            "right": 0.04
+          },
+          "min": -0.35,
+          "max": 0.85
+        }
+      }
+    }
+  }
+}

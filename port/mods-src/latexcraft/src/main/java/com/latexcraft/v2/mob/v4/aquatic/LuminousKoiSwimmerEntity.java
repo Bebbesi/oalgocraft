@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v4.aquatic;
 
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.fluid.ModFluidsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -301,12 +302,24 @@ public class LuminousKoiSwimmerEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSoundsV2.DIM_AMBIENT_DRIP.get();
+        return ModSoundsV2.V4_KOI_SPLASH.get();
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.50F;
     }
 
     @Override
     public int getAmbientSoundInterval() {
-        return 220;
+        return 320;
     }
 
     @Override

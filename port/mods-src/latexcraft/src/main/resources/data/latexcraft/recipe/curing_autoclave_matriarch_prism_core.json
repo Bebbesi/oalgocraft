@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:prismatic_amber_gem",
+  "fluid_type": "any_goo",
+  "fluid_amount": 750,
+  "required_pressure": 850,
+  "result": {
+    "id": "latexcraft:matriarch_prism_core",
+    "count": 1
+  },
+  "curing_time": 280,
+  "fe_per_tick": 44,
+  "experience": 1.75,
+  "preserve_components": false,
+  "group": "curing_autoclave",
+  "reagent": "latexcraft:refined_silicone"
+}

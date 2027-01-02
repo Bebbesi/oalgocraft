@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:add",
+  "left": {
+    "type": "minecraft:squeeze",
+    "input": {
+      "type": "minecraft:upscale",
+      "input": {
+        "type": "minecraft:lerp",
+        "alpha": {
+          "type": "minecraft:gradient",
+          "axis": "y",
+          "from_coordinate": -52,
+          "from_value": 0.0,
+          "to_coordinate": -44,
+          "to_value": 1.0
+        },
+        "first": 1.8,
+        "second": {
+          "type": "minecraft:min",
+          "left": "latexcraft:v3/base_terrain",
+          "right": "latexcraft:v3/caves"
+        }
+      },
+      "x": {
+        "cell_size": 4,
+        "mode": "interpolate_linear"
+      },
+      "y": {
+        "cell_size": 4,
+        "mode": "interpolate_linear"
+      },
+      "z": {
+        "cell_size": 4,
+        "mode": "interpolate_linear"
+      }
+    }
+  },
+  "right": {
+    "type": "minecraft:beardifier"
+  }
+}

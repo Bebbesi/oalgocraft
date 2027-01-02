@@ -4,6 +4,7 @@ import com.latexcraft.ModSounds;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -266,7 +267,7 @@ public class LatexProwlerEntity extends Monster {
         this.pounceAnimTicks = POUNCE_DURATION_TICKS;
         this.wasAirborneFromPounce = true;
         serverLevel.broadcastEntityEvent(this, EVENT_POUNCE_LAUNCH);
-        this.playSound(ModSoundsV2.PROWLER_POUNCE.get(), 0.95F, 0.92F + this.random.nextFloat() * 0.16F);
+        this.playSound(ModSoundsV2.PROWLER_POUNCE.get(), 0.75F, 0.92F + this.random.nextFloat() * 0.16F);
         if (!canEmitServerBurst()) {
             return;
         }
@@ -376,6 +377,23 @@ public class LatexProwlerEntity extends Monster {
     @Override
     protected SoundEvent getAmbientSound() {
         return ModSoundsV2.PROWLER_IDLE.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 260;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.62F;
     }
 
     @Override

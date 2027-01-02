@@ -4,6 +4,7 @@ import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import com.latexcraft.v2.fluid.ModFluidsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -396,7 +397,7 @@ public final class VelvetAbyssHydraQueenEntity extends Monster {
                 this.breathTicksRemaining = VelvetAbyssHydraQueenMath.TRI_BREATH_DURATION_TICKS;
                 setBreathActive(true);
                 serverLevel.playSound(
-                        null, this.blockPosition(), ModSoundsV2.V3_HYDRA_ROAR.get(), SoundSource.HOSTILE, 2.0F, 0.84F);
+                        null, this.blockPosition(), ModSoundsV2.V3_HYDRA_ROAR.get(), SoundSource.HOSTILE, 1.02F, 0.84F);
             }
             return;
         }
@@ -450,7 +451,7 @@ public final class VelvetAbyssHydraQueenEntity extends Monster {
             this.tidalSurgeCooldown = 148;
             setWindupProgress(0.25F);
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.V6_BEHEMOTH_WHIRLPOOL.get(), SoundSource.HOSTILE, 2.0F, 0.72F);
+                    null, this.blockPosition(), ModSoundsV2.V6_BEHEMOTH_WHIRLPOOL.get(), SoundSource.HOSTILE, 1.02F, 0.72F);
             return;
         }
 
@@ -460,7 +461,7 @@ public final class VelvetAbyssHydraQueenEntity extends Monster {
             this.breathCooldown = phase2 ? 128 : 165;
             setWindupProgress(0.25F);
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.CAVE_DEEP_RESONANCE.get(), SoundSource.HOSTILE, 1.85F, 0.78F);
+                    null, this.blockPosition(), ModSoundsV2.CAVE_DEEP_RESONANCE.get(), SoundSource.HOSTILE, 0.99F, 0.78F);
             return;
         }
 
@@ -470,7 +471,7 @@ public final class VelvetAbyssHydraQueenEntity extends Monster {
             this.tendrilNovaCooldown = phase2 ? 78 : 104;
             setWindupProgress(0.25F);
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.V3_TENTACLE_WHIP_SLITHER.get(), SoundSource.HOSTILE, 1.8F, 0.80F);
+                    null, this.blockPosition(), ModSoundsV2.V3_TENTACLE_WHIP_SLITHER.get(), SoundSource.HOSTILE, 0.98F, 0.80F);
         }
     }
 
@@ -519,7 +520,7 @@ public final class VelvetAbyssHydraQueenEntity extends Monster {
         this.addEffect(new MobEffectInstance(MobEffects.SPEED, 260, 0, false, false));
         this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 150, 0, false, false));
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.V3_HYDRA_PHASE_TRANSITION.get(), SoundSource.HOSTILE, 2.3F, 0.86F);
+                null, this.blockPosition(), ModSoundsV2.V3_HYDRA_PHASE_TRANSITION.get(), SoundSource.HOSTILE, 1.09F, 0.86F);
         executePrimordialTidalSurge(serverLevel);
     }
 
@@ -546,16 +547,18 @@ public final class VelvetAbyssHydraQueenEntity extends Monster {
                     applyHeadElementalEffect(victim, headIdx, phase2);
                 }
             }
-            serverLevel.playSound(
-                    null,
-                    this.blockPosition(),
-                    (this.breathTicksRemaining % 12) == 0
-                            ? ModSoundsV2.TANK_SPLASH_BLACK.get()
-                            : ModSoundsV2.TANK_SPLASH_WHITE.get(),
-                    SoundSource.HOSTILE,
-                    1.35F,
-                    0.78F
-            );
+            if ((this.breathTicksRemaining % 18) == 0) {
+                serverLevel.playSound(
+                        null,
+                        this.blockPosition(),
+                        (this.breathTicksRemaining % 36) == 0
+                                ? ModSoundsV2.TANK_SPLASH_BLACK.get()
+                                : ModSoundsV2.TANK_SPLASH_WHITE.get(),
+                        SoundSource.HOSTILE,
+                        0.72F,
+                        0.78F
+                );
+            }
         }
 
         // Visual tri-elemental breath streams: 3 streams x 3 points = 9 <= 12 burst cap
@@ -605,9 +608,9 @@ public final class VelvetAbyssHydraQueenEntity extends Monster {
         this.recoveryTicks = 15;
         serverLevel.broadcastEntityEvent(this, EVENT_TENDRIL_NOVA);
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 2.0F, 0.78F);
+                null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 1.02F, 0.78F);
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.V3_TENTACLE_WHIP_SLITHER.get(), SoundSource.HOSTILE, 1.85F, 0.90F);
+                null, this.blockPosition(), ModSoundsV2.V3_TENTACLE_WHIP_SLITHER.get(), SoundSource.HOSTILE, 0.99F, 0.90F);
 
         double radius = VelvetAbyssHydraQueenMath.TENDRIL_NOVA_RADIUS;
         AABB box = this.getBoundingBox().inflate(radius, 4.0, radius);
@@ -654,9 +657,9 @@ public final class VelvetAbyssHydraQueenEntity extends Monster {
         this.recoveryTicks = 18;
         serverLevel.broadcastEntityEvent(this, EVENT_TIDAL_SURGE);
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.TANK_DIVE_SPLASH.get(), SoundSource.HOSTILE, 2.2F, 0.66F);
+                null, this.blockPosition(), ModSoundsV2.TANK_DIVE_SPLASH.get(), SoundSource.HOSTILE, 1.06F, 0.66F);
         serverLevel.playSound(
-                null, this.blockPosition(), ModSoundsV2.V3_HYDRA_ROAR.get(), SoundSource.HOSTILE, 2.1F, 0.80F);
+                null, this.blockPosition(), ModSoundsV2.V3_HYDRA_ROAR.get(), SoundSource.HOSTILE, 1.04F, 0.80F);
 
         double outerRadius = VelvetAbyssHydraQueenMath.TIDAL_OUTER_RADIUS;
         AABB box = this.getBoundingBox().inflate(outerRadius, 5.0, outerRadius);
@@ -765,7 +768,7 @@ public final class VelvetAbyssHydraQueenEntity extends Monster {
         if (hurt && target instanceof LivingEntity living) {
             applyHeadElementalEffect(living, headIdx, isPhase2Awakened());
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.V5_ANGLER_SNAP.get(), SoundSource.HOSTILE, 1.65F, 0.76F);
+                    null, this.blockPosition(), ModSoundsV2.V5_ANGLER_SNAP.get(), SoundSource.HOSTILE, 0.94F, 0.76F);
         }
         return hurt;
     }
@@ -843,7 +846,7 @@ public final class VelvetAbyssHydraQueenEntity extends Monster {
         if (this.level() instanceof ServerLevel serverLevel) {
             clearBossBar();
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.V3_BOSS_DEFEAT_FANFARE.get(), SoundSource.HOSTILE, 2.3F, 0.90F);
+                    null, this.blockPosition(), ModSoundsV2.V3_BOSS_DEFEAT_FANFARE.get(), SoundSource.HOSTILE, 1.09F, 0.90F);
             if (canEmitServerBurst()
                     && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
                 serverLevel.sendParticles(VELVET_AMETHYST_DUST, this.getX(), this.getY() + 1.6, this.getZ(), 6, 1.5, 1.1, 1.5, 0.09);
@@ -920,6 +923,18 @@ public final class VelvetAbyssHydraQueenEntity extends Monster {
     }
 
     @Override
+    public int getAmbientSoundInterval() {
+        return 360;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return ModSoundsV2.CAVE_DEEP_RESONANCE.get();
     }
@@ -936,6 +951,6 @@ public final class VelvetAbyssHydraQueenEntity extends Monster {
 
     @Override
     protected float getSoundVolume() {
-        return 1.50F;
+        return 0.85F;
     }
 }

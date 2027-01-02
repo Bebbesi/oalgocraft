@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-boss-seraph",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.boss.seraph.ModPrismaticSeraphBossV3",
+      "method": "register",
+      "game_events_method": "registerGameEvents",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.boss.seraph.client.ModPrismaticSeraphBossV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "relics": [
+      "v3_seraph_prism_crown",
+      "v3_seraph_summon_altar"
+    ],
+    "spawn_eggs": [
+      "v3_prismatic_seraph_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_prismatic_seraph": "Prismatic Resin Seraph",
+    "entity.latexcraft.v3_seraph_shard": "Prismatic Crystal Shard",
+    "block.latexcraft.v3_seraph_summon_altar": "Prismatic Seraph Summon Altar",
+    "item.latexcraft.v3_seraph_prism_crown": "Seraph Prism Crown",
+    "item.latexcraft.v3_prismatic_seraph_spawn_egg": "Prismatic Resin Seraph Spawn Egg",
+    "tooltip.latexcraft.v3_seraph_prism_crown.lore": "Crystalline boss core claimed from the Prismatic Resin Seraph of the Prismatic Spire Sanctum.",
+    "tooltip.latexcraft.v3_seraph_prism_crown.buff": "Resonance Buff: Slow Falling (60s), Speed II & Night Vision (45s), Resistance II & Absorption III (30s).",
+    "tooltip.latexcraft.v3_seraph_prism_crown.use": "Right-click to invoke the prismatic resonance fanfare (60s cooldown).",
+    "message.latexcraft.v3_seraph_prism_crown.fanfare": "The Seraph Prism Crown refracts celestial grace around you!",
+    "message.latexcraft.v3_prismatic_seraph.arena_unsealed": "The Prismatic Spire Sanctum's ward seals shatter in cascading crystal light!",
+    "message.latexcraft.v3_seraph_summon_altar.wrong_dimension": "The Prismatic Seraph Altar resonates only inside the Latex Dimension.",
+    "message.latexcraft.v3_seraph_summon_altar.peaceful": "The Prismatic Resin Seraph cannot be awakened on Peaceful difficulty.",
+    "message.latexcraft.v3_seraph_summon_altar.boss_active": "A Prismatic Resin Seraph already reigns above this sanctum!",
+    "message.latexcraft.v3_seraph_summon_altar.cooldown": "The prism altar is recharging (%ss remaining).",
+    "message.latexcraft.v3_seraph_summon_altar.summoned": "The Prismatic Resin Seraph descends in blinding crystal light!",
+    "subtitles.latexcraft.v3_seraph_idle": "Prismatic Resin Seraph hums",
+    "subtitles.latexcraft.v3_seraph_wing_surge": "Prismatic wings surge",
+    "subtitles.latexcraft.v3_seraph_shard_barrage": "Prismatic shards fire",
+    "subtitles.latexcraft.v3_seraph_laser_sweep": "Orbital crystal beam sweeps",
+    "subtitles.latexcraft.v3_seraph_phase_shift": "Prismatic Seraph ascends",
+    "subtitles.latexcraft.v3_seraph_supernova": "Prismatic supernova detonates",
+    "subtitles.latexcraft.v3_seraph_hurt": "Prismatic Seraph fractures",
+    "subtitles.latexcraft.v3_seraph_death": "Prismatic Seraph shatters"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_prismatic_seraph": "Serafino di Resina Prismatica",
+    "entity.latexcraft.v3_seraph_shard": "Scheggia Cristallina Prismatica",
+    "block.latexcraft.v3_seraph_summon_altar": "Altare di Evocazione del Serafino Prismatico",
+    "item.latexcraft.v3_seraph_prism_crown": "Corona Prismatica del Serafino",
+    "item.latexcraft.v3_prismatic_seraph_spawn_egg": "Uovo di Serafino di Resina Prismatica",
+    "tooltip.latexcraft.v3_seraph_prism_crown.lore": "Nucleo cristallino del boss strappato al Serafino di Resina Prismatica nel Santuario della Guglia Prismatica.",
+    "tooltip.latexcraft.v3_seraph_prism_crown.buff": "Beneficio di Risonanza: Caduta Lenta (60s), Velocità II e Visione Notturna (45s), Resistenza II e Assorbimento III (30s).",
+    "tooltip.latexcraft.v3_seraph_prism_crown.use": "Clicca col tasto destro per evocare la fanfara prismatica (60s di ricarica).",
+    "message.latexcraft.v3_seraph_prism_crown.fanfare": "La Corona Prismatica del Serafino rifrange grazia celeste intorno a te!",
+    "message.latexcraft.v3_prismatic_seraph.arena_unsealed": "I sigilli del Santuario della Guglia Prismatica si infrangono in una cascata di luce cristallina!",
+    "message.latexcraft.v3_seraph_summon_altar.wrong_dimension": "L'Altare del Serafino Prismatico risuona soltanto nella Dimensione del Lattice.",
+    "message.latexcraft.v3_seraph_summon_altar.peaceful": "Il Serafino di Resina Prismatica non può essere risvegliato in difficoltà Pacifica.",
+    "message.latexcraft.v3_seraph_summon_altar.boss_active": "Un Serafino di Resina Prismatica regna già su questo santuario!",
+    "message.latexcraft.v3_seraph_summon_altar.cooldown": "L'altare prismatico si sta ricaricando (%ss rimanenti).",
+    "message.latexcraft.v3_seraph_summon_altar.summoned": "Il Serafino di Resina Prismatica discende in una luce cristallina accecante!",
+    "subtitles.latexcraft.v3_seraph_idle": "Il Serafino di Resina Prismatica risuona",
+    "subtitles.latexcraft.v3_seraph_wing_surge": "Ali prismatiche sfrecciano",
+    "subtitles.latexcraft.v3_seraph_shard_barrage": "Schegge prismatiche scagliate",
+    "subtitles.latexcraft.v3_seraph_laser_sweep": "Raggio cristallino orbitale spazza",
+    "subtitles.latexcraft.v3_seraph_phase_shift": "Il Serafino Prismatico ascende",
+    "subtitles.latexcraft.v3_seraph_supernova": "Supernova prismatica detona",
+    "subtitles.latexcraft.v3_seraph_hurt": "Il Serafino Prismatico si incrina",
+    "subtitles.latexcraft.v3_seraph_death": "Il Serafino Prismatico si frantuma"
+  },
+  "tags": {
+    "minecraft:block/mineable/pickaxe": [
+      "latexcraft:v3_seraph_summon_altar"
+    ],
+    "minecraft:block/needs_diamond_tool": [
+      "latexcraft:v3_seraph_summon_altar"
+    ],
+    "minecraft:block/wither_immune": [
+      "latexcraft:v3_seraph_summon_altar"
+    ],
+    "minecraft:entity_type/fall_damage_immune": [
+      "latexcraft:v3_prismatic_seraph"
+    ],
+    "minecraft:entity_type/impact_projectiles": [
+      "latexcraft:v3_seraph_shard"
+    ],
+    "c:entity_type/bosses": [
+      "latexcraft:v3_prismatic_seraph"
+    ],
+    "latexcraft:entity_type/v3_bosses": [
+      "latexcraft:v3_prismatic_seraph"
+    ],
+    "latexcraft:item/v3_boss_cores": [
+      "latexcraft:v3_seraph_prism_crown"
+    ]
+  },
+  "sounds_extra": {
+    "v3_seraph_idle": {
+      "subtitle": "subtitles.latexcraft.v3_seraph_idle",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_seraph_idle",
+          "volume": 0.58,
+          "attenuation_distance": 24
+        }
+      ]
+    },
+    "v3_seraph_wing_surge": {
+      "subtitle": "subtitles.latexcraft.v3_seraph_wing_surge",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_seraph_wing_surge",
+          "volume": 0.78,
+          "attenuation_distance": 28
+        }
+      ]
+    },
+    "v3_seraph_shard_barrage": {
+      "subtitle": "subtitles.latexcraft.v3_seraph_shard_barrage",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_seraph_shard_barrage",
+          "volume": 0.76,
+          "attenuation_distance": 28
+        }
+      ]
+    },
+    "v3_seraph_laser_sweep": {
+      "subtitle": "subtitles.latexcraft.v3_seraph_laser_sweep",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_seraph_laser_sweep",
+          "volume": 0.80,
+          "attenuation_distance": 30
+        }
+      ]
+    },
+    "v3_seraph_phase_shift": {
+      "subtitle": "subtitles.latexcraft.v3_seraph_phase_shift",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_seraph_phase_shift",
+          "volume": 0.84,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_seraph_supernova": {
+      "subtitle": "subtitles.latexcraft.v3_seraph_supernova",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_seraph_supernova",
+          "volume": 0.85,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_seraph_hurt": {
+      "subtitle": "subtitles.latexcraft.v3_seraph_hurt",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_seraph_hurt",
+          "volume": 0.76,
+          "attenuation_distance": 24
+        }
+      ]
+    },
+    "v3_seraph_death": {
+      "subtitle": "subtitles.latexcraft.v3_seraph_death",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_seraph_death",
+          "volume": 0.85,
+          "attenuation_distance": 32
+        }
+      ]
+    }
+  }
+}

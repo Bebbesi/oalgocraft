@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:molten_foundry_steel_ingot",
+  "secondary": "latexcraft:industrial_steel_pillar",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:molten_foundry_structural_beam",
+    "count": 2
+  },
+  "cooking_time": 240,
+  "experience": 1.3,
+  "group": "molten_foundry_structural_beam"
+}

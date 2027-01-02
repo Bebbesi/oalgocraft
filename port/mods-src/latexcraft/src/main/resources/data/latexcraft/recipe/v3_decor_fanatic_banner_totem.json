@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GOG",
+    " C ",
+    " B "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "O": "latexcraft:crimson_latex_panel",
+    "C": "latexcraft:processed_latex_orb",
+    "B": "latexcraft:vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_fanatic_banner_totem",
+    "count": 1
+  }
+}

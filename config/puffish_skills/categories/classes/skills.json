@@ -1,368 +1,908 @@
 {
- "warrior_root": {
-  "definition": "warrior_root",
+ "origin_nexus": {
+  "definition": "origin_nexus",
   "x": 0,
-  "y": -50,
+  "y": 0,
   "root": true
  },
- "warrior_b0_t0": {
-  "definition": "warrior_b0_t0",
-  "x": -42,
-  "y": -95
+ "engineer_t1_drive_axle": {
+  "definition": "engineer_t1_drive_axle",
+  "x": 33,
+  "y": -103,
+  "root": false
  },
- "warrior_b0_t1": {
-  "definition": "warrior_b0_t1",
-  "x": -42,
-  "y": -140
+ "engineer_t1_cog_torque": {
+  "definition": "engineer_t1_cog_torque",
+  "x": 28,
+  "y": -172,
+  "root": false
  },
- "warrior_b0_t2": {
-  "definition": "warrior_b0_t2",
-  "x": -42,
-  "y": -185
+ "engineer_t1_greased_bearings": {
+  "definition": "engineer_t1_greased_bearings",
+  "x": 78,
+  "y": -156,
+  "root": false
  },
- "warrior_b1_t0": {
-  "definition": "warrior_b1_t0",
-  "x": 0,
-  "y": -95
+ "engineer_t1_flywheel_cadence": {
+  "definition": "engineer_t1_flywheel_cadence",
+  "x": 27,
+  "y": -239,
+  "root": false
  },
- "warrior_b1_t1": {
-  "definition": "warrior_b1_t1",
-  "x": 0,
-  "y": -140
+ "engineer_t1_earthmover_scoop": {
+  "definition": "engineer_t1_earthmover_scoop",
+  "x": 119,
+  "y": -210,
+  "root": false
  },
- "warrior_b1_t2": {
-  "definition": "warrior_b1_t2",
-  "x": 0,
-  "y": -185
+ "engineer_t1_gearbox_leverage": {
+  "definition": "engineer_t1_gearbox_leverage",
+  "x": 88,
+  "y": -270,
+  "root": false
  },
- "warrior_b2_t0": {
-  "definition": "warrior_b2_t0",
-  "x": 42,
-  "y": -95
+ "engineer_t1_hydraulic_piston": {
+  "definition": "engineer_t1_hydraulic_piston",
+  "x": 83,
+  "y": -341,
+  "root": false
  },
- "warrior_b2_t1": {
-  "definition": "warrior_b2_t1",
-  "x": 42,
-  "y": -140
+ "engineer_t1_sealed_conduit": {
+  "definition": "engineer_t1_sealed_conduit",
+  "x": 133,
+  "y": -325,
+  "root": false
  },
- "warrior_b2_t2": {
-  "definition": "warrior_b2_t2",
-  "x": 42,
-  "y": -185
- },
- "warrior_cap_berserker": {
-  "definition": "warrior_cap_berserker",
-  "x": -30,
-  "y": -240
- },
- "warrior_cap_guardian": {
-  "definition": "warrior_cap_guardian",
+ "engineer_t2_blast_casing": {
+  "definition": "engineer_t2_blast_casing",
   "x": 30,
-  "y": -240
+  "y": -331,
+  "root": false
  },
- "ranger_root": {
-  "definition": "ranger_root",
-  "x": 43,
-  "y": -25,
-  "root": true
+ "engineer_t2_rotary_borehead": {
+  "definition": "engineer_t2_rotary_borehead",
+  "x": 170,
+  "y": -285,
+  "root": false
  },
- "ranger_b0_t0": {
-  "definition": "ranger_b0_t0",
-  "x": 61,
-  "y": -84
+ "engineer_t2_precision_gantry": {
+  "definition": "engineer_t2_precision_gantry",
+  "x": 77,
+  "y": -404,
+  "root": false
  },
- "ranger_b0_t1": {
-  "definition": "ranger_b0_t1",
-  "x": 100,
-  "y": -106
+ "engineer_t2_steam_governor": {
+  "definition": "engineer_t2_steam_governor",
+  "x": 176,
+  "y": -372,
+  "root": false
  },
- "ranger_b0_t2": {
-  "definition": "ranger_b0_t2",
-  "x": 139,
-  "y": -129
+ "engineer_t3_kinetic_master": {
+  "definition": "engineer_t3_kinetic_master",
+  "x": 99,
+  "y": -473,
+  "root": false
  },
- "ranger_b1_t0": {
-  "definition": "ranger_b1_t0",
-  "x": 82,
-  "y": -48
+ "engineer_t3_grand_automaton": {
+  "definition": "engineer_t3_grand_automaton",
+  "x": 198,
+  "y": -440,
+  "root": false
  },
- "ranger_b1_t1": {
-  "definition": "ranger_b1_t1",
-  "x": 121,
-  "y": -70
+ "miner_t1_iron_haft": {
+  "definition": "miner_t1_iron_haft",
+  "x": 87,
+  "y": -63,
+  "root": false
  },
- "ranger_b1_t2": {
-  "definition": "ranger_b1_t2",
-  "x": 160,
-  "y": -92
+ "miner_t1_steady_swing": {
+  "definition": "miner_t1_steady_swing",
+  "x": 133,
+  "y": -96,
+  "root": false
  },
- "ranger_b2_t0": {
-  "definition": "ranger_b2_t0",
-  "x": 103,
-  "y": -11
+ "miner_t1_tunnel_grip": {
+  "definition": "miner_t1_tunnel_grip",
+  "x": 178,
+  "y": -129,
+  "root": false
  },
- "ranger_b2_t1": {
-  "definition": "ranger_b2_t1",
-  "x": 142,
-  "y": -34
+ "miner_t1_excavator_hub": {
+  "definition": "miner_t1_excavator_hub",
+  "x": 225,
+  "y": -163,
+  "root": false
  },
- "ranger_b2_t2": {
-  "definition": "ranger_b2_t2",
-  "x": 181,
-  "y": -56
+ "miner_t1_deepslate_edge": {
+  "definition": "miner_t1_deepslate_edge",
+  "x": 215,
+  "y": -214,
+  "root": false
  },
- "ranger_cap_sniper": {
-  "definition": "ranger_cap_sniper",
-  "x": 193,
-  "y": -146
+ "miner_t1_cavern_footing": {
+  "definition": "miner_t1_cavern_footing",
+  "x": 270,
+  "y": -138,
+  "root": false
  },
- "ranger_cap_beastmaster": {
-  "definition": "ranger_cap_beastmaster",
-  "x": 223,
-  "y": -94
+ "miner_t1_crystal_vein": {
+  "definition": "miner_t1_crystal_vein",
+  "x": 273,
+  "y": -230,
+  "root": false
  },
- "mage_root": {
-  "definition": "mage_root",
-  "x": 43,
-  "y": 25,
-  "root": true
+ "miner_t1_aquifer_lungs": {
+  "definition": "miner_t1_aquifer_lungs",
+  "x": 303,
+  "y": -188,
+  "root": false
  },
- "mage_b0_t0": {
-  "definition": "mage_b0_t0",
-  "x": 103,
-  "y": 11
+ "miner_t2_pneumatic_pick": {
+  "definition": "miner_t2_pneumatic_pick",
+  "x": 234,
+  "y": -264,
+  "root": false
  },
- "mage_b0_t1": {
-  "definition": "mage_b0_t1",
-  "x": 142,
-  "y": 34
+ "miner_t2_abyssal_harness": {
+  "definition": "miner_t2_abyssal_harness",
+  "x": 323,
+  "y": -141,
+  "root": false
  },
- "mage_b0_t2": {
-  "definition": "mage_b0_t2",
-  "x": 181,
-  "y": 56
+ "miner_t2_geode_prospect": {
+  "definition": "miner_t2_geode_prospect",
+  "x": 300,
+  "y": -285,
+  "root": false
  },
- "mage_b1_t0": {
-  "definition": "mage_b1_t0",
-  "x": 82,
-  "y": 47
+ "miner_t2_sunken_delver": {
+  "definition": "miner_t2_sunken_delver",
+  "x": 363,
+  "y": -197,
+  "root": false
  },
- "mage_b1_t1": {
-  "definition": "mage_b1_t1",
-  "x": 121,
-  "y": 70
+ "miner_t3_motherlode": {
+  "definition": "miner_t3_motherlode",
+  "x": 366,
+  "y": -313,
+  "root": false
  },
- "mage_b1_t2": {
-  "definition": "mage_b1_t2",
-  "x": 160,
-  "y": 92
+ "miner_t3_worldbreaker": {
+  "definition": "miner_t3_worldbreaker",
+  "x": 411,
+  "y": -251,
+  "root": false
  },
- "mage_b2_t0": {
-  "definition": "mage_b2_t0",
-  "x": 61,
-  "y": 84
+ "explorer_t1_compass_bearing": {
+  "definition": "explorer_t1_compass_bearing",
+  "x": 108,
+  "y": 0,
+  "root": false
  },
- "mage_b2_t1": {
-  "definition": "mage_b2_t1",
-  "x": 100,
-  "y": 106
+ "explorer_t1_trailblazer": {
+  "definition": "explorer_t1_trailblazer",
+  "x": 172,
+  "y": -26,
+  "root": false
  },
- "mage_b2_t2": {
-  "definition": "mage_b2_t2",
-  "x": 139,
-  "y": 129
+ "explorer_t1_soft_tread": {
+  "definition": "explorer_t1_soft_tread",
+  "x": 172,
+  "y": 26,
+  "root": false
  },
- "mage_cap_elementalist": {
-  "definition": "mage_cap_elementalist",
-  "x": 223,
-  "y": 94
+ "explorer_t1_true_north": {
+  "definition": "explorer_t1_true_north",
+  "x": 228,
+  "y": 0,
+  "root": false
  },
- "mage_cap_occultist": {
-  "definition": "mage_cap_occultist",
-  "x": 193,
-  "y": 146
+ "explorer_t1_cliff_spring": {
+  "definition": "explorer_t1_cliff_spring",
+  "x": 254,
+  "y": -54,
+  "root": false
  },
- "rogue_root": {
-  "definition": "rogue_root",
-  "x": 0,
-  "y": 50,
-  "root": true
+ "explorer_t1_stirrup_mastery": {
+  "definition": "explorer_t1_stirrup_mastery",
+  "x": 254,
+  "y": 54,
+  "root": false
  },
- "rogue_b0_t0": {
-  "definition": "rogue_b0_t0",
-  "x": 42,
-  "y": 95
+ "explorer_t1_current_glider": {
+  "definition": "explorer_t1_current_glider",
+  "x": 296,
+  "y": 0,
+  "root": false
  },
- "rogue_b0_t1": {
-  "definition": "rogue_b0_t1",
-  "x": 42,
-  "y": 140
+ "explorer_t1_horizon_stride": {
+  "definition": "explorer_t1_horizon_stride",
+  "x": 360,
+  "y": 0,
+  "root": false
  },
- "rogue_b0_t2": {
-  "definition": "rogue_b0_t2",
-  "x": 42,
-  "y": 185
+ "explorer_t2_tidecaller": {
+  "definition": "explorer_t2_tidecaller",
+  "x": 334,
+  "y": -74,
+  "root": false
  },
- "rogue_b1_t0": {
-  "definition": "rogue_b1_t0",
-  "x": 0,
-  "y": 95
+ "explorer_t2_caravan_outrider": {
+  "definition": "explorer_t2_caravan_outrider",
+  "x": 334,
+  "y": 74,
+  "root": false
  },
- "rogue_b1_t1": {
-  "definition": "rogue_b1_t1",
-  "x": 0,
-  "y": 140
+ "explorer_t2_skyward_draft": {
+  "definition": "explorer_t2_skyward_draft",
+  "x": 394,
+  "y": -46,
+  "root": false
  },
- "rogue_b1_t2": {
-  "definition": "rogue_b1_t2",
-  "x": 0,
-  "y": 185
+ "explorer_t2_pathfinder_vigil": {
+  "definition": "explorer_t2_pathfinder_vigil",
+  "x": 394,
+  "y": 46,
+  "root": false
  },
- "rogue_b2_t0": {
-  "definition": "rogue_b2_t0",
-  "x": -42,
-  "y": 95
+ "explorer_t3_windrunner": {
+  "definition": "explorer_t3_windrunner",
+  "x": 476,
+  "y": -46,
+  "root": false
  },
- "rogue_b2_t1": {
-  "definition": "rogue_b2_t1",
-  "x": -42,
-  "y": 140
+ "explorer_t3_horizon_seeker": {
+  "definition": "explorer_t3_horizon_seeker",
+  "x": 476,
+  "y": 46,
+  "root": false
  },
- "rogue_b2_t2": {
-  "definition": "rogue_b2_t2",
-  "x": -42,
-  "y": 185
+ "artisan_t1_forge_hearth": {
+  "definition": "artisan_t1_forge_hearth",
+  "x": 87,
+  "y": 63,
+  "root": false
  },
- "rogue_cap_assassin": {
-  "definition": "rogue_cap_assassin",
-  "x": 30,
-  "y": 240
+ "artisan_t1_woodsman_edge": {
+  "definition": "artisan_t1_woodsman_edge",
+  "x": 154,
+  "y": 80,
+  "root": false
  },
- "rogue_cap_phantom": {
-  "definition": "rogue_cap_phantom",
+ "artisan_t1_guild_eye": {
+  "definition": "artisan_t1_guild_eye",
+  "x": 124,
+  "y": 122,
+  "root": false
+ },
+ "artisan_t1_tempered_grip": {
+  "definition": "artisan_t1_tempered_grip",
+  "x": 184,
+  "y": 134,
+  "root": false
+ },
+ "artisan_t1_quarry_spade": {
+  "definition": "artisan_t1_quarry_spade",
+  "x": 254,
+  "y": 133,
+  "root": false
+ },
+ "artisan_t1_craftsman_study": {
+  "definition": "artisan_t1_craftsman_study",
+  "x": 205,
+  "y": 201,
+  "root": false
+ },
+ "artisan_t1_workshop_reach": {
+  "definition": "artisan_t1_workshop_reach",
+  "x": 297,
+  "y": 184,
+  "root": false
+ },
+ "artisan_t1_lucky_facet": {
+  "definition": "artisan_t1_lucky_facet",
+  "x": 266,
+  "y": 226,
+  "root": false
+ },
+ "artisan_t2_guild_appraiser": {
+  "definition": "artisan_t2_guild_appraiser",
+  "x": 315,
+  "y": 135,
+  "root": false
+ },
+ "artisan_t2_runic_anvil": {
+  "definition": "artisan_t2_runic_anvil",
+  "x": 226,
+  "y": 258,
+  "root": false
+ },
+ "artisan_t2_timberwright": {
+  "definition": "artisan_t2_timberwright",
+  "x": 357,
+  "y": 195,
+  "root": false
+ },
+ "artisan_t2_faceted_prism": {
+  "definition": "artisan_t2_faceted_prism",
+  "x": 296,
+  "y": 280,
+  "root": false
+ },
+ "artisan_t3_forgemaster": {
+  "definition": "artisan_t3_forgemaster",
+  "x": 407,
+  "y": 249,
+  "root": false
+ },
+ "artisan_t3_guildmaster": {
+  "definition": "artisan_t3_guildmaster",
+  "x": 363,
+  "y": 311,
+  "root": false
+ },
+ "scholar_t1_spine_clasp": {
+  "definition": "scholar_t1_spine_clasp",
+  "x": 33,
+  "y": 103,
+  "root": false
+ },
+ "scholar_t1_keen_study": {
+  "definition": "scholar_t1_keen_study",
+  "x": 78,
+  "y": 156,
+  "root": false
+ },
+ "scholar_t1_calm_breathing": {
+  "definition": "scholar_t1_calm_breathing",
+  "x": 28,
+  "y": 172,
+  "root": false
+ },
+ "scholar_t1_ink_economy": {
+  "definition": "scholar_t1_ink_economy",
+  "x": 124,
+  "y": 212,
+  "root": false
+ },
+ "scholar_t1_scholar_rations": {
+  "definition": "scholar_t1_scholar_rations",
+  "x": 73,
+  "y": 224,
+  "root": false
+ },
+ "scholar_t1_warded_folio": {
+  "definition": "scholar_t1_warded_folio",
+  "x": 25,
+  "y": 244,
+  "root": false
+ },
+ "scholar_t1_lapis_focus": {
+  "definition": "scholar_t1_lapis_focus",
+  "x": 124,
+  "y": 279,
+  "root": false
+ },
+ "scholar_t1_mindful_rest": {
+  "definition": "scholar_t1_mindful_rest",
+  "x": 64,
+  "y": 299,
+  "root": false
+ },
+ "scholar_t2_illuminated_script": {
+  "definition": "scholar_t2_illuminated_script",
+  "x": 175,
+  "y": 305,
+  "root": false
+ },
+ "scholar_t2_astral_marginalia": {
+  "definition": "scholar_t2_astral_marginalia",
+  "x": 38,
+  "y": 349,
+  "root": false
+ },
+ "scholar_t2_zenith_lexicon": {
+  "definition": "scholar_t2_zenith_lexicon",
+  "x": 145,
+  "y": 355,
+  "root": false
+ },
+ "scholar_t2_celestial_tempo": {
+  "definition": "scholar_t2_celestial_tempo",
+  "x": 91,
+  "y": 372,
+  "root": false
+ },
+ "scholar_t3_grand_enchanter": {
+  "definition": "scholar_t3_grand_enchanter",
+  "x": 198,
+  "y": 428,
+  "root": false
+ },
+ "scholar_t3_omniscient_sage": {
+  "definition": "scholar_t3_omniscient_sage",
+  "x": 91,
+  "y": 462,
+  "root": false
+ },
+ "arcanist_t1_ley_seed": {
+  "definition": "arcanist_t1_ley_seed",
+  "x": -33,
+  "y": 103,
+  "root": false
+ },
+ "arcanist_t1_mana_vessel": {
+  "definition": "arcanist_t1_mana_vessel",
+  "x": -28,
+  "y": 172,
+  "root": false
+ },
+ "arcanist_t1_arcane_spark": {
+  "definition": "arcanist_t1_arcane_spark",
+  "x": -78,
+  "y": 156,
+  "root": false
+ },
+ "arcanist_t1_ley_nexus": {
+  "definition": "arcanist_t1_ley_nexus",
+  "x": -72,
+  "y": 221,
+  "root": false
+ },
+ "arcanist_t1_font_flow": {
+  "definition": "arcanist_t1_font_flow",
+  "x": -56,
+  "y": 289,
+  "root": false
+ },
+ "arcanist_t1_aether_pierce": {
+  "definition": "arcanist_t1_aether_pierce",
+  "x": -124,
+  "y": 267,
+  "root": false
+ },
+ "arcanist_t1_swift_chant": {
+  "definition": "arcanist_t1_swift_chant",
+  "x": -108,
+  "y": 333,
+  "root": false
+ },
+ "arcanist_t1_astral_step": {
+  "definition": "arcanist_t1_astral_step",
+  "x": -127,
+  "y": 390,
+  "root": false
+ },
+ "arcanist_t2_star_wellspring": {
+  "definition": "arcanist_t2_star_wellspring",
+  "x": -37,
+  "y": 348,
+  "root": false
+ },
+ "arcanist_t2_runic_breach": {
+  "definition": "arcanist_t2_runic_breach",
+  "x": -174,
+  "y": 303,
+  "root": false
+ },
+ "arcanist_t2_prismatic_focus": {
+  "definition": "arcanist_t2_prismatic_focus",
+  "x": -73,
+  "y": 405,
+  "root": false
+ },
+ "arcanist_t2_occult_covenant": {
+  "definition": "arcanist_t2_occult_covenant",
+  "x": -179,
+  "y": 371,
+  "root": false
+ },
+ "arcanist_t3_archmage": {
+  "definition": "arcanist_t3_archmage",
+  "x": -113,
+  "y": 470,
+  "root": false
+ },
+ "arcanist_t3_spellweaver": {
+  "definition": "arcanist_t3_spellweaver",
+  "x": -185,
+  "y": 447,
+  "root": false
+ },
+ "ranger_t1_arrow_nock": {
+  "definition": "ranger_t1_arrow_nock",
+  "x": -87,
+  "y": 63,
+  "root": false
+ },
+ "ranger_t1_taut_string": {
+  "definition": "ranger_t1_taut_string",
+  "x": -138,
+  "y": 100,
+  "root": false
+ },
+ "ranger_t1_keen_sight": {
+  "definition": "ranger_t1_keen_sight",
+  "x": -162,
+  "y": 179,
+  "root": false
+ },
+ "ranger_t1_wind_stride": {
+  "definition": "ranger_t1_wind_stride",
+  "x": -196,
+  "y": 142,
+  "root": false
+ },
+ "ranger_t1_pack_bond": {
+  "definition": "ranger_t1_pack_bond",
+  "x": -220,
+  "y": 98,
+  "root": false
+ },
+ "ranger_t1_sure_footing": {
+  "definition": "ranger_t1_sure_footing",
+  "x": -249,
+  "y": 181,
+  "root": false
+ },
+ "ranger_t1_heavy_quarrel": {
+  "definition": "ranger_t1_heavy_quarrel",
+  "x": -284,
+  "y": 241,
+  "root": false
+ },
+ "ranger_t1_silent_prowl": {
+  "definition": "ranger_t1_silent_prowl",
+  "x": -317,
+  "y": 196,
+  "root": false
+ },
+ "ranger_t2_sky_skewer": {
+  "definition": "ranger_t2_sky_skewer",
+  "x": -226,
+  "y": 253,
+  "root": false
+ },
+ "ranger_t2_stalker_pack": {
+  "definition": "ranger_t2_stalker_pack",
+  "x": -311,
+  "y": 137,
+  "root": false
+ },
+ "ranger_t2_piercing_volley": {
+  "definition": "ranger_t2_piercing_volley",
+  "x": -294,
+  "y": 290,
+  "root": false
+ },
+ "ranger_t2_phantom_veil": {
+  "definition": "ranger_t2_phantom_veil",
+  "x": -367,
+  "y": 190,
+  "root": false
+ },
+ "ranger_t3_deadeye": {
+  "definition": "ranger_t3_deadeye",
+  "x": -365,
+  "y": 314,
+  "root": false
+ },
+ "ranger_t3_beastlord": {
+  "definition": "ranger_t3_beastlord",
+  "x": -412,
+  "y": 250,
+  "root": false
+ },
+ "alchemist_t1_cork_seal": {
+  "definition": "alchemist_t1_cork_seal",
+  "x": -108,
+  "y": 0,
+  "root": false
+ },
+ "alchemist_t1_herbal_tonic": {
+  "definition": "alchemist_t1_herbal_tonic",
+  "x": -166,
+  "y": 0,
+  "root": false
+ },
+ "alchemist_t1_quick_draught": {
+  "definition": "alchemist_t1_quick_draught",
+  "x": -226,
+  "y": 34,
+  "root": false
+ },
+ "alchemist_t1_flame_salve": {
+  "definition": "alchemist_t1_flame_salve",
+  "x": -226,
+  "y": -34,
+  "root": false
+ },
+ "alchemist_t1_field_poultice": {
+  "definition": "alchemist_t1_field_poultice",
+  "x": -284,
+  "y": 58,
+  "root": false
+ },
+ "alchemist_t1_elixir_heart": {
+  "definition": "alchemist_t1_elixir_heart",
+  "x": -280,
+  "y": 0,
+  "root": false
+ },
+ "alchemist_t1_mercury_ward": {
+  "definition": "alchemist_t1_mercury_ward",
+  "x": -284,
+  "y": -58,
+  "root": false
+ },
+ "alchemist_t1_pure_distill": {
+  "definition": "alchemist_t1_pure_distill",
+  "x": -348,
+  "y": 0,
+  "root": false
+ },
+ "alchemist_t2_wild_infusion": {
+  "definition": "alchemist_t2_wild_infusion",
+  "x": -346,
+  "y": 72,
+  "root": false
+ },
+ "alchemist_t2_gilded_serum": {
+  "definition": "alchemist_t2_gilded_serum",
+  "x": -346,
+  "y": -72,
+  "root": false
+ },
+ "alchemist_t2_vital_condenser": {
+  "definition": "alchemist_t2_vital_condenser",
+  "x": -406,
+  "y": 42,
+  "root": false
+ },
+ "alchemist_t2_aether_alembic": {
+  "definition": "alchemist_t2_aether_alembic",
+  "x": -406,
+  "y": -42,
+  "root": false
+ },
+ "alchemist_t3_panacea": {
+  "definition": "alchemist_t3_panacea",
+  "x": -480,
+  "y": 60,
+  "root": false
+ },
+ "alchemist_t3_transmutation": {
+  "definition": "alchemist_t3_transmutation",
+  "x": -480,
+  "y": -60,
+  "root": false
+ },
+ "sentinel_t1_shield_point": {
+  "definition": "sentinel_t1_shield_point",
+  "x": -87,
+  "y": -63,
+  "root": false
+ },
+ "sentinel_t1_reinforced_rim": {
+  "definition": "sentinel_t1_reinforced_rim",
+  "x": -154,
+  "y": -80,
+  "root": false
+ },
+ "sentinel_t1_plated_boss": {
+  "definition": "sentinel_t1_plated_boss",
+  "x": -124,
+  "y": -122,
+  "root": false
+ },
+ "sentinel_t1_fortress_heart": {
+  "definition": "sentinel_t1_fortress_heart",
+  "x": -220,
+  "y": -98,
+  "root": false
+ },
+ "sentinel_t1_rooted_stance": {
+  "definition": "sentinel_t1_rooted_stance",
+  "x": -186,
+  "y": -135,
+  "root": false
+ },
+ "sentinel_t1_spiked_buckler": {
+  "definition": "sentinel_t1_spiked_buckler",
+  "x": -162,
+  "y": -179,
+  "root": false
+ },
+ "sentinel_t1_tempered_steel": {
+  "definition": "sentinel_t1_tempered_steel",
+  "x": -255,
+  "y": -153,
+  "root": false
+ },
+ "sentinel_t1_deflect_parry": {
+  "definition": "sentinel_t1_deflect_parry",
+  "x": -224,
+  "y": -195,
+  "root": false
+ },
+ "sentinel_t2_warded_bulwark": {
+  "definition": "sentinel_t2_warded_bulwark",
+  "x": -316,
+  "y": -140,
+  "root": false
+ },
+ "sentinel_t2_shield_bash": {
+  "definition": "sentinel_t2_shield_bash",
+  "x": -231,
+  "y": -257,
+  "root": false
+ },
+ "sentinel_t2_adamant_wall": {
+  "definition": "sentinel_t2_adamant_wall",
+  "x": -311,
+  "y": -191,
+  "root": false
+ },
+ "sentinel_t2_bastion_thorns": {
+  "definition": "sentinel_t2_bastion_thorns",
+  "x": -278,
+  "y": -237,
+  "root": false
+ },
+ "sentinel_t3_citadel": {
+  "definition": "sentinel_t3_citadel",
+  "x": -403,
+  "y": -221,
+  "root": false
+ },
+ "sentinel_t3_retribution": {
+  "definition": "sentinel_t3_retribution",
+  "x": -335,
+  "y": -315,
+  "root": false
+ },
+ "vanguard_t1_pommel": {
+  "definition": "vanguard_t1_pommel",
+  "x": -33,
+  "y": -103,
+  "root": false
+ },
+ "vanguard_t1_keen_grip": {
+  "definition": "vanguard_t1_keen_grip",
+  "x": -51,
+  "y": -156,
+  "root": false
+ },
+ "vanguard_t1_sword_form": {
+  "definition": "vanguard_t1_sword_form",
+  "x": -102,
+  "y": -203,
+  "root": false
+ },
+ "vanguard_t1_heavy_cleave": {
+  "definition": "vanguard_t1_heavy_cleave",
+  "x": -37,
+  "y": -224,
+  "root": false
+ },
+ "vanguard_t1_long_reach": {
+  "definition": "vanguard_t1_long_reach",
+  "x": -87,
+  "y": -266,
+  "root": false
+ },
+ "vanguard_t1_savage_tempo": {
+  "definition": "vanguard_t1_savage_tempo",
+  "x": -131,
+  "y": -319,
+  "root": false
+ },
+ "vanguard_t1_crushing_blow": {
+  "definition": "vanguard_t1_crushing_blow",
+  "x": -82,
+  "y": -335,
+  "root": false
+ },
+ "vanguard_t1_war_momentum": {
+  "definition": "vanguard_t1_war_momentum",
+  "x": -123,
+  "y": -379,
+  "root": false
+ },
+ "vanguard_t2_iron_vanguard": {
+  "definition": "vanguard_t2_iron_vanguard",
+  "x": -171,
+  "y": -287,
+  "root": false
+ },
+ "vanguard_t2_sunder_guard": {
+  "definition": "vanguard_t2_sunder_guard",
   "x": -30,
-  "y": 240
+  "y": -333,
+  "root": false
  },
- "cleric_root": {
-  "definition": "cleric_root",
-  "x": -43,
-  "y": 25,
-  "root": true
+ "vanguard_t2_whirlwind_edge": {
+  "definition": "vanguard_t2_whirlwind_edge",
+  "x": -174,
+  "y": -368,
+  "root": false
  },
- "cleric_b0_t0": {
-  "definition": "cleric_b0_t0",
-  "x": -61,
-  "y": 84
+ "vanguard_t2_breach_hammer": {
+  "definition": "vanguard_t2_breach_hammer",
+  "x": -75,
+  "y": -400,
+  "root": false
  },
- "cleric_b0_t1": {
-  "definition": "cleric_b0_t1",
-  "x": -100,
-  "y": 106
+ "vanguard_t3_berserker": {
+  "definition": "vanguard_t3_berserker",
+  "x": -184,
+  "y": -445,
+  "root": false
  },
- "cleric_b0_t2": {
-  "definition": "cleric_b0_t2",
-  "x": -139,
-  "y": 129
+ "vanguard_t3_executioner": {
+  "definition": "vanguard_t3_executioner",
+  "x": -112,
+  "y": -468,
+  "root": false
  },
- "cleric_b1_t0": {
-  "definition": "cleric_b1_t0",
-  "x": -82,
-  "y": 48
+ "bridge_vanguard_engineer": {
+  "definition": "bridge_vanguard_engineer",
+  "x": 0,
+  "y": -392,
+  "root": false
  },
- "cleric_b1_t1": {
-  "definition": "cleric_b1_t1",
-  "x": -121,
-  "y": 70
+ "bridge_engineer_miner": {
+  "definition": "bridge_engineer_miner",
+  "x": 230,
+  "y": -317,
+  "root": false
  },
- "cleric_b1_t2": {
-  "definition": "cleric_b1_t2",
-  "x": -160,
-  "y": 93
+ "bridge_miner_explorer": {
+  "definition": "bridge_miner_explorer",
+  "x": 373,
+  "y": -121,
+  "root": false
  },
- "cleric_b2_t0": {
-  "definition": "cleric_b2_t0",
-  "x": -103,
-  "y": 11
+ "bridge_explorer_artisan": {
+  "definition": "bridge_explorer_artisan",
+  "x": 373,
+  "y": 121,
+  "root": false
  },
- "cleric_b2_t1": {
-  "definition": "cleric_b2_t1",
-  "x": -142,
-  "y": 34
+ "bridge_artisan_scholar": {
+  "definition": "bridge_artisan_scholar",
+  "x": 230,
+  "y": 317,
+  "root": false
  },
- "cleric_b2_t2": {
-  "definition": "cleric_b2_t2",
-  "x": -181,
-  "y": 56
+ "bridge_scholar_arcanist": {
+  "definition": "bridge_scholar_arcanist",
+  "x": 0,
+  "y": 392,
+  "root": false
  },
- "cleric_cap_paladin": {
-  "definition": "cleric_cap_paladin",
-  "x": -193,
-  "y": 146
+ "bridge_arcanist_ranger": {
+  "definition": "bridge_arcanist_ranger",
+  "x": -230,
+  "y": 317,
+  "root": false
  },
- "cleric_cap_druid": {
-  "definition": "cleric_cap_druid",
-  "x": -223,
-  "y": 94
+ "bridge_ranger_alchemist": {
+  "definition": "bridge_ranger_alchemist",
+  "x": -373,
+  "y": 121,
+  "root": false
  },
- "artisan_root": {
-  "definition": "artisan_root",
-  "x": -43,
-  "y": -25,
-  "root": true
+ "bridge_alchemist_sentinel": {
+  "definition": "bridge_alchemist_sentinel",
+  "x": -373,
+  "y": -121,
+  "root": false
  },
- "artisan_b0_t0": {
-  "definition": "artisan_b0_t0",
-  "x": -103,
-  "y": -11
- },
- "artisan_b0_t1": {
-  "definition": "artisan_b0_t1",
-  "x": -142,
-  "y": -34
- },
- "artisan_b0_t2": {
-  "definition": "artisan_b0_t2",
-  "x": -181,
-  "y": -56
- },
- "artisan_b1_t0": {
-  "definition": "artisan_b1_t0",
-  "x": -82,
-  "y": -48
- },
- "artisan_b1_t1": {
-  "definition": "artisan_b1_t1",
-  "x": -121,
-  "y": -70
- },
- "artisan_b1_t2": {
-  "definition": "artisan_b1_t2",
-  "x": -160,
-  "y": -93
- },
- "artisan_b2_t0": {
-  "definition": "artisan_b2_t0",
-  "x": -61,
-  "y": -84
- },
- "artisan_b2_t1": {
-  "definition": "artisan_b2_t1",
-  "x": -100,
-  "y": -106
- },
- "artisan_b2_t2": {
-  "definition": "artisan_b2_t2",
-  "x": -139,
-  "y": -129
- },
- "artisan_cap_miner": {
-  "definition": "artisan_cap_miner",
-  "x": -223,
-  "y": -94
- },
- "artisan_cap_engineer": {
-  "definition": "artisan_cap_engineer",
-  "x": -193,
-  "y": -146
+ "bridge_sentinel_vanguard": {
+  "definition": "bridge_sentinel_vanguard",
+  "x": -230,
+  "y": -317,
+  "root": false
  }
 }

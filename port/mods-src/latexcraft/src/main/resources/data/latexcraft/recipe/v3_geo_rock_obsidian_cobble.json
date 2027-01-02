@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RO",
+    "OR"
+  ],
+  "key": {
+    "R": "latexcraft:v3_geo_rock_rough_vulcanized",
+    "O": "latexcraft:v3_geo_rock_gloss_polished"
+  },
+  "result": {
+    "id": "latexcraft:v3_geo_rock_obsidian_cobble",
+    "count": 4
+  }
+}

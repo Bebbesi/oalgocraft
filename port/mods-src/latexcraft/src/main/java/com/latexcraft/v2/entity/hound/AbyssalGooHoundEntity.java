@@ -3,6 +3,7 @@ package com.latexcraft.v2.entity.hound;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -287,7 +288,7 @@ public class AbyssalGooHoundEntity extends Monster {
                     this.getZ(),
                     ModSoundsV2.HOUND_BARK.get(),
                     SoundSource.HOSTILE,
-                    1.15F,
+                    0.78F,
                     0.84F + this.random.nextFloat() * 0.22F);
             serverLevel.sendParticles(
                     ROSE_GOO_TRAIL,
@@ -398,8 +399,20 @@ public class AbyssalGooHoundEntity extends Monster {
     }
 
     @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.62F;
+    }
+
+    @Override
     public int getAmbientSoundInterval() {
-        return 130;
+        return 260;
     }
 
     @Override

@@ -1,6 +1,15 @@
 package com.oalgocraft.core.cache.model;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
+import com.oalgocraft.core.mixin.ReloadableResourceManagerAccessor;
+import com.oalgocraft.core.resources.ArchivePackIndex;
+import com.oalgocraft.core.resources.IndexedPackResources;
 import com.oalgocraft.core.resources.OalgoWorldgenPackFilter;
+import com.oalgocraft.core.resources.TypedResourceManager;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -19,6 +28,8 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -36,16 +47,31 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.VanillaPackResources;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.neoforged.fml.jarcontents.JarContents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Computes a strict SHA-256 fingerprint for a {@link ResourceManager}'s active pack stack
- * (pack order, pack IDs, JAR/ZIP sizes &amp; mtimes, directory datapack JSON sizes &amp; mtimes,
- * and KubeJS script/data sizes &amp; mtimes).
+ * Computes a content-scoped, deterministic SHA-256 fingerprint for a server-data
+ * {@link ResourceManager}'s tag-contributing pack stack.
  *
- * <p>Cached per {@link ResourceManager} identity in a weak map so all ~100+ {@code TagLoader.load}
- * invocations during a single reload share one fingerprint computation.
+ * <p>Content scoping guarantees zero false invalidations across warm boots and mod updates:
+ * <ul>
+ *   <li>Archive packs ({@link IndexedPackResources}) with zero {@code data/<ns>/tags/} entries
+ *       are excluded completely, so updating client-only or non-tag mods never invalidates server
+ *       tag caches.</li>
+ *   <li>Directory packs are scoped strictly to {@code data/<ns>/tags/**\/*.json} and hashed by
+ *       canonical tag JSON content (immune to mtime-only rewrites on regen).</li>
+ *   <li>Virtual/dynamic packs with zero {@code tags/} files (e.g. {@code spelunkery:generated_pack},
+ *       {@code oalgocraft:legacy_datamap_bridge}) are excluded completely, eliminating warm-boot
+ *       misses from unordered dynamic-pack registration.</li>
+ *   <li>Virtual/dynamic pack tag JSONs (e.g. {@code create:dynamic_data}) are canonicalized by
+ *       sorting {@code "values"} and {@code "remove"} entries so {@code HashSet} iteration-order
+ *       randomization across JVM launches never invalidates all server tag caches.</li>
+ * </ul>
+ *
+ * <p>Cached per {@link ResourceManager} identity in a weak map so all ~400+ {@code TagLoader.load}
+ * invocations during a single reload share one single-flight fingerprint computation.
  */
 public final class TagPackFingerprint {
     private static final Logger LOGGER = LoggerFactory.getLogger("oalgocraft-cache");
@@ -65,6 +91,12 @@ public final class TagPackFingerprint {
         @Override
         protected Function<Object, Path> computeValue(Class<?> type) {
             return buildPackPathExtractor(type);
+        }
+    };
+    private static final ClassValue<Function<Object, Collection<Path>>> PACK_ALL_PATHS_EXTRACTOR = new ClassValue<>() {
+        @Override
+        protected Function<Object, Collection<Path>> computeValue(Class<?> type) {
+            return buildPackAllPathsExtractor(type);
         }
     };
 
@@ -90,6 +122,21 @@ public final class TagPackFingerprint {
         }
     }
 
+    /**
+     * Resolves the {@link PackType} of {@code resourceManager} in O(1) via our mixins on
+     * {@code MultiPackResourceManager} and {@code ReloadableResourceManager}, or returns
+     * {@code null} for custom/test {@link ResourceManager} implementations.
+     */
+    public static PackType resolvePackType(ResourceManager resourceManager) {
+        if (resourceManager instanceof TypedResourceManager typed) {
+            return typed.oalgo$getPackType();
+        }
+        if (resourceManager instanceof ReloadableResourceManagerAccessor reloadable) {
+            return reloadable.oalgo$getPackType();
+        }
+        return null;
+    }
+
     public static String forResourceManager(ResourceManager resourceManager) {
         if (resourceManager == null) {
             return computeResourceManagerFingerprint(null);
@@ -108,7 +155,7 @@ public final class TagPackFingerprint {
     private static String computeResourceManagerFingerprint(ResourceManager resourceManager) {
         MessageDigest md = sha256();
         byte[] longBuf = new byte[8];
-        updateUtf(md, longBuf, "OALGTAG_FP_V1");
+        updateUtf(md, longBuf, "OALGTAG_FP_V2");
         try {
             updateUtf(md, longBuf, SharedConstants.getCurrentVersion().id());
         } catch (Throwable ignored) {
@@ -117,7 +164,7 @@ public final class TagPackFingerprint {
 
         byte[] ioBuf = new byte[8192];
         try (Stream<PackResources> packs = resourceManager.listPacks()) {
-            packs.forEach(pack -> hashPackInternal(md, longBuf, ioBuf, pack));
+            packs.forEach(pack -> hashPackForServerTags(md, longBuf, ioBuf, pack));
         } catch (Throwable ex) {
             logOnce("listPacks:" + ex.getClass().getName(),
                     "[oalgocraft-cache] TagPackFingerprint listPacks fallback: {}", ex.toString());
@@ -125,12 +172,358 @@ public final class TagPackFingerprint {
             updateUtf(md, longBuf, "FALLBACK:" + System.nanoTime());
         }
 
-        // Include KubeJS scripts/data mtimes so any KubeJS tag change invalidates the cache immediately
+        // Include KubeJS server scripts (which can register tags via ServerEvents.tags) and tag JSONs under kubejs/data.
         Path gameDir = TagModelCacheConfig.resolveGameDir();
         hashDirectoryTree(md, longBuf, gameDir.resolve("kubejs").resolve("server_scripts"), ".js");
-        hashDirectoryTree(md, longBuf, gameDir.resolve("kubejs").resolve("data"), ".json");
+        hashTagsSubtreeByContent(md, longBuf, gameDir.resolve("kubejs").resolve("data"));
 
         return toHex16(md.digest());
+    }
+
+    /**
+     * Content-scoped pack hashing for server tags: skips any non-vanilla pack (archive, directory,
+     * or virtual) that contains zero {@code data/<ns>/tags/} entries.
+     */
+    private static void hashPackForServerTags(MessageDigest md, byte[] longBuf, byte[] ioBuf, PackResources pack) {
+        if (pack == null) {
+            return;
+        }
+        long filterFlags = 0L;
+        boolean filtered = false;
+        PackResources target = pack;
+        while (target instanceof OalgoWorldgenPackFilter.FilteringPackResources f) {
+            filtered = true;
+            filterFlags = (filterFlags * 31L) ^ f.filterFlags();
+            target = f.delegate();
+        }
+        if (target == null) {
+            return;
+        }
+
+        // 1. Vanilla pack always contributes core tags and only changes with MC version.
+        if (target instanceof VanillaPackResources) {
+            writePackHeader(md, longBuf, target, filtered, filterFlags);
+            Set<String> namespaces = sortedNamespaces(target);
+            if (namespaces == null) {
+                updateUtf(md, longBuf, "NS:NULL");
+            } else {
+                updateUtf(md, longBuf, "NS:" + namespaces.size());
+                for (String ns : namespaces) {
+                    updateUtf(md, longBuf, ns);
+                }
+            }
+            return;
+        }
+
+        // 2. Archive-backed pack indexed by PackIndexDiskCache: O(ns * log N) zero-I/O tag presence check!
+        if (target instanceof IndexedPackResources indexed) {
+            ArchivePackIndex index = indexed.oalgo$getOrBuildPackIndex(PackType.SERVER_DATA);
+            if (index != null) {
+                if (!index.hasAnyEntryWithPrefix("tags/")) {
+                    return; // Zero data/*/tags/ files -> updating/removing this mod cannot affect tags.
+                }
+                writePackHeader(md, longBuf, target, filtered, filterFlags);
+                Collection<Path> allRoots = tryExtractAllBackingPaths(target);
+                if (allRoots != null && !allRoots.isEmpty()) {
+                    updateLong(md, longBuf, allRoots.size());
+                    for (Path root : allRoots) {
+                        hashRegularFileOrFallback(md, longBuf, root);
+                    }
+                    return;
+                }
+                Path backing = tryExtractBackingPath(target);
+                if (backing != null) {
+                    hashRegularFileOrFallback(md, longBuf, backing);
+                    return;
+                }
+            }
+        }
+
+        // 3. Backing path check (non-indexed archive or directory datapack such as supplementaries-generated_pack).
+        Path backingPath = tryExtractBackingPath(target);
+        if (backingPath != null) {
+            try {
+                BasicFileAttributes attrs = Files.readAttributes(backingPath, BasicFileAttributes.class);
+                if (attrs.isDirectory()) {
+                    List<Path> tagFiles = collectTagJsonFiles(backingPath.resolve("data"));
+                    if (tagFiles.isEmpty()) {
+                        return; // Directory pack with zero data/*/tags/**/*.json files -> skip!
+                    }
+                    writePackHeader(md, longBuf, target, filtered, filterFlags);
+                    updateUtf(md, longBuf, "DIR_TAGS");
+                    hashCollectedTagFilesByContent(md, longBuf, backingPath.resolve("data"), tagFiles);
+                    return;
+                }
+                if (attrs.isRegularFile()) {
+                    writePackHeader(md, longBuf, target, filtered, filterFlags);
+                    updateUtf(md, longBuf, "FILE");
+                    updateUtf(md, longBuf, backingPath.getFileName().toString());
+                    updateLong(md, longBuf, attrs.size());
+                    updateLong(md, longBuf, attrs.lastModifiedTime().toMillis());
+                    return;
+                }
+            } catch (IOException ex) {
+                writePackHeader(md, longBuf, target, filtered, filterFlags);
+                updateUtf(md, longBuf, "IOERR:" + backingPath.getFileName());
+                return;
+            }
+        }
+
+        // 4. Virtual/dynamic in-memory pack: collect tags first; skip completely if 0 tags and 0 errors!
+        hashVirtualPackScoped(md, longBuf, ioBuf, target, filtered, filterFlags);
+    }
+
+    private static void writePackHeader(
+            MessageDigest md, byte[] longBuf, PackResources pack, boolean filtered, long filterFlags) {
+        if (filtered) {
+            updateUtf(md, longBuf, "FILTER");
+            updateLong(md, longBuf, filterFlags);
+        }
+        updateUtf(md, longBuf, "PACK");
+        updateUtf(md, longBuf, safePackId(pack));
+        updateUtf(md, longBuf, pack.getClass().getName());
+    }
+
+    private static void hashVirtualPackScoped(
+            MessageDigest md,
+            byte[] longBuf,
+            byte[] ioBuf,
+            PackResources pack,
+            boolean filtered,
+            long filterFlags
+    ) {
+        String packId = safePackId(pack);
+        Set<String> namespaces;
+        try {
+            namespaces = sortedNamespaces(pack);
+        } catch (RuntimeException ex) {
+            logOnce("ns:" + packId + ":" + ex.getClass().getName(),
+                    "[oalgocraft-cache] TagPackFingerprint failed inspecting pack '{}' ({}): {}",
+                    packId, pack.getClass().getName(), ex.toString());
+            writePackHeader(md, longBuf, pack, filtered, filterFlags);
+            updateUtf(md, longBuf, "NS:ERR:" + ex.getClass().getName());
+            return;
+        }
+        if (namespaces == null || namespaces.isEmpty()) {
+            return;
+        }
+
+        Map<String, IoSupplier<InputStream>> allTags = new TreeMap<>();
+        List<String> listErrors = null;
+        for (String ns : namespaces) {
+            try {
+                pack.listResources(PackType.SERVER_DATA, ns, "tags", (id, file) -> {
+                    if (id != null) {
+                        allTags.put(id.toString(), file);
+                    }
+                });
+            } catch (RuntimeException ex) {
+                logOnce("list:" + packId + ":" + ns + ":" + ex.getClass().getName(),
+                        "[oalgocraft-cache] TagPackFingerprint listResources failed for pack '{}' ({}) ns='{}': {}",
+                        packId, pack.getClass().getName(), ns, ex.toString());
+                if (listErrors == null) {
+                    listErrors = new ArrayList<>();
+                }
+                listErrors.add(ns + ":" + ex.getClass().getName());
+            }
+        }
+
+        // Virtual pack with ZERO tag files (e.g. spelunkery:generated_pack, LegacyDataMapBridgePack):
+        // omit completely so unordered registration across boots never invalidates tag caches.
+        if (allTags.isEmpty() && listErrors == null) {
+            return;
+        }
+
+        writePackHeader(md, longBuf, pack, filtered, filterFlags);
+        if (listErrors != null) {
+            updateUtf(md, longBuf, "LIST_ERRS:" + listErrors.size());
+            for (String err : listErrors) {
+                updateUtf(md, longBuf, err);
+            }
+        }
+        updateLong(md, longBuf, allTags.size());
+        for (Map.Entry<String, IoSupplier<InputStream>> tag : allTags.entrySet()) {
+            updateUtf(md, longBuf, tag.getKey());
+            IoSupplier<InputStream> supplier = tag.getValue();
+            if (supplier == null) {
+                updateUtf(md, longBuf, "TAG:NULL");
+                continue;
+            }
+            try (InputStream in = supplier.get()) {
+                if (in == null) {
+                    updateUtf(md, longBuf, "TAG:STREAM_NULL");
+                    continue;
+                }
+                byte[] rawBytes = readAllBytes(in, ioBuf);
+                hashCanonicalTagJsonOrRaw(md, longBuf, rawBytes);
+            } catch (IOException | RuntimeException ex) {
+                logOnce("tag:" + packId + ":" + ex.getClass().getName(),
+                        "[oalgocraft-cache] TagPackFingerprint failed reading '{}' in pack '{}' ({}): {}",
+                        tag.getKey(), packId, pack.getClass().getName(), ex.toString());
+                updateUtf(md, longBuf, "TAG:ERR:" + ex.getClass().getName());
+            }
+        }
+    }
+
+    /**
+     * Canonicalizes Minecraft {@code TagFile} JSON objects by sorting {@code "values"} and
+     * {@code "remove"} arrays and object keys so dynamic packs backed by {@code HashSet} (such as
+     * {@code create:dynamic_data}) produce identical digests across JVM restarts. Falls back to
+     * raw bytes if the payload is not a valid JSON object.
+     */
+    static void hashCanonicalTagJsonOrRaw(MessageDigest md, byte[] longBuf, byte[] rawBytes) {
+        if (rawBytes.length == 0) {
+            updateUtf(md, longBuf, "RAW:0");
+            return;
+        }
+        try {
+            String text = new String(rawBytes, StandardCharsets.UTF_8);
+            if (!text.isEmpty() && text.charAt(0) == '\uFEFF') {
+                text = text.substring(1);
+            }
+            JsonElement root = JsonParser.parseString(text);
+            if (root != null && root.isJsonObject()) {
+                StringBuilder canonical = new StringBuilder(rawBytes.length);
+                appendCanonicalTagObject(canonical, root.getAsJsonObject());
+                updateUtf(md, longBuf, "CANON_JSON");
+                updateUtf(md, longBuf, canonical.toString());
+                return;
+            }
+        } catch (RuntimeException ignored) {
+            // Fall through to exact raw byte hashing for malformed/non-JSON payloads.
+        }
+        updateUtf(md, longBuf, "RAW");
+        updateLong(md, longBuf, rawBytes.length);
+        md.update(rawBytes);
+    }
+
+    private static void appendCanonicalTagObject(StringBuilder out, JsonObject obj) {
+        out.append('{');
+        List<String> keys = new ArrayList<>(obj.keySet());
+        Collections.sort(keys);
+        boolean first = true;
+        for (String key : keys) {
+            if (!first) {
+                out.append(',');
+            }
+            first = false;
+            appendJsonString(out, key);
+            out.append(':');
+            JsonElement val = obj.get(key);
+            if (("values".equals(key) || "remove".equals(key)) && val != null && val.isJsonArray()) {
+                JsonArray arr = val.getAsJsonArray();
+                List<String> items = new ArrayList<>(arr.size());
+                for (JsonElement el : arr) {
+                    StringBuilder itemBuf = new StringBuilder(48);
+                    appendCanonicalElement(itemBuf, el);
+                    items.add(itemBuf.toString());
+                }
+                Collections.sort(items);
+                out.append('[');
+                for (int i = 0; i < items.size(); i++) {
+                    if (i > 0) {
+                        out.append(',');
+                    }
+                    out.append(items.get(i));
+                }
+                out.append(']');
+            } else {
+                appendCanonicalElement(out, val);
+            }
+        }
+        out.append('}');
+    }
+
+    private static void appendCanonicalElement(StringBuilder out, JsonElement el) {
+        if (el == null || el.isJsonNull()) {
+            out.append("null");
+        } else if (el.isJsonPrimitive()) {
+            JsonPrimitive p = el.getAsJsonPrimitive();
+            if (p.isString()) {
+                appendJsonString(out, p.getAsString());
+            } else {
+                out.append(p.toString());
+            }
+        } else if (el.isJsonArray()) {
+            out.append('[');
+            JsonArray arr = el.getAsJsonArray();
+            for (int i = 0; i < arr.size(); i++) {
+                if (i > 0) {
+                    out.append(',');
+                }
+                appendCanonicalElement(out, arr.get(i));
+            }
+            out.append(']');
+        } else if (el.isJsonObject()) {
+            JsonObject obj = el.getAsJsonObject();
+            out.append('{');
+            List<String> keys = new ArrayList<>(obj.keySet());
+            Collections.sort(keys);
+            for (int i = 0; i < keys.size(); i++) {
+                if (i > 0) {
+                    out.append(',');
+                }
+                String k = keys.get(i);
+                appendJsonString(out, k);
+                out.append(':');
+                appendCanonicalElement(out, obj.get(k));
+            }
+            out.append('}');
+        }
+    }
+
+    private static void appendJsonString(StringBuilder out, String s) {
+        out.append('"');
+        for (int i = 0, n = s.length(); i < n; i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"' -> out.append("\\\"");
+                case '\\' -> out.append("\\\\");
+                case '\n' -> out.append("\\n");
+                case '\r' -> out.append("\\r");
+                case '\t' -> out.append("\\t");
+                default -> out.append(c);
+            }
+        }
+        out.append('"');
+    }
+
+    private static Set<String> sortedNamespaces(PackResources pack) {
+        Set<String> rawNamespaces = pack.getNamespaces(PackType.SERVER_DATA);
+        if (rawNamespaces == null) {
+            return null;
+        }
+        Set<String> sorted = new TreeSet<>();
+        for (String ns : rawNamespaces) {
+            if (ns != null) {
+                sorted.add(ns);
+            }
+        }
+        return sorted;
+    }
+
+    private static byte[] readAllBytes(InputStream in, byte[] ioBuf) throws IOException {
+        int filled = 0;
+        while (filled < ioBuf.length) {
+            int n = in.read(ioBuf, filled, ioBuf.length - filled);
+            if (n < 0) {
+                byte[] exact = new byte[filled];
+                System.arraycopy(ioBuf, 0, exact, 0, filled);
+                return exact;
+            }
+            filled += n;
+        }
+        int next = in.read();
+        if (next < 0) {
+            byte[] exact = new byte[filled];
+            System.arraycopy(ioBuf, 0, exact, 0, filled);
+            return exact;
+        }
+        ByteArrayOutputStream baos = new ByteArrayOutputStream(ioBuf.length * 2);
+        baos.write(ioBuf, 0, filled);
+        baos.write(next);
+        in.transferTo(baos);
+        return baos.toByteArray();
     }
 
     static void hashPack(MessageDigest md, PackResources pack) {
@@ -279,6 +672,38 @@ public final class TagPackFingerprint {
         return PACK_PATH_EXTRACTOR.get(pack.getClass()).apply(pack);
     }
 
+    private static Collection<Path> tryExtractAllBackingPaths(PackResources pack) {
+        return PACK_ALL_PATHS_EXTRACTOR.get(pack.getClass()).apply(pack);
+    }
+
+    private static Function<Object, Collection<Path>> buildPackAllPathsExtractor(Class<?> packClass) {
+        MethodHandles.Lookup lookup = MethodHandles.lookup();
+        Class<?> cls = packClass;
+        while (cls != null && cls != Object.class) {
+            for (Field f : cls.getDeclaredFields()) {
+                if (JarContents.class.isAssignableFrom(f.getType())) {
+                    try {
+                        f.setAccessible(true);
+                        MethodHandle getter = lookup.unreflectGetter(f).asType(OBJECT_GETTER_TYPE);
+                        return target -> {
+                            try {
+                                Object val = getter.invokeExact(target);
+                                if (val instanceof JarContents jc) {
+                                    return jc.getContentRoots();
+                                }
+                            } catch (Throwable ignored) {
+                            }
+                            return null;
+                        };
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            cls = cls.getSuperclass();
+        }
+        return ignored -> null;
+    }
+
     private static Function<Object, Path> buildPackPathExtractor(Class<?> packClass) {
         MethodHandles.Lookup lookup = MethodHandles.lookup();
         List<MethodHandle> directGetters = new ArrayList<>();
@@ -393,6 +818,89 @@ public final class TagPackFingerprint {
     }
 
     private record FileMeta(String relRaw, String relNormalized, long size, long mtime) {
+    }
+
+    private static void hashRegularFileOrFallback(MessageDigest md, byte[] longBuf, Path path) {
+        if (path == null) {
+            updateUtf(md, longBuf, "NULL_PATH");
+            return;
+        }
+        try {
+            BasicFileAttributes attrs = Files.readAttributes(path, BasicFileAttributes.class);
+            if (attrs.isRegularFile()) {
+                updateUtf(md, longBuf, "FILE");
+                updateUtf(md, longBuf, path.getFileName().toString());
+                updateLong(md, longBuf, attrs.size());
+                updateLong(md, longBuf, attrs.lastModifiedTime().toMillis());
+            } else if (attrs.isDirectory()) {
+                hashTagsSubtreeByContent(md, longBuf, path.resolve("data"));
+            }
+        } catch (IOException ex) {
+            updateUtf(md, longBuf, "IOERR:" + path.getFileName());
+        }
+    }
+
+    private static List<Path> collectTagJsonFiles(Path dataRoot) {
+        if (dataRoot == null || !Files.isDirectory(dataRoot)) {
+            return List.of();
+        }
+        List<Path> found = new ArrayList<>();
+        try (var nsDirs = Files.list(dataRoot)) {
+            nsDirs.forEach(nsDir -> {
+                Path tagsDir = nsDir.resolve("tags");
+                if (!Files.isDirectory(tagsDir)) {
+                    return;
+                }
+                try {
+                    Files.walkFileTree(tagsDir, EnumSet.noneOf(FileVisitOption.class), 10, new SimpleFileVisitor<>() {
+                        @Override
+                        public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+                            if (attrs.isRegularFile() && file.getFileName().toString().endsWith(".json")) {
+                                found.add(file);
+                            }
+                            return FileVisitResult.CONTINUE;
+                        }
+                    });
+                } catch (IOException ignored) {
+                }
+            });
+        } catch (IOException ignored) {
+            return List.of();
+        }
+        return found;
+    }
+
+    private static void hashTagsSubtreeByContent(MessageDigest md, byte[] longBuf, Path dataRoot) {
+        List<Path> tagFiles = collectTagJsonFiles(dataRoot);
+        if (tagFiles.isEmpty()) {
+            updateLong(md, longBuf, 0L);
+            return;
+        }
+        hashCollectedTagFilesByContent(md, longBuf, dataRoot, tagFiles);
+    }
+
+    private static void hashCollectedTagFilesByContent(
+            MessageDigest md, byte[] longBuf, Path dataRoot, List<Path> tagFiles) {
+        record RelTag(String rel, Path path) {}
+        List<RelTag> sorted = new ArrayList<>(tagFiles.size());
+        for (Path p : tagFiles) {
+            String rel = dataRoot.relativize(p).toString();
+            if (rel.indexOf('\\') >= 0) {
+                rel = rel.replace('\\', '/');
+            }
+            sorted.add(new RelTag(rel, p));
+        }
+        sorted.sort(Comparator.comparing(RelTag::rel));
+        updateLong(md, longBuf, sorted.size());
+        for (RelTag t : sorted) {
+            updateUtf(md, longBuf, t.rel());
+            try {
+                byte[] bytes = Files.readAllBytes(t.path());
+                hashCanonicalTagJsonOrRaw(md, longBuf, bytes);
+            } catch (IOException ex) {
+                updateUtf(md, longBuf, "TAG_IOERR");
+            }
+        }
     }
 
     private static void hashPath(MessageDigest md, byte[] longBuf, Path path) {

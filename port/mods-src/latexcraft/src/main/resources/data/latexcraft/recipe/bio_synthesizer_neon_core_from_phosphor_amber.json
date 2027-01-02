@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:phosphor_crystal",
+  "fluid_amount": 750,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_neon_core",
+    "count": 2
+  },
+  "processing_time": 220,
+  "experience": 1.1,
+  "group": "bio_synthesizer_neon_core",
+  "secondary": "latexcraft:prismatic_amber_gem",
+  "byproduct": {
+    "id": "latexcraft:bio_synthesizer_luminous_resin",
+    "count": 1
+  },
+  "byproduct_chance": 0.4
+}

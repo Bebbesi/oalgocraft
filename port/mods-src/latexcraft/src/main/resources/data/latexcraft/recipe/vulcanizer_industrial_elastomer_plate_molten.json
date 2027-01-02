@@ -1,0 +1,25 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "primary": "latexcraft:vulcanizer_rubber_sheet",
+  "catalyst": [
+    "latexcraft:chrome_ferrite_ingot",
+    "latexcraft:ferro_polymer_ingot",
+    "minecraft:iron_ingot"
+  ],
+  "fluid_kind": "molten_latex",
+  "fluid_amount": 500,
+  "min_heat": 500,
+  "result": {
+    "id": "latexcraft:vulcanizer_elastomer_plate",
+    "count": 2
+  },
+  "byproduct": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 1
+  },
+  "byproduct_chance": 0.35,
+  "cooking_time": 180,
+  "fe_per_tick": 48,
+  "experience": 0.95,
+  "group": "vulcanizer_elastomer_plate"
+}

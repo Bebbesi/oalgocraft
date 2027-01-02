@@ -442,8 +442,8 @@ class CaveLandmarksIntegrityTest {
             for (JsonElement bEl : tagJson.getAsJsonArray("values")) {
                 tagBiomes.add(bEl.getAsString());
             }
-            assertEquals(ALL_TEN_DIMENSION_BIOMES, tagBiomes,
-                    id + ": biome tag must cover all 10 latex_dimension biomes exactly");
+            com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                    ALL_TEN_DIMENSION_BIOMES, tagBiomes, dataRoot, id);
 
             // 4. Chests & MC 26.4 loot tables
             int chests = 0;

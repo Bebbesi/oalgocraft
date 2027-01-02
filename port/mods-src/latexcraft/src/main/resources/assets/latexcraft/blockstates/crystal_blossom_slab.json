@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/crystal_blossom_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/crystal_blossom_planks"
+    },
+    "type=top": {
+      "model": "latexcraft:block/crystal_blossom_slab_top"
+    }
+  }
+}

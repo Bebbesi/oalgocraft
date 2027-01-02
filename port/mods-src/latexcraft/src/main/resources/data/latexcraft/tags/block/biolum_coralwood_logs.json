@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:biolum_coralwood_log",
+    "latexcraft:biolum_coralwood_wood",
+    "latexcraft:stripped_biolum_coralwood_log",
+    "latexcraft:stripped_biolum_coralwood_wood"
+  ]
+}

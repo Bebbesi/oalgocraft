@@ -4,10 +4,17 @@ import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.companion.ai.CompanionActionExecutor;
+import com.oalgocraft.mind.companion.ai.CompanionAnimationController;
+import com.oalgocraft.mind.companion.ai.CompanionAutoEmoteController;
 import com.oalgocraft.mind.companion.ai.CompanionChatRouter;
+import com.oalgocraft.mind.companion.ai.CompanionCraftingHelper;
 import com.oalgocraft.mind.companion.ai.CompanionGoals;
+import com.oalgocraft.mind.companion.ai.CompanionMeleeCombat;
 import com.oalgocraft.mind.companion.ai.CompanionPathNavigator;
+import com.oalgocraft.mind.companion.ai.CompanionPovFrameBus;
+import com.oalgocraft.mind.companion.ai.CompanionRangedCombat;
 import com.oalgocraft.mind.companion.ai.CompanionTaskQueue;
+import com.oalgocraft.mind.companion.ai.TaczCompanionBridge;
 import com.oalgocraft.mind.companion.bridge.CompanionRpcHandler;
 import com.oalgocraft.mind.companion.bridge.ServerBridgeBootstrap;
 import com.oalgocraft.mind.companion.command.CompanionCommands;
@@ -51,6 +58,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
@@ -255,6 +263,7 @@ public final class OalgoMindMod {
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, this::onServerStarted);
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, this::onServerTickPost);
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, this::onServerStopping);
+        NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, this::onServerStopped);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, this::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, this::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, this::onPlayerChangedDimension);
@@ -350,6 +359,35 @@ public final class OalgoMindMod {
         if (CompanionRpcHandler.getServer() == server) {
             CompanionRpcHandler.setServer(null);
         }
+    }
+
+    private void onServerStopped(ServerStoppedEvent event) {
+        clearCompanionServerState(event != null ? event.getServer() : null);
+    }
+
+    /**
+     * Releases all server-scoped static companion AI/navigation/combat/task/chat/POV state maps
+     * when a server stops (preventing cross-world state retention in singleplayer).
+     */
+    static void clearCompanionServerState(MinecraftServer server) {
+        CompanionActionExecutor.clearAllBehaviors();
+        CompanionAutoEmoteController.clearAllStates();
+        CompanionChatRouter.clearPending();
+        CompanionPathNavigator.clearAllStates();
+        CompanionTaskQueue.clearAll();
+        TaczCompanionBridge.clearAllStates();
+        CompanionPovFrameBus.get().clearAll();
+        CompanionMeleeCombat.clearAllStates();
+        CompanionRangedCombat.clearAllStates();
+        CompanionAnimationController.clearAllStates();
+        CompanionCraftingHelper.clearServerSessionState();
+        if (server != null) {
+            CompanionManager.cleanupServer(server);
+            if (CompanionRpcHandler.getServer() == server) {
+                CompanionRpcHandler.setServer(null);
+            }
+        }
+        CompanionNetworking.cleanupServer();
     }
 
     private static void initClientCompanionSetup(IEventBus modEventBus) {

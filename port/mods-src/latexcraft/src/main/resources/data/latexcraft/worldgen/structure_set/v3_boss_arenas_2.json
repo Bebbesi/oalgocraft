@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1847293617,
+    "separation": 54,
+    "spacing": 104
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_boss_arena_abyssal_maw",
+      "weight": 1
+    },
+    {
+      "structure": "latexcraft:v3_boss_arena_titan_foundry",
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/vulcanized_basalt_top_v3",
+    "side": "latexcraft:block/vulcanized_basalt_side_v3"
+  }
+}

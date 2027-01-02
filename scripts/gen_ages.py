@@ -226,7 +226,7 @@ NAMESPACE_AGE = {
     # 2026-12-29: v1.0.53 standalone tech/cosmic additions (zero fallback_age=16 leaks)
     "nuclearcraftneohaul": 10,
     "celestech": 12,
-    # 2026-12-30: v1.0.54 LatexCraft v2.0 (all 103 items + latex_dimension, Age 9 Electrical era)
+    # 2026-12-30 / 2027-01-02: LatexCraft Omega (all items, 62 biomes, 206 structures, 116 entities & latex_dimension, Age 9 Electrical era; latex_codex stays Age 1)
     "latexcraft": 9,
     # 2026-12-30: coal burner for Create (port/mods-src/create-low-heated)
     "createlowheated": 8,
@@ -711,6 +711,10 @@ VANILLA_PATTERNS = [
     {"pattern": "nuclearcraftneohaul:quantum_computer_*", "age": 11},
     {"pattern": "nuclearcraftneohaul:*_computer_port", "age": 11},
     {"pattern": "celestech:*ilmenite*", "age": 11},
+    # LatexCraft Omega: keep all latexcraft:* items (incl. #c:ores/* and #c:ingots|plates/steel tagged
+    # vulcanized/abyssal dimension ores & machine alloys) at Age 9; latexcraft:latex_codex stays Age 1 via
+    # exact items override (checked before patterns), and creative/debug locks above still take precedence.
+    {"pattern": "latexcraft:*", "age": 9},
 ]
 
 

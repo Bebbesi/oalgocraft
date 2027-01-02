@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:prismatic_amber_block"
+  ],
+  "result": {
+    "id": "latexcraft:prismatic_amber_gem",
+    "count": 9
+  }
+}

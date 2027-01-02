@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:chrome_ferrite_plate",
+  "fluid_type": "any_goo",
+  "fluid_amount": 750,
+  "required_pressure": 850,
+  "result": {
+    "id": "latexcraft:architect_override_key",
+    "count": 1
+  },
+  "curing_time": 280,
+  "fe_per_tick": 44,
+  "experience": 1.75,
+  "preserve_components": false,
+  "group": "curing_autoclave",
+  "reagent": "latexcraft:abyssal_latexite_ingot"
+}

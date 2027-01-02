@@ -21,6 +21,10 @@ public final class BlockStarLightEngine extends StarLightEngine {
         super(false, world);
     }
 
+    BlockStarLightEngine(final boolean isClientSide, final int minSection, final int maxSection) {
+        super(false, null, isClientSide, minSection, maxSection);
+    }
+
     @Override
     protected boolean[] getEmptinessMap(final ChunkAccess chunk) {
         return ((ExtendedChunk)chunk).scalablelux$getBlockEmptinessMap();
@@ -92,7 +96,9 @@ public final class BlockStarLightEngine extends StarLightEngine {
         final BlockState blockState = this.getBlockState(worldX, worldY, worldZ);
         final int emittedLevel = blockState.getLightEmission() & emittedMask;
 
-        this.setLightLevel(worldX, worldY, worldZ, emittedLevel);
+        if (currentLevel != emittedLevel) {
+            this.setLightLevel(worldX, worldY, worldZ, emittedLevel);
+        }
         // this accounts for change in emitted light that would cause an increase
         if (emittedLevel != 0) {
             this.appendToIncreaseQueue(
@@ -145,21 +151,30 @@ public final class BlockStarLightEngine extends StarLightEngine {
             final int offZ = worldZ + direction.z;
 
             final int sectionIndex = (offX >> 4) + 5 * (offZ >> 4) + (5 * 5) * (offY >> 4) + sectionOffset;
+            final int localIndex = (offX & 15) | ((offZ & 15) << 4) | ((offY & 15) << 8);
 
-            final int neighbourLevel = this.getLightLevel(sectionIndex, (offX & 15) | ((offZ & 15) << 4) | ((offY & 15) << 8));
+            final int neighbourLevel = this.getLightLevel(sectionIndex, localIndex);
 
-            if ((neighbourLevel - 1) <= level) {
+            if ((neighbourLevel - opacity) <= level) {
                 // don't need to test transparency, we know it wont affect the result.
                 continue;
             }
 
-            final BlockState neighbourState = this.getBlockState(offX, offY, offZ);
+            final VoxelShape thisFace;
+            if (conditionallyOpaqueState != null) {
+                thisFace = conditionallyOpaqueState.getFaceOcclusionShape(direction.nms);
+                if (thisFace != Shapes.empty() && Shapes.faceShapeOccludes(thisFace, Shapes.empty())) {
+                    // center block's own face occludes all incoming light from this direction
+                    continue;
+                }
+            } else {
+                thisFace = Shapes.empty();
+            }
+
+            final BlockState neighbourState = this.getBlockState(sectionIndex, localIndex);
             if (((ExtendedAbstractBlockState)neighbourState).scalablelux$isConditionallyFullOpaque()) {
                 // here the block can be conditionally opaque (i.e light cannot propagate from it), so we need to test that
-                // we don't read the blockstate because most of the time this is false, so using the faster
-                // known transparency lookup results in a net win
                 final VoxelShape neighbourFace = neighbourState.getFaceOcclusionShape(direction.opposite.nms);
-                final VoxelShape thisFace = conditionallyOpaqueState == null ? Shapes.empty() : conditionallyOpaqueState.getFaceOcclusionShape(direction.nms);
                 if (Shapes.faceShapeOccludes(thisFace, neighbourFace)) {
                     // not allowed to propagate
                     continue;
@@ -197,9 +212,13 @@ public final class BlockStarLightEngine extends StarLightEngine {
     public void lightChunk(final LightChunkGetter lightAccess, final ChunkAccess chunk, final boolean needsEdgeChecks) {
         // setup sources directly without intermediate List<BlockPos> allocation or duplicate BlockState reads
         final int emittedMask = this.emittedLightMask;
-        final int offX = chunk.getPos().x() << 4;
-        final int offZ = chunk.getPos().z() << 4;
+        final int chunkX = chunk.getPos().x();
+        final int chunkZ = chunk.getPos().z();
+        final int offX = chunkX << 4;
+        final int offZ = chunkZ << 4;
         final int encodeOffset = this.coordinateOffset;
+        final int colSectionBase = chunkX + 5 * chunkZ + this.chunkSectionIndexOffset;
+        final boolean isClient = this.isClientSide;
 
         final LevelChunkSection[] sections = chunk.getSections();
         for (int sectionY = this.minSection; sectionY <= this.maxSection; ++sectionY) {
@@ -212,6 +231,8 @@ public final class BlockStarLightEngine extends StarLightEngine {
             }
             final PalettedContainer<BlockState> states = section.states;
             final int offY = sectionY << 4;
+            final int sectionIndex = colSectionBase + (5 * 5) * sectionY;
+            final SWMRNibbleArray sectionNibble = this.nibbleCache[sectionIndex];
 
             for (int index = 0; index < (16 * 16 * 16); ++index) {
                 final BlockState state = states.get(index);
@@ -221,13 +242,15 @@ public final class BlockStarLightEngine extends StarLightEngine {
                 }
 
                 // index = x | (z << 4) | (y << 8)
-                final int worldX = offX | (index & 15);
-                final int worldY = offY | (index >>> 8);
-                final int worldZ = offZ | ((index >>> 4) & 15);
-                if (emittedLight <= this.getLightLevel(worldX, worldY, worldZ)) {
+                final int currentLevel = sectionNibble == null ? 0 : sectionNibble.getUpdating(index);
+                if (emittedLight <= currentLevel) {
                     // some other source is brighter
                     continue;
                 }
+
+                final int worldX = offX | (index & 15);
+                final int worldY = offY | (index >>> 8);
+                final int worldZ = offZ | ((index >>> 4) & 15);
 
                 this.appendToIncreaseQueue(
                         ((worldX + (worldZ << 6) + (worldY << (6 + 6)) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
@@ -237,7 +260,12 @@ public final class BlockStarLightEngine extends StarLightEngine {
                 );
 
                 // propagation wont set this for us
-                this.setLightLevel(worldX, worldY, worldZ, emittedLight);
+                if (sectionNibble != null) {
+                    sectionNibble.set(index, emittedLight);
+                    if (isClient) {
+                        this.markNotifyUpdate(sectionIndex, worldX, worldY, worldZ);
+                    }
+                }
             }
         }
 

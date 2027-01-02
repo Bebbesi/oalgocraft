@@ -1,7 +1,33 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/latex_tiles"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/latex_tiles",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/latex_tiles",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/latex_tiles_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_tiles_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_tiles_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_tiles_v3",
+        "y": 180,
+        "weight": 3
+      }
+    ]
   }
 }

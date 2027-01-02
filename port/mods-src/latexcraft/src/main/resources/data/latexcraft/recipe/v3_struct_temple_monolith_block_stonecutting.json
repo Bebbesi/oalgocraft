@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:vulcanized_basalt",
+  "result": {
+    "id": "latexcraft:v3_struct_temple_monolith_block",
+    "count": 1
+  }
+}

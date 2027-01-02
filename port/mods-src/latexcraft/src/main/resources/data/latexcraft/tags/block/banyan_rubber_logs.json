@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:banyan_rubber_log",
+    "latexcraft:banyan_rubber_wood",
+    "latexcraft:stripped_banyan_rubber_log",
+    "latexcraft:stripped_banyan_rubber_wood"
+  ]
+}

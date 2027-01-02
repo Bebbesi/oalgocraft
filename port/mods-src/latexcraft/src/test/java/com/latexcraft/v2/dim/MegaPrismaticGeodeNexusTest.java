@@ -559,7 +559,8 @@ class MegaPrismaticGeodeNexusTest {
         for (JsonElement el : tagObj.getAsJsonArray("values")) {
             tagBiomes.add(el.getAsString());
         }
-        assertEquals(EXPECTED_10_BIOMES, tagBiomes, "Subterranean geode biome tag must cover all 10 dimension biomes");
+        com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                EXPECTED_10_BIOMES, tagBiomes, dataRoot, STRUCTURE_ID);
 
         // 4 Age 9+ Curated Chest Loot Tables under chests/v64/
         List<String> stems = List.of(

@@ -56,9 +56,11 @@ from jvm_flags import (  # noqa: E402
 )
 from package import (  # noqa: E402
     CLIENT_ONLY_PREFIXES,
+    DEPRECATED_MOD_TOKENS,
     RUNTIME_STATE,
     SERVER_PROPERTIES,
     is_client_only_jar,
+    is_deprecated_mod_jar,
 )
 
 LOCK = ROOT / "scripts" / "modlist.lock.json"
@@ -206,9 +208,84 @@ def is_server_mod(entry: dict) -> bool:
     if str(entry.get("environment", "")).lower() == "client":
         return False
     filename = entry.get("filename", "")
-    if not filename or is_client_only_jar(filename):
+    if not filename or is_deprecated_mod_jar(filename) or is_client_only_jar(filename):
         return False
     return True
+
+
+_DEPRECATED_MOD_SUFFIXES = (".jar", ".jar.disabled", ".jar.part", ".jar.bak")
+_DEPRECATED_CONFIG_PREFIXES = (
+    "kaira_vk",
+    "kairavk",
+    "kaira-vk",
+    "kaira-fractal-vulkan",
+    "kaira_fractal_vulkan",
+    "fractal-vulkan",
+    "fractal_vulkan",
+    "kvault.kfnx4",
+)
+_DEPRECATED_CONFIG_DIRS = frozenset({
+    "kairavk",
+    "kaira_vk",
+    "kaira-vk",
+    "kaira-fractal-vulkan",
+    "kaira_fractal_vulkan",
+})
+
+
+def purge_deprecated_files(target: Path, state: dict | None = None) -> tuple[int, int]:
+    """Removes retired mod jars (even untracked/disabled) and their runtime config/cache files."""
+    removed_mods = 0
+    removed_files = 0
+    installed = state.get("mods") if isinstance(state, dict) and isinstance(state.get("mods"), dict) else None
+
+    mods_dir = target / "mods"
+    if mods_dir.is_dir() and not mods_dir.is_symlink():
+        for entry in sorted(mods_dir.iterdir()):
+            if entry.is_symlink() or not entry.is_file():
+                continue
+            low = entry.name.lower()
+            if not low.endswith(_DEPRECATED_MOD_SUFFIXES):
+                continue
+            if not is_deprecated_mod_jar(entry.name):
+                continue
+            if _safe_unlink(entry):
+                removed_mods += 1
+                if installed is not None:
+                    installed.pop(entry.name, None)
+                log(f"mods: purged retired mod artifact {entry.name}")
+
+    config_dir = target / "config"
+    if config_dir.is_dir() and not config_dir.is_symlink():
+        for entry in sorted(config_dir.iterdir()):
+            if entry.is_symlink():
+                continue
+            low = entry.name.lower()
+            if entry.is_file() and low.startswith(_DEPRECATED_CONFIG_PREFIXES):
+                if _safe_unlink(entry):
+                    removed_files += 1
+                    log(f"config: purged retired mod cache {entry.name}")
+            elif entry.is_dir() and low in _DEPRECATED_CONFIG_DIRS:
+                try:
+                    shutil.rmtree(entry)
+                    removed_files += 1
+                    log(f"config: purged retired mod folder {entry.name}")
+                except OSError:
+                    pass
+
+    crash_dir = target / "local" / "crash_assistant"
+    if crash_dir.is_dir() and not crash_dir.is_symlink():
+        for cache_dir in sorted(crash_dir.glob("mod_data_cache*")):
+            if cache_dir.is_symlink() or not cache_dir.is_dir():
+                continue
+            for entry in sorted(cache_dir.iterdir()):
+                if entry.is_symlink() or not entry.is_file():
+                    continue
+                if any(tok in entry.name.lower() for tok in DEPRECATED_MOD_TOKENS):
+                    if _safe_unlink(entry):
+                        removed_files += 1
+
+    return removed_mods, removed_files
 
 
 def save_state(target: Path, state: dict) -> None:
@@ -427,6 +504,8 @@ def sync_mods(target: Path, lock: dict, core_jar: Path, state: dict, workers: in
             else:
                 log(f"mods: WARNING could not remove stale {safe_name} (in use?); will retry next sync")
 
+    purge_deprecated_files(target, state)
+
     def current(name: str) -> bool:
         p = mods_dir / name
         rec = installed.get(name)
@@ -539,6 +618,7 @@ def sync_pack_files(target: Path, state: dict) -> None:
         else:
             del files[old_rel]
 
+    purge_deprecated_files(target, state)
     log(f"pack files: {copied} copied/updated, {removed} obsolete removed")
     if backed_up:
         log(f"pack files: the server's previous copy of {backed_up} changed/removed file(s) is in {backup_root}")

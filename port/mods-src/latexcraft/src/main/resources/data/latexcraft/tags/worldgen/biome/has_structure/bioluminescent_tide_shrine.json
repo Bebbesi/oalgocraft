@@ -8,6 +8,7 @@
     {
       "id": "latexcraft:bioluminescent_abyss_canyon",
       "required": false
-    }
+    },
+    "latexcraft:v3_lush_elastomer_mangroves"
   ]
 }

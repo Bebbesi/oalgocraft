@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "wooden_fence",
+  "key": {
+    "#": "minecraft:stick",
+    "W": "latexcraft:banyan_rubber_planks"
+  },
+  "pattern": [
+    "W#W",
+    "W#W"
+  ],
+  "result": {
+    "id": "latexcraft:banyan_rubber_fence",
+    "count": 3
+  }
+}

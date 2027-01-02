@@ -1,0 +1,64 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#latexcraft:has_structure/v3_str_lg_sunken_aqueduct_ruins",
+  "liquid_settings": "apply_waterlogging",
+  "max_distance_from_center": 64,
+  "project_start_to_heightmap": "OCEAN_FLOOR_WG",
+  "size": 2,
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "latexcraft:abyssal_kraken_spawn",
+          "count": 1,
+          "weight": 7
+        },
+        {
+          "type": "latexcraft:coral_mimic_crab",
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          },
+          "weight": 8
+        },
+        {
+          "type": "latexcraft:abyssal_goo_hound",
+          "count": 1,
+          "weight": 5
+        }
+      ]
+    },
+    "water_creature": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "latexcraft:obsidian_eel_serpent",
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          },
+          "weight": 6
+        },
+        {
+          "type": "latexcraft:abyssal_seahorse_drake",
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          },
+          "weight": 5
+        }
+      ]
+    }
+  },
+  "start_height": {
+    "absolute": -5
+  },
+  "start_pool": "latexcraft:v3_str_lg_sunken_aqueduct_ruins_core",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "use_expansion_hack": false
+}

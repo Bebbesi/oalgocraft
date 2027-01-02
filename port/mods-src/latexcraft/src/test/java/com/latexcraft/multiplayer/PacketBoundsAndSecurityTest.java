@@ -14,6 +14,8 @@ import com.latexcraft.leash.LeashNetwork.LeashReleasePayload;
 import com.latexcraft.leash.LeashNetwork.LeashSyncPayload;
 import com.latexcraft.leash.LeashPhysics;
 import com.latexcraft.machine.VulcanizerLogic;
+import com.latexcraft.v3.client.goo.GooCoatingSyncPayload;
+import com.latexcraft.v3.client.goo.GooCoatingVariant;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.io.IOException;
@@ -43,7 +45,8 @@ class PacketBoundsAndSecurityTest {
 
     private static final Set<String> AUDITED_PAYLOAD_CLASSES = Set.of(
             "leash/LeashNetwork$LeashSyncPayload.class",
-            "leash/LeashNetwork$LeashReleasePayload.class"
+            "leash/LeashNetwork$LeashReleasePayload.class",
+            "v3/client/goo/GooCoatingSyncPayload.class"
     );
 
     @AfterEach
@@ -72,6 +75,45 @@ class PacketBoundsAndSecurityTest {
 
         assertEquals(AUDITED_PAYLOAD_CLASSES, Set.copyOf(discovered),
                 "Discovered unaudited CustomPacketPayload implementation(s): " + discovered);
+    }
+
+    @Test
+    void gooCoatingSyncPayloadClampsBoundsSanitizesNanAndRoundTripsCleanly() {
+        // Out-of-bounds wire values must clamp strictly inside valid ranges
+        GooCoatingSyncPayload clamped = new GooCoatingSyncPayload(
+                77,
+                (byte) 99,
+                9999,
+                (byte) 127,
+                (byte) 0x7F,
+                GooCoatingSyncPayload.MAX_SYNCED_TICKS + 5000
+        );
+        assertEquals(GooCoatingVariant.NONE, clamped.variant());
+        assertEquals(0, clamped.amplifier() < 0 ? -1 : 0);
+        assertTrue(clamped.intensityByte() >= 0 && clamped.intensityByte() <= 255);
+        assertTrue(clamped.amplifier() >= 0 && clamped.amplifier() <= 4);
+        assertEquals(clamped.flags() & 0x0F, clamped.flags());
+        assertTrue(clamped.remainingTicks() >= 0
+                && clamped.remainingTicks() <= GooCoatingSyncPayload.MAX_SYNCED_TICKS);
+
+        // NaN/Inf intensity must neutralize safely and Netty STREAM_CODEC must round-trip losslessly
+        GooCoatingSyncPayload active = GooCoatingSyncPayload.active(
+                108, GooCoatingVariant.BLACK_GOO, Float.NaN, 9, 0xFF, 999_999);
+        assertEquals(GooCoatingVariant.BLACK_GOO, active.variant());
+        assertEquals(1, active.intensityByte());
+        assertEquals((byte) 4, active.amplifier());
+        assertEquals((byte) 0x0F, active.flags());
+        assertEquals(GooCoatingSyncPayload.MAX_SYNCED_TICKS, active.remainingTicks());
+
+        ByteBuf buf = Unpooled.buffer();
+        try {
+            GooCoatingSyncPayload.STREAM_CODEC.encode(buf, active);
+            GooCoatingSyncPayload decoded = GooCoatingSyncPayload.STREAM_CODEC.decode(buf);
+            assertEquals(active, decoded);
+            assertEquals(GooCoatingSyncPayload.TYPE, decoded.type());
+        } finally {
+            buf.release();
+        }
     }
 
     @Test

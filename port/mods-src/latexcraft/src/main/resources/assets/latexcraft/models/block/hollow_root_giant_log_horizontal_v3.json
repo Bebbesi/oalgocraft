@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "latexcraft:block/hollow_root_giant_log_top",
+    "side": "latexcraft:block/hollow_root_giant_log_v3",
+    "particle": "latexcraft:block/hollow_root_giant_log_v3"
+  }
+}

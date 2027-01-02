@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_volc_black_lava_cascade_chasm",
+    "latexcraft:v3_volc_magma_vein_pillars",
+    "latexcraft:v3_volc_molten_latex_caldera",
+    "latexcraft:v3_volc_sulfur_vent_basin",
+    "latexcraft:v3_volc_vulcanized_ash_flats"
+  ]
+}

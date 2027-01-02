@@ -533,11 +533,10 @@ class TrackFAquaticLandmarksTest {
                 String bId = val.isJsonPrimitive()
                         ? val.getAsString()
                         : val.getAsJsonObject().get("id").getAsString();
-                assertTrue(CANONICAL_TEN_DIMENSION_BIOMES.contains(bId),
-                        id + ": unknown latex_dimension biome in tag: " + bId);
                 tagBiomes.add(bId);
             }
-            assertEquals(EXPECTED_LANDMARK_BIOMES.get(id), tagBiomes, id + ": biome tag mismatch");
+            com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                    EXPECTED_LANDMARK_BIOMES.get(id), tagBiomes, dataRoot, id);
 
             // 4. Referenced chest loot tables -> valid MC 26.4, registered items, zero boss seeds
             String expectedLootId = "latexcraft:chests/aquatic/" + id + "_loot";

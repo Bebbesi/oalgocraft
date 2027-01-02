@@ -1,6 +1,16 @@
 {
   "replace": false,
   "values": [
-    "latexcraft:gilded_obsidian_fence_gate"
+    "latexcraft:gilded_obsidian_fence_gate",
+    "latexcraft:ash_rubber_pine_fence_gate",
+    "latexcraft:banyan_rubber_fence_gate",
+    "latexcraft:biolum_coralwood_fence_gate",
+    "latexcraft:chrome_ironwood_fence_gate",
+    "latexcraft:cinnabar_canopy_fence_gate",
+    "latexcraft:crystal_blossom_fence_gate",
+    "latexcraft:hollow_root_giant_fence_gate",
+    "latexcraft:obsidian_spirewood_fence_gate",
+    "latexcraft:tendril_mangrove_fence_gate",
+    "latexcraft:weeping_white_latex_fence_gate"
   ]
 }

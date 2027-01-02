@@ -24,17 +24,19 @@ public abstract class LevelChunkMixin implements ExtendedChunk {
             method = "<init>(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ProtoChunk;Lnet/minecraft/world/level/chunk/LevelChunk$PostLoadProcessor;)V",
             at = @At("TAIL")
     )
-    public void onTransitionToFull(ServerLevel serverLevel, ProtoChunk protoChunk, LevelChunk.PostLoadProcessor postLoadProcessor, CallbackInfo ci) {
-        final var protoBlock = ((ExtendedChunk)protoChunk).scalablelux$getBlockNibbles();
-        final var protoSky = ((ExtendedChunk)protoChunk).scalablelux$getSkyNibbles();
+    private void scalablelux$onTransitionToFull(ServerLevel serverLevel, ProtoChunk protoChunk, LevelChunk.PostLoadProcessor postLoadProcessor, CallbackInfo ci) {
+        final ExtendedChunk extendedProto = (ExtendedChunk) protoChunk;
+        final var protoBlock = extendedProto.scalablelux$getBlockNibbles();
+        final var protoSky = extendedProto.scalablelux$getSkyNibbles();
         if (protoBlock != null) {
             this.scalablelux$setBlockNibbles(protoBlock);
         }
         if (protoSky != null) {
             this.scalablelux$setSkyNibbles(protoSky);
         }
-        this.scalablelux$setSkyEmptinessMap(((ExtendedChunk)protoChunk).scalablelux$getSkyEmptinessMap());
-        this.scalablelux$setBlockEmptinessMap(((ExtendedChunk)protoChunk).scalablelux$getBlockEmptinessMap());
+        this.scalablelux$setSkyEmptinessMap(extendedProto.scalablelux$getSkyEmptinessMap());
+        this.scalablelux$setBlockEmptinessMap(extendedProto.scalablelux$getBlockEmptinessMap());
+        this.scalablelux$setHighestNonEmptySkySection(extendedProto.scalablelux$getHighestNonEmptySkySection());
     }
 
     /**

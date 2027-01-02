@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:v3_flora_fungi_cyan_lantern",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:v3_flora_fungi_violet_parasol",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:v3_flora_fungi_biolum_cluster",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:v3_flora_fungi_cave_umbrella",
+        "weight": 3
+      }
+    ]
+  }
+}

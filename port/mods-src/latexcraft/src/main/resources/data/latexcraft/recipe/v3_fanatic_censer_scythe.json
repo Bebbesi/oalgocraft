@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CQQ",
+    " AR",
+    "R  "
+  ],
+  "key": {
+    "C": "latexcraft:cinnabar_crystal",
+    "Q": "latexcraft:polished_obsidian_quartz",
+    "A": "latexcraft:abyssal_latexite_ingot",
+    "R": "latexcraft:molten_foundry_alloy_rod"
+  },
+  "result": {
+    "id": "latexcraft:v3_fanatic_censer_scythe",
+    "count": 1
+  }
+}

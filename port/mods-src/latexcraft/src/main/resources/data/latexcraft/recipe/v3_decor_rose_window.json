@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "OGO",
+    "GCG",
+    "OGO"
+  ],
+  "key": {
+    "O": "latexcraft:vulcanized_basalt_bricks",
+    "G": "latexcraft:containment_glass",
+    "C": "latexcraft:crimson_crystal_cluster"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_rose_window",
+    "count": 2
+  }
+}

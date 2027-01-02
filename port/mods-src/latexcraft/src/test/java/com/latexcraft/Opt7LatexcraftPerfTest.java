@@ -149,8 +149,15 @@ final class Opt7LatexcraftPerfTest {
     @Test
     void allThirtyFiveStructureSetsRemainPreservedForCristelLibParity() throws IOException {
         try (var stream = Files.list(STRUCTURE_SET_DIR)) {
-            long count = stream.filter(p -> p.toString().endsWith(".json")).count();
-            assertEquals(35L, count, "All 35 structure_set JSONs must remain intact for CristelLib parity");
+            List<String> names = stream
+                    .filter(p -> p.toString().endsWith(".json"))
+                    .map(p -> p.getFileName().toString())
+                    .toList();
+            long legacyCount = names.stream().filter(n -> !n.startsWith("v3_")).count();
+            long v3Count = names.stream().filter(n -> n.startsWith("v3_")).count();
+            assertEquals(35L, legacyCount, "All 35 legacy structure_set JSONs must remain intact for CristelLib parity");
+            assertEquals(19L, v3Count, "All 19 Wave 2 V3 structure_set JSONs must remain intact for CristelLib parity");
+            assertEquals(54L, names.size(), "All 54 structure_set JSONs (35 legacy + 19 Wave 2 V3) must remain intact");
         }
     }
 

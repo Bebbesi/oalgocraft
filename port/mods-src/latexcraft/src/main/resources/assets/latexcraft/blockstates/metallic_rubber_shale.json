@@ -1,7 +1,174 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/metallic_rubber_shale"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/metallic_rubber_shale",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale",
+        "weight": 25,
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale",
+        "weight": 25,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale",
+        "weight": 25,
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale",
+        "weight": 25,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v2",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v2",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v2",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v2",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v2",
+        "weight": 25,
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v2",
+        "weight": 25,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v2",
+        "weight": 25,
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v2",
+        "weight": 25,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v3",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v3",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v3",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v3",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v3",
+        "weight": 25,
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v3",
+        "weight": 25,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v3",
+        "weight": 25,
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v3",
+        "weight": 25,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v4",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v4",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v4",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v4",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v4",
+        "weight": 25,
+        "x": 180
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v4",
+        "weight": 25,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v4",
+        "weight": 25,
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v4",
+        "weight": 25,
+        "x": 180,
+        "y": 270
+      }
+    ]
   }
 }

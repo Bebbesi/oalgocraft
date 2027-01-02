@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:abyssal_latexite_ingot"
+  },
+  "result": {
+    "id": "latexcraft:abyssal_latexite_block",
+    "count": 1
+  }
+}

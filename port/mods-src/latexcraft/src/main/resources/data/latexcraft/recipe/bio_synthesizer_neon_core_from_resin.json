@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:bio_synthesizer_luminous_resin",
+  "fluid_amount": 750,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_neon_core",
+    "count": 1
+  },
+  "processing_time": 240,
+  "experience": 0.9,
+  "group": "bio_synthesizer_neon_core",
+  "secondary": "latexcraft:obsidian_latex_crystal",
+  "byproduct": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 1
+  },
+  "byproduct_chance": 0.35
+}

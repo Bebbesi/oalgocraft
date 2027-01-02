@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:bioluminescent_shelf_fungus",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 2
+  },
+  "processing_time": 160,
+  "experience": 0.45,
+  "group": "bio_synthesizer_gel",
+  "byproduct": {
+    "id": "latexcraft:bio_synthesizer_luminous_resin",
+    "count": 1
+  },
+  "byproduct_chance": 0.15
+}

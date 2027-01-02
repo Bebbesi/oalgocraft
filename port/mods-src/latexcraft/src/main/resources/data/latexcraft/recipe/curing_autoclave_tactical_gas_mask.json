@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:gas_mask",
+  "fluid_type": "any_latex",
+  "fluid_amount": 750,
+  "required_pressure": 650,
+  "result": {
+    "id": "latexcraft:tactical_gas_mask",
+    "count": 1
+  },
+  "curing_time": 240,
+  "fe_per_tick": 36,
+  "experience": 1.5,
+  "preserve_components": true,
+  "group": "curing_autoclave",
+  "reagent": "latexcraft:refined_silicone"
+}

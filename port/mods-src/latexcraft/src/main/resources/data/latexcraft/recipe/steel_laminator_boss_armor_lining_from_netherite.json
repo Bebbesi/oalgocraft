@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:steel_laminator_ballistic_mesh",
+  "layer": "minecraft:netherite_ingot",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:steel_laminator_boss_armor_lining",
+    "count": 3
+  },
+  "pressing_time": 280,
+  "experience": 2.5,
+  "group": "steel_laminator_boss_armor_lining"
+}

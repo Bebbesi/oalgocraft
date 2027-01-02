@@ -991,6 +991,36 @@ class HttpServerTests(unittest.TestCase):
         self.assertEqual(statuses.count(401), 2)
         self.assertEqual(statuses.count(429), 2)
 
+    def test_deprecated_kairavk_filtered_from_api_mods_and_blocked_from_upload(self):
+        self.fake_r2.items = [
+            ("iris-neoforge-1.12.5+mc26.4.1.jar", 1024, "2027-01-01T00:00:00Z", "etag-iris"),
+            ("kaira-fractal-vulkan-26.4-1.0.0.jar", 457309, "2027-01-01T00:00:00Z", "etag-kvk"),
+            ("kairavk-1.0.0.jar", 1000, "2027-01-01T00:00:00Z", "etag-kvk2"),
+            ("_oalgomind-1.0.0-mc26.4.jar", 2048, "2027-01-01T00:00:00Z", "etag-mind"),
+        ]
+        oa.Handler.invalidate_mods_cache()
+        self.store.data["whitelist"]["player1"] = {"added": oa.now(), "by": "admin"}
+        self.store.save()
+        st, _, body = self.request(
+            "POST", "/api/register",
+            body=json.dumps({"username": "Player1", "password": "Password123"}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(st, 200)
+        token = json.loads(body)["token"]
+        st, _, body = self.request(
+            "GET", "/api/mods",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        self.assertEqual(st, 200)
+        names = [f["name"] for f in json.loads(body)["files"]]
+        self.assertEqual(names, ["iris-neoforge-1.12.5+mc26.4.1.jar", "_oalgomind-1.0.0-mc26.4.jar"])
+
+        spool = oa.SpoolFile(self.tmp.name, "kaira-fractal-vulkan-26.4-1.0.0.jar")
+        self.assertIsNotNone(spool.error)
+        self.assertIn("removed from the pack", spool.error)
+        spool.discard()
+
 
 if __name__ == "__main__":
     unittest.main()

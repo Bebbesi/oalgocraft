@@ -2,10 +2,11 @@
  "experience_per_level": {
   "type": "expression",
   "data": {
-   "expression": "min(40 + level * 12, 700)"
+   "expression": "min(45 + level * 11 + floor(level * level / 8), 1200)"
   }
  },
- "level_limit": 60,
+ "level_limit": 76,
+ "reset_on_death": false,
  "sources": [
   {
    "type": "puffish_skills:kill_entity",
@@ -20,11 +21,19 @@
         "type": "get_max_health"
        }
       ]
+     },
+     "dropped_xp": {
+      "operations": [
+       {
+        "type": "get_dropped_experience"
+       }
+      ]
      }
     },
-    "experience": "max_health / 4",
-    "anti_farming": {
-     "limit_per_chunk": 20,
+    "experience": "(max_health >= 12) * min(floor(max_health / 4 + min(dropped_xp, 40) / 5), 140)",
+    "tamed": "include",
+    "anti_farming_per_chunk": {
+     "limit_per_chunk": 18,
      "reset_after_seconds": 300
     }
    }
@@ -33,7 +42,7 @@
    "type": "puffish_skills:mine_block",
    "data": {
     "variables": {
-     "ore": {
+     "is_ore": {
       "operations": [
        {
         "type": "get_mined_block_state"
@@ -45,9 +54,394 @@
         }
        }
       ]
+     },
+     "is_debris": {
+      "operations": [
+       {
+        "type": "get_mined_block_state"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "block": "minecraft:ancient_debris"
+        }
+       }
+      ]
+     },
+     "is_spawner": {
+      "operations": [
+       {
+        "type": "get_mined_block_state"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "block": "minecraft:spawner"
+        }
+       }
+      ]
+     },
+     "is_amethyst": {
+      "operations": [
+       {
+        "type": "get_mined_block_state"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "block": "minecraft:amethyst_cluster"
+        }
+       }
+      ]
+     },
+     "hardness": {
+      "operations": [
+       {
+        "type": "get_mined_block_state"
+       },
+       {
+        "type": "get_block"
+       },
+       {
+        "type": "get_hardness"
+       }
+      ]
+     },
+     "is_silk": {
+      "operations": [
+       {
+        "type": "get_tool_item_stack"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "predicates": {
+          "minecraft:enchantments": [
+           {
+            "enchantments": "minecraft:silk_touch"
+           }
+          ]
+         }
+        }
+       }
+      ]
      }
     },
-    "experience": "ore * 2"
+    "experience": "(1 - is_silk) * (is_ore * (1 - is_debris) * (3 + (hardness >= 4.5)) + is_spawner * 20 + is_amethyst * 2)"
+   }
+  },
+  {
+   "type": "puffish_skills:mine_block",
+   "data": {
+    "variables": {
+     "wheat": {
+      "operations": [
+       {
+        "type": "get_mined_block_state"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "block": "minecraft:wheat",
+         "state": {
+          "age": "7"
+         }
+        }
+       }
+      ]
+     },
+     "carrots": {
+      "operations": [
+       {
+        "type": "get_mined_block_state"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "block": "minecraft:carrots",
+         "state": {
+          "age": "7"
+         }
+        }
+       }
+      ]
+     },
+     "potatoes": {
+      "operations": [
+       {
+        "type": "get_mined_block_state"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "block": "minecraft:potatoes",
+         "state": {
+          "age": "7"
+         }
+        }
+       }
+      ]
+     },
+     "beetroots": {
+      "operations": [
+       {
+        "type": "get_mined_block_state"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "block": "minecraft:beetroots",
+         "state": {
+          "age": "3"
+         }
+        }
+       }
+      ]
+     },
+     "nether_wart": {
+      "operations": [
+       {
+        "type": "get_mined_block_state"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "block": "minecraft:nether_wart",
+         "state": {
+          "age": "3"
+         }
+        }
+       }
+      ]
+     },
+     "cocoa": {
+      "operations": [
+       {
+        "type": "get_mined_block_state"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "block": "minecraft:cocoa",
+         "state": {
+          "age": "2"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "experience": "wheat + carrots + potatoes + beetroots + nether_wart + cocoa"
+   }
+  },
+  {
+   "type": "puffish_skills:smelt_item",
+   "data": {
+    "variables": {
+     "count": {
+      "operations": [
+       {
+        "type": "get_smelted_item_stack"
+       },
+       {
+        "type": "get_count"
+       }
+      ]
+     },
+     "is_ingot": {
+      "operations": [
+       {
+        "type": "get_smelted_item_stack"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "item": "#c:ingots"
+        }
+       }
+      ]
+     },
+     "is_scrap": {
+      "operations": [
+       {
+        "type": "get_smelted_item_stack"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "item": "minecraft:netherite_scrap"
+        }
+       }
+      ]
+     },
+     "nutrition": {
+      "operations": [
+       {
+        "type": "get_smelted_item_stack"
+       },
+       {
+        "type": "get_item"
+       },
+       {
+        "type": "get_nutrition"
+       }
+      ]
+     }
+    },
+    "experience": "count * (is_ingot + is_scrap * 8 + (nutrition >= 5))"
+   }
+  },
+  {
+   "type": "puffish_skills:craft_item",
+   "data": {
+    "variables": {
+     "is_armor": {
+      "operations": [
+       {
+        "type": "get_crafted_item_stack"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "item": "#c:armors"
+        }
+       }
+      ]
+     },
+     "is_pickaxe": {
+      "operations": [
+       {
+        "type": "get_crafted_item_stack"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "item": "#minecraft:pickaxes"
+        }
+       }
+      ]
+     },
+     "is_axe": {
+      "operations": [
+       {
+        "type": "get_crafted_item_stack"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "item": "#minecraft:axes"
+        }
+       }
+      ]
+     },
+     "is_sword": {
+      "operations": [
+       {
+        "type": "get_crafted_item_stack"
+       },
+       {
+        "type": "puffish_skills:test",
+        "data": {
+         "item": "#minecraft:swords"
+        }
+       }
+      ]
+     }
+    },
+    "experience": "is_armor * 4 + min(is_pickaxe + is_axe + is_sword, 1) * 2"
+   }
+  },
+  {
+   "type": "puffish_skills:enchant_item",
+   "data": {
+    "variables": {
+     "levels": {
+      "operations": [
+       {
+        "type": "get_levels"
+       }
+      ]
+     }
+    },
+    "experience": "levels * 6"
+   }
+  },
+  {
+   "type": "puffish_skills:fish_item",
+   "data": {
+    "variables": {},
+    "experience": "5"
+   }
+  },
+  {
+   "type": "puffish_skills:eat_food",
+   "data": {
+    "variables": {
+     "nutrition": {
+      "operations": [
+       {
+        "type": "get_eaten_item_stack"
+       },
+       {
+        "type": "get_item"
+       },
+       {
+        "type": "get_nutrition"
+       }
+      ]
+     }
+    },
+    "experience": "(nutrition >= 6) * min(floor(nutrition / 2), 6)"
+   }
+  },
+  {
+   "type": "puffish_skills:criterion",
+   "data": {
+    "criterion": {
+     "trigger": "minecraft:bred_animals"
+    },
+    "variables": {},
+    "experience": "4"
+   }
+  },
+  {
+   "type": "puffish_skills:criterion",
+   "data": {
+    "criterion": {
+     "trigger": "minecraft:tame_animal"
+    },
+    "variables": {},
+    "experience": "10"
+   }
+  },
+  {
+   "type": "puffish_skills:criterion",
+   "data": {
+    "criterion": {
+     "trigger": "minecraft:villager_trade"
+    },
+    "variables": {},
+    "experience": "3"
+   }
+  },
+  {
+   "type": "puffish_skills:criterion",
+   "data": {
+    "criterion": {
+     "trigger": "minecraft:cured_zombie_villager"
+    },
+    "variables": {},
+    "experience": "25"
+   }
+  },
+  {
+   "type": "puffish_skills:criterion",
+   "data": {
+    "criterion": {
+     "trigger": "minecraft:hero_of_the_village"
+    },
+    "variables": {},
+    "experience": "40"
    }
   }
  ]

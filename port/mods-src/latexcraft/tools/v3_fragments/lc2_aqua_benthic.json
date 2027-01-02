@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-aqua-benthic",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.aqua.benthic.ModAquaBenthicMobsV3",
+      "method": "register",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.aqua.benthic.client.ModAquaBenthicMobsV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "misc": [
+      "v3_trench_lantern_squid_ink_sac",
+      "v3_rubber_shell_crab_carapace"
+    ],
+    "spawn_eggs": [
+      "v3_trench_lantern_squid_spawn_egg",
+      "v3_rubber_shell_crab_spawn_egg",
+      "v3_thermal_vent_pup_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_rubber_shell_crab": "Rubber-Shell Crab",
+    "entity.latexcraft.v3_thermal_vent_pup": "Thermal Vent Pup",
+    "entity.latexcraft.v3_trench_lantern_squid": "Trench Lantern Squid",
+    "item.latexcraft.v3_rubber_shell_crab_carapace": "Vulcanized Carapace",
+    "item.latexcraft.v3_rubber_shell_crab_spawn_egg": "Rubber-Shell Crab Spawn Egg",
+    "item.latexcraft.v3_thermal_vent_pup_spawn_egg": "Thermal Vent Pup Spawn Egg",
+    "item.latexcraft.v3_trench_lantern_squid_ink_sac": "Glowing Ink-Latex Sac",
+    "item.latexcraft.v3_trench_lantern_squid_spawn_egg": "Trench Lantern Squid Spawn Egg"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_rubber_shell_crab": "Granchio dal Guscio di Lattice",
+    "entity.latexcraft.v3_thermal_vent_pup": "Cucciolo dei Camini Termali",
+    "entity.latexcraft.v3_trench_lantern_squid": "Calamaro Lanterna della Fossa",
+    "item.latexcraft.v3_rubber_shell_crab_carapace": "Carapace Vulcanizzato",
+    "item.latexcraft.v3_rubber_shell_crab_spawn_egg": "Uovo Generatore di Granchio dal Guscio di Lattice",
+    "item.latexcraft.v3_thermal_vent_pup_spawn_egg": "Uovo Generatore di Cucciolo dei Camini Termali",
+    "item.latexcraft.v3_trench_lantern_squid_ink_sac": "Sacca d'Inchiostro di Lattice Luminescente",
+    "item.latexcraft.v3_trench_lantern_squid_spawn_egg": "Uovo Generatore di Calamaro Lanterna della Fossa"
+  },
+  "tags": {
+    "minecraft:entity_type/aquatic": [
+      "latexcraft:v3_trench_lantern_squid",
+      "latexcraft:v3_rubber_shell_crab",
+      "latexcraft:v3_thermal_vent_pup"
+    ],
+    "minecraft:entity_type/can_breathe_under_water": [
+      "latexcraft:v3_trench_lantern_squid",
+      "latexcraft:v3_rubber_shell_crab",
+      "latexcraft:v3_thermal_vent_pup"
+    ],
+    "latexcraft:entity_type/molten_latex_immune": [
+      "latexcraft:v3_thermal_vent_pup"
+    ],
+    "latexcraft:entity_type/v3_aqua_benthic": [
+      "latexcraft:v3_trench_lantern_squid",
+      "latexcraft:v3_rubber_shell_crab",
+      "latexcraft:v3_thermal_vent_pup"
+    ]
+  }
+}

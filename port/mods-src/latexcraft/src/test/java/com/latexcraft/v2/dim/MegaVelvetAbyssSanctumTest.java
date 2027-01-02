@@ -551,7 +551,8 @@ class MegaVelvetAbyssSanctumTest {
         for (JsonElement el : tagObj.getAsJsonArray("values")) {
             tagBiomes.add(el.getAsString());
         }
-        assertEquals(EXPECTED_BIOMES, tagBiomes, "Unexpected aquatic/velvet-abyssal biome tag values");
+        com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                EXPECTED_BIOMES, tagBiomes, dataRoot, STRUCTURE_ID);
 
         // 4 Age 9+ Curated Chest Loot Tables under chests/v66/
         List<String> stems = List.of(

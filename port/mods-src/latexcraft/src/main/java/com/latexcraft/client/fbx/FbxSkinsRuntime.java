@@ -272,6 +272,10 @@ final class FbxSkinsRuntime {
         drawCallPoolCursor = 0;
     }
 
+    static void clearCache() {
+        clearCaches();
+    }
+
     static void clearCaches() {
         RIG_CACHE.clear();
         FLUFF_PLAN_CACHE.clear();
@@ -282,6 +286,9 @@ final class FbxSkinsRuntime {
         Arrays.fill(FAST_PROFILE_MODELS, null);
         Arrays.fill(FAST_PROFILES, null);
         FbxAvatarProfileDetector.clearCache();
+        for (int i = 0; i < DRAW_CALL_POOL.size(); i++) {
+            DRAW_CALL_POOL.get(i).clearRefs();
+        }
         DRAW_CALL_POOL.clear();
         drawCallPoolCursor = 0;
         lastArmMaskPlayerId = Integer.MIN_VALUE;

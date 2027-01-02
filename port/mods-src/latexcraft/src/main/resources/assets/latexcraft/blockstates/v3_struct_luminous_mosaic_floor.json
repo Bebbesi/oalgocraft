@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_struct_luminous_mosaic_floor_0",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/v3_struct_luminous_mosaic_floor_1",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_luminous_mosaic_floor_2",
+        "weight": 3
+      }
+    ]
+  }
+}

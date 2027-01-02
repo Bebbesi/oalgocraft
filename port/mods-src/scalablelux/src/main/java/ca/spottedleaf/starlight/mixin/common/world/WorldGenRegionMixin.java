@@ -6,7 +6,6 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.lighting.LevelLightEngine;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
@@ -15,6 +14,9 @@ public abstract class WorldGenRegionMixin implements WorldGenLevel {
 
     @Shadow
     public abstract ChunkAccess getChunk(int i, int j);
+
+    @Shadow
+    public abstract boolean hasChunk(int x, int z);
 
     /**
      * @reason During feature generation, light data is not initialised and will always return 15 in Starlight. Vanilla
@@ -27,8 +29,13 @@ public abstract class WorldGenRegionMixin implements WorldGenLevel {
     @Override
     public int getBrightness(final LightLayer lightLayer, final BlockPos blockPos) {
         if (this.getLightEngine() instanceof StarLightLightingProvider) {
-            final ChunkAccess chunk = this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
-            if (!chunk.isLightCorrect()) {
+            final int chunkX = blockPos.getX() >> 4;
+            final int chunkZ = blockPos.getZ() >> 4;
+            if (!this.hasChunk(chunkX, chunkZ)) {
+                return 0;
+            }
+            final ChunkAccess chunk = this.getChunk(chunkX, chunkZ);
+            if (chunk == null || !chunk.isLightCorrect()) {
                 return 0;
             }
         }
@@ -42,8 +49,13 @@ public abstract class WorldGenRegionMixin implements WorldGenLevel {
     @Override
     public int getRawBrightness(final BlockPos blockPos, final int subtract) {
         if (this.getLightEngine() instanceof StarLightLightingProvider) {
-            final ChunkAccess chunk = this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
-            if (!chunk.isLightCorrect()) {
+            final int chunkX = blockPos.getX() >> 4;
+            final int chunkZ = blockPos.getZ() >> 4;
+            if (!this.hasChunk(chunkX, chunkZ)) {
+                return 0;
+            }
+            final ChunkAccess chunk = this.getChunk(chunkX, chunkZ);
+            if (chunk == null || !chunk.isLightCorrect()) {
                 return 0;
             }
         }

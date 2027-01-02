@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "latexcraft:block/v3_flora_vine_biolum_curtain"
+  }
+}

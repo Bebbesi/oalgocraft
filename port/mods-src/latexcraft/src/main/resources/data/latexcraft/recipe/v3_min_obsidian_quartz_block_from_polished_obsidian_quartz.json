@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:polished_obsidian_quartz"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_quartz_block",
+    "count": 1
+  }
+}

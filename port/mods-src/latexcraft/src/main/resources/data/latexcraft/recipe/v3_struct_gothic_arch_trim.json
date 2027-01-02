@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AAA",
+    "G G"
+  ],
+  "key": {
+    "A": "latexcraft:v3_struct_vulcanized_ashlar_bricks",
+    "G": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_gothic_arch_trim",
+    "count": 4
+  }
+}

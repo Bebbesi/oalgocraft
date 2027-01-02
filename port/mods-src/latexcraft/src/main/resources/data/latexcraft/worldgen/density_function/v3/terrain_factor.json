@@ -1,0 +1,71 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": "latexcraft:v3/continents",
+      "points": [
+        {
+          "location": -0.52,
+          "value": 2.9,
+          "derivative": 0.0
+        },
+        {
+          "location": -0.28,
+          "value": 2.15,
+          "derivative": 0.0
+        },
+        {
+          "location": 0.05,
+          "value": {
+            "coordinate": "latexcraft:v3/erosion",
+            "points": [
+              {
+                "location": -0.32,
+                "value": {
+                  "coordinate": "latexcraft:v3/peaks_valleys",
+                  "points": [
+                    { "location": -1.0, "value": 2.35, "derivative": 0.0 },
+                    { "location": -0.62, "value": 1.45, "derivative": 0.0 },
+                    { "location": -0.15, "value": 1.58, "derivative": 0.0 },
+                    { "location": 0.4, "value": 1.52, "derivative": 0.0 },
+                    { "location": 0.9, "value": 1.82, "derivative": 0.0 }
+                  ]
+                },
+                "derivative": 0.0
+              },
+              {
+                "location": 0.04,
+                "value": {
+                  "coordinate": "latexcraft:v3/peaks_valleys",
+                  "points": [
+                    { "location": -1.0, "value": 2.45, "derivative": 0.0 },
+                    { "location": -0.55, "value": 1.6, "derivative": 0.0 },
+                    { "location": -0.05, "value": 2.05, "derivative": 0.0 },
+                    { "location": 0.55, "value": 1.72, "derivative": 0.0 },
+                    { "location": 0.95, "value": 1.9, "derivative": 0.0 }
+                  ]
+                },
+                "derivative": 0.0
+              },
+              {
+                "location": 0.34,
+                "value": {
+                  "coordinate": "latexcraft:v3/peaks_valleys",
+                  "points": [
+                    { "location": -1.0, "value": 2.85, "derivative": 0.0 },
+                    { "location": -0.1, "value": 2.95, "derivative": 0.0 },
+                    { "location": 0.65, "value": 2.6, "derivative": 0.0 },
+                    { "location": 1.0, "value": 2.25, "derivative": 0.0 }
+                  ]
+                },
+                "derivative": 0.0
+              }
+            ]
+          },
+          "derivative": 0.0
+        }
+      ]
+    }
+  }
+}

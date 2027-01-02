@@ -30,13 +30,14 @@ import org.jspecify.annotations.Nullable;
  * MC 26.4 / NeoForge 26.4's {@link BaseFlowingFluid} (no {@code FluidType}).
  */
 public abstract class BlackLiquidLatexFluid extends BaseFlowingFluid {
-    public static final float VISCOSITY_DRAG = 0.56f;
-    public static final double HORIZONTAL_DAMPING = 0.64;
-    public static final double VERTICAL_DAMPING = 0.68;
-    public static final double BUOYANCY_UPWARD_ACCEL = 0.012;
-    public static final double SWIM_UP_ACCEL = 0.032;
-    public static final float SWIM_ACCELERATION = 0.017f;
-    public static final double ITEM_MOVEMENT_MULTIPLIER = 0.80;
+    public static final float VISCOSITY_DRAG = 0.82f;
+    public static final double HORIZONTAL_DAMPING = 0.79;
+    public static final double VERTICAL_DAMPING = 0.80;
+    public static final double BUOYANCY_UPWARD_ACCEL = 0.014;
+    public static final double SWIM_UP_ACCEL = 0.046;
+    public static final float SWIM_ACCELERATION = 0.038f;
+    public static final float SPRINT_SWIM_MULTIPLIER = 1.22f;
+    public static final double ITEM_MOVEMENT_MULTIPLIER = 0.90;
     public static final int FLOW_TICK_DELAY = 16;
     public static final int SLOPE_FIND_DISTANCE = 2;
     public static final int DROP_OFF = 2;
@@ -103,7 +104,10 @@ public abstract class BlackLiquidLatexFluid extends BaseFlowingFluid {
     @Override
     public boolean move(LivingEntity entity, Vec3 movementVector, double gravity) {
         double oldY = entity.getY();
-        entity.moveRelative(SWIM_ACCELERATION, movementVector);
+        float accel = entity.isSprinting()
+                ? SWIM_ACCELERATION * SPRINT_SWIM_MULTIPLIER
+                : SWIM_ACCELERATION;
+        entity.moveRelative(accel, movementVector);
         entity.move(MoverType.SELF, entity.getDeltaMovement());
 
         Vec3 current = entity.getDeltaMovement();
@@ -121,7 +125,7 @@ public abstract class BlackLiquidLatexFluid extends BaseFlowingFluid {
         entity.setDeltaMovement(nextVx, nextVy, nextVz);
 
         if (entity.horizontalCollision && entity.isFree(nextVx, nextVy + 0.6 - entity.getY() + oldY, nextVz)) {
-            entity.setDeltaMovement(nextVx, 0.28, nextVz);
+            entity.setDeltaMovement(nextVx, 0.30, nextVz);
         }
         return true;
     }

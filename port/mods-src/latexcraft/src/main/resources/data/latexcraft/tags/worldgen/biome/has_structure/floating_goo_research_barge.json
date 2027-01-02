@@ -5,6 +5,9 @@
     {
       "id": "latexcraft:pearlescent_latex_marsh",
       "required": false
-    }
+    },
+    "latexcraft:v3_aqua_glowing_estuary",
+    "latexcraft:v3_aqua_midnight_jellyfish_sea",
+    "latexcraft:v3_aqua_neon_coral_goo_reef"
   ]
 }

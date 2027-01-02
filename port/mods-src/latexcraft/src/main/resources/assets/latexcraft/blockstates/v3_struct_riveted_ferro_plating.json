@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_struct_riveted_ferro_plating_0",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_riveted_ferro_plating_1",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_riveted_ferro_plating_2",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/v3_struct_riveted_ferro_plating_3",
+        "weight": 2
+      }
+    ]
+  }
+}

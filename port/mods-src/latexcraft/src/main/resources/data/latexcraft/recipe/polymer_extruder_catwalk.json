@@ -1,0 +1,14 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:rubber_steel_grate",
+  "core": "latexcraft:polymer_extruder_elastic_band",
+  "min_pressure": 220,
+  "result": {
+    "id": "latexcraft:industrial_catwalk",
+    "count": 4
+  },
+  "extrusion_time": 130,
+  "fe_per_tick": 32,
+  "experience": 0.5,
+  "group": "industrial_catwalk"
+}

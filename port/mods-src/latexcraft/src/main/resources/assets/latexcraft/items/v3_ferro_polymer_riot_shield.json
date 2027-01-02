@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "latexcraft:item/v3_ferro_polymer_riot_shield"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "latexcraft:item/v3_ferro_polymer_riot_shield_blocking"
+    }
+  }
+}

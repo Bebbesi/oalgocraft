@@ -1,6 +1,7 @@
 package com.latexcraft.v2.mob.v4.aquatic;
 
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -240,12 +241,24 @@ public class CavernCrystalWispEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSoundsV2.DIM_CRYSTAL_CHIME.get();
+        return ModSoundsV2.V4_WISP_CHIME.get();
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.50F;
     }
 
     @Override
     public int getAmbientSoundInterval() {
-        return 200;
+        return 320;
     }
 
     @Override

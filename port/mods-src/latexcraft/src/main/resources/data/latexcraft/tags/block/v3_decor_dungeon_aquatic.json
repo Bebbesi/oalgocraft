@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_decor_abyssal_sonar_buoy",
+    "latexcraft:v3_decor_ancient_seal_monolith",
+    "latexcraft:v3_decor_bone_rubber_chandelier",
+    "latexcraft:v3_decor_boss_trophy_plinth",
+    "latexcraft:v3_decor_cracked_vault_lockbox",
+    "latexcraft:v3_decor_crystal_resonance_bell",
+    "latexcraft:v3_decor_illuminated_waystone",
+    "latexcraft:v3_decor_jelly_lantern",
+    "latexcraft:v3_decor_molten_crucible_vat",
+    "latexcraft:v3_decor_petrified_tendril_arch",
+    "latexcraft:v3_decor_sunken_anchor_pillar",
+    "latexcraft:v3_decor_tide_brazier"
+  ]
+}

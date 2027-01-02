@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:rubber_steel_blade",
+  "layer": "latexcraft:ferro_polymer_block",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:v3_rubber_steel_greatsword",
+    "count": 1
+  },
+  "pressing_time": 240,
+  "experience": 1.3,
+  "group": "v3_wpn_melee_weapons"
+}

@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_geo_spire_crystal_crowned_pinnacle",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_crystal_crowned_pinnacle",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_crystal_crowned_pinnacle",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_crystal_crowned_pinnacle",
+        "y": 270,
+        "weight": 1
+      }
+    ]
+  }
+}

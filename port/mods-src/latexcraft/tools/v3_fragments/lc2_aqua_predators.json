@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-aqua-predators",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.aqua.predators.ModAquaPredatorsV3",
+      "method": "register",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.aqua.predators.client.ModAquaPredatorsV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "misc": [
+      "v3_abyssal_angler_fang",
+      "v3_biolum_latex_shark_scale",
+      "v3_biolum_latex_shark_sinew",
+      "v3_radiant_sea_serpent_core"
+    ],
+    "spawn_eggs": [
+      "v3_abyssal_angler_eel_spawn_egg",
+      "v3_biolum_latex_shark_spawn_egg",
+      "v3_radiant_sea_serpent_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_abyssal_angler_eel": "Abyssal Angler Eel",
+    "entity.latexcraft.v3_biolum_latex_shark": "Bioluminescent Latex Shark",
+    "entity.latexcraft.v3_radiant_sea_serpent": "Radiant Sea Serpent",
+    "item.latexcraft.v3_abyssal_angler_eel_spawn_egg": "Abyssal Angler Eel Spawn Egg",
+    "item.latexcraft.v3_biolum_latex_shark_spawn_egg": "Bioluminescent Latex Shark Spawn Egg",
+    "item.latexcraft.v3_radiant_sea_serpent_spawn_egg": "Radiant Sea Serpent Spawn Egg",
+    "item.latexcraft.v3_abyssal_angler_fang": "Abyssal Angler Fang",
+    "item.latexcraft.v3_biolum_latex_shark_scale": "Bioluminescent Rubber-Shark Scale",
+    "item.latexcraft.v3_biolum_latex_shark_sinew": "Elastic Shark Sinew",
+    "item.latexcraft.v3_radiant_sea_serpent_core": "Radiant Sea-Serpent Core"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_abyssal_angler_eel": "Anguilla Pescatrice Abissale",
+    "entity.latexcraft.v3_biolum_latex_shark": "Squalo di Lattice Bioluminescente",
+    "entity.latexcraft.v3_radiant_sea_serpent": "Serpente Marino Radiante",
+    "item.latexcraft.v3_abyssal_angler_eel_spawn_egg": "Uovo Generatore di Anguilla Pescatrice Abissale",
+    "item.latexcraft.v3_biolum_latex_shark_spawn_egg": "Uovo Generatore di Squalo di Lattice Bioluminescente",
+    "item.latexcraft.v3_radiant_sea_serpent_spawn_egg": "Uovo Generatore di Serpente Marino Radiante",
+    "item.latexcraft.v3_abyssal_angler_fang": "Zanna di Anguilla Abissale",
+    "item.latexcraft.v3_biolum_latex_shark_scale": "Scaglia di Squalo di Lattice Bioluminescente",
+    "item.latexcraft.v3_biolum_latex_shark_sinew": "Tendine Elastico di Squalo",
+    "item.latexcraft.v3_radiant_sea_serpent_core": "Nucleo di Serpente Marino Radiante"
+  },
+  "tags": {
+    "minecraft:entity_type/aquatic": [
+      "latexcraft:v3_abyssal_angler_eel",
+      "latexcraft:v3_biolum_latex_shark",
+      "latexcraft:v3_radiant_sea_serpent"
+    ],
+    "minecraft:entity_type/can_breathe_under_water": [
+      "latexcraft:v3_abyssal_angler_eel",
+      "latexcraft:v3_biolum_latex_shark",
+      "latexcraft:v3_radiant_sea_serpent"
+    ],
+    "minecraft:entity_type/sensitive_to_impaling": [
+      "latexcraft:v3_abyssal_angler_eel",
+      "latexcraft:v3_biolum_latex_shark",
+      "latexcraft:v3_radiant_sea_serpent"
+    ],
+    "latexcraft:entity_type/v3_aqua_predators": [
+      "latexcraft:v3_abyssal_angler_eel",
+      "latexcraft:v3_biolum_latex_shark",
+      "latexcraft:v3_radiant_sea_serpent"
+    ]
+  }
+}

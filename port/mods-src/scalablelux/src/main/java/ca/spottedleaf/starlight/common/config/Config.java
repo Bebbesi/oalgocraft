@@ -37,14 +37,12 @@ public class Config {
             }
         }
 
+        final int availableProcessors = Runtime.getRuntime().availableProcessors();
         if (!SchedulingUtil.isExternallyManaged()) {
-            int parallelism = getInt(properties, newProperties, "parallelism", -1);
-            if (parallelism < 1) {
-                parallelism = Math.max(1, Runtime.getRuntime().availableProcessors() / 3);
-            }
-            PARALLELISM = parallelism;
+            final int configured = getInt(properties, newProperties, "parallelism", -1);
+            PARALLELISM = clampParallelism(configured, availableProcessors);
         } else {
-            PARALLELISM = Math.max(1, Runtime.getRuntime().availableProcessors() / 3);
+            PARALLELISM = clampParallelism(-1, availableProcessors);
         }
 
         if (!newProperties.isEmpty() && (!fileExists || !newProperties.equals(properties))) {
@@ -62,6 +60,15 @@ public class Config {
     }
 
     public static void init() {
+    }
+
+    public static int clampParallelism(int configured, int availableProcessors) {
+        final int cpus = Math.max(1, availableProcessors);
+        final int maxParallelism = Math.min(64, Math.max(1, cpus * 2));
+        if (configured < 1) {
+            return Math.min(maxParallelism, Math.max(1, cpus / 3));
+        }
+        return Math.min(configured, maxParallelism);
     }
 
     public static Properties loadPropertiesFile(Path path) throws IOException {

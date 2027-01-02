@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " M ",
+    "RMR"
+  ],
+  "key": {
+    "M": "latexcraft:v3_geo_rock_molten_veined",
+    "R": "latexcraft:v3_geo_rock_fractured_basalt"
+  },
+  "result": {
+    "id": "latexcraft:v3_geo_spire_molten_vein_spike",
+    "count": 2
+  }
+}

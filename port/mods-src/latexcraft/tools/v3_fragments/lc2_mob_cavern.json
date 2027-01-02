@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-mob-cavern",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.cavern.ModCavernMobsV3",
+      "method": "register",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.cavern.client.ModCavernMobsV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "spawn_eggs": [
+      "v3_cavern_echo_stalker_spawn_egg",
+      "v3_goo_mimic_chest_spawn_egg",
+      "v3_subterranean_drill_worm_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_cavern_echo_stalker": "Cavern Echo Stalker",
+    "entity.latexcraft.v3_goo_mimic_chest": "Goo Mimic Chest",
+    "entity.latexcraft.v3_subterranean_drill_worm": "Subterranean Drill Worm",
+    "item.latexcraft.v3_cavern_echo_stalker_spawn_egg": "Cavern Echo Stalker Spawn Egg",
+    "item.latexcraft.v3_goo_mimic_chest_spawn_egg": "Goo Mimic Chest Spawn Egg",
+    "item.latexcraft.v3_subterranean_drill_worm_spawn_egg": "Subterranean Drill Worm Spawn Egg",
+    "subtitles.latexcraft.v3_cavern_echo_stalker_death": "Cavern echo stalker collapses",
+    "subtitles.latexcraft.v3_cavern_echo_stalker_hurt": "Cavern echo stalker recoils",
+    "subtitles.latexcraft.v3_cavern_echo_stalker_idle": "Cavern echo stalker clicks",
+    "subtitles.latexcraft.v3_cavern_echo_stalker_lunge": "Cavern echo stalker lunges",
+    "subtitles.latexcraft.v3_goo_mimic_chest_death": "Goo mimic chest shuts down",
+    "subtitles.latexcraft.v3_goo_mimic_chest_hurt": "Goo mimic chest clangs",
+    "subtitles.latexcraft.v3_goo_mimic_chest_idle": "Goo mimic chest rattles",
+    "subtitles.latexcraft.v3_goo_mimic_chest_unfold": "Goo mimic chest unfolds",
+    "subtitles.latexcraft.v3_subterranean_drill_worm_death": "Subterranean drill worm stalls",
+    "subtitles.latexcraft.v3_subterranean_drill_worm_drill": "Subterranean drill worm bores",
+    "subtitles.latexcraft.v3_subterranean_drill_worm_hurt": "Subterranean drill worm scrapes",
+    "subtitles.latexcraft.v3_subterranean_drill_worm_idle": "Subterranean drill worm rumbles"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_cavern_echo_stalker": "Persecutore d'Eco Cavernicolo",
+    "entity.latexcraft.v3_goo_mimic_chest": "Forziere Mimetico di Lattice",
+    "entity.latexcraft.v3_subterranean_drill_worm": "Verme Trivella Sotterraneo",
+    "item.latexcraft.v3_cavern_echo_stalker_spawn_egg": "Uovo Generatore di Persecutore d'Eco Cavernicolo",
+    "item.latexcraft.v3_goo_mimic_chest_spawn_egg": "Uovo Generatore di Forziere Mimetico di Lattice",
+    "item.latexcraft.v3_subterranean_drill_worm_spawn_egg": "Uovo Generatore di Verme Trivella Sotterraneo",
+    "subtitles.latexcraft.v3_cavern_echo_stalker_death": "Persecutore d'eco cavernicolo collassa",
+    "subtitles.latexcraft.v3_cavern_echo_stalker_hurt": "Persecutore d'eco cavernicolo indietreggia",
+    "subtitles.latexcraft.v3_cavern_echo_stalker_idle": "Persecutore d'eco cavernicolo clicca",
+    "subtitles.latexcraft.v3_cavern_echo_stalker_lunge": "Persecutore d'eco cavernicolo si lancia",
+    "subtitles.latexcraft.v3_goo_mimic_chest_death": "Forziere mimetico di lattice si spegne",
+    "subtitles.latexcraft.v3_goo_mimic_chest_hurt": "Forziere mimetico di lattice risuona",
+    "subtitles.latexcraft.v3_goo_mimic_chest_idle": "Forziere mimetico di lattice tintinna",
+    "subtitles.latexcraft.v3_goo_mimic_chest_unfold": "Forziere mimetico di lattice si spalanca",
+    "subtitles.latexcraft.v3_subterranean_drill_worm_death": "Verme trivella sotterraneo si arresta",
+    "subtitles.latexcraft.v3_subterranean_drill_worm_drill": "Verme trivella sotterraneo trivella",
+    "subtitles.latexcraft.v3_subterranean_drill_worm_hurt": "Verme trivella sotterraneo stride",
+    "subtitles.latexcraft.v3_subterranean_drill_worm_idle": "Verme trivella sotterraneo romba"
+  },
+  "tags": {
+    "latexcraft:entity_type/v3_cavern_horrors": [
+      "latexcraft:v3_cavern_echo_stalker",
+      "latexcraft:v3_goo_mimic_chest",
+      "latexcraft:v3_subterranean_drill_worm"
+    ]
+  },
+  "sounds_extra": {
+    "v3_cavern_echo_stalker_idle": {
+      "subtitle": "subtitles.latexcraft.v3_cavern_echo_stalker_idle",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_cavern_echo_stalker_idle",
+          "volume": 0.50,
+          "attenuation_distance": 12
+        }
+      ]
+    },
+    "v3_cavern_echo_stalker_lunge": {
+      "subtitle": "subtitles.latexcraft.v3_cavern_echo_stalker_lunge",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_cavern_echo_stalker_lunge",
+          "volume": 0.68,
+          "attenuation_distance": 16
+        }
+      ]
+    },
+    "v3_cavern_echo_stalker_hurt": {
+      "subtitle": "subtitles.latexcraft.v3_cavern_echo_stalker_hurt",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_cavern_echo_stalker_hurt",
+          "volume": 0.64,
+          "attenuation_distance": 14
+        }
+      ]
+    },
+    "v3_cavern_echo_stalker_death": {
+      "subtitle": "subtitles.latexcraft.v3_cavern_echo_stalker_death",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_cavern_echo_stalker_death",
+          "volume": 0.68,
+          "attenuation_distance": 16
+        }
+      ]
+    },
+    "v3_goo_mimic_chest_idle": {
+      "subtitle": "subtitles.latexcraft.v3_goo_mimic_chest_idle",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_goo_mimic_chest_idle",
+          "volume": 0.48,
+          "attenuation_distance": 12
+        }
+      ]
+    },
+    "v3_goo_mimic_chest_unfold": {
+      "subtitle": "subtitles.latexcraft.v3_goo_mimic_chest_unfold",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_goo_mimic_chest_unfold",
+          "volume": 0.70,
+          "attenuation_distance": 16
+        }
+      ]
+    },
+    "v3_goo_mimic_chest_hurt": {
+      "subtitle": "subtitles.latexcraft.v3_goo_mimic_chest_hurt",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_goo_mimic_chest_hurt",
+          "volume": 0.64,
+          "attenuation_distance": 14
+        }
+      ]
+    },
+    "v3_goo_mimic_chest_death": {
+      "subtitle": "subtitles.latexcraft.v3_goo_mimic_chest_death",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_goo_mimic_chest_death",
+          "volume": 0.68,
+          "attenuation_distance": 16
+        }
+      ]
+    },
+    "v3_subterranean_drill_worm_idle": {
+      "subtitle": "subtitles.latexcraft.v3_subterranean_drill_worm_idle",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_subterranean_drill_worm_idle",
+          "volume": 0.52,
+          "attenuation_distance": 14
+        }
+      ]
+    },
+    "v3_subterranean_drill_worm_drill": {
+      "subtitle": "subtitles.latexcraft.v3_subterranean_drill_worm_drill",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_subterranean_drill_worm_drill",
+          "volume": 0.72,
+          "attenuation_distance": 18
+        }
+      ]
+    },
+    "v3_subterranean_drill_worm_hurt": {
+      "subtitle": "subtitles.latexcraft.v3_subterranean_drill_worm_hurt",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_subterranean_drill_worm_hurt",
+          "volume": 0.66,
+          "attenuation_distance": 14
+        }
+      ]
+    },
+    "v3_subterranean_drill_worm_death": {
+      "subtitle": "subtitles.latexcraft.v3_subterranean_drill_worm_death",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/v3_subterranean_drill_worm_death",
+          "volume": 0.70,
+          "attenuation_distance": 18
+        }
+      ]
+    }
+  }
+}

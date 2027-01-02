@@ -1,6 +1,7 @@
 package com.latexcraft.block;
 
 import com.latexcraft.ModSounds;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -26,8 +27,11 @@ public class LatexDecorativeBlock extends Block {
         if (!level.isClientSide()
                 && entity instanceof LivingEntity
                 && !entity.isSteppingCarefully()
-                && entity.tickCount % SQUEAK_INTERVAL_TICKS == 0
-                && entity.getDeltaMovement().horizontalDistanceSqr() > MIN_SQUEAK_HORIZONTAL_SPEED_SQR) {
+                && entity.getDeltaMovement().horizontalDistanceSqr() > MIN_SQUEAK_HORIZONTAL_SPEED_SQR
+                && LatexSoundThrottle.tryAcquireEntityCooldown(
+                        entity,
+                        LatexSoundThrottle.CHANNEL_DECOR_LATEX_SQUEAK,
+                        LatexSoundThrottle.DECOR_SQUEAK_COOLDOWN_TICKS)) {
             float pitch = 0.92F + level.getRandom().nextFloat() * 0.18F;
             level.playSound(null, pos, ModSounds.LATEX_SQUEAK.get(), SoundSource.BLOCKS, SQUEAK_VOLUME, pitch);
         }

@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "hanging=false": [
+      {
+        "model": "latexcraft:block/v3_geo_spire_rubber_stalagmite",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_rubber_stalagmite",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_rubber_stalagmite",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_rubber_stalagmite",
+        "y": 270,
+        "weight": 1
+      }
+    ],
+    "hanging=true": [
+      {
+        "model": "latexcraft:block/v3_geo_spire_rubber_stalagmite_hanging",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_rubber_stalagmite_hanging",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_rubber_stalagmite_hanging",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_rubber_stalagmite_hanging",
+        "y": 270,
+        "weight": 1
+      }
+    ]
+  }
+}

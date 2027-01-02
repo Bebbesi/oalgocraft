@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-aqua-manta-jelly",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.aqua.pelagic.ModAquaPelagicMobsV3",
+      "method": "register",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.mob.aqua.pelagic.client.ModAquaPelagicMobsV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "spawn_eggs": [
+      "v3_luminous_manta_ray_spawn_egg",
+      "v3_neon_jellyfish_drifter_spawn_egg",
+      "v3_phantom_comb_jelly_spawn_egg"
+    ],
+    "misc": [
+      "v3_luminous_manta_membrane",
+      "v3_phantom_comb_resin_droplet"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_luminous_manta_ray": "Luminous Latex Manta Ray",
+    "entity.latexcraft.v3_neon_jellyfish_drifter": "Neon Latex Jellyfish Drifter",
+    "entity.latexcraft.v3_phantom_comb_jelly": "Phantom Comb Jelly",
+    "item.latexcraft.v3_luminous_manta_ray_spawn_egg": "Luminous Latex Manta Ray Spawn Egg",
+    "item.latexcraft.v3_neon_jellyfish_drifter_spawn_egg": "Neon Latex Jellyfish Drifter Spawn Egg",
+    "item.latexcraft.v3_phantom_comb_jelly_spawn_egg": "Phantom Comb Jelly Spawn Egg",
+    "item.latexcraft.v3_luminous_manta_membrane": "Luminous Latex Manta Membrane",
+    "item.latexcraft.v3_phantom_comb_resin_droplet": "Prismatic Latex Resin Droplet"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_luminous_manta_ray": "Manta Luminosa di Lattice",
+    "entity.latexcraft.v3_neon_jellyfish_drifter": "Medusa al Neon alla Deriva di Lattice",
+    "entity.latexcraft.v3_phantom_comb_jelly": "Ctenoforo Fantasma Bioluminescente",
+    "item.latexcraft.v3_luminous_manta_ray_spawn_egg": "Uovo Generatore di Manta Luminosa di Lattice",
+    "item.latexcraft.v3_neon_jellyfish_drifter_spawn_egg": "Uovo Generatore di Medusa al Neon alla Deriva di Lattice",
+    "item.latexcraft.v3_phantom_comb_jelly_spawn_egg": "Uovo Generatore di Ctenoforo Fantasma Bioluminescente",
+    "item.latexcraft.v3_luminous_manta_membrane": "Membrana Luminosa di Manta di Lattice",
+    "item.latexcraft.v3_phantom_comb_resin_droplet": "Goccia di Resina Prismatica di Lattice"
+  },
+  "tags": {
+    "latexcraft:entity_type/v3_aqua_pelagic": [
+      "latexcraft:v3_luminous_manta_ray",
+      "latexcraft:v3_neon_jellyfish_drifter",
+      "latexcraft:v3_phantom_comb_jelly"
+    ],
+    "minecraft:entity_type/aquatic": [
+      "latexcraft:v3_luminous_manta_ray",
+      "latexcraft:v3_neon_jellyfish_drifter",
+      "latexcraft:v3_phantom_comb_jelly"
+    ],
+    "minecraft:entity_type/can_breathe_under_water": [
+      "latexcraft:v3_luminous_manta_ray",
+      "latexcraft:v3_neon_jellyfish_drifter",
+      "latexcraft:v3_phantom_comb_jelly"
+    ],
+    "minecraft:entity_type/sensitive_to_impaling": [
+      "latexcraft:v3_luminous_manta_ray",
+      "latexcraft:v3_neon_jellyfish_drifter",
+      "latexcraft:v3_phantom_comb_jelly"
+    ]
+  }
+}

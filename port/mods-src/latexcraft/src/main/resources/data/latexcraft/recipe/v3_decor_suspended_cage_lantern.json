@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " R ",
+    "SCS",
+    "GGG"
+  ],
+  "key": {
+    "R": "latexcraft:steel_ring",
+    "S": "latexcraft:rubber_steel_ingot",
+    "C": "latexcraft:crystal_prism_lamp",
+    "G": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_suspended_cage_lantern",
+    "count": 2
+  }
+}

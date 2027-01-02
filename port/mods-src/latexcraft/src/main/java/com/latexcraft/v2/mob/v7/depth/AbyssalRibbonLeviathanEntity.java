@@ -5,6 +5,7 @@ import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import com.latexcraft.v2.fluid.ModFluidsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -364,6 +365,18 @@ public final class AbyssalRibbonLeviathanEntity extends Monster {
     }
 
     @Override
+    public int getAmbientSoundInterval() {
+        return 260;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return ModSounds.GOO_SQUELCH.get();
     }
@@ -375,7 +388,7 @@ public final class AbyssalRibbonLeviathanEntity extends Monster {
 
     @Override
     protected float getSoundVolume() {
-        return 0.74F;
+        return 0.62F;
     }
 
     private static double clampToBorderX(Level level, double x) {

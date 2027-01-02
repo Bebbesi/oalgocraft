@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_inventory",
+  "textures": {
+    "texture": "latexcraft:block/weeping_white_latex_planks"
+  }
+}

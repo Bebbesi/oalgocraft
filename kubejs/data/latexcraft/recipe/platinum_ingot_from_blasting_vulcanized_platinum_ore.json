@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "oritech"
+    }
+  ],
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 1.0,
+  "group": "platinum_ingot",
+  "ingredient": "latexcraft:vulcanized_platinum_ore",
+  "result": {
+    "id": "oritech:platinum_ingot"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_struct_chiseled_sovereign_keystone_0",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_chiseled_sovereign_keystone_1",
+        "weight": 2
+      }
+    ]
+  }
+}

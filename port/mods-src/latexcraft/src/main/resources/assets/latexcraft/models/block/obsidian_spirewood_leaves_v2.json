@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/leaves",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "all": "latexcraft:block/obsidian_spirewood_leaves_v2",
+    "particle": "latexcraft:block/obsidian_spirewood_leaves_v2"
+  }
+}
