@@ -200,7 +200,7 @@ final class PotatoModeTest {
         assertEquals(2L, pushCount, "Expected exactly 2 profiler.push sites in SoundManagerMixin");
         assertTrue(popCount >= 4L, "Expected profiler.pop on both normal and finally paths, found " + popCount);
 
-        // Verify PotatoMode.isEnabled() is checked BEFORE PackFingerprint.forResourceManager so Potato Mode
+        // Verify PotatoMode.isEnabled() is checked BEFORE PackFingerprint.forSounds so Potato Mode
         // still strips eager sound preloads even if the disk cache kill-switch is set.
         int potatoIdx = -1;
         int fpIdx = -1;
@@ -209,12 +209,12 @@ final class PotatoModeTest {
             if (potatoIdx < 0 && key.equals("com/oalgocraft/client/util/PotatoMode.isEnabled")) {
                 potatoIdx = i;
             }
-            if (fpIdx < 0 && key.equals("com/oalgocraft/client/cache/PackFingerprint.forResourceManager")) {
+            if (fpIdx < 0 && key.equals("com/oalgocraft/client/cache/PackFingerprint.forSounds")) {
                 fpIdx = i;
             }
         }
         assertTrue(potatoIdx >= 0 && fpIdx > potatoIdx,
-                "SoundManagerMixin must check PotatoMode.isEnabled() before PackFingerprint.forResourceManager");
+                "SoundManagerMixin must check PotatoMode.isEnabled() before PackFingerprint.forSounds");
     }
 
     @Test

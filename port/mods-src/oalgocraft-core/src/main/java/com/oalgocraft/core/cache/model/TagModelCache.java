@@ -9,9 +9,14 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagLoader;
@@ -19,38 +24,63 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Persistent fingerprint-validated binary disk cache for {@link TagLoader#load(ResourceManager)}.
+ * Persistent fingerprint-validated binary disk cache for server-data {@link TagLoader#load(ResourceManager)}.
  *
  * <p>Eliminates thousands of ZIP opens + Gson parses + DFU {@code TagFile.CODEC} decodes on warm
- * boots and world loads while preserving exact {@link TagLoader.EntryWithSource} semantics
+ * server boots and world loads while preserving exact {@link TagLoader.EntryWithSource} semantics
  * (including NeoForge's {@code remove} flag, {@code isTag}, {@code isRequired}, and pack source order).
+ *
+ * <p>{@link PackType#CLIENT_RESOURCES} {@code TagLoader} calls (such as Veil's empty client flare/quasar
+ * tag directories) and non-{@code tags/} directories are intentionally bypassed so client boots never
+ * spend 1–4 seconds computing server-data pack fingerprints for empty client directories.
  */
 public final class TagModelCache {
     private static final Logger LOGGER = LoggerFactory.getLogger("oalgocraft-cache");
+    private static final long SUMMARY_QUIET_MS = 1_500L;
 
-    private static final AtomicInteger HITS = new AtomicInteger();
-    private static final AtomicInteger MISSES = new AtomicInteger();
-    private static final AtomicLong HIT_NANOS = new AtomicLong();
-    private static final AtomicLong LAST_SUMMARY_MS = new AtomicLong();
+    private static final AtomicInteger BATCH_HITS = new AtomicInteger();
+    private static final AtomicInteger BATCH_MISSES = new AtomicInteger();
+    private static final AtomicLong BATCH_HIT_NANOS = new AtomicLong();
+    private static final AtomicBoolean SUMMARY_SCHEDULED = new AtomicBoolean();
+    private static volatile long lastActivityNanos;
+
+    private static final AtomicLong TOTAL_HITS = new AtomicLong();
+    private static final AtomicLong TOTAL_MISSES = new AtomicLong();
+    private static volatile Path cacheDirOverrideForTests;
 
     private TagModelCache() {
+    }
+
+    /**
+     * Returns {@code true} only for server-data {@code tags/...} directories when the cache is
+     * enabled. Skips {@link PackType#CLIENT_RESOURCES} managers and non-{@code tags/} directories
+     * so client boots incur zero wasted fingerprint work and server tag fingerprints stay sound.
+     */
+    public static boolean isCacheable(String directory, ResourceManager resourceManager) {
+        if (!TagModelCacheConfig.isEnabled() || directory == null || resourceManager == null) {
+            return false;
+        }
+        if (!"tags".equals(directory) && !directory.startsWith("tags/")) {
+            return false;
+        }
+        return TagPackFingerprint.resolvePackType(resourceManager) != PackType.CLIENT_RESOURCES;
     }
 
     public static Map<Identifier, List<TagLoader.EntryWithSource>> tryLoad(
             String directory,
             ResourceManager resourceManager
     ) {
-        if (!TagModelCacheConfig.isEnabled() || directory == null || resourceManager == null) {
+        if (!isCacheable(directory, resourceManager)) {
             return null;
         }
         long start = System.nanoTime();
         try {
             String fp = TagPackFingerprint.forResourceManager(resourceManager);
-            Path cacheFile = cacheFileFor(TagModelCacheConfig.getCacheDirectory(), directory, fp);
+            Path cacheFile = cacheFileFor(resolveCacheDir(), directory, fp);
             Map<String, List<TagCacheCodec.CachedTagEntry>> raw =
                     TagCacheCodec.readOrDeleteCorrupt(cacheFile, directory, fp);
             if (raw == null) {
-                MISSES.incrementAndGet();
+                recordMiss();
                 return null;
             }
             Map<Identifier, List<TagLoader.EntryWithSource>> rebuilt =
@@ -66,13 +96,11 @@ public final class TagModelCache {
                 }
                 rebuilt.put(tagId, dstList);
             }
-            HIT_NANOS.addAndGet(System.nanoTime() - start);
-            int hits = HITS.incrementAndGet();
-            maybeLogSummary(hits, MISSES.get());
+            recordHit(System.nanoTime() - start);
             return rebuilt;
         } catch (Throwable ex) {
             LOGGER.debug("[oalgocraft-cache] TagModelCache load fallback for {}: {}", directory, ex.getMessage());
-            MISSES.incrementAndGet();
+            recordMiss();
             return null;
         }
     }
@@ -82,12 +110,12 @@ public final class TagModelCache {
             ResourceManager resourceManager,
             Map<Identifier, List<TagLoader.EntryWithSource>> builders
     ) {
-        if (!TagModelCacheConfig.isEnabled() || directory == null || resourceManager == null || builders == null) {
+        if (!isCacheable(directory, resourceManager) || builders == null) {
             return;
         }
         try {
             String fp = TagPackFingerprint.forResourceManager(resourceManager);
-            Path cacheDir = TagModelCacheConfig.getCacheDirectory();
+            Path cacheDir = resolveCacheDir();
             Path cacheFile = cacheFileFor(cacheDir, directory, fp);
 
             Map<String, List<TagCacheCodec.CachedTagEntry>> encoded =
@@ -110,10 +138,63 @@ public final class TagModelCache {
 
             TagCacheCodec.writeAtomic(cacheFile, directory, fp, encoded);
             pruneStaleForDirectory(cacheDir, directoryPrefix(directory), cacheFile.getFileName().toString());
-            maybeLogSummary(HITS.get(), MISSES.get());
+            scheduleSummaryLog();
         } catch (Throwable ex) {
             LOGGER.debug("[oalgocraft-cache] TagModelCache store skipped for {}: {}", directory, ex.getMessage());
         }
+    }
+
+    public static long totalHits() {
+        return TOTAL_HITS.get();
+    }
+
+    public static long totalMisses() {
+        return TOTAL_MISSES.get();
+    }
+
+    static void setCacheDirForTests(Path dir) {
+        cacheDirOverrideForTests = dir;
+    }
+
+    static void resetCountersForTests() {
+        TOTAL_HITS.set(0);
+        TOTAL_MISSES.set(0);
+        BATCH_HITS.set(0);
+        BATCH_MISSES.set(0);
+        BATCH_HIT_NANOS.set(0L);
+        SUMMARY_SCHEDULED.set(false);
+    }
+
+    static String flushSummaryNowForTests() {
+        int hits = BATCH_HITS.getAndSet(0);
+        int misses = BATCH_MISSES.getAndSet(0);
+        long nanos = BATCH_HIT_NANOS.getAndSet(0L);
+        SUMMARY_SCHEDULED.set(false);
+        if (hits == 0 && misses == 0) {
+            return null;
+        }
+        long hitMs = TimeUnit.NANOSECONDS.toMillis(nanos);
+        String msg = "[oalgocraft-cache] TagModelCache: hits=" + hits + " misses=" + misses + " readTime=" + hitMs + "ms";
+        LOGGER.info(msg);
+        return msg;
+    }
+
+    private static Path resolveCacheDir() {
+        Path override = cacheDirOverrideForTests;
+        return override != null ? override : TagModelCacheConfig.getCacheDirectory();
+    }
+
+    private static void recordHit(long elapsedNanos) {
+        TOTAL_HITS.incrementAndGet();
+        BATCH_HITS.incrementAndGet();
+        BATCH_HIT_NANOS.addAndGet(Math.max(0L, elapsedNanos));
+        scheduleSummaryLog();
+    }
+
+    private static void recordMiss() {
+        TOTAL_MISSES.incrementAndGet();
+        BATCH_MISSES.incrementAndGet();
+        scheduleSummaryLog();
     }
 
     private static TagEntry makeTagEntry(Identifier id, boolean isTag, boolean isRequired) {
@@ -150,15 +231,38 @@ public final class TagModelCache {
         }
     }
 
-    private static void maybeLogSummary(int hits, int misses) {
-        int total = hits + misses;
-        if (total == 1 || total % 50 == 0) {
-            long now = System.currentTimeMillis();
-            long prev = LAST_SUMMARY_MS.get();
-            if (now - prev >= 1000L && LAST_SUMMARY_MS.compareAndSet(prev, now)) {
-                long hitMs = HIT_NANOS.get() / 1_000_000L;
-                LOGGER.info("[oalgocraft-cache] TagModelCache: hits={} misses={} readTime={}ms", hits, misses, hitMs);
-            }
+    private static void scheduleSummaryLog() {
+        lastActivityNanos = System.nanoTime();
+        if (SUMMARY_SCHEDULED.compareAndSet(false, true)) {
+            scheduleFlushAfter(TimeUnit.MILLISECONDS.toNanos(SUMMARY_QUIET_MS));
         }
+    }
+
+    private static void scheduleFlushAfter(long delayNanos) {
+        Executor delayed = CompletableFuture.delayedExecutor(Math.max(1L, delayNanos), TimeUnit.NANOSECONDS);
+        delayed.execute(TagModelCache::flushSummaryIfQuiet);
+    }
+
+    private static void flushSummaryIfQuiet() {
+        long quietNanos = TimeUnit.MILLISECONDS.toNanos(SUMMARY_QUIET_MS);
+        long remaining = quietNanos - (System.nanoTime() - lastActivityNanos);
+        if (remaining > 0L) {
+            scheduleFlushAfter(remaining);
+            return;
+        }
+        SUMMARY_SCHEDULED.set(false);
+        if ((System.nanoTime() - lastActivityNanos) < quietNanos
+                && SUMMARY_SCHEDULED.compareAndSet(false, true)) {
+            scheduleFlushAfter(quietNanos - (System.nanoTime() - lastActivityNanos));
+            return;
+        }
+        int hits = BATCH_HITS.getAndSet(0);
+        int misses = BATCH_MISSES.getAndSet(0);
+        long nanos = BATCH_HIT_NANOS.getAndSet(0L);
+        if (hits == 0 && misses == 0) {
+            return;
+        }
+        long hitMs = TimeUnit.NANOSECONDS.toMillis(nanos);
+        LOGGER.info("[oalgocraft-cache] TagModelCache: hits={} misses={} readTime={}ms", hits, misses, hitMs);
     }
 }
