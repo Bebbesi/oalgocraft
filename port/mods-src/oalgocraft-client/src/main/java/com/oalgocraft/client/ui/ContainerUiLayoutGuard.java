@@ -4,14 +4,19 @@ import com.mojang.logging.LogUtils;
 import com.oalgocraft.client.OalgoCraftClient;
 import com.oalgocraft.client.ui.ContainerUiLayoutSolver.ScreenBounds;
 import com.oalgocraft.client.ui.ContainerUiLayoutSolver.WidgetEntry;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.inventory.Slot;
@@ -30,6 +35,11 @@ import org.slf4j.Logger;
  * mods have placed their buttons, and deterministically relocates any small mod button
  * that collides with an active container slot, another mod button, or the top-left
  * FTB Library sidebar.
+ *
+ * <p>The screens of mods keep the buttons they add in their own init. Such a screen may give its slots
+ * their place only later, draw its parts relative to the window, or hang its tabs on the window's edge,
+ * so a moved button ends up away from where it is drawn or where it belongs. Only buttons that other
+ * mods add later, through the screen event, are moved there.
  */
 @EventBusSubscriber(modid = OalgoCraftClient.MOD_ID, value = Dist.CLIENT)
 public final class ContainerUiLayoutGuard {
@@ -52,7 +62,28 @@ public final class ContainerUiLayoutGuard {
         }
     };
 
+    /** The screen that is being set up now and the buttons its own init added. */
+    private static WeakReference<Screen> ownButtonsScreen = new WeakReference<>(null);
+    private static Set<GuiEventListener> ownButtons = Set.of();
+
     private ContainerUiLayoutGuard() {}
+
+    /** Whether the screen belongs to a mod, which then has laid out its own buttons. */
+    static boolean keepsOwnButtons(String screenClassName) {
+        return !screenClassName.startsWith("net.minecraft.");
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void rememberOwnButtons(ScreenEvent.Init.Post event) {
+        Screen screen = event.getScreen();
+        ownButtonsScreen = new WeakReference<>(screen);
+        ownButtons = Set.of();
+        if (screen instanceof AbstractContainerScreen<?> && keepsOwnButtons(screen.getClass().getName())) {
+            Set<GuiEventListener> own = Collections.newSetFromMap(new IdentityHashMap<>());
+            own.addAll(event.getListenersList());
+            ownButtons = own;
+        }
+    }
 
     static boolean isNativeSimiWidgetClass(Class<?> widgetClass) {
         return widgetClass != null && NATIVE_SIMI_WIDGET_CACHE.get(widgetClass);
@@ -68,6 +99,9 @@ public final class ContainerUiLayoutGuard {
         } catch (Throwable t) {
             LOGGER.warn("[oalgocraft_client] ContainerUiLayoutGuard skipped {} due to error: {}",
                     screen.getClass().getName(), t.toString());
+        } finally {
+            ownButtonsScreen = new WeakReference<>(null);
+            ownButtons = Set.of();
         }
     }
 
@@ -83,6 +117,7 @@ public final class ContainerUiLayoutGuard {
         List<UiRect> forbiddenZones = collectForbiddenZones(screen, leftPos, topPos, imageWidth, imageHeight);
 
         boolean isCreativeScreen = screen instanceof CreativeModeInventoryScreen;
+        Set<GuiEventListener> own = ownButtonsScreen.get() == screen ? ownButtons : Set.of();
         List<AbstractWidget> widgetById = new ArrayList<>();
         List<WidgetEntry> entries = new ArrayList<>();
         for (GuiEventListener listener : listeners) {
@@ -101,6 +136,7 @@ public final class ContainerUiLayoutGuard {
             boolean isCreativeLeftRail = isCreativeScreen && widget.getX() < leftPos;
             boolean isExplicitOverlay = ContainerUiLayoutSolver.hasExcludedClassMarker(className)
                     || isCreativeLeftRail
+                    || own.contains(listener)
                     || isNativeSimiWidgetClass(widget.getClass());
             UiRect rect = new UiRect(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight());
             entries.add(new WidgetEntry(

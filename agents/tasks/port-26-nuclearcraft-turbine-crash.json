@@ -1,0 +1,11 @@
+{
+  "id": "port-26-nuclearcraft-turbine-crash",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the crash when a NuclearCraft turbine part is placed",
+  "description": "Placing a turbine part of NuclearCraft no longer crashes the game or the server, and a world that holds one opens again. The optimization that caused it, patch_opt_nc_26_4.py, no longer writes the faulty list.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched TechPower-Suite-26.4.jar still has to be published."
+}

@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -42,6 +43,16 @@ public final class CompanionVoiceManager {
     public static final int MAX_QUEUE_PER_COMPANION = 16;
     public static final long UPLOAD_TTL_MS = 30_000L;
     public static final int LIPSYNC_ENVELOPE_FRAME_MS = 50;
+    /** Fast attack time constant (ms) for real-time smoothed speaking RMS amplitude. */
+    public static final float SPEAKING_SMOOTH_ATTACK_TAU_MS = 45.0f;
+    /** Smooth natural release time constant (ms) for real-time speaking RMS amplitude decay. */
+    public static final float SPEAKING_SMOOTH_RELEASE_TAU_MS = 110.0f;
+    /** Initial attack fraction applied on playback onset so frame-0 queries immediately animate smoothly. */
+    public static final float SPEAKING_SMOOTH_INITIAL_ATTACK = 0.55f;
+    /** Sub-threshold snap-to-zero floor avoiding subnormal decay tails on silence. */
+    public static final float SPEAKING_SMOOTH_ZERO_EPSILON = 0.005f;
+    /** Post-envelope tail grace window (ms) after which stale speaking amplitude settles to 0.0. */
+    public static final long SPEAKING_ENVELOPE_TAIL_GRACE_MS = 1_500L;
 
     public static final boolean DEFAULT_HEARING_ENABLED = true;
     public static final double DEFAULT_HEARING_RADIUS = 28.0;
@@ -58,6 +69,7 @@ public final class CompanionVoiceManager {
     private final Set<UUID> mutedPlayers = new LinkedHashSet<>();
     private final Map<UUID, CompanionQueueState> queues = new HashMap<>();
     private final Map<String, UploadAssembly> uploads = new HashMap<>();
+    private final ConcurrentHashMap<UUID, SpeakingAmplitudeTracker> speakingTrackers = new ConcurrentHashMap<>();
 
     private volatile boolean hearingEnabled = DEFAULT_HEARING_ENABLED;
     private volatile double hearingRadius = DEFAULT_HEARING_RADIUS;
@@ -275,6 +287,7 @@ public final class CompanionVoiceManager {
         }
         synchronized (lock) {
             queues.clear();
+            clearAllSpeakingTrackers();
         }
     }
 
@@ -473,6 +486,7 @@ public final class CompanionVoiceManager {
             if (interrupt) {
                 needStopSink = state.active;
                 state.interruptAndClear();
+                stopSpeakingTracker(companionId);
             } else if (state.pending.size() >= MAX_QUEUE_PER_COMPANION) {
                 return JsonUtil.err("QUEUE_FULL",
                         "Speech queue for companion is full (max " + MAX_QUEUE_PER_COMPANION + ")");
@@ -519,6 +533,7 @@ public final class CompanionVoiceManager {
                 state.interruptAndClear();
                 queues.remove(companionId);
             }
+            stopSpeakingTracker(companionId);
         }
         VoicePlaybackSink sink = this.playbackSink;
         if (sink != null && hadActive) {
@@ -545,6 +560,7 @@ public final class CompanionVoiceManager {
                 state.interruptAndClear();
             }
             queues.clear();
+            clearAllSpeakingTrackers();
         }
         VoicePlaybackSink sink = this.playbackSink;
         if (sink != null) {
@@ -602,6 +618,50 @@ public final class CompanionVoiceManager {
         }
         float amp = envelope[frameIdx];
         return Float.isFinite(amp) ? Math.max(0.0f, Math.min(1.0f, amp)) : 0.0f;
+    }
+
+    /**
+     * Returns the smoothed real-time speaking RMS amplitude in {@code [0.0..1.0]} for
+     * {@code companionId} during active voice playback, or {@code 0.0f} when not speaking.
+     *
+     * <p>Thread-safe, O(1), and zero-allocation on the hot read path: uses continuous linear
+     * interpolation across the pre-extracted 50 ms mastered RMS envelope combined with an
+     * asymmetric fast-attack ({@value #SPEAKING_SMOOTH_ATTACK_TAU_MS} ms) / smooth-release
+     * ({@value #SPEAKING_SMOOTH_RELEASE_TAU_MS} ms) envelope follower so callers
+     * ({@code OalgoCompanionEntity} / {@code FbxEntityApi.setEntitySpeakingState}) receive
+     * natural, flicker-free real-time speech amplitude.</p>
+     */
+    public float getSmoothedSpeakingAmplitude(UUID companionId) {
+        if (companionId == null) {
+            return 0.0f;
+        }
+        SpeakingAmplitudeTracker tracker = speakingTrackers.get(companionId);
+        if (tracker == null) {
+            return 0.0f;
+        }
+        return tracker.sample(clockMs.getAsLong());
+    }
+
+    /**
+     * Pure-math asymmetric exponential attack/release RMS amplitude smoother in {@code [0.0..1.0]}.
+     *
+     * @param previous  prior smoothed amplitude in {@code [0.0..1.0]}
+     * @param targetRms instantaneous target RMS amplitude in {@code [0.0..1.0]}
+     * @param dtMs      elapsed milliseconds since previous update ({@code <= 0} returns prior value)
+     */
+    public static float smoothSpeakingAmplitude(float previous, float targetRms, long dtMs) {
+        float prev = sanitizeUnitFloat(previous);
+        float target = sanitizeUnitFloat(targetRms);
+        if (dtMs <= 0L) {
+            return prev < SPEAKING_SMOOTH_ZERO_EPSILON ? 0.0f : prev;
+        }
+        float tau = target >= prev ? SPEAKING_SMOOTH_ATTACK_TAU_MS : SPEAKING_SMOOTH_RELEASE_TAU_MS;
+        float alpha = 1.0f - (float) Math.exp(-(double) dtMs / (double) tau);
+        float next = prev + (target - prev) * alpha;
+        if (target <= SPEAKING_SMOOTH_ZERO_EPSILON && next < SPEAKING_SMOOTH_ZERO_EPSILON) {
+            return 0.0f;
+        }
+        return sanitizeUnitFloat(next);
     }
 
     // ---- Chunked upload assembler ----
@@ -823,6 +883,7 @@ public final class CompanionVoiceManager {
             mutedPlayers.clear();
             queues.clear();
             uploads.clear();
+            clearAllSpeakingTrackers();
         }
     }
 
@@ -904,6 +965,7 @@ public final class CompanionVoiceManager {
             }
             state.speaking = true;
             state.playbackStartedAtMs = nowMs;
+            startSpeakingTracker(companionId, state.currentEnvelope, nowMs);
         }
     }
 
@@ -921,7 +983,63 @@ public final class CompanionVoiceManager {
             if (state.pending.isEmpty()) {
                 queues.remove(companionId);
             }
+            stopSpeakingTracker(companionId);
         }
+    }
+
+    private void startSpeakingTracker(UUID companionId, float[] envelope, long nowMs) {
+        if (companionId == null) {
+            return;
+        }
+        if (envelope == null || envelope.length == 0) {
+            stopSpeakingTracker(companionId);
+            return;
+        }
+        SpeakingAmplitudeTracker tracker =
+                speakingTrackers.computeIfAbsent(companionId, ignored -> new SpeakingAmplitudeTracker());
+        tracker.start(envelope, nowMs);
+    }
+
+    private void stopSpeakingTracker(UUID companionId) {
+        if (companionId == null) {
+            return;
+        }
+        SpeakingAmplitudeTracker removed = speakingTrackers.remove(companionId);
+        if (removed != null) {
+            removed.stop();
+        }
+    }
+
+    private void clearAllSpeakingTrackers() {
+        for (SpeakingAmplitudeTracker tracker : speakingTrackers.values()) {
+            tracker.stop();
+        }
+        speakingTrackers.clear();
+    }
+
+    private static float sanitizeUnitFloat(float value) {
+        if (!Float.isFinite(value) || value <= 0.0f) {
+            return 0.0f;
+        }
+        return value >= 1.0f ? 1.0f : value;
+    }
+
+    private static float sampleEnvelopeInterpolated(float[] envelope, long elapsedMs) {
+        if (envelope == null || envelope.length == 0) {
+            return 0.0f;
+        }
+        long clampedElapsed = Math.max(0L, elapsedMs);
+        int frameIdx = (int) (clampedElapsed / LIPSYNC_ENVELOPE_FRAME_MS);
+        if (frameIdx >= envelope.length) {
+            return 0.0f;
+        }
+        float a = sanitizeUnitFloat(envelope[frameIdx]);
+        if (frameIdx + 1 >= envelope.length) {
+            return a;
+        }
+        float b = sanitizeUnitFloat(envelope[frameIdx + 1]);
+        float frac = (clampedElapsed % LIPSYNC_ENVELOPE_FRAME_MS) / (float) LIPSYNC_ENVELOPE_FRAME_MS;
+        return sanitizeUnitFloat(a + (b - a) * frac);
     }
 
     private void evictExpiredUploads(long nowMs) {
@@ -1018,6 +1136,62 @@ public final class CompanionVoiceManager {
             currentLabel = "";
             currentEnvelope = null;
             playbackStartedAtMs = 0L;
+        }
+    }
+
+    private static final class SpeakingAmplitudeTracker {
+        private volatile boolean active;
+        private float[] envelope;
+        private long startedAtMs;
+        private long lastSampledMs;
+        private float smoothed;
+
+        synchronized void start(float[] envelope, long nowMs) {
+            if (envelope == null || envelope.length == 0) {
+                stop();
+                return;
+            }
+            this.envelope = envelope;
+            this.startedAtMs = nowMs;
+            this.lastSampledMs = nowMs;
+            float initialTarget = sampleEnvelopeInterpolated(envelope, 0L);
+            float seeded = sanitizeUnitFloat(initialTarget * SPEAKING_SMOOTH_INITIAL_ATTACK);
+            this.smoothed = seeded < SPEAKING_SMOOTH_ZERO_EPSILON ? 0.0f : seeded;
+            this.active = true;
+        }
+
+        synchronized void stop() {
+            this.active = false;
+            this.envelope = null;
+            this.startedAtMs = 0L;
+            this.lastSampledMs = 0L;
+            this.smoothed = 0.0f;
+        }
+
+        float sample(long nowMs) {
+            if (!active) {
+                return 0.0f;
+            }
+            synchronized (this) {
+                float[] env = this.envelope;
+                if (!active || env == null || env.length == 0 || startedAtMs <= 0L) {
+                    return 0.0f;
+                }
+                long elapsedMs = Math.max(0L, nowMs - startedAtMs);
+                long clipDurationMs = (long) env.length * LIPSYNC_ENVELOPE_FRAME_MS;
+                if (elapsedMs > clipDurationMs + SPEAKING_ENVELOPE_TAIL_GRACE_MS) {
+                    this.smoothed = 0.0f;
+                    this.lastSampledMs = nowMs;
+                    return 0.0f;
+                }
+                float target = sampleEnvelopeInterpolated(env, elapsedMs);
+                long dtMs = Math.max(0L, nowMs - lastSampledMs);
+                if (dtMs > 0L) {
+                    this.smoothed = smoothSpeakingAmplitude(this.smoothed, target, dtMs);
+                    this.lastSampledMs = nowMs;
+                }
+                return this.smoothed;
+            }
         }
     }
 

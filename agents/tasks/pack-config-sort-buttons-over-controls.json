@@ -1,0 +1,11 @@
+{
+  "id": "pack-config-sort-buttons-over-controls",
+  "block": "pack-config",
+  "priority": 2,
+  "status": "done",
+  "title": "Keep the sort buttons off the controls of machines",
+  "description": "The sort buttons of Inventory Profiles Next no longer cover titles and controls in more than 400 machine screens. They stay above the player inventory, or below the window where that row has controls. Chests and bags keep them as before.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}

@@ -1,0 +1,11 @@
+{
+  "id": "port-26-reactor-port-kick",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the disconnect at a lone port of Extreme Reactors",
+  "description": "A click on an access port, charging port or solid injector that belongs to no machine no longer throws the player out of the world.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched ExtremeReactors-Suite-26.4.jar still has to be published."
+}
