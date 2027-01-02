@@ -2999,5 +2999,152 @@
     },
     "net.nuclearteam.createnuclear.content.multiblock.input.item.ReactorRodInputScreen": {
         "ignore": true
+    },
+    "com.triptech.xenoflux.client.gui.XenoMachineScreen": {
+        "playerSideOnly": true
+    },
+    "io.redspace.ironsspellbooks.gui.inscription_table.InscriptionTableScreen": {
+        "playerSideOnly": true
+    },
+    "io.redspace.ironsspellbooks.gui.scroll_forge.ScrollForgeScreen": {
+        "playerSideOnly": true
+    },
+    "com.teamabnormals.neapolitan.client.gui.screens.inventory.ChillboxScreen": {
+        "playerSideOnly": true
+    },
+    "com.chen1335.immersiveMechanical.client.gui.LaserTurretScreen": {
+        "playerSideOnly": true
+    },
+    "tech.muddykat.engineered_schematics.client.screen.SchematicsScreen": {
+        "playerSideOnly": true
+    },
+    "com.aeronautics.morepower.joystick.JoystickScreen": {
+        "playerSideOnly": true
+    },
+    "slimeknights.tconstruct.tables.client.inventory.ModifierWorktableScreen": {
+        "playerSideOnly": true
+    },
+    "committee.nova.mods.avaritia.client.screen.InfinityClockScreen": {
+        "playerSideOnly": true
+    },
+    "de.maxhenkel.easyvillagers.gui.ConverterScreen": {
+        "playerSideOnly": true
+    },
+    "de.maxhenkel.easyvillagers.gui.IncubatorScreen": {
+        "playerSideOnly": true
+    },
+    "net.pedroksl.advanced_ae.client.gui.AdvPatternEncoderScreen": {
+        "playerSideOnly": true
+    },
+    "net.pedroksl.advanced_ae.client.gui.QuantumCrafterWirelessTermScreen": {
+        "playerSideOnly": true
+    },
+    "net.geforcemods.securitycraft.screen.BlockChangeDetectorScreen": {
+        "playerSideOnly": true
+    },
+    "net.geforcemods.securitycraft.screen.SingleLensScreen": {
+        "playerSideOnly": true
+    },
+    "net.geforcemods.securitycraft.screen.KeycardReaderScreen": {
+        "playerSideOnly": true
+    },
+    "net.geforcemods.securitycraft.screen.LaserBlockScreen": {
+        "playerSideOnly": true
+    },
+    "net.geforcemods.securitycraft.screen.ProjectorScreen": {
+        "playerSideOnly": true
+    },
+    "net.geforcemods.securitycraft.screen.SecureTradingStationScreen": {
+        "playerSideOnly": true
+    },
+    "net.geforcemods.securitycraft.screen.TrophySystemScreen": {
+        "playerSideOnly": true
+    },
+    "me.desht.pneumaticcraft.client.gui.ElevatorScreen": {
+        "playerSideOnly": true
+    },
+    "me.desht.pneumaticcraft.client.gui.SecurityStationInventoryScreen": {
+        "playerSideOnly": true
+    },
+    "me.desht.pneumaticcraft.client.gui.SolarCompressorScreen": {
+        "playerSideOnly": true
+    },
+    "me.desht.pneumaticcraft.client.gui.ThermoPlantScreen": {
+        "playerSideOnly": true,
+        "buttonHints": {
+            "SORT": {
+                "horizontalOffset": 0,
+                "top": 0,
+                "bottom": -96
+            },
+            "SORT_COLUMNS": {
+                "horizontalOffset": 0,
+                "top": 0,
+                "bottom": -96
+            },
+            "SORT_ROWS": {
+                "horizontalOffset": 0,
+                "top": 0,
+                "bottom": -96
+            },
+            "MOVE_TO_CONTAINER": {
+                "horizontalOffset": 0,
+                "top": 0,
+                "bottom": -96
+            },
+            "MOVE_TO_PLAYER": {
+                "horizontalOffset": 0,
+                "top": 0,
+                "bottom": -96
+            }
+        }
+    },
+    "me.desht.pneumaticcraft.client.gui.FluidTankScreen": {
+        "playerSideOnly": true,
+        "buttonHints": {
+            "SORT": {
+                "horizontalOffset": 0,
+                "top": 0,
+                "bottom": -96
+            },
+            "SORT_COLUMNS": {
+                "horizontalOffset": 0,
+                "top": 0,
+                "bottom": -96
+            },
+            "SORT_ROWS": {
+                "horizontalOffset": 0,
+                "top": 0,
+                "bottom": -96
+            },
+            "MOVE_TO_CONTAINER": {
+                "horizontalOffset": 0,
+                "top": 0,
+                "bottom": -96
+            },
+            "MOVE_TO_PLAYER": {
+                "horizontalOffset": 0,
+                "top": 0,
+                "bottom": -96
+            }
+        }
+    },
+    "me.desht.pneumaticcraft.client.gui.SpawnerExtractorScreen": {
+        "playerSideOnly": true
+    },
+    "net.mehvahdjukaar.supplementaries.client.screens.PresentScreen": {
+        "playerSideOnly": true
+    },
+    "net.mehvahdjukaar.supplementaries.client.screens.TrappedPresentScreen": {
+        "playerSideOnly": true
+    },
+    "net.mehvahdjukaar.supplementaries.client.screens.NoticeBoardScreen": {
+        "playerSideOnly": true
+    },
+    "net.mehvahdjukaar.supplementaries.client.screens.PulleyScreen": {
+        "playerSideOnly": true
+    },
+    "net.mehvahdjukaar.supplementaries.client.screens.CannonScreen": {
+        "playerSideOnly": true
     }
 }
