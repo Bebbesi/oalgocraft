@@ -18972,6 +18972,62 @@
         "--apply",
         "{mods}/Nourished-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_dh_mem_leaks_26_4.py",
+      "jars": [
+        "DistantHorizons-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/DistantHorizons-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/DistantHorizons-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_dh_stringpool_sqlite_26_4.py",
+      "jars": [
+        "DistantHorizons-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/DistantHorizons-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/DistantHorizons-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_dh_data_allocs_26_4.py",
+      "jars": [
+        "DistantHorizons-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/DistantHorizons-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/DistantHorizons-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_dh_render_opt_26_4.py",
+      "jars": [
+        "DistantHorizons-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/DistantHorizons-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/DistantHorizons-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [

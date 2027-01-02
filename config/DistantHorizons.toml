@@ -848,7 +848,7 @@ _version = 6
 	[common.multiThreading]
 		#
 		# How many threads should be used by Distant Horizons?
-		numberOfThreads = 3
+		numberOfThreads = 4
 		#
 		# A value between 1.0 and 0.0 that represents the percentage 
 		# of time each thread can run before going idle. 
@@ -856,7 +856,7 @@ _version = 6
 		# This can be used to reduce CPU usage if the thread count 
 		# is already set to 1 for the given option, or more finely 
 		# tune CPU performance.
-		threadRunTimeRatio = "0.6"
+		threadRunTimeRatio = "0.7"
 		#
 		# What Java thread priority should DH's primary thread pools run with? 
 		# 
@@ -907,11 +907,11 @@ _version = 6
 			#
 			# If enabled, a chat message will be displayed if DH detects 
 			# that any pooled objects have been garbage collected.
-			showPoolInsufficientMemoryWarning = true
+			showPoolInsufficientMemoryWarning = false
 			#
 			# If enabled, a chat message will be displayed if vanilla MC's 
 			# render distance is higher than the recommended amount.
-			showHighVanillaRenderDistanceWarning = true
+			showHighVanillaRenderDistanceWarning = false
 			#
 			# If enabled, a chat message will be displayed when a replay is started 
 			# giving some basic information about how DH will function.
@@ -932,7 +932,7 @@ _version = 6
 			# If enabled, a message will be logged if the garbage 
 			# collector Java is currently using is known 
 			# to cause frame stuttering and/or other issues.
-			logGarbageCollectorWarning = true
+			logGarbageCollectorWarning = false
 			#
 			# If enabled, a chat message will be displayed in chat if the garbage 
 			# collector Java is currently using is known 
