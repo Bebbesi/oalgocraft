@@ -1,0 +1,11 @@
+{
+  "id": "port-26-mmp-recipe-results",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Show the real product of More Mekanism Processing recipes",
+  "description": "JEI showed an Atomic Alloy as the product of every recipe of More Mekanism Processing, for example for the crystals from the Chemical Crystallizer. It now shows what the machine makes, and the names of the slurries are no longer raw keys.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched Mekanism-Suite-26.4.jar still has to be published."
+}
