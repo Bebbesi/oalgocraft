@@ -1,0 +1,11 @@
+{
+  "id": "content-xenoflux-raw-messages",
+  "block": "content",
+  "priority": 2,
+  "status": "done",
+  "title": "Show the numbers in XenoFlux machine messages",
+  "description": "27 messages of XenoFlux machines and tools, such as the status of the Thermal Accumulator, showed \"%d / %d FE\" instead of the numbers. They had no text in the language file, and the built-in replacement uses a format that the game does not know. The texts are now there.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}

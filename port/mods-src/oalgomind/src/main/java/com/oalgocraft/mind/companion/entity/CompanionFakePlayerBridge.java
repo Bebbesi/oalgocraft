@@ -180,6 +180,7 @@ public final class CompanionFakePlayerBridge {
         }
 
         try {
+            companion.markActiveBlockFocus(pos, 35);
             boolean isWoodLog = CompanionActionExecutor.isLogBlockState(before);
             Item logItem = isWoodLog ? before.getBlock().asItem() : Items.AIR;
             int dropsBefore = 0;
@@ -274,6 +275,7 @@ public final class CompanionFakePlayerBridge {
         }
 
         try {
+            companion.markActiveBlockFocus(targetPos, 35);
             FakePlayer fp = getOrCreate(level);
             syncFrom(companion, fp);
             ItemStack fpStack = fp.getItemInHand(useHand);
@@ -331,6 +333,7 @@ public final class CompanionFakePlayerBridge {
         Vec3 loc = hitVec != null ? hitVec : Vec3.atCenterOf(pos);
 
         try {
+            companion.markActiveBlockFocus(pos, 35);
             FakePlayer fp = getOrCreate(level);
             syncFrom(companion, fp);
             ItemStack fpStack = fp.getItemInHand(useHand);

@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.oalgocraft.mind.companion.ai.CompanionGazeTracker;
 import com.oalgocraft.mind.companion.voice.CompanionVoiceManager;
 import java.util.List;
 import java.util.Locale;
@@ -12,6 +13,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -165,8 +167,18 @@ public class OalgoCompanionEntity extends PathfinderMob {
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_ANIMATION_JSON =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_EXPRESSION_WEIGHTS_JSON =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_COMBAT_STYLE =
             SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Float> DATA_GAZE_YAW =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_GAZE_PITCH =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> DATA_GAZE_PRIORITY =
+            SynchedEntityData.defineId(OalgoCompanionEntity.class, EntityDataSerializers.INT);
+
+    private static volatile Consumer<OalgoCompanionEntity> clientGazeTickHook;
 
     private static final String KEY_PROFILE_ID = "ProfileId";
     private static final String KEY_NAME = "CompanionName";
@@ -213,11 +225,32 @@ public class OalgoCompanionEntity extends PathfinderMob {
     private int tankStatsVersion = TANK_STATS_VERSION;
     private volatile CachedGoGoLoco cachedGoGoLoco;
     private volatile CachedAnimationActive cachedAnimationActive;
+    private volatile CachedAnimationMeta cachedAnimationMeta;
+    private final CompanionGazeTracker gazeTracker = new CompanionGazeTracker();
+    private volatile BlockPos activeBlockFocus;
+    private int activeBlockFocusTicks = 0;
+    private volatile UUID gazePartnerOverrideUuid;
+    private double gazePartnerDesiredDist = CompanionGazeTracker.HUG_DISTANCE_BLOCKS;
+    private boolean gazePartnerBehind = false;
+    private int gazePartnerOverrideTicks = 0;
+    private float clientGazeYawDeg = 0.0F;
+    private float clientGazePitchDeg = 0.0F;
+    private CompanionGazeTracker.GazePriority clientGazePriority = CompanionGazeTracker.GazePriority.NONE;
+    private boolean clientGazeActive = false;
 
     private record CachedGoGoLoco(String raw, CompanionProfile.GoGoLocoState state) {
     }
 
     private record CachedAnimationActive(String raw, boolean active) {
+    }
+
+    private record CachedAnimationMeta(
+            String raw,
+            String animId,
+            UUID targetUuid,
+            Float targetYaw,
+            Float targetPitch
+    ) {
     }
     private int voiceHearingTimerTicks = 0;
     private int pickupScanTicks = 0;
@@ -539,7 +572,11 @@ public class OalgoCompanionEntity extends PathfinderMob {
         builder.define(DATA_FAVORITE_OUTFITS_JSON, CompanionProfile.EMPTY_FAVORITE_OUTFITS_JSON);
         builder.define(DATA_VOICE_PROFILE_JSON, CompanionProfile.DEFAULT_VOICE_PROFILE_JSON);
         builder.define(DATA_ANIMATION_JSON, EMPTY_ANIMATION_JSON);
+        builder.define(DATA_EXPRESSION_WEIGHTS_JSON, "");
         builder.define(DATA_COMBAT_STYLE, COMBAT_STYLE_AUTO);
+        builder.define(DATA_GAZE_YAW, 0.0F);
+        builder.define(DATA_GAZE_PITCH, 0.0F);
+        builder.define(DATA_GAZE_PRIORITY, CompanionGazeTracker.GazePriority.NONE.id());
     }
 
     @Override
@@ -733,7 +770,11 @@ public class OalgoCompanionEntity extends PathfinderMob {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (level().isClientSide() || !isAlive()) {
+        if (!isAlive()) {
+            return;
+        }
+        if (level().isClientSide()) {
+            tickClientGaze();
             return;
         }
 
@@ -793,7 +834,8 @@ public class OalgoCompanionEntity extends PathfinderMob {
         }
 
         if (isSpeaking()) {
-            float liveAmplitude = CompanionVoiceManager.getInstance().getCurrentPlaybackAmplitude(getUUID());
+            float liveAmplitude = resolveLiveSpeakingAmplitude(
+                    CompanionVoiceManager.getInstance(), getUUID(), true);
             setVoiceAmplitude(liveAmplitude);
         } else if (getVoiceAmplitude() >= 0.0F) {
             setVoiceAmplitude(-1.0F);
@@ -827,6 +869,311 @@ public class OalgoCompanionEntity extends PathfinderMob {
             }
         }
         CompanionManager.invokeEntityTickHooks(this);
+
+        if (activeBlockFocusTicks > 0) {
+            activeBlockFocusTicks--;
+            if (activeBlockFocusTicks == 0) {
+                activeBlockFocus = null;
+            }
+        }
+        if (gazePartnerOverrideTicks > 0) {
+            gazePartnerOverrideTicks--;
+            if (gazePartnerOverrideTicks == 0) {
+                gazePartnerOverrideUuid = null;
+            }
+        }
+        if (level() instanceof ServerLevel serverLevel) {
+            tickAffectionPartnerAlignment(serverLevel);
+            tickServerGaze(serverLevel);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Real-Time Eye/Neck/Head Gaze Tracking & Hug/Caress Partner Alignment Polish
+    // -------------------------------------------------------------------------
+
+    /**
+     * Registers a client-only per-tick callback invoked after client-side gaze updates so the
+     * client bridge can forward {@code (relYawDeg, relPitchDeg)} to FBXCraft every client tick
+     * without introducing any client class references into {@link OalgoCompanionEntity}.
+     */
+    public static void setClientGazeTickHook(Consumer<OalgoCompanionEntity> hook) {
+        clientGazeTickHook = hook;
+    }
+
+    /** Returns this companion's dedicated {@link CompanionGazeTracker} smoother instance. */
+    public CompanionGazeTracker getGazeTracker() {
+        return gazeTracker;
+    }
+
+    public float getSyncedGazeYawDeg() {
+        return CompanionGazeTracker.clampYawDeg(entityData.get(DATA_GAZE_YAW));
+    }
+
+    public float getSyncedGazePitchDeg() {
+        return CompanionGazeTracker.clampPitchDeg(entityData.get(DATA_GAZE_PITCH));
+    }
+
+    public CompanionGazeTracker.GazePriority getSyncedGazePriority() {
+        return CompanionGazeTracker.GazePriority.fromId(entityData.get(DATA_GAZE_PRIORITY));
+    }
+
+    public float getClientGazeYawDeg() {
+        return clientGazeYawDeg;
+    }
+
+    public float getClientGazePitchDeg() {
+        return clientGazePitchDeg;
+    }
+
+    public CompanionGazeTracker.GazePriority getClientGazePriority() {
+        return clientGazePriority;
+    }
+
+    public boolean isClientGazeActive() {
+        return clientGazeActive;
+    }
+
+    /**
+     * Marks a block currently being mined, placed, or interacted with so Priority 3
+     * ({@link CompanionGazeTracker.GazePriority#ACTIVE_BLOCK}) smoothly locks eye/head gaze onto it.
+     */
+    public void markActiveBlockFocus(BlockPos pos, int holdTicks) {
+        if (pos == null || holdTicks <= 0) {
+            return;
+        }
+        this.activeBlockFocus = pos.immutable();
+        this.activeBlockFocusTicks = Math.max(this.activeBlockFocusTicks, Math.min(200, holdTicks));
+    }
+
+    public BlockPos getActiveBlockFocus() {
+        return activeBlockFocusTicks > 0 ? activeBlockFocus : null;
+    }
+
+    public void clearActiveBlockFocus() {
+        this.activeBlockFocus = null;
+        this.activeBlockFocusTicks = 0;
+    }
+
+    /**
+     * Explicitly binds a hug/caress partner for Priority 1 eye contact and critically damped
+     * {@code 0.72m}/{@code 0.95m} partner spacing polish.
+     */
+    public void setGazePartnerOverride(UUID partnerUuid, double desiredDist, boolean behindPartner, int holdTicks) {
+        if (partnerUuid == null || holdTicks <= 0) {
+            clearGazePartnerOverride();
+            return;
+        }
+        this.gazePartnerOverrideUuid = partnerUuid;
+        this.gazePartnerDesiredDist = (Double.isFinite(desiredDist) && desiredDist >= 0.45 && desiredDist <= 2.5)
+                ? desiredDist : CompanionGazeTracker.HUG_DISTANCE_BLOCKS;
+        this.gazePartnerBehind = behindPartner;
+        this.gazePartnerOverrideTicks = Math.min(600, holdTicks);
+    }
+
+    public void clearGazePartnerOverride() {
+        this.gazePartnerOverrideUuid = null;
+        this.gazePartnerOverrideTicks = 0;
+        this.gazePartnerBehind = false;
+    }
+
+    /**
+     * Resolves the currently active affection/interaction partner UUID (explicit override or
+     * synced {@code animationJson.targetUuid}), cached zero-alloc per JSON string.
+     */
+    public UUID resolveActiveGazePartnerUuid() {
+        if (gazePartnerOverrideTicks > 0 && gazePartnerOverrideUuid != null) {
+            return gazePartnerOverrideUuid;
+        }
+        return getAnimationMetaFast().targetUuid();
+    }
+
+    /** Returns the cached active {@code animId} from {@code animationJson} (empty when idle/auto). */
+    public String getActiveAnimationIdFast() {
+        return getAnimationMetaFast().animId();
+    }
+
+    /**
+     * Applies critically damped arrival and smooth shortest-arc facing toward {@code partner} at
+     * exact {@code 0.72m} (hug) or {@code 0.95m} (caress) spacing so the companion never snaps or
+     * overshoots her partner.
+     *
+     * @return the computed {@link CompanionGazeTracker.PartnerAlignmentStep}, or {@code null} if invalid
+     */
+    public CompanionGazeTracker.PartnerAlignmentStep applyPartnerAlignmentDamping(
+            LivingEntity partner,
+            double desiredDistance,
+            boolean behindPartner
+    ) {
+        if (partner == null || !partner.isAlive() || partner == this || partner.level() != level()) {
+            return null;
+        }
+        Vec3 vel = getDeltaMovement();
+        CompanionGazeTracker.PartnerAlignmentStep step = CompanionGazeTracker.computePartnerAlignmentStep(
+                getX(), getY(), getZ(),
+                vel.x, vel.z,
+                getYRot(), getXRot(), getEyeHeight(),
+                partner.getX(), partner.getY(), partner.getZ(),
+                partner.getYRot(), partner.getEyeHeight(),
+                desiredDistance,
+                behindPartner,
+                CompanionGazeTracker.DEFAULT_DT_SEC
+        );
+
+        // Smooth shortest-arc body, head, and pitch facing (zero snap)
+        setYRot(step.nextBodyYawDeg());
+        setYBodyRot(step.nextBodyYawDeg());
+        setYHeadRot(step.nextBodyYawDeg());
+        setXRot(step.nextHeadPitchDeg());
+        double aimY = partner.getY() + partner.getEyeHeight() * 0.94;
+        getLookControl().setLookAt(partner.getX(), aimY, partner.getZ(), 18.0F, 18.0F);
+
+        // Critically damped arrival velocity / zero-overshoot hold when on compatible elevation
+        if (Math.abs(partner.getY() - getY()) <= 1.25) {
+            if (step.arrived() || step.tooClose()) {
+                getNavigation().stop();
+                getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0.0);
+                setDeltaMovement(step.nextVelX(), vel.y, step.nextVelZ());
+            } else if (step.distanceToStand() <= CompanionGazeTracker.PARTNER_DAMPED_APPROACH_RADIUS) {
+                getNavigation().stop();
+                getMoveControl().setWantedPosition(
+                        step.standX(), step.standY(), step.standZ(), step.moveSpeedScale());
+                setDeltaMovement(step.nextVelX(), vel.y, step.nextVelZ());
+            }
+        }
+        return step;
+    }
+
+    private void tickAffectionPartnerAlignment(ServerLevel serverLevel) {
+        UUID partnerUuid = null;
+        double desiredDist = CompanionGazeTracker.HUG_DISTANCE_BLOCKS;
+        boolean behind = false;
+
+        if (gazePartnerOverrideTicks > 0 && gazePartnerOverrideUuid != null) {
+            partnerUuid = gazePartnerOverrideUuid;
+            desiredDist = gazePartnerDesiredDist;
+            behind = gazePartnerBehind;
+        } else {
+            CachedAnimationMeta meta = getAnimationMetaFast();
+            if (meta.targetUuid() != null && CompanionGazeTracker.isAffectionClipId(meta.animId())) {
+                partnerUuid = meta.targetUuid();
+                desiredDist = CompanionGazeTracker.desiredAffectionDistance(meta.animId());
+                behind = CompanionGazeTracker.isBehindPartnerClipId(meta.animId());
+            }
+        }
+
+        if (partnerUuid == null) {
+            return;
+        }
+        Entity partnerEntity = serverLevel.getPlayerByUUID(partnerUuid);
+        if (partnerEntity == null) {
+            partnerEntity = serverLevel.getEntity(partnerUuid);
+        }
+        if (partnerEntity instanceof LivingEntity partner && partner.isAlive()
+                && partner.level() == serverLevel && distanceToSqr(partner) <= 36.0) {
+            applyPartnerAlignmentDamping(partner, desiredDist, behind);
+        }
+    }
+
+    private void tickServerGaze(ServerLevel serverLevel) {
+        CompanionGazeTracker.GazeInput input = CompanionGazeTracker.buildServerInput(this, serverLevel);
+        CompanionGazeTracker.GazeResult result = gazeTracker.update(input, CompanionGazeTracker.DEFAULT_DT_SEC);
+        syncGazeToClients(result);
+    }
+
+    private void tickClientGaze() {
+        CachedAnimationMeta meta = getAnimationMetaFast();
+        String targetUuidStr = meta.targetUuid() != null ? meta.targetUuid().toString() : "";
+        CompanionGazeTracker.GazeResult raw = CompanionGazeTracker.evaluateClientFrame(
+                this,
+                this.yBodyRot,
+                1.0F,
+                meta.animId(),
+                targetUuidStr,
+                meta.targetYaw(),
+                meta.targetPitch(),
+                getFbxPose()
+        );
+        CompanionGazeTracker.GazeResult smooth = gazeTracker.smoothTowardAtAge(raw, this.tickCount);
+        this.clientGazeYawDeg = smooth.relYawDeg();
+        this.clientGazePitchDeg = smooth.relPitchDeg();
+        this.clientGazePriority = smooth.priority();
+        this.clientGazeActive = smooth.active();
+
+        Consumer<OalgoCompanionEntity> hook = clientGazeTickHook;
+        if (hook != null) {
+            try {
+                hook.accept(this);
+            } catch (Exception | LinkageError ignored) {
+            }
+        }
+    }
+
+    private void syncGazeToClients(CompanionGazeTracker.GazeResult result) {
+        float targetYaw = result.active() ? result.relYawDeg() : 0.0F;
+        float targetPitch = result.active() ? result.relPitchDeg() : 0.0F;
+        int targetPriorityId = result.active()
+                ? result.priority().id()
+                : CompanionGazeTracker.GazePriority.NONE.id();
+
+        if (entityData.get(DATA_GAZE_PRIORITY) != targetPriorityId) {
+            entityData.set(DATA_GAZE_PRIORITY, targetPriorityId);
+        }
+        if (Math.abs(entityData.get(DATA_GAZE_YAW) - targetYaw) >= 0.25F) {
+            entityData.set(DATA_GAZE_YAW, targetYaw);
+        }
+        if (Math.abs(entityData.get(DATA_GAZE_PITCH) - targetPitch) >= 0.25F) {
+            entityData.set(DATA_GAZE_PITCH, targetPitch);
+        }
+    }
+
+    private CachedAnimationMeta getAnimationMetaFast() {
+        String raw = getAnimationJson();
+        if (raw == null || raw.isEmpty()) {
+            return new CachedAnimationMeta("", "", null, null, null);
+        }
+        CachedAnimationMeta cached = this.cachedAnimationMeta;
+        if (cached != null && raw.equals(cached.raw())) {
+            return cached;
+        }
+        JsonObject obj = parseAnimationJsonObject(raw);
+        String animId = "";
+        if (obj.has("animId") && obj.get("animId").isJsonPrimitive()) {
+            animId = obj.get("animId").getAsString().trim();
+        } else if (obj.has("anim_id") && obj.get("anim_id").isJsonPrimitive()) {
+            animId = obj.get("anim_id").getAsString().trim();
+        }
+        UUID targetUuid = null;
+        String uuidRaw = "";
+        if (obj.has("targetUuid") && obj.get("targetUuid").isJsonPrimitive()) {
+            uuidRaw = obj.get("targetUuid").getAsString().trim();
+        } else if (obj.has("target_uuid") && obj.get("target_uuid").isJsonPrimitive()) {
+            uuidRaw = obj.get("target_uuid").getAsString().trim();
+        }
+        if (!uuidRaw.isEmpty()) {
+            try {
+                targetUuid = UUID.fromString(uuidRaw);
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        Float targetYaw = readOptionalAnimFloat(obj, "targetYaw", "target_yaw");
+        Float targetPitch = readOptionalAnimFloat(obj, "targetPitch", "target_pitch");
+        CachedAnimationMeta fresh = new CachedAnimationMeta(raw, animId, targetUuid, targetYaw, targetPitch);
+        this.cachedAnimationMeta = fresh;
+        return fresh;
+    }
+
+    private static Float readOptionalAnimFloat(JsonObject obj, String primary, String fallback) {
+        JsonElement el = obj.has(primary) ? obj.get(primary) : obj.get(fallback);
+        if (el != null && el.isJsonPrimitive() && el.getAsJsonPrimitive().isNumber()) {
+            try {
+                float v = el.getAsFloat();
+                return Float.isFinite(v) ? v : null;
+            } catch (RuntimeException ignored) {
+                return null;
+            }
+        }
+        return null;
     }
 
     public void suppressItemPickup(int ticks) {
@@ -1537,12 +1884,55 @@ public class OalgoCompanionEntity extends PathfinderMob {
         return entityData.get(DATA_VOICE_AMPLITUDE);
     }
 
+    /**
+     * Resolves the real-time speaking amplitude for {@code companionId} from
+     * {@link CompanionVoiceManager#getSmoothedSpeakingAmplitude(UUID)} when audio playback is
+     * active, returning {@code -1.0f} when speaking without a live audio envelope (allowing
+     * client-side synthetic lip-sync fallback) or when not speaking.
+     */
+    public static float resolveLiveSpeakingAmplitude(
+            CompanionVoiceManager voiceMgr,
+            UUID companionId,
+            boolean speaking
+    ) {
+        if (!speaking || voiceMgr == null || companionId == null) {
+            return -1.0F;
+        }
+        if (!voiceMgr.isSpeaking(companionId)) {
+            return -1.0F;
+        }
+        float smoothed = voiceMgr.getSmoothedSpeakingAmplitude(companionId);
+        return Float.isFinite(smoothed) ? Math.max(0.0F, Math.min(1.0F, smoothed)) : 0.0F;
+    }
+
     public void setVoiceAmplitude(float amplitude) {
         float safe = Float.isFinite(amplitude)
                 ? (amplitude < 0.0F ? -1.0F : Math.max(0.0F, Math.min(1.0F, amplitude)))
                 : -1.0F;
         if (Math.abs(entityData.get(DATA_VOICE_AMPLITUDE) - safe) > 1e-4F) {
             entityData.set(DATA_VOICE_AMPLITUDE, safe);
+        }
+    }
+
+    /**
+     * Returns the transient server-synced smooth expression weight payload JSON for FBXCraft v5
+     * ({@code FbxCompanionBridge.setEntityExpressionWeights}), or {@code ""} when inactive/manual.
+     */
+    public String getFbxExpressionWeightsJson() {
+        return entityData.get(DATA_EXPRESSION_WEIGHTS_JSON);
+    }
+
+    /**
+     * Updates the transient server-synced smooth expression weight payload JSON (deduplicated
+     * to avoid unnecessary {@link SynchedEntityData} packets; not persisted to NBT).
+     */
+    public void setFbxExpressionWeightsJson(String json) {
+        String safe = (json == null || json.isBlank()) ? "" : json.trim();
+        if (safe.length() > 2048) {
+            safe = "";
+        }
+        if (!safe.equals(entityData.get(DATA_EXPRESSION_WEIGHTS_JSON))) {
+            entityData.set(DATA_EXPRESSION_WEIGHTS_JSON, safe);
         }
     }
 
@@ -1883,6 +2273,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (!norm.equals(entityData.get(DATA_ANIMATION_JSON))) {
             entityData.set(DATA_ANIMATION_JSON, norm);
             this.cachedAnimationActive = null;
+            this.cachedAnimationMeta = null;
         }
     }
 
@@ -1893,6 +2284,7 @@ public class OalgoCompanionEntity extends PathfinderMob {
         if (!entityData.get(DATA_ANIMATION_JSON).isEmpty()) {
             entityData.set(DATA_ANIMATION_JSON, EMPTY_ANIMATION_JSON);
             this.cachedAnimationActive = null;
+            this.cachedAnimationMeta = null;
         }
     }
 
@@ -2010,6 +2402,9 @@ public class OalgoCompanionEntity extends PathfinderMob {
         o.addProperty("yaw", getYRot());
         o.addProperty("pitch", getXRot());
         o.addProperty("headYaw", getYHeadRot());
+        o.addProperty("gazeYaw", getSyncedGazeYawDeg());
+        o.addProperty("gazePitch", getSyncedGazePitchDeg());
+        o.addProperty("gazePriority", getSyncedGazePriority().name());
 
         Vec3 vel = getDeltaMovement();
         JsonObject velObj = new JsonObject();
