@@ -4,6 +4,9 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.device.DeviceInfo;
 import com.mojang.renderpearl.api.device.GpuDevice;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Optional;
@@ -32,16 +35,18 @@ import org.slf4j.LoggerFactory;
  *       flicker and temporal blowout, and is permanently retired.</li>
  * </ul>
  *
- * <p>All Iris and Sodium probes use cached zero-hard-dependency reflection with strict fail-closed
- * semantics (unexpected reflection errors while Iris is present report shaders as active so capture
- * routes safely to Engine B {@code AzyClientTexturedPovRenderer}). Contains zero raw OpenGL/Vulkan
- * calls, zero {@code setCameraEntity} calls, and zero {@code Iris.reload()} calls.
+ * <p>All Iris and Sodium probes use cached zero-hard-dependency {@link MethodHandle} invocation
+ * with strict fail-closed semantics (unexpected reflection errors while Iris is present report
+ * shaders as active so capture routes safely to Engine B {@code AzyClientTexturedPovRenderer}).
+ * Contains zero raw OpenGL/Vulkan calls, zero {@code setCameraEntity} calls, and zero
+ * {@code Iris.reload()} calls.
  */
 public final class AzyOffscreenGpuPovRenderer {
     public static final String ENGINE_GPU_OFFSCREEN = "client_gpu_offscreen";
     public static final String ENGINE_CLIENT_TEXTURED_RAYMARCH = "client_textured_raymarch";
 
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.pov.gpu");
+    private static final byte[] EMPTY_BYTES = new byte[0];
 
     private static final String IRIS_API_CLASS = "net.irisshaders.iris.api.v0.IrisApi";
     private static final String IRIS_API_CONFIG_CLASS = "net.irisshaders.iris.api.v0.IrisApiConfig";
@@ -51,9 +56,19 @@ public final class AzyOffscreenGpuPovRenderer {
     private static final String SODIUM_WORLD_RENDERER_CLASS =
             "net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer";
 
+    private static final MethodType MT_STATIC_OBJ = MethodType.methodType(Object.class);
+    private static final MethodType MT_OBJ_TO_OBJ = MethodType.methodType(Object.class, Object.class);
+    private static final MethodType MT_STATIC_BOOL = MethodType.methodType(boolean.class);
+    private static final MethodType MT_OBJ_TO_BOOL = MethodType.methodType(boolean.class, Object.class);
+
+    private static final byte TRI_UNKNOWN = 0;
+    private static final byte TRI_FALSE = 1;
+    private static final byte TRI_TRUE = 2;
+
     private static final Object PROBE_LOCK = new Object();
     private static volatile IrisProbe irisProbeCache;
-    private static volatile Boolean sodiumLoadedCache;
+    private static volatile byte sodiumLoadedState = TRI_UNKNOWN;
+    private static volatile String cachedGraphicsBackend;
 
     private static final AtomicBoolean IN_POV_CAPTURE = new AtomicBoolean(false);
     private static final AtomicBoolean LOGGED_IRIS_PROBE_ERROR = new AtomicBoolean(false);
@@ -78,7 +93,7 @@ public final class AzyOffscreenGpuPovRenderer {
             float pitch
     ) {
         public CapturedPovImage {
-            jpegBytes = jpegBytes != null ? jpegBytes : new byte[0];
+            jpegBytes = jpegBytes != null ? jpegBytes : EMPTY_BYTES;
             engine = engine != null ? engine : "unknown";
             captureMs = Math.max(0, captureMs);
         }
@@ -123,18 +138,18 @@ public final class AzyOffscreenGpuPovRenderer {
             if (api == null) {
                 return true;
             }
-            if (Boolean.TRUE.equals(probe.isShaderPackInUse.invoke(api))) {
+            if ((boolean) probe.isShaderPackInUse.invokeExact(api)) {
                 return true;
             }
             Object cfg = resolveIrisConfigInstance(probe, api);
             if (cfg == null) {
                 return true;
             }
-            Method enabledMethod = probe.areShadersEnabled;
-            if (enabledMethod == null) {
-                enabledMethod = cfg.getClass().getMethod("areShadersEnabled");
+            MethodHandle enabledMh = resolveAreShadersEnabled(probe, cfg);
+            if (enabledMh == null) {
+                return true;
             }
-            boolean shadersEnabled = Boolean.TRUE.equals(enabledMethod.invoke(cfg));
+            boolean shadersEnabled = (boolean) enabledMh.invokeExact(cfg);
             if (!shadersEnabled) {
                 return false;
             }
@@ -142,7 +157,7 @@ public final class AzyOffscreenGpuPovRenderer {
                 // Shaders enabled in config, but fallback status cannot be verified -> fail closed.
                 return true;
             }
-            boolean fallback = Boolean.TRUE.equals(probe.isFallback.invoke(null));
+            boolean fallback = (boolean) probe.isFallback.invokeExact();
             return !fallback;
         } catch (Throwable t) {
             logIrisProbeErrorOnce("Unexpected error probing Iris shader state; failing closed", t);
@@ -156,13 +171,14 @@ public final class AzyOffscreenGpuPovRenderer {
      * Fails closed ({@code true}) on non-{@link ClassNotFoundException} errors.
      */
     public static boolean isSodiumLoaded() {
-        Boolean cached = sodiumLoadedCache;
-        if (cached != null) {
-            return cached;
+        byte state = sodiumLoadedState;
+        if (state != TRI_UNKNOWN) {
+            return state == TRI_TRUE;
         }
         synchronized (PROBE_LOCK) {
-            if (sodiumLoadedCache != null) {
-                return sodiumLoadedCache;
+            state = sodiumLoadedState;
+            if (state != TRI_UNKNOWN) {
+                return state == TRI_TRUE;
             }
             boolean loaded;
             try {
@@ -174,7 +190,7 @@ public final class AzyOffscreenGpuPovRenderer {
                 LOG.warn("Unexpected error probing Sodium presence; failing closed as loaded", t);
                 loaded = true;
             }
-            sodiumLoadedCache = loaded;
+            sodiumLoadedState = loaded ? TRI_TRUE : TRI_FALSE;
             return loaded;
         }
     }
@@ -184,16 +200,16 @@ public final class AzyOffscreenGpuPovRenderer {
      * or RenderPearl re-entrancy invariants:
      * {@code !isIrisShadersActive() && !isSodiumLoaded() && !RenderSystem.isRenderingLevel}
      * (plus Iris shadow-pass, Iris {@code ImmediateState.isRenderingLevel}, and local re-entrancy guards).
+     *
+     * <p>Short-circuits cheapest checks first so Sodium clients pay zero reflection overhead.
      */
     public static boolean isGpuOffscreenSafe() {
-        return evaluateGpuOffscreenSafe(
-                isIrisShadersActive(),
-                isSodiumLoaded(),
-                isRenderSystemRenderingLevel(),
-                isIrisRenderingShadowPass(),
-                isIrisImmediateRenderingLevel(),
-                IN_POV_CAPTURE.get()
-        );
+        return !IN_POV_CAPTURE.get()
+                && !isSodiumLoaded()
+                && !isRenderSystemRenderingLevel()
+                && !isIrisShadersActive()
+                && !isIrisRenderingShadowPass()
+                && !isIrisImmediateRenderingLevel();
     }
 
     /**
@@ -258,14 +274,16 @@ public final class AzyOffscreenGpuPovRenderer {
         boolean irisLoaded = isIrisLoaded();
         boolean irisShadersActive = isIrisShadersActive();
         boolean sodiumLoaded = isSodiumLoaded();
-        boolean renderingLevel = isRenderSystemRenderingLevel() || isIrisImmediateRenderingLevel();
+        boolean renderSystemRendering = isRenderSystemRenderingLevel();
+        boolean irisImmediateRendering = isIrisImmediateRenderingLevel();
+        boolean renderingLevel = renderSystemRendering || irisImmediateRendering;
         boolean renderingShadowPass = isIrisRenderingShadowPass();
         boolean gpuOffscreenSafe = evaluateGpuOffscreenSafe(
                 irisShadersActive,
                 sodiumLoaded,
-                isRenderSystemRenderingLevel(),
+                renderSystemRendering,
                 renderingShadowPass,
-                isIrisImmediateRenderingLevel(),
+                irisImmediateRendering,
                 IN_POV_CAPTURE.get()
         );
         // Currently always delegates to Engine B (AzyClientTexturedPovRenderer) for zero-flicker safety.
@@ -306,12 +324,18 @@ public final class AzyOffscreenGpuPovRenderer {
      * reflective Iris {@code GraphicsBackend} fallback. Never issues raw GL/Vulkan calls.
      */
     public static String detectGraphicsBackend() {
+        String cached = cachedGraphicsBackend;
+        if (cached != null) {
+            return cached;
+        }
         try {
             GpuDevice device = RenderSystem.tryGetDevice();
             if (device != null) {
                 DeviceInfo info = device.getDeviceInfo();
                 if (info != null && info.backendName() != null && !info.backendName().isBlank()) {
-                    return info.backendName();
+                    String resolved = info.backendName();
+                    cachedGraphicsBackend = resolved;
+                    return resolved;
                 }
             }
         } catch (Throwable ignored) {
@@ -321,10 +345,12 @@ public final class AzyOffscreenGpuPovRenderer {
         IrisProbe probe = getOrInitIrisProbe();
         if (probe.present) {
             try {
-                if (probe.isVulkan != null && Boolean.TRUE.equals(probe.isVulkan.invoke(null))) {
+                if (probe.isVulkan != null && (boolean) probe.isVulkan.invokeExact()) {
+                    cachedGraphicsBackend = "Vulkan";
                     return "Vulkan";
                 }
-                if (probe.isOpenGL != null && Boolean.TRUE.equals(probe.isOpenGL.invoke(null))) {
+                if (probe.isOpenGL != null && (boolean) probe.isOpenGL.invokeExact()) {
+                    cachedGraphicsBackend = "OpenGL";
                     return "OpenGL";
                 }
             } catch (Throwable ignored) {
@@ -346,7 +372,7 @@ public final class AzyOffscreenGpuPovRenderer {
             return "";
         }
         try {
-            Object value = probe.getCurrentPackName.invoke(null);
+            Object value = probe.getCurrentPackName.invokeExact();
             return value != null ? value.toString() : "";
         } catch (Throwable ignored) {
             return "";
@@ -387,7 +413,7 @@ public final class AzyOffscreenGpuPovRenderer {
             if (api == null) {
                 return true;
             }
-            return Boolean.TRUE.equals(probe.isRenderingShadowPass.invoke(api));
+            return (boolean) probe.isRenderingShadowPass.invokeExact(api);
         } catch (Throwable t) {
             logIrisProbeErrorOnce("Unexpected error probing Iris shadow pass; failing closed", t);
             return true;
@@ -400,35 +426,48 @@ public final class AzyOffscreenGpuPovRenderer {
             return false;
         }
         try {
-            return probe.immediateRenderingLevel.getBoolean(null);
+            return (boolean) probe.immediateRenderingLevel.invokeExact();
         } catch (Throwable t) {
             logIrisProbeErrorOnce("Unexpected error probing Iris ImmediateState.isRenderingLevel; failing closed", t);
             return true;
         }
     }
 
-    private static Object resolveIrisApiInstance(IrisProbe probe) throws ReflectiveOperationException {
+    private static Object resolveIrisApiInstance(IrisProbe probe) throws Throwable {
         Object cached = probe.cachedApiInstance;
         if (cached != null) {
             return cached;
         }
-        Object instance = probe.getInstance.invoke(null);
+        Object instance = probe.getInstance.invokeExact();
         if (instance != null) {
             probe.cachedApiInstance = instance;
         }
         return instance;
     }
 
-    private static Object resolveIrisConfigInstance(IrisProbe probe, Object api) throws ReflectiveOperationException {
+    private static Object resolveIrisConfigInstance(IrisProbe probe, Object api) throws Throwable {
         Object cached = probe.cachedConfigInstance;
         if (cached != null) {
             return cached;
         }
-        Object cfg = probe.getConfig.invoke(api);
+        Object cfg = probe.getConfig.invokeExact(api);
         if (cfg != null) {
             probe.cachedConfigInstance = cfg;
         }
         return cfg;
+    }
+
+    private static MethodHandle resolveAreShadersEnabled(IrisProbe probe, Object cfg) throws ReflectiveOperationException {
+        MethodHandle cached = probe.areShadersEnabled;
+        if (cached != null) {
+            return cached;
+        }
+        Method m = cfg.getClass().getMethod("areShadersEnabled");
+        MethodHandle mh = unreflectSafe(m, MT_OBJ_TO_BOOL);
+        if (mh != null) {
+            probe.areShadersEnabled = mh;
+        }
+        return mh;
     }
 
     private static IrisProbe getOrInitIrisProbe() {
@@ -458,43 +497,44 @@ public final class AzyOffscreenGpuPovRenderer {
         }
 
         try {
-            Method getInstance = apiClass.getMethod("getInstance");
-            Method isShaderPackInUse = apiClass.getMethod("isShaderPackInUse");
-            Method getConfig = apiClass.getMethod("getConfig");
-            Method isRenderingShadowPass = findOptionalMethod(apiClass, "isRenderingShadowPass");
+            MethodHandle getInstance = unreflectRequired(apiClass.getMethod("getInstance"), MT_STATIC_OBJ);
+            MethodHandle isShaderPackInUse = unreflectRequired(apiClass.getMethod("isShaderPackInUse"), MT_OBJ_TO_BOOL);
+            MethodHandle getConfig = unreflectRequired(apiClass.getMethod("getConfig"), MT_OBJ_TO_OBJ);
+            MethodHandle isRenderingShadowPass = findOptionalHandle(apiClass, "isRenderingShadowPass", MT_OBJ_TO_BOOL);
 
-            Method areShadersEnabled = null;
+            MethodHandle areShadersEnabled = null;
             try {
                 Class<?> cfgClass = loadClassOptional(IRIS_API_CONFIG_CLASS);
-                areShadersEnabled = cfgClass.getMethod("areShadersEnabled");
+                areShadersEnabled = unreflectSafe(cfgClass.getMethod("areShadersEnabled"), MT_OBJ_TO_BOOL);
             } catch (Throwable ignored) {
                 // Will be resolved lazily from cfg.getClass() on first invocation.
             }
 
-            Method isFallback = null;
-            Method getCurrentPackName = null;
+            MethodHandle isFallback = null;
+            MethodHandle getCurrentPackName = null;
             try {
                 Class<?> irisClass = loadClassOptional(IRIS_MAIN_CLASS);
-                isFallback = findOptionalMethod(irisClass, "isFallback");
-                getCurrentPackName = findOptionalMethod(irisClass, "getCurrentPackName");
+                isFallback = findOptionalHandle(irisClass, "isFallback", MT_STATIC_BOOL);
+                getCurrentPackName = findOptionalHandle(irisClass, "getCurrentPackName", MT_STATIC_OBJ);
             } catch (Throwable ignored) {
                 // If shaders are enabled in config and isFallback is missing, probe fails closed.
             }
 
-            Field immediateRenderingLevel = null;
+            MethodHandle immediateRenderingLevel = null;
             try {
                 Class<?> immClass = loadClassOptional(IRIS_IMMEDIATE_STATE_CLASS);
-                immediateRenderingLevel = immClass.getField("isRenderingLevel");
+                Field field = immClass.getField("isRenderingLevel");
+                immediateRenderingLevel = MethodHandles.publicLookup().unreflectGetter(field).asType(MT_STATIC_BOOL);
             } catch (Throwable ignored) {
                 // Optional internal re-entrancy guard.
             }
 
-            Method isVulkan = null;
-            Method isOpenGL = null;
+            MethodHandle isVulkan = null;
+            MethodHandle isOpenGL = null;
             try {
                 Class<?> backendClass = loadClassOptional(IRIS_GRAPHICS_BACKEND_CLASS);
-                isVulkan = findOptionalMethod(backendClass, "isVulkan");
-                isOpenGL = findOptionalMethod(backendClass, "isOpenGL");
+                isVulkan = findOptionalHandle(backendClass, "isVulkan", MT_STATIC_BOOL);
+                isOpenGL = findOptionalHandle(backendClass, "isOpenGL", MT_STATIC_BOOL);
             } catch (Throwable ignored) {
                 // Optional diagnostic fallback.
             }
@@ -519,6 +559,29 @@ public final class AzyOffscreenGpuPovRenderer {
         }
     }
 
+    private static MethodHandle unreflectRequired(Method method, MethodType adaptedType) throws IllegalAccessException {
+        return MethodHandles.publicLookup().unreflect(method).asType(adaptedType);
+    }
+
+    private static MethodHandle unreflectSafe(Method method, MethodType adaptedType) {
+        if (method == null) {
+            return null;
+        }
+        try {
+            return MethodHandles.publicLookup().unreflect(method).asType(adaptedType);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static MethodHandle findOptionalHandle(Class<?> owner, String name, MethodType adaptedType) {
+        try {
+            return MethodHandles.publicLookup().unreflect(owner.getMethod(name)).asType(adaptedType);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     private static Class<?> loadClassOptional(String className) throws ClassNotFoundException {
         ClassLoader cl = AzyOffscreenGpuPovRenderer.class.getClassLoader();
         try {
@@ -529,14 +592,6 @@ public final class AzyOffscreenGpuPovRenderer {
                 return Class.forName(className, false, tccl);
             }
             throw firstMiss;
-        }
-    }
-
-    private static Method findOptionalMethod(Class<?> owner, String name) {
-        try {
-            return owner.getMethod(name);
-        } catch (Throwable ignored) {
-            return null;
         }
     }
 
@@ -577,32 +632,32 @@ public final class AzyOffscreenGpuPovRenderer {
     private static final class IrisProbe {
         final boolean present;
         final boolean probeBroken;
-        final Method getInstance;
-        final Method isShaderPackInUse;
-        final Method isRenderingShadowPass;
-        final Method getConfig;
-        final Method areShadersEnabled;
-        final Method isFallback;
-        final Method getCurrentPackName;
-        final Field immediateRenderingLevel;
-        final Method isVulkan;
-        final Method isOpenGL;
+        final MethodHandle getInstance;
+        final MethodHandle isShaderPackInUse;
+        final MethodHandle isRenderingShadowPass;
+        final MethodHandle getConfig;
+        volatile MethodHandle areShadersEnabled;
+        final MethodHandle isFallback;
+        final MethodHandle getCurrentPackName;
+        final MethodHandle immediateRenderingLevel;
+        final MethodHandle isVulkan;
+        final MethodHandle isOpenGL;
         volatile Object cachedApiInstance;
         volatile Object cachedConfigInstance;
 
         IrisProbe(
                 boolean present,
                 boolean probeBroken,
-                Method getInstance,
-                Method isShaderPackInUse,
-                Method isRenderingShadowPass,
-                Method getConfig,
-                Method areShadersEnabled,
-                Method isFallback,
-                Method getCurrentPackName,
-                Field immediateRenderingLevel,
-                Method isVulkan,
-                Method isOpenGL
+                MethodHandle getInstance,
+                MethodHandle isShaderPackInUse,
+                MethodHandle isRenderingShadowPass,
+                MethodHandle getConfig,
+                MethodHandle areShadersEnabled,
+                MethodHandle isFallback,
+                MethodHandle getCurrentPackName,
+                MethodHandle immediateRenderingLevel,
+                MethodHandle isVulkan,
+                MethodHandle isOpenGL
         ) {
             this.present = present;
             this.probeBroken = probeBroken;
