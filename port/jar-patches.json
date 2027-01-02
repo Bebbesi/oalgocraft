@@ -18874,6 +18874,48 @@
         "--apply",
         "{mods}/Tinkers-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_antiqueatlas_log_spam_26_4.py",
+      "jars": [
+        "AntiqueAtlas-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AntiqueAtlas-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AntiqueAtlas-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_asynclogger_netty_ncdfe_26_4.py",
+      "jars": [
+        "asynclogger-2.2.3+26.3-neoforge.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/asynclogger-2.2.3+26.3-neoforge.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/asynclogger-2.2.3+26.3-neoforge.jar"
+      ]
+    },
+    {
+      "script": "patch_papi_modtarget_guard_26_4.py",
+      "jars": [
+        "papi-neoforge-26.4-1.4.2.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/papi-neoforge-26.4-1.4.2.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/papi-neoforge-26.4-1.4.2.jar"
+      ]
     }
   ],
   "old": [
