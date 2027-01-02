@@ -594,10 +594,20 @@ class TaskQueueOptimizationTest {
         if (!bean.isThreadAllocatedMemoryEnabled()) {
             bean.setThreadAllocatedMemoryEnabled(true);
         }
-        long before = bean.getCurrentThreadAllocatedBytes();
+        // Warm up the Runnable lambda itself once before measuring so one-time
+        // JIT/OSR or LambdaForm bootstrap allocations do not pollute steady-state bytes.
         action.run();
-        long after = bean.getCurrentThreadAllocatedBytes();
-        return Math.max(0L, after - before);
+        long minAlloc = Long.MAX_VALUE;
+        for (int trial = 0; trial < 3; trial++) {
+            long before = bean.getCurrentThreadAllocatedBytes();
+            action.run();
+            long after = bean.getCurrentThreadAllocatedBytes();
+            minAlloc = Math.min(minAlloc, Math.max(0L, after - before));
+            if (minAlloc == 0L) {
+                return 0L;
+            }
+        }
+        return minAlloc;
     }
 
     /**

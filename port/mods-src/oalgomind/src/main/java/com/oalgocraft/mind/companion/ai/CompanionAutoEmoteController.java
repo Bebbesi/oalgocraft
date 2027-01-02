@@ -722,6 +722,8 @@ public final class CompanionAutoEmoteController {
         String leaf = slash >= 0 ? norm.substring(slash + 1).trim() : norm;
         return leaf.equals("soft smile")
                 || leaf.equals("softsmile")
+                || leaf.equals("closed eye smile")
+                || leaf.contains("closed eye")
                 || leaf.equals("laugh")
                 || leaf.equals("sleepy")
                 || leaf.equals("blush");
