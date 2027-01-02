@@ -28,4 +28,11 @@ public abstract class TomsStorageResultSlotConflictMixin extends ResultSlot {
                 this, ((ResultSlotAccessor) this).oalgocraft$getPlayer());
         return perViewer != null ? perViewer : super.getItem();
     }
+
+    @Override
+    public ItemStack remove(int amount) {
+        CraftingConflictManager.onTomsBeforeResultRemove(
+                this, ((ResultSlotAccessor) this).oalgocraft$getPlayer());
+        return super.remove(amount);
+    }
 }

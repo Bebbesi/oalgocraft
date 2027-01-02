@@ -1087,6 +1087,23 @@ public final class CraftingConflictManager {
         return TomsStorageBridge.resolveSlotItem(resultSlot, player);
     }
 
+    /** Activates the owning player's selected recipe on Tom's shared result container before {@code ResultSlot.remove}. */
+    public static void onTomsBeforeResultRemove(@Nullable Slot resultSlot, @Nullable Player player) {
+        TomsStorageBridge.onBeforeResultRemove(resultSlot, player);
+    }
+
+    /**
+     * Returns a defensive copy of a cached per-viewer slot output stack so callers that mutate
+     * {@code Slot.getItem()} in-place (such as {@code moveItemStackTo} during shift-craft) can
+     * never corrupt the stored viewer snapshot.
+     */
+    static @Nullable ItemStack copyResolvedSlotOutput(@Nullable ItemStack resolved) {
+        if (resolved == null) {
+            return null;
+        }
+        return resolved.isEmpty() ? ItemStack.EMPTY : resolved.copy();
+    }
+
     /** Cycles the active crafting recipe for the player's currently open container. */
     public static void cycle(ServerPlayer player, int containerId, int delta) {
         if (player == null || delta == 0 || !(player.level() instanceof ServerLevel level)) {
@@ -2701,7 +2718,7 @@ public final class CraftingConflictManager {
             if (craftMatrix != null && craftMatrix.isEmpty()) {
                 return ItemStack.EMPTY;
             }
-            return viewer.resolvedOutput;
+            return copyResolvedSlotOutput(viewer.resolvedOutput);
         }
 
         static void onBeforeCraft(@Nullable Slot resultSlot, @Nullable Player player) {
@@ -3092,6 +3109,10 @@ public final class CraftingConflictManager {
                             SELECTED_RECIPES.remove(new MenuKey(v.playerId, v.containerId));
                             int resultSlotIndex = findResultSlotIndex(vm, craftResult);
                             vm.setRemoteSlot(resultSlotIndex, ItemStack.EMPTY);
+                            if (!vp.hasDisconnected() && vp.connection != null) {
+                                vp.connection.send(new ClientboundContainerSetSlotPacket(
+                                        vm.containerId, vm.incrementStateId(), resultSlotIndex, ItemStack.EMPTY));
+                            }
                             h.menuOnCraftMatrixChangedMethod().invoke(vm);
                             sendSnapshotIfChanged(vp, CraftingConflictPayload.empty(vm.containerId));
                         }
@@ -3147,6 +3168,10 @@ public final class CraftingConflictManager {
                     }
                     int resultSlotIndex = findResultSlotIndex(vm, craftResult);
                     vm.setRemoteSlot(resultSlotIndex, output);
+                    if (!vp.hasDisconnected() && vp.connection != null) {
+                        vp.connection.send(new ClientboundContainerSetSlotPacket(
+                                vm.containerId, vm.incrementStateId(), resultSlotIndex, output));
+                    }
                     h.menuOnCraftMatrixChangedMethod().invoke(vm);
                     sendSnapshotIfChanged(vp, output.isEmpty()
                             ? CraftingConflictPayload.empty(vm.containerId)
@@ -3275,6 +3300,30 @@ public final class CraftingConflictManager {
             }
         }
 
+        static void onBeforeResultRemove(@Nullable Slot resultSlot, @Nullable Player player) {
+            Handles h = HANDLES;
+            if (h == null || resultSlot == null || !(player instanceof ServerPlayer serverPlayer)
+                    || serverPlayer.containerMenu == null) {
+                return;
+            }
+            MenuKey key = new MenuKey(serverPlayer.getUUID(), serverPlayer.containerMenu.containerId);
+            Viewer viewer = VIEWERS.get(key);
+            Object be = null;
+            if (viewer != null && viewer.craftResultRef.get() == resultSlot.container) {
+                be = viewer.blockEntityRef.get();
+            }
+            if (be == null && h.menuClass().isInstance(serverPlayer.containerMenu)) {
+                try {
+                    be = h.menuTeField().get(serverPlayer.containerMenu);
+                } catch (ReflectiveOperationException ignored) {
+                    be = null;
+                }
+            }
+            if (be != null) {
+                onBeforeCraft(be, serverPlayer);
+            }
+        }
+
         static @Nullable ItemStack resolveSlotItem(@Nullable Slot resultSlot, @Nullable Player player) {
             if (resultSlot == null || !(player instanceof ServerPlayer serverPlayer)
                     || serverPlayer.containerMenu == null) {
@@ -3288,7 +3337,7 @@ public final class CraftingConflictManager {
             if (craftMatrix != null && craftMatrix.isEmpty()) {
                 return ItemStack.EMPTY;
             }
-            return viewer.resolvedOutput;
+            return copyResolvedSlotOutput(viewer.resolvedOutput);
         }
 
         @SuppressWarnings("unchecked")

@@ -33,6 +33,13 @@ public abstract class RefinedStorageResultSlotConflictMixin extends ResultSlot {
         return perViewer != null ? perViewer : super.getItem();
     }
 
+    @Override
+    public ItemStack remove(int amount) {
+        CraftingConflictManager.onRefinedStorageBeforeCraft(
+                this, ((ResultSlotAccessor) this).oalgocraft$getPlayer());
+        return super.remove(amount);
+    }
+
     @Inject(
             method = "onQuickCraft(Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;",
             at = @At("HEAD"),

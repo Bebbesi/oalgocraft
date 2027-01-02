@@ -418,7 +418,10 @@ class CraftingConflictManagerTest {
         CraftingConflictManager.onTomsPolymorphUpdate(null, null);
         CraftingConflictManager.onTomsHandlePlacement(null, null, null);
         CraftingConflictManager.onTomsBeforeShiftCraft(null, null);
+        CraftingConflictManager.onTomsBeforeResultRemove(null, null);
         assertNull(CraftingConflictManager.resolveTomsResultSlotItem(null, null));
+        assertNull(CraftingConflictManager.copyResolvedSlotOutput(null));
+        assertEquals(ItemStack.EMPTY, CraftingConflictManager.copyResolvedSlotOutput(ItemStack.EMPTY));
         CraftingConflictManager.onTinkersSlotUpdated(null);
         CraftingConflictManager.onPolymorphRecipeSelected(null, null);
         assertFalse(CraftingConflictManager.pushActingPlayer(null, null));
@@ -696,6 +699,107 @@ class CraftingConflictManagerTest {
                 "Tinkers mixin must hook getResultForPlayer for per-player shift-craft");
         assertTrue(tinkersTargets.stream().anyMatch(m -> m.startsWith("takeResult(")),
                 "Tinkers mixin must hook takeResult for per-player remainders & awards");
+    }
+
+    @Test
+    void sharedResultSlotMixinsActivatePlayerRecipeBeforeRemoveAndTomsSyncsSlotPacket() throws Exception {
+        // Both Tom's and RS result slot mixins must override remove(int) and activate the owning
+        // player's recipe BEFORE delegating to ResultSlot.remove(int) so left-click/swap/throw
+        // on a 2-player shared table cannot pull the other player's item from shared craftResult.
+        assertRemoveCallsBeforeSuper(
+                "com/oalgocraft/core/mixin/TomsStorageResultSlotConflictMixin.class",
+                "onTomsBeforeResultRemove");
+        assertRemoveCallsBeforeSuper(
+                "com/oalgocraft/core/mixin/RefinedStorageResultSlotConflictMixin.class",
+                "onRefinedStorageBeforeCraft");
+
+        // Tom's CraftingTerminalMenu.onCraftMatrixChanged() checks `listener instanceof ServerPlayer`,
+        // which is always false in MC 26.4; TomsStorageBridge.onCraftingMatrixChanged MUST send
+        // ClientboundContainerSetSlotPacket directly in both empty and non-empty branches.
+        AtomicInteger setSlotPacketConstructs = new AtomicInteger();
+        try (var in = CraftingConflictManagerTest.class.getClassLoader().getResourceAsStream(
+                "com/oalgocraft/core/crafting/CraftingConflictManager$TomsStorageBridge.class")) {
+            assertTrue(in != null, "Missing TomsStorageBridge class");
+            new ClassReader(in.readAllBytes()).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(
+                        int access, String name, String descriptor, String signature, String[] exceptions) {
+                    if ("onCraftingMatrixChanged".equals(name)) {
+                        return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9) {
+                            @Override
+                            public void visitMethodInsn(
+                                    int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                                if (opcode == Opcodes.INVOKESPECIAL
+                                        && "net/minecraft/network/protocol/game/ClientboundContainerSetSlotPacket".equals(owner)
+                                        && "<init>".equals(mName)) {
+                                    setSlotPacketConstructs.incrementAndGet();
+                                }
+                            }
+                        };
+                    }
+                    return null;
+                }
+            }, 0);
+        }
+        assertTrue(setSlotPacketConstructs.get() >= 2,
+                "TomsStorageBridge.onCraftingMatrixChanged must send ClientboundContainerSetSlotPacket in both empty and non-empty branches, found: "
+                        + setSlotPacketConstructs.get());
+
+        // Verify both resolveSlotItem bridges return defensive copies via copyResolvedSlotOutput.
+        for (String bridgeClass : List.of(
+                "com/oalgocraft/core/crafting/CraftingConflictManager$TomsStorageBridge.class",
+                "com/oalgocraft/core/crafting/CraftingConflictManager$RefinedStorageBridge.class")) {
+            List<String> calls = new java.util.ArrayList<>();
+            try (var in = CraftingConflictManagerTest.class.getClassLoader().getResourceAsStream(bridgeClass)) {
+                assertTrue(in != null, "Missing " + bridgeClass);
+                new ClassReader(in.readAllBytes()).accept(new ClassVisitor(Opcodes.ASM9) {
+                    @Override
+                    public org.objectweb.asm.MethodVisitor visitMethod(
+                            int access, String name, String descriptor, String signature, String[] exceptions) {
+                        if ("resolveSlotItem".equals(name)) {
+                            return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9) {
+                                @Override
+                                public void visitMethodInsn(
+                                        int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                                    calls.add(mName);
+                                }
+                            };
+                        }
+                        return null;
+                    }
+                }, 0);
+            }
+            assertTrue(calls.contains("copyResolvedSlotOutput"),
+                    bridgeClass + ".resolveSlotItem must return a defensive copy via copyResolvedSlotOutput");
+        }
+    }
+
+    private static void assertRemoveCallsBeforeSuper(String classResource, String expectedHookMethod) throws Exception {
+        List<String> calls = new java.util.ArrayList<>();
+        try (var in = CraftingConflictManagerTest.class.getClassLoader().getResourceAsStream(classResource)) {
+            assertTrue(in != null, "Missing class resource " + classResource);
+            new ClassReader(in.readAllBytes()).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(
+                        int access, String name, String descriptor, String signature, String[] exceptions) {
+                    if ("remove".equals(name) && "(I)Lnet/minecraft/world/item/ItemStack;".equals(descriptor)) {
+                        return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9) {
+                            @Override
+                            public void visitMethodInsn(
+                                    int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                                calls.add((opcode == Opcodes.INVOKESPECIAL ? "super." : "") + mName);
+                            }
+                        };
+                    }
+                    return null;
+                }
+            }, 0);
+        }
+        int hookIdx = calls.indexOf(expectedHookMethod);
+        int superIdx = calls.indexOf("super.remove");
+        assertTrue(hookIdx >= 0, classResource + ".remove(int) must invoke " + expectedHookMethod);
+        assertTrue(superIdx > hookIdx,
+                classResource + ".remove(int) must activate player recipe before super.remove(int): " + calls);
     }
 
     private static List<String> readInjectAtValues(String classResource) throws Exception {
