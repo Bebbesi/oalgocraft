@@ -1,0 +1,636 @@
+diff --git a/build.gradle b/build.gradle
+index abc59e8..f8b099b 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -2,10 +2,8 @@ import javax.net.ssl.HttpsURLConnection
+ import java.nio.charset.StandardCharsets
+ 
+ plugins {
+-    // see https://fabricmc.net/develop/ for new versions
+-    id 'fabric-loom' version '1.10-SNAPSHOT' apply false
+     // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
+-    id 'net.neoforged.moddev' version '2.0.89' apply false
++    id 'net.neoforged.moddev' version '2.0.150' apply false
+ }
+ 
+ def publishDiscord() {
+diff --git a/buildSrc/src/main/groovy/multiloader-common.gradle b/buildSrc/src/main/groovy/multiloader-common.gradle
+index 55ee21a..e418f28 100644
+--- a/buildSrc/src/main/groovy/multiloader-common.gradle
++++ b/buildSrc/src/main/groovy/multiloader-common.gradle
+@@ -16,65 +16,13 @@ java {
+ repositories {
+     mavenCentral()
+     mavenLocal()
+-    // https://docs.gradle.org/current/userguide/declaring_repositories.html#declaring_content_exclusively_found_in_one_repository
+-    exclusiveContent {
+-        forRepository {
+-            maven {
+-                name = 'Sponge'
+-                url = 'https://repo.spongepowered.org/repository/maven-public'
+-            }
+-        }
+-        filter { includeGroupAndSubgroups('org.spongepowered') }
+-    }
+-    exclusiveContent {
+-        forRepositories(
+-                maven {
+-                    name = 'ParchmentMC'
+-                    url = 'https://maven.parchmentmc.org/'
+-                },
+-                maven {
+-                    name = "NeoForge"
+-                    url = 'https://maven.neoforged.net/releases'
+-                }
+-        )
+-        filter { includeGroup('org.parchmentmc.data') }
+-    }
+-    maven {
+-        name = 'Illusive Soulworks'
+-        url = 'https://maven.theillusivec4.top'
+-    }
+-    maven { url = "https://jitpack.io" }
+-    maven {
+-        name = 'BlameJared Maven (CrT / Bookshelf)'
+-        url = 'https://maven.blamejared.com'
+-    }
+-    maven {
+-        name = "C4's Maven"
+-        url = "https://maven.theillusivec4.top/"
+-    }
+-
+-    maven {
+-        name = "TerraformersMC"
+-        url = "https://maven.terraformersmc.com/"
+-    }
+-
+     maven {
+-        name = "Ladysnake Mods"
+-        url = "https://maven.ladysnake.org/releases"
+-    }
+-    exclusiveContent {
+-        forRepository {
+-            maven {
+-                url "https://cursemaven.com"
+-            }
+-        }
+-        filter {
+-            includeGroup "curse.maven"
+-        }
++        name = 'NeoForge'
++        url = 'https://maven.neoforged.net/releases'
+     }
+     maven {
+-        name = "OctoStudios"
+-        url = uri("https://maven.octo-studios.com/releases")
++        name = 'Sponge'
++        url = 'https://repo.spongepowered.org/repository/maven-public'
+     }
+ }
+ 
+diff --git a/common/build.gradle b/common/build.gradle
+index 28fcad0..0833608 100644
+--- a/common/build.gradle
++++ b/common/build.gradle
+@@ -4,16 +4,13 @@ plugins {
+ }
+ 
+ neoForge {
+-    neoFormVersion = neo_form_version
++    version = neoforge_version
+     // Automatically enable AccessTransformers if the file exists
+     def at = file('src/main/resources/META-INF/accesstransformer.cfg')
+     if (at.exists()) {
+         accessTransformers.add(at.absolutePath)
+     }
+-    parchment {
+-        minecraftVersion = parchment_mc
+-        mappingsVersion = parchment_version
+-    }
++
+ }
+ 
+ dependencies {
+@@ -21,7 +18,7 @@ dependencies {
+     compileOnly group: 'org.ow2.asm', name: 'asm-tree', version: '9.3'
+     implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
+ 
+-    compileOnly "curse.maven:mccapes-359836:${mccapes_cf_file_id}"
++
+ }
+ 
+ configurations {
+diff --git a/common/src/main/java/com/illusivesoulworks/elytraslot/client/ElytraSlotLayer.java b/common/src/main/java/com/illusivesoulworks/elytraslot/client/ElytraSlotLayer.java
+index db841c2..0aa6e6e 100644
+--- a/common/src/main/java/com/illusivesoulworks/elytraslot/client/ElytraSlotLayer.java
++++ b/common/src/main/java/com/illusivesoulworks/elytraslot/client/ElytraSlotLayer.java
+@@ -24,20 +24,20 @@ import com.illusivesoulworks.elytraslot.platform.Services;
+ import com.mojang.blaze3d.vertex.PoseStack;
+ import javax.annotation.Nonnull;
+ import javax.annotation.Nullable;
+-import net.minecraft.client.model.ElytraModel;
+ import net.minecraft.client.model.EntityModel;
+ import net.minecraft.client.model.geom.EntityModelSet;
+ import net.minecraft.client.model.geom.ModelLayers;
+-import net.minecraft.client.renderer.MultiBufferSource;
++import net.minecraft.client.model.object.equipment.ElytraModel;
++import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.entity.RenderLayerParent;
+ import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
+ import net.minecraft.client.renderer.entity.layers.RenderLayer;
++import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+-import net.minecraft.client.resources.PlayerSkin;
+ import net.minecraft.client.resources.model.EquipmentClientInfo;
+ import net.minecraft.core.component.DataComponents;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
++import net.minecraft.world.entity.player.PlayerSkin;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.Items;
+ import net.minecraft.world.item.equipment.Equippable;
+@@ -57,23 +57,24 @@ public class ElytraSlotLayer<S extends HumanoidRenderState, M extends EntityMode
+     this.equipmentRenderer = equipmentRenderer;
+   }
+ 
+-  public void render(@Nonnull PoseStack poseStack, @Nonnull MultiBufferSource bufferSource,
+-                     int packedLight, @Nonnull S renderState, float p_371865_, float p_371528_) {
++  @Override
++  public void submit(@Nonnull PoseStack poseStack, @Nonnull SubmitNodeCollector submitNodeCollector,
++                     int packedLight, @Nonnull S renderState, float yRot, float xRot) {
+     ItemStack elytra = ClientServices.CLIENT.getRenderingElytra(renderState);
+ 
+     if (!elytra.isEmpty() && renderState.chestEquipment.getItem() != Items.ELYTRA) {
+       Equippable equippable = elytra.get(DataComponents.EQUIPPABLE);
+ 
+       if (equippable != null && equippable.assetId().isPresent()) {
+-        ResourceLocation resourcelocation = getPlayerElytraTexture(renderState);
++        Identifier texture = getPlayerElytraTexture(renderState);
+         ElytraModel elytramodel = renderState.isBaby ? this.elytraBabyModel : this.elytraModel;
+         poseStack.pushPose();
+         poseStack.translate(0.0F, 0.0F, 0.125F);
+-        elytramodel.setupAnim(renderState);
+         this.equipmentRenderer
+             .renderLayers(
+                 EquipmentClientInfo.LayerType.WINGS, equippable.assetId().get(), elytramodel,
+-                elytra, poseStack, bufferSource, packedLight, resourcelocation
++                renderState, elytra, poseStack, submitNodeCollector, packedLight, texture,
++                renderState.outlineColor, 0
+             );
+         poseStack.popPose();
+       }
+@@ -81,25 +82,25 @@ public class ElytraSlotLayer<S extends HumanoidRenderState, M extends EntityMode
+   }
+ 
+   @Nullable
+-  private static ResourceLocation getPlayerElytraTexture(HumanoidRenderState renderState) {
++  private static Identifier getPlayerElytraTexture(HumanoidRenderState renderState) {
+ 
+-    if (renderState instanceof PlayerRenderState playerrenderstate) {
+-      PlayerSkin playerskin = playerrenderstate.skin;
++    if (renderState instanceof AvatarRenderState avatarRenderState) {
++      PlayerSkin playerskin = avatarRenderState.skin;
+ 
+-      if (playerskin.elytraTexture() != null) {
+-        return playerskin.elytraTexture();
++      if (playerskin.elytra() != null) {
++        return playerskin.elytra().texturePath();
+       }
+ 
+       if (Services.SERVER.isModLoaded(IntegrationConstants.MINECRAFT_CAPES)) {
+-        ResourceLocation resourceLocation = MinecraftCapesPlugin.getCapeLocation(playerrenderstate);
++        Identifier resourceLocation = MinecraftCapesPlugin.getCapeLocation(avatarRenderState);
+ 
+         if (resourceLocation != null) {
+           return resourceLocation;
+         }
+       }
+ 
+-      if (playerskin.capeTexture() != null && playerrenderstate.showCape) {
+-        return playerskin.capeTexture();
++      if (playerskin.cape() != null && avatarRenderState.showCape) {
++        return playerskin.cape().texturePath();
+       }
+     }
+     return null;
+diff --git a/common/src/main/java/com/illusivesoulworks/elytraslot/integration/minecraftcapes/MinecraftCapesPlugin.java b/common/src/main/java/com/illusivesoulworks/elytraslot/integration/minecraftcapes/MinecraftCapesPlugin.java
+index 3d6678f..19c2a9a 100644
+--- a/common/src/main/java/com/illusivesoulworks/elytraslot/integration/minecraftcapes/MinecraftCapesPlugin.java
++++ b/common/src/main/java/com/illusivesoulworks/elytraslot/integration/minecraftcapes/MinecraftCapesPlugin.java
+@@ -1,20 +1,47 @@
+ package com.illusivesoulworks.elytraslot.integration.minecraftcapes;
+ 
+-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+-import net.minecraft.resources.ResourceLocation;
+-import net.minecraftcapes.ExtendedPlayerRenderState;
+-import net.minecraftcapes.config.MinecraftCapesConfig;
+-import net.minecraftcapes.player.PlayerHandler;
++import java.lang.reflect.Method;
++import net.minecraft.client.renderer.entity.state.AvatarRenderState;
++import net.minecraft.resources.Identifier;
+ 
+ public class MinecraftCapesPlugin {
+ 
+-  public static ResourceLocation getCapeLocation(PlayerRenderState playerRenderState) {
++  private static boolean resolved;
++  private static Class<?> extStateClass;
++  private static Method getPlayerHandler;
++  private static Method getCapeLocation;
++  private static Method isCapeVisible;
+ 
+-    if (playerRenderState instanceof ExtendedPlayerRenderState extState) {
+-      PlayerHandler playerHandler = extState.getMinecraftCapes$playerHandler();
++  private static void resolve() {
++    if (resolved) {
++      return;
++    }
++    resolved = true;
++    try {
++      extStateClass = Class.forName("net.minecraftcapes.ExtendedPlayerRenderState");
++      getPlayerHandler = extStateClass.getMethod("getMinecraftCapes$playerHandler");
++      Class<?> handlerClass = Class.forName("net.minecraftcapes.player.PlayerHandler");
++      getCapeLocation = handlerClass.getMethod("getCapeLocation");
++      Class<?> configClass = Class.forName("net.minecraftcapes.config.MinecraftCapesConfig");
++      isCapeVisible = configClass.getMethod("isCapeVisible");
++    } catch (ReflectiveOperationException ignored) {
++      extStateClass = null;
++    }
++  }
+ 
+-      if (playerHandler.getCapeLocation() != null && MinecraftCapesConfig.isCapeVisible()) {
+-        return playerHandler.getCapeLocation();
++  public static Identifier getCapeLocation(AvatarRenderState avatarRenderState) {
++    resolve();
++    if (extStateClass != null && extStateClass.isInstance(avatarRenderState)) {
++      try {
++        Object playerHandler = getPlayerHandler.invoke(avatarRenderState);
++        if (playerHandler != null && Boolean.TRUE.equals(isCapeVisible.invoke(null))) {
++          Object loc = getCapeLocation.invoke(playerHandler);
++          if (loc instanceof Identifier identifier) {
++            return identifier;
++          }
++        }
++      } catch (ReflectiveOperationException ignored) {
++        return null;
+       }
+     }
+     return null;
+diff --git a/common/src/main/java/com/illusivesoulworks/elytraslot/mixin/integration/waveycapes/CustomCapeRenderLayerMixin.java b/common/src/main/java/com/illusivesoulworks/elytraslot/mixin/integration/waveycapes/CustomCapeRenderLayerMixin.java
+index 97e8185..5b46b8d 100644
+--- a/common/src/main/java/com/illusivesoulworks/elytraslot/mixin/integration/waveycapes/CustomCapeRenderLayerMixin.java
++++ b/common/src/main/java/com/illusivesoulworks/elytraslot/mixin/integration/waveycapes/CustomCapeRenderLayerMixin.java
+@@ -2,8 +2,8 @@ package com.illusivesoulworks.elytraslot.mixin.integration.waveycapes;
+ 
+ import com.illusivesoulworks.elytraslot.platform.ClientServices;
+ import com.mojang.blaze3d.vertex.PoseStack;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
++import net.minecraft.client.renderer.SubmitNodeCollector;
++import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Pseudo;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -14,9 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ @Mixin(targets = "dev.tr7zw.waveycapes.renderlayers.CustomCapeRenderLayer", remap = false)
+ public class CustomCapeRenderLayerMixin {
+ 
+-  @Inject(at = @At("HEAD"), method = "render", cancellable = true)
+-  private void elytraslot$render(PoseStack poseStack, MultiBufferSource multiBufferSource,
+-                                 int packedLight, PlayerRenderState renderState, float yRot,
++  @Inject(at = @At("HEAD"), method = "submit", cancellable = true)
++  private void elytraslot$render(PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
++                                 int packedLight, AvatarRenderState renderState, float yRot,
+                                  float xRot, CallbackInfo ci) {
+ 
+     if (!ClientServices.CLIENT.getRenderingElytra(renderState).isEmpty()) {
+diff --git a/common/src/main/resources/elytraslot_integrations.mixins.json b/common/src/main/resources/elytraslot_integrations.mixins.json
+index 9e3afa4..1ac9738 100644
+--- a/common/src/main/resources/elytraslot_integrations.mixins.json
++++ b/common/src/main/resources/elytraslot_integrations.mixins.json
+@@ -1,11 +1,10 @@
+ {
+   "required": false,
+   "package": "com.illusivesoulworks.elytraslot.mixin.integration",
+-  "compatibilityLevel": "JAVA_16",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [
+     "waveycapes.CustomCapeRenderLayerMixin"
+   ],
+   "plugin": "com.illusivesoulworks.elytraslot.mixin.IntegrationMixinPlugin",
+-  "minVersion": "0.8",
+-  "refmap": "elytraslot.refmap.json"
++  "minVersion": "0.8"
+ }
+\ No newline at end of file
+diff --git a/common/src/main/resources/pack.mcmeta b/common/src/main/resources/pack.mcmeta
+index 37085be..75345fc 100644
+--- a/common/src/main/resources/pack.mcmeta
++++ b/common/src/main/resources/pack.mcmeta
+@@ -1,6 +1,6 @@
+ {
+     "pack": {
+         "description": "${mod_name} resources",
+-        "pack_format": 10
++        "pack_format": 104
+     }
+ }
+\ No newline at end of file
+diff --git a/gradle.properties b/gradle.properties
+index c66165c..8518190 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,10 +1,10 @@
+ # Project
+-version=10.0.0+1.21.4
++version=10.0.1+26.4
+ group=com.illusivesoulworks.elytraslot
+-java_version=21
++java_version=25
+ 
+ # Common
+-minecraft_version=1.21.4
++minecraft_version=26.4
+ mod_name=Elytra Slot
+ mod_author=Illusive Soulworks
+ mod_id=elytraslot
+@@ -12,8 +12,8 @@ license=LGPL-3.0-or-later
+ issues_url=https://github.com/illusivesoulworks/elytraslot/issues
+ sources_url=https://github.com/illusivesoulworks/elytraslot
+ description=Adds an accessory slot for the elytra, so you can fly and wear chest armor at the same time.
+-minecraft_version_range=[1.21.4, 1.22)
+-minecraft_version_range_alt=~1.21.4
++minecraft_version_range=[26.4,26.5)
++minecraft_version_range_alt=~26.4
+ 
+ ## This is the version of minecraft that the 'common' project uses, you can find a list of all versions here
+ ## https://projects.neoforged.net/neoforged/neoform
+@@ -33,14 +33,14 @@ accessories_version=1.2.19-beta+1.21.4
+ mod_menu_version=13.0.3
+ 
+ # NeoForge
+-neoforge_version=21.4.136
+-neoforge_version_range=[21.4.123,)
++neoforge_version=26.4.0.32-beta
++neoforge_version_range=[26.4,)
+ 
+ # NeoForge Dependencies
+-curios_version=10.0.1+1.21.4
+-curios_version_range=[7.0.0,)
+-caelus_version=8.0.0+1.21.4
+-caelus_version_range=[7.0.0,)
++curios_version=18.0.0-beta.2+26.4
++curios_version_range=[18.0.0-beta.1,)
++caelus_version=8.0.1+26.4
++caelus_version_range=[8.0.0,)
+ mccapes_cf_file_id=5966373
+ 
+ # CurseForge Options
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index cea7a79..fa8eaad 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.12-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/neoforge/build.gradle b/neoforge/build.gradle
+index 5e441c7..7a5694b 100644
+--- a/neoforge/build.gradle
++++ b/neoforge/build.gradle
+@@ -1,10 +1,6 @@
+-import net.darkhax.curseforgegradle.TaskPublishCurseForge
+-
+ plugins {
+     id 'multiloader-loader'
+     id 'net.neoforged.moddev'
+-    id 'com.modrinth.minotaur' version '2.+'
+-    id 'net.darkhax.curseforgegradle' version '1.+'
+ }
+ 
+ neoForge {
+@@ -14,10 +10,6 @@ neoForge {
+     if (at.exists()) {
+         accessTransformers.add(at.absolutePath)
+     }
+-    parchment {
+-        minecraftVersion = parchment_mc
+-        mappingsVersion = parchment_version
+-    }
+     runs {
+         configureEach {
+             systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
+@@ -40,58 +32,11 @@ neoForge {
+ sourceSets.main.resources { srcDir 'src/generated/resources' }
+ 
+ dependencies {
+-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+-
+-    implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+-
+-    runtimeOnly "com.illusivesoulworks.caelus:caelus-neoforge:${caelus_version}"
+-    compileOnly "com.illusivesoulworks.caelus:caelus-neoforge:${caelus_version}:api"
+-
+-    compileOnly "curse.maven:mccapes-359836:${mccapes_cf_file_id}"
++    def modsDir = findProperty('modsDir') ?: rootProject.file('libs').absolutePath
++    def portedLibsDir = findProperty('portedLibsDir') ?: rootProject.file('libs').absolutePath
++    compileOnly fileTree(dir: modsDir, include: ['*Curios*.jar', '*curios*.jar'])
++    compileOnly fileTree(dir: portedLibsDir, include: ['*caelus*.jar', '*Caelus*.jar'])
++    compileOnly group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
+ }
+ 
+-task publishCurseForge(type: TaskPublishCurseForge) {
+-    apiToken = "${System.getenv('CURSEFORGE_KEY')}"
+-    def projectId = "${cf_id}".toString()
+-    def mainFile = upload(projectId, file("${project.buildDir}/libs/${archivesBaseName}-${version}.jar"))
+-    mainFile.changelogType = 'markdown'
+-    mainFile.changelog = file('../CHANGELOG_LATEST.md')
+-    mainFile.releaseType = "${release_type}"
+-    "${release_versions}".split(',').each {
+-        mainFile.addGameVersion("${it}")
+-    }
+-    mainFile.addModLoader("NeoForge")
+-    mainFile.addRequirement("curios")
+-    mainFile.addRequirement("caelus")
+-    mainFile.withAdditionalFile(sourcesJar)
+-
+-    doLast {
+ 
+-        if (project.hasProperty('cf_page') && mainFile.curseFileId != null) {
+-            project.ext.curse_link = "${cf_page}/files/${mainFile.curseFileId}"
+-        }
+-    }
+-}
+-
+-modrinth {
+-    token = "${System.getenv('MODRINTH_KEY')}" ?: ""
+-    projectId = "${modrinth_id}"
+-    versionName = getArchivesBaseName() + "-" + getVersion()
+-    versionType = "${release_type}"
+-    changelog = file('../CHANGELOG_LATEST.md').text
+-    uploadFile = file("${project.buildDir}/libs/${archivesBaseName}-${version}.jar")
+-    additionalFiles = [sourcesJar]
+-    gameVersions = "${release_versions}".split(",") as List<String>
+-    loaders = ["neoforge"]
+-    dependencies {
+-        required.project 'curios'
+-        required.project 'caelus'
+-    }
+-}
+-
+-tasks.modrinth.doLast {
+-
+-    if (project.hasProperty('modrinth_page') && tasks.modrinth.newVersion != null) {
+-        project.ext.modrinth_link = "${modrinth_page}/version/${tasks.modrinth.newVersion.id}"
+-    }
+-}
+diff --git a/neoforge/src/main/java/com/illusivesoulworks/elytraslot/ElytraSlotNeoForgeClientMod.java b/neoforge/src/main/java/com/illusivesoulworks/elytraslot/ElytraSlotNeoForgeClientMod.java
+index 44ee819..9c4e497 100644
+--- a/neoforge/src/main/java/com/illusivesoulworks/elytraslot/ElytraSlotNeoForgeClientMod.java
++++ b/neoforge/src/main/java/com/illusivesoulworks/elytraslot/ElytraSlotNeoForgeClientMod.java
+@@ -23,14 +23,15 @@ import com.illusivesoulworks.elytraslot.client.ElytraSlotLayer;
+ import java.util.Map;
+ import net.minecraft.client.renderer.entity.EntityRenderer;
+ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
++import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+-import net.minecraft.client.resources.PlayerSkin;
+ import net.minecraft.core.component.DataComponents;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.util.context.ContextKey;
+ import net.minecraft.world.entity.EntityType;
++import net.minecraft.world.entity.EntityTypes;
+ import net.minecraft.world.entity.LivingEntity;
+-import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.entity.player.PlayerModelType;
+ import net.minecraft.world.item.ItemStack;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.IEventBus;
+@@ -47,7 +48,7 @@ import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
+ public class ElytraSlotNeoForgeClientMod {
+ 
+   public static final ContextKey<ItemStack> ELYTRA_RENDER = new ContextKey<>(
+-      ResourceLocation.fromNamespaceAndPath(ElytraSlotConstants.MOD_ID, "elytra_render"));
++      Identifier.fromNamespaceAndPath(ElytraSlotConstants.MOD_ID, "elytra_render"));
+ 
+   public ElytraSlotNeoForgeClientMod(final IEventBus eventBus) {
+     eventBus.addListener(this::addLayers);
+@@ -56,20 +57,26 @@ public class ElytraSlotNeoForgeClientMod {
+   }
+ 
+   private void addLayers(final EntityRenderersEvent.AddLayers evt) {
+-    addEntityLayer(evt, EntityType.ARMOR_STAND);
++    addEntityLayer(evt, EntityTypes.ARMOR_STAND);
+ 
+-    for (PlayerSkin.Model skin : evt.getSkins()) {
++    for (PlayerModelType skin : evt.getSkins()) {
+       addPlayerLayer(evt, skin);
+     }
+   }
+ 
+   @SuppressWarnings({"rawtypes", "unchecked"})
+-  private static void addPlayerLayer(EntityRenderersEvent.AddLayers evt, PlayerSkin.Model skin) {
+-    EntityRenderer<? extends Player, ?> renderer = evt.getSkin(skin);
++  private static void addPlayerLayer(EntityRenderersEvent.AddLayers evt, PlayerModelType skin) {
++    AvatarRenderer<?> renderer = evt.getPlayerRenderer(skin);
+ 
+-    if (renderer instanceof LivingEntityRenderer livingRenderer) {
+-      livingRenderer.addLayer(new ElytraSlotLayer(livingRenderer, evt.getEntityModels(),
+-                                                  evt.getContext().getEquipmentRenderer()));
++    if (renderer != null) {
++      renderer.addLayer(new ElytraSlotLayer(renderer, evt.getEntityModels(),
++                                            evt.getContext().getEquipmentRenderer()));
++    }
++    AvatarRenderer<?> mannequin = evt.getMannequinRenderer(skin);
++
++    if (mannequin != null) {
++      mannequin.addLayer(new ElytraSlotLayer(mannequin, evt.getEntityModels(),
++                                             evt.getContext().getEquipmentRenderer()));
+     }
+   }
+ 
+diff --git a/neoforge/src/main/java/com/illusivesoulworks/elytraslot/ElytraSlotNeoForgeMod.java b/neoforge/src/main/java/com/illusivesoulworks/elytraslot/ElytraSlotNeoForgeMod.java
+index 105b581..fc61893 100644
+--- a/neoforge/src/main/java/com/illusivesoulworks/elytraslot/ElytraSlotNeoForgeMod.java
++++ b/neoforge/src/main/java/com/illusivesoulworks/elytraslot/ElytraSlotNeoForgeMod.java
+@@ -22,7 +22,7 @@ import com.illusivesoulworks.caelus.api.GlidingDamageEvent;
+ import com.illusivesoulworks.elytraslot.common.CurioElytra;
+ import net.minecraft.core.component.DataComponents;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.Item;
+@@ -50,7 +50,7 @@ public class ElytraSlotNeoForgeMod {
+   private void setup(final FMLCommonSetupEvent evt) {
+     NeoForge.EVENT_BUS.addListener(this::playerTick);
+     CuriosSlotTypes.registerPredicate(
+-        ResourceLocation.fromNamespaceAndPath(ElytraSlotConstants.MOD_ID, "glider"),
++        Identifier.fromNamespaceAndPath(ElytraSlotConstants.MOD_ID, "glider"),
+         (slotContext, stack) -> stack.has(DataComponents.GLIDER));
+   }
+ 
+diff --git a/neoforge/src/main/java/com/illusivesoulworks/elytraslot/common/CurioElytra.java b/neoforge/src/main/java/com/illusivesoulworks/elytraslot/common/CurioElytra.java
+index b164b71..7f87972 100644
+--- a/neoforge/src/main/java/com/illusivesoulworks/elytraslot/common/CurioElytra.java
++++ b/neoforge/src/main/java/com/illusivesoulworks/elytraslot/common/CurioElytra.java
+@@ -19,7 +19,7 @@ package com.illusivesoulworks.elytraslot.common;
+ 
+ import com.illusivesoulworks.elytraslot.ElytraSlotConstants;
+ import javax.annotation.Nonnull;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.world.entity.EquipmentSlot;
+ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+@@ -30,7 +30,7 @@ import top.theillusivec4.curios.api.type.capability.ICurio;
+ public class CurioElytra implements ICurio {
+ 
+   public static final AttributeModifier ELYTRA_CURIO_MODIFIER = new AttributeModifier(
+-      ResourceLocation.fromNamespaceAndPath(ElytraSlotConstants.MOD_ID, "elytra"), 1.0D,
++      Identifier.fromNamespaceAndPath(ElytraSlotConstants.MOD_ID, "elytra"), 1.0D,
+       AttributeModifier.Operation.ADD_VALUE);
+ 
+   private final ItemStack stack;
+diff --git a/neoforge/src/main/java/com/illusivesoulworks/elytraslot/platform/NeoForgeLoadingPlatform.java b/neoforge/src/main/java/com/illusivesoulworks/elytraslot/platform/NeoForgeLoadingPlatform.java
+index 9a257b8..b55352d 100644
+--- a/neoforge/src/main/java/com/illusivesoulworks/elytraslot/platform/NeoForgeLoadingPlatform.java
++++ b/neoforge/src/main/java/com/illusivesoulworks/elytraslot/platform/NeoForgeLoadingPlatform.java
+@@ -8,6 +8,7 @@ public class NeoForgeLoadingPlatform implements ILoadingPlatform {
+ 
+   @Override
+   public boolean isModLoaded(String modId) {
+-    return FMLLoader.getLoadingModList().getModFileById(modId) != null;
++    FMLLoader loader = FMLLoader.getCurrentOrNull();
++    return loader != null && loader.getLoadingModList().getModFileById(modId) != null;
+   }
+ }
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index be18c44..484dded 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,5 +1,5 @@
+ modLoader="javafml"
+-loaderVersion = "[1,)"
++loaderVersion = "[4,)"
+ license="${license}"
+ issueTrackerURL = "${issues_url}"
+ [[mods]]
+diff --git a/settings.gradle b/settings.gradle
+index 6ad664d..c40b4fb 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -51,6 +51,6 @@ plugins {
+ // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
+ rootProject.name = "${mod_id}"
+ include("common")
+-include("fabric")
++//include("fabric")
+ //include("forge")
+ include("neoforge")
