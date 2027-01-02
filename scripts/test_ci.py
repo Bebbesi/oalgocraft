@@ -221,6 +221,7 @@ class Files(unittest.TestCase):
         self.assertIs(cov.rule_for("config/voicespells/models/x/final.mdl")[1], cov.check_pinned)
         self.assertIs(cov.rule_for("shaders/dimensions/final.fsh")[1], cov.check_glsl)
         self.assertIs(cov.rule_for("shaders/lang/en_us.lang")[1], cov.check_lang)
+        self.assertIs(cov.rule_for("kubejs/data/incendium/function/clocks/main.mcfunction")[1], cov.check_text)
 
     def test_workflow_expressions_do_not_use_zero_as_a_true_value(self):
         # "cond && 0 || 1" is always 1: 0 is false in a GitHub expression. The scope check then had no origin/main.

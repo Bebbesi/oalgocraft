@@ -18958,6 +18958,24 @@
         "--apply",
         "{mods}/Puffish-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_mod_caches_zero_miss_26_4.py",
+      "jars": [
+        "Supplementaries-Suite-26.4.jar",
+        "Nourished-Suite-26.4.jar",
+        "Firearms-Suite-26.4.jar",
+        "Darkhax-Suite-26.4.jar",
+        "moreculling-neoforge-26.4-1.10.0-beta.1.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
