@@ -2,345 +2,802 @@
  "normal": {
   "bidirectional": [
    [
-    "warrior_root",
-    "warrior_b0_t0"
+    "origin_nexus",
+    "engineer_t1_drive_axle"
    ],
    [
-    "warrior_b0_t0",
-    "warrior_b0_t1"
+    "origin_nexus",
+    "miner_t1_iron_haft"
    ],
    [
-    "warrior_b0_t1",
-    "warrior_b0_t2"
+    "origin_nexus",
+    "explorer_t1_compass_bearing"
    ],
    [
-    "warrior_root",
-    "warrior_b1_t0"
+    "origin_nexus",
+    "artisan_t1_forge_hearth"
    ],
    [
-    "warrior_b1_t0",
-    "warrior_b1_t1"
+    "origin_nexus",
+    "scholar_t1_spine_clasp"
    ],
    [
-    "warrior_b1_t1",
-    "warrior_b1_t2"
+    "origin_nexus",
+    "arcanist_t1_ley_seed"
    ],
    [
-    "warrior_root",
-    "warrior_b2_t0"
+    "origin_nexus",
+    "ranger_t1_arrow_nock"
    ],
    [
-    "warrior_b2_t0",
-    "warrior_b2_t1"
+    "origin_nexus",
+    "alchemist_t1_cork_seal"
    ],
    [
-    "warrior_b2_t1",
-    "warrior_b2_t2"
+    "origin_nexus",
+    "sentinel_t1_shield_point"
    ],
    [
-    "warrior_b0_t2",
-    "warrior_cap_berserker"
+    "origin_nexus",
+    "vanguard_t1_pommel"
    ],
    [
-    "warrior_b1_t2",
-    "warrior_cap_berserker"
+    "engineer_t1_drive_axle",
+    "engineer_t1_cog_torque"
    ],
    [
-    "warrior_b1_t2",
-    "warrior_cap_guardian"
+    "engineer_t1_drive_axle",
+    "engineer_t1_greased_bearings"
    ],
    [
-    "warrior_b2_t2",
-    "warrior_cap_guardian"
+    "engineer_t1_cog_torque",
+    "engineer_t1_flywheel_cadence"
    ],
    [
-    "ranger_root",
-    "ranger_b0_t0"
+    "engineer_t1_cog_torque",
+    "engineer_t1_gearbox_leverage"
    ],
    [
-    "ranger_b0_t0",
-    "ranger_b0_t1"
+    "engineer_t1_greased_bearings",
+    "engineer_t1_earthmover_scoop"
    ],
    [
-    "ranger_b0_t1",
-    "ranger_b0_t2"
+    "engineer_t1_greased_bearings",
+    "engineer_t1_gearbox_leverage"
    ],
    [
-    "ranger_root",
-    "ranger_b1_t0"
+    "engineer_t1_flywheel_cadence",
+    "engineer_t2_blast_casing"
    ],
    [
-    "ranger_b1_t0",
-    "ranger_b1_t1"
+    "engineer_t1_earthmover_scoop",
+    "engineer_t2_rotary_borehead"
    ],
    [
-    "ranger_b1_t1",
-    "ranger_b1_t2"
+    "engineer_t1_gearbox_leverage",
+    "engineer_t1_hydraulic_piston"
    ],
    [
-    "ranger_root",
-    "ranger_b2_t0"
+    "engineer_t1_gearbox_leverage",
+    "engineer_t1_sealed_conduit"
    ],
    [
-    "ranger_b2_t0",
-    "ranger_b2_t1"
+    "engineer_t1_hydraulic_piston",
+    "engineer_t2_blast_casing"
    ],
    [
-    "ranger_b2_t1",
-    "ranger_b2_t2"
+    "engineer_t1_sealed_conduit",
+    "engineer_t2_rotary_borehead"
    ],
    [
-    "ranger_b0_t2",
-    "ranger_cap_sniper"
+    "engineer_t1_hydraulic_piston",
+    "engineer_t2_precision_gantry"
    ],
    [
-    "ranger_b1_t2",
-    "ranger_cap_sniper"
+    "engineer_t1_sealed_conduit",
+    "engineer_t2_steam_governor"
    ],
    [
-    "ranger_b1_t2",
-    "ranger_cap_beastmaster"
+    "engineer_t2_precision_gantry",
+    "engineer_t3_kinetic_master"
    ],
    [
-    "ranger_b2_t2",
-    "ranger_cap_beastmaster"
+    "engineer_t2_steam_governor",
+    "engineer_t3_grand_automaton"
    ],
    [
-    "mage_root",
-    "mage_b0_t0"
+    "miner_t1_iron_haft",
+    "miner_t1_steady_swing"
    ],
    [
-    "mage_b0_t0",
-    "mage_b0_t1"
+    "miner_t1_steady_swing",
+    "miner_t1_tunnel_grip"
    ],
    [
-    "mage_b0_t1",
-    "mage_b0_t2"
+    "miner_t1_tunnel_grip",
+    "miner_t1_excavator_hub"
    ],
    [
-    "mage_root",
-    "mage_b1_t0"
+    "miner_t1_excavator_hub",
+    "miner_t1_deepslate_edge"
    ],
    [
-    "mage_b1_t0",
-    "mage_b1_t1"
+    "miner_t1_excavator_hub",
+    "miner_t1_cavern_footing"
    ],
    [
-    "mage_b1_t1",
-    "mage_b1_t2"
+    "miner_t1_excavator_hub",
+    "miner_t1_crystal_vein"
    ],
    [
-    "mage_root",
-    "mage_b2_t0"
+    "miner_t1_excavator_hub",
+    "miner_t1_aquifer_lungs"
    ],
    [
-    "mage_b2_t0",
-    "mage_b2_t1"
+    "miner_t1_deepslate_edge",
+    "miner_t2_pneumatic_pick"
    ],
    [
-    "mage_b2_t1",
-    "mage_b2_t2"
+    "miner_t1_cavern_footing",
+    "miner_t2_abyssal_harness"
    ],
    [
-    "mage_b0_t2",
-    "mage_cap_elementalist"
+    "miner_t1_crystal_vein",
+    "miner_t2_geode_prospect"
    ],
    [
-    "mage_b1_t2",
-    "mage_cap_elementalist"
+    "miner_t1_aquifer_lungs",
+    "miner_t2_sunken_delver"
    ],
    [
-    "mage_b1_t2",
-    "mage_cap_occultist"
+    "miner_t2_pneumatic_pick",
+    "miner_t2_geode_prospect"
    ],
    [
-    "mage_b2_t2",
-    "mage_cap_occultist"
+    "miner_t2_abyssal_harness",
+    "miner_t2_sunken_delver"
    ],
    [
-    "rogue_root",
-    "rogue_b0_t0"
+    "miner_t2_geode_prospect",
+    "miner_t3_motherlode"
    ],
    [
-    "rogue_b0_t0",
-    "rogue_b0_t1"
+    "miner_t2_sunken_delver",
+    "miner_t3_worldbreaker"
    ],
    [
-    "rogue_b0_t1",
-    "rogue_b0_t2"
+    "explorer_t1_compass_bearing",
+    "explorer_t1_trailblazer"
    ],
    [
-    "rogue_root",
-    "rogue_b1_t0"
+    "explorer_t1_compass_bearing",
+    "explorer_t1_soft_tread"
    ],
    [
-    "rogue_b1_t0",
-    "rogue_b1_t1"
+    "explorer_t1_trailblazer",
+    "explorer_t1_true_north"
    ],
    [
-    "rogue_b1_t1",
-    "rogue_b1_t2"
+    "explorer_t1_soft_tread",
+    "explorer_t1_true_north"
    ],
    [
-    "rogue_root",
-    "rogue_b2_t0"
+    "explorer_t1_trailblazer",
+    "explorer_t1_cliff_spring"
    ],
    [
-    "rogue_b2_t0",
-    "rogue_b2_t1"
+    "explorer_t1_soft_tread",
+    "explorer_t1_stirrup_mastery"
    ],
    [
-    "rogue_b2_t1",
-    "rogue_b2_t2"
+    "explorer_t1_true_north",
+    "explorer_t1_current_glider"
    ],
    [
-    "rogue_b0_t2",
-    "rogue_cap_assassin"
+    "explorer_t1_cliff_spring",
+    "explorer_t2_tidecaller"
    ],
    [
-    "rogue_b1_t2",
-    "rogue_cap_assassin"
+    "explorer_t1_stirrup_mastery",
+    "explorer_t2_caravan_outrider"
    ],
    [
-    "rogue_b1_t2",
-    "rogue_cap_phantom"
+    "explorer_t1_current_glider",
+    "explorer_t1_horizon_stride"
    ],
    [
-    "rogue_b2_t2",
-    "rogue_cap_phantom"
+    "explorer_t2_tidecaller",
+    "explorer_t2_skyward_draft"
    ],
    [
-    "cleric_root",
-    "cleric_b0_t0"
+    "explorer_t1_horizon_stride",
+    "explorer_t2_skyward_draft"
    ],
    [
-    "cleric_b0_t0",
-    "cleric_b0_t1"
+    "explorer_t2_caravan_outrider",
+    "explorer_t2_pathfinder_vigil"
    ],
    [
-    "cleric_b0_t1",
-    "cleric_b0_t2"
+    "explorer_t1_horizon_stride",
+    "explorer_t2_pathfinder_vigil"
    ],
    [
-    "cleric_root",
-    "cleric_b1_t0"
+    "explorer_t2_skyward_draft",
+    "explorer_t3_windrunner"
    ],
    [
-    "cleric_b1_t0",
-    "cleric_b1_t1"
+    "explorer_t2_pathfinder_vigil",
+    "explorer_t3_horizon_seeker"
    ],
    [
-    "cleric_b1_t1",
-    "cleric_b1_t2"
+    "artisan_t1_forge_hearth",
+    "artisan_t1_woodsman_edge"
    ],
    [
-    "cleric_root",
-    "cleric_b2_t0"
+    "artisan_t1_forge_hearth",
+    "artisan_t1_guild_eye"
    ],
    [
-    "cleric_b2_t0",
-    "cleric_b2_t1"
+    "artisan_t1_woodsman_edge",
+    "artisan_t1_tempered_grip"
    ],
    [
-    "cleric_b2_t1",
-    "cleric_b2_t2"
+    "artisan_t1_guild_eye",
+    "artisan_t1_tempered_grip"
    ],
    [
-    "cleric_b0_t2",
-    "cleric_cap_paladin"
+    "artisan_t1_tempered_grip",
+    "artisan_t1_quarry_spade"
    ],
    [
-    "cleric_b1_t2",
-    "cleric_cap_paladin"
+    "artisan_t1_tempered_grip",
+    "artisan_t1_craftsman_study"
    ],
    [
-    "cleric_b1_t2",
-    "cleric_cap_druid"
+    "artisan_t1_quarry_spade",
+    "artisan_t2_guild_appraiser"
    ],
    [
-    "cleric_b2_t2",
-    "cleric_cap_druid"
+    "artisan_t1_craftsman_study",
+    "artisan_t2_runic_anvil"
    ],
    [
-    "artisan_root",
-    "artisan_b0_t0"
+    "artisan_t1_quarry_spade",
+    "artisan_t1_workshop_reach"
    ],
    [
-    "artisan_b0_t0",
-    "artisan_b0_t1"
+    "artisan_t1_craftsman_study",
+    "artisan_t1_lucky_facet"
    ],
    [
-    "artisan_b0_t1",
-    "artisan_b0_t2"
+    "artisan_t1_workshop_reach",
+    "artisan_t2_timberwright"
    ],
    [
-    "artisan_root",
-    "artisan_b1_t0"
+    "artisan_t1_lucky_facet",
+    "artisan_t2_faceted_prism"
    ],
    [
-    "artisan_b1_t0",
-    "artisan_b1_t1"
+    "artisan_t2_guild_appraiser",
+    "artisan_t2_timberwright"
    ],
    [
-    "artisan_b1_t1",
-    "artisan_b1_t2"
+    "artisan_t2_runic_anvil",
+    "artisan_t2_faceted_prism"
    ],
    [
-    "artisan_root",
-    "artisan_b2_t0"
+    "artisan_t2_timberwright",
+    "artisan_t3_forgemaster"
    ],
    [
-    "artisan_b2_t0",
-    "artisan_b2_t1"
+    "artisan_t2_faceted_prism",
+    "artisan_t3_guildmaster"
    ],
    [
-    "artisan_b2_t1",
-    "artisan_b2_t2"
+    "scholar_t1_spine_clasp",
+    "scholar_t1_keen_study"
    ],
    [
-    "artisan_b0_t2",
-    "artisan_cap_miner"
+    "scholar_t1_spine_clasp",
+    "scholar_t1_calm_breathing"
    ],
    [
-    "artisan_b1_t2",
-    "artisan_cap_miner"
+    "scholar_t1_keen_study",
+    "scholar_t1_ink_economy"
    ],
    [
-    "artisan_b1_t2",
-    "artisan_cap_engineer"
+    "scholar_t1_keen_study",
+    "scholar_t1_scholar_rations"
    ],
    [
-    "artisan_b2_t2",
-    "artisan_cap_engineer"
+    "scholar_t1_calm_breathing",
+    "scholar_t1_scholar_rations"
+   ],
+   [
+    "scholar_t1_calm_breathing",
+    "scholar_t1_warded_folio"
+   ],
+   [
+    "scholar_t1_ink_economy",
+    "scholar_t2_illuminated_script"
+   ],
+   [
+    "scholar_t1_scholar_rations",
+    "scholar_t1_lapis_focus"
+   ],
+   [
+    "scholar_t1_scholar_rations",
+    "scholar_t1_mindful_rest"
+   ],
+   [
+    "scholar_t1_warded_folio",
+    "scholar_t2_astral_marginalia"
+   ],
+   [
+    "scholar_t1_lapis_focus",
+    "scholar_t2_zenith_lexicon"
+   ],
+   [
+    "scholar_t1_mindful_rest",
+    "scholar_t2_celestial_tempo"
+   ],
+   [
+    "scholar_t2_illuminated_script",
+    "scholar_t3_grand_enchanter"
+   ],
+   [
+    "scholar_t2_zenith_lexicon",
+    "scholar_t3_grand_enchanter"
+   ],
+   [
+    "scholar_t2_astral_marginalia",
+    "scholar_t3_omniscient_sage"
+   ],
+   [
+    "scholar_t2_celestial_tempo",
+    "scholar_t3_omniscient_sage"
+   ],
+   [
+    "arcanist_t1_ley_seed",
+    "arcanist_t1_mana_vessel"
+   ],
+   [
+    "arcanist_t1_ley_seed",
+    "arcanist_t1_arcane_spark"
+   ],
+   [
+    "arcanist_t1_mana_vessel",
+    "arcanist_t1_ley_nexus"
+   ],
+   [
+    "arcanist_t1_arcane_spark",
+    "arcanist_t1_ley_nexus"
+   ],
+   [
+    "arcanist_t1_ley_nexus",
+    "arcanist_t1_font_flow"
+   ],
+   [
+    "arcanist_t1_ley_nexus",
+    "arcanist_t1_aether_pierce"
+   ],
+   [
+    "arcanist_t1_font_flow",
+    "arcanist_t2_star_wellspring"
+   ],
+   [
+    "arcanist_t1_aether_pierce",
+    "arcanist_t2_runic_breach"
+   ],
+   [
+    "arcanist_t1_font_flow",
+    "arcanist_t1_swift_chant"
+   ],
+   [
+    "arcanist_t1_aether_pierce",
+    "arcanist_t1_swift_chant"
+   ],
+   [
+    "arcanist_t1_swift_chant",
+    "arcanist_t1_astral_step"
+   ],
+   [
+    "arcanist_t2_star_wellspring",
+    "arcanist_t2_prismatic_focus"
+   ],
+   [
+    "arcanist_t1_swift_chant",
+    "arcanist_t2_prismatic_focus"
+   ],
+   [
+    "arcanist_t2_runic_breach",
+    "arcanist_t2_occult_covenant"
+   ],
+   [
+    "arcanist_t1_swift_chant",
+    "arcanist_t2_occult_covenant"
+   ],
+   [
+    "arcanist_t1_astral_step",
+    "arcanist_t3_archmage"
+   ],
+   [
+    "arcanist_t2_prismatic_focus",
+    "arcanist_t3_archmage"
+   ],
+   [
+    "arcanist_t1_astral_step",
+    "arcanist_t3_spellweaver"
+   ],
+   [
+    "arcanist_t2_occult_covenant",
+    "arcanist_t3_spellweaver"
+   ],
+   [
+    "ranger_t1_arrow_nock",
+    "ranger_t1_taut_string"
+   ],
+   [
+    "ranger_t1_taut_string",
+    "ranger_t1_keen_sight"
+   ],
+   [
+    "ranger_t1_taut_string",
+    "ranger_t1_wind_stride"
+   ],
+   [
+    "ranger_t1_taut_string",
+    "ranger_t1_pack_bond"
+   ],
+   [
+    "ranger_t1_keen_sight",
+    "ranger_t2_sky_skewer"
+   ],
+   [
+    "ranger_t1_wind_stride",
+    "ranger_t1_sure_footing"
+   ],
+   [
+    "ranger_t1_pack_bond",
+    "ranger_t2_stalker_pack"
+   ],
+   [
+    "ranger_t1_sure_footing",
+    "ranger_t1_heavy_quarrel"
+   ],
+   [
+    "ranger_t1_sure_footing",
+    "ranger_t1_silent_prowl"
+   ],
+   [
+    "ranger_t2_sky_skewer",
+    "ranger_t2_piercing_volley"
+   ],
+   [
+    "ranger_t2_stalker_pack",
+    "ranger_t2_phantom_veil"
+   ],
+   [
+    "ranger_t1_heavy_quarrel",
+    "ranger_t2_piercing_volley"
+   ],
+   [
+    "ranger_t1_silent_prowl",
+    "ranger_t2_phantom_veil"
+   ],
+   [
+    "ranger_t1_heavy_quarrel",
+    "ranger_t3_deadeye"
+   ],
+   [
+    "ranger_t2_piercing_volley",
+    "ranger_t3_deadeye"
+   ],
+   [
+    "ranger_t1_silent_prowl",
+    "ranger_t3_beastlord"
+   ],
+   [
+    "ranger_t2_phantom_veil",
+    "ranger_t3_beastlord"
+   ],
+   [
+    "alchemist_t1_cork_seal",
+    "alchemist_t1_herbal_tonic"
+   ],
+   [
+    "alchemist_t1_herbal_tonic",
+    "alchemist_t1_quick_draught"
+   ],
+   [
+    "alchemist_t1_herbal_tonic",
+    "alchemist_t1_flame_salve"
+   ],
+   [
+    "alchemist_t1_quick_draught",
+    "alchemist_t1_field_poultice"
+   ],
+   [
+    "alchemist_t1_quick_draught",
+    "alchemist_t1_elixir_heart"
+   ],
+   [
+    "alchemist_t1_flame_salve",
+    "alchemist_t1_elixir_heart"
+   ],
+   [
+    "alchemist_t1_flame_salve",
+    "alchemist_t1_mercury_ward"
+   ],
+   [
+    "alchemist_t1_field_poultice",
+    "alchemist_t2_wild_infusion"
+   ],
+   [
+    "alchemist_t1_elixir_heart",
+    "alchemist_t1_pure_distill"
+   ],
+   [
+    "alchemist_t1_mercury_ward",
+    "alchemist_t2_gilded_serum"
+   ],
+   [
+    "alchemist_t2_wild_infusion",
+    "alchemist_t2_vital_condenser"
+   ],
+   [
+    "alchemist_t1_pure_distill",
+    "alchemist_t2_vital_condenser"
+   ],
+   [
+    "alchemist_t2_gilded_serum",
+    "alchemist_t2_aether_alembic"
+   ],
+   [
+    "alchemist_t1_pure_distill",
+    "alchemist_t2_aether_alembic"
+   ],
+   [
+    "alchemist_t2_vital_condenser",
+    "alchemist_t3_panacea"
+   ],
+   [
+    "alchemist_t2_aether_alembic",
+    "alchemist_t3_transmutation"
+   ],
+   [
+    "sentinel_t1_shield_point",
+    "sentinel_t1_reinforced_rim"
+   ],
+   [
+    "sentinel_t1_shield_point",
+    "sentinel_t1_plated_boss"
+   ],
+   [
+    "sentinel_t1_reinforced_rim",
+    "sentinel_t1_fortress_heart"
+   ],
+   [
+    "sentinel_t1_reinforced_rim",
+    "sentinel_t1_rooted_stance"
+   ],
+   [
+    "sentinel_t1_plated_boss",
+    "sentinel_t1_rooted_stance"
+   ],
+   [
+    "sentinel_t1_plated_boss",
+    "sentinel_t1_spiked_buckler"
+   ],
+   [
+    "sentinel_t1_fortress_heart",
+    "sentinel_t1_tempered_steel"
+   ],
+   [
+    "sentinel_t1_fortress_heart",
+    "sentinel_t2_warded_bulwark"
+   ],
+   [
+    "sentinel_t1_rooted_stance",
+    "sentinel_t1_tempered_steel"
+   ],
+   [
+    "sentinel_t1_rooted_stance",
+    "sentinel_t1_deflect_parry"
+   ],
+   [
+    "sentinel_t1_spiked_buckler",
+    "sentinel_t1_deflect_parry"
+   ],
+   [
+    "sentinel_t1_spiked_buckler",
+    "sentinel_t2_shield_bash"
+   ],
+   [
+    "sentinel_t1_tempered_steel",
+    "sentinel_t2_adamant_wall"
+   ],
+   [
+    "sentinel_t1_deflect_parry",
+    "sentinel_t2_bastion_thorns"
+   ],
+   [
+    "sentinel_t2_warded_bulwark",
+    "sentinel_t3_citadel"
+   ],
+   [
+    "sentinel_t2_adamant_wall",
+    "sentinel_t3_citadel"
+   ],
+   [
+    "sentinel_t2_shield_bash",
+    "sentinel_t3_retribution"
+   ],
+   [
+    "sentinel_t2_bastion_thorns",
+    "sentinel_t3_retribution"
+   ],
+   [
+    "vanguard_t1_pommel",
+    "vanguard_t1_keen_grip"
+   ],
+   [
+    "vanguard_t1_keen_grip",
+    "vanguard_t1_sword_form"
+   ],
+   [
+    "vanguard_t1_keen_grip",
+    "vanguard_t1_heavy_cleave"
+   ],
+   [
+    "vanguard_t1_sword_form",
+    "vanguard_t1_long_reach"
+   ],
+   [
+    "vanguard_t1_heavy_cleave",
+    "vanguard_t1_long_reach"
+   ],
+   [
+    "vanguard_t1_sword_form",
+    "vanguard_t2_iron_vanguard"
+   ],
+   [
+    "vanguard_t1_heavy_cleave",
+    "vanguard_t2_sunder_guard"
+   ],
+   [
+    "vanguard_t1_long_reach",
+    "vanguard_t1_savage_tempo"
+   ],
+   [
+    "vanguard_t1_long_reach",
+    "vanguard_t1_crushing_blow"
+   ],
+   [
+    "vanguard_t1_savage_tempo",
+    "vanguard_t2_iron_vanguard"
+   ],
+   [
+    "vanguard_t1_crushing_blow",
+    "vanguard_t2_sunder_guard"
+   ],
+   [
+    "vanguard_t1_savage_tempo",
+    "vanguard_t1_war_momentum"
+   ],
+   [
+    "vanguard_t1_crushing_blow",
+    "vanguard_t1_war_momentum"
+   ],
+   [
+    "vanguard_t1_savage_tempo",
+    "vanguard_t2_whirlwind_edge"
+   ],
+   [
+    "vanguard_t1_crushing_blow",
+    "vanguard_t2_breach_hammer"
+   ],
+   [
+    "vanguard_t1_war_momentum",
+    "vanguard_t3_berserker"
+   ],
+   [
+    "vanguard_t1_war_momentum",
+    "vanguard_t3_executioner"
+   ],
+   [
+    "vanguard_t2_whirlwind_edge",
+    "vanguard_t3_berserker"
+   ],
+   [
+    "vanguard_t2_breach_hammer",
+    "vanguard_t3_executioner"
+   ],
+   [
+    "vanguard_t2_sunder_guard",
+    "bridge_vanguard_engineer"
+   ],
+   [
+    "engineer_t2_blast_casing",
+    "bridge_vanguard_engineer"
+   ],
+   [
+    "engineer_t2_rotary_borehead",
+    "bridge_engineer_miner"
+   ],
+   [
+    "miner_t2_pneumatic_pick",
+    "bridge_engineer_miner"
+   ],
+   [
+    "miner_t2_abyssal_harness",
+    "bridge_miner_explorer"
+   ],
+   [
+    "explorer_t2_tidecaller",
+    "bridge_miner_explorer"
+   ],
+   [
+    "explorer_t2_caravan_outrider",
+    "bridge_explorer_artisan"
+   ],
+   [
+    "artisan_t2_guild_appraiser",
+    "bridge_explorer_artisan"
+   ],
+   [
+    "artisan_t2_runic_anvil",
+    "bridge_artisan_scholar"
+   ],
+   [
+    "scholar_t2_illuminated_script",
+    "bridge_artisan_scholar"
+   ],
+   [
+    "scholar_t2_astral_marginalia",
+    "bridge_scholar_arcanist"
+   ],
+   [
+    "arcanist_t2_star_wellspring",
+    "bridge_scholar_arcanist"
+   ],
+   [
+    "arcanist_t2_runic_breach",
+    "bridge_arcanist_ranger"
+   ],
+   [
+    "ranger_t2_sky_skewer",
+    "bridge_arcanist_ranger"
+   ],
+   [
+    "ranger_t2_stalker_pack",
+    "bridge_ranger_alchemist"
+   ],
+   [
+    "alchemist_t2_wild_infusion",
+    "bridge_ranger_alchemist"
+   ],
+   [
+    "alchemist_t2_gilded_serum",
+    "bridge_alchemist_sentinel"
+   ],
+   [
+    "sentinel_t2_warded_bulwark",
+    "bridge_alchemist_sentinel"
+   ],
+   [
+    "sentinel_t2_shield_bash",
+    "bridge_sentinel_vanguard"
+   ],
+   [
+    "vanguard_t2_iron_vanguard",
+    "bridge_sentinel_vanguard"
    ]
-  ]
+  ],
+  "unidirectional": []
  },
  "exclusive": {
-  "bidirectional": [
-   [
-    "warrior_cap_berserker",
-    "warrior_cap_guardian"
-   ],
-   [
-    "ranger_cap_sniper",
-    "ranger_cap_beastmaster"
-   ],
-   [
-    "mage_cap_elementalist",
-    "mage_cap_occultist"
-   ],
-   [
-    "rogue_cap_assassin",
-    "rogue_cap_phantom"
-   ],
-   [
-    "cleric_cap_paladin",
-    "cleric_cap_druid"
-   ],
-   [
-    "artisan_cap_miner",
-    "artisan_cap_engineer"
-   ]
-  ]
+  "bidirectional": [],
+  "unidirectional": []
  }
 }
