@@ -1,0 +1,261 @@
+{
+  "type": "minecraft:overlay",
+  "features": [
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 3
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:white_latex_block",
+                  "weight": 4
+                },
+                {
+                  "data": "latexcraft:ribbed_white_latex_panel",
+                  "weight": 3
+                }
+              ]
+            }
+          },
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 3,
+              "max_inclusive": 6
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:containment_glass",
+                  "weight": 4
+                },
+                {
+                  "data": "latexcraft:pearlescent_latex_shale",
+                  "weight": 2
+                }
+              ]
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:chrome_mineral_cluster",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:rose_crystal_spire",
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": []
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 2
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:pearlescent_latex_shale",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:white_latex_block",
+                  "weight": 2
+                }
+              ]
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:chrome_mineral_cluster"
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:rarity_filter",
+          "chance": 2
+        },
+        {
+          "type": "minecraft:offset",
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "offset": [
+                0,
+                -1,
+                0
+              ],
+              "tag": "minecraft:air"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 2
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:pearlescent_latex_shale",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:white_latex_block",
+                  "weight": 2
+                }
+              ]
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:chrome_mineral_cluster"
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:rarity_filter",
+          "chance": 2
+        },
+        {
+          "type": "minecraft:offset",
+          "x": -1,
+          "y": 0,
+          "z": -1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "offset": [
+                0,
+                -1,
+                0
+              ],
+              "tag": "minecraft:air"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:pearlescent_river_pebbles"
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:rarity_filter",
+          "chance": 2
+        },
+        {
+          "type": "minecraft:offset",
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:pearlescent_river_pebbles"
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:rarity_filter",
+          "chance": 2
+        },
+        {
+          "type": "minecraft:offset",
+          "x": -2,
+          "y": 0,
+          "z": 1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air"
+          }
+        }
+      ]
+    }
+  ]
+}

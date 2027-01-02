@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:bioluminescent_tall_fern",
+        "weight": 7
+      },
+      {
+        "data": "latexcraft:rubber_fern",
+        "weight": 6
+      },
+      {
+        "data": "latexcraft:latex_pitcher_plant",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:black_latex_mushroom",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:luminous_jelly_cap_mushroom",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:velvet_moss_carpet",
+        "weight": 6
+      },
+      {
+        "data": "latexcraft:glossy_pebble_cluster",
+        "weight": 3
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:vulcanite_crystal"
+  ],
+  "result": {
+    "id": "latexcraft:vulcanite_dust",
+    "count": 2
+  }
+}

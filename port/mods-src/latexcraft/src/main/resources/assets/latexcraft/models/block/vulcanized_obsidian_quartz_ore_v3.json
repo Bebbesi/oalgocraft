@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "latexcraft:block/vulcanized_obsidian_quartz_ore_v3"
+  }
+}

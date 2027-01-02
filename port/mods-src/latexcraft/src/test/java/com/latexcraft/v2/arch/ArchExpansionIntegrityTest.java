@@ -176,10 +176,21 @@ class ArchExpansionIntegrityTest {
         }
         assertEquals(26, pickaxeCount, "Expected 26 pickaxe-mineable Phase-2 blocks");
         assertEquals(19, axeCount, "Expected 19 axe-mineable Phase-2 blocks");
-        assertEquals(10, stairsTag.size(), "Expected 10 stairs in stairs.json (7 Phase-2 + 3 V7)");
-        assertEquals(10, slabsTag.size(), "Expected 10 slabs in slabs.json (7 Phase-2 + 3 V7)");
-        assertEquals(3, wallsTag.size(), "Expected 3 walls in walls.json (1 Phase-2 + 2 V7)");
-        assertEquals(3, planksTag.size(), "Expected 3 planks in planks.json");
+        assertEquals(26, stairsTag.size(), "Expected 26 stairs in stairs.json (10 v2..v7 + 16 v3 trees/structure)");
+        assertEquals(27, slabsTag.size(), "Expected 27 slabs in slabs.json (10 v2..v7 + 17 v3 trees/structure/geology)");
+        assertEquals(8, wallsTag.size(), "Expected 8 walls in walls.json (3 v2..v7 + 5 v3 structure)");
+        assertEquals(13, planksTag.size(), "Expected 13 planks in planks.json (3 v2 + 10 v3 trees)");
+
+        Set<String> allRegisteredBlocks = new HashSet<>(ModIdsV2.BLOCK_IDS);
+        allRegisteredBlocks.addAll(com.latexcraft.ModIds.BLOCK_IDS);
+        allRegisteredBlocks.addAll(com.latexcraft.v3.V3TestRegistrySupport.allV3BlockIds());
+        for (Set<String> tagSet : List.of(stairsTag, slabsTag, wallsTag, planksTag)) {
+            for (String entry : tagSet) {
+                assertTrue(entry.startsWith("latexcraft:")
+                        && allRegisteredBlocks.contains(entry.substring("latexcraft:".length())),
+                        "Unregistered block in architectural tag: " + entry);
+            }
+        }
     }
 
     @Test

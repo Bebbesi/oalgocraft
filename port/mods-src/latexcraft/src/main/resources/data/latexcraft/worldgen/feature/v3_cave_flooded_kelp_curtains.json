@@ -1,0 +1,315 @@
+{
+  "type": "minecraft:weighted_random_selector",
+  "features": [
+    {
+      "weight": 3,
+      "data": {
+        "feature": {
+          "type": "minecraft:overlay",
+          "features": [
+            {
+              "feature": {
+                "type": "minecraft:block_column",
+                "allowed_placement": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": "minecraft:water"
+                },
+                "direction": "up",
+                "layers": [
+                  {
+                    "height": {
+                      "type": "minecraft:uniform",
+                      "min_inclusive": 2,
+                      "max_inclusive": 5
+                    },
+                    "provider": {
+                      "id": "latexcraft:abyssal_kelp_frond",
+                      "properties": {
+                        "waterlogged": "true",
+                        "latex_fluid": "none"
+                      }
+                    }
+                  }
+                ],
+                "prioritize_tip": false
+              },
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": "minecraft:water"
+                  }
+                }
+              ]
+            },
+            {
+              "feature": {
+                "type": "minecraft:block_column",
+                "allowed_placement": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": "latexcraft:black_liquid_latex_block"
+                },
+                "direction": "up",
+                "layers": [
+                  {
+                    "height": {
+                      "type": "minecraft:uniform",
+                      "min_inclusive": 2,
+                      "max_inclusive": 5
+                    },
+                    "provider": {
+                      "id": "latexcraft:abyssal_kelp_frond",
+                      "properties": {
+                        "waterlogged": "false",
+                        "latex_fluid": "black_latex"
+                      }
+                    }
+                  }
+                ],
+                "prioritize_tip": false
+              },
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": "latexcraft:black_liquid_latex_block"
+                  }
+                }
+              ]
+            },
+            {
+              "feature": {
+                "type": "minecraft:block_column",
+                "allowed_placement": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": "latexcraft:white_liquid_latex_block"
+                },
+                "direction": "up",
+                "layers": [
+                  {
+                    "height": {
+                      "type": "minecraft:uniform",
+                      "min_inclusive": 2,
+                      "max_inclusive": 5
+                    },
+                    "provider": {
+                      "id": "latexcraft:abyssal_kelp_frond",
+                      "properties": {
+                        "waterlogged": "false",
+                        "latex_fluid": "white_latex"
+                      }
+                    }
+                  }
+                ],
+                "prioritize_tip": false
+              },
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": "latexcraft:white_liquid_latex_block"
+                  }
+                }
+              ]
+            },
+            {
+              "feature": {
+                "type": "minecraft:block_column",
+                "allowed_placement": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": "latexcraft:liquid_goo_block"
+                },
+                "direction": "up",
+                "layers": [
+                  {
+                    "height": {
+                      "type": "minecraft:uniform",
+                      "min_inclusive": 2,
+                      "max_inclusive": 5
+                    },
+                    "provider": {
+                      "id": "latexcraft:abyssal_kelp_frond",
+                      "properties": {
+                        "waterlogged": "false",
+                        "latex_fluid": "liquid_goo"
+                      }
+                    }
+                  }
+                ],
+                "prioritize_tip": false
+              },
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": "latexcraft:liquid_goo_block"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "placement": []
+      }
+    },
+    {
+      "weight": 2,
+      "data": {
+        "feature": {
+          "type": "minecraft:overlay",
+          "features": [
+            {
+              "feature": {
+                "type": "minecraft:block_column",
+                "allowed_placement": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": "minecraft:water"
+                },
+                "direction": "up",
+                "layers": [
+                  {
+                    "height": {
+                      "type": "minecraft:uniform",
+                      "min_inclusive": 1,
+                      "max_inclusive": 3
+                    },
+                    "provider": {
+                      "id": "latexcraft:abyssal_sea_fan_tall",
+                      "properties": {
+                        "waterlogged": "true",
+                        "latex_fluid": "none"
+                      }
+                    }
+                  }
+                ],
+                "prioritize_tip": false
+              },
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": "minecraft:water"
+                  }
+                }
+              ]
+            },
+            {
+              "feature": {
+                "type": "minecraft:block_column",
+                "allowed_placement": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": "latexcraft:black_liquid_latex_block"
+                },
+                "direction": "up",
+                "layers": [
+                  {
+                    "height": {
+                      "type": "minecraft:uniform",
+                      "min_inclusive": 1,
+                      "max_inclusive": 3
+                    },
+                    "provider": {
+                      "id": "latexcraft:abyssal_sea_fan_tall",
+                      "properties": {
+                        "waterlogged": "false",
+                        "latex_fluid": "black_latex"
+                      }
+                    }
+                  }
+                ],
+                "prioritize_tip": false
+              },
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": "latexcraft:black_liquid_latex_block"
+                  }
+                }
+              ]
+            },
+            {
+              "feature": {
+                "type": "minecraft:block_column",
+                "allowed_placement": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": "latexcraft:white_liquid_latex_block"
+                },
+                "direction": "up",
+                "layers": [
+                  {
+                    "height": {
+                      "type": "minecraft:uniform",
+                      "min_inclusive": 1,
+                      "max_inclusive": 3
+                    },
+                    "provider": {
+                      "id": "latexcraft:abyssal_sea_fan_tall",
+                      "properties": {
+                        "waterlogged": "false",
+                        "latex_fluid": "white_latex"
+                      }
+                    }
+                  }
+                ],
+                "prioritize_tip": false
+              },
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": "latexcraft:white_liquid_latex_block"
+                  }
+                }
+              ]
+            },
+            {
+              "feature": {
+                "type": "minecraft:block_column",
+                "allowed_placement": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": "latexcraft:liquid_goo_block"
+                },
+                "direction": "up",
+                "layers": [
+                  {
+                    "height": {
+                      "type": "minecraft:uniform",
+                      "min_inclusive": 1,
+                      "max_inclusive": 3
+                    },
+                    "provider": {
+                      "id": "latexcraft:abyssal_sea_fan_tall",
+                      "properties": {
+                        "waterlogged": "false",
+                        "latex_fluid": "liquid_goo"
+                      }
+                    }
+                  }
+                ],
+                "prioritize_tip": false
+              },
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": "latexcraft:liquid_goo_block"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "placement": []
+      }
+    }
+  ]
+}

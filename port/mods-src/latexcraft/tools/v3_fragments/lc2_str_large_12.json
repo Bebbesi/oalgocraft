@@ -1,0 +1,977 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-str-large-12",
+  "tags": {
+    "latexcraft:worldgen/biome/has_structure/v3_str_lg_rubber_steel_refinery": [
+      "latexcraft:containment_citadel_grounds",
+      "latexcraft:rubber_wastes",
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_electro_polymer_marsh",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_lg_fanatic_monastery": [
+      "latexcraft:obsidian_spire_highlands",
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_volc_shattered_gloss_monoliths"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_lg_volcanic_slag_foundry": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_lg_sunken_aqueduct_ruins": [
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_glowing_estuary",
+      "latexcraft:v3_aqua_luminous_kelp_abyss",
+      "latexcraft:v3_aqua_opalescent_latex_lagoon",
+      "latexcraft:v3_aqua_phosphor_tidepools",
+      "latexcraft:v3_aqua_sunken_resin_atoll"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_lg_hollow_tree_sanctuary": [
+      "latexcraft:v3_lush_elastomer_mangroves",
+      "latexcraft:v3_lush_emerald_gloss_jungle",
+      "latexcraft:v3_lush_giant_canopy_sanctuary",
+      "latexcraft:v3_lush_primeval_rubber_rainforest",
+      "latexcraft:v3_lush_silkbark_oldgrowth",
+      "latexcraft:velvet_rubber_forest"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_lg_crystal_amphitheater": [
+      "latexcraft:amethyst_crystal_savanna",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_crys_violet_resonant_dunes"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_lg_ferro_garrison": [
+      "latexcraft:containment_citadel_grounds",
+      "latexcraft:rubber_wastes",
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_cinder_rubber_crags"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_lg_abyssal_dome_station": [
+      "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+      "latexcraft:v3_aqua_bioluminescent_trench",
+      "latexcraft:v3_aqua_crystal_shore_sea",
+      "latexcraft:v3_aqua_midnight_jellyfish_sea",
+      "latexcraft:v3_aqua_neon_coral_goo_reef"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_lg_obsidian_spire_keep": [
+      "latexcraft:obsidian_spire_highlands",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_lg_alchemical_conservatory": [
+      "latexcraft:metallic_canopy_glades",
+      "latexcraft:v3_lush_amber_sap_fen",
+      "latexcraft:v3_lush_dewdrop_latex_meadow",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_lush_velvet_moss_highlands",
+      "latexcraft:v3_lush_weeping_white_canopy"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_lg_zealot_inquisition_hall": [
+      "latexcraft:crimson_resin_grottos",
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_volc_obsidian_spire_wastes"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_lg_sovereign_viaduct": [
+      "latexcraft:bioluminescent_abyss_canyon",
+      "latexcraft:v3_crys_electro_polymer_marsh",
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_lush_overgrown_vine_gorge",
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon"
+    ],
+    "latexcraft:worldgen/structure/v3_large_structures": [
+      "latexcraft:v3_str_lg_abyssal_dome_station",
+      "latexcraft:v3_str_lg_alchemical_conservatory",
+      "latexcraft:v3_str_lg_crystal_amphitheater",
+      "latexcraft:v3_str_lg_fanatic_monastery",
+      "latexcraft:v3_str_lg_ferro_garrison",
+      "latexcraft:v3_str_lg_hollow_tree_sanctuary",
+      "latexcraft:v3_str_lg_obsidian_spire_keep",
+      "latexcraft:v3_str_lg_rubber_steel_refinery",
+      "latexcraft:v3_str_lg_sovereign_viaduct",
+      "latexcraft:v3_str_lg_sunken_aqueduct_ruins",
+      "latexcraft:v3_str_lg_volcanic_slag_foundry",
+      "latexcraft:v3_str_lg_zealot_inquisition_hall"
+    ]
+  },
+  "structures_meta": {
+    "tier": "large",
+    "count": 12,
+    "total_nbt_pieces": 40,
+    "structure_sets": [
+      {
+        "id": "latexcraft:v3_str_lg_industrial_fortresses",
+        "salt": 1342177283,
+        "spacing": 56,
+        "separation": 26,
+        "structures": [
+          "latexcraft:v3_str_lg_rubber_steel_refinery",
+          "latexcraft:v3_str_lg_ferro_garrison",
+          "latexcraft:v3_str_lg_sovereign_viaduct"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_fanatic_citadels",
+        "salt": 1342891037,
+        "spacing": 58,
+        "separation": 28,
+        "structures": [
+          "latexcraft:v3_str_lg_fanatic_monastery",
+          "latexcraft:v3_str_lg_zealot_inquisition_hall",
+          "latexcraft:v3_str_lg_crystal_amphitheater"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_volcanic_strongholds",
+        "salt": 1343519261,
+        "spacing": 60,
+        "separation": 28,
+        "structures": [
+          "latexcraft:v3_str_lg_volcanic_slag_foundry",
+          "latexcraft:v3_str_lg_obsidian_spire_keep"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_sanctuaries_and_abyss",
+        "salt": 1344198433,
+        "spacing": 54,
+        "separation": 25,
+        "structures": [
+          "latexcraft:v3_str_lg_sunken_aqueduct_ruins",
+          "latexcraft:v3_str_lg_abyssal_dome_station",
+          "latexcraft:v3_str_lg_hollow_tree_sanctuary",
+          "latexcraft:v3_str_lg_alchemical_conservatory"
+        ]
+      }
+    ],
+    "structures": [
+      {
+        "id": "latexcraft:v3_str_lg_rubber_steel_refinery",
+        "tier": "large",
+        "assembled_size": [
+          42,
+          25,
+          24
+        ],
+        "piece_count": 3,
+        "pieces": [
+          {
+            "piece": "v3_str_lg_rubber_steel_refinery_core",
+            "size": [
+              20,
+              25,
+              24
+            ],
+            "blocks": 5094,
+            "chests": 2,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_rubber_steel_refinery_east",
+            "size": [
+              11,
+              22,
+              20
+            ],
+            "blocks": 2292,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          },
+          {
+            "piece": "v3_str_lg_rubber_steel_refinery_west",
+            "size": [
+              11,
+              22,
+              20
+            ],
+            "blocks": 2214,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          }
+        ],
+        "chests": 4,
+        "spawners": 3,
+        "heightmap": "WORLD_SURFACE_WG",
+        "liquid_settings": "ignore_waterlogging",
+        "start_height": -5,
+        "terrain_adaptation": "beard_box",
+        "loot_table": "latexcraft:chests/v3_str_lg_rubber_steel_refinery",
+        "biome_tag": "#latexcraft:has_structure/v3_str_lg_rubber_steel_refinery",
+        "biomes": [
+          "latexcraft:containment_citadel_grounds",
+          "latexcraft:rubber_wastes",
+          "latexcraft:v3_crys_chrome_monolith_plains",
+          "latexcraft:v3_crys_electro_polymer_marsh",
+          "latexcraft:v3_crys_shattered_containment_grounds",
+          "latexcraft:v3_volc_vulcanized_ash_flats"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_fanatic_monastery",
+        "tier": "large",
+        "assembled_size": [
+          36,
+          26,
+          36
+        ],
+        "piece_count": 4,
+        "pieces": [
+          {
+            "piece": "v3_str_lg_fanatic_monastery_nw",
+            "size": [
+              18,
+              26,
+              18
+            ],
+            "blocks": 4485,
+            "chests": 0,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_fanatic_monastery_ne",
+            "size": [
+              18,
+              26,
+              18
+            ],
+            "blocks": 3271,
+            "chests": 2,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_fanatic_monastery_sw",
+            "size": [
+              18,
+              22,
+              18
+            ],
+            "blocks": 2687,
+            "chests": 1,
+            "spawners": 0,
+            "jigsaws": 1
+          },
+          {
+            "piece": "v3_str_lg_fanatic_monastery_se",
+            "size": [
+              18,
+              22,
+              18
+            ],
+            "blocks": 4341,
+            "chests": 2,
+            "spawners": 1,
+            "jigsaws": 1
+          }
+        ],
+        "chests": 5,
+        "spawners": 3,
+        "heightmap": "WORLD_SURFACE_WG",
+        "liquid_settings": "ignore_waterlogging",
+        "start_height": -5,
+        "terrain_adaptation": "beard_box",
+        "loot_table": "latexcraft:chests/v3_str_lg_fanatic_monastery",
+        "biome_tag": "#latexcraft:has_structure/v3_str_lg_fanatic_monastery",
+        "biomes": [
+          "latexcraft:obsidian_spire_highlands",
+          "latexcraft:v3_crys_alabaster_rubber_terraces",
+          "latexcraft:v3_crys_fanatic_cathedral_wastes",
+          "latexcraft:v3_crys_sovereign_crown_plateau",
+          "latexcraft:v3_volc_shattered_gloss_monoliths"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_volcanic_slag_foundry",
+        "tier": "large",
+        "assembled_size": [
+          44,
+          25,
+          24
+        ],
+        "piece_count": 3,
+        "pieces": [
+          {
+            "piece": "v3_str_lg_volcanic_slag_foundry_core",
+            "size": [
+              20,
+              25,
+              24
+            ],
+            "blocks": 4959,
+            "chests": 2,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_volcanic_slag_foundry_east",
+            "size": [
+              12,
+              23,
+              20
+            ],
+            "blocks": 2861,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          },
+          {
+            "piece": "v3_str_lg_volcanic_slag_foundry_west",
+            "size": [
+              12,
+              23,
+              20
+            ],
+            "blocks": 2467,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          }
+        ],
+        "chests": 4,
+        "spawners": 3,
+        "heightmap": "WORLD_SURFACE_WG",
+        "liquid_settings": "ignore_waterlogging",
+        "start_height": -5,
+        "terrain_adaptation": "beard_box",
+        "loot_table": "latexcraft:chests/v3_str_lg_volcanic_slag_foundry",
+        "biome_tag": "#latexcraft:has_structure/v3_str_lg_volcanic_slag_foundry",
+        "biomes": [
+          "latexcraft:v3_volc_black_lava_cascade_chasm",
+          "latexcraft:v3_volc_magma_vein_pillars",
+          "latexcraft:v3_volc_molten_latex_caldera",
+          "latexcraft:v3_volc_sulfur_vent_basin",
+          "latexcraft:v3_volc_vulcanized_ash_flats"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_sunken_aqueduct_ruins",
+        "tier": "large",
+        "assembled_size": [
+          44,
+          22,
+          22
+        ],
+        "piece_count": 3,
+        "pieces": [
+          {
+            "piece": "v3_str_lg_sunken_aqueduct_ruins_core",
+            "size": [
+              20,
+              22,
+              22
+            ],
+            "blocks": 3647,
+            "chests": 2,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_sunken_aqueduct_ruins_east",
+            "size": [
+              12,
+              20,
+              20
+            ],
+            "blocks": 1672,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          },
+          {
+            "piece": "v3_str_lg_sunken_aqueduct_ruins_west",
+            "size": [
+              12,
+              20,
+              20
+            ],
+            "blocks": 1681,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          }
+        ],
+        "chests": 4,
+        "spawners": 3,
+        "heightmap": "OCEAN_FLOOR_WG",
+        "liquid_settings": "apply_waterlogging",
+        "start_height": -5,
+        "terrain_adaptation": "beard_box",
+        "loot_table": "latexcraft:chests/v3_str_lg_sunken_aqueduct_ruins",
+        "biome_tag": "#latexcraft:has_structure/v3_str_lg_sunken_aqueduct_ruins",
+        "biomes": [
+          "latexcraft:v3_aqua_bioluminescent_trench",
+          "latexcraft:v3_aqua_glowing_estuary",
+          "latexcraft:v3_aqua_luminous_kelp_abyss",
+          "latexcraft:v3_aqua_opalescent_latex_lagoon",
+          "latexcraft:v3_aqua_phosphor_tidepools",
+          "latexcraft:v3_aqua_sunken_resin_atoll"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_hollow_tree_sanctuary",
+        "tier": "large",
+        "assembled_size": [
+          34,
+          29,
+          34
+        ],
+        "piece_count": 4,
+        "pieces": [
+          {
+            "piece": "v3_str_lg_hollow_tree_sanctuary_nw",
+            "size": [
+              17,
+              29,
+              17
+            ],
+            "blocks": 3176,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_hollow_tree_sanctuary_ne",
+            "size": [
+              17,
+              29,
+              17
+            ],
+            "blocks": 3188,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_hollow_tree_sanctuary_sw",
+            "size": [
+              17,
+              29,
+              17
+            ],
+            "blocks": 3188,
+            "chests": 1,
+            "spawners": 0,
+            "jigsaws": 1
+          },
+          {
+            "piece": "v3_str_lg_hollow_tree_sanctuary_se",
+            "size": [
+              17,
+              29,
+              17
+            ],
+            "blocks": 3183,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          }
+        ],
+        "chests": 4,
+        "spawners": 3,
+        "heightmap": "WORLD_SURFACE_WG",
+        "liquid_settings": "ignore_waterlogging",
+        "start_height": -5,
+        "terrain_adaptation": "beard_thin",
+        "loot_table": "latexcraft:chests/v3_str_lg_hollow_tree_sanctuary",
+        "biome_tag": "#latexcraft:has_structure/v3_str_lg_hollow_tree_sanctuary",
+        "biomes": [
+          "latexcraft:v3_lush_elastomer_mangroves",
+          "latexcraft:v3_lush_emerald_gloss_jungle",
+          "latexcraft:v3_lush_giant_canopy_sanctuary",
+          "latexcraft:v3_lush_primeval_rubber_rainforest",
+          "latexcraft:v3_lush_silkbark_oldgrowth",
+          "latexcraft:velvet_rubber_forest"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_crystal_amphitheater",
+        "tier": "large",
+        "assembled_size": [
+          38,
+          25,
+          38
+        ],
+        "piece_count": 4,
+        "pieces": [
+          {
+            "piece": "v3_str_lg_crystal_amphitheater_nw",
+            "size": [
+              19,
+              25,
+              19
+            ],
+            "blocks": 2620,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_crystal_amphitheater_ne",
+            "size": [
+              19,
+              25,
+              19
+            ],
+            "blocks": 2623,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_crystal_amphitheater_sw",
+            "size": [
+              19,
+              25,
+              19
+            ],
+            "blocks": 2621,
+            "chests": 1,
+            "spawners": 0,
+            "jigsaws": 1
+          },
+          {
+            "piece": "v3_str_lg_crystal_amphitheater_se",
+            "size": [
+              19,
+              25,
+              19
+            ],
+            "blocks": 2616,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          }
+        ],
+        "chests": 4,
+        "spawners": 3,
+        "heightmap": "WORLD_SURFACE_WG",
+        "liquid_settings": "ignore_waterlogging",
+        "start_height": -5,
+        "terrain_adaptation": "beard_box",
+        "loot_table": "latexcraft:chests/v3_str_lg_crystal_amphitheater",
+        "biome_tag": "#latexcraft:has_structure/v3_str_lg_crystal_amphitheater",
+        "biomes": [
+          "latexcraft:amethyst_crystal_savanna",
+          "latexcraft:v3_crys_cinnabar_crystal_steppe",
+          "latexcraft:v3_crys_mirror_gloss_salt_flats",
+          "latexcraft:v3_crys_prismatic_quartz_spirelands",
+          "latexcraft:v3_crys_sovereign_crown_plateau",
+          "latexcraft:v3_crys_violet_resonant_dunes"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_ferro_garrison",
+        "tier": "large",
+        "assembled_size": [
+          42,
+          23,
+          26
+        ],
+        "piece_count": 3,
+        "pieces": [
+          {
+            "piece": "v3_str_lg_ferro_garrison_core",
+            "size": [
+              20,
+              23,
+              26
+            ],
+            "blocks": 5292,
+            "chests": 2,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_ferro_garrison_east",
+            "size": [
+              11,
+              21,
+              22
+            ],
+            "blocks": 2673,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          },
+          {
+            "piece": "v3_str_lg_ferro_garrison_west",
+            "size": [
+              11,
+              21,
+              22
+            ],
+            "blocks": 2369,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          }
+        ],
+        "chests": 4,
+        "spawners": 3,
+        "heightmap": "WORLD_SURFACE_WG",
+        "liquid_settings": "ignore_waterlogging",
+        "start_height": -5,
+        "terrain_adaptation": "beard_box",
+        "loot_table": "latexcraft:chests/v3_str_lg_ferro_garrison",
+        "biome_tag": "#latexcraft:has_structure/v3_str_lg_ferro_garrison",
+        "biomes": [
+          "latexcraft:containment_citadel_grounds",
+          "latexcraft:rubber_wastes",
+          "latexcraft:v3_crys_chrome_monolith_plains",
+          "latexcraft:v3_crys_shattered_containment_grounds",
+          "latexcraft:v3_volc_charred_polymer_canyon",
+          "latexcraft:v3_volc_cinder_rubber_crags"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_abyssal_dome_station",
+        "tier": "large",
+        "assembled_size": [
+          44,
+          23,
+          24
+        ],
+        "piece_count": 3,
+        "pieces": [
+          {
+            "piece": "v3_str_lg_abyssal_dome_station_core",
+            "size": [
+              20,
+              23,
+              24
+            ],
+            "blocks": 3972,
+            "chests": 2,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_abyssal_dome_station_east",
+            "size": [
+              12,
+              21,
+              20
+            ],
+            "blocks": 1778,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          },
+          {
+            "piece": "v3_str_lg_abyssal_dome_station_west",
+            "size": [
+              12,
+              21,
+              20
+            ],
+            "blocks": 1744,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          }
+        ],
+        "chests": 4,
+        "spawners": 3,
+        "heightmap": "OCEAN_FLOOR_WG",
+        "liquid_settings": "ignore_waterlogging",
+        "start_height": -5,
+        "terrain_adaptation": "beard_box",
+        "loot_table": "latexcraft:chests/v3_str_lg_abyssal_dome_station",
+        "biome_tag": "#latexcraft:has_structure/v3_str_lg_abyssal_dome_station",
+        "biomes": [
+          "latexcraft:v3_aqua_abyssal_thermal_chimneys",
+          "latexcraft:v3_aqua_bioluminescent_trench",
+          "latexcraft:v3_aqua_crystal_shore_sea",
+          "latexcraft:v3_aqua_midnight_jellyfish_sea",
+          "latexcraft:v3_aqua_neon_coral_goo_reef"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_obsidian_spire_keep",
+        "tier": "large",
+        "assembled_size": [
+          30,
+          31,
+          30
+        ],
+        "piece_count": 3,
+        "pieces": [
+          {
+            "piece": "v3_str_lg_obsidian_spire_keep_core",
+            "size": [
+              20,
+              31,
+              20
+            ],
+            "blocks": 4312,
+            "chests": 2,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_obsidian_spire_keep_east",
+            "size": [
+              10,
+              24,
+              16
+            ],
+            "blocks": 1866,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          },
+          {
+            "piece": "v3_str_lg_obsidian_spire_keep_north",
+            "size": [
+              16,
+              24,
+              10
+            ],
+            "blocks": 1664,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          }
+        ],
+        "chests": 4,
+        "spawners": 3,
+        "heightmap": "WORLD_SURFACE_WG",
+        "liquid_settings": "ignore_waterlogging",
+        "start_height": -5,
+        "terrain_adaptation": "beard_box",
+        "loot_table": "latexcraft:chests/v3_str_lg_obsidian_spire_keep",
+        "biome_tag": "#latexcraft:has_structure/v3_str_lg_obsidian_spire_keep",
+        "biomes": [
+          "latexcraft:obsidian_spire_highlands",
+          "latexcraft:v3_volc_cinder_rubber_crags",
+          "latexcraft:v3_volc_emissive_needle_badlands",
+          "latexcraft:v3_volc_magma_vein_pillars",
+          "latexcraft:v3_volc_obsidian_spire_wastes",
+          "latexcraft:v3_volc_shattered_gloss_monoliths"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_alchemical_conservatory",
+        "tier": "large",
+        "assembled_size": [
+          36,
+          25,
+          36
+        ],
+        "piece_count": 4,
+        "pieces": [
+          {
+            "piece": "v3_str_lg_alchemical_conservatory_nw",
+            "size": [
+              18,
+              25,
+              18
+            ],
+            "blocks": 2439,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_alchemical_conservatory_ne",
+            "size": [
+              18,
+              25,
+              18
+            ],
+            "blocks": 2425,
+            "chests": 2,
+            "spawners": 0,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_alchemical_conservatory_sw",
+            "size": [
+              18,
+              25,
+              18
+            ],
+            "blocks": 2421,
+            "chests": 0,
+            "spawners": 1,
+            "jigsaws": 1
+          },
+          {
+            "piece": "v3_str_lg_alchemical_conservatory_se",
+            "size": [
+              18,
+              25,
+              18
+            ],
+            "blocks": 2426,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          }
+        ],
+        "chests": 4,
+        "spawners": 3,
+        "heightmap": "WORLD_SURFACE_WG",
+        "liquid_settings": "ignore_waterlogging",
+        "start_height": -5,
+        "terrain_adaptation": "beard_box",
+        "loot_table": "latexcraft:chests/v3_str_lg_alchemical_conservatory",
+        "biome_tag": "#latexcraft:has_structure/v3_str_lg_alchemical_conservatory",
+        "biomes": [
+          "latexcraft:metallic_canopy_glades",
+          "latexcraft:v3_lush_amber_sap_fen",
+          "latexcraft:v3_lush_dewdrop_latex_meadow",
+          "latexcraft:v3_lush_overgrown_vine_gorge",
+          "latexcraft:v3_lush_velvet_moss_highlands",
+          "latexcraft:v3_lush_weeping_white_canopy"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_zealot_inquisition_hall",
+        "tier": "large",
+        "assembled_size": [
+          42,
+          25,
+          26
+        ],
+        "piece_count": 3,
+        "pieces": [
+          {
+            "piece": "v3_str_lg_zealot_inquisition_hall_core",
+            "size": [
+              20,
+              25,
+              26
+            ],
+            "blocks": 7360,
+            "chests": 2,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_zealot_inquisition_hall_east",
+            "size": [
+              11,
+              21,
+              22
+            ],
+            "blocks": 2595,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          },
+          {
+            "piece": "v3_str_lg_zealot_inquisition_hall_west",
+            "size": [
+              11,
+              21,
+              22
+            ],
+            "blocks": 2468,
+            "chests": 2,
+            "spawners": 1,
+            "jigsaws": 1
+          }
+        ],
+        "chests": 5,
+        "spawners": 3,
+        "heightmap": "WORLD_SURFACE_WG",
+        "liquid_settings": "ignore_waterlogging",
+        "start_height": -5,
+        "terrain_adaptation": "beard_box",
+        "loot_table": "latexcraft:chests/v3_str_lg_zealot_inquisition_hall",
+        "biome_tag": "#latexcraft:has_structure/v3_str_lg_zealot_inquisition_hall",
+        "biomes": [
+          "latexcraft:crimson_resin_grottos",
+          "latexcraft:v3_crys_alabaster_rubber_terraces",
+          "latexcraft:v3_crys_fanatic_cathedral_wastes",
+          "latexcraft:v3_crys_shattered_containment_grounds",
+          "latexcraft:v3_volc_obsidian_spire_wastes"
+        ]
+      },
+      {
+        "id": "latexcraft:v3_str_lg_sovereign_viaduct",
+        "tier": "large",
+        "assembled_size": [
+          44,
+          26,
+          28
+        ],
+        "piece_count": 3,
+        "pieces": [
+          {
+            "piece": "v3_str_lg_sovereign_viaduct_core",
+            "size": [
+              20,
+              26,
+              28
+            ],
+            "blocks": 4401,
+            "chests": 2,
+            "spawners": 1,
+            "jigsaws": 2
+          },
+          {
+            "piece": "v3_str_lg_sovereign_viaduct_east",
+            "size": [
+              12,
+              22,
+              20
+            ],
+            "blocks": 2078,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          },
+          {
+            "piece": "v3_str_lg_sovereign_viaduct_west",
+            "size": [
+              12,
+              22,
+              20
+            ],
+            "blocks": 2099,
+            "chests": 1,
+            "spawners": 1,
+            "jigsaws": 1
+          }
+        ],
+        "chests": 4,
+        "spawners": 3,
+        "heightmap": "WORLD_SURFACE_WG",
+        "liquid_settings": "ignore_waterlogging",
+        "start_height": -6,
+        "terrain_adaptation": "beard_thin",
+        "loot_table": "latexcraft:chests/v3_str_lg_sovereign_viaduct",
+        "biome_tag": "#latexcraft:has_structure/v3_str_lg_sovereign_viaduct",
+        "biomes": [
+          "latexcraft:bioluminescent_abyss_canyon",
+          "latexcraft:v3_crys_electro_polymer_marsh",
+          "latexcraft:v3_crys_prismatic_quartz_spirelands",
+          "latexcraft:v3_lush_overgrown_vine_gorge",
+          "latexcraft:v3_volc_black_lava_cascade_chasm",
+          "latexcraft:v3_volc_charred_polymer_canyon"
+        ]
+      }
+    ]
+  }
+}

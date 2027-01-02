@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v4.land;
 
 import com.latexcraft.ModIds;
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -282,7 +283,19 @@ public final class RubberSlimePupEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSoundsV2.PET_BOWL_LAP.get();
+        return ModSoundsV2.V4_PUP_SQUEAK.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 320;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
     }
 
     @Override
@@ -302,7 +315,7 @@ public final class RubberSlimePupEntity extends PathfinderMob {
 
     @Override
     protected float getSoundVolume() {
-        return 0.52F;
+        return 0.50F;
     }
 
     /** Periodic playful rubbery bounce when moving excitedly or tempted by a goo ball. */

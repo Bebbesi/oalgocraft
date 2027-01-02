@@ -1,0 +1,24 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "primary": "latexcraft:vulcanized_rubber",
+  "catalyst": [
+    "latexcraft:chrome_ferrite_ingot",
+    "minecraft:iron_ingot"
+  ],
+  "fluid_kind": "any_latex",
+  "fluid_amount": 250,
+  "min_heat": 250,
+  "result": {
+    "id": "latexcraft:rubber_steel_ingot",
+    "count": 3
+  },
+  "byproduct": {
+    "id": "latexcraft:rubber_steel_nugget",
+    "count": 2
+  },
+  "byproduct_chance": 0.35,
+  "cooking_time": 160,
+  "fe_per_tick": 36,
+  "experience": 0.8,
+  "group": "rubber_steel_ingot"
+}

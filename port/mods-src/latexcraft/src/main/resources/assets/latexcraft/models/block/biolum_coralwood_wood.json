@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/biolum_coralwood_log",
+    "side": "latexcraft:block/biolum_coralwood_log"
+  }
+}

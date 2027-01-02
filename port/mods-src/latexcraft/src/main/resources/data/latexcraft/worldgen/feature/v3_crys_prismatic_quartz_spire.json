@@ -1,0 +1,781 @@
+{
+  "type": "minecraft:overlay",
+  "features": [
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 4
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:iridescent_obsidian_pillar_rock",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:amethyst_geode_bricks",
+                  "weight": 2
+                }
+              ]
+            }
+          },
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 4,
+              "max_inclusive": 7
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:amethyst_latex_geode_core",
+                  "weight": 4
+                },
+                {
+                  "data": "latexcraft:tinted_containment_glass",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:containment_glass",
+                  "weight": 2
+                }
+              ]
+            }
+          },
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 4
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:containment_glass",
+                  "weight": 4
+                },
+                {
+                  "data": "latexcraft:amethyst_latex_panel",
+                  "weight": 3
+                }
+              ]
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "id": "latexcraft:rose_crystal_spire"
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": []
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 3
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:amethyst_geode_bricks",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:iridescent_obsidian_pillar_rock",
+                  "weight": 2
+                }
+              ]
+            }
+          },
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 4
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:tinted_containment_glass",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:amethyst_latex_geode_core",
+                  "weight": 3
+                }
+              ]
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:rose_crystal_spire",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:chrome_mineral_cluster",
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "offset": [
+                0,
+                -1,
+                0
+              ],
+              "tag": "minecraft:air"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 3
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:amethyst_geode_bricks",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:iridescent_obsidian_pillar_rock",
+                  "weight": 2
+                }
+              ]
+            }
+          },
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 4
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:tinted_containment_glass",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:amethyst_latex_geode_core",
+                  "weight": 3
+                }
+              ]
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:rose_crystal_spire",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:chrome_mineral_cluster",
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": -1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "offset": [
+                0,
+                -1,
+                0
+              ],
+              "tag": "minecraft:air"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 3
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:amethyst_geode_bricks",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:iridescent_obsidian_pillar_rock",
+                  "weight": 2
+                }
+              ]
+            }
+          },
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 4
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:tinted_containment_glass",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:amethyst_latex_geode_core",
+                  "weight": 3
+                }
+              ]
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:rose_crystal_spire",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:chrome_mineral_cluster",
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "offset": [
+                0,
+                -1,
+                0
+              ],
+              "tag": "minecraft:air"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 3
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:amethyst_geode_bricks",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:iridescent_obsidian_pillar_rock",
+                  "weight": 2
+                }
+              ]
+            }
+          },
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 2,
+              "max_inclusive": 4
+            },
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:tinted_containment_glass",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:amethyst_latex_geode_core",
+                  "weight": 3
+                }
+              ]
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:rose_crystal_spire",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:chrome_mineral_cluster",
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 0,
+          "y": 0,
+          "z": -1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "offset": [
+                0,
+                -1,
+                0
+              ],
+              "tag": "minecraft:air"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 2
+            },
+            "provider": {
+              "id": "latexcraft:amethyst_latex_geode_core"
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:glowing_resin_geode_bud",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:obsidian_latex_crystal",
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:rarity_filter",
+          "chance": 2
+        },
+        {
+          "type": "minecraft:offset",
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "offset": [
+                0,
+                -1,
+                0
+              ],
+              "tag": "minecraft:air"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 2
+            },
+            "provider": {
+              "id": "latexcraft:amethyst_latex_geode_core"
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:glowing_resin_geode_bud",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:obsidian_latex_crystal",
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:rarity_filter",
+          "chance": 2
+        },
+        {
+          "type": "minecraft:offset",
+          "x": -1,
+          "y": 0,
+          "z": 1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "offset": [
+                0,
+                -1,
+                0
+              ],
+              "tag": "minecraft:air"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 2
+            },
+            "provider": {
+              "id": "latexcraft:amethyst_latex_geode_core"
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:glowing_resin_geode_bud",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:obsidian_latex_crystal",
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:rarity_filter",
+          "chance": 2
+        },
+        {
+          "type": "minecraft:offset",
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "offset": [
+                0,
+                -1,
+                0
+              ],
+              "tag": "minecraft:air"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:block_column",
+        "allowed_placement": {
+          "type": "minecraft:matching_block_tag",
+          "tag": "minecraft:air"
+        },
+        "direction": "up",
+        "layers": [
+          {
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 2
+            },
+            "provider": {
+              "id": "latexcraft:amethyst_latex_geode_core"
+            }
+          },
+          {
+            "height": 1,
+            "provider": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:glowing_resin_geode_bud",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:obsidian_latex_crystal",
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        ],
+        "prioritize_tip": true
+      },
+      "placement": [
+        {
+          "type": "minecraft:rarity_filter",
+          "chance": 2
+        },
+        {
+          "type": "minecraft:offset",
+          "x": -1,
+          "y": 0,
+          "z": -1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "offset": [
+                0,
+                -1,
+                0
+              ],
+              "tag": "minecraft:air"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:violet_neon_tube",
+          "properties": {
+            "axis": "y"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:rarity_filter",
+          "chance": 2
+        },
+        {
+          "type": "minecraft:offset",
+          "x": 0,
+          "y": 5,
+          "z": 1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air"
+          }
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "id": "latexcraft:violet_neon_tube",
+          "properties": {
+            "axis": "y"
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:rarity_filter",
+          "chance": 2
+        },
+        {
+          "type": "minecraft:offset",
+          "x": 0,
+          "y": 5,
+          "z": -1
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air"
+          }
+        }
+      ]
+    }
+  ]
+}

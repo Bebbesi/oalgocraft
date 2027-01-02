@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:vacuum_condenser_rubber_pearl",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_light_module",
+    "count": 2
+  },
+  "processing_time": 190,
+  "experience": 0.7,
+  "group": "bio_synthesizer_light_module",
+  "secondary": "latexcraft:bioluminescent_lily_pad",
+  "byproduct": {
+    "id": "latexcraft:bio_synthesizer_luminous_resin",
+    "count": 1
+  },
+  "byproduct_chance": 0.2
+}

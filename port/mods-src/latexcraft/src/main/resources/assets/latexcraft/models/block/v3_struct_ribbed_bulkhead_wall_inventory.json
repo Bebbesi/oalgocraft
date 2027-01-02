@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "latexcraft:block/v3_struct_ribbed_bulkhead_0"
+  }
+}

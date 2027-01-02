@@ -1,0 +1,166 @@
+{
+  "type": "minecraft:fallen_tree",
+  "trunk_provider": {
+    "id": "latexcraft:crimson_resin_log",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "log_length": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 5,
+    "max_inclusive": 8
+  },
+  "log_decorators": [
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": "latexcraft:crimson_velvet_cap_fungus",
+            "weight": 5
+          },
+          {
+            "data": "latexcraft:crimson_spore_cap",
+            "weight": 4
+          },
+          {
+            "data": "latexcraft:velvet_moss_carpet",
+            "weight": 4
+          }
+        ]
+      },
+      "directions": [
+        "up"
+      ],
+      "probability": 0.36
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "north"
+        }
+      },
+      "directions": [
+        "north"
+      ],
+      "probability": 0.18
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "south"
+        }
+      },
+      "directions": [
+        "south"
+      ],
+      "probability": 0.18
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "east"
+        }
+      },
+      "directions": [
+        "east"
+      ],
+      "probability": 0.18
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "west"
+        }
+      },
+      "directions": [
+        "west"
+      ],
+      "probability": 0.18
+    }
+  ],
+  "stump_decorators": [
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": "latexcraft:crimson_velvet_cap_fungus",
+            "weight": 5
+          },
+          {
+            "data": "latexcraft:crimson_spore_cap",
+            "weight": 4
+          }
+        ]
+      },
+      "directions": [
+        "up"
+      ],
+      "probability": 0.34
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "north"
+        }
+      },
+      "directions": [
+        "north"
+      ],
+      "probability": 0.22
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "south"
+        }
+      },
+      "directions": [
+        "south"
+      ],
+      "probability": 0.22
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "east"
+        }
+      },
+      "directions": [
+        "east"
+      ],
+      "probability": 0.22
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "west"
+        }
+      },
+      "directions": [
+        "west"
+      ],
+      "probability": 0.22
+    }
+  ]
+}

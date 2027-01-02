@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "waterlogged=false": {
+      "model": "latexcraft:block/v3_struct_scorched_chrome_grating"
+    },
+    "waterlogged=true": {
+      "model": "latexcraft:block/v3_struct_scorched_chrome_grating"
+    }
+  }
+}

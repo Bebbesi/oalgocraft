@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:raw_ferro_polymer"
+  },
+  "result": {
+    "id": "latexcraft:raw_ferro_polymer_block",
+    "count": 1
+  }
+}

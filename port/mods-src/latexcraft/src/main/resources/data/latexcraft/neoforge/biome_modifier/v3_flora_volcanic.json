@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_volcanic_latex",
+  "features": [
+    "latexcraft:v3_flora_volcanic_cinder_scrub",
+    "latexcraft:v3_flora_spire_volcanic_outcrop",
+    "latexcraft:v3_flora_sulfur_reed_vents"
+  ],
+  "step": "vegetal_decoration"
+}

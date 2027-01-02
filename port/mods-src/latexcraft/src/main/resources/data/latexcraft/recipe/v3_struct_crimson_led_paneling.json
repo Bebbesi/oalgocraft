@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    "RGR",
+    "BBB"
+  ],
+  "key": {
+    "B": "latexcraft:v3_struct_ribbed_bulkhead",
+    "R": "latexcraft:crimson_latex_block",
+    "G": "minecraft:redstone"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_crimson_led_paneling",
+    "count": 6
+  }
+}

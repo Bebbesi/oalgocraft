@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/biolum_coralwood_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/biolum_coralwood_planks"
+    },
+    "type=top": {
+      "model": "latexcraft:block/biolum_coralwood_slab_top"
+    }
+  }
+}

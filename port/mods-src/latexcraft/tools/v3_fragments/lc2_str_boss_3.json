@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-str-boss-3",
+  "lang_en": {
+    "structure.latexcraft.v3_boss_arena_prismatic_sanctum": "Prismatic Spire Sanctum",
+    "structure.latexcraft.v3_boss_arena_brood_nexus": "Deep Cavern Brood Nexus"
+  },
+  "lang_it": {
+    "structure.latexcraft.v3_boss_arena_prismatic_sanctum": "Santuario delle Guglie Prismatiche",
+    "structure.latexcraft.v3_boss_arena_brood_nexus": "Nesso della Covata delle Caverne Profonde"
+  },
+  "tags": {
+    "latexcraft:worldgen/structure/v3_boss_arenas": [
+      "latexcraft:v3_boss_arena_prismatic_sanctum",
+      "latexcraft:v3_boss_arena_brood_nexus"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_boss_arena_prismatic_sanctum": [
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_crys_violet_resonant_dunes"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_boss_arena_brood_nexus": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows"
+    ]
+  }
+}

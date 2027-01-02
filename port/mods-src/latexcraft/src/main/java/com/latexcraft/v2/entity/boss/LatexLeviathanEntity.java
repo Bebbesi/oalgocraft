@@ -7,6 +7,7 @@ import com.latexcraft.v2.effect.ModEffectsV2;
 import com.latexcraft.v2.entity.cultist.ModMobCultistV2;
 import com.latexcraft.v2.entity.goo.ModMobGooV2;
 import com.latexcraft.v2.tree.ModLatexTreeV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -162,7 +163,7 @@ public class LatexLeviathanEntity extends Monster {
         if (triggerPlayer != null && !triggerPlayer.isCreative() && !triggerPlayer.isSpectator()) {
             this.setTarget(triggerPlayer);
         }
-        level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.2F, 0.88F);
+        level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.06F, 0.88F);
         spawnRoarParticles(level);
     }
 
@@ -375,7 +376,7 @@ public class LatexLeviathanEntity extends Monster {
                 this.blockPosition(),
                 ModSoundsV2.LEVIATHAN_ROAR.get(),
                 SoundSource.HOSTILE,
-                1.85F,
+                0.99F,
                 1.12F);
         spawnSlamWarningRing(level, this.pendingSlamTelegraphTicks);
     }
@@ -416,7 +417,7 @@ public class LatexLeviathanEntity extends Monster {
                 this.blockPosition(),
                 ModSoundsV2.LEVIATHAN_ROAR.get(),
                 SoundSource.HOSTILE,
-                2.5F,
+                1.13F,
                 nextPhase == BossPhase.PHASE_3_ABYSSAL_APEX ? 0.78F : 0.90F
         );
         spawnRoarParticles(level);
@@ -440,7 +441,7 @@ public class LatexLeviathanEntity extends Monster {
                 this.blockPosition(),
                 ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(),
                 SoundSource.HOSTILE,
-                2.0F,
+                1.02F,
                 0.85F + this.random.nextFloat() * 0.2F
         );
 
@@ -481,7 +482,7 @@ public class LatexLeviathanEntity extends Monster {
     /** Phase 2/3 rubber-bound snare burst + add reinforcements (stalkers/cultists). */
     private void performSnareBurstAndSummon(ServerLevel level) {
         setSyncedInt(DATA_ROAR_TIMER, 22);
-        level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.0F, 1.02F);
+        level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.02F, 1.02F);
 
         double radius = LeviathanPhaseMath.snareBurstRadius(this.currentPhase);
         int boundTicks = LeviathanPhaseMath.snareBoundDurationTicks(this.currentPhase);
@@ -645,7 +646,7 @@ public class LatexLeviathanEntity extends Monster {
                 this.blockPosition(),
                 ModSoundsV2.GRATE_CLANK.get(),
                 SoundSource.HOSTILE,
-                1.65F,
+                0.94F,
                 0.48F
         );
         level.playSound(
@@ -653,7 +654,7 @@ public class LatexLeviathanEntity extends Monster {
                 this.blockPosition(),
                 ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(),
                 SoundSource.HOSTILE,
-                2.0F,
+                1.02F,
                 0.72F
         );
 
@@ -710,7 +711,7 @@ public class LatexLeviathanEntity extends Monster {
                     this.blockPosition(),
                     ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(),
                     SoundSource.HOSTILE,
-                    1.35F,
+                    0.88F,
                     0.95F
             );
         }
@@ -732,7 +733,7 @@ public class LatexLeviathanEntity extends Monster {
                     this.blockPosition(),
                     ModSoundsV2.LEVIATHAN_ROAR.get(),
                     SoundSource.HOSTILE,
-                    2.6F,
+                    1.15F,
                     0.68F
             );
             spawnDeathExplosionParticles(serverLevel);
@@ -895,6 +896,23 @@ public class LatexLeviathanEntity extends Monster {
     @Override
     protected SoundEvent getAmbientSound() {
         return ModSoundsV2.LEVIATHAN_ROAR.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 360;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.85F;
     }
 
     @Override

@@ -1,0 +1,478 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "latexcraft:block/v3_flora_fungi_crimson_shelf",
+    "particle": "latexcraft:block/v3_flora_fungi_crimson_shelf"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        68,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        68,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "upper_cap",
+      "from": [
+        2.2,
+        9.2,
+        9.2
+      ],
+      "to": [
+        13.8,
+        11.4,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "upper_gill",
+      "from": [
+        3.2,
+        8.2,
+        10.2
+      ],
+      "to": [
+        12.8,
+        9.2,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "mid_cap",
+      "from": [
+        4.0,
+        5.4,
+        10.0
+      ],
+      "to": [
+        14.4,
+        7.2,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "mid_gill",
+      "from": [
+        4.8,
+        4.6,
+        10.8
+      ],
+      "to": [
+        13.6,
+        5.4,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            7.5,
+            9.0,
+            9.5
+          ],
+          "texture": "#all"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "low_cap",
+      "from": [
+        2.4,
+        2.4,
+        11.2
+      ],
+      "to": [
+        9.8,
+        3.8,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

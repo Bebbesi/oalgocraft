@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MGM",
+    "GCG",
+    "MGM"
+  ],
+  "key": {
+    "M": "latexcraft:v3_struct_temple_monolith_block",
+    "G": "minecraft:gold_nugget",
+    "C": "latexcraft:crimson_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_chiseled_sovereign_keystone",
+    "count": 4
+  }
+}

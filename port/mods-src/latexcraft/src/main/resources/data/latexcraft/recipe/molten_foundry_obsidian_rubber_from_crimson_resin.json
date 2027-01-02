@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:crimson_resin_stone",
+  "secondary": "latexcraft:molten_foundry_slag_catalyst",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:molten_foundry_obsidian_rubber_ingot",
+    "count": 2
+  },
+  "cooking_time": 200,
+  "experience": 1.1,
+  "group": "molten_foundry_obsidian_rubber_ingot"
+}

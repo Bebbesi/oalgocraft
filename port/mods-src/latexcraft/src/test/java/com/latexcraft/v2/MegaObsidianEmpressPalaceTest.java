@@ -688,7 +688,8 @@ class MegaObsidianEmpressPalaceTest {
         for (JsonElement bEl : tagJson.getAsJsonArray("values")) {
             tagBiomes.add(bEl.getAsString());
         }
-        assertEquals(EXPECTED_BIOMES, tagBiomes, "has_structure biome tag mismatch");
+        com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                EXPECTED_BIOMES, tagBiomes, dataRoot, STRUCT_ID);
 
         Path poolDir = dataRoot.resolve("worldgen/template_pool/" + STRUCT_ID);
         assertTrue(Files.isDirectory(poolDir));

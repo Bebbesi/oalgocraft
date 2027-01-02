@@ -1,0 +1,66 @@
+{
+  "type": "minecraft:stepped_column_cluster",
+  "block": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:v3_geo_rock_fractured_basalt",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:vulcanized_basalt",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:v3_geo_rock_molten_veined",
+        "weight": 3
+      },
+      {
+        "data": "latexcraft:goo_infused_basalt",
+        "weight": 2
+      }
+    ]
+  },
+  "can_replace": {
+    "type": "minecraft:matching_block_tag",
+    "tag": "minecraft:air"
+  },
+  "continue_through": {
+    "type": "minecraft:matching_blocks",
+    "blocks": [
+      "latexcraft:v3_geo_rock_fractured_basalt",
+      "latexcraft:vulcanized_basalt",
+      "latexcraft:v3_geo_rock_molten_veined",
+      "latexcraft:goo_infused_basalt"
+    ]
+  },
+  "cannot_place_on": [
+    "latexcraft:molten_latex_block",
+    "latexcraft:black_liquid_latex_block",
+    "latexcraft:white_liquid_latex_block",
+    "latexcraft:liquid_goo_block",
+    "minecraft:bedrock",
+    "minecraft:water",
+    "minecraft:lava"
+  ],
+  "cluster_reach": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 4
+  },
+  "column_count": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 12,
+    "max_inclusive": 22
+  },
+  "column_reach": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 2
+  },
+  "height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 4,
+    "max_inclusive": 10
+  }
+}

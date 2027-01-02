@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "G G",
+    "OLO",
+    " B "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "O": "latexcraft:polished_vulcanized_basalt",
+    "L": "latexcraft:raw_latex_bottle",
+    "B": "latexcraft:chiseled_vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_ritual_offering_basin",
+    "count": 1
+  }
+}

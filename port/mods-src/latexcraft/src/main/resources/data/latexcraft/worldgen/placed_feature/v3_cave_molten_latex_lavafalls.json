@@ -1,0 +1,32 @@
+{
+  "feature": "latexcraft:v3_cave_molten_latex_lavafalls",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 28
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": -56
+        },
+        "max_inclusive": {
+          "absolute": 18
+        }
+      }
+    },
+    {
+      "type": "minecraft:surface_relative_threshold_filter",
+      "heightmap": "OCEAN_FLOOR_WG",
+      "max_inclusive": -8
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

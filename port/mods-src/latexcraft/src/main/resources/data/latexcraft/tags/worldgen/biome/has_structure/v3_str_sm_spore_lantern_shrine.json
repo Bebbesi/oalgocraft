@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_cave_flooded_biolum_grotto",
+    "latexcraft:v3_cave_hanging_tendril_caverns",
+    "latexcraft:v3_cave_liquid_white_aquifers",
+    "latexcraft:v3_cave_spore_lantern_hollows"
+  ]
+}

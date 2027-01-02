@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "latexcraft:block/giant_rose_mushroom_cap_v3",
+    "side": "latexcraft:block/giant_rose_mushroom_cap_side_v3",
+    "bottom": "latexcraft:block/giant_rose_mushroom_cap_bottom_v3",
+    "particle": "latexcraft:block/giant_rose_mushroom_cap_v3"
+  }
+}

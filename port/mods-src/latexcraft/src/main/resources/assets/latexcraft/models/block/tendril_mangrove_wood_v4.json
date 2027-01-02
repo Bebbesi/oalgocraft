@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/tendril_mangrove_log_v4",
+    "side": "latexcraft:block/tendril_mangrove_log_v4"
+  }
+}

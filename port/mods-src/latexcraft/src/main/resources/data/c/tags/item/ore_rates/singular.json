@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:abyssal_aluminum_ore",
+    "latexcraft:abyssal_coal_ore",
+    "latexcraft:abyssal_diamond_ore",
+    "latexcraft:abyssal_emerald_ore",
+    "latexcraft:abyssal_gold_ore",
+    "latexcraft:abyssal_iron_ore",
+    "latexcraft:abyssal_nickel_ore",
+    "latexcraft:abyssal_platinum_ore",
+    "latexcraft:abyssal_silver_ore",
+    "latexcraft:abyssal_zinc_ore",
+    "latexcraft:vulcanized_aluminum_ore",
+    "latexcraft:vulcanized_coal_ore",
+    "latexcraft:vulcanized_diamond_ore",
+    "latexcraft:vulcanized_emerald_ore",
+    "latexcraft:vulcanized_gold_ore",
+    "latexcraft:vulcanized_iron_ore",
+    "latexcraft:vulcanized_nickel_ore",
+    "latexcraft:vulcanized_platinum_ore",
+    "latexcraft:vulcanized_silver_ore",
+    "latexcraft:vulcanized_zinc_ore"
+  ]
+}

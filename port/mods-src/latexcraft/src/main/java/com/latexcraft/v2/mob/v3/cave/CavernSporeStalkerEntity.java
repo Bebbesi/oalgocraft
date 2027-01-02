@@ -3,6 +3,7 @@ package com.latexcraft.v2.mob.v3.cave;
 import com.latexcraft.ModSounds;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
@@ -222,7 +223,7 @@ public class CavernSporeStalkerEntity extends Monster {
         this.sporeCooldownTicks = SPORE_BURST_COOLDOWN_TICKS;
         setBurstCharge(0.0F);
         serverLevel.broadcastEntityEvent(this, EVENT_SPORE_BURST);
-        this.playSound(ModSoundsV2.WEAVER_SPIT.get(), 0.95F, 0.72F + this.random.nextFloat() * 0.16F);
+        this.playSound(ModSoundsV2.WEAVER_SPIT.get(), 0.75F, 0.72F + this.random.nextFloat() * 0.16F);
 
         AABB area = this.getBoundingBox().inflate(SPORE_BURST_RADIUS, 2.2, SPORE_BURST_RADIUS);
         List<LivingEntity> victims = serverLevel.getEntitiesOfClass(
@@ -282,6 +283,23 @@ public class CavernSporeStalkerEntity extends Monster {
     @Override
     protected SoundEvent getAmbientSound() {
         return ModSoundsV2.WEAVER_IDLE.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 260;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.62F;
     }
 
     @Override

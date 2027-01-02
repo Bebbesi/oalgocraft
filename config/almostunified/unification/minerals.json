@@ -61,7 +61,10 @@
     "cluttered:chiseled_gold_block",
     "nuclearcraftneohaul:fertile_isotope_uranium_block",
     "nuclearcraftneohaul:fertile_isotope_plutonium_block",
-    "nuclearcraftneohaul:fertile_isotope_neptunium_block"
+    "nuclearcraftneohaul:fertile_isotope_neptunium_block",
+    "latexcraft:molten_foundry_steel_ingot",
+    "latexcraft:molten_foundry_tempered_plate",
+    "latexcraft:steel_laminator_armored_plate"
   ],
   "ignored_recipe_types": [
     "cucumber:shaped_tag",

@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v3.tentacle;
 
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -140,7 +141,12 @@ public class VelvetLasherPolypEntity extends Monster {
                     || this.distanceToSqr(target) > coilThreshold * coilThreshold);
             if (shouldCoil != isCoiled()) {
                 setCoiled(shouldCoil);
-                if (!shouldCoil && this.level() instanceof ServerLevel serverLevel) {
+                if (!shouldCoil
+                        && this.level() instanceof ServerLevel serverLevel
+                        && LatexSoundThrottle.tryAcquireEntityCooldown(
+                                this,
+                                LatexSoundThrottle.CHANNEL_MOB_ABILITY_TELEGRAPH,
+                                LatexSoundThrottle.MOB_TELEGRAPH_COOLDOWN_TICKS)) {
                     serverLevel.playSound(
                             null,
                             this.getX(),
@@ -148,7 +154,7 @@ public class VelvetLasherPolypEntity extends Monster {
                             this.getZ(),
                             ModSoundsV2.ROPE_SNAP.get(),
                             SoundSource.HOSTILE,
-                            0.9F,
+                            0.65F,
                             0.78F);
                 }
             }
@@ -290,8 +296,20 @@ public class VelvetLasherPolypEntity extends Monster {
     }
 
     @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.62F;
+    }
+
+    @Override
     public int getAmbientSoundInterval() {
-        return 160;
+        return 260;
     }
 
     @Override

@@ -1,0 +1,19 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:vulcanized_rubber",
+  "core": [
+    "latexcraft:carbon_black_dust",
+    "latexcraft:refined_silicone",
+    "minecraft:charcoal",
+    "minecraft:coal"
+  ],
+  "min_pressure": 180,
+  "result": {
+    "id": "latexcraft:filter_cartridge",
+    "count": 3
+  },
+  "extrusion_time": 130,
+  "fe_per_tick": 32,
+  "experience": 0.5,
+  "group": "filter_cartridge"
+}

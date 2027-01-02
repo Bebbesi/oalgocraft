@@ -1,0 +1,21 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": [
+    "latexcraft:vulcanized_iron_ore",
+    "latexcraft:abyssal_iron_ore",
+    "minecraft:raw_iron"
+  ],
+  "primary_output": {
+    "id": "minecraft:iron_ingot",
+    "count": 2
+  },
+  "byproduct_output": {
+    "id": "latexcraft:chrome_ferrite_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.35,
+  "process_time": 160,
+  "fe_per_tick": 24,
+  "experience": 0.55,
+  "group": "polymer_centrifuge"
+}

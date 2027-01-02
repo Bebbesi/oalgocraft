@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    "OGO",
+    "BBB"
+  ],
+  "key": {
+    "C": "latexcraft:crystal_prism_lamp",
+    "O": "latexcraft:polished_citadel_slate",
+    "G": "minecraft:gold_ingot",
+    "B": "latexcraft:vulcanized_basalt_bricks"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_illuminated_waystone",
+    "count": 1
+  }
+}

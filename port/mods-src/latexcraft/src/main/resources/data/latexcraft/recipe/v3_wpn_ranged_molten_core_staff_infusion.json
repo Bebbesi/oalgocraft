@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:infusion_chamber_weapon_blank",
+  "core": "latexcraft:obsidian_quartz_block",
+  "catalyst": "latexcraft:cinnabar_crystal",
+  "fluid_amount": 1750,
+  "min_pressure": 550,
+  "result": {
+    "id": "latexcraft:v3_molten_core_staff",
+    "count": 1
+  },
+  "processing_time": 340,
+  "experience": 2.0,
+  "group": "v3_molten_core_staff"
+}

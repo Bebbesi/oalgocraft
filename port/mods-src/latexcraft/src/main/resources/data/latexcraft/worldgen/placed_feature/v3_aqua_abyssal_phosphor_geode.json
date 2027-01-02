@@ -1,0 +1,27 @@
+{
+  "feature": "latexcraft:v3_aqua_abyssal_phosphor_geode",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 18
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "above_bottom": 12
+        },
+        "max_inclusive": {
+          "absolute": 52
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

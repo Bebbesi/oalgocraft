@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:latex_sheet",
+  "layer": "minecraft:iron_nugget",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:steel_laminator_composite_sheet",
+    "count": 3
+  },
+  "pressing_time": 140,
+  "experience": 0.6,
+  "group": "steel_laminator_composite_sheet"
+}

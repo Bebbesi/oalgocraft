@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " R ",
+    "SIS",
+    " G "
+  ],
+  "key": {
+    "R": "latexcraft:steel_ring",
+    "S": "latexcraft:rubber_steel_ingot",
+    "I": "latexcraft:velvet_rubber_blossom",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_chain_censer",
+    "count": 1
+  }
+}

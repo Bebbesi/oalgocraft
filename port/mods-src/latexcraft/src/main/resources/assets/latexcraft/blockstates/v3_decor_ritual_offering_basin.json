@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,mode=0": {
+      "model": "latexcraft:block/v3_decor_ritual_offering_basin_dim"
+    },
+    "facing=north,mode=1": {
+      "model": "latexcraft:block/v3_decor_ritual_offering_basin"
+    },
+    "facing=north,mode=2": {
+      "model": "latexcraft:block/v3_decor_ritual_offering_basin_overdrive"
+    },
+    "facing=east,mode=0": {
+      "model": "latexcraft:block/v3_decor_ritual_offering_basin_dim",
+      "y": 90
+    },
+    "facing=east,mode=1": {
+      "model": "latexcraft:block/v3_decor_ritual_offering_basin",
+      "y": 90
+    },
+    "facing=east,mode=2": {
+      "model": "latexcraft:block/v3_decor_ritual_offering_basin_overdrive",
+      "y": 90
+    },
+    "facing=south,mode=0": {
+      "model": "latexcraft:block/v3_decor_ritual_offering_basin_dim",
+      "y": 180
+    },
+    "facing=south,mode=1": {
+      "model": "latexcraft:block/v3_decor_ritual_offering_basin",
+      "y": 180
+    },
+    "facing=south,mode=2": {
+      "model": "latexcraft:block/v3_decor_ritual_offering_basin_overdrive",
+      "y": 180
+    },
+    "facing=west,mode=0": {
+      "model": "latexcraft:block/v3_decor_ritual_offering_basin_dim",
+      "y": 270
+    },
+    "facing=west,mode=1": {
+      "model": "latexcraft:block/v3_decor_ritual_offering_basin",
+      "y": 270
+    },
+    "facing=west,mode=2": {
+      "model": "latexcraft:block/v3_decor_ritual_offering_basin_overdrive",
+      "y": 270
+    }
+  }
+}

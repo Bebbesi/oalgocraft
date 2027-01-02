@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:v3_kraken_abyssal_pearl",
+  "reagent": "latexcraft:aether_elastomer_ingot",
+  "fluid_type": "any_goo",
+  "fluid_amount": 2000,
+  "required_pressure": 920,
+  "result": {
+    "id": "latexcraft:v3_kraken_abyssal_scepter",
+    "count": 1
+  },
+  "curing_time": 460,
+  "fe_per_tick": 64,
+  "experience": 3.8,
+  "preserve_components": false,
+  "group": "v3_kraken_abyssal_scepter_autoclave"
+}

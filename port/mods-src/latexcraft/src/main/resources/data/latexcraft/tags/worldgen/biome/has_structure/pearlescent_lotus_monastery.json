@@ -2,6 +2,11 @@
   "replace": false,
   "values": [
     "latexcraft:pearlescent_latex_marsh",
-    "latexcraft:latex_basin"
+    "latexcraft:latex_basin",
+    "latexcraft:v3_aqua_glowing_estuary",
+    "latexcraft:v3_aqua_opalescent_latex_lagoon",
+    "latexcraft:v3_aqua_phosphor_tidepools",
+    "latexcraft:v3_lush_elastomer_mangroves",
+    "latexcraft:v3_lush_weeping_white_canopy"
   ]
 }

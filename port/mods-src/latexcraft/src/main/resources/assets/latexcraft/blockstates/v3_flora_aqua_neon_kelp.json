@@ -1,0 +1,132 @@
+{
+  "variants": {
+    "part=single": [
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_single_b"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_single_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_single_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_single_b",
+        "y": 270
+      }
+    ],
+    "part=bottom": [
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_bottom_a"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_bottom_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_bottom_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_bottom_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_bottom_b"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_bottom_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_bottom_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_bottom_b",
+        "y": 270
+      }
+    ],
+    "part=middle": [
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_middle_a"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_middle_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_middle_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_middle_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_middle_b"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_middle_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_middle_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_middle_b",
+        "y": 270
+      }
+    ],
+    "part=top": [
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_top_a"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_top_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_top_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_top_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_top_b"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_top_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_top_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_aqua_neon_kelp_top_b",
+        "y": 270
+      }
+    ]
+  }
+}

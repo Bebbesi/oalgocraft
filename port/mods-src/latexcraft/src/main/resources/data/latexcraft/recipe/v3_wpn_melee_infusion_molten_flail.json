@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:infusion_chamber_weapon_blank",
+  "core": "latexcraft:vulcanite_block",
+  "catalyst": "latexcraft:molten_foundry_slag_catalyst",
+  "fluid_amount": 1200,
+  "min_pressure": 400,
+  "result": {
+    "id": "latexcraft:v3_molten_latex_flail",
+    "count": 1
+  },
+  "processing_time": 260,
+  "experience": 1.2,
+  "group": "v3_wpn_melee_weapons"
+}

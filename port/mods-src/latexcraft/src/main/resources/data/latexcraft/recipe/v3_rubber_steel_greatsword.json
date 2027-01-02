@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " FP",
+    "FP ",
+    "RE "
+  ],
+  "key": {
+    "F": "latexcraft:ferro_polymer_plate",
+    "P": "latexcraft:steel_laminator_armored_plate",
+    "R": "latexcraft:molten_foundry_alloy_rod",
+    "E": "latexcraft:elastium_sheet"
+  },
+  "result": {
+    "id": "latexcraft:v3_rubber_steel_greatsword",
+    "count": 1
+  }
+}

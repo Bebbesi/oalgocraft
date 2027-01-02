@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-shaders-dim",
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.client.atmosphere.LatexDimensionAtmosphereV3",
+      "method": "register",
+      "zero_arg": true,
+      "order": 40
+    }
+  ]
+}

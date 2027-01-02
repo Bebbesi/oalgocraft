@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-str-colossal-1",
+  "lang_en": {
+    "structure.latexcraft.v3_str_col_cathedral_grand_basilica": "Grand Basilica of the Black Sheen",
+    "structure.latexcraft.v3_str_col_cathedral_crimson_abbey": "Crimson Abbey of Vulcanization",
+    "structure.latexcraft.v3_str_col_cathedral_obsidian_pantheon": "Obsidian Pantheon of the Zealots"
+  },
+  "lang_it": {
+    "structure.latexcraft.v3_str_col_cathedral_grand_basilica": "Grande Basilica dello Splendore Nero",
+    "structure.latexcraft.v3_str_col_cathedral_crimson_abbey": "Abbazia Cremisi della Vulcanizzazione",
+    "structure.latexcraft.v3_str_col_cathedral_obsidian_pantheon": "Pantheon d'Ossidiana degli Zeloti"
+  },
+  "tags": {
+    "latexcraft:worldgen/structure/v3_colossal_cathedrals": [
+      "latexcraft:v3_str_col_cathedral_grand_basilica",
+      "latexcraft:v3_str_col_cathedral_crimson_abbey",
+      "latexcraft:v3_str_col_cathedral_obsidian_pantheon"
+    ],
+    "latexcraft:worldgen/structure/v3_colossal_structures": [
+      "latexcraft:v3_str_col_cathedral_grand_basilica",
+      "latexcraft:v3_str_col_cathedral_crimson_abbey",
+      "latexcraft:v3_str_col_cathedral_obsidian_pantheon"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_col_cathedral_grand_basilica": [
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_violet_resonant_dunes",
+      "latexcraft:obsidian_spire_highlands"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_col_cathedral_crimson_abbey": [
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_vulcanized_ash_flats",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:crimson_resin_grottos"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_str_col_cathedral_obsidian_pantheon": [
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:obsidian_spire_highlands"
+    ]
+  },
+  "structure_sets": [
+    {
+      "id": "latexcraft:v3_str_col_cathedrals",
+      "tier": "colossal",
+      "spacing": 88,
+      "separation": 44,
+      "salt": 731942851,
+      "structures": [
+        "latexcraft:v3_str_col_cathedral_grand_basilica",
+        "latexcraft:v3_str_col_cathedral_crimson_abbey",
+        "latexcraft:v3_str_col_cathedral_obsidian_pantheon"
+      ]
+    }
+  ],
+  "structures": [
+    {
+      "id": "latexcraft:v3_str_col_cathedral_grand_basilica",
+      "tier": "colossal",
+      "structure_set": "latexcraft:v3_str_col_cathedrals",
+      "unique_pieces": 8,
+      "assembled_pieces": 9,
+      "assembled_footprint": {
+        "x": 71,
+        "y": 64,
+        "z": 75
+      },
+      "chests": 22,
+      "spawners": 5,
+      "loot_tables": [
+        "latexcraft:chests/v3_str_col_cathedral_grand_basilica_sanctuary",
+        "latexcraft:chests/v3_str_col_cathedral_grand_basilica_vault"
+      ],
+      "piece_details": {
+        "crossing": {
+          "file": "v3_str_col_cathedral_grand_basilica_crossing.nbt",
+          "size": [
+            27,
+            38,
+            27
+          ],
+          "non_air_blocks": 10660,
+          "chests": 2,
+          "spawners": 1
+        },
+        "lantern_spire": {
+          "file": "v3_str_col_cathedral_grand_basilica_lantern_spire.nbt",
+          "size": [
+            17,
+            26,
+            17
+          ],
+          "non_air_blocks": 1614,
+          "chests": 0,
+          "spawners": 0
+        },
+        "nave": {
+          "file": "v3_str_col_cathedral_grand_basilica_nave.nbt",
+          "size": [
+            27,
+            36,
+            16
+          ],
+          "non_air_blocks": 5197,
+          "chests": 2,
+          "spawners": 1
+        },
+        "narthex": {
+          "file": "v3_str_col_cathedral_grand_basilica_narthex.nbt",
+          "size": [
+            35,
+            38,
+            16
+          ],
+          "non_air_blocks": 9153,
+          "chests": 4,
+          "spawners": 0
+        },
+        "bell_spire": {
+          "file": "v3_str_col_cathedral_grand_basilica_bell_spire.nbt",
+          "size": [
+            11,
+            26,
+            11
+          ],
+          "non_air_blocks": 718,
+          "chests": 0,
+          "spawners": 0
+        },
+        "apse": {
+          "file": "v3_str_col_cathedral_grand_basilica_apse.nbt",
+          "size": [
+            27,
+            36,
+            16
+          ],
+          "non_air_blocks": 5258,
+          "chests": 6,
+          "spawners": 1
+        },
+        "transept_w": {
+          "file": "v3_str_col_cathedral_grand_basilica_transept_w.nbt",
+          "size": [
+            22,
+            36,
+            27
+          ],
+          "non_air_blocks": 7830,
+          "chests": 4,
+          "spawners": 1
+        },
+        "transept_e": {
+          "file": "v3_str_col_cathedral_grand_basilica_transept_e.nbt",
+          "size": [
+            22,
+            36,
+            27
+          ],
+          "non_air_blocks": 7830,
+          "chests": 4,
+          "spawners": 1
+        }
+      }
+    },
+    {
+      "id": "latexcraft:v3_str_col_cathedral_crimson_abbey",
+      "tier": "colossal",
+      "structure_set": "latexcraft:v3_str_col_cathedrals",
+      "unique_pieces": 6,
+      "assembled_pieces": 6,
+      "assembled_footprint": {
+        "x": 71,
+        "y": 62,
+        "z": 71
+      },
+      "chests": 20,
+      "spawners": 5,
+      "loot_tables": [
+        "latexcraft:chests/v3_str_col_cathedral_crimson_abbey_choir",
+        "latexcraft:chests/v3_str_col_cathedral_crimson_abbey_treasury"
+      ],
+      "piece_details": {
+        "font_hall": {
+          "file": "v3_str_col_cathedral_crimson_abbey_font_hall.nbt",
+          "size": [
+            31,
+            38,
+            31
+          ],
+          "non_air_blocks": 13497,
+          "chests": 4,
+          "spawners": 2
+        },
+        "spire_crown": {
+          "file": "v3_str_col_cathedral_crimson_abbey_spire_crown.nbt",
+          "size": [
+            23,
+            24,
+            23
+          ],
+          "non_air_blocks": 2362,
+          "chests": 0,
+          "spawners": 0
+        },
+        "gatehouse": {
+          "file": "v3_str_col_cathedral_crimson_abbey_gatehouse.nbt",
+          "size": [
+            27,
+            34,
+            20
+          ],
+          "non_air_blocks": 6515,
+          "chests": 4,
+          "spawners": 0
+        },
+        "treasury": {
+          "file": "v3_str_col_cathedral_crimson_abbey_treasury.nbt",
+          "size": [
+            27,
+            36,
+            20
+          ],
+          "non_air_blocks": 6007,
+          "chests": 6,
+          "spawners": 1
+        },
+        "choir_w": {
+          "file": "v3_str_col_cathedral_crimson_abbey_choir_w.nbt",
+          "size": [
+            20,
+            32,
+            27
+          ],
+          "non_air_blocks": 6601,
+          "chests": 3,
+          "spawners": 1
+        },
+        "choir_e": {
+          "file": "v3_str_col_cathedral_crimson_abbey_choir_e.nbt",
+          "size": [
+            20,
+            32,
+            27
+          ],
+          "non_air_blocks": 6601,
+          "chests": 3,
+          "spawners": 1
+        }
+      }
+    },
+    {
+      "id": "latexcraft:v3_str_col_cathedral_obsidian_pantheon",
+      "tier": "colossal",
+      "structure_set": "latexcraft:v3_str_col_cathedrals",
+      "unique_pieces": 6,
+      "assembled_pieces": 6,
+      "assembled_footprint": {
+        "x": 73,
+        "y": 64,
+        "z": 73
+      },
+      "chests": 15,
+      "spawners": 5,
+      "loot_tables": [
+        "latexcraft:chests/v3_str_col_cathedral_obsidian_pantheon_cloister",
+        "latexcraft:chests/v3_str_col_cathedral_obsidian_pantheon_reliquary"
+      ],
+      "piece_details": {
+        "rotunda": {
+          "file": "v3_str_col_cathedral_obsidian_pantheon_rotunda.nbt",
+          "size": [
+            39,
+            38,
+            39
+          ],
+          "non_air_blocks": 17825,
+          "chests": 2,
+          "spawners": 2
+        },
+        "dome": {
+          "file": "v3_str_col_cathedral_obsidian_pantheon_dome.nbt",
+          "size": [
+            37,
+            26,
+            37
+          ],
+          "non_air_blocks": 4548,
+          "chests": 0,
+          "spawners": 0
+        },
+        "portico": {
+          "file": "v3_str_col_cathedral_obsidian_pantheon_portico.nbt",
+          "size": [
+            25,
+            30,
+            17
+          ],
+          "non_air_blocks": 4206,
+          "chests": 2,
+          "spawners": 0
+        },
+        "sanctum": {
+          "file": "v3_str_col_cathedral_obsidian_pantheon_sanctum.nbt",
+          "size": [
+            25,
+            30,
+            17
+          ],
+          "non_air_blocks": 4540,
+          "chests": 5,
+          "spawners": 1
+        },
+        "exedra_w": {
+          "file": "v3_str_col_cathedral_obsidian_pantheon_exedra_w.nbt",
+          "size": [
+            17,
+            28,
+            25
+          ],
+          "non_air_blocks": 5231,
+          "chests": 3,
+          "spawners": 1
+        },
+        "exedra_e": {
+          "file": "v3_str_col_cathedral_obsidian_pantheon_exedra_e.nbt",
+          "size": [
+            17,
+            28,
+            25
+          ],
+          "non_air_blocks": 5231,
+          "chests": 3,
+          "spawners": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "key": {
+    "#": "latexcraft:stripped_crystal_blossom_log"
+  },
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "result": {
+    "id": "latexcraft:stripped_crystal_blossom_wood",
+    "count": 3
+  }
+}

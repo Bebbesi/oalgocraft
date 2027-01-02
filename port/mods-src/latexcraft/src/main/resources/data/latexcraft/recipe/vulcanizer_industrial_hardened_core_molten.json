@@ -1,0 +1,29 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "primary": [
+    "minecraft:obsidian",
+    "latexcraft:obsidian_quartz_shard"
+  ],
+  "catalyst": [
+    "latexcraft:vulcanite_crystal",
+    "latexcraft:vulcanite_dust",
+    "latexcraft:cinnabar_crystal",
+    "minecraft:blaze_powder"
+  ],
+  "fluid_kind": "molten_latex",
+  "fluid_amount": 500,
+  "min_heat": 450,
+  "result": {
+    "id": "latexcraft:vulcanizer_hardened_core",
+    "count": 2
+  },
+  "byproduct": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 1
+  },
+  "byproduct_chance": 0.4,
+  "cooking_time": 180,
+  "fe_per_tick": 44,
+  "experience": 0.9,
+  "group": "vulcanizer_hardened_core"
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    "SGS",
+    " O "
+  ],
+  "key": {
+    "C": "minecraft:blaze_powder",
+    "S": "latexcraft:rubber_steel_nugget",
+    "G": "minecraft:gold_ingot",
+    "O": "latexcraft:vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_wall_sconce_molten",
+    "count": 2
+  }
+}

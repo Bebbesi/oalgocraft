@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:infusion_chamber_weapon_blank",
+  "core": "latexcraft:v3_inquisitor_seal_relic",
+  "catalyst": "latexcraft:aether_elastomer_ingot",
+  "fluid_amount": 3200,
+  "min_pressure": 850,
+  "result": {
+    "id": "latexcraft:v3_inquisitor_judgment_halberd",
+    "count": 1
+  },
+  "processing_time": 480,
+  "experience": 3.5,
+  "group": "v3_inquisitor_judgment_halberd"
+}

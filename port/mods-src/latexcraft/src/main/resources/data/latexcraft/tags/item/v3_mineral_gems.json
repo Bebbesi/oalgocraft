@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:aether_elastomer_shard",
+    "latexcraft:cinnabar_crystal",
+    "latexcraft:obsidian_quartz_shard",
+    "latexcraft:phosphor_crystal",
+    "latexcraft:polished_obsidian_quartz",
+    "latexcraft:prismatic_amber_gem",
+    "latexcraft:refined_silicone",
+    "latexcraft:silicone_beryl_crystal",
+    "latexcraft:vulcanite_crystal"
+  ]
+}

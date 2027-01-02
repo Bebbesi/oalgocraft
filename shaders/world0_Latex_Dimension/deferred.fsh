@@ -46,6 +46,8 @@ uniform ivec2 eyeBrightnessSmooth;
 uniform float caveDetection;
 uniform int isEyeInWater;
 uniform float nightVision;
+uniform vec3 skyColor;
+uniform vec3 fogColor;
 
 vec4 lightCol;
 
@@ -284,6 +286,18 @@ void main() {
 				float dayExposureCurve = latexDayMix * latexDayMix * (3.0 - 2.0 * latexDayMix);
 				vec3 latexSky = mix(nightSky, daySky, dayExposureCurve);
 				latexSky = mix(latexSky, twilightSky, latexTwilight * 0.62);
+
+				// Smooth 62-biome horizon atmosphere harmony via Iris-interpolated skyColor/fogColor
+				vec3 safeBiomeSkySrgb = (any(isnan(skyColor)) || any(isinf(skyColor))) ? vec3(0.95, 0.59, 0.71) : clamp(skyColor, 0.0, 1.0);
+				vec3 safeBiomeFogSrgb = (any(isnan(fogColor)) || any(isinf(fogColor))) ? vec3(0.88, 0.48, 0.60) : clamp(fogColor, 0.0, 1.0);
+				vec3 biomeAtmosLin = toLinear(mix(safeBiomeSkySrgb, safeBiomeFogSrgb, horizonBand));
+				float biomeAtmosLuma = luma(biomeAtmosLin);
+				if (biomeAtmosLuma > 0.005) {
+					vec3 biomeAtmosNorm = clamp(biomeAtmosLin / max(biomeAtmosLuma, 0.10), vec3(0.42), vec3(1.65));
+					float biomeWeight = (0.14 + 0.14 * horizonBand) * mix(0.65, 1.0, latexDayMix);
+					latexSky *= mix(vec3(1.0), biomeAtmosNorm, biomeWeight);
+				}
+
 				if (viewVector.y < 0.0) {
 					float below = clamp(-viewVector.y * 4.0, 0.0, 1.0);
 					vec3 groundTint = mix(vec3(0.11, 0.036, 0.14) * 245.0, vec3(0.72, 0.34, 0.44) * max(baseLuma * 0.55, 1480.0), latexDayMix);

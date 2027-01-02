@@ -1,0 +1,26 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "primary": "latexcraft:raw_latex_bottle",
+  "catalyst": [
+    "latexcraft:cinnabar_crystal",
+    "latexcraft:cinnabar_dust",
+    "minecraft:redstone",
+    "minecraft:magma_cream"
+  ],
+  "fluid_kind": "any_latex",
+  "fluid_amount": 250,
+  "min_heat": 200,
+  "result": {
+    "id": "latexcraft:processed_latex_orb",
+    "count": 2
+  },
+  "byproduct": {
+    "id": "latexcraft:latex_goo_ball",
+    "count": 1
+  },
+  "byproduct_chance": 0.3,
+  "cooking_time": 150,
+  "fe_per_tick": 32,
+  "experience": 0.6,
+  "group": "processed_latex_orb"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " N ",
+    "NCN",
+    " N "
+  ],
+  "key": {
+    "N": "latexcraft:elastium_nugget",
+    "C": "latexcraft:chrome_ferrite_ingot"
+  },
+  "result": {
+    "id": "latexcraft:steel_ring",
+    "count": 4
+  }
+}

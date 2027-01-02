@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PBP",
+    "BGB",
+    "PBP"
+  ],
+  "key": {
+    "P": "minecraft:prismarine_crystals",
+    "B": "latexcraft:tinted_containment_glass",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_abyssal_dome_glass",
+    "count": 4
+  }
+}

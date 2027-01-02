@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "latexcraft:item/v3_prismatic_barrier_aegis"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "latexcraft:item/v3_prismatic_barrier_aegis_blocking"
+    }
+  }
+}

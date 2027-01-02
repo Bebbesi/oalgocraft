@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v8.pack;
 
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -201,7 +202,7 @@ public final class CrimsonCavernSerpentEntity extends Monster {
             living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0), this);
             living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), this);
             serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.V5_ANGLER_SNAP.get(),
-                    SoundSource.HOSTILE, 1.15F, 1.18F);
+                    SoundSource.HOSTILE, 0.78F, 1.18F);
         }
         return hit;
     }
@@ -217,6 +218,23 @@ public final class CrimsonCavernSerpentEntity extends Monster {
     @Override
     protected SoundEvent getAmbientSound() {
         return ModSoundsV2.V3_TENTACLE_WHIP_SLITHER.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 260;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.62F;
     }
 
     @Override

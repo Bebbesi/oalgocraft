@@ -1,0 +1,25 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "catalyst": [
+    "latexcraft:carbon_black_dust",
+    "latexcraft:vulcanite_dust",
+    "minecraft:coal",
+    "minecraft:charcoal"
+  ],
+  "fluid_kind": "molten_latex",
+  "fluid_amount": 500,
+  "min_heat": 360,
+  "result": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 5
+  },
+  "byproduct": {
+    "id": "latexcraft:vulcanizer_rubber_sheet",
+    "count": 1
+  },
+  "byproduct_chance": 0.3,
+  "cooking_time": 140,
+  "fe_per_tick": 40,
+  "experience": 0.65,
+  "group": "vulcanized_rubber"
+}

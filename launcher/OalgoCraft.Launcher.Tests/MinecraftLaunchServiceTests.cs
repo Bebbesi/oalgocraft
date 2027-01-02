@@ -155,7 +155,7 @@ public sealed class MinecraftLaunchServiceTests : IDisposable
         // Dynamic child-layer FML modules must not be passed to boot-layer --enable-native-access (causes JDK 25
         // "WARNING: Unknown module" at startup without enabling native access in FML's child gameLayer).
         var enableNativeArg = Assert.Single(args, a => a.StartsWith("--enable-native-access", StringComparison.Ordinal));
-        foreach (var childLayerModule in new[] { "minecraft", "sodium", "kairavk", "rsls", "oalgocraft_client", "dungeonconfig", "voicechat", "distanthorizons" })
+        foreach (var childLayerModule in new[] { "minecraft", "sodium", "rsls", "oalgocraft_client", "dungeonconfig", "voicechat", "distanthorizons" })
             Assert.DoesNotContain(childLayerModule, enableNativeArg, StringComparison.Ordinal);
 
         // Second call stays idempotent

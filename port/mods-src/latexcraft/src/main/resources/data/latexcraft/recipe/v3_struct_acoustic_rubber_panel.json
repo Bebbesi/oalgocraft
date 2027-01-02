@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PL",
+    "LP"
+  ],
+  "key": {
+    "P": "latexcraft:padded_latex_block",
+    "L": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_acoustic_rubber_panel",
+    "count": 4
+  }
+}

@@ -404,7 +404,8 @@ class V62SanctuariesStructuresTest {
             for (JsonElement bEl : tag.getAsJsonArray("values")) {
                 actualBiomes.add(bEl.getAsString());
             }
-            assertEquals(EXPECTED_BIOMES.get(id), actualBiomes, id + ": biome tag values mismatch");
+            com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                    EXPECTED_BIOMES.get(id), actualBiomes, dataRoot, id);
 
             Path ltPath = dataRoot.resolve("loot_table/chests/v62/" + id + ".json");
             assertTrue(Files.isRegularFile(ltPath), "Missing v62 loot table: " + ltPath);

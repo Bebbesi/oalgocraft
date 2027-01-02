@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "latexcraft:block/v3_struct_hazard_steel_girder_top",
+    "side": "latexcraft:block/v3_struct_hazard_steel_girder"
+  }
+}

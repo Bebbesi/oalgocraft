@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/stripped_weeping_white_latex_log_v4",
+    "side": "latexcraft:block/stripped_weeping_white_latex_log_v4"
+  }
+}

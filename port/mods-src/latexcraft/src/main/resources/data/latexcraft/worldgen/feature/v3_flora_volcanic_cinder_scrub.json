@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:v3_flora_bush_volcanic_cinder",
+        "weight": 7
+      },
+      {
+        "data": "latexcraft:v3_flora_bush_amber_bud",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:v3_flora_bush_glossy_thorn",
+        "weight": 3
+      }
+    ]
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "latexcraft:dim_ambient_drip",
+        "tick_chance": 0.0014
+      },
+      "loop": "latexcraft:dim_ambient_wind",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "latexcraft:dim_ambient_drip",
+        "tick_delay": 7000
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "latexcraft:music_abyssal_depths",
+        "min_delay": 4800,
+        "max_delay": 12000
+      }
+    },
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {
+          "latexcraft:velvet_glow_moth": {
+            "energy_budget": 0.45,
+            "charge": 0.25
+          },
+          "latexcraft:rubber_slime_pup": {
+            "energy_budget": 0.5,
+            "charge": 0.3
+          },
+          "latexcraft:cavern_crystal_wisp": {
+            "energy_budget": 0.35,
+            "charge": 0.25
+          },
+          "latexcraft:velvet_tentacle_mimic": {
+            "energy_budget": 0.55,
+            "charge": 0.35
+          },
+          "latexcraft:bioluminescent_cave_axolotl": {
+            "energy_budget": 0.4,
+            "charge": 0.25
+          },
+          "latexcraft:crimson_tendril_weaver": {
+            "energy_budget": 0.5,
+            "charge": 0.35
+          },
+          "latexcraft:amethyst_crystal_fox": {
+            "energy_budget": 0.5,
+            "charge": 0.25
+          },
+          "latexcraft:crimson_cavern_serpent": {
+            "energy_budget": 0.45,
+            "charge": 0.35
+          },
+          "latexcraft:luminous_koi_swimmer": {
+            "energy_budget": 0.55,
+            "charge": 0.25
+          }
+        },
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "latexcraft:goo_slime_stalker",
+              "weight": 50,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "latexcraft:rubber_weaver",
+              "weight": 44,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:crimson_tendril_weaver",
+              "weight": 26,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:crimson_cavern_serpent",
+              "weight": 18,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:cavern_spore_stalker",
+              "weight": 22,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:velvet_tentacle_mimic",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:latex_prowler",
+              "weight": 24,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:stalactite_lurker",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "ambient": [
+            {
+              "type": "latexcraft:velvet_glow_moth",
+              "weight": 24,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_crystal_wisp",
+              "weight": 14,
+              "count": 1
+            }
+          ],
+          "creature": [
+            {
+              "type": "latexcraft:rubber_slime_pup",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:amethyst_crystal_fox",
+              "weight": 12,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "water_ambient": [
+            {
+              "type": "latexcraft:luminous_koi_swimmer",
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              }
+            }
+          ],
+          "underground_water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:falling_nectar"
+          },
+          "probability": 0.006
+        },
+        {
+          "particle": {
+            "type": "minecraft:firefly"
+          },
+          "probability": 0.004
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/fog_color": "#c48d5a",
+    "minecraft:visual/sky_color": "#e8b882"
+  },
+  "carvers": [],
+  "downfall": 0.92,
+  "effects": {
+    "foliage_color": "#8f5b28",
+    "grass_color": "#7d6829",
+    "water_color": "#4a2e18"
+  },
+  "features": [
+    [],
+    [
+      "latexcraft:liquid_goo_pool",
+      "latexcraft:cave_subterranean_goo_pools",
+      "latexcraft:v3_lush_mangrove_tidal_pools"
+    ],
+    [
+      "latexcraft:v3_lush_amber_sap_hummock"
+    ],
+    [],
+    [],
+    [],
+    [
+      "latexcraft:striated_strata_veins",
+      "latexcraft:amber_resin_deposits",
+      "latexcraft:ore_coal",
+      "latexcraft:ore_iron",
+      "latexcraft:ore_copper",
+      "latexcraft:ore_gold",
+      "latexcraft:ore_redstone",
+      "latexcraft:ore_lapis",
+      "latexcraft:ore_diamond",
+      "latexcraft:ore_emerald",
+      "latexcraft:v3_lush_amber_sap_veins"
+    ],
+    [
+      "latexcraft:cave_dripping_stalactites",
+      "latexcraft:cave_stalagmite_spires",
+      "latexcraft:cave_crystal_ceiling_clusters",
+      "latexcraft:cave_hanging_goo_curtains",
+      "latexcraft:v3_lush_cave_root_curtains"
+    ],
+    [
+      "latexcraft:white_latex_spring",
+      "latexcraft:cave_white_latex_springs"
+    ],
+    [
+      "latexcraft:crimson_resin_tree",
+      "latexcraft:weeping_goo_willow",
+      "latexcraft:crimson_coral_bonsai",
+      "latexcraft:giant_rose_mushroom",
+      "latexcraft:glossy_pebble_patch",
+      "latexcraft:glowing_resin_bush_patch",
+      "latexcraft:resin_lotus_patch",
+      "latexcraft:goo_reed_patch",
+      "latexcraft:latex_bulb_patch",
+      "latexcraft:crimson_spore_cap_patch",
+      "latexcraft:hanging_goo_tendril_patch",
+      "latexcraft:cave_luminous_mushroom_groves",
+      "latexcraft:cave_bioluminescent_floor_oasis",
+      "latexcraft:v61_floating_lotus_lantern_patch",
+      "latexcraft:v62_velvet_moss_carpets",
+      "latexcraft:v62_crimson_lantern_vines",
+      "latexcraft:v64_weeping_rose_vine_curtain",
+      "latexcraft:v65_crimson_bonsai_arch_grove",
+      "latexcraft:v66_cavern_glowing_spore_canopy",
+      "latexcraft:v3_lush_amber_resin_giant",
+      "latexcraft:v3_lush_amber_fallen_resin_log",
+      "latexcraft:v3_lush_amber_fen_flora"
+    ],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 0.68
+}

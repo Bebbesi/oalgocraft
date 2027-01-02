@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:v3_struct_riveted_ferro_plating"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_riveted_ferro_stairs",
+    "count": 4
+  }
+}

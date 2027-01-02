@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "OGO",
+    "ACA",
+    "O O"
+  ],
+  "key": {
+    "O": "latexcraft:polished_vulcanized_basalt",
+    "G": "minecraft:gold_ingot",
+    "A": "latexcraft:amethyst_latex_geode_core",
+    "C": "latexcraft:crystal_prism_lamp"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_crystal_resonance_bell",
+    "count": 1
+  }
+}

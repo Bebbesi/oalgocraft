@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:polished_obsidian_quartz",
+  "fluid_type": "molten_latex",
+  "fluid_amount": 1000,
+  "required_pressure": 950,
+  "result": {
+    "id": "latexcraft:empress_obsidian_seal",
+    "count": 1
+  },
+  "curing_time": 320,
+  "fe_per_tick": 48,
+  "experience": 2.0,
+  "preserve_components": false,
+  "group": "curing_autoclave",
+  "reagent": "latexcraft:aether_elastomer_ingot"
+}

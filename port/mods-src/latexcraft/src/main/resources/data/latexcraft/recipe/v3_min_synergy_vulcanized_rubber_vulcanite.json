@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LVL",
+    " C "
+  ],
+  "key": {
+    "L": "latexcraft:latex_sheet",
+    "V": "latexcraft:vulcanite_dust",
+    "C": "latexcraft:carbon_black_dust"
+  },
+  "result": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 4
+  }
+}

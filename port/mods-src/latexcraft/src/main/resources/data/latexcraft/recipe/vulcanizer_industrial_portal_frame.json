@@ -1,0 +1,21 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "primary": "minecraft:crying_obsidian",
+  "catalyst": "latexcraft:vulcanizer_hardened_core",
+  "fluid_kind": "molten_latex",
+  "fluid_amount": 1000,
+  "min_heat": 650,
+  "result": {
+    "id": "latexcraft:vulcanized_portal_frame",
+    "count": 2
+  },
+  "byproduct": {
+    "id": "latexcraft:vulcanized_basalt",
+    "count": 2
+  },
+  "byproduct_chance": 0.5,
+  "cooking_time": 220,
+  "fe_per_tick": 56,
+  "experience": 1.2,
+  "group": "vulcanized_portal_frame"
+}

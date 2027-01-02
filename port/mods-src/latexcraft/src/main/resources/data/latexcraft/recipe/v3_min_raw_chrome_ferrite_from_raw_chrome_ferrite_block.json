@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:raw_chrome_ferrite_block"
+  ],
+  "result": {
+    "id": "latexcraft:raw_chrome_ferrite",
+    "count": 9
+  }
+}

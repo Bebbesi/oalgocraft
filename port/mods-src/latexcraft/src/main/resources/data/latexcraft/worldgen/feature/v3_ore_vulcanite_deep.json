@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 11,
+  "targets": [
+    {
+      "state": "latexcraft:vulcanized_vulcanite_ore",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "latexcraft:v3_vulcanized_ore_replaceables"
+      }
+    },
+    {
+      "state": "latexcraft:abyssal_vulcanite_ore",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "latexcraft:v3_abyssal_ore_replaceables"
+      }
+    }
+  ]
+}

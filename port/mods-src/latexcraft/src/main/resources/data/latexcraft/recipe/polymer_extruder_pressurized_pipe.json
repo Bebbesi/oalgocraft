@@ -1,0 +1,14 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:polymer_extruder_tubing",
+  "core": "latexcraft:steel_ring",
+  "min_pressure": 250,
+  "result": {
+    "id": "latexcraft:pressurized_latex_pipe",
+    "count": 4
+  },
+  "extrusion_time": 130,
+  "fe_per_tick": 36,
+  "experience": 0.6,
+  "group": "pressurized_latex_pipe"
+}

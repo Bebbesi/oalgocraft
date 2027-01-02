@@ -1,0 +1,506 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-bio-crys-10",
+  "lang_en": {
+    "biome.latexcraft.v3_crys_prismatic_quartz_spirelands": "Prismatic Quartz Spirelands",
+    "biome.latexcraft.v3_crys_cinnabar_crystal_steppe": "Cinnabar Crystal Steppe",
+    "biome.latexcraft.v3_crys_chrome_monolith_plains": "Chrome Monolith Plains",
+    "biome.latexcraft.v3_crys_mirror_gloss_salt_flats": "Mirror-Gloss Salt Flats",
+    "biome.latexcraft.v3_crys_fanatic_cathedral_wastes": "Fanatic Cathedral Wastes",
+    "biome.latexcraft.v3_crys_shattered_containment_grounds": "Shattered Containment Grounds",
+    "biome.latexcraft.v3_crys_violet_resonant_dunes": "Violet Resonant Dunes",
+    "biome.latexcraft.v3_crys_alabaster_rubber_terraces": "Alabaster Rubber Terraces",
+    "biome.latexcraft.v3_crys_electro_polymer_marsh": "Electro-Polymer Marsh",
+    "biome.latexcraft.v3_crys_sovereign_crown_plateau": "Sovereign Crown Plateau"
+  },
+  "lang_it": {
+    "biome.latexcraft.v3_crys_prismatic_quartz_spirelands": "Guglie di Quarzo Prismatico",
+    "biome.latexcraft.v3_crys_cinnabar_crystal_steppe": "Steppa di Cristalli di Cinabro",
+    "biome.latexcraft.v3_crys_chrome_monolith_plains": "Pianure dei Monoliti Cromati",
+    "biome.latexcraft.v3_crys_mirror_gloss_salt_flats": "Saline a Specchio Lucido",
+    "biome.latexcraft.v3_crys_fanatic_cathedral_wastes": "Lande delle Cattedrali Fanatiche",
+    "biome.latexcraft.v3_crys_shattered_containment_grounds": "Terre del Contenimento Infranto",
+    "biome.latexcraft.v3_crys_violet_resonant_dunes": "Dune Risonanti Violacee",
+    "biome.latexcraft.v3_crys_alabaster_rubber_terraces": "Terrazze di Gomma d'Alabastro",
+    "biome.latexcraft.v3_crys_electro_polymer_marsh": "Palude Elettro-Polimerica",
+    "biome.latexcraft.v3_crys_sovereign_crown_plateau": "Altopiano della Corona Sovrana"
+  },
+  "tags": {
+    "latexcraft:worldgen/biome/is_latex_dimension": [
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_crys_violet_resonant_dunes",
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_electro_polymer_marsh",
+      "latexcraft:v3_crys_sovereign_crown_plateau"
+    ],
+    "latexcraft:worldgen/biome/is_crystalline_latex": [
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_crys_violet_resonant_dunes",
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_electro_polymer_marsh",
+      "latexcraft:v3_crys_sovereign_crown_plateau"
+    ],
+    "latexcraft:worldgen/biome/is_surreal_monolith": [
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_crys_violet_resonant_dunes",
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_electro_polymer_marsh",
+      "latexcraft:v3_crys_sovereign_crown_plateau"
+    ],
+    "latexcraft:worldgen/biome/is_chrome_industrial": [
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_crys_electro_polymer_marsh"
+    ],
+    "latexcraft:worldgen/biome/is_sacred_fanatic": [
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_alabaster_rubber_terraces"
+    ],
+    "latexcraft:worldgen/biome/is_crystal_spire_host": [
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_violet_resonant_dunes",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_fanatic_cathedral": [
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_violet_resonant_dunes",
+      "latexcraft:v3_crys_alabaster_rubber_terraces"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_colossal_citadel": [
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_prismatic_quartz_spirelands"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_boss_arena": [
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_prismatic_quartz_spirelands"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_crystal_sanctum": [
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_crys_violet_resonant_dunes",
+      "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "latexcraft:v3_crys_alabaster_rubber_terraces"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_chrome_industrial_complex": [
+      "latexcraft:v3_crys_chrome_monolith_plains",
+      "latexcraft:v3_crys_shattered_containment_grounds",
+      "latexcraft:v3_crys_electro_polymer_marsh"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_sacred_shrine": [
+      "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "latexcraft:v3_crys_sovereign_crown_plateau",
+      "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "latexcraft:v3_crys_violet_resonant_dunes"
+    ]
+  },
+  "biome_entries": [
+    {
+      "biome": "latexcraft:v3_crys_prismatic_quartz_spirelands",
+      "category": "crys",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          0.15,
+          0.7
+        ],
+        "temperature": [
+          -0.55,
+          -0.1
+        ],
+        "humidity": [
+          -0.35,
+          0.15
+        ],
+        "erosion": [
+          -0.85,
+          -0.35
+        ],
+        "weirdness": [
+          0.35,
+          0.9
+        ],
+        "depth": 0.0,
+        "offset": 0.0
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:cracked_amethyst_basalt",
+        "top_alt": "latexcraft:amethyst_geode_bricks",
+        "subsurface": "latexcraft:rose_quartz_veined_slate",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:iridescent_obsidian_pillar_rock",
+        "ceiling": "latexcraft:cracked_amethyst_basalt",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_crys_cinnabar_crystal_steppe",
+      "category": "crys",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          0.25,
+          0.85
+        ],
+        "temperature": [
+          0.25,
+          0.75
+        ],
+        "humidity": [
+          -0.85,
+          -0.35
+        ],
+        "erosion": [
+          0.15,
+          0.65
+        ],
+        "weirdness": [
+          0.3,
+          0.85
+        ],
+        "depth": 0.0,
+        "offset": 0.0
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:crimson_resin_stone",
+        "top_alt": "latexcraft:cracked_rose_quartz_basalt",
+        "subsurface": "latexcraft:rose_quartz_veined_slate",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:vulcanized_basalt",
+        "ceiling": "latexcraft:crimson_resin_stone",
+        "shore": "latexcraft:resin_veined_slate"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_crys_chrome_monolith_plains",
+      "category": "crys",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          0.05,
+          0.65
+        ],
+        "temperature": [
+          -0.25,
+          0.2
+        ],
+        "humidity": [
+          -0.4,
+          0.1
+        ],
+        "erosion": [
+          0.45,
+          0.95
+        ],
+        "weirdness": [
+          0.25,
+          0.75
+        ],
+        "depth": 0.0,
+        "offset": 0.0
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:metallic_rubber_shale",
+        "top_alt": "latexcraft:polished_citadel_slate",
+        "subsurface": "latexcraft:citadel_slate_block",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:citadel_slate_block",
+        "ceiling": "latexcraft:citadel_slate_block",
+        "shore": "latexcraft:metallic_rubber_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_crys_mirror_gloss_salt_flats",
+      "category": "crys",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.1,
+          0.45
+        ],
+        "temperature": [
+          0.05,
+          0.55
+        ],
+        "humidity": [
+          -0.95,
+          -0.5
+        ],
+        "erosion": [
+          0.65,
+          1.0
+        ],
+        "weirdness": [
+          -0.85,
+          -0.3
+        ],
+        "depth": 0.0,
+        "offset": 0.0
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:pearlescent_latex_shale",
+        "top_alt": "latexcraft:white_latex_block",
+        "subsurface": "latexcraft:pearlescent_latex_shale",
+        "deep": "latexcraft:vulcanized_cobble",
+        "steep": "latexcraft:pearlescent_latex_shale",
+        "ceiling": "latexcraft:pearlescent_latex_shale",
+        "shore": "latexcraft:glossy_latex_tile"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_crys_fanatic_cathedral_wastes",
+      "category": "crys",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          0.3,
+          0.9
+        ],
+        "temperature": [
+          -0.3,
+          0.25
+        ],
+        "humidity": [
+          -0.75,
+          -0.25
+        ],
+        "erosion": [
+          -0.25,
+          0.3
+        ],
+        "weirdness": [
+          -0.95,
+          -0.45
+        ],
+        "depth": 0.0,
+        "offset": 0.0
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:velvet_mossy_obsidian",
+        "top_alt": "latexcraft:polished_vulcanized_basalt",
+        "subsurface": "latexcraft:vulcanized_basalt",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:gilded_obsidian_bricks",
+        "ceiling": "latexcraft:vulcanized_basalt",
+        "shore": "latexcraft:citadel_slate_block"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_crys_shattered_containment_grounds",
+      "category": "crys",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          0.15,
+          0.75
+        ],
+        "temperature": [
+          0.15,
+          0.6
+        ],
+        "humidity": [
+          -0.5,
+          0.0
+        ],
+        "erosion": [
+          -0.65,
+          -0.15
+        ],
+        "weirdness": [
+          -0.85,
+          -0.35
+        ],
+        "depth": 0.0,
+        "offset": 0.0
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:citadel_slate_block",
+        "top_alt": "latexcraft:rubber_waste_rock",
+        "subsurface": "latexcraft:vulcanized_cobble",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:citadel_slate_block",
+        "ceiling": "latexcraft:vulcanized_cobble",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_crys_violet_resonant_dunes",
+      "category": "crys",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          0.2,
+          0.8
+        ],
+        "temperature": [
+          0.35,
+          0.85
+        ],
+        "humidity": [
+          -0.9,
+          -0.45
+        ],
+        "erosion": [
+          0.25,
+          0.75
+        ],
+        "weirdness": [
+          -0.7,
+          -0.2
+        ],
+        "depth": 0.0,
+        "offset": 0.0
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:rose_quartz_veined_slate",
+        "top_alt": "latexcraft:cracked_amethyst_basalt",
+        "subsurface": "latexcraft:resin_veined_slate",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:cracked_amethyst_basalt",
+        "ceiling": "latexcraft:rose_quartz_veined_slate",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_crys_alabaster_rubber_terraces",
+      "category": "crys",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.05,
+          0.5
+        ],
+        "temperature": [
+          -0.4,
+          0.1
+        ],
+        "humidity": [
+          0.05,
+          0.55
+        ],
+        "erosion": [
+          -0.45,
+          0.05
+        ],
+        "weirdness": [
+          0.4,
+          0.95
+        ],
+        "depth": 0.0,
+        "offset": 0.0
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:white_latex_block",
+        "top_alt": "latexcraft:pearlescent_latex_shale",
+        "subsurface": "latexcraft:glossy_latex_tile",
+        "deep": "latexcraft:vulcanized_cobble",
+        "steep": "latexcraft:pearlescent_latex_shale",
+        "ceiling": "latexcraft:pearlescent_latex_shale",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_crys_electro_polymer_marsh",
+      "category": "crys",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.3,
+          0.2
+        ],
+        "temperature": [
+          -0.2,
+          0.3
+        ],
+        "humidity": [
+          0.45,
+          0.95
+        ],
+        "erosion": [
+          0.3,
+          0.8
+        ],
+        "weirdness": [
+          0.35,
+          0.9
+        ],
+        "depth": 0.0,
+        "offset": 0.0
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:glossy_obsidian_turf",
+        "top_alt": "latexcraft:metallic_rubber_shale",
+        "subsurface": "latexcraft:latex_basin_mud",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:metallic_rubber_shale",
+        "ceiling": "latexcraft:goo_infused_basalt",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_crys_sovereign_crown_plateau",
+      "category": "crys",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          0.55,
+          1.0
+        ],
+        "temperature": [
+          -0.65,
+          -0.15
+        ],
+        "humidity": [
+          -0.6,
+          -0.1
+        ],
+        "erosion": [
+          -1.0,
+          -0.55
+        ],
+        "weirdness": [
+          -0.95,
+          -0.4
+        ],
+        "depth": 0.0,
+        "offset": 0.0
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:polished_vulcanized_basalt",
+        "top_alt": "latexcraft:velvet_mossy_obsidian",
+        "subsurface": "latexcraft:vulcanized_basalt",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:iridescent_obsidian_pillar_rock",
+        "ceiling": "latexcraft:vulcanized_basalt",
+        "shore": "latexcraft:polished_citadel_slate"
+      }
+    }
+  ]
+}

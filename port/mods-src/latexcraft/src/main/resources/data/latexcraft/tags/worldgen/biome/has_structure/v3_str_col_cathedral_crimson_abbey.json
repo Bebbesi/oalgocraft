@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_crys_cinnabar_crystal_steppe",
+    "latexcraft:v3_crys_fanatic_cathedral_wastes",
+    "latexcraft:v3_volc_obsidian_spire_wastes",
+    "latexcraft:v3_volc_vulcanized_ash_flats",
+    "latexcraft:v3_volc_cinder_rubber_crags",
+    "latexcraft:crimson_resin_grottos"
+  ]
+}

@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "latexcraft:latex_basin",
-    "latexcraft:pearlescent_latex_marsh"
+    "latexcraft:pearlescent_latex_marsh",
+    "latexcraft:v3_aqua_crystal_shore_sea",
+    "latexcraft:v3_aqua_neon_coral_goo_reef",
+    "latexcraft:v3_aqua_phosphor_tidepools",
+    "latexcraft:v3_aqua_sunken_resin_atoll"
   ]
 }

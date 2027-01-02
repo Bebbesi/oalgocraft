@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:steel_laminator_containment_bulkhead",
+  "layer": "latexcraft:rubber_steel_block",
+  "fluid_amount": 0,
+  "result": {
+    "id": "latexcraft:reinforced_prison_wall",
+    "count": 4
+  },
+  "pressing_time": 160,
+  "experience": 0.9,
+  "group": "reinforced_prison_wall"
+}

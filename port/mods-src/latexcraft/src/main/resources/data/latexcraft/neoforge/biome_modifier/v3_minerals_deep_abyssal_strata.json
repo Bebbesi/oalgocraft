@@ -1,0 +1,21 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_latex_dimension",
+  "features": [
+    "latexcraft:v3_ore_abyssal_latexite",
+    "latexcraft:v3_ore_abyssal_latexite_deep",
+    "latexcraft:v3_ore_aether_elastomer",
+    "latexcraft:v3_ore_aether_elastomer_deep",
+    "latexcraft:v3_ore_carbon_shale_deep",
+    "latexcraft:v3_ore_chrome_ferrite_deep",
+    "latexcraft:v3_ore_cinnabar_resin_deep",
+    "latexcraft:v3_ore_elastium_deep",
+    "latexcraft:v3_ore_ferro_polymer",
+    "latexcraft:v3_ore_ferro_polymer_deep",
+    "latexcraft:v3_ore_phosphor_latexite_deep",
+    "latexcraft:v3_ore_prismatic_amber_deep",
+    "latexcraft:v3_ore_silicone_beryl_deep",
+    "latexcraft:v3_ore_vulcanite_deep"
+  ],
+  "step": "underground_ores"
+}
