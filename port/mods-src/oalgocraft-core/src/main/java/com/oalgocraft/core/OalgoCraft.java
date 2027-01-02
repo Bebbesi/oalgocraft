@@ -3,6 +3,7 @@ package com.oalgocraft.core;
 import com.mojang.logging.LogUtils;
 import com.oalgocraft.core.compat.GravestoneCuriosSupport;
 import com.oalgocraft.core.compat.NourishedReadmeBridge;
+import com.oalgocraft.core.crafting.CraftingConflictManager;
 import com.oalgocraft.core.events.TemptRangeAttributeCompat;
 import com.oalgocraft.core.network.ModNetwork;
 import com.oalgocraft.core.perf.BlockStateCacheDedup;
@@ -57,6 +58,7 @@ public final class OalgoCraft {
             BlockStateCacheDedup.clearAfterBoot();
             ValueInterner.clearBootTables();
             MixinCacheCleaner.pruneOnceAfterLoadComplete();
+            CraftingConflictManager.registerFastBenchExplicitResolver();
             // Dedicated servers keep DFU pinned until ServerStartedEvent ("Done") after world load.
             // Clients release here (and re-pin during integrated server startup via ServerAboutToStartEvent).
             if (FMLEnvironment.getDist() == null || !FMLEnvironment.getDist().isDedicatedServer()) {

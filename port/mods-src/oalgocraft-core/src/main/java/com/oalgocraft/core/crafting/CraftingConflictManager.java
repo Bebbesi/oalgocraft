@@ -14,6 +14,7 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -24,6 +25,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
@@ -651,6 +653,53 @@ public final class CraftingConflictManager {
     // ------------------------------------------------------------------ server hooks
 
     /**
+     * Registers {@link #resolveFastBenchExplicitRecipe} with FastWorkbench's
+     * {@code FastBenchUtil.setExplicitRecipeResolver} hook so shift-craft and deferred grid sync
+     * always honor OalgoCraft's sticky per-player selection ahead of Polymorph fallback.
+     */
+    public static boolean registerFastBenchExplicitResolver() {
+        return FastBenchBridge.registerExplicitResolver();
+    }
+
+    /**
+     * Callback registered with {@code FastBenchUtil.setExplicitRecipeResolver} so FastWorkbench
+     * resolves the player's sticky selection from {@link CraftingConflictManager} before consulting
+     * Polymorph's {@code IPlayerRecipeData} fallback.
+     */
+    public static @Nullable RecipeHolder<CraftingRecipe> resolveFastBenchExplicitRecipe(
+            @Nullable ServerLevel level,
+            @Nullable ServerPlayer player,
+            @Nullable CraftingContainer inv,
+            @Nullable CraftingInput input,
+            @Nullable RecipeHolder<CraftingRecipe> currentRecipe) {
+        if (level == null || player == null || inv == null || input == null || input.isEmpty()) {
+            return null;
+        }
+        AbstractContainerMenu menu = (inv instanceof TransientCraftingContainerAccessor accessor)
+                ? accessor.oalgocraft$getMenu()
+                : null;
+        if (menu == null || player.containerMenu != menu) {
+            return null;
+        }
+        UUID playerId = player.getUUID();
+        int containerId = menu.containerId;
+        String selectedId = getSelectedRecipe(playerId, containerId);
+        if (selectedId != null
+                && currentRecipe != null
+                && selectedId.equals(recipeIdString(currentRecipe))
+                && safeMatches(currentRecipe, input, level)) {
+            return currentRecipe;
+        }
+        SelectionResult<MatchedOutput> selection = findAndSelect(level, player, input, selectedId);
+        MatchedOutput chosen = selection.selectedValue();
+        if (chosen != null) {
+            setSelectedRecipe(playerId, containerId, chosen.recipeId());
+            return chosen.holder();
+        }
+        return null;
+    }
+
+    /**
      * Records an explicit recipe hint (e.g. from Recipe Book / JEI placement clicks) before
      * FastWorkbench's priority-1000 mixin cancels {@code CraftingMenu.slotChangedCraftingGrid},
      * so the subsequent queued FastWorkbench evaluation honors the exact recipe the player clicked.
@@ -666,6 +715,7 @@ public final class CraftingConflictManager {
             return;
         }
         setSelectedRecipe(serverPlayer.getUUID(), menu.containerId, recipeIdString(recipeHint));
+        PolymorphBridge.syncSelectedRecipe(serverPlayer, recipeHint);
     }
 
     /**
@@ -688,6 +738,7 @@ public final class CraftingConflictManager {
             ResultContainer resultSlots = accessor.oalgocraft$getResultSlots();
             if (craftSlots != null && resultSlots != null) {
                 FastBenchBridge.cancelPending(craftSlots);
+                FastBenchBridge.setExplicitRecipeHint(craftSlots, null);
                 onVanillaSlotChanged(craftMenu, level, player, craftSlots, resultSlots, null);
             }
             return;
@@ -867,12 +918,14 @@ public final class CraftingConflictManager {
             return;
         }
 
+        FastBenchBridge.registerExplicitResolver();
+
         UUID playerId = serverPlayer.getUUID();
         int containerId = menu.containerId;
         CraftingInput input = inv.asCraftInput();
         @SuppressWarnings("unchecked")
         RecipeHolder<CraftingRecipe> oldRecipe = (RecipeHolder<CraftingRecipe>) result.getRecipeUsed();
-        RecipeHolder<?> explicitHint = FastBenchBridge.consumeExplicitRecipeHint(inv);
+        RecipeHolder<?> explicitHint = FastBenchBridge.getExplicitRecipeHint(inv);
         String preferredId = explicitHint != null
                 ? recipeIdString(explicitHint)
                 : getSelectedRecipe(playerId, containerId);
@@ -884,8 +937,12 @@ public final class CraftingConflictManager {
 
         if (chosen != null) {
             setSelectedRecipe(playerId, containerId, chosen.recipeId());
+            if (explicitHint != null && !chosen.recipeId().equals(recipeIdString(explicitHint))) {
+                FastBenchBridge.setExplicitRecipeHint(inv, chosen.holder());
+            }
         } else {
             SELECTED_RECIPES.remove(new MenuKey(playerId, containerId));
+            FastBenchBridge.setExplicitRecipeHint(inv, null);
         }
 
         boolean outputMismatch = recipe != null && !ItemStack.matches(itemstack, result.getItem(0));
@@ -933,6 +990,9 @@ public final class CraftingConflictManager {
         if (menu == null || player.containerMenu != menu) {
             return;
         }
+        FastBenchBridge.registerExplicitResolver();
+        FastBenchBridge.cancelPending(craftMatrix);
+
         String selectedId = getSelectedRecipe(player.getUUID(), menu.containerId);
         if (selectedId == null) {
             return;
@@ -945,6 +1005,8 @@ public final class CraftingConflictManager {
                 && !craftResult.getItem(0).isEmpty()
                 && selectedId.equals(recipeIdString(current))
                 && safeMatches(current, input, level)) {
+            FastBenchBridge.setExplicitRecipeHint(craftMatrix, current);
+            PolymorphBridge.syncSelectedRecipe(player, current);
             return;
         }
 
@@ -953,6 +1015,8 @@ public final class CraftingConflictManager {
         if (chosen != null && chosen.recipeId().equals(selectedId)) {
             craftResult.setRecipeUsed(player, chosen.holder());
             craftResult.setItem(0, chosen.output().copy());
+            FastBenchBridge.setExplicitRecipeHint(craftMatrix, chosen.holder());
+            PolymorphBridge.syncSelectedRecipe(player, chosen.holder());
         }
     }
 
@@ -1183,11 +1247,13 @@ public final class CraftingConflictManager {
 
         if (isAbstractCraftingMenu) {
             FastBenchBridge.cancelPending(craftSlots);
+            FastBenchBridge.setExplicitRecipeHint(craftSlots, chosen.holder());
         }
 
         int resultSlotIndex = findResultSlotIndex(menu, resultSlots);
         ItemStack output = chosen.output().copy();
         setSelectedRecipe(playerId, containerId, chosen.recipeId());
+        PolymorphBridge.syncSelectedRecipe(player, chosen.holder());
         if (!resultSlots.setRecipeUsed(player, chosen.holder())) {
             resultSlots.setRecipeUsed(chosen.holder());
         }
@@ -1504,8 +1570,9 @@ public final class CraftingConflictManager {
      * {@code CraftResultSlotExt.set(ItemStack)} is a no-op on clients) and cancelling stale pending
      * tick updates on recipe cycle.
      */
-    private static final class FastBenchBridge {
+    static final class FastBenchBridge {
         private static final @Nullable Handles HANDLES = resolveHandles();
+        private static final AtomicBoolean RESOLVER_REGISTERED = new AtomicBoolean(false);
 
         private record Handles(
                 @Nullable MethodHandle recipePayloadCtorHandle,
@@ -1513,7 +1580,11 @@ public final class CraftingConflictManager {
                 @Nullable Class<?> craftingInventoryExtClass,
                 @Nullable Method cancelPendingMethod,
                 @Nullable Field pendingUpdatesMapField,
-                @Nullable Method consumeExplicitHintMethod) {
+                @Nullable Method getExplicitHintMethod,
+                @Nullable Method setExplicitHintMethod,
+                @Nullable Method consumeExplicitHintMethod,
+                @Nullable Class<?> fastBenchUtilClass,
+                @Nullable Class<?> explicitResolverIface) {
         }
 
         private static @Nullable Handles resolveHandles() {
@@ -1540,10 +1611,25 @@ public final class CraftingConflictManager {
             }
 
             Class<?> extClass = loadClassMultiLoader("dev.shadowsoffire.fastbench.util.CraftingInventoryExt", "fastbench");
+            Class<?> utilClass = loadClassMultiLoader("dev.shadowsoffire.fastbench.util.FastBenchUtil", "fastbench");
+            Class<?> resolverIface = loadClassMultiLoader(
+                    "dev.shadowsoffire.fastbench.util.FastBenchUtil$ExplicitRecipeResolver", "fastbench");
             Method cancelPending = null;
             Field updatesField = null;
+            Method getExplicitHint = null;
+            Method setExplicitHint = null;
             Method consumeExplicitHint = null;
             if (extClass != null) {
+                try {
+                    getExplicitHint = extClass.getMethod("getExplicitRecipeHint");
+                } catch (ReflectiveOperationException ignored) {
+                    getExplicitHint = null;
+                }
+                try {
+                    setExplicitHint = extClass.getMethod("setExplicitRecipeHint", RecipeHolder.class);
+                } catch (ReflectiveOperationException ignored) {
+                    setExplicitHint = null;
+                }
                 try {
                     consumeExplicitHint = extClass.getDeclaredMethod("consumeExplicitRecipeHint");
                     consumeExplicitHint.setAccessible(true);
@@ -1568,20 +1654,98 @@ public final class CraftingConflictManager {
                     }
                 }
             }
-            return new Handles(handle, fallbackCtor, extClass, cancelPending, updatesField, consumeExplicitHint);
+            return new Handles(
+                    handle, fallbackCtor, extClass, cancelPending, updatesField,
+                    getExplicitHint, setExplicitHint, consumeExplicitHint,
+                    utilClass, resolverIface);
         }
 
-        static @Nullable RecipeHolder<?> consumeExplicitRecipeHint(@Nullable CraftingContainer craftSlots) {
+        static boolean registerExplicitResolver() {
             Handles h = HANDLES;
-            if (h == null || craftSlots == null || h.consumeExplicitHintMethod() == null
+            if (h == null || h.fastBenchUtilClass() == null || h.explicitResolverIface() == null) {
+                return false;
+            }
+            if (RESOLVER_REGISTERED.get()) {
+                return true;
+            }
+            if (registerExplicitResolverReflective(h.fastBenchUtilClass(), h.explicitResolverIface())) {
+                RESOLVER_REGISTERED.set(true);
+                return true;
+            }
+            return false;
+        }
+
+        static boolean registerExplicitResolverReflective(
+                @Nullable Class<?> utilClass,
+                @Nullable Class<?> resolverIface) {
+            if (utilClass == null || resolverIface == null || !resolverIface.isInterface()) {
+                return false;
+            }
+            try {
+                Method setter = utilClass.getMethod("setExplicitRecipeResolver", resolverIface);
+                Object proxy = Proxy.newProxyInstance(
+                        resolverIface.getClassLoader(),
+                        new Class<?>[] { resolverIface },
+                        (p, method, args) -> {
+                            if (method.getDeclaringClass() == Object.class) {
+                                return switch (method.getName()) {
+                                    case "equals" -> p == (args != null && args.length > 0 ? args[0] : null);
+                                    case "hashCode" -> System.identityHashCode(p);
+                                    case "toString" -> "OalgoCraftFastBenchExplicitRecipeResolver";
+                                    default -> null;
+                                };
+                            }
+                            if ("resolve".equals(method.getName()) && args != null && args.length == 5
+                                    && args[0] instanceof ServerLevel level
+                                    && args[1] instanceof ServerPlayer player
+                                    && args[2] instanceof CraftingContainer inv
+                                    && args[3] instanceof CraftingInput input) {
+                                @SuppressWarnings("unchecked")
+                                RecipeHolder<CraftingRecipe> current = args[4] instanceof RecipeHolder<?> rh
+                                        ? (RecipeHolder<CraftingRecipe>) rh
+                                        : null;
+                                return resolveFastBenchExplicitRecipe(level, player, inv, input, current);
+                            }
+                            return null;
+                        });
+                setter.invoke(null, proxy);
+                return true;
+            } catch (Throwable t) {
+                logRecipeFailure("fastbench:resolver",
+                        "[oalgocraft] Failed registering FastWorkbench explicit recipe resolver ({}): {}",
+                        t.toString());
+                return false;
+            }
+        }
+
+        static @Nullable RecipeHolder<?> getExplicitRecipeHint(@Nullable CraftingContainer craftSlots) {
+            Handles h = HANDLES;
+            if (h == null || craftSlots == null
                     || h.craftingInventoryExtClass() == null || !h.craftingInventoryExtClass().isInstance(craftSlots)) {
                 return null;
             }
+            Method reader = h.getExplicitHintMethod() != null ? h.getExplicitHintMethod() : h.consumeExplicitHintMethod();
+            if (reader == null) {
+                return null;
+            }
             try {
-                Object hint = h.consumeExplicitHintMethod().invoke(craftSlots);
+                Object hint = reader.invoke(craftSlots);
                 return hint instanceof RecipeHolder<?> holder ? holder : null;
             } catch (Throwable ignored) {
                 return null;
+            }
+        }
+
+        static void setExplicitRecipeHint(@Nullable CraftingContainer craftSlots, @Nullable RecipeHolder<?> hint) {
+            Handles h = HANDLES;
+            if (h == null || craftSlots == null || h.setExplicitHintMethod() == null
+                    || h.craftingInventoryExtClass() == null || !h.craftingInventoryExtClass().isInstance(craftSlots)) {
+                return;
+            }
+            try {
+                h.setExplicitHintMethod().invoke(craftSlots, hint);
+            } catch (Throwable ignored) {
+                // Fail-safe no-op if FastWorkbench signature differs.
             }
         }
 
@@ -1623,6 +1787,74 @@ public final class CraftingConflictManager {
                 }
             } catch (Throwable ignored) {
                 // Non-critical optimization.
+            }
+        }
+    }
+
+    /**
+     * Lazy reflective bridge to keep Polymorph's {@code IPlayerRecipeData.selectedRecipe} aligned
+     * with OalgoCraft's cycler and Vanilla Recipe Book hints (pure setter, no packet/slot re-entry).
+     */
+    static final class PolymorphBridge {
+        private static final @Nullable Handles HANDLES = resolveHandles();
+
+        private record Handles(
+                Method getInstanceMethod,
+                Method getPlayerRecipeDataMethod,
+                Method setSelectedRecipeMethod) {
+        }
+
+        private static @Nullable Handles resolveHandles() {
+            if (!isModLoadedSafe("polymorph")) {
+                return null;
+            }
+            try {
+                Class<?> apiClass = loadClassMultiLoader(
+                        "com.illusivesoulworks.polymorph.api.PolymorphApi", "polymorph");
+                Class<?> recipeDataClass = loadClassMultiLoader(
+                        "com.illusivesoulworks.polymorph.api.common.capability.IRecipeData", "polymorph");
+                if (apiClass == null || recipeDataClass == null) {
+                    return null;
+                }
+                Method getInstance = apiClass.getMethod("getInstance");
+                Method getPlayerRecipeData = apiClass.getMethod("getPlayerRecipeData", Player.class);
+                Method setSelectedRecipe = recipeDataClass.getMethod("setSelectedRecipe", RecipeHolder.class);
+                return new Handles(getInstance, getPlayerRecipeData, setSelectedRecipe);
+            } catch (ReflectiveOperationException e) {
+                OalgoCraft.LOG.debug("[oalgocraft] Polymorph selection sync bridge unavailable: {}", e.getMessage());
+                return null;
+            }
+        }
+
+        static void syncSelectedRecipe(@Nullable Player player, @Nullable RecipeHolder<?> recipe) {
+            Handles h = HANDLES;
+            if (h == null || player == null) {
+                return;
+            }
+            try {
+                Object api = h.getInstanceMethod().invoke(null);
+                if (api == null) {
+                    return;
+                }
+                Object data = h.getPlayerRecipeDataMethod().invoke(api, player);
+                syncSelectedRecipeOnData(data, h.setSelectedRecipeMethod(), recipe);
+            } catch (Throwable ignored) {
+                // Polymorph unavailable or signature mismatch; fail-safe no-op.
+            }
+        }
+
+        static boolean syncSelectedRecipeOnData(
+                @Nullable Object recipeData,
+                @Nullable Method setSelectedRecipeMethod,
+                @Nullable RecipeHolder<?> recipe) {
+            if (recipeData == null || setSelectedRecipeMethod == null) {
+                return false;
+            }
+            try {
+                setSelectedRecipeMethod.invoke(recipeData, recipe);
+                return true;
+            } catch (Throwable ignored) {
+                return false;
             }
         }
     }

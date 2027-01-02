@@ -3,24 +3,45 @@ package com.oalgocraft.core.crafting;
 import com.google.gson.JsonParser;
 import io.netty.buffer.Unpooled;
 import java.io.InputStreamReader;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.TransientCraftingContainer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.Level;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.AnnotationVisitor;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.Opcodes;
+import sun.misc.Unsafe;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -772,6 +793,189 @@ class CraftingConflictManagerTest {
             assertTrue(calls.contains("copyResolvedSlotOutput"),
                     bridgeClass + ".resolveSlotItem must return a defensive copy via copyResolvedSlotOutput");
         }
+    }
+
+    @FunctionalInterface
+    public interface MockFastBenchResolver {
+        RecipeHolder<CraftingRecipe> resolve(
+                ServerLevel level,
+                ServerPlayer player,
+                CraftingContainer inv,
+                CraftingInput input,
+                RecipeHolder<CraftingRecipe> currentRecipe);
+    }
+
+    public static final class MockFastBenchUtil {
+        static volatile MockFastBenchResolver registered;
+
+        public static void setExplicitRecipeResolver(MockFastBenchResolver resolver) {
+            registered = resolver;
+        }
+    }
+
+    public static final class MockPolymorphRecipeData {
+        RecipeHolder<?> selectedRecipe;
+
+        public void setSelectedRecipe(RecipeHolder<?> recipe) {
+            this.selectedRecipe = recipe;
+        }
+    }
+
+    private static final class SimpleCollidingRecipe extends CustomRecipe {
+        private final Holder<Item> output;
+
+        private SimpleCollidingRecipe(Holder<Item> output) {
+            this.output = output;
+        }
+
+        @Override
+        public boolean matches(CraftingInput input, Level level) {
+            return !input.isEmpty();
+        }
+
+        @Override
+        public ItemStack assemble(CraftingInput input) {
+            return new ItemStack(this.output, 1);
+        }
+
+        @Override
+        public RecipeSerializer<? extends CustomRecipe> getSerializer() {
+            return null;
+        }
+    }
+
+    private static Holder<Item> allocateTestItem(Unsafe unsafe) throws Exception {
+        Item item = (Item) unsafe.allocateInstance(Item.class);
+        Field requiredFeatures = Item.class.getDeclaredField("requiredFeatures");
+        requiredFeatures.setAccessible(true);
+        requiredFeatures.set(item, FeatureFlagSet.of());
+        return new Holder.Direct<>(item, DataComponentMap.EMPTY);
+    }
+
+    @Test
+    void fastBenchExplicitResolverRegistrationAndPolymorphSyncPreventShiftCraftClobber() throws Exception {
+        // 1. Reflective proxy registration wires FastBenchUtil.setExplicitRecipeResolver to resolveFastBenchExplicitRecipe.
+        MockFastBenchUtil.registered = null;
+        assertTrue(CraftingConflictManager.FastBenchBridge.registerExplicitResolverReflective(
+                MockFastBenchUtil.class, MockFastBenchResolver.class));
+        assertTrue(MockFastBenchUtil.registered != null,
+                "registerExplicitResolverReflective must install a proxy resolver");
+
+        // Prepare a ServerPlayer + ServerLevel + menu + TransientCraftingContainer with sticky selection B.
+        Field unsafeField = Unsafe.class.getDeclaredField("theUnsafe");
+        unsafeField.setAccessible(true);
+        Unsafe unsafe = (Unsafe) unsafeField.get(null);
+
+        Holder<Item> plankItem = allocateTestItem(unsafe);
+        Holder<Item> trapdoorItem = allocateTestItem(unsafe);
+
+        ServerLevel level = (ServerLevel) unsafe.allocateInstance(ServerLevel.class);
+        ServerPlayer player = (ServerPlayer) unsafe.allocateInstance(ServerPlayer.class);
+        UUID playerId = UUID.randomUUID();
+        Field uuidField = Entity.class.getDeclaredField("uuid");
+        uuidField.setAccessible(true);
+        uuidField.set(player, playerId);
+
+        AbstractContainerMenu menu = new AbstractContainerMenu(null, 42) {
+            @Override
+            public ItemStack quickMoveStack(Player p, int index) {
+                return ItemStack.EMPTY;
+            }
+
+            @Override
+            public boolean stillValid(Player p) {
+                return true;
+            }
+        };
+        player.containerMenu = menu;
+
+        TransientCraftingContainer matrix = new TransientCraftingContainer(menu, 3, 3);
+        matrix.setItem(0, new ItemStack(plankItem, 4));
+        CraftingInput input = matrix.asCraftInput();
+
+        RecipeHolder<CraftingRecipe> recipeB = new RecipeHolder<>(
+                ResourceKey.create(Registries.RECIPE, Identifier.parse("modb:selected_trapdoor")),
+                new SimpleCollidingRecipe(trapdoorItem));
+        CraftingConflictManager.setSelectedRecipe(playerId, menu.containerId, "modb:selected_trapdoor");
+
+        // Fast path: registered proxy resolves player's sticky selection B immediately when currentRecipe matches B.
+        RecipeHolder<CraftingRecipe> resolved = MockFastBenchUtil.registered.resolve(level, player, matrix, input, recipeB);
+        assertEquals(recipeB, resolved,
+                "Registered FastBench explicit resolver must return player's sticky selection B");
+
+        // 2. PolymorphBridge.syncSelectedRecipeOnData updates IRecipeData.setSelectedRecipe cleanly.
+        MockPolymorphRecipeData polyData = new MockPolymorphRecipeData();
+        Method setSelected = MockPolymorphRecipeData.class.getMethod("setSelectedRecipe", RecipeHolder.class);
+        assertTrue(CraftingConflictManager.PolymorphBridge.syncSelectedRecipeOnData(polyData, setSelected, recipeB));
+        assertEquals(recipeB, polyData.selectedRecipe);
+
+        // 3. Bytecode invariants:
+        //    - OalgoCraft.onLoadComplete registers FastBench explicit resolver.
+        //    - onFastBenchSlotChanged reads getExplicitRecipeHint (never one-shot consumeExplicitRecipeHint).
+        //    - onPolymorphRecipeSelected clears FastBench explicit hint before re-evaluating.
+        //    - cycleStandardCraftingMenu and recordRecipeHint sync Polymorph selection.
+        List<String> loadCompleteCalls = readMethodCalls("com/oalgocraft/core/OalgoCraft.class", null);
+        assertTrue(loadCompleteCalls.contains("registerFastBenchExplicitResolver"),
+                "OalgoCraft must call CraftingConflictManager.registerFastBenchExplicitResolver() on load complete");
+
+        List<String> fbSlotCalls = readMethodCalls(
+                "com/oalgocraft/core/crafting/CraftingConflictManager.class", "onFastBenchSlotChanged");
+        assertTrue(fbSlotCalls.contains("registerExplicitResolver"),
+                "onFastBenchSlotChanged must ensure FastBench explicit resolver is registered");
+        assertTrue(fbSlotCalls.contains("getExplicitRecipeHint"),
+                "onFastBenchSlotChanged must read revisioned getExplicitRecipeHint");
+        assertFalse(fbSlotCalls.contains("consumeExplicitRecipeHint"),
+                "onFastBenchSlotChanged must not one-shot consume explicitRecipeHint");
+
+        List<String> shiftCalls = readMethodCalls(
+                "com/oalgocraft/core/crafting/CraftingConflictManager.class", "ensureSelectedRecipeBeforeShiftCraft");
+        assertTrue(shiftCalls.contains("registerExplicitResolver"),
+                "ensureSelectedRecipeBeforeShiftCraft must ensure FastBench explicit resolver is registered");
+        assertTrue(shiftCalls.contains("setExplicitRecipeHint"),
+                "ensureSelectedRecipeBeforeShiftCraft must sync FastBench revisioned hint");
+        assertTrue(shiftCalls.contains("syncSelectedRecipe"),
+                "ensureSelectedRecipeBeforeShiftCraft must sync Polymorph selection");
+
+        List<String> polySelectCalls = readMethodCalls(
+                "com/oalgocraft/core/crafting/CraftingConflictManager.class", "onPolymorphRecipeSelected");
+        assertTrue(polySelectCalls.contains("setExplicitRecipeHint"),
+                "onPolymorphRecipeSelected must clear any stale Recipe Book hint on FastBench grid");
+
+        List<String> cycleCalls = readMethodCalls(
+                "com/oalgocraft/core/crafting/CraftingConflictManager.class", "cycleStandardCraftingMenu");
+        assertTrue(cycleCalls.contains("setExplicitRecipeHint"),
+                "cycleStandardCraftingMenu must sync FastBench explicitRecipeHint on cycle");
+        assertTrue(cycleCalls.contains("syncSelectedRecipe"),
+                "cycleStandardCraftingMenu must sync Polymorph selection on cycle");
+
+        List<String> hintCalls = readMethodCalls(
+                "com/oalgocraft/core/crafting/CraftingConflictManager.class", "recordRecipeHint");
+        assertTrue(hintCalls.contains("syncSelectedRecipe"),
+                "recordRecipeHint must sync Polymorph selection for Vanilla Recipe Book clicks");
+    }
+
+    private static List<String> readMethodCalls(String classResource, String methodNameFilter) throws Exception {
+        List<String> calls = new java.util.ArrayList<>();
+        try (var in = CraftingConflictManagerTest.class.getClassLoader().getResourceAsStream(classResource)) {
+            assertTrue(in != null, "Missing class resource " + classResource);
+            new ClassReader(in.readAllBytes()).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(
+                        int access, String name, String descriptor, String signature, String[] exceptions) {
+                    if (methodNameFilter != null && !methodNameFilter.equals(name)) {
+                        return null;
+                    }
+                    return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(
+                                int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            calls.add(mName);
+                        }
+                    };
+                }
+            }, 0);
+        }
+        return calls;
     }
 
     private static void assertRemoveCallsBeforeSuper(String classResource, String expectedHookMethod) throws Exception {
