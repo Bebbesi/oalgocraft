@@ -1,0 +1,11 @@
+{
+  "id": "port-26-biome-list-freeze",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the freeze when the Explorer's Compass is used",
+  "description": "A right click with the Explorer's Compass stopped the server for more than five minutes, because TerraBlender built the list of all biomes of a dimension again on every request. The list is now kept, as the game itself does.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched GlitchCore-Suite-26.4.jar still has to be published."
+}
