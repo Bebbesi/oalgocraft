@@ -25,6 +25,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
@@ -40,7 +42,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -75,6 +83,12 @@ public final class NavigationTask implements MindTask {
     private static final double TURN_SPEED_DEG_PER_TICK = 32.0;
     private static final double ACTION_TURN_SPEED_DEG_PER_TICK = 48.0;
     private static final int DOOR_INTERACT_COOLDOWN_TICKS = 6;
+    private static final int MAX_DOOR_INTERACT_ATTEMPTS = 3;
+    private static final int DOOR_BLACKLIST_DURATION_TICKS = 60;
+    private static final double OSCILLATION_MAX_SPAN = 0.72;
+    private static final double OSCILLATION_MIN_TRAVEL = 0.55;
+    private static final long INCREMENTAL_BUDGET_NANOS = Pathfinder3D.DEFAULT_TIME_SLICE_NANOS;
+    private static final double INCREMENTAL_DISTANCE_THRESHOLD = 20.0;
     private static final int PLACE_VERIFY_WAIT_TICKS = 2;
     private static final int MAX_PLACE_ATTEMPTS_PER_BLOCK = 6;
     private static final int MAX_DIG_TICKS_PER_BLOCK = 200;
@@ -137,6 +151,13 @@ public final class NavigationTask implements MindTask {
 
     // Per-action sub-state
     private int doorCooldownTicks = 0;
+    private long lastDoorPosLong = Long.MIN_VALUE;
+    private int doorInteractAttempts = 0;
+    private long blacklistedDoorPosLong = Long.MIN_VALUE;
+    private int doorBlacklistTicks = 0;
+    private Pathfinder3D.IncrementalSearch activeSearch = null;
+    private boolean activeSearchIsReplan = false;
+    private String activeSearchReason = "";
     private BlockPos activeDigPos = null;
     private Direction activeDigFace = null;
     private int activeDigTicks = 0;
@@ -280,11 +301,13 @@ public final class NavigationTask implements MindTask {
                 return JsonUtil.err("NOT_IN_WORLD", "Player is not in a world");
             }
             NavigationTask task = gotoGoal(ctx, parsedGoal, maxExp, allowSprint);
-            PlanResult preview = task.planFromCurrent(mc);
+            PlanResult preview = task.planInitialTimeSliced(mc);
             if (preview == null) {
                 return JsonUtil.err("PLAN_FAILED", "Could not compute initial path");
             }
-            task.applyPlan(mc.player.position(), preview, false);
+            if (task.activeSearch == null) {
+                task.applyPlan(mc.player.position(), preview, false);
+            }
 
             String taskId = tmOpt.get().submit(task, true);
             JsonObject res = JsonUtil.ok();
@@ -477,6 +500,12 @@ public final class NavigationTask implements MindTask {
         if (doorCooldownTicks > 0) {
             doorCooldownTicks--;
         }
+        if (doorBlacklistTicks > 0) {
+            doorBlacklistTicks--;
+            if (doorBlacklistTicks == 0) {
+                blacklistedDoorPosLong = Long.MIN_VALUE;
+            }
+        }
         if (placeCooldownTicks > 0) {
             placeCooldownTicks--;
         }
@@ -521,27 +550,49 @@ public final class NavigationTask implements MindTask {
             return;
         }
 
-        // Ensure we have a plan
-        if (!initialPlanAttempted || waypoints.isEmpty()) {
-            PlanResult raw = rawPlanFromCurrent(mc, this.goal);
-            PlanResult plan = maybeRefineReachedPlan(mc, raw, pos, distToGoal);
-            if (plan == null || plan.waypoints().size() <= 1) {
-                if (!followMode && raw != null && raw.reached()
-                        && isWithinArrivalTolerance(distToGoal, effectiveTolerance(), true, false)) {
-                    succeed(mc, pos);
-                    return;
-                }
-                consecutiveEmptyPlans++;
-                ReplanOutcome outcome = consecutiveEmptyPlans >= MAX_CONSECUTIVE_EMPTY_PLANS
-                        ? ReplanOutcome.NO_PATH
-                        : attemptReplanOrArrive(mc, "initial path unavailable");
-                if (outcome == ReplanOutcome.NO_PATH) {
-                    fail(mc, "No reachable path to goal (" + fmtPos(goalTargetVec()) + ")");
-                }
+        // Advance any active <= 1.5 ms/tick incremental A* search without spiking TPS
+        if (activeSearch != null) {
+            if (!tickIncrementalSearch(mc, pos, distToGoal)) {
+                updateTelemetry(pos);
                 return;
             }
-            consecutiveEmptyPlans = 0;
-            applyPlan(pos, plan, false);
+            if (isDone()) {
+                return;
+            }
+        }
+
+        // Ensure we have a plan (using <= 1.5 ms/tick incremental A* for long routes)
+        if (!initialPlanAttempted || waypoints.isEmpty()) {
+            if (shouldUseIncrementalSearch(distToGoal)) {
+                startIncrementalSearch(mc, this.goal, false, "initial path");
+                if (!tickIncrementalSearch(mc, pos, distToGoal)) {
+                    updateTelemetry(pos);
+                    return;
+                }
+                if (isDone()) {
+                    return;
+                }
+            } else {
+                PlanResult raw = rawPlanFromCurrent(mc, this.goal);
+                PlanResult plan = maybeRefineReachedPlan(mc, raw, pos, distToGoal);
+                if (plan == null || plan.waypoints().size() <= 1) {
+                    if (!followMode && raw != null && raw.reached()
+                            && isWithinArrivalTolerance(distToGoal, effectiveTolerance(), true, false)) {
+                        succeed(mc, pos);
+                        return;
+                    }
+                    consecutiveEmptyPlans++;
+                    ReplanOutcome outcome = consecutiveEmptyPlans >= MAX_CONSECUTIVE_EMPTY_PLANS
+                            ? ReplanOutcome.NO_PATH
+                            : attemptReplanOrArrive(mc, "initial path unavailable");
+                    if (outcome == ReplanOutcome.NO_PATH) {
+                        fail(mc, "No reachable path to goal (" + fmtPos(goalTargetVec()) + ")");
+                    }
+                    return;
+                }
+                consecutiveEmptyPlans = 0;
+                applyPlan(pos, plan, false);
+            }
         }
 
         // Advance past waypoints already satisfied (plus safe skipping on plain WALK/SPRINT)
@@ -745,8 +796,9 @@ public final class NavigationTask implements MindTask {
 
     private void executeWalkOrSprint(Minecraft mc, PathNode node, boolean sprint) {
         LocalPlayer player = mc.player;
+        Level level = mc.level;
         double wx = node.x() + 0.5;
-        double wy = node.y();
+        double wy = effectiveStandY(level, node);
         double wz = node.z() + 0.5;
         Vec3 eye = player.getEyePosition();
         float[] yp = AimController.computeYawPitch(eye.x, eye.y, eye.z, wx, wy + player.getBbHeight() * 0.55, wz);
@@ -755,10 +807,18 @@ public final class NavigationTask implements MindTask {
 
         aimLookAt(wx, wy + player.getBbHeight() * 0.55, wz, TURN_SPEED_DEG_PER_TICK, false);
 
+        String note = node.note();
+        boolean isSlabStep = "slab".equals(note);
+        boolean onBelt = isConveyorBeltAt(level, player.blockPosition().below())
+                || note.startsWith("belt");
+        boolean beltOpposeOrCross = onBelt && !"belt_with".equals(note);
+
         boolean isFinalWp = !followMode && waypointIndex == waypoints.size() - 1;
         boolean goForward = isFinalWp ? yawDiff < 60.0f : (yawDiff < 85.0f || horiz < 0.7);
-        boolean doSprint = sprint && yawDiff < 35.0f && !player.isInWater();
-        boolean jump = player.horizontalCollision && player.onGround();
+        boolean doSprint = sprint && !onBelt && !isSlabStep && yawDiff < 35.0f && !player.isInWater();
+        // Hop cleanly across/against Create belts (jumping breaks conveyor drag), smooth auto-step on slabs.
+        boolean jump = (player.horizontalCollision && player.onGround())
+                || (beltOpposeOrCross && player.onGround() && goForward);
 
         setMovementInput(goForward, false, false, false, jump, false, doSprint);
     }
@@ -766,7 +826,7 @@ public final class NavigationTask implements MindTask {
     private void executeJumpUp(Minecraft mc, PathNode node) {
         LocalPlayer player = mc.player;
         double wx = node.x() + 0.5;
-        double wy = node.y();
+        double wy = effectiveStandY(mc.level, node);
         double wz = node.z() + 0.5;
         Vec3 eye = player.getEyePosition();
         float[] yp = AimController.computeYawPitch(eye.x, eye.y, eye.z, wx, wy + 1.0, wz);
@@ -775,7 +835,7 @@ public final class NavigationTask implements MindTask {
         aimLookAt(wx, wy + 1.0, wz, TURN_SPEED_DEG_PER_TICK, false);
 
         double horiz = Math.hypot(wx - player.getX(), wz - player.getZ());
-        boolean jump = (player.onGround() && player.getY() < wy - 0.05 && horiz < 1.9)
+        boolean jump = (player.onGround() && player.getY() < wy - 0.08 && horiz < 1.9)
                 || player.horizontalCollision;
         boolean goForward = yawDiff < 75.0f || horiz < 0.8;
         setMovementInput(goForward, false, false, false, jump, false, allowSprint && yawDiff < 30.0f);
@@ -826,23 +886,55 @@ public final class NavigationTask implements MindTask {
     private void executeClimb(Minecraft mc, PathNode node) {
         LocalPlayer player = mc.player;
         Level level = mc.level;
+
+        // Open any closed trapdoor hatch capping or blocking the ladder shaft before climbing through
+        for (BlockPos3 ip : node.interactBlocks()) {
+            BlockPos bp = new BlockPos(ip.x(), ip.y(), ip.z());
+            if (isClosedOpenableDoorOrTrapdoor(level.getBlockState(bp))) {
+                interactDoorBlock(mc, bp);
+                clearMovementInput();
+                return;
+            }
+        }
+
         double wx = node.x() + 0.5;
         double wy = node.y();
         double wz = node.z() + 0.5;
         double dy = wy - player.getY();
 
         if (dy > 0.15) {
-            // Climbing UP: face ladder/shaft center, press forward + jump
-            aimLookAt(wx, wy + 1.0, wz, TURN_SPEED_DEG_PER_TICK, false);
+            // Check for an unannounced closed trapdoor directly above head while climbing up
+            BlockPos headAbove = player.blockPosition().above(2);
+            if (isClosedOpenableTrapdoor(level.getBlockState(headAbove))) {
+                interactDoorBlock(mc, headAbove);
+            }
+            // Climbing UP: hug the ladder's attached wall face so forward + jump never pushes us off
+            BlockPos ladderPos = new BlockPos(node.x(), Math.max(node.y() - 1, player.blockPosition().getY()), node.z());
+            BlockState ladderState = level.getBlockState(ladderPos);
+            if (!ladderState.hasProperty(LadderBlock.FACING)) {
+                ladderState = level.getBlockState(player.blockPosition());
+            }
+            double aimX = wx;
+            double aimZ = wz;
+            if (ladderState.hasProperty(LadderBlock.FACING)) {
+                Direction wallDir = ladderState.getValue(LadderBlock.FACING).getOpposite();
+                aimX = wx + wallDir.getStepX() * 0.45;
+                aimZ = wz + wallDir.getStepZ() * 0.45;
+            }
+            aimLookAt(aimX, wy + 1.0, aimZ, TURN_SPEED_DEG_PER_TICK, false);
             setMovementInput(true, false, false, false, true, false, false);
         } else if (dy < -0.25) {
-            // Climbing DOWN: sneak on scaffolding; gentle gravity descent on ladders/vines
+            // Climbing DOWN: center cleanly into the shaft; sneak ONLY on scaffolding (never hover-stuck on ladders)
+            BlockPos belowPos = player.blockPosition().below();
+            if (isClosedOpenableTrapdoor(level.getBlockState(belowPos))) {
+                interactDoorBlock(mc, belowPos);
+            }
             BlockState atFeet = level.getBlockState(player.blockPosition());
             boolean scaffolding = atFeet.is(Blocks.SCAFFOLDING)
                     || level.getBlockState(BlockPos.containing(wx, wy, wz)).is(Blocks.SCAFFOLDING);
             aimLookAt(wx, wy, wz, TURN_SPEED_DEG_PER_TICK, false);
             double horiz = Math.hypot(wx - player.getX(), wz - player.getZ());
-            setMovementInput(horiz > 0.28, false, false, false, false, scaffolding, false);
+            setMovementInput(horiz > 0.22, false, false, false, false, scaffolding, false);
         } else {
             aimLookAt(wx, wy + 1.0, wz, TURN_SPEED_DEG_PER_TICK, false);
             setMovementInput(true, false, false, false, false, false, false);
@@ -852,10 +944,11 @@ public final class NavigationTask implements MindTask {
     private void executeSwim(Minecraft mc, PathNode node) {
         LocalPlayer player = mc.player;
         double wx = node.x() + 0.5;
-        double wy = node.y();
+        double wy = effectiveStandY(mc.level, node);
         double wz = node.z() + 0.5;
         double dy = wy - player.getY();
-        boolean wantSurface = dy >= -0.2 || player.isUnderWater() || player.horizontalCollision;
+        boolean exitingBank = "exit".equals(node.note()) || dy > 0.25;
+        boolean wantSurface = exitingBank || dy >= -0.2 || player.isUnderWater() || player.horizontalCollision;
 
         aimLookAt(wx, wy + 0.65, wz, TURN_SPEED_DEG_PER_TICK, false);
         setMovementInput(true, false, false, false, wantSurface, false, false);
@@ -866,14 +959,21 @@ public final class NavigationTask implements MindTask {
         for (BlockPos3 dp : node.interactBlocks()) {
             BlockPos bp = new BlockPos(dp.x(), dp.y(), dp.z());
             BlockState state = mc.level.getBlockState(bp);
-            if (isClosedOpenableDoor(state)) {
+            if (isClosedOpenableDoorOrTrapdoor(state)) {
+                if (bp.asLong() == blacklistedDoorPosLong) {
+                    if (attemptReplanOrArrive(mc, "door/trapdoor blocked or locked at " + bp.toShortString())
+                            == ReplanOutcome.NO_PATH) {
+                        fail(mc, "Door or trapdoor at " + bp.toShortString() + " failed to open");
+                    }
+                    return;
+                }
                 allOpen = false;
                 interactDoorBlock(mc, bp);
                 break;
             }
         }
         double wx = node.x() + 0.5;
-        double wy = node.y();
+        double wy = effectiveStandY(mc.level, node);
         double wz = node.z() + 0.5;
         if (allOpen) {
             aimLookAt(wx, wy + mc.player.getBbHeight() * 0.55, wz, TURN_SPEED_DEG_PER_TICK, false);
@@ -1164,10 +1264,10 @@ public final class NavigationTask implements MindTask {
         if (doorCooldownTicks > 0 || mc.gameMode == null || mc.player == null || mc.level == null) {
             return;
         }
-        // 1. Check doors explicitly attached to this node
+        // 1. Check doors / trapdoors explicitly attached to this node
         for (BlockPos3 ip : node.interactBlocks()) {
             BlockPos bp = new BlockPos(ip.x(), ip.y(), ip.z());
-            if (isClosedOpenableDoor(mc.level.getBlockState(bp))) {
+            if (isClosedOpenableDoorOrTrapdoor(mc.level.getBlockState(bp))) {
                 interactDoorBlock(mc, bp);
                 return;
             }
@@ -1198,10 +1298,27 @@ public final class NavigationTask implements MindTask {
         if (doorCooldownTicks > 0 || mc.gameMode == null || mc.player == null) {
             return;
         }
+        long bpLong = bp.asLong();
+        if (bpLong == blacklistedDoorPosLong) {
+            return;
+        }
         Vec3 eye = mc.player.getEyePosition();
         Vec3 center = Vec3.atCenterOf(bp);
         if (eye.distanceTo(center) > 4.2) {
             return;
+        }
+        if (bpLong == lastDoorPosLong) {
+            doorInteractAttempts++;
+            if (doorInteractAttempts > MAX_DOOR_INTERACT_ATTEMPTS) {
+                blacklistedDoorPosLong = bpLong;
+                doorBlacklistTicks = DOOR_BLACKLIST_DURATION_TICKS;
+                doorInteractAttempts = 0;
+                LOG.debug("[oalgomind] Nav {} blacklisting stuck door/trapdoor at {}", id, bp.toShortString());
+                return;
+            }
+        } else {
+            lastDoorPosLong = bpLong;
+            doorInteractAttempts = 1;
         }
         Direction face = closestFaceTowardEye(eye, bp);
         Vec3 hitVec = new Vec3(
@@ -1231,6 +1348,66 @@ public final class NavigationTask implements MindTask {
                     && !Boolean.TRUE.equals(state.getValue(FenceGateBlock.OPEN));
         }
         return false;
+    }
+
+    private static boolean isClosedOpenableTrapdoor(BlockState state) {
+        if (state == null || state.isAir()) {
+            return false;
+        }
+        return state.getBlock() instanceof TrapDoorBlock
+                && !state.is(Blocks.IRON_TRAPDOOR)
+                && state.hasProperty(TrapDoorBlock.OPEN)
+                && !Boolean.TRUE.equals(state.getValue(TrapDoorBlock.OPEN));
+    }
+
+    private static boolean isClosedOpenableDoorOrTrapdoor(BlockState state) {
+        return isClosedOpenableDoor(state) || isClosedOpenableTrapdoor(state);
+    }
+
+    private static boolean isConveyorBeltAt(Level level, BlockPos pos) {
+        if (level == null || pos == null || !level.isLoaded(pos)) {
+            return false;
+        }
+        Block block = level.getBlockState(pos).getBlock();
+        Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+        return id != null && Pathfinder3D.isConveyorBeltBlockId(id.getNamespace(), id.getPath());
+    }
+
+    private static double effectiveStandY(Level level, PathNode node) {
+        double base = node.y();
+        if (level == null) {
+            return base;
+        }
+        BlockPos floorPos = new BlockPos(node.x(), node.y() - 1, node.z());
+        if (!level.isLoaded(floorPos)) {
+            return base;
+        }
+        BlockState floor = level.getBlockState(floorPos);
+        Block b = floor.getBlock();
+        if (b instanceof SlabBlock && floor.hasProperty(SlabBlock.TYPE)
+                && floor.getValue(SlabBlock.TYPE) == SlabType.BOTTOM) {
+            return (node.y() - 1) + 0.5;
+        }
+        if (b instanceof StairBlock && floor.hasProperty(StairBlock.HALF)
+                && floor.getValue(StairBlock.HALF) == Half.BOTTOM) {
+            return (node.y() - 1) + 0.5;
+        }
+        if (b instanceof TrapDoorBlock && floor.hasProperty(TrapDoorBlock.OPEN)
+                && !Boolean.TRUE.equals(floor.getValue(TrapDoorBlock.OPEN))
+                && floor.hasProperty(TrapDoorBlock.HALF)
+                && floor.getValue(TrapDoorBlock.HALF) == Half.BOTTOM) {
+            return (node.y() - 1) + 0.1875;
+        }
+        if (!floor.isAir() && floor.getFluidState().isEmpty()) {
+            VoxelShape shape = floor.getCollisionShape(level, floorPos, CollisionContext.empty());
+            if (!shape.isEmpty()) {
+                double maxY = shape.max(Direction.Axis.Y);
+                if (maxY > 0.125 && maxY < 0.95) {
+                    return (node.y() - 1) + maxY;
+                }
+            }
+        }
+        return base;
     }
 
     private record PlacementTarget(BlockPos supportPos, Direction face, Vec3 hitVec) {
@@ -1371,7 +1548,7 @@ public final class NavigationTask implements MindTask {
         while (waypointIndex < waypoints.size()) {
             PathNode node = waypoints.get(waypointIndex);
             double wx = node.x() + 0.5;
-            double wy = node.y();
+            double wy = effectiveStandY(level, node);
             double wz = node.z() + 0.5;
             double horiz = Math.hypot(wx - player.getX(), wz - player.getZ());
             double dy = player.getY() - wy;
@@ -1382,7 +1559,7 @@ public final class NavigationTask implements MindTask {
             boolean reached = switch (node.action()) {
                 case START -> true;
                 case WALK, SPRINT, DOOR -> horiz < walkReachXZ && Math.abs(dy) <= 1.25;
-                case JUMP_UP -> horiz < 0.65 && player.getY() >= wy - 0.15 && player.getY() <= wy + 1.5;
+                case JUMP_UP -> horiz < 0.65 && player.getY() >= wy - 0.22 && player.getY() <= wy + 1.5;
                 case DROP -> horiz < 0.6 && player.getY() <= wy + 0.35;
                 case PARKOUR -> horiz < 0.7 && Math.abs(dy) <= 1.1;
                 case CLIMB -> horiz < 0.75 && Math.abs(dy) <= 0.45;
@@ -1450,7 +1627,9 @@ public final class NavigationTask implements MindTask {
         }
 
         double disp = dist3(pos.x, pos.y, pos.z, histX[oldestIndex], histY[oldestIndex], histZ[oldestIndex]);
-        if (disp >= STUCK_DISPLACEMENT_THRESHOLD) {
+        boolean oscillating = isOscillationStuck(
+                histX, histY, histZ, STUCK_WINDOW_TICKS, oldestIndex, OSCILLATION_MAX_SPAN, OSCILLATION_MIN_TRAVEL);
+        if (disp >= STUCK_DISPLACEMENT_THRESHOLD && !oscillating) {
             if (stuckStage > 0) {
                 stuckStage = 0;
             }
@@ -1506,9 +1685,149 @@ public final class NavigationTask implements MindTask {
         histCount = 0;
     }
 
+    /**
+     * Detects ping-pong oscillation stuck loops (e.g. door flaps, slab lips, belt drag, water-bank bounce)
+     * where the player keeps moving back and forth within a tiny bounding box over the stuck window.
+     */
+    static boolean isOscillationStuck(
+            double[] xs, double[] ys, double[] zs, int count, double maxSpan, double minTravel) {
+        return isOscillationStuck(xs, ys, zs, count, 0, maxSpan, minTravel);
+    }
+
+    static boolean isOscillationStuck(
+            double[] xs, double[] ys, double[] zs, int count, int oldestIndex, double maxSpan, double minTravel) {
+        if (xs == null || ys == null || zs == null || count < 4) {
+            return false;
+        }
+        int n = Math.min(count, Math.min(xs.length, Math.min(ys.length, zs.length)));
+        int start = Math.floorMod(oldestIndex, n);
+        double minX = xs[start], maxX = xs[start];
+        double minY = ys[start], maxY = ys[start];
+        double minZ = zs[start], maxZ = zs[start];
+        double travel = 0.0;
+        int prev = start;
+        for (int k = 1; k < n; k++) {
+            int i = (start + k) % n;
+            double x = xs[i], y = ys[i], z = zs[i];
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            if (z < minZ) minZ = z;
+            if (z > maxZ) maxZ = z;
+            travel += dist3(xs[prev], ys[prev], zs[prev], x, y, z);
+            prev = i;
+        }
+        return (maxX - minX) <= maxSpan
+                && (maxY - minY) <= maxSpan
+                && (maxZ - minZ) <= maxSpan
+                && travel >= minTravel;
+    }
+
     // ------------------------------------------------------------------
-    // Planning & replanning
+    // Planning & replanning (with <= 1.5 ms/tick incremental time-slicing)
     // ------------------------------------------------------------------
+
+    private boolean shouldUseIncrementalSearch(double distToGoal) {
+        return !followMode && (distToGoal >= INCREMENTAL_DISTANCE_THRESHOLD || maxExpansions > 2000);
+    }
+
+    private PlanResult planInitialTimeSliced(Minecraft mc) {
+        if (mc == null || mc.player == null || mc.level == null) {
+            return null;
+        }
+        Vec3 pos = mc.player.position();
+        double distToGoal = distanceToGoal(pos);
+        if (!shouldUseIncrementalSearch(distToGoal)) {
+            return planFromCurrent(mc);
+        }
+        BlockPos start = mc.player.blockPosition();
+        Pathfinder3D.IncrementalSearch search = Pathfinder3D.beginIncremental(
+                Pathfinder3D.fromLevel(mc.level),
+                start.getX(), start.getY(), start.getZ(),
+                this.goal,
+                new PlanOptions(maxExpansions, allowSprint)
+        );
+        if (search.step(INCREMENTAL_BUDGET_NANOS)) {
+            PlanResult raw = search.result();
+            return maybeRefineReachedPlan(mc, raw, pos, distToGoal);
+        }
+        this.activeSearch = search;
+        this.activeSearchIsReplan = false;
+        this.activeSearchReason = "initial incremental path";
+        this.initialPlanAttempted = true;
+        return search.peekBestPartial();
+    }
+
+    private void startIncrementalSearch(Minecraft mc, MovementGoal planGoal, boolean isReplan, String reason) {
+        releaseActiveSearch();
+        BlockPos start = mc.player.blockPosition();
+        this.activeSearch = Pathfinder3D.beginIncremental(
+                Pathfinder3D.fromLevel(mc.level),
+                start.getX(), start.getY(), start.getZ(),
+                planGoal,
+                new PlanOptions(maxExpansions, allowSprint)
+        );
+        this.activeSearchIsReplan = isReplan;
+        this.activeSearchReason = reason != null ? reason : "";
+        this.initialPlanAttempted = true;
+    }
+
+    /**
+     * Advances {@link #activeSearch} by one {@code <= 1.5 ms} slice.
+     *
+     * @return {@code true} if planning finished this tick (task may continue executing waypoints or finished),
+     *         {@code false} if more time-slices are needed on subsequent ticks.
+     */
+    private boolean tickIncrementalSearch(Minecraft mc, Vec3 pos, double distToGoal) {
+        Pathfinder3D.IncrementalSearch search = this.activeSearch;
+        if (search == null) {
+            return true;
+        }
+        if (!search.step(INCREMENTAL_BUDGET_NANOS)) {
+            clearMovementInput();
+            return false;
+        }
+        PlanResult raw = search.result();
+        boolean isReplan = this.activeSearchIsReplan;
+        String reason = this.activeSearchReason;
+        releaseActiveSearch();
+
+        PlanResult plan = maybeRefineReachedPlan(mc, raw, pos, distToGoal);
+        if (plan != null && plan.waypoints().size() > 1) {
+            consecutiveEmptyPlans = 0;
+            applyPlan(pos, plan, isReplan);
+            if (isReplan) {
+                LOG.info("[oalgomind] Nav {} incremental replan {}/{} ({}) -> {} waypoints (partial={})",
+                        id, replanCount, MAX_REPLANS, reason, plan.waypoints().size(), plan.partial());
+            }
+            return true;
+        }
+        if (!followMode && raw != null && raw.reached()
+                && isWithinArrivalTolerance(distToGoal, effectiveTolerance(), true, false)) {
+            succeed(mc, pos);
+            return true;
+        }
+        consecutiveEmptyPlans++;
+        if (isReplan || consecutiveEmptyPlans >= MAX_CONSECUTIVE_EMPTY_PLANS) {
+            fail(mc, "No reachable path to goal (" + fmtPos(goalTargetVec()) + ")");
+            return true;
+        }
+        ReplanOutcome outcome = attemptReplanOrArrive(mc, reason.isEmpty() ? "incremental plan empty" : reason);
+        if (outcome == ReplanOutcome.NO_PATH) {
+            fail(mc, "No reachable path to goal (" + fmtPos(goalTargetVec()) + ")");
+        }
+        return true;
+    }
+
+    private void releaseActiveSearch() {
+        if (activeSearch != null) {
+            activeSearch.release();
+            activeSearch = null;
+        }
+        activeSearchIsReplan = false;
+        activeSearchReason = "";
+    }
 
     private PlanResult planFromCurrent(Minecraft mc) {
         if (mc == null || mc.player == null || mc.level == null) {
@@ -1524,11 +1843,12 @@ public final class NavigationTask implements MindTask {
         }
         BlockPos start = mc.player.blockPosition();
         Pathfinder3D.VoxelWorldView view = Pathfinder3D.fromLevel(mc.level);
-        return Pathfinder3D.findPath(
+        return Pathfinder3D.findPathWithBudget(
                 view,
                 start.getX(), start.getY(), start.getZ(),
                 planGoal,
-                new PlanOptions(maxExpansions, allowSprint)
+                new PlanOptions(maxExpansions, allowSprint),
+                INCREMENTAL_BUDGET_NANOS
         );
     }
 
@@ -1695,6 +2015,7 @@ public final class NavigationTask implements MindTask {
             return;
         }
         cleanupDone = true;
+        releaseActiveSearch();
         context.findService(VirtualInputController.class).ifPresent(VirtualInputController::stopAll);
         context.findService(AimController.class).ifPresent(AimController::stop);
         stopDiggingSafe(mc);

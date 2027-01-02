@@ -49,8 +49,35 @@ public record PathNode(
 
     /**
      * Pure-Java immutable 3D integer block coordinate (avoids Minecraft class coupling in tests).
+     * Bit-packing matches Minecraft's {@code BlockPos.asLong(x, y, z)} layout (26-bit X, 26-bit Z, 12-bit Y).
      */
     public record BlockPos3(int x, int y, int z) {
+        public long asLong() {
+            return pack(x, y, z);
+        }
+
+        public static long pack(int x, int y, int z) {
+            return (((long) x & 0x3FFFFFFL) << 38)
+                    | (((long) z & 0x3FFFFFFL) << 12)
+                    | ((long) y & 0xFFFL);
+        }
+
+        public static int unpackX(long packed) {
+            return (int) (packed >> 38);
+        }
+
+        public static int unpackY(long packed) {
+            return (int) ((packed << 52) >> 52);
+        }
+
+        public static int unpackZ(long packed) {
+            return (int) ((packed << 26) >> 38);
+        }
+
+        public static BlockPos3 fromLong(long packed) {
+            return new BlockPos3(unpackX(packed), unpackY(packed), unpackZ(packed));
+        }
+
         public JsonObject toJson() {
             JsonObject o = new JsonObject();
             o.addProperty("x", x);
@@ -58,6 +85,10 @@ public record PathNode(
             o.addProperty("z", z);
             return o;
         }
+    }
+
+    public long packedPos() {
+        return BlockPos3.pack(x, y, z);
     }
 
     public double fCost() {
