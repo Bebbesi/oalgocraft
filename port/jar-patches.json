@@ -18224,6 +18224,20 @@
       ]
     },
     {
+      "script": "patch_jdt_generator_fuel_26_4.py",
+      "jars": [
+        "JustDireThings-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JustDireThings-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JustDireThings-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_xenoflux_custom_ingredient_26_4.py",
       "jars": [
         "TechPower-Suite-26.4.jar"

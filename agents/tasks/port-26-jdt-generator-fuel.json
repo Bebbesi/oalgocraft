@@ -1,0 +1,11 @@
+{
+  "id": "port-26-jdt-generator-fuel",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the crash when fuel goes into a Just Dire Things generator",
+  "description": "Coal or any other vanilla fuel in the Generator T1, the Pocket Generator or the Fuel Canister (Just Dire Things) threw an error on the server, which closes a single-player game. They take fuel again.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched JustDireThings-Suite-26.4.jar still has to be published."
+}
