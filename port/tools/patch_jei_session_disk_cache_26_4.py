@@ -56,8 +56,9 @@ Hard invariants:
   Wave 2 (`RecipeTransferButtonController$PinnedTransferState`).
 - Preserves all prior `--check` anchors (`oalgo$s70Ram3Patched`, `OalgoSearchLifecycle`,
   `oalgo$INSTANCE`, `oalgo$pendingHandlers`, `oalgo$generation`, `oalgo$isStaleGen`, etc.).
-- ClassReader.EXPAND_FRAMES + ClassWriter(COMPUTE_MAXS) ONLY, explicit FrameNodes,
-  CheckClassAdapter + Analyzer(BasicVerifier) + duplicate-member check on ALL modified and
+- ClassReader.accept(cn, 0) + ClassWriter(cr, ClassWriter.COMPUTE_MAXS) ONLY (never
+  EXPAND_FRAMES or COMPUTE_FRAMES), explicit F_FULL/F_SAME FrameNodes, CheckClassAdapter +
+  Analyzer(BasicVerifier) + duplicate-member check + major <= 69 guard on ALL modified and
   synthesized classes, deterministic ZIP with ZIP_STORED preserved on nested JiJ JARs.
 
 Usage:
@@ -70,6 +71,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -2745,7 +2747,10 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         };
         for (String name : classes) {
             Path src = inDir.resolve(name + ".class");
-            ClassNode cn = readExpanded(src);
+            byte[] raw = Files.readAllBytes(src);
+            ClassReader cr = new ClassReader(raw);
+            ClassNode cn = new ClassNode();
+            cr.accept(cn, 0);
             if (!hasField(cn, MARKER)) {
                 switch (name) {
                     case JEI_STARTER -> patchJeiStarter(cn);
@@ -2763,7 +2768,7 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
                 }
                 addMarker(cn);
             }
-            writeAndVerify(cn, outDir.resolve(name + ".class"));
+            writeAndVerify(cr, cn, outDir.resolve(name + ".class"));
         }
     }
 
@@ -2811,7 +2816,7 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         warm.add(new MethodInsnNode(INVOKESPECIAL, JEI_STARTER, "verifyClientRecipes", "(L" + MC + ";)V", false));
         warm.add(new InsnNode(RETURN));
         warm.add(lColdStart);
-        warm.add(new FrameNode(F_NEW, 5, new Object[]{JEI_STARTER, MC, CLIENT_LEVEL, REG_ACCESS, CTX_MAP}, 0, new Object[0]));
+        warm.add(new FrameNode(F_FULL, 5, new Object[]{JEI_STARTER, MC, CLIENT_LEVEL, REG_ACCESS, CTX_MAP}, 0, new Object[0]));
         start.instructions.insertBefore(genLoad, warm);
 
         // Insert prepareColdStart right after putfield oalgo$asyncActive = true (local 5..6 holds gen)
@@ -2884,8 +2889,27 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         park.add(new MethodInsnNode(INVOKESTATIC, REG_UTIL, "setRegistryAccess", "(L" + REG_ACCESS + ";)V", false));
         park.add(new InsnNode(RETURN));
         park.add(lFullStop);
-        park.add(new FrameNode(F_NEW, 2, new Object[]{JEI_STARTER, "java/util/List"}, 0, new Object[0]));
+        park.add(new FrameNode(F_FULL, 2, new Object[]{JEI_STARTER, "java/util/List"}, 0, new Object[0]));
         stop.instructions.insertBefore(onStopCall, park);
+        // The stopCallbacks loop header immediately following onStopCall is originally an F_APPEND
+        // [List, Iterator] delta frame relative to the 1-local [JeiStarter] frame. Because our
+        // 2-local F_FULL [JeiStarter, List] now precedes it, promote that loop-header frame to an
+        // explicit 3-local F_FULL [JeiStarter, List, Iterator] so subsequent F_CHOP stays exact.
+        boolean fixedLoopFrame = false;
+        for (AbstractInsnNode n = onStopCall.getNext(); n != null; n = n.getNext()) {
+            if (n instanceof FrameNode fn) {
+                if (fn.type == F_APPEND) {
+                    fn.type = F_FULL;
+                    fn.local = new ArrayList<>(List.of(JEI_STARTER, "java/util/List", "java/util/Iterator"));
+                    fn.stack = new ArrayList<>();
+                }
+                fixedLoopFrame = true;
+                break;
+            }
+        }
+        if (!fixedLoopFrame) {
+            throw new IllegalStateException("JeiStarter.stop() missing loop-header FrameNode after Internal.onRuntimeStopped");
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -2940,7 +2964,7 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
             m.instructions.add(new FieldInsnNode(GETFIELD, NF_GUI_PLUGIN, "oalgo$lastHandlers", "L" + EVENT_HANDLERS + ";"));
             m.instructions.add(new InsnNode(ARETURN));
             m.instructions.add(lNull);
-            m.instructions.add(new FrameNode(F_NEW, 1, new Object[]{NF_GUI_PLUGIN}, 0, new Object[0]));
+            m.instructions.add(new FrameNode(F_FULL, 1, new Object[]{NF_GUI_PLUGIN}, 0, new Object[0]));
             m.instructions.add(new InsnNode(ACONST_NULL));
             m.instructions.add(new InsnNode(ARETURN));
             cn.methods.add(m);
@@ -2960,7 +2984,7 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
             m.instructions.add(new VarInsnNode(ALOAD, 0));
             m.instructions.add(new FieldInsnNode(PUTFIELD, NF_GUI_PLUGIN, "oalgo$pendingHandlers", "L" + EVENT_HANDLERS + ";"));
             m.instructions.add(lDone);
-            m.instructions.add(new FrameNode(F_NEW, 2, new Object[]{EVENT_HANDLERS, NF_GUI_PLUGIN}, 0, new Object[0]));
+            m.instructions.add(new FrameNode(F_FULL, 2, new Object[]{EVENT_HANDLERS, NF_GUI_PLUGIN}, 0, new Object[0]));
             m.instructions.add(new InsnNode(RETURN));
             cn.methods.add(m);
         }
@@ -3057,11 +3081,11 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         end.add(new MethodInsnNode(INVOKESTATIC, DISK_CACHE, "endGuiStart", "()V", false));
         end.add(new JumpInsnNode(GOTO, lAfterEnd));
         end.add(lCatch);
-        end.add(new FrameNode(F_NEW, locals29.length, locals29, 1, new Object[]{"java/lang/Throwable"}));
+        end.add(new FrameNode(F_FULL, locals29.length, locals29, 1, new Object[]{"java/lang/Throwable"}));
         end.add(new MethodInsnNode(INVOKESTATIC, DISK_CACHE, "endGuiStart", "()V", false));
         end.add(new InsnNode(ATHROW));
         end.add(lAfterEnd);
-        end.add(new FrameNode(F_NEW, locals38.length, locals38, 0, new Object[0]));
+        end.add(new FrameNode(F_FULL, locals38.length, locals38, 0, new Object[0]));
         start.instructions.insert(afterFilterStore, end);
         start.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatch, "java/lang/Throwable"));
     }
@@ -3099,10 +3123,10 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         ins.add(lEnd);
         ins.add(new JumpInsnNode(GOTO, lAfter));
         ins.add(lCatch);
-        ins.add(new FrameNode(F_NEW, 0, new Object[0], 1, new Object[]{"java/lang/Throwable"}));
+        ins.add(new FrameNode(F_FULL, 0, new Object[0], 1, new Object[]{"java/lang/Throwable"}));
         ins.add(new InsnNode(POP));
         ins.add(lAfter);
-        ins.add(new FrameNode(F_NEW, 0, new Object[0], 0, new Object[0]));
+        ins.add(new FrameNode(F_FULL, 0, new Object[0], 0, new Object[0]));
         m.instructions.insertBefore(ret, ins);
         m.tryCatchBlocks.add(new TryCatchBlockNode(lTry, lEnd, lCatch, "java/lang/Throwable"));
     }
@@ -3145,10 +3169,28 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         abortType.add(new VarInsnNode(ALOAD, 3));
         abortType.add(new InsnNode(ARETURN));
         abortType.add(lContinue);
-        abortType.add(new FrameNode(F_NEW, 6, new Object[]{
+        abortType.add(new FrameNode(F_FULL, 6, new Object[]{
             II_MGR, FILTER_CFG, I_MOD_ID_HELPER, "java/util/List", "java/util/Iterator", II_TYPE
         }, 0, new Object[0]));
         createBase.instructions.insertBefore(addCall, abortType);
+        // The loop-exit frame after addToBaseList is originally F_CHOP 1 relative to the 5-local
+        // loop header (yielding 4 locals [II_MGR, FILTER_CFG, I_MOD_ID_HELPER, List]). Because our
+        // 6-local F_FULL now precedes it, promote it to an explicit 4-local F_FULL.
+        boolean fixedCreateBaseExit = false;
+        for (AbstractInsnNode n = addCall.getNext(); n != null; n = n.getNext()) {
+            if (n instanceof FrameNode fn) {
+                if (fn.type == F_CHOP) {
+                    fn.type = F_FULL;
+                    fn.local = new ArrayList<>(List.of(II_MGR, FILTER_CFG, I_MOD_ID_HELPER, "java/util/List"));
+                    fn.stack = new ArrayList<>();
+                }
+                fixedCreateBaseExit = true;
+                break;
+            }
+        }
+        if (!fixedCreateBaseExit) {
+            throw new IllegalStateException("IngredientListElementFactory.createBaseList missing loop-exit FrameNode");
+        }
 
         // 7b. addToBaseList: cooperative abort check every 256 elements (calls OalgoJeiAsyncStart.isAborted read-only)
         MethodNode addBase = reqMethod(cn, "addToBaseList",
@@ -3172,26 +3214,46 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         initCounter.add(new VarInsnNode(ISTORE, counterVar));
         addBase.instructions.insert(iterStore, initCounter);
 
-        // Update any existing F_NEW frames inside the loop after iterStore to include local 9 (INTEGER)
-        boolean inLoop = false;
-        for (AbstractInsnNode n = addBase.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n == iterStore) {
-                inLoop = true;
-                continue;
-            }
-            if (inLoop && n instanceof FrameNode fn && fn.type == F_NEW && fn.local != null) {
-                // Pad up to index 9 if needed
-                List<Object> locs = new ArrayList<>(fn.local);
-                while (locs.size() < counterVar) {
-                    locs.add(TOP);
+        // Promote existing compressed frames after iterStore to explicit F_FULL frames carrying
+        // counterVar (local 9 = INTEGER) inside the loop and exact 6 locals at loop exit.
+        int loopFramesUpdated = 0;
+        int exitFramesUpdated = 0;
+        List<Object> loopLocals = List.of(
+                "java/util/List", II_MGR, II_TYPE, FILTER_CFG, I_MOD_ID_HELPER,
+                "java/util/Collection", "java/util/Iterator", TOP, TOP, INTEGER);
+        List<Object> exitLocals = List.of(
+                "java/util/List", II_MGR, II_TYPE, FILTER_CFG, I_MOD_ID_HELPER,
+                "java/util/Collection");
+        for (AbstractInsnNode n = iterStore.getNext(); n != null; n = n.getNext()) {
+            if (n instanceof FrameNode fn) {
+                if (fn.type == F_APPEND || fn.type == F_SAME) {
+                    fn.type = F_FULL;
+                    fn.local = new ArrayList<>(loopLocals);
+                    fn.stack = new ArrayList<>();
+                    loopFramesUpdated++;
+                } else if (fn.type == F_CHOP) {
+                    fn.type = F_FULL;
+                    fn.local = new ArrayList<>(exitLocals);
+                    fn.stack = new ArrayList<>();
+                    exitFramesUpdated++;
+                } else if (fn.type == F_FULL && fn.local != null && fn.local.size() >= 7) {
+                    List<Object> locs = new ArrayList<>(fn.local);
+                    while (locs.size() < counterVar) {
+                        locs.add(TOP);
+                    }
+                    if (locs.size() == counterVar) {
+                        locs.add(INTEGER);
+                    } else {
+                        locs.set(counterVar, INTEGER);
+                    }
+                    fn.local = locs;
+                    loopFramesUpdated++;
                 }
-                if (locs.size() == counterVar) {
-                    locs.add(INTEGER);
-                } else {
-                    locs.set(counterVar, INTEGER);
-                }
-                fn.local = locs;
             }
+        }
+        if (loopFramesUpdated < 2 || exitFramesUpdated < 1) {
+            throw new IllegalStateException("IngredientListElementFactory.addToBaseList unexpected frame layout: loop="
+                    + loopFramesUpdated + " exit=" + exitFramesUpdated);
         }
 
         LabelNode lKeepGoing = new LabelNode();
@@ -3205,7 +3267,7 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         checkAbort.add(new JumpInsnNode(IFEQ, lKeepGoing));
         checkAbort.add(new InsnNode(RETURN));
         checkAbort.add(lKeepGoing);
-        checkAbort.add(new FrameNode(F_NEW, 10, new Object[]{
+        checkAbort.add(new FrameNode(F_FULL, 10, new Object[]{
             "java/util/List", II_MGR, II_TYPE, FILTER_CFG, I_MOD_ID_HELPER,
             "java/util/Collection", "java/util/Iterator", II_TYPED, TOP, INTEGER
         }, 0, new Object[0]));
@@ -3254,7 +3316,7 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         nameCheck.add(new FieldInsnNode(PUTFIELD, LIST_INFO, "names", "Ljava/util/List;"));
         nameCheck.add(new InsnNode(RETURN));
         nameCheck.add(lNameMiss);
-        nameCheck.add(new FrameNode(F_NEW, 10, new Object[]{
+        nameCheck.add(new FrameNode(F_FULL, 10, new Object[]{
             LIST_INFO, I_LIST_ELEM, II_MGR, FILTER_CFG, I_MOD_ID_HELPER,
             II_TYPED, "java/lang/Object", II_HELPER, "java/lang/String", "java/lang/String"
         }, 1, new Object[]{"java/util/List"}));
@@ -3288,7 +3350,7 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         modHead.add(new JumpInsnNode(IFNULL, lModMiss));
         modHead.add(new InsnNode(ARETURN));
         modHead.add(lModMiss);
-        modHead.add(new FrameNode(F_NEW, 2, new Object[]{LIST_INFO, FILTER_CFG}, 1, new Object[]{"java/util/Collection"}));
+        modHead.add(new FrameNode(F_FULL, 2, new Object[]{LIST_INFO, FILTER_CFG}, 1, new Object[]{"java/util/Collection"}));
         modHead.add(new InsnNode(POP));
         getMod.instructions.insert(modHead);
         for (AbstractInsnNode r : modReturns) {
@@ -3355,7 +3417,7 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         head.add(new JumpInsnNode(IFNULL, lMiss));
         head.add(new InsnNode(ARETURN));
         head.add(lMiss);
-        head.add(new FrameNode(F_NEW, headLocals.length, headLocals, 1, new Object[]{retInternal}));
+        head.add(new FrameNode(F_FULL, headLocals.length, headLocals, 1, new Object[]{retInternal}));
         head.add(new InsnNode(POP));
         mn.instructions.insert(head);
 
@@ -3389,7 +3451,7 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         hook.add(new JumpInsnNode(IFEQ, lFallback));
         hook.add(new InsnNode(RETURN));
         hook.add(lFallback);
-        hook.add(new FrameNode(F_NEW, 3, new Object[]{
+        hook.add(new FrameNode(F_FULL, 3, new Object[]{
             ELEM_SEARCH, "java/util/Collection", "java/util/Collection"
         }, 0, new Object[0]));
         rebuild.instructions.insert(hook);
@@ -3441,7 +3503,7 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
             m.instructions.add(new InsnNode(ICONST_1));
             m.instructions.add(new InsnNode(IRETURN));
             m.instructions.add(lFalse);
-            m.instructions.add(new FrameNode(F_NEW, 1, new Object[]{LUCENE_STORAGE}, 0, new Object[0]));
+            m.instructions.add(new FrameNode(F_FULL, 1, new Object[]{LUCENE_STORAGE}, 0, new Object[0]));
             m.instructions.add(new InsnNode(ICONST_0));
             m.instructions.add(new InsnNode(IRETURN));
             cn.methods.add(m);
@@ -3480,7 +3542,7 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
             m.instructions.add(new InsnNode(ICONST_1));
             m.instructions.add(new InsnNode(IRETURN));
             m.instructions.add(lFalse);
-            m.instructions.add(new FrameNode(F_NEW, 1, new Object[]{LUCENE_STORAGE}, 0, new Object[0]));
+            m.instructions.add(new FrameNode(F_FULL, 1, new Object[]{LUCENE_STORAGE}, 0, new Object[0]));
             m.instructions.add(new InsnNode(ICONST_0));
             m.instructions.add(new InsnNode(IRETURN));
             cn.methods.add(m);
@@ -3503,12 +3565,6 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
     // -----------------------------------------------------------------------
     // Helpers & Verification
     // -----------------------------------------------------------------------
-    static ClassNode readExpanded(Path p) throws Exception {
-        ClassNode cn = new ClassNode();
-        new ClassReader(Files.readAllBytes(p)).accept(cn, ClassReader.EXPAND_FRAMES);
-        return cn;
-    }
-
     static MethodNode reqMethod(ClassNode cn, String name, String desc) {
         for (MethodNode m : cn.methods) {
             if (name.equals(m.name) && desc.equals(m.desc)) {
@@ -3552,9 +3608,20 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
         return out;
     }
 
-    static void writeAndVerify(ClassNode cn, Path outFile) throws Exception {
+    static void writeAndVerify(ClassReader cr, ClassNode cn, Path outFile) throws Exception {
         Files.createDirectories(outFile.getParent());
-        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        int preMajor = cn.version & 0xFFFF;
+        if (preMajor > 69) {
+            throw new IllegalStateException("Class major version > 69 in " + cn.name + ": " + preMajor);
+        }
+        for (MethodNode m : cn.methods) {
+            for (AbstractInsnNode n = m.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof FrameNode fn && fn.type == F_NEW) {
+                    throw new IllegalStateException("Forbidden F_NEW frame in " + cn.name + "." + m.name + m.desc);
+                }
+            }
+        }
+        ClassWriter cw = new ClassWriter(cr, ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);
         byte[] bytes = cw.toByteArray();
         verifyClassBytes(bytes, cn.name);
@@ -3562,8 +3629,19 @@ public final class JeiSessionDiskCacheAsmPatcher implements Opcodes {
     }
 
     static void verifyClassBytes(byte[] bytes, String label) throws Exception {
+        if (bytes.length < 8) {
+            throw new IllegalStateException("Truncated class bytes in " + label);
+        }
+        int major = ((bytes[6] & 0xFF) << 8) | (bytes[7] & 0xFF);
+        if (major > 69) {
+            throw new IllegalStateException("Class major version > 69 (Java 25) in " + label + ": " + major);
+        }
         ClassNode checked = new ClassNode();
         new ClassReader(bytes).accept(new CheckClassAdapter(checked, true), 0);
+        int parsedMajor = checked.version & 0xFFFF;
+        if (parsedMajor > 69) {
+            throw new IllegalStateException("Parsed class major version > 69 (Java 25) in " + label + ": " + parsedMajor);
+        }
 
         Set<String> fieldKeys = new HashSet<>();
         for (FieldNode f : checked.fields) {
@@ -3631,8 +3709,20 @@ def _strip_manifest_digests(manifest_bytes: bytes) -> bytes:
     sections = text.split("\n\n")
     if not sections:
         return manifest_bytes
-    kept = [sections[0].rstrip("\n")]
-    return ("\r\n".join(kept) + "\r\n\r\n").encode("utf-8")
+    kept: list[str] = []
+    for idx, section in enumerate(sections):
+        lines = [ln for ln in section.split("\n") if ln != ""]
+        if not lines:
+            continue
+        if idx == 0:
+            kept.append("\r\n".join(lines))
+        else:
+            if any(re.match(r"^(SHA-?256|SHA-?1|MD5)-Digest\s*:", ln, re.I) for ln in lines):
+                continue
+            kept.append("\r\n".join(lines))
+    if not kept:
+        return manifest_bytes
+    return ("\r\n\r\n".join(kept) + "\r\n\r\n").encode("utf-8")
 
 
 def _extract_entries(jar_path: Path, rel_paths: tuple[str, ...], dest: Path) -> None:
