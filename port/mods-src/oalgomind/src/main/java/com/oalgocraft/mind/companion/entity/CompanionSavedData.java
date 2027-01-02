@@ -4,21 +4,26 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.oalgocraft.mind.api.JsonUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jetbrains.annotations.Nullable;
@@ -120,10 +125,82 @@ public final class CompanionSavedData extends SavedData {
         }
 
         public boolean isOwnedBy(@Nullable UUID candidateOwner) {
-            if (candidateOwner == null) {
+            return CompanionProfile.uuidEqualsString(ownerUuid, candidateOwner);
+        }
+
+        /**
+         * Returns {@code true} if {@code other} represents the exact same persistent companion
+         * state (ignoring {@code lastSeenMs}), including exact value equality of inventory slots.
+         */
+        public boolean hasSamePersistentState(@Nullable SavedCompanionRecord other) {
+            if (this == other) {
+                return true;
+            }
+            if (other == null) {
                 return false;
             }
-            return ownerUuidParsed().map(candidateOwner::equals).orElse(false);
+            return Objects.equals(uuid, other.uuid)
+                    && Objects.equals(profileId, other.profileId)
+                    && Objects.equals(name, other.name)
+                    && Objects.equals(ownerUuid, other.ownerUuid)
+                    && Objects.equals(ownerName, other.ownerName)
+                    && Objects.equals(dimensionId, other.dimensionId)
+                    && Double.compare(x, other.x) == 0
+                    && Double.compare(y, other.y) == 0
+                    && Double.compare(z, other.z) == 0
+                    && Objects.equals(outfitJson, other.outfitJson)
+                    && savedSnapshotsEqual(inventory, other.inventory);
+        }
+
+        /**
+         * Exact value equality for two {@link CompanionInventory.SavedSnapshot}s (because MC
+         * {@link ItemStack} uses reference equality in {@link Object#equals(Object)}).
+         */
+        public static boolean savedSnapshotsEqual(
+                @Nullable CompanionInventory.SavedSnapshot a,
+                @Nullable CompanionInventory.SavedSnapshot b
+        ) {
+            if (a == b) {
+                return true;
+            }
+            if (a == null || b == null) {
+                return false;
+            }
+            if (a.selectedHotbar() != b.selectedHotbar()) {
+                return false;
+            }
+            return stackSlotListsEqual(a.main(), b.main())
+                    && stackSlotListsEqual(a.armor(), b.armor())
+                    && stackSlotListsEqual(a.offhand(), b.offhand());
+        }
+
+        private static boolean stackSlotListsEqual(
+                List<ItemStackWithSlot> a,
+                List<ItemStackWithSlot> b
+        ) {
+            int size = a.size();
+            if (size != b.size()) {
+                return false;
+            }
+            for (int i = 0; i < size; i++) {
+                ItemStackWithSlot ea = a.get(i);
+                ItemStackWithSlot eb = b.get(i);
+                if (ea == eb) {
+                    continue;
+                }
+                if (ea == null || eb == null || ea.slot() != eb.slot()) {
+                    return false;
+                }
+                ItemStack sa = ea.stack();
+                ItemStack sb = eb.stack();
+                if (sa == sb) {
+                    continue;
+                }
+                if (sa.getCount() != sb.getCount() || !ItemStack.isSameItemSameComponents(sa, sb)) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         public int chunkX() {
@@ -140,14 +217,12 @@ public final class CompanionSavedData extends SavedData {
         }
 
         /**
-         * Captures a persistent record from a live {@link OalgoCompanionEntity}, including its
-         * full 36-slot main + 4-slot armor + offhand inventory snapshot.
+         * Captures a persistent record from a live {@link OalgoCompanionEntity}, reusing cached
+         * outfit JSON and dirty-checked inventory snapshots when unchanged.
          */
         public static SavedCompanionRecord fromEntity(OalgoCompanionEntity entity) {
             CompanionProfile p = entity.getProfile();
-            String dim = entity.level() != null
-                    ? entity.level().dimension().identifier().toString()
-                    : "minecraft:overworld";
+            String dim = entity.getCachedDimensionId();
             return new SavedCompanionRecord(
                     entity.getUUID(),
                     p.id(),
@@ -159,35 +234,18 @@ public final class CompanionSavedData extends SavedData {
                     entity.getY(),
                     entity.getZ(),
                     System.currentTimeMillis(),
-                    serializeOutfitJson(p, entity.getCombatStyle()),
-                    entity.getInventory().toSavedSnapshot()
+                    entity.getCachedOutfitJson(),
+                    entity.getOrRefreshInventorySnapshot()
             );
         }
 
         /**
-         * Serializes full profile/outfit attributes into compact JSON for respawn restoration.
+         * Serializes full profile/outfit attributes into compact JSON for respawn restoration,
+         * reusing the cached JSON string on the immutable {@link CompanionProfile}.
          */
         public static String serializeOutfitJson(CompanionProfile p, @Nullable String combatStyle) {
             CompanionProfile safe = p != null ? p : CompanionProfile.defaultPreset();
-            JsonObject o = new JsonObject();
-            o.addProperty("role", safe.role());
-            o.addProperty("skinId", safe.skinId());
-            o.addProperty("slim", safe.slim());
-            o.addProperty("personality", safe.personality());
-            o.addProperty("aiMode", safe.aiMode());
-            o.addProperty("autoChat", safe.autoChat());
-            o.addProperty("voiceEnabled", safe.voiceEnabled());
-            o.addProperty("fbxModel", safe.fbxModel());
-            o.addProperty("fbxPose", safe.fbxPose());
-            o.addProperty("fbxMenuJson", safe.fbxMenuJson());
-            o.addProperty("fbxGoGoLocoJson", safe.fbxGoGoLocoJson());
-            o.addProperty("autoEmotes", safe.autoEmotes());
-            o.addProperty("autoIdlePose", safe.autoIdlePose());
-            o.addProperty("idleDelaySec", safe.idleDelaySec());
-            o.addProperty("favoriteOutfitsJson", CompanionProfile.serializeFavoriteOutfitsJson(safe.favoriteOutfits()));
-            o.addProperty("voiceProfileJson", safe.voiceProfile().toJsonString());
-            o.addProperty("combatStyle", OalgoCompanionEntity.normalizeCombatStyle(combatStyle));
-            return o.toString();
+            return safe.serializeOutfitJsonCached(combatStyle);
         }
 
         /**
@@ -273,7 +331,18 @@ public final class CompanionSavedData extends SavedData {
             DataFixTypes.SAVED_DATA_COMMAND_STORAGE
     );
 
+    private static final Comparator<SavedCompanionRecord> BY_LAST_SEEN_DESC =
+            (a, b) -> Long.compare(b.lastSeenMs(), a.lastSeenMs());
+
     private final LinkedHashMap<UUID, SavedCompanionRecord> records = new LinkedHashMap<>();
+    private long stateVersion = 0L;
+    private boolean serializationDirty = false;
+    private @Nullable List<SavedCompanionRecord> cachedRecordList;
+    private @Nullable List<SavedCompanionRecord> cachedSortedRecords;
+    private @Nullable Tag cachedEncodedNbt;
+    private @Nullable DynamicOps<Tag> cachedEncodedNbtOps;
+    private long cachedEncodedNbtVersion = -1L;
+    private int nbtEncodeCount = 0;
 
     public CompanionSavedData() {
     }
@@ -291,7 +360,67 @@ public final class CompanionSavedData extends SavedData {
     }
 
     private synchronized List<SavedCompanionRecord> toRecordList() {
-        return new ArrayList<>(records.values());
+        List<SavedCompanionRecord> cached = this.cachedRecordList;
+        if (cached != null) {
+            return cached;
+        }
+        List<SavedCompanionRecord> built = records.isEmpty() ? List.of() : List.copyOf(records.values());
+        this.cachedRecordList = built;
+        return built;
+    }
+
+    private void invalidateCachesAndMarkDirty() {
+        this.stateVersion++;
+        this.serializationDirty = true;
+        this.cachedRecordList = null;
+        this.cachedSortedRecords = null;
+        this.cachedEncodedNbt = null;
+        this.cachedEncodedNbtOps = null;
+        this.cachedEncodedNbtVersion = -1L;
+        setDirty();
+    }
+
+    public synchronized long stateVersion() {
+        return stateVersion;
+    }
+
+    public synchronized boolean isSerializationDirty() {
+        return serializationDirty || isDirty();
+    }
+
+    public synchronized void markClean() {
+        this.serializationDirty = false;
+        setDirty(false);
+    }
+
+    public synchronized int nbtEncodeCount() {
+        return nbtEncodeCount;
+    }
+
+    /**
+     * Dirty-flagged NBT encoding via {@link #CODEC}: returns the cached {@link Tag} without
+     * re-encoding when {@code records} have not changed since the last encode with the same ops.
+     */
+    public synchronized Tag encodeNbtIfDirty(DynamicOps<Tag> ops) {
+        DynamicOps<Tag> effectiveOps = ops != null ? ops : NbtOps.INSTANCE;
+        if (cachedEncodedNbt != null && cachedEncodedNbtVersion == stateVersion
+                && cachedEncodedNbtOps == effectiveOps) {
+            return cachedEncodedNbt;
+        }
+        Tag encoded = CODEC.encodeStart(effectiveOps, this).getOrThrow(IllegalStateException::new);
+        this.cachedEncodedNbt = encoded;
+        this.cachedEncodedNbtOps = effectiveOps;
+        this.cachedEncodedNbtVersion = stateVersion;
+        this.serializationDirty = false;
+        this.nbtEncodeCount++;
+        return encoded;
+    }
+
+    /**
+     * Convenience overload using {@link NbtOps#INSTANCE} (safe for headless tests &amp; empty inventories).
+     */
+    public synchronized Tag encodeNbtIfDirty() {
+        return encodeNbtIfDirty(NbtOps.INSTANCE);
     }
 
     /**
@@ -317,8 +446,18 @@ public final class CompanionSavedData extends SavedData {
         return overworld.getDataStorage().computeIfAbsent(TYPE);
     }
 
+    public synchronized boolean contains(@Nullable UUID uuid) {
+        return uuid != null && records.containsKey(uuid);
+    }
+
     public synchronized void upsert(@Nullable SavedCompanionRecord record) {
         if (record == null || record.uuid() == null) {
+            return;
+        }
+        SavedCompanionRecord existing = records.get(record.uuid());
+        if (existing != null
+                && existing.lastSeenMs() == record.lastSeenMs()
+                && existing.hasSamePersistentState(record)) {
             return;
         }
         records.remove(record.uuid());
@@ -327,7 +466,31 @@ public final class CompanionSavedData extends SavedData {
             UUID oldest = records.keySet().iterator().next();
             records.remove(oldest);
         }
-        setDirty();
+        invalidateCachesAndMarkDirty();
+    }
+
+    /**
+     * Upserts {@code record} ONLY if no existing record matches its persistent state (ignoring
+     * {@code lastSeenMs}), avoiding redundant {@link #setDirty()} disk flushes when idle.
+     *
+     * @return {@code true} if the record was inserted/updated and marked dirty, {@code false} if skipped
+     */
+    public synchronized boolean upsertIfChanged(@Nullable SavedCompanionRecord record) {
+        if (record == null || record.uuid() == null) {
+            return false;
+        }
+        SavedCompanionRecord existing = records.get(record.uuid());
+        if (existing != null && existing.hasSamePersistentState(record)) {
+            return false;
+        }
+        records.remove(record.uuid());
+        records.put(record.uuid(), record);
+        while (records.size() > MAX_RECORDS) {
+            UUID oldest = records.keySet().iterator().next();
+            records.remove(oldest);
+        }
+        invalidateCachesAndMarkDirty();
+        return true;
     }
 
     public synchronized boolean remove(@Nullable UUID uuid) {
@@ -336,7 +499,7 @@ public final class CompanionSavedData extends SavedData {
         }
         SavedCompanionRecord removed = records.remove(uuid);
         if (removed != null) {
-            setDirty();
+            invalidateCachesAndMarkDirty();
             return true;
         }
         return false;
@@ -375,24 +538,44 @@ public final class CompanionSavedData extends SavedData {
         return records.size();
     }
 
-    public synchronized List<SavedCompanionRecord> allRecords() {
+    private List<SavedCompanionRecord> sortedRecordsInternal() {
+        List<SavedCompanionRecord> cached = this.cachedSortedRecords;
+        if (cached != null) {
+            return cached;
+        }
+        if (records.isEmpty()) {
+            this.cachedSortedRecords = List.of();
+            return List.of();
+        }
         List<SavedCompanionRecord> out = new ArrayList<>(records.values());
-        out.sort(Comparator.comparingLong(SavedCompanionRecord::lastSeenMs).reversed());
-        return out;
+        if (out.size() > 1) {
+            out.sort(BY_LAST_SEEN_DESC);
+        }
+        List<SavedCompanionRecord> immutable = List.copyOf(out);
+        this.cachedSortedRecords = immutable;
+        return immutable;
+    }
+
+    public synchronized List<SavedCompanionRecord> allRecords() {
+        return sortedRecordsInternal();
     }
 
     public synchronized List<SavedCompanionRecord> findForOwner(@Nullable UUID ownerUuid) {
-        if (ownerUuid == null) {
+        if (ownerUuid == null || records.isEmpty()) {
             return List.of();
         }
-        List<SavedCompanionRecord> out = new ArrayList<>();
-        for (SavedCompanionRecord r : records.values()) {
+        List<SavedCompanionRecord> sorted = sortedRecordsInternal();
+        List<SavedCompanionRecord> out = null;
+        for (int i = 0; i < sorted.size(); i++) {
+            SavedCompanionRecord r = sorted.get(i);
             if (r.isOwnedBy(ownerUuid)) {
+                if (out == null) {
+                    out = new ArrayList<>(2);
+                }
                 out.add(r);
             }
         }
-        out.sort(Comparator.comparingLong(SavedCompanionRecord::lastSeenMs).reversed());
-        return out;
+        return out == null ? List.of() : out;
     }
 
     /**
@@ -409,34 +592,38 @@ public final class CompanionSavedData extends SavedData {
         }
         String query = nameOrUuid == null ? "" : nameOrUuid.trim();
         if (!query.isEmpty()) {
-            Optional<UUID> parsed = CompanionProfile.parseOwnerUuid(query);
-            if (parsed.isPresent()) {
-                SavedCompanionRecord byId = records.get(parsed.get());
+            UUID parsed = CompanionProfile.parseUuidFast(query);
+            if (parsed != null) {
+                SavedCompanionRecord byId = records.get(parsed);
                 if (byId != null && (!restrictToOwner || byId.isOwnedBy(ownerUuid))) {
                     return Optional.of(byId);
                 }
                 return Optional.empty();
             }
 
-            String lower = query.toLowerCase(Locale.ROOT);
+            int queryLen = query.length();
             SavedCompanionRecord ownedExact = null;
             SavedCompanionRecord globalExact = null;
             SavedCompanionRecord ownedPrefix = null;
             SavedCompanionRecord globalPrefix = null;
 
-            for (SavedCompanionRecord r : allRecords()) {
+            List<SavedCompanionRecord> sorted = sortedRecordsInternal();
+            for (int i = 0; i < sorted.size(); i++) {
+                SavedCompanionRecord r = sorted.get(i);
                 boolean owned = ownerUuid != null && r.isOwnedBy(ownerUuid);
                 if (restrictToOwner && !owned) {
                     continue;
                 }
-                String nameLower = r.name().toLowerCase(Locale.ROOT);
-                if (nameLower.equals(lower)) {
+                String recName = r.name();
+                if (recName.length() == queryLen && recName.equalsIgnoreCase(query)) {
                     if (owned && ownedExact == null) {
                         ownedExact = r;
+                        break;
                     } else if (globalExact == null) {
                         globalExact = r;
                     }
-                } else if (nameLower.startsWith(lower)) {
+                } else if (recName.length() >= queryLen
+                        && recName.regionMatches(true, 0, query, 0, queryLen)) {
                     if (owned && ownedPrefix == null) {
                         ownedPrefix = r;
                     } else if (globalPrefix == null) {
@@ -457,16 +644,18 @@ public final class CompanionSavedData extends SavedData {
         }
 
         // Blank query: prefer owner's most-recently-seen companion, else any most-recently-seen if unrestricted.
+        List<SavedCompanionRecord> sorted = sortedRecordsInternal();
         if (ownerUuid != null) {
-            List<SavedCompanionRecord> owned = findForOwner(ownerUuid);
-            if (!owned.isEmpty()) {
-                return Optional.of(owned.getFirst());
+            for (int i = 0; i < sorted.size(); i++) {
+                SavedCompanionRecord r = sorted.get(i);
+                if (r.isOwnedBy(ownerUuid)) {
+                    return Optional.of(r);
+                }
             }
             if (restrictToOwner) {
                 return Optional.empty();
             }
         }
-        List<SavedCompanionRecord> all = allRecords();
-        return all.isEmpty() ? Optional.empty() : Optional.of(all.getFirst());
+        return sorted.isEmpty() ? Optional.empty() : Optional.of(sorted.getFirst());
     }
 }

@@ -1,0 +1,42 @@
+{
+  "variants": {
+    "facing=north": [
+      {
+        "model": "latexcraft:block/v3_flora_fungi_crimson_shelf"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_crimson_shelf_alt"
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "latexcraft:block/v3_flora_fungi_crimson_shelf",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_crimson_shelf_alt",
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "latexcraft:block/v3_flora_fungi_crimson_shelf",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_crimson_shelf_alt",
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "latexcraft:block/v3_flora_fungi_crimson_shelf",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_crimson_shelf_alt",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -4,6 +4,7 @@ import com.latexcraft.ModIds;
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.fluid.ModFluidsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -320,6 +321,18 @@ public final class BioluminescentCaveAxolotlEntity extends PathfinderMob {
     }
 
     @Override
+    public int getAmbientSoundInterval() {
+        return 320;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return ModSoundsV2.V3_AQUATIC_GLIDE_BUBBLE.get();
     }
@@ -331,7 +344,7 @@ public final class BioluminescentCaveAxolotlEntity extends PathfinderMob {
 
     @Override
     protected float getSoundVolume() {
-        return 0.58F;
+        return 0.50F;
     }
 
     private static double clampBorderX(Level lvl, double x) {

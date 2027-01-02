@@ -10,6 +10,23 @@
     "latexcraft:industrial_steel_slab",
     "latexcraft:latex_tree_slab",
     "latexcraft:chrome_latex_slab",
-    "latexcraft:crimson_resin_slab"
+    "latexcraft:crimson_resin_slab",
+    "latexcraft:v3_struct_obsidian_fortress_slab",
+    "latexcraft:v3_struct_ribbed_bulkhead_slab",
+    "latexcraft:v3_struct_riveted_ferro_slab",
+    "latexcraft:v3_struct_sunken_phosphor_slab",
+    "latexcraft:v3_struct_temple_monolith_slab",
+    "latexcraft:v3_struct_vulcanized_ashlar_slab",
+    "latexcraft:ash_rubber_pine_slab",
+    "latexcraft:banyan_rubber_slab",
+    "latexcraft:biolum_coralwood_slab",
+    "latexcraft:chrome_ironwood_slab",
+    "latexcraft:cinnabar_canopy_slab",
+    "latexcraft:crystal_blossom_slab",
+    "latexcraft:hollow_root_giant_slab",
+    "latexcraft:obsidian_spirewood_slab",
+    "latexcraft:tendril_mangrove_slab",
+    "latexcraft:weeping_white_latex_slab",
+    "latexcraft:v3_geo_rock_cinder_slab"
   ]
 }

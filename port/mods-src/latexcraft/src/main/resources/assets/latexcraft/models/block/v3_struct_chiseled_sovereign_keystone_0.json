@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "latexcraft:block/v3_struct_chiseled_sovereign_keystone_0"
+  }
+}

@@ -1,6 +1,7 @@
 package com.latexcraft.block;
 
 import com.latexcraft.ModSounds;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
@@ -135,10 +136,13 @@ public class SolidGooBlock extends Block {
                     living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1, false, true, true));
                 }
             }
-            if (entity.tickCount % SQUELCH_INTERVAL_TICKS == 0
-                    && entity.getDeltaMovement().lengthSqr() > 0.0005) {
+            if (entity.getDeltaMovement().lengthSqr() > 0.0005
+                    && LatexSoundThrottle.tryAcquireEntityCooldown(
+                            entity,
+                            LatexSoundThrottle.CHANNEL_SOLID_GOO_SQUELCH,
+                            LatexSoundThrottle.SOLID_GOO_SQUELCH_COOLDOWN_TICKS)) {
                 float pitch = 0.72F + level.getRandom().nextFloat() * 0.22F;
-                level.playSound(null, pos, ModSounds.GOO_SQUELCH.get(), SoundSource.BLOCKS, 0.45F, pitch);
+                level.playSound(null, pos, ModSounds.GOO_SQUELCH.get(), SoundSource.BLOCKS, 0.32F, pitch);
             }
         }
     }

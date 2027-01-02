@@ -70,8 +70,16 @@ public final class FbxRetargeter {
     public static final byte KIND_THUMB = 2;
 
     /** Reusable per-thread scratch workspace to avoid per-frame GC allocations during rendering. */
-    private static final ThreadLocal<RetargetWorkspace> WORKSPACE =
-            ThreadLocal.withInitial(RetargetWorkspace::new);
+    private static final ThreadLocal<RetargetWorkspace> WORKSPACE = new ThreadLocal<>();
+
+    private static RetargetWorkspace workspace() {
+        RetargetWorkspace ws = WORKSPACE.get();
+        if (ws == null) {
+            ws = new RetargetWorkspace();
+            WORKSPACE.set(ws);
+        }
+        return ws;
+    }
 
     /** Hoisted fallback root role search order (avoids per-call array allocation). */
     private static final BoneRole[] FALLBACK_ROOT_ORDER = {
@@ -133,6 +141,23 @@ public final class FbxRetargeter {
             sources[slot] = source;
             plans[slot] = plan;
         }
+
+        void clear(int gen) {
+            Arrays.fill(targets, null);
+            Arrays.fill(sources, null);
+            Arrays.fill(plans, null);
+            generation = gen;
+            cursor = 0;
+        }
+
+        boolean hasAnyEntry() {
+            for (int i = 0; i < FAST_CACHE_SIZE; i++) {
+                if (targets[i] != null || sources[i] != null || plans[i] != null) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     /**
@@ -167,10 +192,38 @@ public final class FbxRetargeter {
         }
     }
 
-    /** Clears the weak retarget plan cache (called on resource reload / client logout). */
+    /**
+     * Clears the weak retarget plan cache AND immediately clears + removes the calling thread's
+     * {@link RetargetWorkspace} {@code FastPlanCache} so disconnecting or unloading a client level
+     * drops all {@link RigDescriptor} references immediately instead of holding them until the
+     * next {@link #retarget} call.
+     */
     public static void clearPlanCache() {
-        PLAN_CACHE_GEN.incrementAndGet();
+        int gen = PLAN_CACHE_GEN.incrementAndGet();
         PLAN_CACHE.clear();
+        clearCurrentThreadWorkspace(gen);
+    }
+
+    /** Immediately clears and removes the calling thread's {@link RetargetWorkspace} cache. */
+    public static void clearWorkspaceForCurrentThread() {
+        clearCurrentThreadWorkspace(PLAN_CACHE_GEN.get());
+    }
+
+    private static void clearCurrentThreadWorkspace(int gen) {
+        RetargetWorkspace ws = WORKSPACE.get();
+        if (ws != null) {
+            ws.clearRefs(gen);
+            WORKSPACE.remove();
+        }
+    }
+
+    static boolean hasWorkspaceOnCurrentThread() {
+        return WORKSPACE.get() != null;
+    }
+
+    static boolean hasFastPlanCacheEntriesOnCurrentThread() {
+        RetargetWorkspace ws = WORKSPACE.get();
+        return ws != null && ws.fastCache.hasAnyEntry();
     }
 
     private static final class RetargetWorkspace {
@@ -214,6 +267,15 @@ public final class FbxRetargeter {
             Arrays.fill(srcToTarget, 0, srcCount, -1);
             Arrays.fill(directAnchor, 0, srcCount, false);
             Arrays.fill(effectiveRole, 0, srcCount, null);
+            Arrays.fill(roleAligns, null);
+        }
+
+        void clearRefs(int gen) {
+            fastCache.clear(gen);
+            normalizedTargetRig = null;
+            Arrays.fill(normalizedTargetNames, null);
+            Arrays.fill(srcBoneRole, null);
+            Arrays.fill(effectiveRole, null);
             Arrays.fill(roleAligns, null);
         }
     }
@@ -484,7 +546,7 @@ public final class FbxRetargeter {
             return false;
         }
 
-        RetargetWorkspace ws = WORKSPACE.get();
+        RetargetWorkspace ws = workspace();
         RetargetPlan plan = getOrBuildPlan(sourceWearable, targetAvatar, ws);
         Matrix4f targetMat = ws.targetMat;
         Matrix4f retargetMat = ws.retargetMat;
@@ -720,7 +782,7 @@ public final class FbxRetargeter {
      * Computes the global target-to-source uniform scale ratio using shared canonical bone pairs.
      */
     public static float computeGlobalScale(RigDescriptor source, RigDescriptor target) {
-        RetargetWorkspace ws = WORKSPACE.get();
+        RetargetWorkspace ws = workspace();
         return computeGlobalScale(source, target, ws.ratios, ws.sharedRoles);
     }
 
@@ -781,7 +843,7 @@ public final class FbxRetargeter {
      * {@code globalScale * source} within {@value #PROPORTIONAL_TOLERANCE}.
      */
     public static boolean isProportionalRig(RigDescriptor source, RigDescriptor target, float globalScale) {
-        return isProportionalRig(source, target, globalScale, WORKSPACE.get());
+        return isProportionalRig(source, target, globalScale, workspace());
     }
 
     private static boolean isProportionalRig(

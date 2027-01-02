@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
+import com.oalgocraft.mind.bridge.EventBusStream;
 import com.oalgocraft.mind.companion.ai.AzyServerPovSynthesizer;
 import com.oalgocraft.mind.companion.ai.CompanionActionExecutor;
 import com.oalgocraft.mind.companion.ai.CompanionAnimationController;
@@ -50,7 +51,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -92,6 +95,16 @@ public final class CompanionRpcHandler {
     private static final AtomicReference<MinecraftServer> ACTIVE_SERVER = new AtomicReference<>();
     private static final AtomicReference<Method> CLIENT_POV_METHOD = new AtomicReference<>();
     private static final String FBX_BRIDGE_CLASS = "com.oalgocraft.mind.companion.client.FbxCompanionBridge";
+    private static final boolean IS_CLIENT_DIST = resolveClientDist();
+    private static final AtomicLong POV_REQUEST_SEQ = new AtomicLong(System.nanoTime());
+    private static final String[] BATCH_OBJECT_KEYS = {"values", "overrides", "toggles", "items", "menu"};
+    private static final Object MISSING_REFLECT_SENTINEL = new Object();
+    private static final AtomicReference<Object> FBX_BRIDGE_CLASS_CACHE = new AtomicReference<>();
+    private static final ConcurrentHashMap<String, Object> FBX_BRIDGE_METHOD_CACHE = new ConcurrentHashMap<>();
+    private static final AtomicReference<Path> CACHED_GAME_DIR = new AtomicReference<>();
+    private static final Map<String, FbxModelCatalogReader.GoGoLocoPoseInfo> BASE_GOGOLOCO_POSES =
+            buildBaseGoGoLocoPoses();
+    private static final Map<String, String> POSE_CATEGORY_MAP = buildPoseCategoryMap();
 
     public static final Set<String> ALL_METHODS = Set.of(
             "companion.spawn",
@@ -297,15 +310,28 @@ public final class CompanionRpcHandler {
     }
 
     public static boolean requiresOp(String method) {
-        return method != null && OP_ONLY_ACTIONS.contains(method.trim().toLowerCase(Locale.ROOT));
+        if (method == null) {
+            return false;
+        }
+        if (OP_ONLY_ACTIONS.contains(method)) {
+            return true;
+        }
+        String norm = normalizeMethodFast(method);
+        return norm != method && OP_ONLY_ACTIONS.contains(norm);
     }
 
     public static boolean isMutating(String method) {
         if (method == null) {
             return true;
         }
-        String norm = method.trim().toLowerCase(Locale.ROOT);
-        if (norm.equals("debug.inspect_crosshair")) {
+        if ("debug.inspect_crosshair".equals(method) || READ_ONLY_ACTIONS.contains(method)) {
+            return false;
+        }
+        String norm = normalizeMethodFast(method);
+        if (norm == method) {
+            return true;
+        }
+        if ("debug.inspect_crosshair".equals(norm)) {
             return false;
         }
         return !READ_ONLY_ACTIONS.contains(norm);
@@ -321,7 +347,29 @@ public final class CompanionRpcHandler {
         if (method == null) {
             return false;
         }
-        return "companion.recover".equals(method.trim().toLowerCase(Locale.ROOT));
+        if ("companion.recover".equals(method)) {
+            return true;
+        }
+        String norm = normalizeMethodFast(method);
+        return norm != method && "companion.recover".equals(norm);
+    }
+
+    private static String normalizeMethodFast(String method) {
+        int len = method.length();
+        if (len == 0) {
+            return method;
+        }
+        boolean needsNorm = method.charAt(0) <= ' ' || method.charAt(len - 1) <= ' ';
+        if (!needsNorm) {
+            for (int i = 0; i < len; i++) {
+                char c = method.charAt(i);
+                if (c >= 'A' && c <= 'Z') {
+                    needsNorm = true;
+                    break;
+                }
+            }
+        }
+        return needsNorm ? method.trim().toLowerCase(Locale.ROOT) : method;
     }
 
     public static void setServer(MinecraftServer server) {
@@ -374,7 +422,11 @@ public final class CompanionRpcHandler {
                             });
                 }
             }
-            context.publish(safeTopic, "INFO", safePayload);
+            if (context.events() instanceof EventBusStream bus) {
+                bus.publishOwned(safeTopic, "INFO", safePayload);
+            } else {
+                context.publish(safeTopic, "INFO", safePayload);
+            }
         });
     }
 
@@ -1384,7 +1436,7 @@ public final class CompanionRpcHandler {
     ) {
         boolean all = allowAll && JsonUtil.getBool(p, "all", requester == null);
         List<OalgoCompanionEntity> list = manager.list(requester, all);
-        JsonArray arr = new JsonArray();
+        JsonArray arr = new JsonArray(list.size());
         for (OalgoCompanionEntity c : list) {
             JsonObject snap = c.toSnapshotJson();
             if (requester != null && c.level() == requester.level()) {
@@ -1788,8 +1840,10 @@ public final class CompanionRpcHandler {
         if (p == null) {
             return new ToPlayerSpec(false, "");
         }
-        JsonElement el = p.has("toPlayer") ? p.get("toPlayer")
-                : (p.has("to_player") ? p.get("to_player") : null);
+        JsonElement el = p.get("toPlayer");
+        if (el == null) {
+            el = p.get("to_player");
+        }
         if (el == null || el.isJsonNull() || !el.isJsonPrimitive()) {
             return new ToPlayerSpec(false, "");
         }
@@ -1812,8 +1866,9 @@ public final class CompanionRpcHandler {
             return null;
         }
         for (String key : keys) {
-            if (p.has(key) && p.get(key).isJsonPrimitive() && p.get(key).getAsJsonPrimitive().isString()) {
-                String s = p.get(key).getAsString().trim();
+            JsonElement el = p.get(key);
+            if (el != null && el.isJsonPrimitive() && el.getAsJsonPrimitive().isString()) {
+                String s = el.getAsString().trim();
                 if (!s.isEmpty() && !s.equalsIgnoreCase("true") && !s.equalsIgnoreCase("false")) {
                     return s;
                 }
@@ -1959,9 +2014,12 @@ public final class CompanionRpcHandler {
         if (p == null) {
             return null;
         }
-        if (p.has("x") && !p.get("x").isJsonNull()
-                && p.has("y") && !p.get("y").isJsonNull()
-                && p.has("z") && !p.get("z").isJsonNull()) {
+        JsonElement ex = p.get("x");
+        JsonElement ey = p.get("y");
+        JsonElement ez = p.get("z");
+        if (ex != null && !ex.isJsonNull()
+                && ey != null && !ey.isJsonNull()
+                && ez != null && !ez.isJsonNull()) {
             return new BlockPos(
                     JsonUtil.getInt(p, "x", 0),
                     JsonUtil.getInt(p, "y", 0),
@@ -1972,11 +2030,17 @@ public final class CompanionRpcHandler {
     }
 
     private static List<Integer> parseIntList(JsonObject p, String key) {
-        if (p == null || !p.has(key) || !p.get(key).isJsonArray()) {
+        if (p == null) {
             return List.of();
         }
-        List<Integer> out = new ArrayList<>();
-        for (JsonElement el : p.getAsJsonArray(key)) {
+        JsonElement arrEl = p.get(key);
+        if (arrEl == null || !arrEl.isJsonArray()) {
+            return List.of();
+        }
+        JsonArray arr = arrEl.getAsJsonArray();
+        List<Integer> out = new ArrayList<>(arr.size());
+        for (int i = 0; i < arr.size(); i++) {
+            JsonElement el = arr.get(i);
             if (el != null && el.isJsonPrimitive() && el.getAsJsonPrimitive().isNumber()) {
                 out.add(el.getAsInt());
             }
@@ -2230,8 +2294,9 @@ public final class CompanionRpcHandler {
             return null;
         }
         for (String k : keys) {
-            if (p.has(k) && p.get(k).isJsonPrimitive()) {
-                var prim = p.get(k).getAsJsonPrimitive();
+            JsonElement el = p.get(k);
+            if (el != null && el.isJsonPrimitive()) {
+                var prim = el.getAsJsonPrimitive();
                 try {
                     if (prim.isNumber()) {
                         return (int) Math.round(prim.getAsDouble());
@@ -2245,14 +2310,18 @@ public final class CompanionRpcHandler {
     }
 
     private static Map<String, String> extractStringMap(JsonObject p, String key) {
-        if (p == null || key == null || !p.has(key) || !p.get(key).isJsonObject()) {
+        if (p == null || key == null) {
             return null;
         }
-        JsonObject obj = p.getAsJsonObject(key);
+        JsonElement el = p.get(key);
+        if (el == null || !el.isJsonObject()) {
+            return null;
+        }
+        JsonObject obj = el.getAsJsonObject();
         if (obj.size() == 0) {
             return null;
         }
-        Map<String, String> out = new LinkedHashMap<>();
+        Map<String, String> out = new LinkedHashMap<>(obj.size());
         for (Map.Entry<String, JsonElement> e : obj.entrySet()) {
             if (e.getKey() != null && !e.getKey().isBlank()
                     && e.getValue() != null && e.getValue().isJsonPrimitive()) {
@@ -2677,15 +2746,14 @@ public final class CompanionRpcHandler {
         o.addProperty("autoStand", c.isFbxGoGoLocoAutoStand());
         o.addProperty("fbxGoGoLocoJson", c.getFbxGoGoLocoJson());
         o.add("gogoloco", state.toJson());
-        o.addProperty("message", String.format(
-                Locale.ROOT,
-                "%s GoGoLoco -> pose=%s height=%.2f lock=%s autoStand=%s",
-                c.getCompanionName(),
-                activePose.isEmpty() ? "off" : activePose,
-                c.getFbxGoGoLocoHeightOffset(),
-                c.isFbxGoGoLocoPoseLock(),
-                c.isFbxGoGoLocoAutoStand()
-        ));
+        StringBuilder msg = new StringBuilder(96);
+        msg.append(c.getCompanionName())
+                .append(" GoGoLoco -> pose=").append(activePose.isEmpty() ? "off" : activePose)
+                .append(" height=");
+        appendFixed2(msg, c.getFbxGoGoLocoHeightOffset());
+        msg.append(" lock=").append(c.isFbxGoGoLocoPoseLock())
+                .append(" autoStand=").append(c.isFbxGoGoLocoAutoStand());
+        o.addProperty("message", msg.toString());
         return o;
     }
 
@@ -2839,7 +2907,7 @@ public final class CompanionRpcHandler {
             return "";
         }
         String trimmed = raw.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(Math.min(trimmed.length(), 32));
         for (int i = 0; i < trimmed.length() && sb.length() < 32; i++) {
             char ch = trimmed.charAt(i);
             if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-') {
@@ -2896,10 +2964,10 @@ public final class CompanionRpcHandler {
     }
 
     private static String normalizeLooseSlug(String raw) {
-        if (raw == null) {
+        if (raw == null || raw.isEmpty()) {
             return "";
         }
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(raw.length());
         for (int i = 0; i < raw.length(); i++) {
             char ch = Character.toLowerCase(raw.charAt(i));
             if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) {
@@ -2907,6 +2975,25 @@ public final class CompanionRpcHandler {
             }
         }
         return sb.toString();
+    }
+
+    private static void appendFixed2(StringBuilder sb, float value) {
+        if (!Float.isFinite(value)) {
+            sb.append("0.00");
+            return;
+        }
+        long scaled = Math.round((double) value * 100.0);
+        if (scaled < 0L) {
+            sb.append('-');
+            scaled = -scaled;
+        }
+        long whole = scaled / 100L;
+        long frac = scaled % 100L;
+        sb.append(whole).append('.');
+        if (frac < 10L) {
+            sb.append('0');
+        }
+        sb.append(frac);
     }
 
     private static JsonObject handleCompoundAppearance(OalgoCompanionEntity c, JsonObject p) {
@@ -3248,14 +3335,12 @@ public final class CompanionRpcHandler {
         o.addProperty("autoEmotes", c.isAutoEmotes());
         o.addProperty("autoIdlePose", c.isAutoIdlePose());
         o.addProperty("idleDelaySec", c.getIdleDelaySec());
-        o.addProperty("message", String.format(
-                Locale.ROOT,
-                "%s auto-emote -> autoEmotes=%s autoIdlePose=%s idleDelaySec=%d",
-                c.getCompanionName(),
-                c.isAutoEmotes(),
-                c.isAutoIdlePose(),
-                c.getIdleDelaySec()
-        ));
+        StringBuilder msg = new StringBuilder(96);
+        msg.append(c.getCompanionName())
+                .append(" auto-emote -> autoEmotes=").append(c.isAutoEmotes())
+                .append(" autoIdlePose=").append(c.isAutoIdlePose())
+                .append(" idleDelaySec=").append(c.getIdleDelaySec());
+        o.addProperty("message", msg.toString());
         return o;
     }
 
@@ -3437,12 +3522,15 @@ public final class CompanionRpcHandler {
         if (poseId == null || poseId.isBlank() || "off".equalsIgnoreCase(poseId)) {
             return "stand";
         }
-        for (FbxModelCatalogReader.GoGoLocoPoseInfo info : FbxModelCatalogReader.allGoGoLocoPoses()) {
-            if (info.id().equalsIgnoreCase(poseId)) {
-                return info.category();
-            }
+        String direct = POSE_CATEGORY_MAP.get(poseId);
+        if (direct != null) {
+            return direct;
         }
         String low = poseId.toLowerCase(Locale.ROOT);
+        String byLow = POSE_CATEGORY_MAP.get(low);
+        if (byLow != null) {
+            return byLow;
+        }
         if (low.startsWith("afk_")) return "afk";
         if (low.startsWith("sit_")) return "sit";
         if (low.startsWith("lay_") || low.startsWith("prone")) return "lay";
@@ -3450,6 +3538,25 @@ public final class CompanionRpcHandler {
         if (low.startsWith("dance_")) return "dance";
         if (low.startsWith("crouch_") || low.contains("kneel") || low.contains("knee")) return "crouch";
         return "stand";
+    }
+
+    private static Map<String, FbxModelCatalogReader.GoGoLocoPoseInfo> buildBaseGoGoLocoPoses() {
+        Map<String, FbxModelCatalogReader.GoGoLocoPoseInfo> poseMap = new LinkedHashMap<>();
+        for (FbxModelCatalogReader.GoGoLocoPoseInfo p : FbxModelCatalogReader.allGoGoLocoPoses()) {
+            poseMap.put(p.id(), p);
+        }
+        poseMap.putIfAbsent("afk_idle", new FbxModelCatalogReader.GoGoLocoPoseInfo("afk_idle", "afk", "AFK Idle", 0.0f));
+        poseMap.putIfAbsent("afk_lay", new FbxModelCatalogReader.GoGoLocoPoseInfo("afk_lay", "afk", "AFK Lay", 0.90f));
+        return Collections.unmodifiableMap(poseMap);
+    }
+
+    private static Map<String, String> buildPoseCategoryMap() {
+        Map<String, String> map = new LinkedHashMap<>();
+        for (FbxModelCatalogReader.GoGoLocoPoseInfo info : BASE_GOGOLOCO_POSES.values()) {
+            map.put(info.id(), info.category());
+            map.put(info.id().toLowerCase(Locale.ROOT), info.category());
+        }
+        return Collections.unmodifiableMap(map);
     }
 
     private static JsonObject buildListGoGoLocoResult(OalgoCompanionEntity companion, String categoryFilter) {
@@ -3480,14 +3587,12 @@ public final class CompanionRpcHandler {
         String catFilter = categoryFilter == null ? "" : categoryFilter.trim().toLowerCase(Locale.ROOT);
 
         // Merge server-safe catalog poses with full AFK variants + optional client options without duplicates.
-        Map<String, FbxModelCatalogReader.GoGoLocoPoseInfo> poseMap = new LinkedHashMap<>();
-        for (FbxModelCatalogReader.GoGoLocoPoseInfo p : FbxModelCatalogReader.allGoGoLocoPoses()) {
-            poseMap.put(p.id(), p);
-        }
-        poseMap.putIfAbsent("afk_idle", new FbxModelCatalogReader.GoGoLocoPoseInfo("afk_idle", "afk", "AFK Idle", 0.0f));
-        poseMap.putIfAbsent("afk_lay", new FbxModelCatalogReader.GoGoLocoPoseInfo("afk_lay", "afk", "AFK Lay", 0.90f));
+        Map<String, FbxModelCatalogReader.GoGoLocoPoseInfo> poseMap;
         if (isClientDist()) {
+            poseMap = new LinkedHashMap<>(BASE_GOGOLOCO_POSES);
             mergeClientGoGoLocoPoses(poseMap);
+        } else {
+            poseMap = BASE_GOGOLOCO_POSES;
         }
 
         JsonObject posesByCategory = new JsonObject();
@@ -3747,13 +3852,17 @@ public final class CompanionRpcHandler {
         if (p == null) {
             return null;
         }
-        for (String key : new String[]{"values", "overrides", "toggles", "items", "menu"}) {
-            if (p.has(key) && p.get(key).isJsonObject()) {
-                return p.getAsJsonObject(key);
+        for (String key : BATCH_OBJECT_KEYS) {
+            JsonElement el = p.get(key);
+            if (el == null) {
+                continue;
             }
-            if (p.has(key) && p.get(key).isJsonPrimitive() && p.get(key).getAsJsonPrimitive().isString()) {
+            if (el.isJsonObject()) {
+                return el.getAsJsonObject();
+            }
+            if (el.isJsonPrimitive() && el.getAsJsonPrimitive().isString()) {
                 try {
-                    JsonElement parsed = JsonParser.parseString(p.get(key).getAsString());
+                    JsonElement parsed = JsonParser.parseString(el.getAsString());
                     if (parsed.isJsonObject()) {
                         return parsed.getAsJsonObject();
                     }
@@ -3787,8 +3896,9 @@ public final class CompanionRpcHandler {
             return null;
         }
         for (String k : keys) {
-            if (p.has(k) && p.get(k).isJsonPrimitive()) {
-                var prim = p.get(k).getAsJsonPrimitive();
+            JsonElement el = p.get(k);
+            if (el != null && el.isJsonPrimitive()) {
+                var prim = el.getAsJsonPrimitive();
                 try {
                     float v = prim.isNumber() ? prim.getAsFloat() : Float.parseFloat(prim.getAsString().trim());
                     if (Float.isFinite(v)) {
@@ -3806,8 +3916,9 @@ public final class CompanionRpcHandler {
             return null;
         }
         for (String k : keys) {
-            if (p.has(k) && p.get(k).isJsonPrimitive()) {
-                var prim = p.get(k).getAsJsonPrimitive();
+            JsonElement el = p.get(k);
+            if (el != null && el.isJsonPrimitive()) {
+                var prim = el.getAsJsonPrimitive();
                 if (prim.isBoolean()) {
                     return prim.getAsBoolean();
                 }
@@ -3815,11 +3926,13 @@ public final class CompanionRpcHandler {
                     return prim.getAsDouble() != 0.0;
                 }
                 if (prim.isString()) {
-                    String s = prim.getAsString().trim().toLowerCase(Locale.ROOT);
-                    if (s.equals("true") || s.equals("on") || s.equals("1") || s.equals("yes")) {
+                    String s = prim.getAsString().trim();
+                    if (s.equalsIgnoreCase("true") || s.equalsIgnoreCase("on")
+                            || s.equals("1") || s.equalsIgnoreCase("yes")) {
                         return Boolean.TRUE;
                     }
-                    if (s.equals("false") || s.equals("off") || s.equals("0") || s.equals("no")) {
+                    if (s.equalsIgnoreCase("false") || s.equalsIgnoreCase("off")
+                            || s.equals("0") || s.equalsIgnoreCase("no")) {
                         return Boolean.FALSE;
                     }
                 }
@@ -3888,8 +4001,9 @@ public final class CompanionRpcHandler {
         if (p == null) {
             return null;
         }
-        if (p.has("value") && p.get("value").isJsonPrimitive()) {
-            var prim = p.get("value").getAsJsonPrimitive();
+        JsonElement valEl = p.get("value");
+        if (valEl != null && valEl.isJsonPrimitive()) {
+            var prim = valEl.getAsJsonPrimitive();
             if (prim.isBoolean()) {
                 return prim.getAsBoolean() ? 1.0f : 0.0f;
             }
@@ -3901,11 +4015,13 @@ public final class CompanionRpcHandler {
                 return CompanionProfile.parseOutfitValue(prim.getAsString()).orElse(null);
             }
         }
-        if (p.has("enabled") && p.get("enabled").isJsonPrimitive()) {
+        JsonElement enabledEl = p.get("enabled");
+        if (enabledEl != null && enabledEl.isJsonPrimitive()) {
             return JsonUtil.getBool(p, "enabled", false) ? 1.0f : 0.0f;
         }
-        if (p.has("state") && p.get("state").isJsonPrimitive()) {
-            return CompanionProfile.parseOutfitValue(JsonUtil.getString(p, "state", "")).orElse(null);
+        JsonElement stateEl = p.get("state");
+        if (stateEl != null && stateEl.isJsonPrimitive()) {
+            return CompanionProfile.parseOutfitValue(stateEl.getAsString()).orElse(null);
         }
         return null;
     }
@@ -3929,7 +4045,11 @@ public final class CompanionRpcHandler {
         return CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(def) ? "" : def;
     }
 
-    private static List<String> scanModelsOnDiskSafe() {
+    private static Path resolveGameDirCached() {
+        Path cached = CACHED_GAME_DIR.get();
+        if (cached != null) {
+            return cached;
+        }
         Path gameDir = Path.of(".").toAbsolutePath().normalize();
         try {
             Class<?> fmlPaths = Class.forName("net.neoforged.fml.loading.FMLPaths");
@@ -3941,6 +4061,12 @@ public final class CompanionRpcHandler {
             }
         } catch (Throwable ignored) {
         }
+        CACHED_GAME_DIR.compareAndSet(null, gameDir);
+        return gameDir;
+    }
+
+    private static List<String> scanModelsOnDiskSafe() {
+        Path gameDir = resolveGameDirCached();
         Set<String> found = new LinkedHashSet<>();
         scanModelDir(gameDir.resolve("config").resolve("fbxskins"), found);
         scanModelDir(gameDir.resolve("fbxskins"), found);
@@ -3986,10 +4112,47 @@ public final class CompanionRpcHandler {
         return lower.endsWith(".fbx") || lower.endsWith(".bfx");
     }
 
-    private static boolean invokeClientFbxBoolean(String methodName) {
+    private static Class<?> resolveFbxBridgeClass() {
+        Object cached = FBX_BRIDGE_CLASS_CACHE.get();
+        if (cached != null) {
+            return cached == MISSING_REFLECT_SENTINEL ? null : (Class<?>) cached;
+        }
         try {
             Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
-            Method m = cls.getMethod(methodName);
+            FBX_BRIDGE_CLASS_CACHE.compareAndSet(null, cls);
+            return cls;
+        } catch (Throwable ignored) {
+            FBX_BRIDGE_CLASS_CACHE.compareAndSet(null, MISSING_REFLECT_SENTINEL);
+            return null;
+        }
+    }
+
+    private static Method resolveFbxBridgeMethod(String cacheKey, String methodName, Class<?>... paramTypes) {
+        Object cached = FBX_BRIDGE_METHOD_CACHE.get(cacheKey);
+        if (cached != null) {
+            return cached == MISSING_REFLECT_SENTINEL ? null : (Method) cached;
+        }
+        Class<?> cls = resolveFbxBridgeClass();
+        if (cls == null) {
+            FBX_BRIDGE_METHOD_CACHE.putIfAbsent(cacheKey, MISSING_REFLECT_SENTINEL);
+            return null;
+        }
+        try {
+            Method m = cls.getMethod(methodName, paramTypes);
+            FBX_BRIDGE_METHOD_CACHE.putIfAbsent(cacheKey, m);
+            return m;
+        } catch (Throwable ignored) {
+            FBX_BRIDGE_METHOD_CACHE.putIfAbsent(cacheKey, MISSING_REFLECT_SENTINEL);
+            return null;
+        }
+    }
+
+    private static boolean invokeClientFbxBoolean(String methodName) {
+        try {
+            Method m = resolveFbxBridgeMethod(methodName + "#0", methodName);
+            if (m == null) {
+                return false;
+            }
             Object res = m.invoke(null);
             return Boolean.TRUE.equals(res);
         } catch (Throwable ignored) {
@@ -3999,10 +4162,12 @@ public final class CompanionRpcHandler {
 
     private static List<String> invokeClientFbxStringList(String methodName, String singleArg) {
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
             Method m = singleArg == null
-                    ? cls.getMethod(methodName)
-                    : cls.getMethod(methodName, String.class);
+                    ? resolveFbxBridgeMethod(methodName + "#0", methodName)
+                    : resolveFbxBridgeMethod(methodName + "#S", methodName, String.class);
+            if (m == null) {
+                return List.of();
+            }
             Object res = singleArg == null ? m.invoke(null) : m.invoke(null, singleArg);
             if (res instanceof List<?> list) {
                 List<String> out = new ArrayList<>(list.size());
@@ -4020,19 +4185,25 @@ public final class CompanionRpcHandler {
 
     private static void invokeClientFbxSetMenuValue(UUID entityId, String modelKey, String path, float value) {
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
-            Method m = cls.getMethod("setEntityMenuValue", UUID.class, String.class, String.class, float.class);
-            m.invoke(null, entityId, modelKey, path, value);
+            Method m = resolveFbxBridgeMethod(
+                    "setEntityMenuValue#USSf",
+                    "setEntityMenuValue",
+                    UUID.class, String.class, String.class, float.class);
+            if (m != null) {
+                m.invoke(null, entityId, modelKey, path, value);
+            }
         } catch (Throwable ignored) {
         }
     }
 
     private static String invokeClientFbxStringMethod(String methodName, String singleArg) {
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
             Method m = singleArg == null
-                    ? cls.getMethod(methodName)
-                    : cls.getMethod(methodName, String.class);
+                    ? resolveFbxBridgeMethod(methodName + "#0", methodName)
+                    : resolveFbxBridgeMethod(methodName + "#S", methodName, String.class);
+            if (m == null) {
+                return null;
+            }
             Object res = singleArg == null ? m.invoke(null) : m.invoke(null, singleArg);
             return res instanceof String s ? s : null;
         } catch (Throwable ignored) {
@@ -4042,9 +4213,11 @@ public final class CompanionRpcHandler {
 
     private static boolean invokeClientFbxApplyPreset(UUID entityId, String modelKey, String presetPath) {
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
-            Method m = cls.getMethod("applyEntityPreset", UUID.class, String.class, String.class);
-            return Boolean.TRUE.equals(m.invoke(null, entityId, modelKey, presetPath));
+            Method m = resolveFbxBridgeMethod(
+                    "applyEntityPreset#USS",
+                    "applyEntityPreset",
+                    UUID.class, String.class, String.class);
+            return m != null && Boolean.TRUE.equals(m.invoke(null, entityId, modelKey, presetPath));
         } catch (Throwable ignored) {
             return false;
         }
@@ -4052,9 +4225,11 @@ public final class CompanionRpcHandler {
 
     private static boolean invokeClientFbxSetMenuBatch(UUID entityId, String modelKey, Map<String, Float> values) {
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
-            Method m = cls.getMethod("setEntityMenuBatch", UUID.class, String.class, Map.class);
-            return Boolean.TRUE.equals(m.invoke(null, entityId, modelKey, values));
+            Method m = resolveFbxBridgeMethod(
+                    "setEntityMenuBatch#USM",
+                    "setEntityMenuBatch",
+                    UUID.class, String.class, Map.class);
+            return m != null && Boolean.TRUE.equals(m.invoke(null, entityId, modelKey, values));
         } catch (Throwable ignored) {
             return false;
         }
@@ -4062,9 +4237,11 @@ public final class CompanionRpcHandler {
 
     private static boolean invokeClientFbxResetMenu(UUID entityId, String modelKey) {
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
-            Method m = cls.getMethod("resetEntityMenu", UUID.class, String.class);
-            return Boolean.TRUE.equals(m.invoke(null, entityId, modelKey));
+            Method m = resolveFbxBridgeMethod(
+                    "resetEntityMenu#US",
+                    "resetEntityMenu",
+                    UUID.class, String.class);
+            return m != null && Boolean.TRUE.equals(m.invoke(null, entityId, modelKey));
         } catch (Throwable ignored) {
             return false;
         }
@@ -4072,9 +4249,11 @@ public final class CompanionRpcHandler {
 
     private static boolean invokeClientFbxSetGoGoLoco(UUID entityId, String pose, float heightOffset, boolean poseLock) {
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
-            Method m = cls.getMethod("setEntityGoGoLoco", UUID.class, String.class, float.class, boolean.class);
-            return Boolean.TRUE.equals(m.invoke(null, entityId, pose, heightOffset, poseLock));
+            Method m = resolveFbxBridgeMethod(
+                    "setEntityGoGoLoco#USfZ",
+                    "setEntityGoGoLoco",
+                    UUID.class, String.class, float.class, boolean.class);
+            return m != null && Boolean.TRUE.equals(m.invoke(null, entityId, pose, heightOffset, poseLock));
         } catch (Throwable ignored) {
             return false;
         }
@@ -4083,11 +4262,13 @@ public final class CompanionRpcHandler {
     @SuppressWarnings("unchecked")
     private static Map<String, Float> invokeClientFbxGetMenuState(UUID entityId) {
         try {
-            Class<?> cls = Class.forName(FBX_BRIDGE_CLASS);
-            Method m = cls.getMethod("getEntityMenuState", UUID.class);
+            Method m = resolveFbxBridgeMethod("getEntityMenuState#U", "getEntityMenuState", UUID.class);
+            if (m == null) {
+                return Map.of();
+            }
             Object res = m.invoke(null, entityId);
             if (res instanceof Map<?, ?> raw && !raw.isEmpty()) {
-                Map<String, Float> out = new LinkedHashMap<>();
+                Map<String, Float> out = new LinkedHashMap<>(raw.size());
                 for (Map.Entry<?, ?> e : raw.entrySet()) {
                     if (e.getKey() instanceof String k && e.getValue() instanceof Number n) {
                         float f = n.floatValue();
@@ -4258,7 +4439,7 @@ public final class CompanionRpcHandler {
             ServerPlayer clientPlayer = findEligiblePovClientPlayer(
                     server, level, c, preferred, POV_CLIENT_MAX_DISTANCE);
             if (clientPlayer != null && canAwaitClient) {
-                String requestId = "pov-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+                String requestId = nextPovRequestId();
                 CompletableFuture<CompanionPovFrameBus.PovFrame> pendingFuture =
                         CompanionPovFrameBus.get().registerPendingRequest(requestId, timeoutMs);
                 CompanionPovPayloads.PovCaptureRequestPayload payload =
@@ -4751,7 +4932,22 @@ public final class CompanionRpcHandler {
         }
     }
 
+    private static String nextPovRequestId() {
+        long seq = POV_REQUEST_SEQ.incrementAndGet();
+        StringBuilder sb = new StringBuilder(16);
+        sb.append("pov-");
+        for (int shift = 44; shift >= 0; shift -= 4) {
+            int nib = (int) ((seq >>> shift) & 0xFL);
+            sb.append((char) (nib < 10 ? ('0' + nib) : ('a' + (nib - 10))));
+        }
+        return sb.toString();
+    }
+
     private static boolean isClientDist() {
+        return IS_CLIENT_DIST;
+    }
+
+    private static boolean resolveClientDist() {
         try {
             return FMLEnvironment.getDist().isClient();
         } catch (Throwable ignored) {

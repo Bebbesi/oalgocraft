@@ -6,6 +6,7 @@ import com.latexcraft.book.LatexCodexData.Chapter;
 import com.latexcraft.book.LatexCodexData.PageSpec;
 import com.latexcraft.book.LatexCodexData.RecipeGrid;
 import com.latexcraft.book.LatexCodexData.Spread;
+import com.latexcraft.v3.client.ui.LatexUiKit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,8 +49,8 @@ public class LatexCodexScreen extends Screen {
     private static final int TIP_W = 146;
     private static final int TIP_H = 32;
 
-    // Symmetric 9-left / 9-right dual-spine chapter bookmark tabs (Chapters I-IX left: 13..219, X-XVIII right: 13..219 <= 232)
-    private static final int LEFT_TAB_COUNT = 9;
+    // Symmetric dual-spine bookmark tabs per volume (Vol. I: 9L/9R I–XVIII; Vol. II Omega: 4L/4R XIX–XXVI; 13..219 <= 232)
+    public static final int MAX_TABS_PER_SPINE = 9;
     private static final int TAB_Y_START = 13;
     private static final int TAB_STEP = 23;
     private static final int TAB_H = 22;
@@ -57,11 +58,33 @@ public class LatexCodexScreen extends Screen {
     private static final int TAB_HOVER_W = 28;
     private static final int TAB_ACTIVE_W = 30;
 
-    // Interactive Table of Contents rows on Spread 0 right page (18 rows at 9px >= font.lineHeight: 33..195, tip bar: 196..207)
-    public static final int TOC_ROW_START_Y = 33;
-    public static final int TOC_ROW_STEP = 9;
+    // Paginated 3-tab Interactive Table of Contents on Spread 0 right page
+    // Tab bar: 33..44 (11px); max 9 rows/page at 16px pitch (14px card + 2px air): 47..191 <= 196; compact tip bar: 196..207
+    public static final int TOC_TAB_BAR_Y = 33;
+    public static final int TOC_TAB_BAR_H = 11;
+    public static final int TOC_ROW_START_Y = 47;
+    public static final int TOC_ROW_STEP = 16;
+    public static final int TOC_ROW_CARD_H = 14;
     public static final int TOC_TIP_Y = 196;
     public static final int TOC_TIP_H = 11;
+
+    private static final int TOC_TAB_W = 48;
+    private static final int TOC_TAB_GAP = 1;
+    private static final String[] TOC_TAB_LABEL_KEYS = {
+            "gui.latexcraft.codex.toc_tab_core",
+            "gui.latexcraft.codex.toc_tab_atlas",
+            "gui.latexcraft.codex.toc_tab_omega"
+    };
+    private static final String[] TOC_TAB_TIP_KEYS = {
+            "gui.latexcraft.codex.toc_tab_core.tip",
+            "gui.latexcraft.codex.toc_tab_atlas.tip",
+            "gui.latexcraft.codex.toc_tab_omega.tip"
+    };
+    private static final int[] TOC_TAB_ACCENTS = {
+            0xD63E88,
+            0x38E8FF,
+            0xFF4B2B
+    };
 
     // Crafting grid atlas coordinates (134x62)
     private static final int GRID_U = 0;
@@ -91,10 +114,16 @@ public class LatexCodexScreen extends Screen {
     private static final int HOME_X = 169;
     private static final int HOME_Y = 209;
     private static final int HOME_W = 18;
+    private static final int VOL_X = 191;
+    private static final int VOL_Y = 209;
+    private static final int VOL_W = 22;
     private static final int CLOSE_X = 336;
     private static final int CLOSE_Y = 13;
     private static final int CLOSE_W = 14;
     private static final int NAV_H = 14;
+
+    /** Maximum right-page title pixel width preserving strict 4px clearance before Close X at x=336. */
+    public static final int RIGHT_PAGE_TITLE_MAX_W = CLOSE_X - RIGHT_PAGE_X - 4;
 
     // Colors
     private static final int COL_BODY = 0xFFD4DAE8;
@@ -102,10 +131,13 @@ public class LatexCodexScreen extends Screen {
     private static final int COL_TIP_TEXT = 0xFFE9DCE8;
     private static final int COL_ARROW_SHEEN = 0xD8FFD8EC;
 
-    // Persists current spread during the player session
+    // Persists current spread & TOC page during the player session
     private static int lastSpread = 0;
+    private static int lastTocPage = 0;
 
     private int spreadIndex;
+    private int activeVolume;
+    private int tocPage;
     private int bookX;
     private int bookY;
 
@@ -114,16 +146,16 @@ public class LatexCodexScreen extends Screen {
     public LatexCodexScreen() {
         super(Component.translatable("gui.latexcraft.codex.title"));
         this.spreadIndex = LatexCodexData.clampSpread(lastSpread);
+        Chapter active = LatexCodexData.chapterForSpread(this.spreadIndex);
+        this.activeVolume = LatexCodexData.volumeForChapter(active);
+        this.tocPage = LatexCodexData.clampTocPage(lastTocPage);
     }
 
     @Override
     protected void init() {
-        this.bookX = (this.width - BOOK_W) / 2;
-        this.bookY = (this.height - BOOK_H) / 2;
-        // Keep both left and right bookmark spines comfortably on screen on narrow resolutions
-        if (this.bookX < 28) {
-            this.bookX = Math.max(24, (this.width - BOOK_W) / 2);
-        }
+        // Symmetrically center so both left & right bookmark spines stay balanced on compact viewports
+        this.bookX = Math.max(0, (this.width - BOOK_W) / 2);
+        this.bookY = Math.max(0, (this.height - BOOK_H) / 2);
     }
 
     @Override
@@ -150,13 +182,14 @@ public class LatexCodexScreen extends Screen {
         ItemStack hoveredStack = ItemStack.EMPTY;
         List<Component> hoveredText = null;
 
-        // 1. Symmetric 9-left / 9-right dual-spine chapter bookmark tabs (Chapters I-IX left, X-XVIII right)
-        List<Chapter> chapters = LatexCodexData.chapters();
-        for (int i = 0; i < chapters.size(); i++) {
-            Chapter ch = chapters.get(i);
+        // 1. Symmetric dual-spine chapter bookmark tabs for active volume (Vol. I: 9L/9R I–XVIII; Vol. II Omega: 4L/4R XIX–XXVI)
+        List<Chapter> spineChapters = LatexCodexData.chaptersInVolume(this.activeVolume);
+        int leftTabCount = LatexCodexData.leftTabCountForVolume(this.activeVolume);
+        for (int i = 0; i < spineChapters.size(); i++) {
+            Chapter ch = spineChapters.get(i);
             boolean isActive = ch.id().equals(activeChapter.id());
-            boolean isRightSide = i >= LEFT_TAB_COUNT;
-            int row = isRightSide ? (i - LEFT_TAB_COUNT) : i;
+            boolean isRightSide = i >= leftTabCount;
+            int row = isRightSide ? (i - leftTabCount) : i;
             int ty = this.bookY + TAB_Y_START + row * TAB_STEP;
             int rawW = isActive ? TAB_ACTIVE_W : TAB_IDLE_W;
             boolean isHover;
@@ -183,17 +216,10 @@ public class LatexCodexScreen extends Screen {
             } else {
                 int tx = this.bookX + BOOK_W - 4;
                 isHover = isInside(mouseX, mouseY, tx, ty, rawW + 2, TAB_H);
-                w = isActive ? TAB_ACTIVE_W : (isHover ? TAB_HOVER_W : TAB_IDLE_W);
                 drawX = tx;
 
-                int bg = isActive ? 0xFF282E42 : (isHover ? 0xFF202638 : 0xFF151925);
-                int border = isActive ? 0xFF6B779B : (isHover ? 0xFF4F5977 : 0xFF343B50);
-                graphics.fill(drawX, ty, drawX + w, ty + TAB_H, bg);
-                graphics.outline(drawX, ty, w, TAB_H, border);
-                graphics.fill(drawX + w - 4, ty + 3, drawX + w - 2, ty + TAB_H - 3, chCol);
-                if (isActive || isHover) {
-                    graphics.fill(drawX + w - 5, ty + 3, drawX + w - 4, ty + TAB_H - 3, (0x66000000) | ch.accentRgb());
-                }
+                // Crisp V3 textured beveled right-spine bookmark tab matching left spine geometry
+                LatexUiKit.drawRightCodexTab(graphics, drawX, ty, isHover, isActive, ch.accentRgb());
                 ItemStack icon = resolveItemStack(ch.iconItemId());
                 if (!icon.isEmpty()) {
                     graphics.item(icon, drawX + (isActive ? 7 : 6), ty + 3);
@@ -216,9 +242,12 @@ public class LatexCodexScreen extends Screen {
         graphics.fill(this.bookX + RIGHT_PAGE_X + 1, this.bookY + 30, this.bookX + RIGHT_PAGE_X + 34, this.bookY + 31, accent);
 
         // 3. Render Left & Right pages
-        ItemStack leftHover = drawPage(graphics, spread.left(), activeChapter, this.bookX + LEFT_PAGE_X, this.bookY, mouseX, mouseY, nowMs);
-        if (!leftHover.isEmpty()) {
-            hoveredStack = leftHover;
+        PageHoverResult leftHover = drawPage(graphics, spread.left(), activeChapter, this.bookX + LEFT_PAGE_X, this.bookY, mouseX, mouseY, nowMs, false);
+        if (!leftHover.stack.isEmpty()) {
+            hoveredStack = leftHover.stack;
+        }
+        if (leftHover.tooltip != null) {
+            hoveredText = leftHover.tooltip;
         }
         PageHoverResult rightHover = drawRightPage(graphics, spread.right(), activeChapter, this.bookX + RIGHT_PAGE_X, this.bookY, mouseX, mouseY, nowMs);
         if (!rightHover.stack.isEmpty()) {
@@ -235,6 +264,7 @@ public class LatexCodexScreen extends Screen {
         boolean prevHover = canPrev && isInside(mouseX, mouseY, this.bookX + PREV_X, this.bookY + PREV_Y, PREV_W, NAV_H);
         boolean nextHover = canNext && isInside(mouseX, mouseY, this.bookX + NEXT_X, this.bookY + NEXT_Y, NEXT_W, NAV_H);
         boolean homeHover = isInside(mouseX, mouseY, this.bookX + HOME_X, this.bookY + HOME_Y, HOME_W, NAV_H);
+        boolean volHover = isInside(mouseX, mouseY, this.bookX + VOL_X, this.bookY + VOL_Y, VOL_W, NAV_H);
         boolean closeHover = isInside(mouseX, mouseY, this.bookX + CLOSE_X, this.bookY + CLOSE_Y, CLOSE_W, NAV_H);
 
         if (canPrev) {
@@ -248,6 +278,7 @@ public class LatexCodexScreen extends Screen {
             graphics.fill(this.bookX + NEXT_X, this.bookY + NEXT_Y, this.bookX + NEXT_X + NEXT_W, this.bookY + NEXT_Y + NAV_H, 0x3310131C);
         }
         graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.bookX + HOME_X, this.bookY + HOME_Y, homeHover ? 116 : 96, 268, HOME_W, NAV_H, TEX_SIZE, TEX_SIZE);
+        drawVolumeTogglePill(graphics, this.bookX + VOL_X, this.bookY + VOL_Y, volHover);
         graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.bookX + CLOSE_X, this.bookY + CLOSE_Y, closeHover ? 152 : 136, 268, CLOSE_W, NAV_H, TEX_SIZE, TEX_SIZE);
 
         int pLeft = this.spreadIndex * 2 + 1;
@@ -258,7 +289,7 @@ public class LatexCodexScreen extends Screen {
 
         Component chBadge = Component.translatable("gui.latexcraft.codex.chapter_badge",
                 LatexCodexData.chapterNumber(activeChapter), LatexCodexData.chapters().size());
-        graphics.centeredText(this.font, chBadge, this.bookX + RIGHT_PAGE_X + PAGE_CONTENT_W / 2 - 8, this.bookY + 212, accent);
+        graphics.centeredText(this.font, chBadge, this.bookX + 264, this.bookY + 212, accent);
 
         if (prevHover) {
             hoveredText = List.of(Component.translatable("gui.latexcraft.codex.prev"));
@@ -266,6 +297,12 @@ public class LatexCodexScreen extends Screen {
             hoveredText = List.of(Component.translatable("gui.latexcraft.codex.next"));
         } else if (homeHover) {
             hoveredText = List.of(Component.translatable("gui.latexcraft.codex.home"));
+        } else if (volHover) {
+            hoveredText = List.of(Component.translatable(
+                    this.activeVolume == 0
+                            ? "gui.latexcraft.codex.vol_switch_to_omega"
+                            : "gui.latexcraft.codex.vol_switch_to_classic"
+            ));
         } else if (closeHover) {
             hoveredText = List.of(Component.translatable("gui.latexcraft.codex.close"));
         }
@@ -278,7 +315,7 @@ public class LatexCodexScreen extends Screen {
         }
     }
 
-    private ItemStack drawPage(
+    private PageHoverResult drawPage(
             GuiGraphicsExtractor g,
             PageSpec page,
             Chapter chapter,
@@ -286,13 +323,20 @@ public class LatexCodexScreen extends Screen {
             int py,
             int mouseX,
             int mouseY,
-            long nowMs
+            long nowMs,
+            boolean isRightPage
     ) {
         int accent = 0xFF000000 | chapter.accentRgb();
         ItemStack hovered = ItemStack.EMPTY;
+        List<Component> hoverTip = null;
 
-        // Title
-        g.text(this.font, Component.translatable(page.titleKey()), px + 1, py + TITLE_Y, accent, false);
+        // Title clamped strictly inside page margin (right page keeps 4px clearance before Close X at x=336)
+        int titleMaxW = isRightPage ? RIGHT_PAGE_TITLE_MAX_W : (PAGE_CONTENT_W - 2);
+        Component titleComp = Component.translatable(page.titleKey());
+        boolean titleClipped = LatexUiKit.drawEllipsizedText(g, this.font, titleComp, px + 1, py + TITLE_Y, titleMaxW, accent);
+        if (titleClipped && isInside(mouseX, mouseY, px + 1, py + TITLE_Y, titleMaxW, 10)) {
+            hoverTip = List.of(titleComp.copy().withStyle(ChatFormatting.WHITE));
+        }
 
         // Wrapped body copy strictly bounded above recipe / strip / tip card
         int maxBodyBottom = page.recipe() != null ? (py + GRID_Y - 11)
@@ -314,7 +358,9 @@ public class LatexCodexScreen extends Screen {
             if (!rh.isEmpty()) {
                 hovered = rh;
             }
-            g.text(this.font, Component.translatable(page.recipe().labelKey()), px + 6, py + GRID_Y - 10, COL_SUBTLE, false);
+            LatexUiKit.drawEllipsizedText(
+                    g, this.font, Component.translatable(page.recipe().labelKey()),
+                    px + 6, py + GRID_Y - 10, PAGE_CONTENT_W - 8, COL_SUBTLE);
         } else if (!page.showcaseItems().isEmpty()) {
             ItemStack sh = drawShowcaseStrip(g, page.showcaseItems(), px, py + STRIP_Y, mouseX, mouseY);
             if (!sh.isEmpty()) {
@@ -327,7 +373,7 @@ public class LatexCodexScreen extends Screen {
             drawTipCard(g, page.tipKey(), chapter.accentRgb(), px, py + TIP_Y);
         }
 
-        return hovered;
+        return new PageHoverResult(hovered, hoverTip);
     }
 
     private PageHoverResult drawRightPage(
@@ -341,43 +387,76 @@ public class LatexCodexScreen extends Screen {
             long nowMs
     ) {
         if (!page.interactiveToc()) {
-            return new PageHoverResult(drawPage(g, page, chapter, px, py, mouseX, mouseY, nowMs), null);
+            return drawPage(g, page, chapter, px, py, mouseX, mouseY, nowMs, true);
         }
 
         int accent = 0xFF000000 | chapter.accentRgb();
-        g.text(this.font, Component.translatable(page.titleKey()), px + 1, py + TITLE_Y, accent, false);
+        Component tocTitle = Component.translatable(page.titleKey());
+        boolean titleClipped = LatexUiKit.drawEllipsizedText(g, this.font, tocTitle, px + 1, py + TITLE_Y, RIGHT_PAGE_TITLE_MAX_W, accent);
 
         List<Component> hoverTip = null;
-        List<Chapter> chapters = LatexCodexData.chapters();
-        int rowStartY = py + TOC_ROW_START_Y;
-        int rowStep = TOC_ROW_STEP;
-        if (chapters.size() <= 13) {
-            List<FormattedCharSequence> intro = this.font.split(Component.translatable(page.bodyKey()), PAGE_CONTENT_W - 2);
-            if (!intro.isEmpty()) {
-                g.text(this.font, intro.getFirst(), px + 1, py + BODY_Y, COL_SUBTLE, false);
+        if (titleClipped && isInside(mouseX, mouseY, px + 1, py + TITLE_Y, RIGHT_PAGE_TITLE_MAX_W, 10)) {
+            hoverTip = List.of(tocTitle.copy().withStyle(ChatFormatting.WHITE));
+        }
+
+        // 1. 3-Tab TOC Volume/Section Switcher Bar (Core I–IX | Atlas X–XVIII | Omega XIX–XXVI)
+        int tabCount = LatexCodexData.tocPageCount();
+        int tabBarY = py + TOC_TAB_BAR_Y;
+        for (int t = 0; t < tabCount; t++) {
+            int tx = px + t * (TOC_TAB_W + TOC_TAB_GAP);
+            boolean isTabActive = (t == this.tocPage);
+            boolean isTabHover = isInside(mouseX, mouseY, tx, tabBarY, TOC_TAB_W, TOC_TAB_BAR_H);
+            int tabAccent = 0xFF000000 | TOC_TAB_ACCENTS[Math.min(t, TOC_TAB_ACCENTS.length - 1)];
+            int bg = isTabActive ? 0xFF2B3146 : (isTabHover ? 0xFF222738 : 0xCC131622);
+            g.fill(tx, tabBarY, tx + TOC_TAB_W, tabBarY + TOC_TAB_BAR_H, bg);
+            g.outline(tx, tabBarY, TOC_TAB_W, TOC_TAB_BAR_H, isTabActive ? tabAccent : 0xFF353D54);
+            if (isTabActive) {
+                g.fill(tx + 1, tabBarY + TOC_TAB_BAR_H - 2, tx + TOC_TAB_W - 1, tabBarY + TOC_TAB_BAR_H - 1, tabAccent);
+            }
+            Component tabLabel = Component.translatable(TOC_TAB_LABEL_KEYS[Math.min(t, TOC_TAB_LABEL_KEYS.length - 1)]);
+            int labelW = Math.min(TOC_TAB_W - 4, this.font.width(tabLabel));
+            int labelX = tx + Math.max(2, (TOC_TAB_W - labelW) / 2);
+            LatexUiKit.drawEllipsizedText(
+                    g, this.font, tabLabel,
+                    labelX, tabBarY + 2, TOC_TAB_W - 4,
+                    isTabActive ? 0xFFFFFFFF : (isTabHover ? 0xFFE5EAF6 : COL_SUBTLE)
+            );
+            if (isTabHover) {
+                hoverTip = List.of(
+                        tabLabel.copy().withStyle(ChatFormatting.WHITE),
+                        Component.translatable(TOC_TAB_TIP_KEYS[Math.min(t, TOC_TAB_TIP_KEYS.length - 1)])
+                                .withStyle(ChatFormatting.GRAY)
+                );
             }
         }
-        for (int i = 0; i < chapters.size(); i++) {
-            Chapter ch = chapters.get(i);
+
+        // 2. Paginated chapter rows (<= 9 rows/page at 16px pitch: y=47..191 <= TOC_TIP_Y=196)
+        List<Chapter> pageChapters = LatexCodexData.chaptersForTocPage(this.tocPage);
+        int rowStartY = py + TOC_ROW_START_Y;
+        int rowStep = TOC_ROW_STEP;
+        int tocLabelMaxW = PAGE_CONTENT_W - 12;
+        for (int i = 0; i < pageChapters.size(); i++) {
+            Chapter ch = pageChapters.get(i);
             int ry = rowStartY + i * rowStep;
-            boolean isHover = isInside(mouseX, mouseY, px, ry, PAGE_CONTENT_W, rowStep);
+            boolean isHover = isInside(mouseX, mouseY, px, ry, PAGE_CONTENT_W, TOC_ROW_CARD_H);
             int chCol = 0xFF000000 | ch.accentRgb();
 
             if (isHover) {
-                g.fill(px, ry, px + PAGE_CONTENT_W, ry + rowStep, 0xFF2E354B);
-                g.fill(px, ry, px + 5, ry + rowStep, chCol);
-                g.fill(px + PAGE_CONTENT_W - 2, ry, px + PAGE_CONTENT_W, ry + rowStep, chCol);
+                g.fill(px, ry, px + PAGE_CONTENT_W, ry + TOC_ROW_CARD_H, 0xFF2E354B);
+                g.outline(px, ry, PAGE_CONTENT_W, TOC_ROW_CARD_H, chCol);
+                g.fill(px, ry, px + 5, ry + TOC_ROW_CARD_H, chCol);
                 hoverTip = List.of(
                         Component.translatable(ch.titleKey()).withStyle(ChatFormatting.WHITE),
                         Component.translatable(ch.subtitleKey()).withStyle(ChatFormatting.GRAY),
                         Component.translatable("gui.latexcraft.codex.toc_hint").withStyle(ChatFormatting.LIGHT_PURPLE)
                 );
             } else {
-                g.fill(px, ry, px + PAGE_CONTENT_W, ry + rowStep, (i % 2 == 0) ? 0x66151824 : 0x33151824);
-                g.fill(px + 2, ry + 1, px + 5, ry + rowStep - 1, chCol);
+                g.fill(px, ry, px + PAGE_CONTENT_W, ry + TOC_ROW_CARD_H, (i % 2 == 0) ? 0x77151824 : 0x44151824);
+                g.fill(px + 2, ry + 2, px + 5, ry + TOC_ROW_CARD_H - 2, chCol);
             }
-            g.text(this.font, Component.translatable(ch.titleKey()), px + 9, ry + 1,
-                    isHover ? 0xFFFFFFFF : COL_BODY, false);
+            LatexUiKit.drawEllipsizedText(
+                    g, this.font, Component.translatable(ch.titleKey()),
+                    px + 9, ry + 3, tocLabelMaxW, isHover ? 0xFFFFFFFF : COL_BODY);
         }
 
         if (page.tipKey() != null && !page.tipKey().isBlank()) {
@@ -514,12 +593,13 @@ public class LatexCodexScreen extends Screen {
         double mx = event.x();
         double my = event.y();
 
-        // 1. Symmetric 9-left / 9-right bookmark tabs (Chapters I-IX left spine, X-XVIII right spine)
-        List<Chapter> chapters = LatexCodexData.chapters();
-        for (int i = 0; i < chapters.size(); i++) {
-            Chapter ch = chapters.get(i);
-            boolean isRightSide = i >= LEFT_TAB_COUNT;
-            int row = isRightSide ? (i - LEFT_TAB_COUNT) : i;
+        // 1. Symmetric dual-spine bookmark tabs for the active volume
+        List<Chapter> spineChapters = LatexCodexData.chaptersInVolume(this.activeVolume);
+        int leftTabCount = LatexCodexData.leftTabCountForVolume(this.activeVolume);
+        for (int i = 0; i < spineChapters.size(); i++) {
+            Chapter ch = spineChapters.get(i);
+            boolean isRightSide = i >= leftTabCount;
+            int row = isRightSide ? (i - leftTabCount) : i;
             int ty = this.bookY + TAB_Y_START + row * TAB_STEP;
             boolean hit = !isRightSide
                     ? isInside(mx, my, this.bookX - TAB_ACTIVE_W, ty, TAB_ACTIVE_W + 4, TAB_H)
@@ -530,7 +610,7 @@ public class LatexCodexScreen extends Screen {
             }
         }
 
-        // 2. Nav buttons
+        // 2. Nav buttons & spine volume switcher pill
         if (isInside(mx, my, this.bookX + PREV_X, this.bookY + PREV_Y, PREV_W, NAV_H)) {
             if (this.spreadIndex > 0) {
                 jumpToSpread(LatexCodexData.prevSpread(this.spreadIndex), false);
@@ -547,22 +627,44 @@ public class LatexCodexScreen extends Screen {
             jumpToSpread(0, true);
             return true;
         }
+        if (isInside(mx, my, this.bookX + VOL_X, this.bookY + VOL_Y, VOL_W, NAV_H)) {
+            this.activeVolume = (this.activeVolume == 0 && LatexCodexData.volumeCount() > 1) ? 1 : 0;
+            Spread curSpread = LatexCodexData.spreads().get(this.spreadIndex);
+            if (curSpread.right().interactiveToc()) {
+                this.tocPage = (this.activeVolume == 1) ? LatexCodexData.clampTocPage(2) : 0;
+                lastTocPage = this.tocPage;
+            }
+            playClick();
+            return true;
+        }
         if (isInside(mx, my, this.bookX + CLOSE_X, this.bookY + CLOSE_Y, CLOSE_W, NAV_H)) {
             playClick();
             this.onClose();
             return true;
         }
 
-        // 3. Interactive Table of Contents on Spread 0 right page
+        // 3. Paginated Interactive Table of Contents on Spread 0 right page
         Spread spread = LatexCodexData.spreads().get(this.spreadIndex);
         if (spread.right().interactiveToc()) {
             int px = this.bookX + RIGHT_PAGE_X;
+            int tabBarY = this.bookY + TOC_TAB_BAR_Y;
+            int tabCount = LatexCodexData.tocPageCount();
+            for (int t = 0; t < tabCount; t++) {
+                int tx = px + t * (TOC_TAB_W + TOC_TAB_GAP);
+                if (isInside(mx, my, tx, tabBarY, TOC_TAB_W, TOC_TAB_BAR_H)) {
+                    this.tocPage = LatexCodexData.clampTocPage(t);
+                    lastTocPage = this.tocPage;
+                    this.activeVolume = (this.tocPage >= 2 && LatexCodexData.volumeCount() > 1) ? 1 : 0;
+                    playClick();
+                    return true;
+                }
+            }
+            List<Chapter> pageChapters = LatexCodexData.chaptersForTocPage(this.tocPage);
             int rowStartY = this.bookY + TOC_ROW_START_Y;
-            int rowStep = TOC_ROW_STEP;
-            for (int i = 0; i < chapters.size(); i++) {
-                int ry = rowStartY + i * rowStep;
-                if (isInside(mx, my, px, ry, PAGE_CONTENT_W, rowStep)) {
-                    jumpToSpread(chapters.get(i).firstSpreadIndex(), true);
+            for (int i = 0; i < pageChapters.size(); i++) {
+                int ry = rowStartY + i * TOC_ROW_STEP;
+                if (isInside(mx, my, px, ry, PAGE_CONTENT_W, TOC_ROW_CARD_H)) {
+                    jumpToSpread(pageChapters.get(i).firstSpreadIndex(), true);
                     return true;
                 }
             }
@@ -615,6 +717,18 @@ public class LatexCodexScreen extends Screen {
         return super.keyPressed(event);
     }
 
+    private void drawVolumeTogglePill(GuiGraphicsExtractor g, int vx, int vy, boolean hover) {
+        boolean isOmega = this.activeVolume == 1;
+        int accentCol = isOmega ? 0xFFFF4B2B : 0xFFD63E88;
+        int bgCol = hover ? 0xFF2E354B : (isOmega ? 0xFF241724 : 0xFF171C2A);
+        g.fill(vx, vy, vx + VOL_W, vy + NAV_H, bgCol);
+        g.outline(vx, vy, VOL_W, NAV_H, hover ? accentCol : 0xFF454E68);
+        g.fill(vx + 1, vy + NAV_H - 2, vx + VOL_W - 1, vy + NAV_H - 1, accentCol);
+        Component label = Component.translatable(
+                isOmega ? "gui.latexcraft.codex.vol_omega_short" : "gui.latexcraft.codex.vol_classic_short");
+        g.centeredText(this.font, label, vx + VOL_W / 2, vy + 3, hover ? 0xFFFFFFFF : accentCol);
+    }
+
     private void jumpToSpread(int target, boolean isTabClick) {
         int clamped = LatexCodexData.clampSpread(target);
         if (clamped == this.spreadIndex && !isTabClick) {
@@ -622,6 +736,13 @@ public class LatexCodexScreen extends Screen {
         }
         this.spreadIndex = clamped;
         lastSpread = clamped;
+        Chapter targetChapter = LatexCodexData.chapterForSpread(clamped);
+        if (clamped > 0) {
+            int chIdx = LatexCodexData.chapterNumber(targetChapter) - 1;
+            this.activeVolume = LatexCodexData.volumeForChapterIndex(chIdx);
+            this.tocPage = LatexCodexData.tocPageForChapterIndex(chIdx);
+            lastTocPage = this.tocPage;
+        }
         Minecraft.getInstance().getSoundManager().play(
                 SimpleSoundInstance.forUI(
                         SoundEvents.BOOK_PAGE_TURN,

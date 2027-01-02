@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "F",
+    "M",
+    "F"
+  ],
+  "key": {
+    "F": "latexcraft:v3_struct_obsidian_latex_fortress_brick",
+    "M": "latexcraft:v3_struct_molten_veined_basalt_brick"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_caldera_arena_pillar",
+    "count": 2
+  }
+}

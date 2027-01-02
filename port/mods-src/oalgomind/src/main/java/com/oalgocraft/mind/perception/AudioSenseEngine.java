@@ -7,6 +7,7 @@ import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
@@ -16,6 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
@@ -52,6 +54,103 @@ public final class AudioSenseEngine implements SoundEventListener {
     private static final int MAX_LIMIT = DEFAULT_CAPACITY;
     private static final int TOP_SOUNDS_LIMIT = 15;
     private static final int MAX_TRACKED_SOUNDS = 512;
+    private static final int MAX_CLASSIFY_SOURCES = 64;
+    private static final int MAX_CLASSIFY_ENTRIES_PER_SOURCE = 1024;
+    private static final int MAX_SUBTITLE_CLASSIFY_CACHE = 1024;
+
+    private static final ConcurrentHashMap<String, ConcurrentHashMap<String, String>> CLASSIFY_NO_SUBTITLE_CACHE =
+            new ConcurrentHashMap<>(16);
+    private static final ConcurrentHashMap<SubtitleClassifyKey, String> CLASSIFY_WITH_SUBTITLE_CACHE =
+            new ConcurrentHashMap<>(64);
+
+    private record SubtitleClassifyKey(String soundId, String source, String subtitle) {
+    }
+
+    private static final class DedupKey {
+        String soundId;
+        String source;
+        long rx;
+        long ry;
+        long rz;
+        int hash;
+
+        DedupKey() {
+        }
+
+        DedupKey(String soundId, String source, long rx, long ry, long rz, int hash) {
+            this.soundId = soundId;
+            this.source = source;
+            this.rx = rx;
+            this.ry = ry;
+            this.rz = rz;
+            this.hash = hash;
+        }
+
+        void set(String soundId, String source, long rx, long ry, long rz) {
+            this.soundId = soundId;
+            this.source = source;
+            this.rx = rx;
+            this.ry = ry;
+            this.rz = rz;
+            int h = soundId.hashCode();
+            h = 31 * h + source.hashCode();
+            h = 31 * h + Long.hashCode(rx);
+            h = 31 * h + Long.hashCode(ry);
+            h = 31 * h + Long.hashCode(rz);
+            this.hash = h;
+        }
+
+        DedupKey copy() {
+            return new DedupKey(soundId, source, rx, ry, rz, hash);
+        }
+
+        @Override
+        public int hashCode() {
+            return hash;
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof DedupKey other)) {
+                return false;
+            }
+            return this.hash == other.hash
+                    && this.rx == other.rx
+                    && this.ry == other.ry
+                    && this.rz == other.rz
+                    && this.soundId.equals(other.soundId)
+                    && this.source.equals(other.source);
+        }
+    }
+
+    private static final class DedupSlot {
+        long lastSeenMs;
+
+        DedupSlot(long lastSeenMs) {
+            this.lastSeenMs = lastSeenMs;
+        }
+    }
+
+    private static final class LongCounter {
+        long value;
+    }
+
+    private record StatsSnapshot(
+            long version,
+            long totalCaptured,
+            long totalDeduplicated,
+            long totalAlerts,
+            boolean listenerAttached,
+            long fallbackEventCount,
+            JsonObject json
+    ) {
+    }
+
+    private static final Comparator<Map.Entry<String, LongCounter>> COUNTER_DESC =
+            (a, b) -> Long.compare(b.getValue().value, a.getValue().value);
 
     public static final String CAT_DANGER = "DANGER";
     public static final String CAT_GUNSHOT = "GUNSHOT";
@@ -131,18 +230,22 @@ public final class AudioSenseEngine implements SoundEventListener {
     private final long dedupWindowMs;
     private final Object lock = new Object();
     private final Deque<AudioEvent> ring;
-    private final Map<String, Long> dedupLastSeen = new HashMap<>();
-    private final Map<String, Long> categoryCounts = new HashMap<>();
-    private final Map<String, Long> sourceCounts = new HashMap<>();
-    private final Map<String, Long> soundCounts = new HashMap<>();
+    private final Map<DedupKey, DedupSlot> dedupLastSeen = new HashMap<>();
+    private final DedupKey dedupProbe = new DedupKey();
+    private final Map<String, LongCounter> categoryCounts = new HashMap<>();
+    private final Map<String, LongCounter> sourceCounts = new HashMap<>();
+    private final Map<String, LongCounter> soundCounts = new HashMap<>();
 
     private final AtomicLong totalCaptured = new AtomicLong();
     private final AtomicLong totalDeduplicated = new AtomicLong();
     private final AtomicLong totalAlerts = new AtomicLong();
     private final AtomicLong fallbackEventCount = new AtomicLong();
+    private final AtomicLong statsVersion = new AtomicLong();
+    private final AtomicLong statsCacheHits = new AtomicLong();
     private final AtomicBoolean listenerAttached = new AtomicBoolean(false);
     private final AtomicBoolean busRegistered = new AtomicBoolean(false);
     private final Consumer<PlaySoundEvent> playSoundConsumer = this::onPlaySoundEvent;
+    private volatile StatsSnapshot cachedStats;
 
     public AudioSenseEngine() {
         this(DEFAULT_CAPACITY, DEFAULT_DEDUP_WINDOW_MS);
@@ -420,14 +523,16 @@ public final class AudioSenseEngine implements SoundEventListener {
         float safeVolume = sanitizeFloat(volume);
         float safePitch = sanitizeFloat(pitch);
 
-        String dedupKey = safeId + "|" + safeSource + "|"
-                + Math.round(safeSx) + "|" + Math.round(safeSy) + "|" + Math.round(safeSz);
+        long rx = Math.round(safeSx);
+        long ry = Math.round(safeSy);
+        long rz = Math.round(safeSz);
 
         // Short-circuit before trig geometry, string classification, and AudioEvent allocation on duplicates.
         if (dedupWindowMs > 0L) {
             synchronized (lock) {
-                Long prev = dedupLastSeen.get(dedupKey);
-                if (prev != null && nowMs - prev >= 0L && nowMs - prev < dedupWindowMs) {
+                dedupProbe.set(safeId, safeSource, rx, ry, rz);
+                DedupSlot prev = dedupLastSeen.get(dedupProbe);
+                if (prev != null && nowMs - prev.lastSeenMs >= 0L && nowMs - prev.lastSeenMs < dedupWindowMs) {
                     totalDeduplicated.incrementAndGet();
                     return null;
                 }
@@ -468,14 +573,19 @@ public final class AudioSenseEngine implements SoundEventListener {
 
         synchronized (lock) {
             if (dedupWindowMs > 0L) {
-                Long prev = dedupLastSeen.get(dedupKey);
-                if (prev != null && nowMs - prev >= 0L && nowMs - prev < dedupWindowMs) {
-                    totalDeduplicated.incrementAndGet();
-                    return null;
-                }
-                dedupLastSeen.put(dedupKey, nowMs);
-                if (dedupLastSeen.size() > DEDUP_PRUNE_THRESHOLD) {
-                    pruneDedupLocked(nowMs);
+                dedupProbe.set(safeId, safeSource, rx, ry, rz);
+                DedupSlot prev = dedupLastSeen.get(dedupProbe);
+                if (prev != null) {
+                    if (nowMs - prev.lastSeenMs >= 0L && nowMs - prev.lastSeenMs < dedupWindowMs) {
+                        totalDeduplicated.incrementAndGet();
+                        return null;
+                    }
+                    prev.lastSeenMs = nowMs;
+                } else {
+                    dedupLastSeen.put(dedupProbe.copy(), new DedupSlot(nowMs));
+                    if (dedupLastSeen.size() > DEDUP_PRUNE_THRESHOLD) {
+                        pruneDedupLocked(nowMs);
+                    }
                 }
             }
 
@@ -484,13 +594,19 @@ public final class AudioSenseEngine implements SoundEventListener {
             }
             ring.addLast(event);
             totalCaptured.incrementAndGet();
-            categoryCounts.merge(category, 1L, Long::sum);
-            sourceCounts.merge(safeSource, 1L, Long::sum);
-            if (soundCounts.containsKey(safeId) || soundCounts.size() < MAX_TRACKED_SOUNDS) {
-                soundCounts.merge(safeId, 1L, Long::sum);
+            incrementCounter(categoryCounts, category);
+            incrementCounter(sourceCounts, safeSource);
+            LongCounter soundCounter = soundCounts.get(safeId);
+            if (soundCounter != null) {
+                soundCounter.value++;
+            } else if (soundCounts.size() < MAX_TRACKED_SOUNDS) {
+                LongCounter created = new LongCounter();
+                created.value = 1L;
+                soundCounts.put(safeId, created);
             } else {
-                soundCounts.merge("_other", 1L, Long::sum);
+                incrementCounter(soundCounts, "_other");
             }
+            statsVersion.incrementAndGet();
         }
 
         // Publish outside the ring lock so downstream subscribers can never deadlock.
@@ -525,11 +641,20 @@ public final class AudioSenseEngine implements SoundEventListener {
         return event;
     }
 
+    private static void incrementCounter(Map<String, LongCounter> map, String key) {
+        LongCounter c = map.get(key);
+        if (c == null) {
+            c = new LongCounter();
+            map.put(key, c);
+        }
+        c.value++;
+    }
+
     private void pruneDedupLocked(long nowMs) {
-        Iterator<Map.Entry<String, Long>> it = dedupLastSeen.entrySet().iterator();
+        Iterator<Map.Entry<DedupKey, DedupSlot>> it = dedupLastSeen.entrySet().iterator();
         while (it.hasNext()) {
-            Map.Entry<String, Long> e = it.next();
-            long age = nowMs - e.getValue();
+            Map.Entry<DedupKey, DedupSlot> e = it.next();
+            long age = nowMs - e.getValue().lastSeenMs;
             if (age > DEDUP_PRUNE_AGE_MS || age < 0L) {
                 it.remove();
             }
@@ -546,9 +671,11 @@ public final class AudioSenseEngine implements SoundEventListener {
                 : null;
         double safeMinVol = Double.isFinite(minVolume) ? minVolume : 0.0;
 
-        List<AudioEvent> matches = new ArrayList<>();
+        List<AudioEvent> matches = new ArrayList<>(Math.min(clampedLimit, 64));
         synchronized (lock) {
-            for (AudioEvent ev : ring) {
+            Iterator<AudioEvent> it = ring.descendingIterator();
+            while (it.hasNext()) {
+                AudioEvent ev = it.next();
                 if (sinceMs > 0L && ev.timestampMs() <= sinceMs) {
                     continue;
                 }
@@ -559,11 +686,12 @@ public final class AudioSenseEngine implements SoundEventListener {
                     continue;
                 }
                 matches.add(ev);
+                if (matches.size() >= clampedLimit) {
+                    break;
+                }
             }
         }
-        if (matches.size() > clampedLimit) {
-            return new ArrayList<>(matches.subList(matches.size() - clampedLimit, matches.size()));
-        }
+        Collections.reverse(matches);
         return matches;
     }
 
@@ -576,51 +704,103 @@ public final class AudioSenseEngine implements SoundEventListener {
             categoryCounts.clear();
             sourceCounts.clear();
             soundCounts.clear();
+            statsVersion.incrementAndGet();
         }
         totalCaptured.set(0L);
         totalDeduplicated.set(0L);
         totalAlerts.set(0L);
+        cachedStats = null;
         return cleared;
     }
 
+    public long statsCacheHitsForTests() {
+        return statsCacheHits.get();
+    }
+
     public JsonObject statsJson() {
+        long ver = statsVersion.get();
+        long captured = totalCaptured.get();
+        long deduped = totalDeduplicated.get();
+        long alerts = totalAlerts.get();
+        boolean attached = listenerAttached.get();
+        long fallback = fallbackEventCount.get();
+
+        StatsSnapshot cached = cachedStats;
+        if (cached != null
+                && cached.version == ver
+                && cached.totalCaptured == captured
+                && cached.totalDeduplicated == deduped
+                && cached.totalAlerts == alerts
+                && cached.listenerAttached == attached
+                && cached.fallbackEventCount == fallback) {
+            statsCacheHits.incrementAndGet();
+            return cached.json.deepCopy();
+        }
+
         JsonObject o = JsonUtil.ok();
         JsonObject byCategory = new JsonObject();
         JsonObject bySource = new JsonObject();
         JsonArray topSounds = new JsonArray();
         int buffered;
+        long snapVer;
+        long snapCaptured;
+        long snapDeduped;
+        long snapAlerts;
+        boolean snapAttached;
+        long snapFallback;
 
         synchronized (lock) {
+            snapVer = statsVersion.get();
             buffered = ring.size();
-            categoryCounts.entrySet().stream()
-                    .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                    .forEach(e -> byCategory.addProperty(e.getKey(), e.getValue()));
-            sourceCounts.entrySet().stream()
-                    .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                    .forEach(e -> bySource.addProperty(e.getKey(), e.getValue()));
-            soundCounts.entrySet().stream()
-                    .sorted(Map.Entry.<String, Long>comparingByValue(Comparator.reverseOrder()))
-                    .limit(TOP_SOUNDS_LIMIT)
-                    .forEach(e -> {
-                        JsonObject row = new JsonObject();
-                        row.addProperty("soundId", e.getKey());
-                        row.addProperty("count", e.getValue());
-                        topSounds.add(row);
-                    });
+            snapCaptured = totalCaptured.get();
+            snapDeduped = totalDeduplicated.get();
+            snapAlerts = totalAlerts.get();
+            snapAttached = listenerAttached.get();
+            snapFallback = fallbackEventCount.get();
+
+            if (!categoryCounts.isEmpty()) {
+                List<Map.Entry<String, LongCounter>> catEntries = new ArrayList<>(categoryCounts.entrySet());
+                catEntries.sort(COUNTER_DESC);
+                for (int i = 0; i < catEntries.size(); i++) {
+                    Map.Entry<String, LongCounter> e = catEntries.get(i);
+                    byCategory.addProperty(e.getKey(), e.getValue().value);
+                }
+            }
+            if (!sourceCounts.isEmpty()) {
+                List<Map.Entry<String, LongCounter>> srcEntries = new ArrayList<>(sourceCounts.entrySet());
+                srcEntries.sort(COUNTER_DESC);
+                for (int i = 0; i < srcEntries.size(); i++) {
+                    Map.Entry<String, LongCounter> e = srcEntries.get(i);
+                    bySource.addProperty(e.getKey(), e.getValue().value);
+                }
+            }
+            if (!soundCounts.isEmpty()) {
+                List<Map.Entry<String, LongCounter>> sndEntries = new ArrayList<>(soundCounts.entrySet());
+                sndEntries.sort(COUNTER_DESC);
+                int topLimit = Math.min(TOP_SOUNDS_LIMIT, sndEntries.size());
+                for (int i = 0; i < topLimit; i++) {
+                    Map.Entry<String, LongCounter> e = sndEntries.get(i);
+                    JsonObject row = new JsonObject();
+                    row.addProperty("soundId", e.getKey());
+                    row.addProperty("count", e.getValue().value);
+                    topSounds.add(row);
+                }
+            }
         }
 
         o.addProperty("buffered", buffered);
         o.addProperty("capacity", capacity);
         o.addProperty("dedupWindowMs", dedupWindowMs);
-        o.addProperty("totalCaptured", totalCaptured.get());
-        o.addProperty("totalDeduplicated", totalDeduplicated.get());
-        o.addProperty("totalAlerts", totalAlerts.get());
-        o.addProperty("listenerAttached", listenerAttached.get());
-        o.addProperty("playSoundEventFallbackCount", fallbackEventCount.get());
+        o.addProperty("totalCaptured", snapCaptured);
+        o.addProperty("totalDeduplicated", snapDeduped);
+        o.addProperty("totalAlerts", snapAlerts);
+        o.addProperty("listenerAttached", snapAttached);
+        o.addProperty("playSoundEventFallbackCount", snapFallback);
         o.add("byCategory", byCategory);
         o.add("bySource", bySource);
         o.add("topSounds", topSounds);
-        return o;
+        cachedStats = new StatsSnapshot(snapVer, snapCaptured, snapDeduped, snapAlerts, snapAttached, snapFallback, o);
+        return o.deepCopy();
     }
 
     private JsonObject handleRecent(JsonObject params) {
@@ -752,9 +932,46 @@ public final class AudioSenseEngine implements SoundEventListener {
      * Overload that also inspects optional subtitle text for modded sounds with opaque IDs.
      */
     public static String classifySound(String soundId, String source, String subtitle) {
-        String id = soundId != null ? soundId.trim().toLowerCase(Locale.ROOT) : "";
-        String src = source != null ? source.trim().toLowerCase(Locale.ROOT) : "";
-        String sub = subtitle != null ? subtitle.trim().toLowerCase(Locale.ROOT) : "";
+        String rawId = soundId != null ? soundId : "";
+        String rawSrc = source != null ? source : "";
+        boolean hasSubtitle = subtitle != null && !subtitle.isEmpty();
+
+        if (!hasSubtitle) {
+            ConcurrentHashMap<String, String> byId = CLASSIFY_NO_SUBTITLE_CACHE.get(rawSrc);
+            if (byId != null) {
+                String cached = byId.get(rawId);
+                if (cached != null) {
+                    return cached;
+                }
+            }
+            String computed = classifySoundUncached(rawId, rawSrc, "");
+            if (byId == null) {
+                if (CLASSIFY_NO_SUBTITLE_CACHE.size() < MAX_CLASSIFY_SOURCES) {
+                    byId = CLASSIFY_NO_SUBTITLE_CACHE.computeIfAbsent(rawSrc, k -> new ConcurrentHashMap<>(64));
+                }
+            }
+            if (byId != null && byId.size() < MAX_CLASSIFY_ENTRIES_PER_SOURCE) {
+                byId.putIfAbsent(rawId, computed);
+            }
+            return computed;
+        }
+
+        SubtitleClassifyKey key = new SubtitleClassifyKey(rawId, rawSrc, subtitle);
+        String cached = CLASSIFY_WITH_SUBTITLE_CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        String computed = classifySoundUncached(rawId, rawSrc, subtitle);
+        if (CLASSIFY_WITH_SUBTITLE_CACHE.size() < MAX_SUBTITLE_CLASSIFY_CACHE) {
+            CLASSIFY_WITH_SUBTITLE_CACHE.putIfAbsent(key, computed);
+        }
+        return computed;
+    }
+
+    private static String classifySoundUncached(String soundId, String source, String subtitle) {
+        String id = normalizeLowerTrimmed(soundId);
+        String src = normalizeLowerTrimmed(source);
+        String sub = normalizeLowerTrimmed(subtitle);
         String ns = "";
         int colon = id.indexOf(':');
         if (colon > 0) {
@@ -836,6 +1053,23 @@ public final class AudioSenseEngine implements SoundEventListener {
             return true;
         }
         return sub.contains("fire crackl") || sub.contains("burns") || sub.contains("ignites");
+    }
+
+    private static String normalizeLowerTrimmed(String s) {
+        if (s == null || s.isEmpty()) {
+            return "";
+        }
+        int len = s.length();
+        if (s.charAt(0) <= ' ' || s.charAt(len - 1) <= ' ') {
+            return s.trim().toLowerCase(Locale.ROOT);
+        }
+        for (int i = 0; i < len; i++) {
+            char c = s.charAt(i);
+            if ((c >= 'A' && c <= 'Z') || c >= 128) {
+                return s.toLowerCase(Locale.ROOT);
+            }
+        }
+        return s;
     }
 
     private static boolean containsAny(String haystack, String[] needles) {

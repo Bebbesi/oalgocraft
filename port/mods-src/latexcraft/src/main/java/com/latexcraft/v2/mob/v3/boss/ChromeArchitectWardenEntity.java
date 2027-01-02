@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v3.boss;
 
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -258,7 +259,7 @@ public class ChromeArchitectWardenEntity extends Monster {
                 && distSq <= sq(ChromeArchitectWardenMath.overloadPulseRadius() + 2.5)) {
             startAttack(ChromeArchitectWardenMath.ATTACK_OVERLOAD_PULSE);
             level.playSound(
-                    null, this.blockPosition(), ModSoundsV2.SENTINEL_BEAM.get(), SoundSource.HOSTILE, 2.0F, 0.58F);
+                    null, this.blockPosition(), ModSoundsV2.SENTINEL_BEAM.get(), SoundSource.HOSTILE, 1.02F, 0.58F);
             return;
         }
 
@@ -267,7 +268,7 @@ public class ChromeArchitectWardenEntity extends Monster {
         if (this.slamCooldown <= 0 && distSq <= sq(slamRange + 1.2)) {
             startAttack(ChromeArchitectWardenMath.ATTACK_KNOCKBACK_SLAM);
             level.playSound(
-                    null, this.blockPosition(), ModSoundsV2.GRATE_CLANK.get(), SoundSource.HOSTILE, 1.8F, 0.62F);
+                    null, this.blockPosition(), ModSoundsV2.GRATE_CLANK.get(), SoundSource.HOSTILE, 0.98F, 0.62F);
             return;
         }
 
@@ -282,7 +283,7 @@ public class ChromeArchitectWardenEntity extends Monster {
             this.entityData.set(DATA_BEAM_BASE_YAW, this.beamAnchorYawRad);
             startAttack(ChromeArchitectWardenMath.ATTACK_ARC_BEAM);
             level.playSound(
-                    null, this.blockPosition(), ModSoundsV2.SENTINEL_BEAM.get(), SoundSource.HOSTILE, 1.9F, 1.25F);
+                    null, this.blockPosition(), ModSoundsV2.SENTINEL_BEAM.get(), SoundSource.HOSTILE, 1.00F, 1.25F);
         }
     }
 
@@ -298,9 +299,9 @@ public class ChromeArchitectWardenEntity extends Monster {
         this.slamCooldown = Math.min(this.slamCooldown, 20);
 
         level.playSound(
-                null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.3F, 1.18F);
+                null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.09F, 1.18F);
         level.playSound(
-                null, this.blockPosition(), ModSoundsV2.SENTINEL_BEAM.get(), SoundSource.HOSTILE, 2.2F, 0.72F);
+                null, this.blockPosition(), ModSoundsV2.SENTINEL_BEAM.get(), SoundSource.HOSTILE, 1.06F, 0.72F);
 
         // Phase-2 Overload eruption shockwave + storm burst
         double cx = this.getX();
@@ -390,7 +391,7 @@ public class ChromeArchitectWardenEntity extends Monster {
 
         if (tick == ChromeArchitectWardenMath.ARC_BEAM_CHARGE_TICKS) {
             level.playSound(
-                    null, this.blockPosition(), ModSoundsV2.SENTINEL_BEAM.get(), SoundSource.HOSTILE, 2.2F, 0.92F);
+                    null, this.blockPosition(), ModSoundsV2.SENTINEL_BEAM.get(), SoundSource.HOSTILE, 1.06F, 0.92F);
         }
 
         // Emit crisp visible cyan plasma beam particles along ray
@@ -440,9 +441,9 @@ public class ChromeArchitectWardenEntity extends Monster {
 
         if (tick == ChromeArchitectWardenMath.SLAM_WINDUP_TICKS) {
             level.playSound(
-                    null, this.blockPosition(), ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 2.2F, 0.78F);
+                    null, this.blockPosition(), ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 1.06F, 0.78F);
             level.playSound(
-                    null, this.blockPosition(), ModSoundsV2.GRATE_CLANK.get(), SoundSource.HOSTILE, 1.8F, 0.55F);
+                    null, this.blockPosition(), ModSoundsV2.GRATE_CLANK.get(), SoundSource.HOSTILE, 0.98F, 0.55F);
             double radius = ChromeArchitectWardenMath.slamRadius(this.currentPhase);
             float dmg = ChromeArchitectWardenMath.slamDamage(this.currentPhase);
             executeRadialShockwave(level, radius, dmg, 1.95, false);
@@ -460,7 +461,7 @@ public class ChromeArchitectWardenEntity extends Monster {
             double radius = tick == 8 ? 5.8 : ChromeArchitectWardenMath.overloadPulseRadius();
             float dmg = tick == 8 ? 9.0F : ChromeArchitectWardenMath.overloadPulseDamage();
             level.playSound(
-                    null, this.blockPosition(), ModSoundsV2.SENTINEL_BEAM.get(), SoundSource.HOSTILE, 2.1F, tick == 8 ? 1.15F : 0.75F);
+                    null, this.blockPosition(), ModSoundsV2.SENTINEL_BEAM.get(), SoundSource.HOSTILE, 1.04F, tick == 8 ? 1.15F : 0.75F);
             executeRadialShockwave(level, radius, dmg, 1.45, true);
         } else if ((tick % 2) == 0) {
             emitParticleRing(level, 2.2 + tick * 0.35, (tick % 4) == 0 ? VIOLET_OVERLOAD_DUST : CYAN_STORM_DUST, 16);
@@ -575,7 +576,7 @@ public class ChromeArchitectWardenEntity extends Monster {
             double hDist = Math.max(0.35, Math.hypot(dx, dz));
             living.push(dx / hDist * 0.95, 0.32, dz / hDist * 0.95);
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.GRATE_CLANK.get(), SoundSource.HOSTILE, 1.3F, 0.85F);
+                    null, this.blockPosition(), ModSoundsV2.GRATE_CLANK.get(), SoundSource.HOSTILE, 0.87F, 0.85F);
         }
         return hurt;
     }
@@ -631,7 +632,7 @@ public class ChromeArchitectWardenEntity extends Monster {
         if (this.level() instanceof ServerLevel serverLevel) {
             clearBossBar();
             serverLevel.playSound(
-                    null, this.blockPosition(), ModSoundsV2.SENTINEL_DEATH.get(), SoundSource.HOSTILE, 2.4F, 0.62F);
+                    null, this.blockPosition(), ModSoundsV2.SENTINEL_DEATH.get(), SoundSource.HOSTILE, 1.11F, 0.62F);
             double cx = this.getX();
             double cy = this.getY() + 1.8;
             double cz = this.getZ();
@@ -736,6 +737,23 @@ public class ChromeArchitectWardenEntity extends Monster {
     @Override
     protected SoundEvent getAmbientSound() {
         return ModSoundsV2.SENTINEL_IDLE.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 360;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.85F;
     }
 
     @Override

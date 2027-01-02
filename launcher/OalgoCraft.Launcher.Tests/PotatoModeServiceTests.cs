@@ -397,6 +397,12 @@ public sealed class PotatoModeServiceTests : IDisposable
         Assert.True(File.Exists(Path.Combine(gameDir, "config", "sodium-options.json")));
         Assert.True(File.Exists(Path.Combine(gameDir, "config", "sodium-extra-options.json")));
         Assert.True(File.Exists(Path.Combine(gameDir, "config", "dynamic_fps.json")));
+        using (var dynDoc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(gameDir, "config", "dynamic_fps.json"))))
+        {
+            var states = dynDoc.RootElement.GetProperty("states");
+            Assert.Equal("default", states.GetProperty("unfocused").GetProperty("graphics_state").GetString());
+            Assert.Equal("default", states.GetProperty("invisible").GetProperty("graphics_state").GetString());
+        }
         Assert.DoesNotContain("graphicsMode:", File.ReadAllText(Path.Combine(gameDir, "options.txt")));
 
         // Calling ApplyConfigState(true) a second time must NOT snapshot the potato-created files as "original".

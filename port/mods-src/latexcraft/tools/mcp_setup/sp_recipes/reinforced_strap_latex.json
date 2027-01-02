@@ -1,0 +1,67 @@
+[
+  {
+    "type": "group",
+    "name": "10_STITCH_AND_EDGE",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Strap_Buckle_AO",
+        "base_color": [0.014, 0.014, 0.018],
+        "channels": {
+          "Roughness": 0.23
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Strap_Bevel_Stitch_Highlight",
+        "base_color": [0.095, 0.092, 0.104],
+        "channels": {
+          "Roughness": 0.125,
+          "Height": 0.016
+        },
+        "active_channels": ["BaseColor", "Roughness", "Height"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "00_REINFORCED_STRAP_BASE",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Strap_Sheen_Breakup",
+        "channels": {
+          "Roughness": 0.16
+        },
+        "active_channels": ["Roughness"]
+      },
+      {
+        "type": "fill",
+        "name": "Strap_MicroPore_Grain",
+        "channels": {
+          "Height": 0.0
+        },
+        "active_channels": ["Height"]
+      },
+      {
+        "type": "fill",
+        "name": "Dense_Tension_Latex_Core",
+        "base_color": [0.044, 0.045, 0.054],
+        "channels": {
+          "Roughness": 0.16,
+          "Metallic": 0.0,
+          "Height": 0.0
+        }
+      }
+    ]
+  }
+]

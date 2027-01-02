@@ -22,6 +22,10 @@ import org.spongepowered.asm.mixin.injection.At;
  * leaked {@code graphics.pose().pushMatrix()/popMatrix()} frames for guarded stages that receive
  * {@link GuiGraphicsExtractor}.
  *
+ * <p>Healthy screens pay a single volatile boolean branch plus a zero-alloc pose depth read
+ * ({@code < 5 ns}, {@code 0 B}). Registry keys and event stage names are pre-cached via
+ * {@link CrashShieldState#MENU_TYPE_CACHE} and {@link ClassValue}.
+ *
  * <p>MC 26.4 bytecode targets verified via {@code javap -c}:
  * <ul>
  *   <li>{@code extractRenderState(GuiGraphicsExtractor)V} -&gt; {@code extractContents}, {@code IEventBus#post}, {@code extractCarriedItem}</li>
@@ -34,6 +38,15 @@ public abstract class ContainerScreenGuardMixin {
             "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V";
     private static final String TARGET_EXTRACT_CONTENTS =
             "extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V";
+
+    @Unique
+    private static final String OALGOMIND$STAGE_LABELS = "container.extractLabels";
+    @Unique
+    private static final String OALGOMIND$STAGE_SLOTS = "container.extractSlots";
+    @Unique
+    private static final String OALGOMIND$STAGE_CONTENTS = "container.extractContents";
+    @Unique
+    private static final String OALGOMIND$STAGE_CARRIED = "container.extractCarriedItem";
 
     @WrapOperation(
             method = TARGET_EXTRACT_CONTENTS,
@@ -48,13 +61,17 @@ public abstract class ContainerScreenGuardMixin {
             GuiGraphicsExtractor graphics,
             Operation<Void> original
     ) {
+        if (CrashShieldState.hasAnyQuarantinedFast()
+                && CrashShieldState.get().isQuarantined(screen, CrashShieldState.STAGE_CONTAINER_LABELS)) {
+            return;
+        }
         int savedDepth = oalgomind$poseDepth(graphics);
         try {
             original.call(screen, graphics);
         } catch (Throwable t) {
             CrashShieldState.rethrowIfFatal(t);
             int popped = oalgomind$unwindPose(graphics, savedDepth);
-            oalgomind$record(screen, "container.extractLabels", popped, t);
+            oalgomind$record(screen, OALGOMIND$STAGE_LABELS, CrashShieldState.STAGE_CONTAINER_LABELS, popped, t);
         }
     }
 
@@ -71,13 +88,17 @@ public abstract class ContainerScreenGuardMixin {
             GuiGraphicsExtractor graphics,
             Operation<Void> original
     ) {
+        if (CrashShieldState.hasAnyQuarantinedFast()
+                && CrashShieldState.get().isQuarantined(screen, CrashShieldState.STAGE_CONTAINER_SLOTS)) {
+            return;
+        }
         int savedDepth = oalgomind$poseDepth(graphics);
         try {
             original.call(screen, graphics);
         } catch (Throwable t) {
             CrashShieldState.rethrowIfFatal(t);
             int popped = oalgomind$unwindPose(graphics, savedDepth);
-            oalgomind$record(screen, "container.extractSlots", popped, t);
+            oalgomind$record(screen, OALGOMIND$STAGE_SLOTS, CrashShieldState.STAGE_CONTAINER_SLOTS, popped, t);
         }
     }
 
@@ -94,13 +115,17 @@ public abstract class ContainerScreenGuardMixin {
             GuiGraphicsExtractor graphics,
             Operation<Void> original
     ) {
+        if (CrashShieldState.hasAnyQuarantinedFast()
+                && CrashShieldState.get().isQuarantined(screen, CrashShieldState.STAGE_CONTAINER_CONTENTS)) {
+            return;
+        }
         int savedDepth = oalgomind$poseDepth(graphics);
         try {
             original.call(screen, graphics);
         } catch (Throwable t) {
             CrashShieldState.rethrowIfFatal(t);
             int popped = oalgomind$unwindPose(graphics, savedDepth);
-            oalgomind$record(screen, "container.extractContents", popped, t);
+            oalgomind$record(screen, OALGOMIND$STAGE_CONTENTS, CrashShieldState.STAGE_CONTAINER_CONTENTS, popped, t);
         }
     }
 
@@ -117,13 +142,17 @@ public abstract class ContainerScreenGuardMixin {
             Event event,
             Operation<Event> original
     ) {
+        if (CrashShieldState.hasAnyQuarantinedFast()
+                && CrashShieldState.get().isQuarantined((Object) this, CrashShieldState.STAGE_CONTAINER_EVENT)) {
+            return event;
+        }
         try {
             return original.call(bus, event);
         } catch (Throwable t) {
             CrashShieldState.rethrowIfFatal(t);
             AbstractContainerScreen<?> self = (AbstractContainerScreen<?>) (Object) this;
-            String eventName = event != null ? event.getClass().getSimpleName() : "ScreenEvent";
-            oalgomind$record(self, "container.event." + eventName, 0, t);
+            String stage = CrashShieldState.containerEventStage(event != null ? event.getClass() : null);
+            oalgomind$record(self, stage, CrashShieldState.STAGE_CONTAINER_EVENT, 0, t);
             return event;
         }
     }
@@ -141,13 +170,17 @@ public abstract class ContainerScreenGuardMixin {
             GuiGraphicsExtractor graphics,
             Operation<Void> original
     ) {
+        if (CrashShieldState.hasAnyQuarantinedFast()
+                && CrashShieldState.get().isQuarantined(screen, CrashShieldState.STAGE_CONTAINER_CARRIED)) {
+            return;
+        }
         int savedDepth = oalgomind$poseDepth(graphics);
         try {
             original.call(screen, graphics);
         } catch (Throwable t) {
             CrashShieldState.rethrowIfFatal(t);
             int popped = oalgomind$unwindPose(graphics, savedDepth);
-            oalgomind$record(screen, "container.extractCarriedItem", popped, t);
+            oalgomind$record(screen, OALGOMIND$STAGE_CARRIED, CrashShieldState.STAGE_CONTAINER_CARRIED, popped, t);
         }
     }
 
@@ -162,37 +195,71 @@ public abstract class ContainerScreenGuardMixin {
     }
 
     @Unique
-    private static void oalgomind$record(AbstractContainerScreen<?> screen, String stage, int matrixPopped, Throwable t) {
-        String className = screen != null ? screen.getClass().getName() : AbstractContainerScreen.class.getName();
-        String menuKey = null;
+    private static CrashShieldState.CachedKeyMeta oalgomind$resolveMenuMeta(AbstractContainerScreen<?> screen) {
+        if (screen == null) {
+            return CrashShieldState.CachedKeyMeta.EMPTY;
+        }
+        MenuType<?> type = null;
+        try {
+            AbstractContainerMenu menu = screen.getMenu();
+            if (menu != null) {
+                type = menu.getType();
+            }
+        } catch (Throwable ignored) {
+            CrashShieldState.rethrowIfFatal(ignored);
+            return CrashShieldState.CachedKeyMeta.EMPTY;
+        }
+        if (type == null) {
+            return CrashShieldState.CachedKeyMeta.EMPTY;
+        }
+        CrashShieldState.CachedKeyMeta cached = CrashShieldState.MENU_TYPE_CACHE.get(type);
+        if (cached != null) {
+            return cached;
+        }
+        String detailPrefix = "";
         String modHint = null;
-        if (screen != null) {
-            try {
-                AbstractContainerMenu menu = screen.getMenu();
-                if (menu != null) {
-                    MenuType<?> type = menu.getType();
-                    if (type != null) {
-                        Identifier key = BuiltInRegistries.MENU.getKey(type);
-                        if (key != null) {
-                            menuKey = key.toString();
-                            modHint = key.getNamespace();
-                        }
-                    }
-                }
-            } catch (Throwable ignored) {
-                CrashShieldState.rethrowIfFatal(ignored);
+        try {
+            Identifier key = BuiltInRegistries.MENU.getKey(type);
+            if (key != null) {
+                detailPrefix = "menu=" + key;
+                modHint = key.getNamespace();
             }
+        } catch (Throwable ignored) {
+            CrashShieldState.rethrowIfFatal(ignored);
         }
-        StringBuilder detail = new StringBuilder();
-        if (menuKey != null) {
-            detail.append("menu=").append(menuKey);
+        CrashShieldState.CachedKeyMeta meta = (detailPrefix.isEmpty() && modHint == null)
+                ? CrashShieldState.CachedKeyMeta.EMPTY
+                : new CrashShieldState.CachedKeyMeta(detailPrefix, modHint);
+        return CrashShieldState.MENU_TYPE_CACHE.putIfAbsent(type, meta);
+    }
+
+    @Unique
+    private static String oalgomind$formatDetail(String menuDetail, int matrixPopped) {
+        if (matrixPopped <= 0) {
+            return menuDetail;
         }
-        if (matrixPopped > 0) {
-            if (!detail.isEmpty()) {
-                detail.append(' ');
-            }
-            detail.append("matrixPopped=").append(matrixPopped);
+        String popLabel = CrashShieldState.matrixPoppedDetail(matrixPopped);
+        if (menuDetail.isEmpty()) {
+            return popLabel;
         }
-        CrashShieldState.get().record(className, stage, modHint, detail.toString(), t);
+        return menuDetail + " " + popLabel;
+    }
+
+    @Unique
+    private static void oalgomind$record(
+            AbstractContainerScreen<?> screen,
+            String stage,
+            long stageKey,
+            int matrixPopped,
+            Throwable t
+    ) {
+        String className = screen != null
+                ? screen.getClass().getName()
+                : AbstractContainerScreen.class.getName();
+        CrashShieldState.CachedKeyMeta meta = oalgomind$resolveMenuMeta(screen);
+        String detail = oalgomind$formatDetail(meta.detailPrefix(), matrixPopped);
+        CrashShieldState shield = CrashShieldState.get();
+        shield.record(className, stage, meta.modHint(), detail, t);
+        shield.recordTargetFailure(screen, stageKey);
     }
 }

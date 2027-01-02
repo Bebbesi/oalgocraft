@@ -1,3 +1,4 @@
+#NOTE: Sable 2.0.7 registers SableConfig as ModConfig.Type.STARTUP (config/sable-startup.toml); keep this legacy mirror synchronized with config/sable-startup.toml.
 #Whether sub-levels can split when parts are separated
 sub_level_splitting = true
 #Sub-level splitting heatmap steps that take place per tick

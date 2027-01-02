@@ -1,0 +1,329 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "latexcraft:dim_ambient_drip",
+        "tick_chance": 0.0018
+      },
+      "loop": "latexcraft:cave_deep_resonance",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "latexcraft:v3_coral_chime",
+        "tick_delay": 5600
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "latexcraft:music_abyssal_depths",
+        "min_delay": 6000,
+        "max_delay": 14400
+      }
+    },
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {
+          "latexcraft:abyssal_goo_hound": {
+            "charge": 0.5,
+            "energy_budget": 0.16
+          },
+          "latexcraft:obsidian_eel_serpent": {
+            "charge": 0.45,
+            "energy_budget": 0.9
+          },
+          "latexcraft:abyssal_kraken_spawn": {
+            "charge": 0.55,
+            "energy_budget": 1.0
+          },
+          "latexcraft:latex_tendril_horror": {
+            "charge": 0.5,
+            "energy_budget": 1.0
+          },
+          "latexcraft:velvet_lasher_polyp": {
+            "charge": 0.4,
+            "energy_budget": 0.85
+          },
+          "latexcraft:luminous_koi_swimmer": {
+            "charge": 0.25,
+            "energy_budget": 0.55
+          },
+          "latexcraft:velvet_glow_moth": {
+            "charge": 0.25,
+            "energy_budget": 0.45
+          },
+          "latexcraft:cavern_crystal_wisp": {
+            "charge": 0.25,
+            "energy_budget": 0.4
+          },
+          "latexcraft:abyssal_angler_leviathan": {
+            "charge": 0.35,
+            "energy_budget": 0.55
+          },
+          "latexcraft:coral_mimic_crab": {
+            "charge": 0.35,
+            "energy_budget": 0.55
+          },
+          "latexcraft:abyssal_seahorse_drake": {
+            "charge": 0.35,
+            "energy_budget": 0.55
+          },
+          "latexcraft:abyssal_ribbon_leviathan": {
+            "charge": 0.35,
+            "energy_budget": 0.55
+          },
+          "latexcraft:bioluminescent_cave_axolotl": {
+            "charge": 0.25,
+            "energy_budget": 0.5
+          },
+          "latexcraft:abyssal_manta_mount": {
+            "charge": 0.3,
+            "energy_budget": 0.45
+          }
+        },
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "latexcraft:abyssal_kraken_spawn",
+              "weight": 30,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:latex_tendril_horror",
+              "weight": 28,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:abyssal_goo_hound",
+              "weight": 28,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:goo_slime_stalker",
+              "weight": 26,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:velvet_lasher_polyp",
+              "weight": 20,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:coral_mimic_crab",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "water_creature": [
+            {
+              "type": "latexcraft:latex_manta_ray",
+              "weight": 36,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "latexcraft:abyssal_ribbon_leviathan",
+              "weight": 32,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:goo_jellyfish",
+              "weight": 32,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            },
+            {
+              "type": "latexcraft:abyssal_seahorse_drake",
+              "weight": 28,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_eel_serpent",
+              "weight": 24,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:abyssal_angler_leviathan",
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:pearlescent_nautilus",
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:abyssal_manta_mount",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "water_ambient": [
+            {
+              "type": "latexcraft:luminous_koi_swimmer",
+              "weight": 28,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            }
+          ],
+          "ambient": [
+            {
+              "type": "latexcraft:velvet_glow_moth",
+              "weight": 12,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_crystal_wisp",
+              "weight": 14,
+              "count": 1
+            }
+          ],
+          "underground_water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:warped_spore"
+          },
+          "probability": 0.009
+        },
+        {
+          "particle": {
+            "type": "minecraft:spore_blossom_air"
+          },
+          "probability": 0.005
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/fog_color": "#2d5876",
+    "minecraft:visual/sky_color": "#3c6e8c"
+  },
+  "carvers": [],
+  "downfall": 0.95,
+  "effects": {
+    "foliage_color": "#227a72",
+    "grass_color": "#26867e",
+    "water_color": "#0e485c"
+  },
+  "features": [
+    [],
+    [
+      "latexcraft:cave_subterranean_goo_pools"
+    ],
+    [
+      "latexcraft:v3_aqua_abyssal_phosphor_geode",
+      "latexcraft:v3_aqua_coral_goo_reef_mound"
+    ],
+    [],
+    [],
+    [],
+    [
+      "latexcraft:striated_strata_veins",
+      "latexcraft:ore_coal",
+      "latexcraft:ore_iron",
+      "latexcraft:ore_copper",
+      "latexcraft:ore_gold",
+      "latexcraft:ore_redstone",
+      "latexcraft:ore_lapis",
+      "latexcraft:ore_diamond",
+      "latexcraft:ore_emerald",
+      "latexcraft:v3_aqua_subsea_thermal_veins"
+    ],
+    [
+      "latexcraft:cave_dripping_stalactites",
+      "latexcraft:cave_stalagmite_spires",
+      "latexcraft:cave_crystal_ceiling_clusters",
+      "latexcraft:cave_hanging_goo_curtains"
+    ],
+    [
+      "latexcraft:cave_white_latex_springs"
+    ],
+    [
+      "latexcraft:cave_luminous_mushroom_groves",
+      "latexcraft:cave_bioluminescent_floor_oasis",
+      "latexcraft:v61_aquatic_coral_anemone_bed",
+      "latexcraft:v61_abyssal_kelp_vent_grove",
+      "latexcraft:v65_cavern_liquid_goo_waterfall",
+      "latexcraft:v66_abyssal_sea_fan_garden",
+      "latexcraft:v3_aqua_biolum_seabed_carpet",
+      "latexcraft:v3_aqua_towering_sea_fan_reef",
+      "latexcraft:v3_aqua_luminous_kelp_forest",
+      "latexcraft:v3_aqua_giant_kelp_cathedral",
+      "latexcraft:v3_aqua_drifting_lotus_lily_carpet"
+    ],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 0.42
+}

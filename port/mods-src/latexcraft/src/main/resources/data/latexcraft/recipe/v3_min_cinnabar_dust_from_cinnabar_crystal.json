@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:cinnabar_crystal"
+  ],
+  "result": {
+    "id": "latexcraft:cinnabar_dust",
+    "count": 2
+  }
+}

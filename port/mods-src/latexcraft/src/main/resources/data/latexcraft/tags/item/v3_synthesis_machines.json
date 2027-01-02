@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:bio_resin_synthesizer",
+    "latexcraft:latex_steel_infuser",
+    "latexcraft:vacuum_latex_condenser"
+  ]
+}

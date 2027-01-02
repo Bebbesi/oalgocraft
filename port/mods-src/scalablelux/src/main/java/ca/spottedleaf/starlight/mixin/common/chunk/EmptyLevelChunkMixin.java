@@ -52,6 +52,9 @@ public abstract class EmptyLevelChunkMixin extends LevelChunk implements Extende
     }
 
     @Override
+    public void scalablelux$setHighestNonEmptySkySection(final int sectionY) {}
+
+    @Override
     public boolean[] scalablelux$getSkyEmptinessMap() {
         return null;
     }

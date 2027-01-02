@@ -2,6 +2,7 @@ package com.latexcraft.v2.mob.v3.cave;
 
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -275,7 +276,7 @@ public class StalactiteLurkerEntity extends Monster {
                 this.getZ(),
                 ModSoundsV2.PROWLER_POUNCE.get(),
                 SoundSource.HOSTILE,
-                1.05F,
+                0.77F,
                 1.18F + this.random.nextFloat() * 0.14F);
         if (serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 48.0)) {
             serverLevel.sendParticles(
@@ -367,8 +368,20 @@ public class StalactiteLurkerEntity extends Monster {
     }
 
     @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.62F;
+    }
+
+    @Override
     public int getAmbientSoundInterval() {
-        return 140;
+        return 260;
     }
 
     @Override

@@ -1,0 +1,56 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#latexcraft:has_structure/v3_str_dung_containment_sublevel9",
+  "dimension_padding": 8,
+  "liquid_settings": "ignore_waterlogging",
+  "max_distance_from_center": 80,
+  "size": 3,
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "latexcraft:v3_ferro_polymer_sentinel",
+          "count": 1,
+          "weight": 6
+        },
+        {
+          "type": "latexcraft:v3_chrome_drone_automaton",
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          },
+          "weight": 10
+        },
+        {
+          "type": "latexcraft:latex_drone",
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          },
+          "weight": 8
+        },
+        {
+          "type": "latexcraft:spire_sentinel",
+          "count": 1,
+          "weight": 5
+        }
+      ]
+    }
+  },
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": {
+      "absolute": -20
+    },
+    "max_inclusive": {
+      "absolute": 18
+    }
+  },
+  "start_pool": "latexcraft:v3_str_dung_containment_sublevel9_start",
+  "step": "underground_structures",
+  "terrain_adaptation": "encapsulate",
+  "use_expansion_hack": false
+}

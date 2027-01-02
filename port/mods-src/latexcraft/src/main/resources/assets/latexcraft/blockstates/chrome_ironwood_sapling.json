@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/chrome_ironwood_sapling"
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_sapling",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_sapling",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_sapling",
+        "y": 270
+      }
+    ]
+  }
+}

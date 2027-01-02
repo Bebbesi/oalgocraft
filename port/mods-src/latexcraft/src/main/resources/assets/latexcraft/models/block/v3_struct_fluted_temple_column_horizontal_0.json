@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "latexcraft:block/v3_struct_fluted_temple_column_top",
+    "side": "latexcraft:block/v3_struct_fluted_temple_column_0"
+  }
+}

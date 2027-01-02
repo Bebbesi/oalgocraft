@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AC",
+    "CA"
+  ],
+  "key": {
+    "A": "latexcraft:v3_struct_vulcanized_ashlar_bricks",
+    "C": "latexcraft:vulcanized_cobble"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_cracked_temple_bricks",
+    "count": 4
+  }
+}

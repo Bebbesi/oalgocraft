@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "latexcraft:block/v3_struct_temple_monolith_block_0",
+    "top": "latexcraft:block/v3_struct_temple_monolith_block_0",
+    "side": "latexcraft:block/v3_struct_temple_monolith_block_0"
+  }
+}

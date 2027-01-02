@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_spawn_costs",
+  "biomes": "#latexcraft:is_volcanic_latex",
+  "entity_types": "latexcraft:v3_obsidian_spire_golem",
+  "spawn_cost": {
+    "energy_budget": 0.18,
+    "charge": 0.85
+  }
+}

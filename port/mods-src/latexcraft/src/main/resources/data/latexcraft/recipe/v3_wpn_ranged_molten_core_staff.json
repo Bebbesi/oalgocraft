@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "QMQ",
+    "CVC",
+    " B "
+  ],
+  "key": {
+    "Q": "latexcraft:polished_obsidian_quartz",
+    "M": "latexcraft:molten_latex_bucket",
+    "C": "latexcraft:cinnabar_crystal",
+    "V": "latexcraft:vulcanite_ingot",
+    "B": "latexcraft:molten_foundry_obsidian_rubber_ingot"
+  },
+  "result": {
+    "id": "latexcraft:v3_molten_core_staff",
+    "count": 1
+  }
+}

@@ -18395,14 +18395,14 @@
      "ns": "explore_ruins_aether",
      "structure": "explore_ruins_aether:small_hellfire_dungeon",
      "title": "Locate: Hellfire Dungeon",
-     "title_it": "Trova: Hellfire Dungeon",
+     "title_it": "Trova: Dungeon del Fuoco Infernale",
      "description": [
       "Find a Hellfire Dungeon (Explore Ruins Aether).",
       "Explorer's Compass can locate structures."
      ],
      "description_it": [
-      "Trova la struttura Hellfire Dungeon (Explore Ruins Aether).",
-      "La Bussola dell'Esploratore può localizzarla."
+      "Trova il Dungeon del Fuoco Infernale (Rovine dell'Aether).",
+      "La Bussola dell'Esploratore può localizzarlo."
      ],
      "depth": 0,
      "ingredients": [],

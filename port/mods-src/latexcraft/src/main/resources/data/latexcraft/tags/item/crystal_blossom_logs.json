@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:crystal_blossom_log",
+    "latexcraft:crystal_blossom_wood",
+    "latexcraft:stripped_crystal_blossom_log",
+    "latexcraft:stripped_crystal_blossom_wood"
+  ]
+}

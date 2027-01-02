@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "latexcraft:crimson_crystal_brazier",
+          "properties": {
+            "waterlogged": "false"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "latexcraft:amethyst_crystal_brazier",
+          "properties": {
+            "waterlogged": "false"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "latexcraft:luminous_crystal_lantern_post",
+          "properties": {
+            "waterlogged": "false"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "latexcraft:obsidian_crystal_step_stone",
+          "properties": {
+            "waterlogged": "false"
+          }
+        },
+        "weight": 3
+      }
+    ]
+  }
+}

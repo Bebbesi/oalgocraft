@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CE",
+    "BD"
+  ],
+  "key": {
+    "C": "latexcraft:chrome_ferrite_ingot",
+    "E": "latexcraft:elastium_ingot",
+    "B": "latexcraft:carbon_black_dust",
+    "D": "latexcraft:vulcanite_dust"
+  },
+  "result": {
+    "id": "latexcraft:rubber_steel_ingot",
+    "count": 2
+  }
+}

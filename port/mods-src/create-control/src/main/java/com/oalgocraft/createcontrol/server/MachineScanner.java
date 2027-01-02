@@ -47,9 +47,16 @@ public final class MachineScanner {
         this.sampler = sampler;
     }
 
-    /** Create and its addons: the addons build on Create's own block entity class. */
+    private static final ClassValue<Boolean> CREATE_MACHINE_CLASS = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return SmartBlockEntity.class.isAssignableFrom(type) || type.getName().startsWith("zeh.createlowheated.");
+        }
+    };
+
+    /** Create and its addons: fast path on SmartBlockEntity plus cached check for first-party Create addon BEs. */
     public static boolean isCreateMachine(BlockEntity blockEntity) {
-        return blockEntity instanceof SmartBlockEntity;
+        return blockEntity != null && (blockEntity instanceof SmartBlockEntity || CREATE_MACHINE_CLASS.get(blockEntity.getClass()));
     }
 
     /** Machines on a ship are shown where the ship is. */
@@ -103,26 +110,30 @@ public final class MachineScanner {
             List<BlockEntity> machines = new ArrayList<>();
             level.getChunkSource().chunkMap.forEachReadyToSendChunk(chunk -> collect(chunk, machines));
 
-            // A belt is one machine, but every segment is a block entity: count them all on the controller.
+            // A belt is one machine, but every segment is a block entity: count them all on the controller when loaded.
             Object2FloatOpenHashMap<BlockPos> beltMicros = null;
+            boolean[] foldedBelt = null;
             for (int i = 0, n = machines.size(); i < n; i++) {
                 BlockEntity machine = machines.get(i);
                 if (machine instanceof BeltBlockEntity belt && !belt.isController()) {
                     BeltBlockEntity controller = belt.getControllerBE();
-                    if (controller != null) {
+                    if (controller != null && !controller.isRemoved()) {
                         if (beltMicros == null) {
                             beltMicros = new Object2FloatOpenHashMap<>();
+                            foldedBelt = new boolean[n];
                         }
                         beltMicros.addTo(controller.getBlockPos(), MachineScanner.this.sampler.microsPerTick(belt));
+                        foldedBelt[i] = true;
                     }
                 }
             }
             for (int i = 0, n = machines.size(); i < n; i++) {
-                BlockEntity machine = machines.get(i);
-                if (!(machine instanceof BeltBlockEntity belt) || belt.isController()) {
-                    float extra = beltMicros == null ? 0F : beltMicros.getFloat(machine.getBlockPos());
-                    this.addBlock(level, machine, extra);
+                if (foldedBelt != null && foldedBelt[i]) {
+                    continue;
                 }
+                BlockEntity machine = machines.get(i);
+                float extra = beltMicros == null ? 0F : beltMicros.getFloat(machine.getBlockPos());
+                this.addBlock(level, machine, extra);
             }
 
             for (Entity entity : level.getAllEntities()) {
@@ -168,8 +179,11 @@ public final class MachineScanner {
             Identifier icon = CONTRAPTION_ICON;
             if (contraption instanceof ControlledContraptionEntity) {
                 BlockPos controller = ((ControlledContraptionEntityAccessor) contraption).createControl$getControllerPos();
-                if (controller != null && level.isLoaded(controller) && level.getBlockEntity(controller) instanceof SmartBlockEntity machine) {
-                    icon = BuiltInRegistries.BLOCK.getKey(machine.getBlockState().getBlock());
+                if (controller != null && level.isLoaded(controller)) {
+                    BlockEntity machine = level.getBlockEntity(controller);
+                    if (isCreateMachine(machine)) {
+                        icon = BuiltInRegistries.BLOCK.getKey(machine.getBlockState().getBlock());
+                    }
                 }
             }
             this.entries.add(new MachineEntry(this.id(new MachineTarget.OfContraption(level.dimension(), contraption.getUUID())),

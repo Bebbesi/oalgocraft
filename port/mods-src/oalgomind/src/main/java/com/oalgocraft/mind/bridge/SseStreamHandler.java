@@ -1,11 +1,10 @@
 package com.oalgocraft.mind.bridge;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.api.MindEvent;
+import com.oalgocraft.mind.bridge.EventBusStream.BoundedDropOldestRing;
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -14,7 +13,6 @@ import java.io.OutputStream;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,8 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.locks.Condition;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.atomic.LongAdder;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,28 +32,33 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Supports topic filtering via {@code ?topics=log,chat,audio,error}, gap-free replay via
  * {@code ?since=<seq>} or the {@code Last-Event-ID} header, periodic {@code : keepalive}
- * comments, bounded drop-oldest per-client queues, and clean disconnect teardown on virtual
- * threads so slow or stalled clients never block the HTTP server or event bus.
+ * comments, bounded drop-oldest circular ring buffers per client with batched flushing and
+ * lock-free {@link java.util.concurrent.locks.LockSupport} wakeups, streaming zero-copy JSON
+ * framing, and clean disconnect teardown on virtual threads so slow or stalled clients never
+ * block the HTTP server or event bus.
  */
 public final class SseStreamHandler implements HttpHandler, AutoCloseable {
     public static final long DEFAULT_KEEPALIVE_MS = 15_000L;
     public static final int DEFAULT_CLIENT_QUEUE_CAPACITY = 512;
 
+    private static final int DRAIN_BATCH_SIZE = 64;
+    private static final int FLUSH_THRESHOLD_CHARS = 32_768;
     private static final byte[] CONNECTED_FRAME = ": connected\n\n".getBytes(StandardCharsets.UTF_8);
     private static final byte[] KEEPALIVE_FRAME = ": keepalive\n\n".getBytes(StandardCharsets.UTF_8);
-    private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.sse");
 
     private final EventBusStream eventBus;
     private final long keepAliveMs;
+    private final long keepAliveNs;
     private final int clientQueueCapacity;
     private final Supplier<String> tokenSupplier;
+    private volatile TokenBytes cachedToken;
 
     private final Set<ClientSession> activeClients = ConcurrentHashMap.newKeySet();
     private final AtomicLong clientIdGen = new AtomicLong(0L);
-    private final AtomicLong totalConnections = new AtomicLong(0L);
-    private final AtomicLong totalSent = new AtomicLong(0L);
-    private final AtomicLong totalDropped = new AtomicLong(0L);
+    private final LongAdder totalConnections = new LongAdder();
+    private final LongAdder totalSent = new LongAdder();
+    private final LongAdder totalDropped = new LongAdder();
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
     public SseStreamHandler(EventBusStream eventBus) {
@@ -95,6 +97,7 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
         }
         this.eventBus = eventBus;
         this.keepAliveMs = keepAliveMs;
+        this.keepAliveNs = TimeUnit.MILLISECONDS.toNanos(keepAliveMs);
         this.clientQueueCapacity = clientQueueCapacity;
         this.tokenSupplier = tokenSupplier;
         if (context != null) {
@@ -156,7 +159,7 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
                 clientQueueCapacity
         );
         activeClients.add(session);
-        totalConnections.incrementAndGet();
+        totalConnections.increment();
         if (closed.get()) {
             session.close();
             return;
@@ -169,23 +172,23 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
     }
 
     public long totalConnections() {
-        return totalConnections.get();
+        return totalConnections.sum();
     }
 
     public long totalSent() {
-        return totalSent.get();
+        return totalSent.sum();
     }
 
     public long totalDropped() {
-        return totalDropped.get();
+        return totalDropped.sum();
     }
 
     public JsonObject stats() {
         JsonObject o = JsonUtil.ok();
         o.addProperty("activeClients", activeClients.size());
-        o.addProperty("totalConnections", totalConnections.get());
-        o.addProperty("totalSent", totalSent.get());
-        o.addProperty("totalDropped", totalDropped.get());
+        o.addProperty("totalConnections", totalConnections.sum());
+        o.addProperty("totalSent", totalSent.sum());
+        o.addProperty("totalDropped", totalDropped.sum());
         o.addProperty("keepAliveMs", keepAliveMs);
         o.addProperty("clientQueueCapacity", clientQueueCapacity);
         o.addProperty("closed", closed.get());
@@ -215,32 +218,51 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
         if (candidate == null || candidate.isBlank()) {
             return false;
         }
+        byte[] expectedBytes = resolveExpectedTokenBytes(expected);
         return MessageDigest.isEqual(
-                expected.getBytes(StandardCharsets.UTF_8),
+                expectedBytes,
                 candidate.getBytes(StandardCharsets.UTF_8)
         );
     }
 
+    private byte[] resolveExpectedTokenBytes(String expected) {
+        TokenBytes cur = cachedToken;
+        if (cur != null && cur.raw.equals(expected)) {
+            return cur.utf8;
+        }
+        byte[] bytes = expected.getBytes(StandardCharsets.UTF_8);
+        cachedToken = new TokenBytes(expected, bytes);
+        return bytes;
+    }
+
     private static String extractToken(HttpExchange exchange) {
-        String auth = exchange.getRequestHeaders().getFirst("Authorization");
+        Headers headers = exchange.getRequestHeaders();
+        String auth = headers.getFirst("Authorization");
         if (auth != null && auth.regionMatches(true, 0, "Bearer ", 0, 7)) {
             return auth.substring(7).trim();
         }
-        String headerToken = exchange.getRequestHeaders().getFirst("X-OalgoMind-Token");
+        String headerToken = headers.getFirst("X-OalgoMind-Token");
         if (headerToken != null && !headerToken.isBlank()) {
             return headerToken.trim();
         }
         String rawQuery = exchange.getRequestURI().getRawQuery();
         if (rawQuery != null && !rawQuery.isEmpty()) {
-            for (String pair : rawQuery.split("&")) {
-                int eq = pair.indexOf('=');
-                if (eq <= 0) {
-                    continue;
+            int len = rawQuery.length();
+            int pos = 0;
+            while (pos < len) {
+                int amp = rawQuery.indexOf('&', pos);
+                int end = amp < 0 ? len : amp;
+                int eq = rawQuery.indexOf('=', pos);
+                if (eq > pos && eq < end) {
+                    String k = urlDecodeIfNeeded(rawQuery.substring(pos, eq));
+                    if ("token".equals(k)) {
+                        return urlDecodeIfNeeded(rawQuery.substring(eq + 1, end)).trim();
+                    }
                 }
-                String k = urlDecode(pair.substring(0, eq));
-                if ("token".equals(k)) {
-                    return urlDecode(pair.substring(eq + 1)).trim();
+                if (amp < 0) {
+                    break;
                 }
+                pos = amp + 1;
             }
         }
         return null;
@@ -264,16 +286,19 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
         if (origin == null || origin.isBlank()) {
             return false;
         }
-        String lower = origin.toLowerCase(Locale.ROOT);
-        return lower.equals("http://127.0.0.1")
-                || lower.startsWith("http://127.0.0.1:")
-                || lower.equals("http://localhost")
-                || lower.startsWith("http://localhost:");
+        int len = origin.length();
+        if (origin.regionMatches(true, 0, "http://127.0.0.1", 0, 16)) {
+            return len == 16 || origin.charAt(16) == ':';
+        }
+        if (origin.regionMatches(true, 0, "http://localhost", 0, 16)) {
+            return len == 16 || origin.charAt(16) == ':';
+        }
+        return false;
     }
 
     private static void sendJsonError(HttpExchange exchange, int status, String code, String message)
             throws IOException {
-        byte[] body = GSON.toJson(JsonUtil.err(code, message)).getBytes(StandardCharsets.UTF_8);
+        byte[] body = JsonRpcDispatcher.formatErrorJsonUtf8(code, message);
         exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
         exchange.sendResponseHeaders(status, body.length);
         try (OutputStream os = exchange.getResponseBody()) {
@@ -284,34 +309,46 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
     }
 
     private static QueryOptions parseQueryOptions(HttpExchange exchange) {
-        Set<String> topics = new LinkedHashSet<>();
+        Set<String> topics = null;
         boolean wildcard = false;
         boolean hasSince = false;
         long sinceSeq = 0L;
 
         String rawQuery = exchange.getRequestURI().getRawQuery();
         if (rawQuery != null && !rawQuery.isEmpty()) {
-            for (String pair : rawQuery.split("&")) {
-                if (pair.isEmpty()) {
-                    continue;
-                }
-                int eq = pair.indexOf('=');
-                String key = eq >= 0 ? urlDecode(pair.substring(0, eq)) : urlDecode(pair);
-                String val = eq >= 0 ? urlDecode(pair.substring(eq + 1)) : "";
-                if ("topics".equals(key) || "topic".equals(key)) {
-                    Set<String> parsed = EventBusStream.parseTopics(val);
-                    if (parsed.isEmpty() && containsWildcard(val)) {
-                        wildcard = true;
-                    } else {
-                        topics.addAll(parsed);
+            int len = rawQuery.length();
+            int pos = 0;
+            while (pos < len) {
+                int amp = rawQuery.indexOf('&', pos);
+                int end = amp < 0 ? len : amp;
+                if (end > pos) {
+                    int eq = rawQuery.indexOf('=', pos);
+                    boolean hasEq = eq >= pos && eq < end;
+                    String key = urlDecodeIfNeeded(rawQuery.substring(pos, hasEq ? eq : end));
+                    String val = hasEq ? urlDecodeIfNeeded(rawQuery.substring(eq + 1, end)) : "";
+                    if ("topics".equals(key) || "topic".equals(key)) {
+                        Set<String> parsed = EventBusStream.parseTopics(val);
+                        if (parsed.isEmpty() && containsWildcard(val)) {
+                            wildcard = true;
+                        } else if (!parsed.isEmpty()) {
+                            if (topics == null) {
+                                topics = new LinkedHashSet<>(parsed);
+                            } else {
+                                topics.addAll(parsed);
+                            }
+                        }
+                    } else if ("since".equals(key) || "sinceSeq".equals(key)) {
+                        Long parsed = tryParseLong(val);
+                        if (parsed != null) {
+                            hasSince = true;
+                            sinceSeq = Math.max(0L, parsed);
+                        }
                     }
-                } else if ("since".equals(key) || "sinceSeq".equals(key)) {
-                    Long parsed = tryParseLong(val);
-                    if (parsed != null) {
-                        hasSince = true;
-                        sinceSeq = Math.max(0L, parsed);
-                    }
                 }
+                if (amp < 0) {
+                    break;
+                }
+                pos = amp + 1;
             }
         }
 
@@ -324,21 +361,38 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
             }
         }
 
-        Set<String> finalTopics = (wildcard || topics.isEmpty())
+        Set<String> finalTopics = (wildcard || topics == null || topics.isEmpty())
                 ? Collections.emptySet()
                 : Collections.unmodifiableSet(topics);
         return new QueryOptions(finalTopics, hasSince, sinceSeq);
     }
 
     private static boolean containsWildcard(String raw) {
-        if (raw == null) {
+        if (raw == null || raw.isEmpty()) {
             return false;
         }
-        for (String part : raw.split(",")) {
-            String trimmed = part.trim().toLowerCase(Locale.ROOT);
-            if ("*".equals(trimmed) || "all".equals(trimmed)) {
+        int len = raw.length();
+        int start = 0;
+        while (start <= len) {
+            int comma = raw.indexOf(',', start);
+            int end = comma < 0 ? len : comma;
+            int s = start;
+            int e = end;
+            while (s < e && raw.charAt(s) <= ' ') {
+                s++;
+            }
+            while (e > s && raw.charAt(e - 1) <= ' ') {
+                e--;
+            }
+            int partLen = e - s;
+            if ((partLen == 1 && raw.charAt(s) == '*')
+                    || (partLen == 3 && raw.regionMatches(true, s, "all", 0, 3))) {
                 return true;
             }
+            if (comma < 0) {
+                break;
+            }
+            start = comma + 1;
         }
         return false;
     }
@@ -354,7 +408,10 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
         }
     }
 
-    private static String urlDecode(String value) {
+    private static String urlDecodeIfNeeded(String value) {
+        if (value.indexOf('%') < 0 && value.indexOf('+') < 0) {
+            return value;
+        }
         try {
             return URLDecoder.decode(value, StandardCharsets.UTF_8);
         } catch (IllegalArgumentException e) {
@@ -363,32 +420,53 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
     }
 
     static byte[] formatSseFrame(MindEvent event) {
+        StringBuilder sb = JsonRpcDispatcher.acquireStringBuilder(256);
+        try {
+            appendSseFrame(sb, event);
+            return JsonRpcDispatcher.encodeUtf8(sb);
+        } finally {
+            JsonRpcDispatcher.releaseStringBuilder(sb);
+        }
+    }
+
+    private static void appendSseFrame(StringBuilder sb, MindEvent event) {
         String safeTopic = sanitizeEventName(event.topic());
-        String json = GSON.toJson(event.toJson());
-        StringBuilder sb = new StringBuilder(json.length() + safeTopic.length() + 40);
         sb.append("id: ").append(event.seq()).append('\n');
         sb.append("event: ").append(safeTopic).append('\n');
-        sb.append("data: ").append(json).append("\n\n");
-        return sb.toString().getBytes(StandardCharsets.UTF_8);
+        sb.append("data: ");
+        JsonRpcDispatcher.appendMindEventJson(sb, event, false, false);
+        sb.append("\n\n");
     }
 
     private static String sanitizeEventName(String topic) {
         if (topic == null || topic.isBlank()) {
             return "general";
         }
-        StringBuilder sb = new StringBuilder(topic.length());
-        for (int i = 0; i < topic.length(); i++) {
+        int len = topic.length();
+        int badIdx = -1;
+        for (int i = 0; i < len; i++) {
             char c = topic.charAt(i);
             if (c == '\r' || c == '\n' || c == '\0') {
-                sb.append('_');
-            } else {
-                sb.append(c);
+                badIdx = i;
+                break;
             }
+        }
+        if (badIdx < 0) {
+            return topic;
+        }
+        StringBuilder sb = new StringBuilder(len);
+        sb.append(topic, 0, badIdx);
+        for (int i = badIdx; i < len; i++) {
+            char c = topic.charAt(i);
+            sb.append((c == '\r' || c == '\n' || c == '\0') ? '_' : c);
         }
         return sb.toString();
     }
 
     private record QueryOptions(Set<String> topics, boolean hasSince, long sinceSeq) {
+    }
+
+    private record TokenBytes(String raw, byte[] utf8) {
     }
 
     private final class ClientSession implements AutoCloseable {
@@ -399,15 +477,12 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
         private final long sinceSeq;
         private final int maxQueue;
 
-        private final ArrayDeque<MindEvent> queue;
-        private final ReentrantLock lock = new ReentrantLock();
-        private final Condition notEmpty = lock.newCondition();
+        private final BoundedDropOldestRing<MindEvent> ring;
         private final AtomicBoolean closed = new AtomicBoolean(false);
-        private final AtomicLong dropped = new AtomicLong(0L);
 
         private volatile AutoCloseable subscription;
         private volatile OutputStream out;
-        private Thread worker;
+        private volatile Thread worker;
 
         ClientSession(
                 long id,
@@ -423,40 +498,33 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
             this.hasSince = hasSince;
             this.sinceSeq = sinceSeq;
             this.maxQueue = maxQueue;
-            this.queue = new ArrayDeque<>(Math.min(maxQueue, 64));
+            this.ring = new BoundedDropOldestRing<>(maxQueue, totalDropped);
         }
 
         void start() {
             if (closed.get()) {
                 return;
             }
-            this.worker = Thread.ofVirtual()
+            Thread t = Thread.ofVirtual()
                     .name("oalgomind-sse-client-" + id)
-                    .start(this::streamLoop);
+                    .unstarted(this::streamLoop);
+            this.worker = t;
+            this.ring.bindConsumerThread(t);
+            if (closed.get()) {
+                return;
+            }
+            t.start();
         }
 
         private void enqueue(MindEvent event) {
             if (closed.get()) {
                 return;
             }
-            lock.lock();
-            try {
-                if (closed.get()) {
-                    return;
-                }
-                while (queue.size() >= maxQueue) {
-                    queue.pollFirst();
-                    dropped.incrementAndGet();
-                    totalDropped.incrementAndGet();
-                }
-                queue.addLast(event);
-                notEmpty.signal();
-            } finally {
-                lock.unlock();
-            }
+            ring.offer(event);
         }
 
         private void streamLoop() {
+            Object[] batch = new Object[Math.min(DRAIN_BATCH_SIZE, Math.max(1, maxQueue))];
             try {
                 OutputStream os = exchange.getResponseBody();
                 this.out = os;
@@ -481,64 +549,92 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
                 long lastSentSeq = hasSince ? sinceSeq : startWatermark;
                 if (hasSince) {
                     List<MindEvent> replay = eventBus.recent(sinceSeq, topics, eventBus.capacity());
-                    for (MindEvent ev : replay) {
-                        if (closed.get()) {
-                            return;
+                    if (!replay.isEmpty()) {
+                        StringBuilder sb = JsonRpcDispatcher.acquireStringBuilder(
+                                Math.min(FLUSH_THRESHOLD_CHARS, replay.size() * 192));
+                        try {
+                            int sentInChunk = 0;
+                            for (int i = 0; i < replay.size(); i++) {
+                                if (closed.get()) {
+                                    return;
+                                }
+                                MindEvent ev = replay.get(i);
+                                if (ev.seq() <= lastSentSeq) {
+                                    continue;
+                                }
+                                appendSseFrame(sb, ev);
+                                lastSentSeq = ev.seq();
+                                sentInChunk++;
+                                if (sb.length() >= FLUSH_THRESHOLD_CHARS) {
+                                    os.write(JsonRpcDispatcher.encodeUtf8(sb));
+                                    totalSent.add(sentInChunk);
+                                    sentInChunk = 0;
+                                    sb.setLength(0);
+                                }
+                            }
+                            if (sb.length() > 0) {
+                                os.write(JsonRpcDispatcher.encodeUtf8(sb));
+                                totalSent.add(sentInChunk);
+                            }
+                        } finally {
+                            JsonRpcDispatcher.releaseStringBuilder(sb);
                         }
-                        if (ev.seq() <= lastSentSeq) {
-                            continue;
-                        }
-                        os.write(formatSseFrame(ev));
-                        lastSentSeq = ev.seq();
-                        totalSent.incrementAndGet();
+                        os.flush();
                     }
-                    os.flush();
                 }
 
-                long nextKeepAliveNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(keepAliveMs);
-                while (!closed.get() && !SseStreamHandler.this.closed.get()) {
-                    MindEvent next = null;
-                    boolean sendKeepAlive = false;
-
-                    lock.lock();
-                    try {
-                        while (queue.isEmpty() && !closed.get() && !SseStreamHandler.this.closed.get()) {
-                            long remainingNs = nextKeepAliveNs - System.nanoTime();
-                            if (remainingNs <= 0L) {
-                                sendKeepAlive = true;
-                                break;
+                long nextKeepAliveNs = System.nanoTime() + keepAliveNs;
+                while (!closed.get() && !SseStreamHandler.this.closed.get()
+                        && !Thread.currentThread().isInterrupted()) {
+                    int drained = ring.drainInto(batch);
+                    if (drained > 0) {
+                        StringBuilder sb = JsonRpcDispatcher.acquireStringBuilder(drained * 192);
+                        int sentCount = 0;
+                        boolean wroteAny = false;
+                        try {
+                            for (int i = 0; i < drained; i++) {
+                                MindEvent ev = (MindEvent) batch[i];
+                                batch[i] = null;
+                                if (ev == null || ev.seq() <= lastSentSeq) {
+                                    continue;
+                                }
+                                appendSseFrame(sb, ev);
+                                lastSentSeq = ev.seq();
+                                sentCount++;
+                                if (sb.length() >= FLUSH_THRESHOLD_CHARS) {
+                                    os.write(JsonRpcDispatcher.encodeUtf8(sb));
+                                    totalSent.add(sentCount);
+                                    sentCount = 0;
+                                    wroteAny = true;
+                                    sb.setLength(0);
+                                }
                             }
-                            notEmpty.awaitNanos(remainingNs);
+                            if (sb.length() > 0) {
+                                os.write(JsonRpcDispatcher.encodeUtf8(sb));
+                                totalSent.add(sentCount);
+                                wroteAny = true;
+                            }
+                        } finally {
+                            JsonRpcDispatcher.releaseStringBuilder(sb);
                         }
-                        if (closed.get() || SseStreamHandler.this.closed.get()) {
-                            return;
+                        if (wroteAny) {
+                            os.flush();
+                            nextKeepAliveNs = System.nanoTime() + keepAliveNs;
                         }
-                        if (!queue.isEmpty()) {
-                            next = queue.pollFirst();
-                        }
-                    } finally {
-                        lock.unlock();
+                        continue;
                     }
 
-                    if (next != null) {
-                        if (next.seq() <= lastSentSeq) {
-                            continue;
-                        }
-                        os.write(formatSseFrame(next));
-                        os.flush();
-                        lastSentSeq = next.seq();
-                        totalSent.incrementAndGet();
-                        nextKeepAliveNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(keepAliveMs);
-                    } else if (sendKeepAlive) {
+                    long remainingNs = nextKeepAliveNs - System.nanoTime();
+                    if (remainingNs <= 0L) {
                         os.write(KEEPALIVE_FRAME);
                         os.flush();
-                        nextKeepAliveNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(keepAliveMs);
+                        nextKeepAliveNs = System.nanoTime() + keepAliveNs;
+                        continue;
                     }
+                    ring.parkUntilAvailableNanos(remainingNs);
                 }
             } catch (IOException ignored) {
                 // Normal client disconnect / broken pipe.
-            } catch (InterruptedException ignored) {
-                Thread.currentThread().interrupt();
             } catch (Throwable t) {
                 if (!closed.get()) {
                     LOG.debug("[oalgomind.sse] SSE client {} error: {}", id, t.toString());
@@ -563,14 +659,7 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
                 return;
             }
             activeClients.remove(this);
-
-            lock.lock();
-            try {
-                queue.clear();
-                notEmpty.signalAll();
-            } finally {
-                lock.unlock();
-            }
+            ring.close();
 
             OutputStream os = this.out;
             if (os != null) {

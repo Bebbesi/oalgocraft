@@ -1,0 +1,23 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_lush_latex",
+  "features": [
+    "latexcraft:v3_tree_banyan_rubber_young",
+    "latexcraft:v3_tree_banyan_rubber_tall",
+    "latexcraft:v3_tree_banyan_rubber_gnarled",
+    "latexcraft:v3_tree_banyan_rubber_weeping_arch",
+    "latexcraft:v3_tree_weeping_white_latex_young",
+    "latexcraft:v3_tree_weeping_white_latex_tall",
+    "latexcraft:v3_tree_weeping_white_latex_leaning",
+    "latexcraft:v3_tree_weeping_white_latex_twin_curtain",
+    "latexcraft:v3_tree_cinnabar_canopy_young",
+    "latexcraft:v3_tree_cinnabar_canopy_tall",
+    "latexcraft:v3_tree_cinnabar_canopy_gnarled",
+    "latexcraft:v3_tree_cinnabar_canopy_weeping_sap",
+    "latexcraft:v3_tree_hollow_root_giant_young",
+    "latexcraft:v3_tree_hollow_root_giant_tall",
+    "latexcraft:v3_tree_hollow_root_giant_gnarled",
+    "latexcraft:v3_tree_hollow_root_giant_mossy_sanctum"
+  ],
+  "step": "vegetal_decoration"
+}

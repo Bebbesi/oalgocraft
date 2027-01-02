@@ -4,6 +4,7 @@ import com.latexcraft.ModSounds;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -346,7 +347,7 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
             this.vortexTicksRemaining = VORTEX_DURATION_TICKS;
             this.vortexCooldown = 190;
             setVortexActive(true);
-            serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.8F, 1.08F);
+            serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 0.98F, 1.08F);
             return;
         }
 
@@ -354,7 +355,7 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
             this.pendingShockwaveTicks = 18;
             this.shockwaveCooldown = 150;
             setWindupProgress(0.25F);
-            serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.VACBED_HISS.get(), SoundSource.HOSTILE, 1.4F, 0.72F);
+            serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.VACBED_HISS.get(), SoundSource.HOSTILE, 0.89F, 0.72F);
             return;
         }
 
@@ -380,7 +381,7 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
         serverLevel.broadcastEntityEvent(this, EVENT_PHASE_ROAR);
         this.addEffect(new MobEffectInstance(MobEffects.SPEED, 200, 0, false, false));
         this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 120, 0, false, false));
-        serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.4F, 0.82F);
+        serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.11F, 0.82F);
         executeAbyssalShockwave(serverLevel);
     }
 
@@ -388,7 +389,7 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
         this.slamAnimTicks = SLAM_ANIM_TICKS;
         this.recoveryTicks = 14;
         serverLevel.broadcastEntityEvent(this, EVENT_TENTACLE_SLAM);
-        serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 1.8F, 0.86F);
+        serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 0.98F, 0.86F);
 
         double radius = isPhase2Enraged() ? 6.5 : 5.5;
         float baseDamage = isPhase2Enraged() ? 14.0F : 11.0F;
@@ -421,7 +422,7 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
         this.pulseAnimTicks = PULSE_ANIM_TICKS;
         this.recoveryTicks = 12;
         serverLevel.broadcastEntityEvent(this, EVENT_INK_PULSE);
-        serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.TANK_SPLASH_BLACK.get(), SoundSource.HOSTILE, 1.5F, 0.76F);
+        serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.TANK_SPLASH_BLACK.get(), SoundSource.HOSTILE, 0.91F, 0.76F);
 
         double radius = 9.0;
         double radiusSq = radius * radius;
@@ -485,7 +486,7 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
         this.shockwaveAnimTicks = SHOCKWAVE_ANIM_TICKS;
         this.recoveryTicks = 18;
         serverLevel.broadcastEntityEvent(this, EVENT_SHOCKWAVE);
-        serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 2.2F, 0.66F);
+        serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 1.06F, 0.66F);
 
         double radius = 10.5;
         AABB box = this.getBoundingBox().inflate(radius, 4.0, radius);
@@ -570,7 +571,7 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
                     this.blockPosition(),
                     ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(),
                     SoundSource.HOSTILE,
-                    1.35F,
+                    0.88F,
                     0.92F
             );
         }
@@ -668,7 +669,7 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
         setWindupProgress(0.0F);
         if (this.level() instanceof ServerLevel serverLevel) {
             clearBossBar();
-            serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.5F, 0.65F);
+            serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.13F, 0.65F);
             if (canEmitServerBurst()) {
                 serverLevel.sendParticles(VIOLET_ABYSS_DUST, this.getX(), this.getY() + 1.5, this.getZ(), 6, 1.4, 1.2, 1.4, 0.10);
                 serverLevel.sendParticles(ROSE_CROWN_DUST, this.getX(), this.getY() + 1.8, this.getZ(), 6, 1.2, 1.0, 1.2, 0.10);
@@ -735,6 +736,18 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
     }
 
     @Override
+    public int getAmbientSoundInterval() {
+        return 360;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return ModSoundsV2.TANK_DIVE_SPLASH.get();
     }
@@ -751,6 +764,6 @@ public final class AbyssalTentacleSovereignEntity extends Monster {
 
     @Override
     protected float getSoundVolume() {
-        return 1.35F;
+        return 0.85F;
     }
 }

@@ -26,6 +26,7 @@ public sealed class MainForm : Form
 
     private readonly AppSettings _settings = SettingsStore.Load();
     private readonly ServerProcessService _server = new();
+    private readonly AzyCompanionLauncherService _azyLauncher = new();
     private readonly HostMonitorService _hostMonitor = new();
     private readonly ServerResourceSampler _serverSampler = new();
     private readonly ServerWatchdogService _watchdog = new();
@@ -317,7 +318,7 @@ public sealed class MainForm : Form
                 try
                 {
                     AppendLog("[Watchdog PC] Flag --autostart-server rilevato: avvio automatico OalgoCraft Server…");
-                    await StartServerAsync();
+                    await StartServerAsync(resetCrashLoop: true, silentOnAlreadyRunning: true);
                 }
                 catch (Exception ex)
                 {
@@ -3303,7 +3304,7 @@ public sealed class MainForm : Form
             var resourcesTask = minimizedIdle
                 ? null
                 : Task.Run(() => _serverSampler.Sample(_server.ProcessId));
-            var externalActiveTask = managedRunning
+            var externalActiveTask = managedRunning || _startInProgress
                 ? Task.FromResult(false)
                 : Task.Run(() => ServerFilesService.IsServerSessionActive(serverDir));
             var shouldPollIntegration = !minimizedIdle && _cudaServerStatus is not null &&
@@ -3737,22 +3738,48 @@ public sealed class MainForm : Form
         catch (Exception ex) { ShowError(ex.Message); }
     }
 
-    private async Task StartServerAsync(bool resetCrashLoop = true)
+    private async Task StartServerAsync(bool resetCrashLoop = true, bool silentOnAlreadyRunning = false)
     {
         if (_startInProgress || _server.IsRunning) return;
         _startInProgress = true;
+        UpdateServerState(knownExternalActive: false);
+        ServerInstanceLock? instanceLock = null;
         try
         {
             var directory = GetCurrentServerDirectory();
-            var externalActive = await Task.Run(() => ServerFilesService.IsServerSessionActive(directory));
-            _cachedExternalActive = externalActive;
-            _cachedExternalActiveAtUtc = DateTime.UtcNow;
-            if (externalActive)
-                throw new InvalidOperationException("The selected world is already open by a server outside this manager. Shut that server down there before starting another instance.");
             if (!ServerFilesService.IsInstalled(directory)) throw new InvalidOperationException("Install NeoForge server files first.");
             if (!ServerFilesService.IsTargetNeoForge(directory)) throw new InvalidOperationException($"The selected server folder is not a {PackPlatform.Label} installation.");
             if (!ServerFilesService.IsEulaAccepted(directory)) throw new InvalidOperationException("Review and accept the Minecraft EULA in the Server page before starting.");
             if (_packOperationInProgress) throw new InvalidOperationException("Wait for the OalgoCraft install/update to finish.");
+
+            // Acquire per-directory OS lock BEFORE any async await (JavaDiscovery / NvidiaToolkit / IsServerSessionActive)
+            // so double-clicking Start or racing --autostart-server can never launch two concurrent JVMs on the same folder.
+            if (!ServerInstanceLock.TryAcquire(directory, out instanceLock, out var conflictReason))
+            {
+                _cachedExternalActive = true;
+                _cachedExternalActiveAtUtc = DateTime.UtcNow;
+                var msg = conflictReason ?? "Another OalgoCraft server instance is already starting or running in this folder.";
+                if (silentOnAlreadyRunning)
+                {
+                    AppendLog($"[SingleInstance] {msg}");
+                    return;
+                }
+                throw new InvalidOperationException(msg);
+            }
+
+            var externalActive = await Task.Run(() => ServerFilesService.IsServerSessionActive(directory, includeInstanceLock: false));
+            _cachedExternalActive = externalActive;
+            _cachedExternalActiveAtUtc = DateTime.UtcNow;
+            if (externalActive)
+            {
+                const string msg = "The selected world is already open by a server outside this manager. Shut that server down there before starting another instance.";
+                if (silentOnAlreadyRunning)
+                {
+                    AppendLog($"[SingleInstance] {msg}");
+                    return;
+                }
+                throw new InvalidOperationException(msg);
+            }
             if (OalgoPackService.LastUpdate(directory) is null)
                 AppendLog("This folder was not installed with Install / update OalgoCraft; starting it as it is.");
             var javaPath = _javaPathBox?.Text.Trim();
@@ -3780,11 +3807,19 @@ public sealed class MainForm : Form
             _hangForceKillTriggered = false;
             if (resetCrashLoop) _watchdog.ResetCrashLoop();
             _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
-            _server.Start(directory, _settings.JavaPath, cudaBin, java.MajorVersion);
+            var lockToHandOff = instanceLock;
+            instanceLock = null;
+            _server.Start(directory, _settings.JavaPath, cudaBin, java.MajorVersion, lockToHandOff);
             UpdateServerState(knownExternalActive: false);
+            await Task.Run(() => _azyLauncher.TryEnsureStarted(directory, AppendLog));
         }
         catch (Exception ex) { ShowError(ex.Message); }
-        finally { _startInProgress = false; }
+        finally
+        {
+            instanceLock?.ClearAndDispose();
+            _startInProgress = false;
+            if (!IsDisposed) UpdateServerState();
+        }
     }
 
     private void CancelPendingRestartDelay()
@@ -3973,8 +4008,8 @@ public sealed class MainForm : Form
     {
         var directory = _serverPathBox?.Text.Trim();
         if (string.IsNullOrWhiteSpace(directory)) directory = _settings.ServerDirectory;
-        var externalActive = knownExternalActive ?? (!_server.IsRunning && _cachedExternalActive);
-        var serverBusy = _server.IsRunning || externalActive;
+        var externalActive = knownExternalActive ?? (!_server.IsRunning && !_startInProgress && _cachedExternalActive);
+        var serverBusy = _server.IsRunning || _startInProgress || externalActive;
         var nowUtc = DateTime.UtcNow;
         bool installed, supportedServer, accepted, eulaExists;
         string? packUpdated;
@@ -4025,19 +4060,19 @@ public sealed class MainForm : Form
         if (_installButton is not null) _installButton.Enabled = !serverBusy && !_packOperationInProgress;
         if (_dashStartButton is not null) _dashStartButton.Enabled = !serverBusy && supportedServer && accepted && !_packOperationInProgress;
         if (_dashStopButton is not null) _dashStopButton.Enabled = _server.IsRunning;
-        if (_dashRestartButton is not null) _dashRestartButton.Enabled = true;
+        if (_dashRestartButton is not null) _dashRestartButton.Enabled = !_startInProgress;
         if (_dashKillButton is not null) _dashKillButton.Enabled = _server.IsRunning;
         if (_headerState is not null)
         {
             _headerState.SetStatus(
-                _server.IsRunning ? "SERVER ONLINE" : externalActive ? "SERVER IN USE" : "SERVER OFFLINE",
-                _server.IsRunning ? Good : externalActive ? Warning : MutedText);
+                _server.IsRunning ? "SERVER ONLINE" : _startInProgress ? "STARTING..." : externalActive ? "SERVER IN USE" : "SERVER OFFLINE",
+                _server.IsRunning ? Good : (_startInProgress || externalActive) ? Warning : MutedText);
             if (_headerState.Parent is { } header)
             {
                 _headerState.Left = Math.Max(300, header.ClientSize.Width - _headerState.Width - 28);
             }
         }
-        SetLabel(_dashState, _server.IsRunning ? "Running" : externalActive ? "Active outside manager" : supportedServer ? "Installed · offline" : installed ? "Wrong version" : "Not installed");
+        SetLabel(_dashState, _server.IsRunning ? "Running" : _startInProgress ? "Starting…" : externalActive ? "Active outside manager" : supportedServer ? "Installed · offline" : installed ? "Wrong version" : "Not installed");
         UpdateWorldgenControls(knownBusy: serverBusy);
     }
 

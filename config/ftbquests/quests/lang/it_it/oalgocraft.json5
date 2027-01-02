@@ -2281,7 +2281,7 @@
   ],
   "task.46C604C895E81FA4.title": "Crea e accendi un Bruciatore Base di Create Low-Heated",
   "quest.2373475135D74ECD.title": "Studia il Codex di XenoFlux",
-  "quest.2373475135D74ECD.subtitle": "XenoFlux 1/4 · Apex Geothermal",
+  "quest.2373475135D74ECD.subtitle": "XenoFlux 1/4 · Geotermia Apex",
   "quest.2373475135D74ECD.quest_desc": [
     "Apri il Codex di XenoFlux (ricevuto al primo ingresso o creato con 1 Libro + 1 Basalto) per scoprire la termodinamica Kelvin T0–T10.",
     "Cuoci il Basalto in Lingotti di Basalto per ottenere le prime piastre, ingranaggi e casse.",
@@ -2289,7 +2289,7 @@
   ],
   "task.182AA79F9F1EBE9C.title": "Apri il Codex di XenoFlux e fondi Lingotti di Basalto",
   "quest.5936AB7220470D64.title": "Costruisci Crogiolo e Fonderia",
-  "quest.5936AB7220470D64.subtitle": "XenoFlux 2/4 · Apex Geothermal",
+  "quest.5936AB7220470D64.subtitle": "XenoFlux 2/4 · Geotermia Apex",
   "quest.5936AB7220470D64.quest_desc": [
     "Assembla un Crogiolo di Basalto (Piastre, Casse, Calderone, Fornace, Ingranaggio) e una Fonderia di Leghe per fondere il basalto in Scoria Fusa.",
     "Lega Ferro e Basalto con Scoria Fusa per ottenere Acciaio di Scoria, poi passa ad Ottone Piritico e Acciaio Ossidiano.",
@@ -2297,7 +2297,7 @@
   ],
   "task.685FD3F5FD3B3106.title": "Costruisci il Crogiolo di Basalto e la Fonderia di Leghe",
   "quest.2B35E35628D2EB34.title": "Incanala i Fluidi Geotermici",
-  "quest.2B35E35628D2EB34.subtitle": "XenoFlux 3/4 · Apex Geothermal",
+  "quest.2B35E35628D2EB34.subtitle": "XenoFlux 3/4 · Geotermia Apex",
   "quest.2B35E35628D2EB34.quest_desc": [
     "Collega Tubi Fluidi in Basalto, Serbatoi Cyber impilabili, Valvole Filtro e una Pompa Magmatica Primitiva con la Chiave XenoFlux.",
     "Aggiungi Dinamo Geotermica, Scambiatore di Calore, Condensatore Termico e Setaccio di Scorie per recuperare pepite e quarzo.",
@@ -2305,7 +2305,7 @@
   ],
   "task.692808A9B44DDCB5.title": "Realizza una rete fluidi in vetro pressurizzata di XenoFlux",
   "quest.06A2DB7828DCF68E.title": "Cerca Violite e Tier Overdrive",
-  "quest.06A2DB7828DCF68E.subtitle": "XenoFlux 4/4 · Apex Geothermal",
+  "quest.06A2DB7828DCF68E.subtitle": "XenoFlux 4/4 · Geotermia Apex",
   "quest.06A2DB7828DCF68E.quest_desc": [
     "Costruisci la Bussola Termica ed estrai Minerale di Violite nell'Overworld (Cime Pietrose, Grotte di Stalattiti, Abissi Oscuri, Calanchi Erosi) e Pirite del Nether (Delta di Basalto, Lande del Nether, Foreste Cremisi).",
     "Raffina la Lega di Violite, indossa gli Occhiali Termici Cyber in Curios, costruisci 13 multiblocchi e coltiva la flora di Pirocoltura (inclusi Arboscelli di Basalto Carbonizzato e Fungo Piro fabbricabili) nella Piro-Cupola Fitogenica.",
@@ -2635,23 +2635,23 @@
   "quest.6E9A1DB27CCA375C.quest_desc": [
     "Combina 4 Ossidiana, 4 Gomma Vulcanizzata e 1 Blocco di Acciaio Gommato per forgiare i Telai del Portale Vulcanizzato verso la Dimensione del Lattice.",
     "Costruisci una cornice rettangolare e accendila con Acciarino, Carica di Fuoco, Sfera di Lattice Lavorato o un Secchio di Lattice Nero.",
-    "Attraversa il portale per esplorare 12 biomi curati a mano (10 di superficie + 2 caverne profonde), caverne luminose e 140 grandi monumenti."
+    "Attraversa il portale per esplorare 62 biomi curati a mano (50 di superficie e 12 caverne profonde), caldere di Lava di Lattice Nero Fuso e 206 monumenti, poi apri il capitolo LatexCraft Omega per i 12 minerali, 9 macchine industriali e 6 Boss Giganti."
   ],
   "task.6E606E1C00D96604.title": "Raccogli 12 Ossidiana per i Telai del Portale",
   "quest.3DB997F27A86CD85.title": "Esplora i Mega-Dungeon del Lattice",
   "quest.3DB997F27A86CD85.subtitle": "Esplorazione Facoltativa · LatexCraft 3/4",
   "quest.3DB997F27A86CD85.quest_desc": [
-    "Tra i 12 biomi (10 di superficie + 2 di caverne profonde) sorgono 140 strutture artigianali in 35 set, inclusi 15 colossali Mega-Dungeon.",
+    "Tra i 62 biomi (50 di superficie e 12 di caverne profonde) sorgono 206 strutture artigianali, inclusi 15 Mega-Dungeon, 3 Cattedrali Fanatiche Colossali, 3 Megastrutture, 6 Dungeon Sotterranei e 6 Mega-Arene dei Boss.",
     "Assalta il Colosseo del Sovrano d'Ossidiana, la Basilica dei Geodi Bioluminescenti, la Basilica del Sovrano Sommerso, l'Alveare della Progenitrice, il Nexus di Contenimento e il Santuario del Serafino Cremisi.",
-    "Porta armi a distanza, Carote d'Oro e una Bussola dell'Esploratore o la Bussola Abissale per localizzare monumenti di superficie e caverne profonde."
+    "Porta armi a distanza, Carote d'Oro e una Bussola dell'Esploratore, Bussola Abissale o Bussola Localizzatrice Boss Omega per localizzare monumenti di superficie e caverne profonde."
   ],
-  "task.08E35EDA0C834867.title": "Esplora i 12 Biomi, 140 Strutture e 15 Mega-Dungeon",
+  "task.08E35EDA0C834867.title": "Esplora i 62 Biomi, 206 Strutture e 15 Mega-Dungeon",
   "quest.126394400E49CDF1.title": "Sfida i Sovrani del Lattice",
   "quest.126394400E49CDF1.subtitle": "Boss Facoltativi · LatexCraft 4/4",
   "quest.126394400E49CDF1.quest_desc": [
     "Undici boss supremi custodiscono i segreti della Dimensione del Lattice: il Leviatano del Lattice evocato al suo Altare, più i 10 Sovrani multi-fase nei loro Mega-Dungeon.",
     "Sconfiggi il Sovrano Abissale, la Progenitrice delle Caverne, il Custode Architetto Cromato, l'Idra Serafino Cremisi e gli altri sei Sovrani per ottenere Trofei Epici e Armi dei Boss.",
-    "Esponi i Trofei sui piedistalli scolpiti o forgiali in Amuleti Reliquia dei Boss per bonus passivi acquatici, sotterranei, cinetici e radiosi."
+    "Esponi i Trofei sui piedistalli, forgia Amuleti Reliquia dei Boss e apri il capitolo LatexCraft Omega per sfidare tutti i 6 Boss Giganti Colossali nelle loro Mega-Arene dedicate."
   ],
   "task.6E8DA5DD57F745DD.title": "Affronta il Leviatano del Lattice e i 10 Sovrani",
   "quest.069AA288DDB59B77.title": "Prepara gli Elisir del Lattice",
@@ -3315,6 +3315,15 @@
     "Usa il Tavolo dell'Ingegnere Aerospaziale in premio per progettare motori, serbatoi e rotte verso la Luna."
   ],
   "task.72C3DC76F90FB527.title": "Crea i Comandi Razzo",
+  "quest.0AE9FBE1037A9D64.title": "Esplora le Rotte Lunari di Creating Space",
+  "quest.0AE9FBE1037A9D64.subtitle": "Facoltativa · Creating Space",
+  "quest.0AE9FBE1037A9D64.quest_desc": [
+    "Lancia un razzo personalizzato di Creating Space per esplorare l'Orbita Terrestre, l'Orbita Lunare e la Luna di Creating Space.",
+    "Fai scorta di ossigeno e idrogeno liquidi dagli elettrolizzatori prima di accendere i motori per il trasferimento lunare."
+  ],
+  "task.3C410262BB85A15C.title": "Raggiungi l'Orbita Terrestre (Creating Space)",
+  "task.722DF1C407D08802.title": "Atterra sulla Luna (Creating Space)",
+  "task.5C7437E8AD9902A2.title": "Raggiungi l'Orbita Lunare (Creating Space)",
   "quest.286C861B2424C7A8.title": "Domina Schemi e Unità DISK AE2",
   "quest.286C861B2424C7A8.subtitle": "Facoltativa · Ecosistema AE2",
   "quest.286C861B2424C7A8.quest_desc": [
@@ -3660,9 +3669,12 @@
   "quest.3E90A607EEF68592.subtitle": "Facoltativa · Creating Space",
   "quest.3E90A607EEF68592.quest_desc": [
     "Passa dall'equipaggiamento orbitale base a un Casco Spaziale Avanzato di Creating Space progettato per Marte e Venere.",
-    "Installa la Scatola Nera di Volo in premio nella cabina del razzo per registrare ogni spedizione interplanetaria."
+    "Esplora l'Orbita di Marte, Marte e Venere di Creating Space col tuo razzo componibile, poi installa la Scatola Nera di Volo in premio per registrare ogni spedizione."
   ],
   "task.53FC4F24D32D1924.title": "Crea un Casco Spaziale Avanzato",
+  "task.2DB4FD2873DE5D56.title": "Raggiungi l'Orbita di Marte (Creating Space)",
+  "task.10B6575974450CA9.title": "Atterra su Marte (Creating Space)",
+  "task.643FA7C5B21F0AAC.title": "Atterra su Venere (Creating Space)",
   "quest.7156400BA128D4D3.title": "Lancia uno Sciame di Dyson",
   "quest.7156400BA128D4D3.subtitle": "Facoltativa · Dyson Cube Project",
   "quest.7156400BA128D4D3.quest_desc": [
@@ -3761,14 +3773,14 @@
     "Esponi tutti i 10 Trofei Boss sui piedistalli 3D, impugna le 10 Armi dei Boss e raduna i 10 Amuleti Reliquia per completare la Grande Apoteosi Sovrana."
   ],
   "task.13E75F2FB4F73E04.title": "Sconfiggi i Boss 9 e 10 per Completare il Pantheon Supremo 10/10",
-  "quest.46C1A50637AA7E50.title": "Esplora i 140 Monumenti Eterni",
-  "quest.46C1A50637AA7E50.subtitle": "Atlante Eterno Facoltativo · 140/140 Strutture e 61 Specie",
+  "quest.46C1A50637AA7E50.title": "Esplora i 206 Monumenti Eterni",
+  "quest.46C1A50637AA7E50.subtitle": "Atlante Eterno Facoltativo · 206/206 Strutture e 100 Specie",
   "quest.46C1A50637AA7E50.quest_desc": [
-    "Esplora tutti i 140 monumenti curati a mano della Dimensione del Lattice distribuiti in 35 set di strutture e 12 biomi, coronati da 15 colossali Mega-Strutture tra cui il Palazzo Imperiale di Velluto (#11), la Cittadella dell'Eclissi (#12), il Santuario dell'Abisso (#13), la Basilica Geode Bioluminescente (#14) e il Colosseo Sovrano d'Ossidiana (#15).",
-    "Incontra tutte le 61 Specie Viventi tra 10 biomi di superficie e 2 caverne profonde, comprese le due cavalcature insieme a Granchio Geode, Salamandra Magmatica, Medusa delle Spore e Gargoyle d'Ossidiana.",
-    "Colleziona tutti i 6 Dischi Musicali riproducibili, esponi tutti i 12 Dipinti originali, completa tutti i 100 Progressi LatexCraft e suona un accordo gotico sull'Organo a Canne d'Ossidiana nella tua Galleria Reale."
+    "Esplora tutti i 206 monumenti curati a mano della Dimensione del Lattice distribuiti in 62 biomi, coronati da 15 Mega-Dungeon, 3 Cattedrali Fanatiche Colossali, 3 Megastrutture, 6 Dungeon Sotterranei e 6 Mega-Arene dei Boss.",
+    "Incontra tutte le 100 Specie Viventi tra 50 biomi di superficie e 12 caverne profonde, comprese le due cavalcature, 15 specie acquatiche bioluminescenti, 18 mob dei biomi e 6 Boss Giganti Colossali.",
+    "Colleziona tutti i 6 Dischi Musicali, esponi i 12 Dipinti originali, completa tutti i 100 Progressi LatexCraft e porta a termine il capitolo LatexCraft Omega."
   ],
-  "task.5420B483880BF78A.title": "Esplora Tutti i 140 Monumenti, 12 Biomi, 61 Specie, 6 Dischi, 12 Dipinti e 100 Progressi",
+  "task.5420B483880BF78A.title": "Esplora Tutti i 206 Monumenti, 62 Biomi, 100 Specie e 100 Progressi",
   "quest.75468DEAD31CB89B.title": "Completa l'Età Cosmica",
   "quest.75468DEAD31CB89B.subtitle": "Tappa obbligatoria dell'Età",
   "quest.75468DEAD31CB89B.quest_desc": [
@@ -4868,6 +4880,236 @@
     "Preparati con potenziamenti, totem e compagni se giochi in cooperativa, poi abbatti il guardiano per completare OalgoCraft."
   ],
   "task.4B963074718E7505.title": "Sconfiggi The Singularity",
+  "chapter.2AB5012E9C1D4C31.title": "LatexCraft Omega",
+  "chapter.2AB5012E9C1D4C31.subtitle": "Conquista la Dimensione del Lattice da 62 biomi, 12 nuovi minerali, 9 macchine industriali, l'arsenale V3 e tutti i 6 Boss Giganti Colossali.",
+  "quest.4C52D553A32CD5A5.title": "Entra nella Dimensione del Lattice Espansa",
+  "quest.4C52D553A32CD5A5.subtitle": "Ingresso Omega · Età 9",
+  "quest.4C52D553A32CD5A5.quest_desc": [
+    "Costruisci una cornice rettangolare di Cornici Portale Vulcanizzate e accendila per entrare nella Dimensione del Lattice da 62 biomi tra Y -64 e 320.",
+    "Cinquanta nuovi biomi si uniscono ai dodici originari tra foreste rigogliose, caldere vulcaniche, oceani bioluminescenti, altopiani cristallini e caverne profonde.",
+    "Apri il Latex Codex in qualsiasi momento per consultare le guide illustrate su tutte le 206 strutture, 100 specie viventi, 12 minerali, 9 macchine e 6 Boss Giganti."
+  ],
+  "task.4D646C9EDBBBA313.title": "Entra nella Dimensione del Lattice",
+  "quest.58A3A4EC358F6B07.title": "Sopravvivi alla Lava di Lattice Nero Fuso",
+  "quest.58A3A4EC358F6B07.subtitle": "Pericolo Vulcanico · LatexCraft Omega",
+  "quest.58A3A4EC358F6B07.quest_desc": [
+    "Avventurati nella Caldera di Lattice Fuso dove cascate incandescenti di Lava di Lattice Nero Fuso scavano canyon d'ossidiana luminosi.",
+    "Raccogli un Secchio di Lattice Nero Fuso per alimentare la tua fonderia industriale schivando Slime di Magma e Camminatori di Lattice Fuso.",
+    "Porta Elisir dell'Egida d'Ossidiana: la resistenza del movimento nel lattice liquido e nel gel è ora ridotta per consentire combattimenti agili."
+  ],
+  "task.7A236D01A4D5C439.title": "Scopri la Caldera di Lattice Fuso",
+  "task.5E88655A009BEAEE.title": "Raccogli un Secchio di Lattice Nero Fuso",
+  "quest.7F08998DB72962CB.title": "Estrai i Minerali Vulcanizzati",
+  "quest.7F08998DB72962CB.subtitle": "Minerali Livello 1 · LatexCraft Omega",
+  "quest.7F08998DB72962CB.quest_desc": [
+    "Ogni minerale vanilla e tecnologico nella Dimensione del Lattice si genera armoniosamente in roccia Vulcanizzata e Abissale, senza pietra grigia fuori posto.",
+    "Scava vene di Basalto Vulcanizzato insieme ai minerali di livello 1: Vulcanite e Scisto Nero-Carbonio tra rupi e caverne superiori.",
+    "I catalizzatori di Vulcanite e la Polvere di Nero-Carbonio alimentano le tue prime linee di vulcanizzazione ed estrusione industriale."
+  ],
+  "task.49AEF9D09A7C7ECA.title": "Raccogli 16 Basalto Vulcanizzato",
+  "task.57EAFD50507A87C3.title": "Estrai 8 Vulcanite Grezza",
+  "task.0ADFB0DB42A2D319.title": "Estrai 8 Frammenti di Scisto Carbonioso",
+  "quest.08FF104E1534C631.title": "Immergiti nell'Abisso Bioluminescente",
+  "quest.08FF104E1534C631.subtitle": "Frontiera Acquatica · LatexCraft Omega",
+  "quest.08FF104E1534C631.quest_desc": [
+    "Esplora dieci biomi acquatici splendenti tra cui la Fossa Bioluminescente, la Barriera Corallina di Gel al Neon, l'Abisso di Alghe Luminose e i Camini Termali Abissali.",
+    "Quindici specie acquatiche luminescenti popolano questi mari, dalle Carpe Koi Opalescenti ai Nautili Fosforescenti fino agli Squali e ai Serpenti Marini Radianti.",
+    "Raccogli risorse marine luminescenti per alimentare il Sintetizzatore di Resina Bioluminescente con gel luminosi e moduli ottici acquatici."
+  ],
+  "task.497BF11BFF23EE32.title": "Scopri la Fossa Bioluminescente",
+  "task.0D31854C5C8DA5EF.title": "Scopri la Barriera Corallina di Gel al Neon",
+  "quest.33E65B9B0BFB4D23.title": "Raffina Elastio e Leghe Polimeriche",
+  "quest.33E65B9B0BFB4D23.subtitle": "Minerali Livello 2 · LatexCraft Omega",
+  "quest.33E65B9B0BFB4D23.quest_desc": [
+    "Scava più a fondo negli strati Vulcanizzati e Abissali per estrarre quattro minerali strutturali chiave: Elastio, Ferro-Polimero, Cromo-Ferrite e Quarzo di Ossidiana-Gomma.",
+    "Elastio e Ferro-Polimero creano condotti elastici e telai rinforzati, mentre Cromo-Ferrite e Quarzo d'Ossidiana resistono al calore estremo del crogiolo.",
+    "Raffina i minerali grezzi nella Centrifuga Polimerica o nelle linee Create e Mekanism per massimizzare la resa in lingotti e piastre."
+  ],
+  "task.7EAB538648857D84.title": "Estrai 8 Elastio Grezzo",
+  "task.5011D35C13055BC2.title": "Estrai 8 Ferro-Polimero Grezzo",
+  "task.261DCBD58DFEF81E.title": "Estrai 8 Cromo-Ferrite Grezza",
+  "task.6D8F41532FFAE3A6.title": "Estrai 8 Schegge di Quarzo d'Ossidiana",
+  "quest.3DE2B17ADBD7C072.title": "Vulcanizzatore Industriale ed Estrusore",
+  "quest.3DE2B17ADBD7C072.subtitle": "Filiera Industriale 1/4 · LatexCraft Omega",
+  "quest.3DE2B17ADBD7C072.quest_desc": [
+    "Potenzia la tua officina con il Vulcanizzatore Industriale per produrre in serie Fogli di Gomma Vulcanizzata, Piastre in Elastomero e Nuclei di Lattice Indurito.",
+    "Abbinalo all'Estrusore Polimerico ad Alta Pressione per trafilare Cavi Isolati, Tubi Corazzati, Fasce Elastiche e Telai Polimero-Acciaio per armi.",
+    "Ogni macchina Omega include le schede JEI complete per tracciare ogni ricetta polimerica direttamente dall'interfaccia."
+  ],
+  "task.0A1861E8470EF96C.title": "Costruisci un Vulcanizzatore Industriale",
+  "task.7FAFD7C54D074021.title": "Costruisci un Estrusore Polimerico",
+  "quest.11AD2515F90F7E02.title": "Scendi nelle Caverne Profonde a Y -64",
+  "quest.11AD2515F90F7E02.subtitle": "Frontiera Sotterranea · LatexCraft Omega",
+  "quest.11AD2515F90F7E02.quest_desc": [
+    "Scava sotto quota Y +24 nei dieci nuovi biomi di caverne sotterranee che si estendono fino alla bedrock a Y -64.",
+    "Attraversa la Volta Magmatica di Lattice Fuso e il Labirinto di Geodi Abissali evitando Persecutori d'Eco, Vermi Trivella e Forzieri Mimetici.",
+    "Questi abissi custodiscono ricche vene di Latexite Abissale, Ambra Prismatica ed Etere-Elastomero oltre ai sei Dungeon Sotterranei sigillati."
+  ],
+  "task.3CF1C3F82C89F0E3.title": "Scopri la Volta Magmatica di Lattice Fuso",
+  "task.78AD1A1F8B302313.title": "Scopri il Labirinto di Geodi Abissali",
+  "quest.4C93F0AC55AB67FA.title": "Raccogli Catalizzatori e Cristalli Luminosi",
+  "quest.4C93F0AC55AB67FA.subtitle": "Minerali Livello 3 · LatexCraft Omega",
+  "quest.4C93F0AC55AB67FA.quest_desc": [
+    "Individua tre minerali reattivi rari tra barriere bioluminescenti, steppe cremisi e creste cristalline: Fosforite Bioluminescente, Cinabro Catalitico e Berillo di Silicone.",
+    "I Cristalli Fosforescenti alimentano sensori abissali e la sintesi bio-resinosa, mentre Cinabro e Berillo di Silicone guidano l'autoclave pressurizzata.",
+    "Accumula Silicone Raffinato e Polvere di Cinabro prima di potenziare la raffineria per le leghe Omega finali."
+  ],
+  "task.401D16BBC4EA8730.title": "Raccogli 6 Cristalli Fosforescenti",
+  "task.54EBDD34159E0C68.title": "Raccogli 6 Cristalli di Cinabro",
+  "task.4F95A8C586DCABB0.title": "Raccogli 6 Cristalli di Berillo di Silicone",
+  "quest.05481C1CA293F242.title": "Fonderia Fusa e Laminatrice Acciaio-Gomma",
+  "quest.05481C1CA293F242.subtitle": "Filiera Industriale 2/4 · LatexCraft Omega",
+  "quest.05481C1CA293F242.quest_desc": [
+    "Costruisci la Fonderia di Lattice Fuso per colare Lingotti di Ossidiana-Gomma, Acciaio al Lattice Fuso, Piastre Temprate da Crogiolo e Catalizzatori Cremisi.",
+    "Affiancala alla Laminatrice Acciaio-Gomma per assemblare Piastre Corazzate, Maglie Balistiche in Elastomero, Paratie di Contenimento e Rivestimenti da Boss.",
+    "Insieme queste due macchine forgiano gli scafi rinforzati e i telai d'arma indispensabili per sopravvivere alle sei Mega-Arene dei Boss Colossali."
+  ],
+  "task.4EB05A74D33AEDA3.title": "Costruisci una Fonderia di Lattice Fuso",
+  "task.5852141F07D0E54B.title": "Costruisci una Laminatrice Acciaio-Gomma",
+  "quest.65AE696E6F395A41.title": "Esplora i Dungeon Sotterranei Profondi",
+  "quest.65AE696E6F395A41.subtitle": "Incursioni Sotterranee · LatexCraft Omega",
+  "quest.65AE696E6F395A41.quest_desc": [
+    "Sei Dungeon Sotterranei dedicati si celano negli strati profondi: Catacombe dei Fanatici, Volta Bioluminescente Sommersa, Miniere del Crogiolo Fuso, Prigione Geode Abissale, Sottolivello 9 e Reliquiario di Elastomero.",
+    "Esplora sia la Volta Bioluminescente Sommersa sia le Miniere del Crogiolo Fuso per recuperare tesori abissali e riserve di minerali rari.",
+    "Sorveglia ogni corridoio contro Forzieri Mimetici, Sentinelle Ferro-Polimeriche e Custodi Cenobiti a guardia delle camere blindate."
+  ],
+  "task.78864AA3663986E7.title": "Trova una Volta Bioluminescente Sommersa",
+  "task.5D583277B41F86F0.title": "Trova le Miniere del Crogiolo Fuso",
+  "quest.30DE603F3B245E9C.title": "Conquista i Minerali Omega degli Abissi",
+  "quest.30DE603F3B245E9C.subtitle": "Minerali Livello 4 · LatexCraft Omega",
+  "quest.30DE603F3B245E9C.quest_desc": [
+    "Completa tutti e dodici i minerali esclusivi di LatexCraft estraendo la triade suprema dagli abissi più profondi: Latexite Abissale Profonda, Ambra Resinosa Prismatica e Nuclei di Etere-Elastomero.",
+    "Questi cristalli e lingotti di fine gioco sono indispensabili per forgiare la Bussola Localizzatrice Boss Omega e le Armi Firma dei Boss.",
+    "Lavora ogni frammento nella Centrifuga Polimerica e nell'Autoclave di Vulcanizzazione per ottenere il massimo da ogni vena profonda."
+  ],
+  "task.73CC84F09AE4979C.title": "Estrai 6 Latexite Abissale Grezza",
+  "task.200485C9D70DDA53.title": "Estrai 6 Gemme di Ambra Prismatica",
+  "task.028948B28F79F01A.title": "Estrai 6 Schegge di Etere-Elastomero",
+  "quest.4790C60B3C8C693A.title": "Centrifuga Polimerica e Autoclave",
+  "quest.4790C60B3C8C693A.subtitle": "Filiera Industriale 3/4 · LatexCraft Omega",
+  "quest.4790C60B3C8C693A.quest_desc": [
+    "Installa la Centrifuga Polimerica e Raffineria Minerali per separare i minerali grezzi della dimensione in polveri pure, catalizzatori e rese polimeriche extra.",
+    "Costruisci l'Autoclave di Vulcanizzazione Pressurizzata per temprare piastre avanzate e forgiare le Armi Firma dei Boss dai nuclei dei Boss Giganti.",
+    "Entrambe le macchine supportano tubazioni fluide e automazione a doppio serbatoio per una produzione industriale continua."
+  ],
+  "task.0E0029C8C3A6B1C5.title": "Costruisci una Centrifuga Polimerica",
+  "task.4D262D9E802DBF85.title": "Costruisci un'Autoclave Pressurizzata",
+  "quest.2EAA3E1ABAC1CB80.title": "Forgia l'Arsenale da Mischia V3",
+  "quest.2EAA3E1ABAC1CB80.subtitle": "Armi Omega · LatexCraft Omega",
+  "quest.2EAA3E1ABAC1CB80.quest_desc": [
+    "Forgia tre armi da mischia V3 progettate per spezzare le corazze dei boss: lo Spadone in Acciaio-Gomma, la Sega Circolare al Lattice Pressurizzato e il Mazzafrusto di Lattice Fuso.",
+    "Completa l'armeria con il Martello Sismico Elastico e la Falce Turibolo del Fanatico per onde d'urto e controllo della folla.",
+    "Ogni arma V3 dispone di geometria 3D dedicata e meccaniche calibrate per gli scontri multi-fase contro i boss."
+  ],
+  "task.727EE3BF94823C54.title": "Forgia uno Spadone in Acciaio-Gomma",
+  "task.184E4617352C69F0.title": "Forgia una Sega Circolare al Lattice",
+  "task.1A1D6C97ABAA911B.title": "Forgia un Mazzafrusto di Lattice Fuso",
+  "quest.2B61F169CD836EB4.title": "Assalta le Cattedrali Fanatiche Colossali",
+  "quest.2B61F169CD836EB4.subtitle": "Monumenti · LatexCraft Omega",
+  "quest.2B61F169CD836EB4.quest_desc": [
+    "Tre colossali Cattedrali Fanatiche dominano l'orizzonte della Dimensione del Lattice: la Grande Basilica del Nero Lucido, l'Abbazia Cremisi della Vulcanizzazione e il Pantheon d'Ossidiana degli Zeloti.",
+    "Affronta Accoliti, Coristi, Flagellanti e Custodi Cenobiti tra le navate gotiche per conquistare reliquie rituali e tesori consacrati.",
+    "Esplora anche le tre Megastrutture Colossali — Tempio Abissale, Complesso di Contenimento e Cittadella della Guglia d'Ossidiana — parte dell'atlante da 206 strutture."
+  ],
+  "task.53C9CE4DEB6F1A3E.title": "Trova la Grande Basilica del Nero Lucido",
+  "task.03BA67627A4244A3.title": "Trova il Pantheon d'Ossidiana degli Zeloti",
+  "quest.0FBF1C1B60D00B3B.title": "Sintetizzatore Bio, Infusore e Condensatore",
+  "quest.0FBF1C1B60D00B3B.subtitle": "Filiera Industriale 4/4 · LatexCraft Omega",
+  "quest.0FBF1C1B60D00B3B.quest_desc": [
+    "Completa tutte e nove le macchine industriali Omega installando il Condensatore di Lattice a Vuoto per condensare passivamente perle di gomma e capsule di nebbia.",
+    "Costruisci il Sintetizzatore di Resina Bioluminescente per produrre Nuclei Condotto al Neon e Resina Polimerica Luminosa dalla fosforite marina.",
+    "Completa la filiera con la Camera di Infusione Acciaio-Lattice, stazione maestra per infondere i nuclei dei Boss Giganti nelle sei Armi Firma dei Boss."
+  ],
+  "task.170D05D7DCFFC2B8.title": "Costruisci un Sintetizzatore di Resina Bioluminescente",
+  "task.273A0899E1190F2F.title": "Costruisci una Camera di Infusione Acciaio-Lattice",
+  "task.1786D59C93C5B580.title": "Costruisci un Condensatore di Lattice a Vuoto",
+  "quest.169AED9B1D36602B.title": "Domina Armi a Distanza e Kit Tattico V3",
+  "quest.169AED9B1D36602B.subtitle": "Dotazione Tattica · LatexCraft Omega",
+  "quest.169AED9B1D36602B.quest_desc": [
+    "Equipaggia la Balestra a Ripetizione Cromo-Polimerica per raffiche rapide, affiancandola ad Arpione a Rotaia Vulcanizzato, Tridente Abissale, Bastone Nucleo Fuso e Frusta Rampino.",
+    "Usa il Rampino Elastomerico per attraversare le voragini delle caldere e schivare i raggi spazzanti dei boss.",
+    "Solleva lo Scudo Antisommossa in Ferro-Polimero o l'Egida Barriera Prismatica per assorbire i colpi devastanti dei Boss Giganti."
+  ],
+  "task.548C03C20CB3EE23.title": "Costruisci una Balestra Cromo-Polimerica",
+  "task.3CC7DF3B0D56F51F.title": "Costruisci un Rampino Elastomerico",
+  "task.666EBDBD376F444C.title": "Costruisci uno Scudo in Ferro-Polimero",
+  "task.5E7B919C14590D57.title": "Costruisci un'Egida Barriera Prismatica",
+  "quest.7EA8A49367F135D3.title": "Forgia la Bussola Localizzatrice Boss Omega",
+  "quest.7EA8A49367F135D3.subtitle": "Tracciamento Boss · LatexCraft Omega",
+  "quest.7EA8A49367F135D3.quest_desc": [
+    "Combina una Bussola delle Strutture Abissali con Latexite Abissale, Cristallo Fosforescente, Quarzo d'Ossidiana Levigato e Ambra Prismatica per creare la Bussola Localizzatrice Boss Omega.",
+    "Usala nella Dimensione del Lattice per scorrere tutti e quindici i siti Omega: le 6 Mega-Arene dei Boss Colossali, le 3 Cattedrali Fanatiche e i 6 Dungeon Sotterranei.",
+    "Segui il segnale luminoso fino all'Altare di Evocazione di ciascuna arena e preparati alle sei prove multi-fase."
+  ],
+  "task.11B6202729F94BD4.title": "Forgia la Bussola Localizzatrice Boss Omega",
+  "quest.3B77F6BE2B7CE387.title": "Abbatti il Leviatano di Lattice d'Ossidiana",
+  "quest.3B77F6BE2B7CE387.subtitle": "Boss Gigante 1/6 · Crogiolo della Caldera",
+  "quest.3B77F6BE2B7CE387.quest_desc": [
+    "Localizza la Mega-Arena del Crogiolo della Caldera e attiva l'Altare di Evocazione del Leviatano per risvegliare il Boss Gigante 1: il Leviatano di Lattice d'Ossidiana da 920 PS.",
+    "Sopravvivi ai suoi schianti di geyser vulcanici, ondate di soffio fuso e alla fase di furia della caldera per conquistare il Cuore del Leviatano d'Ossidiana.",
+    "Lavora il Cuore in Autoclave o nella Camera di Infusione per forgiare la Mannaia Magmatica del Leviatano."
+  ],
+  "task.3AAD8D0B23F7F826.title": "Entra nella Mega-Arena Crogiolo della Caldera",
+  "task.7FBA057B3B580B12.title": "Sconfiggi il Leviatano di Lattice d'Ossidiana",
+  "task.03E48C3A9679736A.title": "Forgia la Mannaia Magmatica del Leviatano",
+  "quest.0220FCC745B5F99A.title": "Abbatti l'Arcizelota Alto Inquisitore",
+  "quest.0220FCC745B5F99A.subtitle": "Boss Gigante 2/6 · Basilica dei Fanatici",
+  "quest.0220FCC745B5F99A.quest_desc": [
+    "Entra nella Mega-Arena Basilica dei Fanatici e attiva l'Altare di Evocazione dell'Inquisitore per affrontare il Boss Gigante 2: l'Arcizelota Alto Inquisitore del Lattice da 860 PS.",
+    "Supera i suoi giudizi cremisi, le onde d'urto del turibolo e gli accoliti evocati per ottenere la Reliquia del Sigillo Cremisi.",
+    "Forgia l'Alabarda del Giudizio dell'Inquisitore nell'Autoclave o nella Camera di Infusione per scatenare fendenti cremisi."
+  ],
+  "task.33E7020654F37AE2.title": "Entra nella Mega-Arena Basilica dei Fanatici",
+  "task.6E95213C8630E347.title": "Sconfiggi l'Arcizelota Alto Inquisitore",
+  "task.704AD28793B232DD.title": "Forgia l'Alabarda del Giudizio dell'Inquisitore",
+  "quest.3E6C8E5A0B6D5739.title": "Abbatti l'Imperatrice Kraken Abissale",
+  "quest.3E6C8E5A0B6D5739.subtitle": "Boss Gigante 3/6 · Fauci Abissali",
+  "quest.3E6C8E5A0B6D5739.quest_desc": [
+    "Raggiungi la Mega-Arena Fauci Abissali sotto gli oceani luminosi e attiva l'Altare del Kraken Abissale per sfidare il Boss Gigante 3: l'Imperatrice Kraken Bioluminescente da 960 PS.",
+    "Schiva le sue Sfere di Fosforo Abissale, i vortici di marea e le raffiche di tentacoli luminescenti per conquistare la Perla Abissale dell'Imperatrice.",
+    "Infondi o vulcanizza la Perla nello Scettro Abissale della Kraken per padroneggiare le maree radianti."
+  ],
+  "task.7673122F4A545941.title": "Entra nella Mega-Arena Fauci Abissali",
+  "task.59C26679CC294E34.title": "Sconfiggi l'Imperatrice Kraken Abissale",
+  "task.5D5307DEC89F16FF.title": "Forgia lo Scettro Abissale della Kraken",
+  "quest.35311CAB43D3F6A1.title": "Abbatti il Colosso Ferro-Polimerico",
+  "quest.35311CAB43D3F6A1.subtitle": "Boss Gigante 4/6 · Fonderia del Titano",
+  "quest.35311CAB43D3F6A1.quest_desc": [
+    "Raggiungi la Mega-Arena Fonderia del Titano e attiva la Console di Evocazione della Fonderia per sfidare il Boss Gigante 4: il Colosso Ferro-Polimerico da 1020 PS.",
+    "Resisti ai suoi calpestii sismici, cariche corazzate, salve di cannone e alla fase scudo in sovraccarico per conquistare il Nucleo Reattore del Colosso.",
+    "Forgia il Guanto Battipalo del Colosso nell'Autoclave o nella Camera di Infusione per scatenare colpi pneumatici sfonda-corazze."
+  ],
+  "task.296B27F3462CD032.title": "Entra nella Mega-Arena Fonderia del Titano",
+  "task.0B7E499C03C4E66C.title": "Sconfiggi il Colosso Ferro-Polimerico",
+  "task.38DEC2861C874CAF.title": "Forgia il Guanto Battipalo del Colosso",
+  "quest.5D0B469354D3C936.title": "Abbatti il Serafino di Resina Prismatica",
+  "quest.5D0B469354D3C936.subtitle": "Boss Gigante 5/6 · Santuario Prismatico",
+  "quest.5D0B469354D3C936.quest_desc": [
+    "Sali nella Mega-Arena Santuario Prismatico e attiva l'Altare del Serafino Prismatico per sfidare il Boss Gigante 5: il Serafino di Resina Prismatica da 880 PS.",
+    "Schiva i suoi raggi laser prismatici, le raffiche di schegge cristalline e la supernova radiante per conquistare la Corona Prismatica del Serafino.",
+    "Forgia la Lancia Prismatica del Serafino nell'Autoclave o nella Camera di Infusione per trafiggere i nemici con luce rifratta."
+  ],
+  "task.561D7A38CDD9B03C.title": "Entra nella Mega-Arena Santuario Prismatico",
+  "task.6B892B317CF94113.title": "Sconfiggi il Serafino di Resina Prismatica",
+  "task.7346E5C00CB7BF63.title": "Forgia la Lancia Prismatica del Serafino",
+  "quest.1659528FBBA98CD5.title": "Abbatti l'Alveare Madre-Gel Primordiale",
+  "quest.1659528FBBA98CD5.subtitle": "Boss Gigante 6/6 · Nesso della Covata",
+  "quest.1659528FBBA98CD5.quest_desc": [
+    "Scendi nella Mega-Arena Nesso della Covata e risveglia l'Altare del Nesso per affrontare il Boss Gigante 6: il colossale Alveare Madre-Gel Primordiale da 1080 PS.",
+    "Resisti alle eruzioni di gel, ai bozzoli di covata, alle ondate avvolgenti e al vortice gravitazionale per conquistare il Nucleo della Covata Primordiale.",
+    "Forgia la Lama Alveare della Madre Melma nell'Autoclave o nella Camera di Infusione per completare le sei Armi Firma dei Boss Omega."
+  ],
+  "task.7B41B5E7F5EC1B27.title": "Entra nella Mega-Arena Nesso della Covata",
+  "task.4DA7CD0F19F8671C.title": "Sconfiggi l'Alveare Madre-Gel Primordiale",
+  "task.62BBB923AA2FF4F5.title": "Forgia la Lama Alveare della Madre Melma",
+  "quest.335E9A2FEDE93FB4.title": "Maestria Suprema LatexCraft Omega",
+  "quest.335E9A2FEDE93FB4.subtitle": "Finale Omega · LatexCraft Omega",
+  "quest.335E9A2FEDE93FB4.quest_desc": [
+    "Hai conquistato la Dimensione del Lattice da 62 biomi, domato la Lava di Lattice Nero Fuso, estratto tutti i 12 minerali esclusivi e avviato tutte le 9 macchine industriali.",
+    "Ognuno dei 6 Boss Giganti Colossali è caduto nella propria Mega-Arena dedicata e tutte e 6 le Armi Firma dei Boss ora rispondono al tuo comando.",
+    "Riscatta il tributo della Maestria Suprema Omega e regna incontrastato come Sovrano della Dimensione del Lattice Espansa."
+  ],
+  "task.1C355836D6952A02.title": "Riscatta il Sigillo della Maestria Suprema LatexCraft Omega",
   "chapter_group.1B2FEC7F7EC3259E.title": "Compendio delle Mod",
   "chapter_group.39788EFD0715B3B0.title": "Risorse e Materiali",
   "chapter_group.6F57329277F38202.title": "Bestiario",
@@ -11132,12 +11374,12 @@
     "Trova la struttura Keep Kayra (When Dungeons Arise).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
-  "task.23CECA418F0A571B.title": "Trova: Hellfire Dungeon",
-  "quest.3B242BB509F41067.title": "Trova: Hellfire Dungeon",
+  "task.23CECA418F0A571B.title": "Trova: Dungeon del Fuoco Infernale",
+  "quest.3B242BB509F41067.title": "Trova: Dungeon del Fuoco Infernale",
   "quest.3B242BB509F41067.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Ferro",
   "quest.3B242BB509F41067.quest_desc": [
-    "Trova la struttura Hellfire Dungeon (Explore Ruins Aether).",
-    "La Bussola dell'Esploratore può localizzarla."
+    "Trova il Dungeon del Fuoco Infernale (Rovine dell'Aether).",
+    "La Bussola dell'Esploratore può localizzarlo."
   ],
   "task.6C35A1C6CE61E362.title": "Trova: Monumento ([Let's Do] Meadow)",
   "quest.71D9EC1D1169A4DC.title": "Trova: Monumento ([Let's Do] Meadow)",

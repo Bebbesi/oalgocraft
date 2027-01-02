@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " ET",
+    "GWE",
+    "RG "
+  ],
+  "key": {
+    "E": "latexcraft:elastium_sheet",
+    "T": "latexcraft:latex_strap",
+    "G": "latexcraft:latex_goo_ball",
+    "W": "latexcraft:latex_whip",
+    "R": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:v3_tendril_grapple_whip",
+    "count": 1
+  }
+}

@@ -6,6 +6,7 @@ namespace NeoForgeServerManager.Services;
 public sealed class ServerProcessService : IDisposable
 {
     private Process? _process;
+    private ServerInstanceLock? _instanceLock;
     private readonly object _gate = new();
     private readonly object _eventGate = new();
     private long _sessionSeq;
@@ -38,198 +39,238 @@ public sealed class ServerProcessService : IDisposable
         handler?.Invoke(line);
     }
 
-    public void Start(string serverDirectory, string javaPath, string? additionalPath = null, int knownJavaMajor = 0)
+    public void Start(string serverDirectory, string javaPath, string? additionalPath = null, int knownJavaMajor = 0) =>
+        Start(serverDirectory, javaPath, additionalPath, knownJavaMajor, preAcquiredLock: null);
+
+    internal void Start(
+        string serverDirectory,
+        string javaPath,
+        string? additionalPath,
+        int knownJavaMajor,
+        ServerInstanceLock? preAcquiredLock)
     {
-        if (!File.Exists(Path.Combine(serverDirectory, "run.bat")))
-            throw new InvalidOperationException("This folder does not contain a NeoForge run.bat. Install the server first.");
-        if (!ServerFilesService.IsTargetNeoForge(serverDirectory))
-            throw new InvalidOperationException($"This manager only starts {PackPlatform.Label} servers.");
-        if (!ServerFilesService.IsEulaAccepted(serverDirectory))
-            throw new InvalidOperationException("The Minecraft EULA has not been accepted for this server. Review it in the EULA section before starting.");
-
-        // Resolve executable, AOT plan, and JVM safety warnings OUTSIDE _gate so IsRunning/ProcessId/ForceStop never stall on disk scans.
-        var argsFile = OalgoPackService.FindArgsFile(serverDirectory)
-            ?? throw new InvalidOperationException("NeoForge's argument file was not found in libraries/. Install the server first.");
-        var resolvedJava = JavaDiscovery.ResolveExecutable(javaPath);
-        var javaMajor = knownJavaMajor > 0 ? knownJavaMajor : AotCacheService.ReadJavaMajorFromRelease(resolvedJava);
-        var aotPlan = AotCacheService.Prepare(serverDirectory, resolvedJava, argsFile, javaMajor);
-        var userJvmArgsPath = Path.Combine(serverDirectory, "user_jvm_args.txt");
-        var jvmWarnings = InspectUserJvmArgsSafety(userJvmArgsPath, javaMajor);
-
-        long seq;
-        bool shouldRaiseStarted;
-        lock (_gate)
+        var ownedLock = preAcquiredLock;
+        var lockTransferredToProcess = false;
+        try
         {
-            if (_process is { HasExited: false }) throw new InvalidOperationException("The server is already running.");
-            _detached = false;
-            var start = new ProcessStartInfo
+            if (!File.Exists(Path.Combine(serverDirectory, "run.bat")))
+                throw new InvalidOperationException("This folder does not contain a NeoForge run.bat. Install the server first.");
+            if (!ServerFilesService.IsTargetNeoForge(serverDirectory))
+                throw new InvalidOperationException($"This manager only starts {PackPlatform.Label} servers.");
+            if (!ServerFilesService.IsEulaAccepted(serverDirectory))
+                throw new InvalidOperationException("The Minecraft EULA has not been accepted for this server. Review it in the EULA section before starting.");
+
+            if (ownedLock is null)
             {
-                FileName = resolvedJava,
-                WorkingDirectory = serverDirectory,
-                UseShellExecute = false,
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true,
-                // Explicit BOM-less UTF-8: Encoding.UTF8 writes a 3-byte preamble (\uFEFF) before the first command.
-                StandardInputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
-                StandardOutputEncoding = Encoding.UTF8,
-                StandardErrorEncoding = Encoding.UTF8
-            };
-            start.ArgumentList.Add("@user_jvm_args.txt");
-            if (javaMajor >= 25)
-            {
-                if (!AotCacheService.HasFlagPrefix(userJvmArgsPath, "--enable-native-access"))
-                    start.ArgumentList.Add("--enable-native-access=ALL-UNNAMED");
-                if (!AotCacheService.HasFlagPrefix(userJvmArgsPath, "--sun-misc-unsafe-memory-access"))
-                    start.ArgumentList.Add("--sun-misc-unsafe-memory-access=allow");
+                if (!ServerInstanceLock.TryAcquire(serverDirectory, out ownedLock, out var conflictReason))
+                    throw new InvalidOperationException(conflictReason ?? "Another server instance is already starting or running in this folder.");
+                if (ServerFilesService.IsServerSessionActive(serverDirectory, includeInstanceLock: false))
+                    throw new InvalidOperationException("The selected world is already open by another server process. Shut that server down before starting another instance.");
             }
-            foreach (var aotArg in aotPlan.JvmArgs)
-                start.ArgumentList.Add(aotArg);
-            start.ArgumentList.Add("@" + Path.GetRelativePath(serverDirectory, argsFile).Replace('\\', '/'));
-            start.ArgumentList.Add("nogui");
-            var pathEntries = new[] { Path.GetDirectoryName(resolvedJava), additionalPath, Environment.GetEnvironmentVariable("PATH") }
-                .Where(entry => !string.IsNullOrWhiteSpace(entry));
-            start.Environment["PATH"] = string.Join(Path.PathSeparator, pathEntries);
-            var logWriter = new ServerRotatingLogWriter(Path.Combine(serverDirectory, "logs", "oalgocraft-server-manager.log"));
-            var logStateLock = new object();
-            var processExited = false;
-            var stdoutClosed = false;
-            var stderrClosed = false;
-            var logDisposed = false;
-            var pipesDrainedDisposed = false;
-            var pipesDrained = new ManualResetEventSlim(false);
-            void TryDisposeLogWriter()
+            else if (!string.Equals(ownedLock.ServerDirectory, ServerInstanceLock.NormalizeDirectory(serverDirectory), StringComparison.OrdinalIgnoreCase))
             {
-                var shouldDispose = false;
-                lock (logStateLock)
+                throw new InvalidOperationException("The acquired server instance lock does not match the target server folder.");
+            }
+
+            // Resolve executable, AOT plan, and JVM safety warnings OUTSIDE _gate so IsRunning/ProcessId/ForceStop never stall on disk scans.
+            var argsFile = OalgoPackService.FindArgsFile(serverDirectory)
+                ?? throw new InvalidOperationException("NeoForge's argument file was not found in libraries/. Install the server first.");
+            var resolvedJava = JavaDiscovery.ResolveExecutable(javaPath);
+            var javaMajor = knownJavaMajor > 0 ? knownJavaMajor : AotCacheService.ReadJavaMajorFromRelease(resolvedJava);
+            var aotPlan = AotCacheService.Prepare(serverDirectory, resolvedJava, argsFile, javaMajor);
+            var userJvmArgsPath = Path.Combine(serverDirectory, "user_jvm_args.txt");
+            var jvmWarnings = InspectUserJvmArgsSafety(userJvmArgsPath, javaMajor);
+
+            long seq;
+            bool shouldRaiseStarted;
+            lock (_gate)
+            {
+                if (_process is { HasExited: false }) throw new InvalidOperationException("The server is already running.");
+                _detached = false;
+                var start = new ProcessStartInfo
                 {
-                    if (stdoutClosed && stderrClosed && !pipesDrainedDisposed)
-                        pipesDrained.Set();
-                    if (!logDisposed && processExited && stdoutClosed && stderrClosed)
+                    FileName = resolvedJava,
+                    WorkingDirectory = serverDirectory,
+                    UseShellExecute = false,
+                    RedirectStandardInput = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true,
+                    // Explicit BOM-less UTF-8: Encoding.UTF8 writes a 3-byte preamble (\uFEFF) before the first command.
+                    StandardInputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
+                    StandardOutputEncoding = Encoding.UTF8,
+                    StandardErrorEncoding = Encoding.UTF8
+                };
+                start.ArgumentList.Add("@user_jvm_args.txt");
+                if (javaMajor >= 25)
+                {
+                    if (!AotCacheService.HasFlagPrefix(userJvmArgsPath, "--enable-native-access"))
+                        start.ArgumentList.Add("--enable-native-access=ALL-UNNAMED");
+                    if (!AotCacheService.HasFlagPrefix(userJvmArgsPath, "--sun-misc-unsafe-memory-access"))
+                        start.ArgumentList.Add("--sun-misc-unsafe-memory-access=allow");
+                }
+                foreach (var aotArg in aotPlan.JvmArgs)
+                    start.ArgumentList.Add(aotArg);
+                start.ArgumentList.Add("@" + Path.GetRelativePath(serverDirectory, argsFile).Replace('\\', '/'));
+                start.ArgumentList.Add("nogui");
+                var pathEntries = new[] { Path.GetDirectoryName(resolvedJava), additionalPath, Environment.GetEnvironmentVariable("PATH") }
+                    .Where(entry => !string.IsNullOrWhiteSpace(entry));
+                start.Environment["PATH"] = string.Join(Path.PathSeparator, pathEntries);
+                var logWriter = new ServerRotatingLogWriter(Path.Combine(serverDirectory, "logs", "oalgocraft-server-manager.log"));
+                var logStateLock = new object();
+                var processExited = false;
+                var stdoutClosed = false;
+                var stderrClosed = false;
+                var logDisposed = false;
+                var pipesDrainedDisposed = false;
+                var pipesDrained = new ManualResetEventSlim(false);
+                void TryDisposeLogWriter()
+                {
+                    var shouldDispose = false;
+                    lock (logStateLock)
                     {
-                        logDisposed = true;
-                        shouldDispose = true;
+                        if (stdoutClosed && stderrClosed && !pipesDrainedDisposed)
+                            pipesDrained.Set();
+                        if (!logDisposed && processExited && stdoutClosed && stderrClosed)
+                        {
+                            logDisposed = true;
+                            shouldDispose = true;
+                        }
+                    }
+                    if (shouldDispose)
+                    {
+                        logWriter.Dispose();
                     }
                 }
-                if (shouldDispose)
-                {
-                    logWriter.Dispose();
-                }
-            }
 
-            var launchedProcess = new Process { StartInfo = start, EnableRaisingEvents = true };
-            seq = Interlocked.Increment(ref _sessionSeq);
-            launchedProcess.OutputDataReceived += (_, e) =>
-            {
-                if (e.Data is null)
+                var launchedProcess = new Process { StartInfo = start, EnableRaisingEvents = true };
+                seq = Interlocked.Increment(ref _sessionSeq);
+                launchedProcess.OutputDataReceived += (_, e) =>
                 {
-                    lock (logStateLock) stdoutClosed = true;
-                    TryDisposeLogWriter();
-                    return;
-                }
-                logWriter.WriteLine(e.Data);
-                RaiseOutputReceived(e.Data);
-            };
-            launchedProcess.ErrorDataReceived += (_, e) =>
-            {
-                if (e.Data is null)
+                    if (e.Data is null)
+                    {
+                        lock (logStateLock) stdoutClosed = true;
+                        TryDisposeLogWriter();
+                        return;
+                    }
+                    logWriter.WriteLine(e.Data);
+                    RaiseOutputReceived(e.Data);
+                };
+                launchedProcess.ErrorDataReceived += (_, e) =>
                 {
-                    lock (logStateLock) stderrClosed = true;
+                    if (e.Data is null)
+                    {
+                        lock (logStateLock) stderrClosed = true;
+                        TryDisposeLogWriter();
+                        return;
+                    }
+                    logWriter.WriteLine(e.Data);
+                    RaiseOutputReceived(e.Data);
+                };
+                launchedProcess.Exited += (_, _) =>
+                {
+                    int exitCode;
+                    try
+                    {
+                        exitCode = launchedProcess.ExitCode;
+                    }
+                    catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException)
+                    {
+                        exitCode = -1;
+                    }
+                    // Wait for async stdout/stderr EOF callbacks (bounded) before disposing Process so trailing crash lines are not lost.
+                    try { launchedProcess.WaitForExit(1500); } catch { }
+                    try { pipesDrained.Wait(1500); } catch { }
+                    ServerInstanceLock? lockToRelease = null;
+                    lock (_gate)
+                    {
+                        if (ReferenceEquals(_process, launchedProcess))
+                        {
+                            _process = null;
+                            lockToRelease = _instanceLock;
+                            _instanceLock = null;
+                        }
+                    }
+                    try { launchedProcess.Dispose(); } catch { }
+                    var promotedBytes = AotCacheService.FinalizeAfterExit(aotPlan, exitCode);
+                    if (promotedBytes > 0)
+                    {
+                        var aotMsg = $"Project Leyden AOT cache trained ({promotedBytes / (1024.0 * 1024.0):F1} MiB) — subsequent restarts will boot faster.";
+                        logWriter.WriteLine(aotMsg);
+                        RaiseOutputReceived(aotMsg);
+                    }
+                    var exitMsg = $"Server process exited with code {exitCode}.";
+                    logWriter.WriteLine(exitMsg);
+                    var shouldDisposePipes = false;
+                    lock (logStateLock)
+                    {
+                        processExited = true;
+                        if (!pipesDrainedDisposed)
+                        {
+                            pipesDrainedDisposed = true;
+                            shouldDisposePipes = true;
+                        }
+                    }
                     TryDisposeLogWriter();
-                    return;
-                }
-                logWriter.WriteLine(e.Data);
-                RaiseOutputReceived(e.Data);
-            };
-            launchedProcess.Exited += (_, _) =>
-            {
-                int exitCode;
+                    if (shouldDisposePipes)
+                        pipesDrained.Dispose();
+                    // Release per-directory lock BEFORE firing RunningChanged(false) so immediate Restart can re-acquire cleanly.
+                    lockToRelease?.ClearAndDispose();
+                    RaiseOutputReceived(exitMsg);
+
+                    bool emitStartedBeforeStopped;
+                    lock (_eventGate)
+                    {
+                        emitStartedBeforeStopped = _startedEventSeq < seq;
+                        if (emitStartedBeforeStopped) _startedEventSeq = seq;
+                    }
+                    // Invoke events outside ALL locks to prevent _gate <-> _eventGate lock-order inversion.
+                    if (emitStartedBeforeStopped) RaiseRunningChanged(true);
+                    RaiseRunningChanged(false);
+                };
                 try
                 {
-                    exitCode = launchedProcess.ExitCode;
-                }
-                catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException)
-                {
-                    exitCode = -1;
-                }
-                // Wait for async stdout/stderr EOF callbacks (bounded) before disposing Process so trailing crash lines are not lost.
-                try { launchedProcess.WaitForExit(1500); } catch { }
-                try { pipesDrained.Wait(1500); } catch { }
-                lock (_gate)
-                {
-                    if (ReferenceEquals(_process, launchedProcess))
-                        _process = null;
-                }
-                try { launchedProcess.Dispose(); } catch { }
-                var promotedBytes = AotCacheService.FinalizeAfterExit(aotPlan, exitCode);
-                if (promotedBytes > 0)
-                {
-                    var aotMsg = $"Project Leyden AOT cache trained ({promotedBytes / (1024.0 * 1024.0):F1} MiB) — subsequent restarts will boot faster.";
-                    logWriter.WriteLine(aotMsg);
-                    RaiseOutputReceived(aotMsg);
-                }
-                var exitMsg = $"Server process exited with code {exitCode}.";
-                logWriter.WriteLine(exitMsg);
-                var shouldDisposePipes = false;
-                lock (logStateLock)
-                {
-                    processExited = true;
-                    if (!pipesDrainedDisposed)
+                    if (!launchedProcess.Start())
                     {
-                        pipesDrainedDisposed = true;
-                        shouldDisposePipes = true;
+                        throw new InvalidOperationException("The server process could not be started.");
                     }
                 }
-                TryDisposeLogWriter();
-                if (shouldDisposePipes)
+                catch
+                {
+                    lock (logStateLock) pipesDrainedDisposed = true;
                     pipesDrained.Dispose();
-                RaiseOutputReceived(exitMsg);
-
-                bool emitStartedBeforeStopped;
+                    logWriter.Dispose();
+                    launchedProcess.Dispose();
+                    throw;
+                }
+                ownedLock.RecordRunningServer(launchedProcess);
+                _process = launchedProcess;
+                _instanceLock = ownedLock;
+                lockTransferredToProcess = true;
+                foreach (var warning in jvmWarnings)
+                    logWriter.WriteLine(warning);
+                launchedProcess.BeginOutputReadLine();
+                launchedProcess.BeginErrorReadLine();
                 lock (_eventGate)
                 {
-                    emitStartedBeforeStopped = _startedEventSeq < seq;
-                    if (emitStartedBeforeStopped) _startedEventSeq = seq;
-                }
-                // Invoke events outside ALL locks to prevent _gate <-> _eventGate lock-order inversion.
-                if (emitStartedBeforeStopped) RaiseRunningChanged(true);
-                RaiseRunningChanged(false);
-            };
-            try
-            {
-                if (!launchedProcess.Start())
-                {
-                    throw new InvalidOperationException("The server process could not be started.");
+                    shouldRaiseStarted = _startedEventSeq < seq;
+                    if (shouldRaiseStarted) _startedEventSeq = seq;
                 }
             }
-            catch
-            {
-                lock (logStateLock) pipesDrainedDisposed = true;
-                pipesDrained.Dispose();
-                logWriter.Dispose();
-                launchedProcess.Dispose();
-                throw;
-            }
-            _process = launchedProcess;
             foreach (var warning in jvmWarnings)
-                logWriter.WriteLine(warning);
-            launchedProcess.BeginOutputReadLine();
-            launchedProcess.BeginErrorReadLine();
-            lock (_eventGate)
-            {
-                shouldRaiseStarted = _startedEventSeq < seq;
-                if (shouldRaiseStarted) _startedEventSeq = seq;
-            }
+                RaiseOutputReceived(warning);
+            if (aotPlan.Action == ServerAotAction.UseCache)
+                RaiseOutputReceived($"Using Project Leyden AOT cache ({Path.GetFileName(aotPlan.CachePath)}).");
+            else if (aotPlan.Action == ServerAotAction.TrainCache)
+                RaiseOutputReceived("Training Project Leyden AOT cache on this run (saved automatically on clean /stop).");
+            if (shouldRaiseStarted) RaiseRunningChanged(true);
+            RaiseOutputReceived("Starting the OalgoCraft server (first start takes 2–3 minutes; ready at 'Done (…)! For help')…");
         }
-        foreach (var warning in jvmWarnings)
-            RaiseOutputReceived(warning);
-        if (aotPlan.Action == ServerAotAction.UseCache)
-            RaiseOutputReceived($"Using Project Leyden AOT cache ({Path.GetFileName(aotPlan.CachePath)}).");
-        else if (aotPlan.Action == ServerAotAction.TrainCache)
-            RaiseOutputReceived("Training Project Leyden AOT cache on this run (saved automatically on clean /stop).");
-        if (shouldRaiseStarted) RaiseRunningChanged(true);
-        RaiseOutputReceived("Starting the OalgoCraft server (first start takes 2–3 minutes; ready at 'Done (…)! For help')…");
+        finally
+        {
+            if (!lockTransferredToProcess)
+                ownedLock?.ClearAndDispose();
+        }
     }
 
     /// <summary>
@@ -433,24 +474,38 @@ public sealed class ServerProcessService : IDisposable
     /// </summary>
     public void Detach()
     {
+        ServerInstanceLock? lockToDetach;
         lock (_gate)
         {
             _detached = true;
             OutputReceived = null;
             RunningChanged = null;
             _process = null;
+            lockToDetach = _instanceLock;
+            _instanceLock = null;
         }
+        // Keep live ServerPid metadata on disk so another manager refuses to spawn a duplicate JVM while detached.
+        lockToDetach?.DisposeKeepMetadata();
     }
 
     public void Dispose()
     {
+        ServerInstanceLock? lockToRelease;
+        bool stillRunning;
         lock (_gate)
         {
             _detached = true;
             OutputReceived = null;
             RunningChanged = null;
+            stillRunning = _process is { HasExited: false };
             _process?.Dispose();
             _process = null;
+            lockToRelease = _instanceLock;
+            _instanceLock = null;
         }
+        if (stillRunning)
+            lockToRelease?.DisposeKeepMetadata();
+        else
+            lockToRelease?.ClearAndDispose();
     }
 }

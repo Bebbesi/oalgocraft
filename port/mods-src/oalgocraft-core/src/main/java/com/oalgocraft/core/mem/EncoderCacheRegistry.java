@@ -6,6 +6,7 @@ import com.oalgocraft.core.mixin.EncoderCacheAccessor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.WeakHashMap;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.util.EncoderCache;
 
 /**
@@ -61,6 +62,19 @@ public final class EncoderCacheRegistry {
                     reason);
         }
         return cleared;
+    }
+
+    /**
+     * Attaches a completion callback to {@code future} so all registered {@link EncoderCache}
+     * instances are cleared once the async resource load finishes (whether normally or
+     * exceptionally), closing 0-player datapack reload and initial server load gaps.
+     */
+    public static <T> CompletableFuture<T> attachClearOnCompletion(
+            CompletableFuture<T> future, String reason) {
+        if (future == null) {
+            return null;
+        }
+        return future.whenComplete((result, error) -> clearAll(reason));
     }
 
     static boolean invalidateSingle(EncoderCache cache) {

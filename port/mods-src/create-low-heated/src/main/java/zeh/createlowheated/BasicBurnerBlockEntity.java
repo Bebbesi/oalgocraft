@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -14,7 +13,6 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
@@ -34,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.loot.NeoForgeLootContextParams;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /** One stack of fuel and the fire that burns it. */
 public class BasicBurnerBlockEntity extends BlockEntity implements IHaveGoggleInformation {
@@ -55,6 +54,14 @@ public class BasicBurnerBlockEntity extends BlockEntity implements IHaveGoggleIn
         }
 
         @Override
+        public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+            if (BurnerLogic.shouldBlockExtraction(CreateLowHeated.isFuel(resource), index == 0 && CreateLowHeated.isFuel(stack()))) {
+                return 0;
+            }
+            return super.extract(index, resource, amount, transaction);
+        }
+
+        @Override
         protected void onContentsChanged(int index, ItemStack previous) {
             sync();
         }
@@ -66,6 +73,10 @@ public class BasicBurnerBlockEntity extends BlockEntity implements IHaveGoggleIn
         void put(ItemStack stack) {
             stacks.set(0, stack);
             sync();
+        }
+
+        void clearWithoutSync() {
+            stacks.set(0, ItemStack.EMPTY);
         }
     }
 
@@ -82,8 +93,8 @@ public class BasicBurnerBlockEntity extends BlockEntity implements IHaveGoggleIn
             return;
         }
         burner.fire.tick();
-        if (burner.fire.wantsFuel()) {
-            burner.burnNextPiece((ServerLevel) level);
+        if (burner.fire.wantsFuel() && level instanceof ServerLevel server) {
+            burner.burnNextPiece(server);
         }
         if (!burner.fire.isBurning()) {
             level.setBlockAndUpdate(pos, BasicBurnerBlock.withFire(state, false));
@@ -109,14 +120,20 @@ public class BasicBurnerBlockEntity extends BlockEntity implements IHaveGoggleIn
         ItemStack rest = fuel.copy();
         rest.shrink(1);
         if (remainder != null) {
+            ItemStack remainingItem = remainder.create();
             if (rest.isEmpty()) {
-                rest = remainder.create();
+                rest = remainingItem;
             } else {
-                Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(),
-                        remainder.create());
+                dropRemainder(level, remainingItem);
             }
         }
         inventory.put(rest);
+    }
+
+    private void dropRemainder(ServerLevel level, ItemStack remainder) {
+        Vec3 dropPos = BurnerLogic.remainderDropPos(worldPosition, pos ->
+                level.isLoaded(pos) && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty());
+        Containers.dropItemStack(level, dropPos.x, dropPos.y, dropPos.z, remainder);
     }
 
     /** The time the stack burns in a furnace, or 0 if the burner does not take it. */
@@ -139,22 +156,52 @@ public class BasicBurnerBlockEntity extends BlockEntity implements IHaveGoggleIn
         return CreateLowHeated.isFuel(fuel());
     }
 
-    void light() {
+    boolean light() {
         if (level instanceof ServerLevel server) {
             burnNextPiece(server);
             if (fire.isBurning()) {
                 server.setBlockAndUpdate(worldPosition, BasicBurnerBlock.withFire(getBlockState(), true));
+                return true;
             }
         }
+        return false;
+    }
+
+    boolean canAddFuel(ItemStack stack) {
+        ItemStack inside = fuel();
+        boolean insideEmpty = inside.isEmpty();
+        boolean insideIsFuel = !insideEmpty && CreateLowHeated.isFuel(inside);
+        boolean sameItem = !insideEmpty && !stack.isEmpty() && ItemStack.isSameItemSameComponents(inside, stack);
+        return BurnerLogic.canAddFuel(insideEmpty, insideIsFuel, sameItem,
+                inside.getCount(), inside.getMaxStackSize(), stack.isEmpty());
+    }
+
+    /** Removes and returns a non-fuel remainder (such as an empty bucket) sitting in slot 0, or EMPTY if slot 0 holds fuel/nothing. */
+    ItemStack takeNonFuelRemainder() {
+        ItemStack inside = fuel();
+        if (inside.isEmpty() || CreateLowHeated.isFuel(inside)) {
+            return ItemStack.EMPTY;
+        }
+        inventory.put(ItemStack.EMPTY);
+        return inside;
     }
 
     /** Returns how many items of the stack were put in; the stack itself is not changed. */
     int addFuel(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return 0;
+        }
         ItemStack inside = fuel();
+        if (!inside.isEmpty() && !CreateLowHeated.isFuel(inside)) {
+            if (level instanceof ServerLevel server) {
+                dropRemainder(server, inside);
+            }
+            inside = ItemStack.EMPTY;
+        }
         if (!inside.isEmpty() && !ItemStack.isSameItemSameComponents(inside, stack)) {
             return 0;
         }
-        int moved = Math.min(stack.getCount(), stack.getMaxStackSize() - inside.getCount());
+        int moved = BurnerLogic.computeMovedCount(inside.getCount(), stack.getCount(), stack.getMaxStackSize());
         if (moved > 0) {
             inventory.put(stack.copyWithCount(inside.getCount() + moved));
         }
@@ -169,7 +216,7 @@ public class BasicBurnerBlockEntity extends BlockEntity implements IHaveGoggleIn
 
     int redstoneSignal() {
         ItemStack fuel = fuel();
-        return fuel.isEmpty() ? 0 : 1 + Mth.floor(14.0F * fuel.getCount() / fuel.getMaxStackSize());
+        return BurnerLogic.redstoneSignal(fuel.isEmpty() ? 0 : fuel.getCount(), fuel.getMaxStackSize());
     }
 
     private void sync() {
@@ -181,8 +228,12 @@ public class BasicBurnerBlockEntity extends BlockEntity implements IHaveGoggleIn
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        if (level != null) {
-            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), fuel());
+        if (level != null && !level.isClientSide()) {
+            ItemStack dropped = fuel();
+            if (!dropped.isEmpty()) {
+                inventory.clearWithoutSync();
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), dropped);
+            }
         }
     }
 
@@ -218,7 +269,7 @@ public class BasicBurnerBlockEntity extends BlockEntity implements IHaveGoggleIn
                 ? Component.translatable("createlowheated.goggles.empty").withStyle(ChatFormatting.DARK_GRAY)
                 : Component.translatable("createlowheated.goggles.fuel", fuel.getHoverName(), fuel.getCount())
                         .withStyle(ChatFormatting.GRAY)));
-        if (fire.isBurning()) {
+        if (BurnerLogic.isHeatedForTooltip(getBlockState().getValue(BasicBurnerBlock.LIT), fire.isBurning())) {
             tooltip.add(Component.literal("     ").append(Component.translatable("createlowheated.goggles.heated")
                     .withStyle(ChatFormatting.GOLD)));
         } else if (!fuel.isEmpty()) {

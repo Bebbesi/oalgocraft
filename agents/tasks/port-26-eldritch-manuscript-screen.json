@@ -1,0 +1,11 @@
+{
+  "id": "port-26-eldritch-manuscript-screen",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Let the Eldritch Manuscript open",
+  "description": "Opening an Eldritch Manuscript of Iron's Spells no longer freezes the picture of the game. The research screen appears with its moving background.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched IronsSpellbooks-Suite-26.4.jar still has to be published."
+}

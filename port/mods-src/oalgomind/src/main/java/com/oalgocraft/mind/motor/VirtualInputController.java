@@ -3,6 +3,9 @@ package com.oalgocraft.mind.motor;
 import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Locale;
@@ -34,8 +37,9 @@ import org.slf4j.LoggerFactory;
  * Client-side virtual movement and action controller for Minecraft 26.4 / NeoForge 26.4.
  *
  * <p>Drives {@link MovementInputUpdateEvent} directly by replacing {@link ClientInput#keyPresses}
- * with a synthetic {@link Input} record and updating {@code ClientInput.moveVector} via cached
- * reflection, so movement works even when the game window is unfocused.
+ * with a pooled immutable {@link Input} record and updating {@code ClientInput.moveVector} via a
+ * cached {@link MethodHandle}, achieving {@code 0 B/tick} steady-state movement and action
+ * injection even when the game window is unfocused.
  *
  * <p>Note on sneak scaling (verified via {@code javap} on MC 26.4):
  * {@code KeyboardInput.tick()} writes an unscaled normalized {@link Vec2} into {@code moveVector},
@@ -50,16 +54,44 @@ public final class VirtualInputController {
     private static final int MAX_DURATION_TICKS = 12_000;
     private static final long MAIN_THREAD_TIMEOUT_MS = 3_000L;
 
+    /** Exhaustive 128-entry pool covering every possible 7-boolean {@link Input} record (0 B/tick). */
+    private static final Input[] INPUT_POOL = buildInputPool();
+
+    /** Precomputed 3x3 normalized digital movement vectors indexed by {@code fwdIdx * 3 + strafeIdx}. */
+    private static final Vec2[] DIGITAL_MOVE_VECTORS = buildDigitalMoveVectors();
+
     private static final Field MOVE_VECTOR_FIELD = resolveMoveVectorField();
-    private static final Method START_ATTACK_METHOD = resolveMinecraftMethod("startAttack");
-    private static final Method START_USE_ITEM_METHOD = resolveMinecraftMethod("startUseItem");
-    private static final Method CONTINUE_ATTACK_METHOD = resolveMinecraftMethod("continueAttack", boolean.class);
+    private static final MethodHandle MOVE_VECTOR_SETTER = resolveMoveVectorSetter(MOVE_VECTOR_FIELD);
+    private static final MethodHandle START_ATTACK_HANDLE =
+            resolveMinecraftMethodHandle("startAttack", MethodType.methodType(void.class, Minecraft.class));
+    private static final MethodHandle START_USE_ITEM_HANDLE =
+            resolveMinecraftMethodHandle("startUseItem", MethodType.methodType(void.class, Minecraft.class));
+    private static final MethodHandle CONTINUE_ATTACK_HANDLE =
+            resolveMinecraftMethodHandle(
+                    "continueAttack",
+                    MethodType.methodType(void.class, Minecraft.class, boolean.class),
+                    boolean.class);
 
     private final Object stateLock = new Object();
     private final AtomicBoolean registered = new AtomicBoolean(false);
 
-    // Protected by stateLock
-    private MovementState movement = MovementState.INACTIVE;
+    // Volatile fast-path guards checked on every client tick / input update before locking.
+    private volatile boolean anyMovementOverride = false;
+    private volatile boolean anyOverrideActive = false;
+
+    // Primitive movement & action state protected by stateLock (0 B/tick countdowns).
+    private boolean moveActive = false;
+    private boolean moveForward = false;
+    private boolean moveBackward = false;
+    private boolean moveLeft = false;
+    private boolean moveRight = false;
+    private boolean moveJump = false;
+    private boolean moveSneak = false;
+    private boolean moveSprint = false;
+    private float moveAnalogForward = Float.NaN;
+    private float moveAnalogStrafe = Float.NaN;
+    private int moveRemainingTicks = 0; // >0 countdown ticks, -1 hold until stopped, 0 inactive
+
     private int attackTicksRemaining = 0; // >0 timed hold, -1 hold until stopped, 0 inactive
     private boolean attackStartPending = false;
     private int useTicksRemaining = 0;    // >0 timed hold, -1 hold until stopped, 0 inactive
@@ -67,9 +99,12 @@ public final class VirtualInputController {
     private boolean sprintToggle = false;
     private int jumpTapTicksRemaining = 0;
 
-    // Only mutated on the client thread
+    // Client-thread-only state & single-entry analog vector cache (0 B/tick for steady analog input).
     private boolean virtualAttackKeyHeld = false;
     private boolean virtualUseKeyHeld = false;
+    private float cachedAnalogFwd = Float.NaN;
+    private float cachedAnalogStrafe = Float.NaN;
+    private Vec2 cachedAnalogVec = Vec2.ZERO;
 
     /**
      * Immutable snapshot of the active virtual movement override.
@@ -111,8 +146,9 @@ public final class VirtualInputController {
         ctx.registerService(VirtualInputController.class, this);
         registerRpcs(ctx);
         NeoForge.EVENT_BUS.register(this);
-        LOG.info("[oalgomind] VirtualInputController registered (moveVectorField={})",
-                MOVE_VECTOR_FIELD != null ? MOVE_VECTOR_FIELD.getName() : "missing");
+        LOG.info("[oalgomind] VirtualInputController registered (moveVectorField={}, mh={})",
+                MOVE_VECTOR_FIELD != null ? MOVE_VECTOR_FIELD.getName() : "missing",
+                MOVE_VECTOR_SETTER != null);
     }
 
     /**
@@ -142,8 +178,29 @@ public final class VirtualInputController {
     }
 
     // ------------------------------------------------------------------
-    // Pure helpers (unit-testable without booting Minecraft)
+    // Pure helpers (unit-testable without booting Minecraft; 0 B digital paths)
     // ------------------------------------------------------------------
+
+    /**
+     * Returns a pooled immutable MC 26.4 {@link Input} record for the given 7 flags with 0 B allocation.
+     */
+    public static Input cachedInput(
+            boolean forward,
+            boolean backward,
+            boolean left,
+            boolean right,
+            boolean jump,
+            boolean sneak,
+            boolean sprint) {
+        int mask = (forward ? 1 : 0)
+                | (backward ? 2 : 0)
+                | (left ? 4 : 0)
+                | (right ? 8 : 0)
+                | (jump ? 16 : 0)
+                | (sneak ? 32 : 0)
+                | (sprint ? 64 : 0);
+        return INPUT_POOL[mask];
+    }
 
     public static float calculateImpulse(boolean positive, boolean negative) {
         if (positive == negative) {
@@ -155,30 +212,33 @@ public final class VirtualInputController {
     /**
      * Computes the unscaled normalized {@link Vec2} matching MC 26.4 {@code KeyboardInput.tick()}.
      * In Minecraft, {@code x} is strafe ({@code left=+1, right=-1}) and {@code y} is forward
-     * ({@code forward=+1, backward=-1}).
+     * ({@code forward=+1, backward=-1}). Uses precomputed pooled vectors (0 B allocation).
      */
     public static Vec2 computeMoveVector(boolean forward, boolean backward, boolean left, boolean right) {
-        float fwd = calculateImpulse(forward, backward);
-        float strafe = calculateImpulse(left, right);
-        if (fwd == 0.0f && strafe == 0.0f) {
-            return Vec2.ZERO;
-        }
-        return new Vec2(strafe, fwd).normalized();
+        int fwdIdx = (forward == backward) ? 1 : (forward ? 2 : 0);
+        int strafeIdx = (left == right) ? 1 : (left ? 2 : 0);
+        return DIGITAL_MOVE_VECTORS[fwdIdx * 3 + strafeIdx];
     }
 
     public static Vec2 computeMoveVector(
             boolean forward, boolean backward, boolean left, boolean right,
             float analogForward, float analogStrafe) {
-        float fwd = Float.isFinite(analogForward) ? clampUnit(analogForward) : calculateImpulse(forward, backward);
-        float strafe = Float.isFinite(analogStrafe) ? clampUnit(analogStrafe) : calculateImpulse(left, right);
+        boolean hasAnalogFwd = Float.isFinite(analogForward);
+        boolean hasAnalogStrafe = Float.isFinite(analogStrafe);
+        if (!hasAnalogFwd && !hasAnalogStrafe) {
+            return computeMoveVector(forward, backward, left, right);
+        }
+        float fwd = hasAnalogFwd ? clampUnit(analogForward) : calculateImpulse(forward, backward);
+        float strafe = hasAnalogStrafe ? clampUnit(analogStrafe) : calculateImpulse(left, right);
         if (fwd == 0.0f && strafe == 0.0f) {
             return Vec2.ZERO;
         }
-        Vec2 raw = new Vec2(strafe, fwd);
-        if (Float.isFinite(analogForward) || Float.isFinite(analogStrafe)) {
-            return raw.lengthSquared() > 1.0f ? raw.normalized() : raw;
+        float lenSq = strafe * strafe + fwd * fwd;
+        if (lenSq > 1.0f) {
+            float invLen = (float) (1.0 / Math.sqrt(lenSq));
+            return new Vec2(strafe * invLen, fwd * invLen);
         }
-        return raw.normalized();
+        return new Vec2(strafe, fwd);
     }
 
     // ------------------------------------------------------------------
@@ -198,36 +258,53 @@ public final class VirtualInputController {
             float analogForward, float analogStrafe, int durationTicks) {
         int ticks = normalizeDurationTicks(durationTicks);
         synchronized (stateLock) {
-            this.movement = new MovementState(
-                    true, forward, backward, left, right, jump, sneak, sprint,
-                    analogForward, analogStrafe, ticks
-            );
+            this.moveActive = true;
+            this.moveForward = forward;
+            this.moveBackward = backward;
+            this.moveLeft = left;
+            this.moveRight = right;
+            this.moveJump = jump;
+            this.moveSneak = sneak;
+            this.moveSprint = sprint;
+            this.moveAnalogForward = analogForward;
+            this.moveAnalogStrafe = analogStrafe;
+            this.moveRemainingTicks = ticks;
+            refreshOverrideFlagsLocked();
         }
     }
 
     public void clearMovement() {
         synchronized (stateLock) {
-            this.movement = MovementState.INACTIVE;
+            clearMovementLocked();
             this.jumpTapTicksRemaining = 0;
+            refreshOverrideFlagsLocked();
         }
     }
 
     public MovementState getMovementState() {
         synchronized (stateLock) {
-            return this.movement;
+            if (!this.moveActive) {
+                return MovementState.INACTIVE;
+            }
+            return new MovementState(
+                    true,
+                    this.moveForward, this.moveBackward,
+                    this.moveLeft, this.moveRight,
+                    this.moveJump, this.moveSneak, this.moveSprint,
+                    this.moveAnalogForward, this.moveAnalogStrafe,
+                    this.moveRemainingTicks
+            );
         }
     }
 
     public boolean isOverrideActive() {
-        synchronized (stateLock) {
-            return this.movement.active() || this.jumpTapTicksRemaining > 0
-                    || this.sprintToggle || this.attackTicksRemaining != 0 || this.useTicksRemaining != 0;
-        }
+        return this.anyOverrideActive;
     }
 
     public void setSprintToggle(boolean enabled) {
         synchronized (stateLock) {
             this.sprintToggle = enabled;
+            refreshOverrideFlagsLocked();
         }
     }
 
@@ -241,6 +318,7 @@ public final class VirtualInputController {
         int dur = Math.max(1, Math.min(40, ticks <= 0 ? 2 : ticks));
         synchronized (stateLock) {
             this.jumpTapTicksRemaining = Math.max(this.jumpTapTicksRemaining, dur);
+            refreshOverrideFlagsLocked();
         }
     }
 
@@ -253,6 +331,7 @@ public final class VirtualInputController {
         synchronized (stateLock) {
             this.attackTicksRemaining = ticks;
             this.attackStartPending = true;
+            refreshOverrideFlagsLocked();
         }
     }
 
@@ -260,6 +339,7 @@ public final class VirtualInputController {
         synchronized (stateLock) {
             this.attackTicksRemaining = 0;
             this.attackStartPending = false;
+            refreshOverrideFlagsLocked();
         }
         Minecraft mc = getClientSafe();
         if (mc != null && mc.isSameThread()) {
@@ -276,6 +356,7 @@ public final class VirtualInputController {
         synchronized (stateLock) {
             this.useTicksRemaining = ticks;
             this.useStartPending = true;
+            refreshOverrideFlagsLocked();
         }
     }
 
@@ -283,6 +364,7 @@ public final class VirtualInputController {
         synchronized (stateLock) {
             this.useTicksRemaining = 0;
             this.useStartPending = false;
+            refreshOverrideFlagsLocked();
         }
         Minecraft mc = getClientSafe();
         if (mc != null && mc.isSameThread()) {
@@ -299,13 +381,14 @@ public final class VirtualInputController {
 
     public void stopAll() {
         synchronized (stateLock) {
-            this.movement = MovementState.INACTIVE;
+            clearMovementLocked();
             this.attackTicksRemaining = 0;
             this.attackStartPending = false;
             this.useTicksRemaining = 0;
             this.useStartPending = false;
             this.sprintToggle = false;
             this.jumpTapTicksRemaining = 0;
+            refreshOverrideFlagsLocked();
         }
         Minecraft mc = getClientSafe();
         if (mc != null) {
@@ -319,6 +402,26 @@ public final class VirtualInputController {
                 });
             }
         }
+    }
+
+    private void clearMovementLocked() {
+        this.moveActive = false;
+        this.moveForward = false;
+        this.moveBackward = false;
+        this.moveLeft = false;
+        this.moveRight = false;
+        this.moveJump = false;
+        this.moveSneak = false;
+        this.moveSprint = false;
+        this.moveAnalogForward = Float.NaN;
+        this.moveAnalogStrafe = Float.NaN;
+        this.moveRemainingTicks = 0;
+    }
+
+    private void refreshOverrideFlagsLocked() {
+        boolean mov = this.moveActive || this.jumpTapTicksRemaining > 0 || this.sprintToggle;
+        this.anyMovementOverride = mov;
+        this.anyOverrideActive = mov || this.attackTicksRemaining != 0 || this.useTicksRemaining != 0;
     }
 
     public boolean selectHotbar(int slot) {
@@ -353,73 +456,112 @@ public final class VirtualInputController {
     }
 
     // ------------------------------------------------------------------
-    // NeoForge Event Listeners
+    // NeoForge Event Listeners (0 B/tick steady-state)
     // ------------------------------------------------------------------
 
     @SubscribeEvent
     public void onMovementInput(MovementInputUpdateEvent event) {
+        if (!this.anyMovementOverride) {
+            return;
+        }
         Minecraft mc = getClientSafe();
         if (mc == null || mc.player == null || event.getEntity() != mc.player) {
             return;
         }
-        MovementState snap;
+        boolean active;
+        boolean mFwd;
+        boolean mBack;
+        boolean mLeft;
+        boolean mRight;
+        boolean mJump;
+        boolean mSneak;
+        boolean mSprint;
+        float analogFwd;
+        float analogStrafe;
         boolean jumpTap;
         boolean sprintToggled;
         synchronized (stateLock) {
-            snap = this.movement;
+            active = this.moveActive;
+            mFwd = this.moveForward;
+            mBack = this.moveBackward;
+            mLeft = this.moveLeft;
+            mRight = this.moveRight;
+            mJump = this.moveJump;
+            mSneak = this.moveSneak;
+            mSprint = this.moveSprint;
+            analogFwd = this.moveAnalogForward;
+            analogStrafe = this.moveAnalogStrafe;
             jumpTap = this.jumpTapTicksRemaining > 0;
             sprintToggled = this.sprintToggle;
         }
 
-        if (!snap.active() && !jumpTap && !sprintToggled) {
+        if (!active && !jumpTap && !sprintToggled) {
             return;
         }
 
         ClientInput input = event.getInput();
         Input existing = input.keyPresses;
 
-        boolean forward = snap.active() ? snap.forward() : existing.forward();
-        boolean backward = snap.active() ? snap.backward() : existing.backward();
-        boolean left = snap.active() ? snap.left() : existing.left();
-        boolean right = snap.active() ? snap.right() : existing.right();
-        boolean jump = (snap.active() && snap.jump()) || jumpTap || (!snap.active() && existing.jump());
-        boolean sneak = snap.active() ? snap.sneak() : existing.shift();
-        boolean sprint = (snap.active() && snap.sprint()) || (sprintToggled && forward && !sneak)
-                || (!snap.active() && existing.sprint());
+        boolean forward = active ? mFwd : existing.forward();
+        boolean backward = active ? mBack : existing.backward();
+        boolean left = active ? mLeft : existing.left();
+        boolean right = active ? mRight : existing.right();
+        boolean jump = (active && mJump) || jumpTap || (!active && existing.jump());
+        boolean sneak = active ? mSneak : existing.shift();
+        boolean sprint = (active && mSprint) || (sprintToggled && forward && !sneak)
+                || (!active && existing.sprint());
 
         // Set explicit analog flags if only analog axes were supplied
-        if (snap.active() && Float.isFinite(snap.analogForward())) {
-            forward = snap.analogForward() > 0.01f;
-            backward = snap.analogForward() < -0.01f;
+        boolean hasAnalogFwd = active && Float.isFinite(analogFwd);
+        boolean hasAnalogStrafe = active && Float.isFinite(analogStrafe);
+        if (hasAnalogFwd) {
+            forward = analogFwd > 0.01f;
+            backward = analogFwd < -0.01f;
         }
-        if (snap.active() && Float.isFinite(snap.analogStrafe())) {
-            left = snap.analogStrafe() > 0.01f;
-            right = snap.analogStrafe() < -0.01f;
+        if (hasAnalogStrafe) {
+            left = analogStrafe > 0.01f;
+            right = analogStrafe < -0.01f;
         }
 
-        input.keyPresses = new Input(forward, backward, left, right, jump, sneak, sprint);
+        input.keyPresses = cachedInput(forward, backward, left, right, jump, sneak, sprint);
 
-        Vec2 moveVec;
-        if (snap.active()) {
-            moveVec = computeMoveVector(forward, backward, left, right, snap.analogForward(), snap.analogStrafe());
+        if (active) {
+            Vec2 moveVec;
+            if (!hasAnalogFwd && !hasAnalogStrafe) {
+                moveVec = computeMoveVector(forward, backward, left, right);
+            } else {
+                float effFwd = hasAnalogFwd ? clampUnit(analogFwd) : calculateImpulse(forward, backward);
+                float effStrafe = hasAnalogStrafe ? clampUnit(analogStrafe) : calculateImpulse(left, right);
+                if (effFwd == this.cachedAnalogFwd && effStrafe == this.cachedAnalogStrafe) {
+                    moveVec = this.cachedAnalogVec;
+                } else {
+                    moveVec = computeMoveVector(forward, backward, left, right, analogFwd, analogStrafe);
+                    this.cachedAnalogFwd = effFwd;
+                    this.cachedAnalogStrafe = effStrafe;
+                    this.cachedAnalogVec = moveVec;
+                }
+            }
             applyMoveVector(input, moveVec);
         }
     }
 
     @SubscribeEvent
     public void onClientTick(ClientTickEvent.Post event) {
+        if (!this.anyOverrideActive && !this.virtualAttackKeyHeld && !this.virtualUseKeyHeld) {
+            return;
+        }
         Minecraft mc = getClientSafe();
         if (mc == null || mc.player == null || mc.level == null) {
             synchronized (stateLock) {
-                if (movement.active() || attackTicksRemaining != 0 || useTicksRemaining != 0
-                        || jumpTapTicksRemaining > 0 || sprintToggle) {
-                    movement = MovementState.INACTIVE;
-                    attackTicksRemaining = 0;
-                    attackStartPending = false;
-                    useTicksRemaining = 0;
-                    useStartPending = false;
-                    jumpTapTicksRemaining = 0;
-                    sprintToggle = false;
+                if (this.anyOverrideActive) {
+                    clearMovementLocked();
+                    this.attackTicksRemaining = 0;
+                    this.attackStartPending = false;
+                    this.useTicksRemaining = 0;
+                    this.useStartPending = false;
+                    this.jumpTapTicksRemaining = 0;
+                    this.sprintToggle = false;
+                    refreshOverrideFlagsLocked();
                 }
             }
             if (mc != null) {
@@ -436,67 +578,59 @@ public final class VirtualInputController {
         boolean useEnded = false;
 
         synchronized (stateLock) {
-            if (movement.active() && movement.remainingTicks() > 0) {
-                int next = movement.remainingTicks() - 1;
-                if (next <= 0) {
-                    movement = MovementState.INACTIVE;
-                } else {
-                    movement = new MovementState(
-                            true,
-                            movement.forward(), movement.backward(),
-                            movement.left(), movement.right(),
-                            movement.jump(), movement.sneak(), movement.sprint(),
-                            movement.analogForward(), movement.analogStrafe(),
-                            next
-                    );
+            if (this.moveActive && this.moveRemainingTicks > 0) {
+                if (--this.moveRemainingTicks <= 0) {
+                    clearMovementLocked();
                 }
             }
 
-            if (jumpTapTicksRemaining > 0) {
-                jumpTapTicksRemaining--;
+            if (this.jumpTapTicksRemaining > 0) {
+                this.jumpTapTicksRemaining--;
             }
 
-            if (attackTicksRemaining != 0) {
+            if (this.attackTicksRemaining != 0) {
                 doAttack = true;
-                doAttackStart = attackStartPending;
-                attackStartPending = false;
-                if (attackTicksRemaining > 0) {
-                    attackTicksRemaining--;
-                    if (attackTicksRemaining == 0) {
+                doAttackStart = this.attackStartPending;
+                this.attackStartPending = false;
+                if (this.attackTicksRemaining > 0) {
+                    this.attackTicksRemaining--;
+                    if (this.attackTicksRemaining == 0) {
                         attackEnded = true;
                     }
                 }
             } else {
                 doAttack = false;
                 doAttackStart = false;
-                if (virtualAttackKeyHeld) {
+                if (this.virtualAttackKeyHeld) {
                     attackEnded = true;
                 }
             }
 
-            if (useTicksRemaining != 0) {
+            if (this.useTicksRemaining != 0) {
                 doUse = true;
-                doUseStart = useStartPending;
-                useStartPending = false;
-                if (useTicksRemaining > 0) {
-                    useTicksRemaining--;
-                    if (useTicksRemaining == 0) {
+                doUseStart = this.useStartPending;
+                this.useStartPending = false;
+                if (this.useTicksRemaining > 0) {
+                    this.useTicksRemaining--;
+                    if (this.useTicksRemaining == 0) {
                         useEnded = true;
                     }
                 }
             } else {
                 doUse = false;
                 doUseStart = false;
-                if (virtualUseKeyHeld) {
+                if (this.virtualUseKeyHeld) {
                     useEnded = true;
                 }
             }
+
+            refreshOverrideFlagsLocked();
         }
 
         if (doAttack) {
             if (mc.options != null && mc.options.keyAttack != null) {
                 mc.options.keyAttack.setDown(true);
-                virtualAttackKeyHeld = true;
+                this.virtualAttackKeyHeld = true;
             }
             if (doAttackStart) {
                 triggerStartAttack(mc);
@@ -513,7 +647,7 @@ public final class VirtualInputController {
         if (doUse) {
             if (mc.options != null && mc.options.keyUse != null) {
                 mc.options.keyUse.setDown(true);
-                virtualUseKeyHeld = true;
+                this.virtualUseKeyHeld = true;
             }
             if (doUseStart || !mc.player.isUsingItem()) {
                 triggerStartUseItem(mc);
@@ -581,24 +715,23 @@ public final class VirtualInputController {
     }
 
     private JsonObject handleInputMove(JsonObject params) {
-        JsonObject p = params != null ? params : new JsonObject();
-        String dir = JsonUtil.getString(p, "direction", "").toLowerCase(Locale.ROOT);
+        String dir = JsonUtil.getString(params, "direction", "").toLowerCase(Locale.ROOT);
         if ("stop".equals(dir)) {
-            return handleInputStop(p);
+            return handleInputStop(params);
         }
 
-        boolean forward = JsonUtil.getBool(p, "forward", "forward".equals(dir) || "w".equals(dir));
-        boolean backward = JsonUtil.getBool(p, "backward",
-                JsonUtil.getBool(p, "back", "back".equals(dir) || "backward".equals(dir) || "s".equals(dir)));
-        boolean left = JsonUtil.getBool(p, "left", "left".equals(dir) || "a".equals(dir));
-        boolean right = JsonUtil.getBool(p, "right", "right".equals(dir) || "d".equals(dir));
-        boolean jump = JsonUtil.getBool(p, "jump", false);
-        boolean sneak = JsonUtil.getBool(p, "sneak", JsonUtil.getBool(p, "shift", false));
-        boolean sprint = JsonUtil.getBool(p, "sprint", false);
+        boolean forward = JsonUtil.getBool(params, "forward", "forward".equals(dir) || "w".equals(dir));
+        boolean backward = JsonUtil.getBool(params, "backward",
+                JsonUtil.getBool(params, "back", "back".equals(dir) || "backward".equals(dir) || "s".equals(dir)));
+        boolean left = JsonUtil.getBool(params, "left", "left".equals(dir) || "a".equals(dir));
+        boolean right = JsonUtil.getBool(params, "right", "right".equals(dir) || "d".equals(dir));
+        boolean jump = JsonUtil.getBool(params, "jump", false);
+        boolean sneak = JsonUtil.getBool(params, "sneak", JsonUtil.getBool(params, "shift", false));
+        boolean sprint = JsonUtil.getBool(params, "sprint", false);
 
-        int ticks = p.has("ticks")
-                ? JsonUtil.getInt(p, "ticks", DEFAULT_MOVE_TICKS)
-                : JsonUtil.getInt(p, "durationTicks", DEFAULT_MOVE_TICKS);
+        int ticks = (params != null && params.has("ticks"))
+                ? JsonUtil.getInt(params, "ticks", DEFAULT_MOVE_TICKS)
+                : JsonUtil.getInt(params, "durationTicks", DEFAULT_MOVE_TICKS);
 
         return runOnClientThread(() -> {
             Minecraft mc = getClientSafe();
@@ -736,34 +869,35 @@ public final class VirtualInputController {
     }
 
     private JsonObject buildStateResponse(int requestedTicks) {
-        MovementState s = getMovementState();
         JsonObject res = JsonUtil.ok();
-        res.addProperty("active", s.active());
-        res.addProperty("forward", s.forward());
-        res.addProperty("backward", s.backward());
-        res.addProperty("left", s.left());
-        res.addProperty("right", s.right());
-        res.addProperty("jump", s.jump());
-        res.addProperty("sneak", s.sneak());
-        res.addProperty("sprint", s.sprint());
+        synchronized (stateLock) {
+            res.addProperty("active", this.moveActive);
+            res.addProperty("forward", this.moveForward);
+            res.addProperty("backward", this.moveBackward);
+            res.addProperty("left", this.moveLeft);
+            res.addProperty("right", this.moveRight);
+            res.addProperty("jump", this.moveJump);
+            res.addProperty("sneak", this.moveSneak);
+            res.addProperty("sprint", this.moveSprint);
+        }
         res.addProperty("ticks", normalizeDurationTicks(requestedTicks));
         return res;
     }
 
     // ------------------------------------------------------------------
-    // Low-level MC 26.4 helpers (focus-independent)
+    // Low-level MC 26.4 helpers (focus-independent, MethodHandle accelerated)
     // ------------------------------------------------------------------
 
     private void triggerStartAttack(Minecraft mc) {
         if (mc.player == null || mc.gameMode == null) {
             return;
         }
-        if (START_ATTACK_METHOD != null) {
+        if (START_ATTACK_HANDLE != null) {
             try {
-                START_ATTACK_METHOD.invoke(mc);
+                START_ATTACK_HANDLE.invokeExact(mc);
                 return;
             } catch (Throwable t) {
-                LOG.debug("[oalgomind] Minecraft.startAttack reflection failed, falling back: {}", t.toString());
+                LOG.debug("[oalgomind] Minecraft.startAttack MethodHandle failed, falling back: {}", t.toString());
             }
         }
         HitResult hit = mc.hitResult;
@@ -782,12 +916,12 @@ public final class VirtualInputController {
         if (mc.player == null || mc.gameMode == null) {
             return;
         }
-        if (CONTINUE_ATTACK_METHOD != null) {
+        if (CONTINUE_ATTACK_HANDLE != null) {
             try {
-                CONTINUE_ATTACK_METHOD.invoke(mc, leftClickHeld);
+                CONTINUE_ATTACK_HANDLE.invokeExact(mc, leftClickHeld);
                 return;
             } catch (Throwable t) {
-                LOG.debug("[oalgomind] Minecraft.continueAttack reflection failed, falling back: {}", t.toString());
+                LOG.debug("[oalgomind] Minecraft.continueAttack MethodHandle failed, falling back: {}", t.toString());
             }
         }
         if (!leftClickHeld) {
@@ -808,12 +942,12 @@ public final class VirtualInputController {
         if (player == null || mc.gameMode == null) {
             return;
         }
-        if (START_USE_ITEM_METHOD != null) {
+        if (START_USE_ITEM_HANDLE != null) {
             try {
-                START_USE_ITEM_METHOD.invoke(mc);
+                START_USE_ITEM_HANDLE.invokeExact(mc);
                 return;
             } catch (Throwable t) {
-                LOG.debug("[oalgomind] Minecraft.startUseItem reflection failed, falling back: {}", t.toString());
+                LOG.debug("[oalgomind] Minecraft.startUseItem MethodHandle failed, falling back: {}", t.toString());
             }
         }
         HitResult hit = mc.hitResult;
@@ -830,11 +964,11 @@ public final class VirtualInputController {
     }
 
     private void releaseAttackOnClientThread(Minecraft mc) {
-        if (virtualAttackKeyHeld) {
+        if (this.virtualAttackKeyHeld) {
             if (mc.options != null && mc.options.keyAttack != null) {
                 mc.options.keyAttack.setDown(false);
             }
-            virtualAttackKeyHeld = false;
+            this.virtualAttackKeyHeld = false;
             if (mc.player != null && mc.gameMode != null) {
                 triggerContinueAttack(mc, false);
             }
@@ -842,11 +976,11 @@ public final class VirtualInputController {
     }
 
     private void releaseUseOnClientThread(Minecraft mc) {
-        if (virtualUseKeyHeld) {
+        if (this.virtualUseKeyHeld) {
             if (mc.options != null && mc.options.keyUse != null) {
                 mc.options.keyUse.setDown(false);
             }
-            virtualUseKeyHeld = false;
+            this.virtualUseKeyHeld = false;
             if (mc.player != null && mc.gameMode != null && mc.player.isUsingItem()) {
                 mc.gameMode.releaseUsingItem(mc.player);
             }
@@ -854,22 +988,33 @@ public final class VirtualInputController {
     }
 
     private void releaseVirtualKeyFlagsOnly(Minecraft mc) {
-        if (virtualAttackKeyHeld) {
+        if (this.virtualAttackKeyHeld) {
             if (mc.options != null && mc.options.keyAttack != null) {
                 mc.options.keyAttack.setDown(false);
             }
-            virtualAttackKeyHeld = false;
+            this.virtualAttackKeyHeld = false;
         }
-        if (virtualUseKeyHeld) {
+        if (this.virtualUseKeyHeld) {
             if (mc.options != null && mc.options.keyUse != null) {
                 mc.options.keyUse.setDown(false);
             }
-            virtualUseKeyHeld = false;
+            this.virtualUseKeyHeld = false;
         }
     }
 
     private static void applyMoveVector(ClientInput input, Vec2 moveVec) {
-        if (MOVE_VECTOR_FIELD == null || input == null) {
+        if (input == null) {
+            return;
+        }
+        if (MOVE_VECTOR_SETTER != null) {
+            try {
+                MOVE_VECTOR_SETTER.invokeExact(input, moveVec);
+                return;
+            } catch (Throwable t) {
+                LOG.debug("[oalgomind] MethodHandle update of ClientInput.moveVector failed: {}", t.toString());
+            }
+        }
+        if (MOVE_VECTOR_FIELD == null) {
             return;
         }
         try {
@@ -880,17 +1025,17 @@ public final class VirtualInputController {
     }
 
     private static int normalizeDurationTicks(int durationTicks) {
-        if (durationTicks < 0) {
-            return -1;
-        }
-        if (durationTicks == 0) {
+        if (durationTicks <= 0) {
             return -1;
         }
         return Math.min(durationTicks, MAX_DURATION_TICKS);
     }
 
     private static float clampUnit(float v) {
-        return Math.max(-1.0f, Math.min(1.0f, v));
+        if (v < -1.0f) {
+            return -1.0f;
+        }
+        return v > 1.0f ? 1.0f : v;
     }
 
     private static Minecraft getClientSafe() {
@@ -928,6 +1073,36 @@ public final class VirtualInputController {
         }
     }
 
+    private static Input[] buildInputPool() {
+        Input[] pool = new Input[128];
+        for (int m = 0; m < 128; m++) {
+            pool[m] = new Input(
+                    (m & 1) != 0,
+                    (m & 2) != 0,
+                    (m & 4) != 0,
+                    (m & 8) != 0,
+                    (m & 16) != 0,
+                    (m & 32) != 0,
+                    (m & 64) != 0
+            );
+        }
+        return pool;
+    }
+
+    private static Vec2[] buildDigitalMoveVectors() {
+        Vec2[] table = new Vec2[9];
+        for (int fi = 0; fi < 3; fi++) {
+            float fwd = fi - 1;
+            for (int si = 0; si < 3; si++) {
+                float strafe = si - 1;
+                table[fi * 3 + si] = (fwd == 0.0f && strafe == 0.0f)
+                        ? Vec2.ZERO
+                        : new Vec2(strafe, fwd).normalized();
+            }
+        }
+        return table;
+    }
+
     private static Field resolveMoveVectorField() {
         try {
             Field f = ClientInput.class.getDeclaredField("moveVector");
@@ -948,13 +1123,28 @@ public final class VirtualInputController {
         }
     }
 
-    private static Method resolveMinecraftMethod(String name, Class<?>... params) {
+    private static MethodHandle resolveMoveVectorSetter(Field field) {
+        if (field == null) {
+            return null;
+        }
+        try {
+            return MethodHandles.lookup()
+                    .unreflectSetter(field)
+                    .asType(MethodType.methodType(void.class, ClientInput.class, Vec2.class));
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] Could not unreflect ClientInput.moveVector setter: {}", t.toString());
+            return null;
+        }
+    }
+
+    private static MethodHandle resolveMinecraftMethodHandle(
+            String name, MethodType targetType, Class<?>... params) {
         try {
             Method m = Minecraft.class.getDeclaredMethod(name, params);
             m.setAccessible(true);
-            return m;
+            return MethodHandles.lookup().unreflect(m).asType(targetType);
         } catch (Throwable t) {
-            LOG.debug("[oalgomind] Could not resolve Minecraft.{}(): {}", name, t.toString());
+            LOG.debug("[oalgomind] Could not resolve Minecraft.{}() MethodHandle: {}", name, t.toString());
             return null;
         }
     }

@@ -1,0 +1,132 @@
+{
+  "variants": {
+    "part=single": [
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_single_b"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_single_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_single_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_single_b",
+        "y": 270
+      }
+    ],
+    "part=bottom": [
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_bottom_a"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_bottom_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_bottom_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_bottom_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_bottom_b"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_bottom_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_bottom_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_bottom_b",
+        "y": 270
+      }
+    ],
+    "part=middle": [
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_middle_a"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_middle_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_middle_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_middle_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_middle_b"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_middle_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_middle_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_middle_b",
+        "y": 270
+      }
+    ],
+    "part=top": [
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_top_a"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_top_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_top_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_top_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_top_b"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_top_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_top_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_white_silk_top_b",
+        "y": 270
+      }
+    ]
+  }
+}

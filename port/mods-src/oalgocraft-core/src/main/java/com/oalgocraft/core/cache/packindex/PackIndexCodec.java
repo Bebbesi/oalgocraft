@@ -18,16 +18,17 @@ import java.util.zip.CRC32;
 /**
  * Compact, self-verifying binary codec for persistent pack resource index cache files.
  *
- * <p>Binary layout:
+ * <p>Binary layout (v2):
  * <pre>
  *   [4B]  magic            = 0x4F415049 ("OAPI")
- *   [4B]  formatVersion    = 1
+ *   [4B]  formatVersion    = 2
  *   [str] rootPrefix
  *   [4B]  rootCount
  *   repeat rootCount:
  *     [str] fileName
  *     [8B]  sizeBytes
  *     [8B]  mtimeMillis
+ *     [8B]  eocdSignature  (0 if unavailable; non-zero 64-bit ZIP CD+EOCD SHA-256 prefix)
  *   [4B]  namespaceCount
  *   repeat namespaceCount:
  *     [str] namespace
@@ -38,13 +39,13 @@ import java.util.zip.CRC32;
  *   [4B]  crc32            (unsigned CRC32 over all preceding bytes)
  * </pre>
  *
- * <p>Any magic mismatch, format version mismatch, header fingerprint mismatch, truncation,
- * out-of-bounds length, or CRC32 mismatch throws {@link CorruptCacheException} so the caller
- * silently deletes the bad file and falls back to a fresh archive scan.
+ * <p>Any magic mismatch, format version mismatch, truncation, out-of-bounds length, or CRC32
+ * mismatch throws {@link CorruptCacheException} so the caller silently deletes the bad file and
+ * falls back to a fresh archive scan.
  */
 public final class PackIndexCodec {
     public static final int MAGIC = 0x4F415049; // "OAPI"
-    public static final int FORMAT_VERSION = 1;
+    public static final int FORMAT_VERSION = 2;
 
     static final int MAX_FILE_BYTES = 64 * 1024 * 1024;
     static final int MAX_ROOTS = 256;
@@ -53,6 +54,8 @@ public final class PackIndexCodec {
     static final int MAX_STRING_BYTES = 32_768;
 
     private PackIndexCodec() {}
+
+    public record DecodedEntry(PackIndexFingerprint storedFingerprint, PackIndexData data, boolean matchedByEocd) {}
 
     public static final class CorruptCacheException extends IOException {
         public CorruptCacheException(String message) {
@@ -117,6 +120,7 @@ public final class PackIndexCodec {
             writeString(out, root.fileName());
             out.writeLong(root.sizeBytes());
             out.writeLong(root.mtimeMillis());
+            out.writeLong(root.eocdSignature());
         }
 
         String[] sortedNamespaces = data.namespaces().toArray(String[]::new);
@@ -144,15 +148,30 @@ public final class PackIndexCodec {
     }
 
     /**
-     * Decodes and validates a binary cache payload against {@code expectedFingerprint}.
-     *
-     * @return decoded {@link PackIndexData}, or {@code null} if the file is valid but belongs
-     *         to a different/stale fingerprint (size/mtime/filename/prefix mismatch)
-     * @throws CorruptCacheException if the payload is truncated, malformed, version-mismatched,
-     *         or fails CRC32 verification
+     * Decodes and validates a binary cache payload strictly against {@code expectedFingerprint}'s
+     * {@code (rootPrefix, fileName, sizeBytes, mtimeMillis)} header (without EOCD fallback).
      */
     public static PackIndexData decode(byte[] rawBytes, PackIndexFingerprint expectedFingerprint)
             throws CorruptCacheException {
+        DecodedEntry decoded = decodeWithFallback(rawBytes, expectedFingerprint, false);
+        return decoded == null ? null : decoded.data();
+    }
+
+    /**
+     * Decodes and validates a binary cache payload against {@code expectedFingerprint}. When
+     * {@code allowEocdFallback} is {@code true} and {@code (rootPrefix, fileName, sizeBytes)}
+     * match while {@code mtimeMillis} changed, lazily validates the live ZIP Central Directory +
+     * EOCD signature before accepting the cache entry.
+     *
+     * @return decoded entry + header metadata, or {@code null} if the file is valid but stale
+     * @throws CorruptCacheException if the payload is truncated, malformed, version-mismatched,
+     *         or fails CRC32 verification
+     */
+    public static DecodedEntry decodeWithFallback(
+            byte[] rawBytes,
+            PackIndexFingerprint expectedFingerprint,
+            boolean allowEocdFallback
+    ) throws CorruptCacheException {
         if (rawBytes == null || rawBytes.length < 16 || rawBytes.length > MAX_FILE_BYTES) {
             throw new CorruptCacheException("Invalid cache size: " + (rawBytes == null ? -1 : rawBytes.length));
         }
@@ -188,13 +207,19 @@ public final class PackIndexCodec {
                 String fileName = readString(in, scratch);
                 long sizeBytes = in.readLong();
                 long mtimeMillis = in.readLong();
-                roots.add(new PackIndexFingerprint.RootEntry(fileName, sizeBytes, mtimeMillis));
+                long eocdSignature = in.readLong();
+                roots.add(new PackIndexFingerprint.RootEntry(fileName, sizeBytes, mtimeMillis, eocdSignature));
             }
 
             PackIndexFingerprint storedFp = new PackIndexFingerprint(
                     rootPrefix, roots, expectedFingerprint.cacheKeyHex());
+            boolean matchedByEocd = false;
             if (!expectedFingerprint.matchesHeader(storedFp)) {
-                return null;
+                if (allowEocdFallback && expectedFingerprint.matchesLiveEocdAgainst(storedFp)) {
+                    matchedByEocd = true;
+                } else {
+                    return null;
+                }
             }
 
             int nsCount = in.readInt();
@@ -203,7 +228,7 @@ public final class PackIndexCodec {
             }
             if (nsCount == 0) {
                 ensureFullyConsumed(in);
-                return PackIndexData.EMPTY;
+                return new DecodedEntry(storedFp, PackIndexData.EMPTY, matchedByEocd);
             }
 
             String[] namespaces = new String[nsCount];
@@ -234,7 +259,7 @@ public final class PackIndexCodec {
             }
 
             ensureFullyConsumed(in);
-            return new PackIndexData(Set.of(namespaces), entriesByNs);
+            return new DecodedEntry(storedFp, new PackIndexData(Set.of(namespaces), entriesByNs), matchedByEocd);
         } catch (CorruptCacheException e) {
             throw e;
         } catch (IOException | IllegalArgumentException e) {

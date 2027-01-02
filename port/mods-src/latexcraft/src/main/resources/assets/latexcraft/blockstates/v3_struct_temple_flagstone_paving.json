@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_struct_temple_flagstone_paving_0",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_temple_flagstone_paving_1",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/v3_struct_temple_flagstone_paving_2",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/v3_struct_temple_flagstone_paving_3",
+        "weight": 2
+      }
+    ]
+  }
+}

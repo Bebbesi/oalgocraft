@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:v3_luminous_manta_membrane",
+    "latexcraft:v3_luminous_manta_membrane",
+    "latexcraft:phosphor_dust"
+  ],
+  "result": {
+    "id": "latexcraft:latex_sheet",
+    "count": 2
+  }
+}

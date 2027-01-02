@@ -3,6 +3,7 @@ package com.latexcraft.v2.dimension;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.prison.ModPrisonBlocksV2;
 import com.latexcraft.v2.prison.VulcanizedPortalFrameBlock;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -169,15 +170,17 @@ public class LatexPortalBlock extends Block implements Portal {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(90) == 0) {
+        if (random.nextInt(160) == 0
+                && LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                        level, pos, 4, LatexSoundThrottle.CHANNEL_PORTAL_HUM, LatexSoundThrottle.PORTAL_HUM_COOLDOWN_TICKS)) {
             level.playLocalSound(
                     pos.getX() + 0.5D,
                     pos.getY() + 0.5D,
                     pos.getZ() + 0.5D,
                     ModSoundsV2.PORTAL_HUM.get(),
                     SoundSource.BLOCKS,
-                    0.45F,
-                    0.85F + random.nextFloat() * 0.30F,
+                    0.28F,
+                    0.88F + random.nextFloat() * 0.24F,
                     false
             );
         }

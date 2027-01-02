@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:steel_laminator_composite_sheet",
+  "layer": "latexcraft:black_latex_block",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:padded_latex_block",
+    "count": 4
+  },
+  "pressing_time": 140,
+  "experience": 0.7,
+  "group": "padded_latex_block"
+}

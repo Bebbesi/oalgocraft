@@ -1,0 +1,293 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "latexcraft:dim_ambient_drip",
+        "tick_chance": 0.0015
+      },
+      "loop": "latexcraft:dim_ambient_wind",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "latexcraft:dim_ambient_drip",
+        "tick_delay": 6200
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "latexcraft:music_abyssal_depths",
+        "min_delay": 4800,
+        "max_delay": 12000
+      }
+    },
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {
+          "latexcraft:goo_swooper": {
+            "charge": 0.65,
+            "energy_budget": 0.15
+          },
+          "latexcraft:velvet_glow_moth": {
+            "energy_budget": 0.45,
+            "charge": 0.25
+          },
+          "latexcraft:rubber_slime_pup": {
+            "energy_budget": 0.5,
+            "charge": 0.3
+          },
+          "latexcraft:cavern_crystal_wisp": {
+            "energy_budget": 0.35,
+            "charge": 0.25
+          },
+          "latexcraft:velvet_tentacle_mimic": {
+            "energy_budget": 0.55,
+            "charge": 0.35
+          },
+          "latexcraft:obsidian_cave_centipede": {
+            "energy_budget": 0.45,
+            "charge": 0.35
+          },
+          "latexcraft:bioluminescent_cave_axolotl": {
+            "energy_budget": 0.4,
+            "charge": 0.25
+          },
+          "latexcraft:velvet_manta_glider": {
+            "energy_budget": 0.4,
+            "charge": 0.25
+          },
+          "latexcraft:crimson_tendril_weaver": {
+            "energy_budget": 0.5,
+            "charge": 0.35
+          },
+          "latexcraft:obsidian_lantern_owl": {
+            "energy_budget": 0.45,
+            "charge": 0.25
+          },
+          "latexcraft:crimson_cavern_serpent": {
+            "energy_budget": 0.45,
+            "charge": 0.35
+          }
+        },
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "latexcraft:velvet_tentacle_mimic",
+              "weight": 32,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:crimson_tendril_weaver",
+              "weight": 28,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:latex_prowler",
+              "weight": 46,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "latexcraft:rubber_weaver",
+              "weight": 44,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:goo_swooper",
+              "weight": 28,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:stalactite_lurker",
+              "weight": 26,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_spore_stalker",
+              "weight": 26,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_cave_centipede",
+              "weight": 16,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:crimson_cavern_serpent",
+              "weight": 14,
+              "count": 1
+            }
+          ],
+          "ambient": [
+            {
+              "type": "latexcraft:velvet_manta_glider",
+              "weight": 22,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:velvet_glow_moth",
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_crystal_wisp",
+              "weight": 14,
+              "count": 1
+            }
+          ],
+          "creature": [
+            {
+              "type": "latexcraft:obsidian_lantern_owl",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:rubber_slime_pup",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "underground_water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:spore_blossom_air"
+          },
+          "probability": 0.006
+        },
+        {
+          "particle": {
+            "type": "minecraft:warped_spore"
+          },
+          "probability": 0.003
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/fog_color": "#426b68",
+    "minecraft:visual/sky_color": "#67948e"
+  },
+  "carvers": [],
+  "downfall": 0.88,
+  "effects": {
+    "foliage_color": "#26634f",
+    "grass_color": "#2f755a",
+    "water_color": "#163638"
+  },
+  "features": [
+    [],
+    [
+      "latexcraft:liquid_goo_pool",
+      "latexcraft:cave_subterranean_goo_pools"
+    ],
+    [
+      "latexcraft:latex_crystal_geode"
+    ],
+    [],
+    [],
+    [],
+    [
+      "latexcraft:striated_strata_veins",
+      "latexcraft:ore_coal",
+      "latexcraft:ore_iron",
+      "latexcraft:ore_copper",
+      "latexcraft:ore_gold",
+      "latexcraft:ore_redstone",
+      "latexcraft:ore_lapis",
+      "latexcraft:ore_diamond",
+      "latexcraft:ore_emerald",
+      "latexcraft:v3_lush_mossy_slate_veins"
+    ],
+    [
+      "latexcraft:cave_dripping_stalactites",
+      "latexcraft:cave_stalagmite_spires",
+      "latexcraft:cave_crystal_ceiling_clusters",
+      "latexcraft:cave_hanging_goo_curtains",
+      "latexcraft:v3_lush_cave_root_curtains"
+    ],
+    [
+      "latexcraft:p3w_water_goo_canyon_cascade",
+      "latexcraft:cave_white_latex_springs",
+      "latexcraft:v3_lush_gorge_goo_waterfall"
+    ],
+    [
+      "latexcraft:p3w_obsidian_weeping_colossus",
+      "latexcraft:giant_latex_mushroom_patch",
+      "latexcraft:rubber_boulder_patch",
+      "latexcraft:latex_pitcher_plant_patch",
+      "latexcraft:rubber_fern_patch",
+      "latexcraft:black_latex_mushroom_patch",
+      "latexcraft:hanging_goo_tendril_patch",
+      "latexcraft:cave_luminous_mushroom_groves",
+      "latexcraft:cave_bioluminescent_floor_oasis",
+      "latexcraft:v62_velvet_moss_carpets",
+      "latexcraft:v62_crimson_lantern_vines",
+      "latexcraft:v64_bioluminescent_mushroom_grove",
+      "latexcraft:v64_weeping_rose_vine_curtain",
+      "latexcraft:v64_mossy_obsidian_boulder_outcrop",
+      "latexcraft:v66_cavern_glowing_spore_canopy",
+      "latexcraft:v3_lush_gorge_cliff_willow",
+      "latexcraft:v3_lush_gorge_twisted_canopy",
+      "latexcraft:v3_lush_emerald_shrub_layer",
+      "latexcraft:v3_lush_rainforest_fallen_log",
+      "latexcraft:v3_lush_gorge_vine_waterfall_curtain",
+      "latexcraft:v3_lush_gorge_mossy_floor"
+    ],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 0.66
+}

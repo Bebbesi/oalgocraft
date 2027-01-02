@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/v3_glowing_sea_dragon_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -15175572
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -871356
+      }
+    ]
+  }
+}

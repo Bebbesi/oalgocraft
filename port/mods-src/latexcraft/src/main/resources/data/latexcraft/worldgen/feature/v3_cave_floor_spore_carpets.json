@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:velvet_moss_carpet",
+        "weight": 6
+      },
+      {
+        "data": "latexcraft:luminous_jelly_cap_mushroom",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:bioluminescent_tall_fern",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:crimson_velvet_cap_fungus",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:luminous_goo_bell",
+        "weight": 3
+      },
+      {
+        "data": "latexcraft:velvet_orchid_cluster",
+        "weight": 3
+      }
+    ]
+  }
+}

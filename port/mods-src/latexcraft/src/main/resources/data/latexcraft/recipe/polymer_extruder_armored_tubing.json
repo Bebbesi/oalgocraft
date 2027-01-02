@@ -1,0 +1,23 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:vulcanizer_rubber_sheet",
+  "core": [
+    "latexcraft:chrome_ferrite_ingot",
+    "latexcraft:rubber_steel_ingot",
+    "minecraft:iron_ingot"
+  ],
+  "min_pressure": 300,
+  "result": {
+    "id": "latexcraft:polymer_extruder_tubing",
+    "count": 3
+  },
+  "byproduct": {
+    "id": "latexcraft:rubber_steel_nugget",
+    "count": 2
+  },
+  "byproduct_chance": 0.3,
+  "extrusion_time": 150,
+  "fe_per_tick": 40,
+  "experience": 0.65,
+  "group": "polymer_extruder_tubing"
+}

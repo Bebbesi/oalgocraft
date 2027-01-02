@@ -3798,6 +3798,10 @@
     {
       "pattern": "celestech:*ilmenite*",
       "age": 11
+    },
+    {
+      "pattern": "latexcraft:*",
+      "age": 9
     }
   ],
   "tags": {
@@ -4104,6 +4108,10 @@
       "creatingspace:mars/underground_outpost_1": 12
     },
     "patterns": [
+      {
+        "pattern": "latexcraft:*",
+        "age": 9
+      },
       {
         "pattern": "*:*pirate*",
         "age": 6

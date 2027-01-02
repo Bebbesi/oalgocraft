@@ -38,18 +38,25 @@ import org.junit.jupiter.api.Test;
  */
 class CylindricalTankMultiblockTest {
 
-    private record AnimatedFluidSpec(String stem, int frameWidth, int frameCount, int expectedFrametime, boolean emissive) {}
+    private record AnimatedFluidSpec(
+            String stem,
+            int frameWidth,
+            int frameCount,
+            int expectedFrametime,
+            boolean expectedInterpolate,
+            boolean emissive
+    ) {}
 
     private static final List<AnimatedFluidSpec> ANIMATED_FLUID_SPECS = List.of(
-            new AnimatedFluidSpec("black_liquid_latex_still", 32, 20, 3, false),
-            new AnimatedFluidSpec("black_liquid_latex_flow", 32, 20, 2, false),
-            new AnimatedFluidSpec("white_liquid_latex_still", 32, 20, 3, false),
-            new AnimatedFluidSpec("white_liquid_latex_flow", 32, 20, 2, false),
-            new AnimatedFluidSpec("liquid_goo_still", 32, 20, 3, false),
-            new AnimatedFluidSpec("liquid_goo_flow", 32, 20, 2, false),
-            new AnimatedFluidSpec("liquid_latex_still", 16, 16, 3, false),
-            new AnimatedFluidSpec("liquid_latex_flow", 32, 16, 2, false),
-            new AnimatedFluidSpec("latex_portal", 32, 24, 2, true)
+            new AnimatedFluidSpec("black_liquid_latex_still", 32, 32, 4, true, false),
+            new AnimatedFluidSpec("black_liquid_latex_flow", 64, 32, 3, true, false),
+            new AnimatedFluidSpec("white_liquid_latex_still", 32, 32, 4, true, false),
+            new AnimatedFluidSpec("white_liquid_latex_flow", 64, 32, 3, true, false),
+            new AnimatedFluidSpec("liquid_goo_still", 32, 64, 2, false, false),
+            new AnimatedFluidSpec("liquid_goo_flow", 64, 64, 2, false, false),
+            new AnimatedFluidSpec("liquid_latex_still", 32, 32, 4, true, false),
+            new AnimatedFluidSpec("liquid_latex_flow", 64, 32, 3, true, false),
+            new AnimatedFluidSpec("latex_portal", 32, 32, 2, false, true)
     );
 
     private static final Set<Double> VALID_MC_ROTATIONS = Set.of(-45.0, -22.5, 0.0, 22.5, 45.0);
@@ -621,7 +628,8 @@ class CylindricalTankMultiblockTest {
             JsonObject anim = metaJson.getAsJsonObject("animation");
             assertEquals(spec.expectedFrametime(), anim.get("frametime").getAsInt(),
                     spec.stem() + " unexpected frametime");
-            assertTrue(anim.get("interpolate").getAsBoolean(), spec.stem() + " must enable smooth interpolation");
+            assertEquals(spec.expectedInterpolate(), anim.get("interpolate").getAsBoolean(),
+                    spec.stem() + " unexpected interpolate setting (must be false when mixing LabPBR 255 & emissive)");
             totalMcmetaVerified += 3;
 
             // Exact image dimensions across diffuse, _s, and _n
@@ -639,34 +647,102 @@ class CylindricalTankMultiblockTest {
             assertEquals(col.getHeight(), nrm.getHeight(), spec.stem() + "_n height mismatch");
 
             // Toroidal spatial seams (< 8.0 on every frame) & wrap-around temporal seam (< 8.0)
+            // For *_flow strips, also enforce exact 2x2 half-UV [0:W/2, 0:H/2] periodicity across
+            // diffuse, _n, and _s (matching MC LiquidBlockRenderer's [0..0.5] quadrant sampling).
             int fw = spec.frameWidth();
+            boolean isFlow = spec.stem().endsWith("_flow");
+            int evalSize = isFlow ? (fw / 2) : fw;
+            if (isFlow) {
+                for (BufferedImage layer : List.of(col, nrm, spc)) {
+                    for (int f = 0; f < spec.frameCount(); f++) {
+                        int yOff = f * fw;
+                        for (int y = 0; y < evalSize; y++) {
+                            for (int x = 0; x < evalSize; x++) {
+                                int p00 = layer.getRGB(x, yOff + y);
+                                assertEquals(p00, layer.getRGB(x + evalSize, yOff + y),
+                                        spec.stem() + " non-2x2 quadrant mismatch (TR) frame " + f);
+                                assertEquals(p00, layer.getRGB(x, yOff + y + evalSize),
+                                        spec.stem() + " non-2x2 quadrant mismatch (BL) frame " + f);
+                                assertEquals(p00, layer.getRGB(x + evalSize, yOff + y + evalSize),
+                                        spec.stem() + " non-2x2 quadrant mismatch (BR) frame " + f);
+                            }
+                        }
+                    }
+                }
+            }
+
             double maxSpatialSeam = 0.0;
             for (int f = 0; f < spec.frameCount(); f++) {
                 int yOff = f * fw;
                 double hDiff = 0.0;
                 double vDiff = 0.0;
-                for (int i = 0; i < fw; i++) {
-                    hDiff += rgbMeanAbsDiff(col.getRGB(0, yOff + i), col.getRGB(fw - 1, yOff + i));
-                    vDiff += rgbMeanAbsDiff(col.getRGB(i, yOff), col.getRGB(i, yOff + fw - 1));
+                for (int i = 0; i < evalSize; i++) {
+                    hDiff += rgbMeanAbsDiff(col.getRGB(0, yOff + i), col.getRGB(evalSize - 1, yOff + i));
+                    vDiff += rgbMeanAbsDiff(col.getRGB(i, yOff), col.getRGB(i, yOff + evalSize - 1));
                 }
-                maxSpatialSeam = Math.max(maxSpatialSeam, Math.max(hDiff / fw, vDiff / fw));
+                maxSpatialSeam = Math.max(maxSpatialSeam, Math.max(hDiff / evalSize, vDiff / evalSize));
             }
             assertTrue(maxSpatialSeam < 8.0,
                     spec.stem() + " spatial toroidal seam >= 8.0 (" + maxSpatialSeam + ")");
 
             double temporalDiff = 0.0;
             int lastFrameY = (spec.frameCount() - 1) * fw;
-            for (int y = 0; y < fw; y++) {
-                for (int x = 0; x < fw; x++) {
+            for (int y = 0; y < evalSize; y++) {
+                for (int x = 0; x < evalSize; x++) {
                     temporalDiff += rgbMeanAbsDiff(col.getRGB(x, y), col.getRGB(x, lastFrameY + y));
                 }
             }
-            double temporalSeam = temporalDiff / (fw * fw);
+            double temporalSeam = temporalDiff / (evalSize * evalSize);
             assertTrue(temporalSeam < 8.0,
                     spec.stem() + " temporal loop seam >= 8.0 (" + temporalSeam + ")");
 
+            // Anti-freeze live animation proof (f0 vs f_half Euclidean RGB >= 8.0) + true downward flow (+4px over 4f)
+            double halfL2 = 0.0;
+            int halfFrameY = (spec.frameCount() / 2) * fw;
+            for (int y = 0; y < evalSize; y++) {
+                for (int x = 0; x < evalSize; x++) {
+                    int a0 = col.getRGB(x, y);
+                    int ah = col.getRGB(x, halfFrameY + y);
+                    int dr = ((a0 >>> 16) & 0xFF) - ((ah >>> 16) & 0xFF);
+                    int dg = ((a0 >>> 8) & 0xFF) - ((ah >>> 8) & 0xFF);
+                    int db = (a0 & 0xFF) - (ah & 0xFF);
+                    halfL2 += Math.sqrt(dr * dr + dg * dg + db * db);
+                }
+            }
+            halfL2 /= (evalSize * evalSize);
+            assertTrue(halfL2 >= 8.0,
+                    spec.stem() + " frozen animation (f0-fhalf L2 < 8.0): " + halfL2);
+            if (isFlow) {
+                int bestDx = 0;
+                int bestDy = 0;
+                double bestErr = Double.POSITIVE_INFINITY;
+                int f4Y = 4 * fw;
+                for (int dy = -evalSize / 2 + 1; dy <= evalSize / 2; dy++) {
+                    for (int dx = -evalSize / 2 + 1; dx <= evalSize / 2; dx++) {
+                        double err = 0.0;
+                        for (int y = 0; y < evalSize; y++) {
+                            int sy = Math.floorMod(y - dy, evalSize);
+                            for (int x = 0; x < evalSize; x++) {
+                                int sx = Math.floorMod(x - dx, evalSize);
+                                err += rgbMeanAbsDiff(col.getRGB(sx, sy), col.getRGB(x, f4Y + y));
+                            }
+                        }
+                        if (err < bestErr) {
+                            bestErr = err;
+                            bestDx = dx;
+                            bestDy = dy;
+                        }
+                    }
+                }
+                int expectedDy = (4 * evalSize) / spec.frameCount();
+                assertEquals(0, bestDx, spec.stem() + " flow must scroll vertically (dx==0)");
+                assertEquals(expectedDy, bestDy,
+                        spec.stem() + " flow must genuinely scroll downward (+" + expectedDy + "px over 4f)");
+            }
+
             // LabPBR 1.3 _s & _n channel invariants across all frames
             boolean sawEmissive = false;
+            boolean sawNonEmissive = false;
             boolean sawNonFlatNormal = false;
             for (int y = 0; y < expectedH; y++) {
                 for (int x = 0; x < fw; x++) {
@@ -679,6 +755,8 @@ class CylindricalTankMultiblockTest {
                     assertTrue(sGreen <= 64, spec.stem() + "_s F0 should stay dielectric: " + sGreen);
                     if (sAlpha <= 254) {
                         sawEmissive = true;
+                    } else {
+                        sawNonEmissive = true;
                     }
 
                     int nArgb = nrm.getRGB(x, y);
@@ -692,6 +770,10 @@ class CylindricalTankMultiblockTest {
                         sawNonFlatNormal = true;
                     }
                 }
+            }
+            if (sawEmissive && sawNonEmissive) {
+                assertFalse(anim.get("interpolate").getAsBoolean(),
+                        spec.stem() + " mixes LabPBR 255 & emissive pixels and must disable interpolate to avoid 255->254 strobe");
             }
             assertTrue(sawNonFlatNormal, spec.stem() + "_n must carry fluid/portal wave normal detail");
             if (spec.emissive()) {

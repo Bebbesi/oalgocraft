@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-wpn-melee",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.weapon.melee.ModMeleeWeaponsV3",
+      "method": "register",
+      "game_events_method": "registerGameEvents",
+      "order": 70
+    }
+  ],
+  "creative_tab_items": {
+    "weapons": [
+      "v3_molten_latex_flail",
+      "v3_rubber_steel_greatsword",
+      "v3_fanatic_censer_scythe",
+      "v3_elastic_shock_hammer",
+      "v3_pressurized_latex_sawblade"
+    ]
+  },
+  "lang_en": {
+    "item.latexcraft.v3_molten_latex_flail": "Molten Latex Flail",
+    "item.latexcraft.v3_rubber_steel_greatsword": "Rubber-Steel Greatsword",
+    "item.latexcraft.v3_fanatic_censer_scythe": "Fanatic Censer Scythe",
+    "item.latexcraft.v3_elastic_shock_hammer": "Elastic Shock Hammer",
+    "item.latexcraft.v3_pressurized_latex_sawblade": "Pressurized Latex Sawblade",
+    "tooltip.latexcraft.v3_molten_latex_flail.lore": "Heavy molten-spiked vulcanized chain-flail forged in volcanic latex crucibles.",
+    "tooltip.latexcraft.v3_molten_latex_flail.ability": "Right-Click — Molten Arc Sweep (5s CD): 140° fiery arc ignites foes and applies molten goo coating.",
+    "tooltip.latexcraft.v3_molten_latex_flail.passive": "Fire-resistant; melee hits sear foes with molten latex. Repair with Vulcanite or Rubber-Steel Ingots.",
+    "tooltip.latexcraft.v3_rubber_steel_greatsword.lore": "Massive laminated ferro-polymer broadblade built to shatter armor and scatter enemy lines.",
+    "tooltip.latexcraft.v3_rubber_steel_greatsword.ability": "Right-Click — Elastic Shock-Cleave (4s CD): Wide 130° shockwave deals 55%% armor-piercing damage and heavy knockback.",
+    "tooltip.latexcraft.v3_rubber_steel_greatsword.passive": "Disables shields for 3s; melee strikes pierce 20%% armor. Repair with Ferro-Polymer or Rubber-Steel Ingots.",
+    "tooltip.latexcraft.v3_fanatic_censer_scythe.lore": "Ornate crimson fanatic war-scythe whose swinging censer exhales clinging ritual latex mist.",
+    "tooltip.latexcraft.v3_fanatic_censer_scythe.ability": "Right-Click — Ritual Siphon (6s CD): Drains life from nearby foes (up to 8 HP) and spreads weakening goo mist.",
+    "tooltip.latexcraft.v3_fanatic_censer_scythe.passive": "+1.0 reach; melee strikes taint foes with goo and siphon minor vitality. Repair with Abyssal Latexite or Rubber-Steel.",
+    "tooltip.latexcraft.v3_elastic_shock_hammer.lore": "Kinetic rubber-steel warhammer fitted with dual high-rebound elastium shock-pads.",
+    "tooltip.latexcraft.v3_elastic_shock_hammer.ability": "Right-Click — Seismic Bounce Slam (5s CD): Launches nearby enemies upward and inflicts Slowness II (bonus from falls).",
+    "tooltip.latexcraft.v3_elastic_shock_hammer.passive": "Disables shields for 5s; melee blows stagger targets. Repair with Elastium or Rubber-Steel Ingots.",
+    "tooltip.latexcraft.v3_pressurized_latex_sawblade.lore": "Motorized chrome-latex rip-saw cooled by twin pressurized polymer canisters.",
+    "tooltip.latexcraft.v3_pressurized_latex_sawblade.ability": "Right-Click — Overdrive Rev (4s / 8s CD): Boosts attack speed (+0.85) and adds +3.5 shred damage per hit.",
+    "tooltip.latexcraft.v3_pressurized_latex_sawblade.passive": "Rapid rip-saw strike cadence; repair with Chrome-Ferrite or Rubber-Steel Ingots.",
+    "actionbar.latexcraft.v3_pressurized_latex_sawblade.overdrive": "Overdrive Rev Active — +Attack Speed & Shred Damage (4s)"
+  },
+  "lang_it": {
+    "item.latexcraft.v3_molten_latex_flail": "Mazzafrusto di Lattice Fuso",
+    "item.latexcraft.v3_rubber_steel_greatsword": "Spadone in Acciaio-Gomma",
+    "item.latexcraft.v3_fanatic_censer_scythe": "Falce Turibolo del Fanatico",
+    "item.latexcraft.v3_elastic_shock_hammer": "Martello Sismico Elastico",
+    "item.latexcraft.v3_pressurized_latex_sawblade": "Sega Circolare al Lattice Pressurizzato",
+    "tooltip.latexcraft.v3_molten_latex_flail.lore": "Pesante mazzafrusto a catena vulcanizzata con punte incandescenti forgiato nei crogioli di Lattice fuso.",
+    "tooltip.latexcraft.v3_molten_latex_flail.ability": "Tasto Destro — Spazzata ad Arco Fuso (5s RC): Arco infuocato di 140° incendia i nemici e li riveste di goo di Lattice fuso.",
+    "tooltip.latexcraft.v3_molten_latex_flail.passive": "Ignifugo; i colpi in mischia scottano con Lattice fuso. Ripara con Lingotti di Vulcanite o Acciaio-Gomma.",
+    "tooltip.latexcraft.v3_rubber_steel_greatsword.lore": "Imponente spadone in ferro-polimero laminato al Lattice costruito per spezzare le corazze e respingere le file nemiche.",
+    "tooltip.latexcraft.v3_rubber_steel_greatsword.ability": "Tasto Destro — Fendente d'Urto Elastico (4s RC): Ampia onda di 130° infligge danni perfora-armatura al 55%% e forte contraccolpo.",
+    "tooltip.latexcraft.v3_rubber_steel_greatsword.passive": "Disattiva gli scudi per 3s; i colpi perforano il 20%% dell'armatura. Ripara con Ferro-Polimero o Acciaio-Gomma.",
+    "tooltip.latexcraft.v3_fanatic_censer_scythe.lore": "Falce da guerra cremisi dei fanatici del Lattice il cui turibolo oscillante sprigiona nebbia rituale appiccicosa.",
+    "tooltip.latexcraft.v3_fanatic_censer_scythe.ability": "Tasto Destro — Sifone Rituale (6s RC): Drena vita dai nemici vicini (fino a 8 PS) e diffonde nebbia di goo indebolente.",
+    "tooltip.latexcraft.v3_fanatic_censer_scythe.passive": "+1.0 portata; i colpi contaminano con goo di Lattice e drenano vitalità. Ripara con Latexite Abissale o Acciaio-Gomma.",
+    "tooltip.latexcraft.v3_elastic_shock_hammer.lore": "Martello da guerra cinetico in acciaio-gomma dotato di doppi cuscinetti d'urto in elastio al Lattice.",
+    "tooltip.latexcraft.v3_elastic_shock_hammer.ability": "Tasto Destro — Schianto Sismico a Rimbalzo (5s RC): Scaglia in aria i nemici vicini e applica Lentezza II (bonus in caduta).",
+    "tooltip.latexcraft.v3_elastic_shock_hammer.passive": "Disattiva gli scudi per 5s; i colpi stordiscono i nemici. Ripara con Lingotti di Elastio o Acciaio-Gomma.",
+    "tooltip.latexcraft.v3_pressurized_latex_sawblade.lore": "Sega circolare motorizzata in cromo e Lattice raffreddata da doppi serbatoi polimerici pressurizzati.",
+    "tooltip.latexcraft.v3_pressurized_latex_sawblade.ability": "Tasto Destro — Sovralimentazione Motore (4s / 8s RC): Aumenta velocità d'attacco (+0.85) e aggiunge +3.5 danni da lacerazione.",
+    "tooltip.latexcraft.v3_pressurized_latex_sawblade.passive": "Cadenza di taglio rapida; ripara con Lingotti di Cromo-Ferrite o Acciaio-Gomma.",
+    "actionbar.latexcraft.v3_pressurized_latex_sawblade.overdrive": "Sovralimentazione Attiva — +Velocità d'Attacco e Danni Lacerazione (4s)"
+  },
+  "tags": {
+    "minecraft:item/swords": [
+      "latexcraft:v3_molten_latex_flail",
+      "latexcraft:v3_rubber_steel_greatsword",
+      "latexcraft:v3_fanatic_censer_scythe",
+      "latexcraft:v3_elastic_shock_hammer",
+      "latexcraft:v3_pressurized_latex_sawblade"
+    ],
+    "minecraft:item/enchantable/durability": [
+      "latexcraft:v3_molten_latex_flail",
+      "latexcraft:v3_rubber_steel_greatsword",
+      "latexcraft:v3_fanatic_censer_scythe",
+      "latexcraft:v3_elastic_shock_hammer",
+      "latexcraft:v3_pressurized_latex_sawblade"
+    ],
+    "c:item/tools/melee_weapon": [
+      "latexcraft:v3_molten_latex_flail",
+      "latexcraft:v3_rubber_steel_greatsword",
+      "latexcraft:v3_fanatic_censer_scythe",
+      "latexcraft:v3_elastic_shock_hammer",
+      "latexcraft:v3_pressurized_latex_sawblade"
+    ],
+    "latexcraft:item/v3_melee_weapons": [
+      "latexcraft:v3_molten_latex_flail",
+      "latexcraft:v3_rubber_steel_greatsword",
+      "latexcraft:v3_fanatic_censer_scythe",
+      "latexcraft:v3_elastic_shock_hammer",
+      "latexcraft:v3_pressurized_latex_sawblade"
+    ]
+  }
+}

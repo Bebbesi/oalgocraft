@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RRR"
+  ],
+  "key": {
+    "R": "latexcraft:v3_geo_rock_ash_dusted"
+  },
+  "result": {
+    "id": "latexcraft:v3_geo_rock_cinder_slab",
+    "count": 6
+  }
+}

@@ -1472,6 +1472,21 @@
             "count": 1
           },
           "consume_items": false
+        },
+        {
+          "id": "2DB4FD2873DE5D56",
+          "type": "dimension",
+          "dimension": "creatingspace:mars_orbit"
+        },
+        {
+          "id": "10B6575974450CA9",
+          "type": "dimension",
+          "dimension": "creatingspace:mars"
+        },
+        {
+          "id": "643FA7C5B21F0AAC",
+          "type": "dimension",
+          "dimension": "creatingspace:venus"
         }
       ],
       "rewards": [

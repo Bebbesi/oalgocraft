@@ -52,7 +52,14 @@ public sealed class PackSyncService : IDisposable
     /// <summary>Overrides <see cref="LauncherSettings.PotatoMode"/> in tests; null uses the saved launcher setting.</summary>
     internal bool? PotatoModeOverride { get; init; }
 
+    /// <summary>Overrides OS temp directory used by <see cref="DeprecatedModCleanup"/> in tests.</summary>
+    internal string? TempRootOverride { get; init; }
+
+    /// <summary>Overrides <see cref="LauncherSettings.MemoryGb"/> in tests; null uses the saved launcher setting.</summary>
+    internal int? ConfiguredMemoryGbOverride { get; init; }
+
     private bool IsPotatoMode => PotatoModeOverride ?? LauncherSettings.PotatoMode;
+    private int EffectiveMemoryGb => ConfiguredMemoryGbOverride ?? LauncherSettings.MemoryGb;
 
     private readonly LauncherPaths _paths;
     private readonly HttpClient _http;
@@ -168,10 +175,16 @@ public sealed class PackSyncService : IDisposable
 
         var potatoMode = IsPotatoMode;
 
+        // Targeted, idempotent migration for existing modernfix-mixins.properties so stale installed clients
+        // never retain mixin.perf.dynamic_resources=true (~44.5k ModelBakery WARNs/boot) even when the release
+        // tag is unchanged or the launcher runs offline.
+        if (!InLinkedFolder(GameDirectory, ModernFixConfigMigration.RelativePath))
+            ModernFixConfigMigration.MigrateFile(SafePath(GameDirectory, ModernFixConfigMigration.RelativePath) ?? "");
+
         // Targeted, idempotent migration for existing DistantHorizons.toml files preserved by UserSettingsGuard.
         const string dhRelativePath = "config/DistantHorizons.toml";
         if (!potatoMode && !InLinkedFolder(GameDirectory, dhRelativePath))
-            DistantHorizonsConfigMigration.MigrateFile(SafePath(GameDirectory, dhRelativePath) ?? "");
+            DistantHorizonsConfigMigration.MigrateFile(SafePath(GameDirectory, dhRelativePath) ?? "", EffectiveMemoryGb);
 
         // One-time, non-destructive migration for existing options.txt files preserved by UserSettingsGuard:
         // enables bundled Better-Leaves / OalgoCraft-UI resource packs and MC 26.4's cutoutLeaves:true.
@@ -207,8 +220,21 @@ public sealed class PackSyncService : IDisposable
             }
         }
 
+        // One-time targeted clash fix for upgraded clients that skipped full-layout migration (or already had
+        // KeybindMigrationVersion=1): moves colliding Iris/SkyAesthetics K defaults to F8/unbound without
+        // touching the player's own keybinds.
+        if (!potatoMode &&
+            manifest.KeybindClashMigrationVersion < KeybindMigration.CurrentClashMigrationVersion &&
+            !InLinkedFolder(GameDirectory, optionsRelativePath) &&
+            KeybindMigration.MigrateKnownClashes(GameDirectory))
+        {
+            manifest.KeybindClashMigrationVersion = KeybindMigration.CurrentClashMigrationVersion;
+            SaveManifest(manifest);
+        }
+
         // 2. mods from Cloudflare R2, through the access server
         IReadOnlyList<RemoteMod>? syncedMods = null;
+        var totalRemovedMods = 0;
         if (syncMods || reinstall || switching)
         {
             IReadOnlyList<RemoteMod>? mods = prefetchedMods;
@@ -259,10 +285,17 @@ public sealed class PackSyncService : IDisposable
                 syncedMods = mods;
                 if (downloaded > 0)
                     done.Add($"{downloaded} mod{(downloaded == 1 ? "" : "s")} downloaded");
-                if (removed > 0)
-                    done.Add($"{removed} old mod{(removed == 1 ? "" : "s")} removed");
+                totalRemovedMods += removed;
             }
         }
+
+        // Always purge retired/deprecated mods and their runtime caches (even if mod sync was postponed or offline).
+        var deprecatedCleanup = DeprecatedModCleanup.PurgeFromGameDirectory(GameDirectory, ShaderGuardLog, TempRootOverride);
+        if (PruneDeprecatedManifestEntries(manifest))
+            SaveManifest(manifest);
+        totalRemovedMods += deprecatedCleanup.RemovedModJars.Count;
+        if (totalRemovedMods > 0)
+            done.Add($"{totalRemovedMods} old mod{(totalRemovedMods == 1 ? "" : "s")} removed");
 
         if (switching)
         {
@@ -474,12 +507,14 @@ public sealed class PackSyncService : IDisposable
             var destination = SafePath(gameRoot, name)
                 ?? throw new InvalidDataException($"{AssetName} contains an unsafe path: {entry.FullName}");
             var relative = Path.GetRelativePath(gameRoot, destination).Replace('\\', '/');
-            if (string.Equals(relative, ManifestName, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(relative, ManifestName, StringComparison.OrdinalIgnoreCase) ||
+                DeprecatedModCleanup.IsDeprecatedReleasePath(relative))
                 continue;
             if (relative.StartsWith("mods/", StringComparison.OrdinalIgnoreCase))
             {
                 var jarName = Path.GetFileName(relative);
-                if ((radianteInstalled && ShaderConflictGuard.IsIrisJar(jarName)) ||
+                if (DeprecatedModCleanup.IsDeprecatedModJar(jarName) ||
+                    (radianteInstalled && ShaderConflictGuard.IsIrisJar(jarName)) ||
                     PotatoModeService.ShouldExcludeRemoteMod(jarName, potatoMode))
                     continue;
             }
@@ -495,15 +530,22 @@ public sealed class PackSyncService : IDisposable
             }
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             if (existed)
-                ClearReadOnlyIfPresent(destination);
-            entry.ExtractToFile(destination, overwrite: true);
-            if (!existed && ProcessorCount <= ClientSetupService.FourCoreMaxLogicalProcessors)
             {
-                if (string.Equals(relative, "config/sodium-options.json", StringComparison.OrdinalIgnoreCase))
+                ExtractOrPreserveIfIdentical(entry, destination, ct);
+            }
+            else
+            {
+                entry.ExtractToFile(destination, overwrite: true);
+            }
+            if (!existed)
+            {
+                var lowCoreHost = ProcessorCount <= ClientSetupService.FourCoreMaxLogicalProcessors;
+                var lowHeapClient = EffectiveMemoryGb is > 0 and <= DistantHorizonsConfigMigration.LowHeapMemoryThresholdGb;
+                if (lowCoreHost && string.Equals(relative, "config/sodium-options.json", StringComparison.OrdinalIgnoreCase))
                     ClientSetupService.PatchFreshSodiumOptions(destination);
-                else if (string.Equals(relative, "config/DistantHorizons.toml", StringComparison.OrdinalIgnoreCase))
+                else if ((lowCoreHost || lowHeapClient) && string.Equals(relative, "config/DistantHorizons.toml", StringComparison.OrdinalIgnoreCase))
                     ClientSetupService.PatchFreshDistantHorizonsToml(destination);
-                else if (string.Equals(relative, "options.txt", StringComparison.OrdinalIgnoreCase))
+                else if (lowCoreHost && string.Equals(relative, "options.txt", StringComparison.OrdinalIgnoreCase))
                     ClientSetupService.PatchFreshOptionsTxt(destination);
             }
             if (installedSet.Add(relative))
@@ -543,7 +585,12 @@ public sealed class PackSyncService : IDisposable
             // reuses the restored local jars instead of re-downloading ~160 MB.
             foreach (var parkedName in manifest.ParkedMods.Keys.ToList())
             {
-                if (File.Exists(Path.Combine(ModsDirectory, parkedName)))
+                if (DeprecatedModCleanup.IsDeprecatedModJar(parkedName))
+                {
+                    manifest.ParkedMods.Remove(parkedName);
+                    manifestChanged = true;
+                }
+                else if (File.Exists(Path.Combine(ModsDirectory, parkedName)))
                 {
                     if (!manifest.Mods.ContainsKey(parkedName))
                         manifest.Mods[parkedName] = manifest.ParkedMods[parkedName];
@@ -584,6 +631,7 @@ public sealed class PackSyncService : IDisposable
         }
         var wanted = mods.Where(m =>
             IsPlainJarName(m.Name) &&
+            !DeprecatedModCleanup.IsDeprecatedModJar(m.Name) &&
             !ShaderConflictGuard.ShouldExcludeRemoteMod(m.Name, radianteInstalled) &&
             !PotatoModeService.ShouldExcludeRemoteMod(m.Name, potatoMode))
             .DistinctBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
@@ -710,8 +758,9 @@ public sealed class PackSyncService : IDisposable
         var finalManifestDirty = manifestChanged;
         foreach (var gone in manifest.Mods.Keys.Where(n => !names.Contains(n)).ToList())
         {
-            if (ShaderConflictGuard.ShouldExcludeRemoteMod(gone, radianteInstalled) ||
-                PotatoModeService.ShouldExcludeRemoteMod(gone, potatoMode))
+            if (!DeprecatedModCleanup.IsDeprecatedModJar(gone) &&
+                (ShaderConflictGuard.ShouldExcludeRemoteMod(gone, radianteInstalled) ||
+                 PotatoModeService.ShouldExcludeRemoteMod(gone, potatoMode)))
             {
                 if (manifest.Mods.Remove(gone, out var parkedEtag) && IsParkedJarPresent(ModsDirectory, gone))
                     manifest.ParkedMods[gone] = parkedEtag;
@@ -831,7 +880,10 @@ public sealed class PackSyncService : IDisposable
             ? expectedDigest["sha256:".Length..].Trim()
             : null;
         var hasMd5 = TryExtractSinglePartMd5(expectedMd5Etag, out var wantMd5);
-        using var sha256 = wantSha256 is not null ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256) : null;
+        var checkExistingIdentical = File.Exists(destination);
+        using var sha256 = (wantSha256 is not null || checkExistingIdentical)
+            ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256)
+            : null;
         using var md5 = hasMd5 ? IncrementalHash.CreateHash(HashAlgorithmName.MD5) : null;
         var buffer = ArrayPool<byte>.Shared.Rent(1 << 16);
         try
@@ -872,12 +924,17 @@ public sealed class PackSyncService : IDisposable
                     throw new InvalidDataException(
                         $"{Path.GetFileName(destination)} arrived incomplete ({total} of {expectedSize} bytes). Try again.");
             }
+            byte[]? downloadedSha256 = null;
             if (sha256 is not null)
             {
-                var got = Convert.ToHexString(sha256.GetHashAndReset());
-                if (!got.Equals(wantSha256, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException(
-                        $"{Path.GetFileName(destination)} failed SHA-256 verification. Try again.");
+                downloadedSha256 = sha256.GetHashAndReset();
+                if (wantSha256 is not null)
+                {
+                    var got = Convert.ToHexString(downloadedSha256);
+                    if (!got.Equals(wantSha256, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException(
+                            $"{Path.GetFileName(destination)} failed SHA-256 verification. Try again.");
+                }
             }
             if (md5 is not null)
             {
@@ -885,6 +942,13 @@ public sealed class PackSyncService : IDisposable
                 if (!got.Equals(wantMd5, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException(
                         $"{Path.GetFileName(destination)} failed ETag MD5 verification. Try again.");
+            }
+            // Hash-compare before overwriting an existing file so Repair / re-downloads of identical
+            // JARs or pack files preserve mtime and never trigger false PackIndex/Tag/AOT cache misses.
+            if (downloadedSha256 is not null &&
+                await LocalFileMatchesSha256Async(destination, new FileInfo(part).Length, downloadedSha256, ct))
+            {
+                return;
             }
             await MoveFileWithRetryAsync(part, destination, ct);
         }
@@ -905,6 +969,129 @@ public sealed class PackSyncService : IDisposable
     private static bool IsParkedJarPresent(string modsDirectory, string fileName) =>
         File.Exists(Path.Combine(modsDirectory, PotatoModeService.DisabledModsFolderName, fileName)) ||
         File.Exists(Path.Combine(modsDirectory, ShaderConflictGuard.DisabledShadersFolderName, fileName));
+
+    private static void ExtractOrPreserveIfIdentical(ZipArchiveEntry entry, string destination, CancellationToken ct)
+    {
+        const long InMemoryCompareLimit = 4L << 20; // 4 MiB
+        long existingLength;
+        try
+        {
+            existingLength = new FileInfo(destination).Length;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            existingLength = -1;
+        }
+
+        if (existingLength == entry.Length && entry.Length >= 0)
+        {
+            if (entry.Length <= InMemoryCompareLimit)
+            {
+                var entryBytes = new byte[entry.Length];
+                using (var entryStream = entry.Open())
+                {
+                    var offset = 0;
+                    while (offset < entryBytes.Length)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        var read = entryStream.Read(entryBytes, offset, entryBytes.Length - offset);
+                        if (read <= 0)
+                            break;
+                        offset += read;
+                    }
+                    if (offset != entryBytes.Length)
+                        entryBytes = entryBytes[..offset];
+                }
+                var entrySha256 = SHA256.HashData(entryBytes);
+                if (LocalFileMatchesSha256(destination, entryBytes.Length, entrySha256))
+                    return; // Byte-identical: preserve existing file and its mtime untouched.
+
+                ClearReadOnlyIfPresent(destination);
+                File.WriteAllBytes(destination, entryBytes);
+                return;
+            }
+
+            // Large file (> 4 MiB): stream once into a sibling .part file while hashing, then skip move if identical.
+            var part = $"{destination}.{Environment.ProcessId}.{Guid.NewGuid():N}.part";
+            try
+            {
+                byte[] entrySha256;
+                long written = 0;
+                using (var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256))
+                using (var entryStream = entry.Open())
+                using (var partStream = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
+                {
+                    var buffer = ArrayPool<byte>.Shared.Rent(1 << 16);
+                    try
+                    {
+                        int read;
+                        while ((read = entryStream.Read(buffer, 0, 1 << 16)) > 0)
+                        {
+                            ct.ThrowIfCancellationRequested();
+                            hasher.AppendData(buffer, 0, read);
+                            partStream.Write(buffer, 0, read);
+                            written += read;
+                        }
+                    }
+                    finally
+                    {
+                        ArrayPool<byte>.Shared.Return(buffer);
+                    }
+                    entrySha256 = hasher.GetHashAndReset();
+                }
+
+                if (LocalFileMatchesSha256(destination, written, entrySha256))
+                    return; // Byte-identical: preserve existing file and its mtime untouched.
+
+                MoveFileWithRetry(part, destination);
+                return;
+            }
+            finally
+            {
+                TryDeleteFile(part);
+            }
+        }
+
+        ClearReadOnlyIfPresent(destination);
+        entry.ExtractToFile(destination, overwrite: true);
+    }
+
+    private static bool LocalFileMatchesSha256(string path, long expectedLength, byte[] expectedSha256)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists || info.Length != expectedLength)
+                return false;
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16,
+                FileOptions.SequentialScan);
+            var digest = SHA256.HashData(stream);
+            return CryptographicOperations.FixedTimeEquals(digest, expectedSha256);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private static async Task<bool> LocalFileMatchesSha256Async(
+        string path, long expectedLength, byte[] expectedSha256, CancellationToken ct)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists || info.Length != expectedLength)
+                return false;
+            await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16,
+                FileOptions.Asynchronous | FileOptions.SequentialScan);
+            var digest = await SHA256.HashDataAsync(stream, ct);
+            return CryptographicOperations.FixedTimeEquals(digest, expectedSha256);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
 
     private static async Task<bool> LocalFileMatchesMd5Async(string path, string expectedMd5Hex, CancellationToken ct)
     {
@@ -954,6 +1141,7 @@ public sealed class PackSyncService : IDisposable
         public List<string> PendingDeleteFiles { get; set; } = [];
         public int OptionsMigrationVersion { get; set; }
         public int KeybindMigrationVersion { get; set; }
+        public int KeybindClashMigrationVersion { get; set; }
         public Dictionary<string, string> Mods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, string> ParkedMods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
@@ -987,6 +1175,31 @@ public sealed class PackSyncService : IDisposable
             .Select(file => file["mods/".Length..])
             .Where(IsPlainJarName));
         return names;
+    }
+
+    private bool PruneDeprecatedManifestEntries(InstallManifest manifest)
+    {
+        var changed = false;
+        foreach (var key in manifest.Mods.Keys.Where(DeprecatedModCleanup.IsDeprecatedModJar).ToList())
+        {
+            if (!File.Exists(Path.Combine(ModsDirectory, key)))
+            {
+                manifest.Mods.Remove(key);
+                changed = true;
+            }
+        }
+        foreach (var key in manifest.ParkedMods.Keys.Where(DeprecatedModCleanup.IsDeprecatedModJar).ToList())
+        {
+            manifest.ParkedMods.Remove(key);
+            changed = true;
+        }
+        if (manifest.ReleaseFiles.RemoveAll(DeprecatedModCleanup.IsDeprecatedReleasePath) > 0)
+            changed = true;
+        if (manifest.PendingDeleteFiles.RemoveAll(rel =>
+                DeprecatedModCleanup.IsDeprecatedReleasePath(rel) &&
+                (SafePath(GameDirectory, rel) is not { } p || !File.Exists(p))) > 0)
+            changed = true;
+        return changed;
     }
 
     private InstallManifest LoadManifest() => LoadManifestFrom(ManifestPath);

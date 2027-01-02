@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "G G",
+    "OTO",
+    " B "
+  ],
+  "key": {
+    "G": "minecraft:gold_nugget",
+    "O": "latexcraft:black_latex_block",
+    "T": "latexcraft:processed_latex_orb",
+    "B": "latexcraft:vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_obsidian_brazier_black",
+    "count": 1
+  }
+}

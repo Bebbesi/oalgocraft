@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -38,8 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.regex.Pattern;
+import java.util.concurrent.atomic.LongAdder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -74,25 +74,20 @@ public final class HttpApiServer implements AutoCloseable {
     private static final int MAX_REQUEST_BODY_BYTES = 4 * 1024 * 1024;
     private static final int STOP_DELAY_SECONDS = 1;
     private static final long PID = ProcessHandle.current().pid();
+    private static final String CONTENT_TYPE_JSON = "application/json; charset=utf-8";
 
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.http");
-    private static final Gson GSON = new GsonBuilder()
+    private static final Gson GSON_FALLBACK = new GsonBuilder()
             .disableHtmlEscaping()
             .serializeNulls()
             .create();
-
-    private static final Pattern SAFE_ASSET_PATH = Pattern.compile("^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$");
-    private static final Pattern LOOPBACK_HOST_HEADER = Pattern.compile(
-            "^(?:127\\.0\\.0\\.1|localhost|\\[::1\\])(?::\\d{1,5})?$",
-            Pattern.CASE_INSENSITIVE
-    );
 
     private static final Map<String, String> STATIC_CONTENT_TYPES = Map.ofEntries(
             Map.entry(".html", "text/html; charset=utf-8"),
             Map.entry(".css", "text/css; charset=utf-8"),
             Map.entry(".js", "application/javascript; charset=utf-8"),
             Map.entry(".mjs", "application/javascript; charset=utf-8"),
-            Map.entry(".json", "application/json; charset=utf-8"),
+            Map.entry(".json", CONTENT_TYPE_JSON),
             Map.entry(".svg", "image/svg+xml"),
             Map.entry(".png", "image/png"),
             Map.entry(".jpg", "image/jpeg"),
@@ -110,8 +105,10 @@ public final class HttpApiServer implements AutoCloseable {
     private final byte[] expectedTokenBytes;
     private final String modId;
     private final String modVersion;
+    private final String healthPrefix;
+    private final String healthMid;
     private final long startedAtMs;
-    private final AtomicLong rpcCount = new AtomicLong();
+    private final LongAdder rpcCount = new LongAdder();
 
     private volatile HttpServer server;
     private volatile ExecutorService executor;
@@ -137,6 +134,15 @@ public final class HttpApiServer implements AutoCloseable {
         this.modVersion = (modVersion != null && !modVersion.isBlank()) ? modVersion : DEFAULT_MOD_VERSION;
         this.startedAtMs = System.currentTimeMillis();
         this.boundPort = port;
+
+        StringBuilder pre = new StringBuilder(96);
+        pre.append("{\"ok\":true,\"mod\":");
+        JsonRpcDispatcher.appendJsonString(pre, this.modId);
+        pre.append(",\"version\":");
+        JsonRpcDispatcher.appendJsonString(pre, this.modVersion);
+        pre.append(",\"uptimeMs\":");
+        this.healthPrefix = pre.toString();
+        this.healthMid = ",\"pid\":" + PID + ",\"rpcCount\":";
     }
 
     public synchronized void start() throws IOException {
@@ -200,7 +206,7 @@ public final class HttpApiServer implements AutoCloseable {
     }
 
     public long rpcCount() {
-        return rpcCount.get();
+        return rpcCount.sum();
     }
 
     public long uptimeMs() {
@@ -235,13 +241,14 @@ public final class HttpApiServer implements AutoCloseable {
         respHeaders.set("X-Content-Type-Options", "nosniff");
         respHeaders.set("Referrer-Policy", "no-referrer");
 
-        String host = exchange.getRequestHeaders().getFirst("Host");
-        if (host != null && !host.isBlank() && !LOOPBACK_HOST_HEADER.matcher(host.trim()).matches()) {
+        Headers reqHeaders = exchange.getRequestHeaders();
+        String host = reqHeaders.getFirst("Host");
+        if (host != null && !host.isBlank() && !isLoopbackHostHeader(host)) {
             sendJsonError(exchange, 403, "FORBIDDEN_HOST", "Host header must be loopback");
             return false;
         }
 
-        String origin = exchange.getRequestHeaders().getFirst("Origin");
+        String origin = reqHeaders.getFirst("Origin");
         boolean originAllowed = false;
         if (origin != null && !origin.isBlank()) {
             originAllowed = applyCorsHeadersIfLoopback(origin, respHeaders);
@@ -277,7 +284,7 @@ public final class HttpApiServer implements AutoCloseable {
 
         Map<String, String> query = parseQueryParams(uri.getRawQuery());
 
-        if (!isAuthorized(exchange, query)) {
+        if (!isAuthorized(reqHeaders, query)) {
             respHeaders.set("WWW-Authenticate", "Bearer realm=\"oalgomind\"");
             sendJsonError(exchange, 401, "UNAUTHORIZED", "Missing or invalid bearer token");
             return false;
@@ -429,18 +436,24 @@ public final class HttpApiServer implements AutoCloseable {
             return;
         }
         exchange.getResponseHeaders().set("Cache-Control", "no-store");
-        JsonObject health = JsonUtil.ok();
-        health.addProperty("mod", modId);
-        health.addProperty("version", modVersion);
-        health.addProperty("uptimeMs", uptimeMs());
-        health.addProperty("pid", PID);
-        health.addProperty("rpcCount", rpcCount.get());
         if ("HEAD".equalsIgnoreCase(method)) {
-            exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+            exchange.getResponseHeaders().set("Content-Type", CONTENT_TYPE_JSON);
             sendEmpty(exchange, 200);
             return;
         }
-        sendJson(exchange, 200, health);
+        StringBuilder sb = JsonRpcDispatcher.acquireStringBuilder(160);
+        byte[] bytes;
+        try {
+            sb.append(healthPrefix)
+                    .append(uptimeMs())
+                    .append(healthMid)
+                    .append(rpcCount.sum())
+                    .append('}');
+            bytes = JsonRpcDispatcher.encodeUtf8(sb);
+        } finally {
+            JsonRpcDispatcher.releaseStringBuilder(sb);
+        }
+        sendBytes(exchange, 200, CONTENT_TYPE_JSON, bytes);
     }
 
     private void handleConsoleStatic(HttpExchange exchange, String method, String rawPath) {
@@ -459,7 +472,7 @@ public final class HttpApiServer implements AutoCloseable {
             assetName = rawPath.substring(1);
         }
 
-        if (assetName.isEmpty() || !SAFE_ASSET_PATH.matcher(assetName).matches() || assetName.contains("..")) {
+        if (assetName.isEmpty() || !isSafeAssetPath(assetName) || assetName.contains("..")) {
             sendJsonError(exchange, 404, "NOT_FOUND", "Console asset not found");
             return;
         }
@@ -518,21 +531,33 @@ public final class HttpApiServer implements AutoCloseable {
         }
         String rawBody = new String(bodyBytes, StandardCharsets.UTF_8).trim();
         if (rawBody.isEmpty()) {
-            sendJson(exchange, 200, jsonRpcError(JsonNull.INSTANCE, -32600, "Invalid Request: empty body"));
+            sendBytes(exchange, 200, CONTENT_TYPE_JSON,
+                    JsonRpcDispatcher.formatJsonRpcErrorUtf8(JsonNull.INSTANCE, -32600, "Invalid Request: empty body"));
             return;
         }
 
         Optional<Object> dispatcherOpt = findOptionalService(JSON_RPC_DISPATCHER_TYPE);
         if (dispatcherOpt.isPresent()) {
-            Optional<String> dispatched = tryInvokeDispatcher(dispatcherOpt.get(), rawBody);
+            Object dispatcher = dispatcherOpt.get();
+            if (dispatcher instanceof JsonRpcDispatcher direct) {
+                rpcCount.increment();
+                byte[] outBytes = direct.dispatchToUtf8Bytes(rawBody);
+                if (outBytes == null || outBytes.length == 0
+                        || (outBytes.length == 2 && outBytes[0] == '[' && outBytes[1] == ']')) {
+                    sendEmpty(exchange, 204);
+                } else {
+                    sendBytes(exchange, 200, CONTENT_TYPE_JSON, outBytes);
+                }
+                return;
+            }
+            Optional<String> dispatched = tryInvokeDispatcher(dispatcher, rawBody);
             if (dispatched.isPresent()) {
-                rpcCount.incrementAndGet();
+                rpcCount.increment();
                 String out = dispatched.get();
                 if (out == null || out.isBlank() || "[]".equals(out.trim())) {
                     sendEmpty(exchange, 204);
                 } else {
-                    sendBytes(exchange, 200, "application/json; charset=utf-8",
-                            out.getBytes(StandardCharsets.UTF_8));
+                    sendBytes(exchange, 200, CONTENT_TYPE_JSON, out.getBytes(StandardCharsets.UTF_8));
                 }
                 return;
             }
@@ -542,19 +567,21 @@ public final class HttpApiServer implements AutoCloseable {
         try {
             parsed = JsonParser.parseString(rawBody);
         } catch (JsonSyntaxException e) {
-            sendJson(exchange, 200, jsonRpcError(JsonNull.INSTANCE, -32700, "Parse error: " + e.getMessage()));
+            sendBytes(exchange, 200, CONTENT_TYPE_JSON,
+                    JsonRpcDispatcher.formatJsonRpcErrorUtf8(JsonNull.INSTANCE, -32700, "Parse error: " + e.getMessage()));
             return;
         }
 
         if (parsed.isJsonArray()) {
             JsonArray batch = parsed.getAsJsonArray();
             if (batch.isEmpty()) {
-                sendJson(exchange, 200, jsonRpcError(JsonNull.INSTANCE, -32600, "Invalid Request: empty batch"));
+                sendBytes(exchange, 200, CONTENT_TYPE_JSON,
+                        JsonRpcDispatcher.formatJsonRpcErrorUtf8(JsonNull.INSTANCE, -32600, "Invalid Request: empty batch"));
                 return;
             }
-            JsonArray responses = new JsonArray();
-            for (JsonElement elem : batch) {
-                RpcOutcome outcome = executeRpcElement(elem);
+            JsonArray responses = new JsonArray(batch.size());
+            for (int i = 0; i < batch.size(); i++) {
+                RpcOutcome outcome = executeRpcElement(batch.get(i));
                 if (!outcome.isNotification()) {
                     responses.add(outcome.payload());
                 }
@@ -580,19 +607,21 @@ public final class HttpApiServer implements AutoCloseable {
             return new RpcOutcome(200, jsonRpcError(JsonNull.INSTANCE, -32600, "Invalid Request"), false);
         }
         JsonObject req = elem.getAsJsonObject();
-        boolean isJsonRpc = req.has("jsonrpc");
-        boolean hasId = req.has("id");
-        JsonElement id = hasId ? req.get("id") : JsonNull.INSTANCE;
+        boolean isJsonRpc = req.get("jsonrpc") != null;
+        JsonElement rawId = req.get("id");
+        boolean hasId = rawId != null;
+        JsonElement id = hasId ? rawId : JsonNull.INSTANCE;
 
-        if (!req.has("method") || !req.get("method").isJsonPrimitive()
-                || !req.get("method").getAsJsonPrimitive().isString()) {
+        JsonElement methodEl = req.get("method");
+        if (methodEl == null || !methodEl.isJsonPrimitive()
+                || !methodEl.getAsJsonPrimitive().isString()) {
             if (isJsonRpc) {
                 return new RpcOutcome(200, jsonRpcError(id, -32600, "Invalid Request: missing method"), false);
             }
             return new RpcOutcome(400, JsonUtil.err("INVALID_REQUEST", "Missing string field 'method'"), false);
         }
 
-        String method = req.get("method").getAsString().trim();
+        String method = methodEl.getAsString().trim();
         if (method.isEmpty()) {
             if (isJsonRpc) {
                 return new RpcOutcome(200, jsonRpcError(id, -32600, "Invalid Request: blank method"), false);
@@ -601,14 +630,15 @@ public final class HttpApiServer implements AutoCloseable {
         }
 
         JsonObject params = new JsonObject();
-        if (req.has("params") && !req.get("params").isJsonNull()) {
-            if (!req.get("params").isJsonObject()) {
+        JsonElement paramsEl = req.get("params");
+        if (paramsEl != null && !paramsEl.isJsonNull()) {
+            if (!paramsEl.isJsonObject()) {
                 if (isJsonRpc) {
                     return new RpcOutcome(200, jsonRpcError(id, -32602, "Invalid params: expected JSON object"), false);
                 }
                 return new RpcOutcome(400, JsonUtil.err("INVALID_PARAMS", "Field 'params' must be a JSON object"), false);
             }
-            params = req.getAsJsonObject("params");
+            params = paramsEl.getAsJsonObject();
         }
 
         boolean isNotification = isJsonRpc && !hasId;
@@ -623,7 +653,7 @@ public final class HttpApiServer implements AutoCloseable {
             return new RpcOutcome(404, JsonUtil.err("METHOD_NOT_FOUND", "Method not found: " + method), false);
         }
 
-        rpcCount.incrementAndGet();
+        rpcCount.increment();
         try {
             JsonObject result = handlerOpt.get().handle(params);
             if (isNotification) {
@@ -653,10 +683,10 @@ public final class HttpApiServer implements AutoCloseable {
     private void handleRpcMethods(HttpExchange exchange) {
         Optional<RpcHandler> handlerOpt = MindContext.get().getRpc("rpc.methods");
         if (handlerOpt.isPresent()) {
-            rpcCount.incrementAndGet();
+            rpcCount.increment();
             try {
                 JsonObject res = handlerOpt.get().handle(new JsonObject());
-                if (res != null && JsonUtil.getBool(res, "ok", false) && res.has("methods")) {
+                if (res != null && JsonUtil.getBool(res, "ok", false) && res.get("methods") != null) {
                     sendJson(exchange, 200, res);
                     return;
                 }
@@ -665,14 +695,25 @@ public final class HttpApiServer implements AutoCloseable {
             }
         }
         Set<String> methods = MindContext.get().listRpcMethods();
-        JsonArray arr = new JsonArray();
-        for (String m : methods) {
-            arr.add(m);
+        StringBuilder sb = JsonRpcDispatcher.acquireStringBuilder(64 + methods.size() * 24);
+        byte[] bytes;
+        try {
+            sb.append("{\"ok\":true,\"count\":").append(methods.size()).append(",\"methods\":[");
+            boolean first = true;
+            for (String m : methods) {
+                if (!first) {
+                    sb.append(',');
+                } else {
+                    first = false;
+                }
+                JsonRpcDispatcher.appendJsonString(sb, m);
+            }
+            sb.append("]}");
+            bytes = JsonRpcDispatcher.encodeUtf8(sb);
+        } finally {
+            JsonRpcDispatcher.releaseStringBuilder(sb);
         }
-        JsonObject out = JsonUtil.ok();
-        out.addProperty("count", methods.size());
-        out.add("methods", arr);
-        sendJson(exchange, 200, out);
+        sendBytes(exchange, 200, CONTENT_TYPE_JSON, bytes);
     }
 
     private void handleFrame(HttpExchange exchange, Map<String, String> query,
@@ -688,10 +729,10 @@ public final class HttpApiServer implements AutoCloseable {
         params.addProperty("includeBase64", true);
         putInt(params, query, "width");
         putInt(params, query, "height");
-        if (params.has("width") && !params.has("maxWidth")) {
+        if (params.get("width") != null && params.get("maxWidth") == null) {
             params.add("maxWidth", params.get("width"));
         }
-        if (params.has("height") && !params.has("maxHeight")) {
+        if (params.get("height") != null && params.get("maxHeight") == null) {
             params.add("maxHeight", params.get("height"));
         }
         putInt(params, query, "maxWidth");
@@ -699,7 +740,7 @@ public final class HttpApiServer implements AutoCloseable {
         putDouble(params, query, "quality");
         putInt(params, query, "downscale");
 
-        rpcCount.incrementAndGet();
+        rpcCount.increment();
         JsonObject result;
         try {
             result = handlerOpt.get().handle(params);
@@ -789,11 +830,14 @@ public final class HttpApiServer implements AutoCloseable {
                 return;
             }
         }
-        if (!params.has("id") && params.has("taskId")) {
+        if (params.get("id") == null && params.get("taskId") != null) {
             params.add("id", params.get("taskId"));
         }
-        if (!params.has("id") && query.containsKey("id")) {
-            params.addProperty("id", query.get("id"));
+        if (params.get("id") == null) {
+            String qId = query.get("id");
+            if (qId != null) {
+                params.addProperty("id", qId);
+            }
         }
         boolean cancelAll = JsonUtil.getBool(params, "all", false)
                 || "true".equalsIgnoreCase(query.get("all"));
@@ -807,7 +851,7 @@ public final class HttpApiServer implements AutoCloseable {
             sendJsonError(exchange, 404, "METHOD_NOT_FOUND", "Method not found: " + method);
             return;
         }
-        rpcCount.incrementAndGet();
+        rpcCount.increment();
         try {
             JsonObject result = handlerOpt.get().handle(params != null ? params : new JsonObject());
             sendJson(exchange, 200, result != null ? result : JsonUtil.ok());
@@ -817,11 +861,10 @@ public final class HttpApiServer implements AutoCloseable {
         }
     }
 
-    private boolean isAuthorized(HttpExchange exchange, Map<String, String> query) {
+    private boolean isAuthorized(Headers headers, Map<String, String> query) {
         if (expectedTokenBytes.length == 0) {
             return false;
         }
-        Headers headers = exchange.getRequestHeaders();
         String authHeader = headers.getFirst("Authorization");
         if (authHeader != null) {
             String trimmed = authHeader.trim();
@@ -852,7 +895,8 @@ public final class HttpApiServer implements AutoCloseable {
 
     private static boolean applyCorsHeadersIfLoopback(String originHeader, Headers respHeaders) {
         try {
-            URI origin = URI.create(originHeader.trim());
+            String trimmed = originHeader.trim();
+            URI origin = URI.create(trimmed);
             String scheme = origin.getScheme();
             String host = origin.getHost();
             if (scheme == null || host == null) {
@@ -874,7 +918,7 @@ public final class HttpApiServer implements AutoCloseable {
                     || origin.getRawFragment() != null) {
                 return false;
             }
-            respHeaders.set("Access-Control-Allow-Origin", originHeader.trim());
+            respHeaders.set("Access-Control-Allow-Origin", trimmed);
             respHeaders.add("Vary", "Origin");
             respHeaders.set("Access-Control-Allow-Headers",
                     "Authorization, Content-Type, X-OalgoMind-Token, Last-Event-ID");
@@ -896,8 +940,24 @@ public final class HttpApiServer implements AutoCloseable {
     }
 
     private byte[] readBodyBounded(HttpExchange exchange) {
+        String clHeader = exchange.getRequestHeaders().getFirst("Content-Length");
+        int readCap = MAX_REQUEST_BODY_BYTES + 1;
+        if (clHeader != null && !clHeader.isEmpty()) {
+            try {
+                long declared = Long.parseLong(clHeader.trim());
+                if (declared > MAX_REQUEST_BODY_BYTES) {
+                    sendJsonError(exchange, 413, "PAYLOAD_TOO_LARGE",
+                            "Request body exceeds " + MAX_REQUEST_BODY_BYTES + " bytes");
+                    return null;
+                }
+                if (declared >= 0L) {
+                    readCap = (int) declared + 1;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
         try (InputStream in = exchange.getRequestBody()) {
-            byte[] data = in.readNBytes(MAX_REQUEST_BODY_BYTES + 1);
+            byte[] data = in.readNBytes(readCap);
             if (data.length > MAX_REQUEST_BODY_BYTES) {
                 sendJsonError(exchange, 413, "PAYLOAD_TOO_LARGE",
                         "Request body exceeds " + MAX_REQUEST_BODY_BYTES + " bytes");
@@ -953,7 +1013,7 @@ public final class HttpApiServer implements AutoCloseable {
             } catch (InvocationTargetException ite) {
                 Throwable cause = ite.getCause() != null ? ite.getCause() : ite;
                 String msg = cause.getMessage() != null ? cause.getMessage() : cause.getClass().getSimpleName();
-                return Optional.of(GSON.toJson(jsonRpcError(JsonNull.INSTANCE, -32000, msg)));
+                return Optional.of(JsonRpcDispatcher.toJsonString(jsonRpcError(JsonNull.INSTANCE, -32000, msg), true));
             } catch (Throwable ignored) {
                 return Optional.empty();
             }
@@ -962,9 +1022,10 @@ public final class HttpApiServer implements AutoCloseable {
         try {
             parsed = JsonParser.parseString(rawBody);
         } catch (JsonSyntaxException e) {
-            return Optional.of(GSON.toJson(jsonRpcError(JsonNull.INSTANCE, -32700, "Parse error: " + e.getMessage())));
+            return Optional.of(JsonRpcDispatcher.toJsonString(
+                    jsonRpcError(JsonNull.INSTANCE, -32700, "Parse error: " + e.getMessage()), true));
         }
-        List<Class<?>> argTypes = new ArrayList<>();
+        List<Class<?>> argTypes = new ArrayList<>(2);
         argTypes.add(JsonElement.class);
         if (parsed.isJsonObject()) {
             argTypes.add(JsonObject.class);
@@ -980,7 +1041,8 @@ public final class HttpApiServer implements AutoCloseable {
                 } catch (InvocationTargetException ite) {
                     Throwable cause = ite.getCause() != null ? ite.getCause() : ite;
                     String msg = cause.getMessage() != null ? cause.getMessage() : cause.getClass().getSimpleName();
-                    return Optional.of(GSON.toJson(jsonRpcError(JsonNull.INSTANCE, -32000, msg)));
+                    return Optional.of(JsonRpcDispatcher.toJsonString(
+                            jsonRpcError(JsonNull.INSTANCE, -32000, msg), true));
                 } catch (Throwable ignored) {
                     return Optional.empty();
                 }
@@ -1000,20 +1062,115 @@ public final class HttpApiServer implements AutoCloseable {
             return s;
         }
         if (result instanceof JsonElement el) {
-            return GSON.toJson(el);
+            return JsonRpcDispatcher.toJsonString(el, true);
         }
-        return GSON.toJson(result);
+        return GSON_FALLBACK.toJson(result);
     }
 
-    private static boolean containsTraversal(String rawPath) {
-        String lower = rawPath.toLowerCase(Locale.ROOT);
-        return lower.contains("..")
-                || lower.contains("\\")
-                || lower.contains("\0")
-                || lower.contains("%2e")
-                || lower.contains("%2f")
-                || lower.contains("%5c")
-                || lower.contains("%00");
+    /**
+     * Zero-allocation validator matching {@code ^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$}
+     * (case-insensitive) after trimming surrounding whitespace.
+     */
+    static boolean isLoopbackHostHeader(String rawHost) {
+        if (rawHost == null) {
+            return false;
+        }
+        int start = 0;
+        int end = rawHost.length();
+        while (start < end && rawHost.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && rawHost.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        int len = end - start;
+        if (len < 5) {
+            return false;
+        }
+        int portStart;
+        if (len >= 9 && rawHost.regionMatches(true, start, "127.0.0.1", 0, 9)) {
+            portStart = start + 9;
+        } else if (len >= 9 && rawHost.regionMatches(true, start, "localhost", 0, 9)) {
+            portStart = start + 9;
+        } else if (rawHost.regionMatches(false, start, "[::1]", 0, 5)) {
+            portStart = start + 5;
+        } else {
+            return false;
+        }
+        if (portStart == end) {
+            return true;
+        }
+        if (rawHost.charAt(portStart) != ':') {
+            return false;
+        }
+        int digits = end - (portStart + 1);
+        if (digits < 1 || digits > 5) {
+            return false;
+        }
+        for (int i = portStart + 1; i < end; i++) {
+            char c = rawHost.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Zero-allocation validator matching {@code ^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$}.
+     */
+    private static boolean isSafeAssetPath(String path) {
+        int len = path.length();
+        if (len == 0) {
+            return false;
+        }
+        int segLen = 0;
+        for (int i = 0; i < len; i++) {
+            char c = path.charAt(i);
+            if (c == '/') {
+                if (segLen == 0) {
+                    return false;
+                }
+                segLen = 0;
+            } else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+                    || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-') {
+                segLen++;
+            } else {
+                return false;
+            }
+        }
+        return segLen > 0;
+    }
+
+    /**
+     * Single-pass zero-allocation traversal check matching {@code ..}, {@code \}, {@code \0},
+     * {@code %2e}, {@code %2f}, {@code %5c}, {@code %00} (case-insensitive).
+     */
+    static boolean containsTraversal(String rawPath) {
+        int len = rawPath.length();
+        for (int i = 0; i < len; i++) {
+            char c = rawPath.charAt(i);
+            if (c == '\\' || c == '\0') {
+                return true;
+            }
+            if (c == '.' && i + 1 < len && rawPath.charAt(i + 1) == '.') {
+                return true;
+            }
+            if (c == '%' && i + 2 < len) {
+                char h1 = rawPath.charAt(i + 1);
+                char h2 = rawPath.charAt(i + 2);
+                if (h1 == '2' && (h2 == 'e' || h2 == 'E' || h2 == 'f' || h2 == 'F')) {
+                    return true;
+                }
+                if (h1 == '5' && (h2 == 'c' || h2 == 'C')) {
+                    return true;
+                }
+                if (h1 == '0' && h2 == '0') {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static String contentTypeForAsset(String assetName) {
@@ -1026,32 +1183,50 @@ public final class HttpApiServer implements AutoCloseable {
     }
 
     private static Map<String, String> parseQueryParams(String rawQuery) {
-        Map<String, String> out = new LinkedHashMap<>();
         if (rawQuery == null || rawQuery.isEmpty()) {
-            return out;
+            return Collections.emptyMap();
         }
-        for (String pair : rawQuery.split("&")) {
-            if (pair.isEmpty()) {
-                continue;
-            }
-            int eq = pair.indexOf('=');
-            String rawKey = eq >= 0 ? pair.substring(0, eq) : pair;
-            String rawVal = eq >= 0 ? pair.substring(eq + 1) : "";
-            try {
-                String key = URLDecoder.decode(rawKey, StandardCharsets.UTF_8);
-                String val = URLDecoder.decode(rawVal, StandardCharsets.UTF_8);
-                if (!key.isEmpty()) {
-                    out.put(key, val);
+        Map<String, String> out = new LinkedHashMap<>();
+        int len = rawQuery.length();
+        int pos = 0;
+        while (pos < len) {
+            int amp = rawQuery.indexOf('&', pos);
+            int end = amp < 0 ? len : amp;
+            if (end > pos) {
+                int eq = rawQuery.indexOf('=', pos);
+                boolean hasEq = eq >= pos && eq < end;
+                String rawKey = rawQuery.substring(pos, hasEq ? eq : end);
+                String rawVal = hasEq ? rawQuery.substring(eq + 1, end) : "";
+                try {
+                    String key = decodeComponent(rawKey);
+                    String val = decodeComponent(rawVal);
+                    if (!key.isEmpty()) {
+                        out.put(key, val);
+                    }
+                } catch (IllegalArgumentException ignored) {
+                    // Ignore malformed percent-encoding instead of crashing request handling.
                 }
-            } catch (IllegalArgumentException ignored) {
-                // Ignore malformed percent-encoding instead of crashing request handling.
             }
+            if (amp < 0) {
+                break;
+            }
+            pos = amp + 1;
         }
         return out;
     }
 
+    private static String decodeComponent(String raw) {
+        if (raw.indexOf('%') < 0 && raw.indexOf('+') < 0) {
+            return raw;
+        }
+        return URLDecoder.decode(raw, StandardCharsets.UTF_8);
+    }
+
     private static JsonObject queryParamsToJson(Map<String, String> query) {
         JsonObject params = new JsonObject();
+        if (query.isEmpty()) {
+            return params;
+        }
         for (Map.Entry<String, String> entry : query.entrySet()) {
             if (!"token".equals(entry.getKey())) {
                 params.addProperty(entry.getKey(), entry.getValue());
@@ -1061,6 +1236,9 @@ public final class HttpApiServer implements AutoCloseable {
     }
 
     private static void putString(JsonObject target, Map<String, String> query, String key) {
+        if (query.isEmpty()) {
+            return;
+        }
         String val = query.get(key);
         if (val != null) {
             target.addProperty(key, val);
@@ -1068,6 +1246,9 @@ public final class HttpApiServer implements AutoCloseable {
     }
 
     private static void putInt(JsonObject target, Map<String, String> query, String key) {
+        if (query.isEmpty()) {
+            return;
+        }
         String val = query.get(key);
         if (val == null || val.isBlank()) {
             return;
@@ -1079,6 +1260,9 @@ public final class HttpApiServer implements AutoCloseable {
     }
 
     private static void putLong(JsonObject target, Map<String, String> query, String key) {
+        if (query.isEmpty()) {
+            return;
+        }
         String val = query.get(key);
         if (val == null || val.isBlank()) {
             return;
@@ -1090,6 +1274,9 @@ public final class HttpApiServer implements AutoCloseable {
     }
 
     private static void putDouble(JsonObject target, Map<String, String> query, String key) {
+        if (query.isEmpty()) {
+            return;
+        }
         String val = query.get(key);
         if (val == null || val.isBlank()) {
             return;
@@ -1104,14 +1291,17 @@ public final class HttpApiServer implements AutoCloseable {
     }
 
     private static void putBool(JsonObject target, Map<String, String> query, String key) {
+        if (query.isEmpty()) {
+            return;
+        }
         String val = query.get(key);
         if (val == null || val.isBlank()) {
             return;
         }
-        String norm = val.trim().toLowerCase(Locale.ROOT);
-        if ("true".equals(norm) || "1".equals(norm)) {
+        String trimmed = val.trim();
+        if ("true".equalsIgnoreCase(trimmed) || "1".equals(trimmed)) {
             target.addProperty(key, true);
-        } else if ("false".equals(norm) || "0".equals(norm)) {
+        } else if ("false".equalsIgnoreCase(trimmed) || "0".equals(trimmed)) {
             target.addProperty(key, false);
         }
     }
@@ -1128,12 +1318,13 @@ public final class HttpApiServer implements AutoCloseable {
     }
 
     private static void sendJson(HttpExchange exchange, int status, JsonElement body) {
-        byte[] bytes = GSON.toJson(body).getBytes(StandardCharsets.UTF_8);
-        sendBytes(exchange, status, "application/json; charset=utf-8", bytes);
+        byte[] bytes = JsonRpcDispatcher.toUtf8Bytes(body, true);
+        sendBytes(exchange, status, CONTENT_TYPE_JSON, bytes);
     }
 
     private static void sendJsonError(HttpExchange exchange, int status, String code, String message) {
-        sendJson(exchange, status, JsonUtil.err(code, message));
+        byte[] bytes = JsonRpcDispatcher.formatErrorJsonUtf8(code, message);
+        sendBytes(exchange, status, CONTENT_TYPE_JSON, bytes);
     }
 
     private static void sendEmpty(HttpExchange exchange, int status) {
@@ -1161,14 +1352,24 @@ public final class HttpApiServer implements AutoCloseable {
 
     private static boolean isClientDisconnect(Throwable t) {
         String msg = t.getMessage();
-        if (msg == null) {
+        if (msg == null || msg.isEmpty()) {
             return false;
         }
-        String lower = msg.toLowerCase(Locale.ROOT);
-        return lower.contains("broken pipe")
-                || lower.contains("connection reset")
-                || lower.contains("stream is closed")
-                || lower.contains("connection aborted");
+        return containsIgnoreCase(msg, "broken pipe")
+                || containsIgnoreCase(msg, "connection reset")
+                || containsIgnoreCase(msg, "stream is closed")
+                || containsIgnoreCase(msg, "connection aborted");
+    }
+
+    private static boolean containsIgnoreCase(String haystack, String needle) {
+        int nLen = needle.length();
+        int max = haystack.length() - nLen;
+        for (int i = 0; i <= max; i++) {
+            if (haystack.regionMatches(true, i, needle, 0, nLen)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String safeRequestPath(HttpExchange exchange) {

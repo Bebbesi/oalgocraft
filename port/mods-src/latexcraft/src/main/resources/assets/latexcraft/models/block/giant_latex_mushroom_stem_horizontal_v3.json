@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "latexcraft:block/giant_latex_mushroom_stem_top",
+    "side": "latexcraft:block/giant_latex_mushroom_stem_v3",
+    "particle": "latexcraft:block/giant_latex_mushroom_stem_v3"
+  }
+}

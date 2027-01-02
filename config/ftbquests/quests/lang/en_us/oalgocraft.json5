@@ -2635,23 +2635,23 @@
   "quest.6E9A1DB27CCA375C.quest_desc": [
     "Combine 4 Obsidian, 4 Vulcanized Rubber, and 1 Rubber Steel Block to forge Vulcanized Portal Frames for your gateway to The Latex Dimension.",
     "Build a rectangular frame and ignite it with Flint and Steel, a Fire Charge, a Processed Latex Orb, or a Black Liquid Latex Bucket.",
-    "Step through to explore 12 handcrafted biomes (10 surface + 2 deep cavern), glowing vaulted caverns, and 140 towering architectural landmarks."
+    "Step through to explore 62 handcrafted biomes (50 surface and 12 deep cavern), Molten Black Latex Lava calderas, and 206 architectural landmarks, then open the LatexCraft Omega chapter to track all 12 minerals, 9 industrial machines, and 6 Giant Bosses."
   ],
   "task.6E606E1C00D96604.title": "Gather 12 Obsidian for Portal Frames",
   "quest.3DB997F27A86CD85.title": "Chart the Latex Mega-Dungeons",
   "quest.3DB997F27A86CD85.subtitle": "Optional Exploration · LatexCraft 3/4",
   "quest.3DB997F27A86CD85.quest_desc": [
-    "Across all 12 biomes (10 surface + 2 deep cavern biomes) stand 140 handcrafted structures across 35 sets, including 15 colossal Mega-Dungeons.",
+    "Across all 62 biomes (50 surface and 12 deep cavern biomes) stand 206 handcrafted structures, including 15 colossal Mega-Dungeons, 3 Colossal Fanatic Cathedrals, 3 Megastructures, 6 Underground Dungeons, and 6 Boss Mega-Arenas.",
     "Raid the Obsidian Sovereign Colosseum, Bioluminescent Geode Basilica, Sunken Sovereign Basilica, Abyssal Brood Hive, Prime Containment Nexus, and Crimson Seraph Sanctuary.",
-    "Bring ranged firepower, Golden Carrots, and an Explorer's Compass or Abyssal Structure Compass to chart both surface monuments and vaulted deep caverns."
+    "Bring ranged firepower, Golden Carrots, and an Explorer's Compass, Abyssal Structure Compass, or Omega Boss Locator Compass to chart every surface monument and deep cavern."
   ],
-  "task.08E35EDA0C834867.title": "Survey the 12 Biomes, 140 Structures and 15 Mega-Dungeons",
+  "task.08E35EDA0C834867.title": "Survey the 62 Biomes, 206 Structures and 15 Mega-Dungeons",
   "quest.126394400E49CDF1.title": "Challenge the Latex Sovereigns",
   "quest.126394400E49CDF1.subtitle": "Optional Bosses · LatexCraft 4/4",
   "quest.126394400E49CDF1.quest_desc": [
     "Eleven apex bosses guard the secrets of The Latex Dimension: the Latex Leviathan summoned at its Altar, plus the 10 Multi-Phase Sovereigns inside their Mega-Dungeons.",
     "Overcome the Abyssal Tentacle Sovereign, Cavern Brood Mother, Chrome Architect Warden, Crimson Seraph Hydra, and the six higher Sovereigns to claim Epic Boss Trophies and Signature Boss Weapons.",
-    "Display your Trophies on sculpted pedestals or forge them into Boss Relic Charms for passive aquatic, cavern, kinetic, and radiant buffs."
+    "Display your Trophies on sculpted pedestals, forge Boss Relic Charms, and open the LatexCraft Omega chapter to challenge all 6 Colossal Giant Bosses in their dedicated Mega-Arenas."
   ],
   "task.6E8DA5DD57F745DD.title": "Confront the Latex Leviathan and 10 Sovereigns",
   "quest.069AA288DDB59B77.title": "Brew Latex Dimension Elixirs",
@@ -3315,6 +3315,15 @@
     "Use the rewarded Rocket Engineer Table to design custom engines, fuel tanks, and Moon launch schedules."
   ],
   "task.72C3DC76F90FB527.title": "Craft Rocket Controls",
+  "quest.0AE9FBE1037A9D64.title": "Chart Creating Space Lunar Routes",
+  "quest.0AE9FBE1037A9D64.subtitle": "Optional · Creating Space",
+  "quest.0AE9FBE1037A9D64.quest_desc": [
+    "Launch a custom Creating Space contraption rocket to chart Earth Orbit, Moon Orbit, and Creating Space's Moon.",
+    "Stock liquid oxygen and hydrogen from your electrolyzers before firing your engines for lunar transfer."
+  ],
+  "task.3C410262BB85A15C.title": "Reach Creating Space Earth Orbit",
+  "task.722DF1C407D08802.title": "Land on Creating Space's Moon",
+  "task.5C7437E8AD9902A2.title": "Reach Creating Space Moon Orbit",
   "quest.286C861B2424C7A8.title": "Master AE2 Patterns and DISKs",
   "quest.286C861B2424C7A8.subtitle": "Optional · AE2 Ecosystem",
   "quest.286C861B2424C7A8.quest_desc": [
@@ -3660,9 +3669,12 @@
   "quest.3E90A607EEF68592.subtitle": "Optional · Creating Space",
   "quest.3E90A607EEF68592.quest_desc": [
     "Upgrade from basic orbital gear to a Creating Space Advanced Spacesuit Helmet built for harsh Martian and Venusian sorties.",
-    "Mount the rewarded Flight Recorder inside your rocket cabin to log every interplanetary mission."
+    "Chart Creating Space's Mars Orbit, Mars, and Venus with your contraption rocket, then mount the rewarded Flight Recorder to log every interplanetary mission."
   ],
   "task.53FC4F24D32D1924.title": "Craft an Advanced Spacesuit Helmet",
+  "task.2DB4FD2873DE5D56.title": "Reach Creating Space Mars Orbit",
+  "task.10B6575974450CA9.title": "Land on Creating Space's Mars",
+  "task.643FA7C5B21F0AAC.title": "Land on Creating Space's Venus",
   "quest.7156400BA128D4D3.title": "Launch a Dyson Swarm",
   "quest.7156400BA128D4D3.subtitle": "Optional · Dyson Cube Project",
   "quest.7156400BA128D4D3.quest_desc": [
@@ -3761,14 +3773,14 @@
     "Enshrine all 10 Epic Boss Trophies on their 3D pedestals, wield all 10 Signature Boss Weapons, and equip all 10 Boss Relic Charms to complete the Grand Sovereign Apotheosis."
   ],
   "task.13E75F2FB4F73E04.title": "Conquer Bosses 9 and 10 to Complete the 10/10 Supreme Pantheon",
-  "quest.46C1A50637AA7E50.title": "Chart the 140 Eternal Monuments",
-  "quest.46C1A50637AA7E50.subtitle": "Optional Eternal Atlas · 140/140 Structures and 61 Species",
+  "quest.46C1A50637AA7E50.title": "Chart the 206 Eternal Monuments",
+  "quest.46C1A50637AA7E50.subtitle": "Optional Eternal Atlas · 206/206 Structures and 100 Species",
   "quest.46C1A50637AA7E50.quest_desc": [
-    "Survey all 140 handcrafted Latex Dimension monuments across 35 structure sets and 12 biomes—crowning 15 colossal Mega-Structures including the Velvet Imperial Palace (#11), Obsidian Eclipse Citadel (#12), Velvet Abyss Sanctum (#13), Bioluminescent Geode Basilica (#14), and Obsidian Sovereign Colosseum (#15).",
-    "Encounter all 61 Living Species across 10 surface and 2 deep-cavern biomes—including both rideable mounts plus the Geode Crystal Crab, Abyssal Magma Salamander, Velvet Spore Drifter, and Obsidian Gargoyle Stalker.",
-    "Collect all 6 playable Latex Music Discs, hang all 12 original Latex Dimension Paintings, finish all 100 LatexCraft Advancements, and perform a gothic chord on the Obsidian Pipe Organ in your Royal Cathedral Gallery."
+    "Survey all 206 handcrafted Latex Dimension monuments across 62 biomes—crowning 15 Mega-Dungeons, 3 Colossal Fanatic Cathedrals, 3 Megastructures, 6 Underground Dungeons, and 6 Giant Boss Mega-Arenas.",
+    "Encounter all 100 Living Species across 50 surface and 12 deep-cavern biomes—including both rideable mounts, 15 bioluminescent aquatic species, 18 Omega biome and cavern mobs, and 6 Colossal Giant Bosses.",
+    "Collect all 6 playable Latex Music Discs, hang all 12 original Latex Dimension Paintings, finish all 100 LatexCraft Advancements, and complete the LatexCraft Omega chapter."
   ],
-  "task.5420B483880BF78A.title": "Chart All 140 Monuments, 12 Biomes, 61 Species, 6 Discs, 12 Paintings, and 100 Advancements",
+  "task.5420B483880BF78A.title": "Chart All 206 Monuments, 62 Biomes, 100 Species, and 100 Advancements",
   "quest.75468DEAD31CB89B.title": "Complete the Cosmic Age",
   "quest.75468DEAD31CB89B.subtitle": "Mandatory Age milestone",
   "quest.75468DEAD31CB89B.quest_desc": [
@@ -4868,6 +4880,236 @@
     "Gear up with full buffs, totems, and friends if playing co-op, then slay the guardian to conquer OalgoCraft."
   ],
   "task.4B963074718E7505.title": "Defeat The Singularity",
+  "chapter.2AB5012E9C1D4C31.title": "LatexCraft Omega",
+  "chapter.2AB5012E9C1D4C31.subtitle": "Conquer the 62-biome Latex Dimension, 12 new minerals, 9 industrial machines, V3 arsenal, and all 6 Colossal Giant Bosses.",
+  "quest.4C52D553A32CD5A5.title": "Enter the Expanded Latex Dimension",
+  "quest.4C52D553A32CD5A5.subtitle": "Omega Entry · Age 9",
+  "quest.4C52D553A32CD5A5.quest_desc": [
+    "Build a Vulcanized Portal Frame rectangle and ignite it to cross into the expanded 62-biome Latex Dimension spanning Y -64 to 320.",
+    "Fifty new biomes join the twelve original realms across lush canopies, volcanic calderas, bioluminescent oceans, crystalline plateaus, and deep caverns.",
+    "Open your Latex Codex anytime for bilingual illustrated guides to all 206 structures, 100 living species, 12 minerals, 9 machines, and 6 Giant Bosses."
+  ],
+  "task.4D646C9EDBBBA313.title": "Enter the Latex Dimension",
+  "quest.58A3A4EC358F6B07.title": "Survive Molten Black Latex Lava",
+  "quest.58A3A4EC358F6B07.subtitle": "Volcanic Hazard · LatexCraft Omega",
+  "quest.58A3A4EC358F6B07.quest_desc": [
+    "Venture into the Molten Latex Caldera where incandescent cascades of Molten Black Latex Lava carve glowing obsidian canyons.",
+    "Scoop a Molten Black Latex Bucket to power your industrial foundry while dodging Volcanic Magma Slimes and Molten Latex Striders.",
+    "Bring Obsidian Aegis elixirs and note that movement through liquid latex and liquid goo has been streamlined for agile combat."
+  ],
+  "task.7A236D01A4D5C439.title": "Discover the Molten Latex Caldera",
+  "task.5E88655A009BEAEE.title": "Collect a Molten Black Latex Bucket",
+  "quest.7F08998DB72962CB.title": "Mine Vulcanized Dimension Ores",
+  "quest.7F08998DB72962CB.subtitle": "Minerals Tier 1 · LatexCraft Omega",
+  "quest.7F08998DB72962CB.quest_desc": [
+    "Every vanilla and tech ore in the Latex Dimension generates cleanly inside Vulcanized and Abyssal host rock with zero grey-stone patches.",
+    "Excavate Vulcanized Basalt seams alongside Tier-1 Vulcanite and Carbon-Black Shale veins across surface crags and upper caverns.",
+    "Vulcanite sulfur catalysts and Carbon-Black Dust anchor your first industrial vulcanization and polymer extrusion runs."
+  ],
+  "task.49AEF9D09A7C7ECA.title": "Gather 16 Vulcanized Basalt",
+  "task.57EAFD50507A87C3.title": "Mine 8 Raw Vulcanite",
+  "task.0ADFB0DB42A2D319.title": "Mine 8 Carbon-Shale Chunks",
+  "quest.08FF104E1534C631.title": "Dive into the Bioluminescent Abyss",
+  "quest.08FF104E1534C631.subtitle": "Aquatic Frontier · LatexCraft Omega",
+  "quest.08FF104E1534C631.quest_desc": [
+    "Explore ten radiant aquatic biomes including the Bioluminescent Trench, Neon Coral-Goo Reef, Luminous Kelp Abyss, and Abyssal Thermal Chimneys.",
+    "Fifteen glowing aquatic species patrol these seas—from Opalescent Koi and Phosphor Nautiluses to Bioluminescent Sharks and Radiant Sea Serpents.",
+    "Harvest Abyssal Kelp and glowing marine drops to supply your Bio-Resin Synthesizer with luminous gel and aquatic light modules."
+  ],
+  "task.497BF11BFF23EE32.title": "Discover the Bioluminescent Trench",
+  "task.0D31854C5C8DA5EF.title": "Discover the Neon Coral-Goo Reef",
+  "quest.33E65B9B0BFB4D23.title": "Refine Elastium and Polymer Alloys",
+  "quest.33E65B9B0BFB4D23.subtitle": "Minerals Tier 2 · LatexCraft Omega",
+  "quest.33E65B9B0BFB4D23.quest_desc": [
+    "Dig deeper into Vulcanized and Abyssal strata to harvest four core structural minerals: Elastium, Ferro-Polymer, Chrome-Ferrite, and Obsidian-Rubber Quartz.",
+    "Elastium and Ferro-Polymer form flexible conduits and reinforced machine casings, while Chrome-Ferrite and Obsidian Quartz withstand extreme crucible heat.",
+    "Process raw ores through the Polymer Centrifuge or Create and Mekanism compat lines to maximize ingot and plate output."
+  ],
+  "task.7EAB538648857D84.title": "Mine 8 Raw Elastium",
+  "task.5011D35C13055BC2.title": "Mine 8 Raw Ferro-Polymer",
+  "task.261DCBD58DFEF81E.title": "Mine 8 Raw Chrome-Ferrite",
+  "task.6D8F41532FFAE3A6.title": "Mine 8 Obsidian-Quartz Shards",
+  "quest.3DE2B17ADBD7C072.title": "Industrial Vulcanizer and Extruder",
+  "quest.3DE2B17ADBD7C072.subtitle": "Industrial Chain 1/4 · LatexCraft Omega",
+  "quest.3DE2B17ADBD7C072.quest_desc": [
+    "Upgrade your workshop with the Industrial Vulcanizer to mass-produce Vulcanized Rubber Sheets, Reinforced Elastomer Plates, and Hardened Latex Cores.",
+    "Pair it with the High-Pressure Polymer Extruder to draw Latex-Insulated Cables, Armored Tubing, High-Tension Elastic Bands, and Polymer-Steel Weapon Chassis.",
+    "Every Omega machine integrates full JEI recipe tabs so you can trace multi-step polymer recipes straight from the GUI."
+  ],
+  "task.0A1861E8470EF96C.title": "Craft an Industrial Vulcanizer",
+  "task.7FAFD7C54D074021.title": "Craft a High-Pressure Polymer Extruder",
+  "quest.11AD2515F90F7E02.title": "Descend into the -64 Deep Caverns",
+  "quest.11AD2515F90F7E02.subtitle": "Subterranean Frontier · LatexCraft Omega",
+  "quest.11AD2515F90F7E02.quest_desc": [
+    "Tunnel beneath Y +24 into ten brand-new subterranean cavern biomes stretching all the way down to bedrock at Y -64.",
+    "Navigate the Molten Latex Magma Vault and Abyssal Geode Labyrinth while evading Cavern Echo Stalkers, Subterranean Drill Worms, and Goo Mimic Chests.",
+    "These deep vaults conceal rich veins of Abyssal Latexite, Prismatic Amber, and Aether-Elastomer along with six sealed Underground Dungeons."
+  ],
+  "task.3CF1C3F82C89F0E3.title": "Discover the Molten Latex Magma Vault",
+  "task.78AD1A1F8B302313.title": "Discover the Abyssal Geode Labyrinth",
+  "quest.4C93F0AC55AB67FA.title": "Harvest Catalysts and Luminous Crystals",
+  "quest.4C93F0AC55AB67FA.subtitle": "Minerals Tier 3 · LatexCraft Omega",
+  "quest.4C93F0AC55AB67FA.quest_desc": [
+    "Track down three rare reactive minerals across bioluminescent reefs, crimson steppes, and crystalline ridges: Bioluminescent Phosphorite, Cinnabar Catalyst, and Silicone-Beryl.",
+    "Phosphor Crystals illuminate deep-sea sensors and Bio-Resin synthesis, while Cinnabar and Silicone-Beryl drive high-pressure curing autoclaves.",
+    "Stockpile Refined Silicone and Cinnabar Dust before scaling your refinery to late-tier Omega alloys."
+  ],
+  "task.401D16BBC4EA8730.title": "Harvest 6 Glowing Phosphor Crystals",
+  "task.54EBDD34159E0C68.title": "Harvest 6 Cinnabar Crystals",
+  "task.4F95A8C586DCABB0.title": "Harvest 6 Silicone-Beryl Crystals",
+  "quest.05481C1CA293F242.title": "Molten Foundry and Steel-Rubber Laminator",
+  "quest.05481C1CA293F242.subtitle": "Industrial Chain 2/4 · LatexCraft Omega",
+  "quest.05481C1CA293F242.quest_desc": [
+    "Construct the Molten Latex Foundry to smelt Obsidian-Rubber Ingots, Molten-Latex Steel Ingots, Tempered Crucible Plates, and Crimson Catalysts.",
+    "Build the Steel-Rubber Laminator alongside it to bond Armored Rubber-Steel Plates, Ballistic Elastomer Mesh, Containment Bulkheads, and Boss-Tier Armor Linings.",
+    "Together these two machines forge the reinforced hulls and weapon blanks required to survive the six Colossal Boss Mega-Arenas."
+  ],
+  "task.4EB05A74D33AEDA3.title": "Craft a Molten Latex Foundry",
+  "task.5852141F07D0E54B.title": "Craft a Steel-Rubber Laminator",
+  "quest.65AE696E6F395A41.title": "Delve the Deep Subterranean Dungeons",
+  "quest.65AE696E6F395A41.subtitle": "Subterranean Raids · LatexCraft Omega",
+  "quest.65AE696E6F395A41.quest_desc": [
+    "Six dedicated Underground Dungeons lie hidden inside the deep cavern strata: Fanatic Catacombs, Flooded Bioluminescent Vault, Molten Crucible Mines, Abyssal Geode Prison, Containment Sublevel 9, and Deep Elastomer Reliquary.",
+    "Breach both the Flooded Bioluminescent Vault and the Molten Crucible Mines to recover rare deep-core treasure and mineral caches.",
+    "Watch every corridor for Goo Mimic Chests, Ferro-Polymer Sentinels, and Cenobite Wardens guarding the sealed vaults."
+  ],
+  "task.78864AA3663986E7.title": "Locate a Flooded Bioluminescent Vault",
+  "task.5D583277B41F86F0.title": "Locate the Molten Crucible Mines",
+  "quest.30DE603F3B245E9C.title": "Claim Deep-Core Omega Minerals",
+  "quest.30DE603F3B245E9C.subtitle": "Minerals Tier 4 · LatexCraft Omega",
+  "quest.30DE603F3B245E9C.quest_desc": [
+    "Complete all twelve LatexCraft-exclusive minerals by unearthing the apex triad from the deepest abyssal seams: Abyssal Deep-Core Latexite, Prismatic Resin Amber, and Aether-Elastomer Cores.",
+    "These endgame crystals and ingots are indispensable for crafting the Omega Boss Locator Compass and curing Boss Signature Weapons.",
+    "Process every ore chunk in your Polymer Centrifuge and Curing Autoclave to stretch every precious deep-core vein."
+  ],
+  "task.73CC84F09AE4979C.title": "Mine 6 Raw Abyssal Latexite",
+  "task.200485C9D70DDA53.title": "Mine 6 Prismatic Amber Gems",
+  "task.028948B28F79F01A.title": "Mine 6 Aether-Elastomer Shards",
+  "quest.4790C60B3C8C693A.title": "Polymer Centrifuge and Curing Autoclave",
+  "quest.4790C60B3C8C693A.subtitle": "Industrial Chain 3/4 · LatexCraft Omega",
+  "quest.4790C60B3C8C693A.quest_desc": [
+    "Install the Polymer Centrifuge and Ore Refinery to separate raw dimension ores into high-purity mineral dusts, catalyst byproducts, and bonus polymer yields.",
+    "Build the Pressurized Curing Autoclave to vulcanize high-tier alloy plates and forge Boss Signature Weapons from Giant Boss cores under extreme pressure.",
+    "Both machines support fluid automation and dual-tank piping for uninterrupted industrial operation."
+  ],
+  "task.0E0029C8C3A6B1C5.title": "Craft a Polymer Centrifuge",
+  "task.4D262D9E802DBF85.title": "Craft a Pressurized Curing Autoclave",
+  "quest.2EAA3E1ABAC1CB80.title": "Forge the V3 Heavy Melee Arsenal",
+  "quest.2EAA3E1ABAC1CB80.subtitle": "Omega Weapons · LatexCraft Omega",
+  "quest.2EAA3E1ABAC1CB80.quest_desc": [
+    "Craft three signature V3 close-quarters weapons to break through heavy boss armor: the Rubber-Steel Greatsword, Pressurized Latex Sawblade, and Molten Latex Flail.",
+    "Complement your armory with the Elastic Shock Hammer and Fanatic Censer Scythe whenever you need knockback shockwaves or sweeping crowd control.",
+    "Each V3 weapon features bespoke 3D geometry and calibrated combat mechanics tuned for multi-phase boss encounters."
+  ],
+  "task.727EE3BF94823C54.title": "Craft a Rubber-Steel Greatsword",
+  "task.184E4617352C69F0.title": "Craft a Pressurized Latex Sawblade",
+  "task.1A1D6C97ABAA911B.title": "Craft a Molten Latex Flail",
+  "quest.2B61F169CD836EB4.title": "Storm the Colossal Fanatic Cathedrals",
+  "quest.2B61F169CD836EB4.subtitle": "Monuments · LatexCraft Omega",
+  "quest.2B61F169CD836EB4.quest_desc": [
+    "Three soaring Colossal Fanatic Cathedrals dominate the Latex Dimension skyline: the Grand Basilica of the Black Sheen, Crimson Abbey of Vulcanization, and Obsidian Pantheon of the Zealots.",
+    "Battle Zealot Acolytes, Choristers, Flagellants, and Cenobite Wardens across vaulted naves while searching for ritual relics and sanctuary loot.",
+    "Also keep watch for the three Colossal Megastructures—the Abyssal Temple, Containment Complex, and Obsidian Spire Citadel—spanning the 206-structure atlas."
+  ],
+  "task.53C9CE4DEB6F1A3E.title": "Find the Grand Basilica of the Black Sheen",
+  "task.03BA67627A4244A3.title": "Find the Obsidian Pantheon of the Zealots",
+  "quest.0FBF1C1B60D00B3B.title": "Bio Synthesizer, Infuser and Condenser",
+  "quest.0FBF1C1B60D00B3B.subtitle": "Industrial Chain 4/4 · LatexCraft Omega",
+  "quest.0FBF1C1B60D00B3B.quest_desc": [
+    "Complete all nine Omega industrial machines by deploying the Vacuum Latex Condenser to condense atmospheric rubber pearls and mist canisters passively.",
+    "Build the Bioluminescent Resin Synthesizer to culture Neon Conduit Cores and Luminous Polymer Resin from marine phosphorite.",
+    "Finish with the Latex-Steel Infusion Chamber, your master workstation for infusing Giant Boss cores into all six Boss Signature Weapons."
+  ],
+  "task.170D05D7DCFFC2B8.title": "Craft a Bioluminescent Resin Synthesizer",
+  "task.273A0899E1190F2F.title": "Craft a Latex-Steel Infusion Chamber",
+  "task.1786D59C93C5B580.title": "Craft a Vacuum Latex Condenser",
+  "quest.169AED9B1D36602B.title": "Master V3 Ranged and Tactical Gear",
+  "quest.169AED9B1D36602B.subtitle": "Tactical Loadout · LatexCraft Omega",
+  "quest.169AED9B1D36602B.quest_desc": [
+    "Equip the Chrome-Polymer Repeating Crossbow for rapid ranged bursts—and explore the Vulcanized Rail Harpoon, Abyssal Bioluminescent Trident, Molten Core Conduit Staff, and Elastic Tendril Grapple Whip.",
+    "Pair your weapons with the Elastomer Grappling Hook to swing across caldera chasms and dodge sweeping boss beams.",
+    "Raise the Ferro-Polymer Riot Shield or Prismatic Barrier Aegis to absorb devastating multi-phase Giant Boss slams."
+  ],
+  "task.548C03C20CB3EE23.title": "Craft a Chrome-Polymer Repeating Crossbow",
+  "task.3CC7DF3B0D56F51F.title": "Craft an Elastomer Grappling Hook",
+  "task.666EBDBD376F444C.title": "Craft a Ferro-Polymer Riot Shield",
+  "task.5E7B919C14590D57.title": "Craft a Prismatic Barrier Aegis",
+  "quest.7EA8A49367F135D3.title": "Forge the Omega Boss Locator Compass",
+  "quest.7EA8A49367F135D3.subtitle": "Boss Tracking · LatexCraft Omega",
+  "quest.7EA8A49367F135D3.quest_desc": [
+    "Combine an Abyssal Structure Compass with Abyssal Latexite, Phosphor Crystal, Polished Obsidian Quartz, and Prismatic Amber to forge the Omega Boss Locator Compass.",
+    "Use it inside the Latex Dimension to cycle across all fifteen Omega landmarks: the 6 Colossal Boss Mega-Arenas, 3 Fanatic Cathedrals, and 6 Underground Dungeons.",
+    "Follow the glowing directional beacon straight to each arena's Summoning Altar and prepare for six epic multi-phase trials."
+  ],
+  "task.11B6202729F94BD4.title": "Craft the Omega Boss Locator Compass",
+  "quest.3B77F6BE2B7CE387.title": "Slay the Obsidian Latex Leviathan",
+  "quest.3B77F6BE2B7CE387.subtitle": "Giant Boss 1/6 · Caldera Crucible",
+  "quest.3B77F6BE2B7CE387.quest_desc": [
+    "Track the Caldera Crucible Mega-Arena and activate the Caldera Leviathan Summon Altar to awaken Giant Boss 1: the 920-HP Obsidian Latex Leviathan.",
+    "Survive its volcanic geyser slams, molten breath waves, and caldera fury phase to claim the Obsidian Leviathan Heart.",
+    "Infuse or autoclave the Heart to forge Leviathan's Magma Cleaver, unleashing superheated volcanic cleaves."
+  ],
+  "task.3AAD8D0B23F7F826.title": "Enter the Caldera Crucible Mega-Arena",
+  "task.7FBA057B3B580B12.title": "Slay the Obsidian Latex Leviathan",
+  "task.03E48C3A9679736A.title": "Forge Leviathan's Magma Cleaver",
+  "quest.0220FCC745B5F99A.title": "Slay the Arch-Zealot High Inquisitor",
+  "quest.0220FCC745B5F99A.subtitle": "Giant Boss 2/6 · Fanatic Basilica",
+  "quest.0220FCC745B5F99A.quest_desc": [
+    "Enter the Fanatic Basilica Mega-Arena and trigger the Inquisitor Basilica Summon Altar to confront Giant Boss 2: the 860-HP Arch-Zealot High Inquisitor of Latex.",
+    "Break through its zealous judgments, crimson censer shockwaves, and inquisitorial summons to claim the High Inquisitor's Crimson Seal Relic.",
+    "Forge Inquisitor's Judgment Halberd in your Curing Autoclave or Latex-Steel Infusion Chamber to wield crimson sweeping verdicts."
+  ],
+  "task.33E7020654F37AE2.title": "Enter the Fanatic Basilica Mega-Arena",
+  "task.6E95213C8630E347.title": "Slay the Arch-Zealot High Inquisitor",
+  "task.704AD28793B232DD.title": "Forge Inquisitor's Judgment Halberd",
+  "quest.3E6C8E5A0B6D5739.title": "Slay the Abyssal Kraken-Empress",
+  "quest.3E6C8E5A0B6D5739.subtitle": "Giant Boss 3/6 · Abyssal Maw",
+  "quest.3E6C8E5A0B6D5739.quest_desc": [
+    "Locate the Abyssal Maw Mega-Arena beneath the glowing seas and ignite the Abyssal Kraken Summon Altar to face Giant Boss 3: the 960-HP Abyssal Bioluminescent Kraken-Empress.",
+    "Evade her Abyssal Phosphor Orbs, crushing tidal undertows, and bioluminescent tentacle barrages to claim the Abyssal Empress Pearl.",
+    "Infuse or autoclave the Pearl into Kraken's Abyssal Scepter to command radiant deep-sea surges."
+  ],
+  "task.7673122F4A545941.title": "Enter the Abyssal Maw Mega-Arena",
+  "task.59C26679CC294E34.title": "Slay the Abyssal Kraken-Empress",
+  "task.5D5307DEC89F16FF.title": "Forge Kraken's Abyssal Scepter",
+  "quest.35311CAB43D3F6A1.title": "Slay the Ferro-Polymer Juggernaut",
+  "quest.35311CAB43D3F6A1.subtitle": "Giant Boss 4/6 · Titan Foundry",
+  "quest.35311CAB43D3F6A1.quest_desc": [
+    "Infiltrate the Titan Foundry Mega-Arena and trigger the Juggernaut Foundry Summon Console to battle Giant Boss 4: the 1020-HP Ferro-Polymer Juggernaut.",
+    "Weather its seismic stomps, armored bull-charges, plasma cannon volleys, and overdrive shield phase to claim the Juggernaut Reactor Core.",
+    "Forge Juggernaut's Pilebunker Gauntlet in your Autoclave or Infusion Chamber to unleash pneumatic armor-cracking strikes."
+  ],
+  "task.296B27F3462CD032.title": "Enter the Titan Foundry Mega-Arena",
+  "task.0B7E499C03C4E66C.title": "Slay the Ferro-Polymer Juggernaut",
+  "task.38DEC2861C874CAF.title": "Forge Juggernaut's Pilebunker Gauntlet",
+  "quest.5D0B469354D3C936.title": "Slay the Prismatic Resin Seraph",
+  "quest.5D0B469354D3C936.subtitle": "Giant Boss 5/6 · Prismatic Sanctum",
+  "quest.5D0B469354D3C936.quest_desc": [
+    "Ascend into the Prismatic Sanctum Mega-Arena and activate the Prismatic Seraph Summon Altar to challenge Giant Boss 5: the 880-HP Prismatic Resin Seraph.",
+    "Dodge its sweeping prism beams, crystalline shard barrages, and blinding supernova phase shift to claim the Seraph Prism Crown.",
+    "Forge Seraph's Prismatic Lance in your Curing Autoclave or Latex-Steel Infusion Chamber to pierce enemies with refracted light."
+  ],
+  "task.561D7A38CDD9B03C.title": "Enter the Prismatic Sanctum Mega-Arena",
+  "task.6B892B317CF94113.title": "Slay the Prismatic Resin Seraph",
+  "task.7346E5C00CB7BF63.title": "Forge Seraph's Prismatic Lance",
+  "quest.1659528FBBA98CD5.title": "Slay the Primordial Goo-Mother Hive",
+  "quest.1659528FBBA98CD5.subtitle": "Giant Boss 6/6 · Brood Nexus",
+  "quest.1659528FBBA98CD5.quest_desc": [
+    "Descend into the Brood Nexus Mega-Arena and awaken the Brood Nexus Summoning Altar to confront Giant Boss 6: the colossal 1080-HP Primordial Goo-Mother Hive.",
+    "Endure its goo eruptions, broodling hatch pods, engulfing floodwaves, and gravity vortex phase to claim the Primordial Brood Core.",
+    "Forge Goo-Mother's Hive Blade in your Autoclave or Infusion Chamber to complete the six-weapon Omega Boss Signature Arsenal."
+  ],
+  "task.7B41B5E7F5EC1B27.title": "Enter the Brood Nexus Mega-Arena",
+  "task.4DA7CD0F19F8671C.title": "Slay the Primordial Goo-Mother Hive",
+  "task.62BBB923AA2FF4F5.title": "Forge Goo-Mother's Hive Blade",
+  "quest.335E9A2FEDE93FB4.title": "LatexCraft Omega Grand Mastery",
+  "quest.335E9A2FEDE93FB4.subtitle": "Omega Finale · LatexCraft Omega",
+  "quest.335E9A2FEDE93FB4.quest_desc": [
+    "You have conquered the 62-biome Latex Dimension, survived Molten Black Latex Lava, mined all 12 exclusive minerals, and commissioned all 9 industrial machines.",
+    "Every one of the 6 Colossal Giant Bosses has fallen inside its dedicated Mega-Arena and all 6 Boss Signature Weapons now answer your hand.",
+    "Claim your Omega Grand Mastery tribute and stand unrivaled as Sovereign of the Expanded Latex Dimension."
+  ],
+  "task.1C355836D6952A02.title": "Claim the LatexCraft Omega Grand Mastery Seal",
   "chapter_group.1B2FEC7F7EC3259E.title": "Mod Compendium",
   "chapter_group.39788EFD0715B3B0.title": "Resources and Materials",
   "chapter_group.6F57329277F38202.title": "Bestiary",

@@ -19,10 +19,18 @@ public static class KeybindMigration
     /// <summary>Raise this when a release ships a new layout.</summary>
     public const int CurrentVersion = 1;
 
+    /// <summary>Raise this when adding a targeted one-time conflict resolver for upgraded players.</summary>
+    public const int CurrentClashMigrationVersion = 1;
+
     public const string DefaultsRelativePath = "config/defaultoptions/keybindings.txt";
     public const string ReleasedRelativePath = "config/defaultoptions/released_keybinds.json";
 
     private const string KeyPrefix = "key_";
+    private const string IrisToggleShadersKey = "iris.keybind.toggleShaders";
+    private const string SkyAestheticsOpenEditorKey = "key.sky_aesthetics.open_editor";
+    private const string LegacyConflictKey = "key.keyboard.k";
+    private const string DefaultIrisToggleShadersValue = "key.keyboard.f8";
+    private const string UnboundKeyValue = "key.keyboard.unknown";
 
     /// <summary>
     /// Returns <paramref name="optionsText"/> with the keys of <paramref name="defaultsText"/>, or the same text when the
@@ -101,6 +109,149 @@ public static class KeybindMigration
         {
             // Never fail pack sync over keybinds: the player's file is still as it was.
             return false;
+        }
+    }
+
+    /// <summary>
+    /// Targeted, one-time clash resolver for upgraded <c>options.txt</c> files that skipped full-layout
+    /// migration (for example because the player customized another key or already carried
+    /// <c>KeybindMigrationVersion=1</c> from an earlier install): resolves the legacy <c>K</c> collision where
+    /// Iris (<c>iris.keybind.toggleShaders</c>) and/or SkyAesthetics (<c>key.sky_aesthetics.open_editor</c>)
+    /// still hold their old <c>key.keyboard.k</c> mod defaults alongside another <c>K</c> bind (such as
+    /// Pufferfish's Skills). Never touches intentional solo binds or moves onto an already-occupied key.
+    /// </summary>
+    public static (string Content, bool Changed) MigrateKnownClashesContent(string optionsText, string? defaultsText = null)
+    {
+        ArgumentNullException.ThrowIfNull(optionsText);
+
+        var options = ReadKeys(optionsText);
+        if (options.Count == 0)
+            return (optionsText, false);
+
+        var defaults = string.IsNullOrEmpty(defaultsText) ? null : ReadKeys(defaultsText);
+        var desiredIris = defaults is not null && defaults.TryGetValue(IrisToggleShadersKey, out var defIris)
+            ? defIris
+            : DefaultIrisToggleShadersValue;
+        var desiredSky = defaults is not null && defaults.TryGetValue(SkyAestheticsOpenEditorKey, out var defSky)
+            ? defSky
+            : UnboundKeyValue;
+
+        var keysOnK = 0;
+        var targetIrisOccupied = false;
+        foreach (var (name, value) in options)
+        {
+            if (string.Equals(value, LegacyConflictKey, StringComparison.Ordinal))
+                keysOnK++;
+            if (!string.Equals(name, IrisToggleShadersKey, StringComparison.Ordinal) &&
+                string.Equals(value, desiredIris, StringComparison.Ordinal))
+                targetIrisOccupied = true;
+        }
+
+        // Only resolve when K is genuinely colliding with at least one other binding in options.txt.
+        if (keysOnK < 2)
+            return (optionsText, false);
+
+        var remaps = new Dictionary<string, string>(2, StringComparer.Ordinal);
+        if (options.TryGetValue(IrisToggleShadersKey, out var irisValue) &&
+            string.Equals(irisValue, LegacyConflictKey, StringComparison.Ordinal) &&
+            !string.Equals(desiredIris, LegacyConflictKey, StringComparison.Ordinal) &&
+            !targetIrisOccupied)
+        {
+            remaps[IrisToggleShadersKey] = desiredIris;
+        }
+
+        if (options.TryGetValue(SkyAestheticsOpenEditorKey, out var skyValue) &&
+            string.Equals(skyValue, LegacyConflictKey, StringComparison.Ordinal) &&
+            string.Equals(desiredSky, UnboundKeyValue, StringComparison.Ordinal))
+        {
+            remaps[SkyAestheticsOpenEditorKey] = desiredSky;
+        }
+
+        if (remaps.Count == 0)
+            return (optionsText, false);
+
+        var builder = new StringBuilder(optionsText.Length + 64);
+        var changed = false;
+        for (var index = 0; index < optionsText.Length;)
+        {
+            var newline = optionsText.IndexOf('\n', index);
+            var end = newline < 0 ? optionsText.Length : newline + 1;
+            var line = optionsText[index..end];
+            var body = line.TrimEnd('\r', '\n');
+            if (TryReadKey(body, out var name, out var value) &&
+                remaps.TryGetValue(name, out var wanted) &&
+                !string.Equals(value, wanted, StringComparison.Ordinal))
+            {
+                builder.Append(KeyPrefix).Append(name).Append(':').Append(wanted).Append(line, body.Length, line.Length - body.Length);
+                changed = true;
+            }
+            else
+            {
+                builder.Append(line);
+            }
+            index = end;
+        }
+        return changed ? (builder.ToString(), true) : (optionsText, false);
+    }
+
+    /// <summary>
+    /// Resolves known legacy keybind clashes in <c>options.txt</c> of <paramref name="gameDirectory"/>.
+    /// Returns <c>true</c> when handled (updated, already clash-free, or fresh install without <c>options.txt</c>),
+    /// and <c>false</c> when it should be retried on the next sync (for example if the file was transiently locked).
+    /// </summary>
+    public static bool MigrateKnownClashes(string gameDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(gameDirectory))
+            return false;
+
+        var optionsPath = Path.Combine(gameDirectory, "options.txt");
+        try
+        {
+            if (!File.Exists(optionsPath) || File.GetAttributes(optionsPath).HasFlag(FileAttributes.ReparsePoint))
+                return true;
+
+            var defaultsPath = Path.Combine(gameDirectory, DefaultsRelativePath);
+            var defaultsText = File.Exists(defaultsPath) ? File.ReadAllText(defaultsPath) : null;
+            var (updated, changed) = MigrateKnownClashesContent(File.ReadAllText(optionsPath), defaultsText);
+            if (!changed)
+                return true;
+
+            var temporary = $"{optionsPath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
+            try
+            {
+                File.WriteAllText(temporary, updated, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ClearReadOnlyIfPresent(optionsPath);
+                File.Move(temporary, optionsPath, overwrite: true);
+                return true;
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(temporary))
+                        File.Delete(temporary);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                }
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private static void ClearReadOnlyIfPresent(string path)
+    {
+        try
+        {
+            var attrs = File.GetAttributes(path);
+            if (!attrs.HasFlag(FileAttributes.ReparsePoint) && attrs.HasFlag(FileAttributes.ReadOnly))
+                File.SetAttributes(path, attrs & ~FileAttributes.ReadOnly);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or FileNotFoundException)
+        {
         }
     }
 

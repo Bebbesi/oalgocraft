@@ -1499,11 +1499,11 @@
       "subtitle_it": "Facoltativa · Creating Space",
       "description": [
         "Upgrade from basic orbital gear to a Creating Space Advanced Spacesuit Helmet built for harsh Martian and Venusian sorties.",
-        "Mount the rewarded Flight Recorder inside your rocket cabin to log every interplanetary mission."
+        "Chart Creating Space's Mars Orbit, Mars, and Venus with your contraption rocket, then mount the rewarded Flight Recorder to log every interplanetary mission."
       ],
       "description_it": [
         "Passa dall'equipaggiamento orbitale base a un Casco Spaziale Avanzato di Creating Space progettato per Marte e Venere.",
-        "Installa la Scatola Nera di Volo in premio nella cabina del razzo per registrare ogni spedizione interplanetaria."
+        "Esplora l'Orbita di Marte, Marte e Venere di Creating Space col tuo razzo componibile, poi installa la Scatola Nera di Volo in premio per registrare ogni spedizione."
       ],
       "category": "Weapons and Armor",
       "mandatory": false,
@@ -1518,6 +1518,24 @@
           "title_it": "Crea un Casco Spaziale Avanzato",
           "item": "creatingspace:advanced_spacesuit_helmet",
           "count": 1
+        },
+        {
+          "type": "dimension",
+          "title": "Reach Creating Space Mars Orbit",
+          "title_it": "Raggiungi l'Orbita di Marte (Creating Space)",
+          "dimension": "creatingspace:mars_orbit"
+        },
+        {
+          "type": "dimension",
+          "title": "Land on Creating Space's Mars",
+          "title_it": "Atterra su Marte (Creating Space)",
+          "dimension": "creatingspace:mars"
+        },
+        {
+          "type": "dimension",
+          "title": "Land on Creating Space's Venus",
+          "title_it": "Atterra su Venere (Creating Space)",
+          "dimension": "creatingspace:venus"
         }
       ],
       "rewards": [
@@ -2164,19 +2182,19 @@
     },
     {
       "key": "a12_latex_apotheosis_monuments",
-      "title": "Chart the 140 Eternal Monuments",
-      "title_it": "Esplora i 140 Monumenti Eterni",
-      "subtitle": "Optional Eternal Atlas · 140/140 Structures and 61 Species",
-      "subtitle_it": "Atlante Eterno Facoltativo · 140/140 Strutture e 61 Specie",
+      "title": "Chart the 206 Eternal Monuments",
+      "title_it": "Esplora i 206 Monumenti Eterni",
+      "subtitle": "Optional Eternal Atlas · 206/206 Structures and 100 Species",
+      "subtitle_it": "Atlante Eterno Facoltativo · 206/206 Strutture e 100 Specie",
       "description": [
-        "Survey all 140 handcrafted Latex Dimension monuments across 35 structure sets and 12 biomes—crowning 15 colossal Mega-Structures including the Velvet Imperial Palace (#11), Obsidian Eclipse Citadel (#12), Velvet Abyss Sanctum (#13), Bioluminescent Geode Basilica (#14), and Obsidian Sovereign Colosseum (#15).",
-        "Encounter all 61 Living Species across 10 surface and 2 deep-cavern biomes—including both rideable mounts plus the Geode Crystal Crab, Abyssal Magma Salamander, Velvet Spore Drifter, and Obsidian Gargoyle Stalker.",
-        "Collect all 6 playable Latex Music Discs, hang all 12 original Latex Dimension Paintings, finish all 100 LatexCraft Advancements, and perform a gothic chord on the Obsidian Pipe Organ in your Royal Cathedral Gallery."
+        "Survey all 206 handcrafted Latex Dimension monuments across 62 biomes—crowning 15 Mega-Dungeons, 3 Colossal Fanatic Cathedrals, 3 Megastructures, 6 Underground Dungeons, and 6 Giant Boss Mega-Arenas.",
+        "Encounter all 100 Living Species across 50 surface and 12 deep-cavern biomes—including both rideable mounts, 15 bioluminescent aquatic species, 18 Omega biome and cavern mobs, and 6 Colossal Giant Bosses.",
+        "Collect all 6 playable Latex Music Discs, hang all 12 original Latex Dimension Paintings, finish all 100 LatexCraft Advancements, and complete the LatexCraft Omega chapter."
       ],
       "description_it": [
-        "Esplora tutti i 140 monumenti curati a mano della Dimensione del Lattice distribuiti in 35 set di strutture e 12 biomi, coronati da 15 colossali Mega-Strutture tra cui il Palazzo Imperiale di Velluto (#11), la Cittadella dell'Eclissi (#12), il Santuario dell'Abisso (#13), la Basilica Geode Bioluminescente (#14) e il Colosseo Sovrano d'Ossidiana (#15).",
-        "Incontra tutte le 61 Specie Viventi tra 10 biomi di superficie e 2 caverne profonde, comprese le due cavalcature insieme a Granchio Geode, Salamandra Magmatica, Medusa delle Spore e Gargoyle d'Ossidiana.",
-        "Colleziona tutti i 6 Dischi Musicali riproducibili, esponi tutti i 12 Dipinti originali, completa tutti i 100 Progressi LatexCraft e suona un accordo gotico sull'Organo a Canne d'Ossidiana nella tua Galleria Reale."
+        "Esplora tutti i 206 monumenti curati a mano della Dimensione del Lattice distribuiti in 62 biomi, coronati da 15 Mega-Dungeon, 3 Cattedrali Fanatiche Colossali, 3 Megastrutture, 6 Dungeon Sotterranei e 6 Mega-Arene dei Boss.",
+        "Incontra tutte le 100 Specie Viventi tra 50 biomi di superficie e 12 caverne profonde, comprese le due cavalcature, 15 specie acquatiche bioluminescenti, 18 mob dei biomi e 6 Boss Giganti Colossali.",
+        "Colleziona tutti i 6 Dischi Musicali, esponi i 12 Dipinti originali, completa tutti i 100 Progressi LatexCraft e porta a termine il capitolo LatexCraft Omega."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -2187,8 +2205,8 @@
       "tasks": [
         {
           "type": "checkmark",
-          "title": "Chart All 140 Monuments, 12 Biomes, 61 Species, 6 Discs, 12 Paintings, and 100 Advancements",
-          "title_it": "Esplora Tutti i 140 Monumenti, 12 Biomi, 61 Specie, 6 Dischi, 12 Dipinti e 100 Progressi"
+          "title": "Chart All 206 Monuments, 62 Biomes, 100 Species, and 100 Advancements",
+          "title_it": "Esplora Tutti i 206 Monumenti, 62 Biomi, 100 Specie e 100 Progressi"
         }
       ],
       "rewards": [

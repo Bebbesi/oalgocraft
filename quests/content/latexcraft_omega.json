@@ -1,0 +1,1438 @@
+{
+  "age": 9,
+  "key": "latexcraft_omega",
+  "filename": "latexcraft_omega",
+  "order_index": 16,
+  "entry_quest": "lco_enter_omega_dimension",
+  "finale_quest": "lco_omega_sovereign_apotheosis",
+  "chapter_title": "LatexCraft Omega",
+  "chapter_title_it": "LatexCraft Omega",
+  "chapter_subtitle": "Conquer the 62-biome Latex Dimension, 12 new minerals, 9 industrial machines, V3 arsenal, and all 6 Colossal Giant Bosses.",
+  "chapter_subtitle_it": "Conquista la Dimensione del Lattice da 62 biomi, 12 nuovi minerali, 9 macchine industriali, l'arsenale V3 e tutti i 6 Boss Giganti Colossali.",
+  "icon": "latexcraft:v3_omega_boss_locator_compass",
+  "tags": [
+    "age_09",
+    "latexcraft_omega"
+  ],
+  "quests": [
+    {
+      "key": "lco_enter_omega_dimension",
+      "title": "Enter the Expanded Latex Dimension",
+      "title_it": "Entra nella Dimensione del Lattice Espansa",
+      "subtitle": "Omega Entry · Age 9",
+      "subtitle_it": "Ingresso Omega · Età 9",
+      "description": [
+        "Build a Vulcanized Portal Frame rectangle and ignite it to cross into the expanded 62-biome Latex Dimension spanning Y -64 to 320.",
+        "Fifty new biomes join the twelve original realms across lush canopies, volcanic calderas, bioluminescent oceans, crystalline plateaus, and deep caverns.",
+        "Open your Latex Codex anytime for bilingual illustrated guides to all 206 structures, 100 living species, 12 minerals, 9 machines, and 6 Giant Bosses."
+      ],
+      "description_it": [
+        "Costruisci una cornice rettangolare di Cornici Portale Vulcanizzate e accendila per entrare nella Dimensione del Lattice da 62 biomi tra Y -64 e 320.",
+        "Cinquanta nuovi biomi si uniscono ai dodici originari tra foreste rigogliose, caldere vulcaniche, oceani bioluminescenti, altopiani cristallini e caverne profonde.",
+        "Apri il Latex Codex in qualsiasi momento per consultare le guide illustrate su tutte le 206 strutture, 100 specie viventi, 12 minerali, 9 macchine e 6 Boss Giganti."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a09_start"
+      ],
+      "icon": "latexcraft:vulcanized_portal_frame",
+      "shape": "hexagon",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Enter the Latex Dimension",
+          "title_it": "Entra nella Dimensione del Lattice",
+          "dimension": "latexcraft:latex_dimension"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:latex_codex",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "latexcraft:vulcanized_rubber",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "key": "lco_molten_black_lava",
+      "title": "Survive Molten Black Latex Lava",
+      "title_it": "Sopravvivi alla Lava di Lattice Nero Fuso",
+      "subtitle": "Volcanic Hazard · LatexCraft Omega",
+      "subtitle_it": "Pericolo Vulcanico · LatexCraft Omega",
+      "description": [
+        "Venture into the Molten Latex Caldera where incandescent cascades of Molten Black Latex Lava carve glowing obsidian canyons.",
+        "Scoop a Molten Black Latex Bucket to power your industrial foundry while dodging Volcanic Magma Slimes and Molten Latex Striders.",
+        "Bring Obsidian Aegis elixirs and note that movement through liquid latex and liquid goo has been streamlined for agile combat."
+      ],
+      "description_it": [
+        "Avventurati nella Caldera di Lattice Fuso dove cascate incandescenti di Lava di Lattice Nero Fuso scavano canyon d'ossidiana luminosi.",
+        "Raccogli un Secchio di Lattice Nero Fuso per alimentare la tua fonderia industriale schivando Slime di Magma e Camminatori di Lattice Fuso.",
+        "Porta Elisir dell'Egida d'Ossidiana: la resistenza del movimento nel lattice liquido e nel gel è ora ridotta per consentire combattimenti agili."
+      ],
+      "category": "Survival",
+      "mandatory": false,
+      "depends_on": [
+        "lco_enter_omega_dimension"
+      ],
+      "icon": "latexcraft:molten_latex_bucket",
+      "shape": "diamond",
+      "tasks": [
+        {
+          "type": "biome",
+          "title": "Discover the Molten Latex Caldera",
+          "title_it": "Scopri la Caldera di Lattice Fuso",
+          "biome": "latexcraft:v3_volc_molten_latex_caldera"
+        },
+        {
+          "type": "item",
+          "title": "Collect a Molten Black Latex Bucket",
+          "title_it": "Raccogli un Secchio di Lattice Nero Fuso",
+          "item": "latexcraft:molten_latex_bucket",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:elixir_obsidian_aegis",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:obsidian",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 220
+        }
+      ]
+    },
+    {
+      "key": "lco_vulcanized_dim_ores",
+      "title": "Mine Vulcanized Dimension Ores",
+      "title_it": "Estrai i Minerali Vulcanizzati",
+      "subtitle": "Minerals Tier 1 · LatexCraft Omega",
+      "subtitle_it": "Minerali Livello 1 · LatexCraft Omega",
+      "description": [
+        "Every vanilla and tech ore in the Latex Dimension generates cleanly inside Vulcanized and Abyssal host rock with zero grey-stone patches.",
+        "Excavate Vulcanized Basalt seams alongside Tier-1 Vulcanite and Carbon-Black Shale veins across surface crags and upper caverns.",
+        "Vulcanite sulfur catalysts and Carbon-Black Dust anchor your first industrial vulcanization and polymer extrusion runs."
+      ],
+      "description_it": [
+        "Ogni minerale vanilla e tecnologico nella Dimensione del Lattice si genera armoniosamente in roccia Vulcanizzata e Abissale, senza pietra grigia fuori posto.",
+        "Scava vene di Basalto Vulcanizzato insieme ai minerali di livello 1: Vulcanite e Scisto Nero-Carbonio tra rupi e caverne superiori.",
+        "I catalizzatori di Vulcanite e la Polvere di Nero-Carbonio alimentano le tue prime linee di vulcanizzazione ed estrusione industriale."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "lco_enter_omega_dimension"
+      ],
+      "icon": "latexcraft:vulcanized_diamond_ore",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Gather 16 Vulcanized Basalt",
+          "title_it": "Raccogli 16 Basalto Vulcanizzato",
+          "item": "latexcraft:vulcanized_basalt",
+          "count": 16
+        },
+        {
+          "type": "item",
+          "title": "Mine 8 Raw Vulcanite",
+          "title_it": "Estrai 8 Vulcanite Grezza",
+          "item": "latexcraft:raw_vulcanite",
+          "count": 8
+        },
+        {
+          "type": "item",
+          "title": "Mine 8 Carbon-Shale Chunks",
+          "title_it": "Estrai 8 Frammenti di Scisto Carbonioso",
+          "item": "latexcraft:carbon_shale_chunk",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:vulcanite_ingot",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "latexcraft:carbon_black_dust",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 220
+        }
+      ]
+    },
+    {
+      "key": "lco_bioluminescent_abyss",
+      "title": "Dive into the Bioluminescent Abyss",
+      "title_it": "Immergiti nell'Abisso Bioluminescente",
+      "subtitle": "Aquatic Frontier · LatexCraft Omega",
+      "subtitle_it": "Frontiera Acquatica · LatexCraft Omega",
+      "description": [
+        "Explore ten radiant aquatic biomes including the Bioluminescent Trench, Neon Coral-Goo Reef, Luminous Kelp Abyss, and Abyssal Thermal Chimneys.",
+        "Fifteen glowing aquatic species patrol these seas—from Opalescent Koi and Phosphor Nautiluses to Bioluminescent Sharks and Radiant Sea Serpents.",
+        "Harvest Abyssal Kelp and glowing marine drops to supply your Bio-Resin Synthesizer with luminous gel and aquatic light modules."
+      ],
+      "description_it": [
+        "Esplora dieci biomi acquatici splendenti tra cui la Fossa Bioluminescente, la Barriera Corallina di Gel al Neon, l'Abisso di Alghe Luminose e i Camini Termali Abissali.",
+        "Quindici specie acquatiche luminescenti popolano questi mari, dalle Carpe Koi Opalescenti ai Nautili Fosforescenti fino agli Squali e ai Serpenti Marini Radianti.",
+        "Raccogli risorse marine luminescenti per alimentare il Sintetizzatore di Resina Bioluminescente con gel luminosi e moduli ottici acquatici."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "lco_enter_omega_dimension"
+      ],
+      "icon": "latexcraft:abyssal_kelp_frond",
+      "shape": "diamond",
+      "tasks": [
+        {
+          "type": "biome",
+          "title": "Discover the Bioluminescent Trench",
+          "title_it": "Scopri la Fossa Bioluminescente",
+          "biome": "latexcraft:v3_aqua_bioluminescent_trench"
+        },
+        {
+          "type": "biome",
+          "title": "Discover the Neon Coral-Goo Reef",
+          "title_it": "Scopri la Barriera Corallina di Gel al Neon",
+          "biome": "latexcraft:v3_aqua_neon_coral_goo_reef"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:bio_synthesizer_gel",
+          "count": 6
+        },
+        {
+          "type": "item",
+          "item": "latexcraft:phosphor_dust",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 260
+        }
+      ]
+    },
+    {
+      "key": "lco_tier2_industrial_minerals",
+      "title": "Refine Elastium and Polymer Alloys",
+      "title_it": "Raffina Elastio e Leghe Polimeriche",
+      "subtitle": "Minerals Tier 2 · LatexCraft Omega",
+      "subtitle_it": "Minerali Livello 2 · LatexCraft Omega",
+      "description": [
+        "Dig deeper into Vulcanized and Abyssal strata to harvest four core structural minerals: Elastium, Ferro-Polymer, Chrome-Ferrite, and Obsidian-Rubber Quartz.",
+        "Elastium and Ferro-Polymer form flexible conduits and reinforced machine casings, while Chrome-Ferrite and Obsidian Quartz withstand extreme crucible heat.",
+        "Process raw ores through the Polymer Centrifuge or Create and Mekanism compat lines to maximize ingot and plate output."
+      ],
+      "description_it": [
+        "Scava più a fondo negli strati Vulcanizzati e Abissali per estrarre quattro minerali strutturali chiave: Elastio, Ferro-Polimero, Cromo-Ferrite e Quarzo di Ossidiana-Gomma.",
+        "Elastio e Ferro-Polimero creano condotti elastici e telai rinforzati, mentre Cromo-Ferrite e Quarzo d'Ossidiana resistono al calore estremo del crogiolo.",
+        "Raffina i minerali grezzi nella Centrifuga Polimerica o nelle linee Create e Mekanism per massimizzare la resa in lingotti e piastre."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "lco_vulcanized_dim_ores"
+      ],
+      "icon": "latexcraft:elastium_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Mine 8 Raw Elastium",
+          "title_it": "Estrai 8 Elastio Grezzo",
+          "item": "latexcraft:raw_elastium",
+          "count": 8
+        },
+        {
+          "type": "item",
+          "title": "Mine 8 Raw Ferro-Polymer",
+          "title_it": "Estrai 8 Ferro-Polimero Grezzo",
+          "item": "latexcraft:raw_ferro_polymer",
+          "count": 8
+        },
+        {
+          "type": "item",
+          "title": "Mine 8 Raw Chrome-Ferrite",
+          "title_it": "Estrai 8 Cromo-Ferrite Grezza",
+          "item": "latexcraft:raw_chrome_ferrite",
+          "count": 8
+        },
+        {
+          "type": "item",
+          "title": "Mine 8 Obsidian-Quartz Shards",
+          "title_it": "Estrai 8 Schegge di Quarzo d'Ossidiana",
+          "item": "latexcraft:obsidian_quartz_shard",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:elastium_sheet",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "latexcraft:ferro_polymer_plate",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 260
+        }
+      ]
+    },
+    {
+      "key": "lco_machine_vulcanizer_extruder",
+      "title": "Industrial Vulcanizer and Extruder",
+      "title_it": "Vulcanizzatore Industriale ed Estrusore",
+      "subtitle": "Industrial Chain 1/4 · LatexCraft Omega",
+      "subtitle_it": "Filiera Industriale 1/4 · LatexCraft Omega",
+      "description": [
+        "Upgrade your workshop with the Industrial Vulcanizer to mass-produce Vulcanized Rubber Sheets, Reinforced Elastomer Plates, and Hardened Latex Cores.",
+        "Pair it with the High-Pressure Polymer Extruder to draw Latex-Insulated Cables, Armored Tubing, High-Tension Elastic Bands, and Polymer-Steel Weapon Chassis.",
+        "Every Omega machine integrates full JEI recipe tabs so you can trace multi-step polymer recipes straight from the GUI."
+      ],
+      "description_it": [
+        "Potenzia la tua officina con il Vulcanizzatore Industriale per produrre in serie Fogli di Gomma Vulcanizzata, Piastre in Elastomero e Nuclei di Lattice Indurito.",
+        "Abbinalo all'Estrusore Polimerico ad Alta Pressione per trafilare Cavi Isolati, Tubi Corazzati, Fasce Elastiche e Telai Polimero-Acciaio per armi.",
+        "Ogni macchina Omega include le schede JEI complete per tracciare ogni ricetta polimerica direttamente dall'interfaccia."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "lco_vulcanized_dim_ores"
+      ],
+      "icon": "latexcraft:industrial_vulcanizer",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Industrial Vulcanizer",
+          "title_it": "Costruisci un Vulcanizzatore Industriale",
+          "item": "latexcraft:industrial_vulcanizer",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a High-Pressure Polymer Extruder",
+          "title_it": "Costruisci un Estrusore Polimerico",
+          "item": "latexcraft:polymer_extruder",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:vulcanizer_elastomer_plate",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "latexcraft:polymer_extruder_tubing",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 280
+        }
+      ]
+    },
+    {
+      "key": "lco_deep_cavern_strata",
+      "title": "Descend into the -64 Deep Caverns",
+      "title_it": "Scendi nelle Caverne Profonde a Y -64",
+      "subtitle": "Subterranean Frontier · LatexCraft Omega",
+      "subtitle_it": "Frontiera Sotterranea · LatexCraft Omega",
+      "description": [
+        "Tunnel beneath Y +24 into ten brand-new subterranean cavern biomes stretching all the way down to bedrock at Y -64.",
+        "Navigate the Molten Latex Magma Vault and Abyssal Geode Labyrinth while evading Cavern Echo Stalkers, Subterranean Drill Worms, and Goo Mimic Chests.",
+        "These deep vaults conceal rich veins of Abyssal Latexite, Prismatic Amber, and Aether-Elastomer along with six sealed Underground Dungeons."
+      ],
+      "description_it": [
+        "Scava sotto quota Y +24 nei dieci nuovi biomi di caverne sotterranee che si estendono fino alla bedrock a Y -64.",
+        "Attraversa la Volta Magmatica di Lattice Fuso e il Labirinto di Geodi Abissali evitando Persecutori d'Eco, Vermi Trivella e Forzieri Mimetici.",
+        "Questi abissi custodiscono ricche vene di Latexite Abissale, Ambra Prismatica ed Etere-Elastomero oltre ai sei Dungeon Sotterranei sigillati."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "lco_bioluminescent_abyss"
+      ],
+      "icon": "latexcraft:v3_geo_rock_molten_veined",
+      "shape": "diamond",
+      "tasks": [
+        {
+          "type": "biome",
+          "title": "Discover the Molten Latex Magma Vault",
+          "title_it": "Scopri la Volta Magmatica di Lattice Fuso",
+          "biome": "latexcraft:v3_cave_molten_latex_magma_vault"
+        },
+        {
+          "type": "biome",
+          "title": "Discover the Abyssal Geode Labyrinth",
+          "title_it": "Scopri il Labirinto di Geodi Abissali",
+          "biome": "latexcraft:v3_cave_abyssal_geode_labyrinth"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:obsidian_quartz_block",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:golden_carrot",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 280
+        }
+      ]
+    },
+    {
+      "key": "lco_tier3_catalyst_minerals",
+      "title": "Harvest Catalysts and Luminous Crystals",
+      "title_it": "Raccogli Catalizzatori e Cristalli Luminosi",
+      "subtitle": "Minerals Tier 3 · LatexCraft Omega",
+      "subtitle_it": "Minerali Livello 3 · LatexCraft Omega",
+      "description": [
+        "Track down three rare reactive minerals across bioluminescent reefs, crimson steppes, and crystalline ridges: Bioluminescent Phosphorite, Cinnabar Catalyst, and Silicone-Beryl.",
+        "Phosphor Crystals illuminate deep-sea sensors and Bio-Resin synthesis, while Cinnabar and Silicone-Beryl drive high-pressure curing autoclaves.",
+        "Stockpile Refined Silicone and Cinnabar Dust before scaling your refinery to late-tier Omega alloys."
+      ],
+      "description_it": [
+        "Individua tre minerali reattivi rari tra barriere bioluminescenti, steppe cremisi e creste cristalline: Fosforite Bioluminescente, Cinabro Catalitico e Berillo di Silicone.",
+        "I Cristalli Fosforescenti alimentano sensori abissali e la sintesi bio-resinosa, mentre Cinabro e Berillo di Silicone guidano l'autoclave pressurizzata.",
+        "Accumula Silicone Raffinato e Polvere di Cinabro prima di potenziare la raffineria per le leghe Omega finali."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "lco_tier2_industrial_minerals"
+      ],
+      "icon": "latexcraft:phosphor_crystal",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Harvest 6 Glowing Phosphor Crystals",
+          "title_it": "Raccogli 6 Cristalli Fosforescenti",
+          "item": "latexcraft:phosphor_crystal",
+          "count": 6
+        },
+        {
+          "type": "item",
+          "title": "Harvest 6 Cinnabar Crystals",
+          "title_it": "Raccogli 6 Cristalli di Cinabro",
+          "item": "latexcraft:cinnabar_crystal",
+          "count": 6
+        },
+        {
+          "type": "item",
+          "title": "Harvest 6 Silicone-Beryl Crystals",
+          "title_it": "Raccogli 6 Cristalli di Berillo di Silicone",
+          "item": "latexcraft:silicone_beryl_crystal",
+          "count": 6
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:refined_silicone",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "latexcraft:cinnabar_dust",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 280
+        }
+      ]
+    },
+    {
+      "key": "lco_machine_foundry_laminator",
+      "title": "Molten Foundry and Steel-Rubber Laminator",
+      "title_it": "Fonderia Fusa e Laminatrice Acciaio-Gomma",
+      "subtitle": "Industrial Chain 2/4 · LatexCraft Omega",
+      "subtitle_it": "Filiera Industriale 2/4 · LatexCraft Omega",
+      "description": [
+        "Construct the Molten Latex Foundry to smelt Obsidian-Rubber Ingots, Molten-Latex Steel Ingots, Tempered Crucible Plates, and Crimson Catalysts.",
+        "Build the Steel-Rubber Laminator alongside it to bond Armored Rubber-Steel Plates, Ballistic Elastomer Mesh, Containment Bulkheads, and Boss-Tier Armor Linings.",
+        "Together these two machines forge the reinforced hulls and weapon blanks required to survive the six Colossal Boss Mega-Arenas."
+      ],
+      "description_it": [
+        "Costruisci la Fonderia di Lattice Fuso per colare Lingotti di Ossidiana-Gomma, Acciaio al Lattice Fuso, Piastre Temprate da Crogiolo e Catalizzatori Cremisi.",
+        "Affiancala alla Laminatrice Acciaio-Gomma per assemblare Piastre Corazzate, Maglie Balistiche in Elastomero, Paratie di Contenimento e Rivestimenti da Boss.",
+        "Insieme queste due macchine forgiano gli scafi rinforzati e i telai d'arma indispensabili per sopravvivere alle sei Mega-Arene dei Boss Colossali."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "lco_machine_vulcanizer_extruder"
+      ],
+      "icon": "latexcraft:molten_latex_foundry",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Molten Latex Foundry",
+          "title_it": "Costruisci una Fonderia di Lattice Fuso",
+          "item": "latexcraft:molten_latex_foundry",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Steel-Rubber Laminator",
+          "title_it": "Costruisci una Laminatrice Acciaio-Gomma",
+          "item": "latexcraft:steel_rubber_laminator",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:molten_foundry_steel_ingot",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "latexcraft:steel_laminator_armored_plate",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 320
+        }
+      ]
+    },
+    {
+      "key": "lco_deep_subterranean_dungeons",
+      "title": "Delve the Deep Subterranean Dungeons",
+      "title_it": "Esplora i Dungeon Sotterranei Profondi",
+      "subtitle": "Subterranean Raids · LatexCraft Omega",
+      "subtitle_it": "Incursioni Sotterranee · LatexCraft Omega",
+      "description": [
+        "Six dedicated Underground Dungeons lie hidden inside the deep cavern strata: Fanatic Catacombs, Flooded Bioluminescent Vault, Molten Crucible Mines, Abyssal Geode Prison, Containment Sublevel 9, and Deep Elastomer Reliquary.",
+        "Breach both the Flooded Bioluminescent Vault and the Molten Crucible Mines to recover rare deep-core treasure and mineral caches.",
+        "Watch every corridor for Goo Mimic Chests, Ferro-Polymer Sentinels, and Cenobite Wardens guarding the sealed vaults."
+      ],
+      "description_it": [
+        "Sei Dungeon Sotterranei dedicati si celano negli strati profondi: Catacombe dei Fanatici, Volta Bioluminescente Sommersa, Miniere del Crogiolo Fuso, Prigione Geode Abissale, Sottolivello 9 e Reliquiario di Elastomero.",
+        "Esplora sia la Volta Bioluminescente Sommersa sia le Miniere del Crogiolo Fuso per recuperare tesori abissali e riserve di minerali rari.",
+        "Sorveglia ogni corridoio contro Forzieri Mimetici, Sentinelle Ferro-Polimeriche e Custodi Cenobiti a guardia delle camere blindate."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "lco_deep_cavern_strata"
+      ],
+      "icon": "latexcraft:abyssal_structure_compass",
+      "shape": "diamond",
+      "tasks": [
+        {
+          "type": "structure",
+          "title": "Locate a Flooded Bioluminescent Vault",
+          "title_it": "Trova una Volta Bioluminescente Sommersa",
+          "structure": "latexcraft:v3_str_dung_flooded_biolum_vault"
+        },
+        {
+          "type": "structure",
+          "title": "Locate the Molten Crucible Mines",
+          "title_it": "Trova le Miniere del Crogiolo Fuso",
+          "structure": "latexcraft:v3_str_dung_molten_crucible_mines"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:polished_obsidian_quartz",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "latexcraft:prismatic_amber_dust",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 320
+        }
+      ]
+    },
+    {
+      "key": "lco_tier4_abyssal_omega_minerals",
+      "title": "Claim Deep-Core Omega Minerals",
+      "title_it": "Conquista i Minerali Omega degli Abissi",
+      "subtitle": "Minerals Tier 4 · LatexCraft Omega",
+      "subtitle_it": "Minerali Livello 4 · LatexCraft Omega",
+      "description": [
+        "Complete all twelve LatexCraft-exclusive minerals by unearthing the apex triad from the deepest abyssal seams: Abyssal Deep-Core Latexite, Prismatic Resin Amber, and Aether-Elastomer Cores.",
+        "These endgame crystals and ingots are indispensable for crafting the Omega Boss Locator Compass and curing Boss Signature Weapons.",
+        "Process every ore chunk in your Polymer Centrifuge and Curing Autoclave to stretch every precious deep-core vein."
+      ],
+      "description_it": [
+        "Completa tutti e dodici i minerali esclusivi di LatexCraft estraendo la triade suprema dagli abissi più profondi: Latexite Abissale Profonda, Ambra Resinosa Prismatica e Nuclei di Etere-Elastomero.",
+        "Questi cristalli e lingotti di fine gioco sono indispensabili per forgiare la Bussola Localizzatrice Boss Omega e le Armi Firma dei Boss.",
+        "Lavora ogni frammento nella Centrifuga Polimerica e nell'Autoclave di Vulcanizzazione per ottenere il massimo da ogni vena profonda."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "lco_tier3_catalyst_minerals"
+      ],
+      "icon": "latexcraft:aether_elastomer_ingot",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Mine 6 Raw Abyssal Latexite",
+          "title_it": "Estrai 6 Latexite Abissale Grezza",
+          "item": "latexcraft:raw_abyssal_latexite",
+          "count": 6
+        },
+        {
+          "type": "item",
+          "title": "Mine 6 Prismatic Amber Gems",
+          "title_it": "Estrai 6 Gemme di Ambra Prismatica",
+          "item": "latexcraft:prismatic_amber_gem",
+          "count": 6
+        },
+        {
+          "type": "item",
+          "title": "Mine 6 Aether-Elastomer Shards",
+          "title_it": "Estrai 6 Schegge di Etere-Elastomero",
+          "item": "latexcraft:aether_elastomer_shard",
+          "count": 6
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:abyssal_latexite_ingot",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "latexcraft:aether_elastomer_ingot",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 340
+        }
+      ]
+    },
+    {
+      "key": "lco_machine_centrifuge_autoclave",
+      "title": "Polymer Centrifuge and Curing Autoclave",
+      "title_it": "Centrifuga Polimerica e Autoclave",
+      "subtitle": "Industrial Chain 3/4 · LatexCraft Omega",
+      "subtitle_it": "Filiera Industriale 3/4 · LatexCraft Omega",
+      "description": [
+        "Install the Polymer Centrifuge and Ore Refinery to separate raw dimension ores into high-purity mineral dusts, catalyst byproducts, and bonus polymer yields.",
+        "Build the Pressurized Curing Autoclave to vulcanize high-tier alloy plates and forge Boss Signature Weapons from Giant Boss cores under extreme pressure.",
+        "Both machines support fluid automation and dual-tank piping for uninterrupted industrial operation."
+      ],
+      "description_it": [
+        "Installa la Centrifuga Polimerica e Raffineria Minerali per separare i minerali grezzi della dimensione in polveri pure, catalizzatori e rese polimeriche extra.",
+        "Costruisci l'Autoclave di Vulcanizzazione Pressurizzata per temprare piastre avanzate e forgiare le Armi Firma dei Boss dai nuclei dei Boss Giganti.",
+        "Entrambe le macchine supportano tubazioni fluide e automazione a doppio serbatoio per una produzione industriale continua."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "lco_machine_foundry_laminator"
+      ],
+      "icon": "latexcraft:polymer_centrifuge",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Polymer Centrifuge",
+          "title_it": "Costruisci una Centrifuga Polimerica",
+          "item": "latexcraft:polymer_centrifuge",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Pressurized Curing Autoclave",
+          "title_it": "Costruisci un'Autoclave Pressurizzata",
+          "item": "latexcraft:curing_autoclave",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:chrome_ferrite_plate",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "latexcraft:vulcanizer_hardened_core",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 360
+        }
+      ]
+    },
+    {
+      "key": "lco_v3_melee_arsenal",
+      "title": "Forge the V3 Heavy Melee Arsenal",
+      "title_it": "Forgia l'Arsenale da Mischia V3",
+      "subtitle": "Omega Weapons · LatexCraft Omega",
+      "subtitle_it": "Armi Omega · LatexCraft Omega",
+      "description": [
+        "Craft three signature V3 close-quarters weapons to break through heavy boss armor: the Rubber-Steel Greatsword, Pressurized Latex Sawblade, and Molten Latex Flail.",
+        "Complement your armory with the Elastic Shock Hammer and Fanatic Censer Scythe whenever you need knockback shockwaves or sweeping crowd control.",
+        "Each V3 weapon features bespoke 3D geometry and calibrated combat mechanics tuned for multi-phase boss encounters."
+      ],
+      "description_it": [
+        "Forgia tre armi da mischia V3 progettate per spezzare le corazze dei boss: lo Spadone in Acciaio-Gomma, la Sega Circolare al Lattice Pressurizzato e il Mazzafrusto di Lattice Fuso.",
+        "Completa l'armeria con il Martello Sismico Elastico e la Falce Turibolo del Fanatico per onde d'urto e controllo della folla.",
+        "Ogni arma V3 dispone di geometria 3D dedicata e meccaniche calibrate per gli scontri multi-fase contro i boss."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "lco_machine_foundry_laminator"
+      ],
+      "icon": "latexcraft:v3_rubber_steel_greatsword",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Rubber-Steel Greatsword",
+          "title_it": "Forgia uno Spadone in Acciaio-Gomma",
+          "item": "latexcraft:v3_rubber_steel_greatsword",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Pressurized Latex Sawblade",
+          "title_it": "Forgia una Sega Circolare al Lattice",
+          "item": "latexcraft:v3_pressurized_latex_sawblade",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Molten Latex Flail",
+          "title_it": "Forgia un Mazzafrusto di Lattice Fuso",
+          "item": "latexcraft:v3_molten_latex_flail",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:polymer_extruder_weapon_chassis",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "latexcraft:vulcanite_block",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 340
+        }
+      ]
+    },
+    {
+      "key": "lco_fanatic_cathedrals",
+      "title": "Storm the Colossal Fanatic Cathedrals",
+      "title_it": "Assalta le Cattedrali Fanatiche Colossali",
+      "subtitle": "Monuments · LatexCraft Omega",
+      "subtitle_it": "Monumenti · LatexCraft Omega",
+      "description": [
+        "Three soaring Colossal Fanatic Cathedrals dominate the Latex Dimension skyline: the Grand Basilica of the Black Sheen, Crimson Abbey of Vulcanization, and Obsidian Pantheon of the Zealots.",
+        "Battle Zealot Acolytes, Choristers, Flagellants, and Cenobite Wardens across vaulted naves while searching for ritual relics and sanctuary loot.",
+        "Also keep watch for the three Colossal Megastructures—the Abyssal Temple, Containment Complex, and Obsidian Spire Citadel—spanning the 206-structure atlas."
+      ],
+      "description_it": [
+        "Tre colossali Cattedrali Fanatiche dominano l'orizzonte della Dimensione del Lattice: la Grande Basilica del Nero Lucido, l'Abbazia Cremisi della Vulcanizzazione e il Pantheon d'Ossidiana degli Zeloti.",
+        "Affronta Accoliti, Coristi, Flagellanti e Custodi Cenobiti tra le navate gotiche per conquistare reliquie rituali e tesori consacrati.",
+        "Esplora anche le tre Megastrutture Colossali — Tempio Abissale, Complesso di Contenimento e Cittadella della Guglia d'Ossidiana — parte dell'atlante da 206 strutture."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "lco_deep_subterranean_dungeons"
+      ],
+      "icon": "latexcraft:v3_struct_molten_grouted_temple_bricks",
+      "shape": "diamond",
+      "tasks": [
+        {
+          "type": "structure",
+          "title": "Find the Grand Basilica of the Black Sheen",
+          "title_it": "Trova la Grande Basilica del Nero Lucido",
+          "structure": "latexcraft:v3_str_col_cathedral_grand_basilica"
+        },
+        {
+          "type": "structure",
+          "title": "Find the Obsidian Pantheon of the Zealots",
+          "title_it": "Trova il Pantheon d'Ossidiana degli Zeloti",
+          "structure": "latexcraft:v3_str_col_cathedral_obsidian_pantheon"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:cinnabar_resin_block",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 340
+        }
+      ]
+    },
+    {
+      "key": "lco_machine_synthesis_trinity",
+      "title": "Bio Synthesizer, Infuser and Condenser",
+      "title_it": "Sintetizzatore Bio, Infusore e Condensatore",
+      "subtitle": "Industrial Chain 4/4 · LatexCraft Omega",
+      "subtitle_it": "Filiera Industriale 4/4 · LatexCraft Omega",
+      "description": [
+        "Complete all nine Omega industrial machines by deploying the Vacuum Latex Condenser to condense atmospheric rubber pearls and mist canisters passively.",
+        "Build the Bioluminescent Resin Synthesizer to culture Neon Conduit Cores and Luminous Polymer Resin from marine phosphorite.",
+        "Finish with the Latex-Steel Infusion Chamber, your master workstation for infusing Giant Boss cores into all six Boss Signature Weapons."
+      ],
+      "description_it": [
+        "Completa tutte e nove le macchine industriali Omega installando il Condensatore di Lattice a Vuoto per condensare passivamente perle di gomma e capsule di nebbia.",
+        "Costruisci il Sintetizzatore di Resina Bioluminescente per produrre Nuclei Condotto al Neon e Resina Polimerica Luminosa dalla fosforite marina.",
+        "Completa la filiera con la Camera di Infusione Acciaio-Lattice, stazione maestra per infondere i nuclei dei Boss Giganti nelle sei Armi Firma dei Boss."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "lco_machine_centrifuge_autoclave"
+      ],
+      "icon": "latexcraft:latex_steel_infuser",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Bioluminescent Resin Synthesizer",
+          "title_it": "Costruisci un Sintetizzatore di Resina Bioluminescente",
+          "item": "latexcraft:bio_resin_synthesizer",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Latex-Steel Infusion Chamber",
+          "title_it": "Costruisci una Camera di Infusione Acciaio-Lattice",
+          "item": "latexcraft:latex_steel_infuser",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Vacuum Latex Condenser",
+          "title_it": "Costruisci un Condensatore di Lattice a Vuoto",
+          "item": "latexcraft:vacuum_latex_condenser",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:bio_synthesizer_neon_core",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "latexcraft:vacuum_condenser_rubber_pearl",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 420
+        }
+      ]
+    },
+    {
+      "key": "lco_v3_ranged_tactical_gear",
+      "title": "Master V3 Ranged and Tactical Gear",
+      "title_it": "Domina Armi a Distanza e Kit Tattico V3",
+      "subtitle": "Tactical Loadout · LatexCraft Omega",
+      "subtitle_it": "Dotazione Tattica · LatexCraft Omega",
+      "description": [
+        "Equip the Chrome-Polymer Repeating Crossbow for rapid ranged bursts—and explore the Vulcanized Rail Harpoon, Abyssal Bioluminescent Trident, Molten Core Conduit Staff, and Elastic Tendril Grapple Whip.",
+        "Pair your weapons with the Elastomer Grappling Hook to swing across caldera chasms and dodge sweeping boss beams.",
+        "Raise the Ferro-Polymer Riot Shield or Prismatic Barrier Aegis to absorb devastating multi-phase Giant Boss slams."
+      ],
+      "description_it": [
+        "Equipaggia la Balestra a Ripetizione Cromo-Polimerica per raffiche rapide, affiancandola ad Arpione a Rotaia Vulcanizzato, Tridente Abissale, Bastone Nucleo Fuso e Frusta Rampino.",
+        "Usa il Rampino Elastomerico per attraversare le voragini delle caldere e schivare i raggi spazzanti dei boss.",
+        "Solleva lo Scudo Antisommossa in Ferro-Polimero o l'Egida Barriera Prismatica per assorbire i colpi devastanti dei Boss Giganti."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "lco_v3_melee_arsenal"
+      ],
+      "icon": "latexcraft:v3_chrome_polymer_crossbow",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Chrome-Polymer Repeating Crossbow",
+          "title_it": "Costruisci una Balestra Cromo-Polimerica",
+          "item": "latexcraft:v3_chrome_polymer_crossbow",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Elastomer Grappling Hook",
+          "title_it": "Costruisci un Rampino Elastomerico",
+          "item": "latexcraft:v3_elastomer_grappling_hook",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Ferro-Polymer Riot Shield",
+          "title_it": "Costruisci uno Scudo in Ferro-Polimero",
+          "item": "latexcraft:v3_ferro_polymer_riot_shield",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Prismatic Barrier Aegis",
+          "title_it": "Costruisci un'Egida Barriera Prismatica",
+          "item": "latexcraft:v3_prismatic_barrier_aegis",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:steel_laminator_ballistic_mesh",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "minecraft:arrow",
+          "count": 32
+        },
+        {
+          "type": "xp",
+          "amount": 360
+        }
+      ]
+    },
+    {
+      "key": "lco_omega_boss_compass",
+      "title": "Forge the Omega Boss Locator Compass",
+      "title_it": "Forgia la Bussola Localizzatrice Boss Omega",
+      "subtitle": "Boss Tracking · LatexCraft Omega",
+      "subtitle_it": "Tracciamento Boss · LatexCraft Omega",
+      "description": [
+        "Combine an Abyssal Structure Compass with Abyssal Latexite, Phosphor Crystal, Polished Obsidian Quartz, and Prismatic Amber to forge the Omega Boss Locator Compass.",
+        "Use it inside the Latex Dimension to cycle across all fifteen Omega landmarks: the 6 Colossal Boss Mega-Arenas, 3 Fanatic Cathedrals, and 6 Underground Dungeons.",
+        "Follow the glowing directional beacon straight to each arena's Summoning Altar and prepare for six epic multi-phase trials."
+      ],
+      "description_it": [
+        "Combina una Bussola delle Strutture Abissali con Latexite Abissale, Cristallo Fosforescente, Quarzo d'Ossidiana Levigato e Ambra Prismatica per creare la Bussola Localizzatrice Boss Omega.",
+        "Usala nella Dimensione del Lattice per scorrere tutti e quindici i siti Omega: le 6 Mega-Arene dei Boss Colossali, le 3 Cattedrali Fanatiche e i 6 Dungeon Sotterranei.",
+        "Segui il segnale luminoso fino all'Altare di Evocazione di ciascuna arena e preparati alle sei prove multi-fase."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "lco_fanatic_cathedrals"
+      ],
+      "icon": "latexcraft:v3_omega_boss_locator_compass",
+      "shape": "hexagon",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft the Omega Boss Locator Compass",
+          "title_it": "Forgia la Bussola Localizzatrice Boss Omega",
+          "item": "latexcraft:v3_omega_boss_locator_compass",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:steel_laminator_boss_armor_lining",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:ender_pearl",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 380
+        }
+      ]
+    },
+    {
+      "key": "lco_boss_obsidian_leviathan",
+      "title": "Slay the Obsidian Latex Leviathan",
+      "title_it": "Abbatti il Leviatano di Lattice d'Ossidiana",
+      "subtitle": "Giant Boss 1/6 · Caldera Crucible",
+      "subtitle_it": "Boss Gigante 1/6 · Crogiolo della Caldera",
+      "description": [
+        "Track the Caldera Crucible Mega-Arena and activate the Caldera Leviathan Summon Altar to awaken Giant Boss 1: the 920-HP Obsidian Latex Leviathan.",
+        "Survive its volcanic geyser slams, molten breath waves, and caldera fury phase to claim the Obsidian Leviathan Heart.",
+        "Infuse or autoclave the Heart to forge Leviathan's Magma Cleaver, unleashing superheated volcanic cleaves."
+      ],
+      "description_it": [
+        "Localizza la Mega-Arena del Crogiolo della Caldera e attiva l'Altare di Evocazione del Leviatano per risvegliare il Boss Gigante 1: il Leviatano di Lattice d'Ossidiana da 920 PS.",
+        "Sopravvivi ai suoi schianti di geyser vulcanici, ondate di soffio fuso e alla fase di furia della caldera per conquistare il Cuore del Leviatano d'Ossidiana.",
+        "Lavora il Cuore in Autoclave o nella Camera di Infusione per forgiare la Mannaia Magmatica del Leviatano."
+      ],
+      "category": "Bosses",
+      "mandatory": false,
+      "depends_on": [
+        "lco_omega_boss_compass"
+      ],
+      "icon": "latexcraft:v3_leviathan_magma_cleaver",
+      "shape": "gear",
+      "tasks": [
+        {
+          "type": "structure",
+          "title": "Enter the Caldera Crucible Mega-Arena",
+          "title_it": "Entra nella Mega-Arena Crogiolo della Caldera",
+          "structure": "latexcraft:v3_boss_arena_caldera_crucible"
+        },
+        {
+          "type": "kill",
+          "title": "Slay the Obsidian Latex Leviathan",
+          "title_it": "Sconfiggi il Leviatano di Lattice d'Ossidiana",
+          "entity": "latexcraft:v3_obsidian_leviathan",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Forge Leviathan's Magma Cleaver",
+          "title_it": "Forgia la Mannaia Magmatica del Leviatano",
+          "item": "latexcraft:v3_leviathan_magma_cleaver",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:molten_foundry_tempered_plate",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "minecraft:netherite_ingot",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 500
+        }
+      ]
+    },
+    {
+      "key": "lco_boss_arch_inquisitor",
+      "title": "Slay the Arch-Zealot High Inquisitor",
+      "title_it": "Abbatti l'Arcizelota Alto Inquisitore",
+      "subtitle": "Giant Boss 2/6 · Fanatic Basilica",
+      "subtitle_it": "Boss Gigante 2/6 · Basilica dei Fanatici",
+      "description": [
+        "Enter the Fanatic Basilica Mega-Arena and trigger the Inquisitor Basilica Summon Altar to confront Giant Boss 2: the 860-HP Arch-Zealot High Inquisitor of Latex.",
+        "Break through its zealous judgments, crimson censer shockwaves, and inquisitorial summons to claim the High Inquisitor's Crimson Seal Relic.",
+        "Forge Inquisitor's Judgment Halberd in your Curing Autoclave or Latex-Steel Infusion Chamber to wield crimson sweeping verdicts."
+      ],
+      "description_it": [
+        "Entra nella Mega-Arena Basilica dei Fanatici e attiva l'Altare di Evocazione dell'Inquisitore per affrontare il Boss Gigante 2: l'Arcizelota Alto Inquisitore del Lattice da 860 PS.",
+        "Supera i suoi giudizi cremisi, le onde d'urto del turibolo e gli accoliti evocati per ottenere la Reliquia del Sigillo Cremisi.",
+        "Forgia l'Alabarda del Giudizio dell'Inquisitore nell'Autoclave o nella Camera di Infusione per scatenare fendenti cremisi."
+      ],
+      "category": "Bosses",
+      "mandatory": false,
+      "depends_on": [
+        "lco_omega_boss_compass"
+      ],
+      "icon": "latexcraft:v3_inquisitor_judgment_halberd",
+      "shape": "gear",
+      "tasks": [
+        {
+          "type": "structure",
+          "title": "Enter the Fanatic Basilica Mega-Arena",
+          "title_it": "Entra nella Mega-Arena Basilica dei Fanatici",
+          "structure": "latexcraft:v3_boss_arena_fanatic_basilica"
+        },
+        {
+          "type": "kill",
+          "title": "Slay the Arch-Zealot High Inquisitor",
+          "title_it": "Sconfiggi l'Arcizelota Alto Inquisitore",
+          "entity": "latexcraft:v3_arch_inquisitor",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Forge Inquisitor's Judgment Halberd",
+          "title_it": "Forgia l'Alabarda del Giudizio dell'Inquisitore",
+          "item": "latexcraft:v3_inquisitor_judgment_halberd",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:cinnabar_resin_block",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:netherite_ingot",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 500
+        }
+      ]
+    },
+    {
+      "key": "lco_boss_kraken_empress",
+      "title": "Slay the Abyssal Kraken-Empress",
+      "title_it": "Abbatti l'Imperatrice Kraken Abissale",
+      "subtitle": "Giant Boss 3/6 · Abyssal Maw",
+      "subtitle_it": "Boss Gigante 3/6 · Fauci Abissali",
+      "description": [
+        "Locate the Abyssal Maw Mega-Arena beneath the glowing seas and ignite the Abyssal Kraken Summon Altar to face Giant Boss 3: the 960-HP Abyssal Bioluminescent Kraken-Empress.",
+        "Evade her Abyssal Phosphor Orbs, crushing tidal undertows, and bioluminescent tentacle barrages to claim the Abyssal Empress Pearl.",
+        "Infuse or autoclave the Pearl into Kraken's Abyssal Scepter to command radiant deep-sea surges."
+      ],
+      "description_it": [
+        "Raggiungi la Mega-Arena Fauci Abissali sotto gli oceani luminosi e attiva l'Altare del Kraken Abissale per sfidare il Boss Gigante 3: l'Imperatrice Kraken Bioluminescente da 960 PS.",
+        "Schiva le sue Sfere di Fosforo Abissale, i vortici di marea e le raffiche di tentacoli luminescenti per conquistare la Perla Abissale dell'Imperatrice.",
+        "Infondi o vulcanizza la Perla nello Scettro Abissale della Kraken per padroneggiare le maree radianti."
+      ],
+      "category": "Bosses",
+      "mandatory": false,
+      "depends_on": [
+        "lco_omega_boss_compass"
+      ],
+      "icon": "latexcraft:v3_kraken_abyssal_scepter",
+      "shape": "gear",
+      "tasks": [
+        {
+          "type": "structure",
+          "title": "Enter the Abyssal Maw Mega-Arena",
+          "title_it": "Entra nella Mega-Arena Fauci Abissali",
+          "structure": "latexcraft:v3_boss_arena_abyssal_maw"
+        },
+        {
+          "type": "kill",
+          "title": "Slay the Abyssal Kraken-Empress",
+          "title_it": "Sconfiggi l'Imperatrice Kraken Abissale",
+          "entity": "latexcraft:v3_abyssal_kraken_empress",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Forge Kraken's Abyssal Scepter",
+          "title_it": "Forgia lo Scettro Abissale della Kraken",
+          "item": "latexcraft:v3_kraken_abyssal_scepter",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:phosphor_latexite_block",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:netherite_ingot",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 520
+        }
+      ]
+    },
+    {
+      "key": "lco_boss_ferro_juggernaut",
+      "title": "Slay the Ferro-Polymer Juggernaut",
+      "title_it": "Abbatti il Colosso Ferro-Polimerico",
+      "subtitle": "Giant Boss 4/6 · Titan Foundry",
+      "subtitle_it": "Boss Gigante 4/6 · Fonderia del Titano",
+      "description": [
+        "Infiltrate the Titan Foundry Mega-Arena and trigger the Juggernaut Foundry Summon Console to battle Giant Boss 4: the 1020-HP Ferro-Polymer Juggernaut.",
+        "Weather its seismic stomps, armored bull-charges, plasma cannon volleys, and overdrive shield phase to claim the Juggernaut Reactor Core.",
+        "Forge Juggernaut's Pilebunker Gauntlet in your Autoclave or Infusion Chamber to unleash pneumatic armor-cracking strikes."
+      ],
+      "description_it": [
+        "Raggiungi la Mega-Arena Fonderia del Titano e attiva la Console di Evocazione della Fonderia per sfidare il Boss Gigante 4: il Colosso Ferro-Polimerico da 1020 PS.",
+        "Resisti ai suoi calpestii sismici, cariche corazzate, salve di cannone e alla fase scudo in sovraccarico per conquistare il Nucleo Reattore del Colosso.",
+        "Forgia il Guanto Battipalo del Colosso nell'Autoclave o nella Camera di Infusione per scatenare colpi pneumatici sfonda-corazze."
+      ],
+      "category": "Bosses",
+      "mandatory": false,
+      "depends_on": [
+        "lco_omega_boss_compass"
+      ],
+      "icon": "latexcraft:v3_juggernaut_pilebunker_gauntlet",
+      "shape": "gear",
+      "tasks": [
+        {
+          "type": "structure",
+          "title": "Enter the Titan Foundry Mega-Arena",
+          "title_it": "Entra nella Mega-Arena Fonderia del Titano",
+          "structure": "latexcraft:v3_boss_arena_titan_foundry"
+        },
+        {
+          "type": "kill",
+          "title": "Slay the Ferro-Polymer Juggernaut",
+          "title_it": "Sconfiggi il Colosso Ferro-Polimerico",
+          "entity": "latexcraft:v3_ferro_juggernaut",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Forge Juggernaut's Pilebunker Gauntlet",
+          "title_it": "Forgia il Guanto Battipalo del Colosso",
+          "item": "latexcraft:v3_juggernaut_pilebunker_gauntlet",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:ferro_polymer_block",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:netherite_ingot",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 550
+        }
+      ]
+    },
+    {
+      "key": "lco_boss_prismatic_seraph",
+      "title": "Slay the Prismatic Resin Seraph",
+      "title_it": "Abbatti il Serafino di Resina Prismatica",
+      "subtitle": "Giant Boss 5/6 · Prismatic Sanctum",
+      "subtitle_it": "Boss Gigante 5/6 · Santuario Prismatico",
+      "description": [
+        "Ascend into the Prismatic Sanctum Mega-Arena and activate the Prismatic Seraph Summon Altar to challenge Giant Boss 5: the 880-HP Prismatic Resin Seraph.",
+        "Dodge its sweeping prism beams, crystalline shard barrages, and blinding supernova phase shift to claim the Seraph Prism Crown.",
+        "Forge Seraph's Prismatic Lance in your Curing Autoclave or Latex-Steel Infusion Chamber to pierce enemies with refracted light."
+      ],
+      "description_it": [
+        "Sali nella Mega-Arena Santuario Prismatico e attiva l'Altare del Serafino Prismatico per sfidare il Boss Gigante 5: il Serafino di Resina Prismatica da 880 PS.",
+        "Schiva i suoi raggi laser prismatici, le raffiche di schegge cristalline e la supernova radiante per conquistare la Corona Prismatica del Serafino.",
+        "Forgia la Lancia Prismatica del Serafino nell'Autoclave o nella Camera di Infusione per trafiggere i nemici con luce rifratta."
+      ],
+      "category": "Bosses",
+      "mandatory": false,
+      "depends_on": [
+        "lco_omega_boss_compass"
+      ],
+      "icon": "latexcraft:v3_seraph_prismatic_lance",
+      "shape": "gear",
+      "tasks": [
+        {
+          "type": "structure",
+          "title": "Enter the Prismatic Sanctum Mega-Arena",
+          "title_it": "Entra nella Mega-Arena Santuario Prismatico",
+          "structure": "latexcraft:v3_boss_arena_prismatic_sanctum"
+        },
+        {
+          "type": "kill",
+          "title": "Slay the Prismatic Resin Seraph",
+          "title_it": "Sconfiggi il Serafino di Resina Prismatica",
+          "entity": "latexcraft:v3_prismatic_seraph",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Forge Seraph's Prismatic Lance",
+          "title_it": "Forgia la Lancia Prismatica del Serafino",
+          "item": "latexcraft:v3_seraph_prismatic_lance",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:prismatic_amber_block",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:netherite_ingot",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 540
+        }
+      ]
+    },
+    {
+      "key": "lco_boss_primordial_goomother",
+      "title": "Slay the Primordial Goo-Mother Hive",
+      "title_it": "Abbatti l'Alveare Madre-Gel Primordiale",
+      "subtitle": "Giant Boss 6/6 · Brood Nexus",
+      "subtitle_it": "Boss Gigante 6/6 · Nesso della Covata",
+      "description": [
+        "Descend into the Brood Nexus Mega-Arena and awaken the Brood Nexus Summoning Altar to confront Giant Boss 6: the colossal 1080-HP Primordial Goo-Mother Hive.",
+        "Endure its goo eruptions, broodling hatch pods, engulfing floodwaves, and gravity vortex phase to claim the Primordial Brood Core.",
+        "Forge Goo-Mother's Hive Blade in your Autoclave or Infusion Chamber to complete the six-weapon Omega Boss Signature Arsenal."
+      ],
+      "description_it": [
+        "Scendi nella Mega-Arena Nesso della Covata e risveglia l'Altare del Nesso per affrontare il Boss Gigante 6: il colossale Alveare Madre-Gel Primordiale da 1080 PS.",
+        "Resisti alle eruzioni di gel, ai bozzoli di covata, alle ondate avvolgenti e al vortice gravitazionale per conquistare il Nucleo della Covata Primordiale.",
+        "Forgia la Lama Alveare della Madre Melma nell'Autoclave o nella Camera di Infusione per completare le sei Armi Firma dei Boss Omega."
+      ],
+      "category": "Bosses",
+      "mandatory": false,
+      "depends_on": [
+        "lco_omega_boss_compass"
+      ],
+      "icon": "latexcraft:v3_goomother_hive_blade",
+      "shape": "gear",
+      "tasks": [
+        {
+          "type": "structure",
+          "title": "Enter the Brood Nexus Mega-Arena",
+          "title_it": "Entra nella Mega-Arena Nesso della Covata",
+          "structure": "latexcraft:v3_boss_arena_brood_nexus"
+        },
+        {
+          "type": "kill",
+          "title": "Slay the Primordial Goo-Mother Hive",
+          "title_it": "Sconfiggi l'Alveare Madre-Gel Primordiale",
+          "entity": "latexcraft:v3_primordial_goomother",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Forge Goo-Mother's Hive Blade",
+          "title_it": "Forgia la Lama Alveare della Madre Melma",
+          "item": "latexcraft:v3_goomother_hive_blade",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:abyssal_latexite_block",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:netherite_ingot",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 600
+        }
+      ]
+    },
+    {
+      "key": "lco_omega_sovereign_apotheosis",
+      "title": "LatexCraft Omega Grand Mastery",
+      "title_it": "Maestria Suprema LatexCraft Omega",
+      "subtitle": "Omega Finale · LatexCraft Omega",
+      "subtitle_it": "Finale Omega · LatexCraft Omega",
+      "description": [
+        "You have conquered the 62-biome Latex Dimension, survived Molten Black Latex Lava, mined all 12 exclusive minerals, and commissioned all 9 industrial machines.",
+        "Every one of the 6 Colossal Giant Bosses has fallen inside its dedicated Mega-Arena and all 6 Boss Signature Weapons now answer your hand.",
+        "Claim your Omega Grand Mastery tribute and stand unrivaled as Sovereign of the Expanded Latex Dimension."
+      ],
+      "description_it": [
+        "Hai conquistato la Dimensione del Lattice da 62 biomi, domato la Lava di Lattice Nero Fuso, estratto tutti i 12 minerali esclusivi e avviato tutte le 9 macchine industriali.",
+        "Ognuno dei 6 Boss Giganti Colossali è caduto nella propria Mega-Arena dedicata e tutte e 6 le Armi Firma dei Boss ora rispondono al tuo comando.",
+        "Riscatta il tributo della Maestria Suprema Omega e regna incontrastato come Sovrano della Dimensione del Lattice Espansa."
+      ],
+      "category": "Endgame",
+      "mandatory": false,
+      "hide_dependency_lines": true,
+      "depends_on": [
+        "lco_molten_black_lava",
+        "lco_tier4_abyssal_omega_minerals",
+        "lco_machine_synthesis_trinity",
+        "lco_v3_ranged_tactical_gear",
+        "lco_boss_obsidian_leviathan",
+        "lco_boss_arch_inquisitor",
+        "lco_boss_kraken_empress",
+        "lco_boss_ferro_juggernaut",
+        "lco_boss_prismatic_seraph",
+        "lco_boss_primordial_goomother"
+      ],
+      "icon": "latexcraft:aether_elastomer_block",
+      "shape": "octagon",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Claim the LatexCraft Omega Grand Mastery Seal",
+          "title_it": "Riscatta il Sigillo della Maestria Suprema LatexCraft Omega"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "latexcraft:aether_elastomer_block",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:enchanted_golden_apple",
+          "count": 2
+        },
+        {
+          "type": "xp_levels",
+          "amount": 10
+        },
+        {
+          "type": "command",
+          "command": "/playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.7 1.0"
+        }
+      ]
+    }
+  ]
+}

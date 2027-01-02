@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ],
+  "key": {
+    "P": "latexcraft:v3_struct_sunken_phosphor_bricks",
+    "C": "minecraft:prismarine_crystals"
+  },
+  "result": {
+    "id": "latexcraft:v3_struct_coral_veined_masonry",
+    "count": 8
+  }
+}

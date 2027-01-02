@@ -6,10 +6,10 @@ import com.oalgocraft.mind.companion.entity.CompanionManager;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
-import java.util.PriorityQueue;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -30,6 +30,15 @@ public final class CompanionTaskQueue {
     private static final int DEFAULT_MAX_HISTORY = 16;
     private static final int DEFAULT_TICK_BUDGET_MS = 2;
     private static final int MAX_PENDING_TASKS = 64;
+    private static final int FAST_PRIORITY_BUCKETS = 64;
+    private static final UUID ZERO_UUID = new UUID(0L, 0L);
+    private static final String[] TRANSIENT_STATUS_PREFIXES = {
+            "Running ", "Mining ", "Chopping ", "Moving ", "Going ",
+            "Approaching ", "Building ", "Attacking ", "Shooting ",
+            "Blocking vs ", "Flying to treetop", "Pillaring up",
+            "Scanning next ", "Skipping unreachable ", "Rerouting to next ",
+            "Next log "
+    };
     public static final long PROGRESS_EVENT_MIN_INTERVAL_MS = 2_500L;
     public static final double PROGRESS_EVENT_MIN_DELTA = 0.15;
 
@@ -176,28 +185,48 @@ public final class CompanionTaskQueue {
         }
 
         public JsonObject toJson(long nowMs) {
-            JsonObject o = new JsonObject();
-            o.addProperty("id", id);
-            o.addProperty("type", type);
-            o.addProperty("priority", priority);
-            o.addProperty("status", status.name());
-            o.addProperty("progress", Math.round(progress * 1000.0) / 1000.0);
-            o.addProperty("done", Math.max(0, done));
-            o.addProperty("target", Math.max(0, target));
-            o.addProperty("statusText", statusText == null ? "" : statusText);
-            o.addProperty("startedAtMs", startedAtMs);
-            o.addProperty("updatedAtMs", updatedAtMs);
-            o.addProperty("finishedAtMs", finishedAtMs);
-            o.addProperty("elapsedMs", elapsedMs(nowMs));
-            if (resultJson != null) {
-                o.add("resultJson", resultJson.deepCopy());
-            }
-            if (error != null && !error.isEmpty()) {
-                o.addProperty("error", error);
-                o.addProperty("reason", error);
-            }
-            return o;
+            return buildTaskJson(id, type, priority, status, progress, done, target, statusText,
+                    startedAtMs, updatedAtMs, finishedAtMs, elapsedMs(nowMs), resultJson, error);
         }
+    }
+
+    private static JsonObject buildTaskJson(
+            String id,
+            String type,
+            int priority,
+            Status status,
+            double progress,
+            int done,
+            int target,
+            String statusText,
+            long startedAtMs,
+            long updatedAtMs,
+            long finishedAtMs,
+            long elapsedMs,
+            JsonObject resultJson,
+            String error
+    ) {
+        JsonObject o = new JsonObject();
+        o.addProperty("id", id);
+        o.addProperty("type", type);
+        o.addProperty("priority", priority);
+        o.addProperty("status", status.name());
+        o.addProperty("progress", Math.round(progress * 1000.0) / 1000.0);
+        o.addProperty("done", Math.max(0, done));
+        o.addProperty("target", Math.max(0, target));
+        o.addProperty("statusText", statusText == null ? "" : statusText);
+        o.addProperty("startedAtMs", startedAtMs);
+        o.addProperty("updatedAtMs", updatedAtMs);
+        o.addProperty("finishedAtMs", finishedAtMs);
+        o.addProperty("elapsedMs", elapsedMs);
+        if (resultJson != null) {
+            o.add("resultJson", resultJson.deepCopy());
+        }
+        if (error != null && !error.isEmpty()) {
+            o.addProperty("error", error);
+            o.addProperty("reason", error);
+        }
+        return o;
     }
 
     /**
@@ -206,12 +235,22 @@ public final class CompanionTaskQueue {
     public record TaskEvent(String topic, TaskSnapshot snapshot, boolean legacyTaskTopic) {
     }
 
+    private static final class PriorityBucket {
+        Entry head;
+        Entry tail;
+    }
+
     private static final class Entry {
         final String id;
         final String type;
         final int priority;
         final long sequence;
         final TaskExecutor executor;
+
+        // Intrusive doubly-linked pending queue pointers (0 wrapper allocations, O(1) unlink)
+        Entry prevInBucket;
+        Entry nextInBucket;
+        boolean inPending;
 
         Status status = Status.PENDING;
         double progress = 0.0;
@@ -230,12 +269,67 @@ public final class CompanionTaskQueue {
         double lastProgressEventVal = -1.0;
         int lastProgressEventDone = -1;
 
+        // Cached formatted labels to eliminate per-tick string concat allocations
+        int cachedLabelDone = Integer.MIN_VALUE;
+        int cachedLabelTarget = Integer.MIN_VALUE;
+        int cachedLabelPct = Integer.MIN_VALUE;
+        String cachedActiveTaskLabel;
+        String cachedPausedLabel;
+        String cachedDefaultRunningStatus;
+
         Entry(String id, String type, int priority, long sequence, TaskExecutor executor) {
             this.id = id;
             this.type = (type == null || type.isBlank()) ? "task" : type.trim();
             this.priority = priority;
             this.sequence = sequence;
             this.executor = executor;
+        }
+
+        long elapsedMs(long nowMs) {
+            if (startedAtMs <= 0L) {
+                return 0L;
+            }
+            long end = finishedAtMs > 0L ? finishedAtMs : Math.max(nowMs, updatedAtMs);
+            return Math.max(0L, end - startedAtMs);
+        }
+
+        JsonObject toJson(long nowMs) {
+            return buildTaskJson(id, type, priority, status, progress, done, target, lastStatusText,
+                    startedAtMs, updatedAtMs, finishedAtMs, elapsedMs(nowMs), resultJson, error);
+        }
+
+        String formatActiveTaskLabelLocked() {
+            if (target > 0) {
+                if (cachedActiveTaskLabel == null || cachedLabelDone != done || cachedLabelTarget != target) {
+                    cachedLabelDone = done;
+                    cachedLabelTarget = target;
+                    cachedLabelPct = Integer.MIN_VALUE;
+                    cachedActiveTaskLabel = type + " " + done + "/" + target;
+                }
+                return cachedActiveTaskLabel;
+            }
+            int pct = (int) Math.round(progress * 100.0);
+            if (cachedActiveTaskLabel == null || cachedLabelTarget != 0 || cachedLabelPct != pct) {
+                cachedLabelTarget = 0;
+                cachedLabelPct = pct;
+                cachedLabelDone = Integer.MIN_VALUE;
+                cachedActiveTaskLabel = pct > 0 ? (type + " " + pct + "%") : type;
+            }
+            return cachedActiveTaskLabel;
+        }
+
+        String formatPausedLabelLocked() {
+            if (cachedPausedLabel == null) {
+                cachedPausedLabel = type + " (paused)";
+            }
+            return cachedPausedLabel;
+        }
+
+        String formatDefaultRunningStatusLocked() {
+            if (cachedDefaultRunningStatus == null) {
+                cachedDefaultRunningStatus = "Running " + type;
+            }
+            return cachedDefaultRunningStatus;
         }
 
         TaskSnapshot snapshot() {
@@ -257,37 +351,77 @@ public final class CompanionTaskQueue {
         }
     }
 
-    private static final Comparator<Entry> ENTRY_ORDER =
-            Comparator.<Entry>comparingInt(e -> e.priority).reversed()
-                    .thenComparingLong(e -> e.sequence);
-
     private final UUID companionId;
+    private final String companionIdStr;
     private final int maxHistory;
     private final Object lock = new Object();
-    private final PriorityQueue<Entry> pending = new PriorityQueue<>(ENTRY_ORDER);
-    private final Deque<TaskSnapshot> history = new ArrayDeque<>();
-    private final List<TaskEvent> pendingEvents = new ArrayList<>();
-    private Entry current = null;
+    // Hybrid O(1) 64-level bitset-indexed intrusive priority buckets [0..63] + lazy TreeMap overflows
+    private Entry[] fastHeads;
+    private Entry[] fastTails;
+    private long fastMask = 0L;
+    private TreeMap<Integer, PriorityBucket> highOverflow;
+    private TreeMap<Integer, PriorityBucket> lowOverflow;
+    private volatile int pendingSize = 0;
+    private final Deque<TaskSnapshot> history;
+    private List<TaskEvent> pendingEvents = new ArrayList<>(4);
+    private volatile boolean hasPendingEvents = false;
+    private volatile Entry current = null;
     private TaskSnapshot lastCompleted = null;
     private TaskSnapshot lastFailed = null;
-    private boolean paused = false;
+    private volatile boolean paused = false;
 
     public CompanionTaskQueue(UUID companionId) {
         this(companionId, DEFAULT_MAX_HISTORY);
     }
 
     public CompanionTaskQueue(UUID companionId, int maxHistory) {
-        this.companionId = companionId != null ? companionId : new UUID(0L, 0L);
+        this.companionId = companionId != null ? companionId : ZERO_UUID;
+        this.companionIdStr = this.companionId.toString();
         this.maxHistory = Math.max(1, maxHistory);
+        this.history = new ArrayDeque<>(Math.min(this.maxHistory, 32));
     }
 
     public static CompanionTaskQueue get(UUID companionId) {
-        UUID key = companionId != null ? companionId : new UUID(0L, 0L);
-        return QUEUES.computeIfAbsent(key, CompanionTaskQueue::new);
+        UUID key = companionId != null ? companionId : ZERO_UUID;
+        CompanionTaskQueue existing = QUEUES.get(key);
+        return existing != null ? existing : QUEUES.computeIfAbsent(key, CompanionTaskQueue::new);
     }
 
     public static CompanionTaskQueue get(OalgoCompanionEntity companion) {
         return get(companion != null ? companion.getUUID() : null);
+    }
+
+    /**
+     * Lock-free lookup that does not allocate a new queue when a companion has no tasks.
+     */
+    public static CompanionTaskQueue getIfPresent(UUID companionId) {
+        return QUEUES.get(companionId != null ? companionId : ZERO_UUID);
+    }
+
+    /**
+     * Lock-free lookup that does not allocate a new queue when a companion has no tasks.
+     */
+    public static CompanionTaskQueue getIfPresent(OalgoCompanionEntity companion) {
+        return companion != null ? QUEUES.get(companion.getUUID()) : null;
+    }
+
+    /**
+     * Returns {@code true} if {@code statusText} is a transient in-progress task label that should
+     * revert to {@code "Idle"} once a task ends or is cancelled.
+     */
+    public static boolean isTransientTaskStatus(String statusText) {
+        if (statusText == null || statusText.isEmpty()) {
+            return false;
+        }
+        if ("Paused".equals(statusText) || "Avoided hazard".equals(statusText)) {
+            return true;
+        }
+        for (int i = 0; i < TRANSIENT_STATUS_PREFIXES.length; i++) {
+            if (statusText.startsWith(TRANSIENT_STATUS_PREFIXES[i])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void remove(UUID companionId) {
@@ -302,10 +436,13 @@ public final class CompanionTaskQueue {
     }
 
     public static void clearAll() {
+        if (QUEUES.isEmpty()) {
+            return;
+        }
         List<CompanionTaskQueue> all = new ArrayList<>(QUEUES.values());
         QUEUES.clear();
-        for (CompanionTaskQueue q : all) {
-            q.cancelAll();
+        for (int i = 0, n = all.size(); i < n; i++) {
+            all.get(i).cancelAll();
         }
     }
 
@@ -321,7 +458,7 @@ public final class CompanionTaskQueue {
     }
 
     /**
-     * Enqueues a task ordered by descending priority, then FIFO sequence.
+     * Enqueues a task ordered by descending priority, then FIFO sequence (O(1) for standard priorities 0..63).
      *
      * @return generated task ID
      */
@@ -329,20 +466,103 @@ public final class CompanionTaskQueue {
         if (executor == null) {
             throw new IllegalArgumentException("TaskExecutor must not be null");
         }
-        long seq = SEQ.getAndIncrement();
-        String id = "ct-" + seq;
-        Entry entry = new Entry(id, type, priority, seq, executor);
+        Entry singleEvicted = null;
+        List<Entry> multiEvicted = null;
+        String id;
         synchronized (lock) {
-            while (pending.size() >= MAX_PENDING_TASKS) {
+            long seq = SEQ.getAndIncrement();
+            id = "ct-" + seq;
+            Entry entry = new Entry(id, type, priority, seq, executor);
+            while (pendingSize >= MAX_PENDING_TASKS) {
                 Entry evicted = dropLowestPriorityPendingLocked();
                 if (evicted == null) {
                     break;
                 }
                 finishLocked(evicted, Status.CANCELLED, evicted.progress, null, "Queue capacity exceeded",
                         System.currentTimeMillis());
+                if (claimCancelCallbackLocked(evicted)) {
+                    if (singleEvicted == null && multiEvicted == null) {
+                        singleEvicted = evicted;
+                    } else {
+                        if (multiEvicted == null) {
+                            multiEvicted = new ArrayList<>(4);
+                            multiEvicted.add(singleEvicted);
+                            singleEvicted = null;
+                        }
+                        multiEvicted.add(evicted);
+                    }
+                }
             }
-            pending.add(entry);
+            addPendingLocked(entry);
         }
+        invokeCancelCallbacks(singleEvicted, multiEvicted);
+        return id;
+    }
+
+    /**
+     * Immediately preempts the currently running task (if any) with clean {@code onCancel()} teardown
+     * while preserving unrelated pending tasks, then schedules the supplied task in O(1).
+     *
+     * @return generated task ID
+     */
+    public String preempt(String type, int priority, TaskExecutor executor) {
+        return preemptInternal(type, priority, executor, false);
+    }
+
+    /**
+     * Priority-aware O(1) preemption: if a lower-priority task is currently running
+     * ({@code priority > current.priority}), immediately cancels it with clean {@code onCancel()}
+     * teardown and schedules the new task; otherwise enqueues normally without disturbing {@code current}.
+     *
+     * @return generated task ID
+     */
+    public String preemptIfHigherPriority(String type, int priority, TaskExecutor executor) {
+        return preemptInternal(type, priority, executor, true);
+    }
+
+    private String preemptInternal(String type, int priority, TaskExecutor executor, boolean onlyIfHigher) {
+        if (executor == null) {
+            throw new IllegalArgumentException("TaskExecutor must not be null");
+        }
+        Entry singleCancelled = null;
+        List<Entry> multiCancelled = null;
+        String id;
+        synchronized (lock) {
+            long seq = SEQ.getAndIncrement();
+            id = "ct-" + seq;
+            Entry entry = new Entry(id, type, priority, seq, executor);
+            Entry active = current;
+            if (active != null && (!onlyIfHigher || priority > active.priority)) {
+                current = null;
+                finishLocked(active, Status.CANCELLED, active.progress, null, "Preempted by " + entry.type,
+                        System.currentTimeMillis());
+                if (claimCancelCallbackLocked(active)) {
+                    singleCancelled = active;
+                }
+            }
+            while (pendingSize >= MAX_PENDING_TASKS) {
+                Entry evicted = dropLowestPriorityPendingLocked();
+                if (evicted == null) {
+                    break;
+                }
+                finishLocked(evicted, Status.CANCELLED, evicted.progress, null, "Queue capacity exceeded",
+                        System.currentTimeMillis());
+                if (claimCancelCallbackLocked(evicted)) {
+                    if (singleCancelled == null && multiCancelled == null) {
+                        singleCancelled = evicted;
+                    } else {
+                        if (multiCancelled == null) {
+                            multiCancelled = new ArrayList<>(4);
+                            multiCancelled.add(singleCancelled);
+                            singleCancelled = null;
+                        }
+                        multiCancelled.add(evicted);
+                    }
+                }
+            }
+            addPendingLocked(entry);
+        }
+        invokeCancelCallbacks(singleCancelled, multiCancelled);
         return id;
     }
 
@@ -353,26 +573,48 @@ public final class CompanionTaskQueue {
         if (executor == null) {
             throw new IllegalArgumentException("TaskExecutor must not be null");
         }
-        List<Entry> cancelled = new ArrayList<>();
-        long seq = SEQ.getAndIncrement();
-        String id = "ct-" + seq;
-        Entry entry = new Entry(id, type, priority, seq, executor);
-        long now = System.currentTimeMillis();
+        Entry singleCancelled = null;
+        List<Entry> multiCancelled = null;
+        String id;
         synchronized (lock) {
+            long seq = SEQ.getAndIncrement();
+            id = "ct-" + seq;
+            Entry entry = new Entry(id, type, priority, seq, executor);
+            boolean hadAny = current != null || pendingSize > 0;
+            long now = hadAny ? System.currentTimeMillis() : 0L;
+            String reason = hadAny ? ("Replaced by " + entry.type) : null;
             if (current != null) {
                 Entry old = current;
                 current = null;
-                finishLocked(old, Status.CANCELLED, old.progress, null, "Replaced by " + entry.type, now);
-                cancelled.add(old);
+                finishLocked(old, Status.CANCELLED, old.progress, null, reason, now);
+                if (claimCancelCallbackLocked(old)) {
+                    singleCancelled = old;
+                }
             }
-            while (!pending.isEmpty()) {
-                Entry old = pending.poll();
-                finishLocked(old, Status.CANCELLED, old.progress, null, "Replaced by " + entry.type, now);
-                cancelled.add(old);
+            if (pendingSize > 0) {
+                while (pendingSize > 0) {
+                    Entry old = pollHighestPendingLocked();
+                    if (old == null) {
+                        break;
+                    }
+                    finishLocked(old, Status.CANCELLED, old.progress, null, reason, now);
+                    if (claimCancelCallbackLocked(old)) {
+                        if (singleCancelled == null && multiCancelled == null) {
+                            singleCancelled = old;
+                        } else {
+                            if (multiCancelled == null) {
+                                multiCancelled = new ArrayList<>(Math.max(4, pendingSize + 2));
+                                multiCancelled.add(singleCancelled);
+                                singleCancelled = null;
+                            }
+                            multiCancelled.add(old);
+                        }
+                    }
+                }
             }
-            pending.add(entry);
+            addPendingLocked(entry);
         }
-        invokeCancelCallbacks(cancelled);
+        invokeCancelCallbacks(singleCancelled, multiCancelled);
         return id;
     }
 
@@ -382,23 +624,122 @@ public final class CompanionTaskQueue {
      * @return {@code true} if a task was cancelled
      */
     public boolean cancelCurrent() {
+        if (current == null && pendingSize == 0) {
+            return false;
+        }
         Entry cancelled = null;
-        long now = System.currentTimeMillis();
+        boolean invokeCallback = false;
         synchronized (lock) {
             if (current != null) {
                 cancelled = current;
                 current = null;
-                finishLocked(cancelled, Status.CANCELLED, cancelled.progress, null, "Cancelled", now);
-            } else if (!pending.isEmpty()) {
-                cancelled = pending.poll();
-                finishLocked(cancelled, Status.CANCELLED, cancelled.progress, null, "Cancelled", now);
+                finishLocked(cancelled, Status.CANCELLED, cancelled.progress, null, "Cancelled",
+                        System.currentTimeMillis());
+                invokeCallback = claimCancelCallbackLocked(cancelled);
+            } else if (pendingSize > 0) {
+                cancelled = pollHighestPendingLocked();
+                if (cancelled != null) {
+                    finishLocked(cancelled, Status.CANCELLED, cancelled.progress, null, "Cancelled",
+                            System.currentTimeMillis());
+                    invokeCallback = claimCancelCallbackLocked(cancelled);
+                }
             }
         }
-        if (cancelled != null) {
-            invokeCancelCallbacks(List.of(cancelled));
-            return true;
+        if (invokeCallback) {
+            invokeCancelCallback(cancelled);
         }
-        return false;
+        return cancelled != null;
+    }
+
+    /**
+     * Cancels a specific active or pending task by ID with immediate O(1) unlink and clean teardown.
+     *
+     * @return {@code true} if a matching task was found and cancelled
+     */
+    public boolean cancelTask(String taskId) {
+        if (taskId == null || taskId.isEmpty() || (current == null && pendingSize == 0)) {
+            return false;
+        }
+        Entry cancelled = null;
+        boolean invokeCallback = false;
+        synchronized (lock) {
+            if (current != null && taskId.equals(current.id)) {
+                cancelled = current;
+                current = null;
+            } else if (pendingSize > 0) {
+                cancelled = findPendingByIdLocked(taskId);
+                if (cancelled != null) {
+                    removePendingLocked(cancelled);
+                }
+            }
+            if (cancelled != null) {
+                finishLocked(cancelled, Status.CANCELLED, cancelled.progress, null, "Cancelled",
+                        System.currentTimeMillis());
+                invokeCallback = claimCancelCallbackLocked(cancelled);
+            }
+        }
+        if (invokeCallback) {
+            invokeCancelCallback(cancelled);
+        }
+        return cancelled != null;
+    }
+
+    /**
+     * Cancels the currently running task and any pending tasks matching {@code type}.
+     *
+     * @return number of cancelled tasks
+     */
+    public int cancelByType(String type) {
+        if (type == null || type.isBlank() || (current == null && pendingSize == 0)) {
+            return 0;
+        }
+        String needle = type.trim();
+        Entry singleCancelled = null;
+        List<Entry> multiCancelled = null;
+        int cancelledCount = 0;
+        synchronized (lock) {
+            long now = 0L;
+            if (current != null && needle.equals(current.type)) {
+                Entry old = current;
+                current = null;
+                now = System.currentTimeMillis();
+                finishLocked(old, Status.CANCELLED, old.progress, null, "Cancelled", now);
+                cancelledCount++;
+                if (claimCancelCallbackLocked(old)) {
+                    singleCancelled = old;
+                }
+            }
+            if (pendingSize > 0) {
+                List<Entry> matched = collectPendingByTypeLocked(needle);
+                if (matched != null) {
+                    if (now == 0L) {
+                        now = System.currentTimeMillis();
+                    }
+                    for (int i = 0, n = matched.size(); i < n; i++) {
+                        Entry old = matched.get(i);
+                        if (!removePendingLocked(old)) {
+                            continue;
+                        }
+                        finishLocked(old, Status.CANCELLED, old.progress, null, "Cancelled", now);
+                        cancelledCount++;
+                        if (claimCancelCallbackLocked(old)) {
+                            if (singleCancelled == null && multiCancelled == null) {
+                                singleCancelled = old;
+                            } else {
+                                if (multiCancelled == null) {
+                                    multiCancelled = new ArrayList<>(n + 1);
+                                    multiCancelled.add(singleCancelled);
+                                    singleCancelled = null;
+                                }
+                                multiCancelled.add(old);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        invokeCancelCallbacks(singleCancelled, multiCancelled);
+        return cancelledCount;
     }
 
     /**
@@ -407,23 +748,49 @@ public final class CompanionTaskQueue {
      * @return number of cancelled tasks
      */
     public int cancelAll() {
-        List<Entry> cancelled = new ArrayList<>();
-        long now = System.currentTimeMillis();
+        if (current == null && pendingSize == 0) {
+            return 0;
+        }
+        Entry singleCancelled = null;
+        List<Entry> multiCancelled = null;
+        int cancelledCount = 0;
         synchronized (lock) {
+            if (current == null && pendingSize == 0) {
+                return 0;
+            }
+            long now = System.currentTimeMillis();
             if (current != null) {
                 Entry old = current;
                 current = null;
                 finishLocked(old, Status.CANCELLED, old.progress, null, "Cancelled", now);
-                cancelled.add(old);
+                cancelledCount++;
+                if (claimCancelCallbackLocked(old)) {
+                    singleCancelled = old;
+                }
             }
-            while (!pending.isEmpty()) {
-                Entry old = pending.poll();
+            while (pendingSize > 0) {
+                Entry old = pollHighestPendingLocked();
+                if (old == null) {
+                    break;
+                }
                 finishLocked(old, Status.CANCELLED, old.progress, null, "Cancelled", now);
-                cancelled.add(old);
+                cancelledCount++;
+                if (claimCancelCallbackLocked(old)) {
+                    if (singleCancelled == null && multiCancelled == null) {
+                        singleCancelled = old;
+                    } else {
+                        if (multiCancelled == null) {
+                            multiCancelled = new ArrayList<>(Math.max(4, pendingSize + 2));
+                            multiCancelled.add(singleCancelled);
+                            singleCancelled = null;
+                        }
+                        multiCancelled.add(old);
+                    }
+                }
             }
         }
-        invokeCancelCallbacks(cancelled);
-        return cancelled.size();
+        invokeCancelCallbacks(singleCancelled, multiCancelled);
+        return cancelledCount;
     }
 
     public void pause() {
@@ -439,24 +806,59 @@ public final class CompanionTaskQueue {
     }
 
     public boolean isPaused() {
-        synchronized (lock) {
-            return paused;
-        }
+        return paused;
     }
 
     public boolean hasActiveTask() {
-        synchronized (lock) {
-            return current != null || !pending.isEmpty();
-        }
+        return current != null || pendingSize > 0;
+    }
+
+    /**
+     * Lock-free fast check used on every companion AI tick: {@code true} iff not paused and at
+     * least one task is running or queued.
+     */
+    public boolean hasRunnableTask() {
+        return !paused && (current != null || pendingSize > 0);
     }
 
     public int pendingCount() {
+        return pendingSize;
+    }
+
+    /**
+     * Returns the type of the currently running task without allocating a {@link TaskSnapshot},
+     * or {@code null} if no task is currently running.
+     */
+    public String currentTaskType() {
+        Entry active = current;
+        return active != null ? active.type : null;
+    }
+
+    /**
+     * Returns the type of the currently running task or the highest-priority pending task,
+     * or {@code null} if the queue is empty.
+     */
+    public String currentOrNextTaskType() {
+        Entry active = current;
+        if (active != null) {
+            return active.type;
+        }
+        if (pendingSize == 0) {
+            return null;
+        }
         synchronized (lock) {
-            return pending.size();
+            if (current != null) {
+                return current.type;
+            }
+            Entry next = peekHighestPendingLocked();
+            return next != null ? next.type : null;
         }
     }
 
     public TaskSnapshot currentTask() {
+        if (current == null) {
+            return null;
+        }
         synchronized (lock) {
             return current != null ? current.snapshot() : null;
         }
@@ -476,7 +878,7 @@ public final class CompanionTaskQueue {
 
     public List<TaskSnapshot> history() {
         synchronized (lock) {
-            return new ArrayList<>(history);
+            return history.isEmpty() ? List.of() : new ArrayList<>(history);
         }
     }
 
@@ -484,13 +886,24 @@ public final class CompanionTaskQueue {
      * Drains all structured task events produced since the previous drain.
      */
     public List<TaskEvent> drainEvents() {
+        if (!hasPendingEvents) {
+            return List.of();
+        }
         synchronized (lock) {
-            if (pendingEvents.isEmpty()) {
+            int size = pendingEvents.size();
+            if (size == 0) {
+                hasPendingEvents = false;
                 return List.of();
             }
-            List<TaskEvent> copy = new ArrayList<>(pendingEvents);
-            pendingEvents.clear();
-            return copy;
+            hasPendingEvents = false;
+            if (size == 1) {
+                TaskEvent single = pendingEvents.get(0);
+                pendingEvents.clear();
+                return List.of(single);
+            }
+            List<TaskEvent> drained = pendingEvents;
+            pendingEvents = new ArrayList<>(4);
+            return drained;
         }
     }
 
@@ -501,6 +914,9 @@ public final class CompanionTaskQueue {
      * @return number of task step calls executed during this tick
      */
     public int tickBudget(int budgetMs, long nowMs) {
+        if (paused || (current == null && pendingSize == 0)) {
+            return 0;
+        }
         int clampedBudgetMs = Math.max(0, budgetMs);
         long deadlineNs = System.nanoTime() + (long) clampedBudgetMs * 1_000_000L;
         int stepsExecuted = 0;
@@ -517,13 +933,14 @@ public final class CompanionTaskQueue {
                     break;
                 }
                 if (current == null) {
-                    current = pending.poll();
-                    if (current == null) {
+                    Entry next = pollHighestPendingLocked();
+                    if (next == null) {
                         break;
                     }
-                    current.status = Status.RUNNING;
-                    current.startedAtMs = nowMs;
-                    current.updatedAtMs = nowMs;
+                    next.status = Status.RUNNING;
+                    next.startedAtMs = nowMs;
+                    next.updatedAtMs = nowMs;
+                    current = next;
                     startedNow = true;
                 }
                 active = current;
@@ -539,15 +956,28 @@ public final class CompanionTaskQueue {
                         + (t.getMessage() != null && !t.getMessage().isBlank() ? ": " + t.getMessage() : "");
                 outcome = StepOutcome.failed(msg, "Task error");
             }
-            if (outcome == null) {
-                outcome = StepOutcome.running(active.progress, active.done, active.target, active.lastStatusText);
-            }
 
             boolean shouldContinue;
             synchronized (lock) {
                 if (current != active) {
-                    // Task was cancelled or replaced while executing.
-                    shouldContinue = !paused && !pending.isEmpty() && System.nanoTime() < deadlineNs;
+                    // Task was cancelled, preempted, or replaced while executing -> seamlessly continue with next task.
+                    shouldContinue = !paused && pendingSize > 0 && System.nanoTime() < deadlineNs;
+                } else if (outcome == null) {
+                    active.updatedAtMs = nowMs;
+                    boolean emitProgress = shouldEmitProgressLocked(active, startedNow, nowMs);
+                    if (startedNow || emitProgress) {
+                        TaskSnapshot runningSnap = active.snapshot();
+                        if (startedNow) {
+                            addEventLocked(new TaskEvent("companion.task", runningSnap, true));
+                        }
+                        if (emitProgress) {
+                            active.lastProgressEventMs = nowMs;
+                            active.lastProgressEventVal = active.progress;
+                            active.lastProgressEventDone = active.done;
+                            addEventLocked(new TaskEvent("companion.task_progress", runningSnap, false));
+                        }
+                    }
+                    shouldContinue = false;
                 } else {
                     if (!outcome.statusText().isEmpty()) {
                         active.lastStatusText = outcome.statusText();
@@ -570,27 +1000,26 @@ public final class CompanionTaskQueue {
                         }
                         TaskSnapshot finished = finishLocked(active, terminal, finalProg, outcome.resultJson(),
                                 outcome.error(), nowMs);
-                        if (startedNow) {
-                            pendingEvents.add(new TaskEvent("companion.task", finished, true));
-                        } else {
-                            pendingEvents.add(new TaskEvent("companion.task", finished, true));
-                        }
+                        addEventLocked(new TaskEvent("companion.task", finished, true));
                         String sseTopic = terminal == Status.COMPLETED
                                 ? "companion.task_complete"
                                 : "companion.task_failed";
-                        pendingEvents.add(new TaskEvent(sseTopic, finished, false));
-                        shouldContinue = !paused && !pending.isEmpty() && System.nanoTime() < deadlineNs;
+                        addEventLocked(new TaskEvent(sseTopic, finished, false));
+                        shouldContinue = !paused && pendingSize > 0 && System.nanoTime() < deadlineNs;
                     } else {
                         active.progress = outcome.progress();
-                        TaskSnapshot runningSnap = active.snapshot();
-                        if (startedNow) {
-                            pendingEvents.add(new TaskEvent("companion.task", runningSnap, true));
-                        }
-                        if (shouldEmitProgressLocked(active, startedNow, nowMs)) {
-                            active.lastProgressEventMs = nowMs;
-                            active.lastProgressEventVal = active.progress;
-                            active.lastProgressEventDone = active.done;
-                            pendingEvents.add(new TaskEvent("companion.task_progress", runningSnap, false));
+                        boolean emitProgress = shouldEmitProgressLocked(active, startedNow, nowMs);
+                        if (startedNow || emitProgress) {
+                            TaskSnapshot runningSnap = active.snapshot();
+                            if (startedNow) {
+                                addEventLocked(new TaskEvent("companion.task", runningSnap, true));
+                            }
+                            if (emitProgress) {
+                                active.lastProgressEventMs = nowMs;
+                                active.lastProgressEventVal = active.progress;
+                                active.lastProgressEventDone = active.done;
+                                addEventLocked(new TaskEvent("companion.task_progress", runningSnap, false));
+                            }
                         }
                         // Yield after one running step so the companion progresses smoothly per tick.
                         shouldContinue = false;
@@ -627,43 +1056,54 @@ public final class CompanionTaskQueue {
         if (companion == null || companion.isRemoved() || !companion.isAlive()) {
             return;
         }
+        boolean pausedBefore = paused;
+        boolean hadCurrentBefore = current != null;
+        if (!pausedBefore && !hadCurrentBefore && pendingSize == 0 && !hasPendingEvents) {
+            return;
+        }
         int effectiveBudget = budgetMs <= 0 ? DEFAULT_TICK_BUDGET_MS : Math.min(budgetMs, 10);
         long nowMs = System.currentTimeMillis();
-        TaskSnapshot before = currentTask();
         tickBudget(effectiveBudget, nowMs);
 
-        TaskSnapshot after = currentTask();
-        if (isPaused()) {
-            companion.setActiveTask(after != null ? after.type() + " (paused)" : "");
-            companion.setStatusText("Paused");
-        } else if (after != null) {
-            String progressSuffix;
-            if (after.target() > 0) {
-                progressSuffix = " " + after.done() + "/" + after.target();
-            } else {
-                int pct = (int) Math.round(after.progress() * 100.0);
-                progressSuffix = pct > 0 ? (" " + pct + "%") : "";
+        boolean nowPaused;
+        boolean hasAfter;
+        String activeTaskLabel = "";
+        String statusText = "";
+        synchronized (lock) {
+            nowPaused = paused;
+            Entry after = current;
+            hasAfter = after != null;
+            if (nowPaused) {
+                activeTaskLabel = after != null ? after.formatPausedLabelLocked() : "";
+            } else if (after != null) {
+                activeTaskLabel = after.formatActiveTaskLabelLocked();
+                statusText = (after.lastStatusText != null && !after.lastStatusText.isEmpty())
+                        ? after.lastStatusText
+                        : after.formatDefaultRunningStatusLocked();
             }
-            companion.setActiveTask(after.type() + progressSuffix);
-            String statusText = (after.statusText() != null && !after.statusText().isEmpty())
-                    ? after.statusText()
-                    : ("Running " + after.type());
+        }
+
+        if (nowPaused) {
+            companion.setActiveTask(activeTaskLabel);
+            companion.setStatusText("Paused");
+        } else if (hasAfter) {
+            companion.setActiveTask(activeTaskLabel);
             companion.setStatusText(statusText);
-        } else if (before != null) {
+        } else if (hadCurrentBefore) {
             companion.setActiveTask("");
-            String st = companion.getStatusText();
-            if (st.startsWith("Running ") || st.equals("Paused") || st.startsWith("Mining ")
-                    || st.startsWith("Chopping ") || st.startsWith("Moving ") || st.startsWith("Going ")
-                    || st.startsWith("Approaching ") || st.startsWith("Building ") || st.startsWith("Attacking ")) {
+            if (isTransientTaskStatus(companion.getStatusText())) {
                 companion.setStatusText("Idle");
             }
         }
 
-        List<TaskEvent> events = drainEvents();
-        for (TaskEvent ev : events) {
-            emitTaskEvent(companion, ev.topic(), ev.snapshot(), nowMs);
-            if (!ev.legacyTaskTopic() && "companion.task_complete".equals(ev.topic())) {
-                CompanionAutoEmoteController.notifyTaskCompleted(companion);
+        if (hasPendingEvents) {
+            List<TaskEvent> events = drainEvents();
+            for (int i = 0, n = events.size(); i < n; i++) {
+                TaskEvent ev = events.get(i);
+                emitTaskEvent(companion, ev.topic(), ev.snapshot(), nowMs);
+                if (!ev.legacyTaskTopic() && "companion.task_complete".equals(ev.topic())) {
+                    CompanionAutoEmoteController.notifyTaskCompleted(companion);
+                }
             }
         }
     }
@@ -677,14 +1117,11 @@ public final class CompanionTaskQueue {
         if (pub == null) {
             return events.size();
         }
-        for (TaskEvent ev : events) {
-            JsonObject payload = buildTaskEventPayload(
-                    companionId.toString(),
-                    companionName == null ? "Companion" : companionName,
-                    ownerUuid == null ? "" : ownerUuid,
-                    ev.snapshot(),
-                    nowMs
-            );
+        String name = companionName == null ? "Companion" : companionName;
+        String owner = ownerUuid == null ? "" : ownerUuid;
+        for (int i = 0, n = events.size(); i < n; i++) {
+            TaskEvent ev = events.get(i);
+            JsonObject payload = buildTaskEventPayload(companionIdStr, name, owner, ev.snapshot(), nowMs);
             pub.accept(ev.topic(), payload);
         }
         return events.size();
@@ -702,21 +1139,15 @@ public final class CompanionTaskQueue {
         int cappedHist = Math.max(1, Math.min(maxHistory, historyLimit > 0 ? historyLimit : maxHistory));
         synchronized (lock) {
             JsonObject o = new JsonObject();
-            o.addProperty("companionId", companionId.toString());
+            o.addProperty("companionId", companionIdStr);
             o.addProperty("paused", paused);
             if (current != null) {
-                o.add("current", current.snapshot().toJson(nowMs));
+                o.add("current", current.toJson(nowMs));
             } else {
                 o.add("current", null);
             }
-            List<Entry> sortedPending = new ArrayList<>(pending);
-            sortedPending.sort(ENTRY_ORDER);
-            o.addProperty("pendingCount", sortedPending.size());
-            JsonArray pendingArr = new JsonArray();
-            for (Entry e : sortedPending) {
-                pendingArr.add(e.snapshot().toJson(nowMs));
-            }
-            o.add("pending", pendingArr);
+            o.addProperty("pendingCount", pendingSize);
+            o.add("pending", buildPendingJsonArrayLocked(nowMs));
 
             if (lastCompleted != null) {
                 o.add("lastCompleted", lastCompleted.toJson(nowMs));
@@ -729,13 +1160,7 @@ public final class CompanionTaskQueue {
                 o.add("lastFailed", null);
             }
 
-            List<TaskSnapshot> histList = new ArrayList<>(history);
-            int start = Math.max(0, histList.size() - cappedHist);
-            JsonArray histArr = new JsonArray();
-            for (int i = start; i < histList.size(); i++) {
-                histArr.add(histList.get(i).toJson(nowMs));
-            }
-            o.add("history", histArr);
+            o.add("history", buildHistoryJsonArrayLocked(cappedHist, nowMs));
             return o;
         }
     }
@@ -756,32 +1181,26 @@ public final class CompanionTaskQueue {
         synchronized (lock) {
             JsonObject o = new JsonObject();
             o.addProperty("ok", true);
-            o.addProperty("uuid", companionId.toString());
+            o.addProperty("uuid", companionIdStr);
             o.addProperty("name", companionName == null ? "" : companionName);
             o.addProperty("dimension", dimension == null ? "" : dimension);
             o.addProperty("behaviorMode", behaviorMode == null ? "IDLE" : behaviorMode);
             o.addProperty("statusText", entityStatusText == null ? "" : entityStatusText);
             o.addProperty("activeTask", entityActiveTask == null ? "" : entityActiveTask);
             o.addProperty("paused", paused);
-            boolean active = current != null || !pending.isEmpty();
+            boolean active = current != null || pendingSize > 0;
             o.addProperty("hasActiveTask", active);
             o.addProperty("idle", !active && ("IDLE".equalsIgnoreCase(behaviorMode) || "STAY".equalsIgnoreCase(behaviorMode)));
 
             if (current != null) {
-                o.add("current", current.snapshot().toJson(nowMs));
+                o.add("current", current.toJson(nowMs));
             } else {
                 o.add("current", null);
             }
 
-            List<Entry> sortedPending = new ArrayList<>(pending);
-            sortedPending.sort(ENTRY_ORDER);
-            o.addProperty("queuedCount", sortedPending.size());
-            o.addProperty("pendingCount", sortedPending.size());
-            JsonArray queuedArr = new JsonArray();
-            for (Entry e : sortedPending) {
-                queuedArr.add(e.snapshot().toJson(nowMs));
-            }
-            o.add("queued", queuedArr);
+            o.addProperty("queuedCount", pendingSize);
+            o.addProperty("pendingCount", pendingSize);
+            o.add("queued", buildPendingJsonArrayLocked(nowMs));
 
             if (lastCompleted != null) {
                 o.add("lastCompleted", lastCompleted.toJson(nowMs));
@@ -794,31 +1213,360 @@ public final class CompanionTaskQueue {
                 o.add("lastFailed", null);
             }
 
-            List<TaskSnapshot> histList = new ArrayList<>(history);
-            int start = Math.max(0, histList.size() - cappedHist);
-            JsonArray histArr = new JsonArray();
-            for (int i = start; i < histList.size(); i++) {
-                histArr.add(histList.get(i).toJson(nowMs));
-            }
-            o.add("history", histArr);
+            o.add("history", buildHistoryJsonArrayLocked(cappedHist, nowMs));
             return o;
         }
     }
 
-    private Entry dropLowestPriorityPendingLocked() {
-        if (pending.isEmpty()) {
+    // ---- O(1) Priority Bucket Internals (all require synchronized (lock)) ----
+
+    private void addPendingLocked(Entry e) {
+        int p = e.priority;
+        e.prevInBucket = null;
+        e.nextInBucket = null;
+        e.inPending = true;
+        if (p >= 0 && p < FAST_PRIORITY_BUCKETS) {
+            if (fastHeads == null) {
+                fastHeads = new Entry[FAST_PRIORITY_BUCKETS];
+                fastTails = new Entry[FAST_PRIORITY_BUCKETS];
+            }
+            Entry tail = fastTails[p];
+            if (tail == null) {
+                fastHeads[p] = e;
+                fastTails[p] = e;
+                fastMask |= (1L << p);
+            } else {
+                tail.nextInBucket = e;
+                e.prevInBucket = tail;
+                fastTails[p] = e;
+            }
+        } else if (p >= FAST_PRIORITY_BUCKETS) {
+            if (highOverflow == null) {
+                highOverflow = new TreeMap<>();
+            }
+            appendOverflowLocked(highOverflow, p, e);
+        } else {
+            if (lowOverflow == null) {
+                lowOverflow = new TreeMap<>();
+            }
+            appendOverflowLocked(lowOverflow, p, e);
+        }
+        pendingSize++;
+    }
+
+    private static void appendOverflowLocked(TreeMap<Integer, PriorityBucket> map, int p, Entry e) {
+        PriorityBucket b = map.get(p);
+        if (b == null) {
+            b = new PriorityBucket();
+            b.head = e;
+            b.tail = e;
+            map.put(p, b);
+        } else {
+            b.tail.nextInBucket = e;
+            e.prevInBucket = b.tail;
+            b.tail = e;
+        }
+    }
+
+    private Entry peekHighestPendingLocked() {
+        if (pendingSize == 0) {
             return null;
         }
-        Entry worst = null;
-        for (Entry e : pending) {
-            if (worst == null || ENTRY_ORDER.compare(e, worst) > 0) {
-                worst = e;
+        if (highOverflow != null && !highOverflow.isEmpty()) {
+            return highOverflow.lastEntry().getValue().head;
+        }
+        if (fastMask != 0L) {
+            int p = 63 - Long.numberOfLeadingZeros(fastMask);
+            return fastHeads[p];
+        }
+        if (lowOverflow != null && !lowOverflow.isEmpty()) {
+            return lowOverflow.lastEntry().getValue().head;
+        }
+        return null;
+    }
+
+    private Entry pollHighestPendingLocked() {
+        if (pendingSize == 0) {
+            return null;
+        }
+        if (highOverflow != null && !highOverflow.isEmpty()) {
+            Map.Entry<Integer, PriorityBucket> top = highOverflow.lastEntry();
+            Entry e = unlinkHeadOverflowLocked(highOverflow, top.getKey(), top.getValue());
+            pendingSize--;
+            return e;
+        }
+        if (fastMask != 0L) {
+            int p = 63 - Long.numberOfLeadingZeros(fastMask);
+            Entry e = fastHeads[p];
+            Entry next = e.nextInBucket;
+            e.prevInBucket = null;
+            e.nextInBucket = null;
+            e.inPending = false;
+            fastHeads[p] = next;
+            if (next == null) {
+                fastTails[p] = null;
+                fastMask &= ~(1L << p);
+            } else {
+                next.prevInBucket = null;
+            }
+            pendingSize--;
+            return e;
+        }
+        if (lowOverflow != null && !lowOverflow.isEmpty()) {
+            Map.Entry<Integer, PriorityBucket> top = lowOverflow.lastEntry();
+            Entry e = unlinkHeadOverflowLocked(lowOverflow, top.getKey(), top.getValue());
+            pendingSize--;
+            return e;
+        }
+        return null;
+    }
+
+    private Entry dropLowestPriorityPendingLocked() {
+        if (pendingSize == 0) {
+            return null;
+        }
+        if (lowOverflow != null && !lowOverflow.isEmpty()) {
+            Map.Entry<Integer, PriorityBucket> bot = lowOverflow.firstEntry();
+            Entry e = unlinkTailOverflowLocked(lowOverflow, bot.getKey(), bot.getValue());
+            pendingSize--;
+            return e;
+        }
+        if (fastMask != 0L) {
+            int p = Long.numberOfTrailingZeros(fastMask);
+            Entry e = fastTails[p];
+            Entry prev = e.prevInBucket;
+            e.prevInBucket = null;
+            e.nextInBucket = null;
+            e.inPending = false;
+            fastTails[p] = prev;
+            if (prev == null) {
+                fastHeads[p] = null;
+                fastMask &= ~(1L << p);
+            } else {
+                prev.nextInBucket = null;
+            }
+            pendingSize--;
+            return e;
+        }
+        if (highOverflow != null && !highOverflow.isEmpty()) {
+            Map.Entry<Integer, PriorityBucket> bot = highOverflow.firstEntry();
+            Entry e = unlinkTailOverflowLocked(highOverflow, bot.getKey(), bot.getValue());
+            pendingSize--;
+            return e;
+        }
+        return null;
+    }
+
+    private static Entry unlinkHeadOverflowLocked(TreeMap<Integer, PriorityBucket> map, Integer key, PriorityBucket b) {
+        Entry e = b.head;
+        Entry next = e.nextInBucket;
+        e.prevInBucket = null;
+        e.nextInBucket = null;
+        e.inPending = false;
+        b.head = next;
+        if (next == null) {
+            b.tail = null;
+            map.remove(key);
+        } else {
+            next.prevInBucket = null;
+        }
+        return e;
+    }
+
+    private static Entry unlinkTailOverflowLocked(TreeMap<Integer, PriorityBucket> map, Integer key, PriorityBucket b) {
+        Entry e = b.tail;
+        Entry prev = e.prevInBucket;
+        e.prevInBucket = null;
+        e.nextInBucket = null;
+        e.inPending = false;
+        b.tail = prev;
+        if (prev == null) {
+            b.head = null;
+            map.remove(key);
+        } else {
+            prev.nextInBucket = null;
+        }
+        return e;
+    }
+
+    private boolean removePendingLocked(Entry e) {
+        if (e == null || !e.inPending) {
+            return false;
+        }
+        int p = e.priority;
+        Entry prev = e.prevInBucket;
+        Entry next = e.nextInBucket;
+        e.prevInBucket = null;
+        e.nextInBucket = null;
+        e.inPending = false;
+        if (p >= 0 && p < FAST_PRIORITY_BUCKETS) {
+            if (prev != null) {
+                prev.nextInBucket = next;
+            } else {
+                fastHeads[p] = next;
+            }
+            if (next != null) {
+                next.prevInBucket = prev;
+            } else {
+                fastTails[p] = prev;
+            }
+            if (fastHeads[p] == null) {
+                fastMask &= ~(1L << p);
+            }
+        } else {
+            TreeMap<Integer, PriorityBucket> map = p >= FAST_PRIORITY_BUCKETS ? highOverflow : lowOverflow;
+            PriorityBucket b = map != null ? map.get(p) : null;
+            if (b != null) {
+                if (prev != null) {
+                    prev.nextInBucket = next;
+                } else {
+                    b.head = next;
+                }
+                if (next != null) {
+                    next.prevInBucket = prev;
+                } else {
+                    b.tail = prev;
+                }
+                if (b.head == null) {
+                    map.remove(p);
+                }
             }
         }
-        if (worst != null) {
-            pending.remove(worst);
+        pendingSize--;
+        return true;
+    }
+
+    private Entry findPendingByIdLocked(String taskId) {
+        if (highOverflow != null && !highOverflow.isEmpty()) {
+            for (PriorityBucket b : highOverflow.values()) {
+                for (Entry e = b.head; e != null; e = e.nextInBucket) {
+                    if (taskId.equals(e.id)) {
+                        return e;
+                    }
+                }
+            }
         }
-        return worst;
+        long mask = fastMask;
+        while (mask != 0L) {
+            int p = 63 - Long.numberOfLeadingZeros(mask);
+            mask ^= (1L << p);
+            for (Entry e = fastHeads[p]; e != null; e = e.nextInBucket) {
+                if (taskId.equals(e.id)) {
+                    return e;
+                }
+            }
+        }
+        if (lowOverflow != null && !lowOverflow.isEmpty()) {
+            for (PriorityBucket b : lowOverflow.values()) {
+                for (Entry e = b.head; e != null; e = e.nextInBucket) {
+                    if (taskId.equals(e.id)) {
+                        return e;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private List<Entry> collectPendingByTypeLocked(String needle) {
+        List<Entry> matched = null;
+        if (highOverflow != null && !highOverflow.isEmpty()) {
+            for (PriorityBucket b : highOverflow.descendingMap().values()) {
+                for (Entry e = b.head; e != null; e = e.nextInBucket) {
+                    if (needle.equals(e.type)) {
+                        if (matched == null) {
+                            matched = new ArrayList<>(4);
+                        }
+                        matched.add(e);
+                    }
+                }
+            }
+        }
+        long mask = fastMask;
+        while (mask != 0L) {
+            int p = 63 - Long.numberOfLeadingZeros(mask);
+            mask ^= (1L << p);
+            for (Entry e = fastHeads[p]; e != null; e = e.nextInBucket) {
+                if (needle.equals(e.type)) {
+                    if (matched == null) {
+                        matched = new ArrayList<>(4);
+                    }
+                    matched.add(e);
+                }
+            }
+        }
+        if (lowOverflow != null && !lowOverflow.isEmpty()) {
+            for (PriorityBucket b : lowOverflow.descendingMap().values()) {
+                for (Entry e = b.head; e != null; e = e.nextInBucket) {
+                    if (needle.equals(e.type)) {
+                        if (matched == null) {
+                            matched = new ArrayList<>(4);
+                        }
+                        matched.add(e);
+                    }
+                }
+            }
+        }
+        return matched;
+    }
+
+    private JsonArray buildPendingJsonArrayLocked(long nowMs) {
+        JsonArray arr = new JsonArray();
+        if (pendingSize == 0) {
+            return arr;
+        }
+        if (highOverflow != null && !highOverflow.isEmpty()) {
+            for (PriorityBucket b : highOverflow.descendingMap().values()) {
+                for (Entry e = b.head; e != null; e = e.nextInBucket) {
+                    arr.add(e.toJson(nowMs));
+                }
+            }
+        }
+        long mask = fastMask;
+        while (mask != 0L) {
+            int p = 63 - Long.numberOfLeadingZeros(mask);
+            mask ^= (1L << p);
+            for (Entry e = fastHeads[p]; e != null; e = e.nextInBucket) {
+                arr.add(e.toJson(nowMs));
+            }
+        }
+        if (lowOverflow != null && !lowOverflow.isEmpty()) {
+            for (PriorityBucket b : lowOverflow.descendingMap().values()) {
+                for (Entry e = b.head; e != null; e = e.nextInBucket) {
+                    arr.add(e.toJson(nowMs));
+                }
+            }
+        }
+        return arr;
+    }
+
+    private JsonArray buildHistoryJsonArrayLocked(int cappedHist, long nowMs) {
+        JsonArray histArr = new JsonArray();
+        int size = history.size();
+        if (size == 0) {
+            return histArr;
+        }
+        int skip = Math.max(0, size - cappedHist);
+        int idx = 0;
+        for (TaskSnapshot snap : history) {
+            if (idx++ >= skip) {
+                histArr.add(snap.toJson(nowMs));
+            }
+        }
+        return histArr;
+    }
+
+    private void addEventLocked(TaskEvent event) {
+        pendingEvents.add(event);
+        hasPendingEvents = true;
+    }
+
+    private static boolean claimCancelCallbackLocked(Entry entry) {
+        if (entry == null || entry.cancelInvoked) {
+            return false;
+        }
+        entry.cancelInvoked = true;
+        return true;
     }
 
     private TaskSnapshot finishLocked(
@@ -848,16 +1596,24 @@ public final class CompanionTaskQueue {
         return snap;
     }
 
-    private static void invokeCancelCallbacks(List<Entry> entries) {
-        for (Entry entry : entries) {
-            if (entry.cancelInvoked) {
-                continue;
-            }
-            entry.cancelInvoked = true;
-            try {
-                entry.executor.onCancel();
-            } catch (Exception | LinkageError t) {
-                LOG.warn("[oalgomind] Task onCancel failed for {}: {}", entry.id, t.toString());
+    private static void invokeCancelCallback(Entry entry) {
+        if (entry == null) {
+            return;
+        }
+        try {
+            entry.executor.onCancel();
+        } catch (Exception | LinkageError t) {
+            LOG.warn("[oalgomind] Task onCancel failed for {}: {}", entry.id, t.toString());
+        }
+    }
+
+    private static void invokeCancelCallbacks(Entry single, List<Entry> multiple) {
+        if (single != null) {
+            invokeCancelCallback(single);
+        }
+        if (multiple != null) {
+            for (int i = 0, n = multiple.size(); i < n; i++) {
+                invokeCancelCallback(multiple.get(i));
             }
         }
     }

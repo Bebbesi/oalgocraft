@@ -11,6 +11,7 @@ import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ProtoChunk;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -73,7 +74,9 @@ public abstract class ChunkMapProtoReleaseMixin {
             Long2IntMap.Entry entry = it.next();
             long packedPos = entry.getLongKey();
             ChunkHolder holder = this.updatingChunkMap.get(packedPos);
-            if (holder == null || !ProtoChunkReleaseHelper.isProtoOnlyTicketLevel(holder.getTicketLevel())) {
+            if (holder == null
+                    || !ProtoChunkReleaseHelper.isProtoOnlyTicketLevel(holder.getTicketLevel())
+                    || !(holder.getLatestChunk() instanceof ProtoChunk)) {
                 it.remove();
                 continue;
             }
@@ -81,20 +84,26 @@ public abstract class ChunkMapProtoReleaseMixin {
                 entry.setValue(this.oalgocraft$protoReleaseTick);
                 continue;
             }
-            if ((this.oalgocraft$protoReleaseTick - entry.getIntValue())
-                    < ProtoChunkReleaseHelper.IDLE_TICKS_BEFORE_RELEASE) {
+            int idleTicks = this.oalgocraft$protoReleaseTick - entry.getIntValue();
+            if (!ProtoChunkReleaseHelper.isIdleLongEnough(idleTicks)) {
                 continue;
             }
-            it.remove();
             if (ProtoChunkReleaseHelper.tryReleaseIdleProtoChunk(
                     holder,
+                    idleTicks,
+                    this.updatingChunkMap::get,
                     holder::isReadyForSaving,
                     chunk -> {
                         if (chunk.isUnsaved()) {
                             this.save(chunk);
                         }
                     })) {
+                it.remove();
                 released++;
+            } else {
+                // Active generation task, refCount > 0, or a busy/full neighbor within radius 8:
+                // back off for another full idle window instead of rescanning every tick.
+                entry.setValue(this.oalgocraft$protoReleaseTick);
             }
         }
     }

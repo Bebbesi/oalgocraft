@@ -1,6 +1,6 @@
 ---
 navigation:
-  title: 3. Mystical Agriculture
+  title: 3. Agricoltura Mistica
   parent: index.md
   position: 30
   icon: mysticalagriculture:inferium_essence
@@ -27,7 +27,7 @@ item_ids:
   - jdte:seed_conversion_upgrade
 ---
 
-# 3. Mystical Agriculture
+# 3. Agricoltura Mistica
 
 La coltivazione delle risorse parte direttamente da **Entra nell'Età Divina** e ripaga enormemente fino all'Età 16: ti permette di produrre Stelle del Nether, oro, diamanti e più avanti Draconio Risvegliato (Età 14) e Neutronio (Età 16).
 

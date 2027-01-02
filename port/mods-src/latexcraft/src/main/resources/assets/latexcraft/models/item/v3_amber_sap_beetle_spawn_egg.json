@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "latexcraft:item/v3_amber_sap_beetle_spawn_egg"
+  }
+}

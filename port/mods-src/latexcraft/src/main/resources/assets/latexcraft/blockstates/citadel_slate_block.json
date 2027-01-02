@@ -1,7 +1,42 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/citadel_slate_block"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/citadel_slate_block",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/citadel_slate_block",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/citadel_slate_block_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/citadel_slate_block_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/citadel_slate_block_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/citadel_slate_block_v3",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/citadel_slate_block_v4",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/citadel_slate_block_v4",
+        "y": 180,
+        "weight": 2
+      }
+    ]
   }
 }

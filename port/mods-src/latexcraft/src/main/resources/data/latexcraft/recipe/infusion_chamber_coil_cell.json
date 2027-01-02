@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:bio_synthesizer_neon_core",
+  "core": "latexcraft:rubber_steel_ingot",
+  "fluid_amount": 750,
+  "min_pressure": 250,
+  "result": {
+    "id": "latexcraft:infusion_chamber_coil_cell",
+    "count": 2
+  },
+  "processing_time": 220,
+  "experience": 0.9,
+  "group": "infusion_chamber_coil_cell",
+  "catalyst": "minecraft:copper_ingot"
+}

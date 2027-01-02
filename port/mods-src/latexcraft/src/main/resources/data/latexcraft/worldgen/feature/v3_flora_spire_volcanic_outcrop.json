@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:v3_flora_spire_obsidian_thorn",
+        "weight": 6
+      },
+      {
+        "data": "latexcraft:v3_flora_spire_magma_bloom",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:v3_flora_spire_ash_succulent",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:v3_flora_spire_ember_thistle",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:v3_flora_fungi_molten_cap",
+        "weight": 4
+      }
+    ]
+  }
+}

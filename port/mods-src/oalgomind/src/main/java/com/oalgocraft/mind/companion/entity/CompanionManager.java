@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.core.OalgoMindConfig;
 import java.lang.reflect.Method;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -20,7 +21,6 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -57,9 +57,26 @@ public final class CompanionManager {
     private static final int MIN_PER_OWNER = 1;
     private static final int MAX_PER_OWNER_HARD_CAP = 32;
     private static final String FBX_BRIDGE_CLASS = "com.oalgocraft.mind.companion.client.FbxCompanionBridge";
+    private static final String COMPANION_ENTITY_ID = "oalgomind:ai_companion";
+
+    private static final Comparator<OalgoCompanionEntity> BY_NAME_THEN_UUID =
+            Comparator.comparing(OalgoCompanionEntity::getCompanionName, String.CASE_INSENSITIVE_ORDER)
+                    .thenComparing(OalgoCompanionEntity::getStringUUID);
+    private static final Comparator<OalgoCompanionEntity> BY_NAME =
+            Comparator.comparing(OalgoCompanionEntity::getCompanionName, String.CASE_INSENSITIVE_ORDER);
 
     private static final Object MANAGERS_LOCK = new Object();
     private static final Map<MinecraftServer, CompanionManager> MANAGERS = new WeakHashMap<>();
+    private static volatile @Nullable MinecraftServer lastServer;
+    private static volatile @Nullable CompanionManager lastManager;
+    private static volatile int managerCount = 0;
+
+    private static volatile @Nullable Path cachedGameDir;
+    private static volatile boolean carryOnReflectionProbed = false;
+    private static volatile @Nullable Method carryOnGetDataMethod;
+    private static volatile @Nullable Method carryOnIsCarryingMethod;
+    private static volatile @Nullable Method carryOnGetNbtMethod;
+    private static volatile @Nullable Method carryOnGetContentNbtMethod;
 
     private static volatile int maxPerOwner = 4;
     private static volatile boolean opOnly = OalgoMindConfig.DEFAULT_COMPANION_OP_ONLY;
@@ -115,8 +132,30 @@ public final class CompanionManager {
         if (server == null) {
             return null;
         }
+        if (server == lastServer) {
+            CompanionManager cached = lastManager;
+            if (cached != null) {
+                return cached;
+            }
+        }
         synchronized (MANAGERS_LOCK) {
-            return MANAGERS.computeIfAbsent(server, CompanionManager::new);
+            CompanionManager mgr = MANAGERS.computeIfAbsent(server, CompanionManager::new);
+            lastServer = server;
+            lastManager = mgr;
+            managerCount = MANAGERS.size();
+            return mgr;
+        }
+    }
+
+    private static @Nullable CompanionManager findManagerInternal(@Nullable MinecraftServer server) {
+        if (server == null) {
+            return null;
+        }
+        if (server == lastServer) {
+            return lastManager;
+        }
+        synchronized (MANAGERS_LOCK) {
+            return MANAGERS.get(server);
         }
     }
 
@@ -183,14 +222,44 @@ public final class CompanionManager {
             @Nullable String ownerUuidB,
             @Nullable String nameB
     ) {
-        String nA = nameA == null ? "" : nameA.trim();
-        String nB = nameB == null ? "" : nameB.trim();
-        if (nA.isEmpty() || nB.isEmpty() || !nA.equalsIgnoreCase(nB)) {
+        if (!equalsTrimmedIgnoreCaseNonEmpty(nameA, nameB)) {
             return false;
         }
-        String oA = ownerUuidA == null ? "" : ownerUuidA.trim();
-        String oB = ownerUuidB == null ? "" : ownerUuidB.trim();
-        return oA.equalsIgnoreCase(oB);
+        return equalsTrimmedIgnoreCaseAllowEmpty(ownerUuidA, ownerUuidB);
+    }
+
+    private static boolean equalsTrimmedIgnoreCaseNonEmpty(@Nullable String a, @Nullable String b) {
+        if (a == null || b == null) {
+            return false;
+        }
+        int aStart = 0, aEnd = a.length();
+        while (aStart < aEnd && a.charAt(aStart) <= ' ') aStart++;
+        while (aEnd > aStart && a.charAt(aEnd - 1) <= ' ') aEnd--;
+        int aLen = aEnd - aStart;
+        if (aLen == 0) {
+            return false;
+        }
+        int bStart = 0, bEnd = b.length();
+        while (bStart < bEnd && b.charAt(bStart) <= ' ') bStart++;
+        while (bEnd > bStart && b.charAt(bEnd - 1) <= ' ') bEnd--;
+        if (aLen != (bEnd - bStart)) {
+            return false;
+        }
+        return a.regionMatches(true, aStart, b, bStart, aLen);
+    }
+
+    private static boolean equalsTrimmedIgnoreCaseAllowEmpty(@Nullable String a, @Nullable String b) {
+        int aStart = 0, aEnd = a == null ? 0 : a.length();
+        while (aStart < aEnd && a.charAt(aStart) <= ' ') aStart++;
+        while (aEnd > aStart && a.charAt(aEnd - 1) <= ' ') aEnd--;
+        int bStart = 0, bEnd = b == null ? 0 : b.length();
+        while (bStart < bEnd && b.charAt(bStart) <= ' ') bStart++;
+        while (bEnd > bStart && b.charAt(bEnd - 1) <= ' ') bEnd--;
+        int aLen = aEnd - aStart;
+        if (aLen != (bEnd - bStart)) {
+            return false;
+        }
+        return aLen == 0 || a.regionMatches(true, aStart, b, bStart, aLen);
     }
 
     /**
@@ -201,14 +270,14 @@ public final class CompanionManager {
         if (tag == null) {
             return false;
         }
-        String uuidLower = companionUuid != null ? companionUuid.toString().toLowerCase(Locale.ROOT) : null;
+        String uuidStr = companionUuid != null ? companionUuid.toString() : null;
         int[] uuidInts = companionUuid != null ? UUIDUtil.uuidToIntArray(companionUuid) : null;
-        return nbtContainsCompanionRecursive(tag, uuidLower, uuidInts, 0);
+        return nbtContainsCompanionRecursive(tag, uuidStr, uuidInts, 0);
     }
 
     private static boolean nbtContainsCompanionRecursive(
             @Nullable Tag tag,
-            @Nullable String uuidLower,
+            @Nullable String uuidStr,
             int @Nullable [] uuidInts,
             int depth
     ) {
@@ -216,7 +285,7 @@ public final class CompanionManager {
             return false;
         }
         if (tag instanceof StringTag st) {
-            return stringContainsCompanion(st.value(), uuidLower);
+            return stringContainsCompanion(st.value(), uuidStr);
         }
         if (tag instanceof IntArrayTag iat && uuidInts != null) {
             int[] arr = iat.getAsIntArray();
@@ -231,7 +300,7 @@ public final class CompanionManager {
         }
         if (tag instanceof CompoundTag ct) {
             for (String key : ct.keySet()) {
-                if (nbtContainsCompanionRecursive(ct.get(key), uuidLower, uuidInts, depth + 1)) {
+                if (nbtContainsCompanionRecursive(ct.get(key), uuidStr, uuidInts, depth + 1)) {
                     return true;
                 }
             }
@@ -239,7 +308,7 @@ public final class CompanionManager {
         }
         if (tag instanceof ListTag lt) {
             for (int i = 0; i < lt.size(); i++) {
-                if (nbtContainsCompanionRecursive(lt.get(i), uuidLower, uuidInts, depth + 1)) {
+                if (nbtContainsCompanionRecursive(lt.get(i), uuidStr, uuidInts, depth + 1)) {
                     return true;
                 }
             }
@@ -247,15 +316,35 @@ public final class CompanionManager {
         return false;
     }
 
-    private static boolean stringContainsCompanion(@Nullable String raw, @Nullable String uuidLower) {
-        if (raw == null || raw.isEmpty()) {
+    private static boolean stringContainsCompanion(@Nullable String raw, @Nullable String uuidStr) {
+        if (raw == null) {
             return false;
         }
-        String lower = raw.toLowerCase(Locale.ROOT);
-        if (lower.contains("oalgomind:ai_companion")) {
+        int len = raw.length();
+        if (len < COMPANION_ENTITY_ID.length()) {
+            return false;
+        }
+        if (containsIgnoreCaseAscii(raw, COMPANION_ENTITY_ID)) {
             return true;
         }
-        return uuidLower != null && lower.contains(uuidLower);
+        return uuidStr != null && len >= uuidStr.length() && containsIgnoreCaseAscii(raw, uuidStr);
+    }
+
+    private static boolean containsIgnoreCaseAscii(String haystack, String needle) {
+        int nLen = needle.length();
+        int max = haystack.length() - nLen;
+        if (max < 0) {
+            return false;
+        }
+        char firstLo = Character.toLowerCase(needle.charAt(0));
+        char firstHi = Character.toUpperCase(needle.charAt(0));
+        for (int i = 0; i <= max; i++) {
+            char c = haystack.charAt(i);
+            if ((c == firstLo || c == firstHi) && haystack.regionMatches(true, i, needle, 0, nLen)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void updateForcedChunk(
@@ -278,20 +367,26 @@ public final class CompanionManager {
         if (server == null || companionId == null) {
             return;
         }
-        findManager(server).ifPresent(mgr -> mgr.releaseForcedChunkInternal(companionId));
+        CompanionManager mgr = findManagerInternal(server);
+        if (mgr != null) {
+            mgr.releaseForcedChunkInternal(companionId);
+        }
     }
 
     public static void onPlayerLoggedOut(@Nullable MinecraftServer server, @Nullable UUID playerUuid) {
         if (server == null || playerUuid == null) {
             return;
         }
-        findManager(server).ifPresent(mgr -> {
-            for (OalgoCompanionEntity c : mgr.active.values()) {
-                if (c != null && c.isOwner(playerUuid)) {
-                    mgr.releaseForcedChunkInternal(c.getUUID());
-                }
+        CompanionManager mgr = findManagerInternal(server);
+        if (mgr == null || mgr.active.isEmpty()) {
+            return;
+        }
+        for (OalgoCompanionEntity c : mgr.active.values()) {
+            if (c != null && c.isOwner(playerUuid)) {
+                c.invalidateCachedOwner();
+                mgr.releaseForcedChunkInternal(c.getUUID());
             }
-        });
+        }
     }
 
     /**
@@ -329,12 +424,7 @@ public final class CompanionManager {
     }
 
     public static Optional<CompanionManager> findManager(MinecraftServer server) {
-        if (server == null) {
-            return Optional.empty();
-        }
-        synchronized (MANAGERS_LOCK) {
-            return Optional.ofNullable(MANAGERS.get(server));
-        }
+        return Optional.ofNullable(findManagerInternal(server));
     }
 
     public static void cleanupServer(MinecraftServer server) {
@@ -344,6 +434,11 @@ public final class CompanionManager {
         CompanionManager removed;
         synchronized (MANAGERS_LOCK) {
             removed = MANAGERS.remove(server);
+            if (server == lastServer) {
+                lastServer = null;
+                lastManager = null;
+            }
+            managerCount = MANAGERS.size();
         }
         if (removed != null) {
             removed.cleanup();
@@ -355,6 +450,9 @@ public final class CompanionManager {
         synchronized (MANAGERS_LOCK) {
             all = new ArrayList<>(MANAGERS.values());
             MANAGERS.clear();
+            lastServer = null;
+            lastManager = null;
+            managerCount = 0;
         }
         for (CompanionManager mgr : all) {
             mgr.cleanup();
@@ -472,6 +570,9 @@ public final class CompanionManager {
     }
 
     private boolean deduplicateIncoming(ServerLevel level, OalgoCompanionEntity incoming) {
+        if (active.isEmpty()) {
+            return true;
+        }
         OalgoCompanionEntity existing = null;
         for (OalgoCompanionEntity candidate : active.values()) {
             if (candidate == null || candidate == incoming || candidate.isRemoved() || !candidate.isAlive()) {
@@ -537,19 +638,29 @@ public final class CompanionManager {
         if (entity == null || !(entity.level() instanceof ServerLevel sl)) {
             return;
         }
-        findManager(sl.getServer()).ifPresent(mgr -> mgr.active.remove(entity.getUUID(), entity));
+        CompanionManager mgr = findManagerInternal(sl.getServer());
+        if (mgr != null) {
+            mgr.active.remove(entity.getUUID(), entity);
+        }
     }
 
     public static Optional<OalgoCompanionEntity> findEntityAcrossServers(UUID uuid) {
         if (uuid == null) {
             return Optional.empty();
         }
+        CompanionManager fastMgr = lastManager;
+        if (fastMgr != null && managerCount <= 1) {
+            return fastMgr.findByUuid(uuid);
+        }
         List<CompanionManager> snapshot;
         synchronized (MANAGERS_LOCK) {
+            if (MANAGERS.isEmpty()) {
+                return Optional.empty();
+            }
             snapshot = new ArrayList<>(MANAGERS.values());
         }
-        for (CompanionManager mgr : snapshot) {
-            Optional<OalgoCompanionEntity> found = mgr.findByUuid(uuid);
+        for (int i = 0; i < snapshot.size(); i++) {
+            Optional<OalgoCompanionEntity> found = snapshot.get(i).findByUuid(uuid);
             if (found.isPresent()) {
                 return found;
             }
@@ -689,37 +800,51 @@ public final class CompanionManager {
     }
 
     private static Path resolveGameDirSafe() {
+        Path cached = cachedGameDir;
+        if (cached != null) {
+            return cached;
+        }
+        Path resolved = null;
         try {
             Class<?> fmlPaths = Class.forName("net.neoforged.fml.loading.FMLPaths");
             Object gp = fmlPaths.getField("GAMEDIR").get(null);
             Method getM = gp.getClass().getMethod("get");
             Object res = getM.invoke(gp);
             if (res instanceof Path p) {
-                return p.toAbsolutePath().normalize();
+                resolved = p.toAbsolutePath().normalize();
             }
         } catch (Throwable ignored) {
         }
-        return Path.of(".").toAbsolutePath().normalize();
+        if (resolved == null) {
+            resolved = Path.of(".").toAbsolutePath().normalize();
+        }
+        cachedGameDir = resolved;
+        return resolved;
     }
 
     private static void scanFbxModelDir(Path dir, Set<String> out) {
         if (dir == null || !Files.isDirectory(dir)) {
             return;
         }
-        try (Stream<Path> stream = Files.list(dir)) {
-            stream.forEach(entry -> {
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir)) {
+            for (Path entry : stream) {
                 String name = entry.getFileName().toString();
                 if (Files.isDirectory(entry)) {
-                    try (Stream<Path> inner = Files.list(entry)) {
-                        boolean hasModel = inner.anyMatch(p -> Files.isRegularFile(p)
-                                && isFbxModelFile(p.getFileName().toString()));
-                        if (hasModel) {
-                            String clean = CompanionProfile.normalizeFbxModel(name);
-                            if (!clean.isEmpty() && !CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(clean)) {
-                                out.add(clean);
+                    boolean hasModel = false;
+                    try (DirectoryStream<Path> inner = Files.newDirectoryStream(entry)) {
+                        for (Path p : inner) {
+                            if (Files.isRegularFile(p) && isFbxModelFile(p.getFileName().toString())) {
+                                hasModel = true;
+                                break;
                             }
                         }
                     } catch (Throwable ignored) {
+                    }
+                    if (hasModel) {
+                        String clean = CompanionProfile.normalizeFbxModel(name);
+                        if (!clean.isEmpty() && !CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(clean)) {
+                            out.add(clean);
+                        }
                     }
                 } else if (Files.isRegularFile(entry) && isFbxModelFile(name)) {
                     int dot = name.lastIndexOf('.');
@@ -729,7 +854,7 @@ public final class CompanionManager {
                         out.add(clean);
                     }
                 }
-            });
+            }
         } catch (Throwable ignored) {
         }
     }
@@ -738,8 +863,9 @@ public final class CompanionManager {
         if (filename == null) {
             return false;
         }
-        String lower = filename.toLowerCase(Locale.ROOT);
-        return lower.endsWith(".fbx") || lower.endsWith(".bfx");
+        int len = filename.length();
+        return len > 4 && (filename.regionMatches(true, len - 4, ".fbx", 0, 4)
+                || filename.regionMatches(true, len - 4, ".bfx", 0, 4));
     }
 
     // ---- Instance operations ----
@@ -894,37 +1020,61 @@ public final class CompanionManager {
     }
 
     private Optional<OalgoCompanionEntity> findInActive(ServerPlayer requester, String nameOrUuid) {
-        pruneStale();
+        if (active.isEmpty()) {
+            return Optional.empty();
+        }
         if (nameOrUuid == null || nameOrUuid.isBlank()) {
-            List<OalgoCompanionEntity> owned = listActiveOnly(requester, false);
-            return owned.isEmpty() ? Optional.empty() : Optional.of(owned.getFirst());
+            OalgoCompanionEntity best = null;
+            for (OalgoCompanionEntity c : active.values()) {
+                if (c == null || c.isRemoved()) {
+                    if (c != null) {
+                        active.remove(c.getUUID(), c);
+                    }
+                    continue;
+                }
+                if (requester != null && c.isOwner(requester)) {
+                    if (best == null || BY_NAME_THEN_UUID.compare(c, best) < 0) {
+                        best = c;
+                    }
+                }
+            }
+            return Optional.ofNullable(best);
         }
         String query = nameOrUuid.trim();
-        Optional<UUID> parsed = CompanionProfile.parseOwnerUuid(query);
-        if (parsed.isPresent()) {
-            OalgoCompanionEntity byId = active.get(parsed.get());
-            if (byId != null && !byId.isRemoved() && canControl(requester, byId)) {
-                return Optional.of(byId);
+        UUID parsed = CompanionProfile.parseUuidFast(query);
+        if (parsed != null) {
+            OalgoCompanionEntity byId = active.get(parsed);
+            if (byId != null) {
+                if (byId.isRemoved()) {
+                    active.remove(parsed, byId);
+                    return Optional.empty();
+                }
+                if (canControl(requester, byId)) {
+                    return Optional.of(byId);
+                }
             }
             return Optional.empty();
         }
 
-        String lower = query.toLowerCase(Locale.ROOT);
+        int queryLen = query.length();
         OalgoCompanionEntity ownedExact = null;
         OalgoCompanionEntity globalExact = null;
         OalgoCompanionEntity ownedPrefix = null;
         OalgoCompanionEntity globalPrefix = null;
 
         for (OalgoCompanionEntity c : active.values()) {
-            if (c.isRemoved()) {
+            if (c == null || c.isRemoved()) {
+                if (c != null) {
+                    active.remove(c.getUUID(), c);
+                }
                 continue;
             }
             if (!canControl(requester, c)) {
                 continue;
             }
-            String nameLower = c.getCompanionName().toLowerCase(Locale.ROOT);
+            String compName = c.getCompanionName();
             boolean isOwned = requester != null && c.isOwner(requester);
-            if (nameLower.equals(lower)) {
+            if (compName.length() == queryLen && compName.equalsIgnoreCase(query)) {
                 if (isOwned) {
                     ownedExact = c;
                     break;
@@ -932,7 +1082,8 @@ public final class CompanionManager {
                 if (globalExact == null) {
                     globalExact = c;
                 }
-            } else if (nameLower.startsWith(lower)) {
+            } else if (compName.length() >= queryLen
+                    && compName.regionMatches(true, 0, query, 0, queryLen)) {
                 if (isOwned && ownedPrefix == null) {
                     ownedPrefix = c;
                 } else if (globalPrefix == null) {
@@ -1073,13 +1224,15 @@ public final class CompanionManager {
         evt.addProperty("event", "recovered");
         evt.addProperty("previousUuid", rec.uuid().toString());
         publishEvent("companion.recovered", evt);
-        LOG.info("[oalgomind] Respawned companion '{}' ({} -> {}) from CompanionSavedData (restored {} inventory slots) at {}, {}, {} in {}",
-                entity.getCompanionName(), rec.uuid(), entity.getStringUUID(),
-                entity.getInventory().totalNonEmptySlotCount(),
-                String.format(Locale.ROOT, "%.1f", spawnPos.x),
-                String.format(Locale.ROOT, "%.1f", spawnPos.y),
-                String.format(Locale.ROOT, "%.1f", spawnPos.z),
-                spawnLevel.dimension().identifier());
+        if (LOG.isInfoEnabled()) {
+            LOG.info("[oalgomind] Respawned companion '{}' ({} -> {}) from CompanionSavedData (restored {} inventory slots) at {}, {}, {} in {}",
+                    entity.getCompanionName(), rec.uuid(), entity.getStringUUID(),
+                    entity.getInventory().totalNonEmptySlotCount(),
+                    String.format(Locale.ROOT, "%.1f", spawnPos.x),
+                    String.format(Locale.ROOT, "%.1f", spawnPos.y),
+                    String.format(Locale.ROOT, "%.1f", spawnPos.z),
+                    spawnLevel.dimension().identifier());
+        }
         return Optional.of(entity);
     }
 
@@ -1099,7 +1252,8 @@ public final class CompanionManager {
         if (players == null || players.isEmpty()) {
             return false;
         }
-        for (ServerPlayer player : players) {
+        for (int i = 0; i < players.size(); i++) {
+            ServerPlayer player = players.get(i);
             if (player == null) {
                 continue;
             }
@@ -1120,32 +1274,59 @@ public final class CompanionManager {
             ServerPlayer player,
             @Nullable UUID companionUuid
     ) {
+        if (!carryOnReflectionProbed) {
+            try {
+                Class<?> mgrCls = Class.forName("tschipp.carryon.common.carry.CarryOnDataManager");
+                carryOnGetDataMethod = mgrCls.getMethod("getCarryData", Player.class);
+            } catch (Throwable ignored) {
+                carryOnGetDataMethod = null;
+            } finally {
+                carryOnReflectionProbed = true;
+            }
+        }
+        Method getCarryData = carryOnGetDataMethod;
+        if (getCarryData == null) {
+            return false;
+        }
         try {
-            Class<?> mgrCls = Class.forName("tschipp.carryon.common.carry.CarryOnDataManager");
-            Method getCarryData = mgrCls.getMethod("getCarryData", Player.class);
             Object carryData = getCarryData.invoke(null, player);
             if (carryData == null) {
                 return false;
             }
-            Method isCarryingM = carryData.getClass().getMethod("isCarrying");
+            Method isCarryingM = carryOnIsCarryingMethod;
+            if (isCarryingM == null) {
+                Class<?> dataCls = carryData.getClass();
+                isCarryingM = dataCls.getMethod("isCarrying");
+                carryOnIsCarryingMethod = isCarryingM;
+                try {
+                    carryOnGetNbtMethod = dataCls.getMethod("getNbt");
+                } catch (NoSuchMethodException ignored) {
+                }
+                try {
+                    carryOnGetContentNbtMethod = dataCls.getMethod("getContentNbt");
+                } catch (NoSuchMethodException ignored) {
+                }
+            }
             Object carryingObj = isCarryingM.invoke(carryData);
             if (!(carryingObj instanceof Boolean carrying) || !carrying) {
                 return false;
             }
-            for (String nbtGetter : new String[]{"getNbt", "getContentNbt"}) {
-                try {
-                    Method m = carryData.getClass().getMethod(nbtGetter);
-                    Object res = m.invoke(carryData);
-                    if (res instanceof Tag tag && nbtContainsCompanion(tag, companionUuid)) {
-                        return true;
-                    }
-                } catch (NoSuchMethodException ignored) {
+            Method getNbt = carryOnGetNbtMethod;
+            if (getNbt != null) {
+                Object res = getNbt.invoke(carryData);
+                if (res instanceof Tag tag && nbtContainsCompanion(tag, companionUuid)) {
+                    return true;
                 }
             }
-            String uuidLower = companionUuid != null ? companionUuid.toString().toLowerCase(Locale.ROOT) : null;
-            return stringContainsCompanion(carryData.toString(), uuidLower);
-        } catch (ClassNotFoundException | LinkageError ignored) {
-            return false;
+            Method getContentNbt = carryOnGetContentNbtMethod;
+            if (getContentNbt != null) {
+                Object res = getContentNbt.invoke(carryData);
+                if (res instanceof Tag tag && nbtContainsCompanion(tag, companionUuid)) {
+                    return true;
+                }
+            }
+            String uuidStr = companionUuid != null ? companionUuid.toString() : null;
+            return stringContainsCompanion(carryData.toString(), uuidStr);
         } catch (Throwable t) {
             LOG.debug("[oalgomind] CarryOn player inspection failed: {}", t.toString());
             return false;
@@ -1276,7 +1457,15 @@ public final class CompanionManager {
     }
 
     private void setForcedChunkInternal(UUID companionId, ServerLevel level, int chunkX, int chunkZ) {
-        ForcedChunkTicket next = new ForcedChunkTicket(level.dimension(), chunkX, chunkZ);
+        ResourceKey<Level> dim = level.dimension();
+        ForcedChunkTicket existing = forcedChunksByCompanion.get(companionId);
+        if (existing != null
+                && existing.dimension() == dim
+                && existing.chunkX() == chunkX
+                && existing.chunkZ() == chunkZ) {
+            return;
+        }
+        ForcedChunkTicket next = new ForcedChunkTicket(dim, chunkX, chunkZ);
         synchronized (forcedChunkLock) {
             ForcedChunkTicket prev = forcedChunksByCompanion.get(companionId);
             if (next.equals(prev)) {
@@ -1300,6 +1489,9 @@ public final class CompanionManager {
     }
 
     private void releaseForcedChunkInternal(UUID companionId) {
+        if (!forcedChunksByCompanion.containsKey(companionId)) {
+            return;
+        }
         synchronized (forcedChunkLock) {
             ForcedChunkTicket prev = forcedChunksByCompanion.remove(companionId);
             if (prev != null) {
@@ -1353,29 +1545,56 @@ public final class CompanionManager {
     }
 
     private List<OalgoCompanionEntity> listActiveOnly(ServerPlayer requester, boolean includeAll) {
-        List<OalgoCompanionEntity> result = new ArrayList<>();
+        if (active.isEmpty()) {
+            return List.of();
+        }
+        List<OalgoCompanionEntity> result = null;
         for (OalgoCompanionEntity c : active.values()) {
-            if (c.isRemoved()) {
+            if (c == null || c.isRemoved()) {
+                if (c != null) {
+                    active.remove(c.getUUID(), c);
+                }
                 continue;
             }
             if (includeAll || (requester != null && c.isOwner(requester))) {
+                if (result == null) {
+                    result = new ArrayList<>(Math.min(4, active.size()));
+                }
                 result.add(c);
             }
         }
-        result.sort(Comparator.comparing(OalgoCompanionEntity::getCompanionName, String.CASE_INSENSITIVE_ORDER)
-                .thenComparing(OalgoCompanionEntity::getStringUUID));
+        if (result == null) {
+            return List.of();
+        }
+        if (result.size() > 1) {
+            result.sort(BY_NAME_THEN_UUID);
+        }
         return result;
     }
 
     public List<OalgoCompanionEntity> allActive() {
-        pruneStale();
-        List<OalgoCompanionEntity> result = new ArrayList<>();
-        for (OalgoCompanionEntity c : active.values()) {
-            if (!c.isRemoved()) {
-                result.add(c);
-            }
+        if (active.isEmpty()) {
+            return List.of();
         }
-        result.sort(Comparator.comparing(OalgoCompanionEntity::getCompanionName, String.CASE_INSENSITIVE_ORDER));
+        List<OalgoCompanionEntity> result = null;
+        for (OalgoCompanionEntity c : active.values()) {
+            if (c == null || c.isRemoved()) {
+                if (c != null) {
+                    active.remove(c.getUUID(), c);
+                }
+                continue;
+            }
+            if (result == null) {
+                result = new ArrayList<>(active.size());
+            }
+            result.add(c);
+        }
+        if (result == null) {
+            return List.of();
+        }
+        if (result.size() > 1) {
+            result.sort(BY_NAME);
+        }
         return result;
     }
 
@@ -1384,38 +1603,80 @@ public final class CompanionManager {
      * of {@code pos}, sorted nearest-first.
      */
     public List<OalgoCompanionEntity> findInVoiceRange(ServerLevel level, Vec3 pos, double radius) {
-        pruneStale();
-        if (level == null || pos == null || radius <= 0.0) {
+        if (level == null || pos == null || radius <= 0.0 || active.isEmpty()) {
             return List.of();
         }
         double radiusSq = radius * radius;
-        List<OalgoCompanionEntity> result = new ArrayList<>();
+        ResourceKey<Level> targetDim = level.dimension();
+        List<OalgoCompanionEntity> result = null;
         for (OalgoCompanionEntity c : active.values()) {
-            if (c.isRemoved() || !c.isAlive()) {
+            if (c == null || c.isRemoved()) {
+                if (c != null) {
+                    active.remove(c.getUUID(), c);
+                }
+                continue;
+            }
+            if (!c.isAlive()) {
                 continue;
             }
             if (!c.getProfile().voiceEnabled() || c.isMuted()) {
                 continue;
             }
-            if (!c.level().dimension().equals(level.dimension())) {
+            if (c.level() != level && c.level().dimension() != targetDim) {
                 continue;
             }
             if (c.distanceToSqr(pos) <= radiusSq) {
+                if (result == null) {
+                    result = new ArrayList<>(2);
+                }
                 result.add(c);
             }
         }
-        result.sort(Comparator.comparingDouble(c -> c.distanceToSqr(pos)));
+        if (result == null) {
+            return List.of();
+        }
+        int n = result.size();
+        if (n == 2) {
+            if (result.get(0).distanceToSqr(pos) > result.get(1).distanceToSqr(pos)) {
+                OalgoCompanionEntity tmp = result.get(0);
+                result.set(0, result.get(1));
+                result.set(1, tmp);
+            }
+        } else if (n > 2) {
+            // Insertion sort on precomputed squared distances avoids Comparator/lambda allocations.
+            double[] dists = new double[n];
+            for (int i = 0; i < n; i++) {
+                dists[i] = result.get(i).distanceToSqr(pos);
+            }
+            for (int i = 1; i < n; i++) {
+                OalgoCompanionEntity keyEnt = result.get(i);
+                double keyDist = dists[i];
+                int j = i - 1;
+                while (j >= 0 && dists[j] > keyDist) {
+                    result.set(j + 1, result.get(j));
+                    dists[j + 1] = dists[j];
+                    j--;
+                }
+                result.set(j + 1, keyEnt);
+                dists[j + 1] = keyDist;
+            }
+        }
         return result;
     }
 
     public int countForOwner(UUID ownerUuid) {
-        if (ownerUuid == null) {
+        if (ownerUuid == null || active.isEmpty()) {
             return 0;
         }
-        pruneStale();
         int count = 0;
         for (OalgoCompanionEntity c : active.values()) {
-            if (!c.isRemoved() && c.isOwner(ownerUuid)) {
+            if (c == null || c.isRemoved()) {
+                if (c != null) {
+                    active.remove(c.getUUID(), c);
+                }
+                continue;
+            }
+            if (c.isOwner(ownerUuid)) {
                 count++;
             }
         }
@@ -1448,6 +1709,14 @@ public final class CompanionManager {
     }
 
     private void pruneStale() {
-        active.entrySet().removeIf(e -> e.getValue() == null || e.getValue().isRemoved());
+        if (active.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<UUID, OalgoCompanionEntity> e : active.entrySet()) {
+            OalgoCompanionEntity v = e.getValue();
+            if (v == null || v.isRemoved()) {
+                active.remove(e.getKey(), v);
+            }
+        }
     }
 }

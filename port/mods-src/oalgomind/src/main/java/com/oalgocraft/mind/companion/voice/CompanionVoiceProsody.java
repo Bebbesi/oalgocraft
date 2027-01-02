@@ -32,6 +32,9 @@ public final class CompanionVoiceProsody {
     public static final int TEST_CLIP_SAMPLE_RATE = 24_000;
     public static final int TEST_CLIP_PAUSE_MS = 400;
 
+    private static final double TWO_PI = 2.0 * Math.PI;
+    private static final int TEST_CLIP_FADE_MS = 15;
+
     /**
      * Relative prosody modulation hints for a single companion emotion.
      */
@@ -83,17 +86,25 @@ public final class CompanionVoiceProsody {
         }
     }
 
+    private static final ProsodyHints HINTS_NEUTRAL = new ProsodyHints(EMOTION_NEUTRAL, 1.00f, 0.0f, 1.00f, "natural");
+    private static final ProsodyHints HINTS_HAPPY = new ProsodyHints(EMOTION_HAPPY, 1.06f, 1.5f, 1.05f, "cheerful");
+    private static final ProsodyHints HINTS_EXCITED = new ProsodyHints(EMOTION_EXCITED, 1.15f, 2.5f, 1.15f, "excited");
+    private static final ProsodyHints HINTS_ANGRY = new ProsodyHints(EMOTION_ANGRY, 1.08f, -1.5f, 1.20f, "assertive");
+    private static final ProsodyHints HINTS_SAD = new ProsodyHints(EMOTION_SAD, 0.88f, -2.0f, 0.85f, "gentle");
+    private static final ProsodyHints HINTS_SURPRISED = new ProsodyHints(EMOTION_SURPRISED, 1.12f, 3.0f, 1.10f, "surprised");
+    private static final ProsodyHints HINTS_WHISPER = new ProsodyHints(EMOTION_WHISPER, 0.92f, -0.5f, 0.55f, "whisper");
+
     private static final Map<String, ProsodyHints> EMOTION_HINTS;
 
     static {
-        Map<String, ProsodyHints> map = new LinkedHashMap<>();
-        map.put(EMOTION_NEUTRAL, new ProsodyHints(EMOTION_NEUTRAL, 1.00f, 0.0f, 1.00f, "natural"));
-        map.put(EMOTION_HAPPY, new ProsodyHints(EMOTION_HAPPY, 1.06f, 1.5f, 1.05f, "cheerful"));
-        map.put(EMOTION_EXCITED, new ProsodyHints(EMOTION_EXCITED, 1.15f, 2.5f, 1.15f, "excited"));
-        map.put(EMOTION_ANGRY, new ProsodyHints(EMOTION_ANGRY, 1.08f, -1.5f, 1.20f, "assertive"));
-        map.put(EMOTION_SAD, new ProsodyHints(EMOTION_SAD, 0.88f, -2.0f, 0.85f, "gentle"));
-        map.put(EMOTION_SURPRISED, new ProsodyHints(EMOTION_SURPRISED, 1.12f, 3.0f, 1.10f, "surprised"));
-        map.put(EMOTION_WHISPER, new ProsodyHints(EMOTION_WHISPER, 0.92f, -0.5f, 0.55f, "whisper"));
+        Map<String, ProsodyHints> map = new LinkedHashMap<>(8);
+        map.put(EMOTION_NEUTRAL, HINTS_NEUTRAL);
+        map.put(EMOTION_HAPPY, HINTS_HAPPY);
+        map.put(EMOTION_EXCITED, HINTS_EXCITED);
+        map.put(EMOTION_ANGRY, HINTS_ANGRY);
+        map.put(EMOTION_SAD, HINTS_SAD);
+        map.put(EMOTION_SURPRISED, HINTS_SURPRISED);
+        map.put(EMOTION_WHISPER, HINTS_WHISPER);
         EMOTION_HINTS = Collections.unmodifiableMap(map);
     }
 
@@ -106,31 +117,54 @@ public final class CompanionVoiceProsody {
 
     /**
      * Normalizes an emotion or expression label into one of the 7 canonical emotions.
+     * Zero-allocation fast path for canonical lowercase emotion strings.
      */
     public static String normalizeEmotion(String raw) {
-        if (raw == null || raw.isBlank()) {
+        if (raw == null || raw.isEmpty()) {
+            return EMOTION_NEUTRAL;
+        }
+        // Zero-allocation canonical fast path.
+        switch (raw) {
+            case EMOTION_NEUTRAL:
+            case EMOTION_HAPPY:
+            case EMOTION_EXCITED:
+            case EMOTION_ANGRY:
+            case EMOTION_SAD:
+            case EMOTION_SURPRISED:
+            case EMOTION_WHISPER:
+                return raw;
+            default:
+                break;
+        }
+        if (raw.isBlank()) {
             return EMOTION_NEUTRAL;
         }
         String lower = raw.trim().toLowerCase(Locale.ROOT);
-        if (EMOTION_HINTS.containsKey(lower)) {
-            return lower;
-        }
         return switch (lower) {
-            case "joy", "joyful", "smile", "smiling", "cheerful", "glad", "pleased", "blush" -> EMOTION_HAPPY;
-            case "hype", "hyped", "ecstatic", "energetic", "thrilled", "celebrate" -> EMOTION_EXCITED;
-            case "mad", "furious", "annoyed", "frustrated", "rage", "assertive", "stern" -> EMOTION_ANGRY;
-            case "cry", "crying", "melancholy", "down", "sorry", "hurt", "gentle" -> EMOTION_SAD;
-            case "shock", "shocked", "amazed", "astonished", "wow", "startled" -> EMOTION_SURPRISED;
-            case "quiet", "soft", "hush", "stealth", "secret", "whispering" -> EMOTION_WHISPER;
+            case EMOTION_NEUTRAL -> EMOTION_NEUTRAL;
+            case EMOTION_HAPPY, "joy", "joyful", "smile", "smiling", "cheerful", "glad", "pleased", "blush" -> EMOTION_HAPPY;
+            case EMOTION_EXCITED, "hype", "hyped", "ecstatic", "energetic", "thrilled", "celebrate" -> EMOTION_EXCITED;
+            case EMOTION_ANGRY, "mad", "furious", "annoyed", "frustrated", "rage", "assertive", "stern" -> EMOTION_ANGRY;
+            case EMOTION_SAD, "cry", "crying", "melancholy", "down", "sorry", "hurt", "gentle" -> EMOTION_SAD;
+            case EMOTION_SURPRISED, "shock", "shocked", "amazed", "astonished", "wow", "startled" -> EMOTION_SURPRISED;
+            case EMOTION_WHISPER, "quiet", "soft", "hush", "stealth", "secret", "whispering" -> EMOTION_WHISPER;
             default -> EMOTION_NEUTRAL;
         };
     }
 
     /**
-     * Returns the immutable {@link ProsodyHints} for a mood/emotion label.
+     * Returns the immutable {@link ProsodyHints} for a mood/emotion label (zero-allocation on canonical labels).
      */
     public static ProsodyHints hintsForEmotion(String emotion) {
-        return EMOTION_HINTS.getOrDefault(normalizeEmotion(emotion), EMOTION_HINTS.get(EMOTION_NEUTRAL));
+        return switch (normalizeEmotion(emotion)) {
+            case EMOTION_HAPPY -> HINTS_HAPPY;
+            case EMOTION_EXCITED -> HINTS_EXCITED;
+            case EMOTION_ANGRY -> HINTS_ANGRY;
+            case EMOTION_SAD -> HINTS_SAD;
+            case EMOTION_SURPRISED -> HINTS_SURPRISED;
+            case EMOTION_WHISPER -> HINTS_WHISPER;
+            default -> HINTS_NEUTRAL;
+        };
     }
 
     /**
@@ -165,7 +199,7 @@ public final class CompanionVoiceProsody {
      *
      * <p>The two-peak + 400 ms pause envelope drives clear open-mouth -&gt; closed-pause -&gt;
      * open-mouth transitions in real-time FBX lip-sync while respecting the companion's pitch,
-     * speed, and volume profile settings with smooth 10 ms raised-cosine fades and tanh
+     * speed, and volume profile settings with smooth 15 ms raised-cosine fades and tanh
      * soft-limiting (zero clicks, zero hard clipping).
      */
     public static byte[] generateTestSpeechWav(CompanionProfile.VoiceProfile profile, String emotion) {
@@ -200,33 +234,41 @@ public final class CompanionVoiceProsody {
             double endFreqHz,
             double gain
     ) {
-        int fadeSamples = Math.max(1, Math.min(length / 4, (sampleRate * 12) / 1000));
-        double phase1 = 0.0;
-        double phase2 = 0.0;
-        double phase3 = 0.0;
+        int fadeSamples = Math.max(1, Math.min(length / 4, (sampleRate * TEST_CLIP_FADE_MS) / 1000));
+        double invLenMinus1 = length > 1 ? 1.0 / (length - 1) : 0.0;
+        double freqSpan = endFreqHz - startFreqHz;
+        double phaseScale = TWO_PI / sampleRate;
+        double invFadeSamples = Math.PI / fadeSamples;
+        double drive = gain * 1.45;
+        int tailStart = length - fadeSamples;
+
+        double phase = 0.0;
         for (int i = 0; i < length; i++) {
-            double tNorm = length > 1 ? (double) i / (length - 1) : 0.0;
-            double freq = startFreqHz + (endFreqHz - startFreqHz) * tNorm;
-            phase1 += (2.0 * Math.PI * freq) / sampleRate;
-            phase2 += (2.0 * Math.PI * freq * 2.0) / sampleRate;
-            phase3 += (2.0 * Math.PI * freq * 3.0) / sampleRate;
-
-            // Warm vowel-like harmonic blend (fundamental + 2nd + 3rd harmonic)
-            double raw = 0.62 * Math.sin(phase1)
-                    + 0.26 * Math.sin(phase2)
-                    + 0.12 * Math.sin(phase3);
-
-            // Smooth raised-cosine fade-in / fade-out (zero DC click)
-            double env = 1.0;
-            if (i < fadeSamples) {
-                env = 0.5 * (1.0 - Math.cos(Math.PI * i / fadeSamples));
-            } else if (i >= length - fadeSamples) {
-                int tail = length - 1 - i;
-                env = 0.5 * (1.0 - Math.cos(Math.PI * tail / fadeSamples));
+            double freq = startFreqHz + freqSpan * (i * invLenMinus1);
+            phase += freq * phaseScale;
+            if (phase >= TWO_PI) {
+                phase -= TWO_PI;
             }
 
-            // Soft-limit via tanh to guarantee zero clipped samples
-            double sample = Math.tanh(raw * env * gain * 1.45) * 0.88;
+            // Warm vowel-like harmonic blend via exact double/triple-angle trig identities
+            // (sin(2p) = 2*s*c, sin(3p) = s*(3 - 4*s^2)) avoiding 2 extra trig calls per sample.
+            double s1 = Math.sin(phase);
+            double c1 = Math.cos(phase);
+            double s2 = 2.0 * s1 * c1;
+            double s3 = s1 * (3.0 - 4.0 * s1 * s1);
+            double raw = 0.62 * s1 + 0.26 * s2 + 0.12 * s3;
+
+            // Smooth 15 ms raised-cosine fade-in / fade-out (zero DC click).
+            double env = 1.0;
+            if (i < fadeSamples) {
+                env = 0.5 * (1.0 - Math.cos(i * invFadeSamples));
+            } else if (i >= tailStart) {
+                int tail = length - 1 - i;
+                env = 0.5 * (1.0 - Math.cos(tail * invFadeSamples));
+            }
+
+            // Soft-limit via tanh to guarantee zero clipped samples.
+            double sample = Math.tanh(raw * env * drive) * 0.88;
             int quantized = (int) Math.round(sample * 32767.0);
             if (quantized > Short.MAX_VALUE) {
                 quantized = Short.MAX_VALUE;

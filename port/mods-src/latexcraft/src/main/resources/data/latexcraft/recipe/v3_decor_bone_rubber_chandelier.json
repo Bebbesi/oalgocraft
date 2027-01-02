@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " R ",
+    "BTB",
+    " G "
+  ],
+  "key": {
+    "R": "latexcraft:steel_ring",
+    "B": "minecraft:bone_block",
+    "T": "latexcraft:black_latex_block",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_bone_rubber_chandelier",
+    "count": 1
+  }
+}

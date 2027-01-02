@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:cinnabar_canopy_log",
+    "latexcraft:cinnabar_canopy_wood",
+    "latexcraft:stripped_cinnabar_canopy_log",
+    "latexcraft:stripped_cinnabar_canopy_wood"
+  ]
+}

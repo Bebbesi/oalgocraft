@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FVC",
+    "IRB",
+    "S  "
+  ],
+  "key": {
+    "F": "latexcraft:ferro_polymer_plate",
+    "V": "latexcraft:vulcanite_ingot",
+    "C": "latexcraft:polymer_extruder_cable",
+    "I": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:rubber_rope_launcher",
+    "B": "latexcraft:molten_foundry_alloy_rod",
+    "S": "latexcraft:latex_strap"
+  },
+  "result": {
+    "id": "latexcraft:v3_vulcanized_rail_harpoon",
+    "count": 1
+  }
+}

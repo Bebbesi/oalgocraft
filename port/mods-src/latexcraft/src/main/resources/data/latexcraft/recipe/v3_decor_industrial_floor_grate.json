@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SNS",
+    "RCR",
+    "SNS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "N": "latexcraft:rubber_steel_nugget",
+    "R": "latexcraft:vulcanized_rubber",
+    "C": "latexcraft:cell_light_strip"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_industrial_floor_grate",
+    "count": 4
+  }
+}

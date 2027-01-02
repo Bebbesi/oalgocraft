@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "latexcraft:block/stripped_banyan_rubber_log_top",
+    "side": "latexcraft:block/stripped_banyan_rubber_log_v3"
+  }
+}

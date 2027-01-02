@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:ash_rubber_pine_log",
+    "latexcraft:ash_rubber_pine_wood",
+    "latexcraft:stripped_ash_rubber_pine_log",
+    "latexcraft:stripped_ash_rubber_pine_wood"
+  ]
+}

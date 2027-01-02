@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:polymer_extruder_weapon_chassis",
+  "core": "latexcraft:chrome_ferrite_block",
+  "catalyst": "latexcraft:infusion_chamber_coil_cell",
+  "fluid_amount": 1500,
+  "min_pressure": 550,
+  "result": {
+    "id": "latexcraft:v3_pressurized_latex_sawblade",
+    "count": 1
+  },
+  "processing_time": 280,
+  "experience": 1.4,
+  "group": "v3_wpn_melee_weapons"
+}

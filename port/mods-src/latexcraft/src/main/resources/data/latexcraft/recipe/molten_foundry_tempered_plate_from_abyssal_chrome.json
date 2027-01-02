@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:abyssal_latexite_ingot",
+  "secondary": "latexcraft:chrome_ferrite_plate",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:molten_foundry_tempered_plate",
+    "count": 3
+  },
+  "cooking_time": 220,
+  "experience": 1.7,
+  "group": "molten_foundry_tempered_plate"
+}

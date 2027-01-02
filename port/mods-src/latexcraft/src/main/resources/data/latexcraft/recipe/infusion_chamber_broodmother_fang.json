@@ -1,0 +1,15 @@
+{
+  "type": "latexcraft:latex_infusion",
+  "base": "latexcraft:infusion_chamber_weapon_blank",
+  "core": "latexcraft:broodmother_crystal_heart",
+  "fluid_amount": 2000,
+  "min_pressure": 600,
+  "result": {
+    "id": "latexcraft:broodmother_crystal_fang",
+    "count": 1
+  },
+  "processing_time": 360,
+  "experience": 2.0,
+  "group": "broodmother_crystal_fang",
+  "catalyst": "latexcraft:infusion_chamber_aether_core"
+}

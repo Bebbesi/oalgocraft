@@ -1,0 +1,71 @@
+{
+  "feature": "latexcraft:v3_lush_gorge_vine_waterfall_curtain",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 46
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 44
+        },
+        "max_inclusive": {
+          "absolute": 164
+        }
+      }
+    },
+    {
+      "type": "minecraft:environment_scan",
+      "direction_of_search": "up",
+      "max_steps": 18,
+      "allowed_search_condition": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      },
+      "target_condition": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "latexcraft:latex_tree_leaves",
+          "latexcraft:chrome_latex_leaves",
+          "latexcraft:crimson_resin_leaves",
+          "latexcraft:amethyst_crystal_leaves",
+          "latexcraft:vulcanized_basalt",
+          "latexcraft:rubber_waste_rock",
+          "latexcraft:crimson_resin_stone",
+          "latexcraft:resin_veined_slate",
+          "latexcraft:striated_rubber_strata",
+          "latexcraft:mossy_vulcanized_cobble",
+          "latexcraft:velvet_mossy_obsidian",
+          "latexcraft:mossy_rubber_slate",
+          "latexcraft:pearlescent_latex_shale",
+          "latexcraft:metallic_rubber_shale",
+          "latexcraft:citadel_slate_block",
+          "latexcraft:goo_infused_basalt",
+          "latexcraft:cracked_amethyst_basalt"
+        ]
+      }
+    },
+    {
+      "type": "minecraft:offset",
+      "x": 0,
+      "y": -1,
+      "z": 0
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

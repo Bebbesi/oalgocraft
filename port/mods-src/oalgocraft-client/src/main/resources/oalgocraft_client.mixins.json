@@ -66,6 +66,7 @@
     "AdAstraShiftMixin",
     "AdAstraSuitTankAccessor",
     "AdAstraTooltipsMixin",
+    "FrontendGpuSurfaceMixin",
     "VulkanGpuSurfaceMixin",
     "VulkanCommandEncoderMixin",
     "VulkanVmaBlockSizeMixin",
@@ -139,7 +140,11 @@
     "FbxCarryOnThirdPersonPoseMixin",
     "CarryOnLayerPoseGuardMixin",
     "MtsRiderPoseStackPreMixin",
-    "MtsRiderPoseStackPostMixin"
+    "MtsRiderPoseStackPostMixin",
+    "NativeImageClosedGuardMixin",
+    "MoreCullingSpriteGuardMixin",
+    "MoreCullingTextureAtlasSpriteGuardMixin",
+    "BufferBuilderMissingElementsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

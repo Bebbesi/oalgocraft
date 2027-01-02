@@ -1,0 +1,3710 @@
+{
+ "schema_version": 1,
+ "category_id": "puffish_skills:classes",
+ "canvas": {
+  "center": [
+   0,
+   0
+  ],
+  "bounds": {
+   "min_x": -480,
+   "max_x": 476,
+   "min_y": -473,
+   "max_y": 470
+  },
+  "astrolabe_rings": [
+   108,
+   250,
+   392,
+   480
+  ],
+  "bridge_ring_radius": 392,
+  "meridian_x": 0,
+  "default_zoom": 0.65,
+  "min_zoom": 0.35,
+  "max_zoom": 2.0,
+  "bg_palette": {
+   "sky_center": "#12192E",
+   "sky_edge": "#080B14",
+   "ring_stroke": "#334466",
+   "meridian_stroke": "#445577",
+   "nexus_gold": "#FFE8A3",
+   "bridge_starlight": "#E8F0FF"
+  }
+ },
+ "tiers": {
+  "nexus": {
+   "size": 1.45,
+   "frame_px": 38,
+   "icon_px": 23,
+   "cost": 0,
+   "required_spent_points": 0,
+   "frame_tint": "oalgocraft:textures/gui/skills/frame_nexus.png",
+   "glow_radius": 10,
+   "pulse_speed": 1.2
+  },
+  "minor": {
+   "size": 1.0,
+   "frame_px": 26,
+   "icon_px": 16,
+   "cost": 1,
+   "required_spent_points": 0,
+   "frame_tint": "oalgocraft:textures/gui/skills/frame_minor.png",
+   "glow_radius": 5,
+   "pulse_speed": 0.6
+  },
+  "notable": {
+   "size": 1.18,
+   "frame_px": 31,
+   "icon_px": 19,
+   "cost": 2,
+   "required_spent_points": 6,
+   "frame_tint": "oalgocraft:textures/gui/skills/frame_notable.png",
+   "glow_radius": 7,
+   "pulse_speed": 0.85
+  },
+  "bridge": {
+   "size": 1.15,
+   "frame_px": 30,
+   "icon_px": 18,
+   "cost": 1,
+   "required_spent_points": 10,
+   "frame_tint": "oalgocraft:textures/gui/skills/frame_bridge.png",
+   "glow_radius": 8,
+   "pulse_speed": 1.0
+  },
+  "keystone": {
+   "size": 1.35,
+   "frame_px": 35,
+   "icon_px": 22,
+   "cost": 3,
+   "required_spent_points": 16,
+   "frame_tint": "oalgocraft:textures/gui/skills/frame_keystone.png",
+   "glow_radius": 11,
+   "pulse_speed": 1.4
+  }
+ },
+ "branches": [
+  {
+   "id": "engineer",
+   "group": "industry",
+   "constellation_name": "Machina",
+   "angle_deg": -72,
+   "wedge_half_deg": 18.0,
+   "accent_hex": "#E08E45",
+   "nebula_hex": "#5E3514",
+   "emblem_icon": "oalgocraft:textures/gui/skills/branch_engineer.png",
+   "title_key": "oalgocraft.skill.branch.engineer.title",
+   "short_key": "oalgocraft.skill.branch.engineer.short",
+   "tagline_key": "oalgocraft.skill.branch.engineer.tagline",
+   "entry_node_id": "engineer_t1_drive_axle",
+   "keystone_node_ids": [
+    "engineer_t3_kinetic_master",
+    "engineer_t3_grand_automaton"
+   ],
+   "label_anchor": [
+    165,
+    -508
+   ]
+  },
+  {
+   "id": "miner",
+   "group": "industry",
+   "constellation_name": "Fossor",
+   "angle_deg": -36,
+   "wedge_half_deg": 18.0,
+   "accent_hex": "#D4C36A",
+   "nebula_hex": "#544B1F",
+   "emblem_icon": "oalgocraft:textures/gui/skills/branch_miner.png",
+   "title_key": "oalgocraft.skill.branch.miner.title",
+   "short_key": "oalgocraft.skill.branch.miner.short",
+   "tagline_key": "oalgocraft.skill.branch.miner.tagline",
+   "entry_node_id": "miner_t1_iron_haft",
+   "keystone_node_ids": [
+    "miner_t3_motherlode",
+    "miner_t3_worldbreaker"
+   ],
+   "label_anchor": [
+    432,
+    -314
+   ]
+  },
+  {
+   "id": "explorer",
+   "group": "industry",
+   "constellation_name": "Vela",
+   "angle_deg": 0,
+   "wedge_half_deg": 18.0,
+   "accent_hex": "#F07C9C",
+   "nebula_hex": "#5E2438",
+   "emblem_icon": "oalgocraft:textures/gui/skills/branch_explorer.png",
+   "title_key": "oalgocraft.skill.branch.explorer.title",
+   "short_key": "oalgocraft.skill.branch.explorer.short",
+   "tagline_key": "oalgocraft.skill.branch.explorer.tagline",
+   "entry_node_id": "explorer_t1_compass_bearing",
+   "keystone_node_ids": [
+    "explorer_t3_windrunner",
+    "explorer_t3_horizon_seeker"
+   ],
+   "label_anchor": [
+    534,
+    0
+   ]
+  },
+  {
+   "id": "artisan",
+   "group": "industry",
+   "constellation_name": "Faber",
+   "angle_deg": 36,
+   "wedge_half_deg": 18.0,
+   "accent_hex": "#48C9B0",
+   "nebula_hex": "#164F45",
+   "emblem_icon": "oalgocraft:textures/gui/skills/branch_artisan.png",
+   "title_key": "oalgocraft.skill.branch.artisan.title",
+   "short_key": "oalgocraft.skill.branch.artisan.short",
+   "tagline_key": "oalgocraft.skill.branch.artisan.tagline",
+   "entry_node_id": "artisan_t1_forge_hearth",
+   "keystone_node_ids": [
+    "artisan_t3_forgemaster",
+    "artisan_t3_guildmaster"
+   ],
+   "label_anchor": [
+    432,
+    314
+   ]
+  },
+  {
+   "id": "scholar",
+   "group": "industry",
+   "constellation_name": "Codex",
+   "angle_deg": 72,
+   "wedge_half_deg": 18.0,
+   "accent_hex": "#6ECBF5",
+   "nebula_hex": "#1B4A63",
+   "emblem_icon": "oalgocraft:textures/gui/skills/branch_scholar.png",
+   "title_key": "oalgocraft.skill.branch.scholar.title",
+   "short_key": "oalgocraft.skill.branch.scholar.short",
+   "tagline_key": "oalgocraft.skill.branch.scholar.tagline",
+   "entry_node_id": "scholar_t1_spine_clasp",
+   "keystone_node_ids": [
+    "scholar_t3_grand_enchanter",
+    "scholar_t3_omniscient_sage"
+   ],
+   "label_anchor": [
+    165,
+    508
+   ]
+  },
+  {
+   "id": "arcanist",
+   "group": "combat",
+   "constellation_name": "Arcanum",
+   "angle_deg": 108,
+   "wedge_half_deg": 18.0,
+   "accent_hex": "#A77BF3",
+   "nebula_hex": "#3A2263",
+   "emblem_icon": "oalgocraft:textures/gui/skills/branch_arcanist.png",
+   "title_key": "oalgocraft.skill.branch.arcanist.title",
+   "short_key": "oalgocraft.skill.branch.arcanist.short",
+   "tagline_key": "oalgocraft.skill.branch.arcanist.tagline",
+   "entry_node_id": "arcanist_t1_ley_seed",
+   "keystone_node_ids": [
+    "arcanist_t3_archmage",
+    "arcanist_t3_spellweaver"
+   ],
+   "label_anchor": [
+    -165,
+    508
+   ]
+  },
+  {
+   "id": "ranger",
+   "group": "combat",
+   "constellation_name": "Sagitta",
+   "angle_deg": 144,
+   "wedge_half_deg": 18.0,
+   "accent_hex": "#F2B138",
+   "nebula_hex": "#5E400E",
+   "emblem_icon": "oalgocraft:textures/gui/skills/branch_ranger.png",
+   "title_key": "oalgocraft.skill.branch.ranger.title",
+   "short_key": "oalgocraft.skill.branch.ranger.short",
+   "tagline_key": "oalgocraft.skill.branch.ranger.tagline",
+   "entry_node_id": "ranger_t1_arrow_nock",
+   "keystone_node_ids": [
+    "ranger_t3_deadeye",
+    "ranger_t3_beastlord"
+   ],
+   "label_anchor": [
+    -432,
+    314
+   ]
+  },
+  {
+   "id": "alchemist",
+   "group": "combat",
+   "constellation_name": "Phiala",
+   "angle_deg": 180,
+   "wedge_half_deg": 18.0,
+   "accent_hex": "#4CD495",
+   "nebula_hex": "#145238",
+   "emblem_icon": "oalgocraft:textures/gui/skills/branch_alchemist.png",
+   "title_key": "oalgocraft.skill.branch.alchemist.title",
+   "short_key": "oalgocraft.skill.branch.alchemist.short",
+   "tagline_key": "oalgocraft.skill.branch.alchemist.tagline",
+   "entry_node_id": "alchemist_t1_cork_seal",
+   "keystone_node_ids": [
+    "alchemist_t3_panacea",
+    "alchemist_t3_transmutation"
+   ],
+   "label_anchor": [
+    -534,
+    0
+   ]
+  },
+  {
+   "id": "sentinel",
+   "group": "combat",
+   "constellation_name": "Scutum",
+   "angle_deg": -144,
+   "wedge_half_deg": 18.0,
+   "accent_hex": "#5DA9E9",
+   "nebula_hex": "#1A3D5E",
+   "emblem_icon": "oalgocraft:textures/gui/skills/branch_sentinel.png",
+   "title_key": "oalgocraft.skill.branch.sentinel.title",
+   "short_key": "oalgocraft.skill.branch.sentinel.short",
+   "tagline_key": "oalgocraft.skill.branch.sentinel.tagline",
+   "entry_node_id": "sentinel_t1_shield_point",
+   "keystone_node_ids": [
+    "sentinel_t3_citadel",
+    "sentinel_t3_retribution"
+   ],
+   "label_anchor": [
+    -432,
+    -314
+   ]
+  },
+  {
+   "id": "vanguard",
+   "group": "combat",
+   "constellation_name": "Gladius",
+   "angle_deg": -108,
+   "wedge_half_deg": 18.0,
+   "accent_hex": "#E85D5D",
+   "nebula_hex": "#5C1C1C",
+   "emblem_icon": "oalgocraft:textures/gui/skills/branch_vanguard.png",
+   "title_key": "oalgocraft.skill.branch.vanguard.title",
+   "short_key": "oalgocraft.skill.branch.vanguard.short",
+   "tagline_key": "oalgocraft.skill.branch.vanguard.tagline",
+   "entry_node_id": "vanguard_t1_pommel",
+   "keystone_node_ids": [
+    "vanguard_t3_berserker",
+    "vanguard_t3_executioner"
+   ],
+   "label_anchor": [
+    -165,
+    -508
+   ]
+  }
+ ],
+ "bridges": [
+  {
+   "id": "bridge_vanguard_engineer",
+   "slot": "B01",
+   "branch_a": "vanguard",
+   "branch_b": "engineer",
+   "angle_deg": -90,
+   "x": 0,
+   "y": -392,
+   "anchor_a_node_id": "vanguard_t2_sunder_guard",
+   "anchor_b_node_id": "engineer_t2_blast_casing",
+   "color_a": "#E85D5D",
+   "color_b": "#E08E45",
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_vanguard_engineer.png"
+  },
+  {
+   "id": "bridge_engineer_miner",
+   "slot": "B02",
+   "branch_a": "engineer",
+   "branch_b": "miner",
+   "angle_deg": -54,
+   "x": 230,
+   "y": -317,
+   "anchor_a_node_id": "engineer_t2_rotary_borehead",
+   "anchor_b_node_id": "miner_t2_pneumatic_pick",
+   "color_a": "#E08E45",
+   "color_b": "#D4C36A",
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_engineer_miner.png"
+  },
+  {
+   "id": "bridge_miner_explorer",
+   "slot": "B03",
+   "branch_a": "miner",
+   "branch_b": "explorer",
+   "angle_deg": -18,
+   "x": 373,
+   "y": -121,
+   "anchor_a_node_id": "miner_t2_abyssal_harness",
+   "anchor_b_node_id": "explorer_t2_tidecaller",
+   "color_a": "#D4C36A",
+   "color_b": "#F07C9C",
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_miner_explorer.png"
+  },
+  {
+   "id": "bridge_explorer_artisan",
+   "slot": "B04",
+   "branch_a": "explorer",
+   "branch_b": "artisan",
+   "angle_deg": 18,
+   "x": 373,
+   "y": 121,
+   "anchor_a_node_id": "explorer_t2_caravan_outrider",
+   "anchor_b_node_id": "artisan_t2_guild_appraiser",
+   "color_a": "#F07C9C",
+   "color_b": "#48C9B0",
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_explorer_artisan.png"
+  },
+  {
+   "id": "bridge_artisan_scholar",
+   "slot": "B05",
+   "branch_a": "artisan",
+   "branch_b": "scholar",
+   "angle_deg": 54,
+   "x": 230,
+   "y": 317,
+   "anchor_a_node_id": "artisan_t2_runic_anvil",
+   "anchor_b_node_id": "scholar_t2_illuminated_script",
+   "color_a": "#48C9B0",
+   "color_b": "#6ECBF5",
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_artisan_scholar.png"
+  },
+  {
+   "id": "bridge_scholar_arcanist",
+   "slot": "B06",
+   "branch_a": "scholar",
+   "branch_b": "arcanist",
+   "angle_deg": 90,
+   "x": 0,
+   "y": 392,
+   "anchor_a_node_id": "scholar_t2_astral_marginalia",
+   "anchor_b_node_id": "arcanist_t2_star_wellspring",
+   "color_a": "#6ECBF5",
+   "color_b": "#A77BF3",
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_scholar_arcanist.png"
+  },
+  {
+   "id": "bridge_arcanist_ranger",
+   "slot": "B07",
+   "branch_a": "arcanist",
+   "branch_b": "ranger",
+   "angle_deg": 126,
+   "x": -230,
+   "y": 317,
+   "anchor_a_node_id": "arcanist_t2_runic_breach",
+   "anchor_b_node_id": "ranger_t2_sky_skewer",
+   "color_a": "#A77BF3",
+   "color_b": "#F2B138",
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_arcanist_ranger.png"
+  },
+  {
+   "id": "bridge_ranger_alchemist",
+   "slot": "B08",
+   "branch_a": "ranger",
+   "branch_b": "alchemist",
+   "angle_deg": 162,
+   "x": -373,
+   "y": 121,
+   "anchor_a_node_id": "ranger_t2_stalker_pack",
+   "anchor_b_node_id": "alchemist_t2_wild_infusion",
+   "color_a": "#F2B138",
+   "color_b": "#4CD495",
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_ranger_alchemist.png"
+  },
+  {
+   "id": "bridge_alchemist_sentinel",
+   "slot": "B09",
+   "branch_a": "alchemist",
+   "branch_b": "sentinel",
+   "angle_deg": -162,
+   "x": -373,
+   "y": -121,
+   "anchor_a_node_id": "alchemist_t2_gilded_serum",
+   "anchor_b_node_id": "sentinel_t2_warded_bulwark",
+   "color_a": "#4CD495",
+   "color_b": "#5DA9E9",
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_alchemist_sentinel.png"
+  },
+  {
+   "id": "bridge_sentinel_vanguard",
+   "slot": "B10",
+   "branch_a": "sentinel",
+   "branch_b": "vanguard",
+   "angle_deg": -126,
+   "x": -230,
+   "y": -317,
+   "anchor_a_node_id": "sentinel_t2_shield_bash",
+   "anchor_b_node_id": "vanguard_t2_iron_vanguard",
+   "color_a": "#5DA9E9",
+   "color_b": "#E85D5D",
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_sentinel_vanguard.png"
+  }
+ ],
+ "nodes": {
+  "origin_nexus": {
+   "branch": "nexus",
+   "slot": "NEXUS",
+   "tier": "nexus",
+   "x": 0,
+   "y": 0,
+   "size": 1.45,
+   "accent_hex": "#FFE8A3",
+   "icon": "oalgocraft:textures/gui/skills/nexus_origin.png",
+   "depth": 0
+  },
+  "engineer_t1_drive_axle": {
+   "branch": "engineer",
+   "slot": "S01",
+   "tier": "minor",
+   "x": 33,
+   "y": -103,
+   "size": 1.0,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/branch_engineer.png",
+   "depth": 1
+  },
+  "engineer_t1_cog_torque": {
+   "branch": "engineer",
+   "slot": "S02",
+   "tier": "minor",
+   "x": 28,
+   "y": -172,
+   "size": 1.0,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_brass_cog.png",
+   "depth": 2
+  },
+  "engineer_t1_greased_bearings": {
+   "branch": "engineer",
+   "slot": "S03",
+   "tier": "minor",
+   "x": 78,
+   "y": -156,
+   "size": 1.0,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_steam_turbine.png",
+   "depth": 2
+  },
+  "engineer_t1_flywheel_cadence": {
+   "branch": "engineer",
+   "slot": "S04",
+   "tier": "minor",
+   "x": 27,
+   "y": -239,
+   "size": 1.0,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_brass_cog.png",
+   "depth": 3
+  },
+  "engineer_t1_earthmover_scoop": {
+   "branch": "engineer",
+   "slot": "S05",
+   "tier": "minor",
+   "x": 119,
+   "y": -210,
+   "size": 1.0,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_kinetic_piston.png",
+   "depth": 3
+  },
+  "engineer_t1_gearbox_leverage": {
+   "branch": "engineer",
+   "slot": "S06",
+   "tier": "minor",
+   "x": 88,
+   "y": -270,
+   "size": 1.0,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_wrench_reach.png",
+   "depth": 3
+  },
+  "engineer_t1_hydraulic_piston": {
+   "branch": "engineer",
+   "slot": "S07",
+   "tier": "minor",
+   "x": 83,
+   "y": -341,
+   "size": 1.0,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_kinetic_piston.png",
+   "depth": 4
+  },
+  "engineer_t1_sealed_conduit": {
+   "branch": "engineer",
+   "slot": "S08",
+   "tier": "minor",
+   "x": 133,
+   "y": -325,
+   "size": 1.0,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_steam_turbine.png",
+   "depth": 4
+  },
+  "engineer_t2_blast_casing": {
+   "branch": "engineer",
+   "slot": "S09",
+   "tier": "notable",
+   "x": 30,
+   "y": -331,
+   "size": 1.18,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_anvil_stance.png",
+   "depth": 5
+  },
+  "engineer_t2_rotary_borehead": {
+   "branch": "engineer",
+   "slot": "S10",
+   "tier": "notable",
+   "x": 170,
+   "y": -285,
+   "size": 1.18,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_bedrock_drill.png",
+   "depth": 5
+  },
+  "engineer_t2_precision_gantry": {
+   "branch": "engineer",
+   "slot": "S11",
+   "tier": "notable",
+   "x": 77,
+   "y": -404,
+   "size": 1.18,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_wrench_reach.png",
+   "depth": 5
+  },
+  "engineer_t2_steam_governor": {
+   "branch": "engineer",
+   "slot": "S12",
+   "tier": "notable",
+   "x": 176,
+   "y": -372,
+   "size": 1.18,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_steam_turbine.png",
+   "depth": 5
+  },
+  "engineer_t3_kinetic_master": {
+   "branch": "engineer",
+   "slot": "S13",
+   "tier": "keystone",
+   "x": 99,
+   "y": -473,
+   "size": 1.35,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_wrench_reach.png",
+   "depth": 6
+  },
+  "engineer_t3_grand_automaton": {
+   "branch": "engineer",
+   "slot": "S14",
+   "tier": "keystone",
+   "x": 198,
+   "y": -440,
+   "size": 1.35,
+   "accent_hex": "#E08E45",
+   "icon": "oalgocraft:textures/gui/skills/glyph_overclock_core.png",
+   "depth": 6
+  },
+  "miner_t1_iron_haft": {
+   "branch": "miner",
+   "slot": "S01",
+   "tier": "minor",
+   "x": 87,
+   "y": -63,
+   "size": 1.0,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/branch_miner.png",
+   "depth": 1
+  },
+  "miner_t1_steady_swing": {
+   "branch": "miner",
+   "slot": "S02",
+   "tier": "minor",
+   "x": 133,
+   "y": -96,
+   "size": 1.0,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_ore_pickaxe.png",
+   "depth": 2
+  },
+  "miner_t1_tunnel_grip": {
+   "branch": "miner",
+   "slot": "S03",
+   "tier": "minor",
+   "x": 178,
+   "y": -129,
+   "size": 1.0,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_bedrock_drill.png",
+   "depth": 3
+  },
+  "miner_t1_excavator_hub": {
+   "branch": "miner",
+   "slot": "S04",
+   "tier": "minor",
+   "x": 225,
+   "y": -163,
+   "size": 1.0,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_ore_pickaxe.png",
+   "depth": 4
+  },
+  "miner_t1_deepslate_edge": {
+   "branch": "miner",
+   "slot": "S05",
+   "tier": "minor",
+   "x": 215,
+   "y": -214,
+   "size": 1.0,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_bedrock_drill.png",
+   "depth": 5
+  },
+  "miner_t1_cavern_footing": {
+   "branch": "miner",
+   "slot": "S06",
+   "tier": "minor",
+   "x": 270,
+   "y": -138,
+   "size": 1.0,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_lantern_helm.png",
+   "depth": 5
+  },
+  "miner_t1_crystal_vein": {
+   "branch": "miner",
+   "slot": "S07",
+   "tier": "minor",
+   "x": 273,
+   "y": -230,
+   "size": 1.0,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_crystal_vein.png",
+   "depth": 5
+  },
+  "miner_t1_aquifer_lungs": {
+   "branch": "miner",
+   "slot": "S08",
+   "tier": "minor",
+   "x": 303,
+   "y": -188,
+   "size": 1.0,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_lantern_helm.png",
+   "depth": 5
+  },
+  "miner_t2_pneumatic_pick": {
+   "branch": "miner",
+   "slot": "S09",
+   "tier": "notable",
+   "x": 234,
+   "y": -264,
+   "size": 1.18,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_bedrock_drill.png",
+   "depth": 6
+  },
+  "miner_t2_abyssal_harness": {
+   "branch": "miner",
+   "slot": "S10",
+   "tier": "notable",
+   "x": 323,
+   "y": -141,
+   "size": 1.18,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_lantern_helm.png",
+   "depth": 6
+  },
+  "miner_t2_geode_prospect": {
+   "branch": "miner",
+   "slot": "S11",
+   "tier": "notable",
+   "x": 300,
+   "y": -285,
+   "size": 1.18,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_fortune_gem.png",
+   "depth": 7
+  },
+  "miner_t2_sunken_delver": {
+   "branch": "miner",
+   "slot": "S12",
+   "tier": "notable",
+   "x": 363,
+   "y": -197,
+   "size": 1.18,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_crystal_vein.png",
+   "depth": 7
+  },
+  "miner_t3_motherlode": {
+   "branch": "miner",
+   "slot": "S13",
+   "tier": "keystone",
+   "x": 366,
+   "y": -313,
+   "size": 1.35,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_fortune_gem.png",
+   "depth": 8
+  },
+  "miner_t3_worldbreaker": {
+   "branch": "miner",
+   "slot": "S14",
+   "tier": "keystone",
+   "x": 411,
+   "y": -251,
+   "size": 1.35,
+   "accent_hex": "#D4C36A",
+   "icon": "oalgocraft:textures/gui/skills/glyph_bedrock_drill.png",
+   "depth": 8
+  },
+  "explorer_t1_compass_bearing": {
+   "branch": "explorer",
+   "slot": "S01",
+   "tier": "minor",
+   "x": 108,
+   "y": 0,
+   "size": 1.0,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/branch_explorer.png",
+   "depth": 1
+  },
+  "explorer_t1_trailblazer": {
+   "branch": "explorer",
+   "slot": "S02",
+   "tier": "minor",
+   "x": 172,
+   "y": -26,
+   "size": 1.0,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_winged_boot.png",
+   "depth": 2
+  },
+  "explorer_t1_soft_tread": {
+   "branch": "explorer",
+   "slot": "S03",
+   "tier": "minor",
+   "x": 172,
+   "y": 26,
+   "size": 1.0,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_shadow_cloak.png",
+   "depth": 2
+  },
+  "explorer_t1_true_north": {
+   "branch": "explorer",
+   "slot": "S04",
+   "tier": "minor",
+   "x": 228,
+   "y": 0,
+   "size": 1.0,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_compass_rose.png",
+   "depth": 3
+  },
+  "explorer_t1_cliff_spring": {
+   "branch": "explorer",
+   "slot": "S05",
+   "tier": "minor",
+   "x": 254,
+   "y": -54,
+   "size": 1.0,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_feather_fall.png",
+   "depth": 3
+  },
+  "explorer_t1_stirrup_mastery": {
+   "branch": "explorer",
+   "slot": "S06",
+   "tier": "minor",
+   "x": 254,
+   "y": 54,
+   "size": 1.0,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_saddle_spur.png",
+   "depth": 3
+  },
+  "explorer_t1_current_glider": {
+   "branch": "explorer",
+   "slot": "S07",
+   "tier": "minor",
+   "x": 296,
+   "y": 0,
+   "size": 1.0,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_trident_tide.png",
+   "depth": 4
+  },
+  "explorer_t1_horizon_stride": {
+   "branch": "explorer",
+   "slot": "S08",
+   "tier": "minor",
+   "x": 360,
+   "y": 0,
+   "size": 1.0,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_winged_boot.png",
+   "depth": 5
+  },
+  "explorer_t2_tidecaller": {
+   "branch": "explorer",
+   "slot": "S09",
+   "tier": "notable",
+   "x": 334,
+   "y": -74,
+   "size": 1.18,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_trident_tide.png",
+   "depth": 4
+  },
+  "explorer_t2_caravan_outrider": {
+   "branch": "explorer",
+   "slot": "S10",
+   "tier": "notable",
+   "x": 334,
+   "y": 74,
+   "size": 1.18,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_saddle_spur.png",
+   "depth": 4
+  },
+  "explorer_t2_skyward_draft": {
+   "branch": "explorer",
+   "slot": "S11",
+   "tier": "notable",
+   "x": 394,
+   "y": -46,
+   "size": 1.18,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_feather_fall.png",
+   "depth": 6
+  },
+  "explorer_t2_pathfinder_vigil": {
+   "branch": "explorer",
+   "slot": "S12",
+   "tier": "notable",
+   "x": 394,
+   "y": 46,
+   "size": 1.18,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_compass_rose.png",
+   "depth": 6
+  },
+  "explorer_t3_windrunner": {
+   "branch": "explorer",
+   "slot": "S13",
+   "tier": "keystone",
+   "x": 476,
+   "y": -46,
+   "size": 1.35,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_feather_fall.png",
+   "depth": 7
+  },
+  "explorer_t3_horizon_seeker": {
+   "branch": "explorer",
+   "slot": "S14",
+   "tier": "keystone",
+   "x": 476,
+   "y": 46,
+   "size": 1.35,
+   "accent_hex": "#F07C9C",
+   "icon": "oalgocraft:textures/gui/skills/glyph_compass_rose.png",
+   "depth": 7
+  },
+  "artisan_t1_forge_hearth": {
+   "branch": "artisan",
+   "slot": "S01",
+   "tier": "minor",
+   "x": 87,
+   "y": 63,
+   "size": 1.0,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/branch_artisan.png",
+   "depth": 1
+  },
+  "artisan_t1_woodsman_edge": {
+   "branch": "artisan",
+   "slot": "S02",
+   "tier": "minor",
+   "x": 154,
+   "y": 80,
+   "size": 1.0,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_forge_anvil.png",
+   "depth": 2
+  },
+  "artisan_t1_guild_eye": {
+   "branch": "artisan",
+   "slot": "S03",
+   "tier": "minor",
+   "x": 124,
+   "y": 122,
+   "size": 1.0,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_emerald_coin.png",
+   "depth": 2
+  },
+  "artisan_t1_tempered_grip": {
+   "branch": "artisan",
+   "slot": "S04",
+   "tier": "minor",
+   "x": 184,
+   "y": 134,
+   "size": 1.0,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_hammer_repair.png",
+   "depth": 3
+  },
+  "artisan_t1_quarry_spade": {
+   "branch": "artisan",
+   "slot": "S05",
+   "tier": "minor",
+   "x": 254,
+   "y": 133,
+   "size": 1.0,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_forge_anvil.png",
+   "depth": 4
+  },
+  "artisan_t1_craftsman_study": {
+   "branch": "artisan",
+   "slot": "S06",
+   "tier": "minor",
+   "x": 205,
+   "y": 201,
+   "size": 1.0,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_emerald_coin.png",
+   "depth": 4
+  },
+  "artisan_t1_workshop_reach": {
+   "branch": "artisan",
+   "slot": "S07",
+   "tier": "minor",
+   "x": 297,
+   "y": 184,
+   "size": 1.0,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_wrench_reach.png",
+   "depth": 5
+  },
+  "artisan_t1_lucky_facet": {
+   "branch": "artisan",
+   "slot": "S08",
+   "tier": "minor",
+   "x": 266,
+   "y": 226,
+   "size": 1.0,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_four_leaf_luck.png",
+   "depth": 5
+  },
+  "artisan_t2_guild_appraiser": {
+   "branch": "artisan",
+   "slot": "S09",
+   "tier": "notable",
+   "x": 315,
+   "y": 135,
+   "size": 1.18,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_emerald_coin.png",
+   "depth": 5
+  },
+  "artisan_t2_runic_anvil": {
+   "branch": "artisan",
+   "slot": "S10",
+   "tier": "notable",
+   "x": 226,
+   "y": 258,
+   "size": 1.18,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_hammer_repair.png",
+   "depth": 5
+  },
+  "artisan_t2_timberwright": {
+   "branch": "artisan",
+   "slot": "S11",
+   "tier": "notable",
+   "x": 357,
+   "y": 195,
+   "size": 1.18,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_forge_anvil.png",
+   "depth": 6
+  },
+  "artisan_t2_faceted_prism": {
+   "branch": "artisan",
+   "slot": "S12",
+   "tier": "notable",
+   "x": 296,
+   "y": 280,
+   "size": 1.18,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_four_leaf_luck.png",
+   "depth": 6
+  },
+  "artisan_t3_forgemaster": {
+   "branch": "artisan",
+   "slot": "S13",
+   "tier": "keystone",
+   "x": 407,
+   "y": 249,
+   "size": 1.35,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_forge_anvil.png",
+   "depth": 7
+  },
+  "artisan_t3_guildmaster": {
+   "branch": "artisan",
+   "slot": "S14",
+   "tier": "keystone",
+   "x": 363,
+   "y": 311,
+   "size": 1.35,
+   "accent_hex": "#48C9B0",
+   "icon": "oalgocraft:textures/gui/skills/glyph_masterwork_crown.png",
+   "depth": 7
+  },
+  "scholar_t1_spine_clasp": {
+   "branch": "scholar",
+   "slot": "S01",
+   "tier": "minor",
+   "x": 33,
+   "y": 103,
+   "size": 1.0,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/branch_scholar.png",
+   "depth": 1
+  },
+  "scholar_t1_keen_study": {
+   "branch": "scholar",
+   "slot": "S02",
+   "tier": "minor",
+   "x": 78,
+   "y": 156,
+   "size": 1.0,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_open_tome.png",
+   "depth": 2
+  },
+  "scholar_t1_calm_breathing": {
+   "branch": "scholar",
+   "slot": "S03",
+   "tier": "minor",
+   "x": 28,
+   "y": 172,
+   "size": 1.0,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_astrolabe_ring.png",
+   "depth": 2
+  },
+  "scholar_t1_ink_economy": {
+   "branch": "scholar",
+   "slot": "S04",
+   "tier": "minor",
+   "x": 124,
+   "y": 212,
+   "size": 1.0,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_enchant_quill.png",
+   "depth": 3
+  },
+  "scholar_t1_scholar_rations": {
+   "branch": "scholar",
+   "slot": "S05",
+   "tier": "minor",
+   "x": 73,
+   "y": 224,
+   "size": 1.0,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_open_tome.png",
+   "depth": 3
+  },
+  "scholar_t1_warded_folio": {
+   "branch": "scholar",
+   "slot": "S06",
+   "tier": "minor",
+   "x": 25,
+   "y": 244,
+   "size": 1.0,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_celestial_eye.png",
+   "depth": 3
+  },
+  "scholar_t1_lapis_focus": {
+   "branch": "scholar",
+   "slot": "S07",
+   "tier": "minor",
+   "x": 124,
+   "y": 279,
+   "size": 1.0,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_xp_orb.png",
+   "depth": 4
+  },
+  "scholar_t1_mindful_rest": {
+   "branch": "scholar",
+   "slot": "S08",
+   "tier": "minor",
+   "x": 64,
+   "y": 299,
+   "size": 1.0,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_astrolabe_ring.png",
+   "depth": 4
+  },
+  "scholar_t2_illuminated_script": {
+   "branch": "scholar",
+   "slot": "S09",
+   "tier": "notable",
+   "x": 175,
+   "y": 305,
+   "size": 1.18,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_enchant_quill.png",
+   "depth": 4
+  },
+  "scholar_t2_astral_marginalia": {
+   "branch": "scholar",
+   "slot": "S10",
+   "tier": "notable",
+   "x": 38,
+   "y": 349,
+   "size": 1.18,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_mana_crystal.png",
+   "depth": 4
+  },
+  "scholar_t2_zenith_lexicon": {
+   "branch": "scholar",
+   "slot": "S11",
+   "tier": "notable",
+   "x": 145,
+   "y": 355,
+   "size": 1.18,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_xp_orb.png",
+   "depth": 5
+  },
+  "scholar_t2_celestial_tempo": {
+   "branch": "scholar",
+   "slot": "S12",
+   "tier": "notable",
+   "x": 91,
+   "y": 372,
+   "size": 1.18,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_spell_haste.png",
+   "depth": 5
+  },
+  "scholar_t3_grand_enchanter": {
+   "branch": "scholar",
+   "slot": "S13",
+   "tier": "keystone",
+   "x": 198,
+   "y": 428,
+   "size": 1.35,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_enchant_quill.png",
+   "depth": 6
+  },
+  "scholar_t3_omniscient_sage": {
+   "branch": "scholar",
+   "slot": "S14",
+   "tier": "keystone",
+   "x": 91,
+   "y": 462,
+   "size": 1.35,
+   "accent_hex": "#6ECBF5",
+   "icon": "oalgocraft:textures/gui/skills/glyph_celestial_eye.png",
+   "depth": 6
+  },
+  "arcanist_t1_ley_seed": {
+   "branch": "arcanist",
+   "slot": "S01",
+   "tier": "minor",
+   "x": -33,
+   "y": 103,
+   "size": 1.0,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/branch_arcanist.png",
+   "depth": 1
+  },
+  "arcanist_t1_mana_vessel": {
+   "branch": "arcanist",
+   "slot": "S02",
+   "tier": "minor",
+   "x": -28,
+   "y": 172,
+   "size": 1.0,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_mana_crystal.png",
+   "depth": 2
+  },
+  "arcanist_t1_arcane_spark": {
+   "branch": "arcanist",
+   "slot": "S03",
+   "tier": "minor",
+   "x": -78,
+   "y": 156,
+   "size": 1.0,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_arcane_orb.png",
+   "depth": 2
+  },
+  "arcanist_t1_ley_nexus": {
+   "branch": "arcanist",
+   "slot": "S04",
+   "tier": "minor",
+   "x": -72,
+   "y": 221,
+   "size": 1.0,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_arcane_orb.png",
+   "depth": 3
+  },
+  "arcanist_t1_font_flow": {
+   "branch": "arcanist",
+   "slot": "S05",
+   "tier": "minor",
+   "x": -56,
+   "y": 289,
+   "size": 1.0,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_mana_crystal.png",
+   "depth": 4
+  },
+  "arcanist_t1_aether_pierce": {
+   "branch": "arcanist",
+   "slot": "S06",
+   "tier": "minor",
+   "x": -124,
+   "y": 267,
+   "size": 1.0,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_void_sigil.png",
+   "depth": 4
+  },
+  "arcanist_t1_swift_chant": {
+   "branch": "arcanist",
+   "slot": "S07",
+   "tier": "minor",
+   "x": -108,
+   "y": 333,
+   "size": 1.0,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_spell_haste.png",
+   "depth": 5
+  },
+  "arcanist_t1_astral_step": {
+   "branch": "arcanist",
+   "slot": "S08",
+   "tier": "minor",
+   "x": -127,
+   "y": 390,
+   "size": 1.0,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_spell_haste.png",
+   "depth": 6
+  },
+  "arcanist_t2_star_wellspring": {
+   "branch": "arcanist",
+   "slot": "S09",
+   "tier": "notable",
+   "x": -37,
+   "y": 348,
+   "size": 1.18,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_mana_crystal.png",
+   "depth": 5
+  },
+  "arcanist_t2_runic_breach": {
+   "branch": "arcanist",
+   "slot": "S10",
+   "tier": "notable",
+   "x": -174,
+   "y": 303,
+   "size": 1.18,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_void_sigil.png",
+   "depth": 5
+  },
+  "arcanist_t2_prismatic_focus": {
+   "branch": "arcanist",
+   "slot": "S11",
+   "tier": "notable",
+   "x": -73,
+   "y": 405,
+   "size": 1.18,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_elemental_triad.png",
+   "depth": 6
+  },
+  "arcanist_t2_occult_covenant": {
+   "branch": "arcanist",
+   "slot": "S12",
+   "tier": "notable",
+   "x": -179,
+   "y": 371,
+   "size": 1.18,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_void_sigil.png",
+   "depth": 6
+  },
+  "arcanist_t3_archmage": {
+   "branch": "arcanist",
+   "slot": "S13",
+   "tier": "keystone",
+   "x": -113,
+   "y": 470,
+   "size": 1.35,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_elemental_triad.png",
+   "depth": 7
+  },
+  "arcanist_t3_spellweaver": {
+   "branch": "arcanist",
+   "slot": "S14",
+   "tier": "keystone",
+   "x": -185,
+   "y": 447,
+   "size": 1.35,
+   "accent_hex": "#A77BF3",
+   "icon": "oalgocraft:textures/gui/skills/glyph_void_sigil.png",
+   "depth": 7
+  },
+  "ranger_t1_arrow_nock": {
+   "branch": "ranger",
+   "slot": "S01",
+   "tier": "minor",
+   "x": -87,
+   "y": 63,
+   "size": 1.0,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/branch_ranger.png",
+   "depth": 1
+  },
+  "ranger_t1_taut_string": {
+   "branch": "ranger",
+   "slot": "S02",
+   "tier": "minor",
+   "x": -138,
+   "y": 100,
+   "size": 1.0,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_recurve_bow.png",
+   "depth": 2
+  },
+  "ranger_t1_keen_sight": {
+   "branch": "ranger",
+   "slot": "S03",
+   "tier": "minor",
+   "x": -162,
+   "y": 179,
+   "size": 1.0,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_hawk_eye.png",
+   "depth": 3
+  },
+  "ranger_t1_wind_stride": {
+   "branch": "ranger",
+   "slot": "S04",
+   "tier": "minor",
+   "x": -196,
+   "y": 142,
+   "size": 1.0,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_shadow_cloak.png",
+   "depth": 3
+  },
+  "ranger_t1_pack_bond": {
+   "branch": "ranger",
+   "slot": "S05",
+   "tier": "minor",
+   "x": -220,
+   "y": 98,
+   "size": 1.0,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_wolf_fang.png",
+   "depth": 3
+  },
+  "ranger_t1_sure_footing": {
+   "branch": "ranger",
+   "slot": "S06",
+   "tier": "minor",
+   "x": -249,
+   "y": 181,
+   "size": 1.0,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_shadow_cloak.png",
+   "depth": 4
+  },
+  "ranger_t1_heavy_quarrel": {
+   "branch": "ranger",
+   "slot": "S07",
+   "tier": "minor",
+   "x": -284,
+   "y": 241,
+   "size": 1.0,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_crossbow_bolt.png",
+   "depth": 5
+  },
+  "ranger_t1_silent_prowl": {
+   "branch": "ranger",
+   "slot": "S08",
+   "tier": "minor",
+   "x": -317,
+   "y": 196,
+   "size": 1.0,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_shadow_cloak.png",
+   "depth": 5
+  },
+  "ranger_t2_sky_skewer": {
+   "branch": "ranger",
+   "slot": "S09",
+   "tier": "notable",
+   "x": -226,
+   "y": 253,
+   "size": 1.18,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_hawk_eye.png",
+   "depth": 4
+  },
+  "ranger_t2_stalker_pack": {
+   "branch": "ranger",
+   "slot": "S10",
+   "tier": "notable",
+   "x": -311,
+   "y": 137,
+   "size": 1.18,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_wolf_fang.png",
+   "depth": 4
+  },
+  "ranger_t2_piercing_volley": {
+   "branch": "ranger",
+   "slot": "S11",
+   "tier": "notable",
+   "x": -294,
+   "y": 290,
+   "size": 1.18,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_crossbow_bolt.png",
+   "depth": 6
+  },
+  "ranger_t2_phantom_veil": {
+   "branch": "ranger",
+   "slot": "S12",
+   "tier": "notable",
+   "x": -367,
+   "y": 190,
+   "size": 1.18,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_shadow_cloak.png",
+   "depth": 6
+  },
+  "ranger_t3_deadeye": {
+   "branch": "ranger",
+   "slot": "S13",
+   "tier": "keystone",
+   "x": -365,
+   "y": 314,
+   "size": 1.35,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_recurve_bow.png",
+   "depth": 7
+  },
+  "ranger_t3_beastlord": {
+   "branch": "ranger",
+   "slot": "S14",
+   "tier": "keystone",
+   "x": -412,
+   "y": 250,
+   "size": 1.35,
+   "accent_hex": "#F2B138",
+   "icon": "oalgocraft:textures/gui/skills/glyph_wolf_fang.png",
+   "depth": 7
+  },
+  "alchemist_t1_cork_seal": {
+   "branch": "alchemist",
+   "slot": "S01",
+   "tier": "minor",
+   "x": -108,
+   "y": 0,
+   "size": 1.0,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/branch_alchemist.png",
+   "depth": 1
+  },
+  "alchemist_t1_herbal_tonic": {
+   "branch": "alchemist",
+   "slot": "S02",
+   "tier": "minor",
+   "x": -166,
+   "y": 0,
+   "size": 1.0,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_vital_leaf.png",
+   "depth": 2
+  },
+  "alchemist_t1_quick_draught": {
+   "branch": "alchemist",
+   "slot": "S03",
+   "tier": "minor",
+   "x": -226,
+   "y": 34,
+   "size": 1.0,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_elixir_vial.png",
+   "depth": 3
+  },
+  "alchemist_t1_flame_salve": {
+   "branch": "alchemist",
+   "slot": "S04",
+   "tier": "minor",
+   "x": -226,
+   "y": -34,
+   "size": 1.0,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_antidote_drop.png",
+   "depth": 3
+  },
+  "alchemist_t1_field_poultice": {
+   "branch": "alchemist",
+   "slot": "S05",
+   "tier": "minor",
+   "x": -284,
+   "y": 58,
+   "size": 1.0,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_vital_leaf.png",
+   "depth": 4
+  },
+  "alchemist_t1_elixir_heart": {
+   "branch": "alchemist",
+   "slot": "S06",
+   "tier": "minor",
+   "x": -280,
+   "y": 0,
+   "size": 1.0,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_golden_chalice.png",
+   "depth": 4
+  },
+  "alchemist_t1_mercury_ward": {
+   "branch": "alchemist",
+   "slot": "S07",
+   "tier": "minor",
+   "x": -284,
+   "y": -58,
+   "size": 1.0,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_antidote_drop.png",
+   "depth": 4
+  },
+  "alchemist_t1_pure_distill": {
+   "branch": "alchemist",
+   "slot": "S08",
+   "tier": "minor",
+   "x": -348,
+   "y": 0,
+   "size": 1.0,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_transmute_star.png",
+   "depth": 5
+  },
+  "alchemist_t2_wild_infusion": {
+   "branch": "alchemist",
+   "slot": "S09",
+   "tier": "notable",
+   "x": -346,
+   "y": 72,
+   "size": 1.18,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_elixir_vial.png",
+   "depth": 5
+  },
+  "alchemist_t2_gilded_serum": {
+   "branch": "alchemist",
+   "slot": "S10",
+   "tier": "notable",
+   "x": -346,
+   "y": -72,
+   "size": 1.18,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_golden_chalice.png",
+   "depth": 5
+  },
+  "alchemist_t2_vital_condenser": {
+   "branch": "alchemist",
+   "slot": "S11",
+   "tier": "notable",
+   "x": -406,
+   "y": 42,
+   "size": 1.18,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_vital_leaf.png",
+   "depth": 6
+  },
+  "alchemist_t2_aether_alembic": {
+   "branch": "alchemist",
+   "slot": "S12",
+   "tier": "notable",
+   "x": -406,
+   "y": -42,
+   "size": 1.18,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_transmute_star.png",
+   "depth": 6
+  },
+  "alchemist_t3_panacea": {
+   "branch": "alchemist",
+   "slot": "S13",
+   "tier": "keystone",
+   "x": -480,
+   "y": 60,
+   "size": 1.35,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_golden_chalice.png",
+   "depth": 7
+  },
+  "alchemist_t3_transmutation": {
+   "branch": "alchemist",
+   "slot": "S14",
+   "tier": "keystone",
+   "x": -480,
+   "y": -60,
+   "size": 1.35,
+   "accent_hex": "#4CD495",
+   "icon": "oalgocraft:textures/gui/skills/glyph_transmute_star.png",
+   "depth": 7
+  },
+  "sentinel_t1_shield_point": {
+   "branch": "sentinel",
+   "slot": "S01",
+   "tier": "minor",
+   "x": -87,
+   "y": -63,
+   "size": 1.0,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/branch_sentinel.png",
+   "depth": 1
+  },
+  "sentinel_t1_reinforced_rim": {
+   "branch": "sentinel",
+   "slot": "S02",
+   "tier": "minor",
+   "x": -154,
+   "y": -80,
+   "size": 1.0,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_iron_plate.png",
+   "depth": 2
+  },
+  "sentinel_t1_plated_boss": {
+   "branch": "sentinel",
+   "slot": "S03",
+   "tier": "minor",
+   "x": -124,
+   "y": -122,
+   "size": 1.0,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_tower_shield.png",
+   "depth": 2
+  },
+  "sentinel_t1_fortress_heart": {
+   "branch": "sentinel",
+   "slot": "S04",
+   "tier": "minor",
+   "x": -220,
+   "y": -98,
+   "size": 1.0,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_heart_bastion.png",
+   "depth": 3
+  },
+  "sentinel_t1_rooted_stance": {
+   "branch": "sentinel",
+   "slot": "S05",
+   "tier": "minor",
+   "x": -186,
+   "y": -135,
+   "size": 1.0,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_anvil_stance.png",
+   "depth": 3
+  },
+  "sentinel_t1_spiked_buckler": {
+   "branch": "sentinel",
+   "slot": "S06",
+   "tier": "minor",
+   "x": -162,
+   "y": -179,
+   "size": 1.0,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_thorns_aegis.png",
+   "depth": 3
+  },
+  "sentinel_t1_tempered_steel": {
+   "branch": "sentinel",
+   "slot": "S07",
+   "tier": "minor",
+   "x": -255,
+   "y": -153,
+   "size": 1.0,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_iron_plate.png",
+   "depth": 4
+  },
+  "sentinel_t1_deflect_parry": {
+   "branch": "sentinel",
+   "slot": "S08",
+   "tier": "minor",
+   "x": -224,
+   "y": -195,
+   "size": 1.0,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_tower_shield.png",
+   "depth": 4
+  },
+  "sentinel_t2_warded_bulwark": {
+   "branch": "sentinel",
+   "slot": "S09",
+   "tier": "notable",
+   "x": -316,
+   "y": -140,
+   "size": 1.18,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_heart_bastion.png",
+   "depth": 4
+  },
+  "sentinel_t2_shield_bash": {
+   "branch": "sentinel",
+   "slot": "S10",
+   "tier": "notable",
+   "x": -231,
+   "y": -257,
+   "size": 1.18,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_anvil_stance.png",
+   "depth": 4
+  },
+  "sentinel_t2_adamant_wall": {
+   "branch": "sentinel",
+   "slot": "S11",
+   "tier": "notable",
+   "x": -311,
+   "y": -191,
+   "size": 1.18,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_iron_plate.png",
+   "depth": 5
+  },
+  "sentinel_t2_bastion_thorns": {
+   "branch": "sentinel",
+   "slot": "S12",
+   "tier": "notable",
+   "x": -278,
+   "y": -237,
+   "size": 1.18,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_thorns_aegis.png",
+   "depth": 5
+  },
+  "sentinel_t3_citadel": {
+   "branch": "sentinel",
+   "slot": "S13",
+   "tier": "keystone",
+   "x": -403,
+   "y": -221,
+   "size": 1.35,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_tower_shield.png",
+   "depth": 6
+  },
+  "sentinel_t3_retribution": {
+   "branch": "sentinel",
+   "slot": "S14",
+   "tier": "keystone",
+   "x": -335,
+   "y": -315,
+   "size": 1.35,
+   "accent_hex": "#5DA9E9",
+   "icon": "oalgocraft:textures/gui/skills/glyph_thorns_aegis.png",
+   "depth": 6
+  },
+  "vanguard_t1_pommel": {
+   "branch": "vanguard",
+   "slot": "S01",
+   "tier": "minor",
+   "x": -33,
+   "y": -103,
+   "size": 1.0,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/branch_vanguard.png",
+   "depth": 1
+  },
+  "vanguard_t1_keen_grip": {
+   "branch": "vanguard",
+   "slot": "S02",
+   "tier": "minor",
+   "x": -51,
+   "y": -156,
+   "size": 1.0,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_greatsword.png",
+   "depth": 2
+  },
+  "vanguard_t1_sword_form": {
+   "branch": "vanguard",
+   "slot": "S03",
+   "tier": "minor",
+   "x": -102,
+   "y": -203,
+   "size": 1.0,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_greatsword.png",
+   "depth": 3
+  },
+  "vanguard_t1_heavy_cleave": {
+   "branch": "vanguard",
+   "slot": "S04",
+   "tier": "minor",
+   "x": -37,
+   "y": -224,
+   "size": 1.0,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_battleaxe.png",
+   "depth": 3
+  },
+  "vanguard_t1_long_reach": {
+   "branch": "vanguard",
+   "slot": "S05",
+   "tier": "minor",
+   "x": -87,
+   "y": -266,
+   "size": 1.0,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_greatsword.png",
+   "depth": 4
+  },
+  "vanguard_t1_savage_tempo": {
+   "branch": "vanguard",
+   "slot": "S06",
+   "tier": "minor",
+   "x": -131,
+   "y": -319,
+   "size": 1.0,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_blood_fury.png",
+   "depth": 5
+  },
+  "vanguard_t1_crushing_blow": {
+   "branch": "vanguard",
+   "slot": "S07",
+   "tier": "minor",
+   "x": -82,
+   "y": -335,
+   "size": 1.0,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_mace_smash.png",
+   "depth": 5
+  },
+  "vanguard_t1_war_momentum": {
+   "branch": "vanguard",
+   "slot": "S08",
+   "tier": "minor",
+   "x": -123,
+   "y": -379,
+   "size": 1.0,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_battleaxe.png",
+   "depth": 6
+  },
+  "vanguard_t2_iron_vanguard": {
+   "branch": "vanguard",
+   "slot": "S09",
+   "tier": "notable",
+   "x": -171,
+   "y": -287,
+   "size": 1.18,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_blood_fury.png",
+   "depth": 6
+  },
+  "vanguard_t2_sunder_guard": {
+   "branch": "vanguard",
+   "slot": "S10",
+   "tier": "notable",
+   "x": -30,
+   "y": -333,
+   "size": 1.18,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_armor_crack.png",
+   "depth": 6
+  },
+  "vanguard_t2_whirlwind_edge": {
+   "branch": "vanguard",
+   "slot": "S11",
+   "tier": "notable",
+   "x": -174,
+   "y": -368,
+   "size": 1.18,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_greatsword.png",
+   "depth": 6
+  },
+  "vanguard_t2_breach_hammer": {
+   "branch": "vanguard",
+   "slot": "S12",
+   "tier": "notable",
+   "x": -75,
+   "y": -400,
+   "size": 1.18,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_mace_smash.png",
+   "depth": 6
+  },
+  "vanguard_t3_berserker": {
+   "branch": "vanguard",
+   "slot": "S13",
+   "tier": "keystone",
+   "x": -184,
+   "y": -445,
+   "size": 1.35,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_blood_fury.png",
+   "depth": 7
+  },
+  "vanguard_t3_executioner": {
+   "branch": "vanguard",
+   "slot": "S14",
+   "tier": "keystone",
+   "x": -112,
+   "y": -468,
+   "size": 1.35,
+   "accent_hex": "#E85D5D",
+   "icon": "oalgocraft:textures/gui/skills/glyph_armor_crack.png",
+   "depth": 7
+  },
+  "bridge_vanguard_engineer": {
+   "branch": "bridge",
+   "slot": "B01",
+   "tier": "bridge",
+   "x": 0,
+   "y": -392,
+   "size": 1.15,
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_vanguard_engineer.png",
+   "depth": 7
+  },
+  "bridge_engineer_miner": {
+   "branch": "bridge",
+   "slot": "B02",
+   "tier": "bridge",
+   "x": 230,
+   "y": -317,
+   "size": 1.15,
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_engineer_miner.png",
+   "depth": 7
+  },
+  "bridge_miner_explorer": {
+   "branch": "bridge",
+   "slot": "B03",
+   "tier": "bridge",
+   "x": 373,
+   "y": -121,
+   "size": 1.15,
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_miner_explorer.png",
+   "depth": 7
+  },
+  "bridge_explorer_artisan": {
+   "branch": "bridge",
+   "slot": "B04",
+   "tier": "bridge",
+   "x": 373,
+   "y": 121,
+   "size": 1.15,
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_explorer_artisan.png",
+   "depth": 6
+  },
+  "bridge_artisan_scholar": {
+   "branch": "bridge",
+   "slot": "B05",
+   "tier": "bridge",
+   "x": 230,
+   "y": 317,
+   "size": 1.15,
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_artisan_scholar.png",
+   "depth": 6
+  },
+  "bridge_scholar_arcanist": {
+   "branch": "bridge",
+   "slot": "B06",
+   "tier": "bridge",
+   "x": 0,
+   "y": 392,
+   "size": 1.15,
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_scholar_arcanist.png",
+   "depth": 6
+  },
+  "bridge_arcanist_ranger": {
+   "branch": "bridge",
+   "slot": "B07",
+   "tier": "bridge",
+   "x": -230,
+   "y": 317,
+   "size": 1.15,
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_arcanist_ranger.png",
+   "depth": 6
+  },
+  "bridge_ranger_alchemist": {
+   "branch": "bridge",
+   "slot": "B08",
+   "tier": "bridge",
+   "x": -373,
+   "y": 121,
+   "size": 1.15,
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_ranger_alchemist.png",
+   "depth": 6
+  },
+  "bridge_alchemist_sentinel": {
+   "branch": "bridge",
+   "slot": "B09",
+   "tier": "bridge",
+   "x": -373,
+   "y": -121,
+   "size": 1.15,
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_alchemist_sentinel.png",
+   "depth": 6
+  },
+  "bridge_sentinel_vanguard": {
+   "branch": "bridge",
+   "slot": "B10",
+   "tier": "bridge",
+   "x": -230,
+   "y": -317,
+   "size": 1.15,
+   "accent_hex": "#E8F0FF",
+   "icon": "oalgocraft:textures/gui/skills/bridge_sentinel_vanguard.png",
+   "depth": 7
+  }
+ },
+ "edges": [
+  {
+   "from": "origin_nexus",
+   "to": "engineer_t1_drive_axle",
+   "style": "nexus_ray",
+   "branch": "engineer",
+   "color_from": "#FFE8A3",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "origin_nexus",
+   "to": "miner_t1_iron_haft",
+   "style": "nexus_ray",
+   "branch": "miner",
+   "color_from": "#FFE8A3",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "origin_nexus",
+   "to": "explorer_t1_compass_bearing",
+   "style": "nexus_ray",
+   "branch": "explorer",
+   "color_from": "#FFE8A3",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "origin_nexus",
+   "to": "artisan_t1_forge_hearth",
+   "style": "nexus_ray",
+   "branch": "artisan",
+   "color_from": "#FFE8A3",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "origin_nexus",
+   "to": "scholar_t1_spine_clasp",
+   "style": "nexus_ray",
+   "branch": "scholar",
+   "color_from": "#FFE8A3",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "origin_nexus",
+   "to": "arcanist_t1_ley_seed",
+   "style": "nexus_ray",
+   "branch": "arcanist",
+   "color_from": "#FFE8A3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "origin_nexus",
+   "to": "ranger_t1_arrow_nock",
+   "style": "nexus_ray",
+   "branch": "ranger",
+   "color_from": "#FFE8A3",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "origin_nexus",
+   "to": "alchemist_t1_cork_seal",
+   "style": "nexus_ray",
+   "branch": "alchemist",
+   "color_from": "#FFE8A3",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "origin_nexus",
+   "to": "sentinel_t1_shield_point",
+   "style": "nexus_ray",
+   "branch": "sentinel",
+   "color_from": "#FFE8A3",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "origin_nexus",
+   "to": "vanguard_t1_pommel",
+   "style": "nexus_ray",
+   "branch": "vanguard",
+   "color_from": "#FFE8A3",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "engineer_t1_drive_axle",
+   "to": "engineer_t1_cog_torque",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_drive_axle",
+   "to": "engineer_t1_greased_bearings",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_cog_torque",
+   "to": "engineer_t1_flywheel_cadence",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_cog_torque",
+   "to": "engineer_t1_gearbox_leverage",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_greased_bearings",
+   "to": "engineer_t1_earthmover_scoop",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_greased_bearings",
+   "to": "engineer_t1_gearbox_leverage",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_flywheel_cadence",
+   "to": "engineer_t2_blast_casing",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_earthmover_scoop",
+   "to": "engineer_t2_rotary_borehead",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_gearbox_leverage",
+   "to": "engineer_t1_hydraulic_piston",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_gearbox_leverage",
+   "to": "engineer_t1_sealed_conduit",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_hydraulic_piston",
+   "to": "engineer_t2_blast_casing",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_sealed_conduit",
+   "to": "engineer_t2_rotary_borehead",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_hydraulic_piston",
+   "to": "engineer_t2_precision_gantry",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t1_sealed_conduit",
+   "to": "engineer_t2_steam_governor",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t2_precision_gantry",
+   "to": "engineer_t3_kinetic_master",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "engineer_t2_steam_governor",
+   "to": "engineer_t3_grand_automaton",
+   "style": "constellation",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E08E45"
+  },
+  {
+   "from": "miner_t1_iron_haft",
+   "to": "miner_t1_steady_swing",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t1_steady_swing",
+   "to": "miner_t1_tunnel_grip",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t1_tunnel_grip",
+   "to": "miner_t1_excavator_hub",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t1_excavator_hub",
+   "to": "miner_t1_deepslate_edge",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t1_excavator_hub",
+   "to": "miner_t1_cavern_footing",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t1_excavator_hub",
+   "to": "miner_t1_crystal_vein",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t1_excavator_hub",
+   "to": "miner_t1_aquifer_lungs",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t1_deepslate_edge",
+   "to": "miner_t2_pneumatic_pick",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t1_cavern_footing",
+   "to": "miner_t2_abyssal_harness",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t1_crystal_vein",
+   "to": "miner_t2_geode_prospect",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t1_aquifer_lungs",
+   "to": "miner_t2_sunken_delver",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t2_pneumatic_pick",
+   "to": "miner_t2_geode_prospect",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t2_abyssal_harness",
+   "to": "miner_t2_sunken_delver",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t2_geode_prospect",
+   "to": "miner_t3_motherlode",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "miner_t2_sunken_delver",
+   "to": "miner_t3_worldbreaker",
+   "style": "constellation",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#D4C36A"
+  },
+  {
+   "from": "explorer_t1_compass_bearing",
+   "to": "explorer_t1_trailblazer",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t1_compass_bearing",
+   "to": "explorer_t1_soft_tread",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t1_trailblazer",
+   "to": "explorer_t1_true_north",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t1_soft_tread",
+   "to": "explorer_t1_true_north",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t1_trailblazer",
+   "to": "explorer_t1_cliff_spring",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t1_soft_tread",
+   "to": "explorer_t1_stirrup_mastery",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t1_true_north",
+   "to": "explorer_t1_current_glider",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t1_cliff_spring",
+   "to": "explorer_t2_tidecaller",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t1_stirrup_mastery",
+   "to": "explorer_t2_caravan_outrider",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t1_current_glider",
+   "to": "explorer_t1_horizon_stride",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t2_tidecaller",
+   "to": "explorer_t2_skyward_draft",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t1_horizon_stride",
+   "to": "explorer_t2_skyward_draft",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t2_caravan_outrider",
+   "to": "explorer_t2_pathfinder_vigil",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t1_horizon_stride",
+   "to": "explorer_t2_pathfinder_vigil",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t2_skyward_draft",
+   "to": "explorer_t3_windrunner",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "explorer_t2_pathfinder_vigil",
+   "to": "explorer_t3_horizon_seeker",
+   "style": "constellation",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#F07C9C"
+  },
+  {
+   "from": "artisan_t1_forge_hearth",
+   "to": "artisan_t1_woodsman_edge",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t1_forge_hearth",
+   "to": "artisan_t1_guild_eye",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t1_woodsman_edge",
+   "to": "artisan_t1_tempered_grip",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t1_guild_eye",
+   "to": "artisan_t1_tempered_grip",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t1_tempered_grip",
+   "to": "artisan_t1_quarry_spade",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t1_tempered_grip",
+   "to": "artisan_t1_craftsman_study",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t1_quarry_spade",
+   "to": "artisan_t2_guild_appraiser",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t1_craftsman_study",
+   "to": "artisan_t2_runic_anvil",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t1_quarry_spade",
+   "to": "artisan_t1_workshop_reach",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t1_craftsman_study",
+   "to": "artisan_t1_lucky_facet",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t1_workshop_reach",
+   "to": "artisan_t2_timberwright",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t1_lucky_facet",
+   "to": "artisan_t2_faceted_prism",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t2_guild_appraiser",
+   "to": "artisan_t2_timberwright",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t2_runic_anvil",
+   "to": "artisan_t2_faceted_prism",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t2_timberwright",
+   "to": "artisan_t3_forgemaster",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "artisan_t2_faceted_prism",
+   "to": "artisan_t3_guildmaster",
+   "style": "constellation",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#48C9B0"
+  },
+  {
+   "from": "scholar_t1_spine_clasp",
+   "to": "scholar_t1_keen_study",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t1_spine_clasp",
+   "to": "scholar_t1_calm_breathing",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t1_keen_study",
+   "to": "scholar_t1_ink_economy",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t1_keen_study",
+   "to": "scholar_t1_scholar_rations",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t1_calm_breathing",
+   "to": "scholar_t1_scholar_rations",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t1_calm_breathing",
+   "to": "scholar_t1_warded_folio",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t1_ink_economy",
+   "to": "scholar_t2_illuminated_script",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t1_scholar_rations",
+   "to": "scholar_t1_lapis_focus",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t1_scholar_rations",
+   "to": "scholar_t1_mindful_rest",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t1_warded_folio",
+   "to": "scholar_t2_astral_marginalia",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t1_lapis_focus",
+   "to": "scholar_t2_zenith_lexicon",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t1_mindful_rest",
+   "to": "scholar_t2_celestial_tempo",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t2_illuminated_script",
+   "to": "scholar_t3_grand_enchanter",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t2_zenith_lexicon",
+   "to": "scholar_t3_grand_enchanter",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t2_astral_marginalia",
+   "to": "scholar_t3_omniscient_sage",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "scholar_t2_celestial_tempo",
+   "to": "scholar_t3_omniscient_sage",
+   "style": "constellation",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#6ECBF5"
+  },
+  {
+   "from": "arcanist_t1_ley_seed",
+   "to": "arcanist_t1_mana_vessel",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_ley_seed",
+   "to": "arcanist_t1_arcane_spark",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_mana_vessel",
+   "to": "arcanist_t1_ley_nexus",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_arcane_spark",
+   "to": "arcanist_t1_ley_nexus",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_ley_nexus",
+   "to": "arcanist_t1_font_flow",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_ley_nexus",
+   "to": "arcanist_t1_aether_pierce",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_font_flow",
+   "to": "arcanist_t2_star_wellspring",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_aether_pierce",
+   "to": "arcanist_t2_runic_breach",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_font_flow",
+   "to": "arcanist_t1_swift_chant",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_aether_pierce",
+   "to": "arcanist_t1_swift_chant",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_swift_chant",
+   "to": "arcanist_t1_astral_step",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t2_star_wellspring",
+   "to": "arcanist_t2_prismatic_focus",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_swift_chant",
+   "to": "arcanist_t2_prismatic_focus",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t2_runic_breach",
+   "to": "arcanist_t2_occult_covenant",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_swift_chant",
+   "to": "arcanist_t2_occult_covenant",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_astral_step",
+   "to": "arcanist_t3_archmage",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t2_prismatic_focus",
+   "to": "arcanist_t3_archmage",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t1_astral_step",
+   "to": "arcanist_t3_spellweaver",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "arcanist_t2_occult_covenant",
+   "to": "arcanist_t3_spellweaver",
+   "style": "constellation",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#A77BF3"
+  },
+  {
+   "from": "ranger_t1_arrow_nock",
+   "to": "ranger_t1_taut_string",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t1_taut_string",
+   "to": "ranger_t1_keen_sight",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t1_taut_string",
+   "to": "ranger_t1_wind_stride",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t1_taut_string",
+   "to": "ranger_t1_pack_bond",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t1_keen_sight",
+   "to": "ranger_t2_sky_skewer",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t1_wind_stride",
+   "to": "ranger_t1_sure_footing",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t1_pack_bond",
+   "to": "ranger_t2_stalker_pack",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t1_sure_footing",
+   "to": "ranger_t1_heavy_quarrel",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t1_sure_footing",
+   "to": "ranger_t1_silent_prowl",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t2_sky_skewer",
+   "to": "ranger_t2_piercing_volley",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t2_stalker_pack",
+   "to": "ranger_t2_phantom_veil",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t1_heavy_quarrel",
+   "to": "ranger_t2_piercing_volley",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t1_silent_prowl",
+   "to": "ranger_t2_phantom_veil",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t1_heavy_quarrel",
+   "to": "ranger_t3_deadeye",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t2_piercing_volley",
+   "to": "ranger_t3_deadeye",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t1_silent_prowl",
+   "to": "ranger_t3_beastlord",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "ranger_t2_phantom_veil",
+   "to": "ranger_t3_beastlord",
+   "style": "constellation",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#F2B138"
+  },
+  {
+   "from": "alchemist_t1_cork_seal",
+   "to": "alchemist_t1_herbal_tonic",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t1_herbal_tonic",
+   "to": "alchemist_t1_quick_draught",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t1_herbal_tonic",
+   "to": "alchemist_t1_flame_salve",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t1_quick_draught",
+   "to": "alchemist_t1_field_poultice",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t1_quick_draught",
+   "to": "alchemist_t1_elixir_heart",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t1_flame_salve",
+   "to": "alchemist_t1_elixir_heart",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t1_flame_salve",
+   "to": "alchemist_t1_mercury_ward",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t1_field_poultice",
+   "to": "alchemist_t2_wild_infusion",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t1_elixir_heart",
+   "to": "alchemist_t1_pure_distill",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t1_mercury_ward",
+   "to": "alchemist_t2_gilded_serum",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t2_wild_infusion",
+   "to": "alchemist_t2_vital_condenser",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t1_pure_distill",
+   "to": "alchemist_t2_vital_condenser",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t2_gilded_serum",
+   "to": "alchemist_t2_aether_alembic",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t1_pure_distill",
+   "to": "alchemist_t2_aether_alembic",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t2_vital_condenser",
+   "to": "alchemist_t3_panacea",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "alchemist_t2_aether_alembic",
+   "to": "alchemist_t3_transmutation",
+   "style": "constellation",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#4CD495"
+  },
+  {
+   "from": "sentinel_t1_shield_point",
+   "to": "sentinel_t1_reinforced_rim",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_shield_point",
+   "to": "sentinel_t1_plated_boss",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_reinforced_rim",
+   "to": "sentinel_t1_fortress_heart",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_reinforced_rim",
+   "to": "sentinel_t1_rooted_stance",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_plated_boss",
+   "to": "sentinel_t1_rooted_stance",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_plated_boss",
+   "to": "sentinel_t1_spiked_buckler",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_fortress_heart",
+   "to": "sentinel_t1_tempered_steel",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_fortress_heart",
+   "to": "sentinel_t2_warded_bulwark",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_rooted_stance",
+   "to": "sentinel_t1_tempered_steel",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_rooted_stance",
+   "to": "sentinel_t1_deflect_parry",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_spiked_buckler",
+   "to": "sentinel_t1_deflect_parry",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_spiked_buckler",
+   "to": "sentinel_t2_shield_bash",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_tempered_steel",
+   "to": "sentinel_t2_adamant_wall",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t1_deflect_parry",
+   "to": "sentinel_t2_bastion_thorns",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t2_warded_bulwark",
+   "to": "sentinel_t3_citadel",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t2_adamant_wall",
+   "to": "sentinel_t3_citadel",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t2_shield_bash",
+   "to": "sentinel_t3_retribution",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "sentinel_t2_bastion_thorns",
+   "to": "sentinel_t3_retribution",
+   "style": "constellation",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#5DA9E9"
+  },
+  {
+   "from": "vanguard_t1_pommel",
+   "to": "vanguard_t1_keen_grip",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_keen_grip",
+   "to": "vanguard_t1_sword_form",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_keen_grip",
+   "to": "vanguard_t1_heavy_cleave",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_sword_form",
+   "to": "vanguard_t1_long_reach",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_heavy_cleave",
+   "to": "vanguard_t1_long_reach",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_sword_form",
+   "to": "vanguard_t2_iron_vanguard",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_heavy_cleave",
+   "to": "vanguard_t2_sunder_guard",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_long_reach",
+   "to": "vanguard_t1_savage_tempo",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_long_reach",
+   "to": "vanguard_t1_crushing_blow",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_savage_tempo",
+   "to": "vanguard_t2_iron_vanguard",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_crushing_blow",
+   "to": "vanguard_t2_sunder_guard",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_savage_tempo",
+   "to": "vanguard_t1_war_momentum",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_crushing_blow",
+   "to": "vanguard_t1_war_momentum",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_savage_tempo",
+   "to": "vanguard_t2_whirlwind_edge",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_crushing_blow",
+   "to": "vanguard_t2_breach_hammer",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_war_momentum",
+   "to": "vanguard_t3_berserker",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t1_war_momentum",
+   "to": "vanguard_t3_executioner",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t2_whirlwind_edge",
+   "to": "vanguard_t3_berserker",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t2_breach_hammer",
+   "to": "vanguard_t3_executioner",
+   "style": "constellation",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E85D5D"
+  },
+  {
+   "from": "vanguard_t2_sunder_guard",
+   "to": "bridge_vanguard_engineer",
+   "style": "bridge_ring",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "engineer_t2_blast_casing",
+   "to": "bridge_vanguard_engineer",
+   "style": "bridge_ring",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "engineer_t2_rotary_borehead",
+   "to": "bridge_engineer_miner",
+   "style": "bridge_ring",
+   "branch": "engineer",
+   "color_from": "#E08E45",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "miner_t2_pneumatic_pick",
+   "to": "bridge_engineer_miner",
+   "style": "bridge_ring",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "miner_t2_abyssal_harness",
+   "to": "bridge_miner_explorer",
+   "style": "bridge_ring",
+   "branch": "miner",
+   "color_from": "#D4C36A",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "explorer_t2_tidecaller",
+   "to": "bridge_miner_explorer",
+   "style": "bridge_ring",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "explorer_t2_caravan_outrider",
+   "to": "bridge_explorer_artisan",
+   "style": "bridge_ring",
+   "branch": "explorer",
+   "color_from": "#F07C9C",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "artisan_t2_guild_appraiser",
+   "to": "bridge_explorer_artisan",
+   "style": "bridge_ring",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "artisan_t2_runic_anvil",
+   "to": "bridge_artisan_scholar",
+   "style": "bridge_ring",
+   "branch": "artisan",
+   "color_from": "#48C9B0",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "scholar_t2_illuminated_script",
+   "to": "bridge_artisan_scholar",
+   "style": "bridge_ring",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "scholar_t2_astral_marginalia",
+   "to": "bridge_scholar_arcanist",
+   "style": "bridge_ring",
+   "branch": "scholar",
+   "color_from": "#6ECBF5",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "arcanist_t2_star_wellspring",
+   "to": "bridge_scholar_arcanist",
+   "style": "bridge_ring",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "arcanist_t2_runic_breach",
+   "to": "bridge_arcanist_ranger",
+   "style": "bridge_ring",
+   "branch": "arcanist",
+   "color_from": "#A77BF3",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "ranger_t2_sky_skewer",
+   "to": "bridge_arcanist_ranger",
+   "style": "bridge_ring",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "ranger_t2_stalker_pack",
+   "to": "bridge_ranger_alchemist",
+   "style": "bridge_ring",
+   "branch": "ranger",
+   "color_from": "#F2B138",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "alchemist_t2_wild_infusion",
+   "to": "bridge_ranger_alchemist",
+   "style": "bridge_ring",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "alchemist_t2_gilded_serum",
+   "to": "bridge_alchemist_sentinel",
+   "style": "bridge_ring",
+   "branch": "alchemist",
+   "color_from": "#4CD495",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "sentinel_t2_warded_bulwark",
+   "to": "bridge_alchemist_sentinel",
+   "style": "bridge_ring",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "sentinel_t2_shield_bash",
+   "to": "bridge_sentinel_vanguard",
+   "style": "bridge_ring",
+   "branch": "sentinel",
+   "color_from": "#5DA9E9",
+   "color_to": "#E8F0FF"
+  },
+  {
+   "from": "vanguard_t2_iron_vanguard",
+   "to": "bridge_sentinel_vanguard",
+   "style": "bridge_ring",
+   "branch": "vanguard",
+   "color_from": "#E85D5D",
+   "color_to": "#E8F0FF"
+  }
+ ]
+}

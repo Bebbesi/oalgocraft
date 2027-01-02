@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " VM",
+    "CV ",
+    "R  "
+  ],
+  "key": {
+    "V": "latexcraft:vulcanite_ingot",
+    "M": "latexcraft:molten_latex_bucket",
+    "C": "latexcraft:chrome_ferrite_plate",
+    "R": "latexcraft:molten_foundry_alloy_rod"
+  },
+  "result": {
+    "id": "latexcraft:v3_molten_latex_flail",
+    "count": 1
+  }
+}

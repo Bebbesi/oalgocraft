@@ -46,6 +46,7 @@ GENERATED_CHAPTERS_DIR = ROOT / "config" / "ftbquests" / "quests" / "chapters"
 
 AGE_KEYS = ["primitive", "stone", "copper", "bronze", "iron", "medieval", "renaissance", "industrial",
             "electrical", "atomic", "futuristic", "cosmic", "divine", "dimensional", "oblivion", "singularity"]
+EXTRA_CHAPTERS = ("latexcraft_omega",)
 KEY_AGE = {k: i + 1 for i, k in enumerate(AGE_KEYS)}
 
 ALLOWED_CATEGORIES = [
@@ -54,6 +55,15 @@ ALLOWED_CATEGORIES = [
 ]
 TASK_TYPES = {"item", "checkmark", "kill", "dimension", "structure", "advancement", "observation", "biome", "xp"}
 REWARD_TYPES = {"item", "xp", "xp_levels", "choice", "random", "command"}
+# Dimensions exempt from requiring an FTB Quests dimension-visit task:
+# spawn dimension, internal practice arena, and non-visitable Quantum Quarry simulation mocks.
+EXEMPT_QUEST_DIMENSIONS = frozenset({
+    "minecraft:overworld",
+    "wcwt:practice",
+    "quantum_quarry:overworld_dimension_mock",
+    "quantum_quarry:nether_dimension_mock",
+    "quantum_quarry:end_dimension_mock",
+})
 GEAR = ["pickaxe", "axe", "shovel", "hoe", "sword", "spear", "dagger", "greatsword", "halberd", "battle_axe",
         "helmet", "chestplate", "leggings", "boots"]
 ATTUNEMENT_AGES = [7, 9, 13, 14, 15, 16]
@@ -382,6 +392,65 @@ def _add_kubejs_data(structs: set[str], advs: set[str]) -> None:
         advs.add(f"{ns}:{f.relative_to(d / ns / 'advancement').with_suffix('').as_posix()}")
 
 
+def _add_port_mod_data(
+    items: set[str],
+    blocks: set[str],
+    entities: set[str],
+    dimensions: set[str],
+    biomes: set[str],
+    structures: set[str],
+    advancements: set[str],
+) -> None:
+    """Index source-registered MC 26.4 port mods (e.g., port/mods-src/latexcraft) not yet in the 1.21.1 CI snapshot."""
+    port_mods = ROOT / "port" / "mods-src"
+    if not port_mods.is_dir():
+        return
+    for mod_dir in sorted(port_mods.iterdir()):
+        res = mod_dir / "src" / "main" / "resources"
+        if not res.is_dir():
+            continue
+        assets = res / "assets"
+        if assets.is_dir():
+            for ns_dir in sorted(assets.iterdir()):
+                if not ns_dir.is_dir():
+                    continue
+                ns = ns_dir.name
+                items_dir = ns_dir / "items"
+                if items_dir.is_dir():
+                    for f in items_dir.glob("*.json"):
+                        items.add(f"{ns}:{f.stem}")
+                bs_dir = ns_dir / "blockstates"
+                if bs_dir.is_dir():
+                    for f in bs_dir.glob("*.json"):
+                        blocks.add(f"{ns}:{f.stem}")
+        data_dir = res / "data"
+        if data_dir.is_dir():
+            for ns_dir in sorted(data_dir.iterdir()):
+                if not ns_dir.is_dir():
+                    continue
+                ns = ns_dir.name
+                dim_dir = ns_dir / "dimension"
+                if dim_dir.is_dir():
+                    for f in dim_dir.glob("*.json"):
+                        dimensions.add(f"{ns}:{f.stem}")
+                biome_dir = ns_dir / "worldgen" / "biome"
+                if biome_dir.is_dir():
+                    for f in biome_dir.rglob("*.json"):
+                        biomes.add(f"{ns}:{f.relative_to(biome_dir).with_suffix('').as_posix()}")
+                struct_dir = ns_dir / "worldgen" / "structure"
+                if struct_dir.is_dir():
+                    for f in struct_dir.rglob("*.json"):
+                        structures.add(f"{ns}:{f.relative_to(struct_dir).with_suffix('').as_posix()}")
+                adv_dir = ns_dir / "advancement"
+                if adv_dir.is_dir():
+                    for f in adv_dir.rglob("*.json"):
+                        advancements.add(f"{ns}:{f.relative_to(adv_dir).with_suffix('').as_posix()}")
+                ent_loot_dir = ns_dir / "loot_table" / "entities"
+                if ent_loot_dir.is_dir():
+                    for f in ent_loot_dir.rglob("*.json"):
+                        entities.add(f"{ns}:{f.relative_to(ent_loot_dir).with_suffix('').as_posix()}")
+
+
 class Index:
     def __init__(self, reg_dir: Path | None = None, ci_reg_dir: Path | None = None) -> None:
         reg = reg_dir if reg_dir is not None else REG
@@ -409,6 +478,10 @@ class Index:
         self.blocks = read_lines(reg / "blocks.txt", ci_reg)
         self.structures, self.advancements = scan_data_ids()
         self.structures |= read_lines(reg / "structures.txt", ci_reg)
+        _add_port_mod_data(
+            self.items, self.blocks, self.entities, self.dimensions,
+            self.biomes, self.structures, self.advancements,
+        )
 
     def item_known(self, i: str) -> bool:
         return i in self.items or i in self.contract
@@ -693,6 +766,7 @@ def check_content_parity(
     chapters: dict[int, dict[str, Any]],
     quests_root: Path | None = None,
     unlock_path: Path | None = None,
+    extra_chapters: list[dict[str, Any]] | None = None,
 ) -> list[str]:
     """Compare parsed structure of config/ftbquests/quests against quests/content/age_01..16.json.
 
@@ -706,9 +780,10 @@ def check_content_parity(
     if not ch_dir.is_dir():
         return [f"missing generated FTB Quests chapter directory: {ch_dir}"]
 
+    all_source_chapters: list[dict[str, Any]] = list(chapters.values()) + list(extra_chapters or [])
     key_to_hex = {
         q["key"]: stable_quest_hex("quest:" + q["key"])
-        for ch in chapters.values()
+        for ch in all_source_chapters
         for q in ch.get("quests", [])
         if isinstance(q.get("key"), str)
     }
@@ -802,6 +877,82 @@ def check_content_parity(
             errs.append(f"parity: en_us chapter.{exp_cid}.title differs from age_{age:02d}.json")
         if it_lang is not None and ch.get("chapter_title_it") and it_lang.get(f"chapter.{exp_cid}.title") != ch.get("chapter_title_it"):
             errs.append(f"parity: it_it chapter.{exp_cid}.title differs from age_{age:02d}.json")
+
+    for ch in extra_chapters or []:
+        ckey = ch.get("key", "")
+        stem = ch.get("filename", ckey)
+        ch_path = next((ch_dir / f"{stem}{ext}" for ext in (".json5", ".snbt") if (ch_dir / f"{stem}{ext}").is_file()), None)
+        if ch_path is None:
+            errs.append(f"parity: missing generated extra chapter ({stem}.json5)")
+            continue
+        try:
+            doc = parse_ftb_file(ch_path)
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f"parity: {ch_path.name}: failed to parse ({exc})")
+            continue
+        exp_cid = stable_quest_hex(f"chapter:{ckey}")
+        if doc.get("id") != exp_cid:
+            errs.append(f"parity: {ch_path.name}: chapter id {doc.get('id')!r} != expected {exp_cid!r}")
+        if doc.get("filename") != stem:
+            errs.append(f"parity: {ch_path.name}: filename {doc.get('filename')!r} != expected {stem!r}")
+        got_by_id = {q["id"]: q for q in doc.get("quests", []) if isinstance(q, dict) and isinstance(q.get("id"), str)}
+        exp_ids_ex: set[str] = set()
+        for q in ch.get("quests", []):
+            qk = q.get("key")
+            if not isinstance(qk, str):
+                continue
+            qhex = key_to_hex[qk]
+            exp_ids_ex.add(qhex)
+            gq = got_by_id.get(qhex)
+            if gq is None:
+                errs.append(f"parity: {ch_path.name}: missing quest {qk} ({qhex}) from quests/content/{ckey}.json")
+                continue
+            exp_deps = sorted(key_to_hex[d] for d in q.get("depends_on", []) if d in key_to_hex)
+            got_deps = sorted(gq.get("dependencies", []))
+            if got_deps != exp_deps:
+                errs.append(f"parity: {ch_path.name}:{qk}: dependencies {got_deps} != expected {exp_deps}")
+            exp_opt = not bool(q.get("mandatory", True))
+            got_opt = bool(gq.get("optional", False))
+            if got_opt != exp_opt:
+                errs.append(f"parity: {ch_path.name}:{qk}: optional={got_opt} != expected {exp_opt}")
+            got_icon, _, _ = _norm_item_field(gq.get("icon"))
+            if got_icon != q.get("icon"):
+                errs.append(f"parity: {ch_path.name}:{qk}: icon {got_icon!r} != expected {q.get('icon')!r}")
+            exp_tasks = [_norm_content_task(qk, ti, t) for ti, t in enumerate(q.get("tasks", []))]
+            got_tasks = [_norm_ftb_task(t) for t in gq.get("tasks", [])]
+            if got_tasks != exp_tasks:
+                errs.append(f"parity: {ch_path.name}:{qk}: tasks mismatch (got={got_tasks}, expected={exp_tasks})")
+            exp_rews = [_norm_content_reward(qk, ri, rw) for ri, rw in enumerate(q.get("rewards", []))]
+            got_rews = [_norm_ftb_reward(rw) for rw in gq.get("rewards", [])]
+            if got_rews != exp_rews:
+                errs.append(f"parity: {ch_path.name}:{qk}: rewards mismatch (got={got_rews}, expected={exp_rews})")
+            if en_lang is not None:
+                if en_lang.get(f"quest.{qhex}.title") != q.get("title"):
+                    errs.append(f"parity: en_us quest.{qhex}.title ({qk}) differs from {ckey}.json")
+                if en_lang.get(f"quest.{qhex}.quest_desc") != list(q.get("description", [])):
+                    errs.append(f"parity: en_us quest.{qhex}.quest_desc ({qk}) differs from {ckey}.json")
+                for ti, t in enumerate(q.get("tasks", [])):
+                    thex = stable_quest_hex(f"task:{qk}:{ti}")
+                    if en_lang.get(f"task.{thex}.title") != t.get("title", q.get("title")):
+                        errs.append(f"parity: en_us task.{thex}.title ({qk}[{ti}]) differs from {ckey}.json")
+            if it_lang is not None:
+                exp_it_title = q.get("title_it", q.get("title"))
+                exp_it_desc = list(q.get("description_it", q.get("description", [])))
+                if it_lang.get(f"quest.{qhex}.title") != exp_it_title:
+                    errs.append(f"parity: it_it quest.{qhex}.title ({qk}) differs from {ckey}.json")
+                if it_lang.get(f"quest.{qhex}.quest_desc") != exp_it_desc:
+                    errs.append(f"parity: it_it quest.{qhex}.quest_desc ({qk}) differs from {ckey}.json")
+                for ti, t in enumerate(q.get("tasks", [])):
+                    thex = stable_quest_hex(f"task:{qk}:{ti}")
+                    if it_lang.get(f"task.{thex}.title") != t.get("title_it", exp_it_title):
+                        errs.append(f"parity: it_it task.{thex}.title ({qk}[{ti}]) differs from {ckey}.json")
+        extra_ids_ex = sorted(set(got_by_id) - exp_ids_ex)
+        if extra_ids_ex:
+            errs.append(f"parity: {ch_path.name}: {len(extra_ids_ex)} extra quest(s) not in {ckey}.json: {extra_ids_ex[:5]}")
+        if en_lang is not None and en_lang.get(f"chapter.{exp_cid}.title") != ch.get("chapter_title"):
+            errs.append(f"parity: en_us chapter.{exp_cid}.title differs from {ckey}.json")
+        if it_lang is not None and ch.get("chapter_title_it") and it_lang.get(f"chapter.{exp_cid}.title") != ch.get("chapter_title_it"):
+            errs.append(f"parity: it_it chapter.{exp_cid}.title differs from {ckey}.json")
 
     # Verify age_unlock_quests.json matches a01..a15_complete quest IDs.
     up = unlock_path if unlock_path is not None else (ROOT / "config" / "oalgocraft" / "age_unlock_quests.json")
@@ -1039,8 +1190,238 @@ def load_content() -> tuple[dict[int, dict[str, Any]], list[str]]:
     return chapters, errors
 
 
+def load_extra_chapters() -> tuple[list[dict[str, Any]], list[str]]:
+    errors: list[str] = []
+    extras: list[dict[str, Any]] = []
+    for name in EXTRA_CHAPTERS:
+        p = CONTENT_DIR / f"{name}.json"
+        if not p.is_file():
+            continue
+        try:
+            extras.append(json.loads(p.read_text(encoding="utf-8")))
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{p.name}: invalid JSON ({exc})")
+    return extras, errors
+
+
+def validate_extra_chapters(
+    extra_chapters: list[dict[str, Any]],
+    main_chapters: dict[int, dict[str, Any]],
+    idx: Index,
+    resolver: AgeResolver,
+) -> tuple[list[str], list[str], dict[str, int]]:
+    """Validate optional expansion chapters (e.g. quests/content/latexcraft_omega.json)."""
+    errors: list[str] = []
+    warnings: list[str] = []
+    counts: dict[str, int] = {}
+    main_keys: dict[str, int] = {
+        q["key"]: age
+        for age, ch in main_chapters.items()
+        for q in ch.get("quests", [])
+        if isinstance(q.get("key"), str)
+    }
+
+    def chk_item(i: Any, ctx: str, age: int, role: str) -> None:
+        if not isinstance(i, str) or ":" not in i:
+            errors.append(f"{ctx}: invalid item id {i!r}")
+            return
+        if not idx.item_known(i):
+            errors.append(f"{ctx}: unknown item '{i}' (not in items.txt / port mod / kubejs manifest / contract)")
+            return
+        ra, src = resolver.resolve(i)
+        if src != "fallback" and ra > age:
+            errors.append(f"{ctx}: {role} item '{i}' resolves to Age {ra} ({src}) > chapter Age {age}")
+
+    def chk_text(s: Any, ctx: str) -> None:
+        if isinstance(s, str):
+            for prob in text_problems(s):
+                errors.append(f"{ctx}: {prob}: {s[:60]!r}")
+
+    seen_global: set[str] = set(main_keys)
+    for data in extra_chapters:
+        ckey = data.get("key", "")
+        fn = f"{ckey}.json"
+        age = data.get("age")
+        if type(age) is not int or not 1 <= age <= 16:
+            errors.append(f"{fn}: invalid 'age' {age!r}")
+            continue
+        for f in ("chapter_title", "chapter_subtitle", "icon", "entry_quest", "quests"):
+            if f not in data:
+                errors.append(f"{fn}: missing top-level '{f}'")
+        chk_text(data.get("chapter_title"), fn)
+        chk_text(data.get("chapter_subtitle"), fn)
+        chk_text(data.get("chapter_title_it"), f"{fn}:chapter_title_it")
+        chk_text(data.get("chapter_subtitle_it"), f"{fn}:chapter_subtitle_it")
+        if isinstance(data.get("icon"), str):
+            chk_item(data["icon"], f"{fn}:icon", age, "icon")
+        quests = data.get("quests")
+        if not isinstance(quests, list) or not quests:
+            errors.append(f"{fn}: 'quests' must be a non-empty list")
+            continue
+        counts[ckey] = len(quests)
+        local_q: dict[str, dict[str, Any]] = {}
+        seen_icons: dict[str, list[str]] = {}
+        seen_task_items: dict[str, list[str]] = {}
+        for qi, q in enumerate(quests):
+            key = q.get("key")
+            if not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9_]+", key):
+                errors.append(f"{fn} quest[{qi}]: invalid key {key!r}")
+                continue
+            ctx = f"{fn}:{key}"
+            if key in seen_global:
+                errors.append(f"{ctx}: duplicate key")
+                continue
+            seen_global.add(key)
+            local_q[key] = q
+            if not isinstance(q.get("title"), str) or not q["title"].strip():
+                errors.append(f"{ctx}: missing title")
+            chk_text(q.get("title"), ctx)
+            chk_text(q.get("subtitle"), ctx)
+            desc = q.get("description")
+            if not isinstance(desc, list) or not 2 <= len(desc) <= 4 or any(not isinstance(s, str) or not s.strip() for s in desc):
+                errors.append(f"{ctx}: 'description' must be a list of 2-4 non-empty strings")
+            else:
+                for s in desc:
+                    chk_text(s, ctx)
+            if not isinstance(q.get("title_it"), str) or not q["title_it"].strip():
+                errors.append(f"{ctx}: missing 'title_it'")
+            else:
+                chk_text(q["title_it"], ctx)
+            d2 = q.get("description_it")
+            if not isinstance(d2, list) or not 2 <= len(d2) <= 4 or any(not isinstance(s, str) or not s.strip() for s in d2):
+                errors.append(f"{ctx}: 'description_it' must be a list of 2-4 non-empty strings")
+            else:
+                for s in d2:
+                    chk_text(s, ctx)
+                    if "Dimensione del Latex" in s:
+                        errors.append(f"{ctx}: Italian text should use 'Dimensione del Lattice' instead of 'Dimensione del Latex'")
+                    m_rt = EN_RECIPE_TYPE_IT.search(s)
+                    if m_rt:
+                        errors.append(f"{ctx}: untranslated English recipe type '({m_rt.group(1)})' in description_it")
+            if q.get("category") not in ALLOWED_CATEGORIES:
+                errors.append(f"{ctx}: invalid category {q.get('category')!r}")
+            if q.get("mandatory") is not False:
+                errors.append(f"{ctx}: extra chapter quest must have 'mandatory': false")
+            ic = q.get("icon")
+            if isinstance(ic, str):
+                chk_item(ic, f"{ctx}:icon", age, "icon")
+                seen_icons.setdefault(ic, []).append(key)
+            else:
+                errors.append(f"{ctx}: missing icon")
+            deps = q.get("depends_on")
+            if not isinstance(deps, list) or not deps or any(not isinstance(d, str) for d in deps):
+                errors.append(f"{ctx}: 'depends_on' must be a non-empty list of strings")
+            tasks = q.get("tasks")
+            if not isinstance(tasks, list) or not tasks:
+                errors.append(f"{ctx}: needs at least one task")
+                tasks = []
+            for ti, t in enumerate(tasks):
+                tt = t.get("type")
+                tctx = f"{ctx}.tasks[{ti}]"
+                if tt not in TASK_TYPES:
+                    errors.append(f"{tctx}: unknown task type {tt!r}")
+                    continue
+                chk_text(t.get("title"), tctx)
+                chk_text(t.get("title_it"), tctx)
+                if tt == "item":
+                    chk_item(t.get("item"), tctx, age, "task")
+                    if isinstance(t.get("item"), str):
+                        seen_task_items.setdefault(t["item"], []).append(key)
+                    if type(t.get("count", 1)) is not int or t.get("count", 1) < 1:
+                        errors.append(f"{tctx}: count must be >= 1")
+                elif tt == "kill":
+                    if t.get("entity") not in idx.entities:
+                        errors.append(f"{tctx}: unknown entity {t.get('entity')!r}")
+                    if type(t.get("count", 1)) is not int or t.get("count", 1) < 1:
+                        errors.append(f"{tctx}: count must be >= 1")
+                elif tt == "dimension":
+                    d = t.get("dimension")
+                    if d not in idx.dimensions:
+                        errors.append(f"{tctx}: unknown dimension {d!r}")
+                    else:
+                        da = int((resolver.cfg.get("dimensions") or {}).get(d, resolver.fallback))
+                        if da > age:
+                            errors.append(f"{tctx}: dimension {d} requires Age {da} (ages.json) > {age}")
+                elif tt == "structure":
+                    if t.get("structure") not in idx.structures:
+                        errors.append(f"{tctx}: unknown structure {t.get('structure')!r}")
+                elif tt == "advancement":
+                    if t.get("advancement") not in idx.advancements:
+                        errors.append(f"{tctx}: unknown advancement {t.get('advancement')!r}")
+                elif tt == "biome":
+                    b = t.get("biome", "")
+                    if not (b.startswith("#") or b in idx.biomes):
+                        errors.append(f"{tctx}: unknown biome {b!r}")
+                elif tt == "observation":
+                    ob, tg = t.get("observe"), t.get("target")
+                    if ob == "block" and tg not in idx.blocks:
+                        errors.append(f"{tctx}: unknown block {tg!r}")
+                    elif ob == "entity" and tg not in idx.entities:
+                        errors.append(f"{tctx}: unknown entity {tg!r}")
+                    elif ob not in ("block", "entity"):
+                        errors.append(f"{tctx}: observe must be 'block' or 'entity'")
+                elif tt == "xp":
+                    if type(t.get("levels")) is not int or t["levels"] < 1:
+                        errors.append(f"{tctx}: xp task needs integer 'levels' >= 1")
+            rewards = q.get("rewards")
+            if not isinstance(rewards, list):
+                errors.append(f"{ctx}: 'rewards' must be a list")
+                rewards = []
+            for ri, r in enumerate(rewards):
+                rt = r.get("type")
+                rctx = f"{ctx}.rewards[{ri}]"
+                if rt not in REWARD_TYPES:
+                    errors.append(f"{rctx}: unknown reward type {rt!r}")
+                elif rt == "item":
+                    chk_item(r.get("item"), rctx, age, "reward")
+                    if type(r.get("count", 1)) is not int or not 1 <= r.get("count", 1) <= 64:
+                        errors.append(f"{rctx}: count must be 1-64")
+                elif rt in ("xp", "xp_levels"):
+                    if type(r.get("amount")) is not int or r["amount"] < 1:
+                        errors.append(f"{rctx}: amount must be >= 1")
+                elif rt == "command":
+                    if not isinstance(r.get("command"), str) or not r["command"].startswith("/"):
+                        errors.append(f"{rctx}: command reward needs a slash-prefixed 'command'")
+        for ic, qks in sorted(seen_icons.items()):
+            if len(qks) > 1:
+                errors.append(f"{fn}: duplicate icon '{ic}' shared by {qks}")
+        for it, qks in sorted(seen_task_items.items()):
+            if len(qks) > 1:
+                errors.append(f"{fn}: duplicate task item '{it}' shared by {qks}")
+        entry_key = data.get("entry_quest")
+        if entry_key not in local_q:
+            errors.append(f"{fn}: entry_quest {entry_key!r} not found in chapter quests")
+            continue
+        children: dict[str, list[str]] = {}
+        local_graph: dict[str, list[str]] = {}
+        for k, q in local_q.items():
+            qdeps = q.get("depends_on", []) if isinstance(q.get("depends_on"), list) else []
+            local_graph[k] = [d for d in qdeps if d in local_q]
+            for d in qdeps:
+                if d in local_q:
+                    children.setdefault(d, []).append(k)
+                elif d in main_keys:
+                    if main_keys[d] > age:
+                        errors.append(f"{fn}:{k}: depends on later-Age quest {d} (Age {main_keys[d]} > {age})")
+                else:
+                    errors.append(f"{fn}:{k}: depends on unknown quest {d!r}")
+        seen_r, stack = {entry_key}, [entry_key]
+        while stack:
+            c = stack.pop()
+            for ch_k in children.get(c, []):
+                if ch_k not in seen_r:
+                    seen_r.add(ch_k)
+                    stack.append(ch_k)
+        for k in local_q:
+            if k not in seen_r:
+                errors.append(f"{fn}:{k}: not reachable from {entry_key}")
+        errors.extend(_find_cycles_iterative(local_graph, f"{fn} dependency cycle"))
+    return errors, warnings, counts
+
+
 def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResolver,
-             allow_missing_ages: bool = False) -> tuple[list[str], list[str], dict[str, Any]]:
+             allow_missing_ages: bool = False,
+             extra_chapters: list[dict[str, Any]] | None = None) -> tuple[list[str], list[str], dict[str, Any]]:
     errors: list[str] = []
     warnings: list[str] = []
     stats: dict[str, Any] = {"per_age": {}, "unregistered_contract_ids": set(), "fallback_items": set()}
@@ -1283,8 +1664,16 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
         if len(gear_used) < 4:
             errors.append(f"{fn}: only {len(gear_used)} OalgoCraft Age {n} gear pieces appear in tasks (need >= 4)")
         dims_cfg = [d for d, a in (resolver.cfg.get("dimensions") or {}).items()
-                    if a == n and d not in ("minecraft:overworld", "wcwt:practice")]
+                    if a == n and d not in EXEMPT_QUEST_DIMENSIONS]
         dims_used = {t.get("dimension") for q in quests for t in q.get("tasks", []) if t.get("type") == "dimension"}
+        for ech in extra_chapters or []:
+            if ech.get("age") == n:
+                dims_used |= {
+                    t.get("dimension")
+                    for q in ech.get("quests", [])
+                    for t in q.get("tasks", [])
+                    if t.get("type") == "dimension"
+                }
         for d in dims_cfg:
             if d in idx.dimensions and d not in dims_used:
                 warnings.append(f"{fn}: ages.json dimension {d} (Age {n}) has no dimension task in this chapter")
@@ -1505,6 +1894,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args(argv)
     chapters, errors = load_content()
+    extra_chapters, extra_load_errors = load_extra_chapters()
+    errors += extra_load_errors
     if a.allow_missing_ages:
         errors = [e for e in errors if not e.startswith("missing quest content file")]
     idx = Index()
@@ -1516,10 +1907,13 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
     resolver = AgeResolver(ages_json=a.ages_json, item_ages=a.item_ages)
-    e2, warnings, stats = validate(chapters, idx, resolver, a.allow_missing_ages)
+    e2, warnings, stats = validate(chapters, idx, resolver, a.allow_missing_ages, extra_chapters=extra_chapters)
     errors += e2
+    ex_errs, ex_warns, ex_counts = validate_extra_chapters(extra_chapters, chapters, idx, resolver)
+    errors += ex_errs
+    warnings += ex_warns
     errors += check_generated_chapters(idx=idx, resolver=resolver)
-    errors += check_content_parity(chapters)
+    errors += check_content_parity(chapters, extra_chapters=extra_chapters)
     errors += check_codex_sources(resolver, idx=idx)
     errors += validate_lang_files()
     print(f"Index: {len(idx.items)} native and source-registered items (custom manifest {len(idx.kubejs_manifest)}), "
@@ -1527,7 +1921,9 @@ def main(argv: list[str] | None = None) -> int:
           f"{len(idx.advancements)} advancements")
     for n, (t, m, o) in sorted(stats["per_age"].items()):
         print(f"  Age {n:2d}: {t:2d} quests ({m} mandatory, {o} optional)")
-    print(f"Total {stats.get('total', 0)} quests, longest dependency chain {stats.get('max_depth', 0)}")
+    for ename, ecnt in sorted(ex_counts.items()):
+        print(f"  Extra {ename}: {ecnt:2d} quests (0 mandatory, {ecnt} optional)")
+    print(f"Total {stats.get('total', 0) + sum(ex_counts.values())} quests, longest dependency chain {stats.get('max_depth', 0)}")
     if resolver.dump_path:
         print(f"Age resolution: core-mod dump {resolver.dump_path}")
     elif resolver.tags_path:

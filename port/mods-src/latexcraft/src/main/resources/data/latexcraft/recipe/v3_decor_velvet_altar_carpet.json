@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GCG",
+    "LLL"
+  ],
+  "key": {
+    "G": "minecraft:gold_nugget",
+    "C": "latexcraft:crimson_latex_panel",
+    "L": "latexcraft:latex_sheet"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_velvet_altar_carpet",
+    "count": 3
+  }
+}

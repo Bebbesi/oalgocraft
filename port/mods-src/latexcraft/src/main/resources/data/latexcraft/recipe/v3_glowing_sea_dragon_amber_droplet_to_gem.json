@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:v3_glowing_sea_dragon_amber_droplet",
+    "latexcraft:v3_glowing_sea_dragon_amber_droplet"
+  ],
+  "result": {
+    "id": "latexcraft:prismatic_amber_gem",
+    "count": 1
+  }
+}

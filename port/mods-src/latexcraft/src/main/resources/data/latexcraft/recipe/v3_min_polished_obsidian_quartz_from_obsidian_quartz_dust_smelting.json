@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "latexcraft:obsidian_quartz_dust",
+  "result": {
+    "id": "latexcraft:polished_obsidian_quartz"
+  },
+  "experience": 0.71,
+  "cookingtime": 200
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:raw_elastium"
+  },
+  "result": {
+    "id": "latexcraft:raw_elastium_block",
+    "count": 1
+  }
+}

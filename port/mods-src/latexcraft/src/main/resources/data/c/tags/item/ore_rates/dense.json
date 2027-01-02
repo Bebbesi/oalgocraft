@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:abyssal_copper_ore",
+    "latexcraft:abyssal_lapis_ore",
+    "latexcraft:abyssal_redstone_ore",
+    "latexcraft:vulcanized_copper_ore",
+    "latexcraft:vulcanized_lapis_ore",
+    "latexcraft:vulcanized_redstone_ore"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MTM",
+    "SRS",
+    "S S"
+  ],
+  "key": {
+    "M": "latexcraft:containment_monitor_terminal",
+    "T": "latexcraft:cyan_neon_tube",
+    "S": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:hazard_rubber_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_control_console",
+    "count": 1
+  }
+}

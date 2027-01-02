@@ -39,6 +39,6 @@ wild_bell_peppers_chance = 15
 # Range: > 0
 wild_coffee_chance = 15
 #Chance of generating a patch of bell pepper blocks in the jungle. Smaller value = more frequent (vanilla melons use 6).
-# Default: 10
+# Default: 16
 # Range: > 0
-bell_pepper_block_patch_chance = 10
+bell_pepper_block_patch_chance = 16

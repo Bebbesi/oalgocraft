@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-boss-kraken",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.boss.kraken.ModKrakenBossV3",
+      "method": "register",
+      "game_events_method": "registerGameEvents",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.boss.kraken.client.ModKrakenBossV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "structure": [
+      "v3_kraken_summon_altar"
+    ],
+    "relics": [
+      "v3_kraken_abyssal_pearl"
+    ],
+    "spawn_eggs": [
+      "v3_abyssal_kraken_empress_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_abyssal_kraken_empress": "Abyssal Bioluminescent Kraken-Empress",
+    "entity.latexcraft.v3_kraken_phosphor_orb": "Abyssal Phosphor Orb",
+    "bossbar.latexcraft.v3_abyssal_kraken_empress.phase2": "Abyssal Kraken-Empress — Whirlpool Sovereign",
+    "bossbar.latexcraft.v3_abyssal_kraken_empress.phase3": "Abyssal Kraken-Empress — Radiant Deep-Trench Tempest",
+    "block.latexcraft.v3_kraken_summon_altar": "Abyssal Kraken Summon Altar",
+    "item.latexcraft.v3_kraken_summon_altar": "Abyssal Kraken Summon Altar",
+    "item.latexcraft.v3_kraken_abyssal_pearl": "Abyssal Empress Pearl",
+    "item.latexcraft.v3_abyssal_kraken_empress_spawn_egg": "Abyssal Bioluminescent Kraken-Empress Spawn Egg",
+    "tooltip.latexcraft.v3_kraken_summon_altar.lore": "Submersible deep-trench shrine resonating with bioluminescent latex currents.",
+    "tooltip.latexcraft.v3_kraken_summon_altar.usage": "Right-click to awaken the Abyssal Bioluminescent Kraken-Empress (supports water & liquid latex logging).",
+    "tooltip.latexcraft.v3_kraken_abyssal_pearl.lore": "Iridescent core pearl harvested from the Abyssal Bioluminescent Kraken-Empress.",
+    "tooltip.latexcraft.v3_kraken_abyssal_pearl.usage": "Right-click: Channel deep-trench grace (Water Breathing, Dolphin's Grace & Night Vision, 20s cooldown).",
+    "message.latexcraft.v3_kraken_summon_altar.peaceful": "The Kraken-Empress cannot awaken on Peaceful difficulty.",
+    "message.latexcraft.v3_kraken_summon_altar.boss_active": "An Abyssal Kraken-Empress is already stirring within this arena.",
+    "message.latexcraft.v3_kraken_summon_altar.cooldown": "The abyssal shrine is recharging (%ss remaining).",
+    "message.latexcraft.v3_kraken_summon_altar.summoned": "The Abyssal Bioluminescent Kraken-Empress rises from the trench!",
+    "message.latexcraft.v3_abyssal_kraken_empress.arena_unsealed": "The Abyssal Maw arena seals shatter as the Kraken-Empress falls!",
+    "message.latexcraft.v3_kraken_abyssal_pearl.blessing": "Bioluminescent trench grace surges through you.",
+    "subtitles.latexcraft.v3_kraken_ambient": "Abyssal Kraken-Empress sings in the deep",
+    "subtitles.latexcraft.v3_kraken_roar": "Abyssal Kraken-Empress roars",
+    "subtitles.latexcraft.v3_kraken_lash": "Kraken tentacles lash violently",
+    "subtitles.latexcraft.v3_kraken_whirlpool": "Abyssal whirlpool surges",
+    "subtitles.latexcraft.v3_kraken_orb": "Phosphor orb resonates",
+    "subtitles.latexcraft.v3_kraken_tempest": "Radiant Deep-Trench Tempest erupts",
+    "subtitles.latexcraft.v3_kraken_hurt": "Abyssal Kraken-Empress groans",
+    "subtitles.latexcraft.v3_kraken_death": "Abyssal Kraken-Empress falls into the abyss"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_abyssal_kraken_empress": "Imperatrice Kraken Bioluminescente Abissale",
+    "entity.latexcraft.v3_kraken_phosphor_orb": "Sfera di Fosforo Abissale",
+    "bossbar.latexcraft.v3_abyssal_kraken_empress.phase2": "Imperatrice Kraken Abissale — Sovrana del Vortice",
+    "bossbar.latexcraft.v3_abyssal_kraken_empress.phase3": "Imperatrice Kraken Abissale — Tempesta Radiosa della Fossa",
+    "block.latexcraft.v3_kraken_summon_altar": "Altare di Evocazione del Kraken Abissale",
+    "item.latexcraft.v3_kraken_summon_altar": "Altare di Evocazione del Kraken Abissale",
+    "item.latexcraft.v3_kraken_abyssal_pearl": "Perla Abissale dell'Imperatrice",
+    "item.latexcraft.v3_abyssal_kraken_empress_spawn_egg": "Uovo di Imperatrice Kraken Bioluminescente Abissale",
+    "tooltip.latexcraft.v3_kraken_summon_altar.lore": "Santuario sommergibile delle fosse abissali vibrante di correnti di lattice bioluminescente.",
+    "tooltip.latexcraft.v3_kraken_summon_altar.usage": "Clic destro per risvegliare l'Imperatrice Kraken Bioluminescente Abissale (sommergibile in acqua e lattice liquido).",
+    "tooltip.latexcraft.v3_kraken_abyssal_pearl.lore": "Perla nucleare iridescente strappata all'Imperatrice Kraken Bioluminescente Abissale.",
+    "tooltip.latexcraft.v3_kraken_abyssal_pearl.usage": "Clic destro: Canalizza la grazia della fossa (Respirazione Acquatica, Grazia del Delfino e Visione Notturna, ricarica 20s).",
+    "message.latexcraft.v3_kraken_summon_altar.peaceful": "L'Imperatrice Kraken non può risvegliarsi in difficoltà Pacifica.",
+    "message.latexcraft.v3_kraken_summon_altar.boss_active": "Un'Imperatrice Kraken Abissale è già attiva in questa arena.",
+    "message.latexcraft.v3_kraken_summon_altar.cooldown": "Il santuario abissale si sta ricaricando (%ss rimanenti).",
+    "message.latexcraft.v3_kraken_summon_altar.summoned": "L'Imperatrice Kraken Bioluminescente Abissale emerge dalla fossa di lattice!",
+    "message.latexcraft.v3_abyssal_kraken_empress.arena_unsealed": "I sigilli dell'arena delle Fauci Abissali si infrangono alla caduta dell'Imperatrice Kraken!",
+    "message.latexcraft.v3_kraken_abyssal_pearl.blessing": "La grazia bioluminescente delle fosse ti avvolge.",
+    "subtitles.latexcraft.v3_kraken_ambient": "L'Imperatrice Kraken Abissale canta negli abissi",
+    "subtitles.latexcraft.v3_kraken_roar": "L'Imperatrice Kraken Abissale ruggisce",
+    "subtitles.latexcraft.v3_kraken_lash": "Tentacoli del Kraken sferzano con furia",
+    "subtitles.latexcraft.v3_kraken_whirlpool": "Il vortice abissale di lattice infuria",
+    "subtitles.latexcraft.v3_kraken_orb": "Sfera di fosforo risuona",
+    "subtitles.latexcraft.v3_kraken_tempest": "La Tempesta Radiosa della Fossa esplode",
+    "subtitles.latexcraft.v3_kraken_hurt": "L'Imperatrice Kraken Abissale geme",
+    "subtitles.latexcraft.v3_kraken_death": "L'Imperatrice Kraken Abissale sprofonda nell'abisso"
+  },
+  "tags": {
+    "minecraft:block/mineable/pickaxe": [
+      "latexcraft:v3_kraken_summon_altar"
+    ],
+    "minecraft:block/needs_diamond_tool": [
+      "latexcraft:v3_kraken_summon_altar"
+    ],
+    "minecraft:block/wither_immune": [
+      "latexcraft:v3_kraken_summon_altar"
+    ],
+    "c:entity_type/bosses": [
+      "latexcraft:v3_abyssal_kraken_empress"
+    ],
+    "latexcraft:entity_type/v3_bosses": [
+      "latexcraft:v3_abyssal_kraken_empress"
+    ],
+    "minecraft:entity_type/aquatic": [
+      "latexcraft:v3_abyssal_kraken_empress"
+    ],
+    "minecraft:entity_type/can_breathe_under_water": [
+      "latexcraft:v3_abyssal_kraken_empress"
+    ],
+    "minecraft:entity_type/fall_damage_immune": [
+      "latexcraft:v3_abyssal_kraken_empress"
+    ],
+    "minecraft:entity_type/impact_projectiles": [
+      "latexcraft:v3_kraken_phosphor_orb"
+    ],
+    "latexcraft:item/v3_boss_cores": [
+      "latexcraft:v3_kraken_abyssal_pearl"
+    ]
+  },
+  "sounds_extra": {
+    "v3_kraken_ambient": {
+      "subtitle": "subtitles.latexcraft.v3_kraken_ambient",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/kraken/v3_kraken_ambient",
+          "volume": 0.56,
+          "attenuation_distance": 24
+        }
+      ]
+    },
+    "v3_kraken_roar": {
+      "subtitle": "subtitles.latexcraft.v3_kraken_roar",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/kraken/v3_kraken_roar",
+          "volume": 0.84,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_kraken_lash": {
+      "subtitle": "subtitles.latexcraft.v3_kraken_lash",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/kraken/v3_kraken_lash",
+          "volume": 0.80,
+          "attenuation_distance": 28
+        }
+      ]
+    },
+    "v3_kraken_whirlpool": {
+      "subtitle": "subtitles.latexcraft.v3_kraken_whirlpool",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/kraken/v3_kraken_whirlpool",
+          "volume": 0.78,
+          "attenuation_distance": 30
+        }
+      ]
+    },
+    "v3_kraken_orb": {
+      "subtitle": "subtitles.latexcraft.v3_kraken_orb",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/kraken/v3_kraken_orb",
+          "volume": 0.74,
+          "attenuation_distance": 24
+        }
+      ]
+    },
+    "v3_kraken_tempest": {
+      "subtitle": "subtitles.latexcraft.v3_kraken_tempest",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/kraken/v3_kraken_tempest",
+          "volume": 0.85,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_kraken_hurt": {
+      "subtitle": "subtitles.latexcraft.v3_kraken_hurt",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/kraken/v3_kraken_hurt",
+          "volume": 0.78,
+          "attenuation_distance": 26
+        }
+      ]
+    },
+    "v3_kraken_death": {
+      "subtitle": "subtitles.latexcraft.v3_kraken_death",
+      "sounds": [
+        {
+          "name": "latexcraft:v3/kraken/v3_kraken_death",
+          "volume": 0.85,
+          "attenuation_distance": 32
+        }
+      ]
+    }
+  }
+}

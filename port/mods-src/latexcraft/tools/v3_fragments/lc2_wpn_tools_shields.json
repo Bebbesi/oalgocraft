@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-wpn-tools-shields",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.weapon.tactical.ModTacticalGearV3",
+      "method": "register",
+      "game_events_method": "registerGameEvents",
+      "order": 70
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.weapon.tactical.client.ModTacticalGearClientV3",
+      "method": "initClient",
+      "order": 70
+    }
+  ],
+  "creative_tab_items": {
+    "weapons": [
+      "v3_ferro_polymer_riot_shield",
+      "v3_prismatic_barrier_aegis"
+    ],
+    "tools": [
+      "v3_elastomer_grappling_hook",
+      "v3_omega_boss_locator_compass"
+    ]
+  },
+  "tags": {
+    "minecraft:item/enchantable/durability": [
+      "latexcraft:v3_ferro_polymer_riot_shield",
+      "latexcraft:v3_prismatic_barrier_aegis",
+      "latexcraft:v3_elastomer_grappling_hook"
+    ],
+    "c:item/tools/shield": [
+      "latexcraft:v3_ferro_polymer_riot_shield",
+      "latexcraft:v3_prismatic_barrier_aegis"
+    ],
+    "c:item/tools": [
+      "latexcraft:v3_ferro_polymer_riot_shield",
+      "latexcraft:v3_prismatic_barrier_aegis",
+      "latexcraft:v3_elastomer_grappling_hook",
+      "latexcraft:v3_omega_boss_locator_compass"
+    ]
+  },
+  "lang_en": {
+    "item.latexcraft.v3_ferro_polymer_riot_shield": "Ferro-Polymer Riot Shield",
+    "item.latexcraft.v3_prismatic_barrier_aegis": "Prismatic Barrier Aegis",
+    "item.latexcraft.v3_elastomer_grappling_hook": "Elastomer Grappling Hook",
+    "item.latexcraft.v3_omega_boss_locator_compass": "Omega Boss Locator Compass",
+    "entity.latexcraft.v3_elastomer_grapple_hook": "Elastomer Grapple Hook",
+    "tooltip.latexcraft.v3_ferro_polymer_riot_shield.role": "Reinforced Rubber-Steel Ballistic Shield (98° guard arc)",
+    "tooltip.latexcraft.v3_ferro_polymer_riot_shield.effect": "Blocking melee hits reflects knockback & coats attackers in black goo (5s).",
+    "tooltip.latexcraft.v3_prismatic_barrier_aegis.role": "Crystalline Boss-Tier Aegis Shield (110° wide arc)",
+    "tooltip.latexcraft.v3_prismatic_barrier_aegis.effect": "Blocking emits a glowing prismatic pulse restoring minor Absorption (+1 heart, 2.5s CD).",
+    "tooltip.latexcraft.v3_elastomer_grappling_hook.use": "Right-click: Fires an elastic rubber tether (44m range); right-click/sneak to vault-release.",
+    "tooltip.latexcraft.v3_elastomer_grappling_hook.cushion": "Elastic Fall Cushioning: Negates falls up to 24 blocks after grappling (heavy reduction beyond).",
+    "tooltip.latexcraft.v3_omega_boss_locator_compass.target": "Attuned (%s): %s",
+    "tooltip.latexcraft.v3_omega_boss_locator_compass.use": "Right-click in The Latex Dimension to locate (8s cooldown).",
+    "tooltip.latexcraft.v3_omega_boss_locator_compass.cycle": "Shift + Right-click to cycle 6 Boss Mega-Arenas, 3 Cathedrals & 6 Dungeons.",
+    "message.latexcraft.v3_omega_boss_locator_compass.cycled": "Omega Target [%s/%s] (%s): %s",
+    "message.latexcraft.v3_omega_boss_locator_compass.wrong_dimension": "The Omega Boss Locator Compass only resonates inside The Latex Dimension.",
+    "message.latexcraft.v3_omega_boss_locator_compass.not_found": "No %s detected within search range.",
+    "message.latexcraft.v3_omega_boss_locator_compass.located": "%s — %s (%s blocks)",
+    "compass.latexcraft.v3_omega_category.boss_arena": "Boss Mega-Arena",
+    "compass.latexcraft.v3_omega_category.cathedral": "Fanatic Cathedral",
+    "compass.latexcraft.v3_omega_category.dungeon": "Underground Dungeon",
+    "compass.latexcraft.v3_omega_target.v3_boss_arena_caldera_crucible": "Caldera Crucible (Obsidian Leviathan)",
+    "compass.latexcraft.v3_omega_target.v3_boss_arena_fanatic_basilica": "Fanatic Basilica (Arch-Inquisitor)",
+    "compass.latexcraft.v3_omega_target.v3_boss_arena_abyssal_maw": "Abyssal Maw (Abyssal Kraken Empress)",
+    "compass.latexcraft.v3_omega_target.v3_boss_arena_titan_foundry": "Titan Foundry (Ferro Juggernaut)",
+    "compass.latexcraft.v3_omega_target.v3_boss_arena_prismatic_sanctum": "Prismatic Sanctum (Prismatic Seraph)",
+    "compass.latexcraft.v3_omega_target.v3_boss_arena_brood_nexus": "Brood Nexus (Primordial Goomother)",
+    "compass.latexcraft.v3_omega_target.v3_str_col_cathedral_grand_basilica": "Grand Basilica of the Black Sheen",
+    "compass.latexcraft.v3_omega_target.v3_str_col_cathedral_crimson_abbey": "Crimson Abbey of Vulcanization",
+    "compass.latexcraft.v3_omega_target.v3_str_col_cathedral_obsidian_pantheon": "Obsidian Pantheon of the Zealots",
+    "compass.latexcraft.v3_omega_target.v3_str_dung_fanatic_catacombs": "Fanatic Catacombs",
+    "compass.latexcraft.v3_omega_target.v3_str_dung_flooded_biolum_vault": "Flooded Bioluminescent Vault",
+    "compass.latexcraft.v3_omega_target.v3_str_dung_molten_crucible_mines": "Molten Crucible Mines",
+    "compass.latexcraft.v3_omega_target.v3_str_dung_abyssal_geode_prison": "Abyssal Geode Prison",
+    "compass.latexcraft.v3_omega_target.v3_str_dung_containment_sublevel9": "Containment Sublevel 9",
+    "compass.latexcraft.v3_omega_target.v3_str_dung_deep_elastomer_reliquary": "Deep Elastomer Reliquary"
+  },
+  "lang_it": {
+    "item.latexcraft.v3_ferro_polymer_riot_shield": "Scudo Antisommossa in Ferro-Polimero",
+    "item.latexcraft.v3_prismatic_barrier_aegis": "Egida Barriera Prismatica",
+    "item.latexcraft.v3_elastomer_grappling_hook": "Rampino Elastomerico",
+    "item.latexcraft.v3_omega_boss_locator_compass": "Bussola Localizzatrice Boss Omega",
+    "entity.latexcraft.v3_elastomer_grapple_hook": "Uncino Rampino Elastomerico",
+    "tooltip.latexcraft.v3_ferro_polymer_riot_shield.role": "Scudo Balistico in Gomma-Acciaio Rinforzato (arco di guardia 98°)",
+    "tooltip.latexcraft.v3_ferro_polymer_riot_shield.effect": "Parare colpi in mischia respinge gli attaccanti e li ricopre di melma nera di Lattice (5s).",
+    "tooltip.latexcraft.v3_prismatic_barrier_aegis.role": "Scudo Egida Cristallino di Livello Boss (arco ampio 110°)",
+    "tooltip.latexcraft.v3_prismatic_barrier_aegis.effect": "Parare rilascia un impulso prismatico luminoso che ripristina Assorbimento (+1 cuore, ricarica 2,5s).",
+    "tooltip.latexcraft.v3_elastomer_grappling_hook.use": "Click destro: Spara una fune elastica in gomma (gittata 44m); click destro/accovacciati per sgancio con salto.",
+    "tooltip.latexcraft.v3_elastomer_grappling_hook.cushion": "Ammortizzazione Elastica: Annulla i danni da caduta fino a 24 blocchi dopo il rampino (ridotti oltre).",
+    "tooltip.latexcraft.v3_omega_boss_locator_compass.target": "Sintonizzata (%s): %s",
+    "tooltip.latexcraft.v3_omega_boss_locator_compass.use": "Click destro nella Dimensione del Lattice per localizzare (ricarica 8s).",
+    "tooltip.latexcraft.v3_omega_boss_locator_compass.cycle": "Shift + Click destro per scorrere 6 Mega-Arene Boss, 3 Cattedrali e 6 Dungeon.",
+    "message.latexcraft.v3_omega_boss_locator_compass.cycled": "Bersaglio Omega [%s/%s] (%s): %s",
+    "message.latexcraft.v3_omega_boss_locator_compass.wrong_dimension": "La Bussola Localizzatrice Boss Omega risuona solo nella Dimensione del Lattice.",
+    "message.latexcraft.v3_omega_boss_locator_compass.not_found": "Nessuna struttura %s rilevata nel raggio di ricerca.",
+    "message.latexcraft.v3_omega_boss_locator_compass.located": "%s — %s (%s blocchi)",
+    "compass.latexcraft.v3_omega_category.boss_arena": "Mega-Arena Boss",
+    "compass.latexcraft.v3_omega_category.cathedral": "Cattedrale dei Fanatici",
+    "compass.latexcraft.v3_omega_category.dungeon": "Dungeon Sotterranea",
+    "compass.latexcraft.v3_omega_target.v3_boss_arena_caldera_crucible": "Crogiolo della Caldera (Leviatano d'Ossidiana)",
+    "compass.latexcraft.v3_omega_target.v3_boss_arena_fanatic_basilica": "Basilica dei Fanatici (Arcinquisitore)",
+    "compass.latexcraft.v3_omega_target.v3_boss_arena_abyssal_maw": "Fauci Abissali (Imperatrice Kraken Abissale)",
+    "compass.latexcraft.v3_omega_target.v3_boss_arena_titan_foundry": "Fonderia del Titano (Colosso Ferro-Polimerico)",
+    "compass.latexcraft.v3_omega_target.v3_boss_arena_prismatic_sanctum": "Santuario Prismatico (Serafino Prismatico)",
+    "compass.latexcraft.v3_omega_target.v3_boss_arena_brood_nexus": "Nesso della Covata (Madre Primordiale di Lattice)",
+    "compass.latexcraft.v3_omega_target.v3_str_col_cathedral_grand_basilica": "Grande Basilica del Riflesso Nero",
+    "compass.latexcraft.v3_omega_target.v3_str_col_cathedral_crimson_abbey": "Abbazia Cremisi della Vulcanizzazione",
+    "compass.latexcraft.v3_omega_target.v3_str_col_cathedral_obsidian_pantheon": "Pantheon d'Ossidiana degli Zeloti",
+    "compass.latexcraft.v3_omega_target.v3_str_dung_fanatic_catacombs": "Catacombe dei Fanatici",
+    "compass.latexcraft.v3_omega_target.v3_str_dung_flooded_biolum_vault": "Cripta Bioluminescente Sommersa",
+    "compass.latexcraft.v3_omega_target.v3_str_dung_molten_crucible_mines": "Miniere del Crogiolo Fuso",
+    "compass.latexcraft.v3_omega_target.v3_str_dung_abyssal_geode_prison": "Prigione del Geode Abissale",
+    "compass.latexcraft.v3_omega_target.v3_str_dung_containment_sublevel9": "Sottolivello di Contenimento 9",
+    "compass.latexcraft.v3_omega_target.v3_str_dung_deep_elastomer_reliquary": "Reliquiario Elastomerico Profondo"
+  }
+}

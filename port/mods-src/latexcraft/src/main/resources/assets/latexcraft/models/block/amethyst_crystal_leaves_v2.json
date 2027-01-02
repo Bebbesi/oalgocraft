@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/leaves",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "all": "latexcraft:block/amethyst_crystal_leaves_v2",
+    "particle": "latexcraft:block/amethyst_crystal_leaves_v2"
+  }
+}

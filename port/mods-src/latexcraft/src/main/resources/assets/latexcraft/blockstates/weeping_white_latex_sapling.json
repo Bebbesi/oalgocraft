@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/weeping_white_latex_sapling"
+      },
+      {
+        "model": "latexcraft:block/weeping_white_latex_sapling",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/weeping_white_latex_sapling",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/weeping_white_latex_sapling",
+        "y": 270
+      }
+    ]
+  }
+}

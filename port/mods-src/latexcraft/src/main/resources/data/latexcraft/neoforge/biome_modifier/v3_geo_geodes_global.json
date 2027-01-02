@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_latex_dimension",
+  "features": [
+    "latexcraft:v3_geo_geode_amethyst_prismatic",
+    "latexcraft:v3_geo_geode_phosphor_silicone",
+    "latexcraft:v3_geo_geode_vulcanite_cinnabar"
+  ],
+  "step": "local_modifications"
+}

@@ -8,11 +8,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -25,6 +25,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -40,10 +41,12 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -71,6 +74,45 @@ public final class WorldInspector {
 
     private static final Field BLOCK_ENTITY_TICKERS_FIELD = resolveBlockEntityTickersField();
 
+    private static final Comparator<Map.Entry<String, Integer>> COUNT_DESC_KEY_ASC = (a, b) -> {
+        int cmp = Integer.compare(b.getValue(), a.getValue());
+        return cmp != 0 ? cmp : a.getKey().compareTo(b.getKey());
+    };
+
+    /**
+     * Lazy MC-registry holder so pure-Java helpers run in unit tests without bootstrapping MC.
+     */
+    private static final class McHolders {
+        static final Direction[] PROBE_FACES;
+        static final List<Holder<Attribute>> CORE_ATTRIBUTES = List.of(
+                Attributes.MAX_HEALTH,
+                Attributes.MOVEMENT_SPEED,
+                Attributes.ATTACK_DAMAGE,
+                Attributes.ARMOR,
+                Attributes.ARMOR_TOUGHNESS,
+                Attributes.FOLLOW_RANGE,
+                Attributes.KNOCKBACK_RESISTANCE,
+                Attributes.FLYING_SPEED,
+                Attributes.SCALE
+        );
+        static final Predicate<BlockState> IS_VOID_AIR = st -> st.is(Blocks.VOID_AIR);
+        static final Predicate<BlockState> IS_AREA_HAZARD = st -> st.is(Blocks.VOID_AIR)
+                || st.is(Blocks.FIRE)
+                || st.is(Blocks.SOUL_FIRE)
+                || st.is(Blocks.MAGMA_BLOCK)
+                || !st.getFluidState().isEmpty();
+
+        static {
+            Direction[] vals = Direction.values();
+            PROBE_FACES = new Direction[vals.length + 1];
+            PROBE_FACES[0] = null;
+            System.arraycopy(vals, 0, PROBE_FACES, 1, vals.length);
+        }
+
+        private McHolders() {
+        }
+    }
+
     private WorldInspector() {
     }
 
@@ -97,22 +139,35 @@ public final class WorldInspector {
     }
 
     public static JsonArray findMobHotspots(Map<String, Integer> entityCounts, int threshold) {
-        JsonArray hotspots = new JsonArray();
         if (entityCounts == null || entityCounts.isEmpty()) {
-            return hotspots;
+            return new JsonArray(0);
         }
         int effectiveThreshold = Math.max(2, threshold);
-        entityCounts.entrySet().stream()
-                .filter(e -> e.getValue() != null && e.getValue() >= effectiveThreshold)
-                .sorted(Map.Entry.<String, Integer>comparingByValue(Comparator.reverseOrder())
-                        .thenComparing(Map.Entry::getKey))
-                .forEach(e -> {
-                    JsonObject h = new JsonObject();
-                    h.addProperty("type", e.getKey());
-                    h.addProperty("count", e.getValue());
-                    h.addProperty("severity", e.getValue() >= effectiveThreshold * 2 ? "HIGH" : "WARN");
-                    hotspots.add(h);
-                });
+        List<Map.Entry<String, Integer>> filtered = null;
+        for (Map.Entry<String, Integer> e : entityCounts.entrySet()) {
+            Integer v = e.getValue();
+            if (v != null && v >= effectiveThreshold) {
+                if (filtered == null) {
+                    filtered = new ArrayList<>(8);
+                }
+                filtered.add(e);
+            }
+        }
+        if (filtered == null) {
+            return new JsonArray(0);
+        }
+        filtered.sort(COUNT_DESC_KEY_ASC);
+        JsonArray hotspots = new JsonArray(filtered.size());
+        int highThreshold = effectiveThreshold * 2;
+        for (int i = 0, n = filtered.size(); i < n; i++) {
+            Map.Entry<String, Integer> e = filtered.get(i);
+            int count = e.getValue();
+            JsonObject h = new JsonObject();
+            h.addProperty("type", e.getKey());
+            h.addProperty("count", count);
+            h.addProperty("severity", count >= highThreshold ? "HIGH" : "WARN");
+            hotspots.add(h);
+        }
         return hotspots;
     }
 
@@ -248,11 +303,7 @@ public final class WorldInspector {
 
     private static JsonObject probeBlockCapabilities(ServerLevel level, BlockPos pos, BlockState state, BlockEntity be) {
         JsonObject caps = new JsonObject();
-        List<Direction> faces = new ArrayList<>(Direction.values().length + 1);
-        faces.add(null);
-        for (Direction d : Direction.values()) {
-            faces.add(d);
-        }
+        Direction[] faces = McHolders.PROBE_FACES;
 
         // Item handler
         for (Direction face : faces) {
@@ -527,19 +578,8 @@ public final class WorldInspector {
     private static JsonObject summarizeAttributes(LivingEntity living) {
         JsonObject attrs = new JsonObject();
         try {
-            List<Holder<Attribute>> core = List.of(
-                    Attributes.MAX_HEALTH,
-                    Attributes.MOVEMENT_SPEED,
-                    Attributes.ATTACK_DAMAGE,
-                    Attributes.ARMOR,
-                    Attributes.ARMOR_TOUGHNESS,
-                    Attributes.FOLLOW_RANGE,
-                    Attributes.KNOCKBACK_RESISTANCE,
-                    Attributes.FLYING_SPEED,
-                    Attributes.SCALE
-            );
             AttributeMap map = living.getAttributes();
-            for (Holder<Attribute> holder : core) {
+            for (Holder<Attribute> holder : McHolders.CORE_ATTRIBUTES) {
                 if (map.hasAttribute(holder)) {
                     AttributeInstance inst = map.getInstance(holder);
                     if (inst != null) {
@@ -635,15 +675,22 @@ public final class WorldInspector {
         );
 
         Map<String, Integer> entityCounts = new HashMap<>();
+        Map<EntityType<?>, String> entityTypeIds = new IdentityHashMap<>(32);
         int totalEntities = 0;
         int droppedItemEntities = 0;
         int droppedItemStacksTotal = 0;
         try {
             List<Entity> entities = level.getEntities((Entity) null, box, e -> e != null && !e.isRemoved());
-            for (Entity e : entities) {
+            for (int i = 0, n = entities.size(); i < n; i++) {
+                Entity e = entities.get(i);
                 totalEntities++;
-                Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
-                String typeId = key != null ? key.toString() : "unknown";
+                EntityType<?> et = e.getType();
+                String typeId = entityTypeIds.get(et);
+                if (typeId == null) {
+                    Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(et);
+                    typeId = key != null ? key.toString() : "unknown";
+                    entityTypeIds.put(et, typeId);
+                }
                 entityCounts.merge(typeId, 1, Integer::sum);
                 if (e instanceof ItemEntity ie) {
                     droppedItemEntities++;
@@ -658,7 +705,10 @@ public final class WorldInspector {
 
         // Ticking BlockEntities in area (fallback: loaded chunk BEs in bounding chunks)
         Map<String, Integer> tickingBeByType = countTickingBlockEntitiesInArea(level, center, r);
-        int tickingBeTotal = tickingBeByType.values().stream().mapToInt(Integer::intValue).sum();
+        int tickingBeTotal = 0;
+        for (int v : tickingBeByType.values()) {
+            tickingBeTotal += v;
+        }
 
         // Loaded chunks count in level + chunks overlapping area
         int loadedChunksLevel = 0;
@@ -666,13 +716,17 @@ public final class WorldInspector {
             loadedChunksLevel = level.getChunkSource().getLoadedChunksCount();
         } catch (Throwable ignored) {
         }
-        int minCx = (center.getX() - r) >> 4;
-        int maxCx = (center.getX() + r) >> 4;
-        int minCz = (center.getZ() - r) >> 4;
-        int maxCz = (center.getZ() + r) >> 4;
+        int centerX = center.getX();
+        int centerY = center.getY();
+        int centerZ = center.getZ();
+        int minCx = (centerX - r) >> 4;
+        int maxCx = (centerX + r) >> 4;
+        int minCz = (centerZ - r) >> 4;
+        int maxCz = (centerZ + r) >> 4;
         int areaChunksLoaded = 0;
         int areaBlockEntitiesTotal = 0;
         Map<String, Integer> areaBeByType = new HashMap<>();
+        Map<BlockEntityType<?>, String> beTypeIds = new IdentityHashMap<>(32);
         for (int cx = minCx; cx <= maxCx; cx++) {
             for (int cz = minCz; cz <= maxCz; cz++) {
                 LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
@@ -682,54 +736,125 @@ public final class WorldInspector {
                 areaChunksLoaded++;
                 for (Map.Entry<BlockPos, BlockEntity> en : chunk.getBlockEntities().entrySet()) {
                     BlockPos bp = en.getKey();
-                    if (Math.abs(bp.getX() - center.getX()) <= r
-                            && Math.abs(bp.getZ() - center.getZ()) <= r
-                            && Math.abs(bp.getY() - center.getY()) <= r) {
+                    if (Math.abs(bp.getX() - centerX) <= r
+                            && Math.abs(bp.getZ() - centerZ) <= r
+                            && Math.abs(bp.getY() - centerY) <= r) {
                         areaBlockEntitiesTotal++;
-                        Identifier beKey = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(en.getValue().getType());
-                        areaBeByType.merge(beKey != null ? beKey.toString() : "unknown", 1, Integer::sum);
+                        BlockEntityType<?> bet = en.getValue().getType();
+                        String beId = beTypeIds.get(bet);
+                        if (beId == null) {
+                            Identifier beKey = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(bet);
+                            beId = beKey != null ? beKey.toString() : "unknown";
+                            beTypeIds.put(bet, beId);
+                        }
+                        areaBeByType.merge(beId, 1, Integer::sum);
                     }
                 }
             }
         }
 
-        // Bounded fluid/hazard scan so large radii stay fast at 20 TPS
+        // Direct chunk-section hazard scan with palette-level fast skipping so large radii stay fast at 20 TPS
         int scanR = Math.min(r, 16);
         int scanY = Math.min(r, MAX_AREA_VERTICAL_HALF);
-        int minY = Math.max(level.getMinY(), center.getY() - scanY);
-        int maxY = Math.min(level.getMaxY(), center.getY() + scanY);
+        int minX = centerX - scanR;
+        int maxX = centerX + scanR;
+        int minY = Math.max(level.getMinY(), centerY - scanY);
+        int maxY = Math.min(level.getMaxY(), centerY + scanY);
+        int minZ = centerZ - scanR;
+        int maxZ = centerZ + scanR;
         int lavaCount = 0;
         int waterCount = 0;
         int fireCount = 0;
         int magmaCount = 0;
         int voidAirCount = 0;
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int x = center.getX() - scanR; x <= center.getX() + scanR; x++) {
-            for (int z = center.getZ() - scanR; z <= center.getZ() + scanR; z++) {
-                if (!level.isLoaded(cursor.set(x, center.getY(), z))) {
+
+        int minScanCx = minX >> 4;
+        int maxScanCx = maxX >> 4;
+        int minScanCz = minZ >> 4;
+        int maxScanCz = maxZ >> 4;
+        int minSectionY = level.getMinSectionY();
+        int minSecIdx = (minY >> 4) - minSectionY;
+        int maxSecIdx = (maxY >> 4) - minSectionY;
+
+        for (int cx = minScanCx; cx <= maxScanCx; cx++) {
+            int xStart = Math.max(minX, cx << 4);
+            int xEnd = Math.min(maxX, (cx << 4) + 15);
+            int lxStart = xStart & 15;
+            int lxEnd = xEnd & 15;
+            for (int cz = minScanCz; cz <= maxScanCz; cz++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) {
                     continue;
                 }
-                for (int y = minY; y <= maxY; y++) {
-                    cursor.set(x, y, z);
-                    BlockState st = level.getBlockState(cursor);
-                    if (st.is(Blocks.VOID_AIR)) {
-                        voidAirCount++;
+                LevelChunkSection[] sections = chunk.getSections();
+                if (sections == null || sections.length == 0) {
+                    continue;
+                }
+                int zStart = Math.max(minZ, cz << 4);
+                int zEnd = Math.min(maxZ, (cz << 4) + 15);
+                int lzStart = zStart & 15;
+                int lzEnd = zEnd & 15;
+
+                int sStart = Math.max(0, minSecIdx);
+                int sEnd = Math.min(sections.length - 1, maxSecIdx);
+                for (int sIdx = sStart; sIdx <= sEnd; sIdx++) {
+                    LevelChunkSection sec = sections[sIdx];
+                    if (sec == null) {
                         continue;
                     }
-                    if (st.isAir()) {
+                    boolean onlyAir = sec.hasOnlyAir();
+                    if (onlyAir) {
+                        if (!sec.maybeHas(McHolders.IS_VOID_AIR)) {
+                            continue;
+                        }
+                    } else if (!sec.hasFluid() && !sec.maybeHas(McHolders.IS_AREA_HAZARD)) {
                         continue;
                     }
-                    if (st.is(Blocks.FIRE) || st.is(Blocks.SOUL_FIRE)) {
-                        fireCount++;
-                    } else if (st.is(Blocks.MAGMA_BLOCK)) {
-                        magmaCount++;
-                    }
-                    FluidState fs = st.getFluidState();
-                    if (!fs.isEmpty()) {
-                        if (isLavaFluid(fs)) {
-                            lavaCount++;
-                        } else if (isWaterFluid(fs)) {
-                            waterCount++;
+
+                    int secBaseY = (minSectionY + sIdx) << 4;
+                    int lyStart = Math.max(minY, secBaseY) & 15;
+                    int lyEnd = Math.min(maxY, secBaseY + 15) & 15;
+
+                    if (onlyAir) {
+                        for (int ly = lyStart; ly <= lyEnd; ly++) {
+                            for (int lz = lzStart; lz <= lzEnd; lz++) {
+                                for (int lx = lxStart; lx <= lxEnd; lx++) {
+                                    if (sec.getBlockState(lx, ly, lz).is(Blocks.VOID_AIR)) {
+                                        voidAirCount++;
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        boolean hasFluid = sec.hasFluid();
+                        for (int ly = lyStart; ly <= lyEnd; ly++) {
+                            for (int lz = lzStart; lz <= lzEnd; lz++) {
+                                for (int lx = lxStart; lx <= lxEnd; lx++) {
+                                    BlockState st = sec.getBlockState(lx, ly, lz);
+                                    if (st.is(Blocks.VOID_AIR)) {
+                                        voidAirCount++;
+                                        continue;
+                                    }
+                                    if (st.isAir()) {
+                                        continue;
+                                    }
+                                    if (st.is(Blocks.FIRE) || st.is(Blocks.SOUL_FIRE)) {
+                                        fireCount++;
+                                    } else if (st.is(Blocks.MAGMA_BLOCK)) {
+                                        magmaCount++;
+                                    }
+                                    if (hasFluid) {
+                                        FluidState fs = st.getFluidState();
+                                        if (!fs.isEmpty()) {
+                                            if (isLavaFluid(fs)) {
+                                                lavaCount++;
+                                            } else if (isWaterFluid(fs)) {
+                                                waterCount++;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -812,11 +937,16 @@ public final class WorldInspector {
 
     private static JsonObject sortCountsJson(Map<String, Integer> counts, int limit) {
         JsonObject out = new JsonObject();
-        counts.entrySet().stream()
-                .sorted(Map.Entry.<String, Integer>comparingByValue(Comparator.reverseOrder())
-                        .thenComparing(Map.Entry::getKey))
-                .limit(limit)
-                .forEach(en -> out.addProperty(en.getKey(), en.getValue()));
+        if (counts == null || counts.isEmpty() || limit <= 0) {
+            return out;
+        }
+        List<Map.Entry<String, Integer>> entries = new ArrayList<>(counts.entrySet());
+        entries.sort(COUNT_DESC_KEY_ASC);
+        int cap = Math.min(limit, entries.size());
+        for (int i = 0; i < cap; i++) {
+            Map.Entry<String, Integer> en = entries.get(i);
+            out.addProperty(en.getKey(), en.getValue());
+        }
         return out;
     }
 

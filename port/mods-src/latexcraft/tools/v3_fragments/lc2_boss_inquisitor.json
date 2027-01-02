@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "worker": "lc2-boss-inquisitor",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.boss.inquisitor.ModArchInquisitorBossV3",
+      "method": "register",
+      "game_events_method": "registerGameEvents",
+      "order": 60
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.boss.inquisitor.client.ModArchInquisitorBossV3Client",
+      "method": "initClient",
+      "order": 60
+    }
+  ],
+  "creative_tab_items": {
+    "structure": [
+      "v3_inquisitor_summon_altar"
+    ],
+    "relics": [
+      "v3_inquisitor_seal_relic"
+    ],
+    "spawn_eggs": [
+      "v3_arch_inquisitor_spawn_egg"
+    ]
+  },
+  "lang_en": {
+    "entity.latexcraft.v3_arch_inquisitor": "Arch-Zealot High Inquisitor of Latex",
+    "block.latexcraft.v3_inquisitor_summon_altar": "Inquisitor Basilica Summon Altar",
+    "item.latexcraft.v3_inquisitor_seal_relic": "High Inquisitor's Crimson Seal Relic",
+    "item.latexcraft.v3_arch_inquisitor_spawn_egg": "Arch-Zealot High Inquisitor Spawn Egg",
+    "tooltip.latexcraft.v3_inquisitor_summon_altar.lore": "Consecrated crimson-gold lectern of the Grand Fanatic Basilica Sanctum.",
+    "tooltip.latexcraft.v3_inquisitor_summon_altar.usage": "Right-click to awaken the Arch-Zealot High Inquisitor of Latex and seal the arena.",
+    "tooltip.latexcraft.v3_inquisitor_seal_relic.lore": "Shattered cathedral ward core claimed from the High Inquisitor of Latex.",
+    "tooltip.latexcraft.v3_inquisitor_seal_relic.usage": "Right-click to invoke Sanctum Aegis (Resistance II, Fire Resistance, Absorption).",
+    "message.latexcraft.v3_inquisitor_summon_altar.summoned": "The Arch-Zealot High Inquisitor of Latex descends upon the Basilica Sanctum!",
+    "message.latexcraft.v3_inquisitor_summon_altar.peaceful": "The High Inquisitor cannot be awakened on Peaceful difficulty.",
+    "message.latexcraft.v3_inquisitor_summon_altar.boss_active": "An Arch-Zealot High Inquisitor already presides over this sanctum.",
+    "message.latexcraft.v3_inquisitor_summon_altar.cooldown": "The Basilica altar must recharge for %s more seconds.",
+    "message.latexcraft.v3_arch_inquisitor.arena_unsealed": "The High Inquisitor has fallen — the Basilica Sanctum wards are unsealed!",
+    "message.latexcraft.v3_inquisitor_seal_relic.activated": "Sanctum Aegis invoked: crimson-gold cathedral wards surround you!",
+    "subtitles.latexcraft.v3_inquisitor_chant": "High Inquisitor chants solemnly",
+    "subtitles.latexcraft.v3_inquisitor_cleave": "Censer-scythe cleaves the air",
+    "subtitles.latexcraft.v3_inquisitor_chains": "Rubber binding chains snap taut",
+    "subtitles.latexcraft.v3_inquisitor_ritual_nova": "Crimson ritual nova erupts",
+    "subtitles.latexcraft.v3_inquisitor_judgment_beam": "Judgment halo beam sears",
+    "subtitles.latexcraft.v3_inquisitor_hurt": "High Inquisitor armor rings",
+    "subtitles.latexcraft.v3_inquisitor_defeat": "High Inquisitor sanctum seal shatters"
+  },
+  "lang_it": {
+    "entity.latexcraft.v3_arch_inquisitor": "Arcizelota Alto Inquisitore del Lattice",
+    "block.latexcraft.v3_inquisitor_summon_altar": "Altare di Evocazione della Basilica dell'Inquisitore",
+    "item.latexcraft.v3_inquisitor_seal_relic": "Reliquia del Sigillo Cremisi dell'Alto Inquisitore",
+    "item.latexcraft.v3_arch_inquisitor_spawn_egg": "Uovo Generatore di Arcizelota Alto Inquisitore",
+    "tooltip.latexcraft.v3_inquisitor_summon_altar.lore": "Leggio consacrato cremisi e oro del Grande Santuario della Basilica Fanatica.",
+    "tooltip.latexcraft.v3_inquisitor_summon_altar.usage": "Clic destro per risvegliare l'Arcizelota Alto Inquisitore del Lattice e sigillare l'arena.",
+    "tooltip.latexcraft.v3_inquisitor_seal_relic.lore": "Nucleo infranto del sigillo della cattedrale strappato all'Alto Inquisitore del Lattice.",
+    "tooltip.latexcraft.v3_inquisitor_seal_relic.usage": "Clic destro per invocare l'Egida del Santuario (Resistenza II, Resistenza al Fuoco, Assorbimento).",
+    "message.latexcraft.v3_inquisitor_summon_altar.summoned": "L'Arcizelota Alto Inquisitore del Lattice discende sul Santuario della Basilica!",
+    "message.latexcraft.v3_inquisitor_summon_altar.peaceful": "L'Alto Inquisitore non può essere risvegliato in modalità Pacifica.",
+    "message.latexcraft.v3_inquisitor_summon_altar.boss_active": "Un Arcizelota Alto Inquisitore presiede già questo santuario.",
+    "message.latexcraft.v3_inquisitor_summon_altar.cooldown": "L'altare della Basilica deve ricaricarsi per altri %s secondi.",
+    "message.latexcraft.v3_arch_inquisitor.arena_unsealed": "L'Alto Inquisitore è caduto: i sigilli del Santuario della Basilica si sono spezzati!",
+    "message.latexcraft.v3_inquisitor_seal_relic.activated": "Egida del Santuario invocata: i sigilli cremisi e oro della cattedrale ti proteggono!",
+    "subtitles.latexcraft.v3_inquisitor_chant": "L'Alto Inquisitore intona un canto solenne",
+    "subtitles.latexcraft.v3_inquisitor_cleave": "La falce-turibolo fende l'aria",
+    "subtitles.latexcraft.v3_inquisitor_chains": "Le catene di gomma si tendono di scatto",
+    "subtitles.latexcraft.v3_inquisitor_ritual_nova": "Esplode la nova rituale cremisi",
+    "subtitles.latexcraft.v3_inquisitor_judgment_beam": "Il raggio dell'aureola del giudizio brucia",
+    "subtitles.latexcraft.v3_inquisitor_hurt": "La corazza dell'Alto Inquisitore risuona",
+    "subtitles.latexcraft.v3_inquisitor_defeat": "Il sigillo del santuario dell'Alto Inquisitore si frantuma"
+  },
+  "tags": {
+    "minecraft:block/mineable/pickaxe": [
+      "latexcraft:v3_inquisitor_summon_altar"
+    ],
+    "minecraft:block/needs_diamond_tool": [
+      "latexcraft:v3_inquisitor_summon_altar"
+    ],
+    "minecraft:block/wither_immune": [
+      "latexcraft:v3_inquisitor_summon_altar"
+    ],
+    "c:entity_type/bosses": [
+      "latexcraft:v3_arch_inquisitor"
+    ],
+    "latexcraft:entity_type/v3_bosses": [
+      "latexcraft:v3_arch_inquisitor"
+    ],
+    "minecraft:entity_type/fall_damage_immune": [
+      "latexcraft:v3_arch_inquisitor"
+    ],
+    "latexcraft:item/v3_boss_cores": [
+      "latexcraft:v3_inquisitor_seal_relic"
+    ]
+  },
+  "sounds_extra": {
+    "v3_inquisitor_chant": {
+      "subtitle": "subtitles.latexcraft.v3_inquisitor_chant",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_inquisitor_chant",
+          "volume": 0.58,
+          "attenuation_distance": 24
+        }
+      ]
+    },
+    "v3_inquisitor_cleave": {
+      "subtitle": "subtitles.latexcraft.v3_inquisitor_cleave",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_inquisitor_cleave",
+          "volume": 0.82,
+          "attenuation_distance": 28
+        }
+      ]
+    },
+    "v3_inquisitor_chains": {
+      "subtitle": "subtitles.latexcraft.v3_inquisitor_chains",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_inquisitor_chains",
+          "volume": 0.80,
+          "attenuation_distance": 28
+        }
+      ]
+    },
+    "v3_inquisitor_ritual_nova": {
+      "subtitle": "subtitles.latexcraft.v3_inquisitor_ritual_nova",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_inquisitor_ritual_nova",
+          "volume": 0.84,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_inquisitor_judgment_beam": {
+      "subtitle": "subtitles.latexcraft.v3_inquisitor_judgment_beam",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_inquisitor_judgment_beam",
+          "volume": 0.85,
+          "attenuation_distance": 32
+        }
+      ]
+    },
+    "v3_inquisitor_hurt": {
+      "subtitle": "subtitles.latexcraft.v3_inquisitor_hurt",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_inquisitor_hurt",
+          "volume": 0.78,
+          "attenuation_distance": 24
+        }
+      ]
+    },
+    "v3_inquisitor_defeat": {
+      "subtitle": "subtitles.latexcraft.v3_inquisitor_defeat",
+      "sounds": [
+        {
+          "name": "latexcraft:v3_inquisitor_defeat",
+          "volume": 0.85,
+          "attenuation_distance": 32
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_crystalline_latex",
+  "features": [
+    "latexcraft:v3_geo_crystal_crowned_monoliths"
+  ],
+  "step": "local_modifications"
+}

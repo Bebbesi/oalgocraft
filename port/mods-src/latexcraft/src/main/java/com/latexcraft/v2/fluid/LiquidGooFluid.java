@@ -32,13 +32,14 @@ import org.jspecify.annotations.Nullable;
  * bubbling iridescent surface particles.
  */
 public abstract class LiquidGooFluid extends BaseFlowingFluid {
-    public static final float VISCOSITY_DRAG = 0.42f;
-    public static final double HORIZONTAL_DAMPING = 0.46;
-    public static final double VERTICAL_DAMPING = 0.54;
-    public static final double BUOYANCY_UPWARD_ACCEL = 0.006;
-    public static final double SWIM_UP_ACCEL = 0.025;
-    public static final float SWIM_ACCELERATION = 0.011f;
-    public static final double ITEM_MOVEMENT_MULTIPLIER = 0.65;
+    public static final float VISCOSITY_DRAG = 0.74f;
+    public static final double HORIZONTAL_DAMPING = 0.74;
+    public static final double VERTICAL_DAMPING = 0.76;
+    public static final double BUOYANCY_UPWARD_ACCEL = 0.012;
+    public static final double SWIM_UP_ACCEL = 0.042;
+    public static final float SWIM_ACCELERATION = 0.042f;
+    public static final float SPRINT_SWIM_MULTIPLIER = 1.20f;
+    public static final double ITEM_MOVEMENT_MULTIPLIER = 0.86;
     public static final int FLOW_TICK_DELAY = 24;
     public static final int SLOPE_FIND_DISTANCE = 2;
     public static final int DROP_OFF = 2;
@@ -107,7 +108,10 @@ public abstract class LiquidGooFluid extends BaseFlowingFluid {
     @Override
     public boolean move(LivingEntity entity, Vec3 movementVector, double gravity) {
         double oldY = entity.getY();
-        entity.moveRelative(SWIM_ACCELERATION, movementVector);
+        float accel = entity.isSprinting()
+                ? SWIM_ACCELERATION * SPRINT_SWIM_MULTIPLIER
+                : SWIM_ACCELERATION;
+        entity.moveRelative(accel, movementVector);
         entity.move(MoverType.SELF, entity.getDeltaMovement());
 
         Vec3 current = entity.getDeltaMovement();
@@ -124,9 +128,9 @@ public abstract class LiquidGooFluid extends BaseFlowingFluid {
         double nextVz = V2LiquidBlock.computeViscousHorizontal(current.z, HORIZONTAL_DAMPING);
         entity.setDeltaMovement(nextVx, nextVy, nextVz);
 
-        // Still allow climbing out onto an adjacent 1-block ledge so entities are never soft-locked.
+        // Allow climbing cleanly out onto an adjacent 1-block ledge with zero soft-lock.
         if (entity.horizontalCollision && entity.isFree(nextVx, nextVy + 0.6 - entity.getY() + oldY, nextVz)) {
-            entity.setDeltaMovement(nextVx, 0.24, nextVz);
+            entity.setDeltaMovement(nextVx, 0.30, nextVz);
         }
         return true;
     }

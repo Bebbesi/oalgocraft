@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_spire_ember_thistle"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ember_thistle",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ember_thistle",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ember_thistle",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ember_thistle_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ember_thistle_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ember_thistle_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ember_thistle_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ember_thistle_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ember_thistle_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ember_thistle_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_spire_ember_thistle_var3",
+        "y": 270
+      }
+    ]
+  }
+}

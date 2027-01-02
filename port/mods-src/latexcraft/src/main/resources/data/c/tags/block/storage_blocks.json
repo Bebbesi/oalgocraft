@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:abyssal_latexite_block",
+    "latexcraft:aether_elastomer_block",
+    "latexcraft:carbon_black_block",
+    "latexcraft:chrome_ferrite_block",
+    "latexcraft:cinnabar_resin_block",
+    "latexcraft:elastium_block",
+    "latexcraft:ferro_polymer_block",
+    "latexcraft:obsidian_quartz_block",
+    "latexcraft:phosphor_latexite_block",
+    "latexcraft:prismatic_amber_block",
+    "latexcraft:raw_abyssal_latexite_block",
+    "latexcraft:raw_chrome_ferrite_block",
+    "latexcraft:raw_elastium_block",
+    "latexcraft:raw_ferro_polymer_block",
+    "latexcraft:raw_vulcanite_block",
+    "latexcraft:silicone_beryl_block",
+    "latexcraft:vulcanite_block"
+  ]
+}

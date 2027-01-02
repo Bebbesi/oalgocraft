@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:prismatic_amber_block"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "latexcraft:blocks/prismatic_amber_block"
+}

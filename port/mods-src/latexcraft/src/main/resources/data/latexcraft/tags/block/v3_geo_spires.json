@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_geo_spire_abyssal_glow_fang",
+    "latexcraft:v3_geo_spire_crystal_crowned_pinnacle",
+    "latexcraft:v3_geo_spire_emissive_obsidian_needle",
+    "latexcraft:v3_geo_spire_emissive_vein_shaft",
+    "latexcraft:v3_geo_spire_molten_vein_spike",
+    "latexcraft:v3_geo_spire_rubber_stalactite",
+    "latexcraft:v3_geo_spire_rubber_stalagmite",
+    "latexcraft:v3_geo_spire_thermal_chimney_vent",
+    "latexcraft:v3_geo_spire_twisted_basalt_fang",
+    "latexcraft:v3_geo_spire_vulcanized_base",
+    "latexcraft:v3_geo_spire_vulcanized_shaft",
+    "latexcraft:v3_geo_spire_vulcanized_tip"
+  ]
+}

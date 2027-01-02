@@ -17,6 +17,7 @@ ITEM_AGES_FILE = REGISTRY_DIR / "item_ages.tsv"
 DIMENSIONS_FILE = REGISTRY_DIR / "dimensions.txt"
 GEAR_FILE = ROOT / "scripts" / "gear_spec.json"
 sys.path.insert(0, str(ROOT / "scripts"))
+import ci_registry  # noqa: E402
 import structure_ages  # noqa: E402
 
 FALLBACK_LOG_RE = re.compile(r"\[oalgocraft\]\s+(\d+)\s+items?\s+in\s+(\d+)\s+namespaces?\s+fall back to fallback_age=(\d+)")
@@ -62,6 +63,105 @@ def check_server_log_fallbacks(log_file: Path) -> list[str]:
         if FALLBACK_LOG_RE.search(line):
             errors.append("server log fallback_age regression: " + line.strip())
     return errors
+
+
+def check_latexcraft_source_coverage(config: dict, root: Path = ROOT) -> tuple[list[str], dict[str, int]]:
+    """Verify all source-declared LatexCraft items, structures, biomes, and dimensions stay cleanly Age-mapped."""
+    mod_res = root / "port" / "mods-src" / "latexcraft" / "src" / "main" / "resources"
+    if not mod_res.is_dir():
+        return [], {}
+    errors: list[str] = []
+
+    if config.get("namespaces", {}).get("latexcraft") != 9:
+        errors.append(
+            f"latexcraft namespace must map to Age 9 (SpawnGateEvents entity gating), got {config.get('namespaces', {}).get('latexcraft')!r}"
+        )
+
+    dim_dir = mod_res / "data" / "latexcraft" / "dimension"
+    dims = sorted(
+        "latexcraft:" + p.relative_to(dim_dir).with_suffix("").as_posix()
+        for p in dim_dir.rglob("*.json")
+    ) if dim_dir.is_dir() else []
+    mapped_dims = config.get("dimensions", {})
+    for dim_id in dims:
+        if mapped_dims.get(dim_id) != 9:
+            errors.append(f"latexcraft dimension {dim_id}: expected Age 9 in ages.json -> dimensions, got {mapped_dims.get(dim_id)!r}")
+
+    item_dir = mod_res / "assets" / "latexcraft" / "items"
+    items: set[str] = {
+        "latexcraft:" + p.relative_to(item_dir).with_suffix("").as_posix()
+        for p in item_dir.rglob("*.json")
+    } if item_dir.is_dir() else set()
+
+    raw_tags: dict[str, set[str]] = {}
+    for data_base in (mod_res / "data", root / "kubejs" / "data"):
+        if not data_base.is_dir():
+            continue
+        for ns_dir in sorted(data_base.iterdir()):
+            tdir = ns_dir / "tags" / "item"
+            if not tdir.is_dir():
+                continue
+            for tf in sorted(tdir.rglob("*.json")):
+                tid = f"{ns_dir.name}:" + tf.relative_to(tdir).with_suffix("").as_posix()
+                data = json.loads(tf.read_text(encoding="utf-8"))
+                vals = raw_tags.setdefault(tid, set())
+                for entry in data.get("values", []):
+                    val = entry.get("id") if isinstance(entry, dict) else entry
+                    if isinstance(val, str):
+                        vals.add(val)
+
+    def _expand(tid: str, seen: set[str]) -> set[str]:
+        if tid in seen:
+            return set()
+        seen.add(tid)
+        out: set[str] = set()
+        for v in raw_tags.get(tid, ()):
+            if v.startswith("#"):
+                out |= _expand(v[1:], seen)
+            else:
+                out.add(v)
+        return out
+
+    item_tags: dict[str, set[str]] = {}
+    for tid in raw_tags:
+        for member in _expand(tid, set()):
+            if member.startswith("latexcraft:"):
+                item_tags.setdefault(member, set()).add(tid)
+                items.add(member)
+
+    resolved = ci_registry.resolve_ages(config, sorted(items), item_tags)
+    for item_id, (age, source) in sorted(resolved.items()):
+        if source == "fallback_age":
+            errors.append(f"{item_id}: fell back to fallback_age={age}")
+        elif item_id == "latexcraft:latex_codex":
+            if age != 1:
+                errors.append(f"latexcraft:latex_codex: expected Age 1, got Age {age} ({source})")
+        elif age != 9 and not (age == 16 and source.startswith("pattern ") and any(k in source for k in ("creative", "debug", "admin"))):
+            errors.append(f"{item_id}: expected Age 9, got Age {age} ({source})")
+
+    s_rules = structure_ages.StructureRules(config)
+    if s_rules.namespaces.get("latexcraft") != 9:
+        errors.append(
+            f"latexcraft structure namespace must map to Age 9, got {s_rules.namespaces.get('latexcraft')!r}"
+        )
+    struct_dir = mod_res / "data" / "latexcraft" / "worldgen" / "structure"
+    structs = sorted(
+        "latexcraft:" + p.relative_to(struct_dir).with_suffix("").as_posix()
+        for p in struct_dir.rglob("*.json")
+    ) if struct_dir.is_dir() else []
+    for sid in structs:
+        s_age, s_src = s_rules.resolve(sid)
+        if s_src == "fallback_age" or s_age != 9:
+            errors.append(f"structure {sid}: expected Age 9, got Age {s_age} ({s_src})")
+
+    biome_dir = mod_res / "data" / "latexcraft" / "worldgen" / "biome"
+    biomes = list(biome_dir.rglob("*.json")) if biome_dir.is_dir() else []
+    return errors, {
+        "items": len(items),
+        "structures": len(structs),
+        "biomes": len(biomes),
+        "dimensions": len(dims),
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -115,6 +215,8 @@ def main(argv: list[str] | None = None) -> int:
     s_errors, s_warnings = structure_ages.check(rules, registry)
     s_errors += structure_ages.codex_landmark_errors(rules, registry)
     errors += s_errors
+    lc_errors, lc_stats = check_latexcraft_source_coverage(config)
+    errors += lc_errors
     for w in s_warnings:
         print(f"warning: {w}")
     if errors:
@@ -122,9 +224,14 @@ def main(argv: list[str] | None = None) -> int:
         for error in errors[:80]:
             print(f" - {error}")
         return 1
+    lc_note = (
+        f"; latexcraft source audit: {lc_stats['items']} items, {lc_stats['structures']} structures, "
+        f"{lc_stats['biomes']} biomes, {lc_stats['dimensions']} dim(s) clean"
+        if lc_stats else ""
+    )
     print(f"PASS: {len(ages)} Ages, {len(ids)} registry items covered by {len(ns)} namespace rules, {len(item_map)} exact item rules, {len(config.get('patterns', []))} ordered patterns, {len(config.get('tags', {}))} tag rules; "
           f"{len(registry)} structures covered by {len(rules.namespaces)} structure namespace rules, "
-          f"{len(rules.ids)} ids, {len(rules.patterns)} patterns, {len(structure_ages.BOSS_STRUCTURES)} boss anchors held.")
+          f"{len(rules.ids)} ids, {len(rules.patterns)} patterns, {len(structure_ages.BOSS_STRUCTURES)} boss anchors held{lc_note}.")
     return 0
 
 

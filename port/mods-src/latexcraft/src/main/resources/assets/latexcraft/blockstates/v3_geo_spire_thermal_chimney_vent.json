@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_geo_spire_thermal_chimney_vent",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_thermal_chimney_vent",
+        "y": 90,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_thermal_chimney_vent",
+        "y": 180,
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/v3_geo_spire_thermal_chimney_vent",
+        "y": 270,
+        "weight": 1
+      }
+    ]
+  }
+}

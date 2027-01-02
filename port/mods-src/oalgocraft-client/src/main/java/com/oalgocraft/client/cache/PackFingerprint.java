@@ -14,7 +14,6 @@ import net.neoforged.neoforge.resource.JarContentsPackResources;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -28,22 +27,47 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.WeakHashMap;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
 
 /**
- * Computes strict, deterministic SHA-256 fingerprints for active resource packs
- * and game mod/resourcepack directories so disk caches invalidate immediately
- * whenever any pack, JAR, or namespace is added, removed, reordered, or modified.
+ * Computes strict, deterministic SHA-256 fingerprints for active resource packs.
+ *
+ * <p>{@link #forSounds(ResourceManager)} is strictly domain-scoped to {@code assets/<ns>/sounds.json}
+ * files in exact pack priority order: packs with zero {@code sounds.json} files contribute nothing,
+ * so updating unrelated mods, editing {@code lang/} files, or regenerating non-sound dynamic packs
+ * never invalidates {@link SoundDefinitionsDiskCache}.
  */
 public final class PackFingerprint {
     public static final String CACHE_DIR_NAME = ".oalgocraft-cache";
     private static final HexFormat HEX = HexFormat.of();
 
-    private record CachedFingerprint(WeakReference<ResourceManager> managerRef, PackFingerprint fingerprint) {}
+    private static final Map<ResourceManager, FingerprintSlot> FULL_CACHE = new WeakHashMap<>();
+    private static final Map<ResourceManager, FingerprintSlot> SOUNDS_CACHE = new WeakHashMap<>();
 
-    private static volatile CachedFingerprint cachedManagerFingerprint;
+    private static final class FingerprintSlot {
+        volatile PackFingerprint value;
+
+        PackFingerprint getOrCompute(Supplier<PackFingerprint> computer) {
+            PackFingerprint cached = this.value;
+            if (cached != null) {
+                return cached;
+            }
+            synchronized (this) {
+                cached = this.value;
+                if (cached == null) {
+                    cached = computer.get();
+                    this.value = cached;
+                }
+                return cached;
+            }
+        }
+    }
 
     private final byte[] sha256;
     private final String shortHex;
@@ -69,16 +93,111 @@ public final class PackFingerprint {
         return gameDir.resolve(CACHE_DIR_NAME);
     }
 
-    public static PackFingerprint forResourceManager(ResourceManager resourceManager) {
-        // ReloadableResourceManager.createReload builds a fresh MultiPackResourceManager on every reload,
-        // so caching by identity reuses one fingerprint across ClientLanguage.loadFrom and SoundManager.prepare.
-        boolean cacheable = resourceManager instanceof MultiPackResourceManager;
-        if (cacheable) {
-            CachedFingerprint cached = cachedManagerFingerprint;
-            if (cached != null && cached.managerRef().get() == resourceManager) {
-                return cached.fingerprint();
+    /**
+     * Computes a domain-scoped SHA-256 fingerprint covering ONLY packs and raw bytes of
+     * {@code assets/<ns>/sounds.json} in exact active pack priority order.
+     *
+     * <p>Packs containing zero {@code sounds.json} files are skipped completely, making
+     * {@link SoundDefinitionsDiskCache} immune to unrelated mod updates, localization edits,
+     * file {@code mtime} churn, and non-sound dynamic resource packs, while immediately
+     * invalidating on any 1-byte {@code sounds.json} edit or priority reorder.
+     */
+    public static PackFingerprint forSounds(ResourceManager resourceManager) {
+        if (resourceManager == null) {
+            return computeFromDescriptors(List.of("SOUNDS_FP_V1"));
+        }
+        return getCachedOrCompute(SOUNDS_CACHE, resourceManager, () -> {
+            try (Stream<PackResources> packs = resourceManager.listPacks()) {
+                return forSounds(packs);
+            }
+        });
+    }
+
+    static PackFingerprint forSounds(Stream<PackResources> packs) {
+        List<String> descriptors = new ArrayList<>(256);
+        descriptors.add("SOUNDS_FP_V1");
+        MessageDigest fileMd = sha256Digest();
+        byte[] buf = new byte[8192];
+        packs.forEach(pack -> appendSoundsContent(descriptors, pack, fileMd, buf));
+        return computeFromDescriptors(descriptors);
+    }
+
+    private static void appendSoundsContent(
+            List<String> out, PackResources pack, MessageDigest fileMd, byte[] buf) {
+        if (pack == null) {
+            return;
+        }
+        Set<String> rawNamespaces = pack.getNamespaces(PackType.CLIENT_RESOURCES);
+        if (rawNamespaces == null || rawNamespaces.isEmpty()) {
+            return;
+        }
+        Set<String> namespaces = rawNamespaces.size() == 1 ? rawNamespaces : new TreeSet<>(rawNamespaces);
+        for (String namespace : namespaces) {
+            if (namespace == null || namespace.isEmpty()) {
+                continue;
+            }
+            Identifier soundsId = Identifier.fromNamespaceAndPath(namespace, "sounds.json");
+            IoSupplier<InputStream> supplier = pack.getResource(PackType.CLIENT_RESOURCES, soundsId);
+            if (supplier == null) {
+                continue;
+            }
+            try (InputStream in = supplier.get()) {
+                if (in == null) {
+                    continue;
+                }
+                fileMd.reset();
+                long totalBytes = 0L;
+                int read;
+                while ((read = in.read(buf)) >= 0) {
+                    if (read > 0) {
+                        fileMd.update(buf, 0, read);
+                        totalBytes += read;
+                    }
+                }
+                out.add("S|" + namespace + "|" + totalBytes + "|" + HEX.formatHex(fileMd.digest()));
+            } catch (IOException | RuntimeException e) {
+                out.add("S|" + namespace + "|unreadable|" + safePackId(pack));
             }
         }
+    }
+
+    private static String safePackId(PackResources pack) {
+        try {
+            String id = pack.packId();
+            return id != null ? id : pack.getClass().getName();
+        } catch (Throwable ignored) {
+            return pack.getClass().getName();
+        }
+    }
+
+    public static PackFingerprint forResourceManager(ResourceManager resourceManager) {
+        if (resourceManager == null) {
+            return computeFromDescriptors(List.of());
+        }
+        // ReloadableResourceManager.createReload builds a fresh MultiPackResourceManager on every reload,
+        // so single-flight caching per ResourceManager identity safely reuses one fingerprint across threads.
+        if (resourceManager instanceof MultiPackResourceManager) {
+            return getCachedOrCompute(FULL_CACHE, resourceManager, () -> computeFullResourceManager(resourceManager));
+        }
+        return computeFullResourceManager(resourceManager);
+    }
+
+    private static PackFingerprint getCachedOrCompute(
+            Map<ResourceManager, FingerprintSlot> cache,
+            ResourceManager resourceManager,
+            Supplier<PackFingerprint> computer) {
+        FingerprintSlot slot;
+        synchronized (cache) {
+            slot = cache.get(resourceManager);
+            if (slot == null) {
+                slot = new FingerprintSlot();
+                cache.put(resourceManager, slot);
+            }
+        }
+        return slot.getOrCompute(computer);
+    }
+
+    private static PackFingerprint computeFullResourceManager(ResourceManager resourceManager) {
         List<String> descriptors = new ArrayList<>();
 
         // 1. Active pack stack in exact priority order
@@ -116,11 +235,7 @@ public final class PackFingerprint {
             appendDirectoryEntries(descriptors, "R", gameDir.resolve("resourcepacks"));
         }
 
-        PackFingerprint fp = computeFromDescriptors(descriptors);
-        if (cacheable) {
-            cachedManagerFingerprint = new CachedFingerprint(new WeakReference<>(resourceManager), fp);
-        }
-        return fp;
+        return computeFromDescriptors(descriptors);
     }
 
     /**

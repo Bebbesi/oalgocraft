@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 1304561693,
+    "separation": 10,
+    "spacing": 22
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:v3_str_sm_cavern_drill_cache",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_spore_lantern_shrine",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_subterranean_goo_trap_alcove",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:v3_str_sm_catacomb_bone_reliquary",
+      "weight": 3
+    }
+  ]
+}

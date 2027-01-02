@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_str_dung_abyssal_geode_prison",
+    "latexcraft:v3_str_dung_containment_sublevel9",
+    "latexcraft:v3_str_dung_deep_elastomer_reliquary",
+    "latexcraft:v3_str_dung_fanatic_catacombs",
+    "latexcraft:v3_str_dung_flooded_biolum_vault",
+    "latexcraft:v3_str_dung_molten_crucible_mines"
+  ]
+}

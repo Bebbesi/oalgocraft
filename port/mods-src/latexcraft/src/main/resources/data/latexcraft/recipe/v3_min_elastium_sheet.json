@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EE",
+    "RR"
+  ],
+  "key": {
+    "E": "latexcraft:elastium_ingot",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:elastium_sheet",
+    "count": 4
+  }
+}

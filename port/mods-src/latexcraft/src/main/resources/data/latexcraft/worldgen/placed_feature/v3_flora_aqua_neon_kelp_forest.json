@@ -1,0 +1,94 @@
+{
+  "feature": "latexcraft:v3_flora_aqua_neon_kelp_forest",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 5
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "OCEAN_FLOOR_WG"
+    },
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "minecraft:count",
+      "count": 14
+    },
+    {
+      "type": "minecraft:offset",
+      "x": {
+        "type": "minecraft:trapezoid",
+        "min": -5,
+        "max": 5,
+        "plateau": 0
+      },
+      "y": {
+        "type": "minecraft:trapezoid",
+        "min": -2,
+        "max": 2,
+        "plateau": 0
+      },
+      "z": {
+        "type": "minecraft:trapezoid",
+        "min": -5,
+        "max": 5,
+        "plateau": 0
+      }
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "minecraft:water",
+              "latexcraft:black_liquid_latex_block",
+              "latexcraft:white_liquid_latex_block",
+              "latexcraft:liquid_goo_block"
+            ]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "latexcraft:dim_rubber_grass",
+              "latexcraft:glossy_obsidian_turf",
+              "latexcraft:latex_basin_mud",
+              "latexcraft:vulcanized_cobble",
+              "latexcraft:rubber_waste_rock",
+              "latexcraft:citadel_slate_block",
+              "latexcraft:crimson_resin_stone",
+              "latexcraft:vulcanized_basalt",
+              "latexcraft:metallic_rubber_shale",
+              "latexcraft:striated_rubber_strata",
+              "latexcraft:mossy_vulcanized_cobble",
+              "latexcraft:resin_veined_slate",
+              "latexcraft:pearlescent_latex_shale",
+              "latexcraft:goo_infused_basalt",
+              "latexcraft:glowing_mycelium_turf",
+              "latexcraft:mossy_rubber_slate",
+              "latexcraft:velvet_mossy_obsidian",
+              "latexcraft:cracked_amethyst_basalt",
+              "minecraft:obsidian",
+              "minecraft:crying_obsidian",
+              "minecraft:basalt",
+              "minecraft:blackstone",
+              "minecraft:deepslate"
+            ],
+            "offset": [
+              0,
+              -1,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

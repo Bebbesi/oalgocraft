@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -51,6 +52,9 @@ public final class FbxCompanionBridge {
     public static final String DEFAULT_ENTITY_ANIMATION_STATE_JSON =
             "{\"active\":false,\"explicitBase\":false,\"explicitOverlay\":false,"
                     + "\"blending\":false,\"baseWeight\":0.0,\"overlayWeight\":0.0}";
+    public static final String DEFAULT_CLIP_SOURCE_INFO_JSON =
+            "{\"totalCount\":0,\"bakedCount\":0,\"proceduralCount\":0,\"loadedBakedCount\":0,"
+                    + "\"packCount\":0,\"bakedRatio\":0.0,\"categories\":[]}";
     public static final float MIN_GOGOLOCO_HEIGHT_OFFSET = -1.0f;
     public static final float MAX_GOGOLOCO_HEIGHT_OFFSET = 1.5f;
     public static final float DEFAULT_ANIMATION_SPEED = 1.0f;
@@ -59,6 +63,9 @@ public final class FbxCompanionBridge {
     public static final float DEFAULT_ANIMATION_BLEND_SEC = 0.30f;
     public static final float MIN_ANIMATION_BLEND_SEC = 0.0f;
     public static final float MAX_ANIMATION_BLEND_SEC = 3.0f;
+    public static final float MIN_EXPRESSION_BLEND_SEC = 0.05f;
+    public static final float MAX_EXPRESSION_BLEND_SEC = 2.0f;
+    public static final float DEFAULT_EXPRESSION_BLEND_SEC = 0.25f;
     public static final float MAX_LOOK_YAW_DEG = 75.0f;
     public static final float MAX_LOOK_PITCH_DEG = 45.0f;
     public static final double DEFAULT_OWNER_LOOK_RANGE = 12.0;
@@ -66,17 +73,82 @@ public final class FbxCompanionBridge {
 
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.fbx");
     private static final int MAX_MOUTH_CACHE_ENTRIES = 256;
+    private static final int PARSE_CACHE_SIZE = 16;
+    private static final int PARSE_CACHE_MASK = PARSE_CACHE_SIZE - 1;
+    private static final String DEFAULT_GOGOLOCO_STORAGE_JSON =
+            "{\"heightOffset\":0.0,\"poseLock\":false,\"autoStand\":true}";
 
-    private static final ConcurrentHashMap<UUID, Float> MOUTH_STATE = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<UUID, SyncedMenuSnapshot> LAST_SYNCED_MENU_STATE =
+    private static final ConcurrentHashMap<UUID, EntityBridgeState> ENTITY_STATE =
             new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<UUID, SyncedAnimationSnapshot> LAST_SYNCED_ANIM_STATE =
-            new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<UUID, SmoothLookSnapshot> SMOOTH_LOOK_STATE =
-            new ConcurrentHashMap<>();
+    private static volatile EntityBridgeState lastEntityState = null;
+
+    private static final AtomicReferenceArray<GoGoParseCacheSlot> GOGO_PARSE_CACHE =
+            new AtomicReferenceArray<>(PARSE_CACHE_SIZE);
+    private static final AtomicReferenceArray<AnimParseCacheSlot> ANIM_PARSE_CACHE =
+            new AtomicReferenceArray<>(PARSE_CACHE_SIZE);
+    private static final AtomicReferenceArray<ExprParseCacheSlot> EXPR_PARSE_CACHE =
+            new AtomicReferenceArray<>(PARSE_CACHE_SIZE);
+    private static final AtomicReferenceArray<EffectiveMenuCacheSlot> EFFECTIVE_MENU_CACHE =
+            new AtomicReferenceArray<>(PARSE_CACHE_SIZE);
     private static final Object INIT_LOCK = new Object();
 
-    private record SyncedMenuSnapshot(String modelKey, String menuJson) {
+    private static final class EntityBridgeState {
+        final UUID entityId;
+        volatile float mouthOpenness = 0.0f;
+        volatile boolean mouthTracked = false;
+        volatile boolean speakingTracked = false;
+        volatile String lastSyncedModel = null;
+        volatile String lastSyncedMenuJson = null;
+        volatile SyncedAnimationSnapshot lastSyncedAnim = null;
+        volatile SyncedExpressionSnapshot lastSyncedExpr = null;
+        volatile String lastSyncedExprJson = null;
+        volatile int lastSyncedExprJsonHash = 0;
+        volatile boolean lastSyncedExprJsonSet = false;
+        volatile boolean hasSmoothLook = false;
+        volatile float smoothLookYaw = 0.0f;
+        volatile float smoothLookPitch = 0.0f;
+        volatile float smoothLookLastAge = 0.0f;
+
+        EntityBridgeState(UUID entityId) {
+            this.entityId = entityId;
+        }
+
+        boolean isTrackedForClear() {
+            return mouthTracked
+                    || speakingTracked
+                    || lastSyncedModel != null
+                    || lastSyncedAnim != null
+                    || lastSyncedExpr != null
+                    || hasSmoothLook;
+        }
+    }
+
+    private record GoGoParseCacheSlot(String raw, int hash, GoGoLocoRenderParams params) {
+    }
+
+    private record AnimParseCacheSlot(String raw, int hash, AnimationRenderParams params) {
+    }
+
+    private record ExprParseCacheSlot(String raw, int hash, ExpressionWeightsRenderParams params) {
+    }
+
+    private record EffectiveMenuCacheSlot(
+            String menuJson,
+            int menuHash,
+            String legacyPath,
+            EffectiveMenuState result
+    ) {
+    }
+
+    /**
+     * Cached client render-frame menu key and effective overrides after optional v5 legacy
+     * fallback expression stripping.
+     */
+    public record EffectiveMenuState(String menuKey, Map<String, Float> menuOverrides) {
+        public static final EffectiveMenuState EMPTY = new EffectiveMenuState("{}", Map.of());
+    }
+
+    private record SyncedExpressionSnapshot(Map<String, Float> weights, float blendSec) {
     }
 
     private record SyncedAnimationSnapshot(
@@ -90,11 +162,16 @@ public final class FbxCompanionBridge {
     ) {
     }
 
-    private record SmoothLookSnapshot(float yawDeg, float pitchDeg, float lastAgeTicks) {
-    }
+    private static final ApiHandles ABSENT = new ApiHandles(
+            null, null, null, null, null, null, null, null, null, null, null, null,
+            null, null, null, null, null, null, null,
+            null, null,
+            null, null, null, null, null,
+            null, null, null,
+            false, false, false, false, false
+    );
 
     private static volatile String apiClassName = DEFAULT_API_CLASS;
-    private static volatile boolean initialized = false;
     private static volatile ApiHandles handles = null;
 
     private FbxCompanionBridge() {
@@ -171,6 +248,26 @@ public final class FbxCompanionBridge {
     }
 
     /**
+     * Parsed client-side FBXCraft v5 smooth expression crossfade parameters synced from the
+     * server's {@code CompanionAutoEmoteController} via {@code OalgoCompanionEntity}.
+     */
+    public record ExpressionWeightsRenderParams(
+            Map<String, Float> weights,
+            float blendSec,
+            String legacyFallbackPath,
+            boolean active
+    ) {
+        public static final ExpressionWeightsRenderParams EMPTY =
+                new ExpressionWeightsRenderParams(Map.of(), DEFAULT_EXPRESSION_BLEND_SEC, "", false);
+
+        public ExpressionWeightsRenderParams {
+            weights = weights == null || weights.isEmpty() ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(weights));
+            blendSec = clampExpressionBlendSec(blendSec);
+            legacyFallbackPath = legacyFallbackPath == null ? "" : legacyFallbackPath.trim();
+        }
+    }
+
+    /**
      * Smoothed relative head/eye gaze target in Minecraft degrees ({@code +relYawDeg} = entity's right,
      * {@code +relPitchDeg} = down).
      */
@@ -212,22 +309,82 @@ public final class FbxCompanionBridge {
             MethodHandle clearEntityAnimation,
             MethodHandle listAnimationsJson,
             MethodHandle getEntityAnimationStateJson,
-            MethodHandle setEntityLookTarget
+            MethodHandle setEntityLookTarget,
+            // Optional v5 FbxEntityApi extensions (gracefully null on v1/v2/v3/v4 fbxskins builds)
+            MethodHandle setEntitySpeakingState,
+            MethodHandle setEntityExpressionWeights,
+            MethodHandle getClipSourceInfoJson,
+            // Precomputed capability flags (trusted final record fields)
+            boolean hasV3Radial,
+            boolean hasV3Preview,
+            boolean hasV4Anim,
+            boolean hasV4Look,
+            boolean hasV5
     ) {
     }
 
     private static ApiHandles resolveHandles() {
-        if (initialized) {
-            return handles;
+        ApiHandles h = handles;
+        if (h != null) {
+            return h == ABSENT ? null : h;
         }
+        return resolveHandlesSlow();
+    }
+
+    private static ApiHandles resolveHandlesSlow() {
         synchronized (INIT_LOCK) {
-            if (initialized) {
-                return handles;
+            ApiHandles h = handles;
+            if (h != null) {
+                return h == ABSENT ? null : h;
             }
-            handles = lookupApiHandles(apiClassName);
-            initialized = true;
-            return handles;
+            ApiHandles resolved = lookupApiHandles(apiClassName);
+            handles = (resolved != null) ? resolved : ABSENT;
+            return resolved;
         }
+    }
+
+    private static boolean isHandleAvailable(ApiHandles h) {
+        if (h == null || h.isAvailable == null) {
+            return false;
+        }
+        try {
+            return (boolean) h.isAvailable.invokeExact();
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.isAvailable failed: {}", t.toString());
+            return false;
+        }
+    }
+
+    private static EntityBridgeState getEntityState(UUID entityId) {
+        if (entityId == null) {
+            return null;
+        }
+        EntityBridgeState cached = lastEntityState;
+        if (cached != null && entityId.equals(cached.entityId)) {
+            return cached;
+        }
+        EntityBridgeState st = ENTITY_STATE.get(entityId);
+        if (st != null) {
+            lastEntityState = st;
+        }
+        return st;
+    }
+
+    private static EntityBridgeState getOrCreateEntityState(UUID entityId) {
+        EntityBridgeState cached = lastEntityState;
+        if (cached != null && entityId.equals(cached.entityId)) {
+            return cached;
+        }
+        EntityBridgeState st = ENTITY_STATE.get(entityId);
+        if (st == null) {
+            if (ENTITY_STATE.size() > MAX_MOUTH_CACHE_ENTRIES) {
+                ENTITY_STATE.clear();
+                lastEntityState = null;
+            }
+            st = ENTITY_STATE.computeIfAbsent(entityId, EntityBridgeState::new);
+        }
+        lastEntityState = st;
+        return st;
     }
 
     private static ApiHandles lookupApiHandles(String className) {
@@ -328,12 +485,28 @@ public final class FbxCompanionBridge {
             MethodHandle setEntityLookTarget = findOptionalStatic(lookup, apiClass, "setEntityLookTarget",
                     MethodType.methodType(boolean.class, UUID.class, float.class, float.class));
 
-            LOG.info("[oalgomind] Optional FBXCraft bridge bound to {} (v2={}, v3Radial={}, v3Preview={}, v4Anim={})",
+            // Optional v5 FbxEntityApi methods (null-safe on v1/v2/v3/v4 fbxskins builds)
+            MethodHandle setEntitySpeakingState = findOptionalStatic(lookup, apiClass, "setEntitySpeakingState",
+                    MethodType.methodType(boolean.class, UUID.class, boolean.class, float.class));
+            MethodHandle setEntityExpressionWeights = findOptionalStatic(lookup, apiClass, "setEntityExpressionWeights",
+                    MethodType.methodType(boolean.class, UUID.class, Map.class, float.class));
+            MethodHandle getClipSourceInfoJson = findOptionalStatic(lookup, apiClass, "getClipSourceInfoJson",
+                    MethodType.methodType(String.class));
+
+            boolean hasV3Radial = openEntityRadialMenu != null;
+            boolean hasV3Preview = renderEntityPreview != null;
+            boolean hasV4Anim = setEntityAnimation != null && clearEntityAnimation != null;
+            boolean hasV4Look = setEntityLookTarget != null;
+            boolean v5Api = setEntitySpeakingState != null
+                    && setEntityExpressionWeights != null
+                    && getClipSourceInfoJson != null;
+            LOG.info("[oalgomind] Optional FBXCraft bridge bound to {} (v2={}, v3Radial={}, v3Preview={}, v4Anim={}, v5Api={})",
                     className,
                     setEntityGoGoLoco != null && applyEntityPreset != null,
-                    openEntityRadialMenu != null,
-                    renderEntityPreview != null,
-                    setEntityAnimation != null && clearEntityAnimation != null && setEntityLookTarget != null);
+                    hasV3Radial,
+                    hasV3Preview,
+                    hasV4Anim && hasV4Look,
+                    v5Api);
             return new ApiHandles(
                     isAvailable,
                     registerExternalModel,
@@ -360,7 +533,15 @@ public final class FbxCompanionBridge {
                     clearEntityAnimation,
                     listAnimationsJson,
                     getEntityAnimationStateJson,
-                    setEntityLookTarget
+                    setEntityLookTarget,
+                    setEntitySpeakingState,
+                    setEntityExpressionWeights,
+                    getClipSourceInfoJson,
+                    hasV3Radial,
+                    hasV3Preview,
+                    hasV4Anim,
+                    hasV4Look,
+                    v5Api
             );
         } catch (ClassNotFoundException | NoClassDefFoundError ignored) {
             LOG.debug("[oalgomind] Optional FBXCraft API ({}) not present; using 64x64 PNG companion skins", className);
@@ -390,16 +571,7 @@ public final class FbxCompanionBridge {
 
     /** Returns {@code true} when FBXCraft's {@code FbxEntityApi} is installed and active. */
     public static boolean isAvailable() {
-        ApiHandles h = resolveHandles();
-        if (h == null) {
-            return false;
-        }
-        try {
-            return (boolean) h.isAvailable.invokeExact();
-        } catch (Throwable t) {
-            LOG.debug("[oalgomind] FbxEntityApi.isAvailable failed: {}", t.toString());
-            return false;
-        }
+        return isHandleAvailable(resolveHandles());
     }
 
     public static void registerExternalModel(String modelKey, Path modelDir) {
@@ -473,8 +645,8 @@ public final class FbxCompanionBridge {
             String poseName,
             Map<String, Float> menuOverrides
     ) {
-        if (entity == null || state == null || modelKey == null || modelKey.isBlank()
-                || CompanionProfile.isFbxExplicitlyDisabled(modelKey)) {
+        if (entity == null || state == null || modelKey == null || isBlankFast(modelKey)
+                || isFbxDisabledFast(modelKey)) {
             return false;
         }
         ApiHandles h = resolveHandles();
@@ -488,7 +660,7 @@ public final class FbxCompanionBridge {
             float clampedMouth = Float.isFinite(mouthOpenness)
                     ? Math.max(0.0f, Math.min(1.0f, mouthOpenness))
                     : 0.0f;
-            String safePose = (poseName == null || poseName.isBlank()) ? null : poseName;
+            String safePose = (poseName == null || isBlankFast(poseName)) ? null : poseName;
             Map<String, Float> safeMenu = (menuOverrides == null || menuOverrides.isEmpty()) ? null : menuOverrides;
             return (boolean) h.attach.invokeExact(entity, state, modelKey, clampedMouth, safePose, (Map) safeMenu);
         } catch (Throwable t) {
@@ -592,10 +764,11 @@ public final class FbxCompanionBridge {
         if (entityId == null) {
             return;
         }
-        MOUTH_STATE.remove(entityId);
-        LAST_SYNCED_MENU_STATE.remove(entityId);
-        LAST_SYNCED_ANIM_STATE.remove(entityId);
-        SMOOTH_LOOK_STATE.remove(entityId);
+        ENTITY_STATE.remove(entityId);
+        EntityBridgeState cached = lastEntityState;
+        if (cached != null && entityId.equals(cached.entityId)) {
+            lastEntityState = null;
+        }
         ApiHandles h = resolveHandles();
         if (h == null || h.clearEntityState == null) {
             return;
@@ -612,13 +785,8 @@ public final class FbxCompanionBridge {
      * {@code entityId} (e.g. when a companion switches from an FBX model back to {@code "none"} PNG).
      */
     public static void clearEntityStateIfTracked(UUID entityId) {
-        if (entityId == null) {
-            return;
-        }
-        if (LAST_SYNCED_MENU_STATE.containsKey(entityId)
-                || MOUTH_STATE.containsKey(entityId)
-                || LAST_SYNCED_ANIM_STATE.containsKey(entityId)
-                || SMOOTH_LOOK_STATE.containsKey(entityId)) {
+        EntityBridgeState st = getEntityState(entityId);
+        if (st != null && st.isTrackedForClear()) {
             clearEntityState(entityId);
         }
     }
@@ -756,7 +924,7 @@ public final class FbxCompanionBridge {
             return false;
         }
         try {
-            String safePose = (pose == null || pose.isBlank()) ? "off" : pose.trim();
+            String safePose = (pose == null || isBlankFast(pose)) ? "off" : trimFast(pose);
             float clampedHeight = clampGoGoLocoHeightOffset(heightOffset);
             return (boolean) h.setEntityGoGoLoco.invokeExact(entityId, safePose, clampedHeight, poseLock);
         } catch (Throwable t) {
@@ -796,10 +964,7 @@ public final class FbxCompanionBridge {
      */
     public static boolean supportsEntityRadialMenu() {
         ApiHandles h = resolveHandles();
-        if (h == null || h.openEntityRadialMenu == null) {
-            return false;
-        }
-        return isAvailable();
+        return h != null && h.hasV3Radial && isHandleAvailable(h);
     }
 
     /**
@@ -808,10 +973,7 @@ public final class FbxCompanionBridge {
      */
     public static boolean supportsEntityPreview() {
         ApiHandles h = resolveHandles();
-        if (h == null || h.renderEntityPreview == null) {
-            return false;
-        }
-        return isAvailable();
+        return h != null && h.hasV3Preview && isHandleAvailable(h);
     }
 
     /**
@@ -921,10 +1083,7 @@ public final class FbxCompanionBridge {
      */
     public static boolean supportsEntityAnimations() {
         ApiHandles h = resolveHandles();
-        if (h == null || h.setEntityAnimation == null || h.clearEntityAnimation == null) {
-            return false;
-        }
-        return isAvailable();
+        return h != null && h.hasV4Anim && isHandleAvailable(h);
     }
 
     /**
@@ -933,10 +1092,7 @@ public final class FbxCompanionBridge {
      */
     public static boolean supportsEntityLookTarget() {
         ApiHandles h = resolveHandles();
-        if (h == null || h.setEntityLookTarget == null) {
-            return false;
-        }
-        return isAvailable();
+        return h != null && h.hasV4Look && isHandleAvailable(h);
     }
 
     /**
@@ -972,7 +1128,10 @@ public final class FbxCompanionBridge {
                     entityId, safeAnim, safeSpeed, safeBlend, loop, safeLayer);
             if (ok) {
                 if (isClearAnimationToken(safeAnim)) {
-                    LAST_SYNCED_ANIM_STATE.remove(entityId);
+                    EntityBridgeState st = getEntityState(entityId);
+                    if (st != null) {
+                        st.lastSyncedAnim = null;
+                    }
                 } else {
                     recordSyncedAnimState(entityId, new SyncedAnimationSnapshot(
                             safeAnim,
@@ -1013,12 +1172,15 @@ public final class FbxCompanionBridge {
             String safeLayer = normalizeClearLayer(layer);
             float safeBlend = clampAnimationBlendSec(blendSec);
             boolean cleared = (boolean) h.clearEntityAnimation.invokeExact(entityId, safeLayer, safeBlend);
-            if (safeLayer == null || "all".equalsIgnoreCase(safeLayer) || "both".equalsIgnoreCase(safeLayer)) {
-                LAST_SYNCED_ANIM_STATE.remove(entityId);
-            } else {
-                SyncedAnimationSnapshot prev = LAST_SYNCED_ANIM_STATE.get(entityId);
-                if (prev != null && prev.active() && isSameAnimationLayerBucket(prev.layer(), safeLayer)) {
-                    LAST_SYNCED_ANIM_STATE.remove(entityId);
+            EntityBridgeState st = getEntityState(entityId);
+            if (st != null) {
+                if (safeLayer == null || "all".equalsIgnoreCase(safeLayer) || "both".equalsIgnoreCase(safeLayer)) {
+                    st.lastSyncedAnim = null;
+                } else {
+                    SyncedAnimationSnapshot prev = st.lastSyncedAnim;
+                    if (prev != null && prev.active() && isSameAnimationLayerBucket(prev.layer(), safeLayer)) {
+                        st.lastSyncedAnim = null;
+                    }
                 }
             }
             return cleared;
@@ -1100,6 +1262,456 @@ public final class FbxCompanionBridge {
     }
 
     // -------------------------------------------------------------------------
+    // Public Bridge API (v5 optional extensions — Speaking State, Smooth Expressions & Clip Sources)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Returns {@code true} when all three FBXCraft v5 optional MethodHandles
+     * ({@code setEntitySpeakingState}, {@code setEntityExpressionWeights}, and
+     * {@code getClipSourceInfoJson}) are bound and FBXCraft reports available.
+     */
+    public static boolean isV5Available() {
+        ApiHandles h = resolveHandles();
+        return h != null && h.hasV5 && isHandleAvailable(h);
+    }
+
+    /**
+     * Forwards per-entity speaking status and normalized RMS amplitude ({@code [0.0, 1.0]}) to
+     * FBXCraft v5 so lip-sync, conversational head-nods, and breathing modulation run natively on
+     * the client with automatic 1.5 s TTL expiry.
+     *
+     * <p>Passing {@code speaking == false} clears active speaking state immediately (passing
+     * {@code 0.0f} amplitude). Gracefully returns {@code false} when {@code fbxskins} is absent,
+     * older than v5, {@code entityId} is {@code null}, or {@code amplitude} is non-finite.
+     */
+    public static boolean setEntitySpeakingState(UUID entityId, boolean speaking, float amplitude) {
+        if (entityId == null || !Float.isFinite(amplitude)) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.setEntitySpeakingState == null) {
+            return false;
+        }
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return false;
+            }
+            float clamped = speaking ? clampUnitFloat(amplitude) : 0.0f;
+            boolean ok = (boolean) h.setEntitySpeakingState.invokeExact(entityId, speaking, clamped);
+            if (ok) {
+                if (speaking) {
+                    getOrCreateEntityState(entityId).speakingTracked = true;
+                } else {
+                    EntityBridgeState st = getEntityState(entityId);
+                    if (st != null) {
+                        st.speakingTracked = false;
+                    }
+                }
+            }
+            return ok;
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.setEntitySpeakingState failed: {}", t.toString());
+            return false;
+        }
+    }
+
+    /**
+     * Smoothly crossfades per-entity expression/blendshape weights in {@code [0.0, 1.0]} over
+     * {@code blendSec} (clamped to {@code [0.05, 2.0]} seconds) via FBXCraft v5. Passing an empty
+     * map smoothly fades all active expressions back to neutral.
+     *
+     * <p>Strictly atomic: returns {@code false} without invoking FBXCraft if {@code entityId} or
+     * {@code weights} is {@code null}, {@code blendSec} is non-finite, any entry has a null/blank
+     * key or null/non-finite weight, or {@code fbxskins} is absent / older than v5.
+     */
+    @SuppressWarnings("rawtypes")
+    public static boolean setEntityExpressionWeights(
+            UUID entityId,
+            Map<String, Float> weights,
+            float blendSec
+    ) {
+        if (entityId == null || weights == null || !Float.isFinite(blendSec)) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || h.setEntityExpressionWeights == null) {
+            return false;
+        }
+        Map<String, Float> sanitized;
+        if (weights.isEmpty()) {
+            sanitized = Map.of();
+        } else {
+            sanitized = new LinkedHashMap<>(weights.size());
+            for (Map.Entry<String, Float> e : weights.entrySet()) {
+                String k = e.getKey();
+                Float v = e.getValue();
+                if (k == null || k.isBlank() || v == null || !Float.isFinite(v)) {
+                    return false;
+                }
+                sanitized.put(k.trim(), clampUnitFloat(v));
+            }
+        }
+        return invokeSetEntityExpressionWeightsSanitized(h, entityId, sanitized, blendSec);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private static boolean invokeSetEntityExpressionWeightsSanitized(
+            ApiHandles h,
+            UUID entityId,
+            Map<String, Float> sanitizedWeights,
+            float blendSec
+    ) {
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return false;
+            }
+            float safeBlend = clampExpressionBlendSec(blendSec);
+            return (boolean) h.setEntityExpressionWeights.invokeExact(entityId, (Map) sanitizedWeights, safeBlend);
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.setEntityExpressionWeights failed: {}", t.toString());
+            return false;
+        }
+    }
+
+    /**
+     * Returns FBXCraft v5's clip-source summary JSON (total, baked {@code .fbxanim} vs procedural
+     * counts, loaded baked count, pack count, baked ratio, and per-category breakdowns), or
+     * {@link #DEFAULT_CLIP_SOURCE_INFO_JSON} when {@code fbxskins} is absent or older than v5.
+     */
+    public static String getClipSourceInfoJson() {
+        ApiHandles h = resolveHandles();
+        if (h == null || h.getClipSourceInfoJson == null) {
+            return DEFAULT_CLIP_SOURCE_INFO_JSON;
+        }
+        try {
+            if (!(boolean) h.isAvailable.invokeExact()) {
+                return DEFAULT_CLIP_SOURCE_INFO_JSON;
+            }
+            String raw = (String) h.getClipSourceInfoJson.invokeExact();
+            return (raw == null || raw.isBlank()) ? DEFAULT_CLIP_SOURCE_INFO_JSON : raw;
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.getClipSourceInfoJson failed: {}", t.toString());
+            return DEFAULT_CLIP_SOURCE_INFO_JSON;
+        }
+    }
+
+    /** Clamps an expression crossfade duration to {@code [0.05f, 2.0f]}, mapping non-finite to {@code 0.25f}. */
+    public static float clampExpressionBlendSec(float blendSec) {
+        if (!Float.isFinite(blendSec)) {
+            return DEFAULT_EXPRESSION_BLEND_SEC;
+        }
+        float clamped = Math.max(MIN_EXPRESSION_BLEND_SEC, Math.min(MAX_EXPRESSION_BLEND_SEC, blendSec));
+        return clamped == -0.0f ? 0.0f : clamped;
+    }
+
+    /**
+     * Resolves the effective normalized speaking amplitude in {@code [0.0, 1.0]} from a companion's
+     * synced speaking flag and {@code voiceAmplitude} (falling back to cached mouth openness or
+     * synthetic syllable modulation when {@code voiceAmplitude < 0.0f}).
+     */
+    public static float resolveEffectiveSpeakingAmplitude(
+            UUID entityId,
+            boolean speaking,
+            float voiceAmplitude,
+            float ageTicks
+    ) {
+        if (!speaking) {
+            return 0.0f;
+        }
+        if (Float.isFinite(voiceAmplitude) && voiceAmplitude >= 0.0f) {
+            return clampUnitFloat(voiceAmplitude);
+        }
+        EntityBridgeState st = getEntityState(entityId);
+        if (st != null && st.mouthTracked) {
+            float cachedMouth = st.mouthOpenness;
+            if (Float.isFinite(cachedMouth) && cachedMouth > 0.0f) {
+                return clampUnitFloat(cachedMouth);
+            }
+        }
+        return computeSpeechMouthOpenness(true, ageTicks, 0.45f);
+    }
+
+    /**
+     * Synchronizes a companion's synced speaking state and amplitude into FBXCraft v5 on client
+     * ticks and render passes. Refreshes continuously while {@code speaking == true} (keeping
+     * FBXCraft's 1.5 s TTL alive with real-time amplitude), immediately sends a single
+     * {@code speaking=false} clear on silence transition, and stays zero-cost when idle.
+     */
+    public static boolean syncEntitySpeakingState(
+            UUID entityId,
+            boolean speaking,
+            float voiceAmplitude,
+            float ageTicks
+    ) {
+        if (entityId == null) {
+            return false;
+        }
+        if (speaking) {
+            float effectiveAmp = resolveEffectiveSpeakingAmplitude(entityId, true, voiceAmplitude, ageTicks);
+            return setEntitySpeakingState(entityId, true, effectiveAmp);
+        }
+        EntityBridgeState st = getEntityState(entityId);
+        if (st != null && st.speakingTracked) {
+            return setEntitySpeakingState(entityId, false, 0.0f);
+        }
+        return false;
+    }
+
+    /**
+     * Parses the server-synced smooth expression weight payload JSON produced by
+     * {@code CompanionAutoEmoteController.encodeSyncedExpressionWeightsJson(...)}.
+     * Returns {@link ExpressionWeightsRenderParams#EMPTY} on null, blank, or malformed input.
+     * Results are cached by JSON string hash so steady-state frames allocate zero objects.
+     */
+    public static ExpressionWeightsRenderParams parseExpressionWeightsJson(String json) {
+        if (json == null || isBlankFast(json)) {
+            return ExpressionWeightsRenderParams.EMPTY;
+        }
+        int hash = json.hashCode();
+        int idx = hash & PARSE_CACHE_MASK;
+        ExprParseCacheSlot cached = EXPR_PARSE_CACHE.getAcquire(idx);
+        if (cached != null && cached.hash() == hash
+                && (json == cached.raw() || json.equals(cached.raw()))) {
+            return cached.params();
+        }
+        ExpressionWeightsRenderParams parsed = parseExpressionWeightsJsonUncached(json);
+        EXPR_PARSE_CACHE.setRelease(idx, new ExprParseCacheSlot(json, hash, parsed));
+        return parsed;
+    }
+
+    private static ExpressionWeightsRenderParams parseExpressionWeightsJsonUncached(String json) {
+        try {
+            JsonElement parsed = JsonParser.parseString(json);
+            if (!parsed.isJsonObject()) {
+                return ExpressionWeightsRenderParams.EMPTY;
+            }
+            JsonObject obj = parsed.getAsJsonObject();
+            float blendSec = DEFAULT_EXPRESSION_BLEND_SEC;
+            JsonElement blendEl = obj.get("blendSec");
+            if (blendEl != null && blendEl.isJsonPrimitive() && blendEl.getAsJsonPrimitive().isNumber()) {
+                blendSec = clampExpressionBlendSec(blendEl.getAsFloat());
+            }
+            String legacyPath = "";
+            JsonElement legacyEl = obj.get("legacyPath");
+            if (legacyEl != null && legacyEl.isJsonPrimitive() && legacyEl.getAsJsonPrimitive().isString()) {
+                legacyPath = legacyEl.getAsString().trim();
+            }
+            Map<String, Float> weights = Map.of();
+            JsonElement weightsEl = obj.get("weights");
+            if (weightsEl != null && weightsEl.isJsonObject()) {
+                JsonObject wObj = weightsEl.getAsJsonObject();
+                if (!wObj.isEmpty()) {
+                    Map<String, Float> parsedWeights = new LinkedHashMap<>(wObj.size());
+                    for (Map.Entry<String, JsonElement> e : wObj.entrySet()) {
+                        String k = e.getKey();
+                        JsonElement v = e.getValue();
+                        if (k != null && !k.isBlank() && v != null && v.isJsonPrimitive()
+                                && v.getAsJsonPrimitive().isNumber()) {
+                            float f = v.getAsFloat();
+                            if (Float.isFinite(f)) {
+                                float clamped = clampUnitFloat(f);
+                                if (clamped > 0.0f) {
+                                    parsedWeights.put(k.trim(), clamped);
+                                }
+                            }
+                        }
+                    }
+                    if (!parsedWeights.isEmpty()) {
+                        weights = parsedWeights;
+                    }
+                }
+            }
+            return new ExpressionWeightsRenderParams(weights, blendSec, legacyPath, true);
+        } catch (Throwable ignored) {
+            return ExpressionWeightsRenderParams.EMPTY;
+        }
+    }
+
+    /**
+     * Zero-allocation hot-path synchronization of raw synced expression-weight JSON into FBXCraft v5.
+     * Caches the last synced expression JSON hash per entity so unchanged frames and 20 TPS client
+     * ticks skip JSON parsing, {@code HashMap} allocation, and MethodHandle invocation completely.
+     */
+    public static boolean syncEntityExpressionWeightsJson(UUID entityId, String expressionWeightsJson) {
+        if (entityId == null) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || !h.hasV5 || !isHandleAvailable(h)) {
+            return false;
+        }
+        EntityBridgeState st = getEntityState(entityId);
+        if (expressionWeightsJson == null || isBlankFast(expressionWeightsJson)) {
+            if (st == null || st.lastSyncedExpr == null) {
+                return false;
+            }
+            st.lastSyncedExpr = null;
+            st.lastSyncedExprJson = null;
+            st.lastSyncedExprJsonHash = 0;
+            st.lastSyncedExprJsonSet = false;
+            return invokeSetEntityExpressionWeightsSanitized(
+                    h, entityId, Map.of(), DEFAULT_EXPRESSION_BLEND_SEC);
+        }
+        int hash = expressionWeightsJson.hashCode();
+        if (st != null
+                && st.lastSyncedExprJsonSet
+                && st.lastSyncedExprJsonHash == hash
+                && (expressionWeightsJson == st.lastSyncedExprJson
+                        || expressionWeightsJson.equals(st.lastSyncedExprJson))) {
+            return false;
+        }
+        ExpressionWeightsRenderParams params = parseExpressionWeightsJson(expressionWeightsJson);
+        return syncEntityExpressionWeightsInternal(h, entityId, params, expressionWeightsJson, hash);
+    }
+
+    /**
+     * Synchronizes server-computed smooth expression weights into FBXCraft v5 on client ticks and
+     * render passes. Deduplicates unchanged payloads for zero-cost steady-state ticks, restores
+     * active expressions immediately after model switches, and cleanly releases back to neutral
+     * when transitioning from active auto-expressions to inactive/manual.
+     */
+    public static boolean syncEntityExpressionWeights(
+            UUID entityId,
+            ExpressionWeightsRenderParams params
+    ) {
+        if (entityId == null) {
+            return false;
+        }
+        ApiHandles h = resolveHandles();
+        if (h == null || !h.hasV5 || !isHandleAvailable(h)) {
+            return false;
+        }
+        return syncEntityExpressionWeightsInternal(h, entityId, params, null, 0);
+    }
+
+    private static boolean syncEntityExpressionWeightsInternal(
+            ApiHandles h,
+            UUID entityId,
+            ExpressionWeightsRenderParams params,
+            String rawJson,
+            int rawJsonHash
+    ) {
+        EntityBridgeState st = getEntityState(entityId);
+        if (params == null || !params.active()) {
+            if (st != null && st.lastSyncedExpr != null) {
+                st.lastSyncedExpr = null;
+                boolean ok = invokeSetEntityExpressionWeightsSanitized(
+                        h, entityId, Map.of(), DEFAULT_EXPRESSION_BLEND_SEC);
+                if (rawJson != null) {
+                    st.lastSyncedExprJson = rawJson;
+                    st.lastSyncedExprJsonHash = rawJsonHash;
+                    st.lastSyncedExprJsonSet = true;
+                } else {
+                    st.lastSyncedExprJson = null;
+                    st.lastSyncedExprJsonHash = 0;
+                    st.lastSyncedExprJsonSet = false;
+                }
+                return ok;
+            }
+            if (rawJson != null) {
+                EntityBridgeState target = getOrCreateEntityState(entityId);
+                target.lastSyncedExprJson = rawJson;
+                target.lastSyncedExprJsonHash = rawJsonHash;
+                target.lastSyncedExprJsonSet = true;
+            }
+            return false;
+        }
+        SyncedExpressionSnapshot prev = st != null ? st.lastSyncedExpr : null;
+        if (prev != null
+                && Math.abs(prev.blendSec() - params.blendSec()) < 1e-4f
+                && menuMapsEqual(prev.weights(), params.weights())) {
+            if (rawJson != null && st != null) {
+                st.lastSyncedExprJson = rawJson;
+                st.lastSyncedExprJsonHash = rawJsonHash;
+                st.lastSyncedExprJsonSet = true;
+            }
+            return false;
+        }
+        boolean ok = invokeSetEntityExpressionWeightsSanitized(h, entityId, params.weights(), params.blendSec());
+        if (ok) {
+            EntityBridgeState target = getOrCreateEntityState(entityId);
+            target.lastSyncedExpr = new SyncedExpressionSnapshot(params.weights(), params.blendSec());
+            if (rawJson != null) {
+                target.lastSyncedExprJson = rawJson;
+                target.lastSyncedExprJsonHash = rawJsonHash;
+                target.lastSyncedExprJsonSet = true;
+            } else {
+                target.lastSyncedExprJson = null;
+                target.lastSyncedExprJsonHash = 0;
+                target.lastSyncedExprJsonSet = false;
+            }
+        }
+        return ok;
+    }
+
+    /**
+     * Resolves and caches the effective render-frame menu key and overrides from synced
+     * {@code fbxMenuJson} and {@code exprParams}, avoiding per-frame JSON re-parsing,
+     * {@code LinkedHashMap} copying, and {@code String} concatenation on unchanged render frames.
+     */
+    public static EffectiveMenuState resolveEffectiveMenuForRender(
+            String syncedMenuJson,
+            ExpressionWeightsRenderParams exprParams,
+            boolean v5Available
+    ) {
+        if (syncedMenuJson == null || isBlankFast(syncedMenuJson) || "{}".equals(syncedMenuJson)) {
+            return EffectiveMenuState.EMPTY;
+        }
+        String legacyPath = (v5Available && exprParams != null && exprParams.active())
+                ? exprParams.legacyFallbackPath()
+                : "";
+        int menuHash = syncedMenuJson.hashCode();
+        int idx = (menuHash ^ legacyPath.hashCode()) & PARSE_CACHE_MASK;
+        EffectiveMenuCacheSlot cached = EFFECTIVE_MENU_CACHE.getAcquire(idx);
+        if (cached != null
+                && cached.menuHash() == menuHash
+                && (syncedMenuJson == cached.menuJson() || syncedMenuJson.equals(cached.menuJson()))
+                && (legacyPath == cached.legacyPath() || legacyPath.equals(cached.legacyPath()))) {
+            return cached.result();
+        }
+        Map<String, Float> rawOverrides = CompanionProfile.parseFbxMenuOverrides(syncedMenuJson);
+        Map<String, Float> effectiveOverrides = v5Available
+                ? stripLegacyFallbackExpression(rawOverrides, exprParams)
+                : rawOverrides;
+        String effectiveKey = (effectiveOverrides == rawOverrides)
+                ? syncedMenuJson
+                : (syncedMenuJson + "|v5expr:" + legacyPath);
+        EffectiveMenuState resolved = new EffectiveMenuState(effectiveKey, effectiveOverrides);
+        EFFECTIVE_MENU_CACHE.setRelease(idx, new EffectiveMenuCacheSlot(syncedMenuJson, menuHash, legacyPath, resolved));
+        return resolved;
+    }
+
+    /**
+     * Removes ONLY the server's pre-v5 legacy fallback expression toggle from a client-local copy
+     * of {@code menuOverrides} when FBXCraft v5 smooth expression crossfading is active, so binary
+     * {@code fbxMenu} compatibility overrides for older clients never stomp v5 smooth weight blends
+     * while preserving all outfit toggles and manual player radial expressions intact.
+     */
+    public static Map<String, Float> stripLegacyFallbackExpression(
+            Map<String, Float> menuOverrides,
+            ExpressionWeightsRenderParams params
+    ) {
+        if (menuOverrides == null || menuOverrides.isEmpty() || params == null || !params.active()) {
+            return menuOverrides;
+        }
+        String legacyPath = params.legacyFallbackPath();
+        if (legacyPath.isEmpty() || !menuOverrides.containsKey(legacyPath)) {
+            return menuOverrides;
+        }
+        Map<String, Float> filtered = new LinkedHashMap<>(menuOverrides);
+        filtered.remove(legacyPath);
+        return Collections.unmodifiableMap(filtered);
+    }
+
+    private static float clampUnitFloat(float value) {
+        if (!Float.isFinite(value)) {
+            return 0.0f;
+        }
+        float clamped = Math.max(0.0f, Math.min(1.0f, value));
+        return clamped == -0.0f ? 0.0f : clamped;
+    }
+
+    // -------------------------------------------------------------------------
     // Model Resolution, GoGoLoco Helpers, Animation/Gaze Helpers, Speech Lip-Sync & Disk Fallback
     // -------------------------------------------------------------------------
 
@@ -1117,22 +1729,33 @@ public final class FbxCompanionBridge {
      * cleanly without throwing on null, blank, or malformed input.
      */
     public static GoGoLocoRenderParams parseGoGoLocoJson(String json) {
-        if (json == null || json.isBlank()) {
+        if (json == null || isBlankFast(json) || "{}".equals(json) || DEFAULT_GOGOLOCO_STORAGE_JSON.equals(json)) {
             return GoGoLocoRenderParams.DEFAULT;
         }
+        int hash = json.hashCode();
+        int idx = hash & PARSE_CACHE_MASK;
+        GoGoParseCacheSlot cached = GOGO_PARSE_CACHE.getAcquire(idx);
+        if (cached != null && cached.hash() == hash
+                && (json == cached.raw() || json.equals(cached.raw()))) {
+            return cached.params();
+        }
+        GoGoLocoRenderParams result = GoGoLocoRenderParams.DEFAULT;
         try {
             JsonElement parsed = JsonParser.parseString(json);
-            if (!parsed.isJsonObject()) {
-                return GoGoLocoRenderParams.DEFAULT;
+            if (parsed.isJsonObject()) {
+                JsonObject obj = parsed.getAsJsonObject();
+                float height = readFloatField(obj, "heightOffset", "height_offset", 0.0f);
+                boolean poseLock = readBooleanField(obj, "poseLock", "pose_lock", false);
+                boolean autoStand = readBooleanField(obj, "autoStand", "auto_stand", true);
+                if (height != 0.0f || poseLock || !autoStand) {
+                    result = new GoGoLocoRenderParams(height, poseLock, autoStand);
+                }
             }
-            JsonObject obj = parsed.getAsJsonObject();
-            float height = readFloatField(obj, "heightOffset", "height_offset", 0.0f);
-            boolean poseLock = readBooleanField(obj, "poseLock", "pose_lock", false);
-            boolean autoStand = readBooleanField(obj, "autoStand", "auto_stand", true);
-            return new GoGoLocoRenderParams(height, poseLock, autoStand);
         } catch (Throwable ignored) {
-            return GoGoLocoRenderParams.DEFAULT;
+            result = GoGoLocoRenderParams.DEFAULT;
         }
+        GOGO_PARSE_CACHE.setRelease(idx, new GoGoParseCacheSlot(json, hash, result));
+        return result;
     }
 
     /**
@@ -1143,21 +1766,25 @@ public final class FbxCompanionBridge {
      */
     public static float computeNameplateOffsetY(String fbxPose, float heightOffset) {
         float poseDelta = -0.08f;
-        if (fbxPose != null && !fbxPose.isBlank()) {
-            String p = fbxPose.trim().toLowerCase(Locale.ROOT);
-            if (p.equals("sit_ledge")) {
+        if (fbxPose != null && !isBlankFast(fbxPose)) {
+            String p = trimFast(fbxPose);
+            if (p.equalsIgnoreCase("sit_ledge")) {
                 poseDelta = -0.42f;
-            } else if (p.startsWith("sit_") || p.equals("sit") || p.equals("afk_sit")) {
+            } else if (startsWithIgnoreCase(p, "sit_") || p.equalsIgnoreCase("sit")
+                    || p.equalsIgnoreCase("afk_sit")) {
                 poseDelta = -0.68f;
-            } else if (p.startsWith("crouch_") || p.equals("crouch")
-                    || p.equals("kneel") || p.equals("one_knee") || p.equals("cat_crouch")) {
+            } else if (startsWithIgnoreCase(p, "crouch_") || p.equalsIgnoreCase("crouch")
+                    || p.equalsIgnoreCase("kneel") || p.equalsIgnoreCase("one_knee")
+                    || p.equalsIgnoreCase("cat_crouch")) {
                 poseDelta = -0.48f;
-            } else if (p.startsWith("lay_") || p.equals("lay") || p.equals("lie")
-                    || p.startsWith("prone_") || p.equals("afk_lay")) {
+            } else if (startsWithIgnoreCase(p, "lay_") || p.equalsIgnoreCase("lay")
+                    || p.equalsIgnoreCase("lie") || startsWithIgnoreCase(p, "prone_")
+                    || p.equalsIgnoreCase("afk_lay")) {
                 poseDelta = -1.12f;
-            } else if (p.equals("float_meditate") || p.equals("float_sit") || p.equals("afk_float")) {
+            } else if (p.equalsIgnoreCase("float_meditate") || p.equalsIgnoreCase("float_sit")
+                    || p.equalsIgnoreCase("afk_float")) {
                 poseDelta = 0.12f;
-            } else if (p.startsWith("float_") || p.equals("float")) {
+            } else if (startsWithIgnoreCase(p, "float_") || p.equalsIgnoreCase("float")) {
                 poseDelta = 0.22f;
             }
         }
@@ -1282,23 +1909,40 @@ public final class FbxCompanionBridge {
 
     /** Returns {@code true} if {@code animId} is a return-to-auto/clear token ({@code auto/off/none/clear/stop}). */
     public static boolean isClearAnimationToken(String animId) {
-        if (animId == null || animId.isBlank()) {
+        if (animId == null || isBlankFast(animId)) {
             return false;
         }
-        String low = animId.trim().toLowerCase(Locale.ROOT);
-        return "auto".equals(low) || "off".equals(low) || "none".equals(low)
-                || "clear".equals(low) || "stop".equals(low);
+        String s = trimFast(animId);
+        return switch (s.length()) {
+            case 3 -> "off".equalsIgnoreCase(s);
+            case 4 -> "auto".equalsIgnoreCase(s) || "none".equalsIgnoreCase(s) || "stop".equalsIgnoreCase(s);
+            case 5 -> "clear".equalsIgnoreCase(s);
+            default -> false;
+        };
     }
 
     /**
      * Parses a synced {@code OalgoCompanionEntity.getAnimationJson()} payload safely without throwing
-     * on null, blank, or malformed JSON.
+     * on null, blank, or malformed JSON. Results are cached by JSON hash for zero-alloc steady-state frames.
      */
     public static AnimationRenderParams parseAnimationJson(String json) {
-        if (json == null || json.isBlank()) {
+        if (json == null || isBlankFast(json) || "{}".equals(json)) {
             return AnimationRenderParams.EMPTY;
         }
-        String trimmed = json.trim();
+        int hash = json.hashCode();
+        int idx = hash & PARSE_CACHE_MASK;
+        AnimParseCacheSlot cached = ANIM_PARSE_CACHE.getAcquire(idx);
+        if (cached != null && cached.hash() == hash
+                && (json == cached.raw() || json.equals(cached.raw()))) {
+            return cached.params();
+        }
+        AnimationRenderParams parsed = parseAnimationJsonUncached(json);
+        ANIM_PARSE_CACHE.setRelease(idx, new AnimParseCacheSlot(json, hash, parsed));
+        return parsed;
+    }
+
+    private static AnimationRenderParams parseAnimationJsonUncached(String json) {
+        String trimmed = trimFast(json);
         if ("{}".equals(trimmed)) {
             return AnimationRenderParams.EMPTY;
         }
@@ -1354,7 +1998,8 @@ public final class FbxCompanionBridge {
             return false;
         }
         AnimationRenderParams safe = params == null ? AnimationRenderParams.EMPTY : params;
-        SyncedAnimationSnapshot prev = LAST_SYNCED_ANIM_STATE.get(entityId);
+        EntityBridgeState st = getEntityState(entityId);
+        SyncedAnimationSnapshot prev = st != null ? st.lastSyncedAnim : null;
 
         if (safe.hasActiveAnimation()) {
             boolean sameRequest = prev != null
@@ -1424,20 +2069,19 @@ public final class FbxCompanionBridge {
 
         if (prev != null && prev.active()) {
             boolean cleared = clearEntityAnimation(entityId, null, DEFAULT_ANIMATION_BLEND_SEC);
-            LAST_SYNCED_ANIM_STATE.remove(entityId);
+            if (st != null) {
+                st.lastSyncedAnim = null;
+            }
             return cleared;
         }
-        if (prev != null) {
-            LAST_SYNCED_ANIM_STATE.remove(entityId);
+        if (prev != null && st != null) {
+            st.lastSyncedAnim = null;
         }
         return false;
     }
 
     private static void recordSyncedAnimState(UUID entityId, SyncedAnimationSnapshot snapshot) {
-        if (LAST_SYNCED_ANIM_STATE.size() > MAX_MOUTH_CACHE_ENTRIES) {
-            LAST_SYNCED_ANIM_STATE.clear();
-        }
-        LAST_SYNCED_ANIM_STATE.put(entityId, snapshot);
+        getOrCreateEntityState(entityId).lastSyncedAnim = snapshot;
     }
 
     private static boolean isSameAnimationLayerBucket(String layerA, String layerB) {
@@ -1583,34 +2227,40 @@ public final class FbxCompanionBridge {
                     ? new LookTargetAngles(safeTargetYaw, safeTargetPitch, true)
                     : LookTargetAngles.INACTIVE;
         }
-        if (SMOOTH_LOOK_STATE.size() > MAX_MOUTH_CACHE_ENTRIES) {
-            SMOOTH_LOOK_STATE.clear();
-        }
-        SmoothLookSnapshot prev = SMOOTH_LOOK_STATE.get(entityId);
+        EntityBridgeState st = getEntityState(entityId);
 
         if (!hasTarget) {
-            if (prev == null) {
+            if (st == null || !st.hasSmoothLook) {
                 return LookTargetAngles.INACTIVE;
             }
-            float dtSec = computeLookDtSec(prev.lastAgeTicks(), safeAge);
+            float dtSec = computeLookDtSec(st.smoothLookLastAge, safeAge);
             float alpha = dtSec <= 0.0f ? 0.0f : (1.0f - (float) Math.exp(-7.0 * dtSec));
-            float nextYaw = prev.yawDeg() * (1.0f - alpha);
-            float nextPitch = prev.pitchDeg() * (1.0f - alpha);
+            float nextYaw = st.smoothLookYaw * (1.0f - alpha);
+            float nextPitch = st.smoothLookPitch * (1.0f - alpha);
             if (Math.abs(nextYaw) < 0.25f && Math.abs(nextPitch) < 0.25f) {
-                SMOOTH_LOOK_STATE.remove(entityId);
+                st.hasSmoothLook = false;
+                st.smoothLookYaw = 0.0f;
+                st.smoothLookPitch = 0.0f;
                 return LookTargetAngles.INACTIVE;
             }
-            SMOOTH_LOOK_STATE.put(entityId, new SmoothLookSnapshot(nextYaw, nextPitch, safeAge));
+            st.smoothLookYaw = nextYaw;
+            st.smoothLookPitch = nextPitch;
+            st.smoothLookLastAge = safeAge;
             return new LookTargetAngles(nextYaw, nextPitch, true);
         }
 
-        float curYaw = prev != null ? prev.yawDeg() : 0.0f;
-        float curPitch = prev != null ? prev.pitchDeg() : 0.0f;
-        float dtSec = prev == null ? 0.05f : computeLookDtSec(prev.lastAgeTicks(), safeAge);
+        EntityBridgeState target = st != null ? st : getOrCreateEntityState(entityId);
+        boolean hadPrev = target.hasSmoothLook;
+        float curYaw = hadPrev ? target.smoothLookYaw : 0.0f;
+        float curPitch = hadPrev ? target.smoothLookPitch : 0.0f;
+        float dtSec = hadPrev ? computeLookDtSec(target.smoothLookLastAge, safeAge) : 0.05f;
         float alpha = dtSec <= 0.0f ? 0.0f : (1.0f - (float) Math.exp(-12.0 * dtSec));
         float nextYaw = clampLookYawDeg(curYaw + (safeTargetYaw - curYaw) * alpha);
         float nextPitch = clampLookPitchDeg(curPitch + (safeTargetPitch - curPitch) * alpha);
-        SMOOTH_LOOK_STATE.put(entityId, new SmoothLookSnapshot(nextYaw, nextPitch, safeAge));
+        target.smoothLookYaw = nextYaw;
+        target.smoothLookPitch = nextPitch;
+        target.smoothLookLastAge = safeAge;
+        target.hasSmoothLook = true;
         return new LookTargetAngles(nextYaw, nextPitch, true);
     }
 
@@ -1634,26 +2284,113 @@ public final class FbxCompanionBridge {
      * {@code "none"} or neither entity nor config specifies a model).
      */
     public static String resolveEffectiveModel(String entityFbxModel) {
-        String configDefault = MindContext.get()
-                .findService(OalgoMindConfig.class)
-                .map(OalgoMindConfig::defaultFbxModel)
-                .orElse("");
-        return resolveEffectiveModel(entityFbxModel, configDefault);
+        if (entityFbxModel != null && !entityFbxModel.isEmpty()) {
+            String normEntity = fastNormalizeFbxModel(entityFbxModel);
+            if (CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(normEntity)) {
+                return "";
+            }
+            if (!normEntity.isEmpty()) {
+                return normEntity;
+            }
+        }
+        OalgoMindConfig cfg = MindContext.get().findService(OalgoMindConfig.class).orElse(null);
+        String configDefault = cfg != null ? cfg.defaultFbxModel() : "";
+        return resolveEffectiveModel("", configDefault);
     }
 
     public static String resolveEffectiveModel(String entityFbxModel, String configDefaultFbxModel) {
-        String normEntity = CompanionProfile.normalizeFbxModel(entityFbxModel);
+        String normEntity = fastNormalizeFbxModel(entityFbxModel);
         if (CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(normEntity)) {
             return "";
         }
         if (!normEntity.isEmpty()) {
             return normEntity;
         }
-        String normDefault = CompanionProfile.normalizeFbxModel(configDefaultFbxModel);
+        String normDefault = fastNormalizeFbxModel(configDefaultFbxModel);
         if (CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(normDefault)) {
             return "";
         }
         return normDefault;
+    }
+
+    private static String fastNormalizeFbxModel(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return "";
+        }
+        String trimmed = trimFast(raw);
+        int len = trimmed.length();
+        if (len == 0) {
+            return "";
+        }
+        switch (len) {
+            case 3 -> {
+                if ("off".equalsIgnoreCase(trimmed) || "png".equalsIgnoreCase(trimmed)) {
+                    return CompanionProfile.FBX_MODEL_NONE;
+                }
+            }
+            case 4 -> {
+                if ("none".equalsIgnoreCase(trimmed)) {
+                    return CompanionProfile.FBX_MODEL_NONE;
+                }
+                if ("auto".equalsIgnoreCase(trimmed)) {
+                    return "";
+                }
+            }
+            case 7 -> {
+                if ("vanilla".equalsIgnoreCase(trimmed)) {
+                    return CompanionProfile.FBX_MODEL_NONE;
+                }
+                if ("default".equalsIgnoreCase(trimmed) || "inherit".equalsIgnoreCase(trimmed)) {
+                    return "";
+                }
+            }
+            case 11 -> {
+                if ("default_png".equalsIgnoreCase(trimmed)) {
+                    return CompanionProfile.FBX_MODEL_NONE;
+                }
+            }
+            default -> {
+            }
+        }
+        char prev = 0;
+        for (int i = 0; i < len; i++) {
+            char ch = trimmed.charAt(i);
+            if (ch == '/' || ch == '\\' || ch == '\0' || (ch == '.' && prev == '.')) {
+                return "";
+            }
+            prev = ch;
+        }
+        return len > 64 ? trimmed.substring(0, 64) : trimmed;
+    }
+
+    private static boolean isFbxDisabledFast(String modelKey) {
+        return CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(fastNormalizeFbxModel(modelKey));
+    }
+
+    private static boolean isBlankFast(String s) {
+        int len = s.length();
+        for (int i = 0; i < len; i++) {
+            if (!Character.isWhitespace(s.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static String trimFast(String s) {
+        int len = s.length();
+        if (len == 0) {
+            return s;
+        }
+        if (s.charAt(0) > ' ' && s.charAt(len - 1) > ' ') {
+            return s;
+        }
+        return s.trim();
+    }
+
+    private static boolean startsWithIgnoreCase(String s, String prefix) {
+        int plen = prefix.length();
+        return s.length() >= plen && s.regionMatches(true, 0, prefix, 0, plen);
     }
 
     public static final float LIPSYNC_ATTACK_ALPHA = 0.55f;
@@ -1737,16 +2474,25 @@ public final class FbxCompanionBridge {
         if (entityId == null) {
             return computeSpeechMouthOpenness(speaking, voiceAmplitude, ageTicks, 0.0f);
         }
-        if (MOUTH_STATE.size() > MAX_MOUTH_CACHE_ENTRIES) {
-            MOUTH_STATE.clear();
+        EntityBridgeState st = getEntityState(entityId);
+        if (!speaking) {
+            if (st == null || !st.mouthTracked) {
+                return 0.0f;
+            }
+            float next = computeSpeechMouthOpenness(false, voiceAmplitude, ageTicks, st.mouthOpenness);
+            if (next <= 0.0f) {
+                st.mouthOpenness = 0.0f;
+                st.mouthTracked = false;
+            } else {
+                st.mouthOpenness = next;
+            }
+            return next;
         }
-        float prev = MOUTH_STATE.getOrDefault(entityId, 0.0f);
-        float next = computeSpeechMouthOpenness(speaking, voiceAmplitude, ageTicks, prev);
-        if (next <= 0.0f && !speaking) {
-            MOUTH_STATE.remove(entityId);
-        } else {
-            MOUTH_STATE.put(entityId, next);
-        }
+        EntityBridgeState target = st != null ? st : getOrCreateEntityState(entityId);
+        float prev = target.mouthTracked ? target.mouthOpenness : 0.0f;
+        float next = computeSpeechMouthOpenness(true, voiceAmplitude, ageTicks, prev);
+        target.mouthOpenness = next;
+        target.mouthTracked = true;
         return next;
     }
 
@@ -1762,18 +2508,20 @@ public final class FbxCompanionBridge {
             String syncedMenuJson,
             Map<String, Float> menuOverrides
     ) {
-        if (entityId == null || modelKey == null || modelKey.isBlank()) {
+        if (entityId == null || modelKey == null || isBlankFast(modelKey)) {
             return;
         }
-        String normModel = CompanionProfile.normalizeFbxModel(modelKey);
+        String normModel = fastNormalizeFbxModel(modelKey);
         if (normModel.isEmpty() || CompanionProfile.FBX_MODEL_NONE.equalsIgnoreCase(normModel)) {
             clearEntityStateIfTracked(entityId);
             return;
         }
-        String normJson = (syncedMenuJson == null || syncedMenuJson.isBlank()) ? "{}" : syncedMenuJson;
-        SyncedMenuSnapshot prev = LAST_SYNCED_MENU_STATE.get(entityId);
-        boolean modelChanged = prev != null && !prev.modelKey().equalsIgnoreCase(normModel);
-        boolean jsonChanged = prev == null || !prev.menuJson().equals(normJson);
+        String normJson = (syncedMenuJson == null || isBlankFast(syncedMenuJson)) ? "{}" : syncedMenuJson;
+        EntityBridgeState st = getEntityState(entityId);
+        String prevModel = st != null ? st.lastSyncedModel : null;
+        String prevJson = st != null ? st.lastSyncedMenuJson : null;
+        boolean modelChanged = prevModel != null && !prevModel.equalsIgnoreCase(normModel);
+        boolean jsonChanged = prevModel == null || (normJson != prevJson && !normJson.equals(prevJson));
 
         if (modelChanged) {
             clearEntityState(entityId);
@@ -1781,16 +2529,16 @@ public final class FbxCompanionBridge {
 
         boolean emptyOverrides = (menuOverrides == null || menuOverrides.isEmpty());
         if (emptyOverrides) {
-            if (modelChanged || jsonChanged || !getEntityMenuState(entityId).isEmpty()) {
+            if (modelChanged || jsonChanged || !isEntityMenuStateEmpty(entityId)) {
                 resetEntityMenu(entityId, normModel);
                 recordSyncedMenuState(entityId, normModel, normJson);
             }
             return;
         }
         if (modelChanged || jsonChanged) {
-            Map<String, Float> currentClient = getEntityMenuState(entityId);
-            if (!menuMapsEqual(currentClient, menuOverrides)) {
-                if (!currentClient.isEmpty()) {
+            Map<?, ?> rawClient = getRawEntityMenuState(entityId);
+            if (!rawMenuMapsEqual(rawClient, menuOverrides)) {
+                if (rawClient != null && !rawClient.isEmpty()) {
                     resetEntityMenu(entityId, normModel);
                 }
                 setEntityMenuBatch(entityId, normModel, menuOverrides);
@@ -1799,11 +2547,52 @@ public final class FbxCompanionBridge {
         }
     }
 
-    private static void recordSyncedMenuState(UUID entityId, String normModel, String normJson) {
-        if (LAST_SYNCED_MENU_STATE.size() > MAX_MOUTH_CACHE_ENTRIES) {
-            LAST_SYNCED_MENU_STATE.clear();
+    private static boolean isEntityMenuStateEmpty(UUID entityId) {
+        Map<?, ?> raw = getRawEntityMenuState(entityId);
+        return raw == null || raw.isEmpty();
+    }
+
+    private static Map<?, ?> getRawEntityMenuState(UUID entityId) {
+        ApiHandles h = resolveHandles();
+        if (h == null || h.getEntityMenuState == null) {
+            return null;
         }
-        LAST_SYNCED_MENU_STATE.put(entityId, new SyncedMenuSnapshot(normModel, normJson));
+        try {
+            return (Map<?, ?>) h.getEntityMenuState.invokeExact(entityId);
+        } catch (Throwable t) {
+            LOG.debug("[oalgomind] FbxEntityApi.getEntityMenuState failed: {}", t.toString());
+            return null;
+        }
+    }
+
+    private static boolean rawMenuMapsEqual(Map<?, ?> raw, Map<String, Float> target) {
+        if (raw == target) {
+            return true;
+        }
+        if (raw == null || target == null) {
+            return (raw == null || raw.isEmpty()) && (target == null || target.isEmpty());
+        }
+        if (raw.size() != target.size()) {
+            return false;
+        }
+        for (Map.Entry<String, Float> e : target.entrySet()) {
+            Object rv = raw.get(e.getKey());
+            Float tv = e.getValue();
+            if (!(rv instanceof Number n) || tv == null) {
+                return false;
+            }
+            float rf = n.floatValue();
+            if (!Float.isFinite(rf) || Math.abs(rf - tv) > 1e-3f) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void recordSyncedMenuState(UUID entityId, String normModel, String normJson) {
+        EntityBridgeState target = getOrCreateEntityState(entityId);
+        target.lastSyncedModel = normModel;
+        target.lastSyncedMenuJson = normJson;
     }
 
     private static boolean menuMapsEqual(Map<String, Float> a, Map<String, Float> b) {
@@ -1824,10 +2613,18 @@ public final class FbxCompanionBridge {
     }
 
     public static void clearClientCaches() {
-        MOUTH_STATE.clear();
-        LAST_SYNCED_MENU_STATE.clear();
-        LAST_SYNCED_ANIM_STATE.clear();
-        SMOOTH_LOOK_STATE.clear();
+        ENTITY_STATE.clear();
+        lastEntityState = null;
+        clearParseCaches();
+    }
+
+    private static void clearParseCaches() {
+        for (int i = 0; i < PARSE_CACHE_SIZE; i++) {
+            GOGO_PARSE_CACHE.setRelease(i, null);
+            ANIM_PARSE_CACHE.setRelease(i, null);
+            EXPR_PARSE_CACHE.setRelease(i, null);
+            EFFECTIVE_MENU_CACHE.setRelease(i, null);
+        }
     }
 
     /**
@@ -1909,7 +2706,6 @@ public final class FbxCompanionBridge {
     public static void setApiClassNameForTest(String className) {
         synchronized (INIT_LOCK) {
             apiClassName = (className == null || className.isBlank()) ? DEFAULT_API_CLASS : className;
-            initialized = false;
             handles = null;
         }
     }
@@ -1917,12 +2713,8 @@ public final class FbxCompanionBridge {
     public static void resetForTest() {
         synchronized (INIT_LOCK) {
             apiClassName = DEFAULT_API_CLASS;
-            initialized = false;
             handles = null;
         }
-        MOUTH_STATE.clear();
-        LAST_SYNCED_MENU_STATE.clear();
-        LAST_SYNCED_ANIM_STATE.clear();
-        SMOOTH_LOOK_STATE.clear();
+        clearClientCaches();
     }
 }

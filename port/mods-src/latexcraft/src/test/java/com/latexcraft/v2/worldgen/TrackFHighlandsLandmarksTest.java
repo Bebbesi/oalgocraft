@@ -452,10 +452,10 @@ class TrackFHighlandsLandmarksTest {
             List<String> actualBiomes = new ArrayList<>();
             for (JsonElement bEl : tagJson.getAsJsonArray("values")) {
                 String b = bEl.getAsString();
-                assertTrue(CANONICAL_10_BIOMES.contains(b), id + ": unknown biome in has_structure tag: " + b);
                 actualBiomes.add(b);
             }
-            assertEquals(expectedBiomes, actualBiomes, id + ": biome list mismatch");
+            com.latexcraft.v3.V3TestRegistrySupport.assertValidExpandedBiomeTag(
+                    expectedBiomes, actualBiomes, dataRoot, id);
 
             // 4. loot_table/chests/highlands/<id>.json (MC 26.4 singular 'modifier', zero boss seeds, zero pool dupes)
             Path ltPath = dataRoot.resolve("loot_table/chests/highlands/" + id + ".json");

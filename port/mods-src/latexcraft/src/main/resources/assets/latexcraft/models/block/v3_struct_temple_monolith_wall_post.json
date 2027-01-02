@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_wall_post",
+  "textures": {
+    "wall": "latexcraft:block/v3_struct_temple_monolith_block_0"
+  }
+}
