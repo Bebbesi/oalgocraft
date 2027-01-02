@@ -470,6 +470,116 @@ class VoiceLipSyncAndVadTest {
         sink.finish(compId);
         Assertions.assertFalse(mgr.isSpeaking(compId));
         Assertions.assertEquals(-1.0f, mgr.getCurrentPlaybackAmplitude(compId), 1e-6f);
+        Assertions.assertEquals(0.0f, mgr.getSmoothedSpeakingAmplitude(compId), 1e-6f);
+    }
+
+    @Test
+    void smoothedSpeakingAmplitudeTracksAttackReleasePauseStopAndConcurrency() throws Exception {
+        CompanionVoiceManager mgr = CompanionVoiceManager.getInstance();
+        RecordingSink sink = new RecordingSink();
+        mgr.setPlaybackSink(sink);
+
+        AtomicLong fakeClock = new AtomicLong(20_000L);
+        mgr.setClockForTests(fakeClock::get);
+
+        // Null / unknown / idle companion always returns exact 0.0f.
+        Assertions.assertEquals(0.0f, mgr.getSmoothedSpeakingAmplitude(null), 1e-6f);
+        UUID compA = UUID.randomUUID();
+        UUID compB = UUID.randomUUID();
+        Assertions.assertEquals(0.0f, mgr.getSmoothedSpeakingAmplitude(compA), 1e-6f);
+
+        // Build 16 kHz WAV: 350 ms word1 -> 450 ms silence pause -> 350 ms word2.
+        short[] word1 = sineWave(16_000, 350, 440.0, 6_500.0);
+        short[] pause = new short[(16_000 * 450) / 1000];
+        short[] word2 = sineWave(16_000, 350, 520.0, 7_500.0);
+        short[] combined = new short[word1.length + pause.length + word2.length];
+        System.arraycopy(word1, 0, combined, 0, word1.length);
+        System.arraycopy(pause, 0, combined, word1.length, pause.length);
+        System.arraycopy(word2, 0, combined, word1.length + pause.length, word2.length);
+        byte[] wav = PcmWavCodec.encodeWavMono16(combined, 16_000);
+
+        Assertions.assertTrue(mgr.speakWavOrPcm(compA, wav, "wav", "hello... world", false, 1.0f)
+                .get("ok").getAsBoolean());
+
+        // Frame-0 query is non-zero (smooth onset) and strictly idempotent at identical timestamp.
+        float amp0 = mgr.getSmoothedSpeakingAmplitude(compA);
+        float amp0Repeat = mgr.getSmoothedSpeakingAmplitude(compA);
+        Assertions.assertEquals(amp0, amp0Repeat, 1e-6f, "Repeated query at same timestamp must be idempotent");
+        Assertions.assertTrue(amp0 > 0.05f && amp0 < 0.85f, "Expected smooth initial attack, got " + amp0);
+
+        // Unrelated companion B stays exact 0.0f (zero cross-companion bleed).
+        Assertions.assertEquals(0.0f, mgr.getSmoothedSpeakingAmplitude(compB), 1e-6f);
+
+        // Stepping through word1 (50 ms cadence) rises smoothly toward peak within [0, 1].
+        fakeClock.set(20_050L);
+        float amp50 = mgr.getSmoothedSpeakingAmplitude(compA);
+        fakeClock.set(20_100L);
+        float amp100 = mgr.getSmoothedSpeakingAmplitude(compA);
+        fakeClock.set(20_150L);
+        float amp150 = mgr.getSmoothedSpeakingAmplitude(compA);
+        Assertions.assertTrue(amp50 > amp0 && amp100 >= amp50 && amp150 > 0.55f && amp150 <= 1.0f,
+                "Expected smooth attack rise: " + amp0 + " -> " + amp50 + " -> " + amp100 + " -> " + amp150);
+
+        // Stepping into mid-sentence silence pause smoothly releases without hard teleporting to 0 in 1 frame.
+        fakeClock.set(20_420L);
+        float pauseEarly = mgr.getSmoothedSpeakingAmplitude(compA);
+        fakeClock.set(20_470L);
+        float pauseMid = mgr.getSmoothedSpeakingAmplitude(compA);
+        fakeClock.set(20_650L);
+        float pauseLate = mgr.getSmoothedSpeakingAmplitude(compA);
+        Assertions.assertTrue(pauseEarly > 0.02f && pauseMid < pauseEarly && pauseLate < 0.12f,
+                "Expected smooth exponential release during pause: early=" + pauseEarly
+                        + " mid=" + pauseMid + " late=" + pauseLate);
+
+        // Word 2 crisply re-attacks.
+        fakeClock.set(20_900L);
+        float word2Start = mgr.getSmoothedSpeakingAmplitude(compA);
+        fakeClock.set(20_975L);
+        float word2Peak = mgr.getSmoothedSpeakingAmplitude(compA);
+        Assertions.assertTrue(word2Peak > word2Start && word2Peak > 0.50f && word2Peak <= 1.0f,
+                "Expected crisp re-attack on word2: start=" + word2Start + " peak=" + word2Peak);
+
+        // Concurrent reader stress test (thread-safe, always finite in [0.0, 1.0]).
+        java.util.concurrent.atomic.AtomicBoolean failed = new java.util.concurrent.atomic.AtomicBoolean(false);
+        Thread reader = new Thread(() -> {
+            for (int i = 0; i < 2_000; i++) {
+                float v = mgr.getSmoothedSpeakingAmplitude(compA);
+                if (!Float.isFinite(v) || v < 0.0f || v > 1.0f) {
+                    failed.set(true);
+                    break;
+                }
+            }
+        });
+        reader.start();
+        for (int i = 0; i < 50; i++) {
+            fakeClock.addAndGet(5L);
+            float v = mgr.getSmoothedSpeakingAmplitude(compA);
+            Assertions.assertTrue(Float.isFinite(v) && v >= 0.0f && v <= 1.0f);
+        }
+        reader.join(2_000L);
+        Assertions.assertFalse(failed.get(), "Concurrent reader observed invalid amplitude");
+
+        // Post-envelope tail expiry settles to exact 0.0f even if finish callback was delayed.
+        fakeClock.set(25_000L);
+        Assertions.assertEquals(0.0f, mgr.getSmoothedSpeakingAmplitude(compA), 1e-6f);
+
+        // Explicit stopSpeaking resets immediately to 0.0f.
+        fakeClock.set(30_000L);
+        Assertions.assertTrue(mgr.speakWavOrPcm(compB, wav, "wav", "second", false, 1.0f)
+                .get("ok").getAsBoolean());
+        Assertions.assertTrue(mgr.getSmoothedSpeakingAmplitude(compB) > 0.0f);
+        mgr.stopSpeaking(compB);
+        Assertions.assertEquals(0.0f, mgr.getSmoothedSpeakingAmplitude(compB), 1e-6f);
+
+        // Direct pure-math smoother edge cases (NaN/Inf/negative dt/zero epsilon).
+        Assertions.assertEquals(0.0f, CompanionVoiceManager.smoothSpeakingAmplitude(Float.NaN, Float.POSITIVE_INFINITY, 50L), 1e-6f);
+        Assertions.assertEquals(0.5f, CompanionVoiceManager.smoothSpeakingAmplitude(0.5f, 1.0f, 0L), 1e-6f);
+        Assertions.assertEquals(0.5f, CompanionVoiceManager.smoothSpeakingAmplitude(0.5f, 1.0f, -25L), 1e-6f);
+        Assertions.assertEquals(0.0f, CompanionVoiceManager.smoothSpeakingAmplitude(0.004f, 0.0f, 50L), 1e-6f);
+        float attacked = CompanionVoiceManager.smoothSpeakingAmplitude(0.0f, 1.0f, 50L);
+        float released = CompanionVoiceManager.smoothSpeakingAmplitude(1.0f, 0.0f, 50L);
+        Assertions.assertTrue(attacked > (1.0f - released),
+                "Attack should respond faster than release: attacked=" + attacked + " drop=" + (1.0f - released));
     }
 
     @Test
