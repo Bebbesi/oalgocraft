@@ -52,6 +52,7 @@ public sealed class UserSettingsGuardTests : IDisposable
     [InlineData("config/immediatelyfast.json", true)]
     [InlineData("config/voicechat/voicechat-client.properties", true)]
     [InlineData("config/oalgocraft/ages.json", false)]
+    [InlineData("config/modernfix-mixins.properties", false)]
     [InlineData("config/inventoryprofilesnext/integrationHints/oalgocraft.json", false)]
     [InlineData("config/serilum/collective.json", false)]
     [InlineData("kubejs/server_scripts/recipes.js", false)]

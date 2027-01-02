@@ -88,6 +88,8 @@ public sealed class ClientSetupService : IDisposable
         @"^(\s*threadRunTimeRatio\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
     private static readonly Regex DhChunkGeneratorModePattern = new(
         @"^(\s*chunkGeneratorMode\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
+    private static readonly Regex DhLogGcWarningPattern = new(
+        @"^(\s*logGarbageCollectorWarning\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
 
     private static readonly (string Key, string Value)[] FourCoreOptionsOverrides =
     [
@@ -162,6 +164,8 @@ public sealed class ClientSetupService : IDisposable
                 "\t\tnumberOfThreads = 2\n" +
                 "\t\tthreadRunTimeRatio = \"0.35\"\n" +
                 "\t\tthreadPriority = 2\n\n" +
+                "\t[common.logging.warning]\n" +
+                "\t\tlogGarbageCollectorWarning = false\n\n" +
                 "[server]\n" +
                 "\tgenerationRequestRateLimit = 20\n" +
                 "\tmaxGenerationRequestDistance = 384\n" +
@@ -221,6 +225,7 @@ public sealed class ClientSetupService : IDisposable
             text = DhThreadsPattern.Replace(text, "${1}2");
             text = DhRunTimeRatioPattern.Replace(text, "${1}\"0.35\"");
             text = DhChunkGeneratorModePattern.Replace(text, "${1}\"PRE_EXISTING_ONLY\"");
+            text = DhLogGcWarningPattern.Replace(text, "${1}false");
             File.WriteAllText(dhPath, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

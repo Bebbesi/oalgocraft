@@ -45,13 +45,20 @@ public static class ServerFilesService
         return string.Equals(lastValue, "true", StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Detects a server started outside this manager by probing Minecraft's exclusive session.lock.</summary>
-    public static bool IsServerSessionActive(string serverDirectory)
+    /// <summary>
+    /// Detects a server started or running outside this manager by probing the per-directory launch lock
+    /// (<see cref="ServerInstanceLock"/>) plus Minecraft's exclusive <c>session.lock</c> and <c>logs/latest.log</c>.
+    /// </summary>
+    public static bool IsServerSessionActive(string serverDirectory) =>
+        IsServerSessionActive(serverDirectory, includeInstanceLock: true);
+
+    internal static bool IsServerSessionActive(string serverDirectory, bool includeInstanceLock)
     {
         try
         {
             var root = Path.GetFullPath(serverDirectory);
             if (!Directory.Exists(root)) return false;
+            if (includeInstanceLock && ServerInstanceLock.IsActive(root)) return true;
             var worldName = ReadProperties(root).GetValueOrDefault("level-name", "world");
             if (string.IsNullOrWhiteSpace(worldName) || worldName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || worldName.Contains('/') || worldName.Contains('\\')) return true;
             var worldDirectory = Path.GetFullPath(Path.Combine(root, worldName));
@@ -771,7 +778,8 @@ public static class ServerFilesService
                             fullPath.StartsWith(aotCachePrefix, StringComparison.OrdinalIgnoreCase))
                             continue;
                         var relative = Path.GetRelativePath(root, fullPath);
-                        if (relative.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (relative.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(relative, ServerInstanceLock.LockFileName, StringComparison.OrdinalIgnoreCase)) continue;
                         var topSegmentIdx = relative.IndexOfAny(new[] { Path.DirectorySeparatorChar, '/' });
                         var topSegment = topSegmentIdx > 0 ? relative[..topSegmentIdx] : relative;
                         if (topSegment.StartsWith("_pre_restore_", StringComparison.OrdinalIgnoreCase)) continue;

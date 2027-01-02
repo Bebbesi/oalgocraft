@@ -450,8 +450,10 @@ public sealed partial class MinecraftLaunchService
     {
         if (!IsTrackedGameRunning())
         {
+            var potatoMode = LauncherSettings.PotatoMode;
             DiskMaintenanceService.CleanPreLaunch(Paths.ClientRoot, Paths.GameDirectory, Paths.Platform.NeoForge);
-            PotatoModeService.ApplyAll(Paths.GameDirectory, LauncherSettings.PotatoMode);
+            ApplyPreLaunchConfigGuards(Paths.GameDirectory, potatoMode, LauncherSettings.MemoryGb);
+            PotatoModeService.ApplyAll(Paths.GameDirectory, potatoMode);
             ShaderConflictGuard.MoveConflictingIrisToBackup(Path.Combine(Paths.GameDirectory, "mods"));
         }
 
@@ -528,6 +530,27 @@ public sealed partial class MinecraftLaunchService
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
         return process;
+    }
+
+    internal static void ApplyPreLaunchConfigGuards(string gameDirectory, bool potatoMode, int configuredMemoryGb)
+    {
+        if (string.IsNullOrWhiteSpace(gameDirectory) || !Directory.Exists(gameDirectory))
+            return;
+
+        var configDir = Path.Combine(gameDirectory, "config");
+        try
+        {
+            if (!Directory.Exists(configDir) || File.GetAttributes(configDir).HasFlag(FileAttributes.ReparsePoint))
+                return;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return;
+        }
+
+        ModernFixConfigMigration.MigrateFile(Path.Combine(configDir, "modernfix-mixins.properties"));
+        if (!potatoMode)
+            DistantHorizonsConfigMigration.MigrateFile(Path.Combine(configDir, "DistantHorizons.toml"), configuredMemoryGb);
     }
 
     private bool IsTrackedGameRunning()
