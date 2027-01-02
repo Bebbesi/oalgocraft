@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:vulcanizer_elastomer_plate",
+  "core": [
+    "minecraft:iron_bars",
+    "latexcraft:chrome_ferrite_plate"
+  ],
+  "min_pressure": 350,
+  "result": {
+    "id": "latexcraft:industrial_steel_pillar",
+    "count": 4
+  },
+  "extrusion_time": 150,
+  "fe_per_tick": 40,
+  "experience": 0.6,
+  "group": "industrial_steel_pillar"
+}

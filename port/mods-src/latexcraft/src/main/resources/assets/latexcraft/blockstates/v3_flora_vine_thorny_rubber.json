@@ -1,0 +1,132 @@
+{
+  "variants": {
+    "part=single": [
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_single_b"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_single_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_single_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_single_b",
+        "y": 270
+      }
+    ],
+    "part=bottom": [
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_bottom_a"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_bottom_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_bottom_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_bottom_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_bottom_b"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_bottom_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_bottom_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_bottom_b",
+        "y": 270
+      }
+    ],
+    "part=middle": [
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_middle_a"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_middle_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_middle_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_middle_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_middle_b"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_middle_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_middle_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_middle_b",
+        "y": 270
+      }
+    ],
+    "part=top": [
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_top_a"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_top_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_top_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_top_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_top_b"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_top_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_top_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_vine_thorny_rubber_top_b",
+        "y": 270
+      }
+    ]
+  }
+}

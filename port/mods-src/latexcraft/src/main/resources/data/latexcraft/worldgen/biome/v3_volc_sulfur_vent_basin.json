@@ -1,0 +1,269 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "latexcraft:goo_vent_hiss",
+        "tick_chance": 0.0024
+      },
+      "loop": "latexcraft:cave_deep_resonance",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "latexcraft:dim_ambient_drip",
+        "tick_delay": 4500
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "latexcraft:music_abyssal_depths",
+        "min_delay": 3600,
+        "max_delay": 8400
+      }
+    },
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {
+          "latexcraft:abyssal_magma_salamander": {
+            "charge": 0.3,
+            "energy_budget": 0.65
+          },
+          "latexcraft:obsidian_gargoyle_stalker": {
+            "charge": 0.38,
+            "energy_budget": 0.55
+          },
+          "latexcraft:vulcanized_juggernaut": {
+            "charge": 0.85,
+            "energy_budget": 0.16
+          },
+          "latexcraft:basalt_burrower": {
+            "charge": 0.4,
+            "energy_budget": 0.82
+          },
+          "latexcraft:crimson_cavern_serpent": {
+            "charge": 0.35,
+            "energy_budget": 0.58
+          },
+          "latexcraft:obsidian_cave_centipede": {
+            "charge": 0.35,
+            "energy_budget": 0.52
+          },
+          "latexcraft:cavern_obsidian_beetle_titan": {
+            "charge": 0.36,
+            "energy_budget": 0.55
+          },
+          "latexcraft:stalactite_lurker": {
+            "charge": 0.38,
+            "energy_budget": 0.55
+          },
+          "latexcraft:latex_cultist": {
+            "charge": 0.55,
+            "energy_budget": 0.16
+          },
+          "latexcraft:cavern_crystal_wisp": {
+            "charge": 0.25,
+            "energy_budget": 0.4
+          },
+          "latexcraft:geode_crystal_crab": {
+            "charge": 0.25,
+            "energy_budget": 0.45
+          },
+          "latexcraft:bioluminescent_cave_axolotl": {
+            "charge": 0.25,
+            "energy_budget": 0.45
+          }
+        },
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "latexcraft:abyssal_magma_salamander",
+              "weight": 42,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "latexcraft:basalt_burrower",
+              "weight": 36,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:vulcanized_juggernaut",
+              "weight": 32,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:crimson_cavern_serpent",
+              "weight": 28,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_gargoyle_stalker",
+              "weight": 22,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_obsidian_beetle_titan",
+              "weight": 22,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_cave_centipede",
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:latex_cultist",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:stalactite_lurker",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "ambient": [
+            {
+              "type": "latexcraft:cavern_crystal_wisp",
+              "weight": 10,
+              "count": 1
+            }
+          ],
+          "creature": [
+            {
+              "type": "latexcraft:geode_crystal_crab",
+              "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "underground_water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:crimson_spore"
+          },
+          "probability": 0.009
+        },
+        {
+          "particle": {
+            "type": "minecraft:smoke"
+          },
+          "probability": 0.0032
+        },
+        {
+          "particle": {
+            "type": "minecraft:flame"
+          },
+          "probability": 0.002
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/fog_color": "#c86b58",
+    "minecraft:visual/sky_color": "#e68974"
+  },
+  "carvers": [],
+  "downfall": 0.1,
+  "effects": {
+    "foliage_color": "#402819",
+    "grass_color": "#523522",
+    "water_color": "#261812"
+  },
+  "features": [
+    [],
+    [
+      "latexcraft:v3_volc_caldera_molten_basin",
+      "latexcraft:v3_volc_black_lava_terrace_pools",
+      "latexcraft:v3_volc_subterranean_molten_pools"
+    ],
+    [
+      "latexcraft:p3w_water_resin_geyser_mound",
+      "latexcraft:v3_volc_molten_fissure_crust",
+      "latexcraft:v3_volc_sulfur_amber_mound"
+    ],
+    [],
+    [],
+    [],
+    [
+      "latexcraft:striated_strata_veins",
+      "latexcraft:amber_resin_deposits",
+      "latexcraft:cracked_goo_vent_field",
+      "latexcraft:ore_coal",
+      "latexcraft:ore_iron",
+      "latexcraft:ore_copper",
+      "latexcraft:ore_gold",
+      "latexcraft:ore_redstone",
+      "latexcraft:ore_lapis",
+      "latexcraft:ore_diamond",
+      "latexcraft:ore_emerald",
+      "latexcraft:v3_volc_emissive_magma_vein_ore"
+    ],
+    [
+      "latexcraft:cave_dripping_stalactites",
+      "latexcraft:cave_stalagmite_spires",
+      "latexcraft:cave_crystal_ceiling_clusters",
+      "latexcraft:v3_volc_sulfur_chimney_stacks"
+    ],
+    [
+      "latexcraft:v3_volc_molten_latex_spring",
+      "latexcraft:v3_volc_cave_molten_springs"
+    ],
+    [
+      "latexcraft:v3_volc_molten_weeping_spire",
+      "latexcraft:v3_volc_sulfur_geyser_spire",
+      "latexcraft:v3_volc_emissive_vent_scatter"
+    ],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 1.6
+}

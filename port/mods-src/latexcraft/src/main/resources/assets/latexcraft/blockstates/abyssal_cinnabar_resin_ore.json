@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/abyssal_cinnabar_resin_ore"
+      },
+      {
+        "model": "latexcraft:block/abyssal_cinnabar_resin_ore",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_cinnabar_resin_ore",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_cinnabar_resin_ore",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#latexcraft:cinnabar_canopy_logs"
+  ],
+  "result": {
+    "id": "latexcraft:cinnabar_canopy_planks",
+    "count": 4
+  }
+}

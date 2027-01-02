@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/cinnabar_canopy_planks"
+      },
+      {
+        "model": "latexcraft:block/cinnabar_canopy_planks",
+        "y": 180
+      }
+    ]
+  }
+}

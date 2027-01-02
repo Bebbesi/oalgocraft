@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "wooden_fence",
+  "key": {
+    "#": "minecraft:stick",
+    "W": "latexcraft:obsidian_spirewood_planks"
+  },
+  "pattern": [
+    "W#W",
+    "W#W"
+  ],
+  "result": {
+    "id": "latexcraft:obsidian_spirewood_fence",
+    "count": 3
+  }
+}

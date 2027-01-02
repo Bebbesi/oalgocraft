@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:elastium_block"
+  ],
+  "result": {
+    "id": "latexcraft:elastium_ingot",
+    "count": 9
+  }
+}

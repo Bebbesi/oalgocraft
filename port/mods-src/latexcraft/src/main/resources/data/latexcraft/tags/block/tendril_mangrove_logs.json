@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:stripped_tendril_mangrove_log",
+    "latexcraft:stripped_tendril_mangrove_wood",
+    "latexcraft:tendril_mangrove_log",
+    "latexcraft:tendril_mangrove_wood"
+  ]
+}

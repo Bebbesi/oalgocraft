@@ -1,0 +1,21 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "primary": "latexcraft:latex_sheet",
+  "catalyst": [
+    "latexcraft:carbon_black_dust",
+    "latexcraft:vulcanite_dust",
+    "minecraft:coal",
+    "minecraft:charcoal"
+  ],
+  "fluid_kind": "none",
+  "fluid_amount": 0,
+  "min_heat": 120,
+  "result": {
+    "id": "latexcraft:vulcanizer_rubber_sheet",
+    "count": 2
+  },
+  "cooking_time": 130,
+  "fe_per_tick": 28,
+  "experience": 0.45,
+  "group": "vulcanizer_rubber_sheet"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:vulcanizer_rubber_sheet",
+  "core": [
+    "minecraft:copper_ingot",
+    "latexcraft:elastium_ingot"
+  ],
+  "min_pressure": 200,
+  "result": {
+    "id": "latexcraft:polymer_extruder_cable",
+    "count": 6
+  },
+  "extrusion_time": 130,
+  "fe_per_tick": 36,
+  "experience": 0.55,
+  "group": "polymer_extruder_cable"
+}

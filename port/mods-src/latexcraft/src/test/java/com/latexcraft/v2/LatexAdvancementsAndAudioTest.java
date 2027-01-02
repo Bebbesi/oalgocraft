@@ -93,6 +93,21 @@ class LatexAdvancementsAndAudioTest {
             "gui.latexcraft.codex.page_range",
             "itemGroup.latexcraft",
             "itemGroup.latexcraft.main",
+            "jei.latexcraft.autoclave.pressure_req",
+            "jei.latexcraft.bio_synthesis.byproduct_short",
+            "jei.latexcraft.bio_synthesis.time",
+            "jei.latexcraft.industrial_vulcanizer.min_heat",
+            "jei.latexcraft.latex_infusion.pressure",
+            "jei.latexcraft.latex_infusion.time",
+            "jei.latexcraft.molten_foundry.experience",
+            "jei.latexcraft.molten_foundry.fluid_cost",
+            "jei.latexcraft.molten_foundry.time",
+            "jei.latexcraft.polymer_extruder.min_pressure",
+            "jei.latexcraft.refinery.experience",
+            "jei.latexcraft.refinery.time_fe",
+            "jei.latexcraft.steel_laminator.experience",
+            "jei.latexcraft.steel_laminator.fluid_cost",
+            "jei.latexcraft.steel_laminator.time",
             "jei.latexcraft.tap.drip_rate",
             "jei.latexcraft.vulcanizer.experience",
             "jei.latexcraft.vulcanizer.fluid_cost",
@@ -519,7 +534,7 @@ class LatexAdvancementsAndAudioTest {
         JsonObject enUs = parseNoBom(assetsRoot.resolve("lang/en_us.json"));
         JsonObject itIt = parseNoBom(assetsRoot.resolve("lang/it_it.json"));
 
-        assertEquals(139, soundsJson.size(), "Expected 139 sound events (8 v1 + 131 v2..v9)");
+        assertEquals(141, soundsJson.size(), "Expected 141 sound events (8 v1 + 131 v2..v9 + 2 v3 machines)");
 
         Set<String> v2Ids = Set.copyOf(ModIdsV2.SOUND_IDS);
         for (Map.Entry<String, JsonElement> entry : soundsJson.entrySet()) {
@@ -589,6 +604,7 @@ class LatexAdvancementsAndAudioTest {
     private static Set<String> allValidLatexIds() {
         Set<String> ids = new HashSet<>(ModIds.ALL_CANONICAL_IDS);
         ids.addAll(ModIdsV2.ALL_V2_CANONICAL_IDS);
+        ids.addAll(com.latexcraft.v3.V3TestRegistrySupport.allV3CanonicalIds());
         return ids;
     }
 

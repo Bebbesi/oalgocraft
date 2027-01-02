@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:latex_sheet",
+  "min_pressure": 80,
+  "result": {
+    "id": "latexcraft:latex_strap",
+    "count": 4
+  },
+  "extrusion_time": 100,
+  "fe_per_tick": 24,
+  "experience": 0.3,
+  "group": "latex_strap"
+}

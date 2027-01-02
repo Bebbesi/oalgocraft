@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#latexcraft:is_latex_dimension",
+  "features": [
+    "latexcraft:v3_ore_carbon_shale",
+    "latexcraft:v3_ore_obsidian_quartz",
+    "latexcraft:v3_ore_obsidian_quartz_deep",
+    "latexcraft:v3_ore_vulcanite"
+  ],
+  "step": "underground_ores"
+}

@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "minecraft:magma_cream",
+  "secondary": "minecraft:gunpowder",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:molten_foundry_slag_catalyst",
+    "count": 2
+  },
+  "cooking_time": 160,
+  "experience": 0.8,
+  "group": "molten_foundry_slag_catalyst"
+}

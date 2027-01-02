@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:abyssal_latexite_dust",
+    "latexcraft:aether_elastomer_dust",
+    "latexcraft:carbon_black_dust",
+    "latexcraft:chrome_ferrite_dust",
+    "latexcraft:cinnabar_dust",
+    "latexcraft:elastium_dust",
+    "latexcraft:ferro_polymer_dust",
+    "latexcraft:obsidian_quartz_dust",
+    "latexcraft:phosphor_dust",
+    "latexcraft:prismatic_amber_dust",
+    "latexcraft:silicone_beryl_dust",
+    "latexcraft:vulcanite_dust"
+  ]
+}

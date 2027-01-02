@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:ferro_polymer_ingot",
+  "secondary": "latexcraft:chrome_ferrite_ingot",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:molten_foundry_structural_beam",
+    "count": 3
+  },
+  "cooking_time": 240,
+  "experience": 1.65,
+  "group": "molten_foundry_structural_beam"
+}

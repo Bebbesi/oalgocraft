@@ -510,12 +510,13 @@ class MegaAbyssalLabyrinthVaultTest {
         assertTrue(Files.isRegularFile(tagPath), "Missing biome tag JSON: " + tagPath);
         JsonObject tagJson = parseJsonNoBomNoCrlf(tagPath);
         JsonArray vals = tagJson.getAsJsonArray("values");
-        assertEquals(12, vals.size(), "Expected all 12 latex_dimension biomes in has_structure tag");
+        assertTrue(vals.size() >= 12, "Expected >= 12 latex_dimension biomes in has_structure tag");
         Set<String> actualBiomes = new HashSet<>();
         for (JsonElement el : vals) {
             actualBiomes.add(el.getAsString());
         }
-        assertEquals(Set.copyOf(EXPECTED_TEN_BIOMES), actualBiomes);
+        assertTrue(actualBiomes.containsAll(EXPECTED_TEN_BIOMES),
+                "has_structure tag must retain all 12 legacy latex_dimension biomes");
 
         // 4c. All 5 Template Pool JSONs -> zero orphan .nbt templates!
         List<String> poolNames = List.of("start", "corridors", "chambers", "side_rooms", "caps");

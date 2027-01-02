@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/cinnabar_canopy_leaves"
+      },
+      {
+        "model": "latexcraft:block/cinnabar_canopy_leaves",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/cinnabar_canopy_leaves",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/cinnabar_canopy_leaves",
+        "y": 270
+      }
+    ]
+  }
+}

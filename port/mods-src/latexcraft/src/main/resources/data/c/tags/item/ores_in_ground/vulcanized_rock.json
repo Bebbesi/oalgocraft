@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:vulcanized_aluminum_ore",
+    "latexcraft:vulcanized_coal_ore",
+    "latexcraft:vulcanized_copper_ore",
+    "latexcraft:vulcanized_diamond_ore",
+    "latexcraft:vulcanized_emerald_ore",
+    "latexcraft:vulcanized_gold_ore",
+    "latexcraft:vulcanized_iron_ore",
+    "latexcraft:vulcanized_lapis_ore",
+    "latexcraft:vulcanized_nickel_ore",
+    "latexcraft:vulcanized_platinum_ore",
+    "latexcraft:vulcanized_redstone_ore",
+    "latexcraft:vulcanized_silver_ore",
+    "latexcraft:vulcanized_zinc_ore"
+  ]
+}

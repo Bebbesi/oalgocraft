@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/chrome_ironwood_planks"
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_planks",
+        "y": 180
+      }
+    ]
+  }
+}

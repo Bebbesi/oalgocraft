@@ -1,0 +1,19 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": "latexcraft:raw_latex_bottle",
+  "primary_output": {
+    "id": "latexcraft:latex_sheet",
+    "count": 2
+  },
+  "byproduct_output": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 1
+  },
+  "byproduct_chance": 0.4,
+  "output_fluid": "latexcraft:liquid_latex",
+  "output_fluid_amount": 250,
+  "process_time": 120,
+  "fe_per_tick": 20,
+  "experience": 0.35,
+  "group": "polymer_centrifuge"
+}

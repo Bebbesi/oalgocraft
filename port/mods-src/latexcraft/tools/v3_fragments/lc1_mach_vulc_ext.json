@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-mach-vulc-ext",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.machine.vulcanizer.ModVulcanizerExtruderV3",
+      "method": "register",
+      "order": 50
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.machine.vulcanizer.client.VulcanizerExtruderClientSetup",
+      "method": "initClient",
+      "order": 50
+    }
+  ],
+  "creative_tab_items": {
+    "machines": [
+      "industrial_vulcanizer",
+      "polymer_extruder",
+      "vulcanizer_rubber_sheet",
+      "vulcanizer_hardened_core",
+      "vulcanizer_elastomer_plate",
+      "polymer_extruder_cable",
+      "polymer_extruder_tubing",
+      "polymer_extruder_elastic_band",
+      "polymer_extruder_weapon_chassis",
+      "polymer_extruder_armor_plate"
+    ]
+  },
+  "lang_en": {
+    "block.latexcraft.industrial_vulcanizer": "Industrial Vulcanizer",
+    "block.latexcraft.polymer_extruder": "High-Pressure Polymer Extruder",
+    "item.latexcraft.industrial_vulcanizer": "Industrial Vulcanizer",
+    "item.latexcraft.polymer_extruder": "High-Pressure Polymer Extruder",
+    "item.latexcraft.vulcanizer_rubber_sheet": "Vulcanized Rubber Sheet",
+    "item.latexcraft.vulcanizer_hardened_core": "Hardened Latex Core",
+    "item.latexcraft.vulcanizer_elastomer_plate": "Reinforced Elastomer Plate",
+    "item.latexcraft.polymer_extruder_cable": "Latex-Insulated Cable",
+    "item.latexcraft.polymer_extruder_tubing": "Armored Latex Tubing",
+    "item.latexcraft.polymer_extruder_elastic_band": "High-Tension Elastic Band",
+    "item.latexcraft.polymer_extruder_weapon_chassis": "Extruded Polymer-Steel Frame",
+    "item.latexcraft.polymer_extruder_armor_plate": "Extruded Elastomer Armor Lining",
+    "container.latexcraft.industrial_vulcanizer": "Industrial Vulcanizer",
+    "container.latexcraft.polymer_extruder": "Polymer Extruder",
+    "gui.latexcraft.industrial_vulcanizer.tank": "Pressurized Latex Tank",
+    "gui.latexcraft.industrial_vulcanizer.fluid.molten": "Molten Black Latex (Thermal Boost)",
+    "gui.latexcraft.industrial_vulcanizer.fluid.black": "Black Liquid Latex",
+    "gui.latexcraft.industrial_vulcanizer.fluid.goo": "Liquid Latex Goo",
+    "gui.latexcraft.industrial_vulcanizer.energy": "Industrial Energy Buffer",
+    "gui.latexcraft.industrial_vulcanizer.heat": "Autoclave Chamber Heat",
+    "gui.latexcraft.industrial_vulcanizer.heat_overdrive": "Overdrive Active (1.5x Curing Speed)",
+    "gui.latexcraft.industrial_vulcanizer.heat_hint": "Reaches 1.5x Overdrive at 750 C",
+    "gui.latexcraft.industrial_vulcanizer.progress": "Vulcanizing: %s%%",
+    "gui.latexcraft.industrial_vulcanizer.remaining": "Remaining: %ss",
+    "gui.latexcraft.industrial_vulcanizer.fuel": "Thermal Fuel: %s%%",
+    "gui.latexcraft.industrial_vulcanizer.burn_time": "Burn Time: %ss",
+    "gui.latexcraft.industrial_vulcanizer.fe_powered": "Powered by Forge Energy (FE)",
+    "gui.latexcraft.industrial_vulcanizer.idle": "Chamber Idle",
+    "gui.latexcraft.polymer_extruder.energy": "Hydraulic Drive Energy",
+    "gui.latexcraft.polymer_extruder.pressure": "Hydraulic Ram Pressure",
+    "gui.latexcraft.polymer_extruder.pressure_overdrive": "Overpressure Active (1.4x Extrusion Speed)",
+    "gui.latexcraft.polymer_extruder.pressure_hint": "Reaches 1.4x Overpressure at 800 bar",
+    "gui.latexcraft.polymer_extruder.progress": "Extruding: %s%%",
+    "gui.latexcraft.polymer_extruder.remaining": "Remaining: %ss",
+    "gui.latexcraft.polymer_extruder.fuel": "Auxiliary Fuel: %s%%",
+    "gui.latexcraft.polymer_extruder.burn_time": "Burn Time: %ss",
+    "gui.latexcraft.polymer_extruder.fe_powered": "Powered by Forge Energy (FE)",
+    "gui.latexcraft.polymer_extruder.idle": "Press Standby",
+    "jei.latexcraft.category.industrial_vulcanizer": "Industrial Vulcanizing",
+    "jei.latexcraft.category.polymer_extruder": "Polymer Extruding",
+    "jei.latexcraft.industrial_vulcanizer.fluid_tooltip": "Requires %s mB Liquid or Molten Latex",
+    "jei.latexcraft.industrial_vulcanizer.molten_tooltip": "Requires %s mB Molten Black Latex",
+    "jei.latexcraft.industrial_vulcanizer.power_tooltip": "Uses Furnace Fuel or %s FE/t",
+    "jei.latexcraft.industrial_vulcanizer.min_heat": "Min %s C",
+    "jei.latexcraft.polymer_extruder.power_tooltip": "Uses %s FE/t or Auxiliary Fuel",
+    "jei.latexcraft.polymer_extruder.min_pressure": "Min %s bar",
+    "jei.latexcraft.byproduct_chance": "Byproduct Chance: %s%%",
+    "subtitles.latexcraft.vulcanizer_industrial_hum": "Industrial vulcanizer hums",
+    "subtitles.latexcraft.polymer_extruder_press": "Polymer extruder compresses"
+  },
+  "lang_it": {
+    "block.latexcraft.industrial_vulcanizer": "Vulcanizzatore Industriale",
+    "block.latexcraft.polymer_extruder": "Estrusore Polimerico ad Alta Pressione",
+    "item.latexcraft.industrial_vulcanizer": "Vulcanizzatore Industriale",
+    "item.latexcraft.polymer_extruder": "Estrusore Polimerico ad Alta Pressione",
+    "item.latexcraft.vulcanizer_rubber_sheet": "Foglio di Gomma Vulcanizzata",
+    "item.latexcraft.vulcanizer_hardened_core": "Nucleo di Lattice Indurito",
+    "item.latexcraft.vulcanizer_elastomer_plate": "Piastra in Elastomero Rinforzato",
+    "item.latexcraft.polymer_extruder_cable": "Cavo Isolato in Lattice",
+    "item.latexcraft.polymer_extruder_tubing": "Tubo in Lattice Corazzato",
+    "item.latexcraft.polymer_extruder_elastic_band": "Fascia Elastica ad Alta Tensione",
+    "item.latexcraft.polymer_extruder_weapon_chassis": "Telaio Estruso Polimero-Acciaio",
+    "item.latexcraft.polymer_extruder_armor_plate": "Rivestimento Armatura in Elastomero",
+    "container.latexcraft.industrial_vulcanizer": "Vulcanizzatore Industriale",
+    "container.latexcraft.polymer_extruder": "Estrusore Polimerico",
+    "gui.latexcraft.industrial_vulcanizer.tank": "Serbatoio Lattice Pressurizzato",
+    "gui.latexcraft.industrial_vulcanizer.fluid.molten": "Lattice Nero Fuso (Bonus Termico)",
+    "gui.latexcraft.industrial_vulcanizer.fluid.black": "Lattice Liquido Nero",
+    "gui.latexcraft.industrial_vulcanizer.fluid.goo": "Goo di Lattice Liquido",
+    "gui.latexcraft.industrial_vulcanizer.energy": "Buffer Energetico Industriale",
+    "gui.latexcraft.industrial_vulcanizer.heat": "Temperatura Camera Autoclave",
+    "gui.latexcraft.industrial_vulcanizer.heat_overdrive": "Sovralimentazione Attiva (1.5x Velocita)",
+    "gui.latexcraft.industrial_vulcanizer.heat_hint": "Raggiunge 1.5x Sovralimentazione a 750 C",
+    "gui.latexcraft.industrial_vulcanizer.progress": "Vulcanizzazione: %s%%",
+    "gui.latexcraft.industrial_vulcanizer.remaining": "Rimanente: %ss",
+    "gui.latexcraft.industrial_vulcanizer.fuel": "Combustibile Termico: %s%%",
+    "gui.latexcraft.industrial_vulcanizer.burn_time": "Durata Combustione: %ss",
+    "gui.latexcraft.industrial_vulcanizer.fe_powered": "Alimentato a Forge Energy (FE)",
+    "gui.latexcraft.industrial_vulcanizer.idle": "Camera in Attesa",
+    "gui.latexcraft.polymer_extruder.energy": "Energia Pompa Idraulica",
+    "gui.latexcraft.polymer_extruder.pressure": "Pressione Pistone Idraulico",
+    "gui.latexcraft.polymer_extruder.pressure_overdrive": "Sovrapressione Attiva (1.4x Velocita)",
+    "gui.latexcraft.polymer_extruder.pressure_hint": "Raggiunge 1.4x Sovrapressione a 800 bar",
+    "gui.latexcraft.polymer_extruder.progress": "Estrusione: %s%%",
+    "gui.latexcraft.polymer_extruder.remaining": "Rimanente: %ss",
+    "gui.latexcraft.polymer_extruder.fuel": "Combustibile Ausiliario: %s%%",
+    "gui.latexcraft.polymer_extruder.burn_time": "Durata Combustione: %ss",
+    "gui.latexcraft.polymer_extruder.fe_powered": "Alimentato a Forge Energy (FE)",
+    "gui.latexcraft.polymer_extruder.idle": "Pressa in Standby",
+    "jei.latexcraft.category.industrial_vulcanizer": "Vulcanizzazione Industriale",
+    "jei.latexcraft.category.polymer_extruder": "Estrusione Polimerica",
+    "jei.latexcraft.industrial_vulcanizer.fluid_tooltip": "Richiede %s mB di Lattice Liquido o Fuso",
+    "jei.latexcraft.industrial_vulcanizer.molten_tooltip": "Richiede %s mB di Lattice Nero Fuso",
+    "jei.latexcraft.industrial_vulcanizer.power_tooltip": "Usa Combustibile o %s FE/t",
+    "jei.latexcraft.industrial_vulcanizer.min_heat": "Min %s C",
+    "jei.latexcraft.polymer_extruder.power_tooltip": "Usa %s FE/t o Combustibile Ausiliario",
+    "jei.latexcraft.polymer_extruder.min_pressure": "Min %s bar",
+    "jei.latexcraft.byproduct_chance": "Probabilita Sottoprodotto: %s%%",
+    "subtitles.latexcraft.vulcanizer_industrial_hum": "Vulcanizzatore industriale ronza",
+    "subtitles.latexcraft.polymer_extruder_press": "Estrusore polimerico comprime"
+  },
+  "tags": {
+    "minecraft:block/mineable/pickaxe": [
+      "latexcraft:industrial_vulcanizer",
+      "latexcraft:polymer_extruder"
+    ],
+    "minecraft:block/needs_iron_tool": [
+      "latexcraft:industrial_vulcanizer",
+      "latexcraft:polymer_extruder"
+    ],
+    "minecraft:block/blocks_motion_no_leaves": [
+      "latexcraft:industrial_vulcanizer",
+      "latexcraft:polymer_extruder"
+    ],
+    "c:item/plates/rubber": [
+      "latexcraft:vulcanizer_rubber_sheet",
+      "latexcraft:vulcanizer_elastomer_plate"
+    ],
+    "c:item/rubber": [
+      "latexcraft:vulcanizer_rubber_sheet"
+    ],
+    "c:item/wires": [
+      "latexcraft:polymer_extruder_cable"
+    ]
+  },
+  "sounds_extra": {
+    "vulcanizer_industrial_hum": {
+      "subtitle": "subtitles.latexcraft.vulcanizer_industrial_hum",
+      "sounds": [
+        {
+          "name": "latexcraft:vulcanizer_industrial_hum",
+          "volume": 0.35,
+          "attenuation_distance": 12
+        }
+      ]
+    },
+    "polymer_extruder_press": {
+      "subtitle": "subtitles.latexcraft.polymer_extruder_press",
+      "sounds": [
+        {
+          "name": "latexcraft:polymer_extruder_press",
+          "volume": 0.35,
+          "attenuation_distance": 12
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SG",
+    "SR",
+    "SH"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "G": "latexcraft:containment_glass",
+    "R": "latexcraft:reinforced_prison_wall",
+    "H": "latexcraft:hazard_rubber_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_bulkhead_door",
+    "count": 2
+  }
+}

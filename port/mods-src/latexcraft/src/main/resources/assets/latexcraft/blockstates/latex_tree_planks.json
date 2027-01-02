@@ -1,7 +1,42 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/latex_tree_planks"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/latex_tree_planks",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/latex_tree_planks",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/latex_tree_planks_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_tree_planks_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_tree_planks_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_tree_planks_v3",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_tree_planks_v4",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/latex_tree_planks_v4",
+        "y": 180,
+        "weight": 2
+      }
+    ]
   }
 }

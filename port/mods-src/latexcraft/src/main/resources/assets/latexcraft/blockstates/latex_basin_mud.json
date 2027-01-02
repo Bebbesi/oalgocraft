@@ -1,7 +1,82 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/latex_basin_mud"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/latex_basin_mud",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud_v2",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud_v2",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud_v3",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud_v3",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud_v3",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud_v4",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud_v4",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud_v4",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/latex_basin_mud_v4",
+        "y": 270,
+        "weight": 2
+      }
+    ]
   }
 }

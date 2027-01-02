@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/vulcanized_silicone_beryl_ore"
+      },
+      {
+        "model": "latexcraft:block/vulcanized_silicone_beryl_ore",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/vulcanized_silicone_beryl_ore",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/vulcanized_silicone_beryl_ore",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -193,8 +193,10 @@ class LatexAtlasAndWaySignAssetsTest {
                 woodTypes.add(id.substring(MOD_PREFIX.length(), id.length() - "_planks".length()));
             }
         }
-        assertEquals(Set.of("chrome_latex", "crimson_resin", "latex_tree"), woodTypes,
-                "Expected all 3 LatexCraft wood plank types in #minecraft:planks");
+        assertEquals(13, woodTypes.size(),
+                "Expected all 13 LatexCraft wood plank types (3 v2 + 10 v3) in #minecraft:planks, got: " + woodTypes);
+        assertTrue(woodTypes.containsAll(Set.of("chrome_latex", "crimson_resin", "latex_tree")),
+                "Expected all 3 legacy LatexCraft wood plank types in #minecraft:planks");
 
         Path suppAssets = resourcesRoot.resolve("assets/supplementaries");
         for (String wood : woodTypes) {

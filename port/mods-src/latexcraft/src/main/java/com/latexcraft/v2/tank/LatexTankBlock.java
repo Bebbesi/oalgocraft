@@ -5,6 +5,7 @@ import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.LatexV2Contracts.TankLiquidType;
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -760,15 +761,18 @@ public final class LatexTankBlock extends BaseEntityBlock {
             level.addParticle(ParticleTypes.BUBBLE_POP, px, surfaceY + 0.04, pz, 0.0, 0.02, 0.0);
         }
 
-        // 3. Soft pressurized ambient hum (TANK_HUM 3.20s loop, rate-limited >= 64 ticks)
-        if (random.nextInt(3) == 0 && tank.tryConsumeAmbientHumCooldown(level.getGameTime(), 64)) {
+        // 3. Soft pressurized ambient hum (TANK_HUM 3.20s loop, per-tank & regional spatial throttle >= 96 ticks)
+        if (random.nextInt(4) == 0
+                && tank.tryConsumeAmbientHumCooldown(level.getGameTime(), (int) LatexSoundThrottle.TANK_HUM_COOLDOWN_TICKS)
+                && LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                        level, pos, 3, LatexSoundThrottle.CHANNEL_TANK_HUM, LatexSoundThrottle.TANK_HUM_COOLDOWN_TICKS)) {
             double midY = pos.getY() + (assembled ? tier.heightBlocks() * 0.5 : 0.5);
             float pitch = tier.ambientHumPitch() + (random.nextFloat() - 0.5F) * 0.04F;
             level.playLocalSound(
                     cx, midY, cz,
                     ModSoundsV2.TANK_HUM.get(),
                     SoundSource.BLOCKS,
-                    tier.ambientHumVolume(),
+                    tier.ambientHumVolume() * 0.72F,
                     pitch,
                     false
             );

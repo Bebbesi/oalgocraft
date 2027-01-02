@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_fungi_molten_cap"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_molten_cap",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_molten_cap",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_molten_cap",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_molten_cap_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_molten_cap_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_molten_cap_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_molten_cap_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_molten_cap_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_molten_cap_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_molten_cap_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_fungi_molten_cap_var3",
+        "y": 270
+      }
+    ]
+  }
+}

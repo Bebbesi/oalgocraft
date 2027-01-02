@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:v3_flora_fern_ivory",
+        "weight": 6
+      },
+      {
+        "data": "latexcraft:v3_flora_fern_dewy",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:v3_flora_fern_short",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:v3_flora_fern_curled",
+        "weight": 3
+      }
+    ]
+  }
+}

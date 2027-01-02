@@ -1,7 +1,42 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/metallic_rubber_shale"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/metallic_rubber_shale",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v3",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v4",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/metallic_rubber_shale_v4",
+        "y": 180,
+        "weight": 2
+      }
+    ]
   }
 }

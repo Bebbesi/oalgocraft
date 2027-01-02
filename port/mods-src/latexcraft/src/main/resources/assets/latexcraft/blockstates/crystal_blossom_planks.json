@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/crystal_blossom_planks"
+      },
+      {
+        "model": "latexcraft:block/crystal_blossom_planks",
+        "y": 180
+      }
+    ]
+  }
+}

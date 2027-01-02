@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_flora_bush_weeping_sap"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_weeping_sap",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_weeping_sap",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_weeping_sap",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_weeping_sap_alt"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_weeping_sap_alt",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_weeping_sap_alt",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_weeping_sap_alt",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_weeping_sap_var3"
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_weeping_sap_var3",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_weeping_sap_var3",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_flora_bush_weeping_sap_var3",
+        "y": 270
+      }
+    ]
+  }
+}

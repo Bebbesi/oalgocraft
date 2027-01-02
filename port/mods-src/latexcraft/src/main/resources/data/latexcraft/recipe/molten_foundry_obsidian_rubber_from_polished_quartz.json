@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "latexcraft:polished_obsidian_quartz",
+  "secondary": "latexcraft:raw_vulcanite",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:molten_foundry_obsidian_rubber_ingot",
+    "count": 4
+  },
+  "cooking_time": 240,
+  "experience": 1.8,
+  "group": "molten_foundry_obsidian_rubber_ingot"
+}

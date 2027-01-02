@@ -1,5 +1,6 @@
 package com.latexcraft.v2.fluid;
 
+import com.latexcraft.block.GooImmunityHelper;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
@@ -10,6 +11,7 @@ import com.latexcraft.v2.entity.drone.ModMobDroneV2;
 import com.latexcraft.v2.entity.goo.ModMobGooV2;
 import com.latexcraft.v2.mob.v8.mount.AbyssalMantaMountEntity;
 import com.latexcraft.v2.mob.v8.mount.ObsidianVelvetSteedEntity;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,7 +27,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
@@ -64,8 +65,11 @@ public class V2LiquidBlock extends LiquidBlock {
     /** Mild hazard damage dealt periodically to non-goo mobs wading in {@code liquid_goo}. */
     public static final float GOO_HAZARD_DAMAGE = 1.0f;
 
-    /** Duration (ticks) of Slowness II applied while wading in {@code liquid_goo}. */
-    public static final int GOO_SLOWNESS_DURATION_TICKS = 50;
+    /** Legacy slowness duration constant (disabled in v3 so liquid goo never stacks Slowness II drag). */
+    public static final int GOO_SLOWNESS_DURATION_TICKS = 0;
+
+    /** Whether {@link #entityInside} applies cobweb-style {@code makeStuckInBlock} stalling (false in v3). */
+    public static final boolean APPLIES_COBWEB_STUCK_DRAG = false;
 
     private static final int MAX_TRACKED_ENTITIES = 512;
     private static final long PRUNE_INTERVAL_TICKS = 200L;
@@ -139,19 +143,19 @@ public class V2LiquidBlock extends LiquidBlock {
         BLACK_LATEX(
                 ModIdsV2.GOO_COATED_BLACK,
                 LatexV2Contracts.COLOR_BLACK_LATEX_RGB,
-                new Vec3(0.84, 0.90, 0.84),
+                new Vec3(0.94, 0.96, 0.94),
                 false
         ),
         WHITE_LATEX(
                 ModIdsV2.GOO_COATED_WHITE,
                 LatexV2Contracts.COLOR_WHITE_LATEX_RGB,
-                new Vec3(0.82, 0.90, 0.82),
+                new Vec3(0.93, 0.96, 0.93),
                 false
         ),
         LIQUID_GOO(
                 ModIdsV2.GOO_COATED_BLACK,
                 LatexV2Contracts.COLOR_LIQUID_GOO_RGB,
-                new Vec3(0.45, 0.58, 0.45),
+                new Vec3(0.86, 0.92, 0.86),
                 true
         );
 
@@ -213,9 +217,8 @@ public class V2LiquidBlock extends LiquidBlock {
         entity.resetFallDistance();
 
         boolean gooImmune = isGooImmuneEntity(entity);
-        if (!gooImmune) {
-            entity.makeStuckInBlock(state, fluidKind.stuckSpeedMultiplier());
-        }
+        // v3 fluidity overhaul: never invoke makeStuckInBlock (which zeroes deltaMovement like cobwebs);
+        // BaseFlowingFluid#move handles responsive ~73-82% fluid drag smoothly instead.
 
         if (level.isClientSide() || !(entity instanceof LivingEntity living) || !living.isAlive()) {
             return;
@@ -241,20 +244,8 @@ public class V2LiquidBlock extends LiquidBlock {
             applyCoatingEffect(living, fluidKind);
         }
 
-        // 3. Liquid Goo extra heavy trap: slowness + mild periodic hazard for non-goo entities
+        // 3. Liquid Goo mild periodic hazard for non-immune entities (no Slowness II drag lock!)
         if (fluidKind.isHeavyGooTrap() && !gooImmune) {
-            MobEffectInstance slow = living.getEffect(MobEffects.SLOWNESS);
-            if (slow == null || slow.getDuration() < 20) {
-                living.addEffect(new MobEffectInstance(
-                        MobEffects.SLOWNESS,
-                        GOO_SLOWNESS_DURATION_TICKS,
-                        1,
-                        true,
-                        true,
-                        true
-                ));
-            }
-
             boolean isCreativeOrSpectator = living instanceof Player player
                     && (player.isCreative() || player.isSpectator());
             if (!isCreativeOrSpectator) {
@@ -274,6 +265,21 @@ public class V2LiquidBlock extends LiquidBlock {
         if (!holder.isBound()) {
             return;
         }
+        // Skip idle/motionless non-player mobs standing in a latex pool and cap 8x8x8 spatial splash rate
+        if (!(entity instanceof Player)) {
+            Vec3 motion = entity.getDeltaMovement();
+            if (motion.horizontalDistanceSqr() < 0.0004 && Math.abs(motion.y) < 0.04) {
+                return;
+            }
+        }
+        if (!LatexSoundThrottle.tryAcquireBlockSpatialCooldown(
+                level,
+                entity.blockPosition(),
+                3,
+                LatexSoundThrottle.CHANNEL_FLUID_SPLASH,
+                LatexSoundThrottle.FLUID_SPLASH_SPATIAL_COOLDOWN_TICKS)) {
+            return;
+        }
         float pitch = fluidKind == FluidKind.LIQUID_GOO
                 ? 0.72f + level.getRandom().nextFloat() * 0.14f
                 : 0.90f + level.getRandom().nextFloat() * 0.20f;
@@ -284,7 +290,7 @@ public class V2LiquidBlock extends LiquidBlock {
                 entity.getZ(),
                 holder.get(),
                 SoundSource.BLOCKS,
-                0.75f,
+                0.42f,
                 pitch
         );
     }
@@ -326,8 +332,13 @@ public class V2LiquidBlock extends LiquidBlock {
     static boolean isGooImmuneEntity(Entity entity) {
         if (entity instanceof Player player) {
             Entity vehicle = player.getVehicle();
-            return vehicle instanceof AbyssalMantaMountEntity
-                    || vehicle instanceof ObsidianVelvetSteedEntity;
+            if (vehicle instanceof AbyssalMantaMountEntity
+                    || vehicle instanceof ObsidianVelvetSteedEntity) {
+                return true;
+            }
+        }
+        if (GooImmunityHelper.hasGooImmunity(entity)) {
+            return true;
         }
         EntityType<?> type = entity.getType();
         if ((ModMobGooV2.GOO_SLIME_STALKER.isBound() && type == ModMobGooV2.GOO_SLIME_STALKER.get())

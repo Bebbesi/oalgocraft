@@ -1,0 +1,31 @@
+[
+  {
+    "type": "group",
+    "name": "00_TACTICAL_NV_OPTICS",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Optic_Bezel_Rim_AO",
+        "base_color": [0.02, 0.28, 0.38],
+        "channels": {
+          "Roughness": 0.14
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      },
+      {
+        "type": "fill",
+        "name": "CyberCyan_NV_Lens_Core",
+        "base_color": [0.08, 0.90, 1.0],
+        "channels": {
+          "Roughness": 0.055,
+          "Metallic": 0.0,
+          "Height": 0.54
+        }
+      }
+    ]
+  }
+]

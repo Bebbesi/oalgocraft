@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "latexcraft:rubber_wastes",
-    "latexcraft:obsidian_spire_highlands"
+    "latexcraft:obsidian_spire_highlands",
+    "latexcraft:v3_volc_cinder_rubber_crags",
+    "latexcraft:v3_volc_vulcanized_ash_flats"
   ]
 }

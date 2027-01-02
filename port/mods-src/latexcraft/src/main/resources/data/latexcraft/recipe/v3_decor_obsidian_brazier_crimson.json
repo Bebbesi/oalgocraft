@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "G G",
+    "OCO",
+    " B "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "O": "latexcraft:vulcanized_basalt_bricks",
+    "C": "latexcraft:crimson_crystal_cluster",
+    "B": "latexcraft:black_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_obsidian_brazier_crimson",
+    "count": 1
+  }
+}

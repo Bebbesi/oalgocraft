@@ -1,7 +1,82 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/goo_infused_basalt"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/goo_infused_basalt",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt_v2",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt_v2",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt_v3",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt_v3",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt_v3",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt_v4",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt_v4",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt_v4",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/goo_infused_basalt_v4",
+        "y": 270,
+        "weight": 2
+      }
+    ]
   }
 }

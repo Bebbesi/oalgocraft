@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "latexcraft:cinnabar_dust",
+  "result": {
+    "id": "latexcraft:cinnabar_crystal"
+  },
+  "experience": 0.68,
+  "cookingtime": 200
+}

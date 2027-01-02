@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:molten_alloying",
+  "primary": "minecraft:obsidian",
+  "secondary": "minecraft:quartz",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:molten_foundry_obsidian_rubber_ingot",
+    "count": 2
+  },
+  "cooking_time": 240,
+  "experience": 1.3,
+  "group": "molten_foundry_obsidian_rubber_ingot"
+}

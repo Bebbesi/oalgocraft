@@ -1,0 +1,69 @@
+[
+  {
+    "type": "group",
+    "name": "20_RIVET_SEAM_AO",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Steel_Rivet_Crevice_AO",
+        "base_color": [0.12, 0.14, 0.18],
+        "channels": {
+          "Roughness": 0.48,
+          "Metallic": 0.68,
+          "Height": 0.44
+        },
+        "active_channels": ["BaseColor", "Roughness", "Metallic", "Height"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "10_CURVATURE_EDGE_WEAR",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Armor_Machined_Edge_Wear",
+        "base_color": [0.90, 0.93, 0.98],
+        "channels": {
+          "Roughness": 0.11,
+          "Metallic": 1.0,
+          "Height": 0.52
+        },
+        "active_channels": ["BaseColor", "Roughness", "Metallic", "Height"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "00_RUBBER_STEEL_BASE",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Steel_Anisotropic_Brush",
+        "channels": {
+          "Height": 0.53,
+          "Roughness": 0.28
+        },
+        "active_channels": ["Height", "Roughness"]
+      },
+      {
+        "type": "fill",
+        "name": "Brushed_Steel_Plate_Core",
+        "base_color": [0.54, 0.58, 0.66],
+        "channels": {
+          "Roughness": 0.22,
+          "Metallic": 0.95,
+          "Height": 0.5
+        }
+      }
+    ]
+  }
+]

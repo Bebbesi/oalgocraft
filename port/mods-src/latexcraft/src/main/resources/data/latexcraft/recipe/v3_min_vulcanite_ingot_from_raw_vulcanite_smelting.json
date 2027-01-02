@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "latexcraft:raw_vulcanite",
+  "result": {
+    "id": "latexcraft:vulcanite_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

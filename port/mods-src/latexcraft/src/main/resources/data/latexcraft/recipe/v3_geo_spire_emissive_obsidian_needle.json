@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " E ",
+    " O ",
+    "OEO"
+  ],
+  "key": {
+    "E": "latexcraft:v3_geo_rock_emissive_cracked",
+    "O": "latexcraft:v3_geo_rock_gloss_polished"
+  },
+  "result": {
+    "id": "latexcraft:v3_geo_spire_emissive_obsidian_needle",
+    "count": 2
+  }
+}

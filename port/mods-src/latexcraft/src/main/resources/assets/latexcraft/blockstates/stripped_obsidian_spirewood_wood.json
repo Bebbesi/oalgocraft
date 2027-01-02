@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "latexcraft:block/stripped_obsidian_spirewood_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "latexcraft:block/stripped_obsidian_spirewood_wood"
+    },
+    "axis=z": {
+      "model": "latexcraft:block/stripped_obsidian_spirewood_wood",
+      "x": 90
+    }
+  }
+}

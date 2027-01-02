@@ -1,0 +1,968 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-bio-cave-10",
+  "lang_en": {
+    "biome.latexcraft.v3_cave_flooded_biolum_grotto": "Flooded Bioluminescent Grotto",
+    "biome.latexcraft.v3_cave_molten_latex_magma_vault": "Molten Latex Magma Vault",
+    "biome.latexcraft.v3_cave_hanging_tendril_caverns": "Hanging Tendril Caverns",
+    "biome.latexcraft.v3_cave_abyssal_geode_labyrinth": "Abyssal Geode Labyrinth",
+    "biome.latexcraft.v3_cave_vulcanized_dripstone_chasm": "Vulcanized Dripstone Chasm",
+    "biome.latexcraft.v3_cave_spore_lantern_hollows": "Spore Lantern Hollows",
+    "biome.latexcraft.v3_cave_obsidian_root_tunnels": "Obsidian Root Tunnels",
+    "biome.latexcraft.v3_cave_sunken_fanatic_catacombs": "Sunken Fanatic Catacombs",
+    "biome.latexcraft.v3_cave_liquid_white_aquifers": "Liquid White Aquifers",
+    "biome.latexcraft.v3_cave_deep_elastomer_core": "Deep Elastomer Core"
+  },
+  "lang_it": {
+    "biome.latexcraft.v3_cave_flooded_biolum_grotto": "Grotta Bioluminescente Sommersa",
+    "biome.latexcraft.v3_cave_molten_latex_magma_vault": "Volta Magmatica di Latex Fuso",
+    "biome.latexcraft.v3_cave_hanging_tendril_caverns": "Caverne dei Viticci Sospesi",
+    "biome.latexcraft.v3_cave_abyssal_geode_labyrinth": "Labirinto di Geodi Abissali",
+    "biome.latexcraft.v3_cave_vulcanized_dripstone_chasm": "Voragine di Stalattiti Vulcanizzate",
+    "biome.latexcraft.v3_cave_spore_lantern_hollows": "Antri delle Lanterne di Spore",
+    "biome.latexcraft.v3_cave_obsidian_root_tunnels": "Tunnel delle Radici d'Ossidiana",
+    "biome.latexcraft.v3_cave_sunken_fanatic_catacombs": "Catacombe Sommerse dei Fanatici",
+    "biome.latexcraft.v3_cave_liquid_white_aquifers": "Falde Acquifere di Latex Bianco",
+    "biome.latexcraft.v3_cave_deep_elastomer_core": "Nucleo Profondo di Elastomero"
+  },
+  "tags": {
+    "latexcraft:worldgen/biome/is_latex_dimension": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/is_cavern_latex": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/is_underground_latex": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/is_deep_core_latex": [
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_abyssal_geode_labyrinth"
+    ],
+    "latexcraft:worldgen/biome/is_flooded_cavern_latex": [
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_liquid_white_aquifers"
+    ],
+    "latexcraft:worldgen/biome/is_volcanic_cavern_latex": [
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm",
+      "latexcraft:v3_cave_deep_elastomer_core"
+    ],
+    "latexcraft:worldgen/biome/is_fungal_cavern_latex": [
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_obsidian_root_tunnels"
+    ],
+    "latexcraft:worldgen/biome/is_fanatic_cavern_latex": [
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_obsidian_root_tunnels"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_underground_dungeons": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_underground_fanatic_catacombs": [
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_underground_aquifer_sanctums": [
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_spore_lantern_hollows"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_underground_molten_vaults": [
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/v3_primordial_goo_mother_hive": [
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_abyssal_geode_labyrinth"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_abandoned_drill_camp": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_abyssal_bathhouse_oasis": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_ancient_relic_forge": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_bioluminescent_arboretum": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_bioluminescent_library": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_bioluminescent_mushroom_sanctum": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_crystal_geode_chapel": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_crystal_organ_cloister": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_crystalline_catacomb_hall": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_glowing_mushroom_grotto": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_luminous_coral_vault": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_magma_abyss_forge_bridge": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_molten_resin_crucible": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_molten_vulcan_smithy": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_obsidian_alchemy_laboratory": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_obsidian_catacomb_vault": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_obsidian_empress_crypt": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_obsidian_geode_vault": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_obsidian_guardian_crypt": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_prismatic_organ_cathedral": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_subterranean_aqueduct_nexus": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_subterranean_crystal_harbor": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_subterranean_fungus_village": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_subterranean_obsidian_palace": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_subterranean_pump_room": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_subterranean_waterfall_shrine": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_sunken_aqueduct_chamber": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_underground_resin_cistern": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_abyssal_brood_hive": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_abyssal_labyrinth_vault": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_bioluminescent_geode_basilica": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_prismatic_geode_nexus": [
+      "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "latexcraft:v3_cave_deep_elastomer_core",
+      "latexcraft:v3_cave_flooded_biolum_grotto",
+      "latexcraft:v3_cave_hanging_tendril_caverns",
+      "latexcraft:v3_cave_liquid_white_aquifers",
+      "latexcraft:v3_cave_molten_latex_magma_vault",
+      "latexcraft:v3_cave_obsidian_root_tunnels",
+      "latexcraft:v3_cave_spore_lantern_hollows",
+      "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "latexcraft:v3_cave_vulcanized_dripstone_chasm"
+    ]
+  },
+  "biome_entries": [
+    {
+      "biome": "latexcraft:v3_cave_flooded_biolum_grotto",
+      "category": "cave",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          -1.0,
+          0.0
+        ],
+        "humidity": [
+          0.0,
+          1.0
+        ],
+        "continentalness": [
+          -1.0,
+          1.0
+        ],
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "depth": [
+          0.25,
+          0.55
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:glowing_mycelium_turf",
+        "under_block": "latexcraft:mossy_rubber_slate",
+        "underwater_block": "latexcraft:pearlescent_latex_shale"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:glowing_mycelium_turf",
+        "top_alt": "latexcraft:pearlescent_latex_shale",
+        "subsurface": "latexcraft:mossy_rubber_slate",
+        "deep": "latexcraft:velvet_mossy_obsidian",
+        "steep": "latexcraft:cracked_amethyst_basalt",
+        "ceiling": "latexcraft:velvet_mossy_obsidian",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_cave_molten_latex_magma_vault",
+      "category": "cave",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          0.0,
+          1.0
+        ],
+        "humidity": [
+          -1.0,
+          1.0
+        ],
+        "continentalness": [
+          -1.0,
+          1.0
+        ],
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "depth": [
+          0.85,
+          1.1
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:goo_infused_basalt",
+        "under_block": "latexcraft:vulcanized_basalt",
+        "underwater_block": "latexcraft:cracked_goo_vent"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:goo_infused_basalt",
+        "top_alt": "latexcraft:cracked_goo_vent",
+        "subsurface": "latexcraft:vulcanized_basalt",
+        "deep": "latexcraft:crimson_resin_stone",
+        "steep": "latexcraft:vulcanized_basalt",
+        "ceiling": "latexcraft:crimson_resin_stone",
+        "shore": "latexcraft:cracked_goo_vent"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_cave_hanging_tendril_caverns",
+      "category": "cave",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          0.0,
+          1.0
+        ],
+        "humidity": [
+          0.0,
+          1.0
+        ],
+        "continentalness": [
+          -1.0,
+          1.0
+        ],
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "depth": [
+          0.25,
+          0.55
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:glossy_obsidian_turf",
+        "under_block": "latexcraft:striated_rubber_strata",
+        "underwater_block": "latexcraft:latex_basin_mud"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:glossy_obsidian_turf",
+        "top_alt": "latexcraft:velvet_mossy_obsidian",
+        "subsurface": "latexcraft:striated_rubber_strata",
+        "deep": "latexcraft:rubber_waste_rock",
+        "steep": "latexcraft:resin_veined_slate",
+        "ceiling": "latexcraft:goo_infused_basalt",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_cave_abyssal_geode_labyrinth",
+      "category": "cave",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          -1.0,
+          0.0
+        ],
+        "humidity": [
+          -1.0,
+          0.0
+        ],
+        "continentalness": [
+          -1.0,
+          1.0
+        ],
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "depth": [
+          0.55,
+          0.85
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:amethyst_geode_bricks",
+        "under_block": "latexcraft:rose_quartz_veined_slate",
+        "underwater_block": "latexcraft:pearlescent_latex_shale"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:amethyst_geode_bricks",
+        "top_alt": "latexcraft:cracked_amethyst_basalt",
+        "subsurface": "latexcraft:rose_quartz_veined_slate",
+        "deep": "latexcraft:iridescent_obsidian_pillar_rock",
+        "steep": "latexcraft:amethyst_latex_geode_core",
+        "ceiling": "latexcraft:cracked_amethyst_basalt",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_cave_vulcanized_dripstone_chasm",
+      "category": "cave",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          0.0,
+          1.0
+        ],
+        "humidity": [
+          -1.0,
+          0.0
+        ],
+        "continentalness": [
+          -1.0,
+          1.0
+        ],
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "depth": [
+          0.25,
+          0.55
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:vulcanized_cobble",
+        "under_block": "latexcraft:vulcanized_basalt",
+        "underwater_block": "latexcraft:mossy_vulcanized_cobble"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:vulcanized_cobble",
+        "top_alt": "latexcraft:striated_rubber_strata",
+        "subsurface": "latexcraft:vulcanized_basalt",
+        "deep": "latexcraft:rubber_waste_rock",
+        "steep": "latexcraft:striated_rubber_strata",
+        "ceiling": "latexcraft:vulcanized_basalt",
+        "shore": "latexcraft:mossy_vulcanized_cobble"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_cave_spore_lantern_hollows",
+      "category": "cave",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          -1.0,
+          0.0
+        ],
+        "humidity": [
+          -1.0,
+          0.0
+        ],
+        "continentalness": [
+          -1.0,
+          1.0
+        ],
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "depth": [
+          0.25,
+          0.55
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:glowing_mycelium_turf",
+        "under_block": "latexcraft:mossy_rubber_slate",
+        "underwater_block": "latexcraft:mossy_rubber_slate"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:glowing_mycelium_turf",
+        "top_alt": "latexcraft:velvet_mossy_obsidian",
+        "subsurface": "latexcraft:mossy_rubber_slate",
+        "deep": "latexcraft:resin_veined_slate",
+        "steep": "latexcraft:mossy_vulcanized_cobble",
+        "ceiling": "latexcraft:velvet_mossy_obsidian",
+        "shore": "latexcraft:mossy_rubber_slate"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_cave_obsidian_root_tunnels",
+      "category": "cave",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          0.0,
+          1.0
+        ],
+        "humidity": [
+          0.0,
+          1.0
+        ],
+        "continentalness": [
+          -1.0,
+          1.0
+        ],
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "depth": [
+          0.55,
+          0.85
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:velvet_mossy_obsidian",
+        "under_block": "latexcraft:citadel_slate_block",
+        "underwater_block": "latexcraft:latex_basin_mud"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:velvet_mossy_obsidian",
+        "top_alt": "latexcraft:mossy_rubber_slate",
+        "subsurface": "latexcraft:citadel_slate_block",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:resin_veined_slate",
+        "ceiling": "latexcraft:velvet_mossy_obsidian",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_cave_sunken_fanatic_catacombs",
+      "category": "cave",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          0.0,
+          1.0
+        ],
+        "humidity": [
+          -1.0,
+          0.0
+        ],
+        "continentalness": [
+          -1.0,
+          1.0
+        ],
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "depth": [
+          0.55,
+          0.85
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:citadel_slate_tiles",
+        "under_block": "latexcraft:citadel_slate_block",
+        "underwater_block": "latexcraft:polished_citadel_slate"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:citadel_slate_tiles",
+        "top_alt": "latexcraft:cracked_vulcanized_basalt_bricks",
+        "subsurface": "latexcraft:citadel_slate_block",
+        "deep": "latexcraft:vulcanized_basalt_bricks",
+        "steep": "latexcraft:chiseled_sovereign_basalt",
+        "ceiling": "latexcraft:vulcanized_basalt_bricks",
+        "shore": "latexcraft:polished_citadel_slate"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_cave_liquid_white_aquifers",
+      "category": "cave",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          -1.0,
+          0.0
+        ],
+        "humidity": [
+          0.0,
+          1.0
+        ],
+        "continentalness": [
+          -1.0,
+          1.0
+        ],
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "depth": [
+          0.55,
+          0.85
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:pearlescent_latex_shale",
+        "under_block": "latexcraft:rose_quartz_veined_slate",
+        "underwater_block": "latexcraft:pearlescent_latex_shale"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:pearlescent_latex_shale",
+        "top_alt": "latexcraft:metallic_rubber_shale",
+        "subsurface": "latexcraft:rose_quartz_veined_slate",
+        "deep": "latexcraft:striated_rubber_strata",
+        "steep": "latexcraft:pearlescent_latex_shale",
+        "ceiling": "latexcraft:metallic_rubber_shale",
+        "shore": "latexcraft:pearlescent_latex_shale"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_cave_deep_elastomer_core",
+      "category": "cave",
+      "weight": 1.0,
+      "parameters": {
+        "temperature": [
+          -1.0,
+          0.0
+        ],
+        "humidity": [
+          -1.0,
+          1.0
+        ],
+        "continentalness": [
+          -1.0,
+          1.0
+        ],
+        "erosion": [
+          -1.0,
+          1.0
+        ],
+        "depth": [
+          0.85,
+          1.1
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ],
+        "offset": 0.0
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:cracked_rose_quartz_basalt",
+        "under_block": "latexcraft:iridescent_obsidian_pillar_rock",
+        "underwater_block": "latexcraft:cracked_goo_vent"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:cracked_rose_quartz_basalt",
+        "top_alt": "latexcraft:goo_infused_basalt",
+        "subsurface": "latexcraft:iridescent_obsidian_pillar_rock",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:cured_resin_amber_block",
+        "ceiling": "latexcraft:goo_infused_basalt",
+        "shore": "latexcraft:cracked_goo_vent"
+      }
+    }
+  ]
+}

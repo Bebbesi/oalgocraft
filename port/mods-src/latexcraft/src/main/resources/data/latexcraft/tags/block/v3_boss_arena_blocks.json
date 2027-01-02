@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_struct_arena_sealed_trim",
+    "latexcraft:v3_struct_caldera_arena_pillar",
+    "latexcraft:v3_struct_crimson_rune_tile",
+    "latexcraft:v3_struct_molten_veined_basalt_brick",
+    "latexcraft:v3_struct_obsidian_fortress_slab",
+    "latexcraft:v3_struct_obsidian_fortress_stairs",
+    "latexcraft:v3_struct_obsidian_fortress_wall",
+    "latexcraft:v3_struct_obsidian_latex_fortress_brick",
+    "latexcraft:v3_struct_scorched_chrome_grating"
+  ]
+}

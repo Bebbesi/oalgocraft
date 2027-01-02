@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-goo-fbx-vis",
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.client.goo.GooCoatingClientEvents",
+      "method": "initClient",
+      "order": 45
+    }
+  ]
+}

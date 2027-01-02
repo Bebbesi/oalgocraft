@@ -1,0 +1,27 @@
+{
+  "feature": "latexcraft:v3_volc_black_latex_cliff_fall",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 22
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 74
+        },
+        "max_inclusive": {
+          "absolute": 168
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

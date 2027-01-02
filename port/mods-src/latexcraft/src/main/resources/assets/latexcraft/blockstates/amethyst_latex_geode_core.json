@@ -1,7 +1,63 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/amethyst_latex_geode_core"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/amethyst_latex_geode_core",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/amethyst_latex_geode_core",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/amethyst_latex_geode_core",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/amethyst_latex_geode_core",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/amethyst_latex_geode_core_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/amethyst_latex_geode_core_v2",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/amethyst_latex_geode_core_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/amethyst_latex_geode_core_v2",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/amethyst_latex_geode_core_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/amethyst_latex_geode_core_v3",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/amethyst_latex_geode_core_v3",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/amethyst_latex_geode_core_v3",
+        "y": 270,
+        "weight": 3
+      }
+    ]
   }
 }

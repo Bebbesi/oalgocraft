@@ -1,7 +1,82 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/crimson_resin_stone"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/crimson_resin_stone",
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone_v2",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone_v2",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone_v3",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone_v3",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone_v3",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone_v4",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone_v4",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone_v4",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_stone_v4",
+        "y": 270,
+        "weight": 2
+      }
+    ]
   }
 }

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "R",
+    "R",
+    "R"
+  ],
+  "key": {
+    "R": "latexcraft:v3_geo_rock_fractured_basalt"
+  },
+  "result": {
+    "id": "latexcraft:v3_geo_spire_vulcanized_shaft",
+    "count": 3
+  }
+}

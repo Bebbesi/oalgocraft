@@ -1,0 +1,68 @@
+[
+  {
+    "type": "group",
+    "name": "20_RIVET_AND_SOCKET_AO",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Chrome_Crevice_Tarnish_AO",
+        "base_color": [0.20, 0.22, 0.27],
+        "channels": {
+          "Roughness": 0.42,
+          "Metallic": 0.78,
+          "Height": 0.45
+        },
+        "active_channels": ["BaseColor", "Roughness", "Metallic", "Height"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "10_EDGE_POLISH_AND_WEAR",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Chrome_Edge_Specular_Polish",
+        "base_color": [0.94, 0.96, 1.0],
+        "channels": {
+          "Roughness": 0.08,
+          "Metallic": 1.0
+        },
+        "active_channels": ["BaseColor", "Roughness", "Metallic"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "00_BRUSHED_CHROME_BASE",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Chrome_Anisotropic_Grain",
+        "channels": {
+          "Height": 0.52,
+          "Roughness": 0.22
+        },
+        "active_channels": ["Height", "Roughness"]
+      },
+      {
+        "type": "fill",
+        "name": "Chrome_Alloy_Core",
+        "base_color": [0.74, 0.78, 0.84],
+        "channels": {
+          "Roughness": 0.16,
+          "Metallic": 0.98,
+          "Height": 0.5
+        }
+      }
+    ]
+  }
+]

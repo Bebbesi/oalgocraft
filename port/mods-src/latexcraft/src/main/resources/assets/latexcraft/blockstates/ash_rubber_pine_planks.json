@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/ash_rubber_pine_planks"
+      },
+      {
+        "model": "latexcraft:block/ash_rubber_pine_planks",
+        "y": 180
+      }
+    ]
+  }
+}

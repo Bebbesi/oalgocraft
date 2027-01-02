@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": "latexcraft:abyssal_carbon_shale_ore",
+  "result": {
+    "id": "latexcraft:carbon_black_dust"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

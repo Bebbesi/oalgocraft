@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/obsidian_spirewood_leaves"
+      },
+      {
+        "model": "latexcraft:block/obsidian_spirewood_leaves",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/obsidian_spirewood_leaves",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/obsidian_spirewood_leaves",
+        "y": 270
+      }
+    ]
+  }
+}

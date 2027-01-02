@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:v3_flora_aqua_abyssal_anemone",
+    "latexcraft:v3_flora_aqua_glowing_coral_branch",
+    "latexcraft:v3_flora_aqua_jelly_bloom",
+    "latexcraft:v3_flora_aqua_neon_kelp",
+    "latexcraft:v3_flora_aqua_opalescent_seagrass",
+    "latexcraft:v3_flora_aqua_phosphor_sea_fan",
+    "latexcraft:v3_flora_aqua_star_polyp_mat",
+    "latexcraft:v3_flora_aqua_thermal_tube_worm",
+    "latexcraft:v3_flora_bush_amber_bud",
+    "latexcraft:v3_flora_bush_volcanic_cinder",
+    "latexcraft:v3_flora_fern_dewy",
+    "latexcraft:v3_flora_fungi_biolum_cluster",
+    "latexcraft:v3_flora_fungi_cave_umbrella",
+    "latexcraft:v3_flora_fungi_crimson_shelf",
+    "latexcraft:v3_flora_fungi_cyan_lantern",
+    "latexcraft:v3_flora_fungi_molten_cap",
+    "latexcraft:v3_flora_fungi_violet_parasol",
+    "latexcraft:v3_flora_spire_ember_thistle",
+    "latexcraft:v3_flora_spire_glass_orchid",
+    "latexcraft:v3_flora_spire_magma_bloom",
+    "latexcraft:v3_flora_spire_sulfur_reed",
+    "latexcraft:v3_flora_vine_biolum_curtain",
+    "latexcraft:v3_flora_vine_crystal_beaded",
+    "latexcraft:v3_flora_vine_glowing_spore"
+  ]
+}

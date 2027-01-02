@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/hollow_root_giant_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/hollow_root_giant_planks"
+    },
+    "type=top": {
+      "model": "latexcraft:block/hollow_root_giant_slab_top"
+    }
+  }
+}

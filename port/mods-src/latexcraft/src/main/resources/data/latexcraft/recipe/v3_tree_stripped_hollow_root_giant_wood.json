@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "key": {
+    "#": "latexcraft:stripped_hollow_root_giant_log"
+  },
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "result": {
+    "id": "latexcraft:stripped_hollow_root_giant_wood",
+    "count": 3
+  }
+}

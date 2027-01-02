@@ -1,0 +1,23 @@
+{
+  "type": "latexcraft:extruding",
+  "polymer": "latexcraft:vulcanized_rubber",
+  "core": [
+    "latexcraft:chrome_ferrite_ingot",
+    "latexcraft:rubber_steel_ingot",
+    "minecraft:iron_ingot"
+  ],
+  "min_pressure": 250,
+  "result": {
+    "id": "latexcraft:rubber_steel_grate",
+    "count": 4
+  },
+  "byproduct": {
+    "id": "latexcraft:rubber_steel_nugget",
+    "count": 1
+  },
+  "byproduct_chance": 0.25,
+  "extrusion_time": 140,
+  "fe_per_tick": 36,
+  "experience": 0.55,
+  "group": "rubber_steel_grate"
+}

@@ -3,6 +3,7 @@ package com.latexcraft.v2.entity.juggernaut;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -254,7 +255,7 @@ public class VulcanizedJuggernautEntity extends Monster {
                 this.getZ(),
                 ModSoundsV2.VACBED_HISS.get(),
                 SoundSource.HOSTILE,
-                1.2F,
+                0.79F,
                 0.72F);
         serverLevel.playSound(
                 null,
@@ -263,7 +264,7 @@ public class VulcanizedJuggernautEntity extends Monster {
                 this.getZ(),
                 ModSoundsV2.JUGGERNAUT_IDLE.get(),
                 SoundSource.HOSTILE,
-                1.15F,
+                0.78F,
                 0.78F);
         serverLevel.sendParticles(
                 ParticleTypes.CAMPFIRE_COSY_SMOKE,
@@ -313,7 +314,7 @@ public class VulcanizedJuggernautEntity extends Monster {
                 this.getZ(),
                 ModSoundsV2.JUGGERNAUT_SLAM.get(),
                 SoundSource.HOSTILE,
-                1.95F,
+                0.91F,
                 0.80F + this.random.nextFloat() * 0.14F);
         serverLevel.playSound(
                 null,
@@ -322,7 +323,7 @@ public class VulcanizedJuggernautEntity extends Monster {
                 this.getZ(),
                 ModSoundsV2.GRATE_CLANK.get(),
                 SoundSource.HOSTILE,
-                1.35F,
+                0.82F,
                 0.56F);
 
         // Inner seismic blast + dual expanding radial shockwave rings
@@ -431,8 +432,20 @@ public class VulcanizedJuggernautEntity extends Monster {
     }
 
     @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.62F;
+    }
+
+    @Override
     public int getAmbientSoundInterval() {
-        return 170;
+        return 260;
     }
 
     @Override

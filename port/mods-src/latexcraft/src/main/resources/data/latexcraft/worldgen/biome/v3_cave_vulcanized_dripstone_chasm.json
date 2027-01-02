@@ -1,0 +1,252 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "latexcraft:dim_ambient_drip",
+        "tick_chance": 0.0019
+      },
+      "loop": "latexcraft:dim_ambient_wind",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "latexcraft:cave_deep_resonance",
+        "tick_delay": 4800
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "latexcraft:music_abyssal_depths",
+        "min_delay": 6400,
+        "max_delay": 15600
+      }
+    },
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {
+          "latexcraft:stalactite_lurker": {
+            "charge": 0.4,
+            "energy_budget": 0.8
+          },
+          "latexcraft:basalt_burrower": {
+            "charge": 0.4,
+            "energy_budget": 0.8
+          },
+          "latexcraft:cavern_obsidian_beetle_titan": {
+            "charge": 0.35,
+            "energy_budget": 0.55
+          },
+          "latexcraft:obsidian_cave_centipede": {
+            "charge": 0.35,
+            "energy_budget": 0.55
+          },
+          "latexcraft:obsidian_gargoyle_stalker": {
+            "charge": 0.38,
+            "energy_budget": 0.55
+          },
+          "latexcraft:vulcanized_juggernaut": {
+            "charge": 0.9,
+            "energy_budget": 0.15
+          },
+          "latexcraft:rubber_weaver": {
+            "charge": 0.35,
+            "energy_budget": 0.65
+          },
+          "latexcraft:geode_crystal_crab": {
+            "charge": 0.25,
+            "energy_budget": 0.6
+          },
+          "latexcraft:amethyst_crystal_beetle": {
+            "charge": 0.3,
+            "energy_budget": 0.45
+          },
+          "latexcraft:cavern_crystal_wisp": {
+            "charge": 0.25,
+            "energy_budget": 0.4
+          },
+          "latexcraft:bioluminescent_cave_axolotl": {
+            "charge": 0.25,
+            "energy_budget": 0.5
+          }
+        },
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "latexcraft:stalactite_lurker",
+              "weight": 34,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:basalt_burrower",
+              "weight": 28,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_obsidian_beetle_titan",
+              "weight": 24,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_cave_centipede",
+              "weight": 22,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_gargoyle_stalker",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:vulcanized_juggernaut",
+              "weight": 14,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:rubber_weaver",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "creature": [
+            {
+              "type": "latexcraft:geode_crystal_crab",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:amethyst_crystal_beetle",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "ambient": [
+            {
+              "type": "latexcraft:cavern_crystal_wisp",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "underground_water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:white_ash"
+          },
+          "probability": 0.007
+        },
+        {
+          "particle": {
+            "type": "minecraft:ash"
+          },
+          "probability": 0.006
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/fog_color": "#4c3844",
+    "minecraft:visual/sky_color": "#6c5060"
+  },
+  "carvers": [],
+  "downfall": 0.2,
+  "effects": {
+    "foliage_color": "#5c4450",
+    "grass_color": "#6a4e5c",
+    "water_color": "#2a2232"
+  },
+  "features": [
+    [],
+    [
+      "latexcraft:cave_subterranean_goo_pools"
+    ],
+    [
+      "latexcraft:latex_crystal_geode",
+      "latexcraft:v3_cave_amber_prism_geode"
+    ],
+    [],
+    [],
+    [],
+    [
+      "latexcraft:striated_strata_veins",
+      "latexcraft:amber_resin_deposits",
+      "latexcraft:ore_coal",
+      "latexcraft:ore_iron",
+      "latexcraft:ore_copper",
+      "latexcraft:ore_gold",
+      "latexcraft:ore_redstone",
+      "latexcraft:ore_lapis",
+      "latexcraft:ore_diamond",
+      "latexcraft:ore_emerald",
+      "latexcraft:v3_cave_deep_abyssal_strata_veins"
+    ],
+    [
+      "latexcraft:cave_basalt_rib_pillars",
+      "latexcraft:cave_dripping_stalactites",
+      "latexcraft:cave_stalagmite_spires",
+      "latexcraft:cave_crystal_ceiling_clusters",
+      "latexcraft:v3_cave_dense_rubber_stalactites",
+      "latexcraft:v3_cave_amber_stalagmite_cluster",
+      "latexcraft:v3_cave_volcanic_vent_chimneys"
+    ],
+    [
+      "latexcraft:cave_white_latex_springs",
+      "latexcraft:v3_cave_black_latex_seep_springs"
+    ],
+    [
+      "latexcraft:cave_bioluminescent_floor_oasis",
+      "latexcraft:v65_cavern_liquid_goo_waterfall"
+    ],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 0.88
+}

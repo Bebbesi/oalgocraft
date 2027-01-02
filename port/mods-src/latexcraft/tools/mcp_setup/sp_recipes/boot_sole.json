@@ -1,0 +1,60 @@
+[
+  {
+    "type": "group",
+    "name": "10_SOLE_EDGE_WEAR_AND_AO",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Tread_Crevice_AO",
+        "base_color": [0.015, 0.015, 0.02],
+        "channels": {
+          "Roughness": 0.68,
+          "Height": 0.42
+        },
+        "active_channels": ["BaseColor", "Roughness", "Height"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Sole_Scuff_Edge_Highlight",
+        "base_color": [0.16, 0.155, 0.17],
+        "channels": {
+          "Roughness": 0.36
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "00_REINFORCED_SOLE_BASE",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Reinforced_Tread_Grip",
+        "channels": {
+          "Height": 0.60,
+          "Roughness": 0.54
+        },
+        "active_channels": ["Height", "Roughness"]
+      },
+      {
+        "type": "fill",
+        "name": "Vulcanized_LeatherRubber_Sole",
+        "base_color": [0.058, 0.056, 0.065],
+        "channels": {
+          "Roughness": 0.46,
+          "Metallic": 0.0,
+          "Height": 0.5
+        }
+      }
+    ]
+  }
+]

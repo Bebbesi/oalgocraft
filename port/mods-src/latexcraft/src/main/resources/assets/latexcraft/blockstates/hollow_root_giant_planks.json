@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/hollow_root_giant_planks"
+      },
+      {
+        "model": "latexcraft:block/hollow_root_giant_planks",
+        "y": 180
+      }
+    ]
+  }
+}

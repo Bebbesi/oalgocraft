@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FSF",
+    "BVO",
+    "FKF"
+  ],
+  "key": {
+    "F": "latexcraft:ferro_polymer_plate",
+    "S": "latexcraft:silicone_beryl_crystal",
+    "B": "latexcraft:rubber_steel_block",
+    "V": "latexcraft:vulcanizer",
+    "O": "latexcraft:polished_obsidian_quartz",
+    "K": "latexcraft:vulcanite_ingot"
+  },
+  "result": {
+    "id": "latexcraft:curing_autoclave",
+    "count": 1
+  }
+}

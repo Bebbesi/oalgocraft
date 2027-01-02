@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/biolum_coralwood_planks"
+      },
+      {
+        "model": "latexcraft:block/biolum_coralwood_planks",
+        "y": 180
+      }
+    ]
+  }
+}

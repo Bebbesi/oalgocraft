@@ -280,7 +280,13 @@ void Emission(
 	vec3 Albedo,
 	float Emission
 ){
-	if(Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, Emission > 1e-5 ? pow(max(Emission, 1e-5), Emissive_Curve) : 0.0);
+	if (Emission > 1e-5 && Emission < 254.5 / 255.0) {
+		float eStrength = pow(max(Emission, 1e-5), Emissive_Curve);
+		vec3 rawEmissive = max(Albedo, vec3(0.0)) * (2.0 * Emissive_Brightness);
+		float peak = max(rawEmissive.r, max(rawEmissive.g, rawEmissive.b));
+		vec3 shapedEmissive = peak > 1e-5 ? rawEmissive * (1.0 / (1.0 + peak * 0.18)) : vec3(0.0);
+		Lighting = mix(Lighting, shapedEmissive, clamp(eStrength, 0.0, 1.0));
+	}
 }
 
 uniform vec3 eyePosition;
@@ -736,7 +742,20 @@ void main() {
 				// invert the alpha blending darkening on the color so you can interpolate between diffuse and specular and keep buffer blending
 				float colorFactor = 0.2;
 				if(isWater) colorFactor = 1.0;
-				if(isGlass) colorFactor = 0.5;
+				if(isGlass) {
+					colorFactor = 0.56;
+					// Crisp stained-latex / containment glass grazing Fresnel sheen
+					vec3 glassViewW = safeNormalize(feetPlayerPos);
+					float gNdotV = clamp(dot(worldSpaceNormal, -glassViewW), 0.0, 1.0);
+					float gf1 = 1.0 - gNdotV;
+					float gf2 = gf1 * gf1;
+					float glassFresnel = gf2 * gf2 * gf1;
+					if (glassFresnel > 0.004) {
+						vec3 gSky = skyFromTex(reflect(glassViewW, worldSpaceNormal), colortex4) / 1200.0;
+						if (any(isnan(gSky)) || any(isinf(gSky))) gSky = vec3(0.0);
+						specularReflections += max(gSky, vec3(0.0)) * (0.20 * clamp(lightmap.y, 0.10, 1.0) * glassFresnel);
+					}
+				}
 				if(isSlime) {
 					colorFactor = 0.78;
 					// Glossy liquid-latex grazing Schlick Fresnel sky/cavern sheen & ripple micro-glint

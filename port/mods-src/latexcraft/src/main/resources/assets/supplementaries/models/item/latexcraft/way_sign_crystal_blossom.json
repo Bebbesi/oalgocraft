@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "supplementaries:item/way_signs/latexcraft/way_sign_crystal_blossom"
+  }
+}

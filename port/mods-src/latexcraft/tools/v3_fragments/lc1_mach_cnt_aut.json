@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-mach-cnt-aut",
+  "bootstrap_modules": [
+    {
+      "class": "com.latexcraft.v3.machine.refinery.RefineryMachinesV3",
+      "method": "register",
+      "order": 52
+    }
+  ],
+  "client_modules": [
+    {
+      "class": "com.latexcraft.v3.machine.refinery.client.RefineryMachinesClientV3",
+      "method": "initClient",
+      "order": 52
+    }
+  ],
+  "creative_tab_items": {
+    "machines": [
+      "polymer_centrifuge",
+      "curing_autoclave"
+    ]
+  },
+  "lang_en": {
+    "block.latexcraft.polymer_centrifuge": "Polymer Centrifuge & Ore Refinery",
+    "item.latexcraft.polymer_centrifuge": "Polymer Centrifuge & Ore Refinery",
+    "container.latexcraft.polymer_centrifuge": "Polymer Centrifuge",
+    "block.latexcraft.curing_autoclave": "Pressurized Curing Autoclave",
+    "item.latexcraft.curing_autoclave": "Pressurized Curing Autoclave",
+    "container.latexcraft.curing_autoclave": "Curing Autoclave",
+    "gui.latexcraft.refinery.energy": "Stored Power (FE)",
+    "gui.latexcraft.refinery.remaining": "Remaining: %ss",
+    "gui.latexcraft.refinery.fuel": "Thermal Fuel: %s%%",
+    "gui.latexcraft.refinery.burn_time": "Burn Time: %ss",
+    "gui.latexcraft.refinery.fluid.empty": "Empty",
+    "gui.latexcraft.refinery.fluid.liquid_latex": "Liquid Latex",
+    "gui.latexcraft.refinery.fluid.black_liquid_latex": "Black Liquid Latex",
+    "gui.latexcraft.refinery.fluid.white_liquid_latex": "White Liquid Latex",
+    "gui.latexcraft.refinery.fluid.liquid_goo": "Bioluminescent Liquid Goo",
+    "gui.latexcraft.refinery.fluid.molten_latex": "Molten Black Latex",
+    "gui.latexcraft.refinery.fluid.water": "Water",
+    "gui.latexcraft.polymer_centrifuge.input_tank": "Centrifuge Intake Tank",
+    "gui.latexcraft.polymer_centrifuge.output_tank": "Separated Fluid Output Tank",
+    "gui.latexcraft.polymer_centrifuge.rpm": "Rotor Speed: %s / %s RPM",
+    "gui.latexcraft.polymer_centrifuge.rpm_operating": "Operating Speed: %s RPM",
+    "gui.latexcraft.polymer_centrifuge.progress": "Refining Progress: %s%%",
+    "gui.latexcraft.curing_autoclave.tank": "Pressurized Thermal Tank",
+    "gui.latexcraft.curing_autoclave.pressure": "Chamber Pressure: %s (%s kPa)",
+    "gui.latexcraft.curing_autoclave.pressure_target": "Required Pressure: %s",
+    "gui.latexcraft.curing_autoclave.pressure_idle": "Chamber depressurized (standby)",
+    "gui.latexcraft.curing_autoclave.progress": "Curing Progress: %s%%",
+    "jei.latexcraft.category.polymer_centrifuge": "Polymer Centrifuging",
+    "jei.latexcraft.category.curing_autoclave": "Pressurized Autoclaving",
+    "jei.latexcraft.centrifuge.input_fluid": "Intake Fluid: %s mB",
+    "jei.latexcraft.centrifuge.output_fluid": "Separated Fluid: %s mB",
+    "jei.latexcraft.centrifuge.input_count": "Requires x%s input",
+    "jei.latexcraft.centrifuge.byproduct_chance": "Byproduct Chance: %s%%",
+    "jei.latexcraft.autoclave.fluid_tooltip": "Thermal Fluid: %s mB",
+    "jei.latexcraft.autoclave.pressure_req": "Min %s",
+    "jei.latexcraft.autoclave.preserves_enchants": "Preserves enchantments & custom name",
+    "jei.latexcraft.refinery.power_tooltip": "Runs on Furnace Fuel or %s FE/t",
+    "jei.latexcraft.refinery.time_fe": "%ss | %s FE/t",
+    "jei.latexcraft.refinery.experience": "%s XP",
+    "jei.latexcraft.info.polymer_centrifuge": "Spins raw Latex Dimension ores, goo blocks, and latex fluids at up to 12,000 RPM to double ore yields with mineral byproducts and dual fluid separation.",
+    "jei.latexcraft.info.curing_autoclave": "Pressurized thermal infusion vessel (up to 10.0 bar) bonding armor, weapons, silicone-crystal cores, and boss reagents with molten black latex or bioluminescent goo while preserving enchantments."
+  },
+  "lang_it": {
+    "block.latexcraft.polymer_centrifuge": "Centrifuga Polimerica e Raffineria Minerali",
+    "item.latexcraft.polymer_centrifuge": "Centrifuga Polimerica e Raffineria Minerali",
+    "container.latexcraft.polymer_centrifuge": "Centrifuga Polimerica",
+    "block.latexcraft.curing_autoclave": "Autoclave di Vulcanizzazione Pressurizzata",
+    "item.latexcraft.curing_autoclave": "Autoclave di Vulcanizzazione Pressurizzata",
+    "container.latexcraft.curing_autoclave": "Autoclave di Vulcanizzazione",
+    "gui.latexcraft.refinery.energy": "Energia Accumulata (FE)",
+    "gui.latexcraft.refinery.remaining": "Rimanente: %ss",
+    "gui.latexcraft.refinery.fuel": "Combustibile Termico: %s%%",
+    "gui.latexcraft.refinery.burn_time": "Durata Combustione: %ss",
+    "gui.latexcraft.refinery.fluid.empty": "Vuoto",
+    "gui.latexcraft.refinery.fluid.liquid_latex": "Latex Liquido",
+    "gui.latexcraft.refinery.fluid.black_liquid_latex": "Latex Liquido Nero",
+    "gui.latexcraft.refinery.fluid.white_liquid_latex": "Latex Liquido Bianco",
+    "gui.latexcraft.refinery.fluid.liquid_goo": "Goo Liquido Bioluminescente",
+    "gui.latexcraft.refinery.fluid.molten_latex": "Latex Nero Fuso",
+    "gui.latexcraft.refinery.fluid.water": "Acqua",
+    "gui.latexcraft.polymer_centrifuge.input_tank": "Serbatoio Ingresso Centrifuga",
+    "gui.latexcraft.polymer_centrifuge.output_tank": "Serbatoio Fluido Separato",
+    "gui.latexcraft.polymer_centrifuge.rpm": "Velocità Rotore: %s / %s RPM",
+    "gui.latexcraft.polymer_centrifuge.rpm_operating": "Regime Operativo: %s RPM",
+    "gui.latexcraft.polymer_centrifuge.progress": "Avanzamento Raffinazione: %s%%",
+    "gui.latexcraft.curing_autoclave.tank": "Serbatoio Termico Pressurizzato",
+    "gui.latexcraft.curing_autoclave.pressure": "Pressione Camera: %s (%s kPa)",
+    "gui.latexcraft.curing_autoclave.pressure_target": "Pressione Richiesta: %s",
+    "gui.latexcraft.curing_autoclave.pressure_idle": "Camera depressurizzata (standby)",
+    "gui.latexcraft.curing_autoclave.progress": "Avanzamento Infusione: %s%%",
+    "jei.latexcraft.category.polymer_centrifuge": "Centrifugazione Polimerica",
+    "jei.latexcraft.category.curing_autoclave": "Autoclave Pressurizzata",
+    "jei.latexcraft.centrifuge.input_fluid": "Fluido Ingresso: %s mB",
+    "jei.latexcraft.centrifuge.output_fluid": "Fluido Separato: %s mB",
+    "jei.latexcraft.centrifuge.input_count": "Richiede x%s in ingresso",
+    "jei.latexcraft.centrifuge.byproduct_chance": "Probabilità Sottoprodotto: %s%%",
+    "jei.latexcraft.autoclave.fluid_tooltip": "Fluido Termico: %s mB",
+    "jei.latexcraft.autoclave.pressure_req": "Min %s",
+    "jei.latexcraft.autoclave.preserves_enchants": "Preserva incantesimi e nome personalizzato",
+    "jei.latexcraft.refinery.power_tooltip": "Funziona a combustibile o %s FE/t",
+    "jei.latexcraft.refinery.time_fe": "%ss | %s FE/t",
+    "jei.latexcraft.refinery.experience": "%s XP",
+    "jei.latexcraft.info.polymer_centrifuge": "Centrifuga minerali grezzi della Dimensione Latex, blocchi di goo e fluidi fino a 12.000 RPM per raddoppiare le rese con sottoprodotti minerali e separazione fluidi.",
+    "jei.latexcraft.info.curing_autoclave": "Camera termica pressurizzata (fino a 10,0 bar) che infonde armature, armi, nuclei di silicone-cristallo e reagenti boss con latex nero fuso o goo bioluminescente preservando gli incantesimi."
+  },
+  "tags": {
+    "minecraft:block/mineable/pickaxe": [
+      "latexcraft:polymer_centrifuge",
+      "latexcraft:curing_autoclave"
+    ],
+    "minecraft:block/needs_iron_tool": [
+      "latexcraft:polymer_centrifuge",
+      "latexcraft:curing_autoclave"
+    ]
+  }
+}

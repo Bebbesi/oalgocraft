@@ -1,0 +1,88 @@
+[
+  {
+    "type": "group",
+    "name": "20_AO_CREVICES",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Armored_Rubber_AO",
+        "base_color": [0.018, 0.02, 0.026],
+        "channels": {
+          "Roughness": 0.30,
+          "Height": 0.45
+        },
+        "active_channels": ["BaseColor", "Roughness", "Height"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "10_ARMOR_SEAMS_AND_ACCENTS",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Crimson_Tactical_Trim",
+        "base_color": [0.46, 0.035, 0.08],
+        "channels": {
+          "Roughness": 0.12
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Rubber_Bevel_Edge_Sheen",
+        "base_color": [0.18, 0.195, 0.235],
+        "channels": {
+          "Roughness": 0.12,
+          "Height": 0.54
+        },
+        "active_channels": ["BaseColor", "Roughness", "Height"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "00_ARMORED_RUBBER_BASE",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Rubber_Roughness_Variation",
+        "channels": {
+          "Roughness": 0.23
+        },
+        "active_channels": ["Roughness"]
+      },
+      {
+        "type": "fill",
+        "name": "Ballistic_Hex_MicroWeave",
+        "channels": {
+          "Height": 0.54,
+          "Roughness": 0.20
+        },
+        "active_channels": ["Height", "Roughness"]
+      },
+      {
+        "type": "fill",
+        "name": "Ballistic_Elastomer_Core",
+        "base_color": [0.075, 0.08, 0.096],
+        "channels": {
+          "Roughness": 0.16,
+          "Metallic": 0.0,
+          "Height": 0.5
+        }
+      }
+    ]
+  }
+]

@@ -133,7 +133,7 @@ class Audit68WorldgenAndMobCapTest {
                 assertTrue(foundAxo, bp.getFileName() + " missing axolotl in underground_water_creature");
             }
         }
-        assertEquals(12, biomeCount);
+        assertEquals(62, biomeCount, "Expected all 62 Latex Dimension biomes audited");
 
         // 2. All 140 structures: ZERO non-MONSTER species under spawn_overrides.monster
         Path structDir = dataRoot.resolve("worldgen/structure");
@@ -302,11 +302,11 @@ class Audit68WorldgenAndMobCapTest {
         try (Stream<Path> walk = Files.list(biomeDir)) {
             biomePaths = walk.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList();
         }
-        assertEquals(12, biomePaths.size());
+        assertEquals(62, biomePaths.size(), "Expected all 62 Latex Dimension biomes");
 
         for (Path bp : biomePaths) {
             String slug = bp.getFileName().toString().replace(".json", "");
-            boolean isCave = CAVE_BIOME_SLUGS.contains(slug);
+            boolean isCave = CAVE_BIOME_SLUGS.contains(slug) || slug.startsWith("v3_cave_");
             JsonArray steps = parseNoBom(bp).getAsJsonArray("features");
             for (JsonElement stepEl : steps) {
                 for (JsonElement fEl : stepEl.getAsJsonArray()) {

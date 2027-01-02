@@ -1,0 +1,19 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": "latexcraft:rubber_boulder",
+  "primary_output": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 3
+  },
+  "byproduct_output": {
+    "id": "latexcraft:carbon_black_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.65,
+  "output_fluid": "latexcraft:black_liquid_latex",
+  "output_fluid_amount": 250,
+  "process_time": 170,
+  "fe_per_tick": 24,
+  "experience": 0.5,
+  "group": "polymer_centrifuge"
+}

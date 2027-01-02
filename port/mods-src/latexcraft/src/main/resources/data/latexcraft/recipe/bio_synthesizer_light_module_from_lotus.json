@@ -1,0 +1,18 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:floating_lotus_lantern",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_light_module",
+    "count": 3
+  },
+  "processing_time": 210,
+  "experience": 0.85,
+  "group": "bio_synthesizer_light_module",
+  "secondary": "latexcraft:bio_synthesizer_neon_core",
+  "byproduct": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 1
+  },
+  "byproduct_chance": 0.3
+}

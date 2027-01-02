@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/banyan_rubber_leaves"
+      },
+      {
+        "model": "latexcraft:block/banyan_rubber_leaves",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/banyan_rubber_leaves",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/banyan_rubber_leaves",
+        "y": 270
+      }
+    ]
+  }
+}

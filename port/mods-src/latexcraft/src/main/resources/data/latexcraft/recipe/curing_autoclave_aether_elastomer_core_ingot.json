@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:autoclaving",
+  "primary": "latexcraft:aether_elastomer_shard",
+  "fluid_type": "molten_latex",
+  "fluid_amount": 1000,
+  "required_pressure": 900,
+  "result": {
+    "id": "latexcraft:aether_elastomer_ingot",
+    "count": 2
+  },
+  "curing_time": 280,
+  "fe_per_tick": 44,
+  "experience": 1.4,
+  "preserve_components": false,
+  "group": "curing_autoclave",
+  "reagent": "latexcraft:abyssal_latexite_ingot"
+}

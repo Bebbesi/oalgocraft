@@ -1,0 +1,23 @@
+{
+  "type": "latexcraft:industrial_vulcanizing",
+  "catalyst": [
+    "latexcraft:vulcanite_dust",
+    "latexcraft:vulcanite_crystal"
+  ],
+  "fluid_kind": "any_latex",
+  "fluid_amount": 500,
+  "min_heat": 180,
+  "result": {
+    "id": "latexcraft:vulcanizer_rubber_sheet",
+    "count": 4
+  },
+  "byproduct": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 1
+  },
+  "byproduct_chance": 0.35,
+  "cooking_time": 130,
+  "fe_per_tick": 32,
+  "experience": 0.6,
+  "group": "vulcanizer_rubber_sheet"
+}

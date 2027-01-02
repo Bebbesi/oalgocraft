@@ -1,0 +1,683 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-bio-volc-10",
+  "lang_en": {
+    "biome.latexcraft.v3_volc_obsidian_spire_wastes": "Obsidian Spire Wastes",
+    "biome.latexcraft.v3_volc_molten_latex_caldera": "Molten Latex Caldera",
+    "biome.latexcraft.v3_volc_black_lava_cascade_chasm": "Black Lava Cascade Chasm",
+    "biome.latexcraft.v3_volc_emissive_needle_badlands": "Emissive Needle Badlands",
+    "biome.latexcraft.v3_volc_vulcanized_ash_flats": "Vulcanized Ash Flats",
+    "biome.latexcraft.v3_volc_cinder_rubber_crags": "Cinder Rubber Crags",
+    "biome.latexcraft.v3_volc_sulfur_vent_basin": "Sulfur Vent Basin",
+    "biome.latexcraft.v3_volc_charred_polymer_canyon": "Charred Polymer Canyon",
+    "biome.latexcraft.v3_volc_shattered_gloss_monoliths": "Shattered Gloss Monoliths",
+    "biome.latexcraft.v3_volc_magma_vein_pillars": "Magma Vein Pillars"
+  },
+  "lang_it": {
+    "biome.latexcraft.v3_volc_obsidian_spire_wastes": "Lande delle Guglie d'Ossidiana",
+    "biome.latexcraft.v3_volc_molten_latex_caldera": "Caldera di Lattice Fuso",
+    "biome.latexcraft.v3_volc_black_lava_cascade_chasm": "Abisso delle Cascate di Lava Nera",
+    "biome.latexcraft.v3_volc_emissive_needle_badlands": "Calanchi degli Aghi Emissivi",
+    "biome.latexcraft.v3_volc_vulcanized_ash_flats": "Distese di Cenere Vulcanizzata",
+    "biome.latexcraft.v3_volc_cinder_rubber_crags": "Rupi di Gomma e Scorie Vulcaniche",
+    "biome.latexcraft.v3_volc_sulfur_vent_basin": "Bacino dei Camini di Zolfo",
+    "biome.latexcraft.v3_volc_charred_polymer_canyon": "Canyon del Polimero Carbonizzato",
+    "biome.latexcraft.v3_volc_shattered_gloss_monoliths": "Monoliti di Ossidiana Infranti",
+    "biome.latexcraft.v3_volc_magma_vein_pillars": "Pilastri delle Vene di Magma"
+  },
+  "tags": {
+    "latexcraft:worldgen/biome/has_molten_latex": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_ancient_relic_forge": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_magma_abyss_forge_bridge": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_molten_resin_crucible": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_molten_vulcan_smithy": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_obsidian_catacomb_vault": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/cave_obsidian_guardian_crypt": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/grand_obsidian_viaduct_bridge": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_obsidian_eclipse_citadel": [
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_obsidian_sovereign_colosseum": [
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera"
+    ],
+    "latexcraft:worldgen/biome/has_structure/mega_vulcanized_titan_foundry": [
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera"
+    ],
+    "latexcraft:worldgen/biome/has_structure/obsidian_eclipse_bridge_fortress": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_obsidian_spire_wastes"
+    ],
+    "latexcraft:worldgen/biome/has_structure/obsidian_lighthouse_beacon": [
+      "latexcraft:v3_volc_magma_vein_pillars"
+    ],
+    "latexcraft:worldgen/biome/has_structure/obsidian_monastery_cloister": [
+      "latexcraft:v3_volc_shattered_gloss_monoliths"
+    ],
+    "latexcraft:worldgen/biome/has_structure/obsidian_obelisk_monolith": [
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths"
+    ],
+    "latexcraft:worldgen/biome/has_structure/obsidian_rail_depot_station": [
+      "latexcraft:v3_volc_charred_polymer_canyon"
+    ],
+    "latexcraft:worldgen/biome/has_structure/obsidian_sky_citadel_gate": [
+      "latexcraft:v3_volc_shattered_gloss_monoliths"
+    ],
+    "latexcraft:worldgen/biome/has_structure/obsidian_sky_colossus_statue": [
+      "latexcraft:v3_volc_shattered_gloss_monoliths"
+    ],
+    "latexcraft:worldgen/biome/has_structure/obsidian_spire_beacon_tower": [
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_obsidian_spire_wastes"
+    ],
+    "latexcraft:worldgen/biome/has_structure/obsidian_wyvern_roost": [
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_obsidian_spire_wastes"
+    ],
+    "latexcraft:worldgen/biome/has_structure/rose_crystal_monolith_circle": [
+      "latexcraft:v3_volc_emissive_needle_badlands"
+    ],
+    "latexcraft:worldgen/biome/has_structure/rubber_wastes_monorail_viaduct": [
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/rubber_wastes_supply_bunker": [
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/shattered_citadel_gatehouse": [
+      "latexcraft:v3_volc_charred_polymer_canyon"
+    ],
+    "latexcraft:worldgen/biome/has_structure/subterranean_vulcanizer_bunker": [
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/volcanic_geyser_coliseum": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_sulfur_vent_basin"
+    ],
+    "latexcraft:worldgen/biome/has_structure/vulcanized_smelter_foundry": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_sulfur_vent_basin"
+    ],
+    "latexcraft:worldgen/biome/has_structure/vulcanized_watchtower": [
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/has_structure/wastes_vulcanized_drill_rig": [
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/is_barren_spire_latex": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/is_latex_dimension": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ],
+    "latexcraft:worldgen/biome/is_molten_caldera": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_sulfur_vent_basin"
+    ],
+    "latexcraft:worldgen/biome/is_obsidian_spire": [
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths"
+    ],
+    "latexcraft:worldgen/biome/is_volcanic_latex": [
+      "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "latexcraft:v3_volc_charred_polymer_canyon",
+      "latexcraft:v3_volc_cinder_rubber_crags",
+      "latexcraft:v3_volc_emissive_needle_badlands",
+      "latexcraft:v3_volc_magma_vein_pillars",
+      "latexcraft:v3_volc_molten_latex_caldera",
+      "latexcraft:v3_volc_obsidian_spire_wastes",
+      "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "latexcraft:v3_volc_sulfur_vent_basin",
+      "latexcraft:v3_volc_vulcanized_ash_flats"
+    ]
+  },
+  "biome_entries": [
+    {
+      "biome": "latexcraft:v3_volc_obsidian_spire_wastes",
+      "category": "volc",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.3,
+          1.0
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          -0.25
+        ],
+        "humidity": [
+          -1.0,
+          -0.2
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.0,
+          0.3
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:vulcanized_basalt",
+        "under_block": "latexcraft:rubber_waste_rock",
+        "underwater_block": "latexcraft:goo_infused_basalt"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:vulcanized_basalt",
+        "top_alt": "latexcraft:iridescent_obsidian_pillar_rock",
+        "subsurface": "latexcraft:rubber_waste_rock",
+        "deep": "latexcraft:citadel_slate_block",
+        "steep": "latexcraft:vulcanized_basalt",
+        "ceiling": "latexcraft:vulcanized_basalt",
+        "shore": "latexcraft:goo_infused_basalt"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_volc_molten_latex_caldera",
+      "category": "volc",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.3,
+          1.0
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          -0.25
+        ],
+        "humidity": [
+          -1.0,
+          -0.2
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.3,
+          1.0
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:goo_infused_basalt",
+        "under_block": "latexcraft:vulcanized_basalt",
+        "underwater_block": "latexcraft:cracked_rose_quartz_basalt"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:goo_infused_basalt",
+        "top_alt": "latexcraft:cracked_rose_quartz_basalt",
+        "subsurface": "latexcraft:vulcanized_basalt",
+        "deep": "latexcraft:crimson_resin_stone",
+        "steep": "latexcraft:vulcanized_basalt",
+        "ceiling": "latexcraft:crimson_resin_stone",
+        "shore": "latexcraft:cracked_rose_quartz_basalt"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_volc_black_lava_cascade_chasm",
+      "category": "volc",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.3,
+          1.0
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          -0.25
+        ],
+        "humidity": [
+          -0.2,
+          0.2
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.3,
+          1.0
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:vulcanized_basalt",
+        "under_block": "latexcraft:citadel_slate_block",
+        "underwater_block": "latexcraft:goo_infused_basalt"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:vulcanized_basalt",
+        "top_alt": "latexcraft:goo_infused_basalt",
+        "subsurface": "latexcraft:citadel_slate_block",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:cracked_rose_quartz_basalt",
+        "ceiling": "latexcraft:vulcanized_basalt",
+        "shore": "latexcraft:goo_infused_basalt"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_volc_emissive_needle_badlands",
+      "category": "volc",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.3,
+          1.0
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -0.25,
+          0.3
+        ],
+        "humidity": [
+          -0.3,
+          0.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.3,
+          1.0
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:striated_rubber_strata",
+        "under_block": "latexcraft:vulcanized_basalt",
+        "underwater_block": "latexcraft:rubber_waste_rock"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:striated_rubber_strata",
+        "top_alt": "latexcraft:cracked_amethyst_basalt",
+        "subsurface": "latexcraft:vulcanized_basalt",
+        "deep": "latexcraft:citadel_slate_block",
+        "steep": "latexcraft:rose_quartz_veined_slate",
+        "ceiling": "latexcraft:vulcanized_basalt",
+        "shore": "latexcraft:rubber_waste_rock"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_volc_vulcanized_ash_flats",
+      "category": "volc",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.3,
+          1.0
+        ],
+        "depth": 0.0,
+        "erosion": [
+          0.3,
+          1.0
+        ],
+        "humidity": [
+          -1.0,
+          0.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.4,
+          1.0
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:rubber_waste_rock",
+        "under_block": "latexcraft:vulcanized_basalt",
+        "underwater_block": "latexcraft:latex_basin_mud"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:rubber_waste_rock",
+        "top_alt": "latexcraft:vulcanized_cobble",
+        "subsurface": "latexcraft:vulcanized_basalt",
+        "deep": "latexcraft:citadel_slate_block",
+        "steep": "latexcraft:vulcanized_cobble",
+        "ceiling": "latexcraft:vulcanized_basalt",
+        "shore": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_volc_cinder_rubber_crags",
+      "category": "volc",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.3,
+          1.0
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          -0.25
+        ],
+        "humidity": [
+          -0.2,
+          0.2
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.0,
+          0.3
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:vulcanized_cobble",
+        "under_block": "latexcraft:rubber_waste_rock",
+        "underwater_block": "latexcraft:goo_infused_basalt"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:vulcanized_cobble",
+        "top_alt": "latexcraft:vulcanized_basalt",
+        "subsurface": "latexcraft:rubber_waste_rock",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:vulcanized_basalt",
+        "ceiling": "latexcraft:vulcanized_basalt",
+        "shore": "latexcraft:goo_infused_basalt"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_volc_sulfur_vent_basin",
+      "category": "volc",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.3,
+          1.0
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -0.25,
+          0.3
+        ],
+        "humidity": [
+          -1.0,
+          -0.3
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.3,
+          1.0
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:cured_resin_amber_block",
+        "under_block": "latexcraft:vulcanized_basalt",
+        "underwater_block": "latexcraft:cured_resin_amber_block"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:cured_resin_amber_block",
+        "top_alt": "latexcraft:goo_infused_basalt",
+        "subsurface": "latexcraft:vulcanized_basalt",
+        "deep": "latexcraft:crimson_resin_stone",
+        "steep": "latexcraft:resin_veined_slate",
+        "ceiling": "latexcraft:vulcanized_basalt",
+        "shore": "latexcraft:cured_resin_amber_block"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_volc_charred_polymer_canyon",
+      "category": "volc",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.3,
+          1.0
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -0.25,
+          0.3
+        ],
+        "humidity": [
+          -1.0,
+          -0.3
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.0,
+          0.3
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:citadel_slate_block",
+        "under_block": "latexcraft:vulcanized_basalt",
+        "underwater_block": "latexcraft:rubber_waste_rock"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:citadel_slate_block",
+        "top_alt": "latexcraft:striated_rubber_strata",
+        "subsurface": "latexcraft:vulcanized_basalt",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:striated_rubber_strata",
+        "ceiling": "latexcraft:citadel_slate_block",
+        "shore": "latexcraft:rubber_waste_rock"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_volc_shattered_gloss_monoliths",
+      "category": "volc",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.3,
+          1.0
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          -0.25
+        ],
+        "humidity": [
+          0.2,
+          1.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.0,
+          0.3
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:polished_vulcanized_basalt",
+        "under_block": "latexcraft:citadel_slate_block",
+        "underwater_block": "latexcraft:glossy_obsidian_turf"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:polished_vulcanized_basalt",
+        "top_alt": "latexcraft:iridescent_obsidian_pillar_rock",
+        "subsurface": "latexcraft:citadel_slate_block",
+        "deep": "latexcraft:vulcanized_basalt",
+        "steep": "latexcraft:iridescent_obsidian_pillar_rock",
+        "ceiling": "latexcraft:citadel_slate_block",
+        "shore": "latexcraft:glossy_obsidian_turf"
+      }
+    },
+    {
+      "biome": "latexcraft:v3_volc_magma_vein_pillars",
+      "category": "volc",
+      "weight": 1.0,
+      "parameters": {
+        "continentalness": [
+          -0.3,
+          1.0
+        ],
+        "depth": 0.0,
+        "erosion": [
+          -1.0,
+          -0.25
+        ],
+        "humidity": [
+          0.2,
+          1.0
+        ],
+        "offset": 0.0,
+        "temperature": [
+          0.3,
+          1.0
+        ],
+        "weirdness": [
+          -1.0,
+          1.0
+        ]
+      },
+      "surface_hint": {
+        "top_block": "latexcraft:cracked_rose_quartz_basalt",
+        "under_block": "latexcraft:goo_infused_basalt",
+        "underwater_block": "latexcraft:goo_infused_basalt"
+      },
+      "surface_rules_hints": {
+        "top": "latexcraft:cracked_rose_quartz_basalt",
+        "top_alt": "latexcraft:vulcanized_basalt",
+        "subsurface": "latexcraft:goo_infused_basalt",
+        "deep": "latexcraft:crimson_resin_stone",
+        "steep": "latexcraft:cracked_rose_quartz_basalt",
+        "ceiling": "latexcraft:crimson_resin_stone",
+        "shore": "latexcraft:goo_infused_basalt"
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "worker": "lc1-mach-ui-pol",
+  "lang_en": {
+    "gui.latexcraft.common.fe_draw": "Active Draw: %s FE/t",
+    "gui.latexcraft.common.jei_recipes": "Click to view recipes",
+    "gui.latexcraft.common.status_active": "Status: Active",
+    "gui.latexcraft.common.status_idle": "Status: Idle",
+    "gui.latexcraft.common.status_standby": "Status: Powered (Standby)",
+    "gui.latexcraft.vulcanizer.slot_catalyst": "Catalyst: Coal, Iron, Slime, Sulfur (Optional)",
+    "gui.latexcraft.vulcanizer.slot_fuel": "Fuel: Furnace Fuel (or supply FE)",
+    "gui.latexcraft.vulcanizer.slot_latex": "Input: Raw Latex, Bucket, Sheet, or Rubber",
+    "gui.latexcraft.vulcanizer.slot_output": "Output: Cured Rubber / Rubber-Steel"
+  },
+  "lang_it": {
+    "gui.latexcraft.common.fe_draw": "Consumo Attivo: %s FE/t",
+    "gui.latexcraft.common.jei_recipes": "Clicca per vedere le ricette",
+    "gui.latexcraft.common.status_active": "Stato: Attivo",
+    "gui.latexcraft.common.status_idle": "Stato: Inattivo",
+    "gui.latexcraft.common.status_standby": "Stato: Alimentato (Attesa)",
+    "gui.latexcraft.vulcanizer.slot_catalyst": "Catalizzatore: Carbone, Ferro, Slime, Zolfo (Opz.)",
+    "gui.latexcraft.vulcanizer.slot_fuel": "Combustibile: Carburante Fornace (o energia FE)",
+    "gui.latexcraft.vulcanizer.slot_latex": "Ingresso: Lattice Grezzo, Secchio, Foglio o Gomma",
+    "gui.latexcraft.vulcanizer.slot_output": "Uscita: Gomma Vulcanizzata / Acciaio-Gomma"
+  }
+}

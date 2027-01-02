@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/chrome_ironwood_leaves"
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_leaves",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_leaves",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/chrome_ironwood_leaves",
+        "y": 270
+      }
+    ]
+  }
+}

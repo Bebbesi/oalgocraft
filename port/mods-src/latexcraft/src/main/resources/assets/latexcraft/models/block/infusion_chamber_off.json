@@ -1,0 +1,606 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "latexcraft:block/infusion_chamber_casing",
+    "casing": "latexcraft:block/infusion_chamber_casing",
+    "front": "latexcraft:block/infusion_chamber_front",
+    "coil": "latexcraft:block/infusion_chamber_coil",
+    "top": "latexcraft:block/infusion_chamber_top"
+  },
+  "elements": [
+    {
+      "name": "base_plinth",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "base_bevel",
+      "from": [
+        1.5,
+        2.5,
+        1.5
+      ],
+      "to": [
+        14.5,
+        3.6,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "chamber_core",
+      "from": [
+        3.5,
+        3.6,
+        3.5
+      ],
+      "to": [
+        12.5,
+        13.2,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "anvil_core",
+      "from": [
+        5.2,
+        4.2,
+        2.8
+      ],
+      "to": [
+        10.8,
+        12.4,
+        13.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#coil"
+        },
+        "east": {
+          "texture": "#coil"
+        },
+        "south": {
+          "texture": "#coil"
+        },
+        "west": {
+          "texture": "#coil"
+        },
+        "up": {
+          "texture": "#coil"
+        },
+        "down": {
+          "texture": "#coil"
+        }
+      }
+    },
+    {
+      "name": "coil_ring_1_ns",
+      "from": [
+        1.4,
+        4.4,
+        1.4
+      ],
+      "to": [
+        14.6,
+        5.6,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#coil"
+        },
+        "east": {
+          "texture": "#coil"
+        },
+        "south": {
+          "texture": "#coil"
+        },
+        "west": {
+          "texture": "#coil"
+        },
+        "up": {
+          "texture": "#coil"
+        },
+        "down": {
+          "texture": "#coil"
+        }
+      }
+    },
+    {
+      "name": "coil_ring_2_ns",
+      "from": [
+        1.4,
+        7.6,
+        1.4
+      ],
+      "to": [
+        14.6,
+        8.8,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#coil"
+        },
+        "east": {
+          "texture": "#coil"
+        },
+        "south": {
+          "texture": "#coil"
+        },
+        "west": {
+          "texture": "#coil"
+        },
+        "up": {
+          "texture": "#coil"
+        },
+        "down": {
+          "texture": "#coil"
+        }
+      }
+    },
+    {
+      "name": "coil_ring_3_ns",
+      "from": [
+        1.4,
+        10.8,
+        1.4
+      ],
+      "to": [
+        14.6,
+        12.0,
+        14.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#coil"
+        },
+        "east": {
+          "texture": "#coil"
+        },
+        "south": {
+          "texture": "#coil"
+        },
+        "west": {
+          "texture": "#coil"
+        },
+        "up": {
+          "texture": "#coil"
+        },
+        "down": {
+          "texture": "#coil"
+        }
+      }
+    },
+    {
+      "name": "rib_nw",
+      "from": [
+        0.8,
+        2.5,
+        0.8
+      ],
+      "to": [
+        2.8,
+        14.0,
+        2.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "rib_ne",
+      "from": [
+        13.2,
+        2.5,
+        0.8
+      ],
+      "to": [
+        15.2,
+        14.0,
+        2.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "rib_sw",
+      "from": [
+        0.8,
+        2.5,
+        13.2
+      ],
+      "to": [
+        2.8,
+        14.0,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "rib_se",
+      "from": [
+        13.2,
+        2.5,
+        13.2
+      ],
+      "to": [
+        15.2,
+        14.0,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "front_panel",
+      "from": [
+        4.0,
+        2.6,
+        0.4
+      ],
+      "to": [
+        12.0,
+        6.2,
+        2.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "rear_pipe_l",
+      "from": [
+        3.6,
+        3.0,
+        13.4
+      ],
+      "to": [
+        5.8,
+        13.6,
+        15.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "rear_pipe_r",
+      "from": [
+        10.2,
+        3.0,
+        13.4
+      ],
+      "to": [
+        12.4,
+        13.6,
+        15.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "rear_manifold",
+      "from": [
+        3.2,
+        6.8,
+        13.6
+      ],
+      "to": [
+        12.8,
+        8.4,
+        15.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#top"
+        },
+        "east": {
+          "texture": "#top"
+        },
+        "south": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#top"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "top_deck",
+      "from": [
+        1.2,
+        13.2,
+        1.2
+      ],
+      "to": [
+        14.8,
+        14.6,
+        14.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#casing"
+        }
+      }
+    },
+    {
+      "name": "injector_crown",
+      "from": [
+        3.5,
+        14.6,
+        3.5
+      ],
+      "to": [
+        12.5,
+        16.0,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#top"
+        },
+        "east": {
+          "texture": "#top"
+        },
+        "south": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#top"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "crown_coil",
+      "from": [
+        5.2,
+        15.2,
+        5.2
+      ],
+      "to": [
+        10.8,
+        16.2,
+        10.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#coil"
+        },
+        "east": {
+          "texture": "#coil"
+        },
+        "south": {
+          "texture": "#coil"
+        },
+        "west": {
+          "texture": "#coil"
+        },
+        "up": {
+          "texture": "#coil"
+        },
+        "down": {
+          "texture": "#coil"
+        }
+      }
+    }
+  ]
+}

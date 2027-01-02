@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/weeping_white_latex_planks"
+      },
+      {
+        "model": "latexcraft:block/weeping_white_latex_planks",
+        "y": 180
+      }
+    ]
+  }
+}

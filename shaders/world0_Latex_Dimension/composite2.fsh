@@ -351,7 +351,14 @@ void Emission(
 	vec3 Albedo,
 	float Emission
 ){
-	if( Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, Emission > 1e-5 ? pow(max(Emission, 1e-5), Emissive_Curve) : 0.0);
+	if (Emission > 1e-5 && Emission < 254.5 / 255.0) {
+		float eStrength = pow(max(Emission, 1e-5), Emissive_Curve);
+		vec3 rawEmissive = max(Albedo, vec3(0.0)) * (2.0 * Emissive_Brightness);
+		// Hue-preserving soft-knee rolloff keeps cyan/magenta/crimson emissives rich without neon whiteout
+		float peak = max(rawEmissive.r, max(rawEmissive.g, rawEmissive.b));
+		vec3 shapedEmissive = peak > 1e-5 ? rawEmissive * (1.0 / (1.0 + peak * 0.16)) : vec3(0.0);
+		Lighting = mix(Lighting, shapedEmissive, clamp(eStrength, 0.0, 1.0));
+	}
 }
 
 #include "/lib/PhotonGTAO.glsl"
@@ -696,6 +703,8 @@ void main() {
 	bool entities = false;
 	bool isGrass = false;
 	bool hand = false;
+	bool isMoltenLatex = false;
+	bool isBiolumSurface = false;
 	float translucentMasks = texture2D(colortex7, texcoord).a;
 	bool isWater = translucentMasks > 0.99;
 
@@ -732,6 +741,8 @@ void main() {
 		isLeaf = abs(opaqueMasks-0.55) <0.01;
 		entities = abs(opaqueMasks-0.45) < 0.01;
 		isGrass = abs(opaqueMasks-0.60) < 0.01;
+		isMoltenLatex = abs(opaqueMasks-0.65) < 0.01;
+		isBiolumSurface = abs(opaqueMasks-0.70) < 0.01;
 		hand = abs(opaqueMasks-0.75) < 0.01 && z < 1.0;
 
 		if(hand){
@@ -1216,12 +1227,36 @@ void main() {
 			#endif
 
 			#ifdef DEFERRED_SPECULAR
-				if(!hand && !entities) applyPuddles(feetPlayerPos + cameraPosition, FlatNormals, lightmap.y, isWater, albedo, normal, SpecularTex.r, SpecularTex.g);
+				if(!hand && !entities && !isMoltenLatex) applyPuddles(feetPlayerPos + cameraPosition, FlatNormals, lightmap.y, isWater, albedo, normal, SpecularTex.r, SpecularTex.g);
 			#endif
 		#endif
 
 		vec3 FINAL_COLOR = (Indirect_lighting + Direct_lighting) * albedo;
 		Emission(FINAL_COLOR, albedo, SpecularTex.a);
+
+		if (isMoltenLatex) {
+			// Molten Black Latex Lava: dramatic obsidian mirror crust + glowing incandescent lava veins
+			float moltenVein = (SpecularTex.a > 1e-4 && SpecularTex.a < 254.5 / 255.0) ? SpecularTex.a : 0.0;
+			float veinCore = smoothstep(0.16, 0.85, moltenVein);
+			vec3 veinHue = mix(vec3(1.18, 0.16, 0.34), vec3(1.55, 0.56, 0.18), veinCore);
+			vec3 veinTint = mix(max(albedo, vec3(0.05)) * 1.45, veinHue, 0.52);
+			float veinBoost = moltenVein * (0.95 + 0.55 * veinCore);
+			FINAL_COLOR += veinTint * (veinBoost / (1.0 + veinBoost * 0.28));
+		} else if (isBiolumSurface) {
+			// Subtle organic living shimmer on bioluminescent flora, emissive spire tips, and glowing crystals
+			float bioEmit = (SpecularTex.a > 1e-4 && SpecularTex.a < 254.5 / 255.0) ? SpecularTex.a : 0.0;
+			if (bioEmit > 0.02) {
+				vec3 bioWorldPos = feetPlayerPos + cameraPosition;
+				float bioPulse = 0.93 + 0.07 * sin(frameTimeCounter * 1.35 + dot(bioWorldPos, vec3(0.42, 0.28, 0.42)));
+				float bioBoost = bioEmit * (isEyeInWater == 1 ? 0.58 : 0.36) * bioPulse;
+				vec3 bioChroma = max(albedo, vec3(0.0));
+				float bioPeak = max(bioChroma.r, max(bioChroma.g, bioChroma.b));
+				if (bioPeak > 1e-4) {
+					vec3 richHue = mix(bioChroma, bioChroma * (1.15 / max(bioPeak, 0.35)), 0.35);
+					FINAL_COLOR += richHue * (bioBoost / (1.0 + bioBoost * 0.35));
+				}
+			}
+		}
 
 		if(lightningBolt) FINAL_COLOR = vec3(77.0, 153.0, 255.0);
 
@@ -1237,7 +1272,36 @@ void main() {
 				float latexGlossMask = smoothstep(0.68, 0.88, SpecularTex.r)
 					* smoothstep(0.035, 0.11, SpecularTex.g)
 					* (1.0 - step(229.5 / 255.0, SpecularTex.g));
-				if (latexGlossMask > 1e-3 && !isWater) {
+				if (isMoltenLatex) {
+					float moltenVeinSpec = (SpecularTex.a > 1e-4 && SpecularTex.a < 254.5 / 255.0) ? SpecularTex.a : 0.0;
+					float crustMask = 1.0 - smoothstep(0.14, 0.60, moltenVeinSpec);
+					vec3 viewDirM = -feetPlayerPos_normalized;
+					float ndotvM = clamp(dot(specularNormal, viewDirM), 0.0, 1.0);
+					float omvM = 1.0 - ndotvM;
+					float omvM2 = omvM * omvM;
+					float fresnelM = omvM2 * omvM2 * omvM;
+
+					// High-gloss volcanic obsidian mirror reflection of sky, ringed planet, clouds & cavern vault
+					vec3 reflSky = skyFromTex(reflect(feetPlayerPos_normalized, specularNormal), colortex4) / 1200.0;
+					if (any(isnan(reflSky)) || any(isinf(reflSky))) reflSky = vec3(0.0);
+					vec3 obsidianMirror = max(reflSky, vec3(0.0)) * (0.48 * clamp(lightmap.y, 0.18, 1.0))
+						+ vec3(0.28, 0.055, 0.11) * (0.30 + 0.42 * caveAmbientMask)
+						+ max(blockLightColor, vec3(0.0)) * 0.34;
+					FINAL_COLOR += obsidianMirror * (0.14 + 0.86 * fresnelM) * crustMask;
+
+					// Razor-sharp obsidian-latex specular glint (pure multiply chain = ndoth^64, zero pow)
+					if (max3(shadowColor) > 1e-5 && dot(specularNormal, WsunVec) > 0.0) {
+						vec3 halfM = safeNormalize(WsunVec + viewDirM);
+						float ndhM = clamp(dot(specularNormal, halfM), 0.0, 1.0);
+						float m2 = ndhM * ndhM;
+						float m4 = m2 * m2;
+						float m8 = m4 * m4;
+						float m16 = m8 * m8;
+						float m32 = m16 * m16;
+						float m64 = m32 * m32;
+						FINAL_COLOR += shadowColor * (m64 * (0.36 + 0.34 * fresnelM) * crustMask);
+					}
+				} else if (latexGlossMask > 1e-3 && !isWater) {
 					vec3 viewDirW = -feetPlayerPos_normalized;
 					float ndotv = clamp(dot(specularNormal, viewDirW), 0.0, 1.0);
 					float omv = 1.0 - ndotv;
@@ -1363,8 +1427,11 @@ void main() {
 	}
 
 	if(translucentMasks > 0.0 && isEyeInWater != 1){
-		// water absorbtion will impact ALL light coming up from terrain underwater.
-		gl_FragData[0].rgb *= Absorbtion;
+		// Preserve bioluminescent coral, kelp, crystals, and glowing aquatic creatures seen through water surface
+		float surfaceEmit = (SpecularTex.a > 1e-4 && SpecularTex.a < 254.5 / 255.0) ? SpecularTex.a : 0.0;
+		float uwBioPreserve = clamp(smoothstep(0.08, 0.55, surfaceEmit) + (isBiolumSurface ? 0.35 : 0.0), 0.0, 1.0);
+		vec3 effectiveAbsorb = mix(Absorbtion, sqrt(max(Absorbtion, vec3(1e-4))), uwBioPreserve * 0.68);
+		gl_FragData[0].rgb *= effectiveAbsorb;
 
 		#ifdef DISTANT_HORIZONS
 			vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, colortex12, gl_FragCoord.xy - 1.5, DH_mixedLinearZ);

@@ -2,19 +2,61 @@
   "variants": {
     "": [
       {
-        "model": "latexcraft:block/giant_latex_mushroom_cap"
+        "model": "latexcraft:block/giant_latex_mushroom_cap",
+        "weight": 4
       },
       {
         "model": "latexcraft:block/giant_latex_mushroom_cap",
-        "y": 90
+        "y": 90,
+        "weight": 4
       },
       {
         "model": "latexcraft:block/giant_latex_mushroom_cap",
-        "y": 180
+        "y": 180,
+        "weight": 4
       },
       {
         "model": "latexcraft:block/giant_latex_mushroom_cap",
-        "y": 270
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "latexcraft:block/giant_latex_mushroom_cap_v2",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/giant_latex_mushroom_cap_v2",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/giant_latex_mushroom_cap_v2",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/giant_latex_mushroom_cap_v2",
+        "y": 270,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/giant_latex_mushroom_cap_v3",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/giant_latex_mushroom_cap_v3",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/giant_latex_mushroom_cap_v3",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/giant_latex_mushroom_cap_v3",
+        "y": 270,
+        "weight": 3
       }
     ]
   }

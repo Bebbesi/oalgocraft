@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "latexcraft:aether_elastomer_dust",
+  "result": {
+    "id": "latexcraft:aether_elastomer_ingot"
+  },
+  "experience": 1.5,
+  "cookingtime": 200
+}

@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:abyssal_aether_elastomer_ore",
+    "latexcraft:abyssal_ferro_polymer_ore",
+    "latexcraft:abyssal_latexite_block",
+    "latexcraft:abyssal_latexite_ore",
+    "latexcraft:abyssal_prismatic_amber_ore",
+    "latexcraft:aether_elastomer_block",
+    "latexcraft:ferro_polymer_block",
+    "latexcraft:latex_steel_infuser",
+    "latexcraft:prismatic_amber_block",
+    "latexcraft:raw_abyssal_latexite_block",
+    "latexcraft:raw_ferro_polymer_block",
+    "latexcraft:v3_struct_arena_sealed_trim",
+    "latexcraft:v3_struct_caldera_arena_pillar",
+    "latexcraft:v3_struct_crimson_rune_tile",
+    "latexcraft:v3_struct_molten_veined_basalt_brick",
+    "latexcraft:v3_struct_obsidian_fortress_slab",
+    "latexcraft:v3_struct_obsidian_fortress_stairs",
+    "latexcraft:v3_struct_obsidian_fortress_wall",
+    "latexcraft:v3_struct_obsidian_latex_fortress_brick",
+    "latexcraft:v3_struct_scorched_chrome_grating",
+    "latexcraft:vulcanized_abyssal_latexite_ore",
+    "latexcraft:vulcanized_aether_elastomer_ore",
+    "latexcraft:vulcanized_ferro_polymer_ore",
+    "latexcraft:vulcanized_prismatic_amber_ore"
+  ]
+}

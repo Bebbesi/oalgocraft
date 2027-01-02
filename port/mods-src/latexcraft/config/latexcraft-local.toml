@@ -1,0 +1,55 @@
+[fluids]
+	#Ticks between liquid latex drips from a Latex Tap mounted on a log.
+	# Default: 100
+	# Range: 10 ~ 2400
+	tapDripIntervalTicks = 100
+	#Millibuckets of liquid latex produced per tap drip.
+	# Default: 50
+	# Range: 1 ~ 1000
+	tapDripAmountMb = 50
+	#Maximum liquid latex capacity of a Latex Vat in millibuckets.
+	# Default: 4000
+	# Range: 1000 ~ 64000
+	vatCapacityMb = 4000
+
+[vulcanizer]
+	#Base curing duration in ticks for a standard Vulcanizer recipe.
+	# Default: 200
+	# Range: 20 ~ 2400
+	vulcanizerBaseTicks = 200
+	#Optional FE consumed per tick when powering the Vulcanizer with energy.
+	# Default: 20
+	# Range: 0 ~ 1000
+	vulcanizerFePerTick = 20
+
+[wearables]
+	#Total active protection ticks provided by a full gas mask filter charge.
+	# Default: 6000
+	# Range: 200 ~ 72000
+	gasMaskFilterDurationTicks = 6000
+
+[leash]
+	#Elastic slack length in blocks for a standard Latex Collar.
+	# Default: 6.0
+	# Range: 2.0 ~ 16.0
+	leashDefaultLength = 6.0
+	#Elastic slack length in blocks for a Reinforced Collar.
+	# Default: 8.0
+	# Range: 2.0 ~ 20.0
+	leashReinforcedLength = 8.0
+	#Hard safety snap distance in blocks at which an active leash detaches.
+	# Default: 24.0
+	# Range: 8.0 ~ 64.0
+	leashSnapDistance = 24.0
+
+[traps]
+	#Lifetime in ticks of temporary goo puddles spawned by the Goo Sprayer or Goo Mine.
+	# Default: 400
+	# Range: 40 ~ 6000
+	gooTemporaryDecayTicks = 400
+
+[compat]
+	#Enable optional Industrial Foregoing latex fluid and recipe interoperability.
+	enableIfCompat = true
+	#Enable optional Curios equipment slot interoperability.
+	enableCuriosCompat = true

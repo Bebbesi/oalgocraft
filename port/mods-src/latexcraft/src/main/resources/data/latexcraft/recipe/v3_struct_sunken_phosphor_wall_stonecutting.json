@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:v3_struct_sunken_phosphor_bricks",
+  "result": {
+    "id": "latexcraft:v3_struct_sunken_phosphor_wall",
+    "count": 1
+  }
+}

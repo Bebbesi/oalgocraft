@@ -1,0 +1,703 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "latexcraft:block/v3_flora_fungi_biolum_cluster",
+    "particle": "latexcraft:block/v3_flora_fungi_biolum_cluster"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        68,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        68,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.2,
+        0.5
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        2.0,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "stalk_base",
+      "from": [
+        6.75,
+        0.0,
+        5.75
+      ],
+      "to": [
+        10.35,
+        2.0,
+        9.35
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "stalk_shaft",
+      "from": [
+        7.35,
+        2.0,
+        6.35
+      ],
+      "to": [
+        9.75,
+        8.29,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "gill_ring",
+      "from": [
+        4.35,
+        8.29,
+        3.35
+      ],
+      "to": [
+        12.75,
+        9.69,
+        11.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            9.0,
+            9.0,
+            11.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            9.0,
+            9.0,
+            11.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            9.0,
+            9.0,
+            11.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            9.0,
+            9.0,
+            11.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            9.0,
+            9.0,
+            11.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            9.0,
+            9.0,
+            11.0
+          ],
+          "texture": "#all"
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "cap_dome",
+      "from": [
+        3.15,
+        9.69,
+        2.15
+      ],
+      "to": [
+        13.95,
+        12.89,
+        12.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "cap_crest",
+      "from": [
+        5.15,
+        12.89,
+        4.15
+      ],
+      "to": [
+        11.95,
+        14.09,
+        10.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "baby_stalk",
+      "from": [
+        2.0,
+        0.0,
+        10.6
+      ],
+      "to": [
+        3.6,
+        3.6,
+        12.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            12.0,
+            9.5,
+            14.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "baby_cap",
+      "from": [
+        1.2,
+        3.6,
+        9.8
+      ],
+      "to": [
+        4.6,
+        5.4,
+        13.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.75,
+            9.0,
+            5.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "spore_fringe_0",
+      "from": [
+        1.85,
+        0.0,
+        7.55
+      ],
+      "to": [
+        15.25,
+        14.09,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          7.04,
+          7.55
+        ],
+        "axis": "y",
+        "angle": 45.0,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "spore_fringe_1",
+      "from": [
+        1.85,
+        0.0,
+        7.55
+      ],
+      "to": [
+        15.25,
+        14.09,
+        7.55
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.55,
+          7.04,
+          7.55
+        ],
+        "axis": "y",
+        "angle": -45.0,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

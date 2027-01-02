@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/amethyst_bark_log_top",
+    "side": "latexcraft:block/amethyst_bark_log_v4"
+  }
+}

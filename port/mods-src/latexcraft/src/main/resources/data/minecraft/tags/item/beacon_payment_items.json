@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:abyssal_latexite_ingot",
+    "latexcraft:aether_elastomer_ingot",
+    "latexcraft:chrome_ferrite_ingot",
+    "latexcraft:cinnabar_crystal",
+    "latexcraft:elastium_ingot",
+    "latexcraft:ferro_polymer_ingot",
+    "latexcraft:phosphor_crystal",
+    "latexcraft:polished_obsidian_quartz",
+    "latexcraft:prismatic_amber_gem",
+    "latexcraft:vulcanite_ingot"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:prismatic_amber_gem"
+  },
+  "result": {
+    "id": "latexcraft:prismatic_amber_block",
+    "count": 1
+  }
+}

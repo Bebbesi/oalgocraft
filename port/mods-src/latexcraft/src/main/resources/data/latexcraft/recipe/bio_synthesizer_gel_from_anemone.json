@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:bio_synthesis",
+  "primary": "latexcraft:bioluminescent_sea_anemone",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:bio_synthesizer_gel",
+    "count": 2
+  },
+  "processing_time": 150,
+  "experience": 0.4,
+  "group": "bio_synthesizer_gel",
+  "byproduct": {
+    "id": "minecraft:glow_ink_sac",
+    "count": 1
+  },
+  "byproduct_chance": 0.2
+}

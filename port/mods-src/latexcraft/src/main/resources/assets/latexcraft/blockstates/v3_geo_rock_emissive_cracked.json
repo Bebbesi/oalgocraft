@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked",
+        "weight": 40
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked",
+        "weight": 40,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked",
+        "weight": 40,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked",
+        "weight": 40,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked_v2",
+        "weight": 25
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked_v2",
+        "weight": 25,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked_v2",
+        "weight": 25,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked_v2",
+        "weight": 25,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked_v3",
+        "weight": 20
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked_v3",
+        "weight": 20,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked_v3",
+        "weight": 20,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked_v3",
+        "weight": 20,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked_v4",
+        "weight": 15
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked_v4",
+        "weight": 15,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked_v4",
+        "weight": 15,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/v3_geo_rock_emissive_cracked_v4",
+        "weight": 15,
+        "y": 270
+      }
+    ]
+  }
+}

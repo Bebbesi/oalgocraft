@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SR ",
+    "RLR",
+    " RS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:vulcanized_rubber",
+    "L": "latexcraft:latex_sheet"
+  },
+  "result": {
+    "id": "latexcraft:v3_decor_pressurized_pipe_elbow",
+    "count": 4
+  }
+}

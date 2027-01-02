@@ -1,0 +1,51 @@
+[
+  {
+    "type": "group",
+    "name": "10_ARCH_AO",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Crimson_Sole_Crevice_AO",
+        "base_color": [0.22, 0.01, 0.03],
+        "channels": {
+          "Roughness": 0.24,
+          "Height": 0.46
+        },
+        "active_channels": ["BaseColor", "Roughness", "Height"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "00_CRIMSON_LACQUER_SOLE",
+    "children": [
+      {
+        "type": "fill",
+        "name": "Lacquer_Edge_Specular",
+        "base_color": [0.86, 0.085, 0.145],
+        "channels": {
+          "Roughness": 0.065
+        },
+        "active_channels": ["BaseColor", "Roughness"],
+        "mask": {
+          "background": "Black",
+          "enabled": true
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Signature_Ruby_Lacquer_Core",
+        "base_color": [0.64, 0.035, 0.088],
+        "channels": {
+          "Roughness": 0.11,
+          "Metallic": 0.0,
+          "Height": 0.52
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "latexcraft:block/ferro_polymer_block"
+    }
+  }
+}

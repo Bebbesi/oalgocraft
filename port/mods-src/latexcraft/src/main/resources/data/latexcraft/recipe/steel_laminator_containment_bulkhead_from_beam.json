@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:molten_foundry_structural_beam",
+  "layer": "latexcraft:steel_laminator_armored_plate",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:steel_laminator_containment_bulkhead",
+    "count": 2
+  },
+  "pressing_time": 220,
+  "experience": 1.4,
+  "group": "steel_laminator_containment_bulkhead"
+}

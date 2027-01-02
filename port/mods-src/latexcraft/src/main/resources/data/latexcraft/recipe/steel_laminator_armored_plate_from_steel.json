@@ -1,0 +1,13 @@
+{
+  "type": "latexcraft:laminating",
+  "base": "latexcraft:molten_foundry_steel_ingot",
+  "layer": "latexcraft:latex_sheet",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:steel_laminator_armored_plate",
+    "count": 2
+  },
+  "pressing_time": 180,
+  "experience": 1.0,
+  "group": "steel_laminator_armored_plate"
+}

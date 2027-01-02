@@ -1,0 +1,20 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": [
+    "latexcraft:vulcanized_aether_elastomer_ore",
+    "latexcraft:abyssal_aether_elastomer_ore"
+  ],
+  "primary_output": {
+    "id": "latexcraft:aether_elastomer_dust",
+    "count": 3
+  },
+  "byproduct_output": {
+    "id": "latexcraft:abyssal_latexite_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.55,
+  "process_time": 240,
+  "fe_per_tick": 36,
+  "experience": 1.25,
+  "group": "polymer_centrifuge"
+}

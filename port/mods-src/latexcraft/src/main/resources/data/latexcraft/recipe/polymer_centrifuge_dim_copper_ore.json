@@ -1,0 +1,21 @@
+{
+  "type": "latexcraft:centrifuging",
+  "input": [
+    "latexcraft:vulcanized_copper_ore",
+    "latexcraft:abyssal_copper_ore",
+    "minecraft:raw_copper"
+  ],
+  "primary_output": {
+    "id": "minecraft:copper_ingot",
+    "count": 2
+  },
+  "byproduct_output": {
+    "id": "latexcraft:vulcanite_dust",
+    "count": 1
+  },
+  "byproduct_chance": 0.35,
+  "process_time": 140,
+  "fe_per_tick": 20,
+  "experience": 0.45,
+  "group": "polymer_centrifuge"
+}

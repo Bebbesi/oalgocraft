@@ -1,0 +1,28 @@
+{
+  "feature": "latexcraft:v3_ore_aether_elastomer",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 3
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:trapezoid",
+        "min_inclusive": {
+          "absolute": -62
+        },
+        "max_inclusive": {
+          "absolute": 12
+        },
+        "plateau": 18
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

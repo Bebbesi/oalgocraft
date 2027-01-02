@@ -3,6 +3,7 @@ package com.latexcraft.v2.mob.v3.boss;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -356,7 +357,7 @@ public class CavernBroodMotherEntity extends Monster {
                 this.blockPosition(),
                 ModSoundsV2.PROWLER_POUNCE.get(),
                 SoundSource.HOSTILE,
-                1.6F,
+                0.93F,
                 0.78F
         );
         if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
@@ -378,7 +379,7 @@ public class CavernBroodMotherEntity extends Monster {
                 this.blockPosition(),
                 ModSoundsV2.WEAVER_SPIT.get(),
                 SoundSource.HOSTILE,
-                1.5F,
+                0.91F,
                 0.74F
         );
         level.playSound(
@@ -388,7 +389,7 @@ public class CavernBroodMotherEntity extends Monster {
                 center.z,
                 ModSoundsV2.TANK_SPLASH_BLACK.get(),
                 SoundSource.HOSTILE,
-                1.35F,
+                0.88F,
                 0.92F
         );
         if (level.hasNearbyAlivePlayer(center.x, center.y, center.z, 64.0)) {
@@ -456,9 +457,9 @@ public class CavernBroodMotherEntity extends Monster {
         }
         this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 50, 1));
 
-        level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.2F, 1.24F);
-        level.playSound(null, this.blockPosition(), ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.HOSTILE, 1.8F, 0.82F);
-        level.playSound(null, this.blockPosition(), ModSoundsV2.GOO_HEAL_PULSE.get(), SoundSource.HOSTILE, 1.5F, 0.90F);
+        level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 1.06F, 1.24F);
+        level.playSound(null, this.blockPosition(), ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.HOSTILE, 0.98F, 0.82F);
+        level.playSound(null, this.blockPosition(), ModSoundsV2.GOO_HEAL_PULSE.get(), SoundSource.HOSTILE, 0.91F, 0.90F);
 
         if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
             for (int i = 0; i < 28; i++) {
@@ -475,7 +476,7 @@ public class CavernBroodMotherEntity extends Monster {
         this.pendingSlamTelegraphTicks = SLAM_TELEGRAPH_TICKS;
         setSyncedInt(DATA_SLAM_TICKS, SLAM_ANIM_TICKS);
         this.getNavigation().stop();
-        level.playSound(null, this.blockPosition(), ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.HOSTILE, 1.8F, 1.15F);
+        level.playSound(null, this.blockPosition(), ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.HOSTILE, 0.98F, 1.15F);
         spawnCrystalSlamWarningRing(level, this.pendingSlamTelegraphTicks);
     }
 
@@ -498,8 +499,8 @@ public class CavernBroodMotherEntity extends Monster {
 
     /** Phase 2: devastating crystal-shard AoE slam with shockwave knockback & close-range snare. */
     private void performCrystalShardSlam(ServerLevel level) {
-        level.playSound(null, this.blockPosition(), ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 2.1F, 0.84F);
-        level.playSound(null, this.blockPosition(), ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.HOSTILE, 1.9F, 0.68F);
+        level.playSound(null, this.blockPosition(), ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 1.04F, 0.84F);
+        level.playSound(null, this.blockPosition(), ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.HOSTILE, 1.00F, 0.68F);
 
         if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
             for (int i = 0; i < 36; i++) {
@@ -550,7 +551,7 @@ public class CavernBroodMotherEntity extends Monster {
                     this.blockPosition(),
                     ModSoundsV2.WEAVER_SPIT.get(),
                     SoundSource.HOSTILE,
-                    1.25F,
+                    0.86F,
                     0.82F
             );
         }
@@ -622,8 +623,8 @@ public class CavernBroodMotherEntity extends Monster {
         this.activeGooZones.clear();
         if (this.level() instanceof ServerLevel serverLevel) {
             clearBossBar();
-            serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.WEAVER_DEATH.get(), SoundSource.HOSTILE, 2.2F, 0.62F);
-            serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.HOSTILE, 2.0F, 0.60F);
+            serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.WEAVER_DEATH.get(), SoundSource.HOSTILE, 1.06F, 0.62F);
+            serverLevel.playSound(null, this.blockPosition(), ModSoundsV2.DIM_CRYSTAL_CHIME.get(), SoundSource.HOSTILE, 1.02F, 0.60F);
             serverLevel.sendParticles(ROSE_CRYSTAL_DUST, this.getX(), this.getY() + 1.4, this.getZ(), 64, 1.8, 1.2, 1.8, 0.20);
             serverLevel.sendParticles(AMETHYST_SHARD_DUST, this.getX(), this.getY() + 1.6, this.getZ(), 48, 1.6, 1.2, 1.6, 0.16);
             serverLevel.sendParticles(OBSIDIAN_GOO_DUST, this.getX(), this.getY() + 1.0, this.getZ(), 56, 1.8, 1.0, 1.8, 0.18);
@@ -702,6 +703,23 @@ public class CavernBroodMotherEntity extends Monster {
     @Override
     protected SoundEvent getAmbientSound() {
         return ModSoundsV2.WEAVER_IDLE.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 360;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.85F;
     }
 
     @Override

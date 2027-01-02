@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/ash_rubber_pine_leaves"
+      },
+      {
+        "model": "latexcraft:block/ash_rubber_pine_leaves",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/ash_rubber_pine_leaves",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/ash_rubber_pine_leaves",
+        "y": 270
+      }
+    ]
+  }
+}

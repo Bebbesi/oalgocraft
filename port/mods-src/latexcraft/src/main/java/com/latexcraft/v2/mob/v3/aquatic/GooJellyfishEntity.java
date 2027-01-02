@@ -4,6 +4,7 @@ import com.latexcraft.ModSounds;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import com.latexcraft.v2.fluid.ModFluidsV2;
+import com.latexcraft.v3.audio.LatexSoundThrottle;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -362,6 +363,18 @@ public final class GooJellyfishEntity extends Monster {
     }
 
     @Override
+    public int getAmbientSoundInterval() {
+        return 320;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (LatexSoundThrottle.tryAcquireMobAmbientSlot(this)) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return ModSounds.GOO_SQUELCH.get();
     }
@@ -378,7 +391,7 @@ public final class GooJellyfishEntity extends Monster {
 
     @Override
     protected float getSoundVolume() {
-        return 0.64F;
+        return 0.50F;
     }
 
     /** Pulsing pursuit & stinging tentacle sweep when aggravated. */

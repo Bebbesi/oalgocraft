@@ -1,0 +1,108 @@
+{
+  "type": "minecraft:tree",
+  "trunk_provider": {
+    "id": "latexcraft:biolum_coralwood_log",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "trunk_placer": {
+    "type": "latexcraft:v3_buttress_hollow_trunk",
+    "base_height": 10,
+    "height_rand_a": 3,
+    "height_rand_b": 2,
+    "style": "twin_twisted",
+    "buttress_reach": 1,
+    "branch_count": 4,
+    "branch_length": 3,
+    "lean_amount": 1
+  },
+  "foliage_provider": {
+    "id": "latexcraft:biolum_coralwood_leaves",
+    "properties": {
+      "distance": "7",
+      "persistent": "false",
+      "waterlogged": "false"
+    }
+  },
+  "foliage_placer": {
+    "type": "latexcraft:v3_cascading_canopy_foliage",
+    "radius": 3,
+    "offset": 0,
+    "height": 4,
+    "profile": "blossom_cluster",
+    "drape_chance": 0.4,
+    "drape_length": 3
+  },
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size",
+    "limit": 1,
+    "lower_size": 0,
+    "upper_size": 2
+  },
+  "below_trunk_provider": {
+    "type": "minecraft:rule_based",
+    "rules": [
+      {
+        "if_true": {
+          "type": "minecraft:matching_blocks",
+          "blocks": [
+            "latexcraft:dim_rubber_grass",
+            "latexcraft:glossy_obsidian_turf",
+            "latexcraft:latex_basin_mud",
+            "latexcraft:vulcanized_cobble",
+            "latexcraft:rubber_waste_rock",
+            "latexcraft:citadel_slate_block",
+            "latexcraft:crimson_resin_stone",
+            "latexcraft:vulcanized_basalt",
+            "latexcraft:metallic_rubber_shale",
+            "latexcraft:striated_rubber_strata",
+            "latexcraft:mossy_vulcanized_cobble",
+            "latexcraft:resin_veined_slate",
+            "latexcraft:pearlescent_latex_shale",
+            "latexcraft:goo_infused_basalt",
+            "latexcraft:glowing_mycelium_turf",
+            "latexcraft:mossy_rubber_slate",
+            "latexcraft:cracked_amethyst_basalt",
+            "latexcraft:velvet_mossy_obsidian",
+            "latexcraft:rose_quartz_veined_slate",
+            "minecraft:grass_block",
+            "minecraft:dirt",
+            "minecraft:coarse_dirt",
+            "minecraft:podzol",
+            "minecraft:rooted_dirt",
+            "minecraft:moss_block",
+            "minecraft:mud"
+          ]
+        },
+        "then": {
+          "id": "latexcraft:glowing_mycelium_turf"
+        }
+      }
+    ]
+  },
+  "ignore_vines": true,
+  "decorators": [
+    {
+      "type": "latexcraft:v3_canopy_vine_sap_decorator",
+      "vine_probability": 0.24,
+      "max_vine_length": 5,
+      "sap_probability": 0.22,
+      "ground_probability": 0.0,
+      "vine_provider": {
+        "id": "latexcraft:weeping_white_latex_vine",
+        "properties": {
+          "waterlogged": "false",
+          "latex_fluid": "none",
+          "part": "single"
+        }
+      },
+      "sap_log_provider": {
+        "id": "latexcraft:stripped_biolum_coralwood_log",
+        "properties": {
+          "axis": "y"
+        }
+      }
+    }
+  ]
+}
