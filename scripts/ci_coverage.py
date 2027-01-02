@@ -796,6 +796,7 @@ RULES = [
     ("*.txt", check_text),
     ("*.jexl", check_text),
     ("*.etag", check_text),
+    ("*.mcfunction", check_text),
     ("*/README", check_text),
     ("*/LICENSE", check_text),
     ("*.gitignore", check_text),

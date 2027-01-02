@@ -493,6 +493,12 @@ public final class CompanionCraftingHelper {
         COMPANION_STALE_REAPS.set(0L);
     }
 
+    /** Clears per-companion inventory locks and cached recipe index on server shutdown. */
+    public static void clearServerSessionState() {
+        COMPANION_LOCKS.clear();
+        cachedServerIndex = null;
+    }
+
     /**
      * Pure-Java pre-execution validator checking whether {@code liveInventory} satisfies every
      * step's consumed ingredients sequentially (accounting for intermediate step outputs).

@@ -204,6 +204,18 @@ public final class CompanionPathNavigator {
         }
     }
 
+    public static void clearAllStates() {
+        if (STATES.isEmpty()) {
+            return;
+        }
+        for (NavState state : STATES.values()) {
+            if (state != null) {
+                state.clearPlannedPath();
+            }
+        }
+        STATES.clear();
+    }
+
     public static void stop(OalgoCompanionEntity companion) {
         if (companion == null) {
             return;

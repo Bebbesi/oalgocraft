@@ -2690,6 +2690,11 @@ public final class CompanionRangedCombat {
         }
     }
 
+    public static void clearAllStates() {
+        STATES.clear();
+        TaczCompanionBridge.clearAllStates();
+    }
+
     // -------------------------------------------------------------------------
     // Per-Weapon Firing Implementations
     // -------------------------------------------------------------------------

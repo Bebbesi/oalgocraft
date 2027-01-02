@@ -29,6 +29,10 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String DH_NETWORK_PRIORITY_MIXIN = "com.oalgocraft.client.mixin.DhNetworkPriorityMixin";
     private static final String DH_SESSION_CONFIG_MIXIN = "com.oalgocraft.client.mixin.DhSessionConfigMixin";
     private static final String DH_SPRITE_PIXEL_GUARD_MIXIN = "com.oalgocraft.client.mixin.DhSpritePixelGuardMixin";
+    private static final String MORECULLING_SPRITE_GUARD_MIXIN =
+            "com.oalgocraft.client.mixin.MoreCullingSpriteGuardMixin";
+    private static final String MORECULLING_TEXTURE_ATLAS_SPRITE_GUARD_MIXIN =
+            "com.oalgocraft.client.mixin.MoreCullingTextureAtlasSpriteGuardMixin";
     private static final Set<String> LEGACY_KEY_MIXINS = Set.of(
             "com.oalgocraft.client.mixin.LegacyKeyEventMixin",
             "com.oalgocraft.client.mixin.LegacyKeyStateMixin",
@@ -158,11 +162,16 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
         if (MTS_RIDER_POSE_MIXINS.contains(mixinClassName)) {
             return classProbe.test("mcinterface261.MtsRiderRenderState");
         }
+        if (MORECULLING_TEXTURE_ATLAS_SPRITE_GUARD_MIXIN.equals(mixinClassName)) {
+            return classProbe.test("ca.fxco.moreculling.utils.SpriteUtils")
+                    && classProbe.test("ca.fxco.moreculling.api.sprite.SpriteOpacity");
+        }
         if (DH_NEAR_RING_MIXIN.equals(mixinClassName)
                 || DH_DYNAMIC_NEAR_CLIP_MIXIN.equals(mixinClassName)
                 || DH_NETWORK_PRIORITY_MIXIN.equals(mixinClassName)
                 || DH_SESSION_CONFIG_MIXIN.equals(mixinClassName)
                 || DH_SPRITE_PIXEL_GUARD_MIXIN.equals(mixinClassName)
+                || MORECULLING_SPRITE_GUARD_MIXIN.equals(mixinClassName)
                 || LEGACY_KEY_MIXINS.contains(mixinClassName)
                 || MALUM_ARMOR_MIXIN.equals(mixinClassName)
                 || LETS_DO_ARMOR_MIXIN.equals(mixinClassName)
