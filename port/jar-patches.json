@@ -18762,6 +18762,20 @@
         "--apply",
         "{mods}/McJty-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_iss_eldritch_screen_26_4.py",
+      "jars": [
+        "IronsSpellbooks-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/IronsSpellbooks-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/IronsSpellbooks-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
