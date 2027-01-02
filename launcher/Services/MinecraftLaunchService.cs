@@ -641,11 +641,7 @@ public sealed partial class MinecraftLaunchService
         // NeoForge's early loading window reads this before Default Options has copied options.txt, so without it the
         // very first launch shows the red Mojang background instead of the dark one the rest of the pack uses.
         startInfo.Environment["FML_EARLY_WINDOW_DARK"] = "1";
-        AddMetadataArguments(startInfo, baseVersion, "jvm", placeholders);
-        AddLoggingArgument(startInfo, baseVersion, assetsDirectory);
-        AddMetadataArguments(startInfo, forgeVersion, "jvm", placeholders);
-
-        AddJava25CompatibilityFlags(startInfo.ArgumentList, javaMajor);
+        AddProfileJvmArguments(startInfo, baseVersion, forgeVersion, placeholders, javaMajor);
 
         var jvmArgsSnapshot = startInfo.ArgumentList.ToArray();
         var aotPlan = AotCacheService.Prepare(
@@ -675,12 +671,41 @@ public sealed partial class MinecraftLaunchService
         return (startInfo, aotPlan, launchSummary);
     }
 
+    /// <summary>
+    /// Appends JVM arguments from the vanilla base and NeoForge profiles plus Java 25+ compatibility flags.
+    /// <para>
+    /// Vanilla's top-level <c>logging.client</c> entry (e.g. Mojang's <c>log_configs/client-1.21.2.xml</c>) is
+    /// deliberately omitted: passing <c>-Dlog4j.configurationFile</c> causes NeoForge FML's
+    /// <c>Entrypoint.hasCustomLoggingConfiguration()</c> to skip FML's bundled <c>log4j2.xml</c>, disabling
+    /// <c>logs/debug.log</c>, stripping <c>[logger/]</c> class names from <c>logs/latest.log</c>, and switching
+    /// stdout to raw Log4j XML events.
+    /// </para>
+    /// </summary>
+    internal static void AddProfileJvmArguments(
+        ProcessStartInfo startInfo,
+        JsonElement baseVersion,
+        JsonElement forgeVersion,
+        IReadOnlyDictionary<string, string> placeholders,
+        int javaMajor)
+    {
+        AddMetadataArguments(startInfo, baseVersion, "jvm", placeholders);
+        AddMetadataArguments(startInfo, forgeVersion, "jvm", placeholders);
+        AddJava25CompatibilityFlags(startInfo.ArgumentList, javaMajor);
+    }
+
     internal static void AddJava25CompatibilityFlags(IList<string> argumentList, int javaMajor)
     {
         if (javaMajor < 25)
             return;
         if (!argumentList.Any(a => a.StartsWith("--enable-native-access", StringComparison.Ordinal)))
             argumentList.Add("--enable-native-access=ALL-UNNAMED");
+        // NeoForge FML 13 loads game and mod modules (minecraft, sodium, kairavk, rsls, oalgocraft_client,
+        // dungeonconfig, voicechat, distanthorizons) into a dynamic child ModuleLayer after JVM boot.
+        // Boot-layer --enable-native-access=<mod> triggers "WARNING: Unknown module" at startup and does not
+        // grant native access to child-layer modules; JEP 472's --illegal-native-access=allow covers all layers
+        // cleanly on Java 25 without stderr warnings.
+        if (!argumentList.Any(a => a.StartsWith("--illegal-native-access", StringComparison.Ordinal)))
+            argumentList.Add("--illegal-native-access=allow");
         if (!argumentList.Any(a => a.StartsWith("--sun-misc-unsafe-memory-access", StringComparison.Ordinal)))
             argumentList.Add("--sun-misc-unsafe-memory-access=allow");
     }
@@ -894,27 +919,6 @@ public sealed partial class MinecraftLaunchService
         foreach (var (placeholder, replacement) in placeholders)
             value = value.Replace(placeholder, replacement, StringComparison.Ordinal);
         return value;
-    }
-
-    private void AddLoggingArgument(ProcessStartInfo startInfo, JsonElement version, string assetsDirectory)
-    {
-        if (!version.TryGetProperty("logging", out var logging) ||
-            !logging.TryGetProperty("client", out var client) ||
-            !client.TryGetProperty("argument", out var argument) ||
-            !client.TryGetProperty("file", out var file) ||
-            !file.TryGetProperty("id", out var id))
-            return;
-
-        // Not every asset folder carries log_configs (the Gradle cache does not); pointing log4j at a missing file only
-        // makes it print "Reconfiguration failed", so fall back to the other asset folders and otherwise skip it.
-        var configurationPath = AssetsDirectoryCandidates()
-            .Prepend(assetsDirectory)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(directory => Path.Combine(directory, "log_configs", id.GetString() ?? ""))
-            .FirstOrDefault(File.Exists);
-        if (configurationPath is null)
-            return;
-        startInfo.ArgumentList.Add((argument.GetString() ?? "").Replace("${path}", configurationPath, StringComparison.Ordinal));
     }
 
     // The pack ships no copy of Minecraft's assets (sounds, languages, ~1.2 GB). Minecraft exits at once if --assetsDir

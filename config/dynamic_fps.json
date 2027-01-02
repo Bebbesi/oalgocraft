@@ -1,10 +1,10 @@
 {
   "states": {
     "unfocused": {
-      "graphics_state": "reduced"
+      "graphics_state": "default"
     },
     "invisible": {
-      "graphics_state": "minimal"
+      "graphics_state": "default"
     }
   }
 }
