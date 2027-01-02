@@ -11,9 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -32,10 +30,12 @@ import org.slf4j.LoggerFactory;
 /**
  * Safe per-companion {@link FakePlayer} bridge using NeoForge {@link FakePlayerFactory}.
  * <p>
- * Synchronizes position, orientation, crouch state, selected hotbar slot, main inventory, offhand,
- * and armor before performing authentic modded block breaks, placements, right-clicks, and item
- * uses, then syncs inventory changes back into the companion entity. Every world call is wrapped
- * so exceptions from third-party mods are captured cleanly instead of crashing the server.
+ * Atomically synchronizes position, orientation, crouch state, selected hotbar slot, main
+ * inventory, offhand, and armor via diff-aware copy-on-change transfers before performing
+ * authentic modded block breaks, placements, right-clicks, and item uses, then syncs only changed
+ * inventory slots back into the companion entity (preventing aliasing, item loss, duplication, and
+ * unnecessary O(1) index invalidations). Every world call is wrapped so exceptions from
+ * third-party mods are captured cleanly instead of crashing the server.
  */
 public final class CompanionFakePlayerBridge {
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind");
@@ -110,7 +110,8 @@ public final class CompanionFakePlayerBridge {
     }
 
     /**
-     * Copies companion transform, posture, and inventory state into {@code fp}.
+     * Copies companion transform, posture, and changed inventory/equipment state into {@code fp}
+     * atomically under the companion inventory lock.
      */
     public void syncFrom(OalgoCompanionEntity companion, FakePlayer fp) {
         if (companion == null || fp == null) {
@@ -123,40 +124,18 @@ public final class CompanionFakePlayerBridge {
         if (fp.gameMode() != GameType.SURVIVAL) {
             fp.setGameMode(GameType.SURVIVAL);
         }
-
-        CompanionInventory inv = companion.getInventory();
-        Inventory fpInv = fp.getInventory();
-        int mainCount = Math.min(CompanionInventory.MAIN_SIZE, fpInv.getNonEquipmentItems().size());
-        for (int i = 0; i < mainCount; i++) {
-            fpInv.getNonEquipmentItems().set(i, inv.getItem(i).copy());
-        }
-        fpInv.setSelectedSlot(inv.getSelectedHotbar());
-        fp.setItemSlot(EquipmentSlot.OFFHAND, inv.getOffHand().copy());
-        fp.setItemSlot(EquipmentSlot.HEAD, inv.getArmor(EquipmentSlot.HEAD).copy());
-        fp.setItemSlot(EquipmentSlot.CHEST, inv.getArmor(EquipmentSlot.CHEST).copy());
-        fp.setItemSlot(EquipmentSlot.LEGS, inv.getArmor(EquipmentSlot.LEGS).copy());
-        fp.setItemSlot(EquipmentSlot.FEET, inv.getArmor(EquipmentSlot.FEET).copy());
+        companion.getInventory().syncToPlayerInventory(fp);
     }
 
     /**
-     * Copies any inventory or equipment mutations back from {@code fp} to {@code companion}.
+     * Copies any changed inventory or equipment mutations atomically back from {@code fp} to
+     * {@code companion}. Unchanged slots are skipped so the O(1) lookup index stays warm.
      */
     public void syncBackTo(FakePlayer fp, OalgoCompanionEntity companion) {
         if (companion == null || fp == null) {
             return;
         }
-        CompanionInventory inv = companion.getInventory();
-        Inventory fpInv = fp.getInventory();
-        int mainCount = Math.min(CompanionInventory.MAIN_SIZE, fpInv.getNonEquipmentItems().size());
-        for (int i = 0; i < mainCount; i++) {
-            inv.setItem(i, fpInv.getNonEquipmentItems().get(i).copy());
-        }
-        inv.setSelectedHotbar(fpInv.getSelectedSlot());
-        inv.setOffHand(fp.getItemBySlot(EquipmentSlot.OFFHAND).copy());
-        inv.setArmor(EquipmentSlot.HEAD, fp.getItemBySlot(EquipmentSlot.HEAD).copy());
-        inv.setArmor(EquipmentSlot.CHEST, fp.getItemBySlot(EquipmentSlot.CHEST).copy());
-        inv.setArmor(EquipmentSlot.LEGS, fp.getItemBySlot(EquipmentSlot.LEGS).copy());
-        inv.setArmor(EquipmentSlot.FEET, fp.getItemBySlot(EquipmentSlot.FEET).copy());
+        companion.getInventory().syncFromPlayerInventory(fp);
         companion.syncEquipmentFromInventory();
     }
 
@@ -180,12 +159,14 @@ public final class CompanionFakePlayerBridge {
         }
 
         try {
+            companion.markActiveBlockFocus(pos, 35);
             boolean isWoodLog = CompanionActionExecutor.isLogBlockState(before);
             Item logItem = isWoodLog ? before.getBlock().asItem() : Items.AIR;
+            AABB dropBox = null;
             int dropsBefore = 0;
             int invBefore = 0;
             if (isWoodLog && logItem != Items.AIR) {
-                AABB dropBox = new AABB(pos).inflate(4.5, 4.5, 4.5);
+                dropBox = new AABB(pos).inflate(4.5, 4.5, 4.5);
                 dropsBefore = level.getEntitiesOfClass(ItemEntity.class, dropBox,
                         ie -> ie.isAlive() && !ie.getItem().isEmpty()).size();
                 invBefore = countItemInInventory(companion.getInventory(), logItem);
@@ -198,7 +179,6 @@ public final class CompanionFakePlayerBridge {
             boolean destroyed = fp.gameMode.destroyBlock(pos);
             syncBackTo(fp, companion);
             if (destroyed && isWoodLog && logItem != Items.AIR) {
-                AABB dropBox = new AABB(pos).inflate(4.5, 4.5, 4.5);
                 int dropsAfter = level.getEntitiesOfClass(ItemEntity.class, dropBox,
                         ie -> ie.isAlive() && !ie.getItem().isEmpty()).size();
                 int invAfter = countItemInInventory(companion.getInventory(), logItem);
@@ -234,18 +214,7 @@ public final class CompanionFakePlayerBridge {
         if (inv == null || item == null || item == Items.AIR) {
             return 0;
         }
-        int total = 0;
-        for (int i = 0; i < CompanionInventory.MAIN_SIZE; i++) {
-            ItemStack st = inv.getItem(i);
-            if (!st.isEmpty() && st.is(item)) {
-                total += st.getCount();
-            }
-        }
-        ItemStack off = inv.getOffHand();
-        if (!off.isEmpty() && off.is(item)) {
-            total += off.getCount();
-        }
-        return total;
+        return inv.countExactItem(item);
     }
 
     /**
@@ -274,6 +243,7 @@ public final class CompanionFakePlayerBridge {
         }
 
         try {
+            companion.markActiveBlockFocus(targetPos, 35);
             FakePlayer fp = getOrCreate(level);
             syncFrom(companion, fp);
             ItemStack fpStack = fp.getItemInHand(useHand);
@@ -331,6 +301,7 @@ public final class CompanionFakePlayerBridge {
         Vec3 loc = hitVec != null ? hitVec : Vec3.atCenterOf(pos);
 
         try {
+            companion.markActiveBlockFocus(pos, 35);
             FakePlayer fp = getOrCreate(level);
             syncFrom(companion, fp);
             ItemStack fpStack = fp.getItemInHand(useHand);
@@ -415,13 +386,20 @@ public final class CompanionFakePlayerBridge {
         }
     }
 
-    private static String sanitizeProfileName(String raw) {
-        String base = raw == null ? "OalgoAI" : raw.replaceAll("[^A-Za-z0-9_]", "");
-        if (base.isEmpty()) {
-            base = "OalgoAI";
+    public static String sanitizeProfileName(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return "AI_OalgoAI";
         }
-        String prefixed = "AI_" + base;
-        return prefixed.length() > 16 ? prefixed.substring(0, 16) : prefixed;
+        StringBuilder sb = new StringBuilder(16);
+        sb.append("AI_");
+        int len = raw.length();
+        for (int i = 0; i < len && sb.length() < 16; i++) {
+            char c = raw.charAt(i);
+            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_') {
+                sb.append(c);
+            }
+        }
+        return sb.length() == 3 ? "AI_OalgoAI" : sb.toString();
     }
 
     private static String describeError(Throwable t) {

@@ -85,9 +85,9 @@ def is_deprecated_mod_jar(filename: str) -> bool:
     return any(tok in name for tok in DEPRECATED_MOD_TOKENS)
 
 # Known client-only JAR filename prefixes (matched case-insensitively).
-# Kept in sync with the 12 R2 client-only JARs excluded from dedicated servers plus CrashAssistant
-# (marked server_side="unsupported" in both scripts/modlist.lock.json and port/modlist.26.4.lock.json)
-# and individual unmerged Modrinth JAR prefixes.
+# Kept in sync with the 18 R2 client-only JARs excluded from dedicated servers plus CrashAssistant
+# (marked server_side="unsupported" in both scripts/modlist.lock.json and port/modlist.26.4.lock.json),
+# local-only client mods, and individual unmerged Modrinth JAR prefixes.
 CLIENT_ONLY_PREFIXES = (
     "oalgocraft-client",
     "oalgoneuraltex",
@@ -121,6 +121,8 @@ CLIENT_ONLY_PREFIXES = (
     "rrls",
     "sodium_leaf_culling",
     "sodium_options_api",
+    "kaira-fractal-vulkan",
+    "better-camera",
 )
 
 

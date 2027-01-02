@@ -405,9 +405,9 @@
 	# Range: > 1
 	butcherLifeMultiplier = 20
 	#Chance per level of the Fracture Soul enchantment to drop a Shattered Soul.
-	# Default: 0.17000000178813934
+	# Default: 0.10000000149011612
 	# Range: 0.0 ~ 1.0
-	shatteredSoulChance = 0.17000000178813934
+	shatteredSoulChance = 0.10000000149011612
 	#Don't damage chalks on use
 	unbreakableChalks = false
 	#Maximum distance the Entity Wormhole random teleport (RTP) feature can reach.

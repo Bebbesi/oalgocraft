@@ -15,13 +15,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -71,12 +72,14 @@ public final class CompanionActionExecutor {
     private static final double INTERACT_REACH_SQ = 5.5 * 5.5;
     private static final int MAX_MINE_RADIUS = 32;
     private static final int MAX_MINE_COUNT = 128;
+    private static final Direction[] DIRECTIONS = Direction.values();
+    private static final String[] VALID_COMBAT_STYLE_LIST = {
+            "auto", "melee", "ranged", "defensive", "passive"
+    };
 
     private static final ConcurrentHashMap<UUID, BehaviorState> BEHAVIORS = new ConcurrentHashMap<>();
 
-    public static final Set<String> VALID_COMBAT_STYLES = Set.of(
-            "auto", "melee", "ranged", "defensive", "passive"
-    );
+    public static final Set<String> VALID_COMBAT_STYLES = Set.of(VALID_COMBAT_STYLE_LIST);
 
     public enum BehaviorMode {
         IDLE,
@@ -104,7 +107,15 @@ public final class CompanionActionExecutor {
     }
 
     public static BehaviorState getBehavior(UUID companionId) {
-        return BEHAVIORS.computeIfAbsent(companionId, id -> new BehaviorState());
+        BehaviorState existing = BEHAVIORS.get(companionId);
+        return existing != null ? existing : BEHAVIORS.computeIfAbsent(companionId, id -> new BehaviorState());
+    }
+
+    /**
+     * Lock-free lookup that does not allocate a {@link BehaviorState} for idle companions.
+     */
+    public static BehaviorState getBehaviorIfPresent(UUID companionId) {
+        return companionId == null ? null : BEHAVIORS.get(companionId);
     }
 
     public static void clearBehavior(UUID companionId) {
@@ -204,49 +215,65 @@ public final class CompanionActionExecutor {
         double initialDist = Math.max(1.0, Math.sqrt(CompanionPathNavigator.distanceSq3D(
                 companion.getX(), companion.getY(), companion.getZ(), x, y, z)));
         int targetMeters = Math.max(1, (int) Math.round(initialDist));
-        long[] startMs = {0L};
-        long[] lastProgressMs = {0L};
-        double[] bestDist = {initialDist};
-        int[] failedAttempts = {0};
 
-        String taskId = CompanionTaskQueue.get(companion).replace("goto", 10, nowMs -> {
-            if (companion.isRemoved() || !companion.isAlive()) {
-                return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", "Idle");
-            }
-            if (startMs[0] == 0L) {
-                startMs[0] = nowMs;
-                lastProgressMs[0] = nowMs;
-            }
-            if (nowMs - startMs[0] > 180_000L || nowMs - lastProgressMs[0] > 60_000L) {
-                CompanionPathNavigator.stop(companion);
-                return CompanionTaskQueue.StepOutcome.failed("Navigation timed out", 0, targetMeters, "Idle");
-            }
-            double dist = Math.sqrt(CompanionPathNavigator.distanceSq3D(
-                    companion.getX(), companion.getY(), companion.getZ(), x, y, z));
-            if (dist < bestDist[0] - 0.75) {
-                bestDist[0] = dist;
-                lastProgressMs[0] = nowMs;
-                failedAttempts[0] = 0;
-            }
-            CompanionPathNavigator.NavResult res = CompanionPathNavigator.moveTo(companion, x, y, z, 1.22, 2.0);
-            if (res == CompanionPathNavigator.NavResult.ARRIVED) {
-                JsonObject r = ok("goto", "Arrived at " + String.format(Locale.ROOT, "%.1f, %.1f, %.1f", x, y, z));
-                return CompanionTaskQueue.StepOutcome.completed(r, targetMeters, targetMeters, "Arrived");
-            }
-            if (res == CompanionPathNavigator.NavResult.FAILED) {
-                failedAttempts[0]++;
-                if (failedAttempts[0] >= 2) {
+        String taskId = CompanionTaskQueue.get(companion).replace("goto", 10, new CompanionTaskQueue.TaskExecutor() {
+            private long startMs = 0L;
+            private long lastProgressMs = 0L;
+            private double bestDist = initialDist;
+            private int failedAttempts = 0;
+            private int lastReportedMeters = -1;
+            private String lastStatusText = "";
+
+            @Override
+            public CompanionTaskQueue.StepOutcome step(long nowMs) {
+                if (companion.isRemoved() || !companion.isAlive()) {
                     CompanionPathNavigator.stop(companion);
-                    return CompanionTaskQueue.StepOutcome.failed("Path blocked or unreachable",
-                            Math.max(0, targetMeters - (int) Math.round(dist)), targetMeters, "Path blocked");
+                    return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", "Idle");
                 }
-                // Give one fresh navigation retry after clearing stale NavState.
-                CompanionPathNavigator.clearState(companion.getUUID());
+                if (startMs == 0L) {
+                    startMs = nowMs;
+                    lastProgressMs = nowMs;
+                }
+                if (nowMs - startMs > 180_000L || nowMs - lastProgressMs > 60_000L) {
+                    CompanionPathNavigator.stop(companion);
+                    return CompanionTaskQueue.StepOutcome.failed("Navigation timed out", 0, targetMeters, "Idle");
+                }
+                double dist = Math.sqrt(CompanionPathNavigator.distanceSq3D(
+                        companion.getX(), companion.getY(), companion.getZ(), x, y, z));
+                if (dist < bestDist - 0.75) {
+                    bestDist = dist;
+                    lastProgressMs = nowMs;
+                    failedAttempts = 0;
+                }
+                CompanionPathNavigator.NavResult res = CompanionPathNavigator.moveTo(companion, x, y, z, 1.22, 2.0);
+                if (res == CompanionPathNavigator.NavResult.ARRIVED) {
+                    JsonObject r = ok("goto", "Arrived at " + String.format(Locale.ROOT, "%.1f, %.1f, %.1f", x, y, z));
+                    return CompanionTaskQueue.StepOutcome.completed(r, targetMeters, targetMeters, "Arrived");
+                }
+                if (res == CompanionPathNavigator.NavResult.FAILED) {
+                    failedAttempts++;
+                    if (failedAttempts >= 2) {
+                        CompanionPathNavigator.stop(companion);
+                        return CompanionTaskQueue.StepOutcome.failed("Path blocked or unreachable",
+                                Math.max(0, targetMeters - (int) Math.round(dist)), targetMeters, "Path blocked");
+                    }
+                    // Give one fresh navigation retry after clearing stale NavState.
+                    CompanionPathNavigator.clearState(companion.getUUID());
+                }
+                int roundedDist = (int) Math.round(dist);
+                int covered = Math.max(0, Math.min(targetMeters, targetMeters - roundedDist));
+                double prog = Math.max(0.05, Math.min(0.95, (double) covered / targetMeters));
+                if (roundedDist != lastReportedMeters) {
+                    lastReportedMeters = roundedDist;
+                    lastStatusText = "Going to target (" + roundedDist + "m)";
+                }
+                return CompanionTaskQueue.StepOutcome.running(prog, covered, targetMeters, lastStatusText);
             }
-            int covered = Math.max(0, Math.min(targetMeters, targetMeters - (int) Math.round(dist)));
-            double prog = Math.max(0.05, Math.min(0.95, (double) covered / targetMeters));
-            return CompanionTaskQueue.StepOutcome.running(prog, covered, targetMeters,
-                    "Going to target (" + (int) Math.round(dist) + "m)");
+
+            @Override
+            public void onCancel() {
+                CompanionPathNavigator.stop(companion);
+            }
         });
         JsonObject o = ok("goto", "Navigating to target");
         o.addProperty("taskId", taskId);
@@ -349,7 +376,7 @@ public final class CompanionActionExecutor {
                     "Invalid combat style '" + rawStyle + "' (valid: auto, melee, ranged, defensive, passive)");
             e.addProperty("action", "combat_style");
             JsonArray valid = new JsonArray();
-            for (String s : List.of("auto", "melee", "ranged", "defensive", "passive")) {
+            for (String s : VALID_COMBAT_STYLE_LIST) {
                 valid.add(s);
             }
             e.add("validStyles", valid);
@@ -372,7 +399,7 @@ public final class CompanionActionExecutor {
 
         CompanionRangedCombat.RangedLoadout rangedLoadout = CompanionRangedCombat.inspectRangedLoadout(companion, "auto");
         JsonArray valid = new JsonArray();
-        for (String s : List.of("auto", "melee", "ranged", "defensive", "passive")) {
+        for (String s : VALID_COMBAT_STYLE_LIST) {
             valid.add(s);
         }
         JsonObject o = ok("combat_style", companion.getCompanionName() + " combat style -> " + style);
@@ -469,125 +496,177 @@ public final class CompanionActionExecutor {
         int targetCount = Math.max(1, Math.min(MAX_MINE_COUNT, count > 0 ? count : 8));
         int searchRadius = Math.max(2, Math.min(MAX_MINE_RADIUS, radius > 0 ? radius : 16));
 
-        int[] mined = {0};
-        int[] skippedUnsafe = {0};
-        int[] rescans = {0};
-        int[] breakCooldownTicks = {0};
-        BlockPos[] currentTarget = {null};
-        BlockPos[] standTarget = {null};
-        long[] lastProgressMs = {System.currentTimeMillis()};
-        Set<BlockPos> failedPositions = new HashSet<>();
-        List<BlockPos> candidates = scanMatchingBlocks(level, companion.blockPosition(), searchRadius,
+        List<BlockPos> initialCandidates = scanMatchingBlocks(level, companion.blockPosition(), searchRadius,
                 state -> matchesBlockQuery(state, query), targetCount * 3 + 16);
+        ArrayDeque<BlockPos> candidates = new ArrayDeque<>(initialCandidates);
+        int initialFoundCount = candidates.size();
+        Set<BlockPos> failedPositions = new HashSet<>();
 
-        String taskId = CompanionTaskQueue.get(companion).replace("mine", 20, nowMs -> {
-            if (companion.isRemoved() || !companion.isAlive()) {
-                return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", mined[0], targetCount, "Idle");
-            }
-            if (mined[0] >= targetCount) {
-                collectNearbyDrops(level, companion, companion.blockPosition(), 3.5);
-                JsonObject r = ok("mine", "Mined " + mined[0] + " block(s) matching '" + query + "'");
-                r.addProperty("mined", mined[0]);
-                r.addProperty("target", targetCount);
-                r.addProperty("skippedUnsafe", skippedUnsafe[0]);
-                return CompanionTaskQueue.StepOutcome.completed(r, mined[0], targetCount, "Mined " + mined[0]);
-            }
-            if (breakCooldownTicks[0] > 0) {
-                breakCooldownTicks[0]--;
-                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
-                        "Mining " + query + " (" + mined[0] + "/" + targetCount + ")");
-            }
-            if (currentTarget[0] == null) {
-                pickNextCandidate(level, companion, candidates, failedPositions, query, skippedUnsafe, currentTarget, standTarget);
-                if (currentTarget[0] == null && rescans[0] < 4) {
-                    rescans[0]++;
-                    int expanded = Math.min(MAX_MINE_RADIUS, searchRadius + rescans[0] * 4);
-                    List<BlockPos> fresh = scanMatchingBlocks(level, companion.blockPosition(), expanded,
-                            state -> matchesBlockQuery(state, query), targetCount * 3 + 16);
-                    for (BlockPos p : fresh) {
-                        if (!failedPositions.contains(p)) {
-                            candidates.add(p);
-                        }
-                    }
-                    pickNextCandidate(level, companion, candidates, failedPositions, query, skippedUnsafe, currentTarget, standTarget);
+        String taskId = CompanionTaskQueue.get(companion).replace("mine", 20, new CompanionTaskQueue.TaskExecutor() {
+            private int mined = 0;
+            private int skippedUnsafe = 0;
+            private int rescans = 0;
+            private int breakCooldownTicks = 0;
+            private BlockPos currentTarget = null;
+            private BlockPos standTarget = null;
+            private long lastProgressMs = System.currentTimeMillis();
+            private int cachedStatusCount = -1;
+            private String cachedMiningStatus = "";
+            private String cachedApproachingStatus = "";
+
+            private String miningStatus() {
+                if (cachedStatusCount != mined) {
+                    cachedStatusCount = mined;
+                    String suffix = " (" + mined + "/" + targetCount + ")";
+                    cachedMiningStatus = "Mining " + query + suffix;
+                    cachedApproachingStatus = "Approaching " + query + suffix;
                 }
-                if (currentTarget[0] == null) {
+                return cachedMiningStatus;
+            }
+
+            private String approachingStatus() {
+                miningStatus();
+                return cachedApproachingStatus;
+            }
+
+            @Override
+            public CompanionTaskQueue.StepOutcome step(long nowMs) {
+                if (companion.isRemoved() || !companion.isAlive()) {
+                    CompanionPathNavigator.stop(companion);
+                    return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", mined, targetCount, "Idle");
+                }
+                if (mined >= targetCount) {
                     collectNearbyDrops(level, companion, companion.blockPosition(), 3.5);
-                    if (mined[0] == 0) {
-                        return CompanionTaskQueue.StepOutcome.failed(
-                                "No safe blocks matching '" + query + "' found within radius " + searchRadius,
-                                0, targetCount, "No blocks found");
-                    }
-                    JsonObject r = ok("mine", "No more safe blocks matching '" + query + "' (mined " + mined[0] + "/" + targetCount + ")");
-                    r.addProperty("mined", mined[0]);
+                    JsonObject r = ok("mine", "Mined " + mined + " block(s) matching '" + query + "'");
+                    r.addProperty("mined", mined);
                     r.addProperty("target", targetCount);
-                    r.addProperty("skippedUnsafe", skippedUnsafe[0]);
-                    return CompanionTaskQueue.StepOutcome.completed(r, mined[0], targetCount, "Mined " + mined[0]);
+                    r.addProperty("skippedUnsafe", skippedUnsafe);
+                    return CompanionTaskQueue.StepOutcome.completed(r, mined, targetCount, "Mined " + mined);
                 }
-                lastProgressMs[0] = nowMs;
-            }
+                if (breakCooldownTicks > 0) {
+                    breakCooldownTicks--;
+                    return CompanionTaskQueue.StepOutcome.running((double) mined / targetCount, mined, targetCount,
+                            miningStatus());
+                }
+                if (currentTarget == null) {
+                    pickNextCandidate();
+                    if (currentTarget == null && rescans < 4) {
+                        rescans++;
+                        int expanded = Math.min(MAX_MINE_RADIUS, searchRadius + rescans * 4);
+                        List<BlockPos> fresh = scanMatchingBlocks(level, companion.blockPosition(), expanded,
+                                state -> matchesBlockQuery(state, query), targetCount * 3 + 16);
+                        for (int i = 0, n = fresh.size(); i < n; i++) {
+                            BlockPos p = fresh.get(i);
+                            if (!failedPositions.contains(p)) {
+                                candidates.addLast(p);
+                            }
+                        }
+                        pickNextCandidate();
+                    }
+                    if (currentTarget == null) {
+                        collectNearbyDrops(level, companion, companion.blockPosition(), 3.5);
+                        if (mined == 0) {
+                            return CompanionTaskQueue.StepOutcome.failed(
+                                    "No safe blocks matching '" + query + "' found within radius " + searchRadius,
+                                    0, targetCount, "No blocks found");
+                        }
+                        JsonObject r = ok("mine", "No more safe blocks matching '" + query + "' (mined " + mined + "/" + targetCount + ")");
+                        r.addProperty("mined", mined);
+                        r.addProperty("target", targetCount);
+                        r.addProperty("skippedUnsafe", skippedUnsafe);
+                        return CompanionTaskQueue.StepOutcome.completed(r, mined, targetCount, "Mined " + mined);
+                    }
+                    lastProgressMs = nowMs;
+                }
 
-            BlockPos target = currentTarget[0];
-            if (!level.isLoaded(target) || level.getBlockState(target).isAir()
-                    || !matchesBlockQuery(level.getBlockState(target), query)) {
-                currentTarget[0] = null;
-                standTarget[0] = null;
-                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
-                        "Scanning next " + query + " (" + mined[0] + "/" + targetCount + ")");
-            }
-            if (nowMs - lastProgressMs[0] > 18_000L) {
-                failedPositions.add(target);
-                currentTarget[0] = null;
-                standTarget[0] = null;
-                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
-                        "Skipping unreachable block (" + mined[0] + "/" + targetCount + ")");
-            }
-            double eyeDistSq = companion.getEyePosition().distanceToSqr(Vec3.atCenterOf(target));
-            if (eyeDistSq > INTERACT_REACH_SQ) {
-                BlockPos navGoal = standTarget[0] != null ? standTarget[0] : target;
-                CompanionPathNavigator.NavResult navRes = CompanionPathNavigator.moveTo(
-                        companion, navGoal.getX() + 0.5, navGoal.getY(), navGoal.getZ() + 0.5, 1.25, 1.6);
-                if (navRes == CompanionPathNavigator.NavResult.FAILED) {
+                BlockPos target = currentTarget;
+                if (!level.isLoaded(target) || level.getBlockState(target).isAir()
+                        || !matchesBlockQuery(level.getBlockState(target), query)) {
+                    currentTarget = null;
+                    standTarget = null;
+                    return CompanionTaskQueue.StepOutcome.running((double) mined / targetCount, mined, targetCount,
+                            "Scanning next " + query + " (" + mined + "/" + targetCount + ")");
+                }
+                if (nowMs - lastProgressMs > 18_000L) {
                     failedPositions.add(target);
-                    currentTarget[0] = null;
-                    standTarget[0] = null;
-                    return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
-                            "Rerouting to next " + query + " (" + mined[0] + "/" + targetCount + ")");
+                    currentTarget = null;
+                    standTarget = null;
+                    return CompanionTaskQueue.StepOutcome.running((double) mined / targetCount, mined, targetCount,
+                            "Skipping unreachable block (" + mined + "/" + targetCount + ")");
                 }
-                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
-                        "Approaching " + query + " (" + mined[0] + "/" + targetCount + ")");
+                double eyeDistSq = companion.getEyePosition().distanceToSqr(
+                        target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
+                if (eyeDistSq > INTERACT_REACH_SQ) {
+                    BlockPos navGoal = standTarget != null ? standTarget : target;
+                    CompanionPathNavigator.NavResult navRes = CompanionPathNavigator.moveTo(
+                            companion, navGoal.getX() + 0.5, navGoal.getY(), navGoal.getZ() + 0.5, 1.25, 1.6);
+                    if (navRes == CompanionPathNavigator.NavResult.FAILED) {
+                        failedPositions.add(target);
+                        currentTarget = null;
+                        standTarget = null;
+                        return CompanionTaskQueue.StepOutcome.running((double) mined / targetCount, mined, targetCount,
+                                "Rerouting to next " + query + " (" + mined + "/" + targetCount + ")");
+                    }
+                    return CompanionTaskQueue.StepOutcome.running((double) mined / targetCount, mined, targetCount,
+                            approachingStatus());
+                }
+
+                CompanionPathNavigator.stop(companion);
+                companion.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
+                if (!isBlockSafeToMine(level, target, companion.blockPosition())) {
+                    skippedUnsafe++;
+                    failedPositions.add(target);
+                    currentTarget = null;
+                    standTarget = null;
+                    return CompanionTaskQueue.StepOutcome.running((double) mined / targetCount, mined, targetCount,
+                            "Avoided hazard");
+                }
+                CompanionFakePlayerBridge.ActionResult br = companion.getFakePlayerBridge().breakBlock(companion, target);
+                if (br.ok()) {
+                    mined++;
+                    lastProgressMs = nowMs;
+                    breakCooldownTicks = 4;
+                    collectNearbyDrops(level, companion, target, 3.2);
+                } else {
+                    failedPositions.add(target);
+                }
+                currentTarget = null;
+                standTarget = null;
+                return CompanionTaskQueue.StepOutcome.running((double) mined / targetCount, mined, targetCount,
+                        miningStatus());
             }
 
-            CompanionPathNavigator.stop(companion);
-            companion.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
-            if (!isBlockSafeToMine(level, target, companion.blockPosition())) {
-                skippedUnsafe[0]++;
-                failedPositions.add(target);
-                currentTarget[0] = null;
-                standTarget[0] = null;
-                return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
-                        "Avoided hazard");
+            private void pickNextCandidate() {
+                while (!candidates.isEmpty()) {
+                    BlockPos cand = candidates.pollFirst();
+                    if (failedPositions.contains(cand) || !level.isLoaded(cand)) {
+                        continue;
+                    }
+                    BlockState st = level.getBlockState(cand);
+                    if (st.isAir() || !matchesBlockQuery(st, query)) {
+                        continue;
+                    }
+                    if (!isBlockSafeToMine(level, cand, companion.blockPosition())) {
+                        skippedUnsafe++;
+                        continue;
+                    }
+                    currentTarget = cand;
+                    standTarget = CompanionPathNavigator.findBestStandPosNear(level, cand, companion.blockPosition(), 4.8);
+                    break;
+                }
             }
-            CompanionFakePlayerBridge.ActionResult br = companion.getFakePlayerBridge().breakBlock(companion, target);
-            if (br.ok()) {
-                mined[0]++;
-                lastProgressMs[0] = nowMs;
-                breakCooldownTicks[0] = 4;
-                collectNearbyDrops(level, companion, target, 3.2);
-            } else {
-                failedPositions.add(target);
+
+            @Override
+            public void onCancel() {
+                CompanionPathNavigator.stop(companion);
             }
-            currentTarget[0] = null;
-            standTarget[0] = null;
-            return CompanionTaskQueue.StepOutcome.running((double) mined[0] / targetCount, mined[0], targetCount,
-                    "Mining " + query + " (" + mined[0] + "/" + targetCount + ")");
         });
 
         JsonObject o = ok("mine", "Mining up to " + targetCount + " '" + query + "' (radius " + searchRadius + ")");
         o.addProperty("taskId", taskId);
         o.addProperty("query", query);
         o.addProperty("count", targetCount);
-        o.addProperty("foundCandidates", candidates.size());
+        o.addProperty("foundCandidates", initialFoundCount);
         return o;
     }
 
@@ -603,247 +682,311 @@ public final class CompanionActionExecutor {
                 && companion.distanceToSqr(onlineOwner) <= 32.0 * 32.0;
         BlockPos sortOrigin = ownerNearby ? onlineOwner.blockPosition() : companion.blockPosition();
 
-        List<BlockPos> logs = scanMatchingBlocks(level, companion.blockPosition(), searchRadius,
+        List<BlockPos> initialLogs = scanMatchingBlocks(level, companion.blockPosition(), searchRadius,
                 CompanionActionExecutor::isLogBlockState, targetCount * 3 + 20, 20);
         if (ownerNearby && onlineOwner.blockPosition().distSqr(companion.blockPosition()) > 36.0) {
             List<BlockPos> ownerLogs = scanMatchingBlocks(level, onlineOwner.blockPosition(),
                     Math.min(searchRadius, 18), CompanionActionExecutor::isLogBlockState, targetCount * 2 + 12, 20);
-            Set<BlockPos> seen = new HashSet<>(logs);
-            for (BlockPos p : ownerLogs) {
+            Set<BlockPos> seen = new HashSet<>(initialLogs);
+            for (int i = 0, n = ownerLogs.size(); i < n; i++) {
+                BlockPos p = ownerLogs.get(i);
                 if (seen.add(p)) {
-                    logs.add(p);
+                    initialLogs.add(p);
                 }
             }
         }
-        sortLogsBottomUp(logs, sortOrigin);
-
-        int[] chopped = {0};
-        int[] replanted = {0};
-        int[] rescans = {0};
-        int[] breakCooldownTicks = {0};
-        BlockPos[] currentTarget = {null};
-        BlockPos[] standTarget = {null};
-        long[] lastMs = {System.currentTimeMillis()};
+        sortLogsBottomUp(initialLogs, sortOrigin);
+        int initialLogCount = initialLogs.size();
+        ArrayDeque<BlockPos> logs = new ArrayDeque<>(initialLogs);
+        Set<BlockPos> queuedLogs = new HashSet<>(initialLogs);
         Set<BlockPos> failedLogs = new HashSet<>();
         Deque<BlockPos> scaffoldPillar = new ArrayDeque<>();
 
-        String taskId = CompanionTaskQueue.get(companion).replace("chop", 20, nowMs -> {
-            if (companion.isRemoved() || !companion.isAlive()) {
-                companion.stopWingFlying();
-                cleanupScaffoldPillar(level, companion, scaffoldPillar);
-                return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", chopped[0], targetCount, "Idle");
-            }
-            if (chopped[0] >= targetCount) {
-                companion.stopWingFlying();
-                cleanupScaffoldPillar(level, companion, scaffoldPillar);
-                collectNearbyDrops(level, companion, companion.blockPosition(), 6.0);
-                JsonObject r = ok("chop", "Chopped " + chopped[0] + " log(s), replanted " + replanted[0]);
-                r.addProperty("chopped", chopped[0]);
-                r.addProperty("target", targetCount);
-                r.addProperty("replanted", replanted[0]);
-                return CompanionTaskQueue.StepOutcome.completed(r, chopped[0], targetCount, "Chopped " + chopped[0]);
-            }
-            if (breakCooldownTicks[0] > 0) {
-                breakCooldownTicks[0]--;
-                return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
-                        "Chopping wood (" + chopped[0] + "/" + targetCount + ")");
-            }
-            if (currentTarget[0] == null) {
-                pickNextLog(level, companion, logs, failedLogs, currentTarget, standTarget);
-                if (currentTarget[0] == null && rescans[0] < 4) {
-                    rescans[0]++;
-                    int expanded = Math.min(MAX_MINE_RADIUS, searchRadius + rescans[0] * 4);
-                    ServerPlayer curOwner = companion.findOnlineOwner().orElse(null);
-                    boolean curOwnerNear = curOwner != null && curOwner.level() == level
-                            && companion.distanceToSqr(curOwner) <= 32.0 * 32.0;
-                    BlockPos rescanOrigin = curOwnerNear ? curOwner.blockPosition() : companion.blockPosition();
-                    List<BlockPos> fresh = scanMatchingBlocks(level, companion.blockPosition(), expanded,
-                            CompanionActionExecutor::isLogBlockState, targetCount * 3 + 20, 20);
-                    if (curOwnerNear && curOwner.blockPosition().distSqr(companion.blockPosition()) > 36.0) {
-                        Set<BlockPos> seenFresh = new HashSet<>(fresh);
-                        for (BlockPos p : scanMatchingBlocks(level, curOwner.blockPosition(),
-                                Math.min(expanded, 20), CompanionActionExecutor::isLogBlockState, targetCount * 2 + 12, 20)) {
-                            if (seenFresh.add(p)) {
-                                fresh.add(p);
-                            }
-                        }
-                    }
-                    sortLogsBottomUp(fresh, rescanOrigin);
-                    for (BlockPos p : fresh) {
-                        if (!failedLogs.contains(p)) {
-                            logs.add(p);
-                        }
-                    }
-                    pickNextLog(level, companion, logs, failedLogs, currentTarget, standTarget);
+        String taskId = CompanionTaskQueue.get(companion).replace("chop", 20, new CompanionTaskQueue.TaskExecutor() {
+            private int chopped = 0;
+            private int replanted = 0;
+            private int rescans = 0;
+            private int breakCooldownTicks = 0;
+            private BlockPos currentTarget = null;
+            private BlockPos standTarget = null;
+            private long lastMs = System.currentTimeMillis();
+            private int cachedStatusCount = -1;
+            private String cachedChopStatus = "";
+            private String cachedMoveStatus = "";
+            private String cachedFlyStatus = "";
+
+            private String chopStatus() {
+                if (cachedStatusCount != chopped) {
+                    cachedStatusCount = chopped;
+                    String suffix = " (" + chopped + "/" + targetCount + ")";
+                    cachedChopStatus = "Chopping wood" + suffix;
+                    cachedMoveStatus = "Moving to tree" + suffix;
+                    cachedFlyStatus = "Flying to treetop" + suffix;
                 }
-                if (currentTarget[0] == null) {
+                return cachedChopStatus;
+            }
+
+            private String moveStatus() {
+                chopStatus();
+                return cachedMoveStatus;
+            }
+
+            private String flyStatus() {
+                chopStatus();
+                return cachedFlyStatus;
+            }
+
+            @Override
+            public CompanionTaskQueue.StepOutcome step(long nowMs) {
+                if (companion.isRemoved() || !companion.isAlive()) {
+                    CompanionPathNavigator.stop(companion);
+                    companion.stopWingFlying();
+                    cleanupScaffoldPillar(level, companion, scaffoldPillar);
+                    return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", chopped, targetCount, "Idle");
+                }
+                if (chopped >= targetCount) {
                     companion.stopWingFlying();
                     cleanupScaffoldPillar(level, companion, scaffoldPillar);
                     collectNearbyDrops(level, companion, companion.blockPosition(), 6.0);
-                    if (chopped[0] == 0) {
-                        return CompanionTaskQueue.StepOutcome.failed(
-                                "No reachable logs/trees found within radius " + searchRadius,
-                                0, targetCount, "No trees found");
-                    }
-                    JsonObject r = ok("chop", "Finished chopping " + chopped[0] + " log(s), replanted " + replanted[0]);
-                    r.addProperty("chopped", chopped[0]);
+                    JsonObject r = ok("chop", "Chopped " + chopped + " log(s), replanted " + replanted);
+                    r.addProperty("chopped", chopped);
                     r.addProperty("target", targetCount);
-                    r.addProperty("replanted", replanted[0]);
-                    return CompanionTaskQueue.StepOutcome.completed(r, chopped[0], targetCount, "Chopped " + chopped[0]);
+                    r.addProperty("replanted", replanted);
+                    return CompanionTaskQueue.StepOutcome.completed(r, chopped, targetCount, "Chopped " + chopped);
                 }
-                lastMs[0] = nowMs;
-            }
-
-            BlockPos target = currentTarget[0];
-            if (!level.isLoaded(target) || !isLogBlockState(level.getBlockState(target))) {
-                currentTarget[0] = null;
-                standTarget[0] = null;
-                return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
-                        "Next log (" + chopped[0] + "/" + targetCount + ")");
-            }
-            if (nowMs - lastMs[0] > 18_000L) {
-                failedLogs.add(target);
-                currentTarget[0] = null;
-                standTarget[0] = null;
-                return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
-                        "Skipping unreachable log (" + chopped[0] + "/" + targetCount + ")");
-            }
-            double horizDx = (target.getX() + 0.5) - companion.getX();
-            double horizDz = (target.getZ() + 0.5) - companion.getZ();
-            double horizDistSq = horizDx * horizDx + horizDz * horizDz;
-            int dy = target.getY() - companion.getBlockY();
-
-            // Tear down temporary scaffold pillar before moving away to another tree or lower target
-            if (!scaffoldPillar.isEmpty() && (horizDistSq > 4.5 * 4.5 || dy <= 1)) {
-                cleanupScaffoldPillar(level, companion, scaffoldPillar);
-            }
-            if (companion.isWingFlying() && dy <= 1 && horizDistSq > 4.5 * 4.5) {
-                companion.stopWingFlying();
-            }
-
-            double eyeDistSq = companion.getEyePosition().distanceToSqr(Vec3.atCenterOf(target));
-            boolean allowOverheadFell = false;
-            if (eyeDistSq > INTERACT_REACH_SQ) {
-                if (dy >= 3 && dy <= 24 && companion.hasWingsEnabled()) {
-                    // Use dragon wings to fly smoothly up to tall/floating treetops.
-                    CompanionPathNavigator.stop(companion);
-                    companion.keepWingFlying(35);
-                    companion.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
-                    double goalX = target.getX() + 0.5;
-                    double goalY = target.getY() - 1.0;
-                    double goalZ = target.getZ() + 0.5;
-                    Vec3 curPos = companion.position();
-                    Vec3 delta = new Vec3(goalX - curPos.x, goalY - curPos.y, goalZ - curPos.z);
-                    double dist = delta.length();
-                    if (dist > 0.05) {
-                        double stepLen = Math.min(0.55, dist);
-                        Vec3 step = delta.scale(stepLen / dist);
-                        Vec3 nextVec = curPos.add(step);
-                        BlockPos nextFeet = BlockPos.containing(nextVec.x, nextVec.y, nextVec.z);
-                        BlockPos nextHead = nextFeet.above();
-                        // Clear obstructing leaves along the flight path.
-                        for (BlockPos check : List.of(companion.blockPosition().above(), nextFeet, nextHead)) {
-                            if (level.isLoaded(check) && level.getBlockState(check).is(BlockTags.LEAVES)) {
-                                companion.getFakePlayerBridge().breakBlock(companion, check);
+                if (breakCooldownTicks > 0) {
+                    breakCooldownTicks--;
+                    return CompanionTaskQueue.StepOutcome.running((double) chopped / targetCount, chopped, targetCount,
+                            chopStatus());
+                }
+                if (currentTarget == null) {
+                    pickNextLog();
+                    if (currentTarget == null && rescans < 4) {
+                        rescans++;
+                        int expanded = Math.min(MAX_MINE_RADIUS, searchRadius + rescans * 4);
+                        ServerPlayer curOwner = companion.findOnlineOwner().orElse(null);
+                        boolean curOwnerNear = curOwner != null && curOwner.level() == level
+                                && companion.distanceToSqr(curOwner) <= 32.0 * 32.0;
+                        BlockPos rescanOrigin = curOwnerNear ? curOwner.blockPosition() : companion.blockPosition();
+                        List<BlockPos> fresh = scanMatchingBlocks(level, companion.blockPosition(), expanded,
+                                CompanionActionExecutor::isLogBlockState, targetCount * 3 + 20, 20);
+                        if (curOwnerNear && curOwner.blockPosition().distSqr(companion.blockPosition()) > 36.0) {
+                            Set<BlockPos> seenFresh = new HashSet<>(fresh);
+                            List<BlockPos> ownerFresh = scanMatchingBlocks(level, curOwner.blockPosition(),
+                                    Math.min(expanded, 20), CompanionActionExecutor::isLogBlockState, targetCount * 2 + 12, 20);
+                            for (int i = 0, n = ownerFresh.size(); i < n; i++) {
+                                BlockPos p = ownerFresh.get(i);
+                                if (seenFresh.add(p)) {
+                                    fresh.add(p);
+                                }
                             }
                         }
-                        boolean feetPassable = !level.isLoaded(nextFeet)
-                                || level.getBlockState(nextFeet).isAir()
-                                || level.getBlockState(nextFeet).canBeReplaced();
-                        boolean headPassable = !level.isLoaded(nextHead)
-                                || level.getBlockState(nextHead).isAir()
-                                || level.getBlockState(nextHead).canBeReplaced();
-                        if (feetPassable && headPassable) {
-                            companion.setPos(nextVec.x, nextVec.y, nextVec.z);
-                            companion.setDeltaMovement(step);
-                        } else if (horizDistSq <= 4.5 * 4.5) {
-                            allowOverheadFell = true;
+                        sortLogsBottomUp(fresh, rescanOrigin);
+                        for (int i = 0, n = fresh.size(); i < n; i++) {
+                            BlockPos p = fresh.get(i);
+                            if (!failedLogs.contains(p) && queuedLogs.add(p)) {
+                                logs.addLast(p);
+                            }
                         }
+                        pickNextLog();
                     }
-                    if (!allowOverheadFell) {
-                        return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
-                                "Flying to treetop (" + chopped[0] + "/" + targetCount + ")");
+                    if (currentTarget == null) {
+                        companion.stopWingFlying();
+                        cleanupScaffoldPillar(level, companion, scaffoldPillar);
+                        collectNearbyDrops(level, companion, companion.blockPosition(), 6.0);
+                        if (chopped == 0) {
+                            return CompanionTaskQueue.StepOutcome.failed(
+                                    "No reachable logs/trees found within radius " + searchRadius,
+                                    0, targetCount, "No trees found");
+                        }
+                        JsonObject r = ok("chop", "Finished chopping " + chopped + " log(s), replanted " + replanted);
+                        r.addProperty("chopped", chopped);
+                        r.addProperty("target", targetCount);
+                        r.addProperty("replanted", replanted);
+                        return CompanionTaskQueue.StepOutcome.completed(r, chopped, targetCount, "Chopped " + chopped);
                     }
-                } else if (dy >= 4 && dy <= 20 && horizDistSq <= 4.5 * 4.5) {
-                    // Tall tree trunk directly overhead (wings disabled): pillar up with cheap scaffold blocks
-                    // (torn down afterwards), or cleanly fell connected upper trunk if obstructed/out of scaffold.
-                    if (horizDistSq <= 4.0 * 4.0 && tryPillarUpOneBlock(level, companion, scaffoldPillar)) {
-                        lastMs[0] = nowMs;
-                        breakCooldownTicks[0] = 2;
-                        return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
-                                "Pillaring up (" + chopped[0] + "/" + targetCount + ")");
-                    }
-                    allowOverheadFell = true;
-                } else {
-                    BlockPos navGoal;
-                    if (dy >= 4 && dy <= 20) {
-                        BlockPos groundBelow = new BlockPos(target.getX(), companion.getBlockY(), target.getZ());
-                        BlockPos standBelow = CompanionPathNavigator.findBestStandPosNear(level, groundBelow, companion.blockPosition(), 3.2);
-                        navGoal = standBelow != null ? standBelow : groundBelow;
+                    lastMs = nowMs;
+                }
+
+                BlockPos target = currentTarget;
+                if (!level.isLoaded(target) || !isLogBlockState(level.getBlockState(target))) {
+                    currentTarget = null;
+                    standTarget = null;
+                    return CompanionTaskQueue.StepOutcome.running((double) chopped / targetCount, chopped, targetCount,
+                            "Next log (" + chopped + "/" + targetCount + ")");
+                }
+                if (nowMs - lastMs > 18_000L) {
+                    failedLogs.add(target);
+                    currentTarget = null;
+                    standTarget = null;
+                    return CompanionTaskQueue.StepOutcome.running((double) chopped / targetCount, chopped, targetCount,
+                            "Skipping unreachable log (" + chopped + "/" + targetCount + ")");
+                }
+                double horizDx = (target.getX() + 0.5) - companion.getX();
+                double horizDz = (target.getZ() + 0.5) - companion.getZ();
+                double horizDistSq = horizDx * horizDx + horizDz * horizDz;
+                int dy = target.getY() - companion.getBlockY();
+
+                // Tear down temporary scaffold pillar before moving away to another tree or lower target
+                if (!scaffoldPillar.isEmpty() && (horizDistSq > 4.5 * 4.5 || dy <= 1)) {
+                    cleanupScaffoldPillar(level, companion, scaffoldPillar);
+                }
+                if (companion.isWingFlying() && dy <= 1 && horizDistSq > 4.5 * 4.5) {
+                    companion.stopWingFlying();
+                }
+
+                double eyeDistSq = companion.getEyePosition().distanceToSqr(
+                        target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
+                boolean allowOverheadFell = false;
+                if (eyeDistSq > INTERACT_REACH_SQ) {
+                    if (dy >= 3 && dy <= 24 && companion.hasWingsEnabled()) {
+                        // Use dragon wings to fly smoothly up to tall/floating treetops.
+                        CompanionPathNavigator.stop(companion);
+                        companion.keepWingFlying(35);
+                        companion.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
+                        double goalX = target.getX() + 0.5;
+                        double goalY = target.getY() - 1.0;
+                        double goalZ = target.getZ() + 0.5;
+                        Vec3 curPos = companion.position();
+                        double dx = goalX - curPos.x;
+                        double dvy = goalY - curPos.y;
+                        double dz = goalZ - curPos.z;
+                        double dist = Math.sqrt(dx * dx + dvy * dvy + dz * dz);
+                        if (dist > 0.05) {
+                            double scale = Math.min(0.55, dist) / dist;
+                            double stepX = dx * scale;
+                            double stepY = dvy * scale;
+                            double stepZ = dz * scale;
+                            double nextX = curPos.x + stepX;
+                            double nextY = curPos.y + stepY;
+                            double nextZ = curPos.z + stepZ;
+                            BlockPos nextFeet = BlockPos.containing(nextX, nextY, nextZ);
+                            BlockPos nextHead = nextFeet.above();
+                            // Clear obstructing leaves along the flight path (0 List allocations).
+                            clearLeavesIfPresent(level, companion, companion.blockPosition().above());
+                            clearLeavesIfPresent(level, companion, nextFeet);
+                            clearLeavesIfPresent(level, companion, nextHead);
+                            boolean feetPassable = !level.isLoaded(nextFeet)
+                                    || level.getBlockState(nextFeet).isAir()
+                                    || level.getBlockState(nextFeet).canBeReplaced();
+                            boolean headPassable = !level.isLoaded(nextHead)
+                                    || level.getBlockState(nextHead).isAir()
+                                    || level.getBlockState(nextHead).canBeReplaced();
+                            if (feetPassable && headPassable) {
+                                companion.setPos(nextX, nextY, nextZ);
+                                companion.setDeltaMovement(stepX, stepY, stepZ);
+                            } else if (horizDistSq <= 4.5 * 4.5) {
+                                allowOverheadFell = true;
+                            }
+                        }
+                        if (!allowOverheadFell) {
+                            return CompanionTaskQueue.StepOutcome.running((double) chopped / targetCount, chopped, targetCount,
+                                    flyStatus());
+                        }
+                    } else if (dy >= 4 && dy <= 20 && horizDistSq <= 4.5 * 4.5) {
+                        // Tall tree trunk directly overhead (wings disabled): pillar up with cheap scaffold blocks
+                        // (torn down afterwards), or cleanly fell connected upper trunk if obstructed/out of scaffold.
+                        if (horizDistSq <= 4.0 * 4.0 && tryPillarUpOneBlock(level, companion, scaffoldPillar)) {
+                            lastMs = nowMs;
+                            breakCooldownTicks = 2;
+                            return CompanionTaskQueue.StepOutcome.running((double) chopped / targetCount, chopped, targetCount,
+                                    "Pillaring up (" + chopped + "/" + targetCount + ")");
+                        }
+                        allowOverheadFell = true;
                     } else {
-                        navGoal = standTarget[0] != null ? standTarget[0] : target;
+                        BlockPos navGoal;
+                        if (dy >= 4 && dy <= 20) {
+                            BlockPos groundBelow = new BlockPos(target.getX(), companion.getBlockY(), target.getZ());
+                            BlockPos standBelow = CompanionPathNavigator.findBestStandPosNear(level, groundBelow, companion.blockPosition(), 3.2);
+                            navGoal = standBelow != null ? standBelow : groundBelow;
+                        } else {
+                            navGoal = standTarget != null ? standTarget : target;
+                        }
+                        CompanionPathNavigator.NavResult navRes = CompanionPathNavigator.moveTo(
+                                companion, navGoal.getX() + 0.5, navGoal.getY(), navGoal.getZ() + 0.5, 1.25, 1.6);
+                        if (navRes == CompanionPathNavigator.NavResult.FAILED) {
+                            failedLogs.add(target);
+                            currentTarget = null;
+                            standTarget = null;
+                            return CompanionTaskQueue.StepOutcome.running((double) chopped / targetCount, chopped, targetCount,
+                                    "Rerouting to next tree (" + chopped + "/" + targetCount + ")");
+                        }
+                        return CompanionTaskQueue.StepOutcome.running((double) chopped / targetCount, chopped, targetCount,
+                                moveStatus());
                     }
-                    CompanionPathNavigator.NavResult navRes = CompanionPathNavigator.moveTo(
-                            companion, navGoal.getX() + 0.5, navGoal.getY(), navGoal.getZ() + 0.5, 1.25, 1.6);
-                    if (navRes == CompanionPathNavigator.NavResult.FAILED) {
-                        failedLogs.add(target);
-                        currentTarget[0] = null;
-                        standTarget[0] = null;
-                        return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
-                                "Rerouting to next tree (" + chopped[0] + "/" + targetCount + ")");
-                    }
-                    return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
-                            "Moving to tree (" + chopped[0] + "/" + targetCount + ")");
                 }
-            }
 
-            if (eyeDistSq > INTERACT_REACH_SQ && !allowOverheadFell) {
-                return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
-                        "Moving to tree (" + chopped[0] + "/" + targetCount + ")");
-            }
+                if (eyeDistSq > INTERACT_REACH_SQ && !allowOverheadFell) {
+                    return CompanionTaskQueue.StepOutcome.running((double) chopped / targetCount, chopped, targetCount,
+                            moveStatus());
+                }
 
-            CompanionPathNavigator.stop(companion);
-            companion.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
-            BlockState below = level.getBlockState(target.below());
-            boolean isStump = isPlantableSoil(below);
-            String saplingId = saplingForLog(level.getBlockState(target));
-            CompanionFakePlayerBridge.ActionResult br = companion.getFakePlayerBridge().breakBlock(companion, target);
-            if (br.ok()) {
-                chopped[0]++;
-                lastMs[0] = nowMs;
-                breakCooldownTicks[0] = 4;
-                collectNearbyDrops(level, companion, target, 5.5);
-                collectNearbyDrops(level, companion, companion.blockPosition(), 5.5);
-                // Discover connected upper trunk logs so the entire tree is chopped cleanly before moving on.
-                enqueueConnectedTrunkLogs(level, target, logs, failedLogs);
-                if (replant && isStump && saplingId != null) {
-                    int slot = companion.getInventory().findItem(saplingId);
-                    if (slot < 0) {
-                        slot = companion.getInventory().findItem("sapling");
-                    }
-                    if (slot >= 0) {
-                        swapToSelectedHotbar(companion, slot);
-                        companion.syncEquipmentFromInventory();
-                        CompanionFakePlayerBridge.ActionResult pr = companion.getFakePlayerBridge()
-                                .placeBlock(companion, target, Direction.UP, InteractionHand.MAIN_HAND);
-                        if (pr.ok()) {
-                            replanted[0]++;
+                CompanionPathNavigator.stop(companion);
+                companion.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
+                BlockState below = level.getBlockState(target.below());
+                boolean isStump = isPlantableSoil(below);
+                String saplingId = saplingForLog(level.getBlockState(target));
+                CompanionFakePlayerBridge.ActionResult br = companion.getFakePlayerBridge().breakBlock(companion, target);
+                if (br.ok()) {
+                    chopped++;
+                    lastMs = nowMs;
+                    breakCooldownTicks = 4;
+                    collectNearbyDrops(level, companion, target, 5.5);
+                    collectNearbyDrops(level, companion, companion.blockPosition(), 5.5);
+                    // Discover connected upper trunk logs so the entire tree is chopped cleanly before moving on.
+                    enqueueConnectedTrunkLogs(level, target, logs, queuedLogs, failedLogs);
+                    if (replant && isStump && saplingId != null) {
+                        int slot = companion.getInventory().findItem(saplingId);
+                        if (slot < 0) {
+                            slot = companion.getInventory().findItem("sapling");
+                        }
+                        if (slot >= 0) {
+                            swapToSelectedHotbar(companion, slot);
+                            companion.syncEquipmentFromInventory();
+                            CompanionFakePlayerBridge.ActionResult pr = companion.getFakePlayerBridge()
+                                    .placeBlock(companion, target, Direction.UP, InteractionHand.MAIN_HAND);
+                            if (pr.ok()) {
+                                replanted++;
+                            }
                         }
                     }
+                } else {
+                    failedLogs.add(target);
                 }
-            } else {
-                failedLogs.add(target);
+                currentTarget = null;
+                standTarget = null;
+                return CompanionTaskQueue.StepOutcome.running((double) chopped / targetCount, chopped, targetCount,
+                        chopStatus());
             }
-            currentTarget[0] = null;
-            standTarget[0] = null;
-            return CompanionTaskQueue.StepOutcome.running((double) chopped[0] / targetCount, chopped[0], targetCount,
-                    "Chopping wood (" + chopped[0] + "/" + targetCount + ")");
+
+            private void pickNextLog() {
+                while (!logs.isEmpty()) {
+                    BlockPos cand = logs.pollFirst();
+                    queuedLogs.remove(cand);
+                    if (failedLogs.contains(cand) || !level.isLoaded(cand)) {
+                        continue;
+                    }
+                    if (!isLogBlockState(level.getBlockState(cand))) {
+                        continue;
+                    }
+                    currentTarget = cand;
+                    standTarget = CompanionPathNavigator.findBestStandPosNear(level, cand, companion.blockPosition(), 4.8);
+                    break;
+                }
+            }
+
+            @Override
+            public void onCancel() {
+                CompanionPathNavigator.stop(companion);
+                companion.stopWingFlying();
+                cleanupScaffoldPillar(level, companion, scaffoldPillar);
+            }
         });
 
         JsonObject o = ok("chop", "Chopping up to " + targetCount + " log(s)");
         o.addProperty("taskId", taskId);
         o.addProperty("count", targetCount);
-        o.addProperty("foundLogs", logs.size());
+        o.addProperty("foundLogs", initialLogCount);
         o.addProperty("replant", replant);
         return o;
     }
@@ -923,7 +1066,7 @@ public final class CompanionActionExecutor {
     private static BlockPos findBestPlacePos(ServerLevel level, OalgoCompanionEntity companion) {
         BlockPos base = companion.blockPosition();
         Direction facing = companion.getDirection();
-        List<BlockPos> candidates = List.of(
+        BlockPos[] candidates = {
                 base.relative(facing),
                 base.relative(facing.getClockWise()),
                 base.relative(facing.getCounterClockWise()),
@@ -931,10 +1074,11 @@ public final class CompanionActionExecutor {
                 base.relative(facing, 2),
                 base.relative(facing).above(),
                 base.relative(facing).below()
-        );
+        };
         AABB selfBox = companion.getBoundingBox();
         BlockPos firstOpen = null;
-        for (BlockPos cand : candidates) {
+        for (int i = 0; i < candidates.length; i++) {
+            BlockPos cand = candidates[i];
             if (!level.isLoaded(cand)) {
                 continue;
             }
@@ -943,7 +1087,10 @@ public final class CompanionActionExecutor {
             if (!atCand.canBeReplaced() && !isFluid) {
                 continue;
             }
-            if (selfBox.intersects(new AABB(cand))) {
+            int cx = cand.getX();
+            int cy = cand.getY();
+            int cz = cand.getZ();
+            if (selfBox.intersects(cx, cy, cz, cx + 1.0, cy + 1.0, cz + 1.0)) {
                 continue;
             }
             // Prioritize plugging an adjacent fluid block (e.g. liquid pool next to Azy).
@@ -1241,61 +1388,82 @@ public final class CompanionActionExecutor {
         companion.setStatusText((initialRanged ? "Shooting " : "Attacking ") + target.getName().getString());
 
         UUID targetUuid = target.getUUID();
+        String targetDisplayName = target.getName().getString();
         float initialHp = Math.max(1.0F, target.getHealth());
-        long[] startMs = {System.currentTimeMillis()};
-        long[] lastProgressMs = {startMs[0]};
-        String taskId = CompanionTaskQueue.get(companion).replace("attack", 30, nowMs -> {
-            if (companion.isRemoved() || !companion.isAlive()) {
-                CompanionMeleeCombat.disengage(companion);
-                CompanionRangedCombat.resetCombatState(companion);
-                return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", "Idle");
-            }
-            String liveStyle = companion.getCombatStyle();
-            if (OalgoCompanionEntity.COMBAT_STYLE_PASSIVE.equals(liveStyle)) {
+        long initStartMs = System.currentTimeMillis();
+        String taskId = CompanionTaskQueue.get(companion).replace("attack", 30, new CompanionTaskQueue.TaskExecutor() {
+            private final long startMs = initStartMs;
+            private long lastProgressMs = initStartMs;
+            private final String labelAttacking = "Attacking " + targetDisplayName;
+            private final String labelShooting = "Shooting " + targetDisplayName;
+            private final String labelBlocking = "Blocking vs " + targetDisplayName;
+
+            private void disengageAll() {
                 companion.setTarget(null);
+                CompanionPathNavigator.stop(companion);
                 CompanionMeleeCombat.disengage(companion);
                 CompanionRangedCombat.resetCombatState(companion);
-                return CompanionTaskQueue.StepOutcome.failed("Combat style switched to passive", 0, 1, "Idle");
-            }
-            Entity found = level.getEntity(targetUuid);
-            if (!(found instanceof LivingEntity living) || !living.isAlive()) {
-                companion.setTarget(null);
-                CompanionMeleeCombat.disengage(companion);
-                CompanionRangedCombat.resetCombatState(companion);
-                CompanionAutoEmoteController.notifyCombatVictory(companion);
-                return CompanionTaskQueue.StepOutcome.completed(ok("attack", "Target defeated"), 1, 1, "Idle");
-            }
-            if (CompanionMeleeCombat.isProtectedTarget(companion, living)
-                    || CompanionRangedCombat.isProtectedTarget(companion, living)) {
-                companion.setTarget(null);
-                CompanionMeleeCombat.disengage(companion);
-                CompanionRangedCombat.resetCombatState(companion);
-                return CompanionTaskQueue.StepOutcome.failed("Protected target", 0, 1, "Idle");
-            }
-            if (nowMs - startMs[0] > 180_000L || nowMs - lastProgressMs[0] > 45_000L) {
-                companion.setTarget(null);
-                CompanionMeleeCombat.disengage(companion);
-                CompanionRangedCombat.resetCombatState(companion);
-                return CompanionTaskQueue.StepOutcome.failed("Attack timed out", 0, 1, "Idle");
             }
 
-            ServerPlayer owner = companion.findOnlineOwner().orElse(null);
-            boolean useRanged = CompanionRangedCombat.shouldUseRanged(level, companion, living);
-            String phaseLabel;
-            if (useRanged) {
-                CompanionRangedCombat.RangedStepResult ranged =
-                        CompanionRangedCombat.executeRangedStep(level, companion, living);
-                if (ranged.fired()
-                        || ranged.status() == CompanionRangedCombat.StepStatus.DRAWING
-                        || ranged.status() == CompanionRangedCombat.StepStatus.AIMING
-                        || ranged.status() == CompanionRangedCombat.StepStatus.LOADING
-                        || ranged.status() == CompanionRangedCombat.StepStatus.RELOADING
-                        || ranged.status() == CompanionRangedCombat.StepStatus.BOLTING
-                        || ranged.status() == CompanionRangedCombat.StepStatus.COOLDOWN) {
-                    lastProgressMs[0] = nowMs;
+            @Override
+            public CompanionTaskQueue.StepOutcome step(long nowMs) {
+                if (companion.isRemoved() || !companion.isAlive()) {
+                    CompanionMeleeCombat.disengage(companion);
+                    CompanionRangedCombat.resetCombatState(companion);
+                    return CompanionTaskQueue.StepOutcome.failed("Companion removed or dead", "Idle");
                 }
-                if (ranged.shouldFallbackToMelee()
-                        && !OalgoCompanionEntity.COMBAT_STYLE_RANGED.equals(liveStyle)) {
+                String liveStyle = companion.getCombatStyle();
+                if (OalgoCompanionEntity.COMBAT_STYLE_PASSIVE.equals(liveStyle)) {
+                    disengageAll();
+                    return CompanionTaskQueue.StepOutcome.failed("Combat style switched to passive", 0, 1, "Idle");
+                }
+                Entity found = level.getEntity(targetUuid);
+                if (!(found instanceof LivingEntity living) || !living.isAlive()) {
+                    disengageAll();
+                    CompanionAutoEmoteController.notifyCombatVictory(companion);
+                    return CompanionTaskQueue.StepOutcome.completed(ok("attack", "Target defeated"), 1, 1, "Idle");
+                }
+                if (CompanionMeleeCombat.isProtectedTarget(companion, living)
+                        || CompanionRangedCombat.isProtectedTarget(companion, living)) {
+                    disengageAll();
+                    return CompanionTaskQueue.StepOutcome.failed("Protected target", 0, 1, "Idle");
+                }
+                if (nowMs - startMs > 180_000L || nowMs - lastProgressMs > 45_000L) {
+                    disengageAll();
+                    return CompanionTaskQueue.StepOutcome.failed("Attack timed out", 0, 1, "Idle");
+                }
+
+                ServerPlayer owner = companion.findOnlineOwner().orElse(null);
+                boolean useRanged = CompanionRangedCombat.shouldUseRanged(level, companion, living);
+                String phaseLabel;
+                if (useRanged) {
+                    CompanionRangedCombat.RangedStepResult ranged =
+                            CompanionRangedCombat.executeRangedStep(level, companion, living);
+                    if (ranged.fired()
+                            || ranged.status() == CompanionRangedCombat.StepStatus.DRAWING
+                            || ranged.status() == CompanionRangedCombat.StepStatus.AIMING
+                            || ranged.status() == CompanionRangedCombat.StepStatus.LOADING
+                            || ranged.status() == CompanionRangedCombat.StepStatus.RELOADING
+                            || ranged.status() == CompanionRangedCombat.StepStatus.BOLTING
+                            || ranged.status() == CompanionRangedCombat.StepStatus.COOLDOWN) {
+                        lastProgressMs = nowMs;
+                    }
+                    if (ranged.shouldFallbackToMelee()
+                            && !OalgoCompanionEntity.COMBAT_STYLE_RANGED.equals(liveStyle)) {
+                        CompanionMeleeCombat.MeleeStepResult melee =
+                                CompanionMeleeCombat.executeMeleeStep(companion, living, owner);
+                        if (melee.isActionTaken()
+                                || melee.status() == CompanionMeleeCombat.StepStatus.APPROACHING
+                                || melee.status() == CompanionMeleeCombat.StepStatus.STRAFING
+                                || melee.status() == CompanionMeleeCombat.StepStatus.BLOCKING
+                                || melee.status() == CompanionMeleeCombat.StepStatus.RETREATING_CREEPER) {
+                            lastProgressMs = nowMs;
+                        }
+                        phaseLabel = labelAttacking;
+                    } else {
+                        phaseLabel = labelShooting;
+                    }
+                } else {
                     CompanionMeleeCombat.MeleeStepResult melee =
                             CompanionMeleeCombat.executeMeleeStep(companion, living, owner);
                     if (melee.isActionTaken()
@@ -1303,42 +1471,30 @@ public final class CompanionActionExecutor {
                             || melee.status() == CompanionMeleeCombat.StepStatus.STRAFING
                             || melee.status() == CompanionMeleeCombat.StepStatus.BLOCKING
                             || melee.status() == CompanionMeleeCombat.StepStatus.RETREATING_CREEPER) {
-                        lastProgressMs[0] = nowMs;
+                        lastProgressMs = nowMs;
                     }
-                    phaseLabel = "Attacking " + living.getName().getString();
-                } else {
-                    phaseLabel = "Shooting " + living.getName().getString();
+                    phaseLabel = melee.shieldBlocking() ? labelBlocking : labelAttacking;
                 }
-            } else {
-                CompanionMeleeCombat.MeleeStepResult melee =
-                        CompanionMeleeCombat.executeMeleeStep(companion, living, owner);
-                if (melee.isActionTaken()
-                        || melee.status() == CompanionMeleeCombat.StepStatus.APPROACHING
-                        || melee.status() == CompanionMeleeCombat.StepStatus.STRAFING
-                        || melee.status() == CompanionMeleeCombat.StepStatus.BLOCKING
-                        || melee.status() == CompanionMeleeCombat.StepStatus.RETREATING_CREEPER) {
-                    lastProgressMs[0] = nowMs;
+
+                if (!living.isAlive()) {
+                    disengageAll();
+                    CompanionAutoEmoteController.notifyCombatVictory(companion);
+                    return CompanionTaskQueue.StepOutcome.completed(ok("attack", "Target defeated"), 1, 1, "Idle");
                 }
-                phaseLabel = melee.shieldBlocking()
-                        ? "Blocking vs " + living.getName().getString()
-                        : "Attacking " + living.getName().getString();
+                double hpFrac = Math.max(0.05, Math.min(0.95, 1.0 - (living.getHealth() / initialHp)));
+                return CompanionTaskQueue.StepOutcome.running(hpFrac, 0, 1, phaseLabel);
             }
 
-            if (!living.isAlive()) {
-                companion.setTarget(null);
-                CompanionMeleeCombat.disengage(companion);
-                CompanionRangedCombat.resetCombatState(companion);
-                CompanionAutoEmoteController.notifyCombatVictory(companion);
-                return CompanionTaskQueue.StepOutcome.completed(ok("attack", "Target defeated"), 1, 1, "Idle");
+            @Override
+            public void onCancel() {
+                disengageAll();
             }
-            double hpFrac = Math.max(0.05, Math.min(0.95, 1.0 - (living.getHealth() / initialHp)));
-            return CompanionTaskQueue.StepOutcome.running(hpFrac, 0, 1, phaseLabel);
         });
 
-        JsonObject o = ok("attack", "Engaging " + target.getName().getString());
+        JsonObject o = ok("attack", "Engaging " + targetDisplayName);
         o.addProperty("taskId", taskId);
         o.addProperty("targetUuid", targetUuid.toString());
-        o.addProperty("targetName", target.getName().getString());
+        o.addProperty("targetName", targetDisplayName);
         o.addProperty("combatStyle", combatStyle);
         o.addProperty("initialMode", initialRanged ? "ranged" : "melee");
         return o;
@@ -1487,44 +1643,50 @@ public final class CompanionActionExecutor {
         if (target.isAir() || target.getDestroySpeed(level, pos) < 0.0F) {
             return false;
         }
-        for (Direction dir : Direction.values()) {
-            BlockPos adj = pos.relative(dir);
-            FluidState f = level.getFluidState(adj);
-            if (isLavaFluid(f)) {
+        int px = pos.getX();
+        int py = pos.getY();
+        int pz = pos.getZ();
+        BlockPos.MutableBlockPos scratch = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < DIRECTIONS.length; i++) {
+            Direction dir = DIRECTIONS[i];
+            scratch.set(px + dir.getStepX(), py + dir.getStepY(), pz + dir.getStepZ());
+            if (isLavaFluid(level.getFluidState(scratch))) {
                 return false;
             }
-            BlockState adjState = level.getBlockState(adj);
+            BlockState adjState = level.getBlockState(scratch);
             if (adjState.is(Blocks.FIRE) || adjState.is(Blocks.SOUL_FIRE)) {
                 return false;
             }
         }
         for (int dy = 1; dy <= 3; dy++) {
-            BlockPos above = pos.above(dy);
-            if (isLavaFluid(level.getFluidState(above))) {
+            scratch.set(px, py + dy, pz);
+            if (isLavaFluid(level.getFluidState(scratch))) {
                 return false;
             }
-            if (level.getBlockState(above).getBlock() instanceof FallingBlock) {
+            if (level.getBlockState(scratch).getBlock() instanceof FallingBlock) {
                 return false;
             }
         }
         // Only check underfoot void/open drop if the target block is near the world floor OR directly underfoot.
         boolean underfoot = companionPos != null
-                && pos.getY() < companionPos.getY()
-                && Math.abs(pos.getX() - companionPos.getX()) <= 1
-                && Math.abs(pos.getZ() - companionPos.getZ()) <= 1;
-        boolean nearWorldFloor = pos.getY() <= level.getMinY() + 4;
+                && py < companionPos.getY()
+                && Math.abs(px - companionPos.getX()) <= 1
+                && Math.abs(pz - companionPos.getZ()) <= 1;
+        boolean nearWorldFloor = py <= level.getMinY() + 4;
         if (underfoot || nearWorldFloor) {
             int drop = 0;
+            int minY = level.getMinY();
             for (int dy = 1; dy <= 4; dy++) {
-                BlockPos below = pos.below(dy);
-                if (below.getY() < level.getMinY()) {
+                int by = py - dy;
+                if (by < minY) {
                     return false;
                 }
-                if (isLavaFluid(level.getFluidState(below))) {
+                scratch.set(px, by, pz);
+                if (isLavaFluid(level.getFluidState(scratch))) {
                     return false;
                 }
-                BlockState st = level.getBlockState(below);
-                if (!st.isAir() && !st.getCollisionShape(level, below).isEmpty()) {
+                BlockState st = level.getBlockState(scratch);
+                if (!st.isAir() && !st.getCollisionShape(level, scratch).isEmpty()) {
                     return true;
                 }
                 drop++;
@@ -1715,81 +1877,51 @@ public final class CompanionActionExecutor {
                 .thenComparingInt(BlockPos::getY));
     }
 
-    private static void pickNextCandidate(
-            ServerLevel level,
-            OalgoCompanionEntity companion,
-            List<BlockPos> candidates,
-            Set<BlockPos> failedPositions,
-            String query,
-            int[] skippedUnsafe,
-            BlockPos[] currentTarget,
-            BlockPos[] standTarget
-    ) {
-        while (!candidates.isEmpty()) {
-            BlockPos cand = candidates.removeFirst();
-            if (failedPositions.contains(cand) || !level.isLoaded(cand)) {
-                continue;
-            }
-            BlockState st = level.getBlockState(cand);
-            if (st.isAir() || !matchesBlockQuery(st, query)) {
-                continue;
-            }
-            if (!isBlockSafeToMine(level, cand, companion.blockPosition())) {
-                skippedUnsafe[0]++;
-                continue;
-            }
-            currentTarget[0] = cand;
-            standTarget[0] = CompanionPathNavigator.findBestStandPosNear(level, cand, companion.blockPosition(), 4.8);
-            break;
-        }
-    }
-
-    private static void pickNextLog(
-            ServerLevel level,
-            OalgoCompanionEntity companion,
-            List<BlockPos> logs,
-            Set<BlockPos> failedLogs,
-            BlockPos[] currentTarget,
-            BlockPos[] standTarget
-    ) {
-        while (!logs.isEmpty()) {
-            BlockPos cand = logs.removeFirst();
-            if (failedLogs.contains(cand) || !level.isLoaded(cand)) {
-                continue;
-            }
-            if (!isLogBlockState(level.getBlockState(cand))) {
-                continue;
-            }
-            currentTarget[0] = cand;
-            standTarget[0] = CompanionPathNavigator.findBestStandPosNear(level, cand, companion.blockPosition(), 4.8);
-            break;
+    private static void clearLeavesIfPresent(ServerLevel level, OalgoCompanionEntity companion, BlockPos pos) {
+        if (level.isLoaded(pos) && level.getBlockState(pos).is(BlockTags.LEAVES)) {
+            companion.getFakePlayerBridge().breakBlock(companion, pos);
         }
     }
 
     private static void enqueueConnectedTrunkLogs(
             ServerLevel level,
             BlockPos brokenPos,
-            List<BlockPos> logs,
+            ArrayDeque<BlockPos> logs,
+            Set<BlockPos> queuedLogs,
             Set<BlockPos> failedLogs
     ) {
-        List<BlockPos> trunkAbove = new ArrayList<>();
+        List<BlockPos> trunkAbove = null;
+        int bx = brokenPos.getX();
+        int by = brokenPos.getY();
+        int bz = brokenPos.getZ();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (int dy = 1; dy <= 16; dy++) {
             int xzRad = dy <= 4 ? 2 : 1;
+            int y = by + dy;
             for (int dx = -xzRad; dx <= xzRad; dx++) {
                 for (int dz = -xzRad; dz <= xzRad; dz++) {
-                    BlockPos p = brokenPos.offset(dx, dy, dz);
-                    if (failedLogs.contains(p) || logs.contains(p) || !level.isLoaded(p)) {
+                    cursor.set(bx + dx, y, bz + dz);
+                    if (failedLogs.contains(cursor) || queuedLogs.contains(cursor) || !level.isLoaded(cursor)) {
                         continue;
                     }
-                    if (isLogBlockState(level.getBlockState(p))) {
-                        trunkAbove.add(p);
+                    if (isLogBlockState(level.getBlockState(cursor))) {
+                        if (trunkAbove == null) {
+                            trunkAbove = new ArrayList<>(8);
+                        }
+                        trunkAbove.add(cursor.immutable());
                     }
                 }
             }
         }
-        // Prioritize lower connected trunk logs first right at the front of the queue.
+        if (trunkAbove == null) {
+            return;
+        }
+        // Prioritize lower connected trunk logs first right at the front of the deque (O(1) per insert).
         for (int i = trunkAbove.size() - 1; i >= 0; i--) {
-            logs.addFirst(trunkAbove.get(i));
+            BlockPos logPos = trunkAbove.get(i);
+            if (queuedLogs.add(logPos)) {
+                logs.addFirst(logPos);
+            }
         }
     }
 
@@ -1928,7 +2060,7 @@ public final class CompanionActionExecutor {
             ServerLevel level,
             BlockPos center,
             int radius,
-            Function<BlockState, Boolean> predicate,
+            Predicate<BlockState> predicate,
             int limit
     ) {
         return scanMatchingBlocks(level, center, radius, predicate, limit, 12);
@@ -1938,23 +2070,44 @@ public final class CompanionActionExecutor {
             ServerLevel level,
             BlockPos center,
             int radius,
-            Function<BlockState, Boolean> predicate,
+            Predicate<BlockState> predicate,
             int limit,
             int maxYUp
     ) {
-        List<BlockPos> matches = new ArrayList<>();
-        int maxY = Math.min(level.getMaxY() - 1, center.getY() + Math.min(radius, Math.max(8, maxYUp)));
-        int minY = Math.max(level.getMinY(), center.getY() - Math.min(radius, 10));
+        List<BlockPos> matches = new ArrayList<>(Math.min(limit, 64));
+        int cx = center.getX();
+        int cy = center.getY();
+        int cz = center.getZ();
+        int maxY = Math.min(level.getMaxY() - 1, cy + Math.min(radius, Math.max(8, maxYUp)));
+        int minY = Math.max(level.getMinY(), cy - Math.min(radius, 10));
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        // Memoize predicate per Block identity (registry ID & tags are invariant across BlockStates of the same Block).
+        IdentityHashMap<Block, Boolean> blockMatchCache = new IdentityHashMap<>(32);
         for (int dx = -radius; dx <= radius; dx++) {
+            int wx = cx + dx;
             for (int dz = -radius; dz <= radius; dz++) {
+                int wz = cz + dz;
+                cursor.set(wx, cy, wz);
+                if (!level.isLoaded(cursor)) {
+                    continue;
+                }
                 for (int y = minY; y <= maxY; y++) {
-                    BlockPos p = new BlockPos(center.getX() + dx, y, center.getZ() + dz);
-                    if (!level.isLoaded(p)) {
+                    cursor.set(wx, y, wz);
+                    BlockState st = level.getBlockState(cursor);
+                    if (st.isAir()) {
                         continue;
                     }
-                    BlockState st = level.getBlockState(p);
-                    if (!st.isAir() && Boolean.TRUE.equals(predicate.apply(st))) {
-                        matches.add(p);
+                    Block block = st.getBlock();
+                    Boolean cached = blockMatchCache.get(block);
+                    boolean matched;
+                    if (cached != null) {
+                        matched = cached;
+                    } else {
+                        matched = predicate.test(st);
+                        blockMatchCache.put(block, matched ? Boolean.TRUE : Boolean.FALSE);
+                    }
+                    if (matched) {
+                        matches.add(cursor.immutable());
                     }
                 }
             }
@@ -2084,28 +2237,7 @@ public final class CompanionActionExecutor {
     }
 
     private static ItemStack insertIntoVanillaContainer(Container container, ItemStack stack) {
-        ItemStack remaining = stack.copy();
-        for (int i = 0; i < container.getContainerSize() && !remaining.isEmpty(); i++) {
-            ItemStack cur = container.getItem(i);
-            if (!cur.isEmpty() && ItemStack.isSameItemSameComponents(cur, remaining)) {
-                int space = Math.min(cur.getMaxStackSize(), container.getMaxStackSize()) - cur.getCount();
-                if (space > 0) {
-                    int move = Math.min(space, remaining.getCount());
-                    cur.grow(move);
-                    remaining.shrink(move);
-                    container.setItem(i, cur);
-                }
-            }
-        }
-        for (int i = 0; i < container.getContainerSize() && !remaining.isEmpty(); i++) {
-            if (container.getItem(i).isEmpty() && container.canPlaceItem(i, remaining)) {
-                int move = Math.min(remaining.getMaxStackSize(), container.getMaxStackSize());
-                move = Math.min(move, remaining.getCount());
-                container.setItem(i, remaining.copyWithCount(move));
-                remaining.shrink(move);
-            }
-        }
-        return remaining.isEmpty() ? ItemStack.EMPTY : remaining;
+        return CompanionStorageNetworkBridge.insertIntoVanillaContainer(container, stack);
     }
 
     private static boolean matchesStackQuery(ItemStack stack, String query) {

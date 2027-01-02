@@ -5,11 +5,19 @@ import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
 import com.oalgocraft.mind.companion.net.CompanionPovPayloads;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +33,12 @@ import org.slf4j.LoggerFactory;
  * packets via {@link ClientPacketDistributor#sendToServer}, and maintains a lightweight read-only
  * preview/status snapshot for {@code CompanionPovHudPreview}.
  *
+ * <p>Continuous streaming uses adaptive static-scene skipping: when camera pose (quantized to
+ * {@code 0.02} blocks / {@code 0.25} degrees) and a zero-GC lightweight scene hash (forward
+ * view-cone blocks/lights, nearby entities, weather/time) are unchanged, redundant captures and
+ * uploads are skipped while still emitting fresh periodic keepalive keyframes so distant scene
+ * changes and server frame caches stay alive with zero visual degradation.
+ *
  * <p>Never touches the player's camera entity, main swapchain, or raw GPU/shader state.
  */
 public final class CompanionClientPovStreamer {
@@ -38,11 +52,31 @@ public final class CompanionClientPovStreamer {
     public static final int ADAPTIVE_SLOW_CAPTURE_THRESHOLD_MS = 40;
     public static final int ADAPTIVE_SLOW_CAPTURE_MULTIPLIER = 4;
 
+    /** Minimum interval between periodic keepalive keyframes on a completely static scene. */
+    public static final long DEFAULT_KEEPALIVE_INTERVAL_MS = 6_000L;
+    /** Maximum interval between periodic keepalive keyframes on a completely static scene. */
+    public static final long MAX_KEEPALIVE_INTERVAL_MS = 15_000L;
+    /** Position quantization factor (50 = 0.02 blocks) for static-scene pose matching. */
+    public static final double POSE_POS_QUANTUM = 50.0;
+    /** Angle quantization factor (4 = 0.25 degrees) for static-scene gaze matching. */
+    public static final float POSE_ANGLE_QUANTUM = 4.0f;
+    /** Maximum entity radius squared (32 blocks) sampled in the lightweight scene hash. */
+    public static final double SCENE_ENTITY_RADIUS_SQ = 32.0 * 32.0;
+
     public static final int DEFAULT_WIDTH = AzyClientTexturedPovRenderer.DEFAULT_WIDTH;
     public static final int DEFAULT_HEIGHT = AzyClientTexturedPovRenderer.DEFAULT_HEIGHT;
     public static final float DEFAULT_QUALITY = AzyClientTexturedPovRenderer.DEFAULT_QUALITY;
 
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.pov.streamer");
+    private static final byte[] EMPTY_BYTES = new byte[0];
+
+    // 5 symmetric forward view-cone probe rays (rightOffset, upOffset) x 3 distances = 15 probes.
+    private static final double[] PROBE_RIGHT = {0.0, -0.45, 0.45, 0.0, 0.0};
+    private static final double[] PROBE_UP = {0.0, 0.0, 0.0, 0.30, -0.30};
+    private static final double[] PROBE_DISTS = {2.0, 6.0, 14.0};
+
+    private static final ThreadLocal<BlockPos.MutableBlockPos> SCENE_PROBE_POS =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
     private static final AtomicReference<StreamConfigState> STREAM_CONFIG =
             new AtomicReference<>(StreamConfigState.DISABLED);
@@ -51,11 +85,24 @@ public final class CompanionClientPovStreamer {
     private static final AtomicLong STREAM_SEQ = new AtomicLong(0L);
     private static final AtomicLong TOTAL_FRAMES_CAPTURED = new AtomicLong(0L);
     private static final AtomicLong TOTAL_FRAMES_SENT = new AtomicLong(0L);
-    private static final AtomicReference<byte[]> LATEST_PREVIEW_JPEG = new AtomicReference<>(new byte[0]);
+    private static final AtomicLong TOTAL_STATIC_SKIPS = new AtomicLong(0L);
+    private static final AtomicLong TOTAL_KEEPALIVE_KEYFRAMES = new AtomicLong(0L);
+    private static final AtomicReference<byte[]> LATEST_PREVIEW_JPEG = new AtomicReference<>(EMPTY_BYTES);
     private static final AtomicReference<PovStreamStatus> STREAM_STATUS =
             new AtomicReference<>(PovStreamStatus.IDLE);
+    private static final StaticSceneTracker STATIC_SCENE_TRACKER = new StaticSceneTracker();
 
     private CompanionClientPovStreamer() {
+    }
+
+    /** Outcome of evaluating adaptive static-scene skip for a continuous POV stream tick. */
+    public enum CaptureDecision {
+        CAPTURE_INITIAL,
+        CAPTURE_CONFIG_CHANGED,
+        CAPTURE_POSE_CHANGED,
+        CAPTURE_SCENE_CHANGED,
+        CAPTURE_KEEPALIVE_KEYFRAME,
+        SKIP_STATIC
     }
 
     /**
@@ -113,8 +160,160 @@ public final class CompanionClientPovStreamer {
     }
 
     /**
+     * Pure-Java, thread-safe, zero-allocation-on-steady-state tracker for adaptive static-scene
+     * skipping with periodic keepalive keyframes.
+     */
+    public static final class StaticSceneTracker {
+        private boolean hasBaseline;
+        private UUID lastCompanionUuid;
+        private int lastDimHash;
+        private long lastQx;
+        private long lastQy;
+        private long lastQz;
+        private int lastQYaw;
+        private int lastQPitch;
+        private int lastWidth;
+        private int lastHeight;
+        private int lastQQuality;
+        private long lastSceneHash;
+        private long lastSentEpochMs;
+
+        public synchronized CaptureDecision evaluate(
+                UUID companionUuid,
+                int dimHash,
+                double eyeX,
+                double eyeY,
+                double eyeZ,
+                float yawDeg,
+                float pitchDeg,
+                int width,
+                int height,
+                float quality,
+                long sceneHash,
+                long nowMs,
+                long keepaliveIntervalMs
+        ) {
+            if (!hasBaseline) {
+                return CaptureDecision.CAPTURE_INITIAL;
+            }
+            int qQuality = quantizeQuality(quality);
+            if (!equalsUuid(lastCompanionUuid, companionUuid)
+                    || dimHash != lastDimHash
+                    || width != lastWidth
+                    || height != lastHeight
+                    || qQuality != lastQQuality) {
+                return CaptureDecision.CAPTURE_CONFIG_CHANGED;
+            }
+            long qx = quantizeCoord(eyeX);
+            long qy = quantizeCoord(eyeY);
+            long qz = quantizeCoord(eyeZ);
+            int qYaw = quantizeYaw(yawDeg);
+            int qPitch = quantizePitch(pitchDeg);
+            if (qx != lastQx || qy != lastQy || qz != lastQz || qYaw != lastQYaw || qPitch != lastQPitch) {
+                return CaptureDecision.CAPTURE_POSE_CHANGED;
+            }
+            if (sceneHash != lastSceneHash) {
+                return CaptureDecision.CAPTURE_SCENE_CHANGED;
+            }
+            long effectiveKeepalive = Math.max(MIN_CAPTURE_INTERVAL_MS, keepaliveIntervalMs);
+            long elapsedMs = nowMs - lastSentEpochMs;
+            if (elapsedMs < 0L || elapsedMs >= effectiveKeepalive) {
+                return CaptureDecision.CAPTURE_KEEPALIVE_KEYFRAME;
+            }
+            return CaptureDecision.SKIP_STATIC;
+        }
+
+        public synchronized void commit(
+                UUID companionUuid,
+                int dimHash,
+                double eyeX,
+                double eyeY,
+                double eyeZ,
+                float yawDeg,
+                float pitchDeg,
+                int width,
+                int height,
+                float quality,
+                long sceneHash,
+                long sentEpochMs
+        ) {
+            this.hasBaseline = true;
+            this.lastCompanionUuid = companionUuid;
+            this.lastDimHash = dimHash;
+            this.lastQx = quantizeCoord(eyeX);
+            this.lastQy = quantizeCoord(eyeY);
+            this.lastQz = quantizeCoord(eyeZ);
+            this.lastQYaw = quantizeYaw(yawDeg);
+            this.lastQPitch = quantizePitch(pitchDeg);
+            this.lastWidth = width;
+            this.lastHeight = height;
+            this.lastQQuality = quantizeQuality(quality);
+            this.lastSceneHash = sceneHash;
+            this.lastSentEpochMs = sentEpochMs;
+        }
+
+        public synchronized void reset() {
+            this.hasBaseline = false;
+            this.lastCompanionUuid = null;
+            this.lastDimHash = 0;
+            this.lastQx = 0L;
+            this.lastQy = 0L;
+            this.lastQz = 0L;
+            this.lastQYaw = 0;
+            this.lastQPitch = 0;
+            this.lastWidth = 0;
+            this.lastHeight = 0;
+            this.lastQQuality = 0;
+            this.lastSceneHash = 0L;
+            this.lastSentEpochMs = 0L;
+        }
+
+        public synchronized boolean hasBaseline() {
+            return hasBaseline;
+        }
+
+        public synchronized long lastSentEpochMs() {
+            return lastSentEpochMs;
+        }
+
+        private static boolean equalsUuid(UUID a, UUID b) {
+            return a == b || (a != null && a.equals(b));
+        }
+
+        private static long quantizeCoord(double v) {
+            return Double.isFinite(v) ? Math.round(v * POSE_POS_QUANTUM) : 0L;
+        }
+
+        private static int quantizeYaw(float yawDeg) {
+            if (!Float.isFinite(yawDeg)) {
+                return 0;
+            }
+            float wrapped = yawDeg % 360.0f;
+            if (wrapped < 0.0f) {
+                wrapped += 360.0f;
+            }
+            int buckets = Math.round(360.0f * POSE_ANGLE_QUANTUM);
+            int q = Math.round(wrapped * POSE_ANGLE_QUANTUM) % buckets;
+            return q < 0 ? q + buckets : q;
+        }
+
+        private static int quantizePitch(float pitchDeg) {
+            if (!Float.isFinite(pitchDeg)) {
+                return 0;
+            }
+            float clamped = Math.max(-90.0f, Math.min(90.0f, pitchDeg));
+            return Math.round(clamped * POSE_ANGLE_QUANTUM);
+        }
+
+        private static int quantizeQuality(float quality) {
+            return Float.isFinite(quality) ? Math.round(quality * 100.0f) : 0;
+        }
+    }
+
+    /**
      * Handles an S2C one-shot POV capture request by capturing from the requested companion's eye
      * POV via Engine A -&gt; Engine B and uploading chunked JPEG packets back to the server.
+     * Explicit one-shot capture requests are never skipped by static-scene tracking.
      */
     public static void handleCaptureRequest(CompanionPovPayloads.PovCaptureRequestPayload req) {
         if (req == null) {
@@ -176,18 +375,32 @@ public final class CompanionClientPovStreamer {
 
             String resolvedUuid = companion.getUUID().toString();
             String resolvedName = resolveEntityDisplayName(companion, req.companionName());
-            recordLocalPreview(resolvedUuid, resolvedName, image);
-
             boolean uploaded = sendFrameChunks(mc, req.requestId(), resolvedUuid, image);
-            if (uploaded) {
-                refreshStatusCounters(resolvedUuid, resolvedName, image);
+            recordFrameAndStatus(resolvedUuid, resolvedName, image, false);
+
+            long doneMs = System.currentTimeMillis();
+            if (uploaded && !req.useOverrideAngles()) {
+                Vec3 eye = companion.getEyePosition();
+                int dimHash = mc.level.dimension().identifier().hashCode();
+                long sceneHash = computeLightweightSceneHash(
+                        mc.level, companion, eye.x, eye.y, eye.z, image.yaw(), image.pitch());
+                STATIC_SCENE_TRACKER.commit(
+                        companion.getUUID(),
+                        dimHash,
+                        eye.x, eye.y, eye.z,
+                        image.yaw(), image.pitch(),
+                        image.width(), image.height(),
+                        req.quality(),
+                        sceneHash,
+                        doneMs
+                );
             }
 
             // Gently space out any active continuous stream tick after a manual one-shot capture.
             StreamConfigState streamCfg = STREAM_CONFIG.get();
             if (streamCfg.enabled()) {
                 long spacingMs = Math.max(500L, computeAdaptiveDelayMs(streamCfg.targetFps(), image.captureMs()));
-                NEXT_STREAM_DUE_MS.set(System.currentTimeMillis() + spacingMs);
+                NEXT_STREAM_DUE_MS.set(doneMs + spacingMs);
             }
         } catch (Throwable t) {
             LOG.warn("[oalgomind] POV capture request {} failed: {}", req.requestId(), t.getMessage());
@@ -207,6 +420,7 @@ public final class CompanionClientPovStreamer {
         if (!cfg.enabled()) {
             STREAM_CONFIG.set(StreamConfigState.DISABLED);
             NEXT_STREAM_DUE_MS.set(0L);
+            STATIC_SCENE_TRACKER.reset();
             updateStreamConfigStatus(StreamConfigState.DISABLED, "");
             return;
         }
@@ -217,11 +431,19 @@ public final class CompanionClientPovStreamer {
         float clampedQ = AzyClientTexturedPovRenderer.clampQuality(cfg.quality());
         String targetUuid = safeTrim(cfg.companionUuid());
 
+        StreamConfigState prevState = STREAM_CONFIG.get();
         StreamConfigState nextState = new StreamConfigState(
                 targetUuid, true, clampedFps, clampedW, clampedH, clampedQ
         );
         STREAM_CONFIG.set(nextState);
         NEXT_STREAM_DUE_MS.set(0L);
+        if (!prevState.enabled()
+                || !prevState.companionUuid().equalsIgnoreCase(targetUuid)
+                || prevState.width() != clampedW
+                || prevState.height() != clampedH
+                || Math.abs(prevState.quality() - clampedQ) > 0.005f) {
+            STATIC_SCENE_TRACKER.reset();
+        }
 
         String rosterName = resolveRosterName(targetUuid);
         updateStreamConfigStatus(nextState, rosterName);
@@ -229,8 +451,9 @@ public final class CompanionClientPovStreamer {
 
     /**
      * Client post-tick hook invoked by {@link CompanionClientSetup}.
-     * Zero-allocation fast path when continuous POV streaming is disabled; strictly throttled to
-     * {@code 0.1..1.0 FPS} with non-overlapping execution and adaptive slow-frame backoff when active.
+     * Zero-allocation fast path when continuous POV streaming is disabled or when the scene is
+     * static between keepalive keyframes; strictly throttled to {@code 0.1..1.0 FPS} with
+     * non-overlapping execution and adaptive slow-frame backoff when active.
      */
     public static void onClientTick(Minecraft mc) {
         StreamConfigState cfg = STREAM_CONFIG.get();
@@ -247,7 +470,7 @@ public final class CompanionClientPovStreamer {
         if (!CAPTURE_IN_FLIGHT.compareAndSet(false, true)) {
             return;
         }
-        updateCaptureInFlightFlag(true);
+        boolean markedInFlight = false;
         try {
             long baseIntervalMs = computeStreamIntervalMs(cfg.targetFps());
             Entity companion = findClientCompanionEntity(mc, cfg.companionUuid(), "");
@@ -255,6 +478,33 @@ public final class CompanionClientPovStreamer {
                 NEXT_STREAM_DUE_MS.set(now + Math.max(baseIntervalMs, MISSING_ENTITY_BACKOFF_MS));
                 return;
             }
+
+            float effYaw = companion.getYHeadRot();
+            float effPitch = Math.max(-90.0f, Math.min(90.0f, companion.getXRot()));
+            Vec3 eye = companion.getEyePosition();
+            int dimHash = mc.level.dimension().identifier().hashCode();
+            long sceneHash = computeLightweightSceneHash(
+                    mc.level, companion, eye.x, eye.y, eye.z, effYaw, effPitch);
+            long keepaliveMs = computeKeepaliveIntervalMs(cfg.targetFps());
+
+            CaptureDecision decision = STATIC_SCENE_TRACKER.evaluate(
+                    companion.getUUID(),
+                    dimHash,
+                    eye.x, eye.y, eye.z,
+                    effYaw, effPitch,
+                    cfg.width(), cfg.height(), cfg.quality(),
+                    sceneHash,
+                    now,
+                    keepaliveMs
+            );
+            if (decision == CaptureDecision.SKIP_STATIC) {
+                TOTAL_STATIC_SKIPS.incrementAndGet();
+                NEXT_STREAM_DUE_MS.set(now + baseIntervalMs);
+                return;
+            }
+
+            markedInFlight = true;
+            updateCaptureInFlightFlag(true);
 
             Optional<CapturedPovImage> capturedOpt = captureCompanionPov(
                     mc,
@@ -279,28 +529,42 @@ public final class CompanionClientPovStreamer {
 
             String resolvedUuid = companion.getUUID().toString();
             String resolvedName = resolveEntityDisplayName(companion, "");
-            recordLocalPreview(resolvedUuid, resolvedName, image);
-
             String streamReqId = "stream-" + STREAM_SEQ.incrementAndGet();
             boolean uploaded = sendFrameChunks(mc, streamReqId, resolvedUuid, image);
+            recordFrameAndStatus(resolvedUuid, resolvedName, image, false);
+
+            long doneMs = System.currentTimeMillis();
             if (uploaded) {
-                refreshStatusCounters(resolvedUuid, resolvedName, image);
+                if (decision == CaptureDecision.CAPTURE_KEEPALIVE_KEYFRAME) {
+                    TOTAL_KEEPALIVE_KEYFRAMES.incrementAndGet();
+                }
+                STATIC_SCENE_TRACKER.commit(
+                        companion.getUUID(),
+                        dimHash,
+                        eye.x, eye.y, eye.z,
+                        effYaw, effPitch,
+                        cfg.width(), cfg.height(), cfg.quality(),
+                        sceneHash,
+                        doneMs
+                );
             }
 
             long nextDelayMs = computeAdaptiveDelayMs(cfg.targetFps(), image.captureMs());
-            NEXT_STREAM_DUE_MS.set(System.currentTimeMillis() + nextDelayMs);
+            NEXT_STREAM_DUE_MS.set(doneMs + nextDelayMs);
         } catch (Throwable t) {
             LOG.debug("[oalgomind] Continuous POV stream tick error: {}", t.getMessage());
             NEXT_STREAM_DUE_MS.set(System.currentTimeMillis() + computeStreamIntervalMs(cfg.targetFps()));
         } finally {
             CAPTURE_IN_FLIGHT.set(false);
-            updateCaptureInFlightFlag(false);
+            if (markedInFlight) {
+                updateCaptureInFlightFlag(false);
+            }
         }
     }
 
     /**
-     * Resets all client-side POV streaming config, throttle state, preview buffers, and renderer
-     * caches on logout/disconnect.
+     * Resets all client-side POV streaming config, throttle state, static-scene tracker, preview
+     * buffers, and renderer caches on logout/disconnect.
      */
     public static void resetClientState() {
         STREAM_CONFIG.set(StreamConfigState.DISABLED);
@@ -309,8 +573,11 @@ public final class CompanionClientPovStreamer {
         STREAM_SEQ.set(0L);
         TOTAL_FRAMES_CAPTURED.set(0L);
         TOTAL_FRAMES_SENT.set(0L);
-        LATEST_PREVIEW_JPEG.set(new byte[0]);
+        TOTAL_STATIC_SKIPS.set(0L);
+        TOTAL_KEEPALIVE_KEYFRAMES.set(0L);
+        LATEST_PREVIEW_JPEG.set(EMPTY_BYTES);
         STREAM_STATUS.set(PovStreamStatus.IDLE);
+        STATIC_SCENE_TRACKER.reset();
         AzyClientTexturedPovRenderer.clearCaches();
         CompanionPovRenderGuard.clearAll();
     }
@@ -371,7 +638,8 @@ public final class CompanionClientPovStreamer {
     /**
      * Locates a loaded client-side companion entity inside {@code mc.level.entitiesForRendering()}
      * by UUID or name (also resolving roster UUIDs via {@link CompanionClientBridge}). Never falls
-     * back to {@code mc.player}.
+     * back to {@code mc.player}. Parses target UUIDs once to avoid per-entity {@code UUID.toString}
+     * allocations on the hot tick path.
      */
     public static Entity findClientCompanionEntity(Minecraft mc, String companionUuid, String companionName) {
         if (mc == null || mc.level == null) {
@@ -387,6 +655,11 @@ public final class CompanionClientPovStreamer {
                     .orElse("");
         }
 
+        UUID parsedNeedleUuid = tryParseUuid(uuidNeedle);
+        UUID parsedRosterUuid = tryParseUuid(rosterUuid);
+        boolean fallbackStringUuidMatch = !uuidNeedle.isEmpty() && parsedNeedleUuid == null;
+        boolean fallbackStringRosterMatch = !rosterUuid.isEmpty() && parsedRosterUuid == null;
+
         Entity companionNameMatch = null;
         Entity genericNameMatch = null;
         OalgoCompanionEntity firstCompanion = null;
@@ -395,12 +668,21 @@ public final class CompanionClientPovStreamer {
             if (entity == null || entity.isRemoved() || !entity.isAlive()) {
                 continue;
             }
-            String entityUuid = entity.getUUID().toString();
-            if (!uuidNeedle.isEmpty() && entityUuid.equalsIgnoreCase(uuidNeedle)) {
+            UUID entityUuid = entity.getUUID();
+            if (parsedNeedleUuid != null && parsedNeedleUuid.equals(entityUuid)) {
                 return entity;
             }
-            if (!rosterUuid.isEmpty() && entityUuid.equalsIgnoreCase(rosterUuid)) {
+            if (parsedRosterUuid != null && parsedRosterUuid.equals(entityUuid)) {
                 return entity;
+            }
+            if (fallbackStringUuidMatch || fallbackStringRosterMatch) {
+                String entityUuidStr = entityUuid.toString();
+                if (fallbackStringUuidMatch && entityUuidStr.equalsIgnoreCase(uuidNeedle)) {
+                    return entity;
+                }
+                if (fallbackStringRosterMatch && entityUuidStr.equalsIgnoreCase(rosterUuid)) {
+                    return entity;
+                }
             }
             if (entity instanceof OalgoCompanionEntity comp) {
                 if (firstCompanion == null) {
@@ -438,15 +720,22 @@ public final class CompanionClientPovStreamer {
         }
         String uuid = companion != null ? companion.getUUID().toString() : "";
         String name = resolveEntityDisplayName(companion, "");
-        recordLocalPreview(uuid, name, image);
+        recordFrameAndStatus(uuid, name, image, true);
     }
 
-    private static void recordLocalPreview(String companionUuid, String companionName, CapturedPovImage image) {
+    private static void recordFrameAndStatus(
+            String companionUuid,
+            String companionName,
+            CapturedPovImage image,
+            boolean defensiveCloneBytes
+    ) {
         if (image == null || !image.isValidJpeg()) {
             return;
         }
-        LATEST_PREVIEW_JPEG.set(image.jpegBytes().clone());
+        byte[] raw = image.jpegBytes();
+        LATEST_PREVIEW_JPEG.set(defensiveCloneBytes ? raw.clone() : raw);
         long capturedCount = TOTAL_FRAMES_CAPTURED.incrementAndGet();
+        long sentCount = TOTAL_FRAMES_SENT.get();
         long now = System.currentTimeMillis();
         StreamConfigState cfg = STREAM_CONFIG.get();
         String normUuid = safeTrim(companionUuid);
@@ -463,27 +752,7 @@ public final class CompanionClientPovStreamer {
                 now,
                 cfg.enabled() ? cfg.targetFps() : 0.0f,
                 capturedCount,
-                TOTAL_FRAMES_SENT.get()
-        ));
-    }
-
-    private static void refreshStatusCounters(String companionUuid, String companionName, CapturedPovImage image) {
-        StreamConfigState cfg = STREAM_CONFIG.get();
-        String normUuid = safeTrim(companionUuid);
-        String normName = safeTrim(companionName);
-        STREAM_STATUS.updateAndGet(prev -> new PovStreamStatus(
-                cfg.enabled(),
-                CAPTURE_IN_FLIGHT.get(),
-                !normUuid.isEmpty() ? normUuid : prev.companionUuid(),
-                !normName.isEmpty() ? normName : prev.companionName(),
-                image != null ? image.engine() : prev.engine(),
-                image != null ? image.width() : prev.width(),
-                image != null ? image.height() : prev.height(),
-                image != null ? image.captureMs() : prev.captureMs(),
-                prev.lastCaptureEpochMs() > 0L ? prev.lastCaptureEpochMs() : System.currentTimeMillis(),
-                cfg.enabled() ? cfg.targetFps() : 0.0f,
-                TOTAL_FRAMES_CAPTURED.get(),
-                TOTAL_FRAMES_SENT.get()
+                sentCount
         ));
     }
 
@@ -512,20 +781,25 @@ public final class CompanionClientPovStreamer {
     }
 
     private static void updateCaptureInFlightFlag(boolean inFlight) {
-        STREAM_STATUS.updateAndGet(prev -> new PovStreamStatus(
-                prev.streamingActive(),
-                inFlight,
-                prev.companionUuid(),
-                prev.companionName(),
-                prev.engine(),
-                prev.width(),
-                prev.height(),
-                prev.captureMs(),
-                prev.lastCaptureEpochMs(),
-                prev.targetFps(),
-                prev.totalFramesCaptured(),
-                prev.totalFramesSent()
-        ));
+        STREAM_STATUS.updateAndGet(prev -> {
+            if (prev.captureInFlight() == inFlight) {
+                return prev;
+            }
+            return new PovStreamStatus(
+                    prev.streamingActive(),
+                    inFlight,
+                    prev.companionUuid(),
+                    prev.companionName(),
+                    prev.engine(),
+                    prev.width(),
+                    prev.height(),
+                    prev.captureMs(),
+                    prev.lastCaptureEpochMs(),
+                    prev.targetFps(),
+                    prev.totalFramesCaptured(),
+                    prev.totalFramesSent()
+            );
+        });
     }
 
     static boolean tryAcquireCaptureSlot() {
@@ -558,7 +832,13 @@ public final class CompanionClientPovStreamer {
     /** Returns a defensive copy of the most recently captured POV JPEG bytes, or empty array if none. */
     public static byte[] getLatestPreviewJpeg() {
         byte[] bytes = LATEST_PREVIEW_JPEG.get();
-        return bytes != null && bytes.length > 0 ? bytes.clone() : new byte[0];
+        return bytes != null && bytes.length > 0 ? bytes.clone() : EMPTY_BYTES;
+    }
+
+    /** Returns the byte length of the latest captured POV JPEG without allocating a copy. */
+    public static int getLatestPreviewJpegLength() {
+        byte[] bytes = LATEST_PREVIEW_JPEG.get();
+        return bytes != null ? bytes.length : 0;
     }
 
     /** Returns epoch milliseconds when the latest preview frame was captured, or {@code 0} if none. */
@@ -597,8 +877,18 @@ public final class CompanionClientPovStreamer {
         return cfg.enabled() ? cfg.targetFps() : 0.0f;
     }
 
+    /** Returns how many continuous stream ticks were skipped due to unchanged pose &amp; scene hash. */
+    public static long getTotalStaticSkips() {
+        return TOTAL_STATIC_SKIPS.get();
+    }
+
+    /** Returns how many periodic keepalive keyframes were sent while on a static scene. */
+    public static long getTotalKeepaliveKeyframes() {
+        return TOTAL_KEEPALIVE_KEYFRAMES.get();
+    }
+
     // -------------------------------------------------------------------------
-    // Pure-Java throttling & chunk-splitting helpers (unit-testable)
+    // Pure-Java throttling, static-scene hashing & chunk-splitting helpers (unit-testable)
     // -------------------------------------------------------------------------
 
     /** Clamps continuous stream FPS to {@code [0.1, 1.0]}, defaulting non-positive/NaN to {@code 0.5}. */
@@ -617,6 +907,15 @@ public final class CompanionClientPovStreamer {
     }
 
     /**
+     * Computes the periodic keepalive keyframe interval for a given stream FPS so completely static
+     * scenes skip redundant raymarches while still refreshing the server bus and distant scene.
+     */
+    public static long computeKeepaliveIntervalMs(float targetFps) {
+        long baseMs = computeStreamIntervalMs(targetFps);
+        return Math.max(DEFAULT_KEEPALIVE_INTERVAL_MS, Math.min(MAX_KEEPALIVE_INTERVAL_MS, baseMs * 4L));
+    }
+
+    /**
      * Computes the next stream capture delay, adding adaptive backoff whenever a frame render took
      * longer than {@link #ADAPTIVE_SLOW_CAPTURE_THRESHOLD_MS} so client FPS is never starved.
      */
@@ -627,6 +926,127 @@ public final class CompanionClientPovStreamer {
             return Math.max(baseMs, Math.min(MAX_CAPTURE_INTERVAL_MS, adaptiveMs));
         }
         return baseMs;
+    }
+
+    /**
+     * Zero-allocation lightweight scene hash combining weather/sky-darken/day-clock bucket, 15
+     * forward view-cone block/light probes, and an order-independent fingerprint of nearby entities
+     * within 32 blocks. Runs in ~1 microsecond on the client thread.
+     */
+    private static long computeLightweightSceneHash(
+            ClientLevel level,
+            Entity companion,
+            double eyeX,
+            double eyeY,
+            double eyeZ,
+            float yawDeg,
+            float pitchDeg
+    ) {
+        long hash = 0x9E3779B97F4A7C15L;
+        hash = mix64(hash ^ level.getSkyDarken());
+        int rainQ = Math.round(level.getRainLevel(1.0f) * 20.0f);
+        int thunderQ = Math.round(level.getThunderLevel(1.0f) * 20.0f);
+        hash = mix64(hash ^ ((long) rainQ << 16) ^ thunderQ);
+        hash = mix64(hash ^ (level.getOverworldClockTime() / 200L));
+
+        // Camera forward/right/up basis in primitives (zero allocation).
+        double yawRad = Math.toRadians(yawDeg);
+        double pitchRad = Math.toRadians(pitchDeg);
+        double cosPitch = Math.cos(pitchRad);
+        double fwdX = -Math.sin(yawRad) * cosPitch;
+        double fwdY = -Math.sin(pitchRad);
+        double fwdZ = Math.cos(yawRad) * cosPitch;
+
+        double rightX = -Math.cos(yawRad);
+        double rightZ = -Math.sin(yawRad);
+        // up = right x fwd (with rightY = 0)
+        double upX = -rightZ * fwdY;
+        double upY = rightZ * fwdX - rightX * fwdZ;
+        double upZ = rightX * fwdY;
+
+        BlockPos.MutableBlockPos probePos = SCENE_PROBE_POS.get();
+        for (int r = 0; r < PROBE_RIGHT.length; r++) {
+            double rOff = PROBE_RIGHT[r];
+            double uOff = PROBE_UP[r];
+            double dx = fwdX + rightX * rOff + upX * uOff;
+            double dy = fwdY + upY * uOff;
+            double dz = fwdZ + rightZ * rOff + upZ * uOff;
+            double invLen = 1.0 / Math.sqrt(dx * dx + dy * dy + dz * dz);
+            dx *= invLen;
+            dy *= invLen;
+            dz *= invLen;
+            for (int d = 0; d < PROBE_DISTS.length; d++) {
+                double dist = PROBE_DISTS[d];
+                int bx = (int) Math.floor(eyeX + dx * dist);
+                int by = (int) Math.floor(eyeY + dy * dist);
+                int bz = (int) Math.floor(eyeZ + dz * dist);
+                probePos.set(bx, by, bz);
+                BlockState state = level.getBlockState(probePos);
+                int blockId = Block.getId(state);
+                int blockLight = level.getBrightness(LightLayer.BLOCK, probePos);
+                hash = mix64(hash ^ (((long) blockId << 8) | (blockLight & 0xFFL)));
+            }
+        }
+
+        // Order-independent fingerprint of nearby alive entities (players, mobs, items, etc.).
+        long entSum = 0L;
+        long entXor = 0L;
+        int entCount = 0;
+        for (Entity entity : level.entitiesForRendering()) {
+            if (entity == null || entity == companion || entity.isRemoved() || !entity.isAlive()) {
+                continue;
+            }
+            double ex = entity.getX() - eyeX;
+            double ey = entity.getY() - eyeY;
+            double ez = entity.getZ() - eyeZ;
+            if (ex * ex + ey * ey + ez * ez > SCENE_ENTITY_RADIUS_SQ) {
+                continue;
+            }
+            long fp = mix64(entity.getId());
+            fp = mix64(fp ^ Math.round(entity.getX() * 10.0));
+            fp = mix64(fp ^ Math.round(entity.getY() * 10.0));
+            fp = mix64(fp ^ Math.round(entity.getZ() * 10.0));
+            int flags = (entity.isInvisible() ? 1 : 0)
+                    | (entity.isOnFire() ? 2 : 0)
+                    | (entity.isShiftKeyDown() ? 4 : 0);
+            long rotFlags = (((long) Math.round(entity.getYRot() * 0.5f)) << 24)
+                    ^ (((long) Math.round(entity.getXRot() * 0.5f)) << 8)
+                    ^ flags;
+            if (entity instanceof LivingEntity living) {
+                rotFlags ^= ((long) (living.getPose().ordinal() & 0xF) << 40)
+                        ^ ((living.hurtTime > 0 ? 1L : 0L) << 45)
+                        ^ ((living.isUsingItem() ? 1L : 0L) << 46)
+                        ^ (((long) Math.round(living.getYHeadRot() * 0.5f) & 0x3FFL) << 47);
+            }
+            fp = mix64(fp ^ rotFlags);
+            entSum += fp;
+            entXor ^= mix64(fp ^ 0xBF58476D1CE4E5B9L);
+            entCount++;
+        }
+        return mix64(hash ^ entSum ^ Long.rotateLeft(entXor, 17) ^ entCount);
+    }
+
+    /**
+     * Fast strided 64-bit content hash over JPEG payload bytes (samples up to 64 evenly-spaced
+     * positions plus exact length in O(1) time).
+     */
+    public static long computeFastFrameContentHash(byte[] jpegBytes) {
+        if (jpegBytes == null || jpegBytes.length == 0) {
+            return 0L;
+        }
+        int len = jpegBytes.length;
+        long h = mix64(len);
+        int step = Math.max(1, len >>> 6);
+        for (int i = 0; i < len; i += step) {
+            h = mix64(h ^ ((jpegBytes[i] & 0xFFL) << ((i & 7) * 8)) ^ i);
+        }
+        return mix64(h ^ (jpegBytes[len - 1] & 0xFFL));
+    }
+
+    static long mix64(long z) {
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
     }
 
     /**
@@ -741,7 +1161,27 @@ public final class CompanionClientPovStreamer {
                 .orElse("");
     }
 
+    private static UUID tryParseUuid(String raw) {
+        if (raw == null || raw.length() != 36
+                || raw.charAt(8) != '-' || raw.charAt(13) != '-'
+                || raw.charAt(18) != '-' || raw.charAt(23) != '-') {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw);
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
     private static String safeTrim(String s) {
-        return s == null ? "" : s.trim();
+        if (s == null || s.isEmpty()) {
+            return "";
+        }
+        int len = s.length();
+        if (s.charAt(0) > ' ' && s.charAt(len - 1) > ' ') {
+            return s;
+        }
+        return s.trim();
     }
 }

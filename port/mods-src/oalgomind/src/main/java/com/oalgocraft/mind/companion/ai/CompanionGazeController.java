@@ -5,9 +5,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.companion.entity.OalgoCompanionEntity;
-import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -47,6 +48,40 @@ public final class CompanionGazeController {
     public static final double ENTITY_SEARCH_RADIUS = 48.0;
     private static final int MAX_GLASS_PASSTHROUGH_STEPS = 8;
     private static final double MIN_DISTINCT_TARGET_DIST_SQ = 0.04;
+    private static final Vec3 SOUTH_UNIT_VEC = new Vec3(0.0, 0.0, 1.0);
+    private static final String[] TRANSPARENT_WINDOW_EXCLUSIONS = {
+            "cutter", "blower", "table", "furnace", "bench", "machine",
+            "generator", "spyglass", "hourglass", "bottle"
+    };
+    private static final Map<String, GazeAngles> HORIZONTAL_DIRECTION_CACHE = buildHorizontalDirectionCache();
+
+    private static Map<String, GazeAngles> buildHorizontalDirectionCache() {
+        GazeAngles north = new GazeAngles(-180.0F, 0.0F, lookDirectionFromAngles(-180.0F, 0.0F), "direction:north");
+        GazeAngles south = new GazeAngles(0.0F, 0.0F, lookDirectionFromAngles(0.0F, 0.0F), "direction:south");
+        GazeAngles east = new GazeAngles(-90.0F, 0.0F, lookDirectionFromAngles(-90.0F, 0.0F), "direction:east");
+        GazeAngles west = new GazeAngles(90.0F, 0.0F, lookDirectionFromAngles(90.0F, 0.0F), "direction:west");
+        GazeAngles ne = new GazeAngles(-135.0F, 0.0F, lookDirectionFromAngles(-135.0F, 0.0F), "direction:northeast");
+        GazeAngles se = new GazeAngles(-45.0F, 0.0F, lookDirectionFromAngles(-45.0F, 0.0F), "direction:southeast");
+        GazeAngles sw = new GazeAngles(45.0F, 0.0F, lookDirectionFromAngles(45.0F, 0.0F), "direction:southwest");
+        GazeAngles nw = new GazeAngles(135.0F, 0.0F, lookDirectionFromAngles(135.0F, 0.0F), "direction:northwest");
+
+        Map<String, GazeAngles> m = new HashMap<>(64);
+        putDirAliases(m, north, "north", "nord", "n");
+        putDirAliases(m, south, "south", "sud", "s");
+        putDirAliases(m, east, "east", "est", "e");
+        putDirAliases(m, west, "west", "ovest", "w", "o");
+        putDirAliases(m, ne, "northeast", "north_east", "nordest", "nord_est", "ne");
+        putDirAliases(m, se, "southeast", "south_east", "sudest", "sud_est", "se");
+        putDirAliases(m, sw, "southwest", "south_west", "sudovest", "sud_ovest", "sw", "so");
+        putDirAliases(m, nw, "northwest", "north_west", "nordovest", "nord_ovest", "nw", "no");
+        return Map.copyOf(m);
+    }
+
+    private static void putDirAliases(Map<String, GazeAngles> m, GazeAngles angles, String... keys) {
+        for (String k : keys) {
+            m.put(k, angles);
+        }
+    }
 
     private CompanionGazeController() {
     }
@@ -83,7 +118,7 @@ public final class CompanionGazeController {
     public static GazeAngles computeLookAngles(Vec3 eyePos, Vec3 targetPos, String targetSummary) {
         String safeSummary = (targetSummary == null || targetSummary.isBlank()) ? "target" : targetSummary;
         if (!isFiniteVec(eyePos) || !isFiniteVec(targetPos)) {
-            return new GazeAngles(0.0F, 0.0F, new Vec3(0.0, 0.0, 1.0), safeSummary);
+            return new GazeAngles(0.0F, 0.0F, SOUTH_UNIT_VEC, safeSummary);
         }
         double dx = targetPos.x - eyePos.x;
         double dy = targetPos.y - eyePos.y;
@@ -91,7 +126,7 @@ public final class CompanionGazeController {
         double horiz = Math.hypot(dx, dz);
 
         if (horiz < 1e-9 && Math.abs(dy) < 1e-9) {
-            return new GazeAngles(0.0F, 0.0F, new Vec3(0.0, 0.0, 1.0), safeSummary);
+            return new GazeAngles(0.0F, 0.0F, SOUTH_UNIT_VEC, safeSummary);
         }
 
         float yaw;
@@ -165,63 +200,60 @@ public final class CompanionGazeController {
      * {@code rawDirection} is unrecognized.
      */
     public static GazeAngles anglesFromDirection(String rawDirection, float fallbackYaw) {
-        if (rawDirection == null || rawDirection.isBlank()) {
+        if (rawDirection == null || rawDirection.isEmpty()) {
             return null;
         }
-        String norm = rawDirection.trim().toLowerCase(Locale.ROOT)
-                .replace('-', '_')
-                .replace(' ', '_');
-        float yaw;
-        float pitch = 0.0F;
-        String canonical;
-        switch (norm) {
-            case "north", "nord", "n" -> {
-                yaw = -180.0F;
-                canonical = "north";
+        GazeAngles direct = HORIZONTAL_DIRECTION_CACHE.get(rawDirection);
+        if (direct != null) {
+            return direct;
+        }
+        int start = 0;
+        int end = rawDirection.length();
+        while (start < end && rawDirection.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && rawDirection.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        if (start >= end) {
+            return null;
+        }
+
+        // Fast zero-alloc check for vertical directions before normalizing compound keys
+        int len = end - start;
+        if (len <= 6) {
+            if (equalsIgnoreCaseSlice(rawDirection, start, end, "up")
+                    || equalsIgnoreCaseSlice(rawDirection, start, end, "su")
+                    || equalsIgnoreCaseSlice(rawDirection, start, end, "alto")
+                    || equalsIgnoreCaseSlice(rawDirection, start, end, "sky")
+                    || equalsIgnoreCaseSlice(rawDirection, start, end, "cielo")) {
+                float yaw = wrapDegrees(fallbackYaw);
+                return new GazeAngles(yaw, MIN_PITCH, lookDirectionFromAngles(yaw, MIN_PITCH), "direction:up");
             }
-            case "south", "sud", "s" -> {
-                yaw = 0.0F;
-                canonical = "south";
-            }
-            case "east", "est", "e" -> {
-                yaw = -90.0F;
-                canonical = "east";
-            }
-            case "west", "ovest", "w", "o" -> {
-                yaw = 90.0F;
-                canonical = "west";
-            }
-            case "northeast", "north_east", "nordest", "nord_est", "ne" -> {
-                yaw = -135.0F;
-                canonical = "northeast";
-            }
-            case "southeast", "south_east", "sudest", "sud_est", "se" -> {
-                yaw = -45.0F;
-                canonical = "southeast";
-            }
-            case "southwest", "south_west", "sudovest", "sud_ovest", "sw", "so" -> {
-                yaw = 45.0F;
-                canonical = "southwest";
-            }
-            case "northwest", "north_west", "nordovest", "nord_ovest", "nw", "no" -> {
-                yaw = 135.0F;
-                canonical = "northwest";
-            }
-            case "up", "su", "alto", "sky", "cielo" -> {
-                yaw = wrapDegrees(fallbackYaw);
-                pitch = MIN_PITCH;
-                canonical = "up";
-            }
-            case "down", "giu", "giù", "basso", "ground", "terra" -> {
-                yaw = wrapDegrees(fallbackYaw);
-                pitch = MAX_PITCH;
-                canonical = "down";
-            }
-            default -> {
-                return null;
+            if (equalsIgnoreCaseSlice(rawDirection, start, end, "down")
+                    || equalsIgnoreCaseSlice(rawDirection, start, end, "giu")
+                    || equalsIgnoreCaseSlice(rawDirection, start, end, "gi\u00f9")
+                    || equalsIgnoreCaseSlice(rawDirection, start, end, "basso")
+                    || equalsIgnoreCaseSlice(rawDirection, start, end, "ground")
+                    || equalsIgnoreCaseSlice(rawDirection, start, end, "terra")) {
+                float yaw = wrapDegrees(fallbackYaw);
+                return new GazeAngles(yaw, MAX_PITCH, lookDirectionFromAngles(yaw, MAX_PITCH), "direction:down");
             }
         }
-        return new GazeAngles(yaw, pitch, lookDirectionFromAngles(yaw, pitch), "direction:" + canonical);
+
+        // Normalize ASCII lowercase + '-'/' ' -> '_' once
+        char[] buf = new char[len];
+        for (int i = 0; i < len; i++) {
+            char c = rawDirection.charAt(start + i);
+            if (c == '-' || c == ' ') {
+                buf[i] = '_';
+            } else if (c >= 'A' && c <= 'Z') {
+                buf[i] = (char) (c + 32);
+            } else {
+                buf[i] = Character.toLowerCase(c);
+            }
+        }
+        return HORIZONTAL_DIRECTION_CACHE.get(new String(buf));
     }
 
     /**
@@ -272,34 +304,68 @@ public final class CompanionGazeController {
                 && explicitHitPos.distanceToSqr(companionEye) >= MIN_DISTINCT_TARGET_DIST_SQ) {
             return explicitHitPos;
         }
-        Vec3 eye = isFiniteVec(companionEye) ? companionEye : Vec3.ZERO;
-        Vec3 dir = (angles != null && isFiniteVec(angles.lookDir()) && angles.lookDir().lengthSqr() > 1e-8)
-                ? angles.lookDir().normalize()
-                : new Vec3(0.0, 0.0, 1.0);
+        double ex = isFiniteVec(companionEye) ? companionEye.x : 0.0;
+        double ey = isFiniteVec(companionEye) ? companionEye.y : 0.0;
+        double ez = isFiniteVec(companionEye) ? companionEye.z : 0.0;
+        double dx = 0.0;
+        double dy = 0.0;
+        double dz = 1.0;
+        if (angles != null && isFiniteVec(angles.lookDir())) {
+            Vec3 d = angles.lookDir();
+            double lenSq = d.x * d.x + d.y * d.y + d.z * d.z;
+            if (lenSq > 1e-8) {
+                if (Math.abs(lenSq - 1.0) < 1e-7) {
+                    dx = d.x;
+                    dy = d.y;
+                    dz = d.z;
+                } else {
+                    double invLen = 1.0 / Math.sqrt(lenSq);
+                    dx = d.x * invLen;
+                    dy = d.y * invLen;
+                    dz = d.z * invLen;
+                }
+            }
+        }
         double dist = (Double.isFinite(projectionRange) && projectionRange > 0.5)
                 ? projectionRange
                 : DEFAULT_DIRECTION_PROJECTION_DIST;
-        return eye.add(dir.scale(dist));
+        return new Vec3(ex + dx * dist, ey + dy * dist, ez + dz * dist);
     }
 
     /**
      * Pure-Java detector for transparent glass/window blocks that gaze raycasts should look through
-     * rather than stopping on the pane itself.
+     * rather than stopping on the pane itself. Zero-allocation ASCII scan.
      */
     public static boolean isTransparentWindowBlockId(String blockId) {
-        if (blockId == null || blockId.isBlank()) {
+        if (blockId == null || blockId.isEmpty()) {
             return false;
         }
-        String low = blockId.trim().toLowerCase(Locale.ROOT);
-        int colon = low.indexOf(':');
-        String path = colon >= 0 ? low.substring(colon + 1) : low;
-        if (path.contains("cutter") || path.contains("blower") || path.contains("table")
-                || path.contains("furnace") || path.contains("bench") || path.contains("machine")
-                || path.contains("generator") || path.contains("spyglass")
-                || path.contains("hourglass") || path.contains("bottle")) {
+        int start = 0;
+        int end = blockId.length();
+        while (start < end && blockId.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && blockId.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        if (start >= end) {
             return false;
         }
-        return path.contains("glass") || path.contains("window");
+        int colon = blockId.indexOf(':', start);
+        int pathStart = (colon >= 0 && colon < end) ? (colon + 1) : start;
+        if (pathStart >= end) {
+            return false;
+        }
+        if (!containsIgnoreCaseAscii(blockId, pathStart, end, "glass")
+                && !containsIgnoreCaseAscii(blockId, pathStart, end, "window")) {
+            return false;
+        }
+        for (String excl : TRANSPARENT_WINDOW_EXCLUSIONS) {
+            if (containsIgnoreCaseAscii(blockId, pathStart, end, excl)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -335,13 +401,17 @@ public final class CompanionGazeController {
         double step = (Double.isFinite(tMinExit) && tMinExit > 0.0)
                 ? Math.max(0.05, Math.min(tMinExit + 0.02, 2.0))
                 : 0.25;
-        return hitLoc.add(rayDir.scale(step));
+        return new Vec3(
+                hitLoc.x + rayDir.x * step,
+                hitLoc.y + rayDir.y * step,
+                hitLoc.z + rayDir.z * step
+        );
     }
 
     /**
      * Applies resolved gaze angles cleanly to {@code companion}'s head, body, pitch, and
      * {@code LookControl} so synced multiplayer clients immediately see her turn her head AND her
-     * POV camera aims straight at {@code targetPos}.
+     * POV camera aims straight at {@code targetPos}. Zero-allocation hot path.
      */
     public static void applyGaze(OalgoCompanionEntity companion, GazeAngles angles, Vec3 targetPos) {
         if (companion == null || angles == null) {
@@ -349,15 +419,65 @@ public final class CompanionGazeController {
         }
         float yaw = wrapDegrees(angles.yaw());
         float pitch = clampPitch(angles.pitch());
-        Vec3 resolvedTarget = resolveTargetPoint(
-                companion.getEyePosition(), angles, targetPos, DEFAULT_DIRECTION_PROJECTION_DIST);
+        double ex = companion.getX();
+        double ey = companion.getEyeY();
+        double ez = companion.getZ();
+        double tx;
+        double ty;
+        double tz;
+        if (isFiniteVec(targetPos) && Double.isFinite(ex) && Double.isFinite(ey) && Double.isFinite(ez)) {
+            double ddx = targetPos.x - ex;
+            double ddy = targetPos.y - ey;
+            double ddz = targetPos.z - ez;
+            if (ddx * ddx + ddy * ddy + ddz * ddz >= MIN_DISTINCT_TARGET_DIST_SQ) {
+                tx = targetPos.x;
+                ty = targetPos.y;
+                tz = targetPos.z;
+            } else {
+                Vec3 dir = angles.lookDir();
+                double lx = 0.0;
+                double ly = 0.0;
+                double lz = 1.0;
+                if (isFiniteVec(dir)) {
+                    double lenSq = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
+                    if (lenSq > 1e-8) {
+                        double inv = Math.abs(lenSq - 1.0) < 1e-7 ? 1.0 : (1.0 / Math.sqrt(lenSq));
+                        lx = dir.x * inv;
+                        ly = dir.y * inv;
+                        lz = dir.z * inv;
+                    }
+                }
+                tx = ex + lx * DEFAULT_DIRECTION_PROJECTION_DIST;
+                ty = ey + ly * DEFAULT_DIRECTION_PROJECTION_DIST;
+                tz = ez + lz * DEFAULT_DIRECTION_PROJECTION_DIST;
+            }
+        } else {
+            double baseX = Double.isFinite(ex) ? ex : 0.0;
+            double baseY = Double.isFinite(ey) ? ey : 0.0;
+            double baseZ = Double.isFinite(ez) ? ez : 0.0;
+            Vec3 dir = angles.lookDir();
+            double lx = 0.0;
+            double ly = 0.0;
+            double lz = 1.0;
+            if (isFiniteVec(dir)) {
+                double lenSq = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
+                if (lenSq > 1e-8) {
+                    double inv = Math.abs(lenSq - 1.0) < 1e-7 ? 1.0 : (1.0 / Math.sqrt(lenSq));
+                    lx = dir.x * inv;
+                    ly = dir.y * inv;
+                    lz = dir.z * inv;
+                }
+            }
+            tx = baseX + lx * DEFAULT_DIRECTION_PROJECTION_DIST;
+            ty = baseY + ly * DEFAULT_DIRECTION_PROJECTION_DIST;
+            tz = baseZ + lz * DEFAULT_DIRECTION_PROJECTION_DIST;
+        }
 
         companion.setYRot(yaw);
         companion.setYBodyRot(yaw);
         companion.setYHeadRot(yaw);
         companion.setXRot(pitch);
-        companion.getLookControl().setLookAt(
-                resolvedTarget.x, resolvedTarget.y, resolvedTarget.z, 180.0F, 90.0F);
+        companion.getLookControl().setLookAt(tx, ty, tz, 180.0F, 90.0F);
     }
 
     /**
@@ -425,7 +545,7 @@ public final class CompanionGazeController {
                     ? clampPitch((float) JsonUtil.getDouble(p, "pitch", 0.0))
                     : (hasYaw ? 0.0F : clampPitch(companion.getXRot()));
             Vec3 lookDir = lookDirectionFromAngles(yaw, pitch);
-            String summary = String.format(Locale.ROOT, "angles (yaw=%.1f, pitch=%.1f)", yaw, pitch);
+            String summary = formatAnglesSummary(yaw, pitch);
             GazeAngles angles = new GazeAngles(yaw, pitch, lookDir, summary);
             Vec3 targetPos = resolveTargetPoint(companionEye, angles, null, DEFAULT_DIRECTION_PROJECTION_DIST);
             return finishLook(companion, companionEye, angles, targetPos, "angles", null, null);
@@ -479,16 +599,43 @@ public final class CompanionGazeController {
         float ownerYaw = wrapDegrees(owner.getYRot());
         float ownerPitch = clampPitch(owner.getXRot());
         Vec3 ownerLook = owner.getLookAngle();
-        if (!isFiniteVec(ownerLook) || ownerLook.lengthSqr() < 1e-8) {
+        double lx;
+        double ly;
+        double lz;
+        if (!isFiniteVec(ownerLook)) {
             ownerLook = lookDirectionFromAngles(ownerYaw, ownerPitch);
+            lx = ownerLook.x;
+            ly = ownerLook.y;
+            lz = ownerLook.z;
         } else {
-            ownerLook = ownerLook.normalize();
+            double lenSq = ownerLook.x * ownerLook.x + ownerLook.y * ownerLook.y + ownerLook.z * ownerLook.z;
+            if (lenSq < 1e-8) {
+                ownerLook = lookDirectionFromAngles(ownerYaw, ownerPitch);
+                lx = ownerLook.x;
+                ly = ownerLook.y;
+                lz = ownerLook.z;
+            } else if (Math.abs(lenSq - 1.0) < 1e-7) {
+                lx = ownerLook.x;
+                ly = ownerLook.y;
+                lz = ownerLook.z;
+            } else {
+                double inv = 1.0 / Math.sqrt(lenSq);
+                lx = ownerLook.x * inv;
+                ly = ownerLook.y * inv;
+                lz = ownerLook.z * inv;
+                ownerLook = new Vec3(lx, ly, lz);
+            }
         }
 
         // Raycast blocks from owner's eyes, stepping transparently through glass/window blocks.
-        Vec3 rayEnd = ownerEye.add(ownerLook.scale(maxRange));
+        Vec3 rayEnd = new Vec3(
+                ownerEye.x + lx * maxRange,
+                ownerEye.y + ly * maxRange,
+                ownerEye.z + lz * maxRange
+        );
         Vec3 segStart = ownerEye;
         double remaining = maxRange;
+        double maxAdvSq = (maxRange - 0.1) * (maxRange - 0.1);
         BlockHitResult finalBlockHit = null;
         String hitBlockId = null;
         boolean throughWindow = false;
@@ -511,12 +658,12 @@ public final class CompanionGazeController {
             if (isTransparentWindowBlockId(blockId)) {
                 throughWindow = true;
                 Vec3 nextStart = stepPastBlock(hit.getLocation(), ownerLook, bPos);
-                double advanced = nextStart.distanceTo(ownerEye);
-                if (advanced >= maxRange - 0.1) {
+                double advSq = nextStart.distanceToSqr(ownerEye);
+                if (advSq >= maxAdvSq) {
                     break;
                 }
                 segStart = nextStart;
-                remaining = maxRange - advanced;
+                remaining = maxRange - Math.sqrt(advSq);
                 continue;
             }
             finalBlockHit = hit;
@@ -528,8 +675,10 @@ public final class CompanionGazeController {
         double blockDist = finalBlockHit != null
                 ? finalBlockHit.getLocation().distanceTo(ownerEye)
                 : maxRange;
-        Vec3 entEnd = ownerEye.add(ownerLook.scale(blockDist));
-        AABB searchBox = owner.getBoundingBox().expandTowards(ownerLook.scale(blockDist)).inflate(1.0);
+        Vec3 entEnd = finalBlockHit != null
+                ? new Vec3(ownerEye.x + lx * blockDist, ownerEye.y + ly * blockDist, ownerEye.z + lz * blockDist)
+                : rayEnd;
+        AABB searchBox = owner.getBoundingBox().expandTowards(lx * blockDist, ly * blockDist, lz * blockDist).inflate(1.0);
         EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(
                 owner,
                 ownerEye,
@@ -736,7 +885,6 @@ public final class CompanionGazeController {
     }
 
     private static ServerPlayer resolvePlayerByName(ServerLevel level, String query) {
-        String lower = query.toLowerCase(Locale.ROOT);
         ServerPlayer partial = null;
         for (ServerPlayer player : level.players()) {
             if (player == null || !player.isAlive() || player.isRemoved()) {
@@ -746,7 +894,7 @@ public final class CompanionGazeController {
             if (name.equalsIgnoreCase(query)) {
                 return player;
             }
-            if (partial == null && name.toLowerCase(Locale.ROOT).contains(lower)) {
+            if (partial == null && containsIgnoreCase(name, query)) {
                 partial = player;
             }
         }
@@ -758,35 +906,49 @@ public final class CompanionGazeController {
             OalgoCompanionEntity companion,
             String query
     ) {
-        String lower = query.toLowerCase(Locale.ROOT);
         AABB box = companion.getBoundingBox().inflate(ENTITY_SEARCH_RADIUS);
         List<Entity> candidates = level.getEntities(
                 companion,
                 box,
                 e -> e != null && e != companion && e.isAlive() && !e.isRemoved() && !e.isSpectator()
         );
-        candidates.sort(Comparator.comparingDouble(companion::distanceToSqr));
 
+        Entity bestExact = null;
+        double bestExactDistSq = Double.POSITIVE_INFINITY;
         Entity bestPartial = null;
         int bestPartialPriority = Integer.MAX_VALUE;
-        for (Entity e : candidates) {
-            String name = e.getName().getString().toLowerCase(Locale.ROOT);
-            Identifier typeKey = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
-            String typeId = typeKey != null ? typeKey.toString().toLowerCase(Locale.ROOT) : "";
-            String typePath = typeKey != null ? typeKey.getPath().toLowerCase(Locale.ROOT) : "";
+        double bestPartialDistSq = Double.POSITIVE_INFINITY;
 
-            if (name.equals(lower) || typeId.equals(lower) || typePath.equals(lower)) {
-                return e;
+        for (int i = 0, n = candidates.size(); i < n; i++) {
+            Entity e = candidates.get(i);
+            double dSq = companion.distanceToSqr(e);
+            String name = e.getName().getString();
+            Identifier typeKey = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+            String typeId = typeKey != null ? typeKey.toString() : "";
+            String typePath = typeKey != null ? typeKey.getPath() : "";
+
+            if (name.equalsIgnoreCase(query) || typeId.equalsIgnoreCase(query) || typePath.equalsIgnoreCase(query)) {
+                if (dSq < bestExactDistSq) {
+                    bestExactDistSq = dSq;
+                    bestExact = e;
+                }
+                continue;
             }
-            if (name.contains(lower) || typeId.contains(lower) || typePath.contains(lower)) {
+            if (bestExact == null) {
                 int priority = (e instanceof LivingEntity) ? 0 : 1;
-                if (priority < bestPartialPriority) {
-                    bestPartialPriority = priority;
-                    bestPartial = e;
+                if (priority < bestPartialPriority
+                        || (priority == bestPartialPriority && dSq < bestPartialDistSq)) {
+                    if (containsIgnoreCase(name, query)
+                            || containsIgnoreCase(typeId, query)
+                            || containsIgnoreCase(typePath, query)) {
+                        bestPartialPriority = priority;
+                        bestPartialDistSq = dSq;
+                        bestPartial = e;
+                    }
                 }
             }
         }
-        return bestPartial;
+        return bestExact != null ? bestExact : bestPartial;
     }
 
     private static boolean hasExplicitCoords(JsonObject p) {
@@ -864,7 +1026,128 @@ public final class CompanionGazeController {
     }
 
     private static String formatCoords(Vec3 pos) {
-        return String.format(Locale.ROOT, "(%.2f, %.2f, %.2f)", pos.x, pos.y, pos.z);
+        if (Math.abs(pos.x) > 1e14 || Math.abs(pos.y) > 1e14 || Math.abs(pos.z) > 1e14) {
+            return String.format(Locale.ROOT, "(%.2f, %.2f, %.2f)", pos.x, pos.y, pos.z);
+        }
+        StringBuilder sb = new StringBuilder(32);
+        sb.append('(');
+        appendFixed2(sb, pos.x);
+        sb.append(", ");
+        appendFixed2(sb, pos.y);
+        sb.append(", ");
+        appendFixed2(sb, pos.z);
+        sb.append(')');
+        return sb.toString();
+    }
+
+    private static String formatAnglesSummary(float yaw, float pitch) {
+        StringBuilder sb = new StringBuilder(36);
+        sb.append("angles (yaw=");
+        appendFixed1(sb, yaw);
+        sb.append(", pitch=");
+        appendFixed1(sb, pitch);
+        sb.append(')');
+        return sb.toString();
+    }
+
+    private static void appendFixed2(StringBuilder sb, double v) {
+        if (!Double.isFinite(v)) {
+            sb.append("0.00");
+            return;
+        }
+        if (v < 0.0 || Double.doubleToRawLongBits(v) < 0L) {
+            sb.append('-');
+        }
+        long scaled = Math.round(Math.abs(v) * 100.0);
+        long whole = scaled / 100L;
+        long frac = scaled % 100L;
+        sb.append(whole).append('.');
+        if (frac < 10L) {
+            sb.append('0');
+        }
+        sb.append(frac);
+    }
+
+    private static void appendFixed1(StringBuilder sb, float v) {
+        if (!Float.isFinite(v)) {
+            sb.append("0.0");
+            return;
+        }
+        if (v < 0.0F || Float.floatToRawIntBits(v) < 0) {
+            sb.append('-');
+        }
+        long scaled = Math.round(Math.abs((double) v) * 10.0);
+        sb.append(scaled / 10L).append('.').append(scaled % 10L);
+    }
+
+    private static boolean equalsIgnoreCaseSlice(String s, int start, int end, String lowerNeedle) {
+        int nLen = lowerNeedle.length();
+        if (end - start != nLen) {
+            return false;
+        }
+        for (int i = 0; i < nLen; i++) {
+            char c = s.charAt(start + i);
+            char nc = lowerNeedle.charAt(i);
+            if (c != nc) {
+                char lc = (c >= 'A' && c <= 'Z') ? (char) (c + 32) : Character.toLowerCase(c);
+                if (lc != nc) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean containsIgnoreCaseAscii(String haystack, int hStart, int hEnd, String lowerNeedle) {
+        int nLen = lowerNeedle.length();
+        if (nLen == 0) {
+            return true;
+        }
+        int limit = hEnd - nLen;
+        if (limit < hStart) {
+            return false;
+        }
+        char first = lowerNeedle.charAt(0);
+        char firstUpper = (first >= 'a' && first <= 'z') ? (char) (first - 32) : first;
+        for (int i = hStart; i <= limit; i++) {
+            char c = haystack.charAt(i);
+            if (c == first || c == firstUpper) {
+                int j = 1;
+                while (j < nLen) {
+                    char hc = haystack.charAt(i + j);
+                    char nc = lowerNeedle.charAt(j);
+                    if (hc != nc && (hc < 'A' || hc > 'Z' || (char) (hc + 32) != nc)) {
+                        break;
+                    }
+                    j++;
+                }
+                if (j == nLen) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean containsIgnoreCase(String haystack, String needle) {
+        if (haystack == null || needle == null) {
+            return false;
+        }
+        int nLen = needle.length();
+        if (nLen == 0) {
+            return true;
+        }
+        int hLen = haystack.length();
+        if (nLen > hLen) {
+            return false;
+        }
+        int limit = hLen - nLen;
+        for (int i = 0; i <= limit; i++) {
+            if (haystack.regionMatches(true, i, needle, 0, nLen)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static JsonArray vec3Array(Vec3 v) {

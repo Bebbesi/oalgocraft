@@ -11,13 +11,13 @@ import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.core.MindMainThreadExecutor;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -55,7 +55,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.settings.KeyModifier;
@@ -79,9 +81,28 @@ public final class UiController {
     private static final int MAX_HOLD_TICKS = 6000;
     private static final int SDL_KEYCODE_SCANCODE_MASK = 1 << 30;
     private static final long TICK_WAIT_MARGIN_MS = 3000L;
+    private static final int GLFW_TABLE_SIZE = 350;
+    private static final int MAX_ITEM_ID_CACHE_SIZE = 512;
+
+    private static final InputConstants.Key[] EMPTY_INPUT_KEYS = new InputConstants.Key[0];
+    private static final ConcurrentHashMap<String, Item> ITEM_BY_ID_CACHE = new ConcurrentHashMap<>(64);
+
+    // Zero-alloc cached SlotActionSpec singletons for all standard container inputs & buttons.
+    private static final SlotActionSpec SPEC_PICKUP_LEFT = new SlotActionSpec(ContainerInput.PICKUP, 0);
+    private static final SlotActionSpec SPEC_PICKUP_RIGHT = new SlotActionSpec(ContainerInput.PICKUP, 1);
+    private static final SlotActionSpec SPEC_QUICK_MOVE_LEFT = new SlotActionSpec(ContainerInput.QUICK_MOVE, 0);
+    private static final SlotActionSpec SPEC_QUICK_MOVE_RIGHT = new SlotActionSpec(ContainerInput.QUICK_MOVE, 1);
+    private static final SlotActionSpec[] SPEC_SWAP_HOTBAR = buildSwapSpecs();
+    private static final SlotActionSpec SPEC_SWAP_OFFHAND = new SlotActionSpec(ContainerInput.SWAP, 40);
+    private static final SlotActionSpec SPEC_CLONE_MIDDLE = new SlotActionSpec(ContainerInput.CLONE, 2);
+    private static final SlotActionSpec SPEC_THROW_ONE = new SlotActionSpec(ContainerInput.THROW, 0);
+    private static final SlotActionSpec SPEC_THROW_STACK = new SlotActionSpec(ContainerInput.THROW, 1);
+    private static final SlotActionSpec[] SPEC_QUICK_CRAFT = buildQuickCraftSpecs();
+    private static final SlotActionSpec SPEC_PICKUP_ALL = new SlotActionSpec(ContainerInput.PICKUP_ALL, 0);
+    private static final String[] CONTAINER_INPUT_LOWER_NAMES = buildContainerInputLowerNames();
 
     private static final Map<String, KeySpec> KEY_NAME_MAP = buildKeyNameMap();
-    private static final Map<Integer, KeySpec> GLFW_KEY_MAP = buildGlfwKeyMap();
+    private static final KeySpec[] GLFW_KEY_TABLE = buildGlfwKeyTable();
 
     private final MindContext context;
     private final AtomicBoolean tickRegistered = new AtomicBoolean(false);
@@ -213,20 +234,12 @@ public final class UiController {
         }
 
         if (!pendingWaits.isEmpty()) {
+            PendingTickWait singleCompleted = null;
             List<PendingTickWait> completed = null;
             for (PendingTickWait wait : pendingWaits) {
-                if (wait.future.isDone()) {
-                    if (completed == null) {
-                        completed = new ArrayList<>();
-                    }
-                    completed.add(wait);
-                    continue;
-                }
-                if (--wait.remainingTicks <= 0) {
-                    if (completed == null) {
-                        completed = new ArrayList<>();
-                    }
-                    completed.add(wait);
+                boolean done = wait.future.isDone();
+                if (!done && --wait.remainingTicks <= 0) {
+                    done = true;
                     try {
                         Minecraft mc = Minecraft.getInstance();
                         wait.future.complete(wait.callback.apply(mc));
@@ -234,8 +247,22 @@ public final class UiController {
                         wait.future.completeExceptionally(t);
                     }
                 }
+                if (done) {
+                    if (singleCompleted == null && completed == null) {
+                        singleCompleted = wait;
+                    } else {
+                        if (completed == null) {
+                            completed = new ArrayList<>(4);
+                            completed.add(singleCompleted);
+                            singleCompleted = null;
+                        }
+                        completed.add(wait);
+                    }
+                }
             }
-            if (completed != null) {
+            if (singleCompleted != null) {
+                pendingWaits.remove(singleCompleted);
+            } else if (completed != null) {
                 pendingWaits.removeAll(completed);
             }
         }
@@ -677,7 +704,7 @@ public final class UiController {
             JsonObject res = JsonUtil.ok();
             res.addProperty("containerId", containerId);
             res.addProperty("slotIndex", slotIndex);
-            res.addProperty("action", actionSpec.input.name().toLowerCase(Locale.ROOT));
+            res.addProperty("action", CONTAINER_INPUT_LOWER_NAMES[actionSpec.input.ordinal()]);
             res.addProperty("button", actionSpec.button);
             res.addProperty("waitTicks", waitTicks);
             if (beforeSlot != null) {
@@ -1696,13 +1723,32 @@ public final class UiController {
             "getOptionalJeiRuntime", "getJeiRuntime", "getInstance"
     };
     private static final Map<String, Optional<MethodHandle>> JEI_RUNTIME_GETTER_CACHE = new ConcurrentHashMap<>();
-    private static final Map<String, Optional<MethodHandle>> REFLECT_MEMBER_CACHE = new ConcurrentHashMap<>();
+    private static final ClassValue<ConcurrentHashMap<String, Optional<MethodHandle>>> NO_ARG_METHOD_CACHE =
+            new ClassValue<>() {
+                @Override
+                protected ConcurrentHashMap<String, Optional<MethodHandle>> computeValue(Class<?> type) {
+                    return new ConcurrentHashMap<>(8);
+                }
+            };
+    private static final ClassValue<ConcurrentHashMap<String, Optional<MethodHandle>>> FIELD_GETTER_CACHE =
+            new ClassValue<>() {
+                @Override
+                protected ConcurrentHashMap<String, Optional<MethodHandle>> computeValue(Class<?> type) {
+                    return new ConcurrentHashMap<>(8);
+                }
+            };
+    private static final ClassValue<ConcurrentHashMap<String, Optional<MethodHandle>>> STRING_ARG_METHOD_CACHE =
+            new ClassValue<>() {
+                @Override
+                protected ConcurrentHashMap<String, Optional<MethodHandle>> computeValue(Class<?> type) {
+                    return new ConcurrentHashMap<>(4);
+                }
+            };
 
     private static MethodHandle cachedNoArgHandle(Class<?> cls, String methodName) {
-        String key = cls.getName() + "#" + methodName;
-        return REFLECT_MEMBER_CACHE.computeIfAbsent(key, k -> {
+        return NO_ARG_METHOD_CACHE.get(cls).computeIfAbsent(methodName, name -> {
             try {
-                Method m = cls.getMethod(methodName);
+                Method m = cls.getMethod(name);
                 return Optional.of(MethodHandles.publicLookup().unreflect(m));
             } catch (Throwable ignored) {
                 return Optional.empty();
@@ -1711,8 +1757,18 @@ public final class UiController {
     }
 
     private static MethodHandle cachedOneArgHandle(Class<?> cls, String methodName, Class<?> argType) {
-        String key = cls.getName() + "#" + methodName + "(" + argType.getName() + ")";
-        return REFLECT_MEMBER_CACHE.computeIfAbsent(key, k -> {
+        if (argType == String.class) {
+            return STRING_ARG_METHOD_CACHE.get(cls).computeIfAbsent(methodName, name -> {
+                try {
+                    Method m = cls.getMethod(name, String.class);
+                    return Optional.of(MethodHandles.publicLookup().unreflect(m));
+                } catch (Throwable ignored) {
+                    return Optional.empty();
+                }
+            }).orElse(null);
+        }
+        String key = methodName + "(" + argType.getName() + ")";
+        return STRING_ARG_METHOD_CACHE.get(cls).computeIfAbsent(key, k -> {
             try {
                 Method m = cls.getMethod(methodName, argType);
                 return Optional.of(MethodHandles.publicLookup().unreflect(m));
@@ -1723,10 +1779,9 @@ public final class UiController {
     }
 
     private static MethodHandle cachedFieldGetterHandle(Class<?> cls, String fieldName) {
-        String key = cls.getName() + "@" + fieldName;
-        return REFLECT_MEMBER_CACHE.computeIfAbsent(key, k -> {
+        return FIELD_GETTER_CACHE.get(cls).computeIfAbsent(fieldName, name -> {
             try {
-                Field f = findField(cls, fieldName);
+                Field f = findField(cls, name);
                 if (f == null) {
                     return Optional.empty();
                 }
@@ -2026,15 +2081,43 @@ public final class UiController {
      * In {@code "sdl"} scheme, {@code 1}=left, {@code 2}=middle, {@code 3}=right directly.
      */
     public static int resolveMouseButton(int buttonValue, String buttonName, String scheme) {
-        if (buttonName != null && !buttonName.isBlank()) {
-            return switch (buttonName.trim().toLowerCase(Locale.ROOT)) {
-                case "left", "lmb", "primary" -> InputConstants.MOUSE_BUTTON_LEFT;
-                case "right", "rmb", "secondary" -> InputConstants.MOUSE_BUTTON_RIGHT;
-                case "middle", "mmb" -> InputConstants.MOUSE_BUTTON_MIDDLE;
-                case "mouse4", "x1", "back" -> InputConstants.MOUSE_BUTTON_4;
-                case "mouse5", "x2", "forward" -> InputConstants.MOUSE_BUTTON_5;
-                default -> InputConstants.MOUSE_BUTTON_LEFT;
-            };
+        if (buttonName != null) {
+            int start = 0;
+            int end = buttonName.length();
+            while (start < end && buttonName.charAt(start) <= ' ') {
+                start++;
+            }
+            while (end > start && buttonName.charAt(end - 1) <= ' ') {
+                end--;
+            }
+            int len = end - start;
+            if (len > 0) {
+                if (equalsAsciiLower(buttonName, start, end, "left")
+                        || equalsAsciiLower(buttonName, start, end, "lmb")
+                        || equalsAsciiLower(buttonName, start, end, "primary")) {
+                    return InputConstants.MOUSE_BUTTON_LEFT;
+                }
+                if (equalsAsciiLower(buttonName, start, end, "right")
+                        || equalsAsciiLower(buttonName, start, end, "rmb")
+                        || equalsAsciiLower(buttonName, start, end, "secondary")) {
+                    return InputConstants.MOUSE_BUTTON_RIGHT;
+                }
+                if (equalsAsciiLower(buttonName, start, end, "middle")
+                        || equalsAsciiLower(buttonName, start, end, "mmb")) {
+                    return InputConstants.MOUSE_BUTTON_MIDDLE;
+                }
+                if (equalsAsciiLower(buttonName, start, end, "mouse4")
+                        || equalsAsciiLower(buttonName, start, end, "x1")
+                        || equalsAsciiLower(buttonName, start, end, "back")) {
+                    return InputConstants.MOUSE_BUTTON_4;
+                }
+                if (equalsAsciiLower(buttonName, start, end, "mouse5")
+                        || equalsAsciiLower(buttonName, start, end, "x2")
+                        || equalsAsciiLower(buttonName, start, end, "forward")) {
+                    return InputConstants.MOUSE_BUTTON_5;
+                }
+                return InputConstants.MOUSE_BUTTON_LEFT;
+            }
         }
         if ("sdl".equalsIgnoreCase(scheme)) {
             return (buttonValue >= 1 && buttonValue <= 8) ? buttonValue : InputConstants.MOUSE_BUTTON_LEFT;
@@ -2082,19 +2165,58 @@ public final class UiController {
      * {@code raw} is null/blank, or {@code null} when {@code raw} is unrecognized.
      */
     public static KeyModifier parseKeyModifier(String raw, KeyModifier fallback) {
-        if (raw == null || raw.isBlank()) {
+        if (raw == null) {
             return fallback != null ? fallback : KeyModifier.NONE;
         }
-        String norm = raw.trim().toUpperCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
-        return switch (norm) {
-            case "NONE", "NO", "FALSE", "UNMODIFIED" -> KeyModifier.NONE;
-            case "ALT", "LALT", "RALT", "LEFT_ALT", "RIGHT_ALT", "OPTION" -> KeyModifier.ALT;
-            case "CTRL", "CONTROL", "LCTRL", "RCTRL", "LEFT_CONTROL", "RIGHT_CONTROL" -> KeyModifier.CONTROL;
-            case "CONTROL_OR_COMMAND", "CTRL_OR_CMD", "COMMAND", "CMD", "META", "SUPER" ->
-                    KeyModifier.CONTROL_OR_COMMAND;
-            case "SHIFT", "LSHIFT", "RSHIFT", "LEFT_SHIFT", "RIGHT_SHIFT" -> KeyModifier.SHIFT;
-            default -> null;
-        };
+        int start = 0;
+        int end = raw.length();
+        while (start < end && raw.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && raw.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        if (start == end) {
+            return fallback != null ? fallback : KeyModifier.NONE;
+        }
+        if (equalsNormalizedMod(raw, start, end, "none")
+                || equalsNormalizedMod(raw, start, end, "no")
+                || equalsNormalizedMod(raw, start, end, "false")
+                || equalsNormalizedMod(raw, start, end, "unmodified")) {
+            return KeyModifier.NONE;
+        }
+        if (equalsNormalizedMod(raw, start, end, "alt")
+                || equalsNormalizedMod(raw, start, end, "lalt")
+                || equalsNormalizedMod(raw, start, end, "ralt")
+                || equalsNormalizedMod(raw, start, end, "left_alt")
+                || equalsNormalizedMod(raw, start, end, "right_alt")
+                || equalsNormalizedMod(raw, start, end, "option")) {
+            return KeyModifier.ALT;
+        }
+        if (equalsNormalizedMod(raw, start, end, "ctrl")
+                || equalsNormalizedMod(raw, start, end, "control")
+                || equalsNormalizedMod(raw, start, end, "lctrl")
+                || equalsNormalizedMod(raw, start, end, "rctrl")
+                || equalsNormalizedMod(raw, start, end, "left_control")
+                || equalsNormalizedMod(raw, start, end, "right_control")) {
+            return KeyModifier.CONTROL;
+        }
+        if (equalsNormalizedMod(raw, start, end, "control_or_command")
+                || equalsNormalizedMod(raw, start, end, "ctrl_or_cmd")
+                || equalsNormalizedMod(raw, start, end, "command")
+                || equalsNormalizedMod(raw, start, end, "cmd")
+                || equalsNormalizedMod(raw, start, end, "meta")
+                || equalsNormalizedMod(raw, start, end, "super")) {
+            return KeyModifier.CONTROL_OR_COMMAND;
+        }
+        if (equalsNormalizedMod(raw, start, end, "shift")
+                || equalsNormalizedMod(raw, start, end, "lshift")
+                || equalsNormalizedMod(raw, start, end, "rshift")
+                || equalsNormalizedMod(raw, start, end, "left_shift")
+                || equalsNormalizedMod(raw, start, end, "right_shift")) {
+            return KeyModifier.SHIFT;
+        }
+        return null;
     }
 
     /**
@@ -2116,16 +2238,19 @@ public final class UiController {
     /** Returns the platform modifier {@link InputConstants.Key} codes for a NeoForge {@link KeyModifier}. */
     public static InputConstants.Key[] modifierKeysFor(KeyModifier modifier) {
         if (modifier == null || modifier == KeyModifier.NONE) {
-            return new InputConstants.Key[0];
+            return EMPTY_INPUT_KEYS;
         }
         InputConstants.Key[] codes = modifier.codes();
-        return codes != null ? codes.clone() : new InputConstants.Key[0];
+        return codes != null && codes.length > 0 ? codes.clone() : EMPTY_INPUT_KEYS;
     }
 
-    /** Returns the primary (left-hand) modifier key for a NeoForge {@link KeyModifier}, or {@code null} for {@code NONE}. */
+    /** Returns the primary (left-hand) modifier key for a NeoForge {@link KeyModifier}, or {@code null} for {@code NONE} (0 B). */
     public static InputConstants.Key primaryModifierKeyFor(KeyModifier modifier) {
-        InputConstants.Key[] codes = modifierKeysFor(modifier);
-        return codes.length > 0 ? codes[0] : null;
+        if (modifier == null || modifier == KeyModifier.NONE) {
+            return null;
+        }
+        InputConstants.Key[] codes = modifier.codes();
+        return codes != null && codes.length > 0 ? codes[0] : null;
     }
 
     /**
@@ -2195,30 +2320,368 @@ public final class UiController {
         return mods;
     }
 
-    /** Parses a container slot action name into MC 26.4 {@link ContainerInput} + button number. */
-    public static SlotActionSpec parseContainerInput(String action, int requestedButton) {
-        String normalized = action != null ? action.trim().toLowerCase(Locale.ROOT) : "pickup";
-        return switch (normalized) {
-            case "pickup", "left_click", "left", "click" ->
-                    new SlotActionSpec(ContainerInput.PICKUP, requestedButton >= 0 ? requestedButton : 0);
-            case "right_click", "right", "half" ->
-                    new SlotActionSpec(ContainerInput.PICKUP, 1);
-            case "quick_move", "shift_click", "shift_left", "shift" ->
-                    new SlotActionSpec(ContainerInput.QUICK_MOVE, requestedButton >= 0 ? requestedButton : 0);
-            case "swap", "hotbar" ->
-                    new SlotActionSpec(ContainerInput.SWAP, requestedButton >= 0 ? requestedButton : 0);
-            case "clone", "middle", "pick" ->
-                    new SlotActionSpec(ContainerInput.CLONE, requestedButton >= 0 ? requestedButton : 2);
-            case "throw", "drop" ->
-                    new SlotActionSpec(ContainerInput.THROW, requestedButton >= 0 ? requestedButton : 0);
-            case "throw_stack", "drop_stack" ->
-                    new SlotActionSpec(ContainerInput.THROW, 1);
-            case "quick_craft", "drag" ->
-                    new SlotActionSpec(ContainerInput.QUICK_CRAFT, requestedButton >= 0 ? requestedButton : 0);
-            case "pickup_all", "double_click", "collect" ->
-                    new SlotActionSpec(ContainerInput.PICKUP_ALL, requestedButton >= 0 ? requestedButton : 0);
-            default -> null;
+    /**
+     * Returns a cached immutable {@link SlotActionSpec} for standard MC 26.4 container inputs
+     * with {@code 0 B} allocation (falling back to a fresh record only for exotic button codes).
+     */
+    public static SlotActionSpec cachedSlotAction(ContainerInput input, int button) {
+        if (input == null) {
+            return null;
+        }
+        return switch (input) {
+            case PICKUP -> button == 0 ? SPEC_PICKUP_LEFT : (button == 1 ? SPEC_PICKUP_RIGHT : new SlotActionSpec(input, button));
+            case QUICK_MOVE -> button == 0 ? SPEC_QUICK_MOVE_LEFT : (button == 1 ? SPEC_QUICK_MOVE_RIGHT : new SlotActionSpec(input, button));
+            case SWAP -> (button >= 0 && button < SPEC_SWAP_HOTBAR.length)
+                    ? SPEC_SWAP_HOTBAR[button]
+                    : (button == 40 ? SPEC_SWAP_OFFHAND : new SlotActionSpec(input, button));
+            case CLONE -> button == 2 ? SPEC_CLONE_MIDDLE : new SlotActionSpec(input, button);
+            case THROW -> button == 0 ? SPEC_THROW_ONE : (button == 1 ? SPEC_THROW_STACK : new SlotActionSpec(input, button));
+            case QUICK_CRAFT -> (button >= 0 && button < SPEC_QUICK_CRAFT.length)
+                    ? SPEC_QUICK_CRAFT[button]
+                    : new SlotActionSpec(input, button);
+            case PICKUP_ALL -> button == 0 ? SPEC_PICKUP_ALL : new SlotActionSpec(input, button);
         };
+    }
+
+    /**
+     * Parses a container slot action name into MC 26.4 {@link ContainerInput} + button number
+     * using zero-allocation ASCII matching and cached {@link SlotActionSpec} singletons.
+     */
+    public static SlotActionSpec parseContainerInput(String action, int requestedButton) {
+        if (action == null) {
+            return cachedSlotAction(ContainerInput.PICKUP, requestedButton >= 0 ? requestedButton : 0);
+        }
+        int start = 0;
+        int end = action.length();
+        while (start < end && action.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && action.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        if (start == end) {
+            return null;
+        }
+        if (equalsAsciiLower(action, start, end, "pickup")
+                || equalsAsciiLower(action, start, end, "left_click")
+                || equalsAsciiLower(action, start, end, "left")
+                || equalsAsciiLower(action, start, end, "click")) {
+            return cachedSlotAction(ContainerInput.PICKUP, requestedButton >= 0 ? requestedButton : 0);
+        }
+        if (equalsAsciiLower(action, start, end, "right_click")
+                || equalsAsciiLower(action, start, end, "right")
+                || equalsAsciiLower(action, start, end, "half")) {
+            return SPEC_PICKUP_RIGHT;
+        }
+        if (equalsAsciiLower(action, start, end, "quick_move")
+                || equalsAsciiLower(action, start, end, "shift_click")
+                || equalsAsciiLower(action, start, end, "shift_left")
+                || equalsAsciiLower(action, start, end, "shift")) {
+            return cachedSlotAction(ContainerInput.QUICK_MOVE, requestedButton >= 0 ? requestedButton : 0);
+        }
+        if (equalsAsciiLower(action, start, end, "shift_right")
+                || equalsAsciiLower(action, start, end, "shift_right_click")) {
+            return SPEC_QUICK_MOVE_RIGHT;
+        }
+        if (equalsAsciiLower(action, start, end, "swap")
+                || equalsAsciiLower(action, start, end, "hotbar")) {
+            return cachedSlotAction(ContainerInput.SWAP, requestedButton >= 0 ? requestedButton : 0);
+        }
+        if (equalsAsciiLower(action, start, end, "offhand")) {
+            return SPEC_SWAP_OFFHAND;
+        }
+        if (equalsAsciiLower(action, start, end, "clone")
+                || equalsAsciiLower(action, start, end, "middle")
+                || equalsAsciiLower(action, start, end, "pick")) {
+            return cachedSlotAction(ContainerInput.CLONE, requestedButton >= 0 ? requestedButton : 2);
+        }
+        if (equalsAsciiLower(action, start, end, "throw")
+                || equalsAsciiLower(action, start, end, "drop")) {
+            return cachedSlotAction(ContainerInput.THROW, requestedButton >= 0 ? requestedButton : 0);
+        }
+        if (equalsAsciiLower(action, start, end, "throw_stack")
+                || equalsAsciiLower(action, start, end, "drop_stack")) {
+            return SPEC_THROW_STACK;
+        }
+        if (equalsAsciiLower(action, start, end, "quick_craft")
+                || equalsAsciiLower(action, start, end, "drag")) {
+            return cachedSlotAction(ContainerInput.QUICK_CRAFT, requestedButton >= 0 ? requestedButton : 0);
+        }
+        if (equalsAsciiLower(action, start, end, "pickup_all")
+                || equalsAsciiLower(action, start, end, "double_click")
+                || equalsAsciiLower(action, start, end, "collect")) {
+            return cachedSlotAction(ContainerInput.PICKUP_ALL, requestedButton >= 0 ? requestedButton : 0);
+        }
+        return null;
+    }
+
+    // -------------------------------------------------------------------------
+    // Zero-Alloc UI Slot Geometry, Lookup & Direct Interaction Helpers
+    // -------------------------------------------------------------------------
+
+    /** Returns true when {@code slotIndex} is valid for a menu of size {@code slotCount} (or outside-drop {@code -999}). */
+    public static boolean isValidSlotIndex(int slotIndex, int slotCount) {
+        return slotIndex == -999 || (slotIndex >= 0 && slotIndex < slotCount);
+    }
+
+    /** Exact MC 26.4 container slot hover hit test ({@code 16x16} slot with 1px hover border; 0 B). */
+    public static boolean slotHitTest(int slotX, int slotY, int guiLeft, int guiTop, double mouseX, double mouseY) {
+        double relX = mouseX - guiLeft;
+        double relY = mouseY - guiTop;
+        return relX >= (slotX - 1) && relX < (slotX + 17)
+                && relY >= (slotY - 1) && relY < (slotY + 17);
+    }
+
+    /** GUI-space X center of a container slot (0 B). */
+    public static double slotCenterX(int guiLeft, int slotX) {
+        return guiLeft + slotX + 8.0;
+    }
+
+    /** GUI-space Y center of a container slot (0 B). */
+    public static double slotCenterY(int guiTop, int slotY) {
+        return guiTop + slotY + 8.0;
+    }
+
+    /** Finds the active slot index under GUI coordinates {@code (mouseX, mouseY)}, or {@code -1} (0 B). */
+    public static int findSlotAtPoint(AbstractContainerMenu menu, int guiLeft, int guiTop, double mouseX, double mouseY) {
+        if (menu == null || menu.slots == null) {
+            return -1;
+        }
+        int n = menu.slots.size();
+        for (int i = 0; i < n; i++) {
+            Slot s = menu.slots.get(i);
+            if (s != null && s.isActive() && slotHitTest(s.x, s.y, guiLeft, guiTop, mouseX, mouseY)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Zero-allocation scan for the first non-empty active slot holding {@code targetItem}
+     * within {@code [startSlot, endSlotExclusive)}, returning {@code -1} if not found.
+     */
+    public static int findSlotByItem(
+            AbstractContainerMenu menu, Item targetItem, int startSlot, int endSlotExclusive) {
+        if (menu == null || menu.slots == null || targetItem == null) {
+            return -1;
+        }
+        int size = menu.slots.size();
+        int from = Math.max(0, startSlot);
+        int to = Math.min(size, endSlotExclusive);
+        for (int i = from; i < to; i++) {
+            Slot s = menu.slots.get(i);
+            if (s == null || !s.isActive()) {
+                continue;
+            }
+            ItemStack st = s.getItem();
+            if (!st.isEmpty() && st.getItem() == targetItem) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Zero-allocation scan for the first non-empty active slot matching {@code targetItemId}
+     * within {@code [startSlot, endSlotExclusive)}, returning {@code -1} if not found.
+     */
+    public static int findSlotByItemId(
+            AbstractContainerMenu menu, String targetItemId, int startSlot, int endSlotExclusive) {
+        if (menu == null || menu.slots == null || targetItemId == null || targetItemId.isBlank()) {
+            return -1;
+        }
+        int size = menu.slots.size();
+        int from = Math.max(0, startSlot);
+        int to = Math.min(size, endSlotExclusive);
+        if (from >= to) {
+            return -1;
+        }
+        Item resolved = resolveItemForSlotQuery(targetItemId);
+        if (resolved != null) {
+            return findSlotByItem(menu, resolved, from, to);
+        }
+        for (int i = from; i < to; i++) {
+            Slot s = menu.slots.get(i);
+            if (s == null || !s.isActive()) {
+                continue;
+            }
+            ItemStack st = s.getItem();
+            if (!st.isEmpty() && slotStackMatches(st, null, targetItemId)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Zero-allocation scan for the first empty active slot within {@code [startSlot, endSlotExclusive)},
+     * returning {@code -1} if none.
+     */
+    public static int findEmptySlot(AbstractContainerMenu menu, int startSlot, int endSlotExclusive) {
+        if (menu == null || menu.slots == null) {
+            return -1;
+        }
+        int size = menu.slots.size();
+        int from = Math.max(0, startSlot);
+        int to = Math.min(size, endSlotExclusive);
+        for (int i = from; i < to; i++) {
+            Slot s = menu.slots.get(i);
+            if (s != null && s.isActive() && s.getItem().isEmpty()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Zero-allocation item counter across {@code [startSlot, endSlotExclusive)} for {@code targetItem}.
+     */
+    public static int countItemInSlots(
+            AbstractContainerMenu menu, Item targetItem, int startSlot, int endSlotExclusive) {
+        if (menu == null || menu.slots == null || targetItem == null) {
+            return 0;
+        }
+        int size = menu.slots.size();
+        int from = Math.max(0, startSlot);
+        int to = Math.min(size, endSlotExclusive);
+        int total = 0;
+        for (int i = from; i < to; i++) {
+            Slot s = menu.slots.get(i);
+            if (s == null || !s.isActive()) {
+                continue;
+            }
+            ItemStack st = s.getItem();
+            if (!st.isEmpty() && st.getItem() == targetItem) {
+                total += st.getCount();
+            }
+        }
+        return total;
+    }
+
+    /**
+     * Zero-allocation item counter across {@code [startSlot, endSlotExclusive)} for {@code targetItemId}.
+     */
+    public static int countItemInSlots(
+            AbstractContainerMenu menu, String targetItemId, int startSlot, int endSlotExclusive) {
+        if (menu == null || menu.slots == null || targetItemId == null || targetItemId.isBlank()) {
+            return 0;
+        }
+        int size = menu.slots.size();
+        int from = Math.max(0, startSlot);
+        int to = Math.min(size, endSlotExclusive);
+        if (from >= to) {
+            return 0;
+        }
+        Item resolved = resolveItemForSlotQuery(targetItemId);
+        if (resolved != null) {
+            return countItemInSlots(menu, resolved, from, to);
+        }
+        int total = 0;
+        for (int i = from; i < to; i++) {
+            Slot s = menu.slots.get(i);
+            if (s == null || !s.isActive()) {
+                continue;
+            }
+            ItemStack st = s.getItem();
+            if (!st.isEmpty() && slotStackMatches(st, null, targetItemId)) {
+                total += st.getCount();
+            }
+        }
+        return total;
+    }
+
+    /** Zero-alloc direct main-thread container click helper (no JSON envelope allocation). */
+    public static boolean clickSlotDirect(Minecraft mc, int slotIndex, ContainerInput input, int button) {
+        if (mc == null || mc.player == null || mc.gameMode == null || input == null) {
+            return false;
+        }
+        AbstractContainerMenu menu = mc.player.containerMenu;
+        if (menu == null || !isValidSlotIndex(slotIndex, menu.slots.size())) {
+            return false;
+        }
+        mc.gameMode.handleContainerInput(menu.containerId, slotIndex, button, input, mc.player);
+        return true;
+    }
+
+    /** Zero-alloc direct shift-click ({@link ContainerInput#QUICK_MOVE}) on a container slot. */
+    public static boolean shiftClickSlotDirect(Minecraft mc, int slotIndex) {
+        return clickSlotDirect(mc, slotIndex, ContainerInput.QUICK_MOVE, 0);
+    }
+
+    /** Zero-alloc direct right-click ({@link ContainerInput#PICKUP}, button 1) on a container slot. */
+    public static boolean rightClickSlotDirect(Minecraft mc, int slotIndex) {
+        return clickSlotDirect(mc, slotIndex, ContainerInput.PICKUP, 1);
+    }
+
+    /** Zero-alloc direct hotbar (0..8) or offhand (40) slot swap. */
+    public static boolean swapSlotWithHotbarDirect(Minecraft mc, int slotIndex, int hotbarSlot) {
+        if ((hotbarSlot < 0 || hotbarSlot > 8) && hotbarSlot != 40) {
+            return false;
+        }
+        return clickSlotDirect(mc, slotIndex, ContainerInput.SWAP, hotbarSlot);
+    }
+
+    private static Item resolveItemForSlotQuery(String rawItemId) {
+        String norm = BlockInteractionEngine.normalizeItemId(rawItemId);
+        if (norm.isEmpty()) {
+            return null;
+        }
+        Item cached = ITEM_BY_ID_CACHE.get(norm);
+        if (cached != null) {
+            return cached;
+        }
+        try {
+            Identifier id = Identifier.tryParse(norm);
+            if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
+                return null;
+            }
+            Item item = BuiltInRegistries.ITEM.getValue(id);
+            if (item != null && item != Items.AIR) {
+                if (ITEM_BY_ID_CACHE.size() < MAX_ITEM_ID_CACHE_SIZE) {
+                    ITEM_BY_ID_CACHE.putIfAbsent(norm, item);
+                }
+                return item;
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // Safe fallback in unit tests without bootstrapped Minecraft registries.
+        }
+        return null;
+    }
+
+    private static boolean slotStackMatches(ItemStack stack, Item resolvedTarget, String rawItemId) {
+        if (resolvedTarget != null) {
+            return stack.getItem() == resolvedTarget;
+        }
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (key == null) {
+            return false;
+        }
+        int start = 0;
+        int end = rawItemId.length();
+        while (start < end && rawItemId.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && rawItemId.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        int colon = -1;
+        for (int i = start; i < end; i++) {
+            if (rawItemId.charAt(i) == ':') {
+                colon = i;
+                break;
+            }
+        }
+        if (colon < 0) {
+            return "minecraft".equalsIgnoreCase(key.getNamespace())
+                    && equalsAsciiLower(rawItemId, start, end, key.getPath());
+        }
+        String ns = key.getNamespace();
+        String path = key.getPath();
+        return (colon - start) == ns.length()
+                && (end - colon - 1) == path.length()
+                && rawItemId.regionMatches(true, start, ns, 0, ns.length())
+                && rawItemId.regionMatches(true, colon + 1, path, 0, path.length());
     }
 
     /**
@@ -2226,15 +2689,36 @@ public final class UiController {
      * {@code "key.keyboard.r"}) to its MC 26.4 SDL3 scancode and keycode pair.
      */
     public static KeySpec resolveKeySpec(String keyName, String scheme) {
-        if (keyName == null || keyName.isBlank()) {
+        if (keyName == null) {
             return null;
         }
-        String trimmed = keyName.trim();
-        if (trimmed.matches("-?\\d+")) {
-            int numeric = Integer.parseInt(trimmed);
+        int start = 0;
+        int end = keyName.length();
+        while (start < end && keyName.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && keyName.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        if (start == end) {
+            return null;
+        }
+
+        // Fast zero-regex numeric check (avoids compiling "-?\\d+" Pattern on every call).
+        if (isAsciiInteger(keyName, start, end)) {
+            int numeric = Integer.parseInt(keyName, start, end, 10);
             return resolveNumericKey(numeric, -1, scheme);
         }
 
+        // Fast exact lookup when already trimmed lowercase.
+        if (start == 0 && end == keyName.length()) {
+            KeySpec fast = KEY_NAME_MAP.get(keyName);
+            if (fast != null) {
+                return fast;
+            }
+        }
+
+        String trimmed = (start == 0 && end == keyName.length()) ? keyName : keyName.substring(start, end);
         String lower = trimmed.toLowerCase(Locale.ROOT);
         KeySpec direct = KEY_NAME_MAP.get(lower);
         if (direct != null) {
@@ -2296,11 +2780,13 @@ public final class UiController {
     }
 
     private static KeySpec resolveNumericKey(int code, int explicitKeycode, String scheme) {
-        if ("glfw".equalsIgnoreCase(scheme)) {
-            KeySpec mapped = GLFW_KEY_MAP.get(code);
+        if ("glfw".equalsIgnoreCase(scheme) && code >= 0 && code < GLFW_KEY_TABLE.length) {
+            KeySpec mapped = GLFW_KEY_TABLE[code];
             if (mapped != null) {
-                int kc = explicitKeycode >= 0 ? explicitKeycode : mapped.keycode;
-                return new KeySpec(mapped.scancode, kc, mapped.inferredModifiers, mapped.canonicalName);
+                if (explicitKeycode < 0 || explicitKeycode == mapped.keycode) {
+                    return mapped;
+                }
+                return new KeySpec(mapped.scancode, explicitKeycode, mapped.inferredModifiers, mapped.canonicalName);
             }
         }
         int kc = explicitKeycode >= 0 ? explicitKeycode : scancodeToSdlKeycode(code);
@@ -2415,48 +2901,129 @@ public final class UiController {
         putKey(map, new KeySpec(InputConstants.KEY_COMMA, ',', 0, "comma"), "comma", ",");
         putKey(map, new KeySpec(InputConstants.KEY_PERIOD, '.', 0, "period"), "period", ".");
         putKey(map, new KeySpec(InputConstants.KEY_SLASH, '/', 0, "slash"), "slash", "/");
-        return Collections.unmodifiableMap(map);
+        return Map.copyOf(map);
     }
 
-    private static Map<Integer, KeySpec> buildGlfwKeyMap() {
-        Map<Integer, KeySpec> map = new LinkedHashMap<>();
+    private static SlotActionSpec[] buildSwapSpecs() {
+        SlotActionSpec[] arr = new SlotActionSpec[9];
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = new SlotActionSpec(ContainerInput.SWAP, i);
+        }
+        return arr;
+    }
+
+    private static SlotActionSpec[] buildQuickCraftSpecs() {
+        SlotActionSpec[] arr = new SlotActionSpec[11];
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = new SlotActionSpec(ContainerInput.QUICK_CRAFT, i);
+        }
+        return arr;
+    }
+
+    private static String[] buildContainerInputLowerNames() {
+        ContainerInput[] vals = ContainerInput.values();
+        String[] names = new String[vals.length];
+        for (int i = 0; i < vals.length; i++) {
+            names[i] = vals[i].name().toLowerCase(Locale.ROOT);
+        }
+        return names;
+    }
+
+    private static KeySpec[] buildGlfwKeyTable() {
+        KeySpec[] table = new KeySpec[GLFW_TABLE_SIZE];
         // ASCII letters A-Z (65..90)
         for (int i = 0; i < 26; i++) {
             int scan = InputConstants.KEY_A + i;
-            map.put(65 + i, new KeySpec(scan, 'a' + i, 0, String.valueOf((char) ('a' + i))));
+            table[65 + i] = new KeySpec(scan, 'a' + i, 0, String.valueOf((char) ('a' + i)));
         }
         // Digits 0-9 (48..57)
-        map.put(48, new KeySpec(InputConstants.KEY_0, '0', 0, "0"));
+        table[48] = new KeySpec(InputConstants.KEY_0, '0', 0, "0");
         for (int i = 1; i <= 9; i++) {
-            map.put(48 + i, new KeySpec(InputConstants.KEY_1 + (i - 1), '0' + i, 0, String.valueOf(i)));
+            table[48 + i] = new KeySpec(InputConstants.KEY_1 + (i - 1), '0' + i, 0, String.valueOf(i));
         }
-        map.put(32, new KeySpec(InputConstants.KEY_SPACE, InputConstants.KEYCODE_SPACE, 0, "space"));
-        map.put(256, new KeySpec(InputConstants.KEY_ESCAPE, 27, 0, "escape"));
-        map.put(257, new KeySpec(InputConstants.KEY_RETURN, InputConstants.KEYCODE_RETURN, 0, "enter"));
-        map.put(258, new KeySpec(InputConstants.KEY_TAB, InputConstants.KEYCODE_TAB, 0, "tab"));
-        map.put(259, new KeySpec(InputConstants.KEY_BACKSPACE, InputConstants.KEYCODE_BACKSPACE, 0, "backspace"));
-        map.put(260, new KeySpec(InputConstants.KEY_INSERT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_INSERT, 0, "insert"));
-        map.put(261, new KeySpec(InputConstants.KEY_DELETE, InputConstants.KEYCODE_DELETE, 0, "delete"));
-        map.put(262, new KeySpec(InputConstants.KEY_RIGHT, InputConstants.KEYCODE_RIGHT, 0, "right"));
-        map.put(263, new KeySpec(InputConstants.KEY_LEFT, InputConstants.KEYCODE_LEFT, 0, "left"));
-        map.put(264, new KeySpec(InputConstants.KEY_DOWN, InputConstants.KEYCODE_DOWN, 0, "down"));
-        map.put(265, new KeySpec(InputConstants.KEY_UP, InputConstants.KEYCODE_UP, 0, "up"));
-        map.put(266, new KeySpec(InputConstants.KEY_PAGEUP, InputConstants.KEYCODE_PAGEUP, 0, "page_up"));
-        map.put(267, new KeySpec(InputConstants.KEY_PAGEDOWN, InputConstants.KEYCODE_PAGEDOWN, 0, "page_down"));
-        map.put(268, new KeySpec(InputConstants.KEY_HOME, InputConstants.KEYCODE_HOME, 0, "home"));
-        map.put(269, new KeySpec(InputConstants.KEY_END, InputConstants.KEYCODE_END, 0, "end"));
+        table[32] = new KeySpec(InputConstants.KEY_SPACE, InputConstants.KEYCODE_SPACE, 0, "space");
+        table[256] = new KeySpec(InputConstants.KEY_ESCAPE, 27, 0, "escape");
+        table[257] = new KeySpec(InputConstants.KEY_RETURN, InputConstants.KEYCODE_RETURN, 0, "enter");
+        table[258] = new KeySpec(InputConstants.KEY_TAB, InputConstants.KEYCODE_TAB, 0, "tab");
+        table[259] = new KeySpec(InputConstants.KEY_BACKSPACE, InputConstants.KEYCODE_BACKSPACE, 0, "backspace");
+        table[260] = new KeySpec(InputConstants.KEY_INSERT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_INSERT, 0, "insert");
+        table[261] = new KeySpec(InputConstants.KEY_DELETE, InputConstants.KEYCODE_DELETE, 0, "delete");
+        table[262] = new KeySpec(InputConstants.KEY_RIGHT, InputConstants.KEYCODE_RIGHT, 0, "right");
+        table[263] = new KeySpec(InputConstants.KEY_LEFT, InputConstants.KEYCODE_LEFT, 0, "left");
+        table[264] = new KeySpec(InputConstants.KEY_DOWN, InputConstants.KEYCODE_DOWN, 0, "down");
+        table[265] = new KeySpec(InputConstants.KEY_UP, InputConstants.KEYCODE_UP, 0, "up");
+        table[266] = new KeySpec(InputConstants.KEY_PAGEUP, InputConstants.KEYCODE_PAGEUP, 0, "page_up");
+        table[267] = new KeySpec(InputConstants.KEY_PAGEDOWN, InputConstants.KEYCODE_PAGEDOWN, 0, "page_down");
+        table[268] = new KeySpec(InputConstants.KEY_HOME, InputConstants.KEYCODE_HOME, 0, "home");
+        table[269] = new KeySpec(InputConstants.KEY_END, InputConstants.KEYCODE_END, 0, "end");
         for (int i = 0; i < 12; i++) {
             int scan = InputConstants.KEY_F1 + i;
-            map.put(290 + i, new KeySpec(scan, SDL_KEYCODE_SCANCODE_MASK | scan, 0, "f" + (i + 1)));
+            table[290 + i] = new KeySpec(scan, SDL_KEYCODE_SCANCODE_MASK | scan, 0, "f" + (i + 1));
         }
-        map.put(335, new KeySpec(InputConstants.KEY_NUMPADENTER, InputConstants.KEYCODE_NUMPADENTER, 0, "numpad_enter"));
-        map.put(340, new KeySpec(InputConstants.KEY_LSHIFT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_LSHIFT, InputConstants.MOD_SHIFT, "left_shift"));
-        map.put(341, new KeySpec(InputConstants.KEY_LCONTROL, InputConstants.KEYCODE_LCONTROL, InputConstants.MOD_CONTROL, "left_control"));
-        map.put(342, new KeySpec(InputConstants.KEY_LALT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_LALT, InputConstants.MOD_ALT, "left_alt"));
-        map.put(344, new KeySpec(InputConstants.KEY_RSHIFT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_RSHIFT, InputConstants.MOD_SHIFT, "right_shift"));
-        map.put(345, new KeySpec(InputConstants.KEY_RCONTROL, InputConstants.KEYCODE_RCONTROL, InputConstants.MOD_CONTROL, "right_control"));
-        map.put(346, new KeySpec(InputConstants.KEY_RALT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_RALT, InputConstants.MOD_ALT, "right_alt"));
-        return Collections.unmodifiableMap(map);
+        table[335] = new KeySpec(InputConstants.KEY_NUMPADENTER, InputConstants.KEYCODE_NUMPADENTER, 0, "numpad_enter");
+        table[340] = new KeySpec(InputConstants.KEY_LSHIFT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_LSHIFT, InputConstants.MOD_SHIFT, "left_shift");
+        table[341] = new KeySpec(InputConstants.KEY_LCONTROL, InputConstants.KEYCODE_LCONTROL, InputConstants.MOD_CONTROL, "left_control");
+        table[342] = new KeySpec(InputConstants.KEY_LALT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_LALT, InputConstants.MOD_ALT, "left_alt");
+        table[344] = new KeySpec(InputConstants.KEY_RSHIFT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_RSHIFT, InputConstants.MOD_SHIFT, "right_shift");
+        table[345] = new KeySpec(InputConstants.KEY_RCONTROL, InputConstants.KEYCODE_RCONTROL, InputConstants.MOD_CONTROL, "right_control");
+        table[346] = new KeySpec(InputConstants.KEY_RALT, SDL_KEYCODE_SCANCODE_MASK | InputConstants.KEY_RALT, InputConstants.MOD_ALT, "right_alt");
+        return table;
+    }
+
+    private static char toLowerAscii(char c) {
+        return (c >= 'A' && c <= 'Z') ? (char) (c + 32) : c;
+    }
+
+    private static boolean equalsAsciiLower(String s, int start, int end, String lowerLiteral) {
+        int len = end - start;
+        if (len != lowerLiteral.length()) {
+            return false;
+        }
+        for (int i = 0; i < len; i++) {
+            if (toLowerAscii(s.charAt(start + i)) != lowerLiteral.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean equalsNormalizedMod(String s, int start, int end, String lowerUnderscoreLiteral) {
+        int len = end - start;
+        if (len != lowerUnderscoreLiteral.length()) {
+            return false;
+        }
+        for (int i = 0; i < len; i++) {
+            char c = s.charAt(start + i);
+            if (c == '-' || c == ' ') {
+                c = '_';
+            } else {
+                c = toLowerAscii(c);
+            }
+            if (c != lowerUnderscoreLiteral.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isAsciiInteger(String s, int start, int end) {
+        if (start >= end) {
+            return false;
+        }
+        int i = start;
+        if (s.charAt(i) == '-') {
+            i++;
+            if (i >= end) {
+                return false;
+            }
+        }
+        for (; i < end; i++) {
+            char c = s.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void putKey(Map<String, KeySpec> map, KeySpec spec, String... aliases) {
@@ -2623,9 +3190,11 @@ public final class UiController {
         }
     }
 
-    /** Lazy reflection accessor for {@link KeyMapping#clickCount} when SDL modifier state cannot be toggled directly. */
+    /** Lazy MethodHandle accessor for {@link KeyMapping#clickCount} when SDL modifier state cannot be toggled directly. */
     private static final class KeyMappingClickReflect {
         private static final Field CLICK_COUNT = initField();
+        private static final MethodHandle GETTER = initGetter(CLICK_COUNT);
+        private static final MethodHandle SETTER = initSetter(CLICK_COUNT);
 
         private KeyMappingClickReflect() {
         }
@@ -2640,8 +3209,42 @@ public final class UiController {
             }
         }
 
+        private static MethodHandle initGetter(Field f) {
+            if (f == null) {
+                return null;
+            }
+            try {
+                return MethodHandles.lookup().unreflectGetter(f)
+                        .asType(MethodType.methodType(int.class, KeyMapping.class));
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+
+        private static MethodHandle initSetter(Field f) {
+            if (f == null) {
+                return null;
+            }
+            try {
+                return MethodHandles.lookup().unreflectSetter(f)
+                        .asType(MethodType.methodType(void.class, KeyMapping.class, int.class));
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+
         static int get(KeyMapping km) {
-            if (CLICK_COUNT == null || km == null) {
+            if (km == null) {
+                return -1;
+            }
+            if (GETTER != null) {
+                try {
+                    return (int) GETTER.invokeExact(km);
+                } catch (Throwable ignored) {
+                    return -1;
+                }
+            }
+            if (CLICK_COUNT == null) {
                 return -1;
             }
             try {
@@ -2652,7 +3255,19 @@ public final class UiController {
         }
 
         static boolean increment(KeyMapping km) {
-            if (CLICK_COUNT == null || km == null) {
+            if (km == null) {
+                return false;
+            }
+            if (GETTER != null && SETTER != null) {
+                try {
+                    int cur = (int) GETTER.invokeExact(km);
+                    SETTER.invokeExact(km, cur + 1);
+                    return true;
+                } catch (Throwable ignored) {
+                    return false;
+                }
+            }
+            if (CLICK_COUNT == null) {
                 return false;
             }
             try {
@@ -2718,10 +3333,12 @@ public final class UiController {
         }
     }
 
-    /** Lazy reflection holder for {@link MouseHandler} private cursor coordinates. */
+    /** Lazy MethodHandle holder for {@link MouseHandler} private cursor coordinates. */
     private static final class MouseCursorReflect {
         private static final Field XPOS = initField("xpos");
         private static final Field YPOS = initField("ypos");
+        private static final MethodHandle SET_XPOS = initSetter(XPOS);
+        private static final MethodHandle SET_YPOS = initSetter(YPOS);
 
         private MouseCursorReflect() {
         }
@@ -2736,12 +3353,28 @@ public final class UiController {
             }
         }
 
+        private static MethodHandle initSetter(Field f) {
+            if (f == null) {
+                return null;
+            }
+            try {
+                return MethodHandles.lookup().unreflectSetter(f)
+                        .asType(MethodType.methodType(void.class, MouseHandler.class, double.class));
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+
         static void set(MouseHandler mh, double rawX, double rawY) {
             try {
-                if (XPOS != null) {
+                if (SET_XPOS != null) {
+                    SET_XPOS.invokeExact(mh, rawX);
+                } else if (XPOS != null) {
                     XPOS.setDouble(mh, rawX);
                 }
-                if (YPOS != null) {
+                if (SET_YPOS != null) {
+                    SET_YPOS.invokeExact(mh, rawY);
+                } else if (YPOS != null) {
                     YPOS.setDouble(mh, rawY);
                 }
             } catch (Throwable ignored) {

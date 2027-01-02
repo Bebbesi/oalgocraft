@@ -25,21 +25,37 @@ public static class DistantHorizonsConfigMigration
     public const int MinRealTimeUpdateDistanceRadiusInChunks = 64;
     public const int MaxLodChunkRenderDistanceRadius = 512;
     public const int ClampedLodChunkRenderDistanceRadius = 384;
+    public const int LowHeapMemoryThresholdGb = 6;
+    public const int LowHeapMaxLodChunkRenderDistanceRadius = 128;
+    public const int LowHeapMaxNumberOfThreads = 2;
+    public const double LowHeapMaxThreadRunTimeRatio = 0.35;
 
     private const string ServerSection = "server";
     private const string QualitySection = "client.advanced.graphics.quality";
     private const string AutoUpdaterSection = "client.advanced.autoUpdater";
     private const string DebugWireframeSection = "client.advanced.debugging.debugWireframe";
+    private const string MultiThreadingSection = "common.multiThreading";
+    private const string LoggingWarningSection = "common.logging.warning";
 
     /// <summary>
     /// Applies the targeted migration to <paramref name="tomlText"/> in a single allocation-free scan
     /// when nothing changes, allocating a <see cref="StringBuilder"/> only on the first modified line.
     /// Line endings and comments are preserved verbatim.
     /// </summary>
-    public static (string Content, bool Changed) MigrateContent(string tomlText)
+    public static (string Content, bool Changed) MigrateContent(string tomlText) =>
+        MigrateContent(tomlText, configuredMemoryGb: 0);
+
+    /// <summary>
+    /// Applies the targeted migration to <paramref name="tomlText"/>. When <paramref name="configuredMemoryGb"/>
+    /// is in <c>1..LowHeapMemoryThresholdGb</c> (up to 6 GB), also caps Distant Horizons LOD radius, quality,
+    /// and thread pressure to prevent <c>PhantomArrayListPool: Insufficient memory detected</c> hitches under
+    /// Iris / Bliss-Vulkan shaders.
+    /// </summary>
+    public static (string Content, bool Changed) MigrateContent(string tomlText, int configuredMemoryGb)
     {
         ArgumentNullException.ThrowIfNull(tomlText);
 
+        var applyLowHeapGuard = configuredMemoryGb is > 0 and <= LowHeapMemoryThresholdGb;
         ReadOnlySpan<char> text = tomlText.AsSpan();
         ReadOnlySpan<char> currentSection = ReadOnlySpan<char>.Empty;
         StringBuilder? builder = null;
@@ -73,7 +89,7 @@ public static class DistantHorizonsConfigMigration
                 index = lineEnd + 1;
             }
 
-            if (TryProcessLine(line, ref currentSection, out var valueStart, out var valueEnd, out var replacement))
+            if (TryProcessLine(line, ref currentSection, applyLowHeapGuard, out var valueStart, out var valueEnd, out var replacement))
             {
                 builder ??= new StringBuilder(tomlText.Length + 16).Append(text[..lineStart]);
                 builder.Append(line[..valueStart]);
@@ -95,7 +111,7 @@ public static class DistantHorizonsConfigMigration
     /// Migrates an existing <c>config/DistantHorizons.toml</c> on disk in place, atomically rewriting
     /// the file only when at least one targeted key changes. Returns <c>true</c> if the file was updated.
     /// </summary>
-    public static bool MigrateFile(string dhPath)
+    public static bool MigrateFile(string dhPath, int configuredMemoryGb = 0)
     {
         if (string.IsNullOrWhiteSpace(dhPath))
             return false;
@@ -106,7 +122,7 @@ public static class DistantHorizonsConfigMigration
                 return false;
 
             var original = File.ReadAllText(dhPath);
-            var (updated, changed) = MigrateContent(original);
+            var (updated, changed) = MigrateContent(original, configuredMemoryGb);
             if (!changed)
                 return false;
 
@@ -134,6 +150,7 @@ public static class DistantHorizonsConfigMigration
     private static bool TryProcessLine(
         ReadOnlySpan<char> line,
         ref ReadOnlySpan<char> currentSection,
+        bool applyLowHeapGuard,
         out int valueStart,
         out int valueEnd,
         out string replacement)
@@ -178,7 +195,7 @@ public static class DistantHorizonsConfigMigration
         var leadingWs = rawValueSlice.Length - rawValueSlice.TrimStart().Length;
         var trimmedValue = rawValueSlice.Trim();
 
-        var maybeReplacement = ComputeReplacement(currentSection, keySpan, trimmedValue);
+        var maybeReplacement = ComputeReplacement(currentSection, keySpan, trimmedValue, applyLowHeapGuard);
         if (maybeReplacement is null)
             return false;
 
@@ -200,7 +217,11 @@ public static class DistantHorizonsConfigMigration
         return true;
     }
 
-    private static string? ComputeReplacement(ReadOnlySpan<char> section, ReadOnlySpan<char> key, ReadOnlySpan<char> rawValue)
+    private static string? ComputeReplacement(
+        ReadOnlySpan<char> section,
+        ReadOnlySpan<char> key,
+        ReadOnlySpan<char> rawValue,
+        bool applyLowHeapGuard)
     {
         if (section.Equals(ServerSection, StringComparison.Ordinal))
         {
@@ -222,10 +243,45 @@ public static class DistantHorizonsConfigMigration
             };
         }
 
-        if (section.Equals(QualitySection, StringComparison.Ordinal) &&
-            key.Equals("lodChunkRenderDistanceRadius", StringComparison.Ordinal))
+        if (section.Equals(QualitySection, StringComparison.Ordinal))
         {
-            return ClampIntAbove(rawValue, MaxLodChunkRenderDistanceRadius, ClampedLodChunkRenderDistanceRadius);
+            if (key.Equals("lodChunkRenderDistanceRadius", StringComparison.Ordinal))
+            {
+                return applyLowHeapGuard
+                    ? ClampIntAbove(rawValue, LowHeapMaxLodChunkRenderDistanceRadius, LowHeapMaxLodChunkRenderDistanceRadius)
+                    : ClampIntAbove(rawValue, MaxLodChunkRenderDistanceRadius, ClampedLodChunkRenderDistanceRadius);
+            }
+
+            if (applyLowHeapGuard)
+            {
+                if (key.Equals("horizontalQuality", StringComparison.Ordinal) ||
+                    key.Equals("verticalQuality", StringComparison.Ordinal))
+                {
+                    if (rawValue.Equals("\"HIGH\"", StringComparison.OrdinalIgnoreCase) ||
+                        rawValue.Equals("\"EXTREME\"", StringComparison.OrdinalIgnoreCase))
+                        return "\"MEDIUM\"";
+                }
+                else if (key.Equals("maxHorizontalResolution", StringComparison.Ordinal) &&
+                         rawValue.Equals("\"BLOCK\"", StringComparison.OrdinalIgnoreCase))
+                {
+                    return "\"TWO_BLOCKS\"";
+                }
+            }
+        }
+
+        if (applyLowHeapGuard && section.Equals(MultiThreadingSection, StringComparison.Ordinal))
+        {
+            if (key.Equals("numberOfThreads", StringComparison.Ordinal))
+                return ClampIntAbove(rawValue, LowHeapMaxNumberOfThreads, LowHeapMaxNumberOfThreads);
+            if (key.Equals("threadRunTimeRatio", StringComparison.Ordinal))
+                return ClampDoubleAbove(rawValue, LowHeapMaxThreadRunTimeRatio, "0.35");
+        }
+
+        if (section.Equals(LoggingWarningSection, StringComparison.Ordinal) &&
+            key.Equals("logGarbageCollectorWarning", StringComparison.Ordinal))
+        {
+            // OalgoCraft clients intentionally use G1GC; suppress DH's 6-line G1GC advisory every boot.
+            return rawValue.Equals("true", StringComparison.Ordinal) ? "false" : null;
         }
 
         if (section.Equals(AutoUpdaterSection, StringComparison.Ordinal) &&
@@ -242,6 +298,17 @@ public static class DistantHorizonsConfigMigration
         }
 
         return null;
+    }
+
+    private static string? ClampDoubleAbove(ReadOnlySpan<char> rawValue, double maximum, string clampedFormatted)
+    {
+        var quoted = rawValue.Length >= 2 && rawValue[0] == '"' && rawValue[^1] == '"';
+        var inner = quoted ? rawValue[1..^1] : rawValue;
+        if (!double.TryParse(inner, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+            return null;
+        if (value <= maximum)
+            return null;
+        return quoted ? $"\"{clampedFormatted}\"" : clampedFormatted;
     }
 
     private static string? RaisePositiveInt(ReadOnlySpan<char> rawValue, int minimum)

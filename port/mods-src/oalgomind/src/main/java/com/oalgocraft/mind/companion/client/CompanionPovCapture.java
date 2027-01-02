@@ -18,11 +18,13 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Routes captures cleanly through Engine A ({@link AzyOffscreenGpuPovRenderer}, strictly gated
  * against Iris/Bliss shaders, Sodium, and RenderPearl re-entrancy) and Engine B
- * ({@link AzyClientTexturedPovRenderer}, primary textured 3D DDA raymarcher). Permanently retires
- * swapchain camera hijacking so local singleplayer and client-loopback {@code companion.pov}
- * captures produce zero flicker, zero black-sky blowout, and zero GPU/Vulkan hazards.
+ * ({@link AzyClientTexturedPovRenderer}, primary textured 3D DDA raymarcher). Offloads Base64
+ * encoding, diagnostic collection, and JSON response assembly off the Minecraft client thread so
+ * local RPCs never stall client frame pacing.
  */
 public final class CompanionPovCapture {
+    private static final JsonObject EMPTY_OPTIONS = new JsonObject();
+
     private CompanionPovCapture() {
     }
 
@@ -37,13 +39,12 @@ public final class CompanionPovCapture {
             return JsonUtil.err("CLIENT_UNAVAILABLE", "Minecraft client is not initialized");
         }
 
-        JsonObject opts = options != null ? options : new JsonObject();
+        JsonObject opts = options != null ? options : EMPTY_OPTIONS;
         Optional<CompanionRosterEntry> rosterMatch = CompanionClientBridge.findByNameOrUuid(nameOrUuid);
         String trimmedQuery = nameOrUuid != null ? nameOrUuid.trim() : "";
         String targetUuid = rosterMatch.map(CompanionRosterEntry::uuid).orElse(trimmedQuery);
         String targetName = rosterMatch.map(CompanionRosterEntry::name).orElse(trimmedQuery);
 
-        JsonObject poseMeta = buildPoseMeta(rosterMatch.orElse(null));
         int reqW = JsonUtil.getInt(
                 opts, "width",
                 JsonUtil.getInt(opts, "maxWidth", AzyClientTexturedPovRenderer.DEFAULT_WIDTH)
@@ -76,53 +77,44 @@ public final class CompanionPovCapture {
                 JsonUtil.getDouble(opts, "pitch", 0.0)
         );
 
+        ClientCaptureSnapshot snapshot;
         if (mc.isSameThread()) {
-            return executeOnClientThread(
-                    mc, targetUuid, targetName, poseMeta,
+            snapshot = captureSnapshotOnClientThread(
+                    mc, targetUuid, targetName,
                     reqW, reqH, quality,
                     hasExplicitYaw, hasExplicitPitch,
-                    overrideYaw, overridePitch, useOverrideAngles,
-                    includeBase64
+                    overrideYaw, overridePitch, useOverrideAngles
             );
-        }
+        } else {
+            CompletableFuture<ClientCaptureSnapshot> captureFuture = new CompletableFuture<>();
+            mc.execute(() -> {
+                try {
+                    captureFuture.complete(captureSnapshotOnClientThread(
+                            mc, targetUuid, targetName,
+                            reqW, reqH, quality,
+                            hasExplicitYaw, hasExplicitPitch,
+                            overrideYaw, overridePitch, useOverrideAngles
+                    ));
+                } catch (Throwable t) {
+                    captureFuture.complete(ClientCaptureSnapshot.failure(false, "Capture failed: " + t.getMessage()));
+                }
+            });
 
-        CompletableFuture<JsonObject> captureFuture = new CompletableFuture<>();
-        mc.execute(() -> {
             try {
-                captureFuture.complete(executeOnClientThread(
-                        mc, targetUuid, targetName, poseMeta,
-                        reqW, reqH, quality,
-                        hasExplicitYaw, hasExplicitPitch,
-                        overrideYaw, overridePitch, useOverrideAngles,
-                        includeBase64
-                ));
+                snapshot = captureFuture.get(timeoutMs, TimeUnit.MILLISECONDS);
             } catch (Throwable t) {
-                JsonObject fallback = JsonUtil.ok();
-                fallback.addProperty("mode", "fallback_metadata");
-                fallback.addProperty("foundOnClient", false);
-                fallback.addProperty("reason", "Capture failed: " + t.getMessage());
-                fallback.add("pose", poseMeta);
-                captureFuture.complete(fallback);
+                snapshot = ClientCaptureSnapshot.failure(false, "Client POV capture timed out: " + t.getMessage());
             }
-        });
-
-        try {
-            return captureFuture.get(timeoutMs, TimeUnit.MILLISECONDS);
-        } catch (Throwable t) {
-            JsonObject out = JsonUtil.ok();
-            out.addProperty("mode", "fallback_metadata");
-            out.addProperty("foundOnClient", false);
-            out.addProperty("reason", "Client POV capture timed out: " + t.getMessage());
-            out.add("pose", poseMeta);
-            return out;
         }
+
+        // Assemble JSON, Base64 encode, and collect diagnostics OFF the client thread when possible.
+        return buildResponseJson(snapshot, rosterMatch.orElse(null), includeBase64);
     }
 
-    private static JsonObject executeOnClientThread(
+    private static ClientCaptureSnapshot captureSnapshotOnClientThread(
             Minecraft mc,
             String targetUuid,
             String targetName,
-            JsonObject poseMeta,
             int reqW,
             int reqH,
             float quality,
@@ -130,29 +122,18 @@ public final class CompanionPovCapture {
             boolean hasExplicitPitch,
             float overrideYaw,
             float overridePitch,
-            boolean useOverrideAngles,
-            boolean includeBase64
+            boolean useOverrideAngles
     ) {
         Entity companion = CompanionClientPovStreamer.findClientCompanionEntity(mc, targetUuid, targetName);
         if (companion == null) {
-            JsonObject out = JsonUtil.ok();
-            out.addProperty("mode", "fallback_metadata");
-            out.addProperty("foundOnClient", false);
-            out.addProperty("reason", "Companion entity not loaded on client camera view");
-            out.add("pose", poseMeta);
-            return out;
+            return ClientCaptureSnapshot.failure(false, "Companion entity not loaded on client camera view");
         }
 
         float effOverrideYaw = hasExplicitYaw ? overrideYaw : companion.getYHeadRot();
         float effOverridePitch = hasExplicitPitch ? overridePitch : companion.getXRot();
 
         if (!CompanionClientPovStreamer.tryAcquireCaptureSlot()) {
-            JsonObject out = JsonUtil.ok();
-            out.addProperty("mode", "fallback_metadata");
-            out.addProperty("foundOnClient", true);
-            out.addProperty("reason", "Another client POV capture is already in flight");
-            out.add("pose", poseMeta);
-            return out;
+            return ClientCaptureSnapshot.failure(true, "Another client POV capture is already in flight");
         }
 
         Optional<CapturedPovImage> capturedOpt;
@@ -171,24 +152,95 @@ public final class CompanionPovCapture {
             CompanionClientPovStreamer.releaseCaptureSlot();
         }
 
-        populatePoseFromEntity(poseMeta, companion, mc);
+        String entityUuid = companion.getUUID().toString();
+        String entityName = resolveEntityName(companion);
+        Vec3 pos = companion.position();
+        Vec3 eye = companion.getEyePosition();
+        float entityYaw = companion.getYHeadRot();
+        float entityPitch = companion.getXRot();
+        String dimId = (mc != null && mc.level != null) ? mc.level.dimension().identifier().toString() : "";
 
         if (capturedOpt.isEmpty() || !capturedOpt.get().isValidJpeg()) {
-            JsonObject out = JsonUtil.ok();
-            out.addProperty("mode", "fallback_metadata");
-            out.addProperty("foundOnClient", true);
-            out.addProperty("reason", "Client POV renderer produced empty frame");
-            out.add("pose", poseMeta);
-            return out;
+            return new ClientCaptureSnapshot(
+                    true,
+                    true,
+                    "Client POV renderer produced empty frame",
+                    null,
+                    entityUuid,
+                    entityName,
+                    pos.x, pos.y, pos.z,
+                    eye.x, eye.y, eye.z,
+                    entityYaw, entityPitch,
+                    dimId
+            );
         }
 
         CapturedPovImage frame = capturedOpt.get();
         CompanionClientPovStreamer.recordLocalPreview(companion, frame);
 
+        return new ClientCaptureSnapshot(
+                true,
+                true,
+                null,
+                frame,
+                entityUuid,
+                entityName,
+                pos.x, pos.y, pos.z,
+                eye.x, eye.y, eye.z,
+                entityYaw, entityPitch,
+                dimId
+        );
+    }
+
+    static JsonObject buildResponseJson(
+            ClientCaptureSnapshot snapshot,
+            CompanionRosterEntry rosterEntry,
+            boolean includeBase64
+    ) {
+        JsonObject poseMeta = buildPoseMeta(rosterEntry);
+        if (snapshot == null) {
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("mode", "fallback_metadata");
+            out.addProperty("foundOnClient", false);
+            out.addProperty("reason", "Client POV capture returned null snapshot");
+            out.add("pose", poseMeta);
+            return out;
+        }
+
+        if (snapshot.hasEntityPose) {
+            poseMeta.addProperty("uuid", snapshot.uuid);
+            if (!snapshot.name.isEmpty()) {
+                poseMeta.addProperty("name", snapshot.name);
+            }
+            poseMeta.addProperty("x", snapshot.x);
+            poseMeta.addProperty("y", snapshot.y);
+            poseMeta.addProperty("z", snapshot.z);
+            poseMeta.addProperty("eyeX", snapshot.eyeX);
+            poseMeta.addProperty("eyeY", snapshot.eyeY);
+            poseMeta.addProperty("eyeZ", snapshot.eyeZ);
+            poseMeta.addProperty("yaw", snapshot.entityYaw);
+            poseMeta.addProperty("pitch", snapshot.entityPitch);
+            if (!snapshot.dimension.isEmpty()) {
+                poseMeta.addProperty("dimension", snapshot.dimension);
+            }
+        }
+
+        CapturedPovImage frame = snapshot.frame;
+        if (frame == null || !frame.isValidJpeg()) {
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("mode", "fallback_metadata");
+            out.addProperty("foundOnClient", snapshot.foundOnClient);
+            out.addProperty("reason", snapshot.failureReason != null
+                    ? snapshot.failureReason
+                    : "Client POV renderer produced empty frame");
+            out.add("pose", poseMeta);
+            return out;
+        }
+
         JsonObject out = JsonUtil.ok();
         out.addProperty("mode", "client_pov");
         out.addProperty("engine", frame.engine());
-        out.addProperty("companionUuid", companion.getUUID().toString());
+        out.addProperty("companionUuid", snapshot.uuid);
         out.addProperty("foundOnClient", true);
         out.addProperty("format", "jpeg");
         out.addProperty("contentType", "image/jpeg");
@@ -209,7 +261,7 @@ public final class CompanionPovCapture {
         return out;
     }
 
-    private static float normalizeQualityOption(double rawQuality) {
+    static float normalizeQualityOption(double rawQuality) {
         if (!Double.isFinite(rawQuality) || rawQuality <= 0.0) {
             return AzyClientTexturedPovRenderer.DEFAULT_QUALITY;
         }
@@ -217,26 +269,14 @@ public final class CompanionPovCapture {
         return AzyClientTexturedPovRenderer.clampQuality((float) scaled);
     }
 
-    private static void populatePoseFromEntity(JsonObject poseMeta, Entity companion, Minecraft mc) {
-        poseMeta.addProperty("uuid", companion.getUUID().toString());
+    private static String resolveEntityName(Entity companion) {
         if (companion instanceof OalgoCompanionEntity comp && !comp.getCompanionName().isBlank()) {
-            poseMeta.addProperty("name", comp.getCompanionName());
-        } else if (companion.getName() != null) {
-            poseMeta.addProperty("name", companion.getName().getString());
+            return comp.getCompanionName();
         }
-        Vec3 pos = companion.position();
-        Vec3 eye = companion.getEyePosition();
-        poseMeta.addProperty("x", pos.x);
-        poseMeta.addProperty("y", pos.y);
-        poseMeta.addProperty("z", pos.z);
-        poseMeta.addProperty("eyeX", eye.x);
-        poseMeta.addProperty("eyeY", eye.y);
-        poseMeta.addProperty("eyeZ", eye.z);
-        poseMeta.addProperty("yaw", companion.getYHeadRot());
-        poseMeta.addProperty("pitch", companion.getXRot());
-        if (mc != null && mc.level != null) {
-            poseMeta.addProperty("dimension", mc.level.dimension().identifier().toString());
+        if (companion.getName() != null) {
+            return companion.getName().getString();
         }
+        return "";
     }
 
     private static JsonObject buildPoseMeta(CompanionRosterEntry entry) {
@@ -252,5 +292,59 @@ public final class CompanionPovCapture {
             pose.addProperty("dimension", entry.dimension());
         }
         return pose;
+    }
+
+    static final class ClientCaptureSnapshot {
+        final boolean foundOnClient;
+        final boolean hasEntityPose;
+        final String failureReason;
+        final CapturedPovImage frame;
+        final String uuid;
+        final String name;
+        final double x;
+        final double y;
+        final double z;
+        final double eyeX;
+        final double eyeY;
+        final double eyeZ;
+        final float entityYaw;
+        final float entityPitch;
+        final String dimension;
+
+        ClientCaptureSnapshot(
+                boolean foundOnClient,
+                boolean hasEntityPose,
+                String failureReason,
+                CapturedPovImage frame,
+                String uuid,
+                String name,
+                double x, double y, double z,
+                double eyeX, double eyeY, double eyeZ,
+                float entityYaw, float entityPitch,
+                String dimension
+        ) {
+            this.foundOnClient = foundOnClient;
+            this.hasEntityPose = hasEntityPose;
+            this.failureReason = failureReason;
+            this.frame = frame;
+            this.uuid = uuid != null ? uuid : "";
+            this.name = name != null ? name : "";
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.eyeX = eyeX;
+            this.eyeY = eyeY;
+            this.eyeZ = eyeZ;
+            this.entityYaw = entityYaw;
+            this.entityPitch = entityPitch;
+            this.dimension = dimension != null ? dimension : "";
+        }
+
+        static ClientCaptureSnapshot failure(boolean foundOnClient, String reason) {
+            return new ClientCaptureSnapshot(
+                    foundOnClient, false, reason, null,
+                    "", "", 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0f, 0.0f, ""
+            );
+        }
     }
 }

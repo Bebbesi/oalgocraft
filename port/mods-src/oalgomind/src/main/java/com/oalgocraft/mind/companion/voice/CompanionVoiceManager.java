@@ -5,18 +5,19 @@ import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.companion.voice.VoiceUtteranceBuffer.CompletedUtterance;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
@@ -24,9 +25,10 @@ import java.util.function.Predicate;
 
 /**
  * Pure-Java, Simple-Voice-Chat-independent manager for companion speech playback,
- * DSP mastering &amp; real-time 50 ms lip-sync amplitude envelopes, instant barge-in
- * interruption, bounded in-memory heard utterance storage, per-player privacy mutes,
- * voice config, and bounded chunked audio upload reassembly.
+ * DSP mastering &amp; real-time 20 ms lip-sync amplitude envelopes, lock-free SPSC
+ * ring-buffer audio streaming, clickless 15 ms barge-in/stop fade-out, bounded in-memory
+ * heard utterance ring storage, per-player privacy mutes, voice config, and bounded
+ * chunked audio upload reassembly.
  *
  * <p>Audio utterances stay strictly in memory (ring buffer capped at {@value #MAX_RECENT_UTTERANCES})
  * and are cleared on shutdown — never written to disk automatically.</p>
@@ -41,7 +43,35 @@ public final class CompanionVoiceManager {
     public static final int MAX_CONCURRENT_UPLOADS = 8;
     public static final int MAX_QUEUE_PER_COMPANION = 16;
     public static final long UPLOAD_TTL_MS = 30_000L;
-    public static final int LIPSYNC_ENVELOPE_FRAME_MS = 50;
+    /** Tighter 20 ms (50 Hz) lip-sync amplitude envelope cadence aligned with 20 ms voice frames. */
+    public static final int LIPSYNC_ENVELOPE_FRAME_MS = 20;
+    /** Clickless fade-out duration (ms) applied on barge-in or stop interruption (zero audio pops). */
+    public static final int BARGE_IN_FADE_OUT_MS = VoicePlaybackGuard.DEFAULT_FADE_OUT_MS;
+    /** Clickless fade-out sample count at 48 kHz (720 samples = 15 ms). */
+    public static final int BARGE_IN_FADE_OUT_SAMPLES = VoicePlaybackGuard.DEFAULT_FADE_OUT_SAMPLES;
+
+    /** Fast attack time constant (ms) for real-time smoothed speaking RMS amplitude. */
+    public static final float SPEAKING_SMOOTH_ATTACK_TAU_MS = 45.0f;
+    /** Smooth natural release time constant (ms) for real-time speaking RMS amplitude decay. */
+    public static final float SPEAKING_SMOOTH_RELEASE_TAU_MS = 110.0f;
+    /** Initial attack fraction applied on playback onset so frame-0 queries immediately animate smoothly. */
+    public static final float SPEAKING_SMOOTH_INITIAL_ATTACK = 0.55f;
+    /** Sub-threshold snap-to-zero floor avoiding subnormal decay tails on silence. */
+    public static final float SPEAKING_SMOOTH_ZERO_EPSILON = 0.005f;
+    /** Post-envelope tail grace window (ms) after which stale speaking amplitude settles to 0.0. */
+    public static final long SPEAKING_ENVELOPE_TAIL_GRACE_MS = 1_500L;
+
+    /** Precomputed exact 20 ms exponential attack alpha avoiding Math.exp on steady-state 20 ms ticks. */
+    private static final float ALPHA_ATTACK_FRAME =
+            1.0f - (float) Math.exp(-(double) LIPSYNC_ENVELOPE_FRAME_MS / (double) SPEAKING_SMOOTH_ATTACK_TAU_MS);
+    /** Precomputed exact 20 ms exponential release alpha avoiding Math.exp on steady-state 20 ms ticks. */
+    private static final float ALPHA_RELEASE_FRAME =
+            1.0f - (float) Math.exp(-(double) LIPSYNC_ENVELOPE_FRAME_MS / (double) SPEAKING_SMOOTH_RELEASE_TAU_MS);
+    /** Maximum historical integration lookback (ms) for bounded O(1) envelope stepping on large clock jumps. */
+    private static final long MAX_SMOOTH_INTEGRATION_SPAN_MS = 700L;
+    private static final double ENVELOPE_RMS_SPAN =
+            VoiceAudioDsp.ENVELOPE_REFERENCE_RMS - VoiceAudioDsp.ENVELOPE_NOISE_FLOOR_RMS;
+    private static final double ENVELOPE_GAMMA = 0.68;
 
     public static final boolean DEFAULT_HEARING_ENABLED = true;
     public static final double DEFAULT_HEARING_RADIUS = 28.0;
@@ -53,10 +83,12 @@ public final class CompanionVoiceManager {
 
     private static final CompanionVoiceManager INSTANCE = new CompanionVoiceManager();
 
-    private final Object lock = new Object();
-    private final Deque<CompletedUtterance> recentUtterances = new ArrayDeque<>(MAX_RECENT_UTTERANCES);
-    private final Set<UUID> mutedPlayers = new LinkedHashSet<>();
-    private final Map<UUID, CompanionQueueState> queues = new HashMap<>();
+    private final UtteranceRingBuffer recentUtterances = new UtteranceRingBuffer(MAX_RECENT_UTTERANCES);
+    private final Set<UUID> mutedPlayers = ConcurrentHashMap.newKeySet();
+    private final ConcurrentHashMap<UUID, CompanionQueueState> queues = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<UUID, SpeakingAmplitudeTracker> speakingTrackers = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<UUID, CompanionAudioStream> activeStreams = new ConcurrentHashMap<>();
+    private final Object uploadLock = new Object();
     private final Map<String, UploadAssembly> uploads = new HashMap<>();
 
     private volatile boolean hearingEnabled = DEFAULT_HEARING_ENABLED;
@@ -71,7 +103,7 @@ public final class CompanionVoiceManager {
     private volatile Predicate<UUID> bargeInPredicate = id -> true;
     private volatile Function<UUID, Float> volumeScaleProvider = id -> 1.0f;
     private volatile LongSupplier clockMs = System::currentTimeMillis;
-    private VoiceUtteranceBuffer utteranceBuffer;
+    private volatile VoiceUtteranceBuffer utteranceBuffer;
 
     /**
      * Pluggable playback backend (implemented by {@code OalgoMindVoicechatPlugin} when SVC is present).
@@ -83,10 +115,74 @@ public final class CompanionVoiceManager {
 
         void stopCompanion(UUID companionId);
 
+        /**
+         * Requests a clickless fade-out stop of {@code fadeOutMs} ms (default 15 ms) when
+         * interrupting speech on barge-in or stop. Implementations without soft fade support
+         * fall back to {@link #stopCompanion(UUID)}.
+         */
+        default void stopCompanionGracefully(UUID companionId, int fadeOutMs) {
+            stopCompanion(companionId);
+        }
+
         void stopAll();
 
         default String backendName() {
             return "simple_voice_chat";
+        }
+    }
+
+    /**
+     * Lock-free SPSC ring-buffer audio stream session for a single companion.
+     * Supports zero-allocation 20 ms frame streaming, live 20 ms lip-sync RMS updates,
+     * and clickless 15 ms barge-in/stop fade-out.
+     */
+    public static final class CompanionAudioStream {
+        private final UUID companionId;
+        private final VoicePlaybackGuard.PcmRingBuffer ringBuffer;
+        private final AtomicBoolean fadeOutSignal = new AtomicBoolean(false);
+        private final AtomicBoolean abortSignal = new AtomicBoolean(false);
+        private final long startedAtMs;
+
+        CompanionAudioStream(UUID companionId, int capacitySamples, long startedAtMs) {
+            this.companionId = companionId;
+            this.ringBuffer = new VoicePlaybackGuard.PcmRingBuffer(capacitySamples);
+            this.startedAtMs = startedAtMs;
+        }
+
+        public UUID companionId() {
+            return companionId;
+        }
+
+        public VoicePlaybackGuard.PcmRingBuffer ringBuffer() {
+            return ringBuffer;
+        }
+
+        public AtomicBoolean fadeOutSignal() {
+            return fadeOutSignal;
+        }
+
+        public AtomicBoolean abortSignal() {
+            return abortSignal;
+        }
+
+        public long startedAtMs() {
+            return startedAtMs;
+        }
+
+        /**
+         * Triggers a clickless 15 ms fade-out on the active streaming frame supplier.
+         */
+        public void requestFadeOut() {
+            fadeOutSignal.set(true);
+            ringBuffer.requestFadeOut();
+        }
+
+        /**
+         * Triggers an immediate hard abort (e.g. disconnected channel / shutdown).
+         */
+        public void abortImmediately() {
+            abortSignal.set(true);
+            ringBuffer.markEndOfStream();
         }
     }
 
@@ -197,29 +293,23 @@ public final class CompanionVoiceManager {
         if (playerUuid == null) {
             return;
         }
-        synchronized (lock) {
-            if (muted) {
-                mutedPlayers.add(playerUuid);
-                utteranceBuffer.removePlayer(playerUuid);
-            } else {
-                mutedPlayers.remove(playerUuid);
-            }
+        if (muted) {
+            mutedPlayers.add(playerUuid);
+            utteranceBuffer.removePlayer(playerUuid);
+        } else {
+            mutedPlayers.remove(playerUuid);
         }
     }
 
+    /**
+     * Returns whether {@code playerUuid} is muted (lock-free, O(1), zero-allocation).
+     */
     public boolean isMuted(UUID playerUuid) {
-        if (playerUuid == null) {
-            return false;
-        }
-        synchronized (lock) {
-            return mutedPlayers.contains(playerUuid);
-        }
+        return playerUuid != null && mutedPlayers.contains(playerUuid);
     }
 
     public Set<UUID> getMutedPlayers() {
-        synchronized (lock) {
-            return Set.copyOf(mutedPlayers);
-        }
+        return Set.copyOf(mutedPlayers);
     }
 
     public JsonObject setConfig(JsonObject config) {
@@ -273,9 +363,8 @@ public final class CompanionVoiceManager {
             } catch (Exception ignored) {
             }
         }
-        synchronized (lock) {
-            queues.clear();
-        }
+        clearAllQueuesAndStreams(false);
+        clearAllSpeakingTrackers();
     }
 
     public boolean isPlaybackAvailable() {
@@ -298,7 +387,8 @@ public final class CompanionVoiceManager {
     /**
      * Barge-in speech-onset callback wired into {@link VoiceUtteranceBuffer}.
      * Interrupts targeted speaking companions whose barge-in flag is enabled once the
-     * opening {@link #bargeInGraceMs} protection window has elapsed.
+     * opening {@link #bargeInGraceMs} protection window has elapsed, signaling a clickless
+     * 15 ms fade-out so audio stops smoothly without pops.
      */
     public void handleSpeechOnset(UUID speakerUuid, List<UUID> companionIds) {
         if (!bargeInEnabled || companionIds == null || companionIds.isEmpty()) {
@@ -310,7 +400,8 @@ public final class CompanionVoiceManager {
         Predicate<UUID> predicate = this.bargeInPredicate;
         long graceMs = this.bargeInGraceMs;
         long nowMs = clockMs.getAsLong();
-        for (UUID companionId : companionIds) {
+        for (int i = 0, n = companionIds.size(); i < n; i++) {
+            UUID companionId = companionIds.get(i);
             if (companionId == null) {
                 continue;
             }
@@ -326,13 +417,19 @@ public final class CompanionVoiceManager {
         if (graceMs <= 0L || companionId == null) {
             return false;
         }
-        synchronized (lock) {
-            CompanionQueueState state = queues.get(companionId);
-            if (state == null || !state.speaking || state.playbackStartedAtMs <= 0L) {
-                return false;
+        CompanionQueueState state = queues.get(companionId);
+        if (state != null && state.speaking) {
+            long startedAt = state.playbackStartedAtMs;
+            if (startedAt > 0L && (nowMs - startedAt) < graceMs) {
+                return true;
             }
-            return (nowMs - state.playbackStartedAtMs) < graceMs;
         }
+        CompanionAudioStream stream = activeStreams.get(companionId);
+        if (stream != null && !stream.abortSignal().get()) {
+            long startedAt = stream.startedAtMs();
+            return startedAt > 0L && (nowMs - startedAt) < graceMs;
+        }
+        return false;
     }
 
     /**
@@ -343,15 +440,10 @@ public final class CompanionVoiceManager {
         if (utterance == null) {
             return;
         }
-        synchronized (lock) {
-            if (mutedPlayers.contains(utterance.speakerUuid())) {
-                return;
-            }
-            while (recentUtterances.size() >= MAX_RECENT_UTTERANCES) {
-                recentUtterances.removeFirst();
-            }
-            recentUtterances.addLast(utterance);
+        if (mutedPlayers.contains(utterance.speakerUuid())) {
+            return;
         }
+        recentUtterances.add(utterance);
         Consumer<CompletedUtterance> listener = this.utteranceListener;
         if (listener != null) {
             try {
@@ -364,28 +456,11 @@ public final class CompanionVoiceManager {
 
     public List<CompletedUtterance> getRecentUtterances(int limit) {
         int clampedLimit = limit <= 0 ? MAX_RECENT_UTTERANCES : Math.min(limit, MAX_RECENT_UTTERANCES);
-        synchronized (lock) {
-            List<CompletedUtterance> result = new ArrayList<>(Math.min(clampedLimit, recentUtterances.size()));
-            Iterator<CompletedUtterance> it = recentUtterances.descendingIterator();
-            while (it.hasNext() && result.size() < clampedLimit) {
-                result.add(it.next());
-            }
-            return result;
-        }
+        return recentUtterances.recent(clampedLimit);
     }
 
     public Optional<CompletedUtterance> getUtterance(String utteranceId) {
-        if (utteranceId == null || utteranceId.isBlank()) {
-            return Optional.empty();
-        }
-        synchronized (lock) {
-            for (CompletedUtterance u : recentUtterances) {
-                if (utteranceId.equals(u.utteranceId())) {
-                    return Optional.of(u);
-                }
-            }
-        }
-        return Optional.empty();
+        return recentUtterances.findById(utteranceId);
     }
 
     public Optional<byte[]> getUtteranceAudio(String utteranceId) {
@@ -398,18 +473,148 @@ public final class CompanionVoiceManager {
      */
     public List<CompletedUtterance> flushExpiredUtterances(long nowMs) {
         List<CompletedUtterance> completed = utteranceBuffer.flushExpired(nowMs);
-        for (CompletedUtterance u : completed) {
-            recordUtterance(u);
+        for (int i = 0, n = completed.size(); i < n; i++) {
+            recordUtterance(completed.get(i));
         }
         return completed;
     }
 
-    // ---- Speech queue, DSP mastering, envelope lip-sync & barge-in ----
+    // ---- Lock-free SPSC ring-buffer audio streaming ----
+
+    /**
+     * Opens (or replaces with clickless 15 ms fade-out) a lock-free SPSC ring-buffer audio stream
+     * for {@code companionId}. Callers write 48 kHz PCM frames via {@link #writeStreamPcm48k}
+     * and consume zero-allocation 20 ms frames via {@link #createStreamFrameSupplier}.
+     */
+    public CompanionAudioStream openAudioStream(UUID companionId, int capacitySamples) {
+        if (companionId == null) {
+            throw new IllegalArgumentException("companionId must not be null");
+        }
+        long nowMs = clockMs.getAsLong();
+        CompanionAudioStream stream = new CompanionAudioStream(companionId, capacitySamples, nowMs);
+        CompanionAudioStream previous = activeStreams.put(companionId, stream);
+        if (previous != null) {
+            previous.requestFadeOut();
+        }
+        SpeakingAmplitudeTracker tracker =
+                speakingTrackers.computeIfAbsent(companionId, ignored -> new SpeakingAmplitudeTracker());
+        tracker.startLiveStream(nowMs);
+        return stream;
+    }
+
+    /**
+     * Writes 48 kHz PCM samples into a companion's lock-free streaming ring buffer and updates
+     * its live 20 ms lip-sync amplitude tracker with zero heap allocations.
+     */
+    public int writeStreamPcm48k(UUID companionId, short[] pcm48k, int offset, int length) {
+        if (companionId == null || pcm48k == null || length <= 0) {
+            return 0;
+        }
+        CompanionAudioStream stream = activeStreams.get(companionId);
+        if (stream == null || stream.fadeOutSignal().get() || stream.abortSignal().get()) {
+            return 0;
+        }
+        int written = stream.ringBuffer().write(pcm48k, offset, length);
+        if (written > 0) {
+            SpeakingAmplitudeTracker tracker = speakingTrackers.get(companionId);
+            if (tracker != null) {
+                float targetAmp = computeCalibratedAmplitude(pcm48k, offset, written);
+                tracker.updateLiveStream(targetAmp, clockMs.getAsLong());
+            }
+        }
+        return written;
+    }
+
+    /**
+     * Marks end-of-stream on {@code companionId}'s active streaming ring buffer.
+     */
+    public void finishAudioStream(UUID companionId) {
+        if (companionId == null) {
+            return;
+        }
+        CompanionAudioStream stream = activeStreams.get(companionId);
+        if (stream != null) {
+            stream.ringBuffer().markEndOfStream();
+        }
+    }
+
+    /**
+     * Closes and removes {@code companionId}'s streaming ring buffer once playback drains.
+     */
+    public void closeAudioStream(UUID companionId) {
+        if (companionId == null) {
+            return;
+        }
+        CompanionAudioStream stream = activeStreams.remove(companionId);
+        if (stream != null) {
+            stream.ringBuffer().markEndOfStream();
+        }
+        CompanionQueueState state = queues.get(companionId);
+        if (state == null || !state.speaking) {
+            stopSpeakingTracker(companionId);
+        }
+    }
+
+    /**
+     * Creates a zero-allocation 20 ms streaming frame supplier bound to {@code stream}'s lock-free
+     * ring buffer with clickless 15 ms cosine fade-out on barge-in/stop.
+     */
+    public VoicePlaybackGuard.StreamingPcmFrameSupplier createStreamFrameSupplier(
+            CompanionAudioStream stream,
+            BooleanSupplier hasConnectedListeners,
+            int checkIntervalFrames
+    ) {
+        if (stream == null) {
+            throw new IllegalArgumentException("stream must not be null");
+        }
+        return VoicePlaybackGuard.createStreamingFrameSupplier(
+                stream.ringBuffer(),
+                hasConnectedListeners,
+                stream.abortSignal(),
+                stream.fadeOutSignal(),
+                checkIntervalFrames,
+                BARGE_IN_FADE_OUT_MS,
+                VoicePlaybackGuard.FadeCurve.COSINE
+        );
+    }
+
+    /**
+     * Creates a zero-allocation 20 ms clip frame supplier wired into {@code companionId}'s active
+     * barge-in/stop fade-out signal so interruption smoothly fades out over 15 ms without pops.
+     */
+    public VoicePlaybackGuard.GatedPcmFrameSupplier createManagedFrameSupplier(
+            UUID companionId,
+            short[] pcm48k,
+            BooleanSupplier hasConnectedListeners,
+            AtomicBoolean abortSignal,
+            int checkIntervalFrames
+    ) {
+        AtomicBoolean fadeSignal = new AtomicBoolean(false);
+        if (companionId != null) {
+            CompanionQueueState state = queues.get(companionId);
+            if (state != null) {
+                synchronized (state) {
+                    if (!state.retired && state.active) {
+                        state.activeFadeOutSignal = fadeSignal;
+                    }
+                }
+            }
+        }
+        return VoicePlaybackGuard.createFadeCapableFrameSupplier(
+                pcm48k,
+                hasConnectedListeners,
+                abortSignal,
+                fadeSignal,
+                checkIntervalFrames
+        );
+    }
+
+    // ---- Speech queue, DSP mastering, 20 ms envelope lip-sync & barge-in ----
 
     /**
      * Decodes WAV or raw PCM16 audio (max 2 MiB) into 48 kHz mono PCM, masters it via
-     * {@link VoiceAudioDsp#masterForPlayback(short[], float)}, extracts the 50 ms amplitude
-     * envelope for real-time lip-sync, and queues or interrupts sequential playback.
+     * {@link VoiceAudioDsp#masterForPlayback(short[], float)}, extracts the tighter 20 ms
+     * amplitude envelope for real-time lip-sync, and queues or interrupts sequential playback.
      */
     public JsonObject speakWavOrPcm(UUID companionId, byte[] audioBytes, String format, String textLabel, boolean interrupt) {
         return speakWavOrPcm(companionId, audioBytes, format, textLabel, interrupt, resolveVolumeScale(companionId));
@@ -417,7 +622,7 @@ public final class CompanionVoiceManager {
 
     /**
      * Decodes WAV or raw PCM16 audio (max 2 MiB) into 48 kHz mono PCM, applies DSP mastering
-     * with the given {@code volumeScale}, extracts the 50 ms amplitude envelope, and queues or
+     * with the given {@code volumeScale}, extracts the 20 ms amplitude envelope, and queues or
      * interrupts sequential playback for the given companion.
      */
     public JsonObject speakWavOrPcm(
@@ -468,22 +673,30 @@ public final class CompanionVoiceManager {
 
         boolean needStopSink = false;
         int queueDepth;
-        synchronized (lock) {
+        while (true) {
             CompanionQueueState state = queues.computeIfAbsent(companionId, k -> new CompanionQueueState());
-            if (interrupt) {
-                needStopSink = state.active;
-                state.interruptAndClear();
-            } else if (state.pending.size() >= MAX_QUEUE_PER_COMPANION) {
-                return JsonUtil.err("QUEUE_FULL",
-                        "Speech queue for companion is full (max " + MAX_QUEUE_PER_COMPANION + ")");
+            synchronized (state) {
+                if (state.retired) {
+                    continue;
+                }
+                if (interrupt) {
+                    needStopSink = state.active;
+                    state.interruptAndClear();
+                    stopSpeakingTracker(companionId);
+                    fadeOutStream(companionId);
+                } else if (state.pendingCount >= MAX_QUEUE_PER_COMPANION) {
+                    return JsonUtil.err("QUEUE_FULL",
+                            "Speech queue for companion is full (max " + MAX_QUEUE_PER_COMPANION + ")");
+                }
+                state.enqueue(clip);
+                queueDepth = state.pendingCount + (state.active ? 1 : 0);
+                break;
             }
-            state.pending.addLast(clip);
-            queueDepth = state.pending.size() + (state.active ? 1 : 0);
         }
 
         if (needStopSink) {
             try {
-                sink.stopCompanion(companionId);
+                sink.stopCompanionGracefully(companionId, BARGE_IN_FADE_OUT_MS);
             } catch (Exception ignored) {
             }
         }
@@ -503,27 +716,32 @@ public final class CompanionVoiceManager {
     }
 
     /**
-     * Stops current speech and clears pending queued clips for one companion.
+     * Stops current speech (triggering clickless 15 ms fade-out on active frame suppliers/streams)
+     * and clears pending queued clips for one companion.
      */
     public void stopSpeaking(UUID companionId) {
         if (companionId == null) {
             return;
         }
-        boolean hadActive;
-        synchronized (lock) {
-            CompanionQueueState state = queues.get(companionId);
-            if (state == null) {
-                hadActive = false;
-            } else {
-                hadActive = state.active;
-                state.interruptAndClear();
-                queues.remove(companionId);
+        boolean hadActive = false;
+        CompanionQueueState state = queues.get(companionId);
+        if (state != null) {
+            synchronized (state) {
+                if (!state.retired) {
+                    hadActive = state.active;
+                    state.interruptAndClear();
+                    state.retired = true;
+                    queues.remove(companionId, state);
+                }
             }
         }
+        fadeOutStream(companionId);
+        stopSpeakingTracker(companionId);
+
         VoicePlaybackSink sink = this.playbackSink;
         if (sink != null && hadActive) {
             try {
-                sink.stopCompanion(companionId);
+                sink.stopCompanionGracefully(companionId, BARGE_IN_FADE_OUT_MS);
             } catch (Exception ignored) {
             }
         }
@@ -537,15 +755,12 @@ public final class CompanionVoiceManager {
     }
 
     /**
-     * Stops all companion speech and clears every queued clip.
+     * Stops all companion speech (with clickless fade-out on active streams/suppliers)
+     * and clears every queued clip.
      */
     public void stopAll() {
-        synchronized (lock) {
-            for (CompanionQueueState state : queues.values()) {
-                state.interruptAndClear();
-            }
-            queues.clear();
-        }
+        clearAllQueuesAndStreams(true);
+        clearAllSpeakingTrackers();
         VoicePlaybackSink sink = this.playbackSink;
         if (sink != null) {
             try {
@@ -555,53 +770,101 @@ public final class CompanionVoiceManager {
         }
     }
 
+    /**
+     * Returns whether {@code companionId} is currently speaking (lock-free, O(1), zero-allocation).
+     */
     public boolean isSpeaking(UUID companionId) {
         if (companionId == null) {
             return false;
         }
-        synchronized (lock) {
-            CompanionQueueState state = queues.get(companionId);
-            return state != null && state.speaking;
+        CompanionQueueState state = queues.get(companionId);
+        if (state != null && state.speaking) {
+            return true;
         }
+        CompanionAudioStream stream = activeStreams.get(companionId);
+        return stream != null && !stream.abortSignal().get() && !stream.fadeOutSignal().get()
+                && (!stream.ringBuffer().isEndOfStream() || stream.ringBuffer().availableToRead() > 0);
     }
 
+    /**
+     * Returns the current speech text label for {@code companionId} (lock-free, O(1)).
+     */
     public String getSpeakingLabel(UUID companionId) {
         if (companionId == null) {
             return "";
         }
-        synchronized (lock) {
-            CompanionQueueState state = queues.get(companionId);
-            return state != null && state.speaking ? state.currentLabel : "";
+        CompanionQueueState state = queues.get(companionId);
+        if (state == null || !state.speaking) {
+            return "";
         }
+        String label = state.currentLabel;
+        return label != null ? label : "";
     }
 
     /**
      * Returns the live normalized playback loudness in {@code [0.0..1.0]} from the active
-     * 50 ms amplitude envelope for {@code companionId}, or {@code -1.0f} when the companion
-     * is not currently speaking or has no envelope.
+     * 20 ms amplitude envelope for {@code companionId}, or {@code -1.0f} when the companion
+     * is not currently speaking or has no envelope (lock-free, O(1), zero-allocation).
      */
     public float getCurrentPlaybackAmplitude(UUID companionId) {
         if (companionId == null) {
             return -1.0f;
         }
-        float[] envelope;
-        long startedAt;
-        synchronized (lock) {
-            CompanionQueueState state = queues.get(companionId);
-            if (state == null || !state.speaking || state.currentEnvelope == null
-                    || state.currentEnvelope.length == 0 || state.playbackStartedAtMs <= 0L) {
-                return -1.0f;
-            }
-            envelope = state.currentEnvelope;
-            startedAt = state.playbackStartedAtMs;
+        SpeakingAmplitudeTracker tracker = speakingTrackers.get(companionId);
+        if (tracker == null) {
+            return -1.0f;
         }
-        long elapsedMs = Math.max(0L, clockMs.getAsLong() - startedAt);
-        int frameIdx = (int) (elapsedMs / LIPSYNC_ENVELOPE_FRAME_MS);
-        if (frameIdx >= envelope.length) {
+        return tracker.sampleInstantaneous(clockMs.getAsLong());
+    }
+
+    /**
+     * Returns the smoothed real-time speaking RMS amplitude in {@code [0.0..1.0]} for
+     * {@code companionId} during active voice playback, or {@code 0.0f} when not speaking.
+     *
+     * <p>Lock-free, O(1), and zero-allocation on the hot read path: uses continuous linear
+     * interpolation across the pre-extracted 20 ms mastered RMS envelope combined with an
+     * asymmetric fast-attack ({@value #SPEAKING_SMOOTH_ATTACK_TAU_MS} ms) / smooth-release
+     * ({@value #SPEAKING_SMOOTH_RELEASE_TAU_MS} ms) envelope follower backed by a bit-packed
+     * {@link AtomicLong} CAS state so callers ({@code OalgoCompanionEntity} /
+     * {@code FbxEntityApi.setEntitySpeakingState}) receive natural, flicker-free real-time
+     * speech amplitude with zero lock contention.</p>
+     */
+    public float getSmoothedSpeakingAmplitude(UUID companionId) {
+        if (companionId == null) {
             return 0.0f;
         }
-        float amp = envelope[frameIdx];
-        return Float.isFinite(amp) ? Math.max(0.0f, Math.min(1.0f, amp)) : 0.0f;
+        SpeakingAmplitudeTracker tracker = speakingTrackers.get(companionId);
+        if (tracker == null) {
+            return 0.0f;
+        }
+        return tracker.sampleSmoothed(clockMs.getAsLong());
+    }
+
+    /**
+     * Pure-math asymmetric exponential attack/release RMS amplitude smoother in {@code [0.0..1.0]}.
+     *
+     * @param previous  prior smoothed amplitude in {@code [0.0..1.0]}
+     * @param targetRms instantaneous target RMS amplitude in {@code [0.0..1.0]}
+     * @param dtMs      elapsed milliseconds since previous update ({@code <= 0} returns prior value)
+     */
+    public static float smoothSpeakingAmplitude(float previous, float targetRms, long dtMs) {
+        float prev = sanitizeUnitFloat(previous);
+        float target = sanitizeUnitFloat(targetRms);
+        if (dtMs <= 0L) {
+            return prev < SPEAKING_SMOOTH_ZERO_EPSILON ? 0.0f : prev;
+        }
+        float alpha;
+        if (dtMs == LIPSYNC_ENVELOPE_FRAME_MS) {
+            alpha = target >= prev ? ALPHA_ATTACK_FRAME : ALPHA_RELEASE_FRAME;
+        } else {
+            float tau = target >= prev ? SPEAKING_SMOOTH_ATTACK_TAU_MS : SPEAKING_SMOOTH_RELEASE_TAU_MS;
+            alpha = 1.0f - (float) Math.exp(-(double) dtMs / (double) tau);
+        }
+        float next = prev + (target - prev) * alpha;
+        if (target <= SPEAKING_SMOOTH_ZERO_EPSILON && next < SPEAKING_SMOOTH_ZERO_EPSILON) {
+            return 0.0f;
+        }
+        return sanitizeUnitFloat(next);
     }
 
     // ---- Chunked upload assembler ----
@@ -646,7 +909,7 @@ public final class CompanionVoiceManager {
         int received;
         long totalBytes;
 
-        synchronized (lock) {
+        synchronized (uploadLock) {
             evictExpiredUploads(nowMs);
             UploadAssembly assembly = uploads.get(requestId);
             if (assembly == null) {
@@ -726,34 +989,52 @@ public final class CompanionVoiceManager {
         out.addProperty("allow_group_chat", allowGroupChat);
         out.addProperty("barge_in_enabled", bargeInEnabled);
         out.addProperty("barge_in_grace_ms", bargeInGraceMs);
+        out.addProperty("lipsync_envelope_frame_ms", LIPSYNC_ENVELOPE_FRAME_MS);
+        out.addProperty("barge_in_fade_out_ms", BARGE_IN_FADE_OUT_MS);
         out.addProperty("max_audio_bytes", PcmWavCodec.MAX_AUDIO_BYTES);
 
-        synchronized (lock) {
-            evictExpiredUploads(clockMs.getAsLong());
-            JsonArray muted = new JsonArray();
-            for (UUID id : mutedPlayers) {
-                muted.add(id.toString());
-            }
-            out.addProperty("muted_count", mutedPlayers.size());
-            out.add("muted_players", muted);
-
-            int speakingCount = 0;
-            int queuedClips = 0;
-            JsonArray speakingIds = new JsonArray();
-            for (Map.Entry<UUID, CompanionQueueState> e : queues.entrySet()) {
-                CompanionQueueState s = e.getValue();
-                queuedClips += s.pending.size();
-                if (s.speaking) {
-                    speakingCount++;
-                    speakingIds.add(e.getKey().toString());
-                }
-            }
-            out.addProperty("speaking_count", speakingCount);
-            out.add("speaking_companions", speakingIds);
-            out.addProperty("queued_clips", queuedClips);
-            out.addProperty("in_flight_uploads", uploads.size());
-            out.addProperty("recent_utterance_count", recentUtterances.size());
+        JsonArray muted = new JsonArray();
+        for (UUID id : mutedPlayers) {
+            muted.add(id.toString());
         }
+        out.addProperty("muted_count", muted.size());
+        out.add("muted_players", muted);
+
+        int speakingCount = 0;
+        int queuedClips = 0;
+        JsonArray speakingIds = new JsonArray();
+        for (Map.Entry<UUID, CompanionQueueState> e : queues.entrySet()) {
+            CompanionQueueState s = e.getValue();
+            queuedClips += s.pendingCount;
+            if (s.speaking) {
+                speakingCount++;
+                speakingIds.add(e.getKey().toString());
+            }
+        }
+        for (Map.Entry<UUID, CompanionAudioStream> e : activeStreams.entrySet()) {
+            UUID cid = e.getKey();
+            CompanionQueueState q = queues.get(cid);
+            if (q != null && q.speaking) {
+                continue;
+            }
+            CompanionAudioStream stream = e.getValue();
+            if (!stream.abortSignal().get() && !stream.fadeOutSignal().get()
+                    && (!stream.ringBuffer().isEndOfStream() || stream.ringBuffer().availableToRead() > 0)) {
+                speakingCount++;
+                speakingIds.add(cid.toString());
+            }
+        }
+        out.addProperty("speaking_count", speakingCount);
+        out.add("speaking_companions", speakingIds);
+        out.addProperty("queued_clips", queuedClips);
+
+        int inFlightUploads;
+        synchronized (uploadLock) {
+            evictExpiredUploads(clockMs.getAsLong());
+            inFlightUploads = uploads.size();
+        }
+        out.addProperty("in_flight_uploads", inFlightUploads);
+        out.addProperty("recent_utterance_count", recentUtterances.size());
         out.addProperty("active_speakers", utteranceBuffer.activeSpeakerCount());
         return out;
     }
@@ -761,8 +1042,8 @@ public final class CompanionVoiceManager {
     public JsonObject recentJson(int limit) {
         List<CompletedUtterance> items = getRecentUtterances(limit);
         JsonArray arr = new JsonArray();
-        for (CompletedUtterance u : items) {
-            arr.add(utteranceToMetaJson(u));
+        for (int i = 0, n = items.size(); i < n; i++) {
+            arr.add(utteranceToMetaJson(items.get(i)));
         }
         JsonObject out = JsonUtil.ok();
         out.addProperty("count", arr.size());
@@ -789,14 +1070,14 @@ public final class CompanionVoiceManager {
     }
 
     /**
-     * Clears transient runtime state (speech queues, utterances, uploads) without resetting hooks/config.
-     * Intended for server shutdown so heard audio is never retained in memory across sessions.
+     * Clears transient runtime state (speech queues, streams, utterances, uploads) without
+     * resetting hooks/config. Intended for server shutdown so heard audio is never retained.
      */
     public void clearSessionState() {
         utteranceBuffer.clear();
         stopAll();
-        synchronized (lock) {
-            recentUtterances.clear();
+        recentUtterances.clear();
+        synchronized (uploadLock) {
             uploads.clear();
         }
     }
@@ -818,15 +1099,47 @@ public final class CompanionVoiceManager {
         this.bargeInEnabled = DEFAULT_BARGE_IN_ENABLED;
         this.bargeInGraceMs = DEFAULT_BARGE_IN_GRACE_MS;
         this.utteranceBuffer = createDefaultUtteranceBuffer();
-        synchronized (lock) {
-            recentUtterances.clear();
-            mutedPlayers.clear();
-            queues.clear();
+        recentUtterances.clear();
+        mutedPlayers.clear();
+        clearAllQueuesAndStreams(false);
+        clearAllSpeakingTrackers();
+        synchronized (uploadLock) {
             uploads.clear();
         }
     }
 
     // ---- Internal queue dispatch ----
+
+    private void fadeOutStream(UUID companionId) {
+        if (companionId == null) {
+            return;
+        }
+        CompanionAudioStream stream = activeStreams.remove(companionId);
+        if (stream != null) {
+            stream.requestFadeOut();
+        }
+    }
+
+    private void clearAllQueuesAndStreams(boolean gracefulFade) {
+        for (Map.Entry<UUID, CompanionQueueState> e : queues.entrySet()) {
+            CompanionQueueState state = e.getValue();
+            synchronized (state) {
+                state.interruptAndClear();
+                state.retired = true;
+                queues.remove(e.getKey(), state);
+            }
+        }
+        for (Map.Entry<UUID, CompanionAudioStream> e : activeStreams.entrySet()) {
+            CompanionAudioStream stream = activeStreams.remove(e.getKey());
+            if (stream != null) {
+                if (gracefulFade) {
+                    stream.requestFadeOut();
+                } else {
+                    stream.abortImmediately();
+                }
+            }
+        }
+    }
 
     private float resolveVolumeScale(UUID companionId) {
         Function<UUID, Float> provider = this.volumeScaleProvider;
@@ -846,9 +1159,12 @@ public final class CompanionVoiceManager {
     private void startIfIdle(UUID companionId, VoicePlaybackSink sink) {
         while (true) {
             DispatchItem next;
-            synchronized (lock) {
-                CompanionQueueState state = queues.get(companionId);
-                if (state == null || state.active || state.pending.isEmpty()) {
+            CompanionQueueState state = queues.get(companionId);
+            if (state == null) {
+                return;
+            }
+            synchronized (state) {
+                if (state.retired || state.active || state.pendingCount == 0) {
                     return;
                 }
                 next = state.startNext();
@@ -897,31 +1213,106 @@ public final class CompanionVoiceManager {
 
     private void handleStarted(UUID companionId, long generation) {
         long nowMs = clockMs.getAsLong();
-        synchronized (lock) {
-            CompanionQueueState state = queues.get(companionId);
-            if (state == null || state.generation != generation || !state.active) {
+        CompanionQueueState state = queues.get(companionId);
+        if (state == null) {
+            return;
+        }
+        synchronized (state) {
+            if (state.retired || state.generation != generation || !state.active) {
                 return;
             }
-            state.speaking = true;
+            // Write playbackStartedAtMs & tracker BEFORE publishing speaking=true for lock-free visibility.
             state.playbackStartedAtMs = nowMs;
+            startSpeakingTracker(companionId, state.currentEnvelope, nowMs);
+            state.speaking = true;
         }
     }
 
     private void handleFinished(UUID companionId, long generation) {
-        synchronized (lock) {
-            CompanionQueueState state = queues.get(companionId);
-            if (state == null || state.generation != generation) {
+        CompanionQueueState state = queues.get(companionId);
+        if (state == null) {
+            return;
+        }
+        synchronized (state) {
+            if (state.generation != generation) {
                 return;
             }
             state.active = false;
             state.speaking = false;
             state.currentLabel = "";
             state.currentEnvelope = null;
+            state.activeFadeOutSignal = null;
             state.playbackStartedAtMs = 0L;
-            if (state.pending.isEmpty()) {
-                queues.remove(companionId);
+            if (state.pendingCount == 0) {
+                state.retired = true;
+                queues.remove(companionId, state);
             }
+            stopSpeakingTracker(companionId);
         }
+    }
+
+    private void startSpeakingTracker(UUID companionId, float[] envelope, long nowMs) {
+        if (companionId == null) {
+            return;
+        }
+        if (envelope == null || envelope.length == 0) {
+            stopSpeakingTracker(companionId);
+            return;
+        }
+        SpeakingAmplitudeTracker tracker =
+                speakingTrackers.computeIfAbsent(companionId, ignored -> new SpeakingAmplitudeTracker());
+        tracker.startEnvelope(envelope, nowMs);
+    }
+
+    private void stopSpeakingTracker(UUID companionId) {
+        if (companionId == null) {
+            return;
+        }
+        SpeakingAmplitudeTracker removed = speakingTrackers.remove(companionId);
+        if (removed != null) {
+            removed.stop();
+        }
+    }
+
+    private void clearAllSpeakingTrackers() {
+        for (SpeakingAmplitudeTracker tracker : speakingTrackers.values()) {
+            tracker.stop();
+        }
+        speakingTrackers.clear();
+    }
+
+    private static float computeCalibratedAmplitude(short[] pcm, int offset, int length) {
+        double rms = PcmWavCodec.computeRms(pcm, offset, length);
+        if (rms <= VoiceAudioDsp.ENVELOPE_NOISE_FLOOR_RMS) {
+            return 0.0f;
+        }
+        double linear = Math.min(1.0, (rms - VoiceAudioDsp.ENVELOPE_NOISE_FLOOR_RMS) / ENVELOPE_RMS_SPAN);
+        return (float) Math.min(1.0, Math.pow(linear, ENVELOPE_GAMMA));
+    }
+
+    private static float sanitizeUnitFloat(float value) {
+        if (!Float.isFinite(value) || value <= 0.0f) {
+            return 0.0f;
+        }
+        return value >= 1.0f ? 1.0f : value;
+    }
+
+    private static float sampleEnvelopeInterpolated(float[] envelope, long elapsedMs) {
+        if (envelope == null || envelope.length == 0) {
+            return 0.0f;
+        }
+        long clampedElapsed = Math.max(0L, elapsedMs);
+        int frameIdx = (int) (clampedElapsed / LIPSYNC_ENVELOPE_FRAME_MS);
+        if (frameIdx >= envelope.length) {
+            return 0.0f;
+        }
+        float a = sanitizeUnitFloat(envelope[frameIdx]);
+        if (frameIdx + 1 >= envelope.length) {
+            return a;
+        }
+        float b = sanitizeUnitFloat(envelope[frameIdx + 1]);
+        float frac = (clampedElapsed % LIPSYNC_ENVELOPE_FRAME_MS) / (float) LIPSYNC_ENVELOPE_FRAME_MS;
+        return sanitizeUnitFloat(a + (b - a) * frac);
     }
 
     private void evictExpiredUploads(long nowMs) {
@@ -990,34 +1381,346 @@ public final class CompanionVoiceManager {
     private record DispatchItem(long generation, QueuedClip clip) {
     }
 
+    /**
+     * Fixed-capacity circular utterance ring buffer with lock-free immutable read snapshots.
+     */
+    private static final class UtteranceRingBuffer {
+        private final CompletedUtterance[] ring;
+        private final int capacity;
+        private final Object writeLock = new Object();
+        private final AtomicReference<List<CompletedUtterance>> newestFirstSnapshot =
+                new AtomicReference<>(List.of());
+        private int head;
+        private int count;
+
+        UtteranceRingBuffer(int capacity) {
+            this.capacity = capacity;
+            this.ring = new CompletedUtterance[capacity];
+        }
+
+        void add(CompletedUtterance utterance) {
+            synchronized (writeLock) {
+                int writeIdx;
+                if (count < capacity) {
+                    writeIdx = (head + count) % capacity;
+                    count++;
+                } else {
+                    writeIdx = head;
+                    head = (head + 1) % capacity;
+                }
+                ring[writeIdx] = utterance;
+                CompletedUtterance[] ordered = new CompletedUtterance[count];
+                for (int i = 0; i < count; i++) {
+                    int ringIdx = head + count - 1 - i;
+                    if (ringIdx >= capacity) {
+                        ringIdx -= capacity;
+                    }
+                    ordered[i] = ring[ringIdx];
+                }
+                newestFirstSnapshot.set(List.of(ordered));
+            }
+        }
+
+        List<CompletedUtterance> recent(int limit) {
+            List<CompletedUtterance> snap = newestFirstSnapshot.get();
+            if (snap.isEmpty()) {
+                return List.of();
+            }
+            if (limit >= snap.size()) {
+                return snap;
+            }
+            return new ArrayList<>(snap.subList(0, limit));
+        }
+
+        Optional<CompletedUtterance> findById(String utteranceId) {
+            if (utteranceId == null || utteranceId.isBlank()) {
+                return Optional.empty();
+            }
+            List<CompletedUtterance> snap = newestFirstSnapshot.get();
+            for (int i = 0, n = snap.size(); i < n; i++) {
+                CompletedUtterance u = snap.get(i);
+                if (utteranceId.equals(u.utteranceId())) {
+                    return Optional.of(u);
+                }
+            }
+            return Optional.empty();
+        }
+
+        int size() {
+            return newestFirstSnapshot.get().size();
+        }
+
+        void clear() {
+            synchronized (writeLock) {
+                for (int i = 0; i < capacity; i++) {
+                    ring[i] = null;
+                }
+                head = 0;
+                count = 0;
+                newestFirstSnapshot.set(List.of());
+            }
+        }
+    }
+
+    /**
+     * Per-companion fixed-ring speech queue (zero dynamic deque resizing) with lock-free status fields.
+     */
     private static final class CompanionQueueState {
-        final Deque<QueuedClip> pending = new ArrayDeque<>();
+        private final QueuedClip[] ring = new QueuedClip[MAX_QUEUE_PER_COMPANION];
+        private int ringHead;
+        volatile int pendingCount;
         long generation;
         boolean active;
-        boolean speaking;
-        String currentLabel = "";
+        boolean retired;
+        volatile boolean speaking;
+        volatile String currentLabel = "";
         float[] currentEnvelope;
-        long playbackStartedAtMs;
+        volatile long playbackStartedAtMs;
+        AtomicBoolean activeFadeOutSignal;
+
+        void enqueue(QueuedClip clip) {
+            int tail = ringHead + pendingCount;
+            if (tail >= MAX_QUEUE_PER_COMPANION) {
+                tail -= MAX_QUEUE_PER_COMPANION;
+            }
+            ring[tail] = clip;
+            pendingCount++;
+        }
 
         DispatchItem startNext() {
-            QueuedClip clip = pending.removeFirst();
+            QueuedClip clip = ring[ringHead];
+            ring[ringHead] = null;
+            ringHead++;
+            if (ringHead >= MAX_QUEUE_PER_COMPANION) {
+                ringHead = 0;
+            }
+            pendingCount--;
             generation++;
             active = true;
             speaking = false;
             currentLabel = clip.label();
             currentEnvelope = clip.amplitudeEnvelope();
+            activeFadeOutSignal = null;
             playbackStartedAtMs = 0L;
             return new DispatchItem(generation, clip);
         }
 
         void interruptAndClear() {
             generation++;
-            pending.clear();
+            AtomicBoolean fadeSig = activeFadeOutSignal;
+            if (fadeSig != null) {
+                fadeSig.set(true);
+            }
+            activeFadeOutSignal = null;
+            for (int i = 0; i < MAX_QUEUE_PER_COMPANION; i++) {
+                ring[i] = null;
+            }
+            ringHead = 0;
+            pendingCount = 0;
             active = false;
             speaking = false;
             currentLabel = "";
             currentEnvelope = null;
             playbackStartedAtMs = 0L;
+        }
+    }
+
+    /**
+     * Lock-free, zero-allocation speaking amplitude tracker backed by an immutable session
+     * snapshot and a bit-packed {@link AtomicLong} CAS state {@code (elapsedMs << 32 | floatBits)}.
+     */
+    private static final class SpeakingAmplitudeTracker {
+        private volatile AmplitudeSession session;
+
+        void startEnvelope(float[] envelope, long nowMs) {
+            if (envelope == null || envelope.length == 0 || nowMs <= 0L) {
+                stop();
+                return;
+            }
+            float initialTarget = sampleEnvelopeInterpolated(envelope, 0L);
+            float seeded = sanitizeUnitFloat(initialTarget * SPEAKING_SMOOTH_INITIAL_ATTACK);
+            if (seeded < SPEAKING_SMOOTH_ZERO_EPSILON) {
+                seeded = 0.0f;
+            }
+            this.session = new AmplitudeSession(envelope, nowMs, seeded, false);
+        }
+
+        void startLiveStream(long nowMs) {
+            if (nowMs <= 0L) {
+                stop();
+                return;
+            }
+            this.session = new AmplitudeSession(null, nowMs, 0.0f, true);
+        }
+
+        void updateLiveStream(float targetAmp, long nowMs) {
+            AmplitudeSession s = this.session;
+            if (s == null || !s.liveStream) {
+                return;
+            }
+            s.pushLiveTarget(sanitizeUnitFloat(targetAmp), nowMs);
+        }
+
+        void stop() {
+            this.session = null;
+        }
+
+        float sampleInstantaneous(long nowMs) {
+            AmplitudeSession s = this.session;
+            if (s == null) {
+                return -1.0f;
+            }
+            return s.sampleInstantaneous(nowMs);
+        }
+
+        float sampleSmoothed(long nowMs) {
+            AmplitudeSession s = this.session;
+            if (s == null) {
+                return 0.0f;
+            }
+            return s.sampleSmoothed(nowMs);
+        }
+    }
+
+    private static final class AmplitudeSession {
+        final float[] envelope;
+        final long startedAtMs;
+        final long clipDurationMs;
+        final boolean liveStream;
+        /** High 32 bits: elapsed ms [0..Integer.MAX_VALUE]; low 32 bits: IEEE-754 float bits of smoothed amp. */
+        final AtomicLong packedState;
+        /** Latest live-stream instantaneous target amplitude (used only when liveStream == true). */
+        volatile float liveTarget;
+        /** Timestamp of most recent live-stream write for tail-grace silence decay. */
+        volatile long lastLiveWriteMs;
+
+        AmplitudeSession(float[] envelope, long startedAtMs, float initialSmoothed, boolean liveStream) {
+            this.envelope = envelope;
+            this.startedAtMs = startedAtMs;
+            this.clipDurationMs = envelope == null ? 0L : (long) envelope.length * LIPSYNC_ENVELOPE_FRAME_MS;
+            this.liveStream = liveStream;
+            this.lastLiveWriteMs = startedAtMs;
+            this.packedState = new AtomicLong(pack(0, initialSmoothed));
+        }
+
+        float sampleInstantaneous(long nowMs) {
+            if (liveStream) {
+                return (nowMs - lastLiveWriteMs) > SPEAKING_ENVELOPE_TAIL_GRACE_MS ? 0.0f : liveTarget;
+            }
+            if (envelope == null || envelope.length == 0 || startedAtMs <= 0L) {
+                return -1.0f;
+            }
+            long elapsedMs = Math.max(0L, nowMs - startedAtMs);
+            int frameIdx = (int) (elapsedMs / LIPSYNC_ENVELOPE_FRAME_MS);
+            if (frameIdx >= envelope.length) {
+                return 0.0f;
+            }
+            return sanitizeUnitFloat(envelope[frameIdx]);
+        }
+
+        void pushLiveTarget(float target, long nowMs) {
+            this.liveTarget = target;
+            this.lastLiveWriteMs = nowMs;
+            long rawElapsed = Math.max(0L, nowMs - startedAtMs);
+            int curElapsed = (int) Math.min(Integer.MAX_VALUE, rawElapsed);
+            while (true) {
+                long cur = packedState.get();
+                int prevElapsed = unpackElapsed(cur);
+                float prevSmoothed = unpackFloat(cur);
+                long dt = Math.max(0L, (long) curElapsed - (long) prevElapsed);
+                float nextSmoothed = dt > 0L
+                        ? smoothSpeakingAmplitude(prevSmoothed, target, dt)
+                        : (prevSmoothed == 0.0f && target > SPEAKING_SMOOTH_ZERO_EPSILON
+                        ? sanitizeUnitFloat(target * SPEAKING_SMOOTH_INITIAL_ATTACK)
+                        : prevSmoothed);
+                int nextElapsed = Math.max(prevElapsed, curElapsed);
+                if (packedState.compareAndSet(cur, pack(nextElapsed, nextSmoothed))) {
+                    return;
+                }
+            }
+        }
+
+        float sampleSmoothed(long nowMs) {
+            if (startedAtMs <= 0L) {
+                return 0.0f;
+            }
+            long rawElapsed = Math.max(0L, nowMs - startedAtMs);
+            if (liveStream) {
+                long sinceLastWrite = Math.max(0L, nowMs - lastLiveWriteMs);
+                if (sinceLastWrite > SPEAKING_ENVELOPE_TAIL_GRACE_MS * 2L) {
+                    return 0.0f;
+                }
+                int curElapsed = (int) Math.min(Integer.MAX_VALUE, rawElapsed);
+                while (true) {
+                    long cur = packedState.get();
+                    int prevElapsed = unpackElapsed(cur);
+                    float prevSmoothed = unpackFloat(cur);
+                    if (curElapsed <= prevElapsed) {
+                        return prevSmoothed;
+                    }
+                    long dt = (long) curElapsed - (long) prevElapsed;
+                    float target = sinceLastWrite > SPEAKING_ENVELOPE_TAIL_GRACE_MS ? 0.0f : liveTarget;
+                    float nextSmoothed = smoothSpeakingAmplitude(prevSmoothed, target, dt);
+                    if (packedState.compareAndSet(cur, pack(curElapsed, nextSmoothed))) {
+                        return nextSmoothed;
+                    }
+                }
+            }
+
+            if (envelope == null || envelope.length == 0) {
+                return 0.0f;
+            }
+            if (rawElapsed > clipDurationMs + SPEAKING_ENVELOPE_TAIL_GRACE_MS) {
+                return 0.0f;
+            }
+            int curElapsed = (int) Math.min(Integer.MAX_VALUE, rawElapsed);
+            while (true) {
+                long cur = packedState.get();
+                int prevElapsed = unpackElapsed(cur);
+                float prevSmoothed = unpackFloat(cur);
+                if (curElapsed <= prevElapsed) {
+                    return prevSmoothed;
+                }
+                float nextSmoothed = integrateEnvelope(envelope, prevElapsed, prevSmoothed, curElapsed);
+                if (packedState.compareAndSet(cur, pack(curElapsed, nextSmoothed))) {
+                    return nextSmoothed;
+                }
+            }
+        }
+
+        /**
+         * Integrates the 20 ms envelope smoothly from {@code prevElapsed} to {@code curElapsed}
+         * in bounded O(1) time (max 35 multiply-adds) with zero heap allocations.
+         */
+        private static float integrateEnvelope(float[] env, int prevElapsed, float prevSmoothed, int curElapsed) {
+            long cursor = prevElapsed;
+            float smoothed = prevSmoothed;
+            long span = (long) curElapsed - cursor;
+            if (span > MAX_SMOOTH_INTEGRATION_SPAN_MS) {
+                cursor = (long) curElapsed - MAX_SMOOTH_INTEGRATION_SPAN_MS;
+                smoothed = sampleEnvelopeInterpolated(env, cursor);
+            }
+            while (cursor < curElapsed) {
+                long nextBoundary = ((cursor / LIPSYNC_ENVELOPE_FRAME_MS) + 1L) * LIPSYNC_ENVELOPE_FRAME_MS;
+                long stepEnd = Math.min((long) curElapsed, nextBoundary);
+                long dt = stepEnd - cursor;
+                float target = sampleEnvelopeInterpolated(env, stepEnd);
+                smoothed = smoothSpeakingAmplitude(smoothed, target, dt);
+                cursor = stepEnd;
+            }
+            return smoothed;
+        }
+
+        private static long pack(int elapsedMs, float smoothed) {
+            return (((long) elapsedMs) << 32) | (Float.floatToRawIntBits(smoothed) & 0xFFFFFFFFL);
+        }
+
+        private static int unpackElapsed(long packed) {
+            return (int) (packed >>> 32);
+        }
+
+        private static float unpackFloat(long packed) {
+            return Float.intBitsToFloat((int) packed);
         }
     }
 

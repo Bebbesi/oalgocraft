@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Stop the crash when coal goes into a Generator T1 (Just Dire Things, in JustDireThings-Suite-26.4.jar).
+
+FuelHelpers.getBurnTime asks the game how long a fuel burns and passes the fuel as TOOL with the parameter set EMPTY,
+which allows no parameter at all, so every call on the server throws for a fuel whose time is looked up in the data
+(all of vanilla: coal, wood, lava buckets ...):
+    IllegalArgumentException: Parameters not allowed in this parameter set: [<parameter minecraft:tool>]
+
+It is used by the Generator T1, the Pocket Generator and the Fuel Canister. The vanilla burn times do not read TOOL; they
+only look at the block, and without one they give the time of a normal furnace. The parameter is no longer passed.
+
+Usage: patch_jdt_generator_fuel_26_4.py --check|--apply|--self-test JAR
+Exit code of --check: 0 patched, 1 not patched, 2 the jar is not what the script expects.
+"""
+from __future__ import annotations
+
+import argparse
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+from jar_tools import find_asm_classpath, find_java_tools, rewrite_jar_atomic, sha256_file
+
+TARGETS = ["com/direwolf20/justdirethings/util/FuelHelpers.class"]
+
+JAVA = r"""
+import java.nio.file.*;
+import org.objectweb.asm.*;
+import org.objectweb.asm.tree.*;
+import org.objectweb.asm.tree.analysis.*;
+
+public final class PatchJdtFuel {
+    static final String PARAMS = "net/minecraft/world/level/storage/loot/parameters/LootContextParams";
+
+    static void require(boolean ok, String what) { if (!ok) throw new IllegalStateException("unknown code: " + what); }
+
+    static AbstractInsnNode next(AbstractInsnNode i) { do i = i.getNext(); while (i != null && i.getOpcode() < 0); return i; }
+
+    /** Removes the one ".withParameter(LootContextParams.TOOL, stack)" in front of ".create(LootContextParamSets.EMPTY)". */
+    static boolean patch(ClassNode c) {
+        int empty = 0, removed = 0;
+        for (MethodNode m : c.methods) for (AbstractInsnNode i : m.instructions.toArray()) {
+            if (i instanceof FieldInsnNode f && f.owner.endsWith("/LootContextParamSets") && f.name.equals("EMPTY")) empty++;
+            if (!(i instanceof FieldInsnNode f && f.owner.equals(PARAMS))) continue;
+            AbstractInsnNode stack = next(i), call = next(stack), set = next(call);
+            require(f.name.equals("TOOL") && stack.getOpcode() == Opcodes.ALOAD
+                    && call instanceof MethodInsnNode w && w.owner.endsWith("/LootParams$Builder") && w.name.equals("withParameter")
+                    && set instanceof FieldInsnNode e && e.name.equals("EMPTY"), c.name + "." + m.name);
+            m.instructions.remove(i);
+            m.instructions.remove(stack);
+            m.instructions.remove(call);
+            removed++;
+        }
+        require(empty == 1 && removed <= 1, "parameter sets");
+        return removed == 1;
+    }
+
+    public static void main(String[] args) throws Exception {
+        for (int a = 0; a < args.length; a += 2) {
+            ClassNode c = new ClassNode();
+            new ClassReader(Files.readAllBytes(Path.of(args[a]))).accept(c, ClassReader.EXPAND_FRAMES);
+            if (!patch(c)) continue;
+            ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            c.accept(w);
+            ClassNode out = new ClassNode();
+            new ClassReader(w.toByteArray()).accept(out, ClassReader.EXPAND_FRAMES);
+            for (MethodNode x : out.methods) new Analyzer<>(new BasicVerifier()).analyze(out.name, x);
+            Files.write(Path.of(args[a + 1]), w.toByteArray());
+        }
+    }
+}
+"""
+
+
+def patch_classes(classes: dict[str, bytes]) -> dict[str, bytes]:
+    """Return the classes that still need the change, patched."""
+    javac, java = find_java_tools()
+    cp = find_asm_classpath()
+    with tempfile.TemporaryDirectory(prefix="jdt_fuel_") as td:
+        tmp = Path(td)
+        source = tmp / "PatchJdtFuel.java"
+        source.write_text(JAVA, encoding="utf-8")
+        pairs, results = [], {}
+        for i, (name, data) in enumerate(classes.items()):
+            (tmp / f"{i}.in").write_bytes(data)
+            pairs += [tmp / f"{i}.in", tmp / f"{i}.out"]
+            results[name] = tmp / f"{i}.out"
+        sep = ";" if sys.platform == "win32" else ":"
+        for command in (
+            [javac, "-cp", cp, "-d", tmp, source],
+            [java, "-cp", f"{tmp}{sep}{cp}", "PatchJdtFuel", *pairs],
+        ):
+            res = subprocess.run([str(part) for part in command], capture_output=True, text=True, check=False)
+            if res.returncode:
+                raise RuntimeError(res.stdout + res.stderr)
+        return {name: out.read_bytes() for name, out in results.items() if out.exists()}
+
+
+def run(jar: Path, apply: bool) -> int:
+    try:
+        with zipfile.ZipFile(jar) as zf:
+            patched = patch_classes({name: zf.read(name) for name in TARGETS})
+    except (OSError, KeyError, zipfile.BadZipFile, RuntimeError) as exc:
+        print(f"ERROR {jar.name}: {exc}", file=sys.stderr)
+        return 2
+    if not patched:
+        print(f"{jar.name}: PATCHED")
+        return 0
+    if not apply:
+        print(f"{jar.name}: UNPATCHED")
+        return 1
+    rewrite_jar_atomic(jar, patched)
+    print(f"{jar.name}: PATCHED_OK sha256={sha256_file(jar)}")
+    return 0
+
+
+def self_test(jar: Path) -> int:
+    """Patch two copies: same result, a second run changes nothing, and only the target classes differ."""
+    with tempfile.TemporaryDirectory(prefix="jdt_fuel_test_") as td:
+        one, two = Path(td) / "one.jar", Path(td) / "two.jar"
+        shutil.copyfile(jar, one)
+        shutil.copyfile(jar, two)
+        ok = run(one, True) == 0 and run(two, True) == 0 and run(one, False) == 0
+        digest = sha256_file(one)
+        ok = ok and digest == sha256_file(two) and run(one, True) == 0 and digest == sha256_file(one)
+        with zipfile.ZipFile(jar) as old, zipfile.ZipFile(one) as new:
+            ok = ok and old.namelist() == new.namelist()
+            ok = ok and all(n in TARGETS or old.read(n) == new.read(n) for n in old.namelist())
+    print("SELF_TEST", "PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--apply", action="store_true")
+    mode.add_argument("--self-test", action="store_true")
+    ap.add_argument("jar", type=Path)
+    args = ap.parse_args()
+    return self_test(args.jar) if args.self_test else run(args.jar, args.apply)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

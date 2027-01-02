@@ -3,6 +3,7 @@ package com.oalgocraft.mind.companion.client;
 import com.oalgocraft.mind.companion.client.CompanionClientPovStreamer.PovStreamStatus;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.ToIntFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -13,8 +14,10 @@ import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
  * Lightweight, OFF-by-default toggleable HUD status badge showing when an AI companion's live POV
  * capture stream is active along with its active engine, resolution, and capture latency.
  *
- * <p>Strictly client-only, zero GPU texture uploads, zero flicker, and zero HUD clutter when off
- * or idle. Auto-hides when F1 hides the HUD or when the F3 debug overlay is open.
+ * <p>Strictly client-only, zero GPU texture uploads, zero flicker, zero HUD clutter when off
+ * or idle, and zero steady-state GC allocations per render frame via immutable-status layout
+ * caching and precomputed label tables. Auto-hides when F1 hides the HUD or when the F3 debug
+ * overlay is open.
  */
 public final class CompanionPovHudPreview {
     public static final Identifier LAYER_ID =
@@ -30,6 +33,7 @@ public final class CompanionPovHudPreview {
     private static final int MARGIN_Y = 8;
 
     private static final int COLOR_BG = 0xCC0E1422;
+    private static final int COLOR_HIGHLIGHT = 0x1AFFFFFF;
     private static final int COLOR_BORDER = 0x66405478;
     private static final int COLOR_ACCENT_LIVE = 0xFF22D3EE;
     private static final int COLOR_ACCENT_CAPTURE = 0xFFF59E0B;
@@ -38,9 +42,37 @@ public final class CompanionPovHudPreview {
     private static final int COLOR_META = 0xFF94A3B8;
     private static final int COLOR_TELEMETRY = 0xFFCBD5E1;
 
+    private static final String PREFIX_LIVE = "\u25CF POV LIVE";
+    private static final String PREFIX_POV = "\u25CF POV";
+    private static final String ELLIPSIS = "...";
+    private static final String ENGINE_B_LABEL = "Engine B";
+    private static final String ENGINE_A_LABEL = "Engine A";
+    private static final String ENGINE_C_LABEL = "Engine C";
+    private static final String ENGINE_SERVER_ID = "server_dda_rgb";
+
+    private static final String[] FPS_LABELS = buildFpsLabels();
+    private static final String[] AGE_SEC_LABELS = buildAgeSecLabels();
+
     private static final AtomicBoolean ENABLED = new AtomicBoolean(false);
+    private static final HudLayoutCache RENDER_CACHE = new HudLayoutCache();
 
     private CompanionPovHudPreview() {
+    }
+
+    private static String[] buildFpsLabels() {
+        String[] labels = new String[21];
+        for (int i = 0; i < labels.length; i++) {
+            labels[i] = (i / 10) + "." + (i % 10) + " FPS";
+        }
+        return labels;
+    }
+
+    private static String[] buildAgeSecLabels() {
+        String[] labels = new String[16];
+        for (int i = 0; i < labels.length; i++) {
+            labels[i] = i + "s ago";
+        }
+        return labels;
     }
 
     /** Returns {@code true} when the optional POV mini-HUD badge is enabled (OFF by default). */
@@ -51,21 +83,29 @@ public final class CompanionPovHudPreview {
     /** Explicitly enables or disables the optional POV mini-HUD badge. */
     public static void setEnabled(boolean enabled) {
         ENABLED.set(enabled);
+        if (!enabled) {
+            RENDER_CACHE.reset();
+        }
     }
 
     /** Atomically toggles the optional POV mini-HUD badge and returns the new state. */
     public static boolean toggleEnabled() {
         while (true) {
             boolean cur = ENABLED.get();
-            if (ENABLED.compareAndSet(cur, !cur)) {
-                return !cur;
+            boolean next = !cur;
+            if (ENABLED.compareAndSet(cur, next)) {
+                if (!next) {
+                    RENDER_CACHE.reset();
+                }
+                return next;
             }
         }
     }
 
-    /** Resets the toggle back to its OFF-by-default state. */
+    /** Resets the toggle back to its OFF-by-default state and clears cached layout references. */
     public static void resetState() {
         ENABLED.set(false);
+        RENDER_CACHE.reset();
     }
 
     public static void register(RegisterHudLayersEvent event) {
@@ -100,36 +140,30 @@ public final class CompanionPovHudPreview {
             return;
         }
 
-        String header = formatHeaderLabel(status);
-        String rightMeta = formatRightMeta(status, nowMs);
-        String telemetry = formatTelemetryLine(status);
-
-        int headerWidth = font.width(header) + (rightMeta.isEmpty() ? 0 : font.width(rightMeta) + 10);
-        int telemetryWidth = font.width(telemetry);
-        int badgeW = Math.max(MIN_BADGE_WIDTH, Math.min(MAX_BADGE_WIDTH, Math.max(headerWidth, telemetryWidth) + 14));
-
+        HudLayoutCache cache = RENDER_CACHE;
         int screenW = gui.guiWidth();
-        int x = Math.max(MARGIN_X, screenW - badgeW - MARGIN_X);
-        int y = MARGIN_Y;
-
-        int accent = status.captureInFlight()
-                ? COLOR_ACCENT_CAPTURE
-                : (status.streamingActive() ? COLOR_ACCENT_LIVE : COLOR_ACCENT_RECENT);
-
-        gui.fill(x, y, x + badgeW, y + BADGE_HEIGHT, COLOR_BG);
-        gui.fill(x, y, x + 3, y + BADGE_HEIGHT, accent);
-        gui.outline(x, y, badgeW, BADGE_HEIGHT, COLOR_BORDER);
-
-        int rightWidth = rightMeta.isEmpty() ? 0 : font.width(rightMeta);
-        int maxHeaderWidth = Math.max(24, badgeW - 14 - (rightWidth > 0 ? rightWidth + 6 : 0));
-        gui.text(font, truncate(font, header, maxHeaderWidth), x + 7, y + 4, COLOR_TITLE, true);
-
-        if (!rightMeta.isEmpty()) {
-            int rightColor = status.streamingActive() ? COLOR_ACCENT_LIVE : COLOR_META;
-            gui.text(font, rightMeta, x + badgeW - rightWidth - 5, y + 4, rightColor, true);
+        long ageSecBucket = computeAgeSecBucket(status, nowMs);
+        if (cache.status != status
+                || cache.ageSecBucket != ageSecBucket
+                || cache.fontRef != font
+                || cache.screenW != screenW) {
+            recomputeLayout(cache, status, nowMs, ageSecBucket, font, screenW, font::width);
         }
 
-        gui.text(font, truncate(font, telemetry, badgeW - 12), x + 7, y + 15, COLOR_TELEMETRY, false);
+        int x = cache.badgeX;
+        int y = cache.badgeY;
+        int badgeW = cache.badgeW;
+
+        gui.fill(x, y, x + badgeW, y + BADGE_HEIGHT, COLOR_BG);
+        gui.fill(x + 3, y + 1, x + badgeW - 1, y + 2, COLOR_HIGHLIGHT);
+        gui.fill(x, y, x + 3, y + BADGE_HEIGHT, cache.accentColor);
+        gui.outline(x, y, badgeW, BADGE_HEIGHT, COLOR_BORDER);
+
+        gui.text(font, cache.headerTruncated, x + 7, y + 4, COLOR_TITLE, true);
+        if (cache.hasRightMeta) {
+            gui.text(font, cache.rightMeta, cache.rightX, y + 4, cache.rightColor, true);
+        }
+        gui.text(font, cache.telemetryTruncated, x + 7, y + 15, COLOR_TELEMETRY, false);
     }
 
     /**
@@ -150,20 +184,33 @@ public final class CompanionPovHudPreview {
         return ageMs >= 0L && ageMs <= RECENT_CAPTURE_DISPLAY_MS;
     }
 
-    /** Pure-Java human-readable short label for the active POV engine identifier. */
+    /** Pure-Java human-readable short label for the active POV engine identifier (zero-GC on standard engines). */
     public static String formatEngineLabel(String engine) {
-        if (engine == null || engine.isBlank()) {
+        if (engine == null || engine.isEmpty()) {
             return "POV";
         }
-        String norm = engine.trim().toLowerCase(Locale.ROOT);
+        if (AzyOffscreenGpuPovRenderer.ENGINE_CLIENT_TEXTURED_RAYMARCH.equals(engine)) {
+            return ENGINE_B_LABEL;
+        }
+        if (AzyOffscreenGpuPovRenderer.ENGINE_GPU_OFFSCREEN.equals(engine)) {
+            return ENGINE_A_LABEL;
+        }
+        if (ENGINE_SERVER_ID.equals(engine)) {
+            return ENGINE_C_LABEL;
+        }
+        String trimmed = engine.trim();
+        if (trimmed.isEmpty()) {
+            return "POV";
+        }
+        String norm = trimmed.toLowerCase(Locale.ROOT);
         if (AzyOffscreenGpuPovRenderer.ENGINE_CLIENT_TEXTURED_RAYMARCH.equals(norm)) {
-            return "Engine B";
+            return ENGINE_B_LABEL;
         }
         if (AzyOffscreenGpuPovRenderer.ENGINE_GPU_OFFSCREEN.equals(norm)) {
-            return "Engine A";
+            return ENGINE_A_LABEL;
         }
-        if ("server_dda_rgb".equals(norm)) {
-            return "Engine C";
+        if (ENGINE_SERVER_ID.equals(norm)) {
+            return ENGINE_C_LABEL;
         }
         return norm.length() > 16 ? norm.substring(0, 16) : norm;
     }
@@ -171,10 +218,14 @@ public final class CompanionPovHudPreview {
     /** Pure-Java header text showing live/active POV state and companion name. */
     public static String formatHeaderLabel(PovStreamStatus status) {
         if (status == null) {
-            return "\u25CF POV";
+            return PREFIX_POV;
         }
-        String prefix = status.streamingActive() ? "\u25CF POV LIVE" : "\u25CF POV";
-        String name = status.companionName() != null ? status.companionName().trim() : "";
+        String prefix = status.streamingActive() ? PREFIX_LIVE : PREFIX_POV;
+        String rawName = status.companionName();
+        if (rawName == null || rawName.isEmpty()) {
+            return prefix;
+        }
+        String name = hasEdgeWhitespace(rawName) ? rawName.trim() : rawName;
         if (name.isEmpty()) {
             return prefix;
         }
@@ -187,10 +238,18 @@ public final class CompanionPovHudPreview {
             return "";
         }
         if (status.streamingActive() && status.targetFps() > 0.0f) {
-            return String.format(Locale.ROOT, "%.1f FPS", status.targetFps());
+            float fps = status.targetFps();
+            int tenths = Math.round(fps * 10.0f);
+            if (tenths >= 0 && tenths < FPS_LABELS.length) {
+                return FPS_LABELS[tenths];
+            }
+            return String.format(Locale.ROOT, "%.1f FPS", fps);
         }
         if (status.hasFrame()) {
             long ageSec = Math.max(0L, (nowMs - status.lastCaptureEpochMs()) / 1000L);
+            if (ageSec < AGE_SEC_LABELS.length) {
+                return AGE_SEC_LABELS[(int) ageSec];
+            }
             return ageSec + "s ago";
         }
         return "";
@@ -204,28 +263,149 @@ public final class CompanionPovHudPreview {
             }
             return "Idle";
         }
-        return formatEngineLabel(status.engine())
-                + " \u2022 " + status.width() + "x" + status.height()
-                + " \u2022 " + status.captureMs() + "ms";
+        String engineLabel = formatEngineLabel(status.engine());
+        StringBuilder sb = new StringBuilder(engineLabel.length() + 20);
+        sb.append(engineLabel)
+                .append(" \u2022 ")
+                .append(status.width())
+                .append('x')
+                .append(status.height())
+                .append(" \u2022 ")
+                .append(status.captureMs())
+                .append("ms");
+        return sb.toString();
     }
 
-    private static String truncate(Font font, String text, int maxWidth) {
+    static long computeAgeSecBucket(PovStreamStatus status, long nowMs) {
+        if (status == null || status.streamingActive() || !status.hasFrame()) {
+            return -1L;
+        }
+        return Math.max(0L, (nowMs - status.lastCaptureEpochMs()) / 1000L);
+    }
+
+    /**
+     * Pure-Java steady-state layout cache update used by {@link #render(GuiGraphicsExtractor)} and
+     * unit tests to verify zero steady-state allocations.
+     *
+     * @return {@code true} if the layout was recomputed (cache miss), {@code false} on zero-GC cache hit
+     */
+    static boolean updateLayoutCache(
+            HudLayoutCache cache,
+            PovStreamStatus status,
+            long nowMs,
+            Object fontIdentity,
+            int screenW,
+            ToIntFunction<String> widthMeasurer
+    ) {
+        long ageSecBucket = computeAgeSecBucket(status, nowMs);
+        if (cache.status == status
+                && cache.ageSecBucket == ageSecBucket
+                && cache.fontRef == fontIdentity
+                && cache.screenW == screenW) {
+            return false;
+        }
+        recomputeLayout(cache, status, nowMs, ageSecBucket, fontIdentity, screenW, widthMeasurer);
+        return true;
+    }
+
+    private static void recomputeLayout(
+            HudLayoutCache cache,
+            PovStreamStatus status,
+            long nowMs,
+            long ageSecBucket,
+            Object fontIdentity,
+            int screenW,
+            ToIntFunction<String> widthMeasurer
+    ) {
+        String header = formatHeaderLabel(status);
+        String rightMeta = formatRightMeta(status, nowMs);
+        String telemetry = formatTelemetryLine(status);
+
+        boolean hasRight = !rightMeta.isEmpty();
+        int rightWidth = hasRight ? widthMeasurer.applyAsInt(rightMeta) : 0;
+        int headerWidth = widthMeasurer.applyAsInt(header) + (hasRight ? rightWidth + 10 : 0);
+        int telemetryWidth = widthMeasurer.applyAsInt(telemetry);
+        int badgeW = Math.max(MIN_BADGE_WIDTH, Math.min(MAX_BADGE_WIDTH, Math.max(headerWidth, telemetryWidth) + 14));
+
+        int x = Math.max(MARGIN_X, screenW - badgeW - MARGIN_X);
+        int y = MARGIN_Y;
+        int maxHeaderWidth = Math.max(24, badgeW - 14 - (hasRight ? rightWidth + 6 : 0));
+
+        cache.status = status;
+        cache.ageSecBucket = ageSecBucket;
+        cache.fontRef = fontIdentity;
+        cache.screenW = screenW;
+        cache.badgeX = x;
+        cache.badgeY = y;
+        cache.badgeW = badgeW;
+        cache.rightX = x + badgeW - rightWidth - 5;
+        cache.hasRightMeta = hasRight;
+        cache.rightMeta = rightMeta;
+        cache.rightColor = status.streamingActive() ? COLOR_ACCENT_LIVE : COLOR_META;
+        cache.accentColor = status.captureInFlight()
+                ? COLOR_ACCENT_CAPTURE
+                : (status.streamingActive() ? COLOR_ACCENT_LIVE : COLOR_ACCENT_RECENT);
+        cache.headerTruncated = truncateWithMeasurer(header, maxHeaderWidth, widthMeasurer);
+        cache.telemetryTruncated = truncateWithMeasurer(telemetry, badgeW - 12, widthMeasurer);
+    }
+
+    /**
+     * O(log N) binary-search text truncation replacing the previous O(N^2) per-char concatenation loop.
+     */
+    static String truncateWithMeasurer(String text, int maxWidth, ToIntFunction<String> widthMeasurer) {
         if (text == null || text.isEmpty()) {
             return "";
         }
-        if (font.width(text) <= maxWidth) {
+        if (widthMeasurer.applyAsInt(text) <= maxWidth) {
             return text;
         }
-        String ell = "...";
-        int target = Math.max(0, maxWidth - font.width(ell));
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < text.length(); i++) {
-            char ch = text.charAt(i);
-            if (font.width(sb.toString() + ch) > target) {
-                break;
-            }
-            sb.append(ch);
+        int target = Math.max(0, maxWidth - widthMeasurer.applyAsInt(ELLIPSIS));
+        if (target <= 0) {
+            return ELLIPSIS;
         }
-        return sb.append(ell).toString();
+        int lo = 0;
+        int hi = text.length();
+        while (lo < hi) {
+            int mid = (lo + hi + 1) >>> 1;
+            if (widthMeasurer.applyAsInt(text.substring(0, mid)) <= target) {
+                lo = mid;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return lo == 0 ? ELLIPSIS : text.substring(0, lo) + ELLIPSIS;
+    }
+
+    private static boolean hasEdgeWhitespace(String s) {
+        int len = s.length();
+        return len > 0 && (s.charAt(0) <= ' ' || s.charAt(len - 1) <= ' ');
+    }
+
+    static final class HudLayoutCache {
+        PovStreamStatus status;
+        long ageSecBucket = Long.MIN_VALUE;
+        Object fontRef;
+        int screenW = -1;
+        String headerTruncated = "";
+        String rightMeta = "";
+        String telemetryTruncated = "";
+        int badgeX;
+        int badgeY;
+        int badgeW;
+        int rightX;
+        int rightColor;
+        int accentColor;
+        boolean hasRightMeta;
+
+        void reset() {
+            status = null;
+            ageSecBucket = Long.MIN_VALUE;
+            fontRef = null;
+            screenW = -1;
+            headerTruncated = "";
+            rightMeta = "";
+            telemetryTruncated = "";
+            hasRightMeta = false;
+        }
     }
 }

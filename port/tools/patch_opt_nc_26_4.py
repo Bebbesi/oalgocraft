@@ -1178,7 +1178,8 @@ public final class PatchOptNc {
             mBuild.visitVarInsn(Opcodes.ALOAD, 0);
             mBuild.visitVarInsn(Opcodes.ALOAD, 1);
             mBuild.visitMethodInsn(Opcodes.INVOKESTATIC, RH_HELP, "validFluids", "(Lcom/nred/nuclearcraft/recipe/IRecipeHandler;L" + RECIPE_MAP + ";)Ljava/util/List;", false);
-            mBuild.visitMethodInsn(Opcodes.INVOKESTATIC, "java/util/List", "copyOf", "(Ljava/util/Collection;)Ljava/util/List;", true);
+            // not List.copyOf: the list has a null for every fluid output
+            mBuild.visitMethodInsn(Opcodes.INVOKESTATIC, "java/util/Collections", "unmodifiableList", "(Ljava/util/List;)Ljava/util/List;", false);
             mBuild.visitVarInsn(Opcodes.ASTORE, 3);
             mBuild.visitVarInsn(Opcodes.ALOAD, 0);
             mBuild.visitInsn(Opcodes.ICONST_2);

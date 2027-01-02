@@ -3,11 +3,12 @@ package com.oalgocraft.mind.perception;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.api.SpatialSnapshot;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -20,10 +21,12 @@ import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -57,7 +60,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.lighting.LayerLightEventListener;
+import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -151,6 +158,143 @@ public final class SpatialGridScanner {
             "ironfurnaces", "botanypots", "mysticalagriculture", "computercraft"
     );
 
+    private static final int ALL_FLAGS_MASK = SpatialSnapshot.ALL_FLAGS_MASK;
+    private static final int META_HAZARD = 1 << 16;
+    private static final int META_FALLING = 1 << 17;
+    private static final int META_WORKSTATION = 1 << 18;
+    private static final int META_DECOR_BE = 1 << 19;
+
+    private static final byte KW_MACHINE = 1;
+    private static final byte KW_CONTAINER = 1 << 1;
+    private static final byte KW_DECOR_BE = 1 << 2;
+    private static final byte KW_WORKSTATION = 1 << 3;
+
+    private static final int KW_TABLE_SIZE = 512;
+    private static final int KW_TABLE_MASK = KW_TABLE_SIZE - 1;
+    private static final String[] KW_KEYS = new String[KW_TABLE_SIZE];
+    private static final byte[] KW_VALS = new byte[KW_TABLE_SIZE];
+
+    private static final int EXACT_TABLE_SIZE = 256;
+    private static final int EXACT_TABLE_MASK = EXACT_TABLE_SIZE - 1;
+    private static final String[] EXACT_KEYS = new String[EXACT_TABLE_SIZE];
+    private static final int[] EXACT_VALS = new int[EXACT_TABLE_SIZE];
+
+    private static final int[] POW31 = new int[33];
+
+    private static final int ID_CACHE_SIZE = 2048;
+    private static final int ID_CACHE_MASK = ID_CACHE_SIZE - 1;
+
+    private record BlockIdMetaEntry(String id, int meta) {
+    }
+
+    private static final BlockIdMetaEntry[] ID_META_CACHE = new BlockIdMetaEntry[ID_CACHE_SIZE];
+
+    private static final JsonPrimitive[] FLAG_NAME_PRIMITIVES = {
+            new JsonPrimitive("SOLID"),
+            new JsonPrimitive("WALKABLE"),
+            new JsonPrimitive("CLIMBABLE"),
+            new JsonPrimitive("WATER"),
+            new JsonPrimitive("LAVA"),
+            new JsonPrimitive("FIRE"),
+            new JsonPrimitive("VOID_DROP"),
+            new JsonPrimitive("FALLING_OVERHEAD"),
+            new JsonPrimitive("MACHINE"),
+            new JsonPrimitive("CONTAINER"),
+            new JsonPrimitive("ORE"),
+            new JsonPrimitive("CROP"),
+            new JsonPrimitive("DOOR")
+    };
+
+    private static final AtomicReferenceArray<JsonArray> FLAG_NAMES_CACHE =
+            new AtomicReferenceArray<>(ALL_FLAGS_MASK + 1);
+
+    private static final Direction[] ALL_PROBE_SIDES = {
+            null, Direction.UP, Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST
+    };
+
+    static {
+        POW31[0] = 1;
+        for (int i = 1; i < POW31.length; i++) {
+            POW31[i] = POW31[i - 1] * 31;
+        }
+        registerKeywords(MACHINE_KEYWORDS, KW_MACHINE);
+        registerKeywords(CONTAINER_KEYWORDS, KW_CONTAINER);
+        registerKeywords(DECOR_BE_KEYWORDS, KW_DECOR_BE);
+        registerKeywords(WORKSTATION_KEYWORDS, KW_WORKSTATION);
+
+        registerExactPath("water", SpatialSnapshot.FLAG_WATER);
+        registerExactPath("flowing_water", SpatialSnapshot.FLAG_WATER);
+        registerExactPath("bubble_column", SpatialSnapshot.FLAG_WATER);
+        registerExactPath("lava", SpatialSnapshot.FLAG_LAVA | META_HAZARD);
+        registerExactPath("flowing_lava", SpatialSnapshot.FLAG_LAVA | META_HAZARD);
+        registerExactPath("fire", SpatialSnapshot.FLAG_FIRE | META_HAZARD);
+        registerExactPath("soul_fire", SpatialSnapshot.FLAG_FIRE | META_HAZARD);
+        registerExactPath("ladder", SpatialSnapshot.FLAG_CLIMBABLE);
+        registerExactPath("vine", SpatialSnapshot.FLAG_CLIMBABLE);
+        registerExactPath("weeping_vines", SpatialSnapshot.FLAG_CLIMBABLE);
+        registerExactPath("weeping_vines_plant", SpatialSnapshot.FLAG_CLIMBABLE);
+        registerExactPath("twisting_vines", SpatialSnapshot.FLAG_CLIMBABLE);
+        registerExactPath("twisting_vines_plant", SpatialSnapshot.FLAG_CLIMBABLE);
+        registerExactPath("cave_vines", SpatialSnapshot.FLAG_CLIMBABLE);
+        registerExactPath("cave_vines_plant", SpatialSnapshot.FLAG_CLIMBABLE);
+        registerExactPath("scaffolding", SpatialSnapshot.FLAG_CLIMBABLE);
+        registerExactPath("ancient_debris", SpatialSnapshot.FLAG_ORE);
+        registerExactPath("door", SpatialSnapshot.FLAG_DOOR);
+        registerExactPath("trapdoor", SpatialSnapshot.FLAG_DOOR);
+        registerExactPath("fence_gate", SpatialSnapshot.FLAG_DOOR);
+        registerExactPath("wheat", SpatialSnapshot.FLAG_CROP);
+        registerExactPath("carrots", SpatialSnapshot.FLAG_CROP);
+        registerExactPath("potatoes", SpatialSnapshot.FLAG_CROP);
+        registerExactPath("beetroots", SpatialSnapshot.FLAG_CROP);
+        registerExactPath("nether_wart", SpatialSnapshot.FLAG_CROP);
+        registerExactPath("torchflower_crop", SpatialSnapshot.FLAG_CROP);
+        registerExactPath("pitcher_crop", SpatialSnapshot.FLAG_CROP);
+        registerExactPath("cocoa", SpatialSnapshot.FLAG_CROP);
+
+        registerExactPath("magma_block", META_HAZARD);
+        registerExactPath("cactus", META_HAZARD);
+        registerExactPath("powder_snow", META_HAZARD);
+        registerExactPath("wither_rose", META_HAZARD);
+        registerExactPath("sweet_berry_bush", META_HAZARD);
+        registerExactPath("pointed_dripstone", META_HAZARD);
+        registerExactPath("campfire", META_HAZARD);
+        registerExactPath("soul_campfire", META_HAZARD);
+
+        registerExactPath("sand", META_FALLING);
+        registerExactPath("red_sand", META_FALLING);
+        registerExactPath("gravel", META_FALLING);
+        registerExactPath("anvil", META_FALLING);
+        registerExactPath("chipped_anvil", META_FALLING);
+        registerExactPath("damaged_anvil", META_FALLING);
+        registerExactPath("dragon_egg", META_FALLING);
+        registerExactPath("suspicious_sand", META_FALLING);
+        registerExactPath("suspicious_gravel", META_FALLING);
+
+        FLAG_NAMES_CACHE.setRelease(0, new JsonArray(0));
+    }
+
+    private static void registerKeywords(Set<String> words, byte bit) {
+        for (String w : words) {
+            int h = hashAsciiLower(w, 0, w.length());
+            int slot = mixHash(h) & KW_TABLE_MASK;
+            while (KW_KEYS[slot] != null && !KW_KEYS[slot].equals(w)) {
+                slot = (slot + 1) & KW_TABLE_MASK;
+            }
+            KW_KEYS[slot] = w;
+            KW_VALS[slot] = (byte) (KW_VALS[slot] | bit);
+        }
+    }
+
+    private static void registerExactPath(String path, int bits) {
+        int h = hashAsciiLower(path, 0, path.length());
+        int slot = mixHash(h) & EXACT_TABLE_MASK;
+        while (EXACT_KEYS[slot] != null && !EXACT_KEYS[slot].equals(path)) {
+            slot = (slot + 1) & EXACT_TABLE_MASK;
+        }
+        EXACT_KEYS[slot] = path;
+        EXACT_VALS[slot] |= bits;
+    }
+
     private final MindContext context;
 
     /**
@@ -219,112 +363,306 @@ public final class SpatialGridScanner {
      * {@code FLAG_VOID_DROP}, {@code FLAG_FALLING_OVERHEAD}, or {@code FLAG_SOLID}.
      */
     public static int classifyIntrinsicFlags(String blockId) {
-        if (blockId == null || blockId.isBlank()) {
-            return 0;
-        }
-        String norm = blockId.toLowerCase(Locale.ROOT);
-        int colon = norm.indexOf(':');
-        String namespace = colon >= 0 ? norm.substring(0, colon) : "minecraft";
-        String path = colon >= 0 ? norm.substring(colon + 1) : norm;
-
-        if ("air".equals(path) || "cave_air".equals(path) || "void_air".equals(path) || "unloaded".equals(path)) {
-            return 0;
-        }
-
-        int flags = 0;
-        if (path.equals("water") || path.equals("flowing_water") || path.equals("bubble_column")) {
-            flags |= SpatialSnapshot.FLAG_WATER;
-        }
-        if (path.equals("lava") || path.equals("flowing_lava")) {
-            flags |= SpatialSnapshot.FLAG_LAVA;
-        }
-        if (path.equals("fire") || path.equals("soul_fire")) {
-            flags |= SpatialSnapshot.FLAG_FIRE;
-        }
-        if (path.equals("ladder") || path.endsWith("_ladder")
-                || path.equals("vine") || path.equals("weeping_vines") || path.equals("weeping_vines_plant")
-                || path.equals("twisting_vines") || path.equals("twisting_vines_plant")
-                || path.equals("cave_vines") || path.equals("cave_vines_plant")
-                || path.equals("scaffolding")) {
-            flags |= SpatialSnapshot.FLAG_CLIMBABLE;
-        }
-        if (path.contains("_ore") || path.equals("ancient_debris") || path.contains("ancient_debris")) {
-            flags |= SpatialSnapshot.FLAG_ORE;
-        }
-        if (path.endsWith("_door") || path.equals("door")
-                || path.endsWith("_trapdoor") || path.equals("trapdoor")
-                || path.endsWith("_fence_gate") || path.equals("fence_gate")) {
-            flags |= SpatialSnapshot.FLAG_DOOR;
-        }
-        if (path.equals("wheat") || path.equals("carrots") || path.equals("potatoes")
-                || path.equals("beetroots") || path.equals("nether_wart")
-                || path.equals("torchflower_crop") || path.equals("pitcher_crop")
-                || path.equals("cocoa") || path.endsWith("_crop") || path.endsWith("_crops")) {
-            flags |= SpatialSnapshot.FLAG_CROP;
-        }
-
-        boolean isContainer = containsAny(path, CONTAINER_KEYWORDS);
-        if (isContainer) {
-            flags |= SpatialSnapshot.FLAG_CONTAINER;
-        }
-
-        boolean isDecorBe = containsAny(path, DECOR_BE_KEYWORDS);
-        if (!isDecorBe && (containsAny(path, MACHINE_KEYWORDS)
-                || (TECH_MOD_NAMESPACES.contains(namespace) && isLikelyTechBlockPath(path)))) {
-            flags |= SpatialSnapshot.FLAG_MACHINE;
-        }
-        return flags;
+        return classifyBlockIdMeta(blockId) & ALL_FLAGS_MASK;
     }
 
     public static boolean isHazardBlockId(String blockId) {
-        if (blockId == null || blockId.isBlank()) {
-            return false;
-        }
-        String path = extractPath(blockId);
-        return path.equals("lava") || path.equals("flowing_lava")
-                || path.equals("fire") || path.equals("soul_fire")
-                || path.equals("magma_block") || path.equals("cactus")
-                || path.equals("powder_snow") || path.equals("wither_rose")
-                || path.equals("sweet_berry_bush") || path.equals("pointed_dripstone")
-                || path.equals("campfire") || path.equals("soul_campfire");
+        return (classifyBlockIdMeta(blockId) & META_HAZARD) != 0;
     }
 
     public static boolean isFallingBlockId(String blockId) {
-        if (blockId == null || blockId.isBlank()) {
-            return false;
-        }
-        String path = extractPath(blockId);
-        return path.equals("sand") || path.equals("red_sand") || path.equals("gravel")
-                || path.endsWith("_concrete_powder") || path.equals("anvil")
-                || path.equals("chipped_anvil") || path.equals("damaged_anvil")
-                || path.equals("dragon_egg") || path.equals("suspicious_sand")
-                || path.equals("suspicious_gravel");
+        return (classifyBlockIdMeta(blockId) & META_FALLING) != 0;
     }
 
     public static boolean isWorkstationId(String blockId) {
-        if (blockId == null || blockId.isBlank()) {
-            return false;
-        }
-        String path = extractPath(blockId);
-        return containsAny(path, WORKSTATION_KEYWORDS);
+        return (classifyBlockIdMeta(blockId) & META_WORKSTATION) != 0;
     }
 
+    /**
+     * Returns a pre-cached, read-only {@link JsonArray} listing every active semantic flag name
+     * in canonical bit order ({@code SOLID} through {@code DOOR}).
+     */
     public static JsonArray flagNames(int flags) {
-        JsonArray arr = new JsonArray();
-        if ((flags & SpatialSnapshot.FLAG_SOLID) != 0) arr.add("SOLID");
-        if ((flags & SpatialSnapshot.FLAG_WALKABLE) != 0) arr.add("WALKABLE");
-        if ((flags & SpatialSnapshot.FLAG_CLIMBABLE) != 0) arr.add("CLIMBABLE");
-        if ((flags & SpatialSnapshot.FLAG_WATER) != 0) arr.add("WATER");
-        if ((flags & SpatialSnapshot.FLAG_LAVA) != 0) arr.add("LAVA");
-        if ((flags & SpatialSnapshot.FLAG_FIRE) != 0) arr.add("FIRE");
-        if ((flags & SpatialSnapshot.FLAG_VOID_DROP) != 0) arr.add("VOID_DROP");
-        if ((flags & SpatialSnapshot.FLAG_FALLING_OVERHEAD) != 0) arr.add("FALLING_OVERHEAD");
-        if ((flags & SpatialSnapshot.FLAG_MACHINE) != 0) arr.add("MACHINE");
-        if ((flags & SpatialSnapshot.FLAG_CONTAINER) != 0) arr.add("CONTAINER");
-        if ((flags & SpatialSnapshot.FLAG_ORE) != 0) arr.add("ORE");
-        if ((flags & SpatialSnapshot.FLAG_CROP) != 0) arr.add("CROP");
-        if ((flags & SpatialSnapshot.FLAG_DOOR) != 0) arr.add("DOOR");
+        int mask = flags & ALL_FLAGS_MASK;
+        JsonArray cached = FLAG_NAMES_CACHE.getAcquire(mask);
+        if (cached != null) {
+            return cached;
+        }
+        JsonArray built = buildFlagNamesArray(mask);
+        if (FLAG_NAMES_CACHE.compareAndSet(mask, null, built)) {
+            return built;
+        }
+        JsonArray winner = FLAG_NAMES_CACHE.getAcquire(mask);
+        return winner != null ? winner : built;
+    }
+
+    private static JsonArray buildFlagNamesArray(int mask) {
+        int count = Integer.bitCount(mask);
+        JsonArray arr = new JsonArray(count);
+        int m = mask;
+        while (m != 0) {
+            int bit = Integer.numberOfTrailingZeros(m);
+            arr.add(FLAG_NAME_PRIMITIVES[bit]);
+            m &= m - 1;
+        }
         return arr;
+    }
+
+    private static int classifyBlockIdMeta(String blockId) {
+        if (blockId == null || blockId.isEmpty()) {
+            return 0;
+        }
+        int s0 = mixHash(blockId.hashCode()) & ID_CACHE_MASK;
+        BlockIdMetaEntry e0 = ID_META_CACHE[s0];
+        if (e0 != null && (e0.id == blockId || e0.id.equals(blockId))) {
+            return e0.meta;
+        }
+        int s1 = s0 ^ 1;
+        BlockIdMetaEntry e1 = ID_META_CACHE[s1];
+        if (e1 != null && (e1.id == blockId || e1.id.equals(blockId))) {
+            return e1.meta;
+        }
+        return computeAndCacheBlockIdMeta(blockId, s0, s1, e0);
+    }
+
+    private static int computeAndCacheBlockIdMeta(String blockId, int s0, int s1, BlockIdMetaEntry prev0) {
+        int meta = computeBlockIdMeta(blockId);
+        if (blockId.length() <= 160) {
+            BlockIdMetaEntry created = new BlockIdMetaEntry(blockId, meta);
+            if (prev0 != null) {
+                ID_META_CACHE[s1] = prev0;
+            }
+            ID_META_CACHE[s0] = created;
+        }
+        return meta;
+    }
+
+    /**
+     * Zero-allocation single-pass classifier computing all 13 intrinsic {@code FLAG_*} bits plus
+     * {@code META_HAZARD}, {@code META_FALLING}, {@code META_WORKSTATION}, and {@code META_DECOR_BE}.
+     */
+    private static int computeBlockIdMeta(String blockId) {
+        int len = blockId.length();
+        boolean nonBlank = false;
+        int colon = -1;
+        for (int i = 0; i < len; i++) {
+            char c = blockId.charAt(i);
+            if (!Character.isWhitespace(c)) {
+                nonBlank = true;
+            }
+            if (c == ':' && colon < 0) {
+                colon = i;
+            }
+        }
+        if (!nonBlank) {
+            return 0;
+        }
+
+        int pathStart = colon >= 0 ? colon + 1 : 0;
+        int pathLen = len - pathStart;
+        if (pathLen <= 0) {
+            return 0;
+        }
+
+        // Fast-exit common air / unloaded IDs.
+        if (pathLen == 3 && equalsAsciiLower(blockId, pathStart, len, "air")) {
+            return 0;
+        }
+        if (pathLen == 8 && (equalsAsciiLower(blockId, pathStart, len, "cave_air")
+                || equalsAsciiLower(blockId, pathStart, len, "void_air")
+                || equalsAsciiLower(blockId, pathStart, len, "unloaded"))) {
+            return 0;
+        }
+
+        // Single pass over path: compute full path hash + 1/2/3-token keyword masks.
+        int fullHash = 0;
+        int kwMask = 0;
+        int t0Start = pathStart;
+        int t0Hash = 0;
+        int t1Start = -1;
+        int t1Hash = 0;
+        int t2Start = -1;
+        int t21Hash = 0;
+
+        for (int i = pathStart; i <= len; i++) {
+            char raw = i < len ? blockId.charAt(i) : '_';
+            char lc = toLowerAscii(raw);
+            if (i < len) {
+                fullHash = 31 * fullHash + lc;
+            }
+            if (raw == '_' || i == len) {
+                int t0Len = i - t0Start;
+                if (t0Len > 0) {
+                    kwMask |= lookupKeyword(blockId, t0Start, i, t0Hash);
+                    int cur21Hash = 0;
+                    if (t1Start >= 0) {
+                        cur21Hash = combineTokenHash(blockId, t1Start, i, t1Hash, t0Hash, t0Len);
+                        kwMask |= lookupKeyword(blockId, t1Start, i, cur21Hash);
+                        if (t2Start >= 0) {
+                            int h3 = combineTokenHash(blockId, t2Start, i, t21Hash, t0Hash, t0Len);
+                            kwMask |= lookupKeyword(blockId, t2Start, i, h3);
+                        }
+                        t2Start = t1Start;
+                        t21Hash = cur21Hash;
+                    } else {
+                        t2Start = -1;
+                    }
+                    t1Start = t0Start;
+                    t1Hash = t0Hash;
+                } else {
+                    t1Start = -1;
+                    t2Start = -1;
+                }
+                t0Start = i + 1;
+                t0Hash = 0;
+            } else {
+                t0Hash = 31 * t0Hash + lc;
+            }
+        }
+
+        int meta = lookupExactPath(blockId, pathStart, len, fullHash);
+
+        // Suffix / substring intrinsic rules (zero allocation).
+        if (endsWithAsciiLower(blockId, pathStart, len, "_ladder")) {
+            meta |= SpatialSnapshot.FLAG_CLIMBABLE;
+        }
+        if (containsAsciiLower(blockId, pathStart, len, "_ore")
+                || containsAsciiLower(blockId, pathStart, len, "ancient_debris")) {
+            meta |= SpatialSnapshot.FLAG_ORE;
+        }
+        if (endsWithAsciiLower(blockId, pathStart, len, "_door")
+                || endsWithAsciiLower(blockId, pathStart, len, "_trapdoor")
+                || endsWithAsciiLower(blockId, pathStart, len, "_fence_gate")) {
+            meta |= SpatialSnapshot.FLAG_DOOR;
+        }
+        if (endsWithAsciiLower(blockId, pathStart, len, "_crop")
+                || endsWithAsciiLower(blockId, pathStart, len, "_crops")) {
+            meta |= SpatialSnapshot.FLAG_CROP;
+        }
+        if (endsWithAsciiLower(blockId, pathStart, len, "_concrete_powder")) {
+            meta |= META_FALLING;
+        }
+
+        if ((kwMask & KW_CONTAINER) != 0) {
+            meta |= SpatialSnapshot.FLAG_CONTAINER;
+        }
+        if ((kwMask & KW_DECOR_BE) != 0) {
+            meta |= META_DECOR_BE;
+        } else if ((kwMask & KW_MACHINE) != 0) {
+            meta |= SpatialSnapshot.FLAG_MACHINE;
+        }
+        if ((kwMask & KW_WORKSTATION) != 0) {
+            meta |= META_WORKSTATION;
+        }
+        return meta;
+    }
+
+    private static int combineTokenHash(String s, int spanStart, int spanEnd, int prefixHash, int suffixHash, int suffixLen) {
+        if (suffixLen < POW31.length) {
+            return (prefixHash * 31 + '_') * POW31[suffixLen] + suffixHash;
+        }
+        return hashAsciiLower(s, spanStart, spanEnd);
+    }
+
+    private static byte lookupKeyword(String s, int start, int end, int hash) {
+        int slot = mixHash(hash) & KW_TABLE_MASK;
+        while (true) {
+            String key = KW_KEYS[slot];
+            if (key == null) {
+                return 0;
+            }
+            if (equalsAsciiLower(s, start, end, key)) {
+                return KW_VALS[slot];
+            }
+            slot = (slot + 1) & KW_TABLE_MASK;
+        }
+    }
+
+    private static int lookupExactPath(String s, int start, int end, int hash) {
+        int slot = mixHash(hash) & EXACT_TABLE_MASK;
+        while (true) {
+            String key = EXACT_KEYS[slot];
+            if (key == null) {
+                return 0;
+            }
+            if (equalsAsciiLower(s, start, end, key)) {
+                return EXACT_VALS[slot];
+            }
+            slot = (slot + 1) & EXACT_TABLE_MASK;
+        }
+    }
+
+    private static char toLowerAscii(char c) {
+        if (c >= 'A' && c <= 'Z') {
+            return (char) (c + 32);
+        }
+        return c <= 127 ? c : Character.toLowerCase(c);
+    }
+
+    private static int hashAsciiLower(String s, int start, int end) {
+        int h = 0;
+        for (int i = start; i < end; i++) {
+            h = 31 * h + toLowerAscii(s.charAt(i));
+        }
+        return h;
+    }
+
+    private static int mixHash(int h) {
+        h ^= (h >>> 16);
+        h *= 0x7feb352d;
+        h ^= (h >>> 15);
+        return h;
+    }
+
+    private static boolean equalsAsciiLower(String s, int start, int end, String lowerLiteral) {
+        int len = end - start;
+        if (len != lowerLiteral.length()) {
+            return false;
+        }
+        for (int i = 0; i < len; i++) {
+            if (toLowerAscii(s.charAt(start + i)) != lowerLiteral.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean endsWithAsciiLower(String s, int start, int end, String lowerSuffix) {
+        int sLen = lowerSuffix.length();
+        if (end - start < sLen) {
+            return false;
+        }
+        int base = end - sLen;
+        for (int i = 0; i < sLen; i++) {
+            if (toLowerAscii(s.charAt(base + i)) != lowerSuffix.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean containsAsciiLower(String s, int start, int end, String lowerNeedle) {
+        int nLen = lowerNeedle.length();
+        int limit = end - nLen;
+        if (limit < start) {
+            return false;
+        }
+        char first = lowerNeedle.charAt(0);
+        for (int i = start; i <= limit; i++) {
+            if (toLowerAscii(s.charAt(i)) == first) {
+                boolean match = true;
+                for (int j = 1; j < nLen; j++) {
+                    if (toLowerAscii(s.charAt(i + j)) != lowerNeedle.charAt(j)) {
+                        match = false;
+                        break;
+                    }
+                }
+                if (match) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // -------------------------------------------------------------------------
@@ -479,14 +817,16 @@ public final class SpatialGridScanner {
             out.addProperty("sizeX", res.sizeX);
             out.addProperty("sizeY", res.sizeY);
             out.addProperty("sizeZ", res.sizeZ);
-            JsonArray pal = new JsonArray();
-            for (String p : res.snapshot.palette()) {
-                pal.add(p);
+            List<String> palList = res.snapshot.palette();
+            JsonArray pal = new JsonArray(palList.size());
+            for (int i = 0, n = palList.size(); i < n; i++) {
+                pal.add(palList.get(i));
             }
             out.add("palette", pal);
-            JsonArray haz = new JsonArray();
-            for (String h : res.snapshot.hazardSummaries()) {
-                haz.add(h);
+            List<String> hazList = res.snapshot.hazardSummaries();
+            JsonArray haz = new JsonArray(hazList.size());
+            for (int i = 0, n = hazList.size(); i < n; i++) {
+                haz.add(hazList.get(i));
             }
             out.add("hazards", haz);
         }
@@ -551,6 +891,10 @@ public final class SpatialGridScanner {
         boolean needWalkable = "walkable".equals(normCategory);
         boolean needCaps = "containers".equals(normCategory) || "container".equals(normCategory)
                 || "machines".equals(normCategory) || "machine".equals(normCategory);
+        boolean airCanMatch = needWalkable
+                || (customTag != null && Blocks.AIR.defaultBlockState().is(customTag))
+                || (normCategory == null && normQuery != null
+                && (AIR_ID.contains(normQuery) || "minecraft:cave_air".contains(normQuery) || VOID_AIR_ID.contains(normQuery)));
 
         Map<Block, CachedBlock> blockCache = new IdentityHashMap<>(128);
         PriorityQueue<BlockMatch> farthestFirst = new PriorityQueue<>(
@@ -561,27 +905,48 @@ public final class SpatialGridScanner {
         int lastChunkX = Integer.MIN_VALUE;
         int lastChunkZ = Integer.MIN_VALUE;
         LevelChunk chunk = null;
+        LevelChunkSection[] chunkSections = null;
+        int minSectionY = level.getMinSectionY();
+
+        int yLoopStart = Math.max(minY, worldMinY);
+        int yLoopEnd = Math.min(maxY, worldMaxY);
 
         for (int z = minZ; z <= maxZ; z++) {
             int chunkZ = z >> 4;
+            int lz16 = z & 15;
             for (int x = minX; x <= maxX; x++) {
                 int chunkX = x >> 4;
                 if (chunkX != lastChunkX || chunkZ != lastChunkZ) {
                     lastChunkX = chunkX;
                     lastChunkZ = chunkZ;
                     chunk = level.hasChunk(chunkX, chunkZ) ? level.getChunk(chunkX, chunkZ) : null;
+                    chunkSections = chunk != null ? chunk.getSections() : null;
                 }
                 if (chunk == null) {
                     continue;
                 }
+                int lx16 = x & 15;
                 int dx = x - cx;
                 int dz = z - cz;
-                for (int y = minY; y <= maxY; y++) {
-                    if (y < worldMinY || y > worldMaxY) {
-                        continue;
+                int lastSecY = Integer.MIN_VALUE;
+                LevelChunkSection curSec = null;
+
+                for (int y = yLoopStart; y <= yLoopEnd; y++) {
+                    int secY = y >> 4;
+                    if (secY != lastSecY) {
+                        lastSecY = secY;
+                        int sIdx = secY - minSectionY;
+                        curSec = (chunkSections != null && sIdx >= 0 && sIdx < chunkSections.length)
+                                ? chunkSections[sIdx] : null;
+                        if (!airCanMatch && (curSec == null || curSec.hasOnlyAir())) {
+                            y = ((secY + 1) << 4) - 1;
+                            continue;
+                        }
                     }
-                    pos.set(x, y, z);
-                    BlockState state = chunk.getBlockState(pos);
+
+                    BlockState state = (curSec == null || curSec.hasOnlyAir())
+                            ? Blocks.AIR.defaultBlockState()
+                            : curSec.getBlockState(lx16, y & 15, lz16);
                     CachedBlock cached = getCachedBlock(blockCache, state.getBlock());
 
                     if (normQuery != null && !cached.idLower.contains(normQuery)) {
@@ -594,6 +959,7 @@ public final class SpatialGridScanner {
                     int flags = cached.intrinsicFlags;
                     if (state.hasBlockEntity()) {
                         if (needCaps) {
+                            pos.set(x, y, z);
                             flags |= probeCapabilityFlags(level, pos, state);
                         }
                         if ((flags & (SpatialSnapshot.FLAG_CONTAINER | SpatialSnapshot.FLAG_MACHINE)) == 0) {
@@ -603,6 +969,7 @@ public final class SpatialGridScanner {
 
                     if (normCategory != null) {
                         if (needWalkable) {
+                            pos.set(x, y, z);
                             flags = classifyBlock(level, pos);
                             if ((flags & SpatialSnapshot.FLAG_WALKABLE) == 0) {
                                 continue;
@@ -628,7 +995,7 @@ public final class SpatialGridScanner {
         List<BlockMatch> sorted = new ArrayList<>(farthestFirst);
         sorted.sort(Comparator.comparingDouble(m -> m.distSq));
 
-        JsonArray matchesArr = new JsonArray();
+        JsonArray matchesArr = new JsonArray(sorted.size());
         for (BlockMatch m : sorted) {
             pos.set(m.x, m.y, m.z);
             int fullFlags = needWalkable ? m.flags : classifyBlock(level, pos);
@@ -697,13 +1064,14 @@ public final class SpatialGridScanner {
         paletteIndex.put(AIR_ID, 0);
         Map<Block, CachedBlock> blockCache = new IdentityHashMap<>(128);
 
-        JsonArray heights = new JsonArray();
-        JsonArray surfaceFlags = new JsonArray();
-        JsonArray surfaceBlocks = new JsonArray();
-        JsonArray walkable = new JsonArray();
-        JsonArray hazards = new JsonArray();
-        JsonArray blockLights = new JsonArray();
-        JsonArray skyLights = new JsonArray();
+        int totalCells = sizeX * sizeZ;
+        JsonArray heights = new JsonArray(totalCells);
+        JsonArray surfaceFlags = new JsonArray(totalCells);
+        JsonArray surfaceBlocks = new JsonArray(totalCells);
+        JsonArray walkable = new JsonArray(totalCells);
+        JsonArray hazards = new JsonArray(totalCells);
+        JsonArray blockLights = new JsonArray(totalCells);
+        JsonArray skyLights = new JsonArray(totalCells);
 
         int minFoundY = Integer.MAX_VALUE;
         int maxFoundY = Integer.MIN_VALUE;
@@ -713,10 +1081,13 @@ public final class SpatialGridScanner {
         int lastChunkX = Integer.MIN_VALUE;
         int lastChunkZ = Integer.MIN_VALUE;
         LevelChunk chunk = null;
+        LevelChunkSection[] chunkSections = null;
+        int minSectionY = level.getMinSectionY();
 
         for (int lz = 0; lz < sizeZ; lz++) {
             int z = minZ + lz;
             int chunkZ = z >> 4;
+            int lz16 = z & 15;
             for (int lx = 0; lx < sizeX; lx++) {
                 int x = minX + lx;
                 int chunkX = x >> 4;
@@ -724,27 +1095,41 @@ public final class SpatialGridScanner {
                     lastChunkX = chunkX;
                     lastChunkZ = chunkZ;
                     chunk = level.hasChunk(chunkX, chunkZ) ? level.getChunk(chunkX, chunkZ) : null;
+                    chunkSections = chunk != null ? chunk.getSections() : null;
                 }
                 if (chunk == null) {
                     heights.add(JsonNull.INSTANCE);
-                    surfaceFlags.add(0);
-                    surfaceBlocks.add(internPalette(palette, paletteIndex, UNLOADED_ID));
-                    walkable.add(0);
-                    hazards.add(HM_UNLOADED);
-                    blockLights.add(0);
-                    skyLights.add(0);
+                    surfaceFlags.add(SpatialSnapshot.cachedInt(0));
+                    surfaceBlocks.add(SpatialSnapshot.cachedInt(internPalette(palette, paletteIndex, UNLOADED_ID)));
+                    walkable.add(SpatialSnapshot.cachedInt(0));
+                    hazards.add(SpatialSnapshot.cachedInt(HM_UNLOADED));
+                    blockLights.add(SpatialSnapshot.cachedInt(0));
+                    skyLights.add(SpatialSnapshot.cachedInt(0));
                     continue;
                 }
 
                 // Prefer walkable position closest to cy so caves/bases show player-level floor.
+                int lx16 = x & 15;
                 int bestWalkY = Integer.MIN_VALUE;
                 int bestWalkDist = Integer.MAX_VALUE;
                 int fallbackY = Integer.MIN_VALUE;
                 BlockState fallbackState = null;
+                int lastSecY = Integer.MIN_VALUE;
+                LevelChunkSection curSec = null;
 
                 for (int y = scanMaxY; y >= scanMinY; y--) {
-                    pos.set(x, y, z);
-                    BlockState state = chunk.getBlockState(pos);
+                    int secY = y >> 4;
+                    if (secY != lastSecY) {
+                        lastSecY = secY;
+                        int sIdx = secY - minSectionY;
+                        curSec = (chunkSections != null && sIdx >= 0 && sIdx < chunkSections.length)
+                                ? chunkSections[sIdx] : null;
+                        if (curSec == null || curSec.hasOnlyAir()) {
+                            y = secY << 4;
+                            continue;
+                        }
+                    }
+                    BlockState state = curSec.getBlockState(lx16, y & 15, lz16);
                     if (state.isAir()) {
                         continue;
                     }
@@ -752,14 +1137,16 @@ public final class SpatialGridScanner {
                         fallbackY = y;
                         fallbackState = state;
                     }
-                    if (isFloorSupportAt(level, pos)) {
+                    pos.set(x, y, z);
+                    if (isFloorSupportFromState(level, pos, state, blockCache)) {
                         int standY = y + 1;
                         if (standY <= worldMaxY) {
                             probe.set(x, standY, z);
-                            boolean feetOk = isPassableAt(level, probe);
+                            boolean feetOk = isPassableInChunk(level, chunkSections, minSectionY, probe, blockCache);
                             if (feetOk) {
                                 probe.set(x, standY + 1, z);
-                                boolean headOk = probe.getY() > worldMaxY || isPassableAt(level, probe);
+                                boolean headOk = probe.getY() > worldMaxY
+                                        || isPassableInChunk(level, chunkSections, minSectionY, probe, blockCache);
                                 if (headOk) {
                                     int dist = Math.abs(standY - cy);
                                     if (dist < bestWalkDist) {
@@ -778,13 +1165,13 @@ public final class SpatialGridScanner {
                 if (bestWalkY != Integer.MIN_VALUE) {
                     int floorY = bestWalkY - 1;
                     pos.set(x, floorY, z);
-                    BlockState floorState = chunk.getBlockState(pos);
+                    BlockState floorState = blockStateFromSections(chunkSections, minSectionY, lx16, floorY, lz16);
                     CachedBlock cached = getCachedBlock(blockCache, floorState.getBlock());
                     int colFlags = computeBaseFlags(level, pos, floorState, cached.id, cached.intrinsicFlags, false)
                             | SpatialSnapshot.FLAG_WALKABLE;
 
                     int hazardCode = HM_SAFE;
-                    if (hasFallingAbove(level, x, bestWalkY, z, worldMaxY, probe)) {
+                    if (hasFallingAboveInChunk(level, chunkSections, minSectionY, x, bestWalkY, z, worldMaxY, probe)) {
                         colFlags |= SpatialSnapshot.FLAG_FALLING_OVERHEAD;
                         hazardCode = HM_FALLING;
                     }
@@ -796,13 +1183,13 @@ public final class SpatialGridScanner {
                     int bl = level.getBrightness(LightLayer.BLOCK, probe);
                     int sl = level.getBrightness(LightLayer.SKY, probe);
 
-                    heights.add(floorY);
-                    surfaceFlags.add(colFlags);
-                    surfaceBlocks.add(internPalette(palette, paletteIndex, cached.id));
-                    walkable.add(1);
-                    hazards.add(hazardCode);
-                    blockLights.add(bl);
-                    skyLights.add(sl);
+                    heights.add(SpatialSnapshot.cachedInt(floorY));
+                    surfaceFlags.add(SpatialSnapshot.cachedInt(colFlags));
+                    surfaceBlocks.add(SpatialSnapshot.cachedInt(internPalette(palette, paletteIndex, cached.id)));
+                    walkable.add(SpatialSnapshot.cachedInt(1));
+                    hazards.add(SpatialSnapshot.cachedInt(hazardCode));
+                    blockLights.add(SpatialSnapshot.cachedInt(bl));
+                    skyLights.add(SpatialSnapshot.cachedInt(sl));
                     if (floorY < minFoundY) minFoundY = floorY;
                     if (floorY > maxFoundY) maxFoundY = floorY;
                 } else if (fallbackY != Integer.MIN_VALUE && fallbackState != null) {
@@ -816,7 +1203,7 @@ public final class SpatialGridScanner {
                         hazardCode = HM_FIRE;
                     } else if ((colFlags & SpatialSnapshot.FLAG_WATER) != 0) {
                         hazardCode = HM_WATER;
-                    } else if (hasFallingAbove(level, x, fallbackY + 1, z, worldMaxY, probe)) {
+                    } else if (hasFallingAboveInChunk(level, chunkSections, minSectionY, x, fallbackY + 1, z, worldMaxY, probe)) {
                         colFlags |= SpatialSnapshot.FLAG_FALLING_OVERHEAD;
                         hazardCode = HM_FALLING;
                     }
@@ -824,23 +1211,23 @@ public final class SpatialGridScanner {
                     int bl = level.getBrightness(LightLayer.BLOCK, probe);
                     int sl = level.getBrightness(LightLayer.SKY, probe);
 
-                    heights.add(fallbackY);
-                    surfaceFlags.add(colFlags);
-                    surfaceBlocks.add(internPalette(palette, paletteIndex, cached.id));
-                    walkable.add(0);
-                    hazards.add(hazardCode);
-                    blockLights.add(bl);
-                    skyLights.add(sl);
+                    heights.add(SpatialSnapshot.cachedInt(fallbackY));
+                    surfaceFlags.add(SpatialSnapshot.cachedInt(colFlags));
+                    surfaceBlocks.add(SpatialSnapshot.cachedInt(internPalette(palette, paletteIndex, cached.id)));
+                    walkable.add(SpatialSnapshot.cachedInt(0));
+                    hazards.add(SpatialSnapshot.cachedInt(hazardCode));
+                    blockLights.add(SpatialSnapshot.cachedInt(bl));
+                    skyLights.add(SpatialSnapshot.cachedInt(sl));
                     if (fallbackY < minFoundY) minFoundY = fallbackY;
                     if (fallbackY > maxFoundY) maxFoundY = fallbackY;
                 } else {
                     heights.add(JsonNull.INSTANCE);
-                    surfaceFlags.add(SpatialSnapshot.FLAG_VOID_DROP);
-                    surfaceBlocks.add(0);
-                    walkable.add(0);
-                    hazards.add(HM_DROP);
-                    blockLights.add(0);
-                    skyLights.add(0);
+                    surfaceFlags.add(SpatialSnapshot.cachedInt(SpatialSnapshot.FLAG_VOID_DROP));
+                    surfaceBlocks.add(SpatialSnapshot.cachedInt(0));
+                    walkable.add(SpatialSnapshot.cachedInt(0));
+                    hazards.add(SpatialSnapshot.cachedInt(HM_DROP));
+                    blockLights.add(SpatialSnapshot.cachedInt(0));
+                    skyLights.add(SpatialSnapshot.cachedInt(0));
                 }
             }
         }
@@ -875,9 +1262,9 @@ public final class SpatialGridScanner {
         }
         out.addProperty("dimension", dimensionId(level));
         out.addProperty("indexOrder", "z,x");
-        JsonArray palArr = new JsonArray();
-        for (String p : palette) {
-            palArr.add(p);
+        JsonArray palArr = new JsonArray(palette.size());
+        for (int i = 0, n = palette.size(); i < n; i++) {
+            palArr.add(palette.get(i));
         }
         out.add("palette", palArr);
         out.add("legend", legend);
@@ -903,7 +1290,7 @@ public final class SpatialGridScanner {
             return JsonUtil.err("OUT_OF_BOUNDS", "Y=" + y + " outside [" + level.getMinY() + "," + level.getMaxY() + "]");
         }
 
-        BlockPos pos = new BlockPos(x, y, z);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, y, z);
         BlockState state = level.getBlockState(pos);
         Block block = state.getBlock();
         Identifier idObj = BuiltInRegistries.BLOCK.getKey(block);
@@ -1089,28 +1476,25 @@ public final class SpatialGridScanner {
         int minZ = cz - crz;
         int worldMinY = level.getMinY();
         int worldMaxY = level.getMaxY();
+        int minSectionY = level.getMinSectionY();
 
-        List<String> palette = new ArrayList<>();
-        Map<String, Integer> paletteIndex = new HashMap<>();
+        List<String> palette = new ArrayList<>(32);
+        Map<String, Integer> paletteIndex = new HashMap<>(64);
         palette.add(AIR_ID);
         paletteIndex.put(AIR_ID, 0);
+        int[] paletteCounts = collectDetails ? new int[64] : null;
+        boolean[] paletteWorkstation = new boolean[64];
 
         int[] indices = new int[voxelCount];
         int[] flags = new int[voxelCount];
         byte[] blockLight = new byte[voxelCount];
         byte[] skyLight = new byte[voxelCount];
 
-        // Column scratch arrays eliminate vertical neighbor re-reads across the 3D volume.
+        // Column scratch: single int[] + 6 long primitive bitsets (sizeY <= 33 <= 64).
         int[] colFlags = new int[sizeY];
-        boolean[] colSolid = new boolean[sizeY];
-        boolean[] colWater = new boolean[sizeY];
-        boolean[] colClimb = new boolean[sizeY];
-        boolean[] colFalling = new boolean[sizeY];
-        boolean[] colPassable = new boolean[sizeY];
-        boolean[] colFloorOk = new boolean[sizeY];
 
+        Map<BlockState, CachedScanState> stateCache = new IdentityHashMap<>(128);
         Map<Block, CachedBlock> blockCache = new IdentityHashMap<>(128);
-        Map<String, Integer> blockCounts = collectDetails ? new HashMap<>() : Collections.emptyMap();
         int[] flagTotals = new int[13];
         long sumBlockLight = 0L;
         int minBL = 15;
@@ -1129,23 +1513,37 @@ public final class SpatialGridScanner {
 
         PoiCollector pois = collectDetails ? new PoiCollector(poiLimit) : null;
 
+        LayerLightEventListener blockLightListener = null;
+        LayerLightEventListener skyLightListener = null;
+        if (includeLight) {
+            LevelLightEngine lightEngine = level.getLightEngine();
+            if (lightEngine != null) {
+                blockLightListener = lightEngine.getLayerListener(LightLayer.BLOCK);
+                skyLightListener = lightEngine.getLayerListener(LightLayer.SKY);
+            }
+        }
+
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int lastChunkX = Integer.MIN_VALUE;
         int lastChunkZ = Integer.MIN_VALUE;
         LevelChunk chunk = null;
+        LevelChunkSection[] chunkSections = null;
 
         for (int lz = 0; lz < sizeZ; lz++) {
             int z = minZ + lz;
             int dz = z - cz;
             int chunkZ = z >> 4;
+            int lz16 = z & 15;
             for (int lx = 0; lx < sizeX; lx++) {
                 int x = minX + lx;
                 int dx = x - cx;
                 int chunkX = x >> 4;
+                int lx16 = x & 15;
                 if (chunkX != lastChunkX || chunkZ != lastChunkZ) {
                     lastChunkX = chunkX;
                     lastChunkZ = chunkZ;
                     chunk = level.hasChunk(chunkX, chunkZ) ? level.getChunk(chunkX, chunkZ) : null;
+                    chunkSections = chunk != null ? chunk.getSections() : null;
                 }
 
                 if (chunk == null) {
@@ -1170,8 +1568,8 @@ public final class SpatialGridScanner {
                     if (py > worldMaxY) {
                         break;
                     }
+                    BlockState belowState = blockStateFromSections(chunkSections, minSectionY, lx16, py, lz16);
                     pos.set(x, py, z);
-                    BlockState belowState = chunk.getBlockState(pos);
                     if (isSupportForDrop(level, pos, belowState)) {
                         break;
                     }
@@ -1182,93 +1580,183 @@ public final class SpatialGridScanner {
                 boolean floorBelowOk = false;
                 if (minY - 1 >= worldMinY && minY - 1 <= worldMaxY) {
                     pos.set(x, minY - 1, z);
-                    floorBelowOk = isFloorSupportAt(level, pos);
+                    BlockState belowFloor = blockStateFromSections(chunkSections, minSectionY, lx16, minY - 1, lz16);
+                    floorBelowOk = isFloorSupportFromState(level, pos, belowFloor, blockCache);
                 }
                 boolean headAboveOk = true;
                 if (maxY + 1 >= worldMinY && maxY + 1 <= worldMaxY) {
                     pos.set(x, maxY + 1, z);
-                    headAboveOk = isPassableAt(level, pos);
+                    headAboveOk = isPassableInChunk(level, chunkSections, minSectionY, pos, blockCache);
                 }
 
                 // Seed falling-overhead distance from 3 blocks above maxY down to maxY + 1.
                 int fallingDist = NO_FALLING;
                 for (int py = Math.min(worldMaxY, maxY + FALLING_OVERHEAD_RANGE); py > maxY; py--) {
-                    pos.set(x, py, z);
-                    BlockState aboveState = chunk.getBlockState(pos);
+                    BlockState aboveState = blockStateFromSections(chunkSections, minSectionY, lx16, py, lz16);
+                    if (aboveState.isAir()) {
+                        if (fallingDist < NO_FALLING) {
+                            fallingDist++;
+                        }
+                        continue;
+                    }
                     if (isFallingState(aboveState)) {
                         fallingDist = 1;
-                    } else if (isSolidState(level, pos, aboveState)) {
-                        fallingDist = NO_FALLING;
-                    } else if (fallingDist < NO_FALLING) {
-                        fallingDist++;
+                    } else {
+                        pos.set(x, py, z);
+                        if (isSolidState(level, pos, aboveState)) {
+                            fallingDist = NO_FALLING;
+                        } else if (fallingDist < NO_FALLING) {
+                            fallingDist++;
+                        }
                     }
                 }
 
-                // Bottom-to-top pass: block ID, base flags, light levels, void drop.
+                // Primitive bitsets for this vertical column (sizeY <= 33 <= 64).
+                long solidBits = 0L;
+                long fallingBits = 0L;
+                long passableBits = 0L;
+                long floorOkBits = 0L;
+
+                int lastSecY = Integer.MIN_VALUE;
+                LevelChunkSection curSec = null;
+                boolean curSecOnlyAir = true;
+                DataLayer curBlockLayer = null;
+                DataLayer curSkyLayer = null;
+
+                // Bottom-to-top pass: direct chunk-section reads, cached state flags, section light layers.
                 for (int ly = 0; ly < sizeY; ly++) {
                     int y = minY + ly;
                     int idx = (ly * sizeZ + lz) * sizeX + lx;
+                    long bit = 1L << ly;
                     if (y < worldMinY || y > worldMaxY) {
                         indices[idx] = internPalette(palette, paletteIndex, y < worldMinY ? VOID_AIR_ID : AIR_ID);
                         colFlags[ly] = y < worldMinY ? SpatialSnapshot.FLAG_VOID_DROP : 0;
-                        colSolid[ly] = false;
-                        colWater[ly] = false;
-                        colClimb[ly] = false;
-                        colFalling[ly] = false;
-                        colPassable[ly] = true;
-                        colFloorOk[ly] = false;
+                        passableBits |= bit;
                         belowOpen++;
                         airCount++;
                         continue;
                     }
 
-                    pos.set(x, y, z);
-                    BlockState state = chunk.getBlockState(pos);
-                    if (state.isAir()) {
-                        indices[idx] = 0;
-                        int vf = 0;
-                        if (belowOpen >= VOID_DROP_THRESHOLD) {
-                            vf |= SpatialSnapshot.FLAG_VOID_DROP;
+                    int secY = y >> 4;
+                    int ly16 = y & 15;
+                    if (secY != lastSecY) {
+                        lastSecY = secY;
+                        int sIdx = secY - minSectionY;
+                        curSec = (chunkSections != null && sIdx >= 0 && sIdx < chunkSections.length)
+                                ? chunkSections[sIdx] : null;
+                        curSecOnlyAir = (curSec == null || curSec.hasOnlyAir());
+                        if (includeLight) {
+                            SectionPos sp = SectionPos.of(chunkX, secY, chunkZ);
+                            curBlockLayer = blockLightListener != null ? blockLightListener.getDataLayerData(sp) : null;
+                            curSkyLayer = skyLightListener != null ? skyLightListener.getDataLayerData(sp) : null;
                         }
-                        colFlags[ly] = vf;
-                        colSolid[ly] = false;
-                        colWater[ly] = false;
-                        colClimb[ly] = false;
-                        colFalling[ly] = false;
-                        colPassable[ly] = true;
-                        colFloorOk[ly] = false;
+                    }
+
+                    if (curSecOnlyAir) {
+                        indices[idx] = 0;
+                        colFlags[ly] = belowOpen >= VOID_DROP_THRESHOLD ? SpatialSnapshot.FLAG_VOID_DROP : 0;
+                        passableBits |= bit;
                         belowOpen++;
                         airCount++;
                     } else {
-                        CachedBlock cached = getCachedBlock(blockCache, state.getBlock());
-                        indices[idx] = internPalette(palette, paletteIndex, cached.id);
-                        int bf = computeBaseFlags(level, pos, state, cached.id, cached.intrinsicFlags, true);
-                        boolean solid = (bf & SpatialSnapshot.FLAG_SOLID) != 0;
-                        boolean water = (bf & SpatialSnapshot.FLAG_WATER) != 0;
-                        boolean climb = (bf & SpatialSnapshot.FLAG_CLIMBABLE) != 0;
-                        if (solid || water || climb) {
-                            belowOpen = 0;
-                        } else {
-                            if (belowOpen >= VOID_DROP_THRESHOLD) {
-                                bf |= SpatialSnapshot.FLAG_VOID_DROP;
-                            }
+                        BlockState state = curSec.getBlockState(lx16, ly16, lz16);
+                        if (state.isAir()) {
+                            indices[idx] = 0;
+                            colFlags[ly] = belowOpen >= VOID_DROP_THRESHOLD ? SpatialSnapshot.FLAG_VOID_DROP : 0;
+                            passableBits |= bit;
                             belowOpen++;
-                        }
-                        colFlags[ly] = bf;
-                        colSolid[ly] = solid;
-                        colWater[ly] = water;
-                        colClimb[ly] = climb;
-                        colFalling[ly] = isFallingState(state);
-                        colPassable[ly] = isPassableState(level, pos, state, solid, bf);
-                        colFloorOk[ly] = isFloorSupportState(level, pos, state, solid, bf);
-                        if (collectDetails) {
-                            blockCounts.merge(cached.id, 1, Integer::sum);
+                            airCount++;
+                        } else {
+                            CachedScanState cs = stateCache.get(state);
+                            if (cs == null) {
+                                CachedBlock cb = getCachedBlock(blockCache, state.getBlock());
+                                int palIdx = internPalette(palette, paletteIndex, cb.id);
+                                if (palIdx >= paletteWorkstation.length) {
+                                    int newCap = Math.max(palIdx + 1, paletteWorkstation.length << 1);
+                                    paletteWorkstation = Arrays.copyOf(paletteWorkstation, newCap);
+                                    if (paletteCounts != null) {
+                                        paletteCounts = Arrays.copyOf(paletteCounts, newCap);
+                                    }
+                                }
+                                paletteWorkstation[palIdx] = cb.workstation;
+                                cs = buildCachedScanState(state, cb, palIdx);
+                                stateCache.put(state, cs);
+                            }
+                            indices[idx] = cs.paletteIdx;
+                            if (paletteCounts != null) {
+                                paletteCounts[cs.paletteIdx]++;
+                            }
+
+                            int bf = cs.staticFlags;
+                            boolean solid = cs.solidRender;
+                            VoxelShape nonSolidRenderShape = null;
+                            if (!solid) {
+                                pos.set(x, y, z);
+                                nonSolidRenderShape = state.getCollisionShape(level, pos);
+                                if (!nonSolidRenderShape.isEmpty()) {
+                                    solid = true;
+                                    bf |= SpatialSnapshot.FLAG_SOLID;
+                                }
+                            }
+                            if (cs.hasBlockEntity) {
+                                pos.set(x, y, z);
+                                bf |= probeCapabilityFlags(level, pos, state);
+                                if ((bf & (SpatialSnapshot.FLAG_CONTAINER | SpatialSnapshot.FLAG_MACHINE)) == 0
+                                        && !cs.decorBe) {
+                                    bf |= SpatialSnapshot.FLAG_MACHINE;
+                                }
+                            }
+
+                            boolean water = (bf & SpatialSnapshot.FLAG_WATER) != 0;
+                            boolean climb = (bf & SpatialSnapshot.FLAG_CLIMBABLE) != 0;
+                            if (solid || water || climb) {
+                                belowOpen = 0;
+                            } else {
+                                if (belowOpen >= VOID_DROP_THRESHOLD) {
+                                    bf |= SpatialSnapshot.FLAG_VOID_DROP;
+                                }
+                                belowOpen++;
+                            }
+                            colFlags[ly] = bf;
+                            if (solid) {
+                                solidBits |= bit;
+                            }
+                            if (cs.falling) {
+                                fallingBits |= bit;
+                            }
+                            if (!cs.hazard
+                                    && (bf & (SpatialSnapshot.FLAG_LAVA | SpatialSnapshot.FLAG_FIRE | SpatialSnapshot.FLAG_WATER)) == 0
+                                    && (cs.openDoorLike || !solid)) {
+                                passableBits |= bit;
+                            }
+                            if (!cs.hazard && (bf & (SpatialSnapshot.FLAG_LAVA | SpatialSnapshot.FLAG_FIRE)) == 0) {
+                                if (cs.scaffolding || cs.solidRender) {
+                                    floorOkBits |= bit;
+                                } else if (solid && nonSolidRenderShape != null) {
+                                    double shapeMaxY = nonSolidRenderShape.max(Direction.Axis.Y);
+                                    if (shapeMaxY >= 0.5 && shapeMaxY <= 1.05) {
+                                        floorOkBits |= bit;
+                                    }
+                                }
+                            }
                         }
                     }
 
                     if (includeLight) {
-                        int bl = level.getBrightness(LightLayer.BLOCK, pos);
-                        int sl = level.getBrightness(LightLayer.SKY, pos);
+                        int bl;
+                        int sl;
+                        if (curBlockLayer != null) {
+                            bl = curBlockLayer.get(lx16, ly16, lz16);
+                        } else {
+                            pos.set(x, y, z);
+                            bl = level.getBrightness(LightLayer.BLOCK, pos);
+                        }
+                        if (curSkyLayer != null) {
+                            sl = curSkyLayer.get(lx16, ly16, lz16);
+                        } else {
+                            pos.set(x, y, z);
+                            sl = level.getBrightness(LightLayer.SKY, pos);
+                        }
                         blockLight[idx] = (byte) bl;
                         skyLight[idx] = (byte) sl;
                         sumBlockLight += bl;
@@ -1277,40 +1765,45 @@ public final class SpatialGridScanner {
                         if (bl > maxBL) maxBL = bl;
                         if (sl < minSL) minSL = sl;
                         if (sl > maxSL) maxSL = sl;
-                        if (bl == 0 && colPassable[ly]) darkCount++;
+                        if (bl == 0 && (passableBits & bit) != 0L) darkCount++;
                     }
                 }
 
-                // Top-to-bottom pass: falling-overhead propagation.
-                for (int ly = sizeY - 1; ly >= 0; ly--) {
-                    if (fallingDist <= FALLING_OVERHEAD_RANGE) {
-                        colFlags[ly] |= SpatialSnapshot.FLAG_FALLING_OVERHEAD;
-                    }
-                    if (colFalling[ly]) {
-                        fallingDist = 1;
-                    } else if (colSolid[ly]) {
-                        fallingDist = NO_FALLING;
-                    } else if (fallingDist < NO_FALLING) {
-                        fallingDist++;
+                // Top-to-bottom pass: falling-overhead propagation using primitive bitsets.
+                if (fallingDist < NO_FALLING || fallingBits != 0L) {
+                    for (int ly = sizeY - 1; ly >= 0; ly--) {
+                        long bit = 1L << ly;
+                        if (fallingDist <= FALLING_OVERHEAD_RANGE) {
+                            colFlags[ly] |= SpatialSnapshot.FLAG_FALLING_OVERHEAD;
+                        }
+                        if ((fallingBits & bit) != 0L) {
+                            fallingDist = 1;
+                        } else if ((solidBits & bit) != 0L) {
+                            fallingDist = NO_FALLING;
+                        } else if (fallingDist < NO_FALLING) {
+                            fallingDist++;
+                        }
                     }
                 }
 
-                // Final pass: walkability, store flags, update summaries & POIs.
-                for (int ly = 0; ly < sizeY; ly++) {
-                    int y = minY + ly;
-                    int dy = y - cy;
-                    int idx = (ly * sizeZ + lz) * sizeX + lx;
+                // Final pass: walkability bitset check, store flags, update summaries & POIs.
+                long headOkBits = (passableBits >>> 1) | (headAboveOk ? (1L << (sizeY - 1)) : 0L);
+                long floorSupportBits = (floorOkBits << 1) | (floorBelowOk ? 1L : 0L);
+                long walkableBits = passableBits & headOkBits & floorSupportBits;
+
+                int colBaseIdx = lz * sizeX + lx;
+                int yStride = sizeZ * sizeX;
+                for (int ly = 0, idx = colBaseIdx; ly < sizeY; ly++, idx += yStride) {
                     int f = colFlags[ly];
-
-                    boolean headOk = (ly + 1 < sizeY) ? colPassable[ly + 1] : headAboveOk;
-                    boolean floorOk = (ly > 0) ? colFloorOk[ly - 1] : floorBelowOk;
-                    if (colPassable[ly] && headOk && floorOk) {
+                    if ((walkableBits & (1L << ly)) != 0L) {
                         f |= SpatialSnapshot.FLAG_WALKABLE;
                     }
                     flags[idx] = f;
 
                     if (f != 0) {
                         tallyFlags(flagTotals, f);
+                        int y = minY + ly;
+                        int dy = y - cy;
                         if ((f & SpatialSnapshot.FLAG_LAVA) != 0) {
                             lavaHaz.record(x, y, z, dx, dy, dz);
                         }
@@ -1325,18 +1818,26 @@ public final class SpatialGridScanner {
                         }
                     }
 
-                    if (pois != null && indices[idx] != 0) {
-                        String id = palette.get(indices[idx]);
-                        double distSq = (double) dx * dx + (double) dy * dy + (double) dz * dz;
-                        int bl = includeLight ? (blockLight[idx] & 0xFF) : 0;
-                        int sl = includeLight ? (skyLight[idx] & 0xFF) : 0;
-                        pois.consider(id, x, y, z, distSq, f, bl, sl);
+                    if (pois != null) {
+                        int palIdx = indices[idx];
+                        if (palIdx != 0) {
+                            boolean isWs = palIdx < paletteWorkstation.length && paletteWorkstation[palIdx];
+                            if (isWs || (f & PoiCollector.POI_FLAG_MASK) != 0) {
+                                int y = minY + ly;
+                                int dy = y - cy;
+                                String id = palette.get(palIdx);
+                                double distSq = (double) dx * dx + (double) dy * dy + (double) dz * dz;
+                                int bl = includeLight ? (blockLight[idx] & 0xFF) : 0;
+                                int sl = includeLight ? (skyLight[idx] & 0xFF) : 0;
+                                pois.consider(id, isWs, x, y, z, distSq, f, bl, sl);
+                            }
+                        }
                     }
                 }
             }
         }
 
-        List<String> hazards = new ArrayList<>();
+        List<String> hazards = new ArrayList<>(4);
         lavaHaz.appendSummary(hazards);
         fireHaz.appendSummary(hazards);
         voidHaz.appendSummary(hazards);
@@ -1347,9 +1848,140 @@ public final class SpatialGridScanner {
                 palette, indices, flags, blockLight, skyLight, hazards);
         return new ScanResult(
                 snapshot, sizeX, sizeY, sizeZ, voxelCount, airCount, unloadedCount,
-                flagTotals, blockCounts, pois,
+                flagTotals, paletteCounts, pois,
                 litSamples, sumBlockLight, litSamples > 0 ? minBL : 0, maxBL,
                 litSamples > 0 ? minSL : 0, maxSL, darkCount);
+    }
+
+    private static BlockState blockStateFromSections(
+            LevelChunkSection[] sections, int minSectionY, int lx16, int y, int lz16) {
+        if (sections == null) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        int sIdx = (y >> 4) - minSectionY;
+        if (sIdx < 0 || sIdx >= sections.length) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        LevelChunkSection sec = sections[sIdx];
+        if (sec == null || sec.hasOnlyAir()) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return sec.getBlockState(lx16, y & 15, lz16);
+    }
+
+    private static CachedScanState buildCachedScanState(BlockState state, CachedBlock cb, int palIdx) {
+        Block block = state.getBlock();
+        FluidState fluid = state.getFluidState();
+        int flags = cb.intrinsicFlags;
+        boolean solidRender = state.isSolidRender();
+        if (solidRender) {
+            flags |= SpatialSnapshot.FLAG_SOLID;
+        }
+        if (block instanceof LadderBlock || block instanceof VineBlock
+                || block instanceof ScaffoldingBlock || state.is(BlockTags.CLIMBABLE)) {
+            flags |= SpatialSnapshot.FLAG_CLIMBABLE;
+        }
+        if (state.is(Blocks.WATER) || (!fluid.isEmpty() && fluid.is(FluidTags.WATER))) {
+            flags |= SpatialSnapshot.FLAG_WATER;
+        }
+        if (state.is(Blocks.LAVA) || (!fluid.isEmpty() && fluid.is(FluidTags.LAVA))) {
+            flags |= SpatialSnapshot.FLAG_LAVA;
+        }
+        if (block instanceof BaseFireBlock || state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)
+                || state.is(BlockTags.FIRE)
+                || (block instanceof CampfireBlock && CampfireBlock.isLitCampfire(state))) {
+            flags |= SpatialSnapshot.FLAG_FIRE;
+        }
+        if (state.is(BlockTags.ORES) || state.is(McTags.COMMON_ORES)) {
+            flags |= SpatialSnapshot.FLAG_ORE;
+        }
+        if (block instanceof CropBlock || state.is(BlockTags.CROPS)) {
+            flags |= SpatialSnapshot.FLAG_CROP;
+        }
+        if (block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock
+                || state.is(BlockTags.DOORS) || state.is(BlockTags.TRAPDOORS) || state.is(BlockTags.FENCE_GATES)) {
+            flags |= SpatialSnapshot.FLAG_DOOR;
+        }
+        if (block instanceof ChestBlock || block instanceof BarrelBlock || block instanceof ShulkerBoxBlock
+                || block instanceof HopperBlock || block instanceof EnderChestBlock
+                || block instanceof DispenserBlock || block instanceof DropperBlock
+                || state.is(McTags.COMMON_CHESTS) || state.is(McTags.COMMON_BARRELS)) {
+            flags |= SpatialSnapshot.FLAG_CONTAINER;
+        }
+        if (block instanceof AbstractFurnaceBlock) {
+            flags |= SpatialSnapshot.FLAG_MACHINE;
+        }
+        return new CachedScanState(
+                palIdx,
+                flags,
+                solidRender,
+                isFallingState(state),
+                isHazardState(state),
+                block instanceof ScaffoldingBlock,
+                isOpenDoorLike(state),
+                state.hasBlockEntity(),
+                cb.decorBe
+        );
+    }
+
+    private static boolean isPassableInChunk(
+            Level level, LevelChunkSection[] sections, int minSectionY,
+            BlockPos pos, Map<Block, CachedBlock> blockCache) {
+        BlockState state = blockStateFromSections(sections, minSectionY, pos.getX() & 15, pos.getY(), pos.getZ() & 15);
+        if (state.isAir()) {
+            return true;
+        }
+        FluidState fluid = state.getFluidState();
+        if (!fluid.isEmpty() && (fluid.is(FluidTags.LAVA) || fluid.is(FluidTags.WATER))) {
+            return false;
+        }
+        int base = getCachedBlock(blockCache, state.getBlock()).intrinsicFlags;
+        boolean solid = isSolidState(level, pos, state);
+        return isPassableState(level, pos, state, solid, base);
+    }
+
+    private static boolean isFloorSupportFromState(
+            Level level, BlockPos pos, BlockState state, Map<Block, CachedBlock> blockCache) {
+        if (state.isAir()) {
+            return false;
+        }
+        boolean solid = isSolidState(level, pos, state);
+        FluidState fluid = state.getFluidState();
+        if (!fluid.isEmpty()) {
+            if (fluid.is(FluidTags.LAVA)) {
+                return false;
+            }
+            if (fluid.is(FluidTags.WATER) && !solid) {
+                return false;
+            }
+        }
+        int base = getCachedBlock(blockCache, state.getBlock()).intrinsicFlags;
+        return isFloorSupportState(level, pos, state, solid, base);
+    }
+
+    private static boolean hasFallingAboveInChunk(
+            Level level, LevelChunkSection[] sections, int minSectionY,
+            int x, int baseY, int z, int worldMaxY, BlockPos.MutableBlockPos probe) {
+        int lx16 = x & 15;
+        int lz16 = z & 15;
+        for (int d = 1; d <= FALLING_OVERHEAD_RANGE; d++) {
+            int py = baseY + d;
+            if (py > worldMaxY) {
+                return false;
+            }
+            BlockState above = blockStateFromSections(sections, minSectionY, lx16, py, lz16);
+            if (above.isAir()) {
+                continue;
+            }
+            if (isFallingState(above)) {
+                return true;
+            }
+            probe.set(x, py, z);
+            if (isSolidState(level, probe, above)) {
+                return false;
+            }
+        }
+        return false;
     }
 
     private static int computeBaseFlags(
@@ -1434,10 +2066,7 @@ public final class SpatialGridScanner {
         boolean item = false;
         boolean fluid = false;
         boolean energy = false;
-        Direction[] sides = {
-                null, Direction.UP, Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST
-        };
-        for (Direction side : sides) {
+        for (Direction side : ALL_PROBE_SIDES) {
             if (item && fluid && energy) {
                 break;
             }
@@ -1637,72 +2266,15 @@ public final class SpatialGridScanner {
     }
 
     private static void tallyFlags(int[] totals, int f) {
-        if ((f & SpatialSnapshot.FLAG_SOLID) != 0) totals[0]++;
-        if ((f & SpatialSnapshot.FLAG_WALKABLE) != 0) totals[1]++;
-        if ((f & SpatialSnapshot.FLAG_CLIMBABLE) != 0) totals[2]++;
-        if ((f & SpatialSnapshot.FLAG_WATER) != 0) totals[3]++;
-        if ((f & SpatialSnapshot.FLAG_LAVA) != 0) totals[4]++;
-        if ((f & SpatialSnapshot.FLAG_FIRE) != 0) totals[5]++;
-        if ((f & SpatialSnapshot.FLAG_VOID_DROP) != 0) totals[6]++;
-        if ((f & SpatialSnapshot.FLAG_FALLING_OVERHEAD) != 0) totals[7]++;
-        if ((f & SpatialSnapshot.FLAG_MACHINE) != 0) totals[8]++;
-        if ((f & SpatialSnapshot.FLAG_CONTAINER) != 0) totals[9]++;
-        if ((f & SpatialSnapshot.FLAG_ORE) != 0) totals[10]++;
-        if ((f & SpatialSnapshot.FLAG_CROP) != 0) totals[11]++;
-        if ((f & SpatialSnapshot.FLAG_DOOR) != 0) totals[12]++;
+        int m = f & ALL_FLAGS_MASK;
+        while (m != 0) {
+            totals[Integer.numberOfTrailingZeros(m)]++;
+            m &= m - 1;
+        }
     }
 
     private static boolean isDecorBlockEntityId(String id) {
-        return containsAny(extractPath(id), DECOR_BE_KEYWORDS);
-    }
-
-    private static boolean isLikelyTechBlockPath(String path) {
-        return !path.contains("brick") && !path.contains("plank") && !path.contains("slab")
-                && !path.contains("stair") && !path.contains("wall") && !path.contains("fence")
-                && !path.contains("glass") && !path.contains("stone") && !path.contains("dirt")
-                && !path.contains("ore") && !path.contains("wood") && !path.contains("log")
-                && !path.contains("leaves") && !path.contains("casing")
-                && containsAny(path, MACHINE_KEYWORDS);
-    }
-
-    private static boolean containsAny(String haystack, Set<String> needles) {
-        for (String needle : needles) {
-            if (matchesKeywordToken(haystack, needle)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Matches underscore-delimited keyword tokens so e.g. {@code "pump"} matches
-     * {@code "electric_pump"} without matching {@code "pumpkin"}, and {@code "press"} matches
-     * {@code "mechanical_press"} without matching {@code "pressure_plate"}.
-     */
-    private static boolean matchesKeywordToken(String path, String keyword) {
-        int from = 0;
-        int kLen = keyword.length();
-        int pLen = path.length();
-        while (from <= pLen - kLen) {
-            int idx = path.indexOf(keyword, from);
-            if (idx < 0) {
-                return false;
-            }
-            boolean leftOk = (idx == 0) || path.charAt(idx - 1) == '_';
-            int end = idx + kLen;
-            boolean rightOk = (end == pLen) || path.charAt(end) == '_';
-            if (leftOk && rightOk) {
-                return true;
-            }
-            from = idx + 1;
-        }
-        return false;
-    }
-
-    private static String extractPath(String blockId) {
-        String lower = blockId.toLowerCase(Locale.ROOT);
-        int colon = lower.indexOf(':');
-        return colon >= 0 ? lower.substring(colon + 1) : lower;
+        return (classifyBlockIdMeta(id) & META_DECOR_BE) != 0;
     }
 
     private static String blockIdOf(Block block) {
@@ -1720,10 +2292,13 @@ public final class SpatialGridScanner {
             return cached;
         }
         String id = blockIdOf(block);
-        int intrinsic = classifyIntrinsicFlags(id);
+        int meta = classifyBlockIdMeta(id);
+        int intrinsic = meta & ALL_FLAGS_MASK;
+        boolean decorBe = (meta & META_DECOR_BE) != 0;
         int beDefault = ((intrinsic & (SpatialSnapshot.FLAG_CONTAINER | SpatialSnapshot.FLAG_MACHINE)) == 0
-                && !isDecorBlockEntityId(id)) ? SpatialSnapshot.FLAG_MACHINE : 0;
-        cached = new CachedBlock(id, id.toLowerCase(Locale.ROOT), intrinsic, beDefault, isWorkstationId(id));
+                && !decorBe) ? SpatialSnapshot.FLAG_MACHINE : 0;
+        cached = new CachedBlock(id, id.toLowerCase(Locale.ROOT), intrinsic, beDefault,
+                (meta & META_WORKSTATION) != 0, decorBe);
         cache.put(block, cached);
         return cached;
     }
@@ -1809,7 +2384,21 @@ public final class SpatialGridScanner {
     // Internal value & summary helpers
     // -------------------------------------------------------------------------
 
-    private record CachedBlock(String id, String idLower, int intrinsicFlags, int beDefaultFlags, boolean workstation) {
+    private record CachedBlock(
+            String id, String idLower, int intrinsicFlags, int beDefaultFlags, boolean workstation, boolean decorBe) {
+    }
+
+    private record CachedScanState(
+            int paletteIdx,
+            int staticFlags,
+            boolean solidRender,
+            boolean falling,
+            boolean hazard,
+            boolean scaffolding,
+            boolean openDoorLike,
+            boolean hasBlockEntity,
+            boolean decorBe
+    ) {
     }
 
     private record CapPresence(boolean item, boolean fluid, boolean energy) {
@@ -1892,6 +2481,16 @@ public final class SpatialGridScanner {
     }
 
     private static final class PoiCollector {
+        static final int POI_FLAG_MASK = SpatialSnapshot.FLAG_ORE
+                | SpatialSnapshot.FLAG_MACHINE
+                | SpatialSnapshot.FLAG_CONTAINER
+                | SpatialSnapshot.FLAG_DOOR
+                | SpatialSnapshot.FLAG_CROP
+                | SpatialSnapshot.FLAG_CLIMBABLE
+                | SpatialSnapshot.FLAG_LAVA
+                | SpatialSnapshot.FLAG_WATER
+                | SpatialSnapshot.FLAG_FIRE;
+
         private final PoiBucket ores;
         private final PoiBucket machines;
         private final PoiBucket containers;
@@ -1916,11 +2515,11 @@ public final class SpatialGridScanner {
             fire = new PoiBucket(limit);
         }
 
-        void consider(String id, int x, int y, int z, double distSq, int flags, int bl, int sl) {
+        void consider(String id, boolean workstation, int x, int y, int z, double distSq, int flags, int bl, int sl) {
             if ((flags & SpatialSnapshot.FLAG_ORE) != 0) ores.add(id, x, y, z, distSq, flags, bl, sl);
             if ((flags & SpatialSnapshot.FLAG_MACHINE) != 0) machines.add(id, x, y, z, distSq, flags, bl, sl);
             if ((flags & SpatialSnapshot.FLAG_CONTAINER) != 0) containers.add(id, x, y, z, distSq, flags, bl, sl);
-            if (isWorkstationId(id)) workstations.add(id, x, y, z, distSq, flags, bl, sl);
+            if (workstation) workstations.add(id, x, y, z, distSq, flags, bl, sl);
             if ((flags & SpatialSnapshot.FLAG_DOOR) != 0) doors.add(id, x, y, z, distSq, flags, bl, sl);
             if ((flags & SpatialSnapshot.FLAG_CROP) != 0) crops.add(id, x, y, z, distSq, flags, bl, sl);
             if ((flags & SpatialSnapshot.FLAG_CLIMBABLE) != 0) climbables.add(id, x, y, z, distSq, flags, bl, sl);
@@ -1954,7 +2553,7 @@ public final class SpatialGridScanner {
             int airCount,
             int unloadedCount,
             int[] flagTotals,
-            Map<String, Integer> blockCounts,
+            int[] paletteCounts,
             PoiCollector pois,
             int litSamples,
             long sumBlockLight,
@@ -2000,14 +2599,48 @@ public final class SpatialGridScanner {
         }
 
         JsonArray topBlockCountsJson(int maxItems) {
-            List<Map.Entry<String, Integer>> entries = new ArrayList<>(blockCounts.entrySet());
-            entries.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
-            JsonArray arr = new JsonArray();
-            int n = Math.min(maxItems, entries.size());
+            if (paletteCounts == null) {
+                return new JsonArray(0);
+            }
+            List<String> pal = snapshot.palette();
+            int palSize = Math.min(pal.size(), paletteCounts.length);
+            int nonZero = 0;
+            for (int i = 0; i < palSize; i++) {
+                if (paletteCounts[i] > 0) {
+                    nonZero++;
+                }
+            }
+            int[] order = new int[nonZero];
+            int p = 0;
+            for (int i = 0; i < palSize; i++) {
+                if (paletteCounts[i] > 0) {
+                    order[p++] = i;
+                }
+            }
+            // Partial selection/insertion sort for top maxItems descending by count.
+            int n = Math.min(maxItems, nonZero);
             for (int i = 0; i < n; i++) {
+                int bestIdx = i;
+                int bestCount = paletteCounts[order[i]];
+                for (int j = i + 1; j < nonZero; j++) {
+                    int c = paletteCounts[order[j]];
+                    if (c > bestCount) {
+                        bestCount = c;
+                        bestIdx = j;
+                    }
+                }
+                if (bestIdx != i) {
+                    int tmp = order[i];
+                    order[i] = order[bestIdx];
+                    order[bestIdx] = tmp;
+                }
+            }
+            JsonArray arr = new JsonArray(n);
+            for (int i = 0; i < n; i++) {
+                int palIdx = order[i];
                 JsonObject e = new JsonObject();
-                e.addProperty("id", entries.get(i).getKey());
-                e.addProperty("count", entries.get(i).getValue());
+                e.addProperty("id", pal.get(palIdx));
+                e.addProperty("count", paletteCounts[palIdx]);
                 arr.add(e);
             }
             return arr;

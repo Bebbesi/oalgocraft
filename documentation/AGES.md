@@ -110,7 +110,7 @@ Osmium, Mekanism reactors, and irradiated alloy prepare you to conquer The End.
 
 Titanium, ME networks, and rockets launch the Futuristic Age.
 
-- Quests: 47 (24 mandatory, 23 optional)
+- Quests: 48 (24 mandatory, 24 optional)
 - Boss: `minecraft:warden`
 - Dimensions unlocked: `ad_astra:earth_orbit`, `ad_astra:moon`, `ad_astra:moon_orbit`, `ae2:spatial_storage`, `compactmachines:compact_world`, `creatingspace:earth_orbit`, `creatingspace:moon_orbit`, `creatingspace:the_moon`, `deeperdarker:otherside`, `quantum_quarry:end_dimension_mock`, `quantum_quarry:nether_dimension_mock`, `quantum_quarry:overworld_dimension_mock`, `wcwt:practice`
 - Mods whose items unlock here: ad_astra, advancedperipherals, ae2, ae2_auto_pattern_upload, ae2_mega_things, ae2_toggleable_view_cell, ae2cs, ae2ct, ae2extras, ae2growthtiers, ae2helpers, ae2importexportcard, ae2netanalyser, ae2qolrecipes, ae2tb, ae2things, ae2wtlib, aeinfinitybooster, aeqc, aipatternforge, appex, appflux, appgen, applied_ammo_box, applied_extended_crafting, appliedcreate, appliedsticks, appliedtacz, arseng, cccbridge, compactmachines, computercraft, createbionics, createpackage, createstockbridge, creatingspace, deeperdarker, entangled, experiencelib, extendedcrafting, fluxnetworks, fulleng, immeng, ironjetpacks, jdte, jdttimeaccelerators, justdirethings, megacells, mekanismaaa, merequester, polyeng, quantum_quarry, rechiseledae, recursiveae2patternprovider, schematicenergistics, sfm, shield_generators, wcwt

@@ -7,14 +7,17 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -108,13 +111,78 @@ public final class ModUiAdapters {
             "mezz.jei.library.startup.JeiStarter"
     };
 
+    private static final Set<String> SAFE_EXACT_GETTERS = Set.of(
+            "size", "count", "value", "amount", "capacity", "stored", "energy",
+            "pressure", "temperature", "temp", "progress", "speed", "rpm", "stress",
+            "volume", "fuel", "burn", "active", "formed", "assembled", "title", "id", "uid"
+    );
+
+    private static final String[] PREFERRED_BE_FIELDS = {
+            "blockEntity", "tileEntity", "be", "te", "machine", "contentHolder", "target"
+    };
+
+    private static final String[] PREFERRED_POS_FIELDS = {
+            "pos", "blockPos", "tilePos", "bePos"
+    };
+
+    private static final String[] NESTED_PROBE_MEMBERS = {
+            "amount", "getAmount", "stored", "getStored", "energy", "getEnergy",
+            "capacity", "getCapacity", "max", "maxEnergy", "getMaxEnergyStored", "getEnergyStored",
+            "fluid", "getFluid", "fluidStack", "getFluidStack", "gas", "chemical", "getStack",
+            "progress", "getProgress", "maxProgress", "getMaxProgress",
+            "pressure", "getPressure", "volume", "getVolume", "dangerPressure",
+            "temperature", "getTemperature", "temp", "heat",
+            "speed", "getSpeed", "rpm", "stress", "fuel", "burnTime",
+            "name", "getName", "title", "getTitle", "id", "getId", "uid", "getUid",
+            "active", "isActive", "formed", "isFormed", "assembled", "isAssembled", "value", "getValue"
+    };
+
+    private static final String[] NESTED_PROBE_KEYS = buildNormalizedKeys(NESTED_PROBE_MEMBERS);
+
     private static final Set<String> MISSING_CLASSES = ConcurrentHashMap.newKeySet();
     private static final Map<String, Class<?>> FOUND_CLASSES = new ConcurrentHashMap<>();
-    private static final Map<Class<?>, Field[]> DECLARED_FIELDS_CACHE = new ConcurrentHashMap<>();
-    private static final Map<Class<?>, Method[]> DECLARED_METHODS_CACHE = new ConcurrentHashMap<>();
-    private static volatile Field menuDataSlotsField;
+    private static final Map<String, String> NORMALIZED_KEY_CACHE = new ConcurrentHashMap<>(256);
+
+    private static final ClassValue<ClassMeta> CLASS_META_CACHE = new ClassValue<>() {
+        @Override
+        protected ClassMeta computeValue(Class<?> cls) {
+            return ClassMeta.build(cls);
+        }
+    };
+
+    private static volatile MethodHandle menuDataSlotsGetter;
+    private static volatile Field menuDataSlotsFallbackField;
     private static volatile boolean menuDataSlotsLookupDone;
+    private static volatile MethodHandle jeiRuntimeGetter;
+    private static volatile boolean jeiRuntimeLookupDone;
     private static volatile ModUiAdapters instance;
+
+    private static final class CapabilitySides {
+        static final Direction[] ALL = buildSides();
+
+        private static Direction[] buildSides() {
+            Direction[] dirs = Direction.values();
+            Direction[] sides = new Direction[dirs.length + 1];
+            sides[0] = null;
+            System.arraycopy(dirs, 0, sides, 1, dirs.length);
+            return sides;
+        }
+    }
+
+    private static String[] buildNormalizedKeys(String[] members) {
+        String[] keys = new String[members.length];
+        for (int i = 0; i < members.length; i++) {
+            keys[i] = normalizeKeyStatic(members[i]);
+        }
+        return keys;
+    }
+
+    private static String normalizeKeyStatic(String name) {
+        if (name.startsWith("get") && name.length() > 3 && Character.isUpperCase(name.charAt(3))) {
+            return Character.toLowerCase(name.charAt(3)) + name.substring(4);
+        }
+        return name;
+    }
 
     /**
      * Constructs and registers this adapter service and {@code ui.mod_state} RPC in {@link MindContext#get()}.
@@ -1065,25 +1133,44 @@ public final class ModUiAdapters {
     }
 
     private Object findJeiRuntime() {
-        for (String clsName : JEI_INTERNAL_CLASSES) {
-            Class<?> cls = findOptionalClass(clsName);
-            if (cls == null) {
-                continue;
-            }
-            for (String mName : new String[]{"getJeiRuntime", "getRuntime"}) {
-                try {
-                    Method m = cls.getMethod(mName);
-                    if (Modifier.isStatic(m.getModifiers()) && m.getParameterCount() == 0) {
-                        Object rt = m.invoke(null);
-                        if (rt != null) {
-                            return rt;
+        if (!jeiRuntimeLookupDone) {
+            synchronized (ModUiAdapters.class) {
+                if (!jeiRuntimeLookupDone) {
+                    MethodHandles.Lookup lookup = MethodHandles.lookup();
+                    MethodHandle resolved = null;
+                    for (String clsName : JEI_INTERNAL_CLASSES) {
+                        Class<?> cls = findOptionalClass(clsName);
+                        if (cls == null) {
+                            continue;
+                        }
+                        for (String mName : new String[]{"getJeiRuntime", "getRuntime"}) {
+                            try {
+                                Method m = cls.getMethod(mName);
+                                if (Modifier.isStatic(m.getModifiers()) && m.getParameterCount() == 0) {
+                                    resolved = lookup.unreflect(m).asType(MethodType.methodType(Object.class));
+                                    break;
+                                }
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                        if (resolved != null) {
+                            break;
                         }
                     }
-                } catch (Throwable ignored) {
+                    jeiRuntimeGetter = resolved;
+                    jeiRuntimeLookupDone = true;
                 }
             }
         }
-        return null;
+        MethodHandle getter = jeiRuntimeGetter;
+        if (getter == null) {
+            return null;
+        }
+        try {
+            return getter.invokeExact();
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     private void collectJeiRecipeScreenState(Object screen, JsonObject out) {
@@ -1233,11 +1320,7 @@ public final class ModUiAdapters {
     private JsonArray readDataSlots(Object menu) {
         JsonArray arr = new JsonArray();
         try {
-            Field f = findMenuDataSlotsField(menu);
-            if (f == null) {
-                return arr;
-            }
-            Object raw = readFieldSafe(f, menu);
+            Object raw = readMenuDataSlotsRaw(menu);
             if (!(raw instanceof List<?> list)) {
                 return arr;
             }
@@ -1258,22 +1341,50 @@ public final class ModUiAdapters {
         return arr;
     }
 
-    private Field findMenuDataSlotsField(Object menu) {
+    private Object readMenuDataSlotsRaw(Object menu) {
         if (menu instanceof AbstractContainerMenu) {
             if (!menuDataSlotsLookupDone) {
-                try {
-                    Field f = AbstractContainerMenu.class.getDeclaredField("dataSlots");
-                    f.setAccessible(true);
-                    menuDataSlotsField = f;
-                } catch (Throwable ignored) {
-                    menuDataSlotsField = null;
-                } finally {
-                    menuDataSlotsLookupDone = true;
+                synchronized (ModUiAdapters.class) {
+                    if (!menuDataSlotsLookupDone) {
+                        try {
+                            Field f = AbstractContainerMenu.class.getDeclaredField("dataSlots");
+                            f.setAccessible(true);
+                            menuDataSlotsFallbackField = f;
+                            try {
+                                menuDataSlotsGetter = MethodHandles.lookup().unreflectGetter(f)
+                                        .asType(MethodType.methodType(Object.class, Object.class));
+                            } catch (Throwable ignored) {
+                                menuDataSlotsGetter = null;
+                            }
+                        } catch (Throwable ignored) {
+                            menuDataSlotsGetter = null;
+                            menuDataSlotsFallbackField = null;
+                        } finally {
+                            menuDataSlotsLookupDone = true;
+                        }
+                    }
                 }
             }
-            return menuDataSlotsField;
+            MethodHandle mh = menuDataSlotsGetter;
+            if (mh != null) {
+                try {
+                    return mh.invokeExact(menu);
+                } catch (Throwable ignored) {
+                    return null;
+                }
+            }
+            Field f = menuDataSlotsFallbackField;
+            if (f != null) {
+                try {
+                    return f.get(menu);
+                } catch (Throwable ignored) {
+                    return null;
+                }
+            }
+            return null;
         }
-        return findFieldInHierarchy(menu.getClass(), "dataSlots");
+        FieldAccessor acc = ClassMeta.of(menu.getClass()).dataSlotsField;
+        return acc != null ? acc.read(menu) : null;
     }
 
     private JsonObject readContainerDataFields(List<Object> sources) {
@@ -1283,11 +1394,10 @@ public final class ModUiAdapters {
             if (src == null || !seen.add(src)) {
                 continue;
             }
-            for (Field f : collectFields(src.getClass())) {
-                if (Modifier.isStatic(f.getModifiers())) {
-                    continue;
-                }
-                Object val = readFieldSafe(f, src);
+            FieldAccessor[] candidates = ClassMeta.of(src.getClass()).containerDataCandidateFields;
+            for (int i = 0; i < candidates.length; i++) {
+                FieldAccessor f = candidates[i];
+                Object val = f.read(src);
                 if (val == null || !seen.add(val)) {
                     continue;
                 }
@@ -1295,11 +1405,11 @@ public final class ModUiAdapters {
                     JsonArray vals = new JsonArray();
                     try {
                         int count = Math.min(cd.getCount(), MAX_DATA_SLOTS);
-                        for (int i = 0; i < count; i++) {
-                            vals.add(cd.get(i));
+                        for (int k = 0; k < count; k++) {
+                            vals.add(cd.get(k));
                         }
                         if (!vals.isEmpty()) {
-                            out.add(f.getName(), vals);
+                            out.add(f.name, vals);
                         }
                     } catch (Throwable ignored) {
                     }
@@ -1313,28 +1423,25 @@ public final class ModUiAdapters {
         if (source == null || maxDepth <= 0) {
             return;
         }
+        FieldAccessor[] matching = ClassMeta.of(source.getClass()).genericMatchingFields;
+        if (matching.length == 0) {
+            return;
+        }
         int added = 0;
         Set<Object> visited = newVisited();
         visited.add(source);
-        for (Field f : collectFields(source.getClass())) {
+        for (int i = 0; i < matching.length; i++) {
             if (added >= MAX_FIELDS_PER_SOURCE) {
                 break;
             }
-            int mods = f.getModifiers();
-            if (Modifier.isStatic(mods) || Modifier.isTransient(mods)) {
-                continue;
-            }
-            String name = f.getName();
-            if (!GENERIC_FIELD_PATTERN.matcher(name).find()) {
-                continue;
-            }
-            Object val = readFieldSafe(f, source);
+            FieldAccessor f = matching[i];
+            Object val = f.read(source);
             if (val == null) {
                 continue;
             }
             JsonElement json = safeToJson(val, maxDepth - 1, visited);
             if (json != null && !json.isJsonNull()) {
-                out.add(prefix + "." + name, json);
+                out.add(prefix + "." + f.name, json);
                 added++;
             }
         }
@@ -1342,9 +1449,7 @@ public final class ModUiAdapters {
 
     private JsonObject probeCapabilities(Level level, BlockPos pos, BlockEntity be) {
         JsonObject caps = new JsonObject();
-        Direction[] sides = new Direction[Direction.values().length + 1];
-        sides[0] = null;
-        System.arraycopy(Direction.values(), 0, sides, 1, Direction.values().length);
+        Direction[] sides = CapabilitySides.ALL;
 
         JsonArray energyArr = new JsonArray();
         Set<Object> seenEnergy = newVisited();
@@ -1511,18 +1616,16 @@ public final class ModUiAdapters {
         if (owner == null) {
             return null;
         }
-        String[] preferred = {"blockEntity", "tileEntity", "be", "te", "machine", "contentHolder", "target"};
-        for (String name : preferred) {
-            Object v = firstValue(List.of(owner), name);
+        ClassMeta meta = ClassMeta.of(owner.getClass());
+        for (String name : PREFERRED_BE_FIELDS) {
+            Object v = meta.resolveMember(owner, name);
             if (v instanceof BlockEntity) {
                 return v;
             }
         }
-        for (Field f : collectFields(owner.getClass())) {
-            if (Modifier.isStatic(f.getModifiers())) {
-                continue;
-            }
-            Object v = readFieldSafe(f, owner);
+        FieldAccessor[] candidates = meta.blockEntityCandidateFields;
+        for (int i = 0; i < candidates.length; i++) {
+            Object v = candidates[i].read(owner);
             if (v instanceof BlockEntity) {
                 return v;
             }
@@ -1531,9 +1634,9 @@ public final class ModUiAdapters {
     }
 
     private BlockPos findBlockPosField(Object owner) {
-        String[] preferred = {"pos", "blockPos", "tilePos", "bePos"};
-        for (String name : preferred) {
-            Object v = firstValue(List.of(owner), name);
+        ClassMeta meta = ClassMeta.of(owner.getClass());
+        for (String name : PREFERRED_POS_FIELDS) {
+            Object v = meta.resolveMember(owner, name);
             if (v instanceof BlockPos bp) {
                 return bp;
             }
@@ -1542,7 +1645,7 @@ public final class ModUiAdapters {
     }
 
     // -------------------------------------------------------------------------
-    // Soft-reflection helpers (strictly read-only, bounded depth, cycle-safe)
+    // Soft-reflection helpers (ClassValue + MethodHandle cached, strictly read-only, bounded depth)
     // -------------------------------------------------------------------------
     private void collectNamedProps(List<Object> sources, JsonObject out, int depth, String... names) {
         if (sources == null || names == null || depth < 0) {
@@ -1554,7 +1657,8 @@ public final class ModUiAdapters {
             if (out.has(key)) {
                 continue;
             }
-            for (Object src : sources) {
+            for (int i = 0; i < sources.size(); i++) {
+                Object src = sources.get(i);
                 if (src == null) {
                     continue;
                 }
@@ -1575,12 +1679,14 @@ public final class ModUiAdapters {
         if (sources == null || names == null) {
             return null;
         }
-        for (Object src : sources) {
+        for (int i = 0; i < sources.size(); i++) {
+            Object src = sources.get(i);
             if (src == null) {
                 continue;
             }
+            ClassMeta meta = ClassMeta.of(src.getClass());
             for (String name : names) {
-                Object val = resolveMember(src, name);
+                Object val = meta.resolveMember(src, name);
                 if (val != null) {
                     return val;
                 }
@@ -1593,36 +1699,10 @@ public final class ModUiAdapters {
         if (target == null || name == null || name.isEmpty()) {
             return null;
         }
-        // Try exact field first (cheaper, zero method side effects)
-        Field f = findFieldInHierarchy(target.getClass(), name);
-        if (f != null) {
-            Object val = readFieldSafe(f, target);
-            if (val != null) {
-                return val;
-            }
-        }
-        // Try zero-arg read-only method matching name or get/is/has variant
-        if (isSafeGetterName(name)) {
-            Object val = invokeSafeGetter(target, name);
-            if (val != null) {
-                return val;
-            }
-        }
-        if (!name.startsWith("get") && !name.startsWith("is") && !name.startsWith("has")) {
-            String cap = Character.toUpperCase(name.charAt(0)) + name.substring(1);
-            Object v = invokeSafeGetter(target, "get" + cap);
-            if (v != null) {
-                return v;
-            }
-            v = invokeSafeGetter(target, "is" + cap);
-            if (v != null) {
-                return v;
-            }
-        }
-        return null;
+        return ClassMeta.of(target.getClass()).resolveMember(target, name);
     }
 
-    private boolean isSafeGetterName(String name) {
+    private static boolean isSafeGetterName(String name) {
         if (name == null || name.isEmpty()) {
             return false;
         }
@@ -1641,106 +1721,354 @@ public final class ModUiAdapters {
             return true;
         }
         // Allowlisted exact zero-arg read-only method names (e.g., record accessors / tank accessors)
-        return Set.of("size", "count", "value", "amount", "capacity", "stored", "energy",
-                "pressure", "temperature", "temp", "progress", "speed", "rpm", "stress",
-                "volume", "fuel", "burn", "active", "formed", "assembled", "title", "id", "uid").contains(low);
+        return SAFE_EXACT_GETTERS.contains(low);
     }
 
     private Object invokeSafeGetter(Object target, String methodName) {
-        if (target == null || !isSafeGetterName(methodName)) {
+        if (target == null || methodName == null || methodName.isEmpty()) {
             return null;
         }
-        String clsName = target.getClass().getName();
-        if (clsName.startsWith("java.") || clsName.startsWith("jdk.") || clsName.startsWith("sun.")) {
+        return ClassMeta.of(target.getClass()).invokeSafeGetter(target, methodName);
+    }
+
+    /**
+     * Returns the number of cached member resolution plans for {@code cls} (package/test inspection helper).
+     */
+    public static int cachedMemberPlanCountForTest(Class<?> cls) {
+        return cls == null ? 0 : ClassMeta.of(cls).memberPlanCache.size();
+    }
+
+    private static boolean isJdkInternalName(String name) {
+        return name.startsWith("java.") || name.startsWith("jdk.") || name.startsWith("sun.");
+    }
+
+    private static boolean shouldSkipClassName(String name) {
+        for (String prefix : SKIP_VALUE_PREFIXES) {
+            if (name.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean canHoldContainerData(Class<?> type) {
+        return !type.isPrimitive() && !type.isArray()
+                && (ContainerData.class.isAssignableFrom(type)
+                || type.isInterface()
+                || !Modifier.isFinal(type.getModifiers()));
+    }
+
+    private static boolean canHoldBlockEntity(Class<?> type) {
+        return !type.isPrimitive() && !type.isArray()
+                && (BlockEntity.class.isAssignableFrom(type)
+                || type.isAssignableFrom(BlockEntity.class)
+                || type.isInterface());
+    }
+
+    private static final class FieldAccessor {
+        final String name;
+        final boolean isStatic;
+        final MethodHandle getter;
+        final Field fallbackField;
+
+        FieldAccessor(String name, boolean isStatic, MethodHandle getter, Field fallbackField) {
+            this.name = name;
+            this.isStatic = isStatic;
+            this.getter = getter;
+            this.fallbackField = fallbackField;
+        }
+
+        Object read(Object target) {
+            if (getter != null) {
+                try {
+                    return isStatic ? getter.invokeExact() : getter.invokeExact(target);
+                } catch (Throwable ignored) {
+                    return null;
+                }
+            }
+            if (fallbackField != null) {
+                try {
+                    return fallbackField.get(isStatic ? null : target);
+                } catch (Throwable ignored) {
+                    return null;
+                }
+            }
             return null;
         }
-        for (Method m : collectMethods(target.getClass())) {
-            if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers())) {
-                continue;
+    }
+
+    private static final class MethodAccessor {
+        final MethodHandle handle;
+        final Method fallbackMethod;
+
+        MethodAccessor(MethodHandle handle, Method fallbackMethod) {
+            this.handle = handle;
+            this.fallbackMethod = fallbackMethod;
+        }
+
+        Object invoke(Object target) {
+            if (handle != null) {
+                try {
+                    return handle.invokeExact(target);
+                } catch (Throwable ignored) {
+                    return null;
+                }
             }
-            if (!m.getName().equals(methodName)) {
-                continue;
+            if (fallbackMethod != null) {
+                try {
+                    return fallbackMethod.invoke(target);
+                } catch (Throwable ignored) {
+                    return null;
+                }
             }
-            if (m.getReturnType() == Void.TYPE) {
-                return null;
+            return null;
+        }
+    }
+
+    private static final class MemberPlan {
+        static final MemberPlan EMPTY = new MemberPlan(null, null, null, null);
+
+        final FieldAccessor field;
+        final MethodAccessor exactGetter;
+        final MethodAccessor getGetter;
+        final MethodAccessor isGetter;
+
+        MemberPlan(FieldAccessor field, MethodAccessor exactGetter,
+                   MethodAccessor getGetter, MethodAccessor isGetter) {
+            this.field = field;
+            this.exactGetter = exactGetter;
+            this.getGetter = getGetter;
+            this.isGetter = isGetter;
+        }
+
+        Object read(Object target) {
+            if (field != null) {
+                Object v = field.read(target);
+                if (v != null) {
+                    return v;
+                }
             }
+            if (exactGetter != null) {
+                Object v = exactGetter.invoke(target);
+                if (v != null) {
+                    return v;
+                }
+            }
+            if (getGetter != null) {
+                Object v = getGetter.invoke(target);
+                if (v != null) {
+                    return v;
+                }
+            }
+            if (isGetter != null) {
+                return isGetter.invoke(target);
+            }
+            return null;
+        }
+    }
+
+    private static final class ClassMeta {
+        final String hierarchyNamesLower;
+        final boolean skipValueType;
+        final boolean jdkInternal;
+        final Map<String, FieldAccessor> fieldsByName;
+        final Map<String, MethodAccessor> safeGettersByName;
+        final FieldAccessor[] genericMatchingFields;
+        final FieldAccessor[] containerDataCandidateFields;
+        final FieldAccessor[] blockEntityCandidateFields;
+        final FieldAccessor dataSlotsField;
+        final ConcurrentHashMap<String, MemberPlan> memberPlanCache = new ConcurrentHashMap<>(32);
+
+        private ClassMeta(
+                String hierarchyNamesLower,
+                boolean skipValueType,
+                boolean jdkInternal,
+                Map<String, FieldAccessor> fieldsByName,
+                Map<String, MethodAccessor> safeGettersByName,
+                FieldAccessor[] genericMatchingFields,
+                FieldAccessor[] containerDataCandidateFields,
+                FieldAccessor[] blockEntityCandidateFields
+        ) {
+            this.hierarchyNamesLower = hierarchyNamesLower;
+            this.skipValueType = skipValueType;
+            this.jdkInternal = jdkInternal;
+            this.fieldsByName = fieldsByName;
+            this.safeGettersByName = safeGettersByName;
+            this.genericMatchingFields = genericMatchingFields;
+            this.containerDataCandidateFields = containerDataCandidateFields;
+            this.blockEntityCandidateFields = blockEntityCandidateFields;
+            this.dataSlotsField = fieldsByName.get("dataSlots");
+        }
+
+        static ClassMeta of(Class<?> cls) {
+            return CLASS_META_CACHE.get(cls);
+        }
+
+        static ClassMeta build(Class<?> cls) {
+            String clsName = cls.getName();
+            boolean skipVal = shouldSkipClassName(clsName);
+            boolean jdkInt = isJdkInternalName(clsName);
+
+            StringBuilder hierarchySb = new StringBuilder(128);
+            Map<String, FieldAccessor> fieldsMap = new HashMap<>(32);
+            Map<String, MethodAccessor> gettersMap = new HashMap<>(32);
+            List<FieldAccessor> genericList = new ArrayList<>();
+            List<FieldAccessor> containerDataList = new ArrayList<>();
+            List<FieldAccessor> beCandidateList = new ArrayList<>();
+
+            MethodHandles.Lookup lookup = MethodHandles.lookup();
+            Class<?> cur = cls;
+            int depth = 0;
+            while (cur != null && depth < MAX_SUPERCLASS_DEPTH && !BASE_STOP_CLASSES.contains(cur.getName())) {
+                String curName = cur.getName();
+                hierarchySb.append(curName).append('|');
+                if (curName.startsWith("java.") || curName.startsWith("jdk.")) {
+                    break;
+                }
+                boolean ownerIsJdk = isJdkInternalName(curName);
+                try {
+                    for (Field f : cur.getDeclaredFields()) {
+                        String fname = f.getName();
+                        int mods = f.getModifiers();
+                        boolean isStatic = Modifier.isStatic(mods);
+                        FieldAccessor accessor = prepareField(lookup, f, fname, isStatic, ownerIsJdk);
+                        if (accessor == null) {
+                            continue;
+                        }
+                        fieldsMap.putIfAbsent(fname, accessor);
+                        if (!isStatic) {
+                            if (!Modifier.isTransient(mods) && GENERIC_FIELD_PATTERN.matcher(fname).find()) {
+                                genericList.add(accessor);
+                            }
+                            Class<?> ft = f.getType();
+                            if (canHoldContainerData(ft)) {
+                                containerDataList.add(accessor);
+                            }
+                            if (canHoldBlockEntity(ft)) {
+                                beCandidateList.add(accessor);
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+                if (!jdkInt) {
+                    try {
+                        for (Method m : cur.getDeclaredMethods()) {
+                            if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers())
+                                    || m.getReturnType() == Void.TYPE) {
+                                continue;
+                            }
+                            String mname = m.getName();
+                            if (gettersMap.containsKey(mname) || !isSafeGetterName(mname)) {
+                                continue;
+                            }
+                            MethodAccessor ma = prepareMethod(lookup, m, ownerIsJdk);
+                            if (ma != null) {
+                                gettersMap.put(mname, ma);
+                            }
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+                cur = cur.getSuperclass();
+                depth++;
+            }
+
+            return new ClassMeta(
+                    hierarchySb.toString().toLowerCase(Locale.ROOT),
+                    skipVal,
+                    jdkInt,
+                    fieldsMap,
+                    gettersMap,
+                    genericList.toArray(new FieldAccessor[0]),
+                    containerDataList.toArray(new FieldAccessor[0]),
+                    beCandidateList.toArray(new FieldAccessor[0])
+            );
+        }
+
+        private static FieldAccessor prepareField(MethodHandles.Lookup lookup, Field f,
+                                                  String name, boolean isStatic, boolean ownerIsJdk) {
             try {
-                if (!m.canAccess(target)) {
-                    String owner = m.getDeclaringClass().getName();
-                    if (owner.startsWith("java.") || owner.startsWith("jdk.") || owner.startsWith("sun.")) {
+                boolean pub = Modifier.isPublic(f.getModifiers())
+                        && Modifier.isPublic(f.getDeclaringClass().getModifiers());
+                if (!pub) {
+                    if (ownerIsJdk) {
                         return null;
                     }
-                    m.setAccessible(true);
+                    f.setAccessible(true);
                 }
-                return m.invoke(target);
+                MethodHandle mh = null;
+                Field fb = null;
+                try {
+                    MethodHandle raw = lookup.unreflectGetter(f);
+                    mh = isStatic
+                            ? raw.asType(MethodType.methodType(Object.class))
+                            : raw.asType(MethodType.methodType(Object.class, Object.class));
+                } catch (Throwable ignored) {
+                    fb = f;
+                }
+                return new FieldAccessor(name, isStatic, mh, fb);
             } catch (Throwable ignored) {
                 return null;
             }
         }
-        return null;
-    }
 
-    private Field findFieldInHierarchy(Class<?> start, String fieldName) {
-        for (Field f : collectFields(start)) {
-            if (f.getName().equals(fieldName)) {
-                return f;
+        private static MethodAccessor prepareMethod(MethodHandles.Lookup lookup, Method m, boolean ownerIsJdk) {
+            try {
+                boolean pub = Modifier.isPublic(m.getModifiers())
+                        && Modifier.isPublic(m.getDeclaringClass().getModifiers());
+                if (!pub) {
+                    if (ownerIsJdk) {
+                        return null;
+                    }
+                    m.setAccessible(true);
+                }
+                MethodHandle mh = null;
+                Method fb = null;
+                try {
+                    mh = lookup.unreflect(m).asType(MethodType.methodType(Object.class, Object.class));
+                } catch (Throwable ignored) {
+                    fb = m;
+                }
+                return new MethodAccessor(mh, fb);
+            } catch (Throwable ignored) {
+                return null;
             }
         }
-        return null;
-    }
 
-    private Field[] collectFields(Class<?> start) {
-        return DECLARED_FIELDS_CACHE.computeIfAbsent(start, cls -> {
-            List<Field> out = new ArrayList<>();
-            Class<?> cur = cls;
-            int depth = 0;
-            while (cur != null && depth < MAX_SUPERCLASS_DEPTH && !BASE_STOP_CLASSES.contains(cur.getName())) {
-                if (cur.getName().startsWith("java.") || cur.getName().startsWith("jdk.")) {
-                    break;
-                }
-                try {
-                    out.addAll(Arrays.asList(cur.getDeclaredFields()));
-                } catch (Throwable ignored) {
-                }
-                cur = cur.getSuperclass();
-                depth++;
+        Object invokeSafeGetter(Object target, String methodName) {
+            if (jdkInternal) {
+                return null;
             }
-            return out.toArray(new Field[0]);
-        });
-    }
+            MethodAccessor ma = safeGettersByName.get(methodName);
+            return ma != null ? ma.invoke(target) : null;
+        }
 
-    private Method[] collectMethods(Class<?> start) {
-        return DECLARED_METHODS_CACHE.computeIfAbsent(start, cls -> {
-            List<Method> out = new ArrayList<>();
-            Class<?> cur = cls;
-            int depth = 0;
-            while (cur != null && depth < MAX_SUPERCLASS_DEPTH && !BASE_STOP_CLASSES.contains(cur.getName())) {
-                if (cur.getName().startsWith("java.") || cur.getName().startsWith("jdk.")) {
-                    break;
+        Object resolveMember(Object target, String name) {
+            MemberPlan plan = memberPlanCache.get(name);
+            if (plan == null) {
+                plan = buildMemberPlan(name);
+                if (memberPlanCache.size() < 512) {
+                    memberPlanCache.putIfAbsent(name, plan);
                 }
-                try {
-                    out.addAll(Arrays.asList(cur.getDeclaredMethods()));
-                } catch (Throwable ignored) {
-                }
-                cur = cur.getSuperclass();
-                depth++;
             }
-            return out.toArray(new Method[0]);
-        });
-    }
+            return plan == MemberPlan.EMPTY ? null : plan.read(target);
+        }
 
-    private Object readFieldSafe(Field f, Object target) {
-        try {
-            if (!Modifier.isStatic(f.getModifiers()) && !f.canAccess(target)) {
-                String owner = f.getDeclaringClass().getName();
-                if (owner.startsWith("java.") || owner.startsWith("jdk.") || owner.startsWith("sun.")) {
-                    return null;
-                }
-                f.setAccessible(true);
+        private MemberPlan buildMemberPlan(String name) {
+            FieldAccessor field = fieldsByName.get(name);
+            MethodAccessor exact = jdkInternal ? null : safeGettersByName.get(name);
+            MethodAccessor getAcc = null;
+            MethodAccessor isAcc = null;
+            if (!jdkInternal && !name.startsWith("get") && !name.startsWith("is") && !name.startsWith("has")) {
+                String cap = Character.toUpperCase(name.charAt(0)) + name.substring(1);
+                getAcc = safeGettersByName.get("get" + cap);
+                isAcc = safeGettersByName.get("is" + cap);
             }
-            return f.get(target);
-        } catch (Throwable ignored) {
-            return null;
+            if (field == null && exact == null && getAcc == null && isAcc == null) {
+                return MemberPlan.EMPTY;
+            }
+            return new MemberPlan(field, exact, getAcc, isAcc);
         }
     }
 
@@ -1909,30 +2237,20 @@ public final class ModUiAdapters {
             return new JsonPrimitive(val.getClass().getSimpleName());
         }
 
-        // Summarize nested gauge/tank/energy/container objects via safe getters + matching fields
+        // Summarize nested gauge/tank/energy/container objects via cached ClassMeta getters + fields
         JsonObject nested = new JsonObject();
-        String[] probeMembers = {
-                "amount", "getAmount", "stored", "getStored", "energy", "getEnergy",
-                "capacity", "getCapacity", "max", "maxEnergy", "getMaxEnergyStored", "getEnergyStored",
-                "fluid", "getFluid", "fluidStack", "getFluidStack", "gas", "chemical", "getStack",
-                "progress", "getProgress", "maxProgress", "getMaxProgress",
-                "pressure", "getPressure", "volume", "getVolume", "dangerPressure",
-                "temperature", "getTemperature", "temp", "heat",
-                "speed", "getSpeed", "rpm", "stress", "fuel", "burnTime",
-                "name", "getName", "title", "getTitle", "id", "getId", "uid", "getUid",
-                "active", "isActive", "formed", "isFormed", "assembled", "isAssembled", "value", "getValue"
-        };
-        for (String pm : probeMembers) {
+        ClassMeta valMeta = ClassMeta.of(val.getClass());
+        for (int i = 0; i < NESTED_PROBE_MEMBERS.length; i++) {
             if (nested.size() >= MAX_COLLECTION_ITEMS) {
                 break;
             }
-            Object child = resolveMember(val, pm);
+            Object child = valMeta.resolveMember(val, NESTED_PROBE_MEMBERS[i]);
             if (child == null || child == val) {
                 continue;
             }
             JsonElement je = safeToJson(child, depth - 1, visited);
             if (je != null && !je.isJsonNull()) {
-                nested.add(normalizeKey(pm), je);
+                nested.add(NESTED_PROBE_KEYS[i], je);
             }
         }
         return nested.isEmpty() ? JsonNull.INSTANCE : nested;
@@ -2020,13 +2338,7 @@ public final class ModUiAdapters {
     }
 
     private boolean shouldSkipType(Class<?> cls) {
-        String name = cls.getName();
-        for (String prefix : SKIP_VALUE_PREFIXES) {
-            if (name.startsWith(prefix)) {
-                return true;
-            }
-        }
-        return false;
+        return ClassMeta.of(cls).skipValueType;
     }
 
     private String stringify(Object obj) {
@@ -2044,10 +2356,18 @@ public final class ModUiAdapters {
     }
 
     private String normalizeKey(String name) {
-        if (name.startsWith("get") && name.length() > 3 && Character.isUpperCase(name.charAt(3))) {
-            return Character.toLowerCase(name.charAt(3)) + name.substring(4);
+        if (!name.startsWith("get") || name.length() <= 3 || !Character.isUpperCase(name.charAt(3))) {
+            return name;
         }
-        return name;
+        String cached = NORMALIZED_KEY_CACHE.get(name);
+        if (cached != null) {
+            return cached;
+        }
+        String normalized = normalizeKeyStatic(name);
+        if (NORMALIZED_KEY_CACHE.size() < 512) {
+            NORMALIZED_KEY_CACHE.putIfAbsent(name, normalized);
+        }
+        return normalized;
     }
 
     private JsonObject markerObject(String mod) {
@@ -2142,36 +2462,25 @@ public final class ModUiAdapters {
         final Object menu;
         final Object blockEntity;
         final int maxDepth;
-        private final String combinedClassNamesLower;
+        private final String screenHierarchyLower;
+        private final String menuHierarchyLower;
+        private final String beHierarchyLower;
 
         InspectTarget(Object screen, Object menu, Object blockEntity, int maxDepth) {
             this.screen = screen;
             this.menu = menu;
             this.blockEntity = blockEntity;
             this.maxDepth = maxDepth;
-            StringBuilder sb = new StringBuilder();
-            appendHierarchyNames(sb, screen);
-            appendHierarchyNames(sb, menu);
-            appendHierarchyNames(sb, blockEntity);
-            this.combinedClassNamesLower = sb.toString().toLowerCase(Locale.ROOT);
-        }
-
-        private static void appendHierarchyNames(StringBuilder sb, Object obj) {
-            if (obj == null) {
-                return;
-            }
-            Class<?> cur = obj.getClass();
-            int depth = 0;
-            while (cur != null && depth < MAX_SUPERCLASS_DEPTH && !BASE_STOP_CLASSES.contains(cur.getName())) {
-                sb.append(cur.getName()).append('|');
-                cur = cur.getSuperclass();
-                depth++;
-            }
+            this.screenHierarchyLower = screen != null ? ClassMeta.of(screen.getClass()).hierarchyNamesLower : "";
+            this.menuHierarchyLower = menu != null ? ClassMeta.of(menu.getClass()).hierarchyNamesLower : "";
+            this.beHierarchyLower = blockEntity != null ? ClassMeta.of(blockEntity.getClass()).hierarchyNamesLower : "";
         }
 
         boolean matchesPackage(String... needles) {
             for (String n : needles) {
-                if (combinedClassNamesLower.contains(n.toLowerCase(Locale.ROOT))) {
+                if (screenHierarchyLower.contains(n)
+                        || menuHierarchyLower.contains(n)
+                        || beHierarchyLower.contains(n)) {
                     return true;
                 }
             }
@@ -2182,27 +2491,40 @@ public final class ModUiAdapters {
             return matchesPackage(needles);
         }
 
+        private List<Object> cachedPrimarySources;
+        private List<Object> cachedScreenAndMenuSources;
+        private List<Object> cachedAllSources;
+
         List<Object> primarySources() {
-            List<Object> list = new ArrayList<>(3);
-            if (blockEntity != null) list.add(blockEntity);
-            if (menu != null) list.add(menu);
-            if (screen != null) list.add(screen);
-            return list;
+            if (cachedPrimarySources == null) {
+                List<Object> list = new ArrayList<>(3);
+                if (blockEntity != null) list.add(blockEntity);
+                if (menu != null) list.add(menu);
+                if (screen != null) list.add(screen);
+                cachedPrimarySources = list;
+            }
+            return cachedPrimarySources;
         }
 
         List<Object> screenAndMenuSources() {
-            List<Object> list = new ArrayList<>(2);
-            if (screen != null) list.add(screen);
-            if (menu != null) list.add(menu);
-            return list;
+            if (cachedScreenAndMenuSources == null) {
+                List<Object> list = new ArrayList<>(2);
+                if (screen != null) list.add(screen);
+                if (menu != null) list.add(menu);
+                cachedScreenAndMenuSources = list;
+            }
+            return cachedScreenAndMenuSources;
         }
 
         List<Object> allSources() {
-            List<Object> list = new ArrayList<>(3);
-            if (screen != null) list.add(screen);
-            if (menu != null) list.add(menu);
-            if (blockEntity != null) list.add(blockEntity);
-            return list;
+            if (cachedAllSources == null) {
+                List<Object> list = new ArrayList<>(3);
+                if (screen != null) list.add(screen);
+                if (menu != null) list.add(menu);
+                if (blockEntity != null) list.add(blockEntity);
+                cachedAllSources = list;
+            }
+            return cachedAllSources;
         }
     }
 }

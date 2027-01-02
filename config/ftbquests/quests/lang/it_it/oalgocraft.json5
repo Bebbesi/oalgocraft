@@ -2281,7 +2281,7 @@
   ],
   "task.46C604C895E81FA4.title": "Crea e accendi un Bruciatore Base di Create Low-Heated",
   "quest.2373475135D74ECD.title": "Studia il Codex di XenoFlux",
-  "quest.2373475135D74ECD.subtitle": "XenoFlux 1/4 · Apex Geothermal",
+  "quest.2373475135D74ECD.subtitle": "XenoFlux 1/4 · Geotermia Apex",
   "quest.2373475135D74ECD.quest_desc": [
     "Apri il Codex di XenoFlux (ricevuto al primo ingresso o creato con 1 Libro + 1 Basalto) per scoprire la termodinamica Kelvin T0–T10.",
     "Cuoci il Basalto in Lingotti di Basalto per ottenere le prime piastre, ingranaggi e casse.",
@@ -2289,7 +2289,7 @@
   ],
   "task.182AA79F9F1EBE9C.title": "Apri il Codex di XenoFlux e fondi Lingotti di Basalto",
   "quest.5936AB7220470D64.title": "Costruisci Crogiolo e Fonderia",
-  "quest.5936AB7220470D64.subtitle": "XenoFlux 2/4 · Apex Geothermal",
+  "quest.5936AB7220470D64.subtitle": "XenoFlux 2/4 · Geotermia Apex",
   "quest.5936AB7220470D64.quest_desc": [
     "Assembla un Crogiolo di Basalto (Piastre, Casse, Calderone, Fornace, Ingranaggio) e una Fonderia di Leghe per fondere il basalto in Scoria Fusa.",
     "Lega Ferro e Basalto con Scoria Fusa per ottenere Acciaio di Scoria, poi passa ad Ottone Piritico e Acciaio Ossidiano.",
@@ -2297,7 +2297,7 @@
   ],
   "task.685FD3F5FD3B3106.title": "Costruisci il Crogiolo di Basalto e la Fonderia di Leghe",
   "quest.2B35E35628D2EB34.title": "Incanala i Fluidi Geotermici",
-  "quest.2B35E35628D2EB34.subtitle": "XenoFlux 3/4 · Apex Geothermal",
+  "quest.2B35E35628D2EB34.subtitle": "XenoFlux 3/4 · Geotermia Apex",
   "quest.2B35E35628D2EB34.quest_desc": [
     "Collega Tubi Fluidi in Basalto, Serbatoi Cyber impilabili, Valvole Filtro e una Pompa Magmatica Primitiva con la Chiave XenoFlux.",
     "Aggiungi Dinamo Geotermica, Scambiatore di Calore, Condensatore Termico e Setaccio di Scorie per recuperare pepite e quarzo.",
@@ -2305,7 +2305,7 @@
   ],
   "task.692808A9B44DDCB5.title": "Realizza una rete fluidi in vetro pressurizzata di XenoFlux",
   "quest.06A2DB7828DCF68E.title": "Cerca Violite e Tier Overdrive",
-  "quest.06A2DB7828DCF68E.subtitle": "XenoFlux 4/4 · Apex Geothermal",
+  "quest.06A2DB7828DCF68E.subtitle": "XenoFlux 4/4 · Geotermia Apex",
   "quest.06A2DB7828DCF68E.quest_desc": [
     "Costruisci la Bussola Termica ed estrai Minerale di Violite nell'Overworld (Cime Pietrose, Grotte di Stalattiti, Abissi Oscuri, Calanchi Erosi) e Pirite del Nether (Delta di Basalto, Lande del Nether, Foreste Cremisi).",
     "Raffina la Lega di Violite, indossa gli Occhiali Termici Cyber in Curios, costruisci 13 multiblocchi e coltiva la flora di Pirocoltura (inclusi Arboscelli di Basalto Carbonizzato e Fungo Piro fabbricabili) nella Piro-Cupola Fitogenica.",
@@ -3315,6 +3315,15 @@
     "Usa il Tavolo dell'Ingegnere Aerospaziale in premio per progettare motori, serbatoi e rotte verso la Luna."
   ],
   "task.72C3DC76F90FB527.title": "Crea i Comandi Razzo",
+  "quest.0AE9FBE1037A9D64.title": "Esplora le Rotte Lunari di Creating Space",
+  "quest.0AE9FBE1037A9D64.subtitle": "Facoltativa · Creating Space",
+  "quest.0AE9FBE1037A9D64.quest_desc": [
+    "Lancia un razzo personalizzato di Creating Space per esplorare l'Orbita Terrestre, l'Orbita Lunare e la Luna di Creating Space.",
+    "Fai scorta di ossigeno e idrogeno liquidi dagli elettrolizzatori prima di accendere i motori per il trasferimento lunare."
+  ],
+  "task.3C410262BB85A15C.title": "Raggiungi l'Orbita Terrestre (Creating Space)",
+  "task.722DF1C407D08802.title": "Atterra sulla Luna (Creating Space)",
+  "task.5C7437E8AD9902A2.title": "Raggiungi l'Orbita Lunare (Creating Space)",
   "quest.286C861B2424C7A8.title": "Domina Schemi e Unità DISK AE2",
   "quest.286C861B2424C7A8.subtitle": "Facoltativa · Ecosistema AE2",
   "quest.286C861B2424C7A8.quest_desc": [
@@ -3660,9 +3669,12 @@
   "quest.3E90A607EEF68592.subtitle": "Facoltativa · Creating Space",
   "quest.3E90A607EEF68592.quest_desc": [
     "Passa dall'equipaggiamento orbitale base a un Casco Spaziale Avanzato di Creating Space progettato per Marte e Venere.",
-    "Installa la Scatola Nera di Volo in premio nella cabina del razzo per registrare ogni spedizione interplanetaria."
+    "Esplora l'Orbita di Marte, Marte e Venere di Creating Space col tuo razzo componibile, poi installa la Scatola Nera di Volo in premio per registrare ogni spedizione."
   ],
   "task.53FC4F24D32D1924.title": "Crea un Casco Spaziale Avanzato",
+  "task.2DB4FD2873DE5D56.title": "Raggiungi l'Orbita di Marte (Creating Space)",
+  "task.10B6575974450CA9.title": "Atterra su Marte (Creating Space)",
+  "task.643FA7C5B21F0AAC.title": "Atterra su Venere (Creating Space)",
   "quest.7156400BA128D4D3.title": "Lancia uno Sciame di Dyson",
   "quest.7156400BA128D4D3.subtitle": "Facoltativa · Dyson Cube Project",
   "quest.7156400BA128D4D3.quest_desc": [
@@ -11362,12 +11374,12 @@
     "Trova la struttura Keep Kayra (When Dungeons Arise).",
     "La Bussola dell'Esploratore può localizzarla."
   ],
-  "task.23CECA418F0A571B.title": "Trova: Hellfire Dungeon",
-  "quest.3B242BB509F41067.title": "Trova: Hellfire Dungeon",
+  "task.23CECA418F0A571B.title": "Trova: Dungeon del Fuoco Infernale",
+  "quest.3B242BB509F41067.title": "Trova: Dungeon del Fuoco Infernale",
   "quest.3B242BB509F41067.subtitle": "Luoghi Notevoli I (Età 1–5) · Età del Ferro",
   "quest.3B242BB509F41067.quest_desc": [
-    "Trova la struttura Hellfire Dungeon (Explore Ruins Aether).",
-    "La Bussola dell'Esploratore può localizzarla."
+    "Trova il Dungeon del Fuoco Infernale (Rovine dell'Aether).",
+    "La Bussola dell'Esploratore può localizzarlo."
   ],
   "task.6C35A1C6CE61E362.title": "Trova: Monumento ([Let's Do] Meadow)",
   "quest.71D9EC1D1169A4DC.title": "Trova: Monumento ([Let's Do] Meadow)",

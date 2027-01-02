@@ -26,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -279,16 +280,166 @@ class CompanionFbxBridgeTest {
         }
     }
 
+    /**
+     * Full v5 stub mirroring exact {@code dev.fbxskins.client.FbxEntityApi} v5 static signatures
+     * ({@code setEntitySpeakingState}, {@code setEntityExpressionWeights},
+     * {@code getClipSourceInfoJson}) with zero compile-time {@code dev.fbxskins.*} imports.
+     */
+    public static final class FakeV5FbxEntityApi {
+        static volatile boolean available = true;
+        static volatile String clipSourceInfoResponse =
+                "{\"totalCount\":192,\"bakedCount\":191,\"proceduralCount\":1,\"loadedBakedCount\":42,"
+                        + "\"packCount\":16,\"bakedRatio\":0.9948,\"categories\":[{\"id\":\"locomotion\","
+                        + "\"total\":12,\"baked\":12,\"procedural\":0}]}";
+        static final Map<UUID, Boolean> SPEAKING = new ConcurrentHashMap<>();
+        static final Map<UUID, Float> SPEAKING_AMP = new ConcurrentHashMap<>();
+        static final Map<UUID, Map<String, Float>> EXPRESSION_WEIGHTS = new ConcurrentHashMap<>();
+        static final Map<UUID, Float> EXPRESSION_BLEND_SEC = new ConcurrentHashMap<>();
+        static volatile int setSpeakingCalls = 0;
+        static volatile int setExpressionCalls = 0;
+        static volatile int getClipSourceCalls = 0;
+
+        static void reset() {
+            available = true;
+            clipSourceInfoResponse =
+                    "{\"totalCount\":192,\"bakedCount\":191,\"proceduralCount\":1,\"loadedBakedCount\":42,"
+                            + "\"packCount\":16,\"bakedRatio\":0.9948,\"categories\":[{\"id\":\"locomotion\","
+                            + "\"total\":12,\"baked\":12,\"procedural\":0}]}";
+            SPEAKING.clear();
+            SPEAKING_AMP.clear();
+            EXPRESSION_WEIGHTS.clear();
+            EXPRESSION_BLEND_SEC.clear();
+            setSpeakingCalls = 0;
+            setExpressionCalls = 0;
+            getClipSourceCalls = 0;
+        }
+
+        public static boolean isAvailable() {
+            return available;
+        }
+
+        public static boolean attach(
+                LivingEntity entity,
+                AvatarRenderState state,
+                String modelKey,
+                float mouthOpenness,
+                String poseName,
+                Map<String, Float> menuOverrides
+        ) {
+            return available;
+        }
+
+        public static RenderLayer<AvatarRenderState, PlayerModel> createLayer(
+                RenderLayerParent<AvatarRenderState, PlayerModel> parent
+        ) {
+            return null;
+        }
+
+        public static void clearEntityState(UUID entityId) {
+            if (entityId != null) {
+                SPEAKING.remove(entityId);
+                SPEAKING_AMP.remove(entityId);
+                EXPRESSION_WEIGHTS.remove(entityId);
+                EXPRESSION_BLEND_SEC.remove(entityId);
+            }
+        }
+
+        public static boolean setEntitySpeakingState(UUID entityId, boolean speaking, float amplitude) {
+            setSpeakingCalls++;
+            if (!available || entityId == null || !Float.isFinite(amplitude)) {
+                return false;
+            }
+            if (!speaking) {
+                SPEAKING.remove(entityId);
+                SPEAKING_AMP.remove(entityId);
+                return true;
+            }
+            float clamped = Math.max(0.0f, Math.min(1.0f, amplitude));
+            SPEAKING.put(entityId, Boolean.TRUE);
+            SPEAKING_AMP.put(entityId, clamped);
+            return true;
+        }
+
+        public static boolean setEntityExpressionWeights(
+                UUID entityId,
+                Map<String, Float> weights,
+                float blendSec
+        ) {
+            setExpressionCalls++;
+            if (!available || entityId == null || weights == null || !Float.isFinite(blendSec)) {
+                return false;
+            }
+            Map<String, Float> copy = new LinkedHashMap<>();
+            for (Map.Entry<String, Float> e : weights.entrySet()) {
+                if (e.getKey() == null || e.getKey().isBlank()
+                        || e.getValue() == null || !Float.isFinite(e.getValue())) {
+                    return false;
+                }
+                copy.put(e.getKey().trim(), Math.max(0.0f, Math.min(1.0f, e.getValue())));
+            }
+            EXPRESSION_WEIGHTS.put(entityId, copy);
+            EXPRESSION_BLEND_SEC.put(entityId, Math.max(0.05f, Math.min(2.0f, blendSec)));
+            return true;
+        }
+
+        public static String getClipSourceInfoJson() {
+            getClipSourceCalls++;
+            return clipSourceInfoResponse;
+        }
+    }
+
+    /**
+     * Partial v5 stub exposing only {@code setEntitySpeakingState} to verify {@code isV5Available()}
+     * requires all three v5 handles while still allowing partial speaking calls and clean fallbacks.
+     */
+    public static final class PartialV5FbxEntityApi {
+        static volatile int speakingCalls = 0;
+
+        static void reset() {
+            speakingCalls = 0;
+        }
+
+        public static boolean isAvailable() {
+            return true;
+        }
+
+        public static boolean attach(
+                LivingEntity entity,
+                AvatarRenderState state,
+                String modelKey,
+                float mouthOpenness,
+                String poseName,
+                Map<String, Float> menuOverrides
+        ) {
+            return true;
+        }
+
+        public static RenderLayer<AvatarRenderState, PlayerModel> createLayer(
+                RenderLayerParent<AvatarRenderState, PlayerModel> parent
+        ) {
+            return null;
+        }
+
+        public static boolean setEntitySpeakingState(UUID entityId, boolean speaking, float amplitude) {
+            speakingCalls++;
+            return entityId != null && Float.isFinite(amplitude);
+        }
+    }
+
     @BeforeEach
     void setUp() {
         FbxCompanionBridge.resetForTest();
         FakeFbxEntityApi.reset();
+        FakeV5FbxEntityApi.reset();
+        PartialV5FbxEntityApi.reset();
     }
 
     @AfterEach
     void tearDown() {
         FbxCompanionBridge.resetForTest();
         FakeFbxEntityApi.reset();
+        FakeV5FbxEntityApi.reset();
+        PartialV5FbxEntityApi.reset();
     }
 
     @Test
@@ -320,6 +471,15 @@ class CompanionFbxBridgeTest {
         Assertions.assertFalse(FbxCompanionBridge.setEntityGoGoLoco(entityId, "sit_crossed", 0.25f, true));
         Assertions.assertEquals(FbxCompanionBridge.DEFAULT_ENTITY_GOGOLOCO_JSON,
                 FbxCompanionBridge.getEntityGoGoLocoJson(entityId));
+
+        // v5 optional methods also fall back cleanly when fbxskins is absent.
+        Assertions.assertFalse(FbxCompanionBridge.isV5Available());
+        Assertions.assertFalse(FbxCompanionBridge.setEntitySpeakingState(entityId, true, 0.5f));
+        Assertions.assertFalse(FbxCompanionBridge.setEntityExpressionWeights(
+                entityId, Map.of("Happy", 0.8f), 0.25f));
+        Assertions.assertEquals(FbxCompanionBridge.DEFAULT_CLIP_SOURCE_INFO_JSON,
+                FbxCompanionBridge.getClipSourceInfoJson());
+        Assertions.assertFalse(FbxCompanionBridge.syncEntitySpeakingState(entityId, true, 0.5f, 10.0f));
     }
 
     @Test
@@ -341,6 +501,142 @@ class CompanionFbxBridgeTest {
         Assertions.assertFalse(FbxCompanionBridge.setEntityGoGoLoco(entityId, "sit_crossed", 0.5f, true));
         Assertions.assertEquals(FbxCompanionBridge.DEFAULT_ENTITY_GOGOLOCO_JSON,
                 FbxCompanionBridge.getEntityGoGoLocoJson(entityId));
+
+        // All v5 methods gracefully fall back without throwing on older builds.
+        Assertions.assertFalse(FbxCompanionBridge.isV5Available());
+        Assertions.assertFalse(FbxCompanionBridge.setEntitySpeakingState(entityId, true, 0.6f));
+        Assertions.assertFalse(FbxCompanionBridge.setEntityExpressionWeights(
+                entityId, Map.of("Blush", 0.7f), 0.30f));
+        Assertions.assertEquals(FbxCompanionBridge.DEFAULT_CLIP_SOURCE_INFO_JSON,
+                FbxCompanionBridge.getClipSourceInfoJson());
+        Assertions.assertFalse(FbxCompanionBridge.syncEntitySpeakingState(entityId, true, 0.6f, 5.0f));
+    }
+
+    @Test
+    void v5MethodHandleBindingsSpeakingExpressionsClipSourceAndTickSync() {
+        FbxCompanionBridge.setApiClassNameForTest(FakeV5FbxEntityApi.class.getName());
+        UUID entityId = UUID.randomUUID();
+
+        // 1. isV5Available mirrors backend availability.
+        Assertions.assertTrue(FbxCompanionBridge.isAvailable());
+        Assertions.assertTrue(FbxCompanionBridge.isV5Available());
+
+        // 2. setEntitySpeakingState: clamping, silence clear, and invalid input rejection.
+        Assertions.assertTrue(FbxCompanionBridge.setEntitySpeakingState(entityId, true, 1.75f));
+        Assertions.assertEquals(Boolean.TRUE, FakeV5FbxEntityApi.SPEAKING.get(entityId));
+        Assertions.assertEquals(1.0f, FakeV5FbxEntityApi.SPEAKING_AMP.get(entityId), 1e-6f);
+
+        Assertions.assertTrue(FbxCompanionBridge.setEntitySpeakingState(entityId, true, -0.4f));
+        Assertions.assertEquals(0.0f, FakeV5FbxEntityApi.SPEAKING_AMP.get(entityId), 1e-6f);
+
+        // Passing speaking=false with sentinel -1.0f amplitude still clears speaking cleanly.
+        Assertions.assertTrue(FbxCompanionBridge.setEntitySpeakingState(entityId, false, -1.0f));
+        Assertions.assertFalse(FakeV5FbxEntityApi.SPEAKING.containsKey(entityId));
+
+        // Null UUID and non-finite amplitude rejected without invoking backend.
+        int speakCallsBeforeInvalid = FakeV5FbxEntityApi.setSpeakingCalls;
+        Assertions.assertFalse(FbxCompanionBridge.setEntitySpeakingState(null, true, 0.5f));
+        Assertions.assertFalse(FbxCompanionBridge.setEntitySpeakingState(entityId, true, Float.NaN));
+        Assertions.assertFalse(FbxCompanionBridge.setEntitySpeakingState(entityId, true, Float.POSITIVE_INFINITY));
+        Assertions.assertEquals(speakCallsBeforeInvalid, FakeV5FbxEntityApi.setSpeakingCalls);
+
+        // 3. setEntityExpressionWeights: trim, clamp weights [0, 1] and blendSec [0.05, 2.0], empty fade-to-neutral.
+        Assertions.assertTrue(FbxCompanionBridge.setEntityExpressionWeights(
+                entityId, Map.of(" Happy ", 1.4f, "Blush", -0.2f, "Soft Smile", 0.65f), 0.01f));
+        Map<String, Float> storedExpr = FakeV5FbxEntityApi.EXPRESSION_WEIGHTS.get(entityId);
+        Assertions.assertEquals(Map.of("Happy", 1.0f, "Blush", 0.0f, "Soft Smile", 0.65f), storedExpr);
+        Assertions.assertEquals(FbxCompanionBridge.MIN_EXPRESSION_BLEND_SEC,
+                FakeV5FbxEntityApi.EXPRESSION_BLEND_SEC.get(entityId), 1e-6f);
+
+        // Upper blendSec clamping + empty map fade-to-neutral.
+        Assertions.assertTrue(FbxCompanionBridge.setEntityExpressionWeights(entityId, Map.of(), 9.0f));
+        Assertions.assertTrue(FakeV5FbxEntityApi.EXPRESSION_WEIGHTS.get(entityId).isEmpty());
+        Assertions.assertEquals(FbxCompanionBridge.MAX_EXPRESSION_BLEND_SEC,
+                FakeV5FbxEntityApi.EXPRESSION_BLEND_SEC.get(entityId), 1e-6f);
+
+        // Atomic rejection on null/blank key, null/NaN value, null map, null UUID, or non-finite blendSec.
+        int exprCallsBeforeInvalid = FakeV5FbxEntityApi.setExpressionCalls;
+        Map<String, Float> nullKeyMap = new HashMap<>();
+        nullKeyMap.put(null, 0.5f);
+        Map<String, Float> nullValMap = new HashMap<>();
+        nullValMap.put("Happy", null);
+        Assertions.assertFalse(FbxCompanionBridge.setEntityExpressionWeights(null, Map.of("Happy", 0.5f), 0.25f));
+        Assertions.assertFalse(FbxCompanionBridge.setEntityExpressionWeights(entityId, null, 0.25f));
+        Assertions.assertFalse(FbxCompanionBridge.setEntityExpressionWeights(entityId, Map.of("Happy", 0.5f), Float.NaN));
+        Assertions.assertFalse(FbxCompanionBridge.setEntityExpressionWeights(entityId, Map.of("   ", 0.5f), 0.25f));
+        Assertions.assertFalse(FbxCompanionBridge.setEntityExpressionWeights(entityId, Map.of("Happy", Float.NaN), 0.25f));
+        Assertions.assertFalse(FbxCompanionBridge.setEntityExpressionWeights(entityId, nullKeyMap, 0.25f));
+        Assertions.assertFalse(FbxCompanionBridge.setEntityExpressionWeights(entityId, nullValMap, 0.25f));
+        Assertions.assertEquals(exprCallsBeforeInvalid, FakeV5FbxEntityApi.setExpressionCalls);
+
+        // 4. getClipSourceInfoJson returns real JSON and degrades safely on blank/unavailable backend.
+        JsonObject clipInfo = JsonParser.parseString(FbxCompanionBridge.getClipSourceInfoJson()).getAsJsonObject();
+        Assertions.assertEquals(192, clipInfo.get("totalCount").getAsInt());
+        Assertions.assertEquals(191, clipInfo.get("bakedCount").getAsInt());
+        Assertions.assertEquals(1, clipInfo.get("proceduralCount").getAsInt());
+        Assertions.assertEquals(16, clipInfo.get("packCount").getAsInt());
+
+        FakeV5FbxEntityApi.clipSourceInfoResponse = "   ";
+        Assertions.assertEquals(FbxCompanionBridge.DEFAULT_CLIP_SOURCE_INFO_JSON,
+                FbxCompanionBridge.getClipSourceInfoJson());
+
+        // 5. syncEntitySpeakingState: zero-cost when silent, refreshes while speaking, clears once on silence.
+        FakeV5FbxEntityApi.reset();
+        UUID tickId = UUID.randomUUID();
+        Assertions.assertFalse(FbxCompanionBridge.syncEntitySpeakingState(tickId, false, -1.0f, 1.0f));
+        Assertions.assertEquals(0, FakeV5FbxEntityApi.setSpeakingCalls,
+                "Idle companion must not invoke setEntitySpeakingState");
+
+        Assertions.assertTrue(FbxCompanionBridge.syncEntitySpeakingState(tickId, true, 0.72f, 2.0f));
+        Assertions.assertEquals(0.72f, FakeV5FbxEntityApi.SPEAKING_AMP.get(tickId), 1e-6f);
+        Assertions.assertTrue(FbxCompanionBridge.syncEntitySpeakingState(tickId, true, 0.35f, 3.0f));
+        Assertions.assertEquals(0.35f, FakeV5FbxEntityApi.SPEAKING_AMP.get(tickId), 1e-6f);
+        // Live fallback when voiceAmplitude < 0 produces positive synthetic amplitude.
+        Assertions.assertTrue(FbxCompanionBridge.syncEntitySpeakingState(tickId, true, -1.0f, 4.0f));
+        float syntheticAmp = FakeV5FbxEntityApi.SPEAKING_AMP.get(tickId);
+        Assertions.assertTrue(syntheticAmp > 0.0f && syntheticAmp <= 1.0f,
+                "Expected positive synthetic speaking amplitude, got " + syntheticAmp);
+
+        // Transitioning to silence clears FBXCraft immediately ONCE, then stays zero-cost.
+        int callsBeforeSilence = FakeV5FbxEntityApi.setSpeakingCalls;
+        Assertions.assertTrue(FbxCompanionBridge.syncEntitySpeakingState(tickId, false, -1.0f, 5.0f));
+        Assertions.assertFalse(FakeV5FbxEntityApi.SPEAKING.containsKey(tickId));
+        Assertions.assertEquals(callsBeforeSilence + 1, FakeV5FbxEntityApi.setSpeakingCalls);
+        Assertions.assertFalse(FbxCompanionBridge.syncEntitySpeakingState(tickId, false, -1.0f, 6.0f));
+        Assertions.assertEquals(callsBeforeSilence + 1, FakeV5FbxEntityApi.setSpeakingCalls);
+
+        // clearEntityStateIfTracked evicts speaking tracking cleanly.
+        Assertions.assertTrue(FbxCompanionBridge.syncEntitySpeakingState(tickId, true, 0.5f, 7.0f));
+        FbxCompanionBridge.clearEntityStateIfTracked(tickId);
+        Assertions.assertFalse(FakeV5FbxEntityApi.SPEAKING.containsKey(tickId));
+        int callsAfterClear = FakeV5FbxEntityApi.setSpeakingCalls;
+        Assertions.assertFalse(FbxCompanionBridge.syncEntitySpeakingState(tickId, false, -1.0f, 8.0f));
+        Assertions.assertEquals(callsAfterClear, FakeV5FbxEntityApi.setSpeakingCalls);
+
+        // When backend flips unavailable, isV5Available & all v5 methods degrade cleanly.
+        FakeV5FbxEntityApi.available = false;
+        Assertions.assertFalse(FbxCompanionBridge.isV5Available());
+        Assertions.assertFalse(FbxCompanionBridge.setEntitySpeakingState(entityId, true, 0.5f));
+        Assertions.assertFalse(FbxCompanionBridge.setEntityExpressionWeights(entityId, Map.of("Happy", 0.5f), 0.25f));
+        Assertions.assertEquals(FbxCompanionBridge.DEFAULT_CLIP_SOURCE_INFO_JSON,
+                FbxCompanionBridge.getClipSourceInfoJson());
+
+        // Client tick hook is null-safe outside live MC client.
+        Assertions.assertDoesNotThrow(() -> CompanionClientSetup.tickCompanionFbxSpeakingStates(null));
+    }
+
+    @Test
+    void partialV5FbxEntityApiReportsNotFullyV5WhileRemainingSafe() {
+        FbxCompanionBridge.setApiClassNameForTest(PartialV5FbxEntityApi.class.getName());
+        UUID entityId = UUID.randomUUID();
+
+        Assertions.assertTrue(FbxCompanionBridge.isAvailable());
+        Assertions.assertFalse(FbxCompanionBridge.isV5Available());
+        Assertions.assertTrue(FbxCompanionBridge.setEntitySpeakingState(entityId, true, 0.6f));
+        Assertions.assertEquals(1, PartialV5FbxEntityApi.speakingCalls);
+        Assertions.assertFalse(FbxCompanionBridge.setEntityExpressionWeights(entityId, Map.of("Happy", 0.5f), 0.25f));
+        Assertions.assertEquals(FbxCompanionBridge.DEFAULT_CLIP_SOURCE_INFO_JSON,
+                FbxCompanionBridge.getClipSourceInfoJson());
     }
 
     @Test

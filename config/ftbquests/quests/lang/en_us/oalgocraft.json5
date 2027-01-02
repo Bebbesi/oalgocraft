@@ -3315,6 +3315,15 @@
     "Use the rewarded Rocket Engineer Table to design custom engines, fuel tanks, and Moon launch schedules."
   ],
   "task.72C3DC76F90FB527.title": "Craft Rocket Controls",
+  "quest.0AE9FBE1037A9D64.title": "Chart Creating Space Lunar Routes",
+  "quest.0AE9FBE1037A9D64.subtitle": "Optional · Creating Space",
+  "quest.0AE9FBE1037A9D64.quest_desc": [
+    "Launch a custom Creating Space contraption rocket to chart Earth Orbit, Moon Orbit, and Creating Space's Moon.",
+    "Stock liquid oxygen and hydrogen from your electrolyzers before firing your engines for lunar transfer."
+  ],
+  "task.3C410262BB85A15C.title": "Reach Creating Space Earth Orbit",
+  "task.722DF1C407D08802.title": "Land on Creating Space's Moon",
+  "task.5C7437E8AD9902A2.title": "Reach Creating Space Moon Orbit",
   "quest.286C861B2424C7A8.title": "Master AE2 Patterns and DISKs",
   "quest.286C861B2424C7A8.subtitle": "Optional · AE2 Ecosystem",
   "quest.286C861B2424C7A8.quest_desc": [
@@ -3660,9 +3669,12 @@
   "quest.3E90A607EEF68592.subtitle": "Optional · Creating Space",
   "quest.3E90A607EEF68592.quest_desc": [
     "Upgrade from basic orbital gear to a Creating Space Advanced Spacesuit Helmet built for harsh Martian and Venusian sorties.",
-    "Mount the rewarded Flight Recorder inside your rocket cabin to log every interplanetary mission."
+    "Chart Creating Space's Mars Orbit, Mars, and Venus with your contraption rocket, then mount the rewarded Flight Recorder to log every interplanetary mission."
   ],
   "task.53FC4F24D32D1924.title": "Craft an Advanced Spacesuit Helmet",
+  "task.2DB4FD2873DE5D56.title": "Reach Creating Space Mars Orbit",
+  "task.10B6575974450CA9.title": "Land on Creating Space's Mars",
+  "task.643FA7C5B21F0AAC.title": "Land on Creating Space's Venus",
   "quest.7156400BA128D4D3.title": "Launch a Dyson Swarm",
   "quest.7156400BA128D4D3.subtitle": "Optional · Dyson Cube Project",
   "quest.7156400BA128D4D3.quest_desc": [

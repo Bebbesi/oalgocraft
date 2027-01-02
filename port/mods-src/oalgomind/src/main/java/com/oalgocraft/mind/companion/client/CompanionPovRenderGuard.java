@@ -1,9 +1,10 @@
 package com.oalgocraft.mind.companion.client;
 
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Lightweight, leak-proof {@link AutoCloseable} scope guard that hides ONLY the target
@@ -14,11 +15,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * <p>Design properties:
  * <ul>
  *   <li><b>Zero-allocation fast path</b>: when no POV pass is active,
- *       {@link #shouldHideEntity(UUID)} performs a single volatile read and returns {@code false}.</li>
+ *       {@link #shouldHideEntity(UUID)} performs a single volatile read and returns {@code false}.
+ *       When a single companion is suppressed (the 99.9% hot case), it compares against a single
+ *       volatile {@link UUID} reference without hashing or touching the concurrent map.</li>
  *   <li><b>Cross-thread visibility</b>: works seamlessly for both single-threaded render passes
  *       (Engine A off-screen GPU renderer) and parallel scanline workers (Engine B textured DDA
  *       raymarcher).</li>
- *   <li><b>Nestable &amp; idempotent</b>: reference-counted per UUID; calling
+ *   <li><b>Nestable &amp; idempotent</b>: reference-counted per UUID with unboxed counters; calling
  *       {@link Scope#close()} multiple times is a safe no-op that never corrupts outer scopes.</li>
  *   <li><b>Leak-proof &amp; reset-safe</b>: monotonic generation counter ensures stale scopes
  *       closed after {@link #clearAll()} cannot decrement newly opened scopes.</li>
@@ -27,10 +30,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class CompanionPovRenderGuard {
 
     private static final Object LOCK = new Object();
-    private static final ConcurrentHashMap<UUID, Integer> SUPPRESSED_COUNTS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, MutableCount> SUPPRESSED_COUNTS = new ConcurrentHashMap<>(4);
     private static final Scope NO_OP_SCOPE = new Scope(null, -1L, true);
 
     private static volatile int activeDepth = 0;
+    private static volatile UUID singleSuppressedUuid = null;
     private static long generation = 0L;
 
     private CompanionPovRenderGuard() {
@@ -56,7 +60,20 @@ public final class CompanionPovRenderGuard {
         }
         final long scopeGen;
         synchronized (LOCK) {
-            SUPPRESSED_COUNTS.merge(companionUuid, 1, Integer::sum);
+            MutableCount existing = SUPPRESSED_COUNTS.get(companionUuid);
+            if (existing == null) {
+                int prevSize = SUPPRESSED_COUNTS.size();
+                if (prevSize == 1) {
+                    // Clear single-target shortcut BEFORE publishing the second map entry and activeDepth++.
+                    singleSuppressedUuid = null;
+                }
+                SUPPRESSED_COUNTS.put(companionUuid, new MutableCount(1));
+                if (prevSize == 0) {
+                    singleSuppressedUuid = companionUuid;
+                }
+            } else {
+                existing.value = existing.value + 1;
+            }
             activeDepth++;
             scopeGen = generation;
         }
@@ -68,11 +85,16 @@ public final class CompanionPovRenderGuard {
      * POV render scope.
      *
      * <p>Hot-path safe: returns {@code false} via a single volatile read whenever no POV pass is
-     * active.
+     * active, and compares a single volatile {@link UUID} without map lookup when one companion is
+     * suppressed.
      */
     public static boolean shouldHideEntity(UUID entityUuid) {
         if (activeDepth == 0 || entityUuid == null) {
             return false;
+        }
+        UUID single = singleSuppressedUuid;
+        if (single != null) {
+            return single.equals(entityUuid);
         }
         return SUPPRESSED_COUNTS.containsKey(entityUuid);
     }
@@ -98,8 +120,8 @@ public final class CompanionPovRenderGuard {
         if (activeDepth == 0 || entityUuid == null) {
             return 0;
         }
-        Integer count = SUPPRESSED_COUNTS.get(entityUuid);
-        return count != null ? count : 0;
+        MutableCount count = SUPPRESSED_COUNTS.get(entityUuid);
+        return count != null ? count.value : 0;
     }
 
     /**
@@ -110,6 +132,13 @@ public final class CompanionPovRenderGuard {
             return Set.of();
         }
         synchronized (LOCK) {
+            if (SUPPRESSED_COUNTS.isEmpty()) {
+                return Set.of();
+            }
+            UUID single = singleSuppressedUuid;
+            if (single != null && SUPPRESSED_COUNTS.size() == 1) {
+                return Set.of(single);
+            }
             return Set.copyOf(SUPPRESSED_COUNTS.keySet());
         }
     }
@@ -120,6 +149,7 @@ public final class CompanionPovRenderGuard {
      */
     public static void clearAll() {
         synchronized (LOCK) {
+            singleSuppressedUuid = null;
             SUPPRESSED_COUNTS.clear();
             activeDepth = 0;
             generation++;
@@ -131,16 +161,33 @@ public final class CompanionPovRenderGuard {
             if (scopeGen != generation) {
                 return;
             }
-            Integer current = SUPPRESSED_COUNTS.get(companionUuid);
+            MutableCount current = SUPPRESSED_COUNTS.get(companionUuid);
             if (current == null) {
                 return;
             }
-            if (current <= 1) {
+            if (current.value <= 1) {
+                int prevSize = SUPPRESSED_COUNTS.size();
+                if (prevSize == 1) {
+                    singleSuppressedUuid = null;
+                }
+                current.value = 0;
                 SUPPRESSED_COUNTS.remove(companionUuid);
+                activeDepth = Math.max(0, activeDepth - 1);
+                if (prevSize == 2 && SUPPRESSED_COUNTS.size() == 1) {
+                    singleSuppressedUuid = SUPPRESSED_COUNTS.keySet().iterator().next();
+                }
             } else {
-                SUPPRESSED_COUNTS.put(companionUuid, current - 1);
+                current.value = current.value - 1;
+                activeDepth = Math.max(0, activeDepth - 1);
             }
-            activeDepth = Math.max(0, activeDepth - 1);
+        }
+    }
+
+    private static final class MutableCount {
+        volatile int value;
+
+        MutableCount(int initial) {
+            this.value = initial;
         }
     }
 
@@ -149,14 +196,25 @@ public final class CompanionPovRenderGuard {
      * {@link #suppressEntity(UUID)}. Its {@link #close()} method never throws a checked exception.
      */
     public static final class Scope implements AutoCloseable {
+        private static final VarHandle CLOSED_VH;
+
+        static {
+            try {
+                CLOSED_VH = MethodHandles.lookup().findVarHandle(Scope.class, "closed", boolean.class);
+            } catch (ReflectiveOperationException e) {
+                throw new ExceptionInInitializerError(e);
+            }
+        }
+
         private final UUID entityUuid;
         private final long scopeGeneration;
-        private final AtomicBoolean closed;
+        @SuppressWarnings("FieldMayBeFinal")
+        private volatile boolean closed;
 
         private Scope(UUID entityUuid, long scopeGeneration, boolean alreadyClosed) {
             this.entityUuid = entityUuid;
             this.scopeGeneration = scopeGeneration;
-            this.closed = new AtomicBoolean(alreadyClosed);
+            this.closed = alreadyClosed;
         }
 
         /**
@@ -170,12 +228,12 @@ public final class CompanionPovRenderGuard {
          * Returns {@code true} if this scope has already been closed (or was created as a no-op).
          */
         public boolean isClosed() {
-            return closed.get();
+            return closed;
         }
 
         @Override
         public void close() {
-            if (closed.compareAndSet(false, true) && entityUuid != null) {
+            if (CLOSED_VH.compareAndSet(this, false, true) && entityUuid != null) {
                 release(entityUuid, scopeGeneration);
             }
         }

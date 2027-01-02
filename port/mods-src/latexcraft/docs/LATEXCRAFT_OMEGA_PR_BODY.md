@@ -58,7 +58,7 @@ This PR delivers the **LatexCraft Omega Expansion** for OalgoCraft on **Minecraf
 
 ### 6. Shaders & Pack Cleanup
 - Synced `shaders/block.properties` (`325` tokens, `33` buckets, including all 6 Boss Summon Altars and calibrated mineral/lava emissive buckets) and `shaders/world0_Latex_Dimension/` (`latex_solid.fsh`, `latex_translucent.{vsh,fsh}`, `latex_vanilla_emissives.fsh`, `composite2.fsh`) with `validate_latex_shaders.py --strict` (`0` errors, `0` warnings).
-- Removed the deprecated Vulkan shadow-sort patcher from `port/jar-patches.json` and wired automated user-file deprecation cleanup into `OalgoCraft.Launcher` (`DeprecatedModCleanup.cs` + `18` xUnit tests), `scripts/package.py`, `scripts/server_loader.py`, and `whitelistserver/oalgo_access.py`, while preserving Mojang native MC 26.4 Vulkan + Sodium + Iris + Bliss Vulkan intact.
+- Removed **both** deprecated KairaVK Vulkan patchers (`patch_kairavk_shadow_sort_skip_26_4.py` and `patch_kairavk_null_anim_info_26_4.py` from `main @ cb023d15` / `v1.0.86`) from `port/jar-patches.json`, removed stale `kairavk` module references in launcher comments/tests, bumped `OalgoCraft.Launcher` to `1.0.69`, and wired automated user-file deprecation cleanup into `OalgoCraft.Launcher` (`DeprecatedModCleanup.cs` + `18` xUnit tests), `scripts/package.py`, `scripts/server_loader.py`, and `whitelistserver/oalgo_access.py`, while preserving Mojang native MC 26.4 Vulkan + Sodium + Iris + Bliss Vulkan intact.
 - Parameterized internal tooling scripts (`tools/cluster_dispatch.py`, `tools/mcp_setup/*`, `docs/CLUSTER_EXEC_PLAN.md`) via environment variables / relative paths and removed stray auto-generated runtime config files (`port/mods-src/latexcraft/config/*.toml`).
 
 ---
