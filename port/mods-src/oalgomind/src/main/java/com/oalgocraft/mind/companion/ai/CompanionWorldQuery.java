@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -33,6 +33,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -61,6 +62,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -95,9 +98,87 @@ public final class CompanionWorldQuery {
     private static final String[] INPUT_METHOD_CANDIDATES = {
             "getIngredients", "ingredients", "input", "getInput"
     };
+    private static final String[] WRAPPED_STACK_CANDIDATES = {
+            "getStack", "stack", "getItemStack"
+    };
     private static final MethodHandle[] EMPTY_HANDLES = new MethodHandle[0];
     private static final Map<Class<?>, MethodHandle[]> OUTPUT_HANDLE_CACHE = new ConcurrentHashMap<>();
     private static final Map<Class<?>, MethodHandle[]> INPUT_HANDLE_CACHE = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, MethodHandle[]> WRAPPED_STACK_HANDLE_CACHE = new ConcurrentHashMap<>();
+
+    private static final int BLOCK_META_CACHE_SIZE = 512;
+    private static final int BLOCK_META_CACHE_MASK = BLOCK_META_CACHE_SIZE - 1;
+
+    private record ColorCacheEntry(String blockId, int rgb, String color) {
+    }
+
+    private record TerminalCacheEntry(String blockId, boolean terminal) {
+    }
+
+    private static final ColorCacheEntry[] COLOR_CACHE = new ColorCacheEntry[BLOCK_META_CACHE_SIZE];
+    private static final TerminalCacheEntry[] TERMINAL_CACHE = new TerminalCacheEntry[BLOCK_META_CACHE_SIZE];
+
+    private static final String[] COLOR_PINK_KEYS = {
+            "cherry", "sakura", "pink", "peach", "blossom", "magenta", "peony", "flowering_azalea", "rose"
+    };
+    private static final String[] COLOR_PURPLE_KEYS = {
+            "jacaranda", "lavender", "purple", "violet", "amethyst", "wisteria", "latex", "purpur", "chorus", "lilac"
+    };
+    private static final String[] COLOR_RED_KEYS = {
+            "red_maple", "maple_red", "crimson", "scarlet", "ruby", "poppy", "lava", "nether_wart", "red_"
+    };
+    private static final String[] COLOR_ORANGE_KEYS = {
+            "orange", "autumn", "maple", "amber", "pumpkin", "acacia", "copper", "honey"
+    };
+    private static final String[] COLOR_BLUE_KEYS = {
+            "blue", "cyan", "aqua", "magic", "warped", "frost", "ice", "lapis", "water", "prismarine", "azure", "sculk"
+    };
+    private static final String[] COLOR_YELLOW_KEYS = {
+            "yellow", "gold", "sunflower", "dandelion", "glowstone", "hay", "sand"
+    };
+    private static final String[] COLOR_WHITE_KEYS = {
+            "white", "snow", "birch", "pale_oak", "quartz", "calcite", "marble", "ivory", "silver"
+    };
+    private static final String[] COLOR_DARK_GREEN_KEYS = {
+            "spruce", "dark_oak", "pine", "fir", "redwood", "cypress", "mangrove", "moss", "dark_green"
+    };
+    private static final String[] COLOR_LIGHT_GREEN_KEYS = {
+            "oak_leaves", "jungle_leaves", "bamboo", "lime", "grass", "fern", "emerald", "green", "willow"
+    };
+    private static final String[] COLOR_BROWN_FALLBACK_KEYS = {
+            "log", "wood", "planks", "dirt", "mud", "brown"
+    };
+    private static final String[] COLOR_LEAVES_FALLBACK_KEYS = {
+            "leaves", "foliage"
+    };
+
+    private static final String[] TERM_AE2_KEYS = {
+            "terminal", "controller", "drive", "chest", "interface", "pattern_provider"
+    };
+    private static final String[] TERM_RS_KEYS = {
+            "grid", "controller", "disk_drive", "disk_interface", "autocrafter", "storage_block"
+    };
+    private static final String[] TERM_SSN_KEYS = {
+            "master", "main", "request", "inventory", "root"
+    };
+    private static final String[] TERM_SOPH_KEYS = {
+            "controller", "storage_io", "storage_input", "storage_output"
+    };
+    private static final String[] TERM_DRAWERS_KEYS = {
+            "controller", "comp_drawers"
+    };
+    private static final String[] TERM_GENERIC_KEYS = {
+            "crafting_terminal", "storage_terminal", "crafting_grid", "storage_controller",
+            "drawer_controller", "me_controller", "me_drive", "me_chest"
+    };
+    private static final String[] CAT_CHEST_KEYS = {
+            "chest", "shulker_box", "drawer"
+    };
+    private static final String[] CAT_WORKSTATION_CONTAINS_KEYS = {
+            "mechanical_press", "mechanical_mixer", "crushing_wheel", "basin", "millstone",
+            "alloy_foundry", "crucible", "smelter", "metallurgic_infuser", "enrichment_chamber",
+            "grid", "terminal"
+    };
 
     public enum BlockCategory {
         TREE,
@@ -181,10 +262,156 @@ public final class CompanionWorldQuery {
         }
     }
 
-    private record LocatedBlock(int x, int y, int z, String blockId, double distance, int extra) {
+    private record LocatedBlock(int x, int y, int z, String blockId, double distSq, int extra) {
     }
 
-    private record HazardSpot(String type, String blockId, int x, int y, int z, double distance) {
+    private record HazardSpot(String type, String blockId, int x, int y, int z, double distSq) {
+    }
+
+    private static final class TreeTrunk {
+        final int x;
+        int minY;
+        final int z;
+        int maxY;
+        int count;
+        final String blockId;
+
+        TreeTrunk(int x, int y, int z, String blockId) {
+            this.x = x;
+            this.minY = y;
+            this.z = z;
+            this.maxY = y;
+            this.count = 1;
+            this.blockId = blockId;
+        }
+    }
+
+    private static final class ScannedBlockInfo {
+        final String blockId;
+        final boolean isLeaves;
+        final boolean isLog;
+        final boolean isOre;
+        final boolean isFire;
+        final boolean isMagma;
+        final boolean isCactus;
+        final boolean isStorageTerminal;
+        final BlockCategory baseCategory;
+        int count;
+
+        ScannedBlockInfo(
+                String blockId,
+                boolean isLeaves,
+                boolean isLog,
+                boolean isOre,
+                boolean isFire,
+                boolean isMagma,
+                boolean isCactus,
+                boolean isStorageTerminal,
+                BlockCategory baseCategory
+        ) {
+            this.blockId = blockId;
+            this.isLeaves = isLeaves;
+            this.isLog = isLog;
+            this.isOre = isOre;
+            this.isFire = isFire;
+            this.isMagma = isMagma;
+            this.isCactus = isCactus;
+            this.isStorageTerminal = isStorageTerminal;
+            this.baseCategory = baseCategory;
+        }
+    }
+
+    private static final class SceneryBlockInfo {
+        final String blockId;
+        final boolean isLeaves;
+        final boolean isLog;
+        final boolean isLatexLog;
+        final boolean isWindowGlass;
+        final boolean isNotableBase;
+
+        SceneryBlockInfo(
+                String blockId,
+                boolean isLeaves,
+                boolean isLog,
+                boolean isLatexLog,
+                boolean isWindowGlass,
+                boolean isNotableBase
+        ) {
+            this.blockId = blockId;
+            this.isLeaves = isLeaves;
+            this.isLog = isLog;
+            this.isLatexLog = isLatexLog;
+            this.isWindowGlass = isWindowGlass;
+            this.isNotableBase = isNotableBase;
+        }
+    }
+
+    /** Zero-boxing primitive open-addressed hash set for packed {@code BlockPos} longs. */
+    private static final class LongHashSet {
+        private long[] table;
+        private int mask;
+        private int size;
+        private int threshold;
+        private boolean hasZero;
+
+        LongHashSet(int expectedSize) {
+            int cap = Integer.highestOneBit(Math.max(16, expectedSize * 2) - 1) << 1;
+            this.table = new long[cap];
+            this.mask = cap - 1;
+            this.threshold = (cap * 3) >>> 2;
+        }
+
+        boolean add(long key) {
+            if (key == 0L) {
+                if (hasZero) {
+                    return false;
+                }
+                hasZero = true;
+                return true;
+            }
+            long[] t = table;
+            int m = mask;
+            int slot = mix64(key) & m;
+            while (true) {
+                long existing = t[slot];
+                if (existing == 0L) {
+                    t[slot] = key;
+                    if (++size >= threshold) {
+                        rehash();
+                    }
+                    return true;
+                }
+                if (existing == key) {
+                    return false;
+                }
+                slot = (slot + 1) & m;
+            }
+        }
+
+        private void rehash() {
+            long[] old = table;
+            int newCap = old.length << 1;
+            long[] next = new long[newCap];
+            int newMask = newCap - 1;
+            for (long k : old) {
+                if (k != 0L) {
+                    int slot = mix64(k) & newMask;
+                    while (next[slot] != 0L) {
+                        slot = (slot + 1) & newMask;
+                    }
+                    next[slot] = k;
+                }
+            }
+            table = next;
+            mask = newMask;
+            threshold = (newCap * 3) >>> 2;
+        }
+
+        private static int mix64(long z) {
+            z = (z ^ (z >>> 30)) * 0xbf58476d1ce4e5b9L;
+            z = (z ^ (z >>> 27)) * 0x94d049bb133111ebL;
+            return (int) (z ^ (z >>> 31));
+        }
     }
 
     private CompanionWorldQuery() {
@@ -223,9 +450,8 @@ public final class CompanionWorldQuery {
         int[][] foliageCount = new int[gridSize][gridSize];
         boolean[][] headroomClear = new boolean[gridSize][gridSize];
 
-        Map<String, Integer> blockCounts = new HashMap<>(64);
-        Map<Long, int[]> treeTrunksByXZ = new HashMap<>();
-        Map<Long, String> treeBlockByXZ = new HashMap<>();
+        Map<Block, ScannedBlockInfo> blockInfoCache = new IdentityHashMap<>(64);
+        Map<Long, TreeTrunk> treeTrunksByXZ = new HashMap<>();
         List<LocatedBlock> ores = new ArrayList<>();
         List<LocatedBlock> chests = new ArrayList<>();
         List<LocatedBlock> terminals = new ArrayList<>();
@@ -239,123 +465,185 @@ public final class CompanionWorldQuery {
         int fireCount = 0;
         int magmaCount = 0;
 
+        int minSectionY = level.getMinSectionY();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int dx = -radius; dx <= radius; dx++) {
-            int gx = dx + radius;
-            int wx = cx + dx;
-            for (int dz = -radius; dz <= radius; dz++) {
-                int gz = dz + radius;
-                int wz = cz + dz;
+        int lastChunkX = Integer.MIN_VALUE;
+        int lastChunkZ = Integer.MIN_VALUE;
+        LevelChunk chunk = null;
+        LevelChunkSection[] chunkSections = null;
+
+        for (int dz = -radius; dz <= radius; dz++) {
+            int gz = dz + radius;
+            int wz = cz + dz;
+            int chunkZ = wz >> 4;
+            int lz16 = wz & 15;
+            for (int dx = -radius; dx <= radius; dx++) {
+                int gx = dx + radius;
+                int wx = cx + dx;
                 groundY[gx][gz] = Integer.MIN_VALUE;
-                if (!level.isLoaded(cursor.set(wx, cy, wz))) {
+
+                int chunkX = wx >> 4;
+                if (chunkX != lastChunkX || chunkZ != lastChunkZ) {
+                    lastChunkX = chunkX;
+                    lastChunkZ = chunkZ;
+                    chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+                    chunkSections = chunk != null ? chunk.getSections() : null;
+                }
+                if (chunk == null) {
                     continue;
                 }
+                int lx16 = wx & 15;
 
-                // Scan vertical column once for blocks, categories, hazards, and dry flat surface.
+                // Scan vertical column once via direct LevelChunkSection reads.
                 int bestSurfaceY = Integer.MIN_VALUE;
                 boolean columnHasSurfaceHazard = false;
+                int lastSecY = Integer.MIN_VALUE;
+                LevelChunkSection curSec = null;
 
                 for (int y = minY; y <= maxY; y++) {
-                    cursor.set(wx, y, wz);
-                    BlockState state = level.getBlockState(cursor);
+                    int secY = y >> 4;
+                    if (secY != lastSecY) {
+                        lastSecY = secY;
+                        int sIdx = secY - minSectionY;
+                        curSec = (chunkSections != null && sIdx >= 0 && sIdx < chunkSections.length)
+                                ? chunkSections[sIdx] : null;
+                        if (curSec == null || curSec.hasOnlyAir()) {
+                            y = ((secY + 1) << 4) - 1;
+                            continue;
+                        }
+                    }
+                    BlockState state = curSec.getBlockState(lx16, y & 15, lz16);
                     if (state.isAir()) {
                         continue;
                     }
                     Block block = state.getBlock();
-                    Identifier key = BuiltInRegistries.BLOCK.getKey(block);
-                    String blockId = key != null ? key.toString() : "unknown";
-                    blockCounts.merge(blockId, 1, Integer::sum);
+                    ScannedBlockInfo info = blockInfoCache.get(block);
+                    if (info == null) {
+                        Identifier key = BuiltInRegistries.BLOCK.getKey(block);
+                        String bid = key != null ? key.toString() : "unknown";
+                        boolean isLog = state.is(BlockTags.LOGS) || CompanionActionExecutor.isModdedLogId(bid);
+                        boolean isOre = state.is(BlockTags.ORES);
+                        info = new ScannedBlockInfo(
+                                bid,
+                                state.is(BlockTags.LEAVES),
+                                isLog,
+                                isOre,
+                                state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE),
+                                state.is(Blocks.MAGMA_BLOCK),
+                                state.is(Blocks.CACTUS),
+                                isStorageTerminalBlockId(bid),
+                                categorizeBlockId(bid, isLog, isOre, false)
+                        );
+                        blockInfoCache.put(block, info);
+                    }
+                    info.count++;
+                    String blockId = info.blockId;
 
                     // Fluid / hazard detection
                     FluidState fs = state.getFluidState();
                     if (!fs.isEmpty()) {
-                        double dist = Math.sqrt(CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz));
+                        double distSq = CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz);
                         if (isLavaFluid(fs)) {
                             lavaCount++;
                             if (hazardSpots.size() < 48) {
-                                hazardSpots.add(new HazardSpot("lava", blockId, wx, y, wz, dist));
+                                hazardSpots.add(new HazardSpot("lava", blockId, wx, y, wz, distSq));
                             }
                             columnHasSurfaceHazard = true;
                         } else if (fs.is(FluidTags.WATER) || fs.getType() == Fluids.WATER) {
                             waterCount++;
                             if (hazardSpots.size() < 48) {
-                                hazardSpots.add(new HazardSpot("water", blockId, wx, y, wz, dist));
+                                hazardSpots.add(new HazardSpot("water", blockId, wx, y, wz, distSq));
                             }
                             columnHasSurfaceHazard = true;
                         } else {
                             moddedFluidCount++;
                             if (hazardSpots.size() < 48) {
-                                hazardSpots.add(new HazardSpot("fluid", blockId, wx, y, wz, dist));
+                                hazardSpots.add(new HazardSpot("fluid", blockId, wx, y, wz, distSq));
                             }
                             columnHasSurfaceHazard = true;
                         }
                         continue;
                     }
-                    if (state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)) {
+                    if (info.isFire) {
                         fireCount++;
-                        double dist = Math.sqrt(CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz));
                         if (hazardSpots.size() < 48) {
-                            hazardSpots.add(new HazardSpot("fire", blockId, wx, y, wz, dist));
+                            double distSq = CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz);
+                            hazardSpots.add(new HazardSpot("fire", blockId, wx, y, wz, distSq));
                         }
                         columnHasSurfaceHazard = true;
                         continue;
                     }
-                    if (state.is(Blocks.MAGMA_BLOCK)) {
+                    if (info.isMagma) {
                         magmaCount++;
-                        double dist = Math.sqrt(CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz));
                         if (hazardSpots.size() < 48) {
-                            hazardSpots.add(new HazardSpot("magma", blockId, wx, y, wz, dist));
+                            double distSq = CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz);
+                            hazardSpots.add(new HazardSpot("magma", blockId, wx, y, wz, distSq));
                         }
                         columnHasSurfaceHazard = true;
                     }
 
                     // Track candidate surface ground (topmost solid non-log non-leaf non-hazard block).
-                    boolean solidFloor = !state.getCollisionShape(level, cursor).isEmpty()
-                            && !state.is(BlockTags.LEAVES)
-                            && !state.is(BlockTags.LOGS)
-                            && !CompanionActionExecutor.isModdedLogId(blockId)
-                            && !state.is(Blocks.MAGMA_BLOCK)
-                            && !state.is(Blocks.CACTUS);
-                    if (solidFloor) {
-                        // Candidate floor is valid if block directly above is open or replaceable foliage.
-                        BlockState above1 = level.getBlockState(cursor.set(wx, y + 1, wz));
-                        if (isWalkableOrFoliage(level, cursor, above1)) {
-                            if (bestSurfaceY == Integer.MIN_VALUE
-                                    || Math.abs((y + 1) - cy) < Math.abs(bestSurfaceY - cy)) {
-                                bestSurfaceY = y + 1;
+                    if (!info.isLeaves && !info.isLog && !info.isMagma && !info.isCactus) {
+                        boolean solidFloor = state.isSolidRender();
+                        if (!solidFloor) {
+                            cursor.set(wx, y, wz);
+                            solidFloor = !state.getCollisionShape(level, cursor).isEmpty();
+                        }
+                        if (solidFloor) {
+                            BlockState above1 = blockStateFromSections(chunkSections, minSectionY, lx16, y + 1, lz16);
+                            cursor.set(wx, y + 1, wz);
+                            if (isWalkableOrFoliage(level, cursor, above1)) {
+                                if (bestSurfaceY == Integer.MIN_VALUE
+                                        || Math.abs((y + 1) - cy) < Math.abs(bestSurfaceY - cy)) {
+                                    bestSurfaceY = y + 1;
+                                }
                             }
                         }
-                        cursor.set(wx, y, wz);
                     }
 
                     // Categorize point-of-interest blocks.
-                    BlockCategory cat = categorizeBlock(level, cursor, state, blockId);
-                    double poiDist = -1.0;
-                    if (isStorageTerminalBlockId(blockId)) {
-                        poiDist = Math.sqrt(CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz));
-                        terminals.add(new LocatedBlock(wx, y, wz, blockId, poiDist, 0));
+                    BlockCategory cat = info.baseCategory;
+                    if (cat == BlockCategory.NONE && state.hasBlockEntity()) {
+                        cursor.set(wx, y, wz);
+                        BlockEntity be = level.getBlockEntity(cursor);
+                        if (be instanceof Container) {
+                            cat = BlockCategory.CHEST;
+                        }
+                    }
+                    double poiDistSq = -1.0;
+                    if (info.isStorageTerminal) {
+                        poiDistSq = CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz);
+                        terminals.add(new LocatedBlock(wx, y, wz, blockId, poiDistSq, 0));
                     }
                     if (cat != BlockCategory.NONE) {
-                        double dist = poiDist >= 0.0
-                                ? poiDist
-                                : Math.sqrt(CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz));
                         switch (cat) {
                             case TREE -> {
                                 long xzKey = (((long) wx) << 32) ^ (wz & 0xFFFFFFFFL);
-                                int[] span = treeTrunksByXZ.get(xzKey);
+                                TreeTrunk span = treeTrunksByXZ.get(xzKey);
                                 if (span == null) {
-                                    treeTrunksByXZ.put(xzKey, new int[]{wx, y, wz, y, 1});
-                                    treeBlockByXZ.put(xzKey, blockId);
+                                    treeTrunksByXZ.put(xzKey, new TreeTrunk(wx, y, wz, blockId));
                                 } else {
-                                    span[1] = Math.min(span[1], y);
-                                    span[3] = Math.max(span[3], y);
-                                    span[4]++;
+                                    if (y < span.minY) span.minY = y;
+                                    if (y > span.maxY) span.maxY = y;
+                                    span.count++;
                                 }
                             }
-                            case ORE -> ores.add(new LocatedBlock(wx, y, wz, blockId, dist, 0));
-                            case CHEST -> chests.add(new LocatedBlock(wx, y, wz, blockId, dist, 0));
-                            case CRAFTING_TABLE -> craftingTables.add(new LocatedBlock(wx, y, wz, blockId, dist, 0));
-                            case WORKSTATION -> workstations.add(new LocatedBlock(wx, y, wz, blockId, dist, 0));
+                            case ORE -> {
+                                double dSq = poiDistSq >= 0.0 ? poiDistSq : CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz);
+                                ores.add(new LocatedBlock(wx, y, wz, blockId, dSq, 0));
+                            }
+                            case CHEST -> {
+                                double dSq = poiDistSq >= 0.0 ? poiDistSq : CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz);
+                                chests.add(new LocatedBlock(wx, y, wz, blockId, dSq, 0));
+                            }
+                            case CRAFTING_TABLE -> {
+                                double dSq = poiDistSq >= 0.0 ? poiDistSq : CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz);
+                                craftingTables.add(new LocatedBlock(wx, y, wz, blockId, dSq, 0));
+                            }
+                            case WORKSTATION -> {
+                                double dSq = poiDistSq >= 0.0 ? poiDistSq : CompanionPathNavigator.distanceSq3D(cx, cy, cz, wx, y, wz);
+                                workstations.add(new LocatedBlock(wx, y, wz, blockId, dSq, 0));
+                            }
                             default -> {
                             }
                         }
@@ -369,20 +657,22 @@ public final class CompanionWorldQuery {
                     boolean clearHead = true;
                     int foliage = 0;
                     for (int h = 0; h < 4; h++) {
-                        cursor.set(wx, bestSurfaceY + h, wz);
-                        BlockState hs = level.getBlockState(cursor);
+                        int hy = bestSurfaceY + h;
+                        BlockState hs = blockStateFromSections(chunkSections, minSectionY, lx16, hy, lz16);
+                        if (hs.isAir()) {
+                            continue;
+                        }
                         if (!hs.getFluidState().isEmpty() || hs.is(Blocks.FIRE) || hs.is(Blocks.SOUL_FIRE)) {
                             drySolid[gx][gz] = false;
                             clearHead = false;
                             break;
                         }
-                        if (!hs.isAir()) {
-                            if (isWalkableOrFoliage(level, cursor, hs)) {
-                                foliage++;
-                            } else {
-                                clearHead = false;
-                                break;
-                            }
+                        cursor.set(wx, hy, wz);
+                        if (isWalkableOrFoliage(level, cursor, hs)) {
+                            foliage++;
+                        } else {
+                            clearHead = false;
+                            break;
                         }
                     }
                     foliageCount[gx][gz] = foliage;
@@ -391,22 +681,21 @@ public final class CompanionWorldQuery {
             }
         }
 
-        // Assemble grouped trees (sorted nearest first).
+        // Assemble grouped trees (sorted nearest first by distSq; sqrt deferred to JSON output).
         List<LocatedBlock> trees = new ArrayList<>(treeTrunksByXZ.size());
-        for (Map.Entry<Long, int[]> e : treeTrunksByXZ.entrySet()) {
-            int[] s = e.getValue();
-            double dist = Math.sqrt(CompanionPathNavigator.distanceSq3D(cx, cy, cz, s[0], s[1], s[2]));
-            int trunkHeight = Math.max(s[4], s[3] - s[1] + 1);
-            trees.add(new LocatedBlock(s[0], s[1], s[2], treeBlockByXZ.get(e.getKey()), dist, trunkHeight));
+        for (TreeTrunk s : treeTrunksByXZ.values()) {
+            double distSq = CompanionPathNavigator.distanceSq3D(cx, cy, cz, s.x, s.minY, s.z);
+            int trunkHeight = Math.max(s.count, s.maxY - s.minY + 1);
+            trees.add(new LocatedBlock(s.x, s.minY, s.z, s.blockId, distSq, trunkHeight));
         }
-        Comparator<LocatedBlock> byDist = Comparator.comparingDouble(LocatedBlock::distance);
-        trees.sort(byDist);
-        ores.sort(byDist);
-        chests.sort(byDist);
-        terminals.sort(byDist);
-        craftingTables.sort(byDist);
-        workstations.sort(byDist);
-        hazardSpots.sort(Comparator.comparingDouble(HazardSpot::distance));
+        Comparator<LocatedBlock> byDistSq = Comparator.comparingDouble(LocatedBlock::distSq);
+        trees.sort(byDistSq);
+        ores.sort(byDistSq);
+        chests.sort(byDistSq);
+        terminals.sort(byDistSq);
+        craftingTables.sort(byDistSq);
+        workstations.sort(byDistSq);
+        hazardSpots.sort(Comparator.comparingDouble(HazardSpot::distSq));
 
         // Find nearest dry flat build pads for each requested size (default 5x5 & 7x7).
         List<BuildPad> buildPads = findFlatBuildPads(
@@ -419,22 +708,17 @@ public final class CompanionWorldQuery {
                 cx + radius + 1, Math.min(level.getMaxY() + 1, cy + yRange + 3), cz + radius + 1);
         JsonArray entitiesArr = new JsonArray();
         JsonArray playersArr = new JsonArray();
+        Map<EntityType<?>, String> entityTypeIdCache = new IdentityHashMap<>(32);
         List<Entity> nearby = level.getEntities(companion, entBox, e -> {
             if (e == null || !e.isAlive() || e.isRemoved() || e.isInvisible() || e.isSpectator()) {
                 return false;
             }
-            Identifier ek = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
-            if (ek != null) {
-                String eid = ek.toString().toLowerCase(Locale.ROOT);
-                if (eid.contains("mts:builder_") || eid.endsWith(":marker") || eid.endsWith(":interaction")
-                        || eid.endsWith("_display") || eid.endsWith(":area_effect_cloud")) {
-                    return false;
-                }
-            }
-            return true;
+            String eid = resolveEntityTypeIdCached(entityTypeIdCache, e.getType());
+            return !isIgnoredSceneryEntityType(eid);
         });
         nearby.sort(Comparator.comparingDouble(companion::distanceToSqr));
-        for (Entity e : nearby) {
+        for (int i = 0, n = nearby.size(); i < n; i++) {
+            Entity e = nearby.get(i);
             double dist = Math.sqrt(companion.distanceToSqr(e));
             if (e instanceof Player pl) {
                 JsonObject po = new JsonObject();
@@ -447,10 +731,10 @@ public final class CompanionWorldQuery {
                 po.addProperty("hp", round2(pl.getHealth()));
                 playersArr.add(po);
             } else if (entitiesArr.size() < 24) {
-                Identifier ek = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+                String typeId = resolveEntityTypeIdCached(entityTypeIdCache, e.getType());
                 JsonObject eo = new JsonObject();
                 eo.addProperty("uuid", e.getStringUUID());
-                eo.addProperty("type", ek != null ? ek.toString() : "unknown");
+                eo.addProperty("type", typeId);
                 eo.addProperty("name", e.getName().getString());
                 boolean hostile = e instanceof Enemy;
                 eo.addProperty("category", hostile ? "hostile" : e.getType().getCategory().getName());
@@ -479,7 +763,7 @@ public final class CompanionWorldQuery {
         out.addProperty("yRange", yRange);
         out.addProperty("elapsedMs", (System.nanoTime() - startNs) / 1_000_000L);
 
-        out.add("blocksSummary", buildBlocksSummary(blockCounts, MAX_BLOCKS_SUMMARY));
+        out.add("blocksSummary", buildBlocksSummaryFromInfo(blockInfoCache, MAX_BLOCKS_SUMMARY));
         out.add("trees", buildTreeArray(trees, maxCat));
         out.add("ores", buildLocatedArray(ores, maxCat));
         out.add("chests", buildLocatedArray(chests, maxCat));
@@ -493,8 +777,9 @@ public final class CompanionWorldQuery {
         hazardsObj.addProperty("moddedFluidCount", moddedFluidCount);
         hazardsObj.addProperty("fireCount", fireCount);
         hazardsObj.addProperty("magmaCount", magmaCount);
-        JsonArray nearestHaz = new JsonArray();
-        for (int i = 0; i < Math.min(maxCat, hazardSpots.size()); i++) {
+        int hazCap = Math.min(maxCat, hazardSpots.size());
+        JsonArray nearestHaz = new JsonArray(hazCap);
+        for (int i = 0; i < hazCap; i++) {
             HazardSpot h = hazardSpots.get(i);
             JsonObject ho = new JsonObject();
             ho.addProperty("type", h.type());
@@ -502,15 +787,15 @@ public final class CompanionWorldQuery {
             ho.addProperty("x", h.x());
             ho.addProperty("y", h.y());
             ho.addProperty("z", h.z());
-            ho.addProperty("distance", round2(h.distance()));
+            ho.addProperty("distance", round2(Math.sqrt(h.distSq())));
             nearestHaz.add(ho);
         }
         hazardsObj.add("nearest", nearestHaz);
         out.add("hazards", hazardsObj);
 
-        JsonArray padsArr = new JsonArray();
-        for (BuildPad pad : buildPads) {
-            padsArr.add(pad.toJson());
+        JsonArray padsArr = new JsonArray(buildPads.size());
+        for (int i = 0, n = buildPads.size(); i < n; i++) {
+            padsArr.add(buildPads.get(i).toJson());
         }
         out.add("buildPads", padsArr);
         out.add("entities", entitiesArr);
@@ -596,8 +881,11 @@ public final class CompanionWorldQuery {
 
         Map<String, SceneryBucket> treeBuckets = new LinkedHashMap<>();
         Map<String, SceneryBucket> notableBuckets = new LinkedHashMap<>();
-        Set<Long> visited = new HashSet<>(512);
+        LongHashSet visited = new LongHashSet(512);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos skyProbe = new BlockPos.MutableBlockPos();
+        Map<Block, SceneryBlockInfo> sceneryBlockCache = new IdentityHashMap<>(64);
+        int minSectionY = level.getMinSectionY();
 
         // 1. Forward view cone (-50..+50 deg yaw, -28..+24 deg pitch so elevated windows see valleys/trees below)
         double[] coneYaws = {-50, -35, -20, -10, 0, 10, 20, 35, 50};
@@ -606,7 +894,8 @@ public final class CompanionWorldQuery {
             double yaw = baseYawRad + Math.toRadians(dyDeg);
             for (double pDeg : conePitches) {
                 double pitch = Math.toRadians(pDeg);
-                castSceneryRay(level, eyePos, yaw, pitch, range, flatForward, visited, cursor, treeBuckets, notableBuckets);
+                castSceneryRay(level, minSectionY, eyePos, yaw, pitch, range, flatForward,
+                        visited, cursor, skyProbe, sceneryBlockCache, treeBuckets, notableBuckets);
             }
         }
 
@@ -615,8 +904,8 @@ public final class CompanionWorldQuery {
         for (int i = 0; i < 16; i++) {
             double yaw = baseYawRad + (i * Math.PI / 8.0);
             for (double pDeg : sweepPitches) {
-                castSceneryRay(level, eyePos, yaw, Math.toRadians(pDeg), Math.min(range, 32),
-                        flatForward, visited, cursor, treeBuckets, notableBuckets);
+                castSceneryRay(level, minSectionY, eyePos, yaw, Math.toRadians(pDeg), Math.min(range, 32),
+                        flatForward, visited, cursor, skyProbe, sceneryBlockCache, treeBuckets, notableBuckets);
             }
         }
 
@@ -658,29 +947,24 @@ public final class CompanionWorldQuery {
         AABB entBox = new AABB(
                 originBlock.getX() - entRange, Math.max(level.getMinY(), originBlock.getY() - 12), originBlock.getZ() - entRange,
                 originBlock.getX() + entRange + 1, Math.min(level.getMaxY() + 1, originBlock.getY() + 12), originBlock.getZ() + entRange + 1);
+        Map<EntityType<?>, String> lookEntTypeCache = new IdentityHashMap<>(32);
         List<Entity> nearby = level.getEntities(companion, entBox, e -> {
             if (e == null || !e.isAlive() || e.isRemoved() || e.isInvisible() || e.isSpectator()) {
                 return false;
             }
-            Identifier ek = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
-            if (ek != null) {
-                String eid = ek.toString().toLowerCase(Locale.ROOT);
-                if (eid.contains("mts:builder_") || eid.endsWith(":marker") || eid.endsWith(":interaction")
-                        || eid.endsWith("_display") || eid.endsWith(":area_effect_cloud")) {
-                    return false;
-                }
-            }
-            return true;
+            String eid = resolveEntityTypeIdCached(lookEntTypeCache, e.getType());
+            return !isIgnoredSceneryEntityType(eid);
         });
         nearby.sort(Comparator.comparingDouble(companion::distanceToSqr));
-        JsonArray visibleEntsArr = new JsonArray();
-        for (Entity e : nearby) {
+        JsonArray visibleEntsArr = new JsonArray(Math.min(16, nearby.size()));
+        for (int i = 0, n = nearby.size(); i < n; i++) {
+            Entity e = nearby.get(i);
             if (visibleEntsArr.size() >= 16) {
                 break;
             }
-            Identifier ek = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+            String typeId = resolveEntityTypeIdCached(lookEntTypeCache, e.getType());
             JsonObject eo = new JsonObject();
-            eo.addProperty("type", ek != null ? ek.toString() : "unknown");
+            eo.addProperty("type", typeId);
             eo.addProperty("name", e.getName().getString());
             eo.addProperty("distance", round2(Math.sqrt(companion.distanceToSqr(e))));
             eo.addProperty("hasLineOfSight", companion.hasLineOfSight(e));
@@ -738,13 +1022,16 @@ public final class CompanionWorldQuery {
 
     private static void castSceneryRay(
             ServerLevel level,
+            int minSectionY,
             Vec3 origin,
             double yawRad,
             double pitchRad,
             int range,
             Vec3 flatForward,
-            Set<Long> visited,
+            LongHashSet visited,
             BlockPos.MutableBlockPos cursor,
+            BlockPos.MutableBlockPos skyProbe,
+            Map<Block, SceneryBlockInfo> blockCache,
             Map<String, SceneryBucket> treeBuckets,
             Map<String, SceneryBucket> notableBuckets
     ) {
@@ -754,52 +1041,92 @@ public final class CompanionWorldQuery {
         double dz = Math.sin(yawRad) * cosPitch;
         String relDir = describeRelativeDirectionIt(flatForward, dx, dz);
 
+        int worldMinY = level.getMinY();
+        int worldMaxY = level.getMaxY();
+        int lastChunkX = Integer.MIN_VALUE;
+        int lastChunkZ = Integer.MIN_VALUE;
+        LevelChunk chunk = null;
+        LevelChunkSection[] sections = null;
+
         for (int step = 2; step <= range; step += (step > 20 ? 2 : 1)) {
             int bx = (int) Math.floor(origin.x + dx * step);
             int by = (int) Math.floor(origin.y + dy * step);
             int bz = (int) Math.floor(origin.z + dz * step);
-            if (by < level.getMinY() || by >= level.getMaxY()) {
+            if (by < worldMinY || by >= worldMaxY) {
                 break;
             }
-            cursor.set(bx, by, bz);
-            if (!level.isLoaded(cursor)) {
+            int chunkX = bx >> 4;
+            int chunkZ = bz >> 4;
+            if (chunkX != lastChunkX || chunkZ != lastChunkZ) {
+                lastChunkX = chunkX;
+                lastChunkZ = chunkZ;
+                chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+                sections = chunk != null ? chunk.getSections() : null;
+            }
+            if (chunk == null) {
                 break;
             }
-            BlockState state = level.getBlockState(cursor);
+            BlockState state = blockStateFromSections(sections, minSectionY, bx & 15, by, bz & 15);
             if (state.isAir()) {
                 continue;
             }
-            long packed = cursor.asLong();
+            long packed = BlockPos.asLong(bx, by, bz);
             boolean firstVisit = visited.add(packed);
             Block block = state.getBlock();
-            Identifier key = BuiltInRegistries.BLOCK.getKey(block);
-            String blockId = key != null ? key.toString() : "unknown";
-            boolean isLeaves = state.is(BlockTags.LEAVES)
-                    || blockId.contains("leaves") || blockId.contains("foliage") || blockId.contains("blossom");
-            boolean isLog = !isLeaves && (state.is(BlockTags.LOGS) || CompanionActionExecutor.isModdedLogId(blockId));
-            boolean isOutdoorTree = isLeaves
-                    || (isLog && !blockId.startsWith("latexcraft:") && level.canSeeSky(cursor.above(4)));
-            boolean isWindowGlass = CompanionGazeController.isTransparentWindowBlockId(blockId);
+            SceneryBlockInfo info = blockCache.get(block);
+            if (info == null) {
+                Identifier key = BuiltInRegistries.BLOCK.getKey(block);
+                String bid = key != null ? key.toString() : "unknown";
+                boolean isLeaves = state.is(BlockTags.LEAVES)
+                        || containsAsciiLower(bid, 0, bid.length(), "leaves")
+                        || containsAsciiLower(bid, 0, bid.length(), "foliage")
+                        || containsAsciiLower(bid, 0, bid.length(), "blossom");
+                boolean isLog = !isLeaves && (state.is(BlockTags.LOGS) || CompanionActionExecutor.isModdedLogId(bid));
+                boolean isLatexLog = isLog && bid.startsWith("latexcraft:");
+                boolean isWindowGlass = CompanionGazeController.isTransparentWindowBlockId(bid);
+                boolean isNotable = isNotableSceneryBlock(state, bid);
+                info = new SceneryBlockInfo(bid, isLeaves, isLog, isLatexLog, isWindowGlass, isNotable);
+                blockCache.put(block, info);
+            }
 
             if (firstVisit) {
+                cursor.set(bx, by, bz);
+                boolean isOutdoorTree = info.isLeaves
+                        || (info.isLog && !info.isLatexLog && level.canSeeSky(skyProbe.set(bx, by + 4, bz)));
                 int rgbHex = 0;
                 try {
                     rgbHex = state.getMapColor(level, cursor).col;
                 } catch (Throwable ignored) {
                 }
-                String color = describeBlockColorIt(blockId, rgbHex);
+                String color = describeBlockColorIt(info.blockId, rgbHex);
                 if (isOutdoorTree) {
-                    String bKey = blockId + "|" + color;
-                    treeBuckets.computeIfAbsent(bKey, k -> new SceneryBucket(blockId, color)).record(step, relDir);
-                } else if (isLog || isNotableSceneryBlock(state, blockId)) {
-                    String bKey = blockId + "|" + color;
-                    notableBuckets.computeIfAbsent(bKey, k -> new SceneryBucket(blockId, color)).record(step, relDir);
+                    String bKey = info.blockId + "|" + color;
+                    SceneryBucket bucket = treeBuckets.get(bKey);
+                    if (bucket == null) {
+                        bucket = new SceneryBucket(info.blockId, color);
+                        treeBuckets.put(bKey, bucket);
+                    }
+                    bucket.record(step, relDir);
+                } else if (info.isLog || info.isNotableBase || !state.getFluidState().isEmpty()) {
+                    String bKey = info.blockId + "|" + color;
+                    SceneryBucket bucket = notableBuckets.get(bKey);
+                    if (bucket == null) {
+                        bucket = new SceneryBucket(info.blockId, color);
+                        notableBuckets.put(bKey, bucket);
+                    }
+                    bucket.record(step, relDir);
                 }
             }
 
             // Stop ray on solid opaque non-leaf, non-glass obstacles; pass cleanly through glass windows & leaves.
-            if (!isLeaves && !isWindowGlass && !state.getCollisionShape(level, cursor).isEmpty()) {
-                break;
+            if (!info.isLeaves && !info.isWindowGlass) {
+                if (state.isSolidRender()) {
+                    break;
+                }
+                cursor.set(bx, by, bz);
+                if (!state.getCollisionShape(level, cursor).isEmpty()) {
+                    break;
+                }
             }
         }
     }
@@ -827,68 +1154,85 @@ public final class CompanionWorldQuery {
      * RGB hex values into natural Italian color descriptions for Azy's scenery vision.
      */
     public static String describeBlockColorIt(String blockId, int rgbHex) {
-        String low = blockId == null ? "" : blockId.trim().toLowerCase(Locale.ROOT);
-        int colon = low.indexOf(':');
-        String path = colon >= 0 ? low.substring(colon + 1) : low;
+        int rgb = rgbHex & 0xFFFFFF;
+        if (blockId != null && !blockId.isEmpty()) {
+            int s0 = mixHash(blockId.hashCode() * 31 + rgb) & BLOCK_META_CACHE_MASK;
+            ColorCacheEntry e0 = COLOR_CACHE[s0];
+            if (e0 != null && e0.rgb == rgb && (e0.blockId == blockId || e0.blockId.equals(blockId))) {
+                return e0.color;
+            }
+            int s1 = s0 ^ 1;
+            ColorCacheEntry e1 = COLOR_CACHE[s1];
+            if (e1 != null && e1.rgb == rgb && (e1.blockId == blockId || e1.blockId.equals(blockId))) {
+                return e1.color;
+            }
+            String computed = computeBlockColorIt(blockId, rgb);
+            if (blockId.length() <= 160) {
+                if (e0 != null) {
+                    COLOR_CACHE[s1] = e0;
+                }
+                COLOR_CACHE[s0] = new ColorCacheEntry(blockId, rgb, computed);
+            }
+            return computed;
+        }
+        return computeBlockColorIt("", rgb);
+    }
+
+    private static String computeBlockColorIt(String blockId, int rgb) {
+        int start = 0;
+        int end = blockId.length();
+        while (start < end && blockId.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && blockId.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        int colon = -1;
+        for (int i = start; i < end; i++) {
+            if (blockId.charAt(i) == ':') {
+                colon = i;
+                break;
+            }
+        }
+        int pStart = colon >= 0 ? colon + 1 : start;
 
         // 1. High-confidence block-name color/species cues (covers modded leaves/woods cleanly).
-        if (path.contains("cherry") || path.contains("sakura") || path.contains("pink")
-                || path.contains("peach") || path.contains("blossom") || path.contains("magenta")
-                || path.contains("peony") || path.contains("flowering_azalea") || path.contains("rose")) {
+        if (containsAnyAsciiLower(blockId, pStart, end, COLOR_PINK_KEYS)) {
             return "rosa/ciliegio";
         }
-        if (path.contains("jacaranda") || path.contains("lavender") || path.contains("purple")
-                || path.contains("violet") || path.contains("amethyst") || path.contains("wisteria")
-                || path.contains("latex") || path.contains("purpur") || path.contains("chorus")
-                || path.contains("lilac")) {
+        if (containsAnyAsciiLower(blockId, pStart, end, COLOR_PURPLE_KEYS)) {
             return "viola/lavanda";
         }
-        if (path.contains("red_maple") || path.contains("maple_red") || path.contains("crimson")
-                || path.contains("scarlet") || path.contains("ruby") || path.contains("poppy")
-                || path.contains("lava") || path.contains("nether_wart") || path.contains("red_")) {
+        if (containsAnyAsciiLower(blockId, pStart, end, COLOR_RED_KEYS)) {
             return "rosso/cremisi";
         }
-        if (path.contains("orange") || path.contains("autumn") || path.contains("maple")
-                || path.contains("amber") || path.contains("pumpkin") || path.contains("acacia")
-                || path.contains("copper") || path.contains("honey")) {
+        if (containsAnyAsciiLower(blockId, pStart, end, COLOR_ORANGE_KEYS)) {
             return "arancione/autunnale";
         }
-        if (path.contains("blue") || path.contains("cyan") || path.contains("aqua")
-                || path.contains("magic") || path.contains("warped") || path.contains("frost")
-                || path.contains("ice") || path.contains("lapis") || path.contains("water")
-                || path.contains("prismarine") || path.contains("azure") || path.contains("sculk")) {
+        if (containsAnyAsciiLower(blockId, pStart, end, COLOR_BLUE_KEYS)) {
             return "blu/azzurro";
         }
-        if (path.contains("yellow") || path.contains("gold") || path.contains("sunflower")
-                || path.contains("dandelion") || path.contains("glowstone") || path.contains("hay")
-                || path.contains("sand")) {
+        if (containsAnyAsciiLower(blockId, pStart, end, COLOR_YELLOW_KEYS)) {
             return "giallo/oro";
         }
-        if (path.contains("white") || path.contains("snow") || path.contains("birch")
-                || path.contains("pale_oak") || path.contains("quartz") || path.contains("calcite")
-                || path.contains("marble") || path.contains("ivory") || path.contains("silver")) {
+        if (containsAnyAsciiLower(blockId, pStart, end, COLOR_WHITE_KEYS)) {
             return "bianco/neve";
         }
-        if (path.contains("spruce") || path.contains("dark_oak") || path.contains("pine")
-                || path.contains("fir") || path.contains("redwood") || path.contains("cypress")
-                || path.contains("mangrove") || path.contains("moss") || path.contains("dark_green")) {
+        if (containsAnyAsciiLower(blockId, pStart, end, COLOR_DARK_GREEN_KEYS)) {
             return "verde scuro";
         }
-        if (path.contains("oak_leaves") || path.contains("jungle_leaves") || path.contains("bamboo")
-                || path.contains("lime") || path.contains("grass") || path.contains("fern")
-                || path.contains("emerald") || path.contains("green") || path.contains("willow")) {
+        if (containsAnyAsciiLower(blockId, pStart, end, COLOR_LIGHT_GREEN_KEYS)) {
             return "verde chiaro";
         }
 
         // 2. Real RGB (HSV) classification from state.getMapColor(level, pos).col.
-        int rgb = rgbHex & 0xFFFFFF;
         if (rgb != 0) {
             int r = (rgb >> 16) & 0xFF;
             int g = (rgb >> 8) & 0xFF;
             int b = rgb & 0xFF;
-            float rf = r / 255.0f;
-            float gf = g / 255.0f;
-            float bf = b / 255.0f;
+            float rf = r * (1.0f / 255.0f);
+            float gf = g * (1.0f / 255.0f);
+            float bf = b * (1.0f / 255.0f);
             float max = Math.max(rf, Math.max(gf, bf));
             float min = Math.min(rf, Math.min(gf, bf));
             float delta = max - min;
@@ -945,11 +1289,10 @@ public final class CompanionWorldQuery {
         }
 
         // 3. Generic fallback on block ID when MapColor is 0 (NONE).
-        if (path.contains("log") || path.contains("wood") || path.contains("planks")
-                || path.contains("dirt") || path.contains("mud") || path.contains("brown")) {
+        if (containsAnyAsciiLower(blockId, pStart, end, COLOR_BROWN_FALLBACK_KEYS)) {
             return "marrone";
         }
-        if (path.contains("leaves") || path.contains("foliage")) {
+        if (containsAnyAsciiLower(blockId, pStart, end, COLOR_LEAVES_FALLBACK_KEYS)) {
             return "verde chiaro";
         }
         return "grigio/nero";
@@ -1025,61 +1368,104 @@ public final class CompanionWorldQuery {
         int perSize = Math.max(1, maxPerSize);
         List<BuildPad> results = new ArrayList<>();
 
+        // 2D prefix sums enable O(1) rejection of any window with an invalid column + O(1) foliage sums.
+        int pStride = depth + 1;
+        int[] invalidPrefix = new int[(width + 1) * pStride];
+        int[] foliagePrefix = new int[(width + 1) * pStride];
+        for (int gx = 0; gx < width; gx++) {
+            int rowBase = (gx + 1) * pStride;
+            int prevRowBase = gx * pStride;
+            int rowInvalid = 0;
+            int rowFoliage = 0;
+            int[] gyRow = groundY[gx];
+            boolean[] dryRow = drySolid[gx];
+            boolean[] headRow = headroomClear[gx];
+            int[] folRow = foliageCount[gx];
+            for (int gz = 0; gz < depth; gz++) {
+                if (!dryRow[gz] || !headRow[gz] || gyRow[gz] == Integer.MIN_VALUE) {
+                    rowInvalid++;
+                }
+                int f = folRow[gz];
+                if (f > 0) {
+                    rowFoliage += f;
+                }
+                invalidPrefix[rowBase + gz + 1] = invalidPrefix[prevRowBase + gz + 1] + rowInvalid;
+                foliagePrefix[rowBase + gz + 1] = foliagePrefix[prevRowBase + gz + 1] + rowFoliage;
+            }
+        }
+
         for (int size : sizes) {
             if (size > width || size > depth) {
                 continue;
             }
             List<BuildPad> candidates = new ArrayList<>();
             int area = size * size;
+            int minMatchingForFlat = (int) Math.ceil(area * 0.75 - 1e-9);
+            int halfSize = size / 2;
             for (int gx = 0; gx <= width - size; gx++) {
+                int r0 = gx * pStride;
+                int r1 = (gx + size) * pStride;
                 for (int gz = 0; gz <= depth - size; gz++) {
-                    int baseY = Integer.MIN_VALUE;
-                    int minY = Integer.MAX_VALUE;
-                    int maxY = Integer.MIN_VALUE;
-                    int foliage = 0;
+                    int gz1 = gz + size;
+                    int invalidCells = invalidPrefix[r1 + gz1] - invalidPrefix[r0 + gz1]
+                            - invalidPrefix[r1 + gz] + invalidPrefix[r0 + gz];
+                    if (invalidCells != 0) {
+                        continue;
+                    }
+
+                    // Single pass: track minY/maxY and counts at each of the at-most-2 distinct heights.
+                    int firstY = groundY[gx][gz];
+                    int secondY = Integer.MIN_VALUE;
+                    int firstCount = 0;
+                    int secondCount = 0;
                     boolean valid = true;
 
                     for (int ix = 0; ix < size && valid; ix++) {
+                        int[] gyRow = groundY[gx + ix];
                         for (int iz = 0; iz < size; iz++) {
-                            int cxIdx = gx + ix;
-                            int czIdx = gz + iz;
-                            if (!drySolid[cxIdx][czIdx] || !headroomClear[cxIdx][czIdx]
-                                    || groundY[cxIdx][czIdx] == Integer.MIN_VALUE) {
+                            int y = gyRow[gz + iz];
+                            if (y == firstY) {
+                                firstCount++;
+                            } else if (secondY == Integer.MIN_VALUE) {
+                                if (Math.abs(y - firstY) > 1) {
+                                    valid = false;
+                                    break;
+                                }
+                                secondY = y;
+                                secondCount = 1;
+                            } else if (y == secondY) {
+                                secondCount++;
+                            } else {
                                 valid = false;
                                 break;
                             }
-                            int y = groundY[cxIdx][czIdx];
-                            if (baseY == Integer.MIN_VALUE) {
-                                baseY = y;
-                            }
-                            minY = Math.min(minY, y);
-                            maxY = Math.max(maxY, y);
-                            if (maxY - minY > 1) {
-                                valid = false;
-                                break;
-                            }
-                            foliage += Math.max(0, foliageCount[cxIdx][czIdx]);
                         }
                     }
-                    if (!valid || baseY == Integer.MIN_VALUE) {
+                    if (!valid) {
                         continue;
                     }
-                    int matchingMax = 0;
-                    for (int ix = 0; ix < size; ix++) {
-                        for (int iz = 0; iz < size; iz++) {
-                            if (groundY[gx + ix][gz + iz] == maxY) {
-                                matchingMax++;
-                            }
-                        }
+                    int maxY;
+                    int matchingMax;
+                    if (secondY == Integer.MIN_VALUE) {
+                        maxY = firstY;
+                        matchingMax = area;
+                    } else if (secondY > firstY) {
+                        maxY = secondY;
+                        matchingMax = secondCount;
+                    } else {
+                        maxY = firstY;
+                        matchingMax = firstCount;
                     }
-                    double flatness = (maxY == minY) ? 1.0 : ((double) matchingMax / area);
-                    if (flatness < 0.75) {
+                    if (matchingMax < minMatchingForFlat) {
                         continue;
                     }
+                    double flatness = (secondY == Integer.MIN_VALUE) ? 1.0 : ((double) matchingMax / area);
+                    int foliage = foliagePrefix[r1 + gz1] - foliagePrefix[r0 + gz1]
+                            - foliagePrefix[r1 + gz] + foliagePrefix[r0 + gz];
                     int ox = gridOriginX + gx;
                     int oz = gridOriginZ + gz;
-                    int padCx = ox + size / 2;
-                    int padCz = oz + size / 2;
+                    int padCx = ox + halfSize;
+                    int padCz = oz + halfSize;
                     double dist = Math.sqrt(CompanionPathNavigator.distanceSq3D(
                             centerX, centerY, centerZ, padCx, maxY, padCz));
                     candidates.add(new BuildPad(size, ox, maxY, oz, padCx, maxY, padCz, dist, flatness, foliage, true));
@@ -1089,10 +1475,12 @@ public final class CompanionWorldQuery {
                     .thenComparingDouble(BuildPad::distance)
                     .thenComparingInt(BuildPad::foliageToClear));
             // Pick non-overlapping top pads for this size.
-            List<BuildPad> picked = new ArrayList<>();
-            for (BuildPad cand : candidates) {
+            List<BuildPad> picked = new ArrayList<>(perSize);
+            for (int i = 0, n = candidates.size(); i < n; i++) {
+                BuildPad cand = candidates.get(i);
                 boolean overlaps = false;
-                for (BuildPad existing : picked) {
+                for (int j = 0, m = picked.size(); j < m; j++) {
+                    BuildPad existing = picked.get(j);
                     if (Math.abs(existing.centerX() - cand.centerX()) < size - 1
                             && Math.abs(existing.centerZ() - cand.centerZ()) < size - 1) {
                         overlaps = true;
@@ -1117,43 +1505,76 @@ public final class CompanionWorldQuery {
      * Functional Storage, Create Stock Ticker / Item Vault).
      */
     public static boolean isStorageTerminalBlockId(String blockId) {
-        if (blockId == null || blockId.isBlank()) {
+        if (blockId == null || blockId.isEmpty()) {
             return false;
         }
-        String low = blockId.trim().toLowerCase(Locale.ROOT);
-        int colon = low.indexOf(':');
-        String ns = colon >= 0 ? low.substring(0, colon) : "minecraft";
-        String path = colon >= 0 ? low.substring(colon + 1) : low;
+        int s0 = mixHash(blockId.hashCode()) & BLOCK_META_CACHE_MASK;
+        TerminalCacheEntry e0 = TERMINAL_CACHE[s0];
+        if (e0 != null && (e0.blockId == blockId || e0.blockId.equals(blockId))) {
+            return e0.terminal;
+        }
+        int s1 = s0 ^ 1;
+        TerminalCacheEntry e1 = TERMINAL_CACHE[s1];
+        if (e1 != null && (e1.blockId == blockId || e1.blockId.equals(blockId))) {
+            return e1.terminal;
+        }
+        boolean res = computeStorageTerminalBlockId(blockId);
+        if (blockId.length() <= 160) {
+            if (e0 != null) {
+                TERMINAL_CACHE[s1] = e0;
+            }
+            TERMINAL_CACHE[s0] = new TerminalCacheEntry(blockId, res);
+        }
+        return res;
+    }
 
-        if ("ae2".equals(ns)) {
-            return path.contains("terminal") || path.contains("controller") || path.contains("drive")
-                    || path.contains("chest") || path.equals("cable_bus") || path.contains("interface")
-                    || path.contains("pattern_provider");
+    private static boolean computeStorageTerminalBlockId(String blockId) {
+        int start = 0;
+        int end = blockId.length();
+        while (start < end && blockId.charAt(start) <= ' ') {
+            start++;
         }
-        if ("refinedstorage".equals(ns)) {
-            return path.contains("grid") || path.contains("controller") || path.contains("disk_drive")
-                    || path.contains("disk_interface") || path.contains("autocrafter")
-                    || path.contains("storage_block");
+        while (end > start && blockId.charAt(end - 1) <= ' ') {
+            end--;
         }
-        if ("storagenetwork".equals(ns)) {
-            return path.contains("master") || path.contains("main") || path.contains("request")
-                    || path.contains("inventory") || path.contains("root");
+        if (start >= end) {
+            return false;
         }
-        if ("sophisticatedstorage".equals(ns)) {
-            return path.contains("controller") || path.contains("storage_io")
-                    || path.contains("storage_input") || path.contains("storage_output");
+        int colon = -1;
+        for (int i = start; i < end; i++) {
+            if (blockId.charAt(i) == ':') {
+                colon = i;
+                break;
+            }
         }
-        if ("storagedrawers".equals(ns) || "functionalstorage".equals(ns)) {
-            return path.contains("controller") || path.contains("comp_drawers");
+        int pStart = colon >= 0 ? colon + 1 : start;
+
+        if (colon >= 0) {
+            if (equalsAsciiLower(blockId, start, colon, "ae2")) {
+                return containsAnyAsciiLower(blockId, pStart, end, TERM_AE2_KEYS)
+                        || equalsAsciiLower(blockId, pStart, end, "cable_bus");
+            }
+            if (equalsAsciiLower(blockId, start, colon, "refinedstorage")) {
+                return containsAnyAsciiLower(blockId, pStart, end, TERM_RS_KEYS);
+            }
+            if (equalsAsciiLower(blockId, start, colon, "storagenetwork")) {
+                return containsAnyAsciiLower(blockId, pStart, end, TERM_SSN_KEYS);
+            }
+            if (equalsAsciiLower(blockId, start, colon, "sophisticatedstorage")) {
+                return containsAnyAsciiLower(blockId, pStart, end, TERM_SOPH_KEYS);
+            }
+            if (equalsAsciiLower(blockId, start, colon, "storagedrawers")
+                    || equalsAsciiLower(blockId, start, colon, "functionalstorage")) {
+                return containsAnyAsciiLower(blockId, pStart, end, TERM_DRAWERS_KEYS);
+            }
+            if (equalsAsciiLower(blockId, start, colon, "create")) {
+                return equalsAsciiLower(blockId, pStart, end, "stock_ticker")
+                        || equalsAsciiLower(blockId, pStart, end, "stock_link")
+                        || equalsAsciiLower(blockId, pStart, end, "item_vault")
+                        || equalsAsciiLower(blockId, pStart, end, "packager");
+            }
         }
-        if ("create".equals(ns)) {
-            return path.equals("stock_ticker") || path.equals("stock_link")
-                    || path.equals("item_vault") || path.equals("packager");
-        }
-        return path.contains("crafting_terminal") || path.contains("storage_terminal")
-                || path.contains("crafting_grid") || path.contains("storage_controller")
-                || path.contains("drawer_controller") || path.contains("me_controller")
-                || path.contains("me_drive") || path.contains("me_chest");
+        return containsAnyAsciiLower(blockId, pStart, end, TERM_GENERIC_KEYS);
     }
 
     /**
@@ -1163,36 +1584,104 @@ public final class CompanionWorldQuery {
         if (blockId == null || blockId.isBlank()) {
             return BlockCategory.NONE;
         }
-        String lower = blockId.trim().toLowerCase(Locale.ROOT);
-        int colon = lower.indexOf(':');
-        String path = colon >= 0 ? lower.substring(colon + 1) : lower;
+        int start = 0;
+        int end = blockId.length();
+        while (start < end && blockId.charAt(start) <= ' ') {
+            start++;
+        }
+        while (end > start && blockId.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        int colon = -1;
+        for (int i = start; i < end; i++) {
+            if (blockId.charAt(i) == ':') {
+                colon = i;
+                break;
+            }
+        }
+        int pStart = colon >= 0 ? colon + 1 : start;
 
-        if (hasLogsTag || CompanionActionExecutor.isModdedLogId(lower)) {
+        if (hasLogsTag || CompanionActionExecutor.isModdedLogId(blockId)) {
             return BlockCategory.TREE;
         }
-        if (hasOresTag || CompanionActionExecutor.isModdedOreId(lower)) {
+        if (hasOresTag || CompanionActionExecutor.isModdedOreId(blockId)) {
             return BlockCategory.ORE;
         }
-        if (path.equals("crafting_table") || path.endsWith("_crafting_table") || path.equals("crafting_station")) {
+        if (equalsAsciiLower(blockId, pStart, end, "crafting_table")
+                || endsWithAsciiLower(blockId, pStart, end, "_crafting_table")
+                || equalsAsciiLower(blockId, pStart, end, "crafting_station")) {
             return BlockCategory.CRAFTING_TABLE;
         }
-        if (isContainer || path.contains("chest") || path.equals("barrel") || path.endsWith("_barrel")
-                || path.contains("shulker_box") || path.contains("drawer") || path.equals("item_vault")) {
+        if (isContainer
+                || containsAnyAsciiLower(blockId, pStart, end, CAT_CHEST_KEYS)
+                || equalsAsciiLower(blockId, pStart, end, "barrel")
+                || endsWithAsciiLower(blockId, pStart, end, "_barrel")
+                || equalsAsciiLower(blockId, pStart, end, "item_vault")) {
             return BlockCategory.CHEST;
         }
-        if (path.equals("furnace") || path.equals("blast_furnace") || path.equals("smoker")
-                || path.equals("stonecutter") || path.equals("smithing_table") || path.equals("anvil")
-                || path.equals("chipped_anvil") || path.equals("damaged_anvil")
-                || path.equals("grindstone") || path.equals("loom") || path.equals("cartography_table")
-                || path.equals("brewing_stand") || path.equals("enchanting_table")
-                || path.contains("mechanical_press") || path.contains("mechanical_mixer")
-                || path.contains("crushing_wheel") || path.contains("basin") || path.contains("millstone")
-                || path.contains("alloy_foundry") || path.contains("crucible") || path.contains("smelter")
-                || path.contains("metallurgic_infuser") || path.contains("enrichment_chamber")
-                || path.contains("grid") || path.contains("terminal")) {
+        if (equalsAsciiLower(blockId, pStart, end, "furnace")
+                || equalsAsciiLower(blockId, pStart, end, "blast_furnace")
+                || equalsAsciiLower(blockId, pStart, end, "smoker")
+                || equalsAsciiLower(blockId, pStart, end, "stonecutter")
+                || equalsAsciiLower(blockId, pStart, end, "smithing_table")
+                || equalsAsciiLower(blockId, pStart, end, "anvil")
+                || equalsAsciiLower(blockId, pStart, end, "chipped_anvil")
+                || equalsAsciiLower(blockId, pStart, end, "damaged_anvil")
+                || equalsAsciiLower(blockId, pStart, end, "grindstone")
+                || equalsAsciiLower(blockId, pStart, end, "loom")
+                || equalsAsciiLower(blockId, pStart, end, "cartography_table")
+                || equalsAsciiLower(blockId, pStart, end, "brewing_stand")
+                || equalsAsciiLower(blockId, pStart, end, "enchanting_table")
+                || containsAnyAsciiLower(blockId, pStart, end, CAT_WORKSTATION_CONTAINS_KEYS)) {
             return BlockCategory.WORKSTATION;
         }
         return BlockCategory.NONE;
+    }
+
+    private static BlockState blockStateFromSections(
+            LevelChunkSection[] sections, int minSectionY, int lx16, int y, int lz16) {
+        if (sections == null) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        int sIdx = (y >> 4) - minSectionY;
+        if (sIdx < 0 || sIdx >= sections.length) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        LevelChunkSection sec = sections[sIdx];
+        if (sec == null || sec.hasOnlyAir()) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return sec.getBlockState(lx16, y & 15, lz16);
+    }
+
+    private static String resolveEntityTypeIdCached(Map<EntityType<?>, String> cache, EntityType<?> type) {
+        String id = cache.get(type);
+        if (id != null) {
+            return id;
+        }
+        Identifier ek = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        id = ek != null ? ek.toString() : "unknown";
+        cache.put(type, id);
+        return id;
+    }
+
+    private static boolean isIgnoredSceneryEntityType(String eid) {
+        int len = eid.length();
+        return containsAsciiLower(eid, 0, len, "mts:builder_")
+                || endsWithAsciiLower(eid, 0, len, ":marker")
+                || endsWithAsciiLower(eid, 0, len, ":interaction")
+                || endsWithAsciiLower(eid, 0, len, "_display")
+                || endsWithAsciiLower(eid, 0, len, ":area_effect_cloud");
+    }
+
+    private static JsonArray buildBlocksSummaryFromInfo(Map<Block, ScannedBlockInfo> infoMap, int maxEntries) {
+        Map<String, Integer> counts = new HashMap<>(infoMap.size());
+        for (ScannedBlockInfo info : infoMap.values()) {
+            if (info.count > 0) {
+                counts.merge(info.blockId, info.count, Integer::sum);
+            }
+        }
+        return buildBlocksSummary(counts, maxEntries);
     }
 
     private static BlockCategory categorizeBlock(ServerLevel level, BlockPos pos, BlockState state, String blockId) {
@@ -1250,15 +1739,16 @@ public final class CompanionWorldQuery {
     }
 
     private static JsonArray buildTreeArray(List<LocatedBlock> trees, int max) {
-        JsonArray arr = new JsonArray();
-        for (int i = 0; i < Math.min(max, trees.size()); i++) {
+        int cap = Math.min(max, trees.size());
+        JsonArray arr = new JsonArray(cap);
+        for (int i = 0; i < cap; i++) {
             LocatedBlock b = trees.get(i);
             JsonObject o = new JsonObject();
             o.addProperty("x", b.x());
             o.addProperty("y", b.y());
             o.addProperty("z", b.z());
             o.addProperty("blockId", b.blockId());
-            o.addProperty("distance", round2(b.distance()));
+            o.addProperty("distance", round2(Math.sqrt(b.distSq())));
             o.addProperty("trunkHeight", b.extra());
             arr.add(o);
         }
@@ -1266,15 +1756,16 @@ public final class CompanionWorldQuery {
     }
 
     private static JsonArray buildLocatedArray(List<LocatedBlock> list, int max) {
-        JsonArray arr = new JsonArray();
-        for (int i = 0; i < Math.min(max, list.size()); i++) {
+        int cap = Math.min(max, list.size());
+        JsonArray arr = new JsonArray(cap);
+        for (int i = 0; i < cap; i++) {
             LocatedBlock b = list.get(i);
             JsonObject o = new JsonObject();
             o.addProperty("x", b.x());
             o.addProperty("y", b.y());
             o.addProperty("z", b.z());
             o.addProperty("blockId", b.blockId());
-            o.addProperty("distance", round2(b.distance()));
+            o.addProperty("distance", round2(Math.sqrt(b.distSq())));
             arr.add(o);
         }
         return arr;
@@ -1335,6 +1826,9 @@ public final class CompanionWorldQuery {
             }
         }
         List<ScoredRecipeJson> matches = new ArrayList<>();
+        Map<RecipeType<?>, String> recipeTypeIdCache = new IdentityHashMap<>(32);
+        List<OutputItem> outputs = new ArrayList<>(4);
+        List<IngredientSlot> rawIngredients = new ArrayList<>(9);
 
         Collection<RecipeHolder<?>> all = manager.getRecipes();
         for (RecipeHolder<?> holder : all) {
@@ -1343,14 +1837,19 @@ public final class CompanionWorldQuery {
             }
             try {
                 Recipe<?> recipe = holder.value();
-                String recipeId = holder.id().identifier().toString();
-                String typeId = resolveRecipeTypeId(recipe.getType());
-                if (!typeFilter.isEmpty() && !typeId.toLowerCase(Locale.ROOT).contains(typeFilter)) {
+                RecipeType<?> rType = recipe.getType();
+                String typeId = recipeTypeIdCache.get(rType);
+                if (typeId == null) {
+                    typeId = resolveRecipeTypeId(rType);
+                    recipeTypeIdCache.put(rType, typeId);
+                }
+                if (!typeFilter.isEmpty() && !containsAsciiLower(typeId, 0, typeId.length(), typeFilter)) {
                     continue;
                 }
+                String recipeId = holder.id().identifier().toString();
 
-                List<OutputItem> outputs = new ArrayList<>();
-                List<IngredientSlot> rawIngredients = new ArrayList<>();
+                outputs.clear();
+                rawIngredients.clear();
                 String station = "";
                 int cookingTime = 0;
                 float experience = 0.0F;
@@ -2136,16 +2635,16 @@ public final class CompanionWorldQuery {
         if (itemId == null || itemId.isEmpty()) {
             return 0;
         }
-        String low = itemId.toLowerCase(Locale.ROOT);
-        if (low.equals(q) || low.equals(qNorm)) {
+        int len = itemId.length();
+        if (equalsAsciiLower(itemId, 0, len, q) || equalsAsciiLower(itemId, 0, len, qNorm)) {
             return exactScore;
         }
-        int colon = low.indexOf(':');
-        String path = colon >= 0 ? low.substring(colon + 1) : low;
-        if (path.equals(q)) {
+        int colon = itemId.indexOf(':');
+        int pStart = colon >= 0 ? colon + 1 : 0;
+        if (equalsAsciiLower(itemId, pStart, len, q)) {
             return exactScore - 5;
         }
-        if (path.contains(q) || low.contains(q)) {
+        if (containsAsciiLower(itemId, 0, len, q)) {
             return exactScore - 40;
         }
         return 0;
@@ -2428,19 +2927,18 @@ public final class CompanionWorldQuery {
     }
 
     private static void extractWrappedStackOutput(Object wrapper, List<OutputItem> outputs) {
-        for (String mName : new String[]{"getStack", "stack", "getItemStack"}) {
+        MethodHandle[] handles = WRAPPED_STACK_HANDLE_CACHE.computeIfAbsent(wrapper.getClass(),
+                cls -> lookupZeroArgHandles(cls, WRAPPED_STACK_CANDIDATES));
+        for (MethodHandle h : handles) {
             try {
-                Method m = wrapper.getClass().getMethod(mName);
-                if (m.getParameterCount() == 0) {
-                    Object res = m.invoke(wrapper);
-                    if (res instanceof ItemStack s && !s.isEmpty()) {
-                        addStackOutput(s, outputs);
-                        return;
-                    }
-                    if (res instanceof ItemStackTemplate t) {
-                        addTemplateOutput(t, outputs);
-                        return;
-                    }
+                Object res = h.invoke(wrapper);
+                if (res instanceof ItemStack s && !s.isEmpty()) {
+                    addStackOutput(s, outputs);
+                    return;
+                }
+                if (res instanceof ItemStackTemplate t) {
+                    addTemplateOutput(t, outputs);
+                    return;
                 }
             } catch (Throwable ignored) {
             }
@@ -2559,6 +3057,80 @@ public final class CompanionWorldQuery {
     }
 
     private record ScoredRecipeJson(int score, String recipeId, String typeId, JsonObject json) {
+    }
+
+    private static char toLowerAscii(char c) {
+        if (c >= 'A' && c <= 'Z') {
+            return (char) (c + 32);
+        }
+        return c <= 127 ? c : Character.toLowerCase(c);
+    }
+
+    private static int mixHash(int h) {
+        h ^= (h >>> 16);
+        h *= 0x7feb352d;
+        h ^= (h >>> 15);
+        return h;
+    }
+
+    private static boolean equalsAsciiLower(String s, int start, int end, String lowerLiteral) {
+        int len = end - start;
+        if (len != lowerLiteral.length()) {
+            return false;
+        }
+        for (int i = 0; i < len; i++) {
+            if (toLowerAscii(s.charAt(start + i)) != lowerLiteral.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean endsWithAsciiLower(String s, int start, int end, String lowerSuffix) {
+        int sLen = lowerSuffix.length();
+        if (end - start < sLen) {
+            return false;
+        }
+        int base = end - sLen;
+        for (int i = 0; i < sLen; i++) {
+            if (toLowerAscii(s.charAt(base + i)) != lowerSuffix.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean containsAsciiLower(String s, int start, int end, String lowerNeedle) {
+        int nLen = lowerNeedle.length();
+        int limit = end - nLen;
+        if (limit < start) {
+            return false;
+        }
+        char first = lowerNeedle.charAt(0);
+        for (int i = start; i <= limit; i++) {
+            if (toLowerAscii(s.charAt(i)) == first) {
+                boolean match = true;
+                for (int j = 1; j < nLen; j++) {
+                    if (toLowerAscii(s.charAt(i + j)) != lowerNeedle.charAt(j)) {
+                        match = false;
+                        break;
+                    }
+                }
+                if (match) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean containsAnyAsciiLower(String s, int start, int end, String[] lowerNeedles) {
+        for (int i = 0; i < lowerNeedles.length; i++) {
+            if (containsAsciiLower(s, start, end, lowerNeedles[i])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static int clamp(int v, int min, int max) {
