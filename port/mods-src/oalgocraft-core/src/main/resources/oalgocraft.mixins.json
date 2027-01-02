@@ -139,7 +139,17 @@
     "VoxelShapeFaceCacheMixin",
     "WallBlockShapeDedupMixin",
     "ChunkGeneratorCreateReferencesGuardMixin",
-    "CommonHooksForeignEntityMixin"
+    "CommonHooksForeignEntityMixin",
+    "light.DataLayerStorageMapMixin",
+    "light.BlockDataLayerStorageMapMixin",
+    "light.SkyDataLayerStorageMapMixin",
+    "light.LayerLightSectionStorageMixin",
+    "light.SkyLightSectionStorageMixin",
+    "worldgen.SplineFunctionPointInputMixin",
+    "worldgen.SplineFunctionSamplerMixin",
+    "worldgen.RandomSpreadStructurePlacementMixin",
+    "worldgen.AbstractSpreadingStructurePlacementMixin",
+    "storage.RegionFileExternalTrackerMixin"
   ],
   "client": [
     "client.AbstractSoundInstanceSoundAccessor",
